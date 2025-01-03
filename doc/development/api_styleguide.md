@@ -21,7 +21,7 @@ For example, they could share the same [services](reusing_abstractions.md#servic
 
 ## Frontend
 
-See the [frontend guide](fe_guide/index.md#introduction)
+See the [frontend guide](fe_guide/index.md#overview)
 on details on which API to use when developing in the frontend.
 
 ## Instance variables
@@ -78,7 +78,7 @@ end
 We must not make breaking changes to our REST API v4, even in major GitLab releases.
 
 Our REST API maintains its own versioning independent of GitLab versioning.
-The current REST API version is `4`. [We commit to follow semantic versioning for our REST API](../api/rest/index.md),
+The current REST API version is `4`. [We commit to follow semantic versioning for our REST API](../api/rest/index.md#compatibility-guidelines),
 which means we cannot make breaking changes until a major version change (most likely, `5`).
 
 Because version `5` is not scheduled, we allow rare [exceptions](#exceptions).
@@ -117,7 +117,7 @@ Some examples of breaking changes are:
 - Changing the type of fields in the response. In a JSON response, this would be a change of any `Number`, `String`, `Boolean`, `Array`, or `Object` type to another type.
 - Adding a new **required** argument.
 - Changing authentication, authorization, or other header requirements.
-- Changing [any status code](../api/rest/troubleshooting.md#status-codes) other than `500`.
+- Changing [any status code](../api/rest/index.md#status-codes) other than `500`.
 
 ## What is not a breaking change
 
@@ -125,18 +125,18 @@ Some examples of non-breaking changes:
 
 - Any additive change, such as adding endpoints, non-required arguments, fields, or enum values.
 - Changes to error messages.
-- Changes from a `500` status code to [any supported status code](../api/rest/troubleshooting.md#status-codes) (this is a bugfix).
+- Changes from a `500` status code to [any supported status code](../api/rest/index.md#status-codes) (this is a bugfix).
 - Changes to the order of fields returned in a response.
 
 ## Experimental, beta, and generally available features
 
-You can add API elements as [experimental and beta features](../policy/development_stages_support.md). They must be additive changes, otherwise they are categorized as
+You can add API elements as [experimental and beta features](../policy/experiment-beta-support.md). They must be additive changes, otherwise they are categorized as
 [a breaking change](#what-is-not-a-breaking-change).
 
 API elements marked as experiment or beta are exempt from the [ensuring backward compatibility](#accommodating-backward-compatibility-instead-of-breaking-changes) policy,
 and can be changed or removed at any time without prior notice.
 
-While in the [experiment status](../policy/development_stages_support.md#experiment):
+While in the [experiment status](../policy/experiment-beta-support.md#experiment):
 
 - Use a feature flag that is [off by default](feature_flags/index.md#beta-type).
 - When the flag is off:
@@ -146,13 +146,13 @@ While in the [experiment status](../policy/development_stages_support.md#experim
 - The [API documentation](../api/api_resources.md) must [document the experimental status](documentation/experiment_beta.md) and the feature flag [must be documented](documentation/feature_flags.md).
 - The [OpenAPI documentation](../api/openapi/openapi_interactive.md) must not describe the changes (for example, using [the `hidden` option](https://github.com/ruby-grape/grape-swagger#hiding-an-endpoint-)).
 
-While in the [beta status](../policy/development_stages_support.md#beta):
+While in the [beta status](../policy/experiment-beta-support.md#beta):
 
 - Use a feature flag that is [on by default](feature_flags/index.md#beta-type).
 - The [API documentation](../api/api_resources.md) must [document the beta status](documentation/experiment_beta.md) and the feature flag [must be documented](documentation/feature_flags.md).
 - The [OpenAPI documentation](../api/openapi/openapi_interactive.md) must not describe the changes.
 
-When the feature becomes [generally available](../policy/development_stages_support.md#generally-available):
+When the feature becomes [generally available](../policy/experiment-beta-support.md#generally-available-ga):
 
 - [Remove](feature_flags/controls.md#cleaning-up) the feature flag.
 - Remove the [experiment or beta status](documentation/experiment_beta.md) from the [API documentation](../api/api_resources.md).

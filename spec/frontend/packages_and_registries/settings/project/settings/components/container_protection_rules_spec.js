@@ -8,6 +8,7 @@ import waitForPromises from 'helpers/wait_for_promises';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import ContainerProtectionRuleForm from '~/packages_and_registries/settings/project/components/container_protection_rule_form.vue';
 import ContainerProtectionRules from '~/packages_and_registries/settings/project/components/container_protection_rules.vue';
+import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import ContainerProtectionRuleQuery from '~/packages_and_registries/settings/project/graphql/queries/get_container_protection_rules.query.graphql';
 import deleteContainerProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_container_protection_rule.mutation.graphql';
 import updateContainerProtectionRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/update_container_registry_protection_rule.mutation.graphql';
@@ -30,10 +31,9 @@ describe('Container protection rules project settings', () => {
 
   const $toast = { show: jest.fn() };
 
-  const findCrudComponent = () => wrapper.findComponent(CrudComponent);
-  const findEmptyText = () => wrapper.findByText('No container repositories are protected.');
+  const findSettingsBlock = () => wrapper.findComponent(SettingsSection);
   const findTable = () =>
-    extendedWrapper(wrapper.findByRole('table', { name: /protected container repositories/i }));
+    extendedWrapper(wrapper.findByRole('table', { name: /protected containers/i }));
   const findTableBody = () => extendedWrapper(findTable().findAllByRole('rowgroup').at(1));
   const findTableLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findTableRow = (i) => extendedWrapper(findTableBody().findAllByRole('row').at(i));
@@ -47,6 +47,8 @@ describe('Container protection rules project settings', () => {
   const mountComponent = (mountFn = mountExtended, provide = defaultProvidedValues, config) => {
     wrapper = mountFn(ContainerProtectionRules, {
       stubs: {
+        SettingsSection,
+        CrudComponent,
         GlModal: true,
       },
       mocks: {
@@ -90,31 +92,8 @@ describe('Container protection rules project settings', () => {
 
     await waitForPromises();
 
-    expect(findCrudComponent().props()).toMatchObject({
-      title: 'Protected container repositories',
-      toggleText: 'Add protection rule',
-    });
+    expect(findSettingsBlock().exists()).toBe(true);
     expect(findTable().exists()).toBe(true);
-  });
-
-  it('hides table when no protection rules exist', async () => {
-    createComponent({
-      containerProtectionRuleQueryResolver: jest.fn().mockResolvedValue(
-        containerProtectionRuleQueryPayload({
-          nodes: [],
-          pageInfo: {
-            hasNextPage: false,
-            hasPreviousPage: false,
-            startCursor: null,
-            endCursor: null,
-          },
-        }),
-      ),
-    });
-    await waitForPromises();
-
-    expect(findTable().exists()).toBe(false);
-    expect(findEmptyText().exists()).toBe(true);
   });
 
   describe('table "container protection rules"', () => {
@@ -130,19 +109,44 @@ describe('Container protection rules project settings', () => {
 
       expect(findTable().exists()).toBe(true);
 
-      containerProtectionRuleQueryPayload().data.project.containerProtectionRepositoryRules.nodes.forEach(
+      containerProtectionRuleQueryPayload().data.project.containerRegistryProtectionRules.nodes.forEach(
         (protectionRule, i) => {
           expect(findTableRowCell(i, 0).text()).toBe(protectionRule.repositoryPathPattern);
           expect(findTableRowCellComboboxSelectedOption(i, 1).text).toBe('Maintainer');
+          expect(findTableRowCellComboboxSelectedOption(i, 2).text).toBe('Maintainer');
         },
       );
     });
 
-    it('shows loading icon', () => {
+    it('renders table with container protection rule with blank minimumAccessLevelForDelete', async () => {
+      const containerProtectionRuleQueryResolver = jest.fn().mockResolvedValue(
+        containerProtectionRuleQueryPayload({
+          nodes: [{ ...containerProtectionRulesData[0], minimumAccessLevelForDelete: null }],
+        }),
+      );
+      createComponent({ containerProtectionRuleQueryResolver });
+
+      await waitForPromises();
+
+      expect(findTableRowCell(0, 0).text()).toBe(
+        containerProtectionRulesData[0].repositoryPathPattern,
+      );
+      expect(findTableRowCellComboboxSelectedOption(0, 1).text).toBe('Maintainer');
+      expect(findTableRowCellComboboxSelectedOption(0, 2).text).toBe('Developer (default)');
+    });
+
+    it('displays table in busy state and shows loading icon inside table', async () => {
       createComponent();
 
       expect(findTableLoadingIcon().exists()).toBe(true);
       expect(findTableLoadingIcon().attributes('aria-label')).toBe('Loading');
+
+      expect(findTable().attributes('aria-busy')).toBe('true');
+
+      await waitForPromises();
+
+      expect(findTableLoadingIcon().exists()).toBe(false);
+      expect(findTable().attributes('aria-busy')).toBe('false');
     });
 
     it('calls graphql api query', () => {
@@ -256,7 +260,6 @@ describe('Container protection rules project settings', () => {
       describe('when button "Next" is clicked', () => {
         const containerProtectionRuleQueryResolver = jest
           .fn()
-          .mockResolvedValue(containerProtectionRuleQueryPayload())
           .mockResolvedValueOnce(containerProtectionRuleQueryPayload())
           .mockResolvedValueOnce(
             containerProtectionRuleQueryPayload({
@@ -291,29 +294,20 @@ describe('Container protection rules project settings', () => {
             }),
           );
         });
-
-        it('displays table in busy state and shows loading icon inside table', async () => {
-          expect(findTableLoadingIcon().exists()).toBe(true);
-          expect(findTableLoadingIcon().attributes('aria-label')).toBe('Loading');
-
-          expect(findTable().attributes('aria-busy')).toBe('true');
-
-          await waitForPromises();
-
-          expect(findTableLoadingIcon().exists()).toBe(false);
-          expect(findTable().attributes('aria-busy')).toBe('false');
-        });
       });
     });
 
     describe.each`
-      comboboxName            | minimumAccessLevelAttribute
-      ${'push-access-select'} | ${'minimumAccessLevelForPush'}
+      comboboxName                         | minimumAccessLevelAttribute
+      ${'Minimum access level for push'}   | ${'minimumAccessLevelForPush'}
+      ${'Minimum access level for delete'} | ${'minimumAccessLevelForDelete'}
     `(
       'column "$comboboxName" with selectbox (combobox)',
       ({ comboboxName, minimumAccessLevelAttribute }) => {
         const findComboboxInTableRow = (i) =>
-          extendedWrapper(wrapper.findAllByTestId(comboboxName).at(i));
+          extendedWrapper(findTableRow(i).findByRole('combobox', { name: comboboxName }));
+        const findAllComboboxesInTableRow = (i) =>
+          extendedWrapper(findTableRow(i).findAllByRole('combobox'));
 
         it('contains correct access level as options', async () => {
           createComponent();
@@ -330,7 +324,12 @@ describe('Container protection rules project settings', () => {
             .findAllComponents('option')
             .wrappers.map((w) => w.text());
 
-          expect(accessLevelOptions).toEqual(['Maintainer', 'Owner', 'Admin']);
+          expect(accessLevelOptions).toEqual([
+            'Developer (default)',
+            'Maintainer',
+            'Owner',
+            'Admin',
+          ]);
         });
 
         describe('when value changes', () => {
@@ -378,19 +377,25 @@ describe('Container protection rules project settings', () => {
 
             await findComboboxInTableRow(0).setValue(accessLevelValueOwner);
 
-            expect(findComboboxInTableRow(0).props('disabled')).toBe(true);
-            expect(findTableRowButtonDelete(0).attributes('disabled')).toBe('disabled');
-
-            expect(findComboboxInTableRow(1).props('disabled')).toBe(false);
-            expect(findTableRowButtonDelete(1).attributes('disabled')).toBeUndefined();
+            findAllComboboxesInTableRow(0).wrappers.forEach((combobox) =>
+              expect(combobox.props('disabled')).toBe(true),
+            );
+            expect(findTableRowButtonDelete(0).props('disabled')).toBe(true);
+            findAllComboboxesInTableRow(1).wrappers.forEach((combobox) =>
+              expect(combobox.props('disabled')).toBe(false),
+            );
+            expect(findTableRowButtonDelete(1).props('disabled')).toBe(false);
 
             await waitForPromises();
 
-            expect(findComboboxInTableRow(0).props('disabled')).toBe(false);
-            expect(findTableRowButtonDelete(0).attributes('disabled')).toBeUndefined();
-
-            expect(findComboboxInTableRow(1).props('disabled')).toBe(false);
-            expect(findTableRowButtonDelete(1).attributes('disabled')).toBeUndefined();
+            findAllComboboxesInTableRow(0).wrappers.forEach((combobox) =>
+              expect(combobox.props('disabled')).toBe(false),
+            );
+            expect(findTableRowButtonDelete(0).props('disabled')).toBe(false);
+            findAllComboboxesInTableRow(1).wrappers.forEach((combobox) =>
+              expect(combobox.props('disabled')).toBe(false),
+            );
+            expect(findTableRowButtonDelete(1).props('disabled')).toBe(false);
           });
 
           it('handles erroneous graphql mutation', async () => {
@@ -467,7 +472,7 @@ describe('Container protection rules project settings', () => {
             const modalId = getBinding(findTableRowButtonDelete(0).element, 'gl-modal');
 
             expect(findModal().props('modal-id')).toBe(modalId);
-            expect(findModal().props('title')).toBe('Delete container repository protection rule?');
+            expect(findModal().props('title')).toBe('Delete container protection rule?');
             expect(findModal().text()).toContain(
               'Users with at least the Developer role for this project will be able to push and delete container images to this repository path.',
             );
@@ -499,9 +504,9 @@ describe('Container protection rules project settings', () => {
 
         await clickOnModalPrimaryBtn();
 
-        expect(findTableRowButtonDelete(0).attributes('disabled')).toBe('disabled');
+        expect(findTableRowButtonDelete(0).props().disabled).toBe(true);
 
-        expect(findTableRowButtonDelete(1).attributes('disabled')).toBeUndefined();
+        expect(findTableRowButtonDelete(1).props().disabled).toBe(false);
       });
 
       it('sends graphql mutation', async () => {

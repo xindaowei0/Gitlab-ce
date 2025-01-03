@@ -36,13 +36,13 @@ module SidebarsHelper
     Sidebars::Context.new(**context_data, **args)
   end
 
-  def super_sidebar_context(user, group:, project:, panel:, panel_type:)
+  def super_sidebar_context(user, group:, project:, panel:, panel_type:) # rubocop:disable Metrics/AbcSize
     return super_sidebar_logged_out_context(panel: panel, panel_type: panel_type) unless user
 
     super_sidebar_logged_in_context(user, group: group, project: project, panel: panel, panel_type: panel_type)
   end
 
-  def super_sidebar_logged_out_context(panel:, panel_type:)
+  def super_sidebar_logged_out_context(panel:, panel_type:) # rubocop:disable Metrics/AbcSize
     super_sidebar_instance_version_data.merge(super_sidebar_whats_new_data).merge({
       is_logged_in: false,
       context_switcher_links: context_switcher_links,
@@ -59,7 +59,7 @@ module SidebarsHelper
     })
   end
 
-  def super_sidebar_logged_in_context(user, group:, project:, panel:, panel_type:)
+  def super_sidebar_logged_in_context(user, group:, project:, panel:, panel_type:) # rubocop:disable Metrics/AbcSize
     super_sidebar_logged_out_context(panel: panel, panel_type: panel_type).merge({
       is_logged_in: true,
       is_admin: user.can_admin_all_resources?,
@@ -97,9 +97,7 @@ module SidebarsHelper
       sign_out_link: destroy_user_session_path,
       issues_dashboard_path: issues_dashboard_path(assignee_username: user.username),
       merge_request_dashboard_path: user.merge_request_dashboard_enabled? ? merge_requests_dashboard_path : nil,
-
       todos_dashboard_path: dashboard_todos_path,
-
       create_new_menu_groups: create_new_menu_groups(group: group, project: project),
       merge_request_menu: create_merge_request_menu(user),
       projects_path: dashboard_projects_path,
@@ -166,14 +164,7 @@ module SidebarsHelper
               context = Sidebars::Context.new(current_user: user, container: viewed_user, **context_adds)
               Sidebars::UserProfile::Panel.new(context)
             when 'explore'
-              Sidebars::Explore::Panel.new(
-                Sidebars::Context.new(
-                  current_user: user,
-                  container: nil,
-                  current_organization: Current.organization,
-                  **context_adds
-                )
-              )
+              Sidebars::Explore::Panel.new(Sidebars::Context.new(current_user: user, container: nil, **context_adds))
             when 'search'
               context = Sidebars::Context.new(current_user: user, container: nil, **context_adds)
               Sidebars::Search::Panel.new(context)
@@ -195,14 +186,7 @@ module SidebarsHelper
       context = your_work_sidebar_context(user, **context_adds)
       Sidebars::YourWork::Panel.new(context)
     else
-      Sidebars::Explore::Panel.new(
-        Sidebars::Context.new(
-          current_user: nil,
-          container: nil,
-          current_organization: Current.organization,
-          **context_adds
-        )
-      )
+      Sidebars::Explore::Panel.new(Sidebars::Context.new(current_user: nil, container: nil, **context_adds))
     end
   end
 
@@ -382,7 +366,6 @@ module SidebarsHelper
           id: project.id,
           name: project.name,
           namespace: project.full_name,
-          fullPath: project.full_path,
           webUrl: project_path(project),
           avatarUrl: project.avatar_url
         }
@@ -396,7 +379,6 @@ module SidebarsHelper
           id: group.id,
           name: group.name,
           namespace: group.full_name,
-          fullPath: group.full_path,
           webUrl: group_path(group),
           avatarUrl: group.avatar_url
         }
@@ -414,7 +396,7 @@ module SidebarsHelper
       ({ title: s_('Navigation|Preferences'), link: profile_preferences_path, icon: 'preferences' } if current_user)
     ]
 
-    if display_admin_area_link?
+    if current_user&.can_admin_all_resources?
       links.append(
         { title: s_('Navigation|Admin area'), link: admin_root_path, icon: 'admin' }
       )
@@ -502,10 +484,6 @@ module SidebarsHelper
 
   def terms_link
     Gitlab::CurrentSettings.terms ? '/-/users/terms' : nil
-  end
-
-  def display_admin_area_link?
-    current_user&.can_admin_all_resources?
   end
 end
 

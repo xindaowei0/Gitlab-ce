@@ -1,34 +1,19 @@
 <script>
-import { GlLink, GlIcon } from '@gitlab/ui';
-import { s__, sprintf } from '~/locale';
-import dateFormat from '~/lib/dateformat';
-import { formatDate, getDayDifference, fallsBefore } from '~/lib/utils/datetime_utility';
-import timeagoMixin from '~/vue_shared/mixins/timeago';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { INSTRUMENT_TODO_ITEM_FOLLOW, TODO_STATE_DONE } from '../constants';
+import { GlLink } from '@gitlab/ui';
+import { TODO_STATE_DONE, TODO_STATE_PENDING } from '../constants';
 import TodoItemTitle from './todo_item_title.vue';
 import TodoItemBody from './todo_item_body.vue';
 import TodoItemTimestamp from './todo_item_timestamp.vue';
 import TodoItemActions from './todo_item_actions.vue';
-import TodoItemTitleHiddenBySaml from './todo_item_title_hidden_by_saml.vue';
-
-const ONE_WEEK = 6;
-const TODAY = 0;
-const TOMORROW = 1;
 
 export default {
-  TRACK_ACTION: INSTRUMENT_TODO_ITEM_FOLLOW,
   components: {
     GlLink,
-    GlIcon,
     TodoItemTitle,
     TodoItemBody,
     TodoItemTimestamp,
     TodoItemActions,
-    TodoItemTitleHiddenBySaml,
   },
-  mixins: [timeagoMixin, glFeatureFlagMixin()],
-  inject: ['currentTab'],
   props: {
     currentUserId: {
       type: String,
@@ -38,70 +23,24 @@ export default {
       type: Object,
       required: true,
     },
+    fadeDoneTodo: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   computed: {
-    isHiddenBySaml() {
-      return !this.todo.targetEntity;
-    },
-    titleComponent() {
-      return this.isHiddenBySaml ? TodoItemTitleHiddenBySaml : TodoItemTitle;
-    },
     isDone() {
       return this.todo.state === TODO_STATE_DONE;
     },
-    isSnoozed() {
-      if (!this.glFeatures.todosSnoozing || this.todo.snoozedUntil == null) {
-        return false;
-      }
-
-      const snoozedUntil = new Date(this.todo.snoozedUntil);
-      return !fallsBefore(snoozedUntil, new Date());
-    },
-    hasReachedSnoozeTimestamp() {
-      if (!this.glFeatures.todosSnoozing) {
-        return false;
-      }
-      return this.todo.snoozedUntil != null && !this.isSnoozed;
+    isPending() {
+      return this.todo.state === TODO_STATE_PENDING;
     },
     targetUrl() {
       return this.todo.targetUrl;
     },
-    trackingLabel() {
-      return this.todo.targetType ?? 'UNKNOWN';
-    },
-    formattedCreatedAt() {
-      return sprintf(s__('Todos|First sent %{timeago}'), {
-        timeago: this.timeFormatted(this.todo.createdAt),
-      });
-    },
-    formattedSnoozedUntil() {
-      if (!this.todo.snoozedUntil) {
-        return null;
-      }
-
-      const snoozedUntil = new Date(this.todo.snoozedUntil);
-      const difference = getDayDifference(new Date(), snoozedUntil);
-
-      if (difference > ONE_WEEK) {
-        return sprintf(s__('Todos|Snoozed until %{date}'), {
-          date: formatDate(this.todo.snoozedUntil, 'mmm dd, yyyy'),
-        });
-      }
-
-      const time = snoozedUntil.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-
-      if (difference === TODAY) {
-        return sprintf(s__('Todos|Snoozed until %{time}'), { time });
-      }
-
-      if (difference === TOMORROW) {
-        return sprintf(s__('Todos|Snoozed until tomorrow, %{time}'), { time });
-      }
-
-      return sprintf(s__('Todos|Snoozed until %{day}, %{time}'), {
-        day: dateFormat(snoozedUntil, 'DDDD'),
-        time,
-      });
+    fadeTodo() {
+      return this.fadeDoneTodo && this.isDone;
     },
   },
 };
@@ -109,49 +48,28 @@ export default {
 
 <template>
   <li
-    class="gl-border-t gl-border-b gl-relative -gl-mt-px gl-block gl-px-5 gl-py-3 hover:gl-z-1 hover:gl-cursor-pointer hover:gl-border-blue-200 hover:gl-bg-blue-50"
-    :data-testid="`todo-item-${todo.id}`"
-    :class="{ 'gl-bg-subtle': isDone }"
+    class="todo gl-border-t gl-border-b gl-relative -gl-mt-px gl-block gl-px-5 gl-py-3 hover:gl-z-1 hover:gl-cursor-pointer hover:gl-border-blue-200 hover:gl-bg-blue-50"
+    :class="{
+      'todo-pending': isPending,
+      'todo-done gl-border-gray-50 gl-bg-gray-10': fadeTodo,
+    }"
   >
     <gl-link
       :href="targetUrl"
-      :data-track-label="trackingLabel"
-      :data-track-action="$options.TRACK_ACTION"
-      class="gl-flex gl-flex-wrap gl-justify-end gl-gap-x-2 !gl-text-default !gl-no-underline !gl-outline-none sm:gl-flex-nowrap sm:gl-items-center"
+      class="gl-flex gl-flex-wrap gl-gap-x-2 !gl-text-gray-900 !gl-no-underline !gl-outline-none sm:gl-flex-nowrap sm:gl-items-center"
     >
       <div
         class="gl-w-64 gl-flex-grow-2 gl-self-center gl-overflow-hidden gl-overflow-x-auto sm:gl-w-auto"
+        :class="{ 'gl-opacity-5': fadeTodo }"
       >
-        <component
-          :is="titleComponent"
-          :todo="todo"
-          class="gl-flex gl-items-center gl-gap-2 gl-overflow-hidden gl-whitespace-nowrap gl-px-2 gl-pb-3 gl-pt-2 gl-text-sm gl-text-subtle sm:gl-mr-0 sm:gl-pr-4 md:gl-mb-1"
-        />
-        <todo-item-body
-          :todo="todo"
-          :current-user-id="currentUserId"
-          :is-hidden-by-saml="isHiddenBySaml"
-        />
+        <todo-item-title :todo="todo" />
+        <todo-item-body :todo="todo" :current-user-id="currentUserId" />
       </div>
-      <div class="sm:gl-order-3">
-        <todo-item-actions
-          :todo="todo"
-          :is-snoozed="isSnoozed"
-          @change="(id, markedAsDone) => $emit('change', id, markedAsDone)"
-        />
-      </div>
-
-      <span v-if="isSnoozed" class="gl-px-2 gl-text-sm gl-text-subtle">
-        {{ formattedSnoozedUntil }}
-      </span>
-      <span v-else-if="hasReachedSnoozeTimestamp" class="gl-px-2 gl-text-sm gl-text-subtle">
-        <gl-icon name="clock" class="gl-mr-2" />
-        {{ formattedCreatedAt }}
-      </span>
+      <todo-item-actions :todo="todo" class="sm:gl-order-3" />
       <todo-item-timestamp
-        v-else
         :todo="todo"
         class="gl-w-full gl-whitespace-nowrap gl-px-2 sm:gl-w-auto"
+        :class="{ 'gl-opacity-5': fadeTodo }"
       />
     </gl-link>
   </li>

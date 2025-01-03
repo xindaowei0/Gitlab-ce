@@ -183,7 +183,6 @@ colocate
 colocated
 colocating
 commit's
-Command Palette
 CommonMark
 compilable
 composable
@@ -221,16 +220,14 @@ CTAs
 CTEs
 CUnit
 customappsso
-CVE
 CVEs
-CVSS
 CWEs
 cybersecurity
 CycloneDX
 Dangerfile
 DAST
-Database Lab
 Database Lab Engine
+Database Lab
 Databricks
 Datadog
 datasource
@@ -329,11 +326,9 @@ enqueued
 enqueues
 enricher
 enrichers
-Entra
 enum
 enums
 Enviroments
-EPSS
 ESLint
 ESXi
 ETag
@@ -411,7 +406,6 @@ globals
 globbing
 globstar
 globstars
-GLQL's
 Gmail
 Godep
 Golang
@@ -461,9 +455,9 @@ hyperparameter
 hyperparameters
 iCalendar
 iCloud
-IDE's
 idempotence
 IDEs
+IDE's
 idmapper
 Iglu
 IIFEs
@@ -511,10 +505,8 @@ kanban
 kanbans
 kaniko
 Karma
-Kata
 KCachegrind
 Kerberos
-KEV
 Keycloak
 keyless
 keyset
@@ -535,8 +527,8 @@ kubectl
 Kubernetes
 Kubesec
 Kucoin
-Kustomization
 Kustomize
+Kustomization
 kwargs
 Laravel
 LaunchDarkly
@@ -544,12 +536,12 @@ ldapsearch
 Lefthook
 Leiningen
 Lemmy
+LLM
+LLMs
 libFuzzer
 Libgcrypt
 Libravatar
 liveness
-LLM
-LLMs
 lockfile
 lockfiles
 Lodash
@@ -703,8 +695,8 @@ pgvector
 Phabricator
 phaser
 phasers
-Phorge
 phpenv
+Phorge
 PHPUnit
 PIDs
 Pinia
@@ -766,7 +758,6 @@ pseudonymizer
 Pulumi
 Puma
 Pumble
-Pylint
 PyPI
 pytest
 Python
@@ -1017,7 +1008,6 @@ swimlane
 swimlanes
 syncable
 Sysbench
-Sysbox
 syscall
 syscalls
 syslog

@@ -10,7 +10,7 @@ module QA
 
       let!(:runner) do
         create(:project_runner,
-          name: "qa-runner-#{SecureRandom.hex(6)}",
+          name: "qa-runner-#{Time.now.to_i}",
           tags: ["runner-for-#{project.name}"],
           executor: :docker,
           project: project)
@@ -38,7 +38,7 @@ module QA
       end
 
       it(
-        'publishes a composer package and deletes it',
+        'publishes a composer package and deletes it', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348016'
       ) do
         project.visit_job('publish')

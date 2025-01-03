@@ -1,15 +1,14 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Clickup < Integration
-    include Base::IssueTracker
+  class Clickup < BaseIssueTracker
     include HasIssueTrackerFields
     include HasAvatar
 
     validates :project_url, :issues_url, presence: true, public_url: true, if: :activated?
 
     def reference_pattern(*)
-      @reference_pattern ||= /(?:(?:#|CU-)(?<issue>[a-z0-9]+)|(?<issue>[A-Z0-9_]{2,10}-\d+))\b/
+      @reference_pattern ||= /((#|CU-)(?<issue>[a-z0-9]+)|(?<issue>[A-Z0-9_]{2,10}-\d+))\b/
     end
 
     def self.title
@@ -22,7 +21,7 @@ module Integrations
 
     def self.help
       build_help_page_url(
-        'user/project/integrations/clickup.md',
+        'user/project/integrations/clickup',
         s_("IssueTracker|Use ClickUp as this project's issue tracker.")
       )
     end

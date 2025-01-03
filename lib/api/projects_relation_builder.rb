@@ -17,6 +17,7 @@ module API
         Preloaders::UserMaxAccessLevelInProjectsPreloader.new(projects_relation, options[:current_user]).execute if options[:current_user]
 
         preload_member_roles(projects_relation, options[:current_user]) if options[:current_user]
+        Preloaders::SingleHierarchyProjectGroupPlansPreloader.new(projects_relation).execute if options[:single_hierarchy]
         preload_groups(projects_relation) if options[:with] == Entities::Project
 
         projects_relation
@@ -30,7 +31,8 @@ module API
 
       # This is overridden by the specific Entity class to
       # batch load certain counts
-      def execute_batch_counting(projects_relation); end
+      def execute_batch_counting(projects_relation)
+      end
 
       def preload_repository_cache(projects_relation)
         repositories = repositories_for_preload(projects_relation)

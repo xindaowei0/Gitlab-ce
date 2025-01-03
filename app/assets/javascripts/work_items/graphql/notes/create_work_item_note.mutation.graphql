@@ -13,10 +13,6 @@ mutation createWorkItemNote($input: CreateNoteInput!) {
         }
       }
     }
-    quickActionsStatus {
-      errorMessages
-      messages
-    }
     errors
   }
 }

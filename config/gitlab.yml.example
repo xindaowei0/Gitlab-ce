@@ -592,6 +592,10 @@ production: &base
     schedule_migrate_external_diffs_worker:
       cron: "15 * * * *"
 
+    # Update CI Platform Metrics daily
+    ci_platform_metrics_update_cron_worker:
+      cron: "47 9 * * *"
+
     # Periodically update ci_runner_versions table with up-to-date versions and status.
     ci_runner_versions_reconciliation_worker:
       cron: "@daily"
@@ -924,12 +928,6 @@ production: &base
         #   Ex. GLAdmins
         #
         admin_group: ''
-
-        # LDAP group of users who should have Duo Add-on seats assigned in GitLab
-        #
-        #   Ex. ['DuoGroup1', 'DuoGroup2']
-        #
-        duo_add_on_groups: []
 
         # LDAP group of users who should be marked as external users in GitLab
         #
@@ -1287,9 +1285,7 @@ production: &base
     # private_key_file: /home/git/gitlab/config/topology-service-key.pem
 
   cell:
-    # id: 1
     # name: cell-1
-    # skip_sequence_alteration: false
 
   gitlab_kas:
     # enabled: true
@@ -1436,6 +1432,10 @@ production: &base
       # Ban an IP for one hour (3600s) after too many auth attempts
       # bantime: 3600
 
+  ## OpenBao settings
+  openbao:
+    proxy_address: http://127.0.0.1:8100
+
 development:
   <<: *base
 
@@ -1456,6 +1456,8 @@ development:
 
 test:
   <<: *base
+  openbao:
+    proxy_address: http://www.example.com
   object_store:
     enabled: false
   gravatar:
@@ -1673,9 +1675,6 @@ test:
   prometheus:
     enabled: true
     server_address: 'localhost:9090'
-
-  registry:
-    enabled: false
 
 staging:
   <<: *base

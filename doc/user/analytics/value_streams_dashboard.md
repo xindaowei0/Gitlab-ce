@@ -10,8 +10,8 @@ DETAILS:
 **Tier:** Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - Introduced in GitLab 15.8 as a closed [beta](../../policy/development_stages_support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Disabled by default.
-> - Released in GitLab 15.11 as an open [beta](../../policy/development_stages_support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Enabled by default.
+> - Introduced in GitLab 15.8 as a closed [beta](../../policy/experiment-beta-support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Disabled by default.
+> - Released in GitLab 15.11 as an open [beta](../../policy/experiment-beta-support.md#beta) feature [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboards_page`. Enabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/392734) in GitLab 16.0. Feature flag `group_analytics_dashboards_page` removed.
 
 To help us improve the Value Streams Dashboard, share feedback about your experience in this [survey](https://gitlab.fra1.qualtrics.com/jfe/form/SV_50guMGNU2HhLeT4).
@@ -32,7 +32,7 @@ With the Value Streams Dashboard, you can:
 - Identify downward trends early on.
 - Understand security exposure.
 - Drill down into individual projects or metrics to take actions for improvement.
-- Understand the impact of adding AI to the software development lifecycle (SDLC) and demonstrate the return on investment (ROI) of investments in GitLab Duo.
+- Understand the impact of adding AI to the software development life cycle (SDLC) and demonstrate the return on investment (ROI) of investments in GitLab Duo.
 
 For a click-through demo, see [the Value Stream Management product tour](https://gitlab.navattic.com/vsm).
 
@@ -42,7 +42,11 @@ If you upgrade to the Ultimate tier, you get access to historical data, and can 
 
 ## Value Streams Dashboard panels
 
-The Value Streams Dashboard panels have a default configuration, but you can also [customize the dashboard panels](#customize-the-dashboard-panels).
+The Value Streams Dashboard panels have a default configuration, but you can also [customize the dashboard panels](#customize-the-dashboard-panels). The Value Streams Dashboard includes four panels:
+
+- Overview
+- DevSecOps metrics comparison
+- DORA Performers score
 
 ### Overview panel
 
@@ -68,19 +72,15 @@ For more information, see [epic 10417](https://gitlab.com/groups/gitlab-org/-/ep
 NOTE:
 To view metrics on the Overview panel, the [background aggregation](#enable-or-disable-overview-background-aggregation) must be enabled.
 
-### DevSecOps metrics comparison panels
+### DevSecOps metrics comparison panel
 
 > - Contributor count metric at the group level [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433353) to GitLab.com in GitLab 16.9.
 
-The DevSecOps metrics comparison panels display metrics for a group or project
+The DevSecOps metrics comparison displays DORA4, vulnerability, and flow metrics for a group or project
 in the month-to-date, last month, the month before, and the past 180 days.
-These visualizations help you understand whether the key DevSecOps metrics improve month over month. The Value Stream Dashboard displays three DevSecOps metric comparison panels:
+This visualization helps you understand whether the key DevSecOps metrics improve month over month.
 
-- Lifecycle metrics
-- DORA metrics
-- Security metrics
-
-In each comparison panel, you can:
+In the comparison panel, you can:
 
 - Compare the performance between groups, projects, and teams at a glance.
 - Identify the teams and projects that are the largest value contributors, overperforming, or underperforming.
@@ -94,15 +94,15 @@ The sparkline for the past six months represents value trends over this time per
 The sparkline color ranges from blue to green, where green indicates a positive trend, and blue indicates a negative trend.
 Sparklines help you identify patterns in metric trends (such as seasonal changes) over time.
 
-#### Filter a DevSecOps metrics comparison panel by labels
+#### Filter the DevSecOps metrics comparison panel by labels
 
 Label filters are appended as query parameters to the URL of the drill-down report of each eligible metric and automatically applied.
-If a comparison panel from the configuration file is enabled with `filters.labels`, the drill-down links inherit the labels from the panel filter.
+If the comparison panel from the configuration file is enabled with `filters.labels`, the drill-down links inherit the labels from the panel filter.
 
 ```yaml
 panels:
-  - title: 'Group dora metrics'
-    visualization: vsd_dora_metrics_table
+  - title: 'Group dora and issue metrics'
+    visualization: dora_chart
     queryOverrides:
       namespace: my-dora-group
       filters:
@@ -111,9 +111,6 @@ panels:
           - in_review
 ```
 
-NOTE:
-Only labels that exactly match the specified filters are applied.
-
 ### DORA Performers score panel
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/386843) in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `dora_performers_score_panel`. Disabled by default.
@@ -121,8 +118,6 @@ Only labels that exactly match the specified filters are applied.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/440694) in GitLab 16.11. Feature flag `dora_performers_score_panel` removed.
 
 The [DORA](dora_metrics.md) Performers score panel is a group-level bar chart that visualizes the status of the organization's DevOps performance levels across different projects for the last full calendar month.
-
-![A bar chart with DORA metrics for a group](img/vsd_dora_performers_score_v17_7.png)
 
 The chart is a breakdown of your project's DORA scores, [categorized](https://cloud.google.com/blog/products/devops-sre/dora-2022-accelerate-state-of-devops-report-now-out) as high, medium, or low.
 The chart aggregates all the child projects in the group.
@@ -139,8 +134,6 @@ For example, if a project has a high score for deployment frequency (velocity), 
 | Lead time for changes | The number of days to go from code committed to code successfully running in production| ≤7 | 8-29 | ≥30 |
 | Time to restore service | The number of days to restore service when a service incident or a defect that impacts users occurs | ≤1 | 2-6 | ≥7 |
 | Change failure rate  | The percentage of changes to production resulted in degraded service | ≤15% | 16%-44% | ≥45% |
-
-To learn more, see the blog post [Inside DORA Performers score in GitLab Value Streams Dashboard](https://about.gitlab.com/blog/2024/01/18/inside-dora-performers-score-in-gitlab-value-streams-dashboard/).
 
 #### Filter the DORA Performers score by project topics
 
@@ -161,20 +154,6 @@ panels:
 
 If multiple topics are provided, all topics must match for the project to be included in the results.
 
-### Projects by DORA metric
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/408516) in GitLab 17.7.
-
-The **Projects by [DORA](dora_metrics.md) metric** panel is a group-level table that lists the status of the organization's DevOps performance levels across projects.
-
-The table lists all projects with their DORA metrics, aggregating data from child projects in groups and subgroups.
-The metrics are aggregated for the last full calendar month.
-
-You can sort the projects by metric values, helping you identify high, medium, and low-performing projects.
-For further investigation, you can select a project name to drill down into that project's page.
-
-![A table with DORA metrics for different projects](img/vsd_projects_dora_metrics_v17_7.png)
-
 ## Enable or disable overview background aggregation
 
 DETAILS:
@@ -187,8 +166,7 @@ DETAILS:
 
 To enable or disable the overview count aggregation for the Value Streams Dashboard:
 
-1. On the left sidebar, select **Search or go to** and find your group.
-   This group must be at the top level.
+1. On the left sidebar, select **Search or go to** and find your top-level group.
 1. Select **Settings > Analytics**.
 1. In **Value Streams Dashboard**, select or clear the **Enable overview background aggregation for Value Streams Dashboard** checkbox.
 
@@ -219,7 +197,6 @@ To view the Value Streams Dashboard:
 ### View the Value Streams Dashboard for a project
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137483) in GitLab 16.7 [with a flag](../../administration/feature_flags.md) named `project_analytics_dashboard_dynamic_vsd`. Disabled by default.
-> - Feature flag `project_analytics_dashboard_dynamic_vsd` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/441207) in GitLab 17.5.
 
 Prerequisites:
 

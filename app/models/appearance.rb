@@ -69,7 +69,9 @@ class Appearance < ApplicationRecord
   end
 
   def single_appearance_row
-    errors.add(:base, _('Only 1 appearances row can exist')) if self.class.any?
+    if self.class.any?
+      errors.add(:base, _('Only 1 appearances row can exist'))
+    end
   end
 
   def pwa_icon_path_scaled(width)
@@ -100,10 +102,6 @@ class Appearance < ApplicationRecord
 
   def show_footer?
     footer_message.present?
-  end
-
-  def uploads_sharding_key
-    {}
   end
 
   private

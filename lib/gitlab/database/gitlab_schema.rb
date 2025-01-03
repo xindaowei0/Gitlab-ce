@@ -39,6 +39,7 @@ module Gitlab
         'pg_' => :gitlab_internal
       }.freeze
 
+      # rubocop:disable Metrics/CyclomaticComplexity
       def self.table_schema(name)
         schema_name, table_name = name.split('.', 2) # Strip schema name like: `public.`
 
@@ -75,19 +76,20 @@ module Gitlab
 
         nil
       end
+      # rubocop:enable Metrics/CyclomaticComplexity
 
       def self.table_schema!(name)
-        # rubocop:disable Gitlab/DocumentationLinks/HardcodedUrl
+        # rubocop:disable Gitlab/DocUrl
         self.table_schema(name) || raise(
           UnknownSchemaError,
           "Could not find gitlab schema for table #{name}: Any new or deleted tables must be added to the database dictionary " \
           "See https://docs.gitlab.com/ee/development/database/database_dictionary.html"
         )
-        # rubocop:enable Gitlab/DocumentationLinks/HardcodedUrl
+        # rubocop:enable Gitlab/DocUrl
       end
 
-      def self.require_sharding_key?(schema)
-        Gitlab::Database.all_gitlab_schemas[schema.to_s].require_sharding_key
+      def self.cell_local?(schema)
+        Gitlab::Database.all_gitlab_schemas[schema.to_s].cell_local
       end
 
       def self.cross_joins_allowed?(table_schemas, all_tables)

@@ -16,6 +16,10 @@ DETAILS:
 
 Import your projects from Gitea to GitLab.
 
+WARNING:
+Importing from Gitea to GitLab.com is [currently unavailable](https://status.gitlab.com). We don't have an
+estimated time for resolution. For more information, please [contact support](https://about.gitlab.com/support/).
+
 The Gitea importer can import:
 
 - Repository description
@@ -88,20 +92,3 @@ You also can:
 - Filter projects by name. If a filter is applied, **Import all projects**
   imports only selected projects.
 - Choose a different name for the project and a different namespace if you have the privileges to do so.
-
-## User contribution mapping
-
-> - [Changed on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/14667) to [User contribution and membership mapping](../import/index.md#user-contribution-and-membership-mapping) in 17.8.
-
-The Gitea importer uses [an improved method](../import/index.md#user-contribution-and-membership-mapping)
-of mapping user contributions for:
-
-- GitLab.com
-- GitLab self-managed 17.6 or later when the `importer_user_mapping` and `gitea_user_mapping` feature flags are enabled.
-
-### Old method of user contribution mapping
-
-You can use the old user contribution mapping method for imports to GitLab self-managed and GitLab Dedicated instances. For imports to GitLab.com, you must
-use [the improved method](../import/index.md#user-contribution-and-membership-mapping) instead.
-
-Using the old method, user contributions are assigned to the project creator (usually the user who started the import process) by default.

@@ -1,6 +1,6 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Observability
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
-For more information, see the history of the [**Distributed tracing** feature](../../development/tracing.md).
+For more information, see the history of the [**Distributed tracing** feature](../../operations/tracing.md).
 <!-- Update this note when observability_features flag is removed -->
 
 In this tutorial, you'll learn how to configure, instrument, and monitor a NodeJS application using GitLab Observability features.
@@ -97,11 +97,11 @@ To view exported traces:
 1. In the `nodejs-O11y-tutorial` project, on the left sidebar, select **Monitor > Traces**.
    If everything is working correctly, you should see a trace for each request.
 
-   ![Metrics UI](img/nodejs_metrics_ui_v17_3.png)
+   ![Metrics UI](img/nodejs_metrics_ui.png)
 
 1. Optional. Select a trace to view its span.
 
-   ![Traces UI](img/nodejs_single_trace_v17_3.png)
+   ![Traces UI](img/nodejs_single_trace.png)
 
 Congratulations! You successfully created an application, configured it to use GitLab Observability features, and examined the traces the application created. You can continue to experiment with this application, or try configuring a more complex application to export traces.
 
