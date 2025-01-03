@@ -1,6 +1,8 @@
 <script>
 import { GlAlert } from '@gitlab/ui';
 import Autosize from 'autosize';
+import { debounce } from 'lodash';
+import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { __ } from '~/locale';
 import axios from '~/lib/utils/axios_utils';
 import { updateDraft, clearDraft, getDraft } from '~/lib/utils/autosave';
@@ -171,6 +173,9 @@ export default {
   watch: {
     value: 'updateValue',
   },
+  created() {
+    this.saveDraftDebounced = debounce(() => this.saveDraft(), DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
+  },
   mounted() {
     this.autofocusTextarea();
 
@@ -242,8 +247,7 @@ export default {
       this.markdown = target.value;
       this.$emit('input', target.value);
 
-      this.saveDraft();
-      this.autosizeTextarea();
+      this.saveDraftDebounced();
     },
     renderMarkdown(markdown) {
       const url = setUrlParams(
