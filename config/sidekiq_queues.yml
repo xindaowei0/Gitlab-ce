@@ -579,8 +579,6 @@
   - 1
 - - namespaces_process_sync_events
   - 1
-- - namespaces_remove_dormant_members
-  - 1
 - - namespaces_storage_usage_export
   - 1
 - - namespaces_sync_namespace_name
@@ -672,8 +670,6 @@
 - - projects_import_export_after_import_merge_requests
   - 1
 - - projects_import_export_create_relation_exports
-  - 1
-- - projects_import_export_import_completion_notification
   - 1
 - - projects_import_export_parallel_project_export
   - 1
