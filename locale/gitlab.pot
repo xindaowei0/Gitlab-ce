@@ -15298,6 +15298,9 @@ msgstr ""
 msgid "ContainerRegistry|Add rule"
 msgstr ""
 
+msgid "ContainerRegistry|Are you sure you want to delete the protected container tags rule %{tagNamePattern}?"
+msgstr ""
+
 msgid "ContainerRegistry|Build an image"
 msgstr ""
 
@@ -15406,6 +15409,12 @@ msgstr ""
 msgid "ContainerRegistry|Delete image repository?"
 msgstr ""
 
+msgid "ContainerRegistry|Delete protection rule"
+msgstr ""
+
+msgid "ContainerRegistry|Delete rule"
+msgstr ""
+
 msgid "ContainerRegistry|Delete selected tags"
 msgstr ""
 
@@ -15496,6 +15505,12 @@ msgstr ""
 msgid "ContainerRegistry|Minimum access level to push"
 msgstr ""
 
+msgid "ContainerRegistry|Minimum role allowed to delete"
+msgstr ""
+
+msgid "ContainerRegistry|Minimum role allowed to push"
+msgstr ""
+
 msgid "ContainerRegistry|Missing or insufficient permission, delete button disabled"
 msgstr ""
 
@@ -15514,6 +15529,12 @@ msgstr ""
 msgid "ContainerRegistry|Note: Any policy update will result in a change to the scheduled run date and time"
 msgstr ""
 
+msgid "ContainerRegistry|Only users with atleast this role can delete tags with a name that matches the protection rule."
+msgstr ""
+
+msgid "ContainerRegistry|Only users with atleast this role can push tags with a name that matches the protection rule."
+msgstr ""
+
 msgid "ContainerRegistry|Partial cleanup complete"
 msgstr ""
 
@@ -15521,6 +15542,9 @@ msgid "ContainerRegistry|Path pattern with %{linkStart}wildcards%{linkEnd} such 
 msgstr ""
 
 msgid "ContainerRegistry|Please try different search criteria"
+msgstr ""
+
+msgid "ContainerRegistry|Protect container tags matching:"
 msgstr ""
 
 msgid "ContainerRegistry|Protected container image tags"
@@ -15642,6 +15666,9 @@ msgstr ""
 msgid "ContainerRegistry|Tags with names that match this regex pattern are kept. %{linkStart}View regex examples.%{linkEnd}"
 msgstr ""
 
+msgid "ContainerRegistry|Tags with names that match this regex pattern are protected. Must be less than 100 characters. %{linkStart}What regex patterns are supported?%{linkEnd}"
+msgstr ""
+
 msgid "ContainerRegistry|Tags with names that match this regex pattern are removed. %{linkStart}View regex examples.%{linkEnd}"
 msgstr ""
 
@@ -15702,7 +15729,7 @@ msgstr ""
 msgid "ContainerRegistry|We are having trouble connecting to the Container Registry. Please try refreshing the page. If this error persists, please review %{docLinkStart}the troubleshooting documentation%{docLinkEnd}."
 msgstr ""
 
-msgid "ContainerRegistry|When a container image tag is protected, only certain user roles can create, update, and delete the protected tag, which helps to prevent unauthorized changes. You can add upto 5 protection rules per project."
+msgid "ContainerRegistry|When a container image tag is protected, only certain user roles can create, update, and delete the protected tag, which helps to prevent unauthorized changes. You can add up to 5 protection rules per project."
 msgstr ""
 
 msgid "ContainerRegistry|When a container repository is protected, only certain user roles can push the protected container image, which helps to avoid tampering with the container image."
@@ -59924,6 +59951,9 @@ msgstr ""
 msgid "Unauthorized to create a package protection rule"
 msgstr ""
 
+msgid "Unauthorized to create a protection rule for container image tags"
+msgstr ""
+
 msgid "Unauthorized to create an environment"
 msgstr ""
 
@@ -59933,10 +59963,16 @@ msgstr ""
 msgid "Unauthorized to delete a package protection rule"
 msgstr ""
 
+msgid "Unauthorized to delete a protection rule for container image tags"
+msgstr ""
+
 msgid "Unauthorized to update a container registry protection rule"
 msgstr ""
 
 msgid "Unauthorized to update a package protection rule"
+msgstr ""
+
+msgid "Unauthorized to update a protection rule for container image tags"
 msgstr ""
 
 msgid "Unauthorized to update the environment"

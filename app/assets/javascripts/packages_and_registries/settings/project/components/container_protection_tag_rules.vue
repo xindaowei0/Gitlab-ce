@@ -1,7 +1,20 @@
 <script>
-import { GlAlert, GlBadge, GlLoadingIcon, GlSprintf, GlTableLite } from '@gitlab/ui';
+import {
+  GlAlert,
+  GlBadge,
+  GlButton,
+  GlDrawer,
+  GlLoadingIcon,
+  GlModal,
+  GlModalDirective,
+  GlSprintf,
+  GlTable,
+  GlTooltipDirective,
+} from '@gitlab/ui';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import ContainerProtectionTagRuleForm from '~/packages_and_registries/settings/project/components/container_protection_tag_rule_form.vue';
 import getContainerProtectionTagRulesQuery from '~/packages_and_registries/settings/project/graphql/queries/get_container_protection_tag_rules.query.graphql';
+import deleteContainerProtectionTagRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_container_protection_tag_rule.mutation.graphql';
 import { __, s__ } from '~/locale';
 
 const MAX_LIMIT = 5;
@@ -16,12 +29,20 @@ export const MinimumAccessLevelOptions = {
 
 export default {
   components: {
+    ContainerProtectionTagRuleForm,
     CrudComponent,
     GlAlert,
     GlBadge,
+    GlButton,
+    GlDrawer,
     GlLoadingIcon,
+    GlModal,
     GlSprintf,
-    GlTableLite,
+    GlTable,
+  },
+  directives: {
+    GlModal: GlModalDirective,
+    GlTooltip: GlTooltipDirective,
   },
   inject: ['projectPath'],
   apollo: {
@@ -47,19 +68,28 @@ export default {
   data() {
     return {
       alertErrorMessage: '',
+      protectionRuleMutationInProgress: false,
+      protectionRuleMutationItem: null,
       protectionRulesQueryPayload: { nodes: [], pageInfo: {} },
       protectionRulesQueryPaginationParams: { first: MAX_LIMIT },
+      showDrawer: false,
     };
   },
   computed: {
     containsTableItems() {
       return this.protectionRulesQueryResult.length > 0;
     },
-    isLoading() {
+    isLoadingProtectionRules() {
       return this.$apollo.queries.protectionRulesQueryPayload.loading;
     },
     protectionRulesQueryResult() {
       return this.protectionRulesQueryPayload.nodes;
+    },
+    showTopLevelLoadingIcon() {
+      return this.isLoadingProtectionRules && !this.containsTableItems;
+    },
+    showTableLoading() {
+      return this.protectionRuleMutationInProgress || this.isLoadingProtectionRules;
     },
     tableItems() {
       return this.protectionRulesQueryResult.map((protectionRule) => {
@@ -78,6 +108,52 @@ export default {
     clearAlertMessage() {
       this.alertErrorMessage = '';
     },
+    closeDrawer() {
+      this.showDrawer = false;
+    },
+    deleteProtectionRule(protectionRule) {
+      this.clearAlertMessage();
+
+      this.protectionRuleMutationInProgress = true;
+
+      return this.$apollo
+        .mutate({
+          mutation: deleteContainerProtectionTagRuleMutation,
+          variables: { input: { id: protectionRule.id } },
+        })
+        .then(({ data }) => {
+          const [errorMessage] = data?.deleteContainerProtectionTagRule?.errors ?? [];
+          if (errorMessage) {
+            this.alertErrorMessage = errorMessage;
+            return;
+          }
+          this.refetchProtectionRules();
+          this.$toast.show(s__('ContainerRegistry|Container protection rule deleted.'));
+        })
+        .catch((error) => {
+          this.alertErrorMessage = error.message;
+        })
+        .finally(() => {
+          this.resetProtectionRuleMutation();
+        });
+    },
+    handleSubmit() {
+      this.refetchProtectionRules();
+      this.closeDrawer();
+    },
+    openDrawer() {
+      this.showDrawer = true;
+    },
+    refetchProtectionRules() {
+      this.$apollo.queries.protectionRulesQueryPayload.refetch();
+    },
+    resetProtectionRuleMutation() {
+      this.protectionRuleMutationItem = null;
+      this.protectionRuleMutationInProgress = false;
+    },
+    showProtectionRuleDeletionConfirmModal(protectionRule) {
+      this.protectionRuleMutationItem = protectionRule;
+    },
   },
   fields: [
     {
@@ -95,16 +171,45 @@ export default {
       label: I18N_MINIMUM_ACCESS_LEVEL_TO_DELETE,
       tdClass: '!gl-align-middle',
     },
+    {
+      key: 'rowActions',
+      label: __('Actions'),
+      thAlignRight: true,
+      tdClass: '!gl-align-middle gl-text-right',
+    },
   ],
   i18n: {
+    deleteIconButton: __('Delete'),
     title: s__('ContainerRegistry|Protected container image tags'),
+    protectionRuleDeletionConfirmModal: {
+      title: s__('ContainerRegistry|Delete protection rule'),
+      description: s__(
+        'ContainerRegistry|Are you sure you want to delete the protected container tags rule %{tagNamePattern}?',
+      ),
+    },
   },
   MAX_LIMIT,
+  modal: { id: 'delete-protection-tag-rule-confirmation-modal' },
+  modalActionPrimary: {
+    text: s__('ContainerRegistry|Delete rule'),
+    attributes: {
+      variant: 'danger',
+    },
+  },
+  modalActionCancel: {
+    text: __('Cancel'),
+  },
 };
 </script>
 
 <template>
-  <crud-component :title="$options.i18n.title">
+  <crud-component
+    :collapsed="false"
+    :title="$options.i18n.title"
+    :toggle-text="s__('ContainerRegistry|Add protection rule')"
+    data-testid="project-container-protection-tag-rules-settings"
+    @showForm="openDrawer"
+  >
     <template v-if="containsTableItems" #count>
       <gl-badge>
         <gl-sprintf :message="s__('ContainerRegistry|%{count} of %{max}')">
@@ -117,6 +222,7 @@ export default {
         </gl-sprintf>
       </gl-badge>
     </template>
+
     <template #default>
       <p
         class="gl-pb-0 gl-text-subtle"
@@ -125,7 +231,7 @@ export default {
       >
         {{
           s__(
-            'ContainerRegistry|When a container image tag is protected, only certain user roles can create, update, and delete the protected tag, which helps to prevent unauthorized changes. You can add upto 5 protection rules per project.',
+            'ContainerRegistry|When a container image tag is protected, only certain user roles can create, update, and delete the protected tag, which helps to prevent unauthorized changes. You can add up to 5 protection rules per project.',
           )
         }}
       </p>
@@ -139,18 +245,69 @@ export default {
         {{ alertErrorMessage }}
       </gl-alert>
 
-      <gl-loading-icon v-if="isLoading" size="sm" class="gl-my-5" />
-      <gl-table-lite
+      <gl-loading-icon
+        v-if="showTopLevelLoadingIcon"
+        size="sm"
+        class="gl-my-5"
+        data-testid="loading-icon"
+      />
+      <gl-table
         v-else-if="containsTableItems"
         class="gl-border-t-1 gl-border-t-gray-100 gl-border-t-solid"
         :aria-label="$options.i18n.title"
+        :busy="showTableLoading"
         :fields="$options.fields"
         :items="tableItems"
         stacked="md"
-      />
+      >
+        <template #table-busy>
+          <gl-loading-icon size="sm" class="gl-my-5" data-testid="table-loading-icon" />
+        </template>
+
+        <template #cell(rowActions)="{ item }">
+          <gl-button
+            v-gl-tooltip
+            v-gl-modal="$options.modal.id"
+            category="tertiary"
+            icon="remove"
+            :title="$options.i18n.deleteIconButton"
+            :aria-label="$options.i18n.deleteIconButton"
+            @click="showProtectionRuleDeletionConfirmModal(item)"
+          />
+        </template>
+      </gl-table>
       <p v-else data-testid="empty-text" class="gl-text-subtle">
         {{ s__('ContainerRegistry|No container image tags are protected.') }}
       </p>
+
+      <gl-drawer :z-index="1400" :open="showDrawer" @close="closeDrawer">
+        <template #title>
+          <h2 class="gl-my-0 gl-text-size-h2 gl-leading-24">
+            {{ s__('ContainerRegistry|Add protection rule') }}
+          </h2>
+        </template>
+        <template #default>
+          <container-protection-tag-rule-form @cancel="closeDrawer" @submit="handleSubmit" />
+        </template>
+      </gl-drawer>
+
+      <gl-modal
+        v-if="protectionRuleMutationItem"
+        :modal-id="$options.modal.id"
+        size="sm"
+        :title="$options.i18n.protectionRuleDeletionConfirmModal.title"
+        :action-primary="$options.modalActionPrimary"
+        :action-cancel="$options.modalActionCancel"
+        @primary="deleteProtectionRule(protectionRuleMutationItem)"
+      >
+        <p>
+          <gl-sprintf :message="$options.i18n.protectionRuleDeletionConfirmModal.description">
+            <template #tagNamePattern>
+              <strong>{{ protectionRuleMutationItem.tagNamePattern }}</strong>
+            </template>
+          </gl-sprintf>
+        </p>
+      </gl-modal>
     </template>
   </crud-component>
 </template>

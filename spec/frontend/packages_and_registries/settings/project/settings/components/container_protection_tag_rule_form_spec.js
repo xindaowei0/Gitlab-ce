@@ -1,0 +1,241 @@
+import VueApollo from 'vue-apollo';
+import Vue from 'vue';
+import { GlForm } from '@gitlab/ui';
+import { mountExtended, extendedWrapper } from 'helpers/vue_test_utils_helper';
+import createMockApollo from 'helpers/mock_apollo_helper';
+import waitForPromises from 'helpers/wait_for_promises';
+import ContainerProtectionTagRuleForm from '~/packages_and_registries/settings/project/components/container_protection_tag_rule_form.vue';
+import createContainerProtectionTagRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/create_container_protection_tag_rule.mutation.graphql';
+
+import createContainerProtectionTagRuleMutationPayload from 'test_fixtures/graphql/packages_and_registries/settings/project/graphql/mutations/create_container_protection_tag_rule.mutation.graphql.json';
+import createContainerProtectionTagRuleMutationErrorPayload from 'test_fixtures/graphql/packages_and_registries/settings/project/graphql/mutations/create_container_protection_tag_rule.mutation.graphql.errors.json';
+import createContainerProtectionTagRuleMutationServerErrorPayload from 'test_fixtures/graphql/packages_and_registries/settings/project/graphql/mutations/create_container_protection_tag_rule.mutation.graphql.server_errors.json';
+
+import { createContainerProtectionTagRuleMutationInput } from '../mock_data';
+
+Vue.use(VueApollo);
+
+describe('container Protection Rule Form', () => {
+  let wrapper;
+  let fakeApollo;
+
+  const defaultProvidedValues = {
+    projectPath: 'path',
+  };
+
+  const findForm = () => wrapper.findComponent(GlForm);
+  const findTagNamePatternInput = () =>
+    wrapper.findByRole('textbox', { name: /protect container tags matching/i });
+  const findMinimumAccessLevelForPushSelect = () =>
+    wrapper.findByRole('combobox', { name: /minimum role allowed to push/i });
+  const findMinimumAccessLevelForDeleteSelect = () =>
+    wrapper.findByRole('combobox', { name: /minimum role allowed to delete/i });
+  const findSubmitButton = () => wrapper.findByTestId('add-rule-btn');
+
+  const mountComponent = ({ config, provide = defaultProvidedValues } = {}) => {
+    wrapper = mountExtended(ContainerProtectionTagRuleForm, {
+      provide,
+      ...config,
+    });
+  };
+
+  const mountComponentWithApollo = ({ provide = defaultProvidedValues, mutationResolver } = {}) => {
+    const requestHandlers = [[createContainerProtectionTagRuleMutation, mutationResolver]];
+
+    fakeApollo = createMockApollo(requestHandlers);
+
+    mountComponent({
+      provide,
+      config: {
+        apolloProvider: fakeApollo,
+      },
+    });
+  };
+
+  describe('form fields', () => {
+    describe('form field "minimumAccessLevelForPush"', () => {
+      const minimumAccessLevelForPushOptions = () =>
+        findMinimumAccessLevelForPushSelect()
+          .findAll('option')
+          .wrappers.map((option) => option.element.value);
+
+      it.each(['MAINTAINER', 'OWNER', 'ADMIN'])(
+        'includes the access level "%s" as an option',
+        (accessLevel) => {
+          mountComponent();
+
+          expect(findMinimumAccessLevelForPushSelect().exists()).toBe(true);
+          expect(minimumAccessLevelForPushOptions()).toContain(accessLevel);
+        },
+      );
+    });
+
+    describe('form field "minimumAccessLevelForDelete"', () => {
+      const minimumAccessLevelForDeleteOptions = () =>
+        findMinimumAccessLevelForDeleteSelect()
+          .findAll('option')
+          .wrappers.map((option) => option.element.value);
+
+      it.each(['MAINTAINER', 'OWNER', 'ADMIN'])(
+        'includes the access level "%s" as an option',
+        (accessLevel) => {
+          mountComponent();
+
+          expect(findMinimumAccessLevelForDeleteSelect().exists()).toBe(true);
+          expect(minimumAccessLevelForDeleteOptions()).toContain(accessLevel);
+        },
+      );
+    });
+
+    describe('when graphql mutation is in progress', () => {
+      beforeEach(() => {
+        mountComponentWithApollo();
+
+        findForm().trigger('submit');
+      });
+
+      it('disables all form fields', () => {
+        expect(findSubmitButton().props('disabled')).toBe(true);
+        expect(findTagNamePatternInput().attributes('disabled')).toBe('disabled');
+        expect(findMinimumAccessLevelForPushSelect().attributes('disabled')).toBe('disabled');
+        expect(findMinimumAccessLevelForDeleteSelect().attributes('disabled')).toBe('disabled');
+      });
+
+      it('displays a loading spinner', () => {
+        expect(findSubmitButton().props('loading')).toBe(true);
+      });
+    });
+  });
+
+  describe('form actions', () => {
+    describe('button "Add rule"', () => {
+      it.each`
+        tagNamePattern                                                  | submitButtonDisabled
+        ${''}                                                           | ${true}
+        ${' '}                                                          | ${true}
+        ${createContainerProtectionTagRuleMutationInput.tagNamePattern} | ${false}
+      `(
+        'when tagNamePattern is "$tagNamePattern" then the disabled state of the submit button is $submitButtonDisabled',
+        async ({ tagNamePattern, submitButtonDisabled }) => {
+          mountComponent();
+
+          expect(findSubmitButton().props('disabled')).toBe(true);
+
+          await findTagNamePatternInput().setValue(tagNamePattern);
+
+          expect(findSubmitButton().props('disabled')).toBe(submitButtonDisabled);
+        },
+      );
+    });
+  });
+
+  describe('form events', () => {
+    describe('reset', () => {
+      const mutationResolver = jest
+        .fn()
+        .mockResolvedValue(createContainerProtectionTagRuleMutationPayload);
+
+      beforeEach(() => {
+        mountComponentWithApollo({ mutationResolver });
+
+        findForm().trigger('reset');
+      });
+
+      it('emits custom event "cancel"', () => {
+        expect(mutationResolver).not.toHaveBeenCalled();
+
+        expect(wrapper.emitted('cancel')).toBeDefined();
+        expect(wrapper.emitted('cancel')[0]).toEqual([]);
+      });
+
+      it('does not dispatch apollo mutation request', () => {
+        expect(mutationResolver).not.toHaveBeenCalled();
+      });
+
+      it('does not emit custom event "submit"', () => {
+        expect(wrapper.emitted()).not.toHaveProperty('submit');
+      });
+    });
+
+    describe('submit', () => {
+      const findAlert = () => extendedWrapper(wrapper.findByRole('alert'));
+
+      const submitForm = () => {
+        findForm().trigger('submit');
+        return waitForPromises();
+      };
+
+      it('dispatches correct apollo mutation', async () => {
+        const mutationResolver = jest
+          .fn()
+          .mockResolvedValue(createContainerProtectionTagRuleMutationPayload);
+
+        mountComponentWithApollo({ mutationResolver });
+
+        await findTagNamePatternInput().setValue(
+          createContainerProtectionTagRuleMutationInput.tagNamePattern,
+        );
+
+        await submitForm();
+
+        expect(mutationResolver).toHaveBeenCalledWith({
+          input: { projectPath: 'path', ...createContainerProtectionTagRuleMutationInput },
+        });
+      });
+
+      it('emits event "submit" when apollo mutation successful', async () => {
+        const mutationResolver = jest
+          .fn()
+          .mockResolvedValue(createContainerProtectionTagRuleMutationPayload);
+
+        mountComponentWithApollo({ mutationResolver });
+
+        await submitForm();
+
+        expect(wrapper.emitted('submit')).toBeDefined();
+        const expectedEventSubmitPayload =
+          createContainerProtectionTagRuleMutationPayload.data.createContainerProtectionTagRule
+            .containerProtectionTagRule;
+        expect(wrapper.emitted('submit')[0]).toEqual([expectedEventSubmitPayload]);
+
+        expect(wrapper.emitted()).not.toHaveProperty('cancel');
+      });
+
+      it('shows error alert message when apollo mutation request responds with field errors', async () => {
+        mountComponentWithApollo({
+          mutationResolver: jest
+            .fn()
+            .mockResolvedValue(createContainerProtectionTagRuleMutationErrorPayload),
+        });
+
+        await submitForm();
+
+        expect(findAlert().isVisible()).toBe(true);
+
+        expect(findAlert().findByText('Tag name pattern has already been taken').exists()).toBe(
+          true,
+        );
+      });
+
+      describe.each([
+        [
+          'responds with server errors',
+          jest.fn().mockResolvedValue(createContainerProtectionTagRuleMutationServerErrorPayload),
+        ],
+        ['fails', jest.fn().mockRejectedValue(new Error('GraphQL error'))],
+      ])('when apollo mutation request %s', (_, mutationResolver) => {
+        beforeEach(async () => {
+          mountComponentWithApollo({
+            mutationResolver,
+          });
+
+          await submitForm();
+        });
+
+        it('shows error alert with general message', () => {
+          expect(findAlert().text()).toBe('Something went wrong while saving the protection rule.');
+        });
+      });
+    });
+  });
+});

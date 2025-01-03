@@ -21,7 +21,7 @@ module Types
           null: false,
           experiment: { milestone: '17.8' },
           description:
-            'Container repository tag name pattern protected by the protection rule. ' \
+            'The pattern that matches container image tags to protect. ' \
             'For example, `v1.*`. Wildcard character `*` allowed.'
 
         # rubocop:disable GraphQL/ExtractType -- These are stored as separate fields
