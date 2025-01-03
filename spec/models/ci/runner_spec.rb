@@ -1217,9 +1217,20 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       end
 
       context 'with project2 as first project associated with runner' do
-        let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project2, project1]) }
+        let_it_be_with_refind(:project_runner) { create(:ci_runner, :project, projects: [project2, project1]) }
 
         it { is_expected.to eq project2 }
+      end
+
+      context 'when owner project is deleted' do
+        let_it_be(:owner_project) { create(:project) }
+        let_it_be_with_refind(:project_runner) { create(:ci_runner, :project, projects: [owner_project, other_project]) }
+
+        before do
+          owner_project.destroy!
+        end
+
+        it { is_expected.to eq other_project }
       end
     end
 
@@ -1724,16 +1735,16 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     describe '#owner' do
       subject(:owner) { runner.owner }
 
-      context 'with runner assigned to child_group' do
-        let(:runner) { child_group_runner }
+      let_it_be_with_refind(:runner) { create(:ci_runner, :group, groups: [group]) }
 
-        it { is_expected.to eq child_group }
-      end
+      it { is_expected.to eq group }
 
-      context 'with runner assigned to top_level_group_runner' do
-        let(:runner) { top_level_group_runner }
+      context 'when sharding_key_id points to non-existing group' do
+        before do
+          runner.update_columns(sharding_key_id: non_existing_record_id)
+        end
 
-        it { is_expected.to eq top_level_group }
+        it { is_expected.to be_nil }
       end
     end
   end
@@ -2228,6 +2239,45 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let(:runner_type) { 'invalid runner type' }
 
       it { is_expected.to contain_exactly(instance_runner, group_runner, project_runner) }
+    end
+  end
+
+  describe '.with_sharding_key' do
+    subject(:scope) { described_class.with_runner_type(runner_type).with_sharding_key(sharding_key_id) }
+
+    let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
+    let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project, other_project]) }
+
+    context 'with group_type' do
+      let(:runner_type) { 'group_type' }
+
+      context 'when sharding_key_id exists' do
+        let(:sharding_key_id) { group.id }
+
+        it { is_expected.to contain_exactly(group_runner) }
+      end
+
+      context 'when sharding_key_id does not exist' do
+        let(:sharding_key_id) { non_existing_record_id }
+
+        it { is_expected.to eq [] }
+      end
+    end
+
+    context 'with project_type' do
+      let(:runner_type) { 'project_type' }
+
+      context 'when sharding_key_id exists' do
+        let(:sharding_key_id) { project.id }
+
+        it { is_expected.to contain_exactly(project_runner) }
+      end
+
+      context 'when sharding_key_id does not exist' do
+        let(:sharding_key_id) { non_existing_record_id }
+
+        it { is_expected.to eq [] }
+      end
     end
   end
 end
