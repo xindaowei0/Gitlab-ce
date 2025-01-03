@@ -1,5 +1,6 @@
 enum LocalWidgetType {
   ASSIGNEES
+  CUSTOM_FIELDS
 }
 
 interface LocalWorkItemWidget {
@@ -9,6 +10,42 @@ interface LocalWorkItemWidget {
 type LocalWorkItemAssignees implements LocalWorkItemWidget {
   type: LocalWidgetType!
   nodes: [UserCore]
+}
+
+type CustomFieldSelectOptions {
+  id: String!
+  value: String
+}
+
+type CustomFieldChild {
+  id: String!
+  type: String
+  name: String
+  selectOptions: [CustomFieldSelectOptions]
+}
+
+union IntOrStringOrArray = IntType | StringType | ArrayType
+
+type IntType {
+  value: Int
+}
+
+type StringType {
+  value: String
+}
+
+type ArrayType {
+  value: [CustomFieldSelectOptions]
+}
+
+type CustomField {
+  customField: CustomFieldChild
+  value: IntOrStringOrArray
+}
+
+type LocalWorkItemCustomFields implements LocalWorkItemWidget {
+  type: LocalWidgetType!
+  customFieldValues: [CustomField]
 }
 
 extend type WorkItem {

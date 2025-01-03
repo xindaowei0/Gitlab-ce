@@ -21744,6 +21744,9 @@ msgstr ""
 msgid "Enter a search query to find more branches, or use * to create a wildcard."
 msgstr ""
 
+msgid "Enter a text"
+msgstr ""
+
 msgid "Enter a valid URL"
 msgstr ""
 
@@ -33476,6 +33479,9 @@ msgid "Manage comment templates"
 msgstr ""
 
 msgid "Manage configuration"
+msgstr ""
+
+msgid "Manage custom field"
 msgstr ""
 
 msgid "Manage git repositories with fine-grained access controls that keep your code secure."
@@ -46645,6 +46651,9 @@ msgstr ""
 msgid "Remove user from project"
 msgstr ""
 
+msgid "Remove value"
+msgstr ""
+
 msgid "Remove variable"
 msgstr ""
 
@@ -52028,6 +52037,9 @@ msgid "See vulnerability %{vulnerability_link} for any Solution details."
 msgstr ""
 
 msgid "Select"
+msgstr ""
+
+msgid "Select %{name}"
 msgstr ""
 
 msgid "Select Git revision"
@@ -66254,6 +66266,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "changes"
+msgstr ""
+
+msgid "characters remaining."
 msgstr ""
 
 msgid "check"

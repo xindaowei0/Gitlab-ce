@@ -5,6 +5,20 @@ query namespaceWorkItem($fullPath: ID!, $iid: String!) {
     id
     workItem(iid: $iid) {
       ...WorkItem
+      mockWidgets @client {
+        ... on LocalWorkItemCustomFields {
+          type
+          customFieldValues {
+            customField {
+              id
+              type
+              name
+              selectOptions
+            }
+            value
+          }
+        }
+      }
     }
   }
 }

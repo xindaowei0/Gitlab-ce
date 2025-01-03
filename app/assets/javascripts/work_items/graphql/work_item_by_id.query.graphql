@@ -3,5 +3,19 @@
 query workItemById($id: WorkItemID!) {
   workItem(id: $id) {
     ...WorkItem
+    mockWidgets @client {
+      ... on LocalWorkItemCustomFields {
+        type
+        customFieldValues {
+          customField {
+            id
+            type
+            name
+            selectOptions
+          }
+          value
+        }
+      }
+    }
   }
 }

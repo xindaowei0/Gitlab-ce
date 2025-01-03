@@ -12,6 +12,11 @@ import {
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_HIERARCHY,
   WIDGET_TYPE_DESIGNS,
+  WIDGET_TYPE_CUSTOM_FIELDS,
+  CUSTOM_FIELDS_TYPE_NUMBER,
+  CUSTOM_FIELDS_TYPE_TEXT,
+  CUSTOM_FIELDS_TYPE_SINGLE_SELECT,
+  CUSTOM_FIELDS_TYPE_MULTI_SELECT,
 } from '~/work_items/constants';
 
 import isExpandedHierarchyTreeChildQuery from '~/work_items/graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
@@ -124,6 +129,253 @@ export const config = {
       },
       WorkItem: {
         fields: {
+          // @todo: Mocking CUSTOM_FIELDS widget while not suported by backend
+          mockWidgets: {
+            read() {
+              return [
+                {
+                  __typename: 'LocalWorkItemCustomFields',
+                  type: WIDGET_TYPE_CUSTOM_FIELDS,
+                  customFieldValues: [
+                    {
+                      customField: {
+                        id: '1-number',
+                        type: CUSTOM_FIELDS_TYPE_NUMBER,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'Number custom field label',
+                        selectOptions: null,
+                      },
+                      value: 5,
+                    },
+                    {
+                      customField: {
+                        id: '2-number',
+                        type: CUSTOM_FIELDS_TYPE_NUMBER,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'Null Number custom field label',
+                        selectOptions: null,
+                      },
+                      value: null,
+                    },
+                    {
+                      customField: {
+                        id: '1-text',
+                        type: CUSTOM_FIELDS_TYPE_TEXT,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'Text custom field label',
+                        selectOptions: null,
+                      },
+                      // eslint-disable-next-line @gitlab/require-i18n-strings
+                      value: 'some text',
+                    },
+                    {
+                      customField: {
+                        id: '11-text',
+                        type: CUSTOM_FIELDS_TYPE_TEXT,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'Long Text custom field label',
+                        selectOptions: null,
+                      },
+                      value:
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        'some long long lo ng long long long long long long texttt  ng long long long long long long texttt  ng long long long long long long texttt ng long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long',
+                    },
+                    {
+                      customField: {
+                        id: '2-text',
+                        type: CUSTOM_FIELDS_TYPE_TEXT,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'Link Text custom field label',
+                        selectOptions: null,
+                      },
+                      value: 'https://gitlab.com/gitlab-org/gitlab/-/work_items/41',
+                    },
+                    {
+                      customField: {
+                        id: '3-text',
+                        type: CUSTOM_FIELDS_TYPE_TEXT,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'Null Text custom field label',
+                        selectOptions: null,
+                      },
+                      value: null,
+                    },
+                    {
+                      customField: {
+                        id: '4-text',
+                        type: CUSTOM_FIELDS_TYPE_TEXT,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'Empty string Text custom field label',
+                        selectOptions: null,
+                      },
+                      value: '',
+                    },
+                    {
+                      customField: {
+                        id: '1-select',
+                        type: CUSTOM_FIELDS_TYPE_SINGLE_SELECT,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'Single select custom field label',
+                        selectOptions: [
+                          {
+                            id: 'select-1',
+                            value:
+                              // eslint-disable-next-line @gitlab/require-i18n-strings
+                              'Option 1 is long long lo ng long long long long long long',
+                          },
+                          {
+                            id: 'select-2',
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            value: 'Option 2',
+                          },
+                          {
+                            id: 'select-3',
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            value: 'Option 3',
+                          },
+                        ],
+                      },
+                      value: [
+                        {
+                          id: 'select-1',
+                          value:
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            'Option 1 is long long lo ng long long long long long long',
+                        },
+                      ],
+                    },
+                    {
+                      customField: {
+                        id: '2-select',
+                        type: CUSTOM_FIELDS_TYPE_SINGLE_SELECT,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'Null Single select custom field label',
+                        selectOptions: [
+                          {
+                            id: 'select-1',
+                            value:
+                              // eslint-disable-next-line @gitlab/require-i18n-strings
+                              'Option 1 is long long lo ng long long long long long long',
+                          },
+                          {
+                            id: 'select-2',
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            value: 'Option 2',
+                          },
+                          {
+                            id: 'select-3',
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            value: 'Option 3',
+                          },
+                        ],
+                      },
+                      value: null,
+                    },
+                    {
+                      customField: {
+                        id: '1-multi-select',
+                        type: CUSTOM_FIELDS_TYPE_MULTI_SELECT,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'Multi select custom field label',
+                        selectOptions: [
+                          {
+                            id: 'select-1',
+                            value:
+                              // eslint-disable-next-line @gitlab/require-i18n-strings
+                              'Option 1 is long long lo ng long long long long long long',
+                          },
+                          {
+                            id: 'select-2',
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            value: 'Option 2',
+                          },
+                          {
+                            id: 'select-3',
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            value: 'Option 3',
+                          },
+                        ],
+                      },
+                      value: [
+                        {
+                          id: 'select-1',
+                          value:
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            'Option 1 is long long lo ng long long long long long long',
+                        },
+                        {
+                          id: 'select-2',
+                          // eslint-disable-next-line @gitlab/require-i18n-strings
+                          value: 'Option 2',
+                        },
+                      ],
+                    },
+                    {
+                      customField: {
+                        id: '2-multi-select',
+                        type: CUSTOM_FIELDS_TYPE_MULTI_SELECT,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'Null Multi select custom field label',
+                        selectOptions: [
+                          {
+                            id: 'select-1',
+                            value:
+                              // eslint-disable-next-line @gitlab/require-i18n-strings
+                              'Option 1 is long long lo ng long long long long long long',
+                          },
+                          {
+                            id: 'select-2',
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            value: 'Option 2',
+                          },
+                          {
+                            id: 'select-3',
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            value: 'Option 3',
+                          },
+                        ],
+                      },
+                      value: null,
+                    },
+                    {
+                      customField: {
+                        id: '3-multi-select',
+                        type: CUSTOM_FIELDS_TYPE_MULTI_SELECT,
+                        // eslint-disable-next-line @gitlab/require-i18n-strings
+                        name: 'One selected Multi select custom field label',
+                        selectOptions: [
+                          {
+                            id: 'select-1',
+                            value:
+                              // eslint-disable-next-line @gitlab/require-i18n-strings
+                              'Option 1 is long long lo ng long long long long long long',
+                          },
+                          {
+                            id: 'select-2',
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            value: 'Option 2',
+                          },
+                          {
+                            id: 'select-3',
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            value: 'Option 3',
+                          },
+                        ],
+                      },
+                      value: [
+                        {
+                          id: 'select-1',
+                          value:
+                            // eslint-disable-next-line @gitlab/require-i18n-strings
+                            'Option 1 is long long lo ng long long long long long long',
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ];
+            },
+          },
           // widgets policy because otherwise the subscriptions invalidate the cache
           widgets: {
             merge(existing = [], incoming, context) {
