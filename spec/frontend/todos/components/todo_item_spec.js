@@ -73,12 +73,12 @@ describe('TodoItem', () => {
   describe('state based style', () => {
     it('applies background when todo is done', () => {
       createComponent({ todo: { state: TODO_STATE_DONE } });
-      expect(wrapper.classes()).toContain('gl-bg-subtle');
+      expect(wrapper.attributes('class')).toContain('gl-bg-subtle');
     });
 
     it('applies no background when todo is pending', () => {
       createComponent({ todo: { state: TODO_STATE_PENDING } });
-      expect(wrapper.classes()).not.toContain('gl-bg-subtle');
+      expect(wrapper.attributes('class')).not.toContain('gl-bg-subtle');
     });
   });
 
@@ -162,26 +162,6 @@ describe('TodoItem', () => {
 
       expect(findTodoItemTimestamp().exists()).toBe(true);
       expect(wrapper.text()).not.toContain('First sent 4 months ago');
-    });
-  });
-
-  describe('isSnoozed status', () => {
-    it('sets `isSnoozed` to `true` if the todo has a snoozed date set in the future', () => {
-      createComponent({ todo: { ...MR_REVIEW_REQUEST_TODO, snoozedUntil: mockUntilTomorrow } });
-
-      expect(wrapper.findComponent(TodoItemActions).props('isSnoozed')).toBe(true);
-    });
-
-    it('sets `isSnoozed` to `false` if the todo has no snoozed date', () => {
-      createComponent();
-
-      expect(wrapper.findComponent(TodoItemActions).props('isSnoozed')).toBe(false);
-    });
-
-    it('sets `isSnoozed` to `false` if the todo has a snoozed date set in the past', () => {
-      createComponent({ todo: { ...MR_REVIEW_REQUEST_TODO, snoozedUntil: mockYesterday } });
-
-      expect(wrapper.findComponent(TodoItemActions).props('isSnoozed')).toBe(false);
     });
   });
 });

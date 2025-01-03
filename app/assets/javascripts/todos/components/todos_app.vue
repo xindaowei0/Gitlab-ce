@@ -51,12 +51,11 @@ export default {
   provide() {
     return {
       currentTab: computed(() => this.currentTab),
-      currentTime: computed(() => this.currentTime),
     };
   },
   data() {
     return {
-      updateTimeoutId: null,
+      updatePid: null,
       needsRefresh: false,
       cursor: {
         first: DEFAULT_PAGE_SIZE,
@@ -79,8 +78,6 @@ export default {
       },
       alert: null,
       showSpinnerWhileLoading: true,
-      currentTime: new Date(),
-      currentTimeInterval: null,
     };
   },
   apollo: {
@@ -161,13 +158,9 @@ export default {
   },
   mounted() {
     document.addEventListener('visibilitychange', this.handleVisibilityChanged);
-    this.currentTimeInterval = setInterval(() => {
-      this.currentTime = new Date();
-    }, 60 * 1000);
   },
   beforeDestroy() {
     document.removeEventListener('visibilitychange', this.handleVisibilityChanged);
-    clearInterval(this.currentTimeInterval);
   },
   methods: {
     updateCursor(cursor) {
@@ -234,19 +227,19 @@ export default {
 
       this.showSpinnerWhileLoading = true;
     },
-    startedInteracting() {
-      clearTimeout(this.updateTimeoutId);
+    markInteracting() {
+      clearTimeout(this.updatePid);
     },
     stoppedInteracting() {
       if (!this.needsRefresh) {
         return;
       }
 
-      if (this.updateTimeoutId) {
-        clearTimeout(this.updateTimeoutId);
+      if (this.updatePid) {
+        clearTimeout(this.updatePid);
       }
 
-      this.updateTimeoutId = setTimeout(() => {
+      this.updatePid = setTimeout(() => {
         /*
          We double-check needsRefresh or
          whether a query is already running
@@ -254,7 +247,7 @@ export default {
         if (this.needsRefresh && !this.$apollo.queries.todos.loading) {
           this.updateAllQueries(false);
         }
-        this.updateTimeoutId = null;
+        this.updatePid = null;
       }, TODO_WAIT_BEFORE_RELOAD);
     },
   },
@@ -326,7 +319,7 @@ export default {
           v-else
           data-testid="todo-item-list-container"
           class="gl-m-0 gl-border-collapse gl-list-none gl-p-0"
-          @mouseenter="startedInteracting"
+          @mouseenter="markInteracting"
           @mouseleave="stoppedInteracting"
         >
           <transition-group name="todos">

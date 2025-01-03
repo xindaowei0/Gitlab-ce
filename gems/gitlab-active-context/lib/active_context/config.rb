@@ -2,27 +2,27 @@
 
 module ActiveContext
   class Config
-    Cfg = Struct.new(:enabled, :databases, :logger)
+    CONFIG = Struct.new(:enabled, :databases, :logger)
 
     class << self
       def configure(&block)
         @instance = new(block)
       end
 
-      def current
-        @instance&.config || Cfg.new
+      def config
+        @instance&.config || {}
       end
 
       def enabled?
-        current.enabled || false
+        config.enabled || false
       end
 
       def databases
-        current.databases || {}
+        config.databases || {}
       end
 
       def logger
-        current.logger || Logger.new($stdout)
+        config.logger || Logger.new($stdout)
       end
     end
 
@@ -31,7 +31,7 @@ module ActiveContext
     end
 
     def config
-      struct = Cfg.new
+      struct = CONFIG.new
       @config_block.call(struct)
       struct
     end
