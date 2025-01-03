@@ -4,6 +4,7 @@ require 'spec_helper'
 
 RSpec.describe API::API, feature_category: :system_access do
   include GroupAPIHelpers
+  include Auth::DpopTokenHelper
 
   describe 'Record user last activity in after hook' do
     # It does not matter which endpoint is used because last_activity_on should
@@ -581,6 +582,39 @@ RSpec.describe API::API, feature_category: :system_access do
       let(:status) { :forbidden }
 
       it_behaves_like 'not audited request'
+    end
+  end
+
+  describe 'enforces dpop authentication on manage endpoints' do
+    let_it_be(:admin_user) { create(:admin) }
+    let_it_be(:personal_access_token, freeze: true) do
+      create(:personal_access_token, user: admin_user, scopes: [:api, :admin_mode])
+    end
+
+    let_it_be(:group) { create(:group) }
+
+    let(:dpop_proof) { generate_dpop_proof_for(admin_user) }
+
+    let(:dpop_headers) { { "dpop" => dpop_proof.proof } }
+
+    context 'when an endpoint is not /manage' do
+      it 'does not enforce dpop authentication' do
+        get api('/personal_access_tokens', personal_access_token: personal_access_token),
+          headers: { 'content-type' => 'application/json' }
+
+        expect(response).to have_gitlab_http_status(:ok)
+      end
+    end
+
+    context 'when and endpoint is /manage' do
+      before do
+        allow(Gitlab::RequestForgeryProtection).to receive(:verified_request?).and_return(true)
+      end
+
+      it 'enforces dpop authentication' do
+        get api("/manage/groups/#{group.id}"), headers: dpop_headers
+        expect(response).to have_gitlab_http_status(:unauthorized)
+      end
     end
   end
 end

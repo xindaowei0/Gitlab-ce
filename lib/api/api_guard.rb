@@ -63,6 +63,8 @@ module API
           forbidden!(api_access_denied_message(user))
         end
 
+        authenticate_for_dpop_token_request!(user)
+
         user
       end
 
@@ -78,6 +80,16 @@ module API
               user_from_warden
           end
         end
+      end
+
+      def authenticate_for_dpop_token_request!(user)
+        return unless admin_path?
+
+        # continue with Dpop authentication for Admin endpoints
+        dpop_token = Gitlab::Auth::DpopToken.new(data: extract_dpop_from_request!(request))
+
+        Gitlab::Auth::DpopTokenUser.new(token: dpop_token, user: user,
+          personal_access_token_plaintext: personal_access_token_plaintext).validate!
       end
 
       private
@@ -135,6 +147,14 @@ module API
         else
           false
         end
+      end
+
+      def admin_path?
+        request.path.match?(%r{^/api/\[\^/\]/\w+/manage})
+      end
+
+      def extract_dpop_from_request!(request)
+        request.headers.fetch('dpop') { raise Gitlab::Auth::DpopValidationError, 'DPoP header is missing' }
       end
     end
 
