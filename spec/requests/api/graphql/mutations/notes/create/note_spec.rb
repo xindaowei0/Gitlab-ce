@@ -59,7 +59,7 @@ RSpec.describe 'Adding a Note', feature_category: :team_planning do
       end
 
       context 'when the user has permission to create notes on the discussion' do
-        let(:discussion) { create(:discussion_note, project: project).to_discussion }
+        let(:discussion) { create(:discussion_note, noteable: noteable, project: project).to_discussion }
 
         it 'creates a Note in a discussion' do
           post_graphql_mutation(mutation, current_user: current_user)

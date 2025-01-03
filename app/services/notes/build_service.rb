@@ -66,10 +66,16 @@ module Notes
     end
 
     def find_discussion(discussion_id)
+      noteable_type, noteable_id = if params[:noteable].present?
+                                     [params[:noteable].class.base_class.name, params[:noteable].id]
+                                   else
+                                     [params[:noteable_type], params[:noteable_id] || params[:commit_id]]
+                                   end
+
       if project
         project.notes.find_discussion(discussion_id)
       else
-        Note.find_discussion(discussion_id)
+        Note.for_noteable(noteable_type, noteable_id).find_discussion(discussion_id)
       end
     end
 

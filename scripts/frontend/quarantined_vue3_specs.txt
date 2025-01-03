@@ -6,6 +6,7 @@ ee/spec/frontend/admin/signup_restrictions/components/signup_form_spec.js
 ee/spec/frontend/admin/subscriptions/show/components/subscription_activation_form_spec.js
 ee/spec/frontend/admin/subscriptions/show/components/subscription_activation_modal_spec.js
 ee/spec/frontend/admin/subscriptions/show/components/subscription_breakdown_spec.js
+ee/spec/frontend/admin/subscriptions/show/components/subscription_details_history_spec.js
 ee/spec/frontend/ai/settings/components/duo_experiment_beta_features_form_spec.js
 ee/spec/frontend/analytics/analytics_dashboards/components/analytics_dashboard_panel_spec.js
 ee/spec/frontend/analytics/analytics_dashboards/components/analytics_dashboards_breadcrumbs_spec.js
@@ -38,6 +39,7 @@ ee/spec/frontend/ci/secrets/components/secrets_breadcrumbs_spec.js
 ee/spec/frontend/ci/secrets/router_spec.js
 ee/spec/frontend/clusters/components/environments_spec.js
 ee/spec/frontend/compliance_dashboard/components/frameworks_report/report_spec.js
+ee/spec/frontend/compliance_dashboard/components/standards_adherence_report/base_table_spec.js
 ee/spec/frontend/dependencies/components/app_spec.js
 ee/spec/frontend/dependencies/components/dependency_location_spec.js
 ee/spec/frontend/dependencies/components/dependency_path_viewer_spec.js
@@ -46,6 +48,7 @@ ee/spec/frontend/geo_sites/index_spec.js
 ee/spec/frontend/groups/components/invite_members_spec.js
 ee/spec/frontend/groups/settings/components/comma_separated_list_token_selector_spec.js
 ee/spec/frontend/insights/insights_router_spec.js
+ee/spec/frontend/integrations/edit/components/jira_issue_creation_vulnerabilities_spec.js
 ee/spec/frontend/issues_analytics/components/issues_analytics_table_spec.js
 ee/spec/frontend/iterations/components/iteration_form_spec.js
 ee/spec/frontend/iterations/components/iteration_report_issues_spec.js
@@ -102,6 +105,7 @@ ee/spec/frontend/users/identity_verification/components/verify_phone_verificatio
 ee/spec/frontend/vue_merge_request_widget/components/mr_widget_pipeline_container_spec.js
 ee/spec/frontend/vue_shared/components/groups_list/groups_list_item_spec.js
 ee/spec/frontend/vue_shared/components/projects_list/projects_list_item_spec.js
+ee/spec/frontend/vulnerabilities/generic_report/types/list_graphql_spec.js
 ee/spec/frontend/vulnerabilities/related_issues_spec.js
 spec/frontend/__helpers__/vue_test_utils_helper_spec.js
 spec/frontend/access_tokens/index_spec.js
@@ -131,6 +135,7 @@ spec/frontend/ci/job_details/components/log/line_header_spec.js
 spec/frontend/ci/job_details/components/log/line_spec.js
 spec/frontend/ci/job_details/components/log/log_spec.js
 spec/frontend/ci/job_details/components/sidebar/job_sidebar_retry_button_spec.js
+spec/frontend/ci/pipeline_details/graph/components/job_group_dropdown_spec.js
 spec/frontend/ci/pipeline_details/header/components/header_badges_spec.js
 spec/frontend/ci/pipeline_editor/components/header/validation_segment_spec.js
 spec/frontend/ci/pipeline_editor/components/job_assistant_drawer/accordion_items/rules_item_spec.js
@@ -191,6 +196,8 @@ spec/frontend/issues/show/components/incidents/create_timeline_events_form_spec.
 spec/frontend/issues/show/components/incidents/edit_timeline_event_spec.js
 spec/frontend/issues/show/components/incidents/timeline_events_form_spec.js
 spec/frontend/issues/show/components/incidents/timeline_events_tab_spec.js
+spec/frontend/jira_connect/subscriptions/components/add_namespace_modal/groups_list_spec.js
+spec/frontend/kubernetes_dashboard/components/workload_details_item_spec.js
 spec/frontend/lib/utils/breadcrumbs_spec.js
 spec/frontend/lib/utils/confirm_via_gl_modal/confirm_action_spec.js
 spec/frontend/members/components/app_spec.js
@@ -222,8 +229,8 @@ spec/frontend/packages_and_registries/package_registry/pages/details_spec.js
 spec/frontend/packages_and_registries/settings/group/components/forwarding_settings_spec.js
 spec/frontend/packages_and_registries/settings/project/settings/components/cleanup_image_tags_spec.js
 spec/frontend/packages_and_registries/settings/project/settings/components/container_expiration_policy_spec.js
-spec/frontend/packages_and_registries/settings/project/settings/components/container_protection_repository_rule_form_spec.js
-spec/frontend/packages_and_registries/settings/project/settings/components/container_protection_repository_rules_spec.js
+spec/frontend/packages_and_registries/settings/project/settings/components/container_protection_rule_form_spec.js
+spec/frontend/packages_and_registries/settings/project/settings/components/container_protection_rules_spec.js
 spec/frontend/packages_and_registries/settings/project/settings/components/packages_protection_rule_form_spec.js
 spec/frontend/packages_and_registries/settings/project/settings/components/packages_protection_rules_spec.js
 spec/frontend/pages/projects/forks/new/components/fork_form_spec.js
@@ -250,7 +257,9 @@ spec/frontend/projects/your_work/components/app_spec.js
 spec/frontend/ref/init_ambiguous_ref_modal_spec.js
 spec/frontend/releases/components/app_edit_new_spec.js
 spec/frontend/releases/components/asset_links_form_spec.js
+spec/frontend/releases/components/tag_create_spec.js
 spec/frontend/releases/components/tag_field_exsting_spec.js
+spec/frontend/releases/components/tag_search_spec.js
 spec/frontend/repository/components/header_area/blob_controls_spec.js
 spec/frontend/repository/components/table/index_spec.js
 spec/frontend/repository/components/table/row_spec.js
@@ -276,6 +285,7 @@ spec/frontend/sidebar/components/todo_toggle/sidebar_todo_widget_spec.js
 spec/frontend/silent_mode_settings/components/app_spec.js
 spec/frontend/snippets/components/snippet_header_spec.js
 spec/frontend/super_sidebar/components/flyout_menu_spec.js
+spec/frontend/super_sidebar/components/global_search/components/frequent_items_spec.js
 spec/frontend/super_sidebar/components/nav_item_router_link_spec.js
 spec/frontend/super_sidebar/components/organization_switcher_spec.js
 spec/frontend/super_sidebar/components/sidebar_portal_spec.js
@@ -283,11 +293,13 @@ spec/frontend/super_sidebar/components/user_menu_spec.js
 spec/frontend/tags/init_delete_tag_modal_spec.js
 spec/frontend/tooltips/components/tooltips_spec.js
 spec/frontend/tooltips/index_spec.js
+spec/frontend/usage_quotas/storage/components/container_registry_usage_spec.js
 spec/frontend/vue_alerts_spec.js
 spec/frontend/vue_merge_request_widget/components/mr_widget_pipeline_spec.js
 spec/frontend/vue_merge_request_widget/components/states/merge_failed_pipeline_confirmation_dialog_spec.js
 spec/frontend/vue_merge_request_widget/components/states/mr_widget_ready_to_merge_spec.js
 spec/frontend/vue_popovers_spec.js
+spec/frontend/vue_shared/components/alert_details_table_spec.js
 spec/frontend/vue_shared/components/color_picker/color_picker_spec.js
 spec/frontend/vue_shared/components/color_select_dropdown/dropdown_contents_spec.js
 spec/frontend/vue_shared/components/confirm_modal_spec.js
@@ -311,4 +323,5 @@ spec/frontend/vue_shared/components/upload_dropzone/upload_dropzone_spec.js
 spec/frontend/vue_shared/directives/tooltip_on_truncate_spec.js
 spec/frontend/vue_shared/directives/track_event_spec.js
 spec/frontend/vue_shared/issuable/sidebar/components/issuable_sidebar_root_spec.js
+spec/frontend/webhooks/components/form_url_app_spec.js
 spec/frontend/work_items/components/work_item_description_rendered_spec.js

@@ -178,7 +178,9 @@ RSpec.describe DesignManagement::CopyDesignCollection::CopyService, :clean_gitla
                   :type,
                   :author_id,
                   :note,
-                  :position
+                  :position,
+                  :original_position,
+                  :change_position
                 )
               )
             end

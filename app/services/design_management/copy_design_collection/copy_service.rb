@@ -262,7 +262,8 @@ module DesignManagement
         DesignManagement::Design.unscoped.where(id: designs).joins(:notes).distinct.find_each(batch_size: 100) do |old_design|
           new_design = new_designs.find { |d| d.filename == old_design.filename }
 
-          Notes::CopyService.new(current_user, old_design, new_design).execute
+          # Notes::CopyService.new(current_user, old_design, new_design).execute
+          ::WorkItems::DataSync::Handlers::Notes::CopyService.new(current_user, old_design, new_design).execute
         end
       end
       # rubocop: enable CodeReuse/ActiveRecord

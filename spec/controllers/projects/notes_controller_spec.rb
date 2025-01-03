@@ -803,7 +803,7 @@ RSpec.describe Projects::NotesController, type: :controller, feature_category: :
 
       let(:request_params) do
         {
-          note: { note: 'some other note', noteable_id: merge_request.id },
+          note: { note: 'some other note', noteable_id: merge_request.id, noteable_type: 'MergeRequest' },
           namespace_id: project.namespace,
           project_id: project,
           target_type: 'merge_request',

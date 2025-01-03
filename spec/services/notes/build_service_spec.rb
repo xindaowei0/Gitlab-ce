@@ -56,12 +56,14 @@ RSpec.describe Notes::BuildService, feature_category: :team_planning do
       end
 
       context 'personal snippet note' do
-        def reply(note, user = other_user)
+        def reply(note, noteable, user = other_user)
           described_class.new(
             nil,
             user,
             note: 'Test',
-            in_reply_to_discussion_id: note.discussion_id
+            in_reply_to_discussion_id: note.discussion_id,
+            noteable_type: noteable.class.base_class.name,
+            noteable_id: noteable.id
           ).execute
         end
 
@@ -72,7 +74,7 @@ RSpec.describe Notes::BuildService, feature_category: :team_planning do
             snippet = create(:personal_snippet, :public)
             note = create(:discussion_note_on_personal_snippet, noteable: snippet)
 
-            new_note = reply(note)
+            new_note = reply(note, snippet)
 
             expect(new_note).to be_valid
             expect(new_note.in_reply_to?(note)).to be_truthy
@@ -84,14 +86,14 @@ RSpec.describe Notes::BuildService, feature_category: :team_planning do
           let_it_be(:note) { create(:discussion_note_on_personal_snippet, noteable: snippet) }
 
           it 'creates a reply note when the author replies' do
-            new_note = reply(note, snippet_author)
+            new_note = reply(note, snippet, snippet_author)
 
             expect(new_note).to be_valid
             expect(new_note.in_reply_to?(note)).to be_truthy
           end
 
           it 'sets an error when another user replies' do
-            new_note = reply(note)
+            new_note = reply(note, snippet)
 
             expect(new_note.errors[:base]).to include('Discussion to reply to cannot be found')
           end
@@ -102,21 +104,21 @@ RSpec.describe Notes::BuildService, feature_category: :team_planning do
           let_it_be(:note) { create(:discussion_note_on_personal_snippet, noteable: snippet) }
 
           it 'creates a reply note when the author replies' do
-            new_note = reply(note, snippet_author)
+            new_note = reply(note, snippet, snippet_author)
 
             expect(new_note).to be_valid
             expect(new_note.in_reply_to?(note)).to be_truthy
           end
 
           it 'creates a reply note when a regular user replies' do
-            new_note = reply(note)
+            new_note = reply(note, snippet)
 
             expect(new_note).to be_valid
             expect(new_note.in_reply_to?(note)).to be_truthy
           end
 
           it 'sets an error when an external user replies' do
-            new_note = reply(note, external)
+            new_note = reply(note, snippet, external)
 
             expect(new_note.errors[:base]).to include('Discussion to reply to cannot be found')
           end

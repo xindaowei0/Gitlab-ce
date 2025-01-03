@@ -19,7 +19,6 @@ export default {
     loadingText: s__('Pipeline|Checking pipeline status'),
     pipelineSummaryFetchError: __('There was a problem fetching the pipeline summary.'),
     pipelineStatusText: s__('Pipelines|Pipeline %{linkStart}#%{pipelineId}%{linkEnd} %{status}'),
-    pipelineCommitText: s__('Pipelines|Pipeline %{status} for %{linkStart}%{commit}%{linkEnd} '),
   },
   components: {
     CiIcon,
@@ -37,11 +36,6 @@ export default {
     iid: {
       type: String,
       required: true,
-    },
-    includeCommitInfo: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
     pipelineEtag: {
       type: String,
@@ -65,11 +59,7 @@ export default {
         return this.pollInterval;
       },
       variables() {
-        return {
-          fullPath: this.fullPath,
-          iid: this.iid,
-          includeCommitInfo: this.includeCommitInfo,
-        };
+        return this.queryVariables;
       },
       result({ networkStatus }) {
         // We need this for handling the reactive poll interval while also using frontend cache
@@ -87,13 +77,13 @@ export default {
     },
   },
   computed: {
-    commitPath() {
-      return this.pipeline?.commit?.webPath;
+    queryVariables() {
+      return {
+        fullPath: this.fullPath,
+        iid: this.iid,
+      };
     },
-    commitSha() {
-      return this.pipeline?.commit?.shortId;
-    },
-    downstreamPipelines() {
+    downstream() {
       return this.pipeline?.downstream?.nodes || [];
     },
     finishedAt() {
@@ -108,7 +98,7 @@ export default {
     pipelinePath() {
       return this.status?.detailsPath || '';
     },
-    pipelineStages() {
+    stages() {
       return this.pipeline?.stages?.nodes || [];
     },
     status() {
@@ -117,7 +107,7 @@ export default {
     statusLabel() {
       return this.status?.label || '';
     },
-    upstreamPipeline() {
+    upstream() {
       return this.pipeline?.upstream || {};
     },
   },
@@ -174,29 +164,15 @@ export default {
             </gl-sprintf>
           </span>
           <span class="align-items-center gl-flex gl-text-sm gl-text-subtle">
-            <span v-if="includeCommitInfo" data-testid="commit-info">
-              <gl-sprintf :message="$options.i18n.pipelineCommitText">
-                <template #status>{{ statusLabel }}</template>
-                <template #link>
-                  <gl-link
-                    data-testid="commit-path"
-                    :href="commitPath"
-                    class="commit-sha-container gl-mr-2"
-                  >
-                    {{ commitSha }}
-                  </gl-link>
-                </template>
-              </gl-sprintf>
-            </span>
             <time-ago-tooltip v-if="finishedAt" :time="finishedAt" tooltip-placement="bottom" />
           </span>
         </div>
         <pipeline-mini-graph
           data-testid="pipeline-summary-pipeline-mini-graph"
-          :downstream-pipelines="downstreamPipelines"
+          :downstream="downstream"
           :pipeline-path="pipelinePath"
-          :pipeline-stages="pipelineStages"
-          :upstream-pipeline="upstreamPipeline"
+          :stages="stages"
+          :upstream="upstream"
           @jobActionExecuted="onJobActionExecuted"
         />
       </div>

@@ -64,7 +64,8 @@ module Issuable
       end
 
       def copy_notes
-        Notes::CopyService.new(current_user, original_entity, new_entity).execute
+        # Notes::CopyService.new(current_user, original_entity, new_entity).execute
+        ::WorkItems::DataSync::Handlers::Notes::CopyService.new(current_user, original_entity, new_entity).execute
       end
 
       def copy_resource_events

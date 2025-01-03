@@ -155,6 +155,7 @@ module API
         end
         post ":id/#{noteables_path}/:noteable_id/discussions/:discussion_id/notes", feature_category: feature_category do
           noteable = find_noteable(noteable_type, params[:noteable_id])
+          id_key = noteable.is_a?(Commit) ? :commit_id : :noteable_id
           notes = readable_discussion_notes(noteable, params[:discussion_id])
           first_note = notes.first
 
@@ -168,7 +169,9 @@ module API
             note: params[:body],
             type: 'DiscussionNote',
             in_reply_to_discussion_id: params[:discussion_id],
-            created_at: params[:created_at]
+            created_at: params[:created_at],
+            noteable_type: noteables_str.classify,
+            id_key => noteable.id
           }
           note = create_note(noteable, opts)
 
