@@ -1,0 +1,32 @@
+# frozen_string_literal: true
+
+class AddForeignKeysToWorkItemUserPreferences < Gitlab::Database::Migration[2.2]
+  milestone '17.8'
+
+  UNIQUE_INDEX_NAME = 'uniq_preference_by_user_namespace_and_work_item_type'
+
+  disable_ddl_transaction!
+
+  def up
+    add_concurrent_foreign_key :work_item_user_preferences,
+      :users,
+      column: :user_id,
+      on_delete: :cascade
+    add_concurrent_foreign_key :work_item_user_preferences,
+      :namespaces,
+      column: :namespace_id,
+      on_delete: :cascade
+    add_concurrent_foreign_key :work_item_user_preferences,
+      :work_item_types,
+      column: :work_item_type_id,
+      on_delete: :cascade
+  end
+
+  def down
+    with_lock_retries do
+      remove_foreign_key_if_exists :work_item_user_preferences, :users, column: :user_id
+      remove_foreign_key_if_exists :work_item_user_preferences, :namespaces, column: :namespace_id
+      remove_foreign_key_if_exists :work_item_user_preferences, :work_item_types, column: :work_item_type_id
+    end
+  end
+end
