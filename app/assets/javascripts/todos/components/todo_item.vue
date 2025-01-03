@@ -134,11 +134,7 @@ export default {
         />
       </div>
       <div class="sm:gl-order-3">
-        <todo-item-actions
-          :todo="todo"
-          :is-snoozed="isSnoozed"
-          @change="(id, markedAsDone) => $emit('change', id, markedAsDone)"
-        />
+        <todo-item-actions :todo="todo" :is-snoozed="isSnoozed" @change="$emit('change')" />
       </div>
 
       <span v-if="isSnoozed" class="gl-px-2 gl-text-sm gl-text-subtle">

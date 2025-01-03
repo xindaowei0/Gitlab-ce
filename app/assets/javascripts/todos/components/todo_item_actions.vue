@@ -7,11 +7,11 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { INSTRUMENT_TODO_ITEM_CLICK, TODO_STATE_DONE, TODO_STATE_PENDING } from '../constants';
 import markAsDoneMutation from './mutations/mark_as_done.mutation.graphql';
 import markAsPendingMutation from './mutations/mark_as_pending.mutation.graphql';
-import SnoozeTodoDropdown from './snooze_todo_dropdown.vue';
+import ToggleSnoozedStatus from './toggle_snoozed_status.vue';
 
 export default {
   components: {
-    SnoozeTodoDropdown,
+    ToggleSnoozedStatus,
     GlButton,
   },
   directives: {
@@ -29,8 +29,11 @@ export default {
     },
   },
   computed: {
-    showSnoozingDropdown() {
-      return this.glFeatures.todosSnoozing && !this.isSnoozed && this.isPending;
+    showToggleSnoozed() {
+      if (!this.glFeatures.todosSnoozing) {
+        return false;
+      }
+      return (!this.isSnoozed && this.isPending) || this.isSnoozed;
     },
     isDone() {
       return this.todo.state === TODO_STATE_DONE;
@@ -92,7 +95,7 @@ export default {
           reportToSentry(this.$options.name, new Error(data.errors.join(', ')));
           showError();
         } else {
-          this.$emit('change', this.todo.id, this.isDone);
+          this.$emit('change');
         }
       } catch (failure) {
         reportToSentry(this.$options.name, failure);
@@ -109,9 +112,17 @@ export default {
 
 <template>
   <div @click.prevent>
-    <snooze-todo-dropdown v-if="showSnoozingDropdown" :todo="todo" />
+    <toggle-snoozed-status
+      v-if="glFeatures.todosSnoozing"
+      :todo="todo"
+      :is-snoozed="isSnoozed"
+      :is-pending="isPending"
+      @snoozed="$emit('change')"
+      @un-snoozed="$emit('change')"
+    />
     <gl-button
       v-gl-tooltip.hover
+      data-testid="toggle-status-button"
       :icon="isDone ? 'redo' : 'check'"
       :aria-label="isDone ? $options.i18n.markAsPending : $options.i18n.markAsDone"
       :title="tooltipTitle"
