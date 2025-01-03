@@ -275,37 +275,6 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
         end
       end
     end
-
-    Ci::HasStatus::COMPLETED_STATUSES.each do |bridge_starting_status|
-      context "when initial bridge status is a completed status #{bridge_starting_status}" do
-        before do
-          bridge.status = bridge_starting_status
-          create(:ci_sources_pipeline, pipeline: downstream_pipeline, source_job: bridge)
-        end
-
-        using RSpec::Parameterized::TableSyntax
-        where(:downstream_status, :expected_bridge_status) do
-          [
-            %w[success success],
-            %w[failed failed],
-            %w[skipped failed]
-          ]
-        end
-
-        with_them do
-          it 'inherits the downstream status' do
-            perform_transition = -> { subject }
-            if bridge.status == expected_bridge_status
-              expect { perform_transition.call }.not_to change { bridge.status }
-            else
-              expect { perform_transition.call }.to change { bridge.status }
-                .from(bridge_starting_status)
-                .to(expected_bridge_status)
-            end
-          end
-        end
-      end
-    end
   end
 
   describe '#dependent?' do
@@ -1196,9 +1165,9 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
     end
   end
 
-  describe 'metadata partitioning' do
+  describe 'metadata partitioning', :ci_partitionable do
     let(:pipeline) do
-      create(:ci_pipeline, project: project, partition_id: ci_testing_partition_id)
+      create(:ci_pipeline, project: project, partition_id: ci_testing_partition_id_for_check_constraints)
     end
 
     let(:ci_stage) { create(:ci_stage, pipeline: pipeline) }
@@ -1217,7 +1186,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
 
       expect(bridge.metadata).to be_present
       expect(bridge.metadata).to be_valid
-      expect(bridge.metadata.partition_id).to eq(ci_testing_partition_id)
+      expect(bridge.metadata.partition_id).to eq(ci_testing_partition_id_for_check_constraints)
     end
   end
 

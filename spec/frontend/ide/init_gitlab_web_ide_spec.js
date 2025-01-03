@@ -80,7 +80,6 @@ describe('ide/init_gitlab_web_ide', () => {
 
   beforeEach(() => {
     gon.current_username = TEST_USERNAME;
-    gon.features = { webIdeLanguageServer: true };
     process.env.GITLAB_WEB_IDE_PUBLIC_PATH = TEST_GITLAB_WEB_IDE_PUBLIC_PATH;
 
     createRootElement();
@@ -122,8 +121,8 @@ describe('ide/init_gitlab_web_ide', () => {
           signIn: TEST_SIGN_IN_PATH,
         },
         featureFlags: {
+          settingsSync: true,
           crossOriginExtensionHost: false,
-          languageServerWebIDE: gon.features.webIdeLanguageServer,
         },
         editorFont: {
           fallbackFontFamily: 'monospace',
@@ -270,8 +269,8 @@ describe('ide/init_gitlab_web_ide', () => {
         findRootElement(),
         expect.objectContaining({
           featureFlags: {
+            settingsSync: true,
             crossOriginExtensionHost: true,
-            languageServerWebIDE: gon.features.webIdeLanguageServer,
           },
         }),
       );
@@ -292,8 +291,8 @@ describe('ide/init_gitlab_web_ide', () => {
           findRootElement(),
           expect.objectContaining({
             featureFlags: {
+              settingsSync: true,
               crossOriginExtensionHost: true,
-              languageServerWebIDE: gon.features.webIdeLanguageServer,
             },
           }),
         );

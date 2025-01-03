@@ -35,35 +35,28 @@ GET /projects/:id/protected_branches
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | integer/string | yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths) |
+| `id` | integer/string | yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user |
 | `search` | string | no | Name or part of the name of protected branches to be searched for |
 
-In the following example, the project ID is `5`.
-
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/protected_branches"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/protected_branches"
 ```
 
-The following example response includes:
-
-- Two protected branches with IDs `100` and `101`.
-- `push_access_levels` with IDs `1001`, `1002`, and `1003`.
-- `merge_access_levels` with IDs `2001` and `2002`.
+Example response:
 
 ```json
 [
   {
-    "id": 100,
+    "id": 1,
     "name": "main",
     "push_access_levels": [
       {
-        "id":  1001,
+        "id":  1,
         "access_level": 40,
         "access_level_description": "Maintainers"
       },
       {
-        "id": 1002,
+        "id": 2,
         "access_level": 40,
         "access_level_description": "Deploy key",
         "deploy_key_id": 1
@@ -71,7 +64,7 @@ The following example response includes:
     ],
     "merge_access_levels": [
       {
-        "id":  2001,
+        "id":  1,
         "access_level": 40,
         "access_level_description": "Maintainers"
       }
@@ -80,18 +73,18 @@ The following example response includes:
     "code_owner_approval_required": false
   },
   {
-    "id": 101,
+    "id": 1,
     "name": "release/*",
     "push_access_levels": [
       {
-        "id":  1003,
+        "id":  1,
         "access_level": 40,
         "access_level_description": "Maintainers"
       }
     ],
     "merge_access_levels": [
       {
-        "id":  2002,
+        "id":  1,
         "access_level": 40,
         "access_level_description": "Maintainers"
       }
@@ -107,27 +100,23 @@ Users on GitLab Premium or Ultimate also see
 the `user_id`, `group_id` and `inherited` parameters. If the `inherited` parameter
 exists, means the setting was inherited from the project's group.
 
-The following example response includes:
-
-- One protected branch with ID `100`.
-- `push_access_levels` with IDs `1001` and `1002`.
-- `merge_access_levels` with ID `2001`.
+Example response:
 
 ```json
 [
   {
-    "id": 101,
+    "id": 1,
     "name": "main",
     "push_access_levels": [
       {
-        "id":  1001,
+        "id":  1,
         "access_level": 40,
         "user_id": null,
         "group_id": null,
         "access_level_description": "Maintainers"
       },
       {
-        "id": 1002,
+        "id": 2,
         "access_level": 40,
         "access_level_description": "Deploy key",
         "deploy_key_id": 1,
@@ -137,7 +126,7 @@ The following example response includes:
     ],
     "merge_access_levels": [
       {
-        "id":  2001,
+        "id":  1,
         "access_level": null,
         "user_id": null,
         "group_id": 1234,
@@ -162,32 +151,29 @@ GET /projects/:id/protected_branches/:name
 
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | integer/string | yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths) |
+| `id` | integer/string | yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user |
 | `name` | string | yes | The name of the branch or wildcard |
 
-In the following example, the project ID is `5` and branch name is `main`:
-
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/protected_branches/main"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/protected_branches/main"
 ```
 
 Example response:
 
 ```json
 {
-  "id": 101,
+  "id": 1,
   "name": "main",
   "push_access_levels": [
     {
-      "id":  1001,
+      "id":  1,
       "access_level": 40,
       "access_level_description": "Maintainers"
     }
   ],
   "merge_access_levels": [
     {
-      "id":  2001,
+      "id":  1,
       "access_level": 40,
       "access_level_description": "Maintainers"
     }
@@ -204,11 +190,11 @@ Example response:
 
 ```json
 {
-  "id": 101,
+  "id": 1,
   "name": "main",
   "push_access_levels": [
     {
-      "id":  1001,
+      "id":  1,
       "access_level": 40,
       "user_id": null,
       "group_id": null,
@@ -217,7 +203,7 @@ Example response:
   ],
   "merge_access_levels": [
     {
-      "id":  2001,
+      "id":  1,
       "access_level": null,
       "user_id": null,
       "group_id": 1234,
@@ -231,8 +217,6 @@ Example response:
 
 ## Protect repository branches
 
-> - `deploy_key_id` configuration [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166598) in GitLab 17.5.
-
 Protects a single repository branch or several project repository
 branches using a wildcard protected branch.
 
@@ -240,55 +224,46 @@ branches using a wildcard protected branch.
 POST /projects/:id/protected_branches
 ```
 
+```shell
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/protected_branches?name=*-stable&push_access_level=30&merge_access_level=30&unprotect_access_level=40"
+```
+
 | Attribute                                    | Type | Required | Description |
 | -------------------------------------------- | ---- | -------- | ----------- |
-| `id`                                         | integer/string | yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
+| `id`                                         | integer/string | yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user. |
 | `name`                                       | string         | yes | The name of the branch or wildcard. |
 | `allow_force_push`                           | boolean        | no  | When enabled, members who can push to this branch can also force push. (default: `false`) |
 | `allowed_to_merge`                           | array          | no  | Array of merge access levels, with each described by a hash of the form `{user_id: integer}`, `{group_id: integer}`, or `{access_level: integer}`. Premium and Ultimate only. |
-| `allowed_to_push`                            | array          | no  | Array of push access levels, with each described by a hash of the form `{user_id: integer}`, `{group_id: integer}`, `{deploy_key_id: integer}`, or `{access_level: integer}`. Premium and Ultimate only. |
+| `allowed_to_push`                            | array          | no  | Array of push access levels, with each described by a hash of the form `{user_id: integer}`, `{group_id: integer}`, or `{access_level: integer}`. Premium and Ultimate only. |
 | `allowed_to_unprotect`                       | array          | no  | Array of unprotect access levels, with each described by a hash of the form `{user_id: integer}`, `{group_id: integer}`, or `{access_level: integer}`. The access level `No access` is not available for this field. Premium and Ultimate only. |
 | `code_owner_approval_required`               | boolean        | no  | Prevent pushes to this branch if it matches an item in the [`CODEOWNERS` file](../user/project/codeowners/index.md). (defaults: false) Premium and Ultimate only. |
 | `merge_access_level`                         | integer        | no  | Access levels allowed to merge. (defaults: `40`, Maintainer role). |
 | `push_access_level`                          | integer        | no  | Access levels allowed to push. (defaults: `40`, Maintainer role) |
 | `unprotect_access_level`                     | integer        | no  | Access levels allowed to unprotect. (defaults: `40`, Maintainer role) |
 
-In the following example, the project ID is `5` and branch name is `*-stable`.
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/protected_branches?name=*-stable&push_access_level=30&merge_access_level=30&unprotect_access_level=40"
-```
-
-The example response includes:
-
-- A protected branch with ID `101`.
-- `push_access_levels` with ID `1001`.
-- `merge_access_levels` with ID `2001`.
-- `unprotect_access_levels` with ID `3001`.
+Example response:
 
 ```json
 {
-  "id": 101,
+  "id": 1,
   "name": "*-stable",
   "push_access_levels": [
     {
-      "id":  1001,
+      "id":  1,
       "access_level": 30,
       "access_level_description": "Developers + Maintainers"
     }
   ],
   "merge_access_levels": [
     {
-      "id":  2001,
+      "id":  1,
       "access_level": 30,
       "access_level_description": "Developers + Maintainers"
     }
   ],
   "unprotect_access_levels": [
     {
-      "id":  3001,
+      "id":  1,
       "access_level": 40,
       "access_level_description": "Maintainers"
     }
@@ -301,12 +276,7 @@ The example response includes:
 Users on GitLab Premium or Ultimate also see
 the `user_id` and `group_id` parameters:
 
-The following example response includes:
-
-- A protected branch with ID `101`.
-- `push_access_levels` with ID `1001`.
-- `merge_access_levels` with ID `2001`.
-- `unprotect_access_levels` with ID `3001`.
+Example response:
 
 ```json
 {
@@ -314,7 +284,7 @@ The following example response includes:
   "name": "*-stable",
   "push_access_levels": [
     {
-      "id":  1001,
+      "id":  1,
       "access_level": 30,
       "user_id": null,
       "group_id": null,
@@ -323,7 +293,7 @@ The following example response includes:
   ],
   "merge_access_levels": [
     {
-      "id":  2001,
+      "id":  1,
       "access_level": 30,
       "user_id": null,
       "group_id": null,
@@ -332,7 +302,7 @@ The following example response includes:
   ],
   "unprotect_access_levels": [
     {
-      "id":  3001,
+      "id":  1,
       "access_level": 40,
       "user_id": null,
       "group_id": null,
@@ -344,113 +314,37 @@ The following example response includes:
 }
 ```
 
-### Example with user push access and group merge access
+### Example with user / group level access
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Elements in the `allowed_to_push` / `allowed_to_merge` / `allowed_to_unprotect` array should take the
-form `{user_id: integer}`, `{group_id: integer}`, or `{access_level: integer}`.
-Each user must have access to the project and each group must [have this project shared](../user/project/members/sharing_projects_groups.md).
-These access levels allow more granular control over protected branch access.
-For more information, see [Add a group to protected branches](../user/project/repository/branches/protected.md#add-a-group-to-protected-branches).
-
-The following example request creates a protected branch with user push access and group merge access.
-The `user_id` is `2` and the `group_id` is `3`.
+form `{user_id: integer}`, `{group_id: integer}`, or `{access_level: integer}`. Each user must have access to the project and each group must [have this project shared](../user/project/members/sharing_projects_groups.md). These access levels allow [more granular control over protected branch access](../user/project/repository/branches/protected.md).
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/protected_branches?name=*-stable&allowed_to_push%5B%5D%5Buser_id%5D=2&allowed_to_merge%5B%5D%5Bgroup_id%5D=3"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/protected_branches?name=*-stable&allowed_to_push%5B%5D%5Buser_id%5D=1"
 ```
 
-The following example response includes:
-
-- A protected branch with ID `101`.
-- `push_access_levels` with ID `1001`.
-- `merge_access_levels` with ID `2001`.
-- `unprotect_access_levels` with ID `3001`.
+Example response:
 
 ```json
 {
-  "id": 101,
+  "id": 1,
   "name": "*-stable",
   "push_access_levels": [
     {
-      "id":  1001,
+      "id":  1,
       "access_level": null,
-      "user_id": 2,
+      "user_id": 1,
       "group_id": null,
       "access_level_description": "Administrator"
     }
   ],
   "merge_access_levels": [
     {
-      "id":  2001,
-      "access_level": null
-      "user_id": null,
-      "group_id": 3,
-      "access_level_description": "Example Merge Group"
-    }
-  ],
-  "unprotect_access_levels": [
-    {
-      "id":  3001,
-      "access_level": 40,
-      "user_id": null,
-      "group_id": null,
-      "access_level_description": "Maintainers"
-    }
-  ],
-  "allow_force_push":false,
-  "code_owner_approval_required": false
-}
-```
-
-### Example with deploy key access
-
-DETAILS:
-**Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166598) in GitLab 17.5.
-
-Elements in the `allowed_to_push` array should take the form `{user_id: integer}`, `{group_id: integer}`,
-`{deploy_key_id: integer}`, or `{access_level: integer}`.
-The deploy key must be enabled for your project and it must have write access to your project repository.
-For other requirements, see [Allow deploy keys to push to a protected branch](../user/project/repository/branches/protected.md#allow-deploy-keys-to-push-to-a-protected-branch).
-
-```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/protected_branches?name=*-stable&allowed_to_push[][deploy_key_id]=1"
-```
-
-The following example response includes:
-
-- An protected branch with ID `101`.
-- `push_access_levels` with ID `1001`.
-- `merge_access_levels` with ID `2001`.
-- `unprotect_access_levels` with ID `3001`.
-
-```json
-{
-  "id": 101,
-  "name": "*-stable",
-  "push_access_levels": [
-    {
-      "id":  1001,
-      "access_level": null,
-      "user_id": null,
-      "group_id": null,
-      "deploy_key_id": 1,
-      "access_level_description": "Deploy"
-    }
-  ],
-  "merge_access_levels": [
-    {
-      "id":  2001,
+      "id":  1,
       "access_level": 40,
       "user_id": null,
       "group_id": null,
@@ -459,7 +353,7 @@ The following example response includes:
   ],
   "unprotect_access_levels": [
     {
-      "id":  3001,
+      "id":  1,
       "access_level": 40,
       "user_id": null,
       "group_id": null,
@@ -483,35 +377,29 @@ Example request:
 
 ```shell
 curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --header "Content-Type: application/json" \
-  --data '{
-    "name": "main",
-    "allowed_to_push": [
-      {"access_level": 30}
-    ],
-    "allowed_to_merge": [
-      {"access_level": 30},
-      {"access_level": 40}
-    ]
-  }'
-  --url "https://gitlab.example.com/api/v4/projects/5/protected_branches"
+     --header "PRIVATE-TOKEN: <your_access_token>" \
+     --header "Content-Type: application/json" \
+     --data '{
+      "name": "main",
+      "allowed_to_push": [{"access_level": 30}],
+      "allowed_to_merge": [{
+          "access_level": 30
+        },{
+          "access_level": 40
+        }
+      ]}'
+     "https://gitlab.example.com/api/v4/projects/5/protected_branches"
 ```
 
-The following example response includes:
-
-- A protected branch with ID `105`.
-- `push_access_levels` with ID `1001`.
-- `merge_access_levels` with IDs `2001` and `2002`.
-- `unprotect_access_levels` with ID `3001`.
+Example response:
 
 ```json
 {
-    "id": 105,
+    "id": 5,
     "name": "main",
     "push_access_levels": [
         {
-            "id": 1001,
+            "id": 1,
             "access_level": 30,
             "access_level_description": "Developers + Maintainers",
             "user_id": null,
@@ -520,14 +408,14 @@ The following example response includes:
     ],
     "merge_access_levels": [
         {
-            "id": 2001,
+            "id": 1,
             "access_level": 30,
             "access_level_description": "Developers + Maintainers",
             "user_id": null,
             "group_id": null
         },
         {
-            "id": 2002,
+            "id": 2,
             "access_level": 40,
             "access_level_description": "Maintainers",
             "user_id": null,
@@ -536,7 +424,7 @@ The following example response includes:
     ],
     "unprotect_access_levels": [
         {
-            "id": 3001,
+            "id": 1,
             "access_level": 40,
             "access_level_description": "Maintainers",
             "user_id": null,
@@ -556,23 +444,18 @@ Unprotects the given protected branch or wildcard protected branch.
 DELETE /projects/:id/protected_branches/:name
 ```
 
+```shell
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/protected_branches/*-stable"
+```
+
 | Attribute | Type | Required | Description |
 | --------- | ---- | -------- | ----------- |
-| `id` | integer/string | yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths) |
+| `id` | integer/string | yes | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user |
 | `name` | string | yes | The name of the branch |
-
-In the following example, the project ID is `5` and branch name is `*-stable`.
-
-```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/protected_branches/*-stable"
-```
 
 ## Update a protected branch
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/101903) in GitLab 15.6.
-> - `deploy_key_id` configuration [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166598) in GitLab 17.5.
 
 Updates a protected branch.
 
@@ -580,29 +463,23 @@ Updates a protected branch.
 PATCH /projects/:id/protected_branches/:name
 ```
 
+```shell
+curl --request PATCH --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/5/protected_branches/feature-branch?allow_force_push=true&code_owner_approval_required=true"
+```
+
 | Attribute                                    | Type           | Required | Description |
 | -------------------------------------------- | ---- | -------- | ----------- |
-| `id`                                         | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
+| `id`                                         | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding) owned by the authenticated user. |
 | `name`                                       | string         | yes | The name of the branch or wildcard. |
 | `allow_force_push`                           | boolean        | no  | When enabled, members who can push to this branch can also force push. |
 | `allowed_to_merge`                           | array          | no  | Array of merge access levels, with each described by a hash of the form `{user_id: integer}`, `{group_id: integer}`, or `{access_level: integer}`. Premium and Ultimate only. |
-| `allowed_to_push`                            | array          | no  | Array of push access levels, with each described by a hash of the form `{user_id: integer}`, `{group_id: integer}`, `{deploy_key_id: integer}`, or `{access_level: integer}`. Premium and Ultimate only. |
+| `allowed_to_push`                            | array          | no  | Array of push access levels, with each described by a hash of the form `{user_id: integer}`, `{group_id: integer}`, or `{access_level: integer}`. Premium and Ultimate only. |
 | `allowed_to_unprotect`                       | array          | no  | Array of unprotect access levels, with each described by a hash of the form `{user_id: integer}`, `{group_id: integer}`, `{access_level: integer}`, or `{id: integer, _destroy: true}` to destroy an existing access level. The access level `No access` is not available for this field. Premium and Ultimate only. |
 | `code_owner_approval_required`               | boolean        | no       | Prevent pushes to this branch if it matches an item in the [`CODEOWNERS` file](../user/project/codeowners/index.md). Premium and Ultimate only. |
-
-In the following example, the project ID is `5` and branch name is `feature-branch`.
-
-```shell
-curl --request PATCH \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/5/protected_branches/feature-branch?allow_force_push=true&code_owner_approval_required=true"
-```
 
 Elements in the `allowed_to_push`, `allowed_to_merge` and `allowed_to_unprotect` arrays should be one of `user_id`, `group_id` or
 `access_level`, and take the form `{user_id: integer}`, `{group_id: integer}` or
 `{access_level: integer}`.
-
-`allowed_to_push` includes an extra element, `deploy_key_id`, that takes the form `{deploy_key_id: integer}`.
 
 To update:
 
@@ -610,7 +487,6 @@ To update:
   `id` of the `access_level` in the respective hash.
 - `group_id`: Ensure the updated group [has this project shared](../user/project/members/sharing_projects_groups.md).
   You must also pass the `id` of the `access_level` in the respective hash.
-- `deploy_key_id`: Ensure the deploy key is enabled for your project and it must have write access to your project repository.
 
 To delete:
 
@@ -620,9 +496,9 @@ To delete:
 
 ```shell
 curl --header 'Content-Type: application/json' --request PATCH \
-  --data '{"allowed_to_push": [{"access_level": 40}]}' \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/22034114/protected_branches/main"
+     --data '{"allowed_to_push": [{"access_level": 40}]}' \
+     --header "PRIVATE-TOKEN: <your_access_token>" \
+     "https://gitlab.example.com/api/v4/projects/22034114/protected_branches/main"
 ```
 
 Example response:
@@ -646,9 +522,8 @@ Example response:
 
 ```shell
 curl --header 'Content-Type: application/json' --request PATCH \
-  --data '{"allowed_to_push": [{"id": 12, "access_level": 0}]}' \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/22034114/protected_branches/main"
+     --data '{"allowed_to_push": [{"id": 12, "access_level": 0}]}' \
+     --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/22034114/protected_branches/main"
 ```
 
 Example response:
@@ -672,9 +547,8 @@ Example response:
 
 ```shell
 curl --header 'Content-Type: application/json' --request PATCH \
-  --data '{"allowed_to_push": [{"id": 12, "_destroy": true}]}' \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/22034114/protected_branches/main"
+     --data '{"allowed_to_push": [{"id": 12, "_destroy": true}]}' \
+     --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/22034114/protected_branches/main"
 ```
 
 Example response:

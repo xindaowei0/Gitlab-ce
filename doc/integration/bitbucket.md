@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -62,14 +62,14 @@ you to use.
    Wiki: Read and Write
    ```
 
-   ![Bitbucket OAuth settings page](img/bitbucket_oauth_settings_page_v8_15.png)
+   ![Bitbucket OAuth settings page](img/bitbucket_oauth_settings_page.png)
 
 1. Select **Save**.
 1. Select your newly created OAuth consumer, and you should now see a **Key** and
    **Secret** in the list of OAuth consumers. Keep this page open as you continue
    the configuration.
 
-   ![Bitbucket OAuth key](img/bitbucket_oauth_keys_v8_12.png)
+   ![Bitbucket OAuth key](img/bitbucket_oauth_keys.png)
 
 1. On your GitLab server, open the configuration file:
 
@@ -125,9 +125,6 @@ On the sign-in page there should now be a Bitbucket icon below the regular
 sign-in form. Select the icon to begin the authentication process. Bitbucket asks
 the user to sign in and authorize the GitLab application. If successful, the user
 is returned to GitLab and signed in.
-
-NOTE:
-For multi-node architectures, the Bitbucket provider configuration must also be included on the Sidekiq nodes to be able to import projects.
 
 ## Bitbucket project import
 

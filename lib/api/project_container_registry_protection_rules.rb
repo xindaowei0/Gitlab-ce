@@ -5,7 +5,7 @@ module API
     feature_category :container_registry
 
     after_validation do
-      if Feature.disabled?(:container_registry_protected_containers, user_project.root_ancestor)
+      if Feature.disabled?(:container_registry_protected_containers, user_project)
         render_api_error!("'container_registry_protected_containers' feature flag is disabled", :not_found)
       end
 
@@ -17,7 +17,7 @@ module API
       requires :id, types: [String, Integer], desc: 'The ID or URL-encoded path of the project'
     end
     resource :projects, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
-      resource ':id/registry/protection/repository/rules' do
+      resource ':id/registry/protection/rules' do
         desc 'Get list of container registry protection rules for a project' do
           success Entities::Projects::ContainerRegistry::Protection::Rule
           failure [

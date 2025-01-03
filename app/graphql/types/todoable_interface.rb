@@ -29,13 +29,11 @@ module Types
       when ::AlertManagement::Alert
         Types::AlertManagement::AlertType
       when Commit
-        Types::Repositories::CommitType
+        Types::CommitType
       when Project
         Types::ProjectType
       when Group
         Types::GroupType
-      when Key # SSH key
-        Types::KeyType
       else
         raise "Unknown GraphQL type for #{object}"
       end

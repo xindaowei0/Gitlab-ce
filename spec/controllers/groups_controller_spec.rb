@@ -197,7 +197,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
           project = create(:project, group: group)
           create(:event, project: project)
         end
-        subgroup = create(:group, parent: group, organization: group.organization)
+        subgroup = create(:group, parent: group)
         project = create(:project, group: subgroup)
         create(:event, project: project)
 
@@ -505,6 +505,16 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
       end
     end
 
+    context 'when creating a group with the `role` attribute present' do
+      it 'changes the users role' do
+        sign_in(user)
+
+        expect do
+          post :create, params: { group: { name: 'new_group', path: 'new_group' }, user: { role: 'devops_engineer' } }
+        end.to change { user.reload.role }.to('devops_engineer')
+      end
+    end
+
     context 'when creating a group with the `setup_for_company` attribute present' do
       before do
         sign_in(user)
@@ -520,7 +530,9 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
       end
 
       context 'when the user already has a value for `setup_for_company`' do
-        let_it_be(:user) { create(:user, setup_for_company: true) }
+        before do
+          user.update_attribute(:setup_for_company, true)
+        end
 
         it 'does not change the users `setup_for_company` value' do
           expect(Users::UpdateService).not_to receive(:new)
@@ -602,10 +614,6 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
     end
 
     context 'rendering views' do
-      before do
-        stub_feature_flags(vue_merge_request_list: false)
-      end
-
       render_views
 
       it 'displays MR counts in nav' do
@@ -633,8 +641,6 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
     context 'when an ActiveRecord::QueryCanceled is raised' do
       before do
-        stub_feature_flags(vue_merge_request_list: false)
-
         allow_next_instance_of(Gitlab::IssuableMetadata) do |instance|
           allow(instance).to receive(:data).and_raise(ActiveRecord::QueryCanceled)
         end
@@ -682,18 +688,19 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
     end
 
     context 'as the group owner' do
-      let(:user) { create(:user) }
-      let(:group) { create(:group) }
-
       before do
-        group.add_owner(user)
         sign_in(user)
       end
 
-      it 'schedules a group destroy and redirects to the root path' do
+      it 'schedules a group destroy', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/469091' do
         Sidekiq::Testing.fake! do
           expect { delete :destroy, params: { id: group.to_param } }.to change(GroupDestroyWorker.jobs, :size).by(1)
         end
+      end
+
+      it 'redirects to the root path' do
+        delete :destroy, params: { id: group.to_param }
+
         expect(flash[:toast]).to eq(format(_("Group '%{group_name}' is being deleted."), group_name: group.full_name))
         expect(response).to redirect_to(root_path)
       end

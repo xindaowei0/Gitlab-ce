@@ -3,8 +3,6 @@ data_category: optional
 key_path: counts.successful_deployments
 description: Total successful deployments
 product_group: environments
-product_categories:
-- continuous_delivery
 value_type: number
 status: active
 time_frame: all
@@ -15,7 +13,7 @@ options:
 distribution:
 - ce
 - ee
-tiers:
+tier:
 - free
 - premium
 - ultimate

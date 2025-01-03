@@ -20,8 +20,6 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
 
 ## Issues to be aware of when upgrading from 16.11
 
-- You must remove references to the [now deprecated bundled Grafana](../deprecations.md#bundled-grafana-deprecated-and-disabled) key from `gitlab.rb` before upgrading to GitLab 17.0 or later. After upgrading, any references to the key in `gitlab.rb` will cause `gitlab-ctl reconfigure` to fail.
-
 - You should [migrate to the new runner registration workflow](../../ci/runners/new_creation_workflow.md) before upgrading to GitLab 17.0.
 
   In GitLab 16.0, we introduced a new runner creation workflow that uses runner authentication tokens to register runners.
@@ -97,10 +95,6 @@ Specific information applies to Linux package installations:
 
   Prior to upgrading, you must ensure your installation is using
   [PostgreSQL 14](https://docs.gitlab.com/omnibus/settings/database.html#upgrade-packaged-postgresql-server).
-
-- Packages are no longer built for Ubuntu 18.04
-
-  Ensure that your operating system has been upgraded to Ubuntu 20.04 or later before attempting to upgrade GitLab.
 
 ### Non-expiring access tokens
 
@@ -185,26 +179,9 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
    agent_configs_to_remove.delete_all
    ```
 
-## 17.7.0
+## 17.5.0
 
-- Git 2.47.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
-- FIPS Linux packages now use the system Libgcrypt, except FIPS Linux packages for AmazonLinux 2. Previous versions of the FIPS Linux packages used the
-  same Libgcrypt used by the regular Linux packages, which was a bug. For more information, see
-  [the FIPS documentation](../../development/fips_compliance.md#system-libgcrypt).
-
-### OpenSSL 3 upgrade
-
-NOTE:
-Before upgrading to GitLab 17.7, use the [OpenSSL 3 guide](https://docs.gitlab.com/omnibus/settings/ssl/openssl_3.html)
-to identify and assess the compatibility of your external integrations.
-
-- The Linux package upgrades OpenSSL from v1.1.1w to v3.0.0.
-- Cloud Native GitLab (CNG) already upgraded to OpenSSL 3 in GitLab 16.7.0. If you are using Cloud Native GitLab, no
-  action is needed. However, note that [Cloud Native Hybrid](../../administration/reference_architectures/index.md#recommended-cloud-providers-and-services) installations
-  use the Linux packages for stateful components, such as Gitaly. For those components, you will need to verify
-  the TLS versions, ciphers, and certificates that are used work with the security level changes discussed below.
-
-With the upgrade to OpenSSL 3:
+With the upgrade to OpenSSL version 3:
 
 - GitLab requires TLS 1.2 or higher for all outgoing and incoming TLS connections.
 - TLS/SSL certificates must have at least 112 bits of security. RSA, DSA, and DH keys shorter than 2048 bits, and ECC keys shorter than 224 bits are prohibited.
@@ -215,35 +192,13 @@ considered secure. GitLab will fail to connect to services using TLS
 1.0 or 1.1 with a `no protocols available` error message.
 
 In addition, OpenSSL 3 increased the [default security level from level 1 to 2](https://docs.openssl.org/3.0/man3/SSL_CTX_set_security_level/#default-callback-behaviour),
-raising the minimum number of bits of security from 80 to 112. As a result,
-certificates signed with RSA and DSA keys shorter than 2048 bits and ECC keys
-shorter than 224 bits are prohibited.
-
-GitLab will fail to connect to a service that uses a certificate signed with
-insufficient bits with a `certificate key too weak` error message. For more
-information, see the [certificate requirements](../../security/tls_support.md#certificate-requirements).
-
-All components that are shipped with the Linux package are compatible with
-OpenSSL 3. Therefore, you only need to verify the services and integrations that
-are not part of the GitLab package and are ["external"](https://docs.gitlab.com/omnibus/settings/ssl/openssl_3.html#identifying-external-integrations).
-
-SSH keys are not affected by this upgrade. OpenSSL sets
-security requirements for TLS, not SSH. [OpenSSH](https://www.openssh.com/) and
-[`gitlab-sshd`](../../administration/operations/gitlab_sshd.md) have their
-own configuration settings for the allowed cryptographic algorithms.
+raising the number of bits of security from 80 to 112. For example,
+a certificate signed with an RSA key can use RSA-2048 but not RSA-1024. GitLab
+will fail to connect to a service that uses a certificate signed with insufficient
+bits with a `certificate key too weak` error message.
 
 Check the [GitLab documentation on securing your installation](../../security/index.md)
 for more details.
-
-## 17.5.0
-
-NOTE:
-The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
-
-- S3 object storage access for the GitLab Runner distributed cache is now handled by the
-  [AWS SDK v2 for Go](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/4987) instead of the MinIO client.
-  You can enable the MinIO client again by setting the `FF_USE_LEGACY_S3_CACHE_ADAPTER`
-  [GitLab Runner feature flag](https://docs.gitlab.com/runner/configuration/feature-flags.html) to `true`.
 
 ## 17.4.0
 
@@ -256,32 +211,12 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
     new environment as the database restore removes the existing database schema definition and uses the definition
     that's stored as part of the backup.
 - Git 2.46.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
-- S3 object storage uploads in Workhorse are now handled by default using the [AWS SDK v2 for Go](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164597). If you experience issues
-  with S3 object storage uploads, you can downgrade to v1 of by disabling the `workhorse_use_aws_sdk_v2` [feature flag](../../administration/feature_flags.md#enable-or-disable-the-feature).
-- When you upgrade to GitLab 17.4, an OAuth application is generated for the Web IDE.
-  If your GitLab server's external URL configuration in the `GitLab.rb` file contains uppercase letters, the Web IDE might fail to load.
-  To resolve this issue, see [update the OAuth callback URL](../../user/project/web_ide/index.md#update-the-oauth-callback-url).
-- In accordance with [RFC 7540](https://datatracker.ietf.org/doc/html/rfc7540#section-3.3),
-  Gitaly and Praefect now reject TLS connections that do not support ALPN.
-  If you use an HTTP/2 or gRPC load balancer in front of Praefect with
-  TLS enabled, you may encounter `FAIL: 14:connections to all backends failing` errors
-  if ALPN is not used. You can temporarily disable this enforcement
-  by setting `GRPC_ENFORCE_ALPN_ENABLED=false` in the
-  Praefect environment, but we strongly advise [using a TCP load balancer instead](../../administration/gitaly/praefect.md#load-balancer). With the Linux package, edit
-  `/etc/gitlab/gitlab.rb`:
-
-    ```ruby
-    praefect['env'] = { 'GRPC_ENFORCE_ALPN_ENABLED' => 'false' }
-    ```
-
-  Then run `gitlab-ctl reconfigure`. Note that this setting will
-  be removed in the future.
 
 ## 17.3.0
 
 - Git 2.45.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 
-### Geo installations 17.3.0
+### Geo installations
 
 - Geo Replication Details pages for a secondary site appear to be empty even if Geo replication is working, see [issue 468509](https://gitlab.com/gitlab-org/gitlab/-/issues/468509). There is no known workaround. The bug is fixed in GitLab 17.4.
 
@@ -289,7 +224,6 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
   | Affected minor releases | Affected patch releases | Fixed in |
   | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  16.11.5 - 16.11.10     | None     |
   | 17.0                    |  All                    | 17.0.7   |
   | 17.1                    |  All                    | 17.1.7   |
   | 17.2                    |  All                    | 17.2.5   |
@@ -330,7 +264,7 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
   1. Upgrade to GitLab 17.2.1 or higher.
 
-### Geo installations 17.2.1
+### Geo installations
 
 - In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
 
@@ -349,7 +283,6 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
 
   | Affected minor releases | Affected patch releases | Fixed in |
   | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  16.11.5 - 16.11.10     | None     |
   | 17.0                    |  All                    | 17.0.7   |
   | 17.1                    |  All                    | 17.1.7   |
   | 17.2                    |  All                    | 17.2.5   |
@@ -368,71 +301,7 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
   This is due to a bug.
   [Issue 468875](https://gitlab.com/gitlab-org/gitlab/-/issues/468875) has been fixed with GitLab 17.1.2.
 
-### Long-running pipeline messages data change
-
-GitLab 17.1 is a required stop for large GitLab instances with a lot of records in the `ci_pipeline_messages` table.
-
-A data change might take many hours to complete on larger GitLab instances, at a rate of 1.5-2 million records
-processed per hour. If your instance is affected:
-
-1. Upgrade to 17.1.
-1. [Make sure all batched migrations have completed successfully](../background_migrations.md#batched-background-migrations).
-1. Upgrade to 17.2 or 17.3.
-
-To check if you are affected:
-
-1. Start a [database console](../../administration/troubleshooting/postgresql.md#start-a-database-console)
-1. Run:
-
-   ```sql
-   SELECT relname as table,n_live_tup as rows FROM pg_stat_user_tables
-   WHERE relname='ci_pipeline_messages' and n_live_tup>1500000;
-   ```
-
-1. If the query returns output with a count for `ci_pipeline_messages` then your
-   instance meets the threshold for this required stop. Instances reporting `0 rows` can skip
-   the 17.1 upgrade stop.
-
-GitLab 17.1 introduced a [batched background migration](../background_migrations.md#batched-background-migrations)
-that ensures every record in the `ci_pipeline_messages` table has the [correct partitioning key](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153391).
-Partitioning CI tables is expected to provide performance improvements for instances with large amounts of CI data.
-
-The upgrade to GitLab 17.2 runs a `Finalize` migration which ensures the 17.1 background migration is completed,
-executing the 17.1 change synchronously during the upgrade if required.
-
-GitLab 17.2 also [adds foreign key database constraints](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158065)
-which require the partitioning key to be populated. The constraints [are validated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159571)
-as part of the upgrade to GitLab 17.3.
-
-If 17.1 is omitted from the upgrade path (or the 17.1 migration is not complete):
-
-- There is extended downtime for affected instances while the upgrade completes.
-- Fixing forward is safe.
-- To make the environment available sooner, a Rake task can be used to run the migration:
-
-  ```shell
-  sudo gitlab-rake gitlab:background_migrations:finalize[BackfillPartitionIdCiPipelineMessage,ci_pipeline_messages,id,'[]']
-  ```
-
-Until all database migrations are complete, GitLab is likely to be unusable, generating `500` errors, caused by incompatibility between the partly upgraded database schema and the running Sidekiq and Puma processes.
-
-The Linux package (Omnibus) or Docker upgrade is likely to fail
-with a time out after an hour:
-
-```plaintext
-FATAL: Mixlib::ShellOut::CommandTimeout: rails_migration[gitlab-rails]
-[..]
-Mixlib::ShellOut::CommandTimeout: Command timed out after 3600s:
-```
-
-To fix this:
-
-1. Run the Rake task above to complete the batched migration.
-1. [Complete the rest of the timed-out operation](../package/package_troubleshooting.md#mixlibshelloutcommandtimeout-rails_migrationgitlab-rails--command-timed-out-after-3600s). At the end of this process, Sidekiq and Puma are restarted to fix the `500` errors.
-
-Feedback about this conditional stop on the upgrade path can be provided [in the issue](https://gitlab.com/gitlab-org/gitlab/-/issues/503891).
-
-### Geo installations 17.1.0
+### Geo installations
 
 - In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
 
@@ -451,7 +320,6 @@ Feedback about this conditional stop on the upgrade path can be provided [in the
 
   | Affected minor releases | Affected patch releases | Fixed in |
   | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  16.11.5 - 16.11.10     | None     |
   | 17.0                    |  All                    | 17.0.7   |
   | 17.1                    |  All                    | 17.1.7   |
   | 17.2                    |  All                    | 17.2.5   |
@@ -459,7 +327,7 @@ Feedback about this conditional stop on the upgrade path can be provided [in the
 
 ## 17.0.0
 
-### Geo installations 17.0.0
+### Geo installations
 
 - In GitLab 16.11 through GitLab 17.2, a missing PostgreSQL index can cause high CPU usage, slow job artifact verification progress, and slow or timed out Geo metrics status updates. The index was added in GitLab 17.3. To manually add the index, see [Geo Troubleshooting - High CPU usage on primary during job artifact verification](../../administration/geo/replication/troubleshooting/common.md#high-cpu-usage-on-primary-during-object-verification).
 
@@ -478,7 +346,6 @@ Feedback about this conditional stop on the upgrade path can be provided [in the
 
   | Affected minor releases | Affected patch releases | Fixed in |
   | ----------------------- | ----------------------- | -------- |
-  | 16.11                   |  16.11.5 - 16.11.10     | None     |
   | 17.0                    |  All                    | 17.0.7   |
   | 17.1                    |  All                    | 17.1.7   |
   | 17.2                    |  All                    | 17.2.5   |

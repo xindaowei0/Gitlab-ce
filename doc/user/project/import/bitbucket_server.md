@@ -17,6 +17,11 @@ DETAILS:
 
 Import your projects from Bitbucket Server to GitLab.
 
+WARNING:
+Importing from Bitbucket Server to GitLab.com is [currently unavailable](https://status.gitlab.com). We don't have an
+estimated time for resolution. For more information, please [contact support](https://about.gitlab.com/support/).
+This unavailability doesn't affect [importing from Bitbucket Cloud](bitbucket.md).
+
 ## Prerequisites
 
 > - Requirement for Maintainer role instead of Developer role introduced in GitLab 16.0 and backported to GitLab 15.11.1 and GitLab 15.10.5.
@@ -85,26 +90,19 @@ The following items are changed when they are imported:
 - Project filtering doesn't support fuzzy search. Only **starts with** or **full match** strings are
   supported.
 
-## User contribution mapping
+## User assignment
 
-> - User mapping by email address or username [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/36885) in GitLab 13.4 [with a flag](../../../administration/feature_flags.md) named `bitbucket_server_user_mapping_by_username`. Disabled by default.
-> - Mapping user mentions to GitLab users [added](https://gitlab.com/gitlab-org/gitlab/-/issues/433008) in GitLab 16.8.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153041) to map users only by email address in GitLab 17.1.
-> - [Changed on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/14667) to [User contribution and membership mapping](../import/index.md#user-contribution-and-membership-mapping) in 17.8.
+> - Importing approvals by email address or username [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23586) in GitLab 16.7.
+> - Matching user mentions with GitLab users [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433008) in GitLab 16.8.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/153041) to import approvals only by email address in GitLab 17.1.
 
-The Bitbucket Server importer uses [an improved method](../import/index.md#user-contribution-and-membership-mapping)
-of mapping user contributions for:
+FLAG:
+On self-managed GitLab, matching user mentions with GitLab users is not available. To make it available per user,
+an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `bitbucket_server_import_stage_import_users`.
+On GitLab.com and GitLab Dedicated, this feature is not available.
 
-- GitLab.com
-- GitLab self-managed 17.7 or later when the `importer_user_mapping` and `bitbucket_server_user_mapping` feature flags are enabled.
-
-### Old method of user contribution mapping
-
-You can use the old user contribution mapping method for imports to GitLab self-managed and GitLab Dedicated instances. For imports to GitLab.com, you must
-use [the improved method](../import/index.md#user-contribution-and-membership-mapping) instead.
-
-Using the old method, the importer tries to match a Bitbucket Server user's email address with a confirmed email address in the GitLab user database. If no
-such user is found:
+When issues and pull requests are importing, the importer tries to match a Bitbucket Server user's email address
+with a confirmed email address in the GitLab user database. If no such user is found:
 
 - The project creator is used instead. The importer appends a note in the comment to mark the original creator.
 - For pull request reviewers, no reviewer is assigned.
@@ -118,6 +116,22 @@ If the project is public, GitLab only matches users who are invited to the proje
 
 The importer creates any new namespaces (groups) if they don't exist. If the namespace is taken, the
 repository imports under the namespace of the user who started the import process.
+
+### User assignment by username
+
+> - Not recommended for production use.
+
+FLAG:
+On self-managed GitLab and GitLab.com, by default this feature is not available. To make it
+available, an administrator can [enable the feature flag](../../../administration/feature_flags.md)
+named `bitbucket_server_user_mapping_by_username`. This feature is not ready for production use.
+
+With this feature enabled, user email address matching is disabled.
+Instead, the importer matches users in the GitLab user database with the Bitbucket Server user's:
+
+- `username`
+- `slug`
+- `displayName`
 
 ## Troubleshooting
 
@@ -149,4 +163,4 @@ To troubleshoot this problem, use the [Projects API](../../../api/projects.md) t
 This value indicates the URL provided by the Bitbucket server to use for the import. If this URL isn't publicly resolvable, you can get unresolvable address errors.
 
 To fix this problem, ensure that the Bitbucket server is aware of any proxy servers because proxy servers can impact how Bitbucket constructs and uses URLs.
-For more information, see [Proxy and secure Bitbucket](https://confluence.atlassian.com/bitbucketserver/proxy-and-secure-bitbucket-776640099.html).
+For more information, see [Atlassian's documentation](https://confluence.atlassian.com/bitbucketserver/proxy-and-secure-bitbucket-776640099.html).

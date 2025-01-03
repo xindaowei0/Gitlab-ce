@@ -1,13 +1,6 @@
 # frozen_string_literal: true
 
 module MigrationsHelpers
-  FINALIZE_FIRST_ERROR = <<ERROR
-Schema should not be specified for background migrations, finalize the migration first.
-The schema will be defaulted to the finalizing migration.
-
-See https://docs.gitlab.com/ee/development/database/batched_background_migrations.html#finalize-a-batched-background-migration
-ERROR
-
   def migration_out_of_test_window?(migration_class)
     # Skip unless database migration (e.g background migration)
     return false unless migration_class < Gitlab::Database::Migration[1.0]
@@ -27,16 +20,13 @@ ERROR
   end
 
   def active_record_base(database: nil)
-    if database.present?
-      conn = Gitlab::Database.all_database_connections[database]
-      raise ArgumentError, "#{database} is not a valid argument" unless conn
+    database_name = database || self.class.metadata[:database] || :main
 
-      return conn.klass
+    unless ::Gitlab::Database.all_database_connections.include?(database_name)
+      raise ArgumentError, "#{database_name} is not a valid argument"
     end
 
-    migration_schema = self.class.metadata[:migration]
-    Gitlab::Database.schemas_to_base_models.dig(migration_schema, 0) ||
-      Gitlab::Database.database_base_models[:main]
+    Gitlab::Database.database_base_models[database_name] || Gitlab::Database.database_base_models[:main]
   end
 
   def table(name, database: nil, primary_key: nil)
@@ -76,7 +66,7 @@ ERROR
   end
 
   def migration_context
-    ActiveRecord::MigrationContext.new(migrations_paths)
+    ActiveRecord::MigrationContext.new(migrations_paths, ActiveRecord::SchemaMigration)
   end
 
   def migrations
@@ -151,10 +141,10 @@ ERROR
   end
 
   def finalized_by_version
-    finalized_by = ::Gitlab::Utils::BatchedBackgroundMigrationsDictionary
+    finalized_by = ::Gitlab::Database::BackgroundMigration::BatchedBackgroundMigrationDictionary
       .entry(described_class.to_s.demodulize)&.finalized_by
 
-    finalized_by.to_i if finalized_by.present?
+    finalized_by.to_i if finalized_by
   end
 
   def migration_schema_version
@@ -163,8 +153,6 @@ ERROR
     if metadata_schema == :latest
       migrations.last.version
     elsif self.class.metadata[:level] == :background_migration
-      raise FINALIZE_FIRST_ERROR if ENV['CI'].nil? && !metadata_schema.nil?
-
       metadata_schema || finalized_by_version || migrations.last.version
     else
       metadata_schema || previous_migration.version

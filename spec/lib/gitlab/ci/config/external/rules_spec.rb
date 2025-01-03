@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe Gitlab::Ci::Config::External::Rules, feature_category: :pipeline_composition do
   let(:context) { double(variables_hash: {}) }
   let(:rule_hashes) {}
-  let(:pipeline) { instance_double(Ci::Pipeline, project: project, project_id: project.id, sha: 'sha') }
+  let(:pipeline) { instance_double(Ci::Pipeline, project_id: project.id, sha: 'sha') }
   let_it_be(:project) { create(:project, :custom_repo, files: { 'file.txt' => 'file' }) }
 
   subject(:rules) { described_class.new(rule_hashes) }
@@ -78,7 +78,6 @@ RSpec.describe Gitlab::Ci::Config::External::Rules, feature_category: :pipeline_
 
     context 'when there is a rule with exists:' do
       let(:rule_hashes) { [{ exists: 'file.txt' }] }
-      let(:pipeline) { instance_double(Ci::Pipeline, project: project, project_id: project.id, sha: 'sha', id: 1) }
 
       context 'when the file exists' do
         let(:context) { double(top_level_worktree_paths: ['file.txt']) }

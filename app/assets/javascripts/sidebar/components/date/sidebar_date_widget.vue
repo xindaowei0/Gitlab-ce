@@ -1,9 +1,8 @@
 <script>
 import { GlIcon, GlDatepicker, GlTooltipDirective, GlLink, GlPopover } from '@gitlab/ui';
 import { createAlert } from '~/alert';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { TYPE_ISSUE } from '~/issues/constants';
-import { localeDateFormat, newDate, toISODateFormat } from '~/lib/utils/datetime_utility';
+import { dateInWords, formatDate, parsePikadayDate } from '~/lib/utils/datetime_utility';
 import { __, sprintf } from '~/locale';
 import { dateFields, dateTypes, Tracking } from '../../constants';
 import { dueDateQueries, startDateQueries } from '../../queries/constants';
@@ -31,7 +30,6 @@ export default {
     SidebarEditableItem,
     SidebarFormattedDate,
     SidebarInheritDate,
-    HelpIcon,
   },
   inject: ['canUpdate'],
   props: {
@@ -161,14 +159,14 @@ export default {
         return null;
       }
 
-      return newDate(this.dateValue);
+      return parsePikadayDate(this.dateValue);
     },
     formattedDate() {
       if (!this.hasDate) {
         return this.$options.i18n.noDate;
       }
 
-      return localeDateFormat.asDate.format(this.parsedDate);
+      return dateInWords(this.parsedDate, true);
     },
     workspacePath() {
       return this.issuableType === TYPE_ISSUE
@@ -206,7 +204,7 @@ export default {
       this.setDate(date, isFixed);
     },
     setDate(date, isFixed = true) {
-      const formattedDate = date ? toISODateFormat(date) : null;
+      const formattedDate = date ? formatDate(date, 'yyyy-mm-dd') : null;
       this.loading = true;
       this.$refs.editable.collapse();
       this.$apollo
@@ -285,9 +283,10 @@ export default {
     @open="openDatePicker"
   >
     <template v-if="canInherit" #title-extra>
-      <help-icon
+      <gl-icon
         ref="epicDatePopover"
-        class="hide-collapsed gl-ml-3 gl-cursor-pointer"
+        name="question-o"
+        class="hide-collapsed gl-ml-3 gl-cursor-pointer gl-text-blue-600"
         tabindex="0"
         :aria-label="$options.i18n.help"
         data-testid="inherit-date-popover"

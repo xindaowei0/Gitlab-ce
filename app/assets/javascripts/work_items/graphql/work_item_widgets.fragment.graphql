@@ -50,18 +50,6 @@ fragment WorkItemWidgets on WorkItemWidget {
   ... on WorkItemWidgetHierarchy {
     hasChildren
     hasParent
-    rolledUpCountsByType {
-      countsByState {
-        opened
-        all
-        closed
-      }
-      workItemType {
-        id
-        name
-        iconName
-      }
-    }
     parent {
       id
       iid
@@ -90,6 +78,38 @@ fragment WorkItemWidgets on WorkItemWidget {
     currentUserTodos(state: pending) {
       nodes {
         id
+      }
+    }
+  }
+  ... on WorkItemWidgetDevelopment {
+    type
+    willAutoCloseByMergeRequest
+    closingMergeRequests {
+      nodes {
+        fromMrDescription
+        mergeRequest {
+          iid
+          id
+          title
+          webUrl
+          state
+          project {
+            id
+            name
+            namespace {
+              path
+            }
+          }
+          assignees {
+            nodes {
+              webUrl
+              id
+              name
+              webPath
+              avatarUrl
+            }
+          }
+        }
       }
     }
   }

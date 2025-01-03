@@ -1,5 +1,4 @@
 import Vue from 'vue';
-import VueRouter from 'vue-router';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -13,7 +12,6 @@ import assigneeCountQuery from '~/merge_request_dashboard/queries/assignee_count
 import { createMockMergeRequest } from '../mock_data';
 
 Vue.use(VueApollo);
-Vue.use(VueRouter);
 
 describe('Merge requests app component', () => {
   let wrapper;
@@ -21,9 +19,10 @@ describe('Merge requests app component', () => {
 
   const findMergeRequests = () => wrapper.findAllComponents(MergeRequest);
   const findLoadMoreButton = () => wrapper.findByTestId('load-more');
-  const findCountExplanation = () => wrapper.findByTestId('merge-request-count-explanation');
 
-  function createComponent(lists = null, provide = { newListsEnabled: false }) {
+  function createComponent(
+    props = { query: 'reviewRequestedMergeRequests', variables: { state: 'opened' } },
+  ) {
     assigneeQueryMock = jest.fn().mockResolvedValue({
       data: {
         currentUser: {
@@ -64,26 +63,15 @@ describe('Merge requests app component', () => {
 
     wrapper = shallowMountExtended(App, {
       apolloProvider,
-      router: new VueRouter({}),
       propsData: {
-        tabs: [
+        lists: [
           {
-            title: 'Needs attention',
-            lists: lists || [
-              [
-                {
-                  title: 'Assigned merge requests',
-                  query: 'assignedMergeRequests',
-                  variables: { state: 'opened' },
-                },
-              ],
-            ],
+            title: 'Assigned merge requests',
+            query: 'assignedMergeRequests',
+            variables: { state: 'opened' },
           },
         ],
-      },
-      provide: {
-        ...provide,
-        mergeRequestsSearchDashboardPath: '/search',
+        ...props,
       },
       stubs: {
         MergeRequestsQuery,
@@ -112,54 +100,5 @@ describe('Merge requests app component', () => {
     expect(assigneeQueryMock).toHaveBeenCalledWith(
       expect.objectContaining({ afterCursor: 'endCursor' }),
     );
-  });
-
-  describe('when newListsEnabled is true', () => {
-    it('with 1 list does not render active count explanation', async () => {
-      createComponent(
-        [
-          [
-            {
-              title: 'Assigned merge requests',
-              query: 'assignedMergeRequests',
-              variables: { state: 'opened' },
-            },
-          ],
-        ],
-        { newListsEnabled: true },
-      );
-
-      await waitForPromises();
-
-      expect(findMergeRequests()).toHaveLength(1);
-      expect(findCountExplanation().exists()).toBe(false);
-    });
-
-    it('renders active count explanation when more than 1 list', async () => {
-      createComponent(
-        [
-          [
-            {
-              title: 'Assigned merge requests',
-              query: 'assignedMergeRequests',
-              variables: { state: 'opened' },
-            },
-          ],
-          [
-            {
-              title: 'Assigned merge requests',
-              query: 'assignedMergeRequests',
-              variables: { state: 'opened' },
-            },
-          ],
-        ],
-        { newListsEnabled: true },
-      );
-
-      await waitForPromises();
-
-      expect(findMergeRequests()).toHaveLength(2);
-      expect(findCountExplanation().exists()).toBe(true);
-    });
   });
 });
