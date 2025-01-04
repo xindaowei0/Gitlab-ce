@@ -17,7 +17,7 @@ module QA
 
         upstream_project.change_pipeline_variables_minimum_override_role('developer')
         downstream_project.change_pipeline_variables_minimum_override_role('developer')
-        upstream_project.visit!
+        upstream_project.visit_latest_pipeline
         Flow::Pipeline.visit_latest_pipeline(status: 'Passed')
       end
 
