@@ -2023,16 +2023,32 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
   describe '#delete_immediately_message' do
     subject { helper.delete_immediately_message(project) }
 
-    it 'returns correct message' do
-      expect(subject).to eq "This action deletes <code>#{project.path_with_namespace}</code> and everything this project contains. <strong>There is no going back.</strong>"
+    before do
+      allow(project).to receive(:adjourned_deletion?).and_return(allowed)
+    end
+
+    describe 'when adjourned deletion is not available' do
+      let(:allowed) { false }
+
+      it 'returns correct message' do
+        expect(subject).to eq "This action will permanently delete this project, including all its resources."
+      end
+    end
+
+    describe 'when adjourned deletion is available' do
+      let(:allowed) { true }
+
+      it 'returns correct message' do
+        deletion_date = helper.permanent_deletion_date_formatted(project, Time.now.utc)
+
+        expect(subject).to eq "This project is scheduled for deletion on <strong>#{deletion_date}</strong>. This action will permanently delete this project, including all its resources, <strong>immediately</strong>. This action cannot be undone."
+      end
     end
   end
 
   describe '#project_delete_immediately_button_data' do
-    subject { helper.project_delete_immediately_button_data(project) }
-
-    it 'returns expected hash' do
-      expect(subject).to match({
+    let(:base_button_data) do
+      {
         form_path: project_path(project, permanently_delete: true),
         confirm_phrase: project.path_with_namespace,
         is_fork: 'false',
@@ -2040,7 +2056,23 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         merge_requests_count: '0',
         forks_count: '0',
         stars_count: '0'
-      })
+      }
+    end
+
+    describe 'with default button text' do
+      subject { helper.project_delete_immediately_button_data(project) }
+
+      it 'returns expected hash' do
+        expect(subject).to match(base_button_data.merge(button_text: 'Delete project'))
+      end
+    end
+
+    describe 'with custom button text' do
+      subject { helper.project_delete_immediately_button_data(project, 'Delete project immediately') }
+
+      it 'returns expected hash' do
+        expect(subject).to match(base_button_data.merge(button_text: 'Delete project immediately'))
+      end
     end
   end
 end
