@@ -26,6 +26,17 @@ class Profiles::AccountsController < Profiles::ApplicationController
     redirect_to profile_account_path
   end
 
+  def generate_support_pin
+    result = Users::SupportPin::UpdateService.new(current_user).execute
+    if result[:status] == :success
+      flash[:notice] = _('New Support PIN generated successfully.')
+    else
+      flash[:alert] = _('Failed to generate new Support PIN.')
+    end
+
+    redirect_to profile_account_path
+  end
+
   private
 
   def show_view_variables
@@ -36,6 +47,13 @@ class Profiles::AccountsController < Profiles::ApplicationController
     return current_user.atlassian_identity if provider == 'atlassian_oauth2'
 
     current_user.identities.find_by(provider: provider) # rubocop: disable CodeReuse/ActiveRecord
+  end
+
+  def get_support_pin
+    result = Users::SupportPin::RetrieveService.new(current_user).execute
+    result[:pin]
+    result[:expires_at]
+    { pin: pin, expires_at: expires_at }
   end
 end
 

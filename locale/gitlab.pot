@@ -23195,6 +23195,9 @@ msgstr ""
 msgid "Expires %{preposition} %{expires_at}"
 msgstr ""
 
+msgid "Expires at"
+msgstr ""
+
 msgid "Expiring soon"
 msgstr ""
 
@@ -23530,6 +23533,9 @@ msgid "Failed to generate export"
 msgstr ""
 
 msgid "Failed to generate export, please try again later."
+msgstr ""
+
+msgid "Failed to generate new Support PIN."
 msgstr ""
 
 msgid "Failed to generate report, please try again after sometime"
@@ -24631,6 +24637,9 @@ msgid "General settings"
 msgstr ""
 
 msgid "Generate API key at %{site}"
+msgstr ""
+
+msgid "Generate New PIN"
 msgstr ""
 
 msgid "Generate a default set of labels"
@@ -36720,6 +36729,9 @@ msgstr ""
 msgid "New Security findings"
 msgstr ""
 
+msgid "New Support PIN generated successfully."
+msgstr ""
+
 msgid "New User"
 msgstr ""
 
@@ -36999,6 +37011,9 @@ msgid "No Work Item Link found"
 msgstr ""
 
 msgid "No access"
+msgstr ""
+
+msgid "No active Support PIN."
 msgstr ""
 
 msgid "No activities found"
@@ -43262,6 +43277,9 @@ msgstr ""
 msgid "Profiles|Feed token was successfully reset"
 msgstr ""
 
+msgid "Profiles|For some actions you request, the Support team may ask you to authenticate your request by generating a Support PIN."
+msgstr ""
+
 msgid "Profiles|Full name"
 msgstr ""
 
@@ -43392,6 +43410,9 @@ msgid "Profiles|Some options are unavailable for LDAP accounts"
 msgstr ""
 
 msgid "Profiles|Static object token was successfully reset"
+msgstr ""
+
+msgid "Profiles|Support PIN"
 msgstr ""
 
 msgid "Profiles|Tell us about yourself in fewer than 250 characters."
@@ -55381,6 +55402,15 @@ msgid "SuperSonics|past subscriptions"
 msgstr ""
 
 msgid "Support"
+msgstr ""
+
+msgid "Support PIN"
+msgstr ""
+
+msgid "Support Pin expires at:"
+msgstr ""
+
+msgid "Support Pin:"
 msgstr ""
 
 msgid "Support for custom certificates is disabled. Ask your system's administrator to enable it."
