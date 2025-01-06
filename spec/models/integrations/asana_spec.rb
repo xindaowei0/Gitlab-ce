@@ -65,7 +65,7 @@ RSpec.describe Integrations::Asana, feature_category: :integrations do
       let(:restrict_to_branch) { 'feature-branch, main' }
       let(:message) { 'fix #456789' }
 
-      context 'when ref is in scope of restriced branches' do
+      context 'when ref is in scope of restricted branches' do
         let(:ref) { 'main' }
 
         it 'calls the Asana integration' do
