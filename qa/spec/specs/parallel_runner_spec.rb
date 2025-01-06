@@ -11,6 +11,7 @@ RSpec.describe QA::Specs::ParallelRunner do
   let(:parallel_processes) { 2 }
   let(:runtime_log) { "tmp/parallel_runtime_rspec.log" }
   let(:knapsack_report) { { "spec.rb" => 1 } }
+  let(:spec_paths) { [] }
 
   before do
     allow(ParallelTests::CLI).to receive(:new).and_return(parallel_tests)
@@ -36,9 +37,9 @@ RSpec.describe QA::Specs::ParallelRunner do
     ]
   end
 
-  shared_examples "parallel cli runner" do |name, processes:, input_args:, received_args:|
+  shared_examples "parallel cli runner" do |name, processes:, input_args:, specs:, received_args:|
     it name do
-      runner.run(input_args, knapsack_report)
+      runner.run(input_args, specs, knapsack_report)
 
       expect(parallel_tests).to have_received(:run).with([*parallel_cli_args(processes), *received_args])
     end
@@ -47,29 +48,31 @@ RSpec.describe QA::Specs::ParallelRunner do
   it_behaves_like "parallel cli runner", "builds correct arguments without additional rspec args", {
     processes: 2,
     input_args: [],
+    specs: [],
     received_args: []
   }
   it_behaves_like "parallel cli runner", "builds correct arguments with additional rspec args", {
     processes: 2,
     input_args: ['--force-color'],
+    specs: [],
     received_args: ['--', '--force-color']
   }
   it_behaves_like "parallel cli runner", "builds correct arguments with specific specs", {
     processes: 1,
-    input_args: ["qa/specs/features/api_spec.rb"],
+    input_args: [],
+    specs: ["qa/specs/features/api_spec.rb"],
     received_args: ["--", "qa/specs/features/api_spec.rb"]
   }
   it_behaves_like "parallel cli runner", "builds correct arguments with specific spec folder", {
     processes: 2,
-    input_args: ["qa/specs/features"],
+    input_args: [],
+    specs: ["qa/specs/features"],
     received_args: ["--", "qa/specs/features"]
   }
   it_behaves_like "parallel cli runner", "builds correct arguments with specific specs and rspec options", {
     processes: 2,
-    input_args: [
-      "--force-color",
-      "qa/specs/features/api_spec.rb", "qa/specs/features/api_2_spec.rb", "qa/specs/features/api_2_spec.rb"
-    ],
+    input_args: ["--force-color"],
+    specs: ["qa/specs/features/api_spec.rb", "qa/specs/features/api_2_spec.rb", "qa/specs/features/api_2_spec.rb"],
     received_args: [
       "--", "--force-color",
       "--", "qa/specs/features/api_spec.rb", "qa/specs/features/api_2_spec.rb", "qa/specs/features/api_2_spec.rb"
@@ -77,7 +80,7 @@ RSpec.describe QA::Specs::ParallelRunner do
   }
 
   it "creates runtime log" do
-    runner.run([], knapsack_report)
+    runner.run([], spec_paths, knapsack_report)
 
     expect(File).to have_received(:write).with(runtime_log, "spec.rb:1")
   end
@@ -94,7 +97,7 @@ RSpec.describe QA::Specs::ParallelRunner do
     end
 
     it "sets QA_GITLAB_URL variable for subprocess" do
-      runner.run([], knapsack_report)
+      runner.run([], spec_paths, knapsack_report)
 
       expect(ENV).to have_received(:store).with("QA_GITLAB_URL", "http://127.0.0.1:3000")
     end
@@ -109,7 +112,7 @@ RSpec.describe QA::Specs::ParallelRunner do
     it "sets number of processes to half of available processors" do
       allow(QA::Runtime::Env).to receive(:parallel_processes).and_call_original
 
-      runner.run([], knapsack_report)
+      runner.run([], spec_paths, knapsack_report)
 
       expect(QA::Runtime::Env).to have_received(:parallel_processes)
       actual_processes = QA::Runtime::Env.parallel_processes

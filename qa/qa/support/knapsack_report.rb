@@ -9,7 +9,6 @@ module QA
       BUCKET = "knapsack-reports"
       BASE_PATH = "knapsack"
       FALLBACK_REPORT = "#{BASE_PATH}/master_report.json".freeze
-      PATTERN_VAR_NAME = "KNAPSACK_TEST_FILE_PATTERN"
       DEFAULT_TEST_PATTERN = "qa/specs/features/**/*_spec.rb"
       EXAMPLE_RUNTIMES_PATH = "example_runtimes"
       RUNTIME_REPORT = "#{BASE_PATH}/#{EXAMPLE_RUNTIMES_PATH}/master_report.json".freeze
@@ -18,8 +17,9 @@ module QA
         delegate :configure!, :upload_example_runtimes, :knapsack_report, to: :new
       end
 
-      def initialize(logger = QA::Runtime::Logger.logger)
+      def initialize(logger: QA::Runtime::Logger.logger, test_pattern: DEFAULT_TEST_PATTERN)
         @logger = logger
+        @test_pattern = test_pattern
       end
 
       # Configure knapsack report
@@ -123,7 +123,7 @@ module QA
 
       private
 
-      attr_reader :logger
+      attr_reader :logger, :test_pattern
 
       delegate :run_type, to: QA::Runtime::Env
 
@@ -140,9 +140,7 @@ module QA
       def setup_environment!
         ENV["KNAPSACK_TEST_DIR"] = "qa/specs/features"
         ENV["KNAPSACK_REPORT_PATH"] = FALLBACK_REPORT
-        return unless ENV[PATTERN_VAR_NAME].blank?
-
-        ENV[PATTERN_VAR_NAME] = DEFAULT_TEST_PATTERN
+        ENV["KNAPSACK_TEST_FILE_PATTERN"] = test_pattern
       end
 
       # GCS client
