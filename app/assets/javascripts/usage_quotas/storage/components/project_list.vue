@@ -6,6 +6,7 @@ import NumberToHumanSize from '~/vue_shared/components/number_to_human_size/numb
 import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
+import ReadOnlyProjectBadge from 'ee_component/usage_quotas/storage/components/read_only_project_badge.vue';
 import StorageTypeHelpLink from './storage_type_help_link.vue';
 import StorageTypeWarning from './storage_type_warning.vue';
 
@@ -21,8 +22,13 @@ export default {
     HelpPageLink,
     StorageTypeHelpLink,
     StorageTypeWarning,
+    ReadOnlyProjectBadge,
   },
   props: {
+    namespace: {
+      type: Object,
+      required: true,
+    },
     projects: {
       type: Array,
       required: true,
@@ -43,7 +49,6 @@ export default {
     sortableFields: {
       type: Object,
       required: true,
-      default: null,
     },
   },
   created() {
@@ -154,6 +159,8 @@ export default {
       >
         {{ getProjectRelativePath(project.nameWithNamespace) }}
       </gl-link>
+
+      <read-only-project-badge :project="project" :namespace="namespace" />
     </template>
 
     <template #cell(storage)="{ item: project }">
