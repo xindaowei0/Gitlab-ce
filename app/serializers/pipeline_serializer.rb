@@ -35,7 +35,6 @@ class PipelineSerializer < BaseSerializer
 
     [
       :pipeline_metadata,
-      :pipeline_schedule,
       :cancelable_statuses,
       :retryable_builds,
       :stages,
