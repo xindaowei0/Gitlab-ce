@@ -18886,6 +18886,9 @@ msgstr ""
 msgid "Dependencies|All"
 msgstr ""
 
+msgid "Dependencies|Compliance Frameworks"
+msgstr ""
+
 msgid "Dependencies|Component"
 msgstr ""
 
