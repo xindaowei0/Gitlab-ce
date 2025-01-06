@@ -3924,6 +3924,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|Add self-hosted model"
 msgstr ""
 
+msgid "AdminSelfHostedModels|Amazon Bedrock"
+msgstr ""
+
 msgid "AdminSelfHostedModels|An error occurred while deleting your self-hosted model. Please try again."
 msgstr ""
 
@@ -3988,6 +3991,9 @@ msgid "AdminSelfHostedModels|Name"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Once the model is no longer in use, you can return here to delete it."
+msgstr ""
+
+msgid "AdminSelfHostedModels|Platform"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Please add a valid endpoint."
