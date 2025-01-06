@@ -459,6 +459,7 @@ export default {
               :is-uploading="false"
               :is-dragging="isDraggingDesign"
               :work-item-iid="workItemIid"
+              :latest-version-id="latestVersionId"
               data-testid="design-item"
               @pointerup="onPointerUp"
             />
