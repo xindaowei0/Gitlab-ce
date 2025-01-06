@@ -30,7 +30,7 @@ RSpec.describe QA::Tools::Ci::ScenarioExamples do
       )
       expect(QA::Support::ExampleData).to have_received(:fetch).with(
         kind_of(Array),
-        nil,
+        kind_of(Array),
         logger: kind_of(Logger)
       ).at_least(:twice)
     end

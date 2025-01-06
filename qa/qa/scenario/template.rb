@@ -19,6 +19,18 @@ module QA
           @tags.to_a
         end
 
+        def specs
+          @specs.to_a
+        end
+
+        # Specific spec file pattern to limit executed specs
+        #
+        # @param spec_pattern [String] glob pattern to match spec files
+        # @return [Array]
+        def spec_pattern(spec_pattern)
+          @specs = Dir.glob(spec_pattern)
+        end
+
         # Pipeline mapping for this scenario
         #
         # Defines pipeline mapping hash for this scenario
@@ -48,10 +60,11 @@ module QA
         # Set large setup attribute
         Runtime::Scenario.define(:large_setup?, args.include?('can_use_large_setup'))
 
-        Specs::Runner.perform do |specs|
-          specs.tty = true
-          specs.tags = self.class.focus
-          specs.options = args if args.any?
+        Specs::Runner.perform do |runner|
+          runner.tty = true
+          runner.tags = self.class.focus
+          runner.specs = self.class.specs
+          runner.options = args if args.any?
         end
       end
 

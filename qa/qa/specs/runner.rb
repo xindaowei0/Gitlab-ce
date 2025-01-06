@@ -7,7 +7,7 @@ require 'tempfile'
 module QA
   module Specs
     class Runner < Scenario::Template
-      attr_accessor :tty, :tags, :options
+      attr_accessor :tty, :tags, :options, :specs
 
       RegexMismatchError = Class.new(StandardError)
 
@@ -22,6 +22,7 @@ module QA
       def initialize
         @tty = false
         @tags = []
+        @specs = []
         @options = []
       end
 
@@ -51,11 +52,17 @@ module QA
         @rspec_tags = tags_for_rspec
       end
 
+      def rspec_paths
+        return [] if custom_test_paths?
+
+        specs.any? ? ["--", *specs] : DEFAULT_TEST_PATH_ARGS
+      end
+
       def perform
         args = build_initial_args
         # use options from default .rspec file for metadata only runs
         configure_default_formatters!(args) unless metadata_run?
-        args.push(DEFAULT_TEST_PATH_ARGS) unless custom_test_paths?
+        args.push(rspec_paths)
 
         run_rspec(args)
       end
@@ -152,7 +159,7 @@ module QA
       end
 
       def custom_test_paths?
-        Runtime::Env.knapsack? || options.any? { |opt| opt.include?('features') }
+        Runtime::Env.knapsack? || options.any? { |opt| opt.include?('qa/specs/features') }
       end
 
       def metadata_run?

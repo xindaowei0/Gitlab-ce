@@ -15,7 +15,7 @@ module QA
           "QA::Scenario::Test::Sanity::Selectors"
         ].freeze
 
-        def self.fetch(qa_tests = nil)
+        def self.fetch(qa_tests = [])
           new.fetch(qa_tests)
         end
 
@@ -23,7 +23,7 @@ module QA
         #
         # @param qa_tests [Array<String>]
         # @return [Hash<Class, Array<Hash>>]
-        def fetch(qa_tests = nil)
+        def fetch(qa_tests = [])
           logger.info("Fetching executable examples for all scenario classes")
           (all_scenario_classes - ignored_scenarios).each_with_object({}) do |scenario, scenarios|
             examples = fetch_examples(scenario, qa_tests)
@@ -75,7 +75,7 @@ module QA
         # @return [Array<Hash>]
         def fetch_examples(klass, tests)
           logger.info("Fetching examples for scenario '#{klass}'")
-          Support::ExampleData.fetch(klass.focus, tests, logger: logger).map do |example|
+          Support::ExampleData.fetch(klass.focus, tests.presence || klass.specs, logger: logger).map do |example|
             example.slice(:id, :status)
           end
         end

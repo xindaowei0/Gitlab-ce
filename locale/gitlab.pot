@@ -49446,25 +49446,10 @@ msgstr ""
 msgid "ScanResultPolicy|License status"
 msgstr ""
 
-msgid "ScanResultPolicy|License type"
-msgstr ""
-
 msgid "ScanResultPolicy|Make approval rules optional using scan execution policies"
 msgstr ""
 
 msgid "ScanResultPolicy|Matching"
-msgstr ""
-
-msgid "ScanResultPolicy|Maximum of one license status criteria allowed"
-msgstr ""
-
-msgid "ScanResultPolicy|Maximum of one license type criteria allowed"
-msgstr ""
-
-msgid "ScanResultPolicy|Maximum of two attribute criteria allowed"
-msgstr ""
-
-msgid "ScanResultPolicy|Maximum of two status criteria allowed"
 msgstr ""
 
 msgid "ScanResultPolicy|Merge request approval settings"
@@ -49486,6 +49471,15 @@ msgid "ScanResultPolicy|No settings available for this policy"
 msgstr ""
 
 msgid "ScanResultPolicy|Only 1 age criteria is allowed"
+msgstr ""
+
+msgid "ScanResultPolicy|Only 1 licence status criteria is allowed"
+msgstr ""
+
+msgid "ScanResultPolicy|Only 2 attribute criteria are allowed"
+msgstr ""
+
+msgid "ScanResultPolicy|Only 2 status criteria are allowed"
 msgstr ""
 
 msgid "ScanResultPolicy|Override project approval settings"
@@ -49608,10 +49602,7 @@ msgstr ""
 msgid "ScanResultPolicy|When this policy's criteria %{strongStart}cannot be met:%{strongEnd}"
 msgstr ""
 
-msgid "ScanResultPolicy|You can specify either a denylist or an allowlist, not both."
-msgstr ""
-
-msgid "ScanResultPolicy|You can specify either a license state (allowlist or denylist) or a license type, not both."
+msgid "ScanResultPolicy|You can have only one of the two: deny list or allow list."
 msgstr ""
 
 msgid "ScanResultPolicy|You have selected all protected branches in this policy's rules. To better protect your project, you should leave this setting enabled. %{linkStart}What are the risks of allowing pushing and force pushing?%{linkEnd}"
@@ -50741,9 +50732,6 @@ msgstr ""
 msgid "SecurityOrchestration|Compliance pipeline migration to pipeline execution policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Configuration"
-msgstr ""
-
 msgid "SecurityOrchestration|Configure your conditions in the pipeline execution file. %{linkStart}What can pipeline execution do?%{linkEnd}"
 msgstr ""
 
@@ -50847,9 +50835,6 @@ msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchE
 msgstr ""
 
 msgid "SecurityOrchestration|Except"
-msgstr ""
-
-msgid "SecurityOrchestration|Except for following users:"
 msgstr ""
 
 msgid "SecurityOrchestration|Exception branches"
@@ -51386,12 +51371,6 @@ msgid "SecurityOrchestration|Use a scan execution policy to create rules which e
 msgstr ""
 
 msgid "SecurityOrchestration|Use default mode for scoping"
-msgstr ""
-
-msgid "SecurityOrchestration|Users can skip pipelines"
-msgstr ""
-
-msgid "SecurityOrchestration|Users can't skip pipelines"
 msgstr ""
 
 msgid "SecurityOrchestration|Validating branch names, which might take a while."
