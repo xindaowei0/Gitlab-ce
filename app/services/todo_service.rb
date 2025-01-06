@@ -189,6 +189,25 @@ class TodoService
     create_ssh_key_todos(ssh_keys, ::Todo::SSH_KEY_EXPIRED)
   end
 
+  # When a user is granted access to DUO PRO/ENTERPRISE we should:
+  #
+  # * create a todo for the user notifiying them
+  #
+  def duo_pro_access_granted(namespace, user)
+    # TODO:
+    # and add the specs
+    # add add graphql docs
+    # add feature flag
+
+    attributes = {
+      target_id: namespace.id,
+      target_type: Namespace,
+      action: Todo::DUO_PRO_ACCESS_GRANTED,
+      author_id: user.id
+    }
+    create_todos(user, attributes, namespace, nil)
+  end
+
   # When a merge request receives a review
   #
   #   * Mark all outstanding todos on this MR for the current user as done

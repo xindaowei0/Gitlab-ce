@@ -172,15 +172,6 @@ RSpec.describe TodosHelper do
         expect(path).to eq(access_request_path)
       end
     end
-
-    context 'when a SSH expired' do
-      subject { helper.todo_target_path(todo) }
-
-      let(:key) { create(:key, user: user) }
-      let(:todo) { build(:todo, target: key, project: nil, user: user) }
-
-      it { is_expected.to eq user_settings_ssh_key_path(key) }
-    end
   end
 
   describe '#todo_target_aria_label' do

@@ -43616,6 +43616,9 @@ msgstr ""
 msgid "Project avatar"
 msgstr ""
 
+msgid "Project cannot be deleted because it is linked as Security Policy Project"
+msgstr ""
+
 msgid "Project cannot be shared with the group it is in or one of its ancestors."
 msgstr ""
 
@@ -58854,6 +58857,12 @@ msgid "Todos|Work item"
 msgstr ""
 
 msgid "Todos|You"
+msgstr ""
+
+msgid "Todos|You now have access to AI-powered features. Boost your productivity with Code Suggestions and GitLab Duo Chat."
+msgstr ""
+
+msgid "Todos|You now have access to AI-powered features. Boost your productivity with Code Suggestions, GitLab Duo Chat, Vulnerability Explanation, and more."
 msgstr ""
 
 msgid "Todos|You're all done!"

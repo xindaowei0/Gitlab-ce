@@ -32,6 +32,10 @@ module TodosHelper
     )
     when Todo::SSH_KEY_EXPIRED then s_('Todos|Your SSH key has expired')
     when Todo::SSH_KEY_EXPIRING_SOON then s_('Todos|Your SSH key is expiring soon')
+    when Todo::DUO_PRO_ACCESS_GRANTED then s_("Todos|You now have access to AI-powered features. " \
+      "Boost your productivity with Code Suggestions and GitLab Duo Chat.")
+    when Todo::DUO_ENTERPRISE_ACCESS_GRANTED then s_("Todos|You now have access to AI-powered features. Boost your " \
+      "productivity with Code Suggestions, GitLab Duo Chat, Vulnerability Explanation, and more.")
     end
   end
 
@@ -105,6 +109,8 @@ module TodosHelper
       Gitlab::UrlBuilder.build(todo.target, **path_options)
     elsif todo.for_ssh_key?
       user_settings_ssh_key_path(todo.target)
+    elsif todo.for_duo_access_granted?
+      help_page_path('user/get_started/getting_started_gitlab_duo.md')
     elsif todo.member_access_requested?
       todo.access_request_url(only_path: true)
     else
@@ -207,7 +213,13 @@ module TodosHelper
       { id: Todo::BUILD_FAILED, text: s_('Todos|Pipelines') },
       { id: Todo::MEMBER_ACCESS_REQUESTED, text: s_('Todos|Member access requested') },
       { id: Todo::SSH_KEY_EXPIRED, text: s_('Todos|SSH key expired') },
-      { id: Todo::SSH_KEY_EXPIRING_SOON, text: s_('Todos|SSH key expiring soon') }
+      { id: Todo::SSH_KEY_EXPIRING_SOON, text: s_('Todos|SSH key expiring soon') },
+      { id: Todo::DUO_PRO_ACCESS_GRANTED,
+        text: s_("Todos|You now have access to AI-powered features. Boost your productivity with Code Suggestions " \
+          "and GitLab Duo Chat.") },
+      { id: Todo::DUO_ENTERPRISE_ACCESS_GRANTED,
+        text: s_("Todos|You now have access to AI-powered features. Boost your productivity with Code Suggestions, " \
+          "GitLab Duo Chat, Vulnerability Explanation, and more.") }
     ]
   end
 
@@ -261,7 +273,7 @@ module TodosHelper
   end
 
   def todo_author_display?(todo)
-    !todo.build_failed? && !todo.unmergeable? && !todo.for_ssh_key?
+    !todo.build_failed? && !todo.unmergeable? && !todo.for_ssh_key? && !todo.for_duo_access_granted?
   end
 
   def todo_groups_requiring_saml_reauth(_todos)

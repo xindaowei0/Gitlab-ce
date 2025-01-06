@@ -4,6 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Todo, feature_category: :notifications do
   let(:issue) { create(:issue) }
+  let_it_be(:namespace) { create(:namespace) }
 
   describe 'relationships' do
     it { is_expected.to belong_to(:author).class_name("User") }
@@ -337,6 +338,18 @@ RSpec.describe Todo, feature_category: :notifications do
       let_it_be(:todo) { build(:todo, target: key, project: nil, group: nil, user: current_user) }
 
       it { is_expected.to eq("http://localhost/-/user_settings/ssh_keys/#{key.id}") }
+    end
+
+    context 'when todo is for Duo Pro access being granted' do
+      let_it_be(:todo) { build(:todo, target: namespace, action: Todo::DUO_ENTERPRISE_ACCESS_GRANTED, group: nil, project: nil, user: current_user) }
+
+      it { is_expected.to eq ::Gitlab::UrlBuilder.build(namespace) }
+    end
+
+    context 'when todo is for Duo Enterprise access being granted' do
+      let_it_be(:todo) { build(:todo, target: namespace, action: Todo::DUO_PRO_ACCESS_GRANTED, group: nil, project: nil, user: current_user) }
+
+      it { is_expected.to eq ::Gitlab::UrlBuilder.build(namespace) }
     end
   end
 
