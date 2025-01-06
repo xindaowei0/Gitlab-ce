@@ -108,7 +108,7 @@ export default {
 </script>
 
 <template>
-  <div @click.prevent>
+  <div class="gl-flex gl-gap-2" @click.prevent>
     <snooze-todo-dropdown v-if="showSnoozingDropdown" :todo="todo" />
     <gl-button
       v-gl-tooltip.hover
