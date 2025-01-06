@@ -15,6 +15,8 @@ import {
   newWorkItemFullPath,
   newWorkItemId,
   getNewWorkItemAutoSaveKey,
+  findHierarchyWidgetRolledUpCountsByType,
+  findRolledUpCountById,
 } from '../utils';
 import {
   WIDGET_TYPE_ASSIGNEES,
@@ -233,6 +235,9 @@ export const removeHierarchyChild = ({ cache, id, workItem }) => {
     variables: { id },
   };
   const sourceData = cache.readQuery(queryArgs);
+  const childItemRolledUpCountsByType = findHierarchyWidgetRolledUpCountsByType(workItem);
+  const childWorkItemTypeId = workItem.workItemType.id;
+  const childItemState = workItem.state;
 
   if (!sourceData) {
     return;
@@ -243,8 +248,53 @@ export const removeHierarchyChild = ({ cache, id, workItem }) => {
     data: produce(sourceData, (draftState) => {
       const widget = findHierarchyWidgets(draftState?.workItem.widgets);
       const children = findHierarchyWidgetChildren(draftState?.workItem);
+      const parentRolledUpCountsByType = findHierarchyWidgetRolledUpCountsByType(
+        draftState?.workItem,
+      );
+      const childItemTypeIndex = parentRolledUpCountsByType.findIndex(
+        (countByType) => countByType.workItemType.id == childWorkItemTypeId,
+      );
+
+      // subtract child item type counts from parent
+      parentRolledUpCountsByType[childItemTypeIndex] = {
+        ...parentRolledUpCountsByType[childItemTypeIndex],
+        countsByState: {
+          __typename: 'WorkItemStateCountsType',
+          all: parentRolledUpCountsByType[childItemTypeIndex].countsByState.all - 1,
+          closed:
+            childItemState === 'CLOSED'
+              ? parentRolledUpCountsByType[childItemTypeIndex].countsByState.closed - 1
+              : parentRolledUpCountsByType[childItemTypeIndex].countsByState.closed,
+          opened:
+            childItemState === 'OPEN'
+              ? parentRolledUpCountsByType[childItemTypeIndex].countsByState.opened - 1
+              : parentRolledUpCountsByType[childItemTypeIndex].countsByState.opened,
+        },
+      };
+
+      // subtract the children item types count from parent
+
+      childItemRolledUpCountsByType.forEach((childCountByType) => {
+        const parentCountByType = parentRolledUpCountsByType.find(
+          (count) => count.workItemType.id === childCountByType.workItemType.id,
+        );
+
+        if (parentCountByType) {
+          parentCountByType.countsByState = {
+            ...parentCountByType.countsByState,
+            all: parentCountByType.countsByState.all - childCountByType.countsByState.all,
+            closed: parentCountByType.countsByState.closed - childCountByType.countsByState.closed,
+            opened: parentCountByType.countsByState.opened - childCountByType.countsByState.opened,
+          };
+        }
+      });
+  
+
+      const computedRolledUpCountsByType = [...parentRolledUpCountsByType];
+
       const index = children.findIndex((child) => child.id === workItem.id);
       if (index >= 0) children.splice(index, 1);
+      widget.rolledUpCountsByType = computedRolledUpCountsByType;
       widget.hasChildren = children?.length > 0;
       widget.count = children?.length || 0;
     }),

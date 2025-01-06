@@ -66,6 +66,15 @@ export const findHierarchyWidgetChildren = (workItem) =>
 export const findHierarchyWidgetAncestors = (workItem) =>
   findHierarchyWidgets(workItem?.widgets)?.ancestors?.nodes || [];
 
+export const findHierarchyWidgetRolledUpCountsByType = (workItem) =>
+  findHierarchyWidgets(workItem?.widgets)?.rolledUpCountsByType || [];
+
+export const findRolledUpCountById = (rolledUpCountsByTypeArray, typeId) => {
+  rolledUpCountsByTypeArray.filter((countByType) => {
+    countByType.workItemType.id === typeId;
+  });
+};
+
 export const findDesignWidget = (widgets) =>
   widgets?.find((widget) => widget.type === WIDGET_TYPE_DESIGNS);
 
