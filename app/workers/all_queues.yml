@@ -480,6 +480,24 @@
   :weight: 1
   :idempotent: true
   :tags: []
+- :name: cronjob:database_sec_namespace_mirrors_consistency_check
+  :worker_name: Database::SecNamespaceMirrorsConsistencyCheckWorker
+  :feature_category: :cell
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: cronjob:database_sec_project_mirrors_consistency_check
+  :worker_name: Database::SecProjectMirrorsConsistencyCheckWorker
+  :feature_category: :cell
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: cronjob:dependency_proxy_cleanup_dependency_proxy
   :worker_name: DependencyProxy::CleanupDependencyProxyWorker
   :feature_category: :virtual_registry

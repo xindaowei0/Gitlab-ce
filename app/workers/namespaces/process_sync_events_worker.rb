@@ -17,7 +17,7 @@ module Namespaces
 
     def perform
       results = ::Ci::ProcessSyncEventsService.new(
-        ::Namespaces::SyncEvent, ::Ci::NamespaceMirror
+        ::Namespaces::SyncEvent, ::Ci::NamespaceMirror, ::Vulnerabilities::NamespaceMirror
       ).execute
 
       results.each do |key, value|

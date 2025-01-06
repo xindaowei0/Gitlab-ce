@@ -17,7 +17,7 @@ module Projects
 
     def perform
       results = ::Ci::ProcessSyncEventsService.new(
-        ::Projects::SyncEvent, ::Ci::ProjectMirror
+        ::Projects::SyncEvent, ::Ci::ProjectMirror, ::Vulnerabilities::ProjectMirror
       ).execute
 
       results.each do |key, value|

@@ -1,0 +1,14 @@
+---
+table_name: sec_namespace_mirrors
+classes:
+- Vulnerabilities::NamespaceMirror
+feature_categories:
+- cell
+description: Mirrors some data from the `main` database into the `sec` database so
+  that we can join directly in a single query
+introduced_by_url:
+milestone: '17.9'
+gitlab_schema: gitlab_sec
+sharding_key:
+  namespace_id: namespaces
+table_size: medium

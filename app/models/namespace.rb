@@ -97,6 +97,7 @@ class Namespace < ApplicationRecord
   accepts_nested_attributes_for :admin_note, update_only: true
 
   has_one :ci_namespace_mirror, class_name: 'Ci::NamespaceMirror'
+  has_one :sec_namespace_mirror, class_name: 'Vulnerabilities::NamespaceMirror'
   has_many :sync_events, class_name: 'Namespaces::SyncEvent'
 
   has_one :cluster_enabled_grant, inverse_of: :namespace, class_name: 'Clusters::ClusterEnabledGrant'
