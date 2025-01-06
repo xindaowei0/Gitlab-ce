@@ -73,8 +73,10 @@ RSpec.describe ResourceAccessTokens::CreateService, feature_category: :system_ac
           it 'creates a user that has their email confirmed' do
             response = subject
             access_token = response.payload[:access_token]
+            namespace = resource.is_a?(Group) ? resource : resource.project_namespace
 
             expect(access_token.user.reload.confirmed?).to eq(true)
+            expect(access_token.user.bot_namespace).to eq(namespace)
           end
         end
 
