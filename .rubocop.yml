@@ -1251,3 +1251,8 @@ Tailwind/StringInterpolation:
   - '{,ee/,jh/}app/helpers/**/*.rb'
   - '{,ee/,jh/}app/components/**/*.{haml,rb}'
   - '{,ee/,jh/}app/views/**/*.haml'
+
+Cop/AttrEncrypted:
+  Enabled: true
+  EnforcedSince: 20240106135733
+  Severity: warning

@@ -35,8 +35,8 @@ but only for updating the declaration of the columns. We can then validate it at
 validations and index creation while it allows reads and writes).
 
 NOTE:
-Don't use text columns for `attr_encrypted` attributes. Use a
-[`:binary` column](../migration_style_guide.md#encrypted-attributes) instead.
+Don't use text columns for `encrypts` attributes. Use a
+[`:jsonb` column](../migration_style_guide.md#encrypted-attributes) instead.
 
 ## Create a new table with text columns
 
