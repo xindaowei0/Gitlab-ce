@@ -45,6 +45,44 @@ container_scanning:
   dependencies: []
   script:
     - gtcs scan
+  after_script:
+    - if [ -f gl-eosl-report.json ]; then
+    - if [ "$(jq -r '.operating_system.is_eol' gl-eosl-report.json)" = "true" ]; then
+    - export OS_FAMILY=$(jq -r '.operating_system.family' gl-eosl-report.json)
+    - export OS_VERSION=$(jq -r '.operating_system.version' gl-eosl-report.json)
+    - export SCANNER_ID=$(jq -r '.scan.scanner.id' gl-eosl-report.json)
+    - export SCANNER_NAME=$(jq -r '.scan.scanner.name' gl-eosl-report.json)
+    - echo "Creating vulnerability for EOL OS $OS_FAMILY $OS_VERSION"
+    - |
+      curl --request POST
+        --header "PRIVATE-TOKEN: $CI_JOB_TOKEN"
+        --header "Content-Type: application/json"
+        "$CI_API_V4_URL/graphql" \
+        --data-binary @- < <(cat <<EOF
+      {
+        "query": "mutation createVulnerability($input: VulnerabilityCreateInput!) { vulnerabilityCreate(input: $input) { vulnerability { id } } }",
+        "variables": {
+          "input": {
+            "project": "$CI_PROJECT_ID",
+            "name": "End of Life Operating System",
+            "description": "$OS_FAMILY $OS_VERSION has reached end of life (EOL). Operating systems that have reached EOL no longer receive security updates.",
+            "scanner": {
+              "id": "$SCANNER_ID",
+              "name": "$SCANNER_NAME"
+            },
+            "identifiers": [
+              {
+                "name": "eol-$OS_FAMILY-$OS_VERSION"
+              }
+            ],
+            "severity": "Critical"
+          }
+        }
+      }
+      EOF
+      )
+    - fi
+    - fi
   rules:
     - if: $CONTAINER_SCANNING_DISABLED == 'true' || $CONTAINER_SCANNING_DISABLED == '1'
       when: never
