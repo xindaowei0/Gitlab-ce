@@ -21557,6 +21557,9 @@ msgstr ""
 msgid "Enable cleanup policy caching."
 msgstr ""
 
+msgid "Enable code tab in global search results"
+msgstr ""
+
 msgid "Enable diagrams.net"
 msgstr ""
 
@@ -25814,6 +25817,9 @@ msgid "Global"
 msgstr ""
 
 msgid "Global SAML group membership lock"
+msgstr ""
+
+msgid "Global Search Settings"
 msgstr ""
 
 msgid "Global Search is disabled for this scope"
@@ -58439,6 +58445,9 @@ msgstr ""
 msgid "To get started, use the link below to confirm your account."
 msgstr ""
 
+msgid "To improve the performance of your instance’s global search, you can control"
+msgstr ""
+
 msgid "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} user or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free 60-day trial which includes unlimited users."
 msgid_plural "To invite more users, you can reduce the number of users in your top-level group to %{free_limit} users or less. You can also upgrade to a paid tier which do not have user limits. If you need additional time, you can start a free 60-day trial which includes unlimited users."
 msgstr[0] ""
@@ -63321,6 +63330,9 @@ msgstr ""
 msgid "When enabled, job logs are collected by Datadog and displayed along with pipeline execution traces."
 msgstr ""
 
+msgid "When enabled, users can see the code tab in global search results."
+msgstr ""
+
 msgid "When left blank, default value of %{max_lifetime_in_days} is applied. When set, value must be %{max_lifetime_in_days} or less. When changed, existing access tokens with an expiration date beyond the maximum allowable lifetime are revoked."
 msgstr ""
 
@@ -66812,6 +66824,9 @@ msgid "email address settings"
 msgstr ""
 
 msgid "enabled"
+msgstr ""
+
+msgid "enabling global search on different scopes"
 msgstr ""
 
 msgid "encrypted: needs to be a :required, :optional or :migrating!"
