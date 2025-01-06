@@ -3,7 +3,6 @@
 @import 'framework/mixins';
 
 @import '@gitlab/ui/src/scss/gitlab_ui';
-@import '@gitlab/duo-ui/src/scss/components';
 
 @import 'bootstrap_migration';
 @import 'framework/layout';
@@ -14,6 +13,7 @@
 @import 'framework/breadcrumbs';
 @import 'framework/buttons';
 @import 'framework/calendar';
+@import 'framework/callout';
 @import 'framework/common';
 @import 'framework/dropdowns';
 @import 'framework/files';
@@ -30,14 +30,18 @@
 @import 'framework/markdown_area';
 @import 'framework/media_object';
 @import 'framework/modal';
+@import 'framework/pagination';
 @import 'framework/panels';
 @import 'framework/popup';
 @import 'framework/secondary_navigation_elements';
+@import 'framework/selects';
 @import 'framework/sidebar';
 @import 'framework/super_sidebar';
 @import 'framework/brand_logo';
 @import 'framework/tables';
+@import 'framework/notes';
 @import 'framework/tabs';
+@import 'framework/timeline';
 @import 'framework/typography';
 @import 'framework/zen';
 @import 'framework/wells';
@@ -54,8 +58,10 @@
 @import 'framework/sortable';
 @import 'framework/read_more';
 @import 'framework/system_messages';
+@import 'framework/spinner';
 @import 'framework/card';
 @import 'framework/source_editor';
 @import 'framework/diffs';
+@import 'framework/new_card';
 @import 'framework/tanuki_bot';
 @import 'framework/crud';

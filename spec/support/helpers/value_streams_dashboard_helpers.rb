@@ -140,9 +140,7 @@ module ValueStreamsDashboardHelpers
     create_mock_dora_metrics(environment)
     create_mock_flow_metrics(project)
     create_mock_merge_request_metrics(project)
-    create_mock_vulnerabilities_metrics('vulnerability_historical_statistic', { project: project })
-    create_mock_vulnerabilities_metrics('vulnerability_namespace_historical_statistic',
-      { namespace: project.namespace })
+    create_mock_vulnerabilities_metrics(project)
   end
 
   # On the 1st day of any month, the metrics table intentionally uses the previous month
@@ -174,9 +172,9 @@ module ValueStreamsDashboardHelpers
 
   def create_mock_flow_metrics(project)
     [
-      [n_months_ago(1).beginning_of_month + 2.days, 2, 2],
-      [n_months_ago(2).beginning_of_month + 2.days, 4, 1],
-      [n_months_ago(3).beginning_of_month + 2.days, 3, 3]
+      [n_months_ago(1).beginning_of_month + 2.days, 2, 10],
+      [n_months_ago(2).beginning_of_month + 2.days, 4, 20],
+      [n_months_ago(3).beginning_of_month + 2.days, 3, 15]
     ].each do |created_at, lead_time, count|
       count.times do
         create(
@@ -188,19 +186,18 @@ module ValueStreamsDashboardHelpers
       end
     end
 
-    Analytics::CycleAnalytics::DataLoaderService.new(namespace: project.group, model: Issue).execute
+    Analytics::CycleAnalytics::DataLoaderService.new(group: project.group, model: Issue).execute
   end
 
   def create_mock_merge_request_metrics(project)
     [
-      [n_months_ago(1), 3],
-      [n_months_ago(2), 1],
-      [n_months_ago(3), 2]
+      [n_months_ago(1), 5],
+      [n_months_ago(2), 7],
+      [n_months_ago(3), 6]
     ].each do |merged_at, count|
       count.times do
         create(
           :merge_request,
-          :skip_diff_creation,
           :merged,
           created_at: 1.year.ago,
           project: project
@@ -209,20 +206,20 @@ module ValueStreamsDashboardHelpers
     end
   end
 
-  def create_mock_vulnerabilities_metrics(table_name, record_identifier)
+  def create_mock_vulnerabilities_metrics(project)
     [
       [n_months_ago(1).end_of_month, 3, 2],
       [n_months_ago(2).end_of_month, 5, 4],
       [n_months_ago(3).end_of_month, 2, 3]
     ].each do |date, critical, high|
-      params = {
+      create(
+        :vulnerability_historical_statistic,
         date: date,
         high: high,
         critical: critical,
-        total: critical + high
-      }.merge(record_identifier)
-
-      create(table_name.to_sym, params)
+        total: critical + high,
+        project: project
+      )
     end
   end
 end

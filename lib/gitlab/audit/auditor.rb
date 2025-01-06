@@ -52,13 +52,11 @@ module Gitlab
       def self.audit(context, &block)
         auditor = new(context)
 
-        if block
-          return yield unless auditor.audit_enabled?
+        return unless auditor.audit_enabled?
 
+        if block
           auditor.multiple_audit(&block)
         else
-          return unless auditor.audit_enabled?
-
           auditor.single_audit
         end
       end
@@ -81,11 +79,7 @@ module Gitlab
         @authentication_event = @context.fetch(:authentication_event, false)
         @authentication_provider = @context[:authentication_provider]
 
-        if @is_audit_event_yaml_defined
-          Gitlab::AppLogger.info(message: "Auditor initialized", scope_class: @scope.class.name)
-
-          return
-        end
+        return if @is_audit_event_yaml_defined
 
         raise StandardError, "Audit event type YML file is not defined for #{@name}. Please read " \
                              "https://docs.gitlab.com/ee/development/audit_event_guide/" \

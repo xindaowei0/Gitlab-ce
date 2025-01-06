@@ -2,7 +2,7 @@ import { nextTick } from 'vue';
 
 import NewEditForm from '~/organizations/shared/components/new_edit_form.vue';
 import OrganizationUrlField from '~/organizations/shared/components/organization_url_field.vue';
-import AvatarUploadDropzone from '~/organizations/shared/components/avatar_upload_dropzone.vue';
+import AvatarUploadDropzone from '~/vue_shared/components/upload_dropzone/avatar_upload_dropzone.vue';
 import MarkdownField from '~/vue_shared/components/markdown/field.vue';
 import { RESTRICTED_TOOLBAR_ITEMS_BASIC_EDITING_ONLY } from '~/vue_shared/components/markdown/constants';
 import { helpPagePath } from '~/helpers/help_page_helper';
@@ -12,12 +12,6 @@ import {
   FORM_FIELD_PATH,
   FORM_FIELD_AVATAR,
 } from '~/organizations/shared/constants';
-import VisibilityLevelRadioButtons from '~/visibility_level/components/visibility_level_radio_buttons.vue';
-import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
-import {
-  ORGANIZATION_VISIBILITY_LEVEL_DESCRIPTIONS,
-  VISIBILITY_LEVEL_PRIVATE_INTEGER,
-} from '~/visibility_level/constants';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 
 describe('NewEditForm', () => {
@@ -51,8 +45,6 @@ describe('NewEditForm', () => {
   const findDescriptionCharacterCounter = () =>
     wrapper.findByTestId('description-character-counter');
   const findAvatarField = () => wrapper.findComponent(AvatarUploadDropzone);
-  const findVisibilityLevelRadioButtons = () => wrapper.findComponent(VisibilityLevelRadioButtons);
-  const findHelpPageLink = () => wrapper.findComponent(HelpPageLink);
 
   const setUrlFieldValue = async (value) => {
     findUrlField().vm.$emit('input', value);
@@ -111,7 +103,7 @@ describe('NewEditForm', () => {
       });
 
       it('renders the character counter correctly', () => {
-        expect(findDescriptionCharacterCounter().classes()).toStrictEqual(['gl-text-subtle']);
+        expect(findDescriptionCharacterCounter().classes()).toStrictEqual(['gl-text-gray-500']);
         expect(findDescriptionCharacterCounter().text()).toBe(
           `${charactersLeft} characters remaining`,
         );
@@ -174,22 +166,6 @@ describe('NewEditForm', () => {
     expect(
       wrapper.findByText('Organization URL is too short (minimum is 2 characters).').exists(),
     ).toBe(true);
-  });
-
-  it('renders `Visibility level` field with the private as the only option', () => {
-    createComponent();
-
-    expect(findVisibilityLevelRadioButtons().props()).toEqual({
-      checked: VISIBILITY_LEVEL_PRIVATE_INTEGER,
-      visibilityLevels: [VISIBILITY_LEVEL_PRIVATE_INTEGER],
-      visibilityLevelDescriptions: ORGANIZATION_VISIBILITY_LEVEL_DESCRIPTIONS,
-    });
-    expect(wrapper.text()).toContain('Who can see this organization?');
-    expect(findHelpPageLink().props()).toEqual({
-      href: 'user/organization/index',
-      anchor: 'view-an-organizations-visibility-level',
-    });
-    expect(findHelpPageLink().text()).toBe('Learn more about visibility levels');
   });
 
   describe('when `fieldsToRender` prop is set', () => {
@@ -255,15 +231,7 @@ describe('NewEditForm', () => {
 
     it('emits `submit` event with form values', () => {
       expect(wrapper.emitted('submit')).toEqual([
-        [
-          {
-            name: 'Foo bar',
-            path: 'foo-bar',
-            description: 'Foo bar description',
-            avatar: null,
-            visibilityLevel: VISIBILITY_LEVEL_PRIVATE_INTEGER,
-          },
-        ],
+        [{ name: 'Foo bar', path: 'foo-bar', description: 'Foo bar description', avatar: null }],
       ]);
     });
   });

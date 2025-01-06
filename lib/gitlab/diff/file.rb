@@ -234,10 +234,6 @@ module Gitlab
         end
       end
 
-      def viewer_hunks
-        ViewerHunk.init_from_diff_lines(diff_lines_with_match_tail)
-      end
-
       # Changes diff_lines according to the given position. That is,
       # it checks whether the position requires blob lines into the diff
       # in order to be presented.
@@ -293,7 +289,6 @@ module Gitlab
       def file_hash
         Digest::SHA1.hexdigest(file_path)
       end
-      strong_memoize_attr :file_hash
 
       def added_lines
         strong_memoize(:added_lines) do
@@ -350,13 +345,17 @@ module Gitlab
         old_blob && new_blob && old_blob.binary? != new_blob.binary?
       end
 
+      # rubocop: disable CodeReuse/ActiveRecord
       def size
         valid_blobs.sum(&:size)
       end
+      # rubocop: enable CodeReuse/ActiveRecord
 
+      # rubocop: disable CodeReuse/ActiveRecord
       def raw_size
         valid_blobs.sum(&:raw_size)
       end
+      # rubocop: enable CodeReuse/ActiveRecord
 
       def empty?
         valid_blobs.map(&:empty?).all?
@@ -388,6 +387,11 @@ module Gitlab
         @rich_viewer = rich_viewer_class&.new(self)
       end
 
+      # This is going to be updated with viewer components
+      def view_component_viewer
+        has_renderable? ? rendered.viewer : viewer
+      end
+
       def alternate_viewer
         alternate_viewer_class&.new(self)
       end
@@ -399,28 +403,22 @@ module Gitlab
       # This adds the bottom match line to the array if needed. It contains
       # the data to load more context lines.
       def diff_lines_for_serializer
-        lines = diff_lines_with_match_tail
-        return if lines.empty?
+        strong_memoize(:diff_lines_for_serializer) do
+          lines = highlighted_diff_lines
 
-        lines
-      end
+          next if lines.empty?
+          next if blob.nil?
 
-      def diff_lines_with_match_tail
-        lines = highlighted_diff_lines
+          last_line = lines.last
 
-        return [] if lines.empty?
-        return [] if blob.nil?
+          if last_line.new_pos < total_blob_lines(blob) && !deleted_file?
+            match_line = Gitlab::Diff::Line.new("", 'match', nil, last_line.old_pos, last_line.new_pos)
+            lines.push(match_line)
+          end
 
-        last_line = lines.last
-
-        if last_line.new_pos < total_blob_lines(blob) && !deleted_file?
-          match_line = Gitlab::Diff::Line.new("", 'match', nil, last_line.old_pos, last_line.new_pos)
-          lines.push(match_line)
+          lines
         end
-
-        lines
       end
-      strong_memoize_attr(:diff_lines_with_match_tail)
 
       def fully_expanded?
         return true if binary?
@@ -451,14 +449,6 @@ module Gitlab
         diffable? && !deleted_file?
       end
 
-      def modified_file?
-        new_file? || deleted_file? || content_changed?
-      end
-
-      def diffable_text?
-        !too_large? && diffable? && text?
-      end
-
       private
 
       def diffable_by_attribute?
@@ -486,6 +476,10 @@ module Gitlab
           line_count -= 1 if line_count > 0 && blob.lines.last.blank?
           line_count
         end
+      end
+
+      def modified_file?
+        new_file? || deleted_file? || content_changed?
       end
 
       # We can't use Object#try because Blob doesn't inherit from Object, but

@@ -20,12 +20,7 @@ import notesEventHub from '~/notes/event_hub';
 import { generateTreeList } from '~/diffs/utils/tree_worker_utils';
 import { sortTree } from '~/ide/stores/utils';
 import { detectAndConfirmSensitiveTokens } from '~/lib/utils/secret_detection';
-import {
-  isCollapsed,
-  countLinesInBetween,
-  findClosestMatchLine,
-  lineExists,
-} from '~/diffs/utils/diff_file';
+import { isCollapsed } from '~/diffs/utils/diff_file';
 import {
   INLINE_DIFF_VIEW_TYPE,
   DIFF_VIEW_COOKIE_NAME,
@@ -226,7 +221,7 @@ export const fetchFileByFile = async ({ state, getters, commit }) => {
   }
 };
 
-export const fetchDiffFilesBatch = ({ commit, state, dispatch }, linkedFileLoading = false) => {
+export const fetchDiffFilesBatch = ({ commit, state, dispatch }, pinnedFileLoading = false) => {
   let perPage = state.viewDiffsFileByFile ? 1 : state.perPage;
   let increaseAmount = 1.4;
   const startPage = 0;
@@ -240,7 +235,7 @@ export const fetchDiffFilesBatch = ({ commit, state, dispatch }, linkedFileLoadi
   let totalLoaded = 0;
   let scrolledVirtualScroller = hash === '';
 
-  if (!linkedFileLoading) {
+  if (!pinnedFileLoading) {
     commit(types.SET_BATCH_LOADING_STATE, 'loading');
     commit(types.SET_RETRIEVING_BATCHES, true);
   }
@@ -255,7 +250,7 @@ export const fetchDiffFilesBatch = ({ commit, state, dispatch }, linkedFileLoadi
         commit(types.SET_DIFF_DATA_BATCH, { diff_files: diffFiles });
         commit(types.SET_BATCH_LOADING_STATE, 'loaded');
 
-        if (!scrolledVirtualScroller && !linkedFileLoading) {
+        if (!scrolledVirtualScroller && !pinnedFileLoading) {
           const index = state.diffFiles.findIndex(
             (f) =>
               f.file_hash === hash || f[INLINE_DIFF_LINES_KEY].find((l) => l.line_code === hash),
@@ -414,7 +409,7 @@ export const fetchCoverageFiles = ({ commit, state }) => {
 export const setHighlightedRow = ({ commit }, { lineCode, event }) => {
   if (event && event.target.href) {
     event.preventDefault();
-    window.history.replaceState(null, undefined, removeParams(['file'], event.target.href));
+    window.history.replaceState(null, undefined, removeParams(['pin'], event.target.href));
   }
   const fileHash = lineCode.split('_')[0];
   commit(types.SET_HIGHLIGHTED_ROW, lineCode);
@@ -435,7 +430,7 @@ export const assignDiscussionsToDiff = (
   const hash = getLocationHash();
 
   discussions
-    .filter((discussion) => discussion?.diff_discussion)
+    .filter((discussion) => discussion.diff_discussion)
     .forEach((discussion) => {
       commit(types.SET_LINE_DISCUSSIONS_FOR_FILE, {
         discussion,
@@ -675,7 +670,7 @@ export const goToFile = ({ state, commit, dispatch, getters }, { path }) => {
   } else {
     if (!state.treeEntries[path]) return;
 
-    dispatch('unlinkFile');
+    dispatch('unpinFile');
 
     const { fileHash } = state.treeEntries[path];
 
@@ -1007,7 +1002,7 @@ export const setCurrentDiffFileIdFromNote = ({ commit, getters, rootGetters }, n
 };
 
 export const navigateToDiffFileIndex = ({ state, getters, commit, dispatch }, index) => {
-  dispatch('unlinkFile');
+  dispatch('unpinFile');
 
   const { fileHash } = getters.flatBlobsList[index];
   document.location.hash = fileHash;
@@ -1070,35 +1065,25 @@ export const toggleFileCommentForm = ({ state, commit }, filePath) => {
 export const addDraftToFile = ({ commit }, { filePath, draft }) =>
   commit(types.ADD_DRAFT_TO_FILE, { filePath, draft });
 
-export const fetchLinkedFile = ({ state, commit, dispatch }, linkedFileUrl) => {
-  const isNoteLink = isUrlHashNoteLink(window.location.hash);
-  const [, fragmentFileHash, oldNumber, newNumber] =
-    window.location.hash.substring(1).match(/^([0-9a-f]{40})_([0-9]+)_([0-9]+)$/) || [];
+export const fetchPinnedFile = ({ state, commit }, pinnedFileUrl) => {
+  const isNoteLink = isUrlHashNoteLink(window?.location?.hash);
 
   commit(types.SET_BATCH_LOADING_STATE, 'loading');
   commit(types.SET_RETRIEVING_BATCHES, true);
 
   return axios
-    .get(linkedFileUrl)
-    .then(async ({ data: diffData }) => {
+    .get(pinnedFileUrl)
+    .then(({ data: diffData }) => {
       const [{ file_hash }] = diffData.diff_files;
 
-      // we must store linked file in the `diffs`, otherwise collapsing and commenting on a file won't work
+      // we must store pinned file in the `diffs`, otherwise collapsing and commenting on a file won't work
       // once the same file arrives in a file batch we must only update its' position
       // we also must not update file's position since it's loaded out of order
       commit(types.SET_DIFF_DATA_BATCH, { diff_files: diffData.diff_files, updatePosition: false });
-      commit(types.SET_LINKED_FILE_HASH, file_hash);
+      commit(types.SET_PINNED_FILE_HASH, file_hash);
 
       if (!isNoteLink && !state.currentDiffFileId) {
         commit(types.SET_CURRENT_DIFF_FILE, file_hash);
-      }
-
-      if (fragmentFileHash && oldNumber && newNumber) {
-        await dispatch('fetchLinkedExpandedLine', {
-          fileHash: fragmentFileHash,
-          oldLine: parseInt(oldNumber, 10),
-          newLine: parseInt(newNumber, 10),
-        });
       }
 
       commit(types.SET_BATCH_LOADING_STATE, 'loaded');
@@ -1118,100 +1103,15 @@ export const fetchLinkedFile = ({ state, commit, dispatch }, linkedFileUrl) => {
     });
 };
 
-export const fetchLinkedExpandedLine = ({ getters, dispatch }, { fileHash, oldLine, newLine }) => {
-  const file = getters.linkedFile;
-  if (!file || file.file_hash !== fileHash) return Promise.resolve();
-
-  const lines = file[INLINE_DIFF_LINES_KEY];
-  if (lineExists(lines, oldLine, newLine)) return Promise.resolve();
-
-  const matchLine = findClosestMatchLine(lines, newLine);
-  const { new_pos: matchNewPosition, old_pos: matchOldPosition } = matchLine.meta_data;
-  const matchLineIndex = lines.indexOf(matchLine);
-  const linesInBetween = countLinesInBetween(lines, matchLineIndex);
-  const isExpandBoth = linesInBetween !== -1 && linesInBetween < 20;
-  const previousLine = lines[matchLineIndex - 1];
-  const previousLineNumber = previousLine?.new_line;
-  const isLastMatchLine = matchLineIndex === lines.length - 1;
-  const isExpandDown =
-    isLastMatchLine ||
-    (previousLine && !isExpandBoth && newLine - previousLineNumber < matchNewPosition - newLine);
-  const loadLines = (params, rest) =>
-    dispatch('loadMoreLines', {
-      endpoint: file.context_lines_path,
-      fileHash: file.file_hash,
-      params: {
-        offset: matchNewPosition - matchOldPosition,
-        ...params,
-      },
-      isExpandDown: false,
-      lineNumbers: {
-        oldLineNumber: matchOldPosition,
-        newLineNumber: matchNewPosition,
-      },
-      ...rest,
-    });
-
-  if (isExpandBoth) {
-    return loadLines({
-      unfold: false,
-      since: previousLine.new_line + 1,
-      to: matchNewPosition - 1,
-      bottom: false,
-    });
-  }
-
-  if (!isExpandDown) {
-    return loadLines({
-      unfold: true,
-      since: newLine,
-      to: matchNewPosition - 1,
-      bottom: isLastMatchLine,
-    });
-  }
-
-  const rest = {};
-  if (!isLastMatchLine) {
-    Object.assign(rest, {
-      isExpandDown: true,
-      lineNumbers: {
-        oldLineNumber: previousLine.old_line,
-        newLineNumber: previousLine.new_line,
-      },
-      nextLineNumbers: {
-        old_line: matchOldPosition,
-        new_line: matchNewPosition,
-      },
-    });
-  }
-  return loadLines(
-    {
-      unfold: true,
-      since: previousLine.new_line + 1,
-      to: newLine,
-      bottom: true,
-    },
-    rest,
-  );
-};
-
-export const unlinkFile = ({ getters, commit }) => {
-  if (!getters.linkedFile) return;
-  commit(types.SET_LINKED_FILE_HASH, null);
+export const unpinFile = ({ getters, commit }) => {
+  if (!getters.pinnedFile) return;
+  commit(types.SET_PINNED_FILE_HASH, null);
   const newUrl = new URL(window.location);
-  newUrl.searchParams.delete('file');
+  newUrl.searchParams.delete('pin');
   newUrl.hash = '';
   window.history.replaceState(null, undefined, newUrl);
 };
 
 export const toggleAllDiffDiscussions = ({ commit, getters }) => {
   commit(types.SET_EXPAND_ALL_DIFF_DISCUSSIONS, !getters.allDiffDiscussionsExpanded);
-};
-
-export const expandAllFiles = ({ commit }) => {
-  commit(types.SET_COLLAPSED_STATE_FOR_ALL_FILES, { collapsed: false });
-};
-
-export const collapseAllFiles = ({ commit }) => {
-  commit(types.SET_COLLAPSED_STATE_FOR_ALL_FILES, { collapsed: true });
 };

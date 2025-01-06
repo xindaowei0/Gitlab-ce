@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe WikiPage::Meta, feature_category: :wiki do
+RSpec.describe WikiPage::Meta do
   let_it_be(:project) { create(:project, :wiki_repo) }
   let_it_be(:other_project) { create(:project) }
 
@@ -10,15 +10,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
     it { is_expected.to belong_to(:project) }
     it { is_expected.to have_many(:slugs) }
     it { is_expected.to have_many(:events) }
-    it { is_expected.to have_many(:notes) }
-
-    it do
-      is_expected
-        .to have_many(:user_mentions)
-        .class_name('Wikis::UserMention')
-        .with_foreign_key('wiki_page_meta_id')
-        .inverse_of('wiki_page_meta')
-    end
 
     it 'can find slugs' do
       meta = create(:wiki_page_meta)
@@ -33,6 +24,7 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
       described_class.new(title: 'some title', project: project)
     end
 
+    it { is_expected.to validate_presence_of(:project_id) }
     it { is_expected.to validate_length_of(:title).is_at_most(255) }
     it { is_expected.not_to allow_value(nil).for(:title) }
 
@@ -43,28 +35,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
       in_violation = build(:wiki_page_meta, canonical_slug: the_slug, project: project)
 
       expect(in_violation).not_to be_valid
-    end
-
-    it 'is forbidden to have both project_id and namespace_id empty' do
-      in_violation = build(:wiki_page_meta, namespace: nil, project: nil)
-
-      expect(in_violation).not_to be_valid
-    end
-  end
-
-  describe '#resource_parent' do
-    subject { described_class.new(title: 'some title', project: project) }
-
-    it 'returns container' do
-      expect(subject.resource_parent).to eq(project)
-    end
-  end
-
-  describe '#to_reference' do
-    it 'returns a canonical slug as reference to the object' do
-      meta = create(:wiki_page_meta, canonical_slug: 'foo')
-
-      expect(meta.to_reference).to eq('foo')
     end
   end
 
@@ -185,23 +155,38 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
     end
   end
 
-  describe '#wiki_page' do
-    let(:wiki_page) { create(:wiki_page, container: project, content: 'test content') }
-    let(:meta) { create(:wiki_page_meta, :for_wiki_page, container: project, wiki_page: wiki_page) }
-
-    subject { meta.wiki_page }
-
-    it 'finds the wiki page for the meta record' do
-      expect(subject).to eq(wiki_page)
-    end
-  end
-
   describe '.find_or_create' do
     let(:old_title)       { generate(:wiki_page_title) }
     let(:last_known_slug) { generate(:sluggified_title) }
     let(:current_slug) { wiki_page.slug }
     let(:title)        { wiki_page.title }
     let(:wiki_page) { create(:wiki_page, project: project) }
+
+    def find_record
+      described_class.find_or_create(last_known_slug, wiki_page)
+    end
+
+    def create_previous_version(title: old_title, slug: last_known_slug, date: wiki_page.version.commit.committed_date)
+      create(
+        :wiki_page_meta,
+        title: title, project: project,
+        created_at: date, updated_at: date,
+        canonical_slug: slug
+      )
+    end
+
+    def create_context
+      # Ensure that we behave nicely with respect to other projects
+      # We have:
+      #  - page in other project with same canonical_slug
+      create(:wiki_page_meta, project: other_project, canonical_slug: wiki_page.slug)
+
+      #  - page in same project with different canonical_slug, but with
+      #    an old slug that = canonical_slug
+      different_slug = generate(:sluggified_title)
+      create(:wiki_page_meta, project: project, canonical_slug: different_slug)
+        .slugs.create!(slug: wiki_page.slug)
+    end
 
     shared_examples 'metadata examples' do
       it 'establishes the correct state', :aggregate_failures do
@@ -213,7 +198,7 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
           valid?: true,
           canonical_slug: wiki_page.slug,
           title: wiki_page.title,
-          container: wiki_page.wiki.container
+          project: wiki_page.wiki.project
         )
         expect(meta.updated_at).to eq(wiki_page.version.commit.committed_date)
         expect(meta.created_at).not_to be_after(meta.updated_at)
@@ -222,15 +207,39 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
       end
 
       it 'makes a reasonable number of DB queries' do
-        expect(container).to eq(wiki_page.wiki.container)
+        expect(project).to eq(wiki_page.wiki.project)
 
         expect { find_record }.not_to exceed_query_limit(query_limit)
       end
     end
 
-    include_examples 'creating wiki page meta record examples' do
-      let(:container) { project }
-      let(:other_container) { other_project }
+    context 'there are problems' do
+      context 'the slug is too long' do
+        let(:last_known_slug) { FFaker::Lorem.characters(2050) }
+
+        it 'raises an error' do
+          expect { find_record }.to raise_error ActiveRecord::ValueTooLong
+        end
+      end
+
+      context 'a conflicting record exists' do
+        before do
+          create(:wiki_page_meta, project: project, canonical_slug: last_known_slug)
+          create(:wiki_page_meta, project: project, canonical_slug: current_slug)
+        end
+
+        it 'raises an error' do
+          expect { find_record }.to raise_error(ActiveRecord::RecordInvalid)
+        end
+      end
+
+      context 'the wiki page is not valid' do
+        let(:wiki_page) { build(:wiki_page, project: project, title: nil) }
+
+        it 'raises an error' do
+          expect { find_record }.to raise_error(described_class::WikiPageInvalid)
+        end
+      end
     end
 
     context 'no existing record exists' do
@@ -260,7 +269,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
         #
         # RELEASE SAVEPOINT active_record_2
         let(:query_limit) { 5 }
-        let(:container) { project }
       end
     end
 
@@ -272,7 +280,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
       include_examples 'metadata examples' do
         # Identical to the base case.
         let(:query_limit) { 5 }
-        let(:container) { project }
       end
     end
 
@@ -282,7 +289,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
       include_examples 'metadata examples' do
         # Identical to the base case.
         let(:query_limit) { 5 }
-        let(:container) { project }
       end
     end
 
@@ -308,7 +314,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
         #
         # RELEASE SAVEPOINT active_record_2
         let(:query_limit) { 3 }
-        let(:container) { project }
       end
     end
 
@@ -336,7 +341,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
         #
         # RELEASE SAVEPOINT active_record_2
         let(:query_limit) { 4 }
-        let(:container) { project }
       end
     end
 
@@ -376,7 +380,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
         #
         # RELEASE SAVEPOINT active_record_2
         let(:query_limit) { 7 }
-        let(:container) { project }
       end
     end
 
@@ -404,7 +407,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
         #
         # RELEASE SAVEPOINT active_record_2
         let(:query_limit) { 4 }
-        let(:container) { project }
       end
     end
 
@@ -422,7 +424,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
 
       include_examples 'metadata examples' do
         let(:query_limit) { 7 }
-        let(:container) { project }
       end
     end
 
@@ -436,7 +437,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
 
       include_examples 'metadata examples' do
         let(:query_limit) { 7 }
-        let(:container) { project }
       end
     end
 
@@ -476,7 +476,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
         #
         # RELEASE SAVEPOINT active_record_2
         let(:query_limit) { 8 }
-        let(:container) { project }
       end
     end
   end

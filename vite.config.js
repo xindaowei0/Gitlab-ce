@@ -13,8 +13,7 @@ import {
   GITLAB_WEB_IDE_PUBLIC_PATH,
   copyFilesPatterns,
 } from './config/webpack.constants';
-import { PDF_JS_WORKER_PUBLIC_PATH, PDF_JS_CMAPS_PUBLIC_PATH } from './config/pdfjs.constants';
-
+/* eslint-disable import/extensions */
 import { viteTailwindCompilerPlugin } from './scripts/frontend/tailwindcss.mjs';
 import { CopyPlugin } from './config/helpers/vite_plugin_copy.mjs';
 import { AutoStopPlugin } from './config/helpers/vite_plugin_auto_stop.mjs';
@@ -22,7 +21,7 @@ import { PageEntrypointsPlugin } from './config/helpers/vite_plugin_page_entrypo
 import { FixedRubyPlugin } from './config/helpers/vite_plugin_ruby_fixed.mjs';
 import { StylePlugin } from './config/helpers/vite_plugin_style.mjs';
 import { IconsPlugin } from './config/helpers/vite_plugin_icons.mjs';
-import { ImagesPlugin } from './config/helpers/vite_plugin_images.mjs';
+/* eslint-enable import/extensions */
 
 let viteGDKConfig;
 try {
@@ -57,13 +56,6 @@ const JH_ALIAS_FALLBACK = [
   },
 ];
 
-const JH_ELSE_EE_ALIAS_FALLBACK = [
-  {
-    find: /^jh_else_ee\/(.*)\.vue/,
-    replacement: emptyComponent,
-  },
-];
-
 export default defineConfig({
   cacheDir: path.resolve(__dirname, 'tmp/cache/vite'),
   resolve: {
@@ -71,7 +63,10 @@ export default defineConfig({
       ...aliasArr,
       ...(IS_EE ? [] : EE_ALIAS_FALLBACK),
       ...(IS_JH ? [] : JH_ALIAS_FALLBACK),
-      ...(!IS_EE && !IS_JH ? JH_ELSE_EE_ALIAS_FALLBACK : []),
+      {
+        find: '~/',
+        replacement: javascriptsPath,
+      },
       {
         find: '~katex',
         replacement: 'katex',
@@ -91,7 +86,6 @@ export default defineConfig({
   plugins: [
     PageEntrypointsPlugin(),
     IconsPlugin(),
-    ImagesPlugin(),
     StylePlugin({ shouldWatch: viteGDKConfig.hmr !== null }),
     viteTailwindCompilerPlugin({ shouldWatch: viteGDKConfig.hmr !== null }),
     CopyPlugin({
@@ -122,14 +116,11 @@ export default defineConfig({
     'process.env.NODE_ENV': JSON.stringify(process.env.NODE_ENV),
     'process.env.SOURCEGRAPH_PUBLIC_PATH': JSON.stringify(SOURCEGRAPH_PUBLIC_PATH),
     'process.env.GITLAB_WEB_IDE_PUBLIC_PATH': JSON.stringify(GITLAB_WEB_IDE_PUBLIC_PATH),
-    'window.IS_VITE': JSON.stringify(true),
     'window.VUE_DEVTOOLS_CONFIG.openInEditorHost': JSON.stringify(
       viteGDKConfig.hmr
         ? `${process.env.VITE_HMR_HTTP_URL}/vite-dev/`
         : `http://${viteGDKConfig.host}:${viteGDKConfig.port}/vite-dev/`,
     ),
-    'process.env.PDF_JS_WORKER_PUBLIC_PATH': JSON.stringify(PDF_JS_WORKER_PUBLIC_PATH),
-    'process.env.PDF_JS_CMAPS_UBLIC_PATH': JSON.stringify(PDF_JS_CMAPS_PUBLIC_PATH),
   },
   server: {
     warmup: {

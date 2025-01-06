@@ -7,6 +7,7 @@ import { mapGetters, mapState, mapActions } from 'vuex';
 import JobLogTopBar from 'ee_else_ce/ci/job_details/components/job_log_top_bar.vue';
 import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
 import { __, sprintf } from '~/locale';
@@ -42,7 +43,7 @@ export default {
   directives: {
     SafeHtml,
   },
-  mixins: [delayedJobMixin, glAbilitiesMixin()],
+  mixins: [delayedJobMixin, glAbilitiesMixin(), glFeatureFlagMixin()],
   props: {
     artifactHelpUrl: {
       type: String,
@@ -134,6 +135,13 @@ export default {
     },
     jobConfirmationMessage() {
       return this.job.status?.action?.confirmation_message;
+    },
+    jobFailed() {
+      const { status } = this.job;
+
+      const failedGroups = ['failed', 'failed-with-warnings'];
+
+      return failedGroups.includes(status.group);
     },
   },
   watch: {
@@ -229,14 +237,16 @@ export default {
       <div class="build-page" data-testid="job-content">
         <!-- Header Section -->
         <header>
-          <job-header
-            :status="job.status"
-            :time="headerTime"
-            :user="job.user"
-            :should-render-triggered-label="shouldRenderTriggeredLabel"
-            :name="jobName"
-            @clickedSidebarButton="toggleSidebar"
-          />
+          <div class="build-header gl-display-flex">
+            <job-header
+              :status="job.status"
+              :time="headerTime"
+              :user="job.user"
+              :should-render-triggered-label="shouldRenderTriggeredLabel"
+              :name="jobName"
+              @clickedSidebarButton="toggleSidebar"
+            />
+          </div>
           <gl-alert
             v-if="shouldRenderHeaderCallout"
             variant="danger"
@@ -284,8 +294,8 @@ export default {
 
         <div
           v-if="job.archived"
-          class="archived-job gl-z-1 gl-m-auto gl-mt-3 gl-items-center gl-px-3 gl-py-2"
-          :class="{ 'sticky-top gl-border-b-0': hasJobLog }"
+          class="gl-mt-3 gl-py-2 gl-px-3 gl-align-items-center gl-z-1 gl-m-auto archived-job"
+          :class="{ 'sticky-top gl-border-bottom-0': hasJobLog }"
           data-testid="archived-job"
         >
           <gl-icon name="lock" class="gl-align-bottom" />
@@ -314,14 +324,8 @@ export default {
             @enterFullscreen="enterFullscreen"
             @exitFullscreen="exitFullscreen"
           />
-
           <log :search-results="searchResults" />
-
-          <root-cause-analysis-button
-            :job-id="job.id"
-            :job-status-group="job.status.group"
-            :can-troubleshoot-job="glAbilities.troubleshootJobWithAi"
-          />
+          <root-cause-analysis-button :job-failed="jobFailed" />
         </div>
         <!-- EO job log -->
 

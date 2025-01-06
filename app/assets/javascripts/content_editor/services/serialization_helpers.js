@@ -10,33 +10,16 @@ const defaultIgnoreAttrs = ['sourceMarkdown', 'sourceMapKey', 'sourceTagName'];
 const ignoreAttrs = {
   dd: ['isTerm'],
   dt: ['isTerm'],
-  blockquote: ['multiline'],
-  h1: ['level'],
-  h2: ['level'],
-  h3: ['level'],
-  h4: ['level'],
-  h5: ['level'],
-  h6: ['level'],
 };
 
 // Buffers the output of the given action (fn) and returns the output that was written
 // to the prosemirror-markdown serializer state output.
-export function buffer(state, action = () => {}, trackOnly = true) {
+export function buffer(state, action = () => {}) {
   const buf = state.out;
   action();
   const retval = state.out.substring(buf.length);
-  if (trackOnly) state.out = buf;
+  state.out = buf;
   return retval;
-}
-
-export function placeholder(state) {
-  const id = Math.floor(Math.random() * Date.now() * 10e3).toString(16);
-  return {
-    replaceWith: (content) => {
-      state.out = state.out.replace(new RegExp(id, 'g'), content);
-    },
-    value: id,
-  };
 }
 
 export function containsOnlyText(node) {
@@ -48,20 +31,11 @@ export function containsOnlyText(node) {
   return false;
 }
 
-export function containsEmptyParagraph(node) {
-  if (node.childCount === 1) {
-    const child = node.child(0);
-    return child.type.name === 'paragraph' && child.childCount === 0;
-  }
-
-  return false;
-}
-
-export function containsParagraphWithOnlyText(node) {
-  if (node.childCount === 1) {
-    const child = node.child(0);
+export function containsParagraphWithOnlyText(cell) {
+  if (cell.childCount === 1) {
+    const child = cell.child(0);
     if (child.type.name === 'paragraph') {
-      return child.childCount === 0 || containsOnlyText(child);
+      return containsOnlyText(child);
     }
   }
 
@@ -100,16 +74,9 @@ export function closeTag(tagName) {
   return `</${tagName}>`;
 }
 
-const reSpace = /\s$/;
-const reBrackets = /[[\](){}]$/;
-const rePunctuation = /[.,;:'"`]$/;
-const reMarks = /(^|\s)(\*|\*\*|_|__|`|~~)$/;
-
-const regexes = [reSpace, reBrackets, rePunctuation, reMarks];
-
 export function ensureSpace(state) {
   state.flushClose();
-  if (!state.atBlank() && !regexes.some((regex) => regex.test(state.out))) state.write(' ');
+  if (!state.atBlank() && !state.out.endsWith(' ')) state.write(' ');
 }
 
 export function renderTagOpen(state, tagName, attrs) {
@@ -134,8 +101,7 @@ export function renderContent(state, node, forceRenderInline) {
       state.flushClose();
     }
   } else {
-    const renderInline =
-      forceRenderInline || containsParagraphWithOnlyText(node) || containsOnlyText(node);
+    const renderInline = forceRenderInline || containsParagraphWithOnlyText(node);
     if (!renderInline) {
       state.closeBlock(node);
       state.flushClose();
@@ -146,26 +112,6 @@ export function renderContent(state, node, forceRenderInline) {
     }
   }
 }
-
-export function renderTextInline(text, state, node) {
-  ensureSpace(state);
-
-  const { schema } = node.type;
-  const marks = node.marks.filter((mark) => mark.type.spec.code);
-  if (marks.length) {
-    // ensure text in a code block is properly wrapped in backticks
-    state.renderInline(schema.node('paragraph', {}, [schema.text(text, marks)]));
-  } else {
-    state.write(text);
-  }
-}
-
-let inBlockquote = false;
-
-export const isInBlockquote = () => inBlockquote;
-export const setIsInBlockquote = (value) => {
-  inBlockquote = value;
-};
 
 const expandPreserveUnchangedConfig = (configOrRender) =>
   isFunction(configOrRender)
@@ -181,8 +127,7 @@ export function preserveUnchanged(configOrRender) {
     const { sourceMarkdown } = node.attrs;
     const same = state.options.changeTracker.get(node);
 
-    // sourcemaps for elements in blockquotes are not accurate
-    if (same && !overwriteSourcePreservationStrategy && !isInBlockquote()) {
+    if (same && !overwriteSourcePreservationStrategy) {
       state.write(sourceMarkdown);
 
       if (!inline) {

@@ -32,7 +32,7 @@
 .note-textarea {
   display: block;
   padding: 10px 16px;
-  @apply gl-text-default;
+  color: $gl-text-color;
   font-family: $regular-font;
   border: 0;
 
@@ -41,26 +41,18 @@
   }
 }
 
-.gfm-form .note-textarea, .md .ProseMirror {
-  overflow-y: auto !important;
-}
-
 .note-image-attach {
   margin-left: 45px;
   float: none;
 }
 
 .common-note-form {
-  .md-area-wrapper {
-    @apply gl-bg-default;
-  }
-
   .md-area {
-    @apply gl-rounded-lg;
-    border: 1px solid var(--gl-control-border-color-default);
-    background: var(--gl-control-background-color-default);
+    border: 1px solid $gray-400;
+    border-radius: $border-radius-large;
     transition: border-color ease-in-out 0.15s,
-    box-shadow ease-in-out 0.15s;
+      box-shadow ease-in-out 0.15s;
+    background-color: $white;
 
     &.is-dropzone-hover {
       border-color: $green-500;
@@ -75,7 +67,7 @@
 
     &:hover,
     &:focus-within {
-      @apply gl-shadow-md;
+      @include gl-shadow-md;
     }
 
     &:hover {
@@ -92,7 +84,6 @@
       margin: 2px;
       padding-left: calc(#{$gl-spacing-scale-5} - 2px);
 
-      // stylelint-disable-next-line gitlab/no-gl-class
       .gl-dark & {
         width: calc(100% - 6px);
         margin: 2px 3px;
@@ -101,12 +92,13 @@
         // cf. https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147476
         &.note-textarea-rounded-bottom {
           margin-bottom: 3px;
-          @apply gl-rounded-b-base;
+          border-bottom-left-radius: $gl-border-radius-base;
+          border-bottom-right-radius: $gl-border-radius-base;
         }
       }
 
       &:focus {
-        @apply gl-focus;
+        @include gl-focus;
       }
     }
 
@@ -147,7 +139,7 @@
 .issuable-note-warning {
   color: $orange-600;
   background-color: $orange-50;
-  @apply gl-rounded-t-base gl-rounded-b-none;
+  border-radius: $gl-border-radius-base $gl-border-radius-base 0 0;
   padding: 3px 12px;
   margin: auto;
   align-items: center;
@@ -164,7 +156,8 @@
   }
 
   + .md-area {
-    @apply gl-border-t-0;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
   }
 
   .disabled-comment {
@@ -176,7 +169,7 @@
 }
 
 .sidebar-item-icon {
-  @apply gl-rounded-base;
+  border-radius: $gl-border-radius-base;
   margin: 0 5px 0 0;
   vertical-align: text-bottom;
 
@@ -189,7 +182,7 @@
   }
 
   .sidebar-item-value & {
-    @apply gl-fill-icon-subtle;
+    fill: $gray-500;
   }
 }
 
@@ -198,7 +191,7 @@
   padding: 16px;
 
   .text {
-    @apply gl-text-default;
+    color: $text-color;
   }
 
   .sidebar-item-warning-message-actions {
@@ -211,7 +204,7 @@
 }
 
 .discussion-form {
-  @apply gl-bg-default;
+  background-color: $white;
 
   @include media-breakpoint-down(xs) {
     .user-avatar-link {
@@ -258,12 +251,9 @@ table {
 .note-edit-form {
   font-size: 14px;
 
-  .md-area-wrapper {
-    @apply gl-bg-subtle;
-  }
-
   .md-area {
-    @apply gl-rounded-base;
+    background-color: $white;
+    border-radius: $gl-border-radius-base;
   }
 }
 
@@ -288,19 +278,20 @@ table {
   }
 }
 
-.discussion-body .notes .timeline-entry:first-of-type + .discussion-reply-holder {
-  padding-top: $gl-padding !important;
-}
-
 .discussion-body,
 .diff-file,
 .commit-diff {
   .discussion-reply-holder {
+    border-radius: 0 0 $gl-border-radius-base $gl-border-radius-base;
     padding: 0 $gl-padding $gl-padding-12 $gl-padding;
-    @apply gl-rounded-t-none gl-rounded-b-base;
+    border-top: 1px solid $gray-50;
 
     + .new-note {
-      @apply gl-border-t gl-border-t-subtle;
+      border-top: 1px solid $gray-50;
+    }
+
+    &.is-replying {
+      padding-top: $gl-padding-12;
     }
 
     &.internal-note,
@@ -316,29 +307,9 @@ table {
   }
 }
 
-.code-commit .discussion-notes .notes .note-comment:first-child {
-  @apply gl-bg-default gl-border-b gl-border-b-subtle;
-
-  // stylelint-disable-next-line gitlab/no-gl-class
-  .gl-dark & {
-    @apply gl-bg-strong gl-border-b-default;
-  }
-}
-
-.code-commit .discussion-notes .notes .note-comment:first-child {
-  + .discussion-reply-holder {
-    &,
-    + .discussion-reply-holder {
-      margin-top: $gl-padding;
-    }
-  }
-}
-
-
-.code-commit .discussion-reply-holder,
 .diff-td > .content > .discussion-reply-holder {
   padding-top: $gl-padding-12;
-  @apply gl-bg-subtle;
+  background-color: $gray-10;
 }
 
 .discussion-with-resolve-btn {
@@ -365,12 +336,13 @@ table {
 
 .discussion-reply-holder {
   .reply-placeholder-text-field {
-    @apply gl-bg-default gl-rounded-base;
+    border-radius: $gl-border-radius-base;
     width: 100%;
     resize: none;
     padding: $gl-padding-8 $gl-padding-12;
     line-height: 1;
     border: 1px solid $gray-200;
+    background-color: $white;
     overflow: hidden;
     transition: border-color ease-in-out 0.15s,
       box-shadow ease-in-out 0.15s;
@@ -392,7 +364,7 @@ table {
 }
 
 .comment-toolbar {
-  @apply gl-text-subtle;
+  color: $gl-text-color-secondary;
 }
 
 .toolbar-button {
@@ -404,7 +376,7 @@ table {
 
   &:hover,
   &:focus {
-    @apply gl-text-link;
+    color: $blue-600;
     outline: 0;
   }
 
@@ -425,7 +397,7 @@ table {
 }
 
 .note-form-actions {
-  @apply gl-text-default;
+  color: $gl-text-color;
 
   @include media-breakpoint-down(xs) {
     .btn {
@@ -496,7 +468,7 @@ table {
 }
 
 .markdown-selector {
-  @apply gl-text-link;
+  color: $blue-600;
 }
 
 .comment-warning-wrapper {

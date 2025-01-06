@@ -1,5 +1,5 @@
 ---
-# Suggestion: gitlab_base.Uppercase
+# Suggestion: gitlab.Uppercase
 #
 # Checks for use of all uppercase letters with unknown reason.
 #
@@ -21,8 +21,8 @@ exceptions:
   - ANSI
   - APAC
   - API
-  - APM
   - ARIA
+  - APM
   - ARM
   - ARN
   - ASCII
@@ -59,13 +59,13 @@ exceptions:
   - DHCP
   - DML
   - DNS
+  - DSN
   - DOM
   - DORA
   - DSA
   - DSL
-  - DSN
-  - DUOENT
   - DUOPRO
+  - DUOENT
   - DVCS
   - DVD
   - EBS
@@ -139,7 +139,6 @@ exceptions:
   - LSIF
   - LTM
   - LTS
-  - LTSS
   - LVM
   - MIME
   - MIT
@@ -181,6 +180,7 @@ exceptions:
   - RBAC
   - RDP
   - RDS
+  - RDS
   - REST
   - RFC
   - RHEL
@@ -214,7 +214,6 @@ exceptions:
   - SLA
   - SLI
   - SLO
-  - SLSA
   - SMS
   - SMTP
   - SOAP
@@ -226,7 +225,6 @@ exceptions:
   - SQL
   - SRE
   - SSD
-  - SSF
   - SSG
   - SSH
   - SSL
@@ -247,6 +245,7 @@ exceptions:
   - TTL
   - UBI
   - UDP
+  - UID
   - UID
   - UNIX
   - URI

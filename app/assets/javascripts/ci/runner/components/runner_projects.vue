@@ -104,8 +104,8 @@ export default {
 </script>
 
 <template>
-  <div class="gl-border-t-1 gl-border-t-default gl-border-t-solid">
-    <h3 class="gl-mt-5 gl-text-lg">
+  <div class="gl-border-t-gray-100 gl-border-t-1 gl-border-t-solid">
+    <h3 class="gl-font-lg gl-mt-5">
       {{ heading }}
     </h3>
     <gl-search-box-by-type
@@ -125,7 +125,7 @@ export default {
       <runner-assigned-item
         v-for="(project, i) in projects.items"
         :key="project.id"
-        :class="{ 'gl-border-t-1 gl-border-t-default gl-border-t-solid': i !== 0 }"
+        :class="{ 'gl-border-t-gray-100 gl-border-t-1 gl-border-t-solid': i !== 0 }"
         :href="project.webUrl"
         :name="project.name"
         :full-name="project.nameWithNamespace"
@@ -134,7 +134,7 @@ export default {
         :is-owner="isOwner(project.id)"
       />
     </template>
-    <div v-else class="gl-py-5 gl-text-subtle">{{ $options.I18N_NO_PROJECTS_FOUND }}</div>
+    <div v-else class="gl-py-5 gl-text-secondary">{{ $options.I18N_NO_PROJECTS_FOUND }}</div>
 
     <runner-pagination
       :disabled="loading"

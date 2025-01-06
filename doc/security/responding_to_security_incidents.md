@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -32,7 +32,7 @@ This scenario refers to security events where sensitive authentication or author
 
 This scenario might also include the exposure of sensitive information about third-party credentials through GitLab services. The exposure could occur through, for example, accidental commits to public GitLab projects, or misconfiguration of CI/CD settings. For more information, see:
 
-- [Overview of GitLab tokens](../security/tokens/index.md)
+- [Overview of GitLab tokens](../security/token_overview.md)
 - [GitLab CI/CD variable security](../ci/variables/index.md#cicd-variable-security)
 
 #### Response
@@ -58,7 +58,7 @@ Security incidents related to credentials exposure can vary in severity from low
 - Review the available [audit events](../administration/audit_event_reports.md) for your group or namespace.
 - Adversaries may attempt to create tokens, SSH keys, or user accounts to maintain persistence. Look for [audit events](../user/compliance/audit_event_types.md) related to these activities.
 - Focus on CI-related [audit events](../user/compliance/audit_event_types.md#continuous-integration) to identify any modifications to CI/CD variables.
-- Review [job logs](../administration/cicd/job_logs.md) for any pipelines ran by an adversary
+- Review [job logs](../administration/job_logs.md) for any pipelines ran by an adversary
 
 ### Suspected compromised user account
 
@@ -67,8 +67,8 @@ Security incidents related to credentials exposure can vary in severity from low
 If you suspect that a user account or bot account has been compromised, you should:
 
 - [Block the user](../administration/moderate_users.md#block-a-user) to mitigate any current risk.
-- Reset any credentials the user might have had access to. For example, users with at least the Maintainer role can view protected [CI/CD variables](../ci/variables/index.md) and [runner registration tokens](../security/tokens/index.md#runner-registration-tokens-deprecated).
-- [Reset user passwords](../security/reset_user_password.md).
+- Reset any credentials the user might have had access to. For example, users with at least the Maintainer role can view protected [CI/CD variables](../ci/variables/index.md) and [runner registration tokens](../security/token_overview.md#runner-registration-tokens-deprecated).
+- [Reset the user's password](../security/reset_user_password.md).
 - Get the user to [enable two factor authentication](../user/profile/account/two_factor_authentication.md) (2FA), and consider [enforcing 2FA for an instance or group](../security/two_factor_authentication.md).
 - After completing an investigation and mitigating impacts, unblock the user.
 
@@ -146,14 +146,14 @@ If you suspect that your GitLab instance has been compromised, you should:
 - Change any sensitive credentials, variables, tokens, and secrets. For example, those located in instance configuration, database, CI/CD pipelines, or elsewhere.
 - Update to the latest version of GitLab and adopt a plan to update after every security patch release.
 - In addition, the following suggestions are common steps taken in incident response plans when servers are compromised by malicious actors:
-  1. Save any server state and logs to a write-once location, for later investigation.
-  1. Look for unrecognized background processes.
-  1. Check for open ports on the system. Our [default ports guide](../administration/package_information/defaults.md) can be used as a starting point.
-  1. Rebuild the host from a known-good backup or from scratch, and apply all the latest security patches.
-  1. Review network logs for uncommon traffic.
-  1. Establish network monitoring and network-level controls.
-  1. Restrict inbound and outbound network access to authorized users and servers only.
-  1. Ensure all logs are routed to an independent write-only datastore.
+   1. Save any server state and logs to a write-once location, for later investigation.
+   1. Look for unrecognized background processes.
+   1. Check for open ports on the system. Our [default ports guide](../administration/package_information/defaults.md) can be used as a starting point.
+   1. Rebuild the host from a known-good backup or from scratch, and apply all the latest security patches.
+   1. Review network logs for uncommon traffic.
+   1. Establish network monitoring and network-level controls.
+   1. Restrict inbound and outbound network access to authorized users and servers only.
+   1. Ensure all logs are routed to an independent write-only datastore.
 
 #### Event types
 
@@ -186,13 +186,13 @@ If you suspect unauthorized modifications to project settings, consider taking t
 
 Before you ask GitLab for help, search the [GitLab documentation](https://docs.gitlab.com/). You should engage support once you have performed the preliminary investigation on your end and have additional questions or need of assistance. Eligibility for assistance from GitLab Support is [determined by your license](https://about.gitlab.com/support/#gitlab-support-service-levels).
 
-### Security best practices
+### Security Best Practices
 
-Review the [GitLab Security documentation](../security/index.md) for what suggestions will work best for your environment and needs. If you are running a self-managed GitLab instance, consider reviewing our [diagram of GitLab components](../development/architecture.md#simplified-component-overview) to familiarize yourself with the various parts of a GitLab installation.
+Review the [GitLab Security documentation](../security/index.md) for what suggestions will work best for your environment and needs. If you are running a self-managed GitLab instance, consider reviewing our [diagram of GitLab components](../development/architecture.md#simplified-component-overview) to familiarise yourself with the various parts of a GitLab installation.
 
 #### Hardening Recommendations
 
-For more information about improving the security posture of your GitLab environment, see the [hardening recommendations](../security/hardening.md).
+Consider reviewing the [GitLab Hardening Recommendations](../security/hardening.md) for recommendations on improving the security posture of your GitLab environment.
 
 You can also consider implementing abuse rate limiting as detailed in [Git abuse rate limit](../user/group/reporting/git_abuse_rate_limit.md). Setting abuse rate limits may be helpful to automatically mitigate certain types of security incidents.
 

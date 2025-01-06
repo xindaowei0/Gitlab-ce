@@ -53,7 +53,7 @@ describe('IssuableForm', () => {
 
         wrapper.vm.handleUpdateSelectedLabels(labels);
 
-        expect(wrapper.vm.selectedLabels).toStrictEqual(labels);
+        expect(wrapper.vm.selectedLabels).toBe(labels);
       });
     });
   });
@@ -101,7 +101,7 @@ describe('IssuableForm', () => {
 
       expect(confidentialCheckboxEl.findComponent(GlFormCheckbox).exists()).toBe(true);
       expect(confidentialCheckboxEl.findComponent(GlFormCheckbox).text()).toBe(
-        'This test case is confidential and should only be visible to team members with at least the Planner role.',
+        'This test case is confidential and should only be visible to team members with at least Reporter access.',
       );
     });
 

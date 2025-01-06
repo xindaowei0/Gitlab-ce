@@ -467,9 +467,10 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
         visit_pipeline
       end
 
-      it 'shows Pipeline, Jobs, and Failed Jobs tabs with link' do
+      it 'shows Pipeline, Jobs, DAG and Failed Jobs tabs with link' do
         expect(page).to have_link('Pipeline')
         expect(page).to have_link('Jobs')
+        expect(page).to have_link('Needs')
         expect(page).to have_link('Failed Jobs')
       end
 
@@ -1033,9 +1034,10 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
     end
 
     context 'page tabs' do
-      it 'shows Pipeline and Jobs tabs with link' do
+      it 'shows Pipeline, Jobs and DAG tabs with link' do
         expect(page).to have_link('Pipeline')
         expect(page).to have_link('Jobs')
+        expect(page).to have_link('Needs')
       end
 
       it 'shows counter in Jobs tab' do
@@ -1217,6 +1219,26 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
     it 'displays the pipeline graph with correct URL' do
       expect(page).to have_current_path("#{pipeline_path(pipeline)}/")
       expect(page).to have_selector('.js-pipeline-graph')
+    end
+  end
+
+  describe 'GET /:project/-/pipelines/:id/dag' do
+    include_context 'pipeline builds'
+
+    let_it_be(:project) { create(:project, :repository) }
+
+    let(:pipeline) { create(:ci_pipeline, project: project, ref: 'master', sha: project.commit.id) }
+
+    before do
+      visit dag_project_pipeline_path(project, pipeline)
+    end
+
+    context 'page tabs' do
+      it 'shows Pipeline, Jobs and DAG tabs with link' do
+        expect(page).to have_link('Pipeline')
+        expect(page).to have_link('Jobs')
+        expect(page).to have_link('Needs')
+      end
     end
   end
 

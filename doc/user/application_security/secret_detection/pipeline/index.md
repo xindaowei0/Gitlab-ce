@@ -1,5 +1,5 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Secret Detection
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -18,11 +18,10 @@ You can run scans and view [pipeline secret detection JSON report artifacts](../
 
 With GitLab Ultimate, pipeline secret detection results are also processed so you can:
 
-- See them in the [merge request widget](../../detect/security_scan_results.md#merge-request), [pipeline security report](../../vulnerability_report/pipeline.md), and [vulnerability report](../../vulnerability_report/index.md) UIs.
+- See them in the [merge request widget](../../index.md#merge-request), [pipeline security report](../../vulnerability_report/pipeline.md), and [vulnerability report](../../vulnerability_report/index.md) UIs.
 - Use them in approval workflows.
 - Review them in the security dashboard.
 - [Automatically respond](../automatic_response.md) to leaks in public repositories.
-- Enforce consistent secret detection rules across projects using [security policies](../../policies/index.md).
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> For an interactive reading and how-to demo of this pipeline secret detection documentation see:
 
@@ -33,20 +32,21 @@ With GitLab Ultimate, pipeline secret detection results are also processed so yo
 
 ## Detected secrets
 
-Pipeline secret detection scans the repository's content for specific patterns. Each pattern matches
-a specific type of secret and is specified in a rule by using a TOML syntax. The default set of
-rules is maintained by GitLab. In the Ultimate tier, you can customize the default ruleset to suit
-your needs. For details, see [Customize analyzer rulesets](#customize-analyzer-rulesets). To confirm
-which secrets are detected by pipeline secret detection, see
-[Detected secrets](../detected_secrets.md). To provide reliable, high-confidence results, pipeline
-secret detection only looks for passwords or other unstructured secrets in specific contexts like
-URLs.
+GitLab maintains the detection rules used in pipeline secret detection.
+The [default ruleset](../pipeline/detected_secrets.md)
+contains more than 100 patterns.
 
-When a secret is detected a vulnerability is created for it. The vulnerability remains as "Still
-detected" even if the secret is removed from the scanned file and pipeline secret detection has been
-run again. This is because the secret remains in the Git repository's history. To remove a secret
-from the Git repository's history, see
-[Redact text from repository](../../../project/merge_requests/revert_changes.md#redact-text-from-repository).
+Most pipeline secret detection patterns search for specific types of secrets.
+Many services add prefixes or other structural details to their secrets so they can be identified if they're leaked.
+For example, GitLab [adds a `glpat-` prefix](../../../../administration/settings/account_and_limit_settings.md#personal-access-token-prefix) to project, group, and personal access tokens by default.
+
+To provide more reliable, high-confidence results, pipeline secret detection only looks for passwords or other unstructured secrets in specific contexts like URLs.
+
+A detected secret remains in the vulnerability report as "Still
+detected" even after the secret is removed from the scanned file. This
+is because the secret remains in the Git repository's history. To
+address a detected secret, remediate the leak, then triage the
+vulnerability.
 
 ## Coverage
 
@@ -86,7 +86,7 @@ pipeline secret detection can detect if a secret was added in one commit and rem
 - Merge request
 
   In a merge request, pipeline secret detection scans every commit made on the source branch. To use this
-  feature, you must use the [`latest` pipeline secret detection template](../../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines), as it supports
+  feature, you must use the [`latest` pipeline secret detection template](../../index.md#use-security-scanning-tools-with-merge-request-pipelines), as it supports
   [merge request pipelines](../../../../ci/pipelines/merge_request_pipelines.md). Pipeline secret detection's
   results are only available after the pipeline is completed.
 
@@ -137,8 +137,8 @@ For more information, see:
 Prerequisites:
 
 - Linux-based GitLab Runner with the [`docker`](https://docs.gitlab.com/runner/executors/docker.html) or
-  [`kubernetes`](https://docs.gitlab.com/runner/install/kubernetes.html) executor. If you're using
-  hosted runners for GitLab.com, this is enabled by default.
+  [`kubernetes`](https://docs.gitlab.com/runner/install/kubernetes.html) executor. If you're using the
+  shared runners on GitLab.com, this is enabled by default.
   - Windows Runners are not supported.
   - CPU architectures other than amd64 are not supported.
 - GitLab CI/CD configuration (`.gitlab-ci.yml`) must include the `test` stage.
@@ -155,7 +155,6 @@ Different features are available in different [GitLab tiers](https://about.gitla
 | [Manage vulnerabilities](../../vulnerability_report/index.md)                                        | **{dotted-circle}** No | **{check-circle}** Yes |
 | [Access the Security Dashboard](../../security_dashboard/index.md)                                   | **{dotted-circle}** No | **{check-circle}** Yes |
 | [Customize analyzer rulesets](#customize-analyzer-rulesets)                                          | **{dotted-circle}** No | **{check-circle}** Yes |
-| [Enable security policies](../../policies/index.md)                                                  | **{dotted-circle}** No | **{check-circle}** Yes |
 
 ### Enable the analyzer
 
@@ -229,7 +228,7 @@ including a large number of false positives.
 
 To search for other types of secrets in your repositories, you can [customize analyzer rulesets](#customize-analyzer-rulesets).
 
-To propose a new detection rule for all users of pipeline secret detection, [see our single source of truth for our rules](https://gitlab.com/gitlab-org/security-products/secret-detection/secret-detection-rules/-/blob/main/README.md) and follow the guidance to create a merge request.
+To propose a new detection rule for all users of pipeline secret detection, create a merge request against the [file containing the default rules](https://gitlab.com/gitlab-org/security-products/analyzers/secrets/-/blob/master/gitleaks.toml).
 
 If you operate a cloud or SaaS product and you're interested in partnering with GitLab to better protect your users, learn more about our [partner program for leaked credential notifications](../automatic_response.md#partner-program-for-leaked-credential-notifications).
 
@@ -266,7 +265,7 @@ To enable full history scan, set the variable `SECRET_DETECTION_HISTORIC_SCAN` t
 
 #### Run jobs in merge request pipelines
 
-See [Use security scanning tools with merge request pipelines](../../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
+See [Use security scanning tools with merge request pipelines](../../index.md#use-security-scanning-tools-with-merge-request-pipelines).
 
 #### Override the analyzer jobs
 
@@ -296,8 +295,9 @@ DETAILS:
 **Tier:** Ultimate
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/211387) in GitLab 13.5.
-> - Expanded to include additional passthrough types of `file` and `raw` in GitLab 14.6.
-> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/235359) support for overriding rules in GitLab 14.8.
+>   Expanded to include additional passthrough types of `file` and `raw` in GitLab 14.6.
+> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/235359) support for overriding rules in
+>   GitLab 14.8.
 > - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/336395) support for passthrough chains and included additional passthrough types of `git` and `url` in GitLab 17.2.
 
 You can customize the behavior of pipeline secret detection by [creating a ruleset configuration file](#create-a-ruleset-configuration-file),
@@ -330,7 +330,7 @@ To create a ruleset configuration file:
 
 #### Modify rules from the default ruleset
 
-You can modify rules predefined in the [default ruleset](../detected_secrets.md).
+You can modify rules predefined in the [default ruleset](../pipeline/detected_secrets.md).
 
 Modifying rules can help you adapt pipeline secret detection to an existing workflow or tool. For example you may want to override the severity of a detected secret or disable a rule from being detected at all.
 
@@ -429,8 +429,6 @@ include:
 variables:
   SECRET_DETECTION_RULESET_GIT_REFERENCE: "group_2504721_bot_7c9311ffb83f2850e794d478ccee36f5:$GROUP_ACCESS_TOKEN@gitlab.com/example-group/remote-ruleset-project"
 ```
-
-The group access token must have the `read_repository` scope and at least the Reporter role. For details, see [Repository permissions](../../../../user/permissions.md#repository).
 
 See [bot users for groups](../../../../user/group/settings/group_access_tokens.md#bot-users-for-groups) to learn how to find the username associated with a group access token.
 
@@ -553,7 +551,7 @@ For more information on the passthrough syntax to use, see [Schema](../pipeline/
 
 #### Extend the default ruleset
 
-You can also extend the [default ruleset](../detected_secrets.md) configuration with additional rules as appropriate. This can be helpful when you would still like to benefit from the high-confidence predefined rules maintained by GitLab in the default ruleset, but also want to add rules for types of secrets that may be used in your own projects and namespaces.
+You can also extend the [default ruleset](../pipeline/detected_secrets.md) configuration with additional rules as appropriate. This can be helpful when you would still like to benefit from the high-confidence predefined rules maintained by GitLab in the default ruleset, but also want to add rules for types of secrets that may be used in your own projects and namespaces.
 
 ##### With a local ruleset
 
@@ -713,80 +711,8 @@ To ignore a secret, add `gitleaks:allow` as a comment to the line that contains 
 For example:
 
 ```ruby
-"A personal token for GitLab will look like glpat-JUST20LETTERSANDNUMB"  # gitleaks:allow
+ "A personal token for GitLab will look like glpat-JUST20LETTERSANDNUMB" #gitleaks:allow
 ```
-
-#### Detecting complex strings
-
-The [default ruleset](#detected-secrets) provides patterns to detect structured strings with a low rate of false positives.
-However, you might want to detect more complex strings like passwords. Because [Gitleaks doesn't support lookahead or lookbehind](https://github.com/google/re2/issues/411),
-writing a high-confidence, general rule to detect unstructured strings is not possible.
-
-Although you can't detect every complex string, you can extend your ruleset to meet specific use cases.
-
-For example, this rule modifies the [`generic-api-key` rule](https://github.com/gitleaks/gitleaks/blob/4e43d1109303568509596ef5ef576fbdc0509891/config/gitleaks.toml#L507-L514) from the Gitleaks default ruleset:
-
-```regex
-(?i)(?:pwd|passwd|password)(?:[0-9a-z\-_\t .]{0,20})(?:[\s|']|[\s|"]){0,3}(?:=|>|=:|:{1,3}=|\|\|:|<=|=>|:|\?=)(?:'|\"|\s|=|\x60){0,5}([0-9a-z\-_.=\S_]{3,50})(?:['|\"|\n|\r|\s|\x60|;]|$)
-```
-
-This regular expression matches:
-
-1. A case-insensitive identifier that starts with `pwd`, or `passwd` or `password`. You can adjust this with other variations like `secret` or `key`.
-1. A suffix that follows the identifier. The suffix is a combination of digits, letters, and symbols, and is between zero and 23 characters long.
-1. Commonly used assignment operators, like `=`, `:=`, `:`, or `=>`.
-1. A secret prefix, often used as a boundary to help with detecting the secret.
-1. A string of digits, letters, and symbols, which is between three and 50 characters long. This is the secret itself. If you expect longer strings, you can adjust the length.
-1. A secret suffix, often used as a boundary. This matches common endings like ticks, line breaks, and new lines.
-
-Here are example strings which are matched by this regular expression:
-
-```plaintext
-pwd = password1234
-passwd = 'p@ssW0rd1234'
-password = thisismyverylongpassword
-password => mypassword
-password := mypassword
-password: password1234
-"password" = "p%ssward1234"
-'password': 'p@ssW0rd1234'
-```
-
-To use this regex, extend your ruleset with one of the methods documented on this page.
-
-For example, imagine you wish to extend the default ruleset [with a local ruleset](#with-a-local-ruleset-1) that includes this rule.
-
-Add the following to a `.gitlab/secret-detection-ruleset.toml` configuration file stored in the same repository. Adjust the `value` to point to the path of the extended configuration file:
-
-```toml
-# .gitlab/secret-detection-ruleset.toml
-[secrets]
-  [[secrets.passthrough]]
-    type   = "file"
-    target = "gitleaks.toml"
-    value  = "extended-gitleaks-config.toml"
-```
-
-In `extended-gitleaks-config.toml` file, add a new `[[rules]]` section with the regular expression you want to use:
-
-```toml
-# extended-gitleaks-config.toml
-[extend]
-# Extends default packaged ruleset, NOTE: do not change the path.
-path = "/gitleaks.toml"
-
-[[rules]]
-  description = "Generic Password Rule"
-  id = "generic-password"
-  regex = '''(?i)(?:pwd|passwd|password)(?:[0-9a-z\-_\t .]{0,20})(?:[\s|']|[\s|"]){0,3}(?:=|>|=:|:{1,3}=|\|\|:|<=|=>|:|\?=)(?:'|\"|\s|=|\x60){0,5}([0-9a-z\-_.=\S_]{3,50})(?:['|\"|\n|\r|\s|\x60|;]|$)'''
-  entropy = 3.5
-  keywords = ["pwd", "passwd", "password"]
-```
-
-NOTE:
-This example configuration is provided only for convenience, and might not work
-for all use cases. If you configure your ruleset to detect complex strings, you might
-create a large number of false positives, or fail to capture certain patterns.
 
 ### Available CI/CD variables
 
@@ -810,7 +736,7 @@ In previous GitLab versions, the following variables were also available:
 ### Offline configuration
 
 DETAILS:
-**Tier:** Premium, Ultimate
+**Tier:** PREMIUM
 **Offering:** Self-managed
 
 An offline environment has limited, restricted, or intermittent access to external resources through
@@ -843,7 +769,7 @@ Prerequisites:
    [local Docker container registry](../../../packages/container_registry/index.md):
 
    ```plaintext
-   registry.gitlab.com/security-products/secrets:6
+   registry.gitlab.com/security-products/secrets:4
    ```
 
    The pipeline secret detection analyzer's image is [periodically updated](../../index.md#vulnerability-scanner-maintenance)
@@ -1001,32 +927,6 @@ the `secret-detection` job on.
 The GitLab pipeline secret detection analyzer [only supports](#enable-the-analyzer) running on the `amd64` CPU architecture.
 This message indicates that the job is being run on a different architecture, such as `arm`.
 
-#### Error: `fatal: detected dubious ownership in repository at '/builds/<project dir>'`
-
-Secret detection might fail with an exit status of 128. This can be caused by a change to the user on the Docker image.
-
-For example:
-
-```shell
-$ /analyzer run
-[INFO] [secrets] [2024-06-06T07:28:13Z] ▶ GitLab secrets analyzer v6.0.1
-[INFO] [secrets] [2024-06-06T07:28:13Z] ▶ Detecting project
-[INFO] [secrets] [2024-06-06T07:28:13Z] ▶ Analyzer will attempt to analyze all projects in the repository
-[INFO] [secrets] [2024-06-06T07:28:13Z] ▶ Loading ruleset for /builds....
-[WARN] [secrets] [2024-06-06T07:28:13Z] ▶ /builds/....secret-detection-ruleset.toml not found, ruleset support will be disabled.
-[INFO] [secrets] [2024-06-06T07:28:13Z] ▶ Running analyzer
-[FATA] [secrets] [2024-06-06T07:28:13Z] ▶ get commit count: exit status 128
-```
-
-To work around this issue, add a `before_script` with the following:
-
-```yaml
-before_script:
-    - git config --global --add safe.directory "$CI_PROJECT_DIR"
-```
-
-For more information about this issue, see [issue 465974](https://gitlab.com/gitlab-org/gitlab/-/issues/465974).
-
 ## Warnings
 
 ### Responding to a leaked secret
@@ -1035,7 +935,7 @@ When a secret is detected, you should rotate it immediately. GitLab attempts to
 [automatically revoke](../automatic_response.md) some types of leaked secrets. For those that are not
 automatically revoked, you must do so manually.
 
-[Purging a secret from the repository's history](../../../project/repository/repository_size.md#purge-files-from-repository-history)
+[Purging a secret from the repository's history](../../../project/repository/reducing_the_repo_size_using_git.md#purge-files-from-repository-history)
 does not fully address the leak. The original secret remains in any existing forks or
 clones of the repository.
 

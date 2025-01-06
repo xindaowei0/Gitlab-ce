@@ -6,7 +6,6 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
   let_it_be(:user) { create(:user) }
   let_it_be(:project) { create(:project, :small_repo, files: { 'subdir/my_file.txt' => '' }) }
   let_it_be(:other_project) { create(:project, :small_repo, files: { 'file.txt' => '' }) }
-  let(:pipeline) { instance_double(Ci::Pipeline, project: project, sha: 'sha', user: user) }
 
   let(:variables) do
     Gitlab::Ci::Variables::Collection.new([
@@ -14,7 +13,6 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
       { key: 'FILE_TXT', value: 'file.txt' },
       { key: 'FULL_PATH_VALID', value: 'subdir/my_file.txt' },
       { key: 'FULL_PATH_INVALID', value: 'subdir/does_not_exist.txt' },
-      { key: 'NESTED_FULL_PATH_VALID', value: '$SUBDIR/my_file.txt' },
       { key: 'NEW_BRANCH', value: 'new_branch' },
       { key: 'MASKED_VAR', value: 'masked_value', masked: true }
     ])
@@ -31,7 +29,7 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
   end
 
   describe '#satisfied_by?' do
-    subject(:satisfied_by?) { described_class.new(clause).satisfied_by?(pipeline, context) }
+    subject(:satisfied_by?) { described_class.new(clause).satisfied_by?(nil, context) }
 
     before do
       allow(context).to receive(:variables).and_return(variables)
@@ -62,16 +60,18 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
           it { is_expected.to be_truthy }
         end
 
-        context 'when the variable does not match' do
-          let(:globs) { ['$FULL_PATH_INVALID'] }
+        context 'when the variable matches and rules_exist_expand_globs_early is disabled' do
+          before do
+            stub_feature_flags(rules_exist_expand_globs_early: false)
+          end
 
           it { is_expected.to be_falsey }
         end
 
-        context 'when the variable is nested and matches' do
-          let(:globs) { ['$NESTED_FULL_PATH_VALID'] }
+        context 'when the variable does not match' do
+          let(:globs) { ['$FULL_PATH_INVALID'] }
 
-          it { is_expected.to be_truthy }
+          it { is_expected.to be_falsey }
         end
       end
 
@@ -99,19 +99,6 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
         end
 
         it { is_expected.to be_truthy }
-
-        it 'logs the pattern comparison limit exceeded' do
-          expect(Gitlab::AppJsonLogger).to receive(:info).with(
-            class: described_class.name,
-            message: 'rules:exists pattern comparisons limit exceeded',
-            project_id: project.id,
-            paths_size: kind_of(Integer),
-            globs_size: 1,
-            comparisons: kind_of(Integer)
-          )
-
-          satisfied_by?
-        end
       end
 
       context 'when rules:exists:project is provided' do
@@ -164,7 +151,7 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
               it 'raises an error with the variable masked' do
                 expect { satisfied_by? }.to raise_error(
                   Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
-                  "rules:exists:project `invalid/path/[MASKED]xxxx` is not a valid project path"
+                  "rules:exists:project `invalid/path/xxxxxxxxxxxx` is not a valid project path"
                 )
               end
             end
@@ -213,10 +200,10 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
               context 'when the ref contains a masked variable' do
                 let(:ref) { 'invalid/ref/$MASKED_VAR' }
 
-                it 'raises an error with the variable masked' do
+                it 'raises an error' do
                   expect { satisfied_by? }.to raise_error(
                     Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
-                    "rules:exists:ref `invalid/ref/[MASKED]xxxx` is not a valid ref " \
+                    "rules:exists:ref `invalid/ref/xxxxxxxxxxxx` is not a valid ref " \
                     "in project `#{other_project.full_path}`"
                   )
                 end

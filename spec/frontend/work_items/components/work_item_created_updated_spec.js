@@ -32,6 +32,7 @@ describe('WorkItemCreatedUpdated component', () => {
     confidential = false,
     discussionLocked = false,
     updateInProgress = false,
+    isGroup = false,
   } = {}) => {
     const workItemQueryResponse = workItemByIidResponseFactory({
       author,
@@ -44,6 +45,9 @@ describe('WorkItemCreatedUpdated component', () => {
 
     wrapper = shallowMount(WorkItemCreatedUpdated, {
       apolloProvider: createMockApollo([[workItemByIidQuery, successHandler]]),
+      provide: {
+        isGroup,
+      },
       propsData: {
         fullPath: '/some/project',
         workItemIid,
@@ -58,17 +62,10 @@ describe('WorkItemCreatedUpdated component', () => {
     await waitForPromises();
   };
 
-  it('calls the successHandler when the query is completed', async () => {
+  it('calls the work item query', async () => {
     await createComponent();
 
     expect(successHandler).toHaveBeenCalled();
-    expect(findLoadingIcon().exists()).toBe(false);
-  });
-
-  it('shows loading icon when the query is still loading', () => {
-    createComponent();
-
-    expect(findLoadingIcon().exists()).toBe(true);
   });
 
   it('skips calling the work item query when workItemIid is not defined', async () => {

@@ -1,13 +1,12 @@
 <script>
-import { GlTooltipDirective, GlFormCheckbox, GlLink } from '@gitlab/ui';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
+import { GlIcon, GlTooltipDirective, GlFormCheckbox, GlLink } from '@gitlab/ui';
 import { SQUASH_BEFORE_MERGE } from '../../i18n';
 
 export default {
   components: {
+    GlIcon,
     GlFormCheckbox,
     GlLink,
-    HelpIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -40,7 +39,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex">
+  <div class="gl-display-flex">
     <gl-form-checkbox
       v-gl-tooltip
       :checked="value"
@@ -58,10 +57,13 @@ export default {
       v-gl-tooltip
       :href="helpPath"
       :title="$options.i18n.helpLabel"
-      class="gl-leading-1"
+      class="gl-text-blue-600 gl-leading-1"
       target="_blank"
     >
-      <help-icon :aria-label="$options.i18n.helpLabel" />
+      <gl-icon name="question-o" />
+      <span class="sr-only">
+        {{ $options.i18n.helpLabel }}
+      </span>
     </gl-link>
   </div>
 </template>

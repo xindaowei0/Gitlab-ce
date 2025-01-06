@@ -1,4 +1,4 @@
-import { GlCard, GlToggle, GlLink, GlIcon, GlPopover, GlButton } from '@gitlab/ui';
+import { GlToggle, GlLink, GlIcon, GlPopover } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import VueApollo from 'vue-apollo';
 import Vue from 'vue';
@@ -26,7 +26,6 @@ const defaultProvide = {
   preReceiveSecretDetectionEnabled: false,
   userIsProjectAdmin: true,
   projectFullPath: 'flightjs/flight',
-  secretDetectionConfigurationPath: 'flightjs/Flight/-/security/configuration/secret_detection',
 };
 
 describe('PreReceiveSecretDetectionFeatureCard component', () => {
@@ -57,9 +56,6 @@ describe('PreReceiveSecretDetectionFeatureCard component', () => {
           ...provide,
         },
         apolloProvider,
-        stubs: {
-          GlCard,
-        },
       }),
     );
   };
@@ -76,7 +72,6 @@ describe('PreReceiveSecretDetectionFeatureCard component', () => {
   const findLink = () => wrapper.findComponent(GlLink);
   const findLockIcon = () => wrapper.findComponent(GlIcon);
   const findPopover = () => wrapper.findComponent(GlPopover);
-  const findSettingsButton = () => wrapper.findComponent(GlButton);
 
   it('renders correct name and description', () => {
     expect(wrapper.text()).toContain(feature.name);
@@ -85,17 +80,8 @@ describe('PreReceiveSecretDetectionFeatureCard component', () => {
 
   it('shows the help link', () => {
     const link = findLink();
-    expect(link.text()).toBe('Learn more.');
+    expect(link.text()).toBe('Learn more');
     expect(link.attributes('href')).toBe(feature.helpPath);
-  });
-
-  it('shows the settings button with correct icon and link', () => {
-    const { secretDetectionConfigurationPath } = defaultProvide;
-    const button = findSettingsButton();
-
-    expect(button.exists()).toBe(true);
-    expect(button.props('icon')).toBe('settings');
-    expect(button.attributes('href')).toBe(secretDetectionConfigurationPath);
   });
 
   describe('when feature is available', () => {
@@ -156,6 +142,32 @@ describe('PreReceiveSecretDetectionFeatureCard component', () => {
         expect(findPopover().exists()).toBe(true);
         expect(findPopover().text()).toBe(
           'This feature has been disabled at the instance level. Please reach out to your instance administrator to request activation.',
+        );
+      });
+    });
+
+    describe('FF `pre_receive_secret_detection_push_check` is disabled', () => {
+      beforeEach(() => {
+        createComponent({
+          provide: {
+            userIsProjectAdmin: false,
+          },
+        });
+      });
+
+      it('should disable toggle when feature is not configured', () => {
+        expect(findToggle().props('disabled')).toBe(true);
+      });
+
+      it('renders lock icon', () => {
+        expect(findLockIcon().exists()).toBe(true);
+        expect(findLockIcon().props('name')).toBe('lock');
+      });
+
+      it('shows correct tootlip', () => {
+        expect(findPopover().exists()).toBe(true);
+        expect(findPopover().text()).toBe(
+          'Only a project maintainer or owner can toggle this feature.',
         );
       });
     });

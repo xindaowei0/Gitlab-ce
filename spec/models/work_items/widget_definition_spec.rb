@@ -20,8 +20,7 @@ RSpec.describe WorkItems::WidgetDefinition, feature_category: :team_planning do
       ::WorkItems::Widgets::TimeTracking,
       ::WorkItems::Widgets::Designs,
       ::WorkItems::Widgets::Development,
-      ::WorkItems::Widgets::CrmContacts,
-      ::WorkItems::Widgets::EmailParticipants
+      ::WorkItems::Widgets::CrmContacts
     ]
 
     if Gitlab.ee?
@@ -33,7 +32,8 @@ RSpec.describe WorkItems::WidgetDefinition, feature_category: :team_planning do
         ::WorkItems::Widgets::Progress,
         ::WorkItems::Widgets::RequirementLegacy,
         ::WorkItems::Widgets::TestReports,
-        ::WorkItems::Widgets::Color
+        ::WorkItems::Widgets::Color,
+        ::WorkItems::Widgets::RolledupDates
       ]
     end
 

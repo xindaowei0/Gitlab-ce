@@ -81,13 +81,13 @@ export default {
 <template>
   <div class="file-holder">
     <div ref="header" class="file-title file-title-flex-parent">
-      <div class="file-header-content align-content-center overflow-hidden gl-flex gl-flex-wrap">
-        <div v-if="hasCode" class="cursor-pointer gl-inline-block" @click="toggle()">
+      <div class="file-header-content gl-flex align-content-center gl-flex-wrap overflow-hidden">
+        <div v-if="hasCode" class="gl-inline-block cursor-pointer" @click="toggle()">
           <gl-icon :name="collapseIcon" :size="16" class="gl-mr-2" />
         </div>
         <template v-if="filePath">
           <file-icon :file-name="filePath" :size="16" aria-hidden="true" css-classes="gl-mr-2" />
-          <strong class="file-title-name overflow-hidden limited-width gl-inline-block">
+          <strong class="file-title-name gl-inline-block overflow-hidden limited-width">
             <gl-truncate with-tooltip :text="filePath" position="middle" />
           </strong>
           <clipboard-button
@@ -101,7 +101,7 @@ export default {
 
         <gl-sprintf v-if="errorFn" :message="__('%{spanStart}in%{spanEnd} %{errorFn}')">
           <template #span="{ content }">
-            <span class="gl-text-subtle">{{ content }}&nbsp;</span>
+            <span class="gl-text-gray-200">{{ content }}&nbsp;</span>
           </template>
           <template #errorFn>
             <strong>{{ errorFn }}&nbsp;</strong>
@@ -110,7 +110,7 @@ export default {
 
         <gl-sprintf :message="__('%{spanStart}at line%{spanEnd} %{errorLine}%{errorColumn}')">
           <template #span="{ content }">
-            <span class="gl-text-subtle">{{ content }}&nbsp;</span>
+            <span class="gl-text-gray-200">{{ content }}&nbsp;</span>
           </template>
           <template #errorLine>
             <strong>{{ errorLine }}</strong>

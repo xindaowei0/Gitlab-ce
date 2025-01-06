@@ -34,7 +34,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-border-b gl-flex gl-items-center gl-bg-subtle gl-px-5 gl-py-3">
+  <div class="gl-flex gl-items-center gl-bg-subtle gl-py-3 gl-px-5 gl-border-b">
     <gl-avatars-inline :avatars="avatars" :avatar-size="24" :max-visible="5" badge-sr-only-text="">
       <template #avatar="{ avatar }">
         <gl-avatar-link
@@ -57,12 +57,12 @@ export default {
       >
         {{ n__('%d comment', '%d comments', discussions.length) }}
       </gl-button>
-      <span class="gl-text-subtle">
+      <span class="gl-text-secondary">
         <gl-sprintf :message="__('Last comment by %{author} %{timeago}')">
           <template #author>
             <gl-link
               :href="lastNote.author.path"
-              class="author-link js-user-link gl-text-default"
+              class="gl-text-body author-link js-user-link"
               :data-user-id="lastNote.author.id"
               :data-username="lastNote.author.username"
             >

@@ -36,15 +36,15 @@ export default {
 <template>
   <list-item v-bind="$attrs">
     <template #left-primary>
-      <div class="gl-flex gl-items-center">
-        <gl-link class="gl-text-default" :href="model._links.showPath">
+      <div class="gl-display-flex gl-align-items-center">
+        <gl-link class="gl-text-body" :href="model._links.showPath">
           <gl-truncate :text="model.name" />
         </gl-link>
       </div>
     </template>
 
     <template #left-secondary>
-      <div class="gl-text-subtle">
+      <div class="gl-text-secondary">
         <gl-link v-if="hasVersions" :href="model.latestVersion._links.showPath">{{
           model.latestVersion.version
         }}</gl-link>

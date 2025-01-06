@@ -3,7 +3,6 @@ set -o pipefail
 
 COLOR_RED="\e[31m"
 COLOR_GREEN="\e[32m"
-COLOR_YELLOW="\e[33m"
 COLOR_RESET="\e[39m"
 
 cd "$(dirname "$0")/.." || exit 1
@@ -30,6 +29,7 @@ if ! scripts/lint-docs-metadata.sh
 then
   # shellcheck disable=2059
   printf "${COLOR_RED}ERROR: These documentation pages need front matter!${COLOR_RESET}"
+  printf " See https://docs.gitlab.com/ee/development/documentation/index.html#stage-and-group-metadata for how to add it.\n" >&2
   ((ERRORCODE++))
 fi
 
@@ -89,8 +89,8 @@ then
 fi
 
 # Do not use dashes (-) in directory names, use underscores (_) instead.
-# Number of directories with dashes as of 2024-12-28
-DIR_NUMBER_DASHES=0
+# Number of directories with dashes as of 2021-09-17
+DIR_NUMBER_DASHES=2
 DIR_FIND_DASHES=$(find doc -type d -name "*-*" | wc -l)
 # shellcheck disable=2059
 printf "${COLOR_GREEN}INFO: Checking for directory names containing dashes...${COLOR_RESET}\n"
@@ -104,8 +104,8 @@ then
 fi
 
 # Do not use dashes (-) in filenames, use underscores (_) instead.
-# Number of filenames with dashes as of 2024-12-26
-FILE_NUMBER_DASHES=66
+# Number of filenames with dashes as of 2024-06-17
+FILE_NUMBER_DASHES=70
 FILE_FIND_DASHES=$(find doc -type f -name "*-*.md" | wc -l)
 # shellcheck disable=2059
 printf "${COLOR_GREEN}INFO: Checking for filenames containing dashes...${COLOR_RESET}\n"
@@ -143,18 +143,6 @@ then
   echo "${FIND_UPPERCASE_FILES}"
   ((ERRORCODE++))
 fi
-
-FIND_ALL_DOCS_DIRECTORIES=$(find doc -type d)
-# shellcheck disable=2059
-printf "${COLOR_GREEN}INFO: Checking for documentation path clashes...${COLOR_RESET}\n"
-for directory in $FIND_ALL_DOCS_DIRECTORIES; do
-  # Markdown files should not have the same path as a directory with an index.md file in it
-  if [[ -f "${directory}.md" ]] && [[ -f "${directory}/index.md" ]]; then
-    # shellcheck disable=2059
-    printf "${COLOR_YELLOW}WARNING: File ${directory}.md clashes with file ${directory}/index.md!${COLOR_RESET} "
-    printf "For more information, see https://gitlab.com/gitlab-org/gitlab-docs/-/issues/1792.\n"
-  fi
-done
 
 # Run Vale and Markdownlint only on changed files. Only works on merged results
 # pipelines, so first checks if a merged results CI variable is present. If not present,
@@ -201,7 +189,7 @@ function run_locally_or_in_container() {
   local cmd=$1
   local args=$2
   local files=$3
-  local registry_url="registry.gitlab.com/gitlab-org/gitlab-docs/lint-markdown:alpine-3.20-vale-3.7.1-markdownlint2-0.14.0-lychee-0.15.1"
+  local registry_url="registry.gitlab.com/gitlab-org/gitlab-docs/lint-markdown:alpine-3.20-vale-3.6.1-markdownlint2-0.13.0-lychee-0.15.1"
 
   if hash "${cmd}" 2>/dev/null
   then

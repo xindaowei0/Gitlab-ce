@@ -22,17 +22,11 @@ export default {
     canPushCode: {
       default: false,
     },
-    canPushToBranch: {
-      default: false,
-    },
     path: {
       default: '',
     },
     projectPath: {
       default: '',
-    },
-    emptyRepo: {
-      default: false,
     },
   },
   uploadBlobModalId: UPLOAD_BLOB_MODAL_ID,
@@ -44,7 +38,7 @@ export default {
       v-gl-modal="$options.uploadBlobModalId"
       variant="link"
       icon="upload"
-      class="stat-link !gl-px-0"
+      class="stat-link gl-px-0!"
       button-text-classes="gl-ml-2"
       data-testid="upload-file-button"
       >{{ __('Upload File') }}</gl-button
@@ -55,9 +49,7 @@ export default {
       :target-branch="targetBranch"
       :original-branch="originalBranch"
       :can-push-code="canPushCode"
-      :can-push-to-branch="canPushToBranch"
       :path="path"
-      :empty-repo="emptyRepo"
     />
   </span>
 </template>

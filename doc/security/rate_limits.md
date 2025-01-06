@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -53,7 +53,6 @@ You can set these rate limits in the **Admin** area of your instance:
 - [Incident management rate limits](../administration/settings/incident_management_rate_limits.md)
 - [Projects API rate limits](../administration/settings/rate_limit_on_projects_api.md)
 - [Groups API rate limits](../administration/settings/rate_limit_on_groups_api.md)
-- [Organizations API rate limits](../administration/settings/rate_limit_on_organizations_api.md)
 
 You can set these rate limits using the Rails console:
 
@@ -213,20 +212,6 @@ The **rate limit** is 1,000 notifications per 24 hours per project or group per 
 There is a rate limit for triggering project imports from FogBugz.
 
 The **rate limit** is 1 triggered import per minute per user.
-
-### Commit diff files
-
-This is a rate limit for expanded commit diff files (`/[group]/[project]/-/commit/[:sha]/diff_files?expanded=1`),
-which is enforced to prevent from abusing this endpoint.
-
-The **rate limit** is 6 requests per minute per user (authenticated) or per IP address (unauthenticated).
-
-### Changelog generation
-
-There is a rate limit per user per project on the `:id/repository/changelog` endpoint. This is to mitigate attempts to misuse the endpoint.
-The rate limit is shared between GET and POST actions.
-
-The **rate limit** is 5 calls per minute per user per project.
 
 ## Troubleshooting
 

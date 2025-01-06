@@ -36,21 +36,24 @@ module BoardsActions
   end
 
   # Noop on FOSS
-  def push_licensed_features; end
+  def push_licensed_features
+  end
 
   def board
-    board_finder.execute.first
+    strong_memoize(:board) do
+      board_finder.execute.first
+    end
   end
-  strong_memoize_attr :board
 
   def board_visit_service
     Boards::Visits::CreateService
   end
 
   def parent
-    group? ? group : project
+    strong_memoize(:parent) do
+      group? ? group : project
+    end
   end
-  strong_memoize_attr :parent
 
   def board_path(board)
     if group?

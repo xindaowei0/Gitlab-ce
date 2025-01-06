@@ -11,15 +11,15 @@ class Import::FogbugzController < Import::BaseController
 
   rescue_from Fogbugz::AuthenticationException, with: :fogbugz_unauthorized
 
-  def new; end
+  def new
+  end
 
   def callback
     begin
       res = Gitlab::FogbugzImport::Client.new(import_params.to_h.symbolize_keys)
     rescue StandardError
       # If the URI is invalid various errors can occur
-      return redirect_to new_import_fogbugz_path(namespace_id: params[:namespace_id]),
-        alert: _('Could not connect to FogBugz, check your URL')
+      return redirect_to new_import_fogbugz_path(namespace_id: params[:namespace_id]), alert: _('Could not connect to FogBugz, check your URL')
     end
     session[:fogbugz_token] = res.get_token.to_s
     session[:fogbugz_uri] = params[:uri]
@@ -27,7 +27,8 @@ class Import::FogbugzController < Import::BaseController
     redirect_to new_user_map_import_fogbugz_path(namespace_id: params[:namespace_id])
   end
 
-  def new_user_map; end
+  def new_user_map
+  end
 
   def create_user_map
     user_map = user_map_params.to_h[:users]

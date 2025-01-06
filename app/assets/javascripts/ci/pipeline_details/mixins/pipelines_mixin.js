@@ -53,11 +53,13 @@ export default {
     });
 
     eventHub.$on('postAction', this.postAction);
+    eventHub.$on('clickedDropdown', this.updateTable);
     eventHub.$on('updateTable', this.updateTable);
     eventHub.$on('runMergeRequestPipeline', this.runMergeRequestPipeline);
   },
   beforeDestroy() {
     eventHub.$off('postAction', this.postAction);
+    eventHub.$off('clickedDropdown', this.updateTable);
     eventHub.$off('updateTable', this.updateTable);
     eventHub.$off('runMergeRequestPipeline', this.runMergeRequestPipeline);
   },
@@ -144,8 +146,8 @@ export default {
         .then((response) => this.successCallback(response))
         .catch((error) => this.errorCallback(error));
     },
-    setCommonData(pipelines, isUsingAsyncPipelineCreation = false) {
-      this.store.storePipelines(pipelines, isUsingAsyncPipelineCreation);
+    setCommonData(pipelines) {
+      this.store.storePipelines(pipelines);
       this.isLoading = false;
       this.updateGraphDropdown = true;
       this.hasMadeRequest = true;
@@ -199,10 +201,7 @@ export default {
       this.service
         .runMRPipeline(options)
         .then(() => {
-          if (!options.isAsync) {
-            this.$toast.show(TOAST_MESSAGE);
-          }
-
+          this.$toast.show(TOAST_MESSAGE);
           this.updateTable();
         })
         .catch((e) => {
@@ -224,11 +223,7 @@ export default {
           });
           reportToSentry('run_mr_pipeline', e);
         })
-        .finally(() => {
-          if (!options.isAsync) {
-            this.store.toggleIsRunningPipeline(false);
-          }
-        });
+        .finally(() => this.store.toggleIsRunningPipeline(false));
     },
     onChangePage(page) {
       /* URLS parameters are strings, we need to parse to match types */

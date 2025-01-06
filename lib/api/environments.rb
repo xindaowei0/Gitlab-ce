@@ -39,7 +39,6 @@ module API
         mutually_exclusive :name, :search, message: 'cannot be used together'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_environments
       get ':id/environments' do
         authorize! :read_environment, user_project
 
@@ -67,25 +66,12 @@ module API
         optional :external_url,   type: String,   desc: 'Place to link to for this environment'
         optional :slug, absence: { message: "is automatically generated and cannot be changed" }, documentation: { hidden: true }
         optional :tier, type: String, values: Environment.tiers.keys, desc: 'The tier of the new environment. Allowed values are `production`, `staging`, `testing`, `development`, and `other`'
-        optional :cluster_agent_id, type: Integer, desc: 'The ID of the Cluster Agent to associate with this environment'
-        optional :kubernetes_namespace, type: String, desc: 'The Kubernetes namespace to associate with this environment'
-        optional :flux_resource_path, type: String, desc: 'The Flux resource path to associate with this environment'
-        optional :description, type: String, desc: 'The description of the environment'
-        optional :auto_stop_setting, type: String, default: "with_action", values: Environment.auto_stop_settings.keys, desc: 'The auto stop setting for the environment. Allowed values are `always` and `with_action`'
       end
       route_setting :authentication, job_token_allowed: true
       post ':id/environments' do
         authorize! :create_environment, user_project
 
-        params = declared_params
-
-        if params[:cluster_agent_id]
-          agent = ::Clusters::AgentsFinder.new(user_project, current_user).execute.find_by_id(params[:cluster_agent_id])
-
-          bad_request!("cluster agent doesn't exist or cannot be associated with this environment") unless agent
-        end
-
-        environment = user_project.environments.create(params)
+        environment = user_project.environments.create(declared_params)
 
         if environment.persisted?
           present environment, with: Entities::Environment, current_user: current_user
@@ -109,11 +95,6 @@ module API
         optional :external_url,   type: String,   desc: 'The new URL on which this deployment is viewable'
         optional :slug, absence: { message: "is automatically generated and cannot be changed" }, documentation: { hidden: true }
         optional :tier, type: String, values: Environment.tiers.keys, desc: 'The tier of the new environment. Allowed values are `production`, `staging`, `testing`, `development`, and `other`'
-        optional :cluster_agent_id, type: Integer, desc: 'The ID of the Cluster Agent to associate with this environment'
-        optional :kubernetes_namespace, type: String, desc: 'The Kubernetes namespace to associate with this environment'
-        optional :flux_resource_path, type: String, desc: 'The Flux resource path to associate with this environment'
-        optional :description, type: String, desc: 'The description of the environment'
-        optional :auto_stop_setting, type: String, values: Environment.auto_stop_settings.keys, desc: 'The auto stop setting for the environment. Allowed values are `always` and `with_action`'
       end
       route_setting :authentication, job_token_allowed: true
       put ':id/environments/:environment_id' do
@@ -121,13 +102,7 @@ module API
 
         environment = user_project.environments.find(params[:environment_id])
 
-        update_params = declared_params(include_missing: false).extract!(:external_url, :tier, :cluster_agent_id, :kubernetes_namespace, :flux_resource_path, :description, :auto_stop_setting)
-
-        if update_params[:cluster_agent_id]
-          agent = ::Clusters::AgentsFinder.new(user_project, current_user).execute.find_by_id(params[:cluster_agent_id])
-
-          bad_request!("cluster agent doesn't exist or cannot be associated with this environment") unless agent
-        end
+        update_params = declared_params(include_missing: false).extract!(:external_url, :tier)
 
         environment.assign_attributes(update_params)
 

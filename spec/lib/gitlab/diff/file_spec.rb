@@ -401,16 +401,36 @@ RSpec.describe Gitlab::Diff::File do
   end
 
   describe '#old_blob and #new_blob' do
-    let(:diff_file) do
-      described_class.new(diff, diff_refs: commit.diff_refs, repository: project.repository, max_blob_size: max_blob_size)
-    end
+    context 'when increase_diff_file_performance is on' do
+      let(:diff_file) do
+        described_class.new(diff, diff_refs: commit.diff_refs, repository: project.repository, max_blob_size: max_blob_size)
+      end
 
-    let(:max_blob_size) { 1000 }
+      let(:max_blob_size) { 1000 }
 
-    context 'when the blobs are truncated' do
-      let(:max_blob_size) { 10 }
+      before do
+        stub_feature_flags(increase_diff_file_performance: true)
+      end
 
-      it 'returns the truncated blobs' do
+      context 'when the blobs are truncated' do
+        let(:max_blob_size) { 10 }
+
+        it 'returns the truncated blobs' do
+          items = [
+            [diff_file.new_content_sha, diff_file.new_path], [diff_file.old_content_sha, diff_file.old_path]
+          ]
+
+          expect(project.repository).to receive(:blobs_at).with(items, blob_size_limit: max_blob_size).and_call_original
+
+          old_data = diff_file.old_blob.data
+          data = diff_file.new_blob.data
+
+          expect(old_data.size).to eq(max_blob_size)
+          expect(data.size).to eq(max_blob_size)
+        end
+      end
+
+      it 'returns blob of base commit and the new commit' do
         items = [
           [diff_file.new_content_sha, diff_file.new_path], [diff_file.old_content_sha, diff_file.old_path]
         ]
@@ -420,23 +440,33 @@ RSpec.describe Gitlab::Diff::File do
         old_data = diff_file.old_blob.data
         data = diff_file.new_blob.data
 
-        expect(old_data.size).to eq(max_blob_size)
-        expect(data.size).to eq(max_blob_size)
+        expect(old_data).to include('raise "System commands must be given as an array of strings"')
+        expect(data).to include('raise RuntimeError, "System commands must be given as an array of strings"')
       end
     end
 
-    it 'returns blob of base commit and the new commit' do
-      items = [
-        [diff_file.new_content_sha, diff_file.new_path], [diff_file.old_content_sha, diff_file.old_path]
-      ]
+    context 'when increase_diff_file_performance is off' do
+      let(:diff_file) do
+        described_class.new(diff, diff_refs: commit.diff_refs, repository: project.repository)
+      end
 
-      expect(project.repository).to receive(:blobs_at).with(items, blob_size_limit: max_blob_size).and_call_original
+      before do
+        stub_feature_flags(increase_diff_file_performance: false)
+      end
 
-      old_data = diff_file.old_blob.data
-      data = diff_file.new_blob.data
+      it 'returns blob of base commit and the new commit' do
+        items = [
+          [diff_file.new_content_sha, diff_file.new_path], [diff_file.old_content_sha, diff_file.old_path]
+        ]
 
-      expect(old_data).to include('raise "System commands must be given as an array of strings"')
-      expect(data).to include('raise RuntimeError, "System commands must be given as an array of strings"')
+        expect(project.repository).to receive(:blobs_at).with(items, blob_size_limit: Gitlab::Git::Blob::MAX_DATA_DISPLAY_SIZE).and_call_original
+
+        old_data = diff_file.old_blob.data
+        data = diff_file.new_blob.data
+
+        expect(old_data).to include('raise "System commands must be given as an array of strings"')
+        expect(data).to include('raise RuntimeError, "System commands must be given as an array of strings"')
+      end
     end
   end
 
@@ -1031,7 +1061,7 @@ RSpec.describe Gitlab::Diff::File do
 
       it 'returns raw diff up to given line index' do
         allow(diff_file).to receive(:raw_diff) { raw_diff }
-        diff_line = instance_double(Gitlab::Diff::Line, index: 5)
+        diff_line = instance_double(Gitlab::Diff::Line, index: 4)
 
         diff_hunk = <<~EOS
           @@ -6,12 +6,18 @@ module Popen
@@ -1271,61 +1301,5 @@ RSpec.describe Gitlab::Diff::File do
 
       it { is_expected.to eq(false) }
     end
-  end
-
-  describe '#diffable_text?' do
-    subject(:diffable_text?) { diff_file.diffable_text? }
-
-    it 'returns true for text diffs' do
-      expect(diffable_text?).to eq(true)
-    end
-
-    it 'returns false for non text files' do
-      allow(diff_file).to receive(:text?).and_return(false)
-      expect(diffable_text?).to eq(false)
-    end
-
-    it 'returns false for non diffable files' do
-      allow(diff_file).to receive(:diffable?).and_return(false)
-      expect(diffable_text?).to eq(false)
-    end
-
-    it 'returns false for too large' do
-      allow(diff_file).to receive(:too_large?).and_return(true)
-      expect(diffable_text?).to eq(false)
-    end
-  end
-
-  describe '#modified_file?' do
-    subject(:modified_file?) { diff_file.modified_file? }
-
-    before do
-      allow(diff_file).to receive_messages(new_file?: false, deleted_file?: false, content_changed?: false)
-    end
-
-    it 'returns true for new file' do
-      allow(diff_file).to receive(:new_file?).and_return(true)
-      expect(modified_file?).to eq(true)
-    end
-
-    it 'returns true for deleted file' do
-      allow(diff_file).to receive(:deleted_file?).and_return(true)
-      expect(modified_file?).to eq(true)
-    end
-
-    it 'returns true for changed file' do
-      allow(diff_file).to receive(:content_changed?).and_return(true)
-      expect(modified_file?).to eq(true)
-    end
-  end
-
-  describe '#diff_lines_with_match_tail' do
-    subject(:lines) { diff_file.diff_lines_with_match_tail }
-
-    it { expect(lines.last.type).to eq('match') }
-  end
-
-  describe '#viewer_hunks' do
-    it { expect(diff_file.viewer_hunks).to all(be_instance_of(Gitlab::Diff::ViewerHunk)) }
   end
 end

@@ -39,6 +39,14 @@ RSpec.describe ::Packages::Npm::ProcessPackageFileService, feature_category: :pa
       it_behaves_like 'raising an error', 'invalid package file'
     end
 
+    context 'when linked to a non npm package' do
+      before do
+        allow(package).to receive(:npm?).and_return(false)
+      end
+
+      it_behaves_like 'raising an error', 'invalid package file'
+    end
+
     context 'with a 0 byte package file' do
       before do
         allow(package_file.file).to receive(:size).and_return(0)
@@ -103,16 +111,6 @@ RSpec.describe ::Packages::Npm::ProcessPackageFileService, feature_category: :pa
           archives.find { |e| e.full_name == 'pkg3/package.json' }
         )
       end
-    end
-
-    context 'with TarInvalidError' do
-      before do
-        allow_next_instance_of(Gem::Package::TarReader::Entry) do |instance|
-          allow(instance).to receive(:full_name).and_raise(::Gem::Package::TarInvalidError)
-        end
-      end
-
-      it_behaves_like 'processing the package file'
     end
   end
 end

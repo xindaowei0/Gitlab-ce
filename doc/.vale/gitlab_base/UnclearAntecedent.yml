@@ -1,5 +1,5 @@
 ---
-# Warning: gitlab_base.UnclearAntecedent
+# Warning: gitlab.UnclearAntecedent
 #
 # Checks for words that need a noun for clarity.
 #
@@ -12,10 +12,10 @@ ignorecase: false
 tokens:
   - 'That is'
   - 'That was'
-  - 'There are'
-  - 'There were'
   - 'These are'
   - 'These were'
+  - 'There are'
+  - 'There were'
   - 'This is'
   - 'This was'
   - 'Those are'

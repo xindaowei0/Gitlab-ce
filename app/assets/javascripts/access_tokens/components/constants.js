@@ -14,14 +14,6 @@ const BASE_FIELDS = [
     sortable: true,
   },
   {
-    formatter(description) {
-      return description ?? '-';
-    },
-    key: 'description',
-    label: __('Description'),
-    sortable: true,
-  },
-  {
     formatter(scopes) {
       return scopes?.length ? scopes.join(', ') : __('no scopes selected');
     },
@@ -58,7 +50,7 @@ export const FIELDS = [
   {
     key: 'action',
     label: __('Action'),
-    tdClass: '!gl-py-3',
+    tdClass: 'gl-py-3!',
   },
 ];
 

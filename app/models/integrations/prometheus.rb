@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Prometheus < Integration
-    include Base::Monitoring
+  class Prometheus < BaseMonitoring
     include PrometheusAdapter
     include Gitlab::Utils::StrongMemoize
 
@@ -48,8 +47,7 @@ module Integrations
 
     scope :preload_project, -> { preload(:project) }
 
-    override :manual_activation?
-    def manual_activation?
+    def show_active_box?
       false
     end
 

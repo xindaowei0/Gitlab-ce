@@ -10,7 +10,6 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> Parameter `auto_stop_setting` [added](https://gitlab.com/gitlab-org/gitlab/-/issues/428625) in GitLab 17.8.
 > Support for [GitLab CI/CD job token](../ci/jobs/ci_job_token.md) authentication [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/414549) in GitLab 16.2.
 
 ## List environments
@@ -23,14 +22,13 @@ GET /projects/:id/environments
 
 | Attribute | Type           | Required | Description                                                                                                                                                   |
 |-----------|----------------|----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `id`      | integer/string | yes      | The ID or [URL-encoded](rest/index.md#namespaced-paths) path of the project.                                                                          |
+| `id`      | integer/string | yes      | The ID or [URL-encoded](rest/index.md#namespaced-path-encoding) path of the project.                                                                          |
 | `name`    | string         | no       | Return the environment with this name. Mutually exclusive with `search`.                                                                                      |
 | `search`  | string         | no       | Return list of environments matching the search criteria. Mutually exclusive with `name`. Must be at least 3 characters long.                                 |
 | `states`  | string         | no       | List all environments that match a specific state. Accepted values: `available`, `stopping`, or `stopped`. If no state value given, returns all environments. |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/environments?name=review%2Ffix-foo"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/environments?name=review%2Ffix-foo"
 ```
 
 Example response:
@@ -41,7 +39,6 @@ Example response:
     "id": 1,
     "name": "review/fix-foo",
     "slug": "review-fix-foo-dfjre3",
-    "description": "This is review environment",
     "external_url": "https://review-fix-foo-dfjre3.gitlab.example.com",
     "state": "available",
     "tier": "development",
@@ -49,10 +46,7 @@ Example response:
     "updated_at": "2019-05-27T18:55:13.252Z",
     "enable_advanced_logs_querying": false,
     "logs_api_path": "/project/-/logs/k8s.json?environment_name=review%2Ffix-foo",
-    "auto_stop_at": "2019-06-03T18:55:13.252Z",
-    "kubernetes_namespace": "flux-system",
-    "flux_resource_path": "HelmRelease/flux-system",
-    "auto_stop_setting": "always"
+    "auto_stop_at": "2019-06-03T18:55:13.252Z"
   }
 ]
 ```
@@ -65,12 +59,11 @@ GET /projects/:id/environments/:environment_id
 
 | Attribute        | Type           | Required | Description                                                                          |
 |------------------|----------------|----------|--------------------------------------------------------------------------------------|
-| `id`             | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-paths) of the project. |
+| `id`             | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-path-encoding) of the project. |
 | `environment_id` | integer        | yes      | The ID of the environment.                                                           |
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/environments/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/environments/1"
 ```
 
 Example of response
@@ -80,7 +73,6 @@ Example of response
   "id": 1,
   "name": "review/fix-foo",
   "slug": "review-fix-foo-dfjre3",
-  "description": "This is review environment",
   "external_url": "https://review-fix-foo-dfjre3.gitlab.example.com",
   "state": "available",
   "tier": "development",
@@ -171,25 +163,7 @@ Example of response
       "runner": null,
       "artifacts_expire_at": null
     }
-  },
-  "cluster_agent": {
-    "id": 1,
-    "name": "agent-1",
-    "config_project": {
-      "id": 20,
-      "description": "",
-      "name": "test",
-      "name_with_namespace": "Administrator / test",
-      "path": "test",
-      "path_with_namespace": "root/test",
-      "created_at": "2022-03-20T20:42:40.221Z"
-    },
-    "created_at": "2022-04-20T20:42:40.221Z",
-    "created_by_user_id": 42
-  },
-  "kubernetes_namespace": "flux-system",
-  "flux_resource_path": "HelmRelease/flux-system",
-  "auto_stop_setting": "always"
+  }
 }
 ```
 
@@ -203,22 +177,16 @@ It returns `201` if the environment was successfully created, `400` for wrong pa
 POST /projects/:id/environments
 ```
 
-| Attribute              | Type           | Required | Description                                                                                                         |
-|------------------------|----------------|----------|---------------------------------------------------------------------------------------------------------------------|
-| `id`                   | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-paths) of the project.                                |
-| `name`                 | string         | yes      | The name of the environment.                                                                                        |
-| `description`          | string         | no       | The description of the environment.                                                                                        |
-| `external_url`         | string         | no       | Place to link to for this environment.                                                                              |
-| `tier`                 | string         | no       | The tier of the new environment. Allowed values are `production`, `staging`, `testing`, `development`, and `other`. |
-| `cluster_agent_id`     | integer        | no       | The cluster agent to associate with this environment.                                                               |
-| `kubernetes_namespace` | string         | no       | The Kubernetes namespace to associate with this environment.                                                        |
-| `flux_resource_path`   | string         | no       | The Flux resource path to associate with this environment. This must be the full resource path. For example, `helm.toolkit.fluxcd.io/v2/namespaces/gitlab-agent/helmreleases/gitlab-agent`.  |
-| `auto_stop_setting`    | string         | no       | The auto stop setting for the environment. Allowed values are `always` or `with_action`. |
+| Attribute      | Type           | Required | Description                                                                                                         |
+|----------------|----------------|----------|---------------------------------------------------------------------------------------------------------------------|
+| `id`           | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-path-encoding) of the project.                                |
+| `name`         | string         | yes      | The name of the environment.                                                                                        |
+| `external_url` | string         | no       | Place to link to for this environment.                                                                              |
+| `tier`         | string         | no       | The tier of the new environment. Allowed values are `production`, `staging`, `testing`, `development`, and `other`. |
 
 ```shell
 curl --data "name=deploy&external_url=https://deploy.gitlab.example.com" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/environments"
+     --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/environments"
 ```
 
 Example response:
@@ -228,15 +196,11 @@ Example response:
   "id": 1,
   "name": "deploy",
   "slug": "deploy",
-  "description": null,
   "external_url": "https://deploy.gitlab.example.com",
   "state": "available",
   "tier": "production",
   "created_at": "2019-05-25T18:55:13.252Z",
-  "updated_at": "2019-05-27T18:55:13.252Z",
-  "kubernetes_namespace": "flux-system",
-  "flux_resource_path": "HelmRelease/flux-system",
-  "auto_stop_setting": "always"
+  "updated_at": "2019-05-27T18:55:13.252Z"
 }
 ```
 
@@ -252,23 +216,16 @@ It returns `200` if the environment was successfully updated. In case of an erro
 PUT /projects/:id/environments/:environments_id
 ```
 
-| Attribute              | Type            | Required | Description                                                                                                         |
-|------------------------|-----------------|----------|---------------------------------------------------------------------------------------------------------------------|
-| `id`                   | integer/string  | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths).                                |
-| `environment_id`       | integer         | yes      | The ID of the environment.                                                                                          |
-| `description`          | string          | no       | The description of the environment.                                                                                        |
-| `external_url`         | string          | no       | The new `external_url`.                                                                                             |
-| `tier`                 | string          | no       | The tier of the new environment. Allowed values are `production`, `staging`, `testing`, `development`, and `other`. |
-| `cluster_agent_id`     | integer or null | no       | The cluster agent to associate with this environment or `null` to remove it.                                        |
-| `kubernetes_namespace` | string or null  | no       | The Kubernetes namespace to associate with this environment or `null` to remove it.                                 |
-| `flux_resource_path`   | string or null  | no       | The Flux resource path to associate with this environment or `null` to remove it.                                   |
-| `auto_stop_setting`    | string or null  | no       | The auto stop setting for the environment. Allowed values are `always` or `with_action`. |
+| Attribute        | Type           | Required | Description                                                                                                         |
+|------------------|----------------|----------|---------------------------------------------------------------------------------------------------------------------|
+| `id`             | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding).                                |
+| `environment_id` | integer        | yes      | The ID of the environment.                                                                                          |
+| `external_url`   | string         | no       | The new `external_url`.                                                                                             |
+| `tier`           | string         | no       | The tier of the new environment. Allowed values are `production`, `staging`, `testing`, `development`, and `other`. |
 
 ```shell
-curl --request PUT \
-  --data "external_url=https://staging.gitlab.example.com" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/environments/1"
+curl --request PUT --data "external_url=https://staging.gitlab.example.com" \
+     --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/environments/1"
 ```
 
 Example response:
@@ -278,15 +235,11 @@ Example response:
   "id": 1,
   "name": "staging",
   "slug": "staging",
-  "description": null,
   "external_url": "https://staging.gitlab.example.com",
   "state": "available",
   "tier": "staging",
   "created_at": "2019-05-25T18:55:13.252Z",
-  "updated_at": "2019-05-27T18:55:13.252Z",
-  "kubernetes_namespace": "flux-system",
-  "flux_resource_path": "HelmRelease/flux-system",
-  "auto_stop_setting": "always"
+  "updated_at": "2019-05-27T18:55:13.252Z"
 }
 ```
 
@@ -300,13 +253,11 @@ DELETE /projects/:id/environments/:environment_id
 
 | Attribute        | Type           | Required | Description                                                                          |
 |------------------|----------------|----------|--------------------------------------------------------------------------------------|
-| `id`             | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-paths) of the project. |
+| `id`             | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-path-encoding) of the project. |
 | `environment_id` | integer        | yes      | The ID of the environment.                                                           |
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/environments/1"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/environments/1"
 ```
 
 ## Delete multiple stopped review apps
@@ -323,15 +274,13 @@ DELETE /projects/:id/environments/review_apps
 
 | Attribute | Type           | Required | Description                                                                                                                                            |
 |-----------|----------------|----------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `id`      | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-paths) of the project.                                                                   |
+| `id`      | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-path-encoding) of the project.                                                                   |
 | `before`  | datetime       | no       | The date before which environments can be deleted. Defaults to 30 days ago. Expected in ISO 8601 format (`YYYY-MM-DDTHH:MM:SSZ`).                      |
 | `limit`   | integer        | no       | Maximum number of environments to delete. Defaults to 100.                                                                                             |
 | `dry_run` | boolean        | no       | Defaults to `true` for safety reasons. It performs a dry run where no actual deletion is performed. Set to `false` to actually delete the environment. |
 
 ```shell
-curl --request DELETE \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/environments/review_apps"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/environments/review_apps"
 ```
 
 Example response:
@@ -366,14 +315,12 @@ POST /projects/:id/environments/:environment_id/stop
 
 | Attribute        | Type           | Required | Description                                                                          |
 |------------------|----------------|----------|--------------------------------------------------------------------------------------|
-| `id`             | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-paths) of the project. |
+| `id`             | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-path-encoding) of the project. |
 | `environment_id` | integer        | yes      | The ID of the environment.                                                           |
 | `force`          | boolean        | no       | Force environment to stop without executing `on_stop` actions.                       |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/environments/1/stop"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/environments/1/stop"
 ```
 
 Example response:
@@ -386,10 +333,7 @@ Example response:
   "external_url": "https://deploy.gitlab.example.com",
   "state": "stopped",
   "created_at": "2019-05-25T18:55:13.252Z",
-  "updated_at": "2019-05-27T18:55:13.252Z",
-  "kubernetes_namespace": "flux-system",
-  "flux_resource_path": "HelmRelease/flux-system",
-  "auto_stop_setting": "always"
+  "updated_at": "2019-05-27T18:55:13.252Z"
 }
 ```
 
@@ -403,13 +347,11 @@ POST /projects/:id/environments/stop_stale
 
 | Attribute | Type           | Required | Description                                                                                                                                                                                    |
 |-----------|----------------|----------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `id`      | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-paths) of the project.                                                                                                           |
+| `id`      | integer/string | yes      | The ID or [URL-encoded path](rest/index.md#namespaced-path-encoding) of the project.                                                                                                           |
 | `before`  | date           | yes      | Stop environments that have been modified or deployed to before the specified date. Expected in ISO 8601 format (`2019-03-15T08:00:00Z`). Valid inputs are between 10 years ago and 1 week ago |
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/1/environments/stop_stale?before=10%2F10%2F2021"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/1/environments/stop_stale?before=10%2F10%2F2021"
 ```
 
 Example response:

@@ -72,22 +72,6 @@ RSpec.describe API::API, feature_category: :system_access do
         expect(response).to have_gitlab_http_status(:forbidden)
       end
 
-      it 'logs auth failure fields for post request' do
-        expect(described_class::LOG_FORMATTER).to receive(:call) do |_severity, _datetime, _, data|
-          expect(data.stringify_keys).to include(
-            'correlation_id' => an_instance_of(String),
-            'meta.auth_fail_reason' => "insufficient_scope",
-            'meta.auth_fail_token_id' => "PersonalAccessToken/#{token.id}",
-            'meta.auth_fail_requested_scopes' => "api read_api",
-            'route' => '/api/:version/groups'
-          )
-        end
-
-        params = attributes_for_group_api
-
-        post api("/groups", personal_access_token: token), params: params
-      end
-
       it 'does not authorize user for put request' do
         group_param = { name: 'Test' }
 
@@ -130,80 +114,6 @@ RSpec.describe API::API, feature_category: :system_access do
     end
   end
 
-  describe 'counter metrics', :aggregate_failures do
-    let_it_be(:project) { create(:project, :public) }
-    let_it_be(:user) { project.first_owner }
-    let_it_be(:http_router_rule_counter) { Gitlab::Metrics.counter(:gitlab_http_router_rule_total, 'description') }
-
-    let(:perform_request) { get(api("/projects/#{project.id}", user), headers: headers) }
-
-    context 'when the headers are present' do
-      context 'for classify action' do
-        let(:headers) do
-          {
-            'X-Gitlab-Http-Router-Rule-Action' => 'classify',
-            'X-Gitlab-Http-Router-Rule-Type' => 'FIRST_CELL'
-          }
-        end
-
-        it 'increments the counter' do
-          expect { perform_request }
-            .to change { http_router_rule_counter.get(rule_action: 'classify', rule_type: 'FIRST_CELL') }.by(1)
-        end
-      end
-
-      context 'for proxy action' do
-        let(:headers) do
-          {
-            'X-Gitlab-Http-Router-Rule-Action' => 'proxy'
-          }
-        end
-
-        it 'increments the counter' do
-          expect { perform_request }
-            .to change { http_router_rule_counter.get(rule_action: 'proxy', rule_type: nil) }.by(1)
-        end
-      end
-    end
-
-    context 'for invalid action and type' do
-      let(:headers) do
-        {
-          'X-Gitlab-Http-Router-Rule-Action' => 'invalid',
-          'X-Gitlab-Http-Router-Rule-Type' => 'invalid'
-        }
-      end
-
-      it 'does not increment the counter' do
-        expect { perform_request }
-          .to change { http_router_rule_counter.get(rule_action: 'invalid', rule_type: 'invalid') }.by(0)
-      end
-    end
-
-    context 'when action is not present and type is present' do
-      let(:headers) do
-        {
-          'X-Gitlab-Http-Router-Rule-Type' => 'FIRST_CELL'
-        }
-      end
-
-      it 'does not increment the counter' do
-        expect { perform_request }.to change {
-          http_router_rule_counter.get(rule_action: nil, rule_type: 'FIRST_CELL')
-        }.by(0)
-      end
-    end
-
-    context 'when the headers are absent' do
-      let(:headers) { {} }
-
-      it 'does not increment the counter' do
-        expect { perform_request }
-          .to change { http_router_rule_counter.get(rule_action: nil, rule_type: nil) }.by(0)
-      end
-    end
-  end
-
   describe 'logging', :aggregate_failures do
     let_it_be(:project) { create(:project, :public) }
     let_it_be(:user) { project.first_owner }
@@ -221,16 +131,11 @@ RSpec.describe API::API, feature_category: :system_access do
               'meta.user' => user.username,
               'meta.client_id' => a_string_matching(%r{\Auser/.+}),
               'meta.feature_category' => 'team_planning',
-              'meta.http_router_rule_action' => 'classify',
-              'meta.http_router_rule_type' => 'FIRST_CELL',
               'route' => '/api/:version/projects/:id/issues'
             )
           end
 
-          get(api("/projects/#{project.id}/issues", user), headers: {
-            'X-Gitlab-Http-Router-Rule-Action' => 'classify',
-            'X-Gitlab-Http-Router-Rule-Type' => 'FIRST_CELL'
-          })
+          get(api("/projects/#{project.id}/issues", user))
 
           expect(response).to have_gitlab_http_status(:ok)
         end
@@ -517,70 +422,21 @@ RSpec.describe API::API, feature_category: :system_access do
     end
   end
 
-  describe 'audit logging of requests with a specific token scope' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-    let_it_be(:project) { create(:project) }
-    let_it_be(:issue) { create(:issue, project: project) }
-    let_it_be(:path) { "/projects/#{issue.project.id}/issues/#{issue.iid}" }
+  describe 'Current Organization' do
+    let_it_be(:current_organization) { create(:organization) }
 
-    before_all do
-      project.add_developer(user)
-    end
-
-    shared_examples 'audited request' do
-      it 'adds audit log' do
-        expect(::Gitlab::Audit::Auditor).to receive(:audit).with(hash_including({
-          name: 'api_request_access_with_scope',
-          message: "API request with token scopes [:ai_workflows] - GET /api/v4#{path}"
-        })).and_call_original
-
-        subject
-
-        expect(response).to have_gitlab_http_status(status)
+    before do
+      allow_next_instance_of(Gitlab::Current::Organization) do |instance|
+        allow(instance).to receive(:organization).and_return(current_organization)
       end
     end
 
-    shared_examples 'not audited request' do
-      it "doesn't add audit log" do
-        expect(::Gitlab::Audit::Auditor).not_to receive(:audit)
+    it 'sets Current Organization' do
+      # Test for new value of Current.organization won't work because
+      # it will be reset after the request is processed.
+      expect(Current).to receive(:organization=).with(current_organization)
 
-        subject
-
-        expect(response).to have_gitlab_http_status(status)
-      end
-    end
-
-    context 'when endpoint allows token with ai_workflow scope' do
-      subject { get api(path, oauth_access_token: token) }
-
-      context 'when token with ai_workflows scope is used' do
-        let(:status) { :ok }
-
-        it_behaves_like 'audited request'
-
-        context 'when request fails' do
-          let_it_be(:path) { "/projects/#{issue.project.id}/issues/#{non_existing_record_id}" }
-          let(:status) { :not_found }
-
-          it_behaves_like 'audited request'
-        end
-      end
-
-      context 'when token with ai_workflows scope is not used' do
-        let_it_be(:token) { create(:oauth_access_token, user: user, scopes: [:api]) }
-        let(:status) { :ok }
-
-        it_behaves_like 'not audited request'
-      end
-    end
-
-    context "when endpoint doesn't allow token with ai_workflow scope" do
-      subject { delete api(path, oauth_access_token: token) }
-
-      let(:status) { :forbidden }
-
-      it_behaves_like 'not audited request'
+      get api('/groups')
     end
   end
 end

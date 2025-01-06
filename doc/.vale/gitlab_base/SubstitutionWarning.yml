@@ -1,5 +1,5 @@
 ---
-# Warning: gitlab_base.SubstitutionWarning
+# Warning: gitlab.SubstitutionWarning
 #
 # Checks for misused terms or common shorthand that should not be used at GitLab, but can't be flagged as errors.
 # Substitutions.yml also exists.
@@ -9,8 +9,6 @@ extends: substitution
 message: "Use '%s' instead of '%s' when possible."
 link: https://docs.gitlab.com/ee/development/documentation/styleguide/word_list.html
 level: warning
-action:
-  name: replace
 ignorecase: true
 swap:
   active user: "billable user"
@@ -55,7 +53,6 @@ swap:
   OAuth2: "OAuth 2.0"
   omnibus gitlab: "Linux package"
   'omnibus(?!\))': "Linux package"
-  once a: "after a"
   once that: "after that"
   once the: "after the"
   once you: "after you"
@@ -66,17 +63,14 @@ swap:
   pop-up: "dialog"
   popup: "dialog"
   repo: "repository"
-  root group: "top-level group"
   signed in user: "authenticated user"
   signed-in user: "authenticated user"
   since: "because' or 'after"
   source (?:install|installation): self-compiled installation
   source (?:installs|installations): self-compiled installations
-  sub group: "subgroup"
   sub-group: "subgroup"
   sub-groups: "subgroups"
   timezone: "time zone"
-  top level group: "top-level group"
   utiliz(?:es?|ing): "use"
   VSCode: "VS Code"
   we recommend: "you should"

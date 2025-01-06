@@ -46,7 +46,7 @@ export default {
   },
   computed: {
     fields() {
-      return [
+      const columns = [
         {
           key: 'name',
           label: this.$options.i18n.name,
@@ -59,13 +59,18 @@ export default {
           key: 'updated',
           label: this.$options.i18n.details,
         },
-        {
+      ];
+
+      if (this.terraformAdmin) {
+        columns.push({
           key: 'actions',
           label: this.$options.i18n.actions,
           thClass: 'gl-w-12',
           tdClass: 'gl-text-right',
-        },
-      ];
+        });
+      }
+
+      return columns;
     },
   },
   i18n: {
@@ -127,26 +132,26 @@ export default {
     :items="states"
     :fields="fields"
     data-testid="terraform-states-table"
-    details-td-class="!gl-p-0"
+    details-td-class="gl-p-0!"
     fixed
     stacked="md"
   >
     <template #cell(name)="{ item }">
       <div
         data-testid="terraform-states-table-name"
-        class="gl-align-center gl-flex gl-justify-end gl-gap-3 md:gl-justify-start"
+        class="gl-flex gl-align-center gl-justify-end md:gl-justify-start gl-gap-3"
       >
-        <p class="gl-m-0 gl-text-default">
+        <p class="gl-m-0 gl-text-gray-900">
           {{ item.name }}
         </p>
 
         <div v-if="item.loadingLock">
-          <gl-loading-icon size="sm" class="gl-inline gl-pr-1" />
+          <gl-loading-icon size="sm" class="gl-pr-1 gl-inline" />
           {{ loadingLockText(item) }}
         </div>
 
         <div v-else-if="item.loadingRemove">
-          <gl-loading-icon size="sm" class="gl-inline gl-pr-1" />
+          <gl-loading-icon size="sm" class="gl-pr-1 gl-inline" />
           {{ $options.i18n.removing }}
         </div>
 
@@ -177,7 +182,7 @@ export default {
     <template #cell(pipeline)="{ item }">
       <div
         data-testid="terraform-states-table-pipeline"
-        class="gl-flex gl-items-center gl-justify-end gl-gap-3 md:gl-justify-start"
+        class="gl-flex gl-gap-3 gl-items-center gl-justify-end md:gl-justify-start"
       >
         <gl-link v-if="pipelineID(item)" :href="pipelinePath(item)">
           #{{ pipelineID(item) }}
@@ -217,8 +222,8 @@ export default {
       </p>
     </template>
 
-    <template #cell(actions)="{ item }">
-      <state-actions :state="item" :terraform-admin="terraformAdmin" />
+    <template v-if="terraformAdmin" #cell(actions)="{ item }">
+      <state-actions :state="item" />
     </template>
 
     <template #row-details="row">

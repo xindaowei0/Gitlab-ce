@@ -3,8 +3,6 @@ data_category: operational
 key_path: counts_monthly.successful_deployments
 description: Total successful deployments
 product_group: environments
-product_categories:
-- continuous_delivery
 value_type: number
 status: active
 time_frame: 28d
@@ -15,11 +13,10 @@ data_source: database
 distribution:
 - ce
 - ee
-tiers:
+tier:
 - free
 - premium
 - ultimate
 performance_indicator_type:
 - customer_health_score
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

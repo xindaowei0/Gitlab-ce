@@ -112,10 +112,6 @@ includes the timing information for migrations.
 | Post-deployment migrations | `<= 10 minutes` | A valid exception are schema changes, since they must not happen in background migrations. |
 | Background migrations | `> 10 minutes` | Since these are suitable for larger tables, it's not possible to set a precise timing guideline, however, any single query must stay below [`1 second` execution time](database/query_performance.md#timing-guidelines-for-queries) with cold caches. |
 
-## Large Tables Limitations
-
-For tables exceeding size thresholds, read our [large tables limitations](database/large_tables_limitations.md) before adding new columns or indexes.
-
 ## Decide which database to target
 
 GitLab connects to two different Postgres databases: `main` and `ci`. This split can affect migrations
@@ -189,7 +185,7 @@ part of the migration file.
 git rebase master
 
 # Rollback changes
-VERSION=<migration ID> bundle exec rails db:migrate:down:main
+VERSION=<migration ID> bundle exec rails db:rollback:main
 
 # Checkout db/structure.sql from master
 git checkout origin/master db/structure.sql
@@ -199,28 +195,6 @@ VERSION=<migration ID> bundle exec rails db:migrate:main
 ```
 
 After a table has been created, it should be added to the database dictionary, following the steps mentioned in the [database dictionary guide](database/database_dictionary.md#adding-tables).
-
-### Migration checksum file
-
-When a migration is first executed, a new `migration checksum file` is created in [db/schema_migrations](https://gitlab.com/gitlab-org/gitlab/-/tree/v17.5.0-ee/db/schema_migrations) containing a `SHA256` generated from the migration's timestamp. The name of this new file is the same as the [timestamp portion](#migration-timestamp-age) of the migration filename, for example [db/schema_migrations/20241021120146](https://gitlab.com/gitlab-org/gitlab/blob/aa7cfb42c312/db/schema_migrations/20241021120146). The content of this file is the `SHA256` of the timestamp portion, for example:
-
-```shell
-$ echo -n "20241021120146" | sha256sum
-7a3e382a6e5564bfa7004bca1a357a910b151e7399c6466113daf01526d97470  -
-```
-
-The `SHA256` adds unique content to the file so Git rename detection sees them as [separate files](https://gitlab.com/gitlab-org/gitlab/-/issues/218590#note_384712827).
-
-This `migration checksum file` indicates that the migration executed successfully and the result recorded in `db/structure.sql`. The presence of this file prevents the same migration from being executed twice, and therefore, it's necessary to include this file in the merge request that adds the new migration.
-
-See [Development change: Database schema version handling outside of structure.sql](https://gitlab.com/gitlab-org/gitlab/-/issues/218590) for more details about the `db/schema_migrations` directory.
-
-#### Keeping the migration checksum file up-to-date
-
-- when a new migration is created, run `rake db:migrate` to execute the migration and generate the corresponding `db/schema_migration/<timestamp>` checksum file, and add this file into version control.
-- if the migration is deleted, remove the corresponding `db/schema_migration/<timestamp>` checksum file.
-- if the _timestamp portion_ of the migration is changed, remove the corresponding `db/schema_migration/<timestamp>` checksum file and run `rake db:migrate` to generate a new one, and add this file into version control.
-- if the content of the migration is changed, no changes are required to the `db/schema_migration/<timestamp>` checksum file.
 
 ## Avoiding downtime
 
@@ -441,18 +415,18 @@ are run. It's important to maintain a rough correlation between:
 1. When a migration is added to the GitLab codebase.
 1. The timestamp of the migration itself.
 
-A new migration's timestamp should *never* be before the previous [required upgrade stop](database/required_stops.md).
+A new migration's timestamp should *never* be before the previous hard stop.
 Migrations are occasionally squashed, and if a migration is added whose timestamp
-falls before the previous required stop, a problem like what happened in
+falls before the previous hard stop, a problem like what happened in
 [issue 408304](https://gitlab.com/gitlab-org/gitlab/-/issues/408304) can occur.
 
 For example, if we are currently developing against GitLab 16.0, the previous
-required stop is 15.11. 15.11 was released on April 23rd, 2023. Therefore, the
+hard stop is 15.11. 15.11 was released on April 23rd, 2023. Therefore, the
 minimum acceptable timestamp would be 20230424000000.
 
 #### Best practice
 
-While the above should be considered a hard rule, it is a best practice to try to keep migration timestamps to within three weeks of the date it is anticipated that the migration will be merged upstream, regardless of how much time has elapsed since the last required stop.
+While the above should be considered a hard rule, it is a best practice to try to keep migration timestamps to within three weeks of the date it is anticipated that the migration will be merged upstream, regardless of how much time has elapsed since the last hard stop.
 
 To update a migration timestamp:
 
@@ -465,22 +439,6 @@ To update a migration timestamp:
 
 1. Delete the migration file.
 1. Recreate the migration following the [migration style guide](#choose-an-appropriate-migration-type).
-
-Alternatively, you can use this script to refresh all migration timestamps:
-
-```shell
-scripts/refresh-migrations-timestamps
-```
-
-This script:
-
-1. Updates all migration timestamps to be current
-1. Maintains the relative order of the migrations
-1. Updates both the filename and the timestamp within the migration class
-1. Handles both regular and post-deployment migrations
-
-NOTE:
-Run this script before merging if your migrations have been in review for a long time (_> 3 weeks_) or when rebasing old migration branches.
 
 ## Migration helpers and versioning
 
@@ -579,7 +537,7 @@ end
 
 #### Changing default value for a column
 
-Changing column defaults can cause application downtime if a multi-release process is not followed.
+Note that changing column defaults can cause application downtime if a multi-release process is not followed.
 See [avoiding downtime in migrations for changing column defaults](database/avoiding_downtime_in_migrations.md#changing-column-defaults) for details.
 
 ```ruby
@@ -782,7 +740,7 @@ timeout after failing to acquire the lock within the specified time period
 and allow other transactions to proceed:
 
 ```sql
--- Transaction 2 (version with lock timeout)
+-- Transaction 2 (version with with lock timeout)
 BEGIN;
 SET LOCAL lock_timeout to '100ms'; -- added by the lock retry helper.
 ALTER TABLE my_notes ADD COLUMN title text;
@@ -791,7 +749,7 @@ ALTER TABLE my_notes ADD COLUMN title text;
 The lock retry helper would repeatedly try the same transaction
 at different time intervals until it succeeded.
 
-`SET LOCAL` scopes the parameter (`lock_timeout`) change to
+Note that `SET LOCAL` scopes the parameter (`lock_timeout`) change to
 the transaction.
 
 ## Removing indexes
@@ -815,13 +773,13 @@ class MyMigration < Gitlab::Database::Migration[2.1]
 end
 ```
 
-You can verify that the index is not being used with [Grafana](https://dashboards.gitlab.net/explore?schemaVersion=1&panes=%7B%22pum%22:%7B%22datasource%22:%22mimir-gitlab-gprd%22,%22queries%22:%5B%7B%22refId%22:%22A%22,%22expr%22:%22sum%20by%20%28type%29%28rate%28pg_stat_user_indexes_idx_scan%7Benv%3D%5C%22gprd%5C%22,%20indexrelname%3D%5C%22INSERT%20INDEX%20NAME%20HERE%5C%22%7D%5B30d%5D%29%29%22,%22range%22:true,%22instant%22:true,%22datasource%22:%7B%22type%22:%22prometheus%22,%22uid%22:%22mimir-gitlab-gprd%22%7D,%22editorMode%22:%22code%22,%22legendFormat%22:%22__auto%22%7D%5D,%22range%22:%7B%22from%22:%22now-1h%22,%22to%22:%22now%22%7D%7D%7D&orgId=1):
+You can verify that the index is not being used with [Thanos](https://thanos-query.ops.gitlab.net/graph?g0.expr=sum%20by%20(type)(rate(pg_stat_user_indexes_idx_scan%7Benv%3D%22gprd%22%2C%20indexrelname%3D%22INSERT%20INDEX%20NAME%20HERE%22%7D%5B30d%5D))&g0.tab=1&g0.stacked=0&g0.range_input=1h&g0.max_source_resolution=0s&g0.deduplicate=1&g0.partial_response=0&g0.store_matches=%5B%5D):
 
 ```sql
 sum by (type)(rate(pg_stat_user_indexes_idx_scan{env="gprd", indexrelname="INSERT INDEX NAME HERE"}[30d]))
 ```
 
-It is not necessary to check if the index exists prior to
+Note that it is not necessary to check if the index exists prior to
 removing it, however it is required to specify the name of the
 index that is being removed. This can be done either by passing the name
 as an option to the appropriate form of `remove_index` or `remove_concurrent_index`,
@@ -1263,7 +1221,7 @@ By default hash keys will be strings. Optionally you can add a custom data type 
 
 ```ruby
 class BuildMetadata
-  attribute :config_options, ::Gitlab::Database::Type::IndifferentJsonb.new # for indifferent accesss or ::Gitlab::Database::Type::SymbolizedJsonb.new if you need symbols only as keys.
+  attribute :config_options, :ind_jsonb # for indifferent accesss or :sym_jsonb if you need symbols only as keys.
 end
 ```
 
@@ -1489,9 +1447,9 @@ class AddAndSeedMyColumn < Gitlab::Database::Migration[2.1]
 end
 ```
 
-The underlying table is modified and then accessed by using ActiveRecord.
+The underlying table is modified and then accessed via ActiveRecord.
 
-This also needs to be used if the table is modified in a previous, different migration,
+Note that this also needs to be used if the table is modified in a previous, different migration,
 if both migrations are run in the same `db:migrate` process.
 
 This results in the following. Note the inclusion of `my_column`:
@@ -1535,11 +1493,11 @@ different features of GitLab with different usage patterns, thus making assumpti
 on GitLab.com not enough.
 
 To identify a high-traffic table for GitLab.com the following measures are considered.
-The metrics linked here are GitLab-internal only:
+Note that the metrics linked here are GitLab-internal only:
 
-- [Read operations](https://dashboards.gitlab.net/explore?schemaVersion=1&panes=%7B%22m95%22:%7B%22datasource%22:%22e58c2f51-20f8-4f4b-ad48-2968782ca7d6%22,%22queries%22:%5B%7B%22refId%22:%22A%22,%22expr%22:%22topk%28500,%20sum%20by%20%28relname%29%20%28rate%28pg_stat_user_tables_seq_tup_read%7Benvironment%3D%5C%22gprd%5C%22%7D%5B12h%5D%29%20%2B%20rate%28pg_stat_user_tables_idx_scan%7Benvironment%3D%5C%22gprd%5C%22%7D%5B12h%5D%29%20%2B%20rate%28pg_stat_user_tables_idx_tup_fetch%7Benvironment%3D%5C%22gprd%5C%22%7D%5B12h%5D%29%29%29%22,%22range%22:true,%22instant%22:true,%22datasource%22:%7B%22type%22:%22prometheus%22,%22uid%22:%22e58c2f51-20f8-4f4b-ad48-2968782ca7d6%22%7D,%22editorMode%22:%22code%22,%22legendFormat%22:%22__auto%22%7D%5D,%22range%22:%7B%22from%22:%22now-12h%22,%22to%22:%22now%22%7D%7D%7D&orgId=1)
-- [Number of records](https://dashboards.gitlab.net/explore?schemaVersion=1&panes=%7B%22m95%22:%7B%22datasource%22:%22e58c2f51-20f8-4f4b-ad48-2968782ca7d6%22,%22queries%22:%5B%7B%22refId%22:%22A%22,%22expr%22:%22topk%28500,%20max%20by%20%28relname%29%20%28pg_stat_user_tables_n_live_tup%7Benvironment%3D%5C%22gprd%5C%22%7D%29%29%22,%22range%22:true,%22instant%22:true,%22datasource%22:%7B%22type%22:%22prometheus%22,%22uid%22:%22e58c2f51-20f8-4f4b-ad48-2968782ca7d6%22%7D,%22editorMode%22:%22code%22,%22legendFormat%22:%22__auto%22%7D%5D,%22range%22:%7B%22from%22:%22now-6h%22,%22to%22:%22now%22%7D%7D%7D&orgId=1)
-- [Size](https://dashboards.gitlab.net/explore?schemaVersion=1&panes=%7B%22m95%22:%7B%22datasource%22:%22e58c2f51-20f8-4f4b-ad48-2968782ca7d6%22,%22queries%22:%5B%7B%22refId%22:%22A%22,%22expr%22:%22topk%28500,%20max%20by%20%28relname%29%20%28pg_total_relation_size_bytes%7Benvironment%3D%5C%22gprd%5C%22%7D%29%29%22,%22range%22:true,%22instant%22:true,%22datasource%22:%7B%22type%22:%22prometheus%22,%22uid%22:%22e58c2f51-20f8-4f4b-ad48-2968782ca7d6%22%7D,%22editorMode%22:%22code%22,%22legendFormat%22:%22__auto%22%7D%5D,%22range%22:%7B%22from%22:%22now-6h%22,%22to%22:%22now%22%7D%7D%7D&orgId=1) is greater than 10 GB
+- [Read operations](https://thanos.gitlab.net/graph?g0.range_input=2h&g0.max_source_resolution=0s&g0.expr=topk(500%2C%20sum%20by%20(relname)%20(rate(pg_stat_user_tables_seq_tup_read%7Benvironment%3D%22gprd%22%7D%5B12h%5D)%20%2B%20rate(pg_stat_user_tables_idx_scan%7Benvironment%3D%22gprd%22%7D%5B12h%5D)%20%2B%20rate(pg_stat_user_tables_idx_tup_fetch%7Benvironment%3D%22gprd%22%7D%5B12h%5D)))&g0.tab=1)
+- [Number of records](https://thanos.gitlab.net/graph?g0.range_input=2h&g0.max_source_resolution=0s&g0.expr=topk(500%2C%20max%20by%20(relname)%20(pg_stat_user_tables_n_live_tup%7Benvironment%3D%22gprd%22%7D))&g0.tab=1)
+- [Size](https://thanos.gitlab.net/graph?g0.range_input=2h&g0.max_source_resolution=0s&g0.expr=topk(500%2C%20max%20by%20(relname)%20(pg_total_relation_size_bytes%7Benvironment%3D%22gprd%22%7D))&g0.tab=1) is greater than 10 GB
 
 Any table which has some high read operation compared to current [high-traffic tables](https://gitlab.com/gitlab-org/gitlab/-/blob/master/rubocop/rubocop-migrations.yml#L4) might be a good candidate.
 

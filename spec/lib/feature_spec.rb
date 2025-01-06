@@ -55,29 +55,6 @@ RSpec.describe Feature, :clean_gitlab_redis_feature_flag, stub_feature_flags: fa
     end
   end
 
-  describe '.current_pod' do
-    it 'returns a FlipperPod with a flipper_id' do
-      expect(described_class.current_pod).to respond_to(:flipper_id)
-    end
-
-    it 'is the same flipper_id within a process' do
-      previous_id = described_class.current_pod.flipper_id
-
-      expect(previous_id).to eq(described_class.current_pod.flipper_id)
-    end
-
-    it 'is a different flipper_id in a new host' do
-      previous_id = described_class.current_pod.flipper_id
-
-      # Simulate a new process by changing host,
-      previous_host = Socket.gethostname
-      allow(Socket).to receive(:gethostname).and_return("#{previous_host}-1")
-
-      new_id = Feature::FlipperPod.new.flipper_id # Bypass caching
-      expect(previous_id).not_to eq(new_id)
-    end
-  end
-
   describe '.gitlab_instance' do
     it 'returns a FlipperGitlabInstance with a flipper_id' do
       flipper_request = described_class.gitlab_instance
@@ -116,19 +93,19 @@ RSpec.describe Feature, :clean_gitlab_redis_feature_flag, stub_feature_flags: fa
     end
 
     it 'caches the feature names when request store is active',
-      :request_store, :use_clean_rails_memory_store_caching do
-        described_class.enable('foo')
+       :request_store, :use_clean_rails_memory_store_caching do
+      described_class.enable('foo')
 
-        expect(Gitlab::ProcessMemoryCache.cache_backend)
-          .to receive(:fetch)
-            .once
-            .with('flipper/v1/features', { expires_in: 1.minute })
-            .and_call_original
+      expect(Gitlab::ProcessMemoryCache.cache_backend)
+        .to receive(:fetch)
+              .once
+              .with('flipper/v1/features', { expires_in: 1.minute })
+              .and_call_original
 
-        2.times do
-          expect(described_class.persisted_names).to contain_exactly('foo')
-        end
+      2.times do
+        expect(described_class.persisted_names).to contain_exactly('foo')
       end
+    end
 
     it 'fetches all flags once in a single query', :request_store do
       described_class.enable('foo1')
@@ -296,26 +273,26 @@ RSpec.describe Feature, :clean_gitlab_redis_feature_flag, stub_feature_flags: fa
     it { expect(described_class.send(:l2_cache_backend)).to eq(Gitlab::Redis::FeatureFlag.cache_store) }
 
     it 'caches the status in L1 and L2 caches',
-      :request_store, :use_clean_rails_memory_store_caching do
-        described_class.enable(:disabled_feature_flag)
-        flipper_key = "flipper/v1/feature/disabled_feature_flag"
+       :request_store, :use_clean_rails_memory_store_caching do
+      described_class.enable(:disabled_feature_flag)
+      flipper_key = "flipper/v1/feature/disabled_feature_flag"
 
-        expect(described_class.send(:l2_cache_backend))
-          .to receive(:fetch)
-            .once
-            .with(flipper_key, { expires_in: 1.hour })
-            .and_call_original
+      expect(described_class.send(:l2_cache_backend))
+        .to receive(:fetch)
+              .once
+              .with(flipper_key, { expires_in: 1.hour })
+              .and_call_original
 
-        expect(described_class.send(:l1_cache_backend))
-          .to receive(:fetch)
-            .once
-            .with(flipper_key, { expires_in: 1.minute })
-            .and_call_original
+      expect(described_class.send(:l1_cache_backend))
+        .to receive(:fetch)
+              .once
+              .with(flipper_key, { expires_in: 1.minute })
+              .and_call_original
 
-        2.times do
-          expect(described_class.enabled?(:disabled_feature_flag)).to be_truthy
-        end
+      2.times do
+        expect(described_class.enabled?(:disabled_feature_flag)).to be_truthy
       end
+    end
 
     it 'returns the default value when the database does not exist' do
       fake_default = double('fake default')
@@ -430,35 +407,6 @@ RSpec.describe Feature, :clean_gitlab_redis_feature_flag, stub_feature_flags: fa
       end
     end
 
-    context 'with :pod actor' do
-      before do
-        stub_feature_flag_definition(:enabled_feature_flag)
-      end
-
-      it 'returns the same value in the same host' do
-        described_class.enable(:enabled_feature_flag, :current_pod)
-
-        expect(described_class.enabled?(:enabled_feature_flag, :current_pod)).to be_truthy
-      end
-
-      it 'returns different values in different hosts' do
-        number_of_times = 1_000
-        percentage = 50
-        described_class.enable_percentage_of_actors(:enabled_feature_flag, percentage)
-        results = { true => 0, false => 0 }
-        original_hostname = Socket.gethostname
-        number_of_times.times do |i|
-          allow(Socket).to receive(:gethostname).and_return("#{original_hostname}-#{i}")
-          flipper_thing = Feature::FlipperPod.new # Create a new one to bypass caching, we are simulating many different pods
-          result = described_class.enabled?(:enabled_feature_flag, flipper_thing)
-          results[result] += 1
-        end
-
-        percent_true = (results[true].to_f / (results[true] + results[false])) * 100
-        expect(percent_true).to be_within(5).of(percentage)
-      end
-    end
-
     context 'with a group member' do
       let(:key) { :awesome_feature }
       let(:guinea_pigs) { create_list(:user, 3) }
@@ -518,12 +466,11 @@ RSpec.describe Feature, :clean_gitlab_redis_feature_flag, stub_feature_flags: fa
 
     context 'validates usage of feature flag with YAML definition' do
       let(:definition) do
-        Feature::Definition.new(
-          'development/my_feature_flag.yml',
-          name: 'my_feature_flag',
-          type: 'development',
-          default_enabled: default_enabled
-        ).tap(&:validate!)
+        Feature::Definition.new('development/my_feature_flag.yml',
+                                name: 'my_feature_flag',
+                                type: 'development',
+                                default_enabled: default_enabled
+                               ).tap(&:validate!)
       end
 
       let(:default_enabled) { false }
@@ -589,8 +536,7 @@ RSpec.describe Feature, :clean_gitlab_redis_feature_flag, stub_feature_flags: fa
               expect { described_class.enabled?(:non_existent_flag, type: optional_type) }
                 .to raise_error(
                   Feature::InvalidFeatureFlagError,
-                  "The feature flag YAML definition for 'non_existent_flag' does not exist"
-                )
+                      "The feature flag YAML definition for 'non_existent_flag' does not exist")
             end
           end
 
@@ -1030,12 +976,10 @@ RSpec.describe Feature, :clean_gitlab_redis_feature_flag, stub_feature_flags: fa
       allow(described_class).to receive(:log_feature_flag_states?).with(:feature_flag_state_logs).and_call_original
       allow(described_class).to receive(:log_feature_flag_states?).with(:some_flag).and_call_original
 
-      stub_feature_flag_definition(
-        flag_name,
-        type: flag_type,
-        milestone: milestone,
-        log_state_changes: log_state_changes
-      )
+      stub_feature_flag_definition(flag_name,
+                                   type: flag_type,
+                                   milestone: milestone,
+                                   log_state_changes: log_state_changes)
     end
 
     subject { described_class.log_feature_flag_states?(flag_name) }

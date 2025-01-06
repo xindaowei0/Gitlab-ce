@@ -30,30 +30,13 @@ module Ci
     attr_reader :token
 
     def find_job_by_token
-      jwt = ::Ci::JobToken::Jwt.decode(token)
-      if jwt&.job
-        link_composite_identity!(jwt)
-        jwt.job
-      else
-        # TODO: Remove fallback finder when feature flag `ci_job_token_jwt` is removed
-        ::Ci::Build.find_by_token(token)
-      end
-    end
-
-    def link_composite_identity!(jwt)
-      return unless jwt.scoped_user
-
-      # We prefer not to use `link_from_job` when we have the JWT because
-      # the JWT is the source of truth.
-      ::Gitlab::Auth::Identity.fabricate(jwt.job.user)&.link!(jwt.scoped_user)
+      ::Ci::Build.find_by_token(token)
     end
 
     def validate_job!(job)
       validate_running_job!(job)
       validate_job_not_erased!(job)
       validate_project_presence!(job)
-
-      log_successful_job_auth(job)
 
       true
     end
@@ -68,16 +51,6 @@ module Ci
 
     def validate_project_presence!(job)
       raise DeletedProjectError, 'Project has been deleted!' if job.project.nil? || job.project.pending_delete?
-    end
-
-    def log_successful_job_auth(job)
-      Gitlab::AppLogger.info({
-        class: self.class,
-        job_id: job.id,
-        job_user_id: job.user_id,
-        job_project_id: job.project_id,
-        message: "successful job token auth"
-      }.merge(Gitlab::ApplicationContext.current))
     end
   end
 end

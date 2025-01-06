@@ -23,7 +23,7 @@ To create event and/or metric definitions, use the `internal_events` generator f
 scripts/internal_events/cli.rb
 ```
 
-This CLI will help you create the correct definition files based on your specific use-case, then provide code examples for instrumentation and testing.
+This CLI will help you create the correct defintion files based on your specific use-case, then provide code examples for instrumentation and testing.
 
 Events should be named in the format of `<action>_<target_of_action>_<where/when>`, valid examples are `create_ci_build` or `click_previous_blame_on_blob_page`.
 
@@ -78,23 +78,8 @@ track_internal_event(
 
 Additional properties can be passed when tracking events. They can be used to save additional data related to given event.
 
-Tracking classes already have three built-in properties:
-
-- `label` (string)
-- `property` (string)
-- `value`(numeric)
-
-The arbitrary naming and typing of the these three properties is due to constraints from the data extraction process.
-It's recommended to use these properties first, even if their name does not match with the data you want to track. You can further describe what is the actual data being tracked by using the `description` property in the YAML definition of the event. For an example, see
-[`create_ci_internal_pipeline.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/537ea367dab731e886e6040d8399c430fdb67ab7/config/events/create_ci_internal_pipeline.yml):
-
-```ruby
-additional_properties:
-  label:
-    description: The source of the pipeline, e.g. a push, a schedule or similar.
-  property:
-    description: The source of the config, e.g. the repository, auto_devops or similar.
-```
+Tracking classes have built-in properties with keys `label` (string), `property` (string) and `value`(numeric). It's recommended
+to use these properties first.
 
 Additional properties are passed by including the `additional_properties` hash in the `#track_event` call:
 
@@ -103,31 +88,31 @@ track_internal_event(
   "create_ci_build",
   user: user,
   additional_properties: {
-    label: source, # The label is tracking the source of the pipeline
-    property: config_source # The property is tracking the source of the configuration
+    label: 'scheduled',
+    value: 20
   }
 )
 ```
 
-If you need to pass more than the three built-in additional properties, you can use the `additional_properties` hash with your custom keys:
+If you need to pass more than three additional properties, you can use the `additional_properties` hash with your custom keys:
 
 ```ruby
 track_internal_event(
   "code_suggestion_accepted",
   user: user,
   additional_properties: {
-    # Built-in properties
-    label: editor_name,
-    property: suggestion_type,
-    value: suggestion_shown_duration,
-    # Your custom properties
+    label: 'vsc',
+    property: 'automatic',
+    value: 200,
     lang: 'ruby',
     custom_key: 'custom_value'
   }
 )
 ```
 
-Please add custom properties only in addition to the built-in properties. Additional properties can only have string or numeric values.
+Please add custom properties only in addition to the built-in properties.
+
+Custom rules can not be used as [metric filters](metric_definition_guide.md#filters).
 
 #### Controller and API helpers
 
@@ -176,19 +161,6 @@ track_event(
 )
 ```
 
-#### Batching
-
-When multiple events are emitted at once, use `with_batched_redis_writes` to batch all of them
-in a single Redis call.
-
-```ruby
-Gitlab::InternalEvents.with_batched_redis_writes do
-  incr.times { Gitlab::InternalEvents.track_event(event) }
-end
-```
-
-Notice that only updates to total counters are batched. If `n` unique metrics and `m` total counter metrics are defined, it will result in `incr * n + m` Redis writes.
-
 ### Backend testing
 
 When testing code that simply triggers an internal event and make sure it increments all the related metrics,
@@ -196,11 +168,11 @@ you can use the `internal_event_tracking` shared example.
 
 ```ruby
 it_behaves_like 'internal event tracking' do
-  let(:event) { 'update_issue_severity' }
+  let(:event) { 'create_new_issue' }
   let(:project) { issue.project }
   let(:user) { issue.author }
-  let(:additional_properties) { { label: issue.issueable_severity } }
-  subject(:service_action) { described_class.new(issue).execute }
+  let(:namespace) { group }
+  subject(:service_action) { described_class.new(issue).save }
 end
 ```
 
@@ -215,7 +187,9 @@ Optionally, the context can contain:
 - `project`
 - `namespace`. If not provided, `project.namespace` will be used (if `project` is available).
 - `category`
-- `additional_properties`
+- `label`
+- `property`
+- `value`
 - `event_attribute_overrides` - is used when its necessary to override the attributes available in parent context. For example:
 
 ```ruby
@@ -227,14 +201,6 @@ it_behaves_like 'internal event tracking' do
   subject(:service_action) { described_class.new(issue).save }
 end
 ```
-
-These legacy options are now deprecated:
-
-- `label`
-- `property`
-- `value`
-
-Prefer using `additional_properties` instead.
 
 #### Composable matchers
 
@@ -385,7 +351,7 @@ Sometimes we want to send internal events when the component is rendered or load
 
 #### Additional properties
 
-You can include additional properties with events to save additional data. When included you must define each additional property in the `additional_properties` field. It is possible to send the three built-in additional properties with keys `label` (string), `property` (string) and `value`(numeric) and [custom additional properties](quick_start.md#additional-properties) if the built-in properties are not sufficient.
+Additional properties can be passed when tracking events. They can be used to save additional data related to given event. It is possible to send a maximum of three additional properties with keys `label` (string), `property` (string) and `value`(numeric).
 
 NOTE:
 Do not pass the page URL or page path as an additional property because we already track the pseudonymized page URL for each event.
@@ -418,7 +384,6 @@ For data-event attributes:
     data-event-tracking="click_view_runners_button"
     data-event-label="group_runner_form"
     :data-event-property=dynamicPropertyVar
-    data-event-additional='{"key1": "value1", "key2": "value2"}'
   >
    Click Me
   </gl-button>
@@ -427,12 +392,10 @@ For data-event attributes:
 For Haml:
 
 ```haml
-= render Pajamas::ButtonComponent.new(button_options: { class: 'js-settings-toggle',  data: { event_tracking: 'action', event_label: 'group_runner_form', event_property: dynamic_property_var, event_value: 2, event_additional: '{"key1": "value1", "key2": "value2"}' }}) do
+= render Pajamas::ButtonComponent.new(button_options: { class: 'js-settings-toggle',  data: { event_tracking: 'action', event_label: 'group_runner_form', event_property: dynamic_property_var, event_value: 2 }}) do
 ```
 
 #### Frontend testing
-
-##### JavaScript/Vue
 
 If you are using the `trackEvent` method in any of your code, whether it is in raw JavaScript or a Vue component, you can use the `useMockInternalEventsTracking` helper method to assert if `trackEvent` is called.
 
@@ -576,52 +539,3 @@ describe('DeleteApplication', () => {
   });
 });
 ```
-
-#### Haml with data attributes
-
-If you are using the data attributes to register tracking at the Haml layer,
-you can use the `have_internal_tracking` matcher method to assert if expected data attributes are assigned.
-
-For example, if we need to test the below Haml,
-
-```haml
-%div{ data: { testid: '_testid_', event_tracking: 'render', event_label: '_tracking_label_' } }
-```
-
-Below would be the test case for above haml.
-
-- [RSpec view specs](https://rspec.info/features/6-0/rspec-rails/view-specs/view-spec/)
-
-```ruby
-  it 'assigns the tracking items' do
-    render
-
-    expect(rendered).to have_internal_tracking(event: 'render', label: '_tracking_label_', testid: '_testid_')
-  end
-```
-
-- [ViewComponent](https://viewcomponent.org/) specs
-
-```ruby
-  it 'assigns the tracking items' do
-    render_inline(component)
-
-    expect(page).to have_internal_tracking(event: 'render', label: '_tracking_label_', testid: '_testid_')
-  end
-```
-
-`event` is required for the matcher and `label`/`testid` are optional.
-It is recommended to use `testid` when possible for exactness.
-When you want to ensure that tracking isn't assigned, you can use `not_to` with the above matchers.
-
-### Using Internal Events API
-
-You can also use our API to track events from other systems connected to a GitLab instance.
-See the [Usage Data API documentation](../../../api/usage_data.md#events-tracking-api) for more information.
-
-### Internal Events on other systems
-
-Apart from the GitLab codebase, we are using Internal Events for the systems listed below.
-
-1. [AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/docs/internal_events.md?ref_type=heads)
-1. [Switchboard](https://gitlab.com/gitlab-com/gl-infra/gitlab-dedicated/switchboard/-/blob/main/docs/internal_events.md)

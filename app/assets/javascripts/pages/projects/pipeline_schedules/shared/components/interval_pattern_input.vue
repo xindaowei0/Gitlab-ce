@@ -1,9 +1,8 @@
 <script>
-import { GlFormRadio, GlFormRadioGroup, GlLink, GlTooltipDirective } from '@gitlab/ui';
+import { GlFormRadio, GlFormRadioGroup, GlIcon, GlLink, GlTooltipDirective } from '@gitlab/ui';
 import { getWeekdayNames } from '~/lib/utils/datetime_utility';
 import { __, s__, sprintf } from '~/locale';
 import { DOCS_URL_IN_EE_DIR } from 'jh_else_ce/lib/utils/url_utility';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 
 const KEY_EVERY_DAY = 'everyDay';
 const KEY_EVERY_WEEK = 'everyWeek';
@@ -20,8 +19,8 @@ export default {
   components: {
     GlFormRadio,
     GlFormRadioGroup,
+    GlIcon,
     GlLink,
-    HelpIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -164,9 +163,10 @@ export default {
       >
         {{ option.text }}
 
-        <help-icon
+        <gl-icon
           v-if="showDailyLimitMessage(option)"
           v-gl-tooltip.hover
+          name="question-o"
           :title="scheduleDailyLimitMsg"
           data-testid="daily-limit"
         />
@@ -177,12 +177,12 @@ export default {
       v-model="cronInterval"
       :placeholder="__('Define a custom pattern with cron syntax')"
       :name="inputNameAttribute"
-      class="form-control cron-interval-input gl-form-input gl-inline-block"
+      class="form-control inline cron-interval-input gl-form-input"
       type="text"
       required="true"
       @input="onCustomInput"
     />
-    <p class="gl-mb-0 gl-mt-1 gl-text-subtle">
+    <p class="gl-mt-1 gl-mb-0 gl-text-secondary">
       {{ $options.i18n.learnCronSyntax }}
       <gl-link :href="cronSyntaxUrl" target="_blank">
         {{ $options.i18n.cronSyntaxLink }}

@@ -50,7 +50,7 @@ The `authorized_keys` file contains all the public SSH keys for users allowed to
 single source of truth, [Geo](../geo/index.md) must be configured to perform SSH fingerprint
 lookups with database lookup.
 
-As part of [setting up Geo](../geo/setup/index.md),
+As part of [setting up Geo](../geo/index.md#setup-instructions),
 you are required to follow the steps outlined below for both the primary and
 secondary nodes, but **Write to "authorized keys" file**
 must be unchecked only on the primary node, because it is reflected
@@ -157,7 +157,7 @@ This overview is brief. Refer to the above instructions for more context.
    from a Linux package installation.
 1. Reload `sshd`: `sudo service sshd reload`.
 
-## SELinux support
+## SELinux support and limitations
 
 GitLab supports `authorized_keys` database lookups with [SELinux](https://en.wikipedia.org/wiki/Security-Enhanced_Linux).
 

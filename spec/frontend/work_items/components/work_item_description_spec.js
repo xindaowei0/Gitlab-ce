@@ -1,21 +1,18 @@
-import { GlAlert, GlForm } from '@gitlab/ui';
+import { GlForm } from '@gitlab/ui';
+import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import EditedAt from '~/issues/show/components/edited.vue';
 import { updateDraft } from '~/lib/utils/autosave';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
-import { ENTER_KEY } from '~/lib/utils/keys';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import WorkItemDescription from '~/work_items/components/work_item_description.vue';
 import WorkItemDescriptionRendered from '~/work_items/components/work_item_description_rendered.vue';
-import WorkItemDescriptionTemplatesListbox from '~/work_items/components/work_item_description_template_listbox.vue';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import workItemDescriptionTemplateQuery from '~/work_items/graphql/work_item_description_template.query.graphql';
-import { autocompleteDataSources, markdownPreviewPath, newWorkItemId } from '~/work_items/utils';
+import { autocompleteDataSources, markdownPreviewPath } from '~/work_items/utils';
 import {
   updateWorkItemMutationResponse,
   workItemByIidResponseFactory,
@@ -31,75 +28,48 @@ describe('WorkItemDescription', () => {
   Vue.use(VueApollo);
 
   const mutationSuccessHandler = jest.fn().mockResolvedValue(updateWorkItemMutationResponse);
+  let workItemResponseHandler;
+
   const findForm = () => wrapper.findComponent(GlForm);
   const findMarkdownEditor = () => wrapper.findComponent(MarkdownEditor);
   const findRenderedDescription = () => wrapper.findComponent(WorkItemDescriptionRendered);
   const findEditedAt = () => wrapper.findComponent(EditedAt);
-  const findConflictsAlert = () => wrapper.findComponent(GlAlert);
-  const findConflictedDescription = () => wrapper.findByTestId('conflicted-description');
-  const findDescriptionTemplateListbox = () =>
-    wrapper.findComponent(WorkItemDescriptionTemplatesListbox);
-  const findDescriptionTemplateWarning = () => wrapper.findByTestId('description-template-warning');
-  const findDescriptionTemplateWarningButton = (type) =>
-    findDescriptionTemplateWarning().find(`[data-testid="template-${type}"]`);
 
   const editDescription = (newText) => findMarkdownEditor().vm.$emit('input', newText);
 
-  const findCancelButton = () => wrapper.findByTestId('cancel');
-  const findSubmitButton = () => wrapper.findByTestId('save-description');
+  const findCancelButton = () => wrapper.find('[data-testid="cancel"]');
+  const findSubmitButton = () => wrapper.find('[data-testid="save-description"]');
   const clickCancel = () => findForm().vm.$emit('reset', new Event('reset'));
-
-  const successfulTemplateHandler = jest.fn().mockResolvedValue({
-    data: {
-      namespace: {
-        id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
-        workItemDescriptionTemplates: {
-          __typename: 'WorkItemDescriptionTemplateConnection',
-          nodes: [{ name: 'example', content: 'A template' }],
-        },
-        __typename: 'Namespace',
-      },
-    },
-  });
 
   const createComponent = async ({
     mutationHandler = mutationSuccessHandler,
     canUpdate = true,
     workItemResponse = workItemByIidResponseFactory({ canUpdate }),
-    workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse),
     isEditing = false,
     isGroup = false,
-    workItemId = workItemQueryResponse.data.workItem.id,
     workItemIid = '1',
     workItemTypeId = workItemQueryResponse.data.workItem.workItemType.id,
-    workItemTypeName = workItemQueryResponse.data.workItem.workItemType.name,
     editMode = false,
     showButtonsBelowField,
-    descriptionTemplateHandler = successfulTemplateHandler,
   } = {}) => {
-    wrapper = shallowMountExtended(WorkItemDescription, {
+    workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse);
+
+    const { id } = workItemQueryResponse.data.workItem;
+    wrapper = shallowMount(WorkItemDescription, {
       apolloProvider: createMockApollo([
         [workItemByIidQuery, workItemResponseHandler],
         [updateWorkItemMutation, mutationHandler],
-        [workItemDescriptionTemplateQuery, descriptionTemplateHandler],
       ]),
       propsData: {
         fullPath: 'test-project-path',
-        workItemId,
+        workItemId: id,
         workItemIid,
         workItemTypeId,
-        workItemTypeName,
         editMode,
         showButtonsBelowField,
       },
       provide: {
         isGroup,
-        glFeatures: {
-          workItemsAlpha: true,
-        },
-      },
-      stubs: {
-        GlAlert,
       },
     });
 
@@ -251,8 +221,7 @@ describe('WorkItemDescription', () => {
   });
 
   it('calls the project work item query', () => {
-    const workItemResponseHandler = jest.fn().mockResolvedValue(workItemByIidResponseFactory());
-    createComponent({ workItemResponseHandler });
+    createComponent();
 
     expect(workItemResponseHandler).toHaveBeenCalled();
   });
@@ -268,160 +237,18 @@ describe('WorkItemDescription', () => {
   });
 
   describe('when edit mode is active', () => {
-    it('shows markdown editor in edit mode only when the correct props are passed', () => {
+    beforeEach(() => {
       createComponent({ editMode: true });
+    });
 
+    it('shows markdown editor in edit mode only when the correct props are passed', () => {
       expect(findMarkdownEditor().exists()).toBe(true);
     });
 
-    it('emits the `updateDraft` event when the description is updated', () => {
-      createComponent({ editMode: true });
+    it('emits the `updateDraft` event when clicked on submit button in edit mode', () => {
       const updatedDesc = 'updated desc with inline editing disabled';
-
       findMarkdownEditor().vm.$emit('input', updatedDesc);
-
       expect(wrapper.emitted('updateDraft')).toEqual([[updatedDesc]]);
-    });
-
-    it('emits the `updateWorkItem` event when submitting the description', async () => {
-      await createComponent({ isEditing: true });
-      editDescription('updated description');
-      findMarkdownEditor().vm.$emit(
-        'keydown',
-        new KeyboardEvent('keydown', { key: ENTER_KEY, ctrlKey: true }),
-      );
-
-      expect(wrapper.emitted('updateWorkItem')).toEqual([[{ clearDraft: expect.any(Function) }]]);
-    });
-
-    describe('description templates', () => {
-      it('displays the description template selection listbox', async () => {
-        await createComponent({ isEditing: true });
-        expect(findDescriptionTemplateListbox().exists()).toBe(true);
-      });
-
-      describe('selecting a template successfully', () => {
-        beforeEach(async () => {
-          await createComponent({
-            isEditing: true,
-            workItemId: newWorkItemId(workItemQueryResponse.data.workItem.workItemType.name),
-          });
-          findDescriptionTemplateListbox().vm.$emit('selectTemplate', 'example');
-          await nextTick();
-          await waitForPromises();
-        });
-
-        it('queries for the template content when a template is selected', () => {
-          expect(successfulTemplateHandler).toHaveBeenCalledWith({
-            name: 'example',
-            fullPath: 'test-project-path',
-          });
-        });
-
-        it('displays a warning when a description template is selected', () => {
-          expect(findDescriptionTemplateWarning().exists()).toBe(true);
-          expect(findDescriptionTemplateWarningButton('cancel').exists()).toBe(true);
-          expect(findDescriptionTemplateWarningButton('apply').exists()).toBe(true);
-        });
-
-        it('hides the warning when the cancel button is clicked', async () => {
-          expect(findDescriptionTemplateWarning().exists()).toBe(true);
-          findDescriptionTemplateWarningButton('cancel').vm.$emit('click');
-          await nextTick();
-          expect(findDescriptionTemplateWarning().exists()).toBe(false);
-        });
-
-        it('applies the template when the apply button is clicked', async () => {
-          findDescriptionTemplateWarningButton('apply').vm.$emit('click');
-          await nextTick();
-          expect(findMarkdownEditor().props('value')).toBe('A template');
-        });
-
-        it('hides the warning when the template is applied', async () => {
-          findDescriptionTemplateWarningButton('apply').vm.$emit('click');
-          await nextTick();
-          expect(findDescriptionTemplateWarning().exists()).toBe(false);
-        });
-      });
-
-      describe('selecting a template unsuccessfully', () => {
-        beforeEach(async () => {
-          await createComponent({
-            isEditing: true,
-            descriptionTemplateHandler: jest.fn().mockRejectedValue(new Error()),
-          });
-          findDescriptionTemplateListbox().vm.$emit('selectTemplate', 'example');
-          await nextTick();
-          await waitForPromises();
-        });
-
-        it('emits an error event', () => {
-          expect(wrapper.emitted('error')).toEqual([['Unable to find selected template.']]);
-        });
-      });
-    });
-
-    describe('when description has conflicts', () => {
-      beforeEach(async () => {
-        const workItemResponseHandler = jest
-          .fn()
-          .mockResolvedValueOnce(workItemByIidResponseFactory())
-          .mockResolvedValueOnce(
-            workItemByIidResponseFactory({
-              descriptionText: 'description updated by someone else',
-            }),
-          );
-        await createComponent({ isEditing: true, workItemResponseHandler });
-
-        editDescription('updated description');
-
-        // Trigger a refetch of the work item data
-        await wrapper.vm.$apollo.queries.workItem.refetch();
-      });
-
-      it('shows conflict warning when description is updated while editing', () => {
-        expect(findConflictsAlert().exists()).toBe(true);
-        expect(findConflictsAlert().text()).toContain(
-          'Someone edited the description at the same time you did',
-        );
-        expect(findConflictedDescription().attributes('value')).toBe(
-          'description updated by someone else',
-        );
-
-        expect(findSubmitButton().text()).toBe('Save and overwrite');
-        expect(findCancelButton().text()).toBe('Discard changes');
-      });
-
-      it('clears conflict warning on save', async () => {
-        findSubmitButton().vm.$emit('click');
-
-        await nextTick();
-
-        expect(findConflictsAlert().exists()).toBe(false);
-      });
-    });
-
-    it('does not show conflict warning when in create flow', async () => {
-      const workItemResponseHandler = jest
-        .fn()
-        .mockResolvedValueOnce(workItemByIidResponseFactory())
-        .mockResolvedValueOnce(
-          workItemByIidResponseFactory({
-            descriptionText: 'description updated by someone else',
-          }),
-        );
-      await createComponent({
-        workItemId: newWorkItemId(workItemQueryResponse.data.workItem.workItemType.name),
-        isEditing: true,
-        workItemResponseHandler,
-      });
-
-      editDescription('updated description');
-
-      // Trigger a refetch of the work item data
-      await wrapper.vm.$apollo.queries.workItem.refetch();
-
-      expect(findConflictsAlert().exists()).toBe(false);
     });
   });
 

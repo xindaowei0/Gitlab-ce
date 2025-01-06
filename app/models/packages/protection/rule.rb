@@ -3,7 +3,7 @@
 module Packages
   module Protection
     class Rule < ApplicationRecord
-      enum package_type: Packages::Package.package_types.slice(:conan, :npm, :pypi)
+      enum package_type: Packages::Package.package_types.slice(:npm)
       enum minimum_access_level_for_push:
           Gitlab::Access.sym_options_with_admin.slice(:maintainer, :owner, :admin),
         _prefix: :minimum_access_level_for_push
@@ -18,12 +18,6 @@ module Packages
           message: ->(_object, _data) { _('should be a valid NPM package name with optional wildcard characters.') }
         },
         if: :npm?
-      validates :package_name_pattern,
-        format: {
-          with: Gitlab::Regex::Packages::Protection::Rules.protection_rules_pypi_package_name_pattern_regex,
-          message: ->(_object, _data) { _('should be a valid PyPI package name with optional wildcard characters.') }
-        },
-        if: :pypi?
       validates :package_type, presence: true
       validates :minimum_access_level_for_push, presence: true
 

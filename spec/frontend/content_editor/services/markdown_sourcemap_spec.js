@@ -1,5 +1,16 @@
+import { builders } from 'prosemirror-test-builder';
+import Bold from '~/content_editor/extensions/bold';
+import BulletList from '~/content_editor/extensions/bullet_list';
+import Code from '~/content_editor/extensions/code';
+import Italic from '~/content_editor/extensions/italic';
+import ListItem from '~/content_editor/extensions/list_item';
+import TaskList from '~/content_editor/extensions/task_list';
+import TaskItem from '~/content_editor/extensions/task_item';
+import Sourcemap from '~/content_editor/extensions/sourcemap';
+import Strike from '~/content_editor/extensions/strike';
 import markdownDeserializer from '~/content_editor/services/gl_api_markdown_deserializer';
 import { getFullSource } from '~/content_editor/services/markdown_sourcemap';
+import { createTestEditor } from '../test_utils';
 import {
   BULLET_LIST_MARKDOWN,
   BULLET_LIST_HTML,
@@ -9,10 +20,15 @@ import {
   PARAGRAPHS_MARKDOWN,
   PARAGRAPHS_HTML,
 } from '../test_constants';
-import { tiptapEditor, builders, text, doc } from '../serialization_utils';
 
-const { bulletList, listItem, taskList, taskItem, paragraph, bold, italic, strike, code } =
-  builders;
+const tiptapEditor = createTestEditor({
+  extensions: [BulletList, ListItem, TaskList, TaskItem, Sourcemap, Bold, Italic, Strike, Code],
+});
+
+const { doc, bulletList, listItem, taskList, taskItem, paragraph, bold, italic, strike, code } =
+  builders(tiptapEditor.schema);
+
+const text = (val) => tiptapEditor.state.schema.text(val);
 
 const sourceAttrs = jest.fn().mockImplementation((sourceTagName, sourceMapKey, sourceMarkdown) => ({
   sourceTagName,
@@ -29,9 +45,9 @@ const bulletListDoc = () =>
         sourceAttrs('li', '2:1-3:24', '+ list item 2\n  - embedded list item 3'),
         paragraph('list item 2'),
         bulletList(
-          { bullet: '-', ...sourceAttrs('ul', '3:3-3:24', '- embedded list item 3') },
+          { bullet: '-', ...sourceAttrs('ul', '3:3-3:24', '  - embedded list item 3') },
           listItem(
-            sourceAttrs('li', '3:3-3:24', '- embedded list item 3'),
+            sourceAttrs('li', '3:3-3:24', '  - embedded list item 3'),
             paragraph('embedded list item 3'),
           ),
         ),
@@ -49,9 +65,9 @@ const bulletListDocWithMalformedSourcepos = () =>
         sourceAttrs('li', '5:1-5:24'),
         paragraph('list item 2'),
         bulletList(
-          { bullet: '-', ...sourceAttrs('ul', '3:3-3:24', '- embedded list item 3') },
+          { bullet: '-', ...sourceAttrs('ul', '3:3-3:24', '  - embedded list item 3') },
           listItem(
-            sourceAttrs('li', '3:3-3:24', '- embedded list item 3'),
+            sourceAttrs('li', '3:3-3:24', '  - embedded list item 3'),
             paragraph('embedded list item 3'),
           ),
         ),
@@ -80,16 +96,16 @@ const bulletTaskListDoc = () =>
             ...sourceAttrs(
               'ul',
               '3:3-4:36',
-              '+ [ ] embedded list item 1\n  - [x] checked embedded list item 2',
+              '  + [ ] embedded list item 1\n  - [x] checked embedded list item 2',
             ),
           },
           taskItem(
-            sourceAttrs('li', '3:3-3:28', '+ [ ] embedded list item 1'),
+            sourceAttrs('li', '3:3-3:28', '  + [ ] embedded list item 1'),
             paragraph('embedded list item 1'),
           ),
           taskItem(
             {
-              ...sourceAttrs('li', '4:3-4:36', '- [x] checked embedded list item 2'),
+              ...sourceAttrs('li', '4:3-4:36', '  - [x] checked embedded list item 2'),
               checked: true,
             },
             paragraph('checked embedded list item 2'),

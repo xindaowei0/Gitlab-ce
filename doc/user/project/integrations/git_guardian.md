@@ -9,11 +9,13 @@ description: "Integrate GitLab with GitGuardian to get alerts for policy violati
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435706) in GitLab 16.9 [with a flag](../../../administration/feature_flags.md) named `git_guardian_integration`. Enabled by default. Disabled on GitLab.com.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/438695#note_2226917025) in GitLab 17.7.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176391) in GitLab 17.8. Feature flag `git_guardian_integration` removed.
+
+FLAG:
+On self-managed GitLab, by default this feature is available. To hide the feature, ask an administrator to [disable the feature flag](../../../administration/feature_flags.md) named `git_guardian_integration`.
+On GitLab.com, this feature is not available. On GitLab Dedicated, this feature is available.
 
 [GitGuardian](https://www.gitguardian.com/) is a cybersecurity service that detects sensitive data such as API keys
 and passwords in source code repositories.
@@ -40,11 +42,11 @@ To create an API token:
 1. In the API section sidebar go to **Personal access tokens** page.
 1. Select **Create token**. The token creation dialog opens.
 1. Provide your token information:
-   - Give your API token a meaningful name to identify its purpose.
-     For example, `GitLab integration token`.
-   - Select an appropriate expiration.
-   - Select the **scan scope** checkbox.
-     It is the only one needed for the integration.
+    - Give your API token a meaningful name to identify its purpose.
+      For example, `GitLab integration token`.
+    - Select an appropriate expiration.
+    - Select the **scan scope** checkbox.
+      It is the only one needed for the integration.
 1. Select **Create token**.
 1. After you've generated a token, copy it to your clipboard.
    This token is sensitive information, so keep it secure.
@@ -80,7 +82,7 @@ secret detection for all commits in a push are identical to the options for
 [Native Secret Detection](../../application_security/secret_detection/secret_push_protection/index.md#skip-secret-push-protection). Either:
 
 - Add `[skip secret push protection]` to one of the commit messages.
-- Use the `secret_push_protection.skip_all` [push option](../../../topics/git/commit.md#push-options-for-gitguardian-integration).
+- Use the `secret_push_protection.skip_all` [push option](../../../gitlab-basics/add-file.md#push-options-for-gitguardian-integration).
 
 ## Known issues
 
@@ -97,7 +99,7 @@ When working with the GitGuardian integration, you might encounter the following
 
 ### `500` HTTP errors
 
-You might get an HTTP `500` error.
+You might get a HTTP `500` error.
 
 This issue occurs for when requests time out for commits with a lot of changed files.
 
@@ -105,9 +107,9 @@ If this happens with a commit with more than 50 files changed,
 the workaround is to break down your changes into smaller commits and push
 them one by one.
 
-### Error: `Filename: ensure this value has at most 256 characters`
+### `Filename: ensure this value has at most 256 characters`
 
-You might get an HTTP `400` error that states `Filename: ensure this value has at most 256 characters`.
+You might get a HTTP `400` error that states `Filename: ensure this value has at most 256 characters`.
 
 This issue occurs when some of the changed files you are pushing in that commit have the filename (not the path) longer then 256 characters.
 

@@ -13,7 +13,6 @@ fragment WorkItemNote on Note {
   url
   authorIsContributor
   maxAccessLevelOfAuthor
-  externalAuthor
   lastEditedBy {
     ...User
     webPath
@@ -45,5 +44,9 @@ fragment WorkItemNote on Note {
   }
   systemNoteMetadata {
     id
+    descriptionVersion {
+      id
+      description
+    }
   }
 }

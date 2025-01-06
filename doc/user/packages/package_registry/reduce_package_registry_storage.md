@@ -14,7 +14,7 @@ Without cleanup, package registries become large over time. When a large number 
 their assets are added:
 
 - Fetching the list of packages becomes slower.
-- They take up a large amount of storage space on the server.
+- They take up a large amount of storage space on the server, impacting your [storage usage quota](../../usage_quotas.md).
 
 We recommend deleting unnecessary packages and assets. This page offers examples of how to do so.
 
@@ -70,8 +70,8 @@ A cleanup policy defines a set of rules that, applied to a project, defines whic
 By default, the packages cleanup policy is disabled. To enable it:
 
 1. Go to your project **Settings > Packages and registries**.
-1. Expand **Package registry**.
-1. Under **Manage storage used by package assets**, set the rules appropriately.
+1. Expand **Manage storage used by package assets**.
+1. Set the rules appropriately.
 
 NOTE:
 To access these project settings, you must be at least a maintainer on the related project.

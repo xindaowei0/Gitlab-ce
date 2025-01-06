@@ -3,7 +3,6 @@ import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import MergeRequest from '~/merge_request_dashboard/components/merge_request.vue';
-import StatusBadge from '~/merge_request_dashboard/components/status_badge.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 
 Vue.use(VueApollo);
@@ -11,19 +10,15 @@ Vue.use(VueApollo);
 describe('Merge request dashboard merge request component', () => {
   let wrapper;
 
-  function createComponent(mergeRequest = {}, newListsEnabled = false) {
+  function createComponent(mergeRequest = {}) {
     const mockApollo = createMockApollo();
 
     wrapper = shallowMountExtended(MergeRequest, {
       apolloProvider: mockApollo,
-      provide: {
-        newListsEnabled,
-      },
       propsData: {
-        listId: 'returned_to_you',
         mergeRequest: {
           reference: '!123456',
-          title: 'Merge request title',
+          titleHtml: 'Merge request title',
           author: {
             name: 'John Smith',
             webUrl: 'https://gitlab.com/root',
@@ -63,7 +58,7 @@ describe('Merge request dashboard merge request component', () => {
               },
             ],
           },
-          userNotesCount: 5,
+          userDiscussionsCount: 5,
           createdAt: '2024-04-22T10:13:09Z',
           updatedAt: '2024-04-19T14:34:42Z',
           diffStatsSummary: {
@@ -102,20 +97,6 @@ describe('Merge request dashboard merge request component', () => {
       icon: 'status_success',
       text: 'Passed',
       detailsPath: '/',
-    });
-  });
-
-  describe('when newListsEnabled is true', () => {
-    it('renders template', () => {
-      createComponent({}, true);
-
-      expect(wrapper.element).toMatchSnapshot();
-    });
-
-    it('renders status badge component', () => {
-      createComponent({}, true);
-
-      expect(wrapper.findComponent(StatusBadge).exists()).toBe(true);
     });
   });
 });

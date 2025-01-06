@@ -54,15 +54,11 @@ module Integrations::Actions
   end
 
   def reset
-    if integration.manual_activation?
-      integration.destroy!
+    integration.destroy!
 
-      flash[:notice] = s_('Integrations|This integration, and inheriting projects were reset.')
+    flash[:notice] = s_('Integrations|This integration, and inheriting projects were reset.')
 
-      render json: {}, status: :ok
-    else
-      render json: { message: s_('Integrations|Integration cannot be reset.') }, status: :unprocessable_entity
-    end
+    render json: {}, status: :ok
   end
 
   private
@@ -90,8 +86,6 @@ module Integrations::Actions
   end
 
   def integration_test_response
-    integration.assign_attributes(integration_params[:integration])
-
     result = if integration.project_level?
                ::Integrations::Test::ProjectService.new(integration, current_user, params[:event]).execute
              elsif integration.group_level?

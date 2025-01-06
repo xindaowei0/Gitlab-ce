@@ -32,7 +32,7 @@ module Integrations
     end
 
     def self.help
-      build_help_page_url('user/project/integrations/asana.md', s_('Add commit messages as comments to Asana tasks.'))
+      build_help_page_url('user/project/integrations/asana', s_('Add commit messages as comments to Asana tasks.'))
     end
 
     def self.to_param
@@ -68,18 +68,18 @@ module Integrations
       # - close/s/d
       # - closing
       issue_finder = %r{(?:https://app\.asana\.com/\d+/\w+/(\w+)|#(\w+))}i
-      proceded_keyword_finder = %r{(fix\w*|clos[ei]\w*)\s*\z}i
+      proceded_keyword_finder = %r{(fix\w*|clos[ei]\w*+)}i
 
       message.split(issue_finder).each_slice(2) do |prepended_text, task_id|
         next unless task_id
 
         begin
           story_on_task_url = format(STORY_URL_TEMPLATE, task_gid: task_id)
-          Gitlab::HTTP.post(story_on_task_url, headers: { "Authorization" => "Bearer #{api_key}" }, body: { text: "#{push_msg} #{message}" })
+          Gitlab::HTTP_V2.post(story_on_task_url, headers: { "Authorization" => "Bearer #{api_key}" }, body: { text: "#{push_msg} #{message}" })
 
           if prepended_text.match?(proceded_keyword_finder)
             task_url = format(TASK_URL_TEMPLATE, task_gid: task_id)
-            Gitlab::HTTP.put(task_url, headers: { "Authorization" => "Bearer #{api_key}" }, body: { completed: true })
+            Gitlab::HTTP_V2.put(task_url, headers: { "Authorization" => "Bearer #{api_key}" }, body: { completed: true })
           end
         rescue StandardError => e
           log_error(e.message)
@@ -89,7 +89,7 @@ module Integrations
     end
 
     def test(_)
-      result = Gitlab::HTTP.get(PERSONAL_ACCESS_TOKEN_TEST_URL, headers: { "Authorization" => "Bearer #{api_key}" })
+      result = Gitlab::HTTP_V2.get(PERSONAL_ACCESS_TOKEN_TEST_URL, headers: { "Authorization" => "Bearer #{api_key}" })
 
       if result.success?
         { success: true }

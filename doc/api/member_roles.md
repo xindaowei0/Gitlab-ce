@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -26,8 +26,6 @@ DETAILS:
 > - [Admin terraform state introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/140759) in GitLab 16.8.
 > - Ability to create and remove an instance-wide custom role on GitLab self-managed [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141562) in GitLab 16.9.
 
-Use this API to interact with member roles for your GitLab.com groups or entire self-managed instance.
-
 ## Manage instance member roles
 
 DETAILS:
@@ -36,7 +34,9 @@ DETAILS:
 
 Prerequisites:
 
-- [Authenticate yourself](rest/authentication.md) as an administrator.
+- [Authenticate yourself](rest/index.md#authentication) as an administrator.
+
+You can get, create and delete instance-wide member roles.
 
 ### Get all instance member roles
 
@@ -100,7 +100,7 @@ Supported attributes:
 |:----------|:--------|:---------|:-------------------------------------|
 | `name`         | string         | yes      | The name of the member role. |
 | `description`  | string         | no       | The description of the member role. |
-| `base_access_level` | integer   | yes      | Base access level for configured role. Valid values are `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner).|
+| `base_access_level` | integer   | yes      | Base access level for configured role. Valid values are `10` (Guest), `20` (Reporter), `30` (Developer), `40` (Maintainer), or `50` (Owner).|
 | `admin_cicd_variables` | boolean | no       | Permission to create, read, update, and delete CI/CD variables. |
 | `admin_compliance_framework` | boolean | no       | Permission to administer compliance frameworks. |
 | `admin_group_member` | boolean | no       | Permission to add, remove and assign members in a group. |
@@ -176,7 +176,7 @@ Supported attributes:
 |:----------|:--------|:---------|:-------------------------------------|
 | `member_role_id` | integer | yes   | The ID of the member role. |
 
-If successful, returns [`204`](rest/troubleshooting.md#status-codes) and an empty response.
+If successful, returns [`204`](rest/index.md#status-codes) and an empty response.
 
 Example request:
 
@@ -192,7 +192,9 @@ DETAILS:
 
 Prerequisites:
 
-- You must have the Owner role for the group.
+- You must have the Owner role in the group.
+
+Use this API to manage group specific member roles. You can only create member roles at the root level of the group.
 
 ### Get all group member roles
 
@@ -204,7 +206,7 @@ Supported attributes:
 
 | Attribute | Type | Required | Description |
 |:----------|:--------|:---------|:-------------------------------------|
-| `id`      | integer/string | yes | The ID or [URL-encoded path of the group](rest/index.md#namespaced-paths) of the group |
+| `id`      | integer/string | yes | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) of the group |
 
 Example request:
 
@@ -277,7 +279,7 @@ Example response:
 
 > - Ability to add a name and description when creating a custom role [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/126423) in GitLab 16.3.
 
-Adds a member role to a group. You can only add member roles at the root level of the group.
+Adds a member role to a group.
 
 ```plaintext
 POST /groups/:id/member_roles
@@ -287,7 +289,7 @@ Parameters:
 
 | Attribute | Type                | Required | Description |
 |:----------|:--------|:---------|:-------------------------------------|
-| `id`      | integer/string      | yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-paths) of the group. |
+| `id`      | integer/string      | yes      | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) of the group. |
 | `admin_cicd_variables` | boolean | no       | Permission to create, read, update, and delete CI/CD variables. |
 | `admin_compliance_framework` | boolean | no       | Permission to administer compliance frameworks. |
 | `admin_group_member` | boolean | no       | Permission to add, remove and assign members in a group. |
@@ -363,10 +365,10 @@ DELETE /groups/:id/member_roles/:member_role_id
 
 | Attribute | Type | Required | Description |
 |:----------|:--------|:---------|:-------------------------------------|
-| `id`      | integer/string | yes | The ID or [URL-encoded path of the group](rest/index.md#namespaced-paths) of the group. |
+| `id`      | integer/string | yes | The ID or [URL-encoded path of the group](rest/index.md#namespaced-path-encoding) of the group. |
 | `member_role_id` | integer | yes   | The ID of the member role. |
 
-If successful, returns [`204`](rest/troubleshooting.md#status-codes) and an empty response.
+If successful, returns [`204`](rest/index.md#status-codes) and an empty response.
 
 Example request:
 

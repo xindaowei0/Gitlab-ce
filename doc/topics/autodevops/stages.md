@@ -285,21 +285,21 @@ To use a custom target instead of the auto-deployed review apps,
 set a `DAST_WEBSITE` CI/CD variable to the URL for DAST to scan.
 
 WARNING:
-If [DAST Full Scan](../../user/application_security/dast/browser/index.md) is
+If [DAST Full Scan](../../user/application_security/dast/proxy-based.md#full-scan) is
 enabled, GitLab strongly advises **not**
 to set `DAST_WEBSITE` to any staging or production environment. DAST Full Scan
 actively attacks the target, which can take down your application and lead to
 data loss or corruption.
 
-### Skipping Auto DAST
+### Disabling Auto DAST
 
-You can skip DAST jobs:
+You can disable DAST:
 
 - On all branches by setting the `DAST_DISABLED` CI/CD variable to `"true"`.
 - Only on the default branch by setting the `DAST_DISABLED_FOR_DEFAULT_BRANCH`
   variable to `"true"`.
 - Only on feature branches by setting `REVIEW_DISABLED` variable to
-  `"true"`. This also skips the Review App.
+  `"true"`. This also disables the Review App.
 
 ## Auto Browser Performance Testing
 
@@ -525,4 +525,4 @@ for updates.
 
 This stage is enabled by default. You can disable it by adding the
 `CODE_INTELLIGENCE_DISABLED` CI/CD variable. Read more about
-[disabling Auto DevOps jobs](../../topics/autodevops/cicd_variables.md#job-skipping-variables).
+[disabling Auto DevOps jobs](../../topics/autodevops/cicd_variables.md#job-disabling-variables).

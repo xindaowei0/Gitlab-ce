@@ -109,7 +109,7 @@ module IntegrationsHelper
       id: integration.id,
       project_id: integration.project_id,
       group_id: integration.group_id,
-      manual_activation: integration.manual_activation?.to_s,
+      show_active: integration.show_active_box?.to_s,
       activated: (integration.active || (integration.new_record? && integration.activate_disabled_reason.nil?)).to_s,
       activate_disabled: integration.activate_disabled_reason.present?.to_s,
       type: integration.to_param,
@@ -160,7 +160,7 @@ module IntegrationsHelper
   end
 
   def integrations_help_page_path
-    help_page_path('administration/settings/project_integration_management.md')
+    help_page_path('administration/settings/project_integration_management')
   end
 
   def project_jira_issues_integration?
@@ -199,25 +199,23 @@ module IntegrationsHelper
 
   def integration_webhook_event_human_name(event)
     event_i18n_map = {
-      confidential_issues_events: s_('Webhooks|Confidential issues events'),
+      repository_update_events: _('Repository update events'),
+      push_events: _('Push events'),
+      tag_push_events: s_('Webhooks|Tag push events'),
+      note_events: _('Comments'),
       confidential_note_events: s_('Webhooks|Confidential comments'),
-      deployment_events: s_('Webhooks|Deployment events'),
-      feature_flag_events: s_('Webhooks|Feature flag events'),
       issues_events: s_('Webhooks|Issues events'),
-      job_events: s_('Webhooks|Job events'),
+      confidential_issues_events: s_('Webhooks|Confidential issues events'),
+      subgroup_events: s_('Webhooks|Subgroup events'),
       member_events: s_('Webhooks|Member events'),
       merge_requests_events: s_('Webhooks|Merge request events'),
-      note_events: _('Comments'),
+      job_events: s_('Webhooks|Job events'),
       pipeline_events: s_('Webhooks|Pipeline events'),
-      project_events: s_('Webhooks|Project events'),
-      push_events: _('Push events'),
-      releases_events: s_('Webhooks|Releases events'),
-      repository_update_events: _('Repository update events'),
-      resource_access_token_events: s_('Webhooks|Project or group access token events'),
-      subgroup_events: s_('Webhooks|Subgroup events'),
-      tag_push_events: s_('Webhooks|Tag push events'),
       wiki_page_events: s_('Webhooks|Wiki page events'),
-      vulnerability_events: s_('Webhooks|Vulnerability events')
+      deployment_events: s_('Webhooks|Deployment events'),
+      feature_flag_events: s_('Webhooks|Feature flag events'),
+      releases_events: s_('Webhooks|Releases events'),
+      resource_access_token_events: s_('Webhooks|Project or group access token events')
     }
 
     event_i18n_map[event] || event.to_s.humanize

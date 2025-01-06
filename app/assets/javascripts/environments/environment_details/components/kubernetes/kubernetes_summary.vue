@@ -33,7 +33,6 @@ export default {
     },
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     k8sDeployments: {
       query: k8sDeploymentsQuery,
       variables() {
@@ -72,7 +71,7 @@ export default {
     fluxKustomizationStatus() {
       if (!this.fluxKustomization.conditions?.length) return '';
 
-      return fluxSyncStatus({ conditions: this.fluxKustomization.conditions }).status;
+      return fluxSyncStatus(this.fluxKustomization.conditions).status;
     },
     fluxInventory() {
       return (
@@ -109,13 +108,13 @@ export default {
 </script>
 <template>
   <gl-tab :title="$options.i18n.summaryTitle">
-    <p class="gl-mt-3 gl-text-subtle">{{ $options.i18n.treeView }}</p>
+    <p class="gl-mt-3 gl-text-secondary">{{ $options.i18n.treeView }}</p>
     <gl-alert v-if="errorMessage" :dismissible="false" variant="danger" class="gl-mb-4">{{
       errorMessage
     }}</gl-alert>
 
     <div
-      class="kubernetes-tree-view gl-flex gl-items-start gl-overflow-x-auto gl-overflow-y-hidden"
+      class="gl-flex gl-items-start gl-overflow-x-auto gl-overflow-y-hidden kubernetes-tree-view"
     >
       <kubernetes-tree-item
         v-if="hasFluxKustomization"
@@ -131,7 +130,7 @@ export default {
           class="gl-relative"
         >
           <div
-            class="connector gl-absolute gl-right-1/2 gl-top-1/2 gl-z-0 gl-border-1 gl-border-strong gl-border-t-solid"
+            class="connector gl-border-1 gl-border-t-solid gl-border-gray-200 gl-absolute gl-z-0 gl-top-1/2 gl-right-1/2"
             :class="{
               'gl-border-l-solid': !isLast(index),
             }"

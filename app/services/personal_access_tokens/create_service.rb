@@ -2,13 +2,12 @@
 
 module PersonalAccessTokens
   class CreateService < BaseService
-    def initialize(current_user:, target_user:, organization_id:, params: {}, concatenate_errors: true)
+    def initialize(current_user:, target_user:, params: {}, concatenate_errors: true)
       @current_user = current_user
       @target_user = target_user
       @params = params.dup
       @ip_address = @params.delete(:ip_address)
       @concatenate_errors = concatenate_errors
-      @organization_id = organization_id
     end
 
     def execute
@@ -30,16 +29,14 @@ module PersonalAccessTokens
 
     private
 
-    attr_reader :target_user, :ip_address, :organization_id
+    attr_reader :target_user, :ip_address
 
     def personal_access_token_params
       {
         name: params[:name],
         impersonation: params[:impersonation] || false,
         scopes: params[:scopes],
-        expires_at: pat_expiration,
-        organization_id: organization_id,
-        description: params[:description]
+        expires_at: pat_expiration
       }
     end
 
@@ -52,7 +49,7 @@ module PersonalAccessTokens
     end
 
     def max_expiry_date
-      ::PersonalAccessToken.max_expiration_lifetime_in_days.days.from_now
+      PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now
     end
 
     def creation_permitted?

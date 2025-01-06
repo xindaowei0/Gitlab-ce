@@ -4,7 +4,7 @@
 
 %li.gl-justify-between{ class: "md:!gl-flex !gl-items-start !gl-px-5", data: { testid: 'tag-row' } }
   .row-main-content
-    = sprite_icon('tag', css_class: "gl-fill-icon-subtle")
+    = sprite_icon('tag', css_class: "gl-text-subtle")
     = link_to tag.name, project_tag_path(@project, tag.name), class: 'gl-font-bold'
 
     - if protected_tag?(@project, tag)
@@ -36,7 +36,7 @@
         %svg.s24
 
     - if can?(current_user, :admin_tag, @project)
-      = render 'edit_release_button', tag: tag, project: @project, release: release, option_css_classes: '!gl-mr-3'
+      = render 'edit_release_button', tag: tag, project: @project, release: release, option_css_classes: 'gl-mr-3!'
 
     .gl-mr-3
       = render 'projects/buttons/download', project: @project, ref: tag.name, pipeline: @tags_pipelines[tag.name]

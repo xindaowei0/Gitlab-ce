@@ -24,7 +24,7 @@ export default {
   tokenInputId: 'new-access-token',
   inject: ['accessTokenType'],
   data() {
-    return { errors: null, alert: null, newToken: null };
+    return { errors: null, infoAlert: null, newToken: null };
   },
   computed: {
     alertInfoMessage() {
@@ -52,79 +52,52 @@ export default {
     label() {
       return sprintf(this.$options.i18n.label, { accessTokenType: this.accessTokenType });
     },
-    isNameOrScopesSet() {
-      const urlParams = new URLSearchParams(window.location.search);
-
-      return urlParams.has('name') || urlParams.has('scopes');
-    },
   },
   mounted() {
     /** @type {HTMLFormElement} */
     this.form = document.querySelector(FORM_SELECTOR);
 
     /** @type {HTMLButtonElement} */
-    this.submitButton = this.form.querySelector(
-      'button[type=submit][data-testid=create-token-button]',
-    );
-
-    // If param is set, open form on page load.
-    if (this.isNameOrScopesSet) {
-      document.querySelectorAll('.js-token-card').forEach((el) => {
-        el.querySelector('.js-add-new-token-form').style.display = 'block';
-        el.querySelector('.js-toggle-button').style.display = 'none';
-      });
-    }
+    this.submitButton = this.form.querySelector('[type=submit]');
   },
   methods: {
     beforeDisplayResults() {
-      this.alert?.dismiss();
+      this.infoAlert?.dismiss();
       this.$refs.container.scrollIntoView(false);
 
       this.errors = null;
       this.newToken = null;
     },
-    enableSubmitButton() {
-      this.submitButton.classList.remove('disabled');
-      this.submitButton.removeAttribute('disabled');
-    },
     onError(event) {
       this.beforeDisplayResults();
 
-      const [{ errors, message }] = convertEventDetail(event);
+      const [{ errors }] = convertEventDetail(event);
       this.errors = errors;
 
-      if (message) {
-        this.alert = createAlert({ message });
-      }
-
-      this.enableSubmitButton();
+      this.submitButton.classList.remove('disabled');
+      this.submitButton.removeAttribute('disabled');
     },
     onSuccess(event) {
       this.beforeDisplayResults();
 
-      const [{ newToken, total }] = convertEventDetail(event);
+      const [{ newToken }] = convertEventDetail(event);
       this.newToken = newToken;
 
-      this.alert = createAlert({ message: this.alertInfoMessage, variant: VARIANT_INFO });
+      this.infoAlert = createAlert({ message: this.alertInfoMessage, variant: VARIANT_INFO });
 
       // Selectively reset all input fields except for the date picker.
       // The form token creation is not controlled by Vue.
       this.form.querySelectorAll('input[type=text]:not([id$=expires_at])').forEach((el) => {
         el.value = '';
       });
-
-      this.form.querySelectorAll('textarea').forEach((el) => {
-        el.value = '';
-      });
-
       this.form.querySelectorAll('input[type=checkbox]').forEach((el) => {
         el.checked = false;
       });
-      this.enableSubmitButton();
       document.querySelectorAll('.js-token-card').forEach((el) => {
         el.querySelector('.js-add-new-token-form').style.display = '';
         el.querySelector('.js-toggle-button').style.display = 'block';
-        el.querySelector('.js-token-count').innerText = total;
+        el.querySelector('.js-token-count').innerText =
+          parseInt(el.querySelector('.js-token-count').innerText, 10) + 1;
       });
     },
   },
@@ -133,7 +106,7 @@ export default {
 
 <template>
   <dom-element-listener
-    selector=".js-token-card"
+    :selector="$options.FORM_SELECTOR"
     @[$options.EVENT_ERROR]="onError"
     @[$options.EVENT_SUCCESS]="onSuccess"
   >

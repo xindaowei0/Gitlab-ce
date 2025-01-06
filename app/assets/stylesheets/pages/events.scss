@@ -6,7 +6,7 @@
   font-size: $gl-font-size;
   padding: $gl-padding 0 $gl-padding $gl-spacing-scale-8;
   border-bottom: 1px solid $gray-50;
-  @apply gl-text-subtle;
+  color: $gl-text-color-secondary;
   position: relative;
   line-height: $gl-line-height-20;
 
@@ -15,13 +15,13 @@
     left: 0;
 
     svg {
-      @apply gl-fill-icon-subtle;
+      fill: $gl-text-color-secondary;
     }
   }
 
   .system-note-image-inline {
     svg {
-      @apply gl-fill-icon-subtle;
+      fill: $gl-text-color-secondary;
     }
   }
 
@@ -30,17 +30,20 @@
     &.opened-icon,
     &.created-icon {
       svg {
-        @apply gl-fill-status-success;
+        fill: $green-300;
       }
     }
 
     &.closed-icon svg {
-      @apply gl-fill-status-danger;
+      fill: $red-300;
     }
 
-    &.accepted-icon svg,
+    &.accepted-icon svg {
+      fill: $blue-300;
+    }
+
     &.commented-on-icon svg {
-      @apply gl-fill-status-info;
+      fill: $blue-600;
     }
   }
 
@@ -49,7 +52,7 @@
 
     .author-name {
       a {
-        @apply gl-text-default;
+        color: $gl-text-color;
         font-weight: $gl-font-weight-bold;
       }
     }
@@ -61,13 +64,21 @@
 
   .event-body {
     margin-top: $gl-padding-4;
-    @apply gl-text-default;
+    color: $gl-text-color;
 
     .event-note {
       word-wrap: break-word;
 
       .md {
         font-size: $gl-font-size;
+
+        .badge.badge-pill {
+          color: $gl-text-color;
+        }
+
+        iframe.twitter-share-button {
+          vertical-align: bottom;
+        }
       }
 
       code {
@@ -76,8 +87,9 @@
 
       pre {
         border: 0;
+        background: $gray-10;
         border-radius: 0;
-        @apply gl-text-subtle gl-bg-subtle;
+        color: $gray-500;
         overflow: hidden;
       }
 
@@ -91,6 +103,13 @@
       p:last-child {
         margin-bottom: 0;
       }
+    }
+
+    .event-note-icon {
+      color: $gray-500;
+      float: left;
+      font-size: $gl-font-size;
+      margin-right: 5px;
     }
   }
 
@@ -119,7 +138,7 @@
         }
 
         a {
-          @apply gl-text-link;
+          color: $blue-600;
         }
       }
     }
@@ -136,19 +155,5 @@
 .project-activity {
   .event-scope {
     display: none;
-  }
-}
-
-.project-activity-item:not(:last-of-type) {
-  position: relative;
-
-  &::before {
-    // Avatar width is 32px, connecting line width is 2px.
-    // To center the line relatively to the avatar it should be positioned 15px from the left:
-    // (32px (avatar size) - 2px (line thickness)) / 2 = 15px
-    // stylelint-disable length-zero-no-unit
-    @include vertical-line(0px, 15px);
-    top: auto; // Override top to auto align
-    @apply gl-bg-strong;
   }
 }

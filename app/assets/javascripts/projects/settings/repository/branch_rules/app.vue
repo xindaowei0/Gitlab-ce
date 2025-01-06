@@ -2,16 +2,11 @@
 import { GlButton, GlModal, GlModalDirective, GlDisclosureDropdown } from '@gitlab/ui';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { createAlert } from '~/alert';
-import { InternalEvents } from '~/tracking';
 import branchRulesQuery from 'ee_else_ce/projects/settings/repository/branch_rules/graphql/queries/branch_rules.query.graphql';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { expandSection } from '~/settings_panels';
 import { scrollToElement } from '~/lib/utils/common_utils';
 import { visitUrl } from '~/lib/utils/url_utility';
-import {
-  BRANCH_RULE_DETAILS_LABEL,
-  PROTECTED_BRANCH,
-} from '~/projects/settings/branch_rules/tracking/constants';
 import BranchRuleModal from '../../components/branch_rule_modal.vue';
 import createBranchRuleMutation from './graphql/mutations/create_branch_rule.mutation.graphql';
 import BranchRule from './components/branch_rule.vue';
@@ -51,8 +46,6 @@ export default {
   inject: {
     projectPath: { default: '' },
     branchRulesPath: { default: '' },
-    showStatusChecks: { default: false },
-    showApprovers: { default: false },
   },
   data() {
     return {
@@ -65,15 +58,13 @@ export default {
         { text: this.$options.i18n.branchName, action: () => this.openCreateRuleModal() },
       ];
 
-      if (this.showApprovers || this.showStatusChecks) {
-        [this.$options.i18n.allBranches, this.$options.i18n.allProtectedBranches].forEach(
-          (branch) => {
-            if (!this.hasPredefinedBranchRule(branch)) {
-              items.push(this.createPredefinedBrachRulesItem(branch));
-            }
-          },
-        );
-      }
+      [this.$options.i18n.allBranches, this.$options.i18n.allProtectedBranches].forEach(
+        (branch) => {
+          if (!this.hasPredefinedBranchRule(branch)) {
+            items.push(this.createPredefinedBrachRulesItem(branch));
+          }
+        },
+      );
 
       return items;
     },
@@ -142,9 +133,6 @@ export default {
           },
         })
         .then(() => {
-          InternalEvents.trackEvent(PROTECTED_BRANCH, {
-            label: BRANCH_RULE_DETAILS_LABEL,
-          });
           visitUrl(this.getBranchRuleEditPath(name));
         })
         .catch(() => {
@@ -166,7 +154,6 @@ export default {
     icon="branch"
     :count="branchRules.length"
     class="gl-mb-5"
-    :is-loading="$apollo.queries.branchRules.loading"
   >
     <template #actions>
       <gl-disclosure-dropdown
@@ -180,45 +167,42 @@ export default {
       </gl-button>
     </template>
 
-    <template v-if="!branchRules.length" #empty>
-      {{ $options.i18n.emptyState }}
-    </template>
-
-    <template #default>
-      <ul class="content-list">
-        <branch-rule
-          v-for="(rule, index) in branchRules"
-          :key="`${rule.name}-${index}`"
-          :name="rule.name"
-          :is-default="rule.isDefault"
-          :branch-protection="rule.branchProtection"
-          :status-checks-total="
-            rule.externalStatusChecks ? rule.externalStatusChecks.nodes.length : 0
-          "
-          :approval-rules-total="rule.approvalRules ? rule.approvalRules.nodes.length : 0"
-          :matching-branches-count="rule.matchingBranchesCount"
-        />
-      </ul>
-
-      <branch-rule-modal
-        v-if="glFeatures.editBranchRules"
-        :id="$options.modalId"
-        :ref="$options.modalId"
-        :title="$options.i18n.createBranchRule"
-        :action-primary-text="$options.i18n.createProtectedBranch"
-        @primary="addBranchRule({ name: $event })"
+    <ul class="content-list">
+      <branch-rule
+        v-for="(rule, index) in branchRules"
+        :key="`${rule.name}-${index}`"
+        :name="rule.name"
+        :is-default="rule.isDefault"
+        :branch-protection="rule.branchProtection"
+        :status-checks-total="
+          rule.externalStatusChecks ? rule.externalStatusChecks.nodes.length : 0
+        "
+        :approval-rules-total="rule.approvalRules ? rule.approvalRules.nodes.length : 0"
+        :matching-branches-count="rule.matchingBranchesCount"
       />
-      <gl-modal
-        v-else
-        :ref="$options.modalId"
-        :modal-id="$options.modalId"
-        :title="$options.i18n.addBranchRule"
-        :ok-title="$options.i18n.createProtectedBranch"
-        @ok="showProtectedBranches"
-      >
-        <p>{{ $options.i18n.branchRuleModalDescription }}</p>
-        <p>{{ $options.i18n.branchRuleModalContent }}</p>
-      </gl-modal>
-    </template>
+      <span v-if="!branchRules.length" class="gl-text-subtle" data-testid="empty">
+        {{ $options.i18n.emptyState }}
+      </span>
+    </ul>
+
+    <branch-rule-modal
+      v-if="glFeatures.editBranchRules"
+      :id="$options.modalId"
+      :ref="$options.modalId"
+      :title="$options.i18n.createBranchRule"
+      :action-primary-text="$options.i18n.createProtectedBranch"
+      @primary="addBranchRule({ name: $event })"
+    />
+    <gl-modal
+      v-else
+      :ref="$options.modalId"
+      :modal-id="$options.modalId"
+      :title="$options.i18n.addBranchRule"
+      :ok-title="$options.i18n.createProtectedBranch"
+      @ok="showProtectedBranches"
+    >
+      <p>{{ $options.i18n.branchRuleModalDescription }}</p>
+      <p>{{ $options.i18n.branchRuleModalContent }}</p>
+    </gl-modal>
   </crud-component>
 </template>

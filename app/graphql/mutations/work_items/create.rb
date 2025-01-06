@@ -34,10 +34,6 @@ module Mutations
         ::Types::WorkItems::Widgets::LabelsCreateInputType,
         required: false,
         description: 'Input for labels widget.'
-      argument :linked_items_widget,
-        ::Types::WorkItems::Widgets::LinkedItemsCreateInputType,
-        required: false,
-        description: 'Input for linked items widget.'
       argument :namespace_path,
         GraphQL::Types::ID,
         required: false,
@@ -47,13 +43,9 @@ module Mutations
         required: false,
         description: 'Full path of the project the work item is associated with.',
         deprecated: {
-          reason: 'Please use namespacePath instead. That will cover for both projects and groups',
+          reason: 'Please use namespace_path instead. That will cover for both projects and groups',
           milestone: '15.10'
         }
-      argument :start_and_due_date_widget,
-        ::Types::WorkItems::Widgets::StartAndDueDateUpdateInputType,
-        required: false,
-        description: 'Input for start and due date widget.'
       argument :title,
         GraphQL::Types::String,
         required: true,
@@ -63,10 +55,9 @@ module Mutations
         required: true,
         description: 'Global ID of a work item type.'
 
-      field :work_item,
-        ::Types::WorkItemType,
-        null: true,
-        description: 'Created work item.'
+      field :work_item, Types::WorkItemType,
+            null: true,
+            description: 'Created work item.'
 
       def ready?(**args)
         if args.slice(:project_path, :namespace_path)&.length != 1
@@ -79,9 +70,8 @@ module Mutations
       def resolve(project_path: nil, namespace_path: nil, **attributes)
         container_path = project_path || namespace_path
         container = authorized_find!(container_path)
-        params = params_with_work_item_type(attributes).merge(author_id: current_user.id)
-        type = params[:work_item_type]
-        raise_resource_not_available_error! unless type
+        params = global_id_compatibility_params(attributes).merge(author_id: current_user.id)
+        type = ::WorkItems::Type.find(attributes[:work_item_type_id])
 
         check_feature_available!(container, type)
         widget_params = extract_widget_params!(type, params, container)
@@ -110,13 +100,10 @@ module Mutations
         raise_feature_not_available_error!(type)
       end
 
-      def params_with_work_item_type(attributes)
-        work_item_type_id = attributes.delete(:work_item_type_id)&.model_id
-        work_item_type = ::WorkItems::Type.find_by_correct_id_with_fallback(work_item_type_id)
+      def global_id_compatibility_params(params)
+        params[:work_item_type_id] = params[:work_item_type_id]&.model_id
 
-        attributes[:work_item_type] = work_item_type
-
-        attributes
+        params
       end
 
       # type is used in overridden EE method

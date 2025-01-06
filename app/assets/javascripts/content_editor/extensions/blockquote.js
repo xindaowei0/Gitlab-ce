@@ -1,5 +1,6 @@
 import { Blockquote } from '@tiptap/extension-blockquote';
 import { wrappingInputRule } from '@tiptap/core';
+import { getParents } from '~/lib/utils/dom_utils';
 import { getMarkdownSource } from '../services/markdown_sourcemap';
 
 export default Blockquote.extend({
@@ -19,7 +20,12 @@ export default Blockquote.extend({
       multiline: {
         default: false,
         parseHTML: (element) => {
-          return getMarkdownSource(element)?.trim().startsWith('>>>');
+          const source = getMarkdownSource(element);
+          const parentsIncludeBlockquote = getParents(element).some(
+            (p) => p.nodeName.toLowerCase() === 'blockquote',
+          );
+
+          return source && !source.startsWith('>') && !parentsIncludeBlockquote;
         },
       },
     };

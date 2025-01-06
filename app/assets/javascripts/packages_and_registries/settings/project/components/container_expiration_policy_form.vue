@@ -1,6 +1,7 @@
 <script>
-import { GlButton, GlSprintf } from '@gitlab/ui';
+import { GlAlert, GlButton, GlSprintf } from '@gitlab/ui';
 import { objectToQuery, visitUrl } from '~/lib/utils/url_utility';
+import { s__ } from '~/locale';
 import {
   UPDATE_SETTINGS_ERROR_MESSAGE,
   SHOW_SETUP_SUCCESS_ALERT,
@@ -30,6 +31,7 @@ import ExpirationToggle from './expiration_toggle.vue';
 
 export default {
   components: {
+    GlAlert,
     GlButton,
     GlSprintf,
     ExpirationDropdown,
@@ -72,6 +74,9 @@ export default {
     NAME_REGEX_DESCRIPTION,
     CADENCE_LABEL,
     EXPIRATION_POLICY_FOOTER_NOTE,
+    EXPIRATION_POLICY_REGEX_NOTE: s__(
+      'ContainerRegistry|Both keep and remove regex patterns are automatically surrounded with %{codeStart}\\A%{codeEnd} and %{codeStart}\\Z%{codeEnd} anchors, so you do not need to include them. However, make sure to take this into account when choosing and testing your regex patterns.',
+    ),
   },
   data() {
     return {
@@ -193,28 +198,35 @@ export default {
     <expiration-toggle
       :value="prefilledForm.enabled"
       :disabled="showLoadingIcon"
-      class="!gl-mb-0"
+      class="gl-mb-0!"
       data-testid="enable-toggle"
       @input="onModelChange($event, 'enabled')"
     />
 
-    <div class="gl-mt-5 gl-flex">
+    <div class="gl-flex gl-mt-5">
       <expiration-dropdown
         :value="prefilledForm.cadence"
         :disabled="isFieldDisabled"
         :form-options="$options.formOptions.cadence"
         :label="$options.i18n.CADENCE_LABEL"
         name="cadence"
-        class="!gl-mb-0 gl-mr-7"
+        class="gl-mr-7 gl-mb-0!"
         data-testid="cadence-dropdown"
         @input="onModelChange($event, 'cadence')"
       />
       <expiration-run-text
         :value="prefilledForm.nextRunAt"
         :enabled="prefilledForm.enabled"
-        class="!gl-mb-0"
+        class="gl-mb-0!"
       />
     </div>
+    <gl-alert class="gl-mt-5" :dismissible="false">
+      <gl-sprintf :message="$options.i18n.EXPIRATION_POLICY_REGEX_NOTE">
+        <template #code="{ content }">
+          <code>{{ content }}</code>
+        </template>
+      </gl-sprintf>
+    </gl-alert>
     <crud-component :title="$options.i18n.KEEP_HEADER_TEXT" class="gl-mt-5">
       <p>
         <gl-sprintf :message="$options.i18n.KEEP_INFO_TEXT">
@@ -295,7 +307,7 @@ export default {
       >
         {{ __('Cancel') }}
       </gl-button>
-      <span class="gl-italic gl-text-subtle">{{
+      <span class="gl-italic gl-text-gray-500">{{
         $options.i18n.EXPIRATION_POLICY_FOOTER_NOTE
       }}</span>
     </div>

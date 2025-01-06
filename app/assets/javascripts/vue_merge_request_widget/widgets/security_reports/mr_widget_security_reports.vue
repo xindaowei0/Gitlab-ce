@@ -31,7 +31,6 @@ export default {
   },
   reportTypes: ['sast', 'secret_detection'],
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     reportArtifacts: {
       query: securityReportMergeRequestDownloadPathsQuery,
       variables() {
@@ -97,7 +96,7 @@ export default {
       text: s__(
         'ciReport|New vulnerabilities are vulnerabilities that the security scan detects in the merge request that are different to existing vulnerabilities in the default branch.',
       ),
-      learnMorePath: helpPagePath('user/application_security/detect/security_scan_results', {
+      learnMorePath: helpPagePath('user/application_security/index', {
         anchor: 'merge-request',
       }),
     },

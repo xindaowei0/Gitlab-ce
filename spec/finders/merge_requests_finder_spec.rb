@@ -399,44 +399,6 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
         end
       end
 
-      context 'filter by blob path' do
-        let(:params) { { project_id: project_id, blob_path: blob_path } }
-
-        let_it_be(:merge_request) { create(:merge_request, :opened, source_project: project1, target_project: project1, source_branch: 'feature', target_branch: 'master') }
-        let_it_be(:merge_request_diff) { create(:merge_request_diff, merge_request: merge_request) }
-        let_it_be(:merge_request_diff_file) { create(:merge_request_diff_file, merge_request_diff: merge_request_diff) }
-
-        let(:project_id) { project1 }
-        let(:target_branch) { merge_request.target_branch }
-        let(:blob_path) { merge_request_diff_file.old_path }
-
-        it 'returns merge requests with blobs by requested path' do
-          merge_requests = described_class.new(user, params).execute
-
-          expect(merge_requests).to contain_exactly(merge_request)
-        end
-
-        context 'when blob path is not found' do
-          let(:blob_path) { 'unknown' }
-
-          it 'does not return merge requests' do
-            merge_requests = described_class.new(user, params).execute
-
-            expect(merge_requests).to be_empty
-          end
-        end
-
-        context 'when project_id is not set' do
-          let(:project_id) { nil }
-
-          it 'does not return merge requests' do
-            merge_requests = described_class.new(user, params).execute
-
-            expect(merge_requests).to be_empty
-          end
-        end
-      end
-
       describe '.scalar_params' do
         it 'contains scalar params related to merge requests' do
           scalar_params = described_class.scalar_params
@@ -602,73 +564,6 @@ RSpec.describe MergeRequestsFinder, feature_category: :code_review_workflow do
         before do
           merge_request1.merge_request_reviewers.update_all(state: :requested_changes)
           merge_request2.merge_request_reviewers.update_all(state: :requested_changes)
-        end
-
-        it { is_expected.to contain_exactly(*expected_mr) }
-      end
-
-      context 'assignee or reviewer filtering' do
-        let(:dashboard_flag_enabled) { true }
-        let(:params) { { assigned_user_id: user.id } }
-        let(:expected_mrs) { [merge_request1, merge_request2, merge_request3] }
-
-        subject { described_class.new(user, params).execute }
-
-        before do
-          stub_feature_flags(merge_request_dashboard: dashboard_flag_enabled)
-        end
-
-        context 'when merge_request_dashboard feature flag is disabled' do
-          let(:dashboard_flag_enabled) { false }
-          let(:expected_mrs) { [merge_request1, merge_request2, merge_request3, merge_request4, merge_request5] }
-
-          it { is_expected.to contain_exactly(*expected_mrs) }
-        end
-
-        it { is_expected.to contain_exactly(*expected_mrs) }
-      end
-
-      context 'assignee or reviewer filtering with assigned_review_states' do
-        let(:params) { { assigned_user_id: user.id, assigned_review_states: [:reviewed] } }
-        let(:expected_mr) { [merge_request1, merge_request3] }
-
-        subject { described_class.new(user, params).execute }
-
-        before do
-          stub_feature_flags(merge_request_dashboard: true)
-
-          merge_request1.merge_request_reviewers.update_all(state: :reviewed)
-        end
-
-        it { is_expected.to contain_exactly(*expected_mr) }
-      end
-
-      context 'assignee or reviewer filtering with reviewer_review_states' do
-        let(:params) { { assigned_user_id: user2.id, reviewer_review_states: [:reviewed] } }
-        let(:expected_mr) { [merge_request1, merge_request3] }
-
-        subject { described_class.new(user2, params).execute }
-
-        before do
-          stub_feature_flags(merge_request_dashboard: true)
-
-          merge_request1.merge_request_reviewers.update_all(state: :reviewed)
-        end
-
-        it { is_expected.to contain_exactly(*expected_mr) }
-      end
-
-      context 'assignee or reviewer filtering with assigned_review_states and reviewer_review_states' do
-        let(:params) { { assigned_user_id: user.id, assigned_review_states: [:requested_changes], reviewer_review_states: [:reviewed] } }
-        let(:expected_mr) { [merge_request1, merge_request3] }
-
-        subject { described_class.new(user, params).execute }
-
-        before do
-          stub_feature_flags(merge_request_dashboard: true)
-
-          merge_request1.merge_request_reviewers.update_all(state: :requested_changes)
-          merge_request3.merge_request_reviewers.update_all(state: :reviewed)
         end
 
         it { is_expected.to contain_exactly(*expected_mr) }

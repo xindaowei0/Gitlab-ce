@@ -10,12 +10,6 @@ module Gitlab
     ImpersonationDisabled = Class.new(AuthenticationError)
     UnauthorizedError = Class.new(AuthenticationError)
 
-    class DpopValidationError < AuthenticationError
-      def initialize(msg)
-        super("DPoP validation error: #{msg}")
-      end
-    end
-
     class InsufficientScopeError < AuthenticationError
       attr_reader :scopes
 
@@ -29,6 +23,7 @@ module Gitlab
       include ActionController::HttpAuthentication::Basic
       include ActionController::HttpAuthentication::Token
 
+      API_TOKEN_ENV = 'gitlab.api.token'
       PRIVATE_TOKEN_HEADER = 'HTTP_PRIVATE_TOKEN'
       PRIVATE_TOKEN_PARAM = :private_token
       JOB_TOKEN_HEADER = 'HTTP_JOB_TOKEN'
@@ -76,7 +71,8 @@ module Gitlab
       end
 
       def find_user_from_bearer_token
-        find_user_from_job_bearer_token || find_user_from_access_token
+        find_user_from_job_bearer_token ||
+          find_user_from_access_token
       end
 
       def find_user_from_job_token
@@ -198,18 +194,18 @@ module Gitlab
 
         case AccessTokenValidationService.new(access_token, request: request).validate(scopes: scopes)
         when AccessTokenValidationService::INSUFFICIENT_SCOPE
-          save_auth_failure_in_application_context(access_token, :insufficient_scope, scopes) if save_auth_context
+          save_auth_failure_in_application_context(access_token, :insufficient_scope) if save_auth_context
           raise InsufficientScopeError, scopes
         when AccessTokenValidationService::EXPIRED
-          save_auth_failure_in_application_context(access_token, :token_expired, scopes) if save_auth_context
+          save_auth_failure_in_application_context(access_token, :token_expired) if save_auth_context
           raise ExpiredError
         when AccessTokenValidationService::REVOKED
-          save_auth_failure_in_application_context(access_token, :token_revoked, scopes) if save_auth_context
+          save_auth_failure_in_application_context(access_token, :token_revoked) if save_auth_context
           revoke_token_family(access_token)
 
           raise RevokedError
         when AccessTokenValidationService::IMPERSONATION_DISABLED
-          save_auth_failure_in_application_context(access_token, :impersonation_disabled, scopes) if save_auth_context
+          save_auth_failure_in_application_context(access_token, :impersonation_disabled) if save_auth_context
           raise ImpersonationDisabled
         end
 
@@ -225,19 +221,13 @@ module Gitlab
       private
 
       def save_current_token_in_env
-        ::Current.token_info = {
-          token_id: access_token.id,
-          token_type: access_token.class.to_s,
-          token_scopes: access_token.scopes.map(&:to_sym)
-        }
+        request.env[API_TOKEN_ENV] = { token_id: access_token.id, token_type: access_token.class.to_s }
       end
 
-      def save_auth_failure_in_application_context(access_token, cause, requested_scopes)
+      def save_auth_failure_in_application_context(access_token, cause)
         Gitlab::ApplicationContext.push(
           auth_fail_reason: cause.to_s,
-          auth_fail_token_id: "#{access_token.class}/#{access_token.id}",
-          auth_fail_requested_scopes: requested_scopes.join(' ')
-        )
+          auth_fail_token_id: "#{access_token.class}/#{access_token.id}")
       end
 
       def find_user_from_job_bearer_token
@@ -270,15 +260,6 @@ module Gitlab
 
           if try(:namespace_inheritable, :authentication)
             access_token_from_namespace_inheritable
-          elsif Feature.enabled?(:auth_finder_no_token_length_detection, :current_request)
-            # The token can be a PAT or an OAuth (doorkeeper) token
-            begin
-              find_oauth_access_token
-            rescue UnauthorizedError
-              # It is also possible that a PAT is encapsulated in a `Bearer` OAuth token
-              # (e.g. NPM client registry auth). In that case, we rescue UnauthorizedError
-              # and try to find a personal access token.
-            end || find_personal_access_token
           else
             # The token can be a PAT or an OAuth (doorkeeper) token
             # It is also possible that a PAT is encapsulated in a `Bearer` OAuth token
@@ -305,19 +286,13 @@ module Gitlab
         return unless token
 
         # PATs with OAuth headers are not handled by OauthAccessToken
-        return if Feature.disabled?(:auth_finder_no_token_length_detection, :current_request) &&
-          matches_personal_access_token_length?(token)
+        return if matches_personal_access_token_length?(token)
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
         oauth_token = OauthAccessToken.by_token(token)
         raise UnauthorizedError unless oauth_token
 
         oauth_token.revoke_previous_refresh_token!
-
-        ::Gitlab::Auth::Identity.link_from_oauth_token(oauth_token).tap do |identity|
-          raise UnauthorizedError if identity && !identity.valid?
-        end
-
         oauth_token
       end
 
@@ -496,47 +471,6 @@ module Gitlab
       def access_token_rotation_request?
         current_request.path.match(%r{access_tokens/\d+/rotate$}) ||
           current_request.path.match(%r{/personal_access_tokens/self/rotate$})
-      end
-
-      # To prevent Rack Attack from incorrectly rate limiting
-      # authenticated Git activity, we need to authenticate the user
-      # from other means (e.g. HTTP Basic Authentication) only if the
-      # request originated from a Git or Git LFS
-      # request. Repositories::GitHttpClientController or
-      # Repositories::LfsApiController normally does the authentication,
-      # but Rack Attack runs before those controllers.
-      def find_user_for_git_or_lfs_request
-        return unless git_or_lfs_request?
-
-        find_user_from_lfs_token || find_user_from_basic_auth_password
-      end
-
-      def find_user_from_personal_access_token_for_api_or_git
-        return unless api_request? || git_or_lfs_request?
-
-        find_user_from_personal_access_token
-      end
-
-      def find_user_from_dependency_proxy_token
-        return unless dependency_proxy_request?
-
-        token, _ = ActionController::HttpAuthentication::Token.token_and_options(current_request)
-
-        return unless token
-
-        user_or_deploy_token = ::DependencyProxy::AuthTokenService.user_or_deploy_token_from_jwt(token)
-
-        # Do not return deploy tokens
-        # See https://gitlab.com/gitlab-org/gitlab/-/issues/342481
-        return unless user_or_deploy_token.is_a?(::User)
-
-        user_or_deploy_token
-      rescue ActiveRecord::RecordNotFound
-        nil # invalid id used return no user
-      end
-
-      def dependency_proxy_request?
-        Gitlab::PathRegex.dependency_proxy_route_regex.match?(current_request.path)
       end
     end
   end

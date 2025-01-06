@@ -25,7 +25,7 @@ To deploy an OCI artifact using Flux:
 1. [Configure Flux to sync your artifact](#configure-flux-to-sync-your-artifact)
 1. [Verify your configuration](#verify-your-configuration)
 
-Before you begin:
+Prerequisites:
 
 - You have a Flux repository connected to a Kubernetes cluster.
   If you're starting from scratch, see [Set up Flux for GitOps](flux_tutorial.md).
@@ -83,7 +83,7 @@ and push the artifact to the [GitLab container registry](../../../packages/conta
        - |
          flux push artifact oci://$CI_REGISTRY_IMAGE:latest \
            --path="./manifests" \
-           --source="${CI_PROJECT_URL}.git" \
+           --source="$CI_REPOSITORY_URL" \
            --revision="$CI_COMMIT_SHORT_SHA" \
            --creds="$CI_REGISTRY_USER:$CI_REGISTRY_PASSWORD" \
            --annotations="org.opencontainers.image.url=$CI_PROJECT_URL" \

@@ -147,13 +147,13 @@ RSpec.describe 'Overview tab on a user profile', :js, feature_category: :user_pr
       it 'shows an empty followers list with an info message' do
         page.within('#js-legacy-tabs-container') do
           expect(page).to have_content('You do not have any followers')
-          expect(page).not_to have_selector('.gl-card')
+          expect(page).not_to have_selector('.gl-card.gl-mb-5')
           expect(page).not_to have_selector('.gl-pagination')
         end
       end
     end
 
-    describe 'followers list without pagination' do
+    describe 'user has less then 20 followers' do
       let(:follower) { create(:user) }
 
       before do
@@ -165,18 +165,16 @@ RSpec.describe 'Overview tab on a user profile', :js, feature_category: :user_pr
       it 'shows followers' do
         page.within('#js-legacy-tabs-container') do
           expect(page).to have_content(follower.name)
-          expect(page).to have_selector('.gl-card')
+          expect(page).to have_selector('.gl-card.gl-mb-5')
           expect(page).not_to have_selector('.gl-pagination')
         end
       end
     end
 
-    describe 'followers list with pagination' do
-      let(:other_users) { create_list(:user, 2) }
+    describe 'user has more then 20 followers' do
+      let(:other_users) { create_list(:user, 21) }
 
       before do
-        stub_const("UsersController::FOLLOWERS_FOLLOWING_USERS_PER_PAGE", 1)
-
         other_users.each do |follower|
           follower.follow(user)
         end
@@ -187,8 +185,12 @@ RSpec.describe 'Overview tab on a user profile', :js, feature_category: :user_pr
 
       it 'shows paginated followers' do
         page.within('#js-legacy-tabs-container') do
-          expect(page).to have_content(other_users.first.name)
-          expect(page).to have_selector('.gl-card')
+          other_users.each_with_index do |follower, i|
+            break if i == 20
+
+            expect(page).to have_content(follower.name)
+          end
+          expect(page).to have_selector('.gl-card.gl-mb-5')
           expect(page).to have_selector('.gl-pagination')
           expect(page).to have_selector('.gl-pagination .js-pagination-page', count: 2)
         end
@@ -206,13 +208,13 @@ RSpec.describe 'Overview tab on a user profile', :js, feature_category: :user_pr
       it 'shows an empty following list with an info message' do
         page.within('#js-legacy-tabs-container') do
           expect(page).to have_content('You are not following other users')
-          expect(page).not_to have_selector('.gl-card')
+          expect(page).not_to have_selector('.gl-card.gl-mb-5')
           expect(page).not_to have_selector('.gl-pagination')
         end
       end
     end
 
-    describe 'following list without pagination' do
+    describe 'user is following less then 20 people' do
       let(:followee) { create(:user) }
 
       before do
@@ -224,18 +226,16 @@ RSpec.describe 'Overview tab on a user profile', :js, feature_category: :user_pr
       it 'shows following user' do
         page.within('#js-legacy-tabs-container') do
           expect(page).to have_content(followee.name)
-          expect(page).to have_selector('.gl-card')
+          expect(page).to have_selector('.gl-card.gl-mb-5')
           expect(page).not_to have_selector('.gl-pagination')
         end
       end
     end
 
-    describe 'following list with pagination' do
-      let(:other_users) { create_list(:user, 2) }
+    describe 'user is following more then 20 people' do
+      let(:other_users) { create_list(:user, 21) }
 
       before do
-        stub_const("UsersController::FOLLOWERS_FOLLOWING_USERS_PER_PAGE", 1)
-
         other_users.each do |followee|
           user.follow(followee)
         end
@@ -246,8 +246,12 @@ RSpec.describe 'Overview tab on a user profile', :js, feature_category: :user_pr
 
       it 'shows paginated following' do
         page.within('#js-legacy-tabs-container') do
-          expect(page).to have_content(other_users.first.name)
-          expect(page).to have_selector('.gl-card')
+          other_users.each_with_index do |followee, i|
+            break if i == 20
+
+            expect(page).to have_content(followee.name)
+          end
+          expect(page).to have_selector('.gl-card.gl-mb-5')
           expect(page).to have_selector('.gl-pagination')
           expect(page).to have_selector('.gl-pagination .js-pagination-page', count: 2)
         end

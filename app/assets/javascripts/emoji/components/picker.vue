@@ -2,10 +2,10 @@
 <script>
 import {
   GlButton,
+  GlIcon,
   GlDisclosureDropdown,
   GlSearchBoxByType,
   GlTooltipDirective,
-  GlAnimatedSmileIcon,
 } from '@gitlab/ui';
 import { findLastIndex } from 'lodash';
 import VirtualList from 'vue-virtual-scroll-list';
@@ -19,9 +19,9 @@ import { addToFrequentlyUsed, getEmojiCategories, hasFrequentlyUsedEmojis } from
 export default {
   components: {
     GlButton,
+    GlIcon,
     GlDisclosureDropdown,
     GlSearchBoxByType,
-    GlAnimatedSmileIcon,
     VirtualList,
     Category,
     EmojiList,
@@ -54,8 +54,6 @@ export default {
   data() {
     return {
       isVisible: false,
-      isHovered: false,
-      isFocused: false,
       currentCategory: 0,
       searchValue: '',
     };
@@ -83,9 +81,6 @@ export default {
         },
       };
     },
-    smileIcon() {
-      return this.isHovered || this.isFocused || this.isVisible;
-    },
   },
   methods: {
     categoryAppeared(category) {
@@ -106,10 +101,8 @@ export default {
       }
     },
     onSearchInput() {
-      if (this.$refs.virtualScoller) {
-        this.$refs.virtualScoller.setScrollTop(0);
-        this.$refs.virtualScoller.forceRender();
-      }
+      this.$refs.virtualScoller.setScrollTop(0);
+      this.$refs.virtualScoller.forceRender();
     },
     async onScroll(event, { offset }) {
       const categories = await getEmojiCategories();
@@ -118,6 +111,8 @@ export default {
     },
     onShow() {
       this.isVisible = true;
+      this.$refs.searchValue.focusInput();
+
       this.$emit('shown');
     },
     onHide() {
@@ -125,18 +120,6 @@ export default {
       this.currentCategory = 0;
       this.searchValue = '';
       this.$emit('hidden');
-    },
-    onButtonHovered() {
-      this.isHovered = true;
-    },
-    onButtonHoverLeave() {
-      this.isHovered = false;
-    },
-    onButtonFocused() {
-      this.isFocused = true;
-    },
-    onButtonFocusLeave() {
-      this.isFocused = false;
     },
   },
   i18n: {
@@ -160,24 +143,34 @@ export default {
           v-gl-tooltip
           :title="$options.i18n.addReaction"
           :class="[toggleClass, { 'is-active': isVisible }]"
-          class="add-reaction-button btn-icon gl-relative gl-h-full"
+          class="gl-relative gl-h-full add-reaction-button btn-icon"
           data-testid="add-reaction-button"
-          @mouseover="onButtonHovered"
-          @mouseleave="onButtonHoverLeave"
-          @focusin="onButtonFocused"
-          @focusout="onButtonFocusLeave"
         >
           <slot name="button-content">
-            <gl-animated-smile-icon :is-on="smileIcon" />
+            <span class="reaction-control-icon reaction-control-icon-neutral">
+              <gl-icon class="award-control-icon-neutral gl-button-icon" name="slight-smile" />
+            </span>
+            <span class="reaction-control-icon reaction-control-icon-positive">
+              <gl-icon
+                class="award-control-icon-positive gl-button-icon !gl-left-3"
+                name="smiley"
+              />
+            </span>
+            <span class="reaction-control-icon reaction-control-icon-super-positive">
+              <gl-icon
+                class="award-control-icon-super-positive gl-button-icon !gl-left-3"
+                name="smile"
+              />
+            </span>
           </slot>
         </gl-button>
       </template>
 
-      <template v-if="isVisible" #header>
+      <template #header>
         <gl-search-box-by-type
           ref="searchValue"
           v-model="searchValue"
-          class="add-reaction-search gl-border-b-1 gl-border-b-dropdown gl-border-b-solid"
+          class="add-reaction-search gl-border-b-1 gl-border-b-solid gl-border-b-gray-200"
           borderless
           autofocus
           debounce="500"
@@ -187,16 +180,15 @@ export default {
       </template>
 
       <div
-        v-if="isVisible"
         v-show="!searchValue"
-        class="gl-flex gl-border-b-1 gl-border-default gl-border-b-solid"
+        class="award-list gl-display-flex gl-border-b-solid gl-border-gray-100 gl-border-b-1"
       >
         <gl-button
           v-for="(category, index) in categoryNames"
           :key="category.name"
           category="tertiary"
           :class="{ 'emoji-picker-category-active': index === currentCategory }"
-          class="emoji-picker-category-tab gl-grow !gl-rounded-none !gl-border-b-2 !gl-px-3 !gl-border-b-solid focus:!gl-shadow-none focus:!gl-outline focus:!gl-outline-2 focus:-gl-outline-offset-2 focus:!gl-outline-focus"
+          class="gl-px-3! gl-rounded-0! gl-border-b-2! gl-border-b-solid! gl-flex-grow-1 emoji-picker-category-tab"
           :icon="category.icon"
           :aria-label="category.name"
           @click="scrollToCategory(category.name)"
@@ -226,14 +218,14 @@ export default {
 
       <template v-if="newCustomEmojiPath" #footer>
         <div
-          class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-dropdown !gl-p-2 !gl-pt-0 gl-border-t-solid"
+          class="gl-border-t-solid gl-border-t-1 gl-border-t-gray-200 gl-display-flex gl-flex-direction-column gl-p-2! gl-pt-0!"
         >
           <gl-button
             :href="newCustomEmojiPath"
             category="tertiary"
             block
             data-testid="create-new-emoji"
-            class="!gl-mt-2 !gl-justify-start"
+            class="gl-justify-content-start! gl-mt-2!"
           >
             {{ $options.i18n.createEmoji }}
           </gl-button>

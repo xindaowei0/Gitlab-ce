@@ -1,5 +1,7 @@
 <script>
 import { GlCollapsibleListbox, GlFormCheckbox, GlTooltip } from '@gitlab/ui';
+// eslint-disable-next-line no-restricted-imports
+import { mapActions, mapState } from 'vuex';
 import { __ } from '~/locale';
 import { PARALLEL_DIFF_VIEW_TYPE, INLINE_DIFF_VIEW_TYPE } from '../constants';
 import { SETTINGS_DROPDOWN } from '../i18n';
@@ -12,21 +14,17 @@ export default {
     GlFormCheckbox,
     GlTooltip,
   },
-  props: {
-    showWhitespace: {
-      type: Boolean,
-      required: true,
-    },
-    diffViewType: {
-      type: String,
-      required: true,
-    },
-    viewDiffsFileByFile: {
-      type: Boolean,
-      required: true,
-    },
+  computed: {
+    ...mapState('diffs', ['showWhitespace', 'viewDiffsFileByFile', 'diffViewType']),
   },
   methods: {
+    ...mapActions('diffs', ['setDiffViewType', 'setShowWhitespace', 'setFileByFile']),
+    toggleFileByFile() {
+      this.setFileByFile({ fileByFile: !this.viewDiffsFileByFile });
+    },
+    toggleWhitespace(updatedSetting) {
+      this.setShowWhitespace({ showWhitespace: updatedSetting });
+    },
     tooltipTarget() {
       return document.querySelector(`.${this.$options.toggleId}`);
     },
@@ -55,15 +53,15 @@ export default {
       :aria-label="$options.i18n.preferences"
       :header-text="__('Compare changes')"
       :items="$options.diffViewTypeOptions"
-      @select="$emit('updateDiffViewType', $event)"
+      @select="setDiffViewType"
     >
       <template #footer>
-        <div class="gl-border-t gl-px-4 gl-pb-2 gl-pt-4">
+        <div class="gl-pt-4 gl-pb-2 gl-px-4 gl-border-t">
           <gl-form-checkbox
             data-testid="show-whitespace"
             class="gl-mb-2"
             :checked="showWhitespace"
-            @input="$emit('toggleWhitespace', $event)"
+            @input="toggleWhitespace"
           >
             {{ $options.i18n.whitespace }}
           </gl-form-checkbox>
@@ -71,7 +69,7 @@ export default {
             data-testid="file-by-file"
             class="gl-mb-0"
             :checked="viewDiffsFileByFile"
-            @input="$emit('toggleFileByFile', $event)"
+            @input="toggleFileByFile"
           >
             {{ $options.i18n.fileByFile }}
           </gl-form-checkbox>

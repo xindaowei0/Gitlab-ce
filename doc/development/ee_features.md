@@ -169,12 +169,6 @@ version of the product:
    1. Scroll to **Permissions and group features**. For **Plan**, select `Ultimate`.
    1. Select **Save changes**.
 
-Here's a [📺 video](https://youtu.be/DHkaqXw_Tmc) demonstrating how to do the steps above.
-
-<figure class="video-container">
-  <iframe src="https://www.youtube-nocookie.com/embed/DHkaqXw_Tmc" frameborder="0" allowfullscreen> </iframe>
-</figure>
-
 ## Implement a new EE feature
 
 If you're developing a GitLab Premium or GitLab Ultimate licensed feature, use these steps to
@@ -194,10 +188,10 @@ Use the following questions to guide you:
    - Based on the plan you choose to use the feature in, add the feature identifier to `PREMIUM_FEATURES`
      or `ULTIMATE_FEATURES`.
 1. Will this feature be available globally (system-wide for the GitLab instance)?
-   - Features such as [Geo](../administration/geo/index.md) and
-     [Database Load Balancing](../administration/postgresql/database_load_balancing.md) are used by the entire instance
-     and cannot be restricted to individual user namespaces. These features are defined in the instance license.
-     Add these features to `GLOBAL_FEATURES`.
+    - Features such as [Geo](../administration/geo/index.md) and
+      [Database Load Balancing](../administration/postgresql/database_load_balancing.md) are used by the entire instance
+      and cannot be restricted to individual user namespaces. These features are defined in the instance license.
+      Add these features to `GLOBAL_FEATURES`.
 
 ### Guard your EE feature
 
@@ -326,10 +320,9 @@ is applied not only to models. Here's a list of other examples:
 - `ee/app/workers/foo_worker.rb`
 - `ee/app/views/foo.html.haml`
 - `ee/app/views/foo/_bar.html.haml`
-- `ee/config/initializers/foo_bar.rb`
 
-This works because for every path in the CE `eager-load/auto-load`
-path, we add the same `ee/`-prepended path in [`config/application.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/925d3d4ebc7a2c72964ce97623ae41b8af12538d/config/application.rb#L42-52).
+This works because for every path that is present in CE's eager-load/auto-load
+paths, we add the same `ee/`-prepended path in [`config/application.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/925d3d4ebc7a2c72964ce97623ae41b8af12538d/config/application.rb#L42-52).
 This also applies to views.
 
 #### Testing EE-only backend features
@@ -595,24 +588,6 @@ def internal?
 end
 ```
 
-### Code in `config/initializers`
-
-Rails initialization code is located in
-
-- `config/initializers` for CE-only features
-- `ee/config/initializers` for EE features
-
-Use `Gitlab.ee { ... }`/`Gitlab.ee?` in `config/initializers` only when
-splitting is not possible. For example:
-
-```ruby
-SomeGem.configure do |config|
-  config.base = 'https://example.com'
-
-  config.encryption = true if Gitlab.ee?
-end
-```
-
 ### Code in `config/routes`
 
 When we add `draw :admin` in `config/routes.rb`, the application tries to
@@ -621,7 +596,7 @@ file located in `ee/config/routes/admin.rb`.
 
 In EE, it should at least load one file, at most two files. If it cannot find
 any files, an error is raised. In CE, since we don't know if an
-EE route exists, it doesn't raise any errors even if it cannot find anything.
+an EE route exists, it doesn't raise any errors even if it cannot find anything.
 
 This means if we want to extend a particular CE route file, just add the same
 file located in `ee/config/routes`. If we want to add an EE only route, we
@@ -881,7 +856,8 @@ module EE
 end
 ```
 
-We need to use the full qualifier for some constants due to namespace differences.
+Note that due to namespace differences, we need to use the full qualifier for some
+constants.
 
 #### EE parameters
 
@@ -1029,7 +1005,7 @@ end
 API::MergeRequests.prepend_mod_with('API::MergeRequests')
 ```
 
-`update_merge_request_ee` doesn't do anything in CE, but
+Note that `update_merge_request_ee` doesn't do anything in CE, but
 then we could override it in EE:
 
 ```ruby
@@ -1212,7 +1188,7 @@ Instead place EE specs in the `ee/spec` folder.
 
 Use `FactoryBot.modify` to extend factories already defined in CE.
 
-You cannot define new factories (even nested ones) inside the `FactoryBot.modify` block. You can do so in a
+Note that you cannot define new factories (even nested ones) inside the `FactoryBot.modify` block. You can do so in a
 separate `FactoryBot.define` block as shown in the example below:
 
 ```ruby
@@ -1548,33 +1524,6 @@ describe('ComponentUnderTest', () => {
   });
 });
 
-```
-
-### Running EE vs CE tests
-
-Whenever you create tests for both CE and EE environments, you need to take some steps to ensure that both tests pass locally and on the pipeline when run.
-
-- By default, tests run in the EE environment, executing both EE and CE tests.
-- If you want to test only the CE file in the FOSS environment, you need to run the following command:
-
-```shell
-FOSS_ONLY=1 yarn jest path/to/spec/file.spec.js
-```
-
-As for CE tests we only add CE features, it may fail in the EE environment if EE-specific mock data is missing. To ensure CE tests work in both environments:
-
-- Use the `ee_else_ce_jest` alias when importing mock data. For example:
-
-```javascript
-import { sidebarDataCountResponse } from 'ee_else_ce_jest/super_sidebar/mock_data';
-```
-
-- Make sure that you have a CE and an EE `mock_data` file with an object (in the example above, `sidebarDataCountResponse`) with the corresponding data. One with only CE features data for the CE file and another with both CE and EE features data.
-
-- In the CE file `expect` blocks, if you need to compare an object, use `toMatchObject` instead of `toEqual`, so it doesn't expect that EE data to exist in the CE data. For example:
-
-```javascript
-expect(findPinnedSection().props('asyncCount')).toMatchObject(asyncCountData);
 ```
 
 #### SCSS code in `assets/stylesheets`

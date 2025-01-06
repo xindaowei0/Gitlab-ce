@@ -402,7 +402,7 @@ In this example:
 
 1. The parent pipeline triggers the child pipeline and `job3` at the same time
 1. `job2` from the child pipeline fails and the child pipeline is canceled, stopping `job1` as well
-1. The child pipeline has been canceled so the parent pipeline is auto-canceled
+1. The child pipeline has been cancelled so the parent pipeline is auto-canceled
 
 ### Mirror the status of a downstream pipeline in the trigger job
 
@@ -637,12 +637,12 @@ staging:
 
 The `ENVIRONMENT` variable is available in every job defined in the downstream pipeline.
 
-The `VERSION` default variable is also available in the downstream pipeline, because
-all jobs in a pipeline, including trigger jobs, inherit [default `variables`](../yaml/index.md#default-variables).
+The `VERSION` global variable is also available in the downstream pipeline, because
+all jobs in a pipeline, including trigger jobs, inherit [global `variables`](../yaml/index.md#variables).
 
-#### Prevent default variables from being passed
+#### Prevent global variables from being passed
 
-You can stop default CI/CD variables from reaching the downstream pipeline with
+You can stop global CI/CD variables from reaching the downstream pipeline with
 [`inherit:variables:false`](../yaml/index.md#inheritvariables).
 
 For example:
@@ -653,7 +653,7 @@ For example:
 
 ```yaml
 variables:
-  DEFAULT_VAR: value
+  GLOBAL_VAR: value
 
 trigger-job:
   inherit:
@@ -669,7 +669,7 @@ trigger-job:
 
 ```yaml
 variables:
-  DEFAULT_VAR: value
+  GLOBAL_VAR: value
 
 trigger-job:
   inherit:
@@ -681,7 +681,7 @@ trigger-job:
 
 ::EndTabs
 
-The `DEFAULT_VAR` variable is not available in the triggered pipeline, but `JOB_VAR`
+The `GLOBAL_VAR` variable is not available in the triggered pipeline, but `JOB_VAR`
 is available.
 
 ### Pass a predefined variable
@@ -721,7 +721,7 @@ Do not use this method to pass [masked variables](../variables/index.md#mask-a-c
 to a multi-project pipeline. The CI/CD masking configuration is not passed to the
 downstream pipeline and the variable could be unmasked in job logs in the downstream project.
 
-You cannot use this method to forward [job-only variables](../variables/predefined_variables.md#variable-availability)
+You cannot use this method to forward [job-level persisted variables](../variables/where_variables_can_be_used.md#persisted-variables)
 to a downstream pipeline, as they are not available in trigger jobs.
 
 Upstream pipelines take precedence over downstream ones. If there are two

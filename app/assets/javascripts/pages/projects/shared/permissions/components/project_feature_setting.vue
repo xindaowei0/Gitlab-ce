@@ -37,23 +37,11 @@ export default {
       required: false,
       default: false,
     },
-    disabledSelectInput: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     showToggle: {
       type: Boolean,
       required: false,
       default: true,
     },
-  },
-  data() {
-    return {
-      valueWhenFeatureLastEnabled: this.isFeatureEnabled(this.value)
-        ? this.value
-        : this.lastOptionValue(),
-    };
   },
   computed: {
     internalValue: {
@@ -64,55 +52,40 @@ export default {
         this.$emit('change', value);
       },
     },
+
     featureEnabled() {
-      return this.isFeatureEnabled(this.value);
+      return this.value !== 0;
     },
+
     displayOptions() {
       if (this.featureEnabled) {
         return this.options;
       }
       return [featureAccessLevelNone];
     },
-    disableSelectInput() {
-      return (
-        this.disabledSelectInput ||
-        this.disabledInput ||
-        !this.featureEnabled ||
-        this.displayOptions.length < 2
-      );
-    },
-    valueWhenFeatureEnabled() {
-      return this.isValueInOptions(this.valueWhenFeatureLastEnabled)
-        ? this.valueWhenFeatureLastEnabled
-        : this.lastOptionValue();
-    },
-  },
-  watch: {
-    value(newValue) {
-      if (this.isFeatureEnabled(newValue)) {
-        this.valueWhenFeatureLastEnabled = newValue;
-      }
+
+    displaySelectInput() {
+      return this.disabledInput || !this.featureEnabled || this.displayOptions.length < 2;
     },
   },
   methods: {
-    lastOptionValue() {
-      return this.options[this.options.length - 1].value;
-    },
-    isFeatureEnabled(value) {
-      return value !== 0;
-    },
-    isValueInOptions(value) {
-      return this.options.some(({ value: optionValue }) => optionValue === value);
-    },
     toggleFeature(featureEnabled) {
-      this.$emit('change', featureEnabled ? this.valueWhenFeatureEnabled : 0);
+      if (featureEnabled === false || this.options.length < 1) {
+        this.$emit('change', 0);
+      } else {
+        const [firstOptionValue] = this.options[this.options.length - 1];
+        this.$emit('change', firstOptionValue);
+      }
     },
   },
 };
 </script>
 
 <template>
-  <div :data-for="name" class="project-feature-controls gl-mx-0 gl-mt-2 gl-flex">
+  <div
+    :data-for="name"
+    class="project-feature-controls gl-display-flex gl-align-items-center gl-my-3 gl-mx-0"
+  >
     <input v-if="name" :name="name" :value="value" type="hidden" />
     <gl-toggle
       v-if="showToggle"
@@ -123,17 +96,21 @@ export default {
       label-position="hidden"
       @change="toggleFeature"
     />
-    <div class="select-wrapper gl-grow">
+    <div class="select-wrapper gl-flex-grow-1">
       <select
         v-model="internalValue"
-        :disabled="disableSelectInput"
+        :disabled="displaySelectInput"
         class="form-control project-repo-select select-control"
       >
-        <option v-for="option in displayOptions" :key="option.label" :value="option.value">
-          {{ option.label }}
+        <option
+          v-for="[optionValue, optionName] in displayOptions"
+          :key="optionValue"
+          :value="optionValue"
+        >
+          {{ optionName }}
         </option>
       </select>
-      <gl-icon name="chevron-down" class="gl-absolute gl-right-3 gl-top-3" variant="default" />
+      <gl-icon name="chevron-down" class="gl-absolute gl-top-3 gl-right-3 gl-text-gray-500" />
     </div>
   </div>
 </template>

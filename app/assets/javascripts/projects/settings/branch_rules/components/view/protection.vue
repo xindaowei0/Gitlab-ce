@@ -9,7 +9,6 @@ export const i18n = {
   rolesTitle: s__('BranchRules|Roles'),
   usersAndGroupsTitle: s__('BranchRules|Users & groups'),
   groupsTitle: s__('BranchRules|Groups'),
-  deployKeysTitle: s__('BranchRules|Deploy keys'),
 };
 
 export default {
@@ -22,25 +21,17 @@ export default {
       type: String,
       required: true,
     },
-    icon: {
-      type: String,
-      required: false,
-      default: 'shield',
-    },
     count: {
-      type: Number,
-      required: false,
-      default: null,
+      type: String,
+      required: true,
     },
     headerLinkTitle: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     headerLinkHref: {
       type: String,
-      required: false,
-      default: null,
+      required: true,
     },
     roles: {
       type: Array,
@@ -53,11 +44,6 @@ export default {
       default: () => [],
     },
     groups: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    deployKeys: {
       type: Array,
       required: false,
       default: () => [],
@@ -92,9 +78,6 @@ export default {
     hasGroups() {
       return Boolean(this.groups.length);
     },
-    hasDeployKeys() {
-      return Boolean(this.deployKeys.length);
-    },
     hasStatusChecks() {
       return Boolean(this.statusChecks.length);
     },
@@ -102,26 +85,19 @@ export default {
       return this.hasRoles || this.hasUsers;
     },
     showEmptyState() {
-      return (
-        !this.hasRoles &&
-        !this.hasUsers &&
-        !this.hasGroups &&
-        !this.hasStatusChecks &&
-        !this.hasDeployKeys
-      );
+      return !this.hasRoles && !this.hasUsers && !this.hasGroups && !this.hasStatusChecks;
     },
-    showDescriptionSlot() {
-      return this.helpText || this.$scopedSlots.description;
+    showHelpText() {
+      return Boolean(this.helpText.length);
     },
   },
 };
 </script>
 
 <template>
-  <crud-component :title="header" :icon="icon" :count="count" data-testid="status-checks">
-    <template v-if="showDescriptionSlot" #description>
-      <slot v-if="$scopedSlots.description" name="description"></slot>
-      <template v-else>{{ helpText }}</template>
+  <crud-component :title="header" icon="check-circle" :count="count" data-testid="status-checks">
+    <template v-if="showHelpText" #description>
+      {{ helpText }}
     </template>
     <template #actions>
       <gl-button
@@ -133,11 +109,7 @@ export default {
       </gl-button>
       <gl-link v-else :href="headerLinkHref">{{ headerLinkTitle }}</gl-link>
     </template>
-    <span
-      v-if="showEmptyState && !$scopedSlots.content"
-      class="gl-text-subtle"
-      data-testid="protection-empty-state"
-    >
+    <span v-if="showEmptyState" class="gl-text-subtle" data-testid="protection-empty-state">
       {{ emptyStateCopy }}
     </span>
 
@@ -153,14 +125,6 @@ export default {
       :title="$options.i18n.usersAndGroupsTitle"
     />
 
-    <!-- Deploy keys -->
-    <protection-row
-      v-if="hasDeployKeys"
-      :show-divider="showDivider"
-      :deploy-keys="deployKeys"
-      :title="$options.i18n.deployKeysTitle"
-    />
-
     <!-- Status checks -->
     <protection-row
       v-for="(statusCheck, index) in statusChecks"
@@ -170,7 +134,5 @@ export default {
       :status-check-url="statusCheck.externalUrl"
       :hmac="statusCheck.hmac"
     />
-
-    <slot name="content"></slot>
   </crud-component>
 </template>

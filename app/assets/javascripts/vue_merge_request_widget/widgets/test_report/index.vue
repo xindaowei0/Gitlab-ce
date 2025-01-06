@@ -7,7 +7,6 @@ import TestCaseDetails from '~/ci/pipeline_details/test_reports/test_case_detail
 import MrWidget from '~/vue_merge_request_widget/components/widget/widget.vue';
 import MrWidgetRow from '~/vue_merge_request_widget/components/widget/widget_content_row.vue';
 import { DynamicScroller, DynamicScrollerItem } from 'vendor/vue-virtual-scroller';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { EXTENSION_ICONS } from '../../constants';
 import {
   summaryTextBuilder,
@@ -30,7 +29,6 @@ export default {
     DynamicScrollerItem,
     TestCaseDetails,
   },
-  mixins: [glFeatureFlagMixin()],
   i18n,
   props: {
     mr: {
@@ -46,15 +44,6 @@ export default {
     };
   },
   computed: {
-    // show in-progress test report immediately when `mr_show_reports_immediately`
-    // feature flag is enabled and the current pipeline is active.
-    shouldShowLoading() {
-      if (this.mr.isPipelineActive && this.glFeatures.mrShowReportsImmediately) {
-        return 'collapsed';
-      }
-
-      return undefined;
-    },
     failedTestNames() {
       const { data: { suites = [] } = {} } = this.collapsedData;
 
@@ -113,14 +102,11 @@ export default {
       }
 
       actionButtons.push({
-        text: this.shouldShowLoading
-          ? this.$options.i18n.partialReport
-          : this.$options.i18n.fullReport,
+        text: this.$options.i18n.fullReport,
         href: `${this.mr.pipeline.path}/test_report`,
         target: '_blank',
         trackFullReportClicked: true,
         testId: 'full-report-link',
-        tooltipText: this.shouldShowLoading ? this.$options.i18n.partialReportTooltipText : '',
       });
 
       return actionButtons;
@@ -253,7 +239,6 @@ export default {
     <mr-widget
       :error-text="$options.i18n.error"
       :status-icon-name="statusIcon"
-      :loading-state="shouldShowLoading"
       :loading-text="$options.i18n.loading"
       :action-buttons="tertiaryButtons"
       :help-popover="$options.helpPopover"
@@ -272,12 +257,12 @@ export default {
           data-testid="extension-list-item"
         >
           <template #header>
-            <div class="gl-flex-col">
+            <div class="gl-flex-direction-column">
               <div>{{ suite.text }}</div>
               <div
                 v-for="(subtext, i) in suite.subtext"
                 :key="`${suite.id}-subtext-${i}`"
-                class="gl-text-sm gl-text-subtle"
+                class="gl-font-sm gl-text-gray-700"
               >
                 {{ subtext }}
               </div>
@@ -297,7 +282,7 @@ export default {
                     <strong
                       v-for="(headerText, i) in item.header"
                       :key="`${item.id}-headerText-${i}`"
-                      class="gl-mt-2 gl-block"
+                      class="gl-block gl-mt-2"
                     >
                       {{ headerText }}
                     </strong>

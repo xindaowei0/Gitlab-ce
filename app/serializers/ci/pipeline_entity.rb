@@ -93,14 +93,8 @@ class Ci::PipelineEntity < Grape::Entity
   end
 
   expose :failed_builds_count do |pipeline|
-    if options[:disable_failed_builds]
-      pipeline.limited_failed_builds.size
-    else
-      pipeline.failed_builds.size
-    end
+    pipeline.failed_builds.size
   end
-
-  expose :pipeline_schedule, using: Ci::PipelineScheduleEntity
 
   private
 

@@ -6,11 +6,7 @@ info: "To determine the technical writer assigned to the Stage/Group associated 
 
 # Troubleshooting file export project migrations
 
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
-If you have problems with [migrating projects by using file exports](import_export.md), see the possible solutions below.
+If you have problems with [migrating projects using file exports](import_export.md), see the possible solutions below.
 
 ## Troubleshooting commands
 
@@ -89,8 +85,8 @@ reduce the repository size for another import attempt:
    ```
 
 1. To reduce the repository size, work on this `smaller-tmp-main` branch:
-   [identify and remove large files](../repository/repository_size.md#methods-to-reduce-repository-size)
-   or [interactively rebase and fixup](../../../topics/git/git_rebase.md#interactive-rebase)
+   [identify and remove large files](../repository/reducing_the_repo_size_using_git.md)
+   or [interactively rebase and fixup](../../../topics/git/git_rebase.md#rebase-interactively-by-using-git)
    to reduce the number of commits.
 
    ```shell
@@ -114,7 +110,7 @@ reduce the repository size for another import attempt:
    use `git remote set-url origin <new-url> && git push --force --all`
    to complete the import.
 1. Update the imported repository's
-   [branch protection rules](../repository/branches/protected.md) and
+   [branch protection rules](../protected_branches.md) and
    its [default branch](../repository/branches/default.md), and
    delete the temporary, `smaller-tmp-main` branch, and
    the local, temporary data.
@@ -174,39 +170,6 @@ Rather than attempting to push all changes at once, this workaround:
    git push -u origin --tags
    ```
 
-## Sidekiq process fails to export a project
-
-Occasionally the Sidekiq process can fail to export a project, for example if
-it is terminated during execution.
-
-GitLab.com users should [contact Support](https://about.gitlab.com/support/#contact-support) to resolve this issue.
-
-Self-managed users can use the Rails console to bypass the Sidekiq process and
-manually trigger the project export:
-
-```ruby
-project = Project.find(1)
-current_user = User.find_by(username: 'my-user-name')
-RequestStore.begin!
-ActiveRecord::Base.logger = Logger.new(STDOUT)
-params = {}
-
-::Projects::ImportExport::ExportService.new(project, current_user, params).execute(nil)
-```
-
-This makes the export available through the UI, but does not trigger an email to the user.
-To manually trigger the project export and send an email:
-
-```ruby
-project = Project.find(1)
-current_user = User.find_by(username: 'my-user-name')
-RequestStore.begin!
-ActiveRecord::Base.logger = Logger.new(STDOUT)
-params = {}
-
-ProjectExportWorker.new.perform(current_user.id, project.id)
-```
-
 ## Manually execute export steps
 
 You usually export a project through [the web interface](import_export.md#export-a-project-and-its-data) or through [the API](../../../api/project_import_export.md). Exporting using these
@@ -235,13 +198,6 @@ e.send(:design_repo_saver).send(:save)
 
 # The following line should show you the export_path similar to /var/opt/gitlab/gitlab-rails/shared/tmp/gitlab_exports/@hashed/49/94/4994....
 s = Gitlab::ImportExport::Saver.new(exportable: p, shared: p.import_export_shared, user: u)
-
-# Prior to GitLab 17.0, the `user` parameter was not supported. If you encounter an
-# error with the above or are unsure whether or not to supply the `user`
-# argument, use the following check:
-Gitlab::ImportExport::Saver.instance_method(:initialize).parameters.include?([:keyreq, :user])
-# If the preceding check returns false, omit the user argument:
-s = Gitlab::ImportExport::Saver.new(exportable: p, shared: p.import_export_shared)
 
 # To try and upload use:
 s.send(:compress_and_save)
@@ -272,14 +228,6 @@ out, but makes migrations slower.
 
 To have the batch sized reduced, you must have a feature flag enabled. For more information, see
 [issue 456948](https://gitlab.com/gitlab-org/gitlab/-/issues/456948).
-
-## Error: `command exited with error code 15 and Unable to save [FILTERED] into [FILTERED]`
-
-You might receive the error `command exited with error code 15 and Unable to save [FILTERED] into [FILTERED]` in logs
-when migrating projects by using file exports. If you receive this error:
-
-- When exporting a file export, you can safely ignore the error. GitLab retries the exited command.
-- When importing a file import, you must retry the import. GitLab doesn't automatically retry the import.
 
 ## Troubleshooting performance issues
 

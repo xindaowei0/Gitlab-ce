@@ -22,7 +22,7 @@ inherit_mode:
 
 AllCops:
   # The oldest supported Ruby version.
-  TargetRubyVersion: 3.2
+  TargetRubyVersion: 3.1
   SuggestExtensions: false
   NewCops: disable
 
@@ -55,11 +55,7 @@ Gitlab/BoundedContexts:
   Enabled: false
 
 # This cop doesn't make sense in the context of gems
-Gitlab/DocumentationLinks/HardcodedUrl:
-  Enabled: false
-
-# This cop doesn't make sense in the context of gems
-Gitlab/EeOnlyClass:
+Gitlab/DocUrl:
   Enabled: false
 
 # This cop doesn't make sense in the context of gems

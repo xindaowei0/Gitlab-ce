@@ -377,67 +377,22 @@ RSpec.describe WebHook, feature_category: :webhooks do
 
     it 'passes force: false to the web hook service by default' do
       expect(WebHookService)
-        .to receive(:new).with(hook, data, hook_name, idempotency_key: anything,
-          force: false).and_return(double(execute: :done))
+        .to receive(:new).with(hook, data, hook_name, force: false).and_return(double(execute: :done))
 
       expect(hook.execute(data, hook_name)).to eq :done
     end
 
     it 'passes force: true to the web hook service if required' do
       expect(WebHookService)
-        .to receive(:new).with(hook, data, hook_name, idempotency_key: anything,
-          force: true).and_return(double(execute: :forced))
+        .to receive(:new).with(hook, data, hook_name, force: true).and_return(double(execute: :forced))
 
       expect(hook.execute(data, hook_name, force: true)).to eq :forced
     end
-
-    it 'forwards the idempotency key to the WebHook service when present' do
-      idempotency_key = SecureRandom.uuid
-
-      expect(WebHookService)
-        .to receive(:new)
-        .with(anything, anything, anything, idempotency_key: idempotency_key, force: anything)
-        .and_return(double(execute: :done))
-
-      expect(hook.execute(data, hook_name, idempotency_key: idempotency_key)).to eq :done
-    end
-
-    it 'forwards a nil idempotency key to the WebHook service when not supplied' do
-      expect(WebHookService)
-        .to receive(:new).with(anything, anything, anything, idempotency_key: nil,
-          force: anything).and_return(double(execute: :done))
-
-      expect(hook.execute(data, hook_name)).to eq :done
-    end
-  end
-
-  describe 'async_execute' do
-    let(:data) { { key: 'value' } }
-    let(:hook_name) { 'project hook' }
 
     it '#async_execute' do
       expect_next(WebHookService).to receive(:async_execute)
 
       hook.async_execute(data, hook_name)
-    end
-
-    it 'forwards the idempotency key to the WebHook service when present' do
-      idempotency_key = SecureRandom.uuid
-
-      expect(WebHookService)
-        .to receive(:new)
-        .with(anything, anything, anything, idempotency_key: idempotency_key)
-        .and_return(double(async_execute: :done))
-
-      expect(hook.async_execute(data, hook_name, idempotency_key: idempotency_key)).to eq :done
-    end
-
-    it 'forwards a nil idempotency key to the WebHook service when not supplied' do
-      expect(WebHookService)
-        .to receive(:new).with(anything, anything, anything,
-          idempotency_key: nil).and_return(double(async_execute: :done))
-
-      expect(hook.async_execute(data, hook_name)).to eq :done
     end
 
     it 'does not async execute non-executable hooks' do
@@ -600,140 +555,86 @@ RSpec.describe WebHook, feature_category: :webhooks do
 
   describe '#backoff!' do
     context 'when we have not backed off before' do
-      it 'increments the recent_failures count but does not disable the hook yet' do
-        expect { hook.backoff! }.to change(hook, :recent_failures).to(1)
-        expect(hook.class.executable).to include(hook)
+      it 'increments the recent_failures count' do
+        expect { hook.backoff! }.to change(hook, :recent_failures).by(1)
       end
     end
 
-    context 'when hook is at the failure threshold' do
+    context 'when the recent failure value is the max value of a smallint' do
       before do
-        WebHooks::AutoDisabling::FAILURE_THRESHOLD.times { hook.backoff! }
+        hook.update!(recent_failures: 32767, disabled_until: 1.hour.ago)
       end
 
-      it 'is not yet disabled' do
-        expect(hook.class.executable).to include(hook)
-        expect(hook).to have_attributes(
-          recent_failures: WebHooks::AutoDisabling::FAILURE_THRESHOLD,
-          backoff_count: 0,
-          disabled_until: nil
-        )
+      it 'reduces to MAX_FAILURES' do
+        expect { hook.backoff! }.to change(hook, :recent_failures).to(WebHooks::AutoDisabling::MAX_FAILURES)
+      end
+    end
+
+    context 'when the recent failure value is MAX_FAILURES' do
+      before do
+        hook.update!(recent_failures: WebHooks::AutoDisabling::MAX_FAILURES, disabled_until: 1.hour.ago)
       end
 
-      context 'when hook is next told to backoff' do
+      it 'does not change recent_failures' do
+        expect { hook.backoff! }.not_to change(hook, :recent_failures)
+      end
+    end
+
+    context 'when we have exhausted the grace period' do
+      before do
+        hook.update!(recent_failures: WebHooks::AutoDisabling::FAILURE_THRESHOLD)
+      end
+
+      it 'sets disabled_until to the next backoff' do
+        expect { hook.backoff! }.to change(hook, :disabled_until).to(hook.next_backoff.from_now)
+      end
+
+      it 'increments the backoff count' do
+        expect { hook.backoff! }.to change(hook, :backoff_count).by(1)
+      end
+
+      context 'when we have backed off MAX_FAILURES times' do
         before do
-          hook.backoff!
+          stub_const("WebHooks::AutoDisabling::MAX_FAILURES", 5)
+          (WebHooks::AutoDisabling::FAILURE_THRESHOLD + 5).times { hook.backoff! }
         end
 
-        it 'causes the hook to become disabled for initial backoff period' do
-          expect(hook.class.executable).not_to include(hook)
-          expect(hook).to have_attributes(
-            recent_failures: (WebHooks::AutoDisabling::FAILURE_THRESHOLD + 1),
-            backoff_count: 1,
-            disabled_until: 1.minute.from_now
-          )
+        it 'does not let the backoff count exceed the maximum failure count' do
+          expect { hook.backoff! }.not_to change(hook, :backoff_count)
         end
 
-        context 'when the backoff time has elapsed', :skip_freeze_time do
-          it 'is no longer disabled' do
-            travel_to(hook.disabled_until + 1.minute) do
-              expect(hook.class.executable).to include(hook)
-            end
-          end
-
-          context 'when the hook is next told to backoff' do
-            it 'disables the hook again, increasing the backoff time exponentially' do
-              travel_to(hook.disabled_until + 1.minute) do
-                hook.backoff!
-
-                expect(hook.class.executable).not_to include(hook)
-                expect(hook).to have_attributes(
-                  recent_failures: (WebHooks::AutoDisabling::FAILURE_THRESHOLD + 2),
-                  backoff_count: 2,
-                  disabled_until: 2.minutes.from_now
-                )
-              end
-            end
+        it 'does not change disabled_until', :skip_freeze_time do
+          travel_to(hook.disabled_until - 1.minute) do
+            expect { hook.backoff! }.not_to change(hook, :disabled_until)
           end
         end
-      end
-    end
 
-    it 'does not do anything if the hook is currently temporarily disabled' do
-      allow(hook).to receive(:temporarily_disabled?).and_return(true)
-
-      sql_count = ActiveRecord::QueryRecorder.new { hook.backoff! }.count
-
-      expect(sql_count).to eq(0)
-    end
-
-    it 'does not do anything if the hook is currently permanently disabled' do
-      allow(hook).to receive(:permanently_disabled?).and_return(true)
-
-      sql_count = ActiveRecord::QueryRecorder.new { hook.backoff! }.count
-
-      expect(sql_count).to eq(0)
-    end
-
-    context 'when the counter are above MAX_FAILURES' do
-      let(:max_failures) { WebHooks::AutoDisabling::MAX_FAILURES }
-
-      before do
-        hook.update!(
-          recent_failures: (max_failures + 1),
-          backoff_count: (max_failures + 1),
-          disabled_until: 1.hour.ago
-        )
-      end
-
-      it 'reduces the counter to MAX_FAILURES' do
-        hook.backoff!
-
-        expect(hook).to have_attributes(
-          recent_failures: max_failures,
-          backoff_count: max_failures
-        )
+        it 'changes disabled_until when it has elapsed', :skip_freeze_time do
+          travel_to(hook.disabled_until + 1.minute) do
+            expect { hook.backoff! }.to change { hook.disabled_until }
+            expect(hook.backoff_count).to eq(WebHooks::AutoDisabling::MAX_FAILURES)
+          end
+        end
       end
     end
   end
 
   describe '#failed!' do
-    it 'increments the recent_failures count but does not disable the hook yet' do
-      expect { hook.failed! }.to change(hook, :recent_failures).to(1)
-      expect(hook.class.executable).to include(hook)
+    it 'increments the failure count' do
+      expect { hook.failed! }.to change(hook, :recent_failures).by(1)
     end
 
-    context 'when hook is at the failure threshold' do
+    context 'when the recent failure value is the max value of a smallint' do
       before do
-        WebHooks::AutoDisabling::FAILURE_THRESHOLD.times { hook.failed! }
+        hook.update!(recent_failures: 32767)
       end
 
-      it 'is not yet disabled' do
-        expect(hook.class.executable).to include(hook)
-        expect(hook).to have_attributes(
-          recent_failures: WebHooks::AutoDisabling::FAILURE_THRESHOLD,
-          backoff_count: 0,
-          disabled_until: nil
-        )
-      end
-
-      context 'when hook is next failed' do
-        before do
-          hook.failed!
-        end
-
-        it 'causes the hook to become disabled' do
-          expect(hook.class.executable).not_to include(hook)
-          expect(hook).to have_attributes(
-            recent_failures: (WebHooks::AutoDisabling::FAILURE_THRESHOLD + 1),
-            backoff_count: 0,
-            disabled_until: nil
-          )
-        end
+      it 'does not change recent_failures' do
+        expect { hook.failed! }.not_to change(hook, :recent_failures)
       end
     end
 
-    it 'does not do anything if recent_failures is at MAX_FAILURES' do
+    it 'does not update the hook if the the failure count exceeds the maximum value' do
       hook.recent_failures = WebHooks::AutoDisabling::MAX_FAILURES
 
       sql_count = ActiveRecord::QueryRecorder.new { hook.failed! }.count

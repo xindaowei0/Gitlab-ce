@@ -17,7 +17,7 @@ module Groups
       @group.name ||= @group.path.dup
 
       create_chat_team
-      create_group
+      Namespace.with_disabled_organization_validation { create_group }
 
       return error_response unless @group.persisted?
 
@@ -89,6 +89,8 @@ module Groups
       end
 
       params.delete(:allow_mfa_for_subgroups)
+      params.delete(:remove_dormant_members)
+      params.delete(:remove_dormant_members_period)
       params.delete(:math_rendering_limits_enabled)
       params.delete(:lock_math_rendering_limits_enabled)
     end

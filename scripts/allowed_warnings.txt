@@ -30,6 +30,3 @@ warning: IO::Buffer is experimental and both the Ruby and C interface may change
 # with `console.error()` which need to be ignored here.
 Rebuilding...
 Done in [0-9]+ms.
-
-# The next major version of the view_component gem will require Rails >= 7.1
-Support for Rails versions < 7.1 is deprecated and will be removed from ViewComponent 4.0.0

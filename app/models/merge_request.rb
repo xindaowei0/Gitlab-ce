@@ -19,12 +19,15 @@ class MergeRequest < ApplicationRecord
   include FromUnion
   include DeprecatedAssignee
   include ShaAttribute
+  include IgnorableColumns
   include MilestoneEventable
   include StateEventable
   include Approvable
   include IdInOrdered
   include Todoable
   include Spammable
+
+  ignore_columns :head_pipeline_id_convert_to_bigint, remove_with: '17.4', remove_after: '2024-08-14'
 
   extend ::Gitlab::Utils::Override
 
@@ -65,8 +68,6 @@ class MergeRequest < ApplicationRecord
   has_one :cleanup_schedule, inverse_of: :merge_request
   has_one :predictions, inverse_of: :merge_request
   delegate :suggested_reviewers, to: :predictions
-
-  has_one :merge_schedule, class_name: 'MergeRequests::MergeSchedule', inverse_of: :merge_request
 
   belongs_to :latest_merge_request_diff, class_name: 'MergeRequestDiff'
   manual_inverse_association :latest_merge_request_diff, :merge_request
@@ -380,7 +381,6 @@ class MergeRequest < ApplicationRecord
     preload_routables.preload(
       :assignees, :author, :unresolved_notes, :labels, :milestone,
       :timelogs, :latest_merge_request_diff, :reviewers,
-      :merge_schedule,
       target_project: :project_feature,
       metrics: [:latest_closed_by, :merged_by]
     )
@@ -468,16 +468,6 @@ class MergeRequest < ApplicationRecord
     )
   end
 
-  scope :assignee_or_reviewer, ->(user, assigned_review_states, reviewer_state) do
-    assigned_to_scope = assigned_to(user)
-    assigned_to_scope = assigned_to_scope.review_states(assigned_review_states) if assigned_review_states
-
-    from_union(
-      assigned_to_scope,
-      review_requested_to(user, reviewer_state)
-    )
-  end
-
   scope :without_hidden, -> {
     if Feature.enabled?(:hide_merge_requests_from_banned_users)
       where_not_exists(Users::BannedUser.where('merge_requests.author_id = banned_users.user_id'))
@@ -490,11 +480,6 @@ class MergeRequest < ApplicationRecord
     joins(:resource_state_events)
     .merge(ResourceStateEvent.merged_with_no_event_source)
   }
-
-  scope :by_blob_path, ->(path) do
-    joins(latest_merge_request_diff: :merge_request_diff_files)
-      .where(merge_request_diff_files: { old_path: path })
-  end
 
   def self.total_time_to_merge
     join_metrics
@@ -712,7 +697,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def self.use_locked_set?
-    Feature.enabled?(:unstick_locked_merge_requests_redis)
+    Feature.enabled?(:unstick_locked_merge_requests_redis) # rubocop: disable Gitlab/FeatureFlagWithoutActor -- no actor needed
   end
 
   def committers(with_merge_commits: false, lazy: false, include_author_when_signed: false)
@@ -857,16 +842,10 @@ class MergeRequest < ApplicationRecord
     compare.present? ? compare.raw_diffs(*args) : merge_request_diff.raw_diffs(*args)
   end
 
-  def diffs_for_streaming(diff_options = {}, &)
+  def diffs_for_streaming(diff_options = {})
     diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
 
-    offset = diff_options[:offset_index].to_i || 0
-
-    if block_given?
-      source_project.repository.diffs_by_changed_paths(diff.diff_refs, offset, &)
-    else
-      diff.diffs(diff_options)
-    end
+    diff.diffs(diff_options)
   end
 
   def diffs(diff_options = {})
@@ -1302,8 +1281,7 @@ class MergeRequest < ApplicationRecord
       skip_locked_paths_check: merge_when_checks_pass_strat,
       skip_jira_check: merge_when_checks_pass_strat,
       skip_locked_lfs_files_check: merge_when_checks_pass_strat,
-      skip_security_policy_check: merge_when_checks_pass_strat,
-      skip_merge_time_check: merge_when_checks_pass_strat
+      skip_security_policy_check: merge_when_checks_pass_strat
     }
   end
 
@@ -1331,7 +1309,6 @@ class MergeRequest < ApplicationRecord
     #
     [
       ::MergeRequests::Mergeability::CheckOpenStatusService,
-      ::MergeRequests::Mergeability::CheckMergeTimeService,
       ::MergeRequests::Mergeability::CheckDraftStatusService,
       ::MergeRequests::Mergeability::CheckCommitsStatusService,
       ::MergeRequests::Mergeability::CheckDiscussionsStatusService,
@@ -1419,7 +1396,11 @@ class MergeRequest < ApplicationRecord
   end
 
   def default_auto_merge_strategy
-    AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS
+    if Feature.enabled?(:merge_when_checks_pass, project)
+      AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS
+    else
+      AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS
+    end
   end
 
   def auto_merge_strategy=(strategy)
@@ -1485,6 +1466,9 @@ class MergeRequest < ApplicationRecord
   def cache_merge_request_closes_issues!(current_user = self.author)
     return if closed? || merged?
 
+    issue_ids_existing = merge_requests_closing_issues
+      .from_mr_description
+      .pluck(:issue_id)
     issues_to_close_ids = closes_issues(current_user).reject { |issue| issue.is_a?(ExternalIssue) }.map(&:id)
 
     transaction do
@@ -1500,23 +1484,29 @@ class MergeRequest < ApplicationRecord
       end
 
       issue_ids_to_create = issues_to_close_ids - issue_ids_to_update
-      next unless issue_ids_to_create.any?
 
-      now = Time.zone.now
-      new_associations = issue_ids_to_create.map do |issue_id|
-        MergeRequestsClosingIssues.new(
-          issue_id: issue_id,
-          merge_request_id: id,
-          from_mr_description: true,
-          created_at: now,
-          updated_at: now
-        )
+      if issue_ids_to_create.any?
+        now = Time.zone.now
+        new_associations = issue_ids_to_create.map do |issue_id|
+          MergeRequestsClosingIssues.new(
+            issue_id: issue_id,
+            merge_request_id: id,
+            from_mr_description: true,
+            created_at: now,
+            updated_at: now
+          )
+        end
+
+        # We can't skip validations here in bulk insert as we don't have a unique constraint on the DB.
+        # We can skip validations once we have validated the unique constraint
+        # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/456965
+        MergeRequestsClosingIssues.bulk_insert!(new_associations, batch_size: 100)
       end
+    end
 
-      # We can't skip validations here in bulk insert as we don't have a unique constraint on the DB.
-      # We can skip validations once we have validated the unique constraint
-      # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/456965
-      MergeRequestsClosingIssues.bulk_insert!(new_associations, batch_size: 100)
+    ids_for_trigger = (issue_ids_existing + issues_to_close_ids).uniq
+    WorkItem.id_in(ids_for_trigger).find_each(batch_size: 100) do |work_item|
+      GraphqlTriggers.work_item_updated(work_item)
     end
   end
 
@@ -1701,6 +1691,16 @@ class MergeRequest < ApplicationRecord
 
   def has_ci_enabled?
     has_ci? || project.has_ci?
+  end
+
+  def mergeable_ci_state?
+    # When using MWCP auto merge strategy, the ci must be mergeable, regardless of the project setting
+    return true unless only_allow_merge_if_pipeline_succeeds? || (auto_merge_strategy == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS && has_ci_enabled?)
+    return false unless diff_head_pipeline
+
+    return true if project.allow_merge_on_skipped_pipeline?(inherit_group_setting: true) && diff_head_pipeline.skipped?
+
+    diff_head_pipeline.success?
   end
 
   def environments_in_head_pipeline(deployment_status: nil)
@@ -2409,12 +2409,6 @@ class MergeRequest < ApplicationRecord
     return unless self.class.use_locked_set?
 
     Gitlab::MergeRequests::LockedSet.remove(self.id)
-  end
-
-  def first_diffs_slice(limit)
-    diff = diffable_merge_ref? ? merge_head_diff : merge_request_diff
-
-    diff.paginated_diffs(1, limit).diff_files
   end
 
   private

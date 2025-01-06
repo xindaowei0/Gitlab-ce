@@ -2,11 +2,11 @@
 
 require 'spec_helper'
 
-RSpec.describe "Topic Feed", :with_current_organization, feature_category: :groups_and_projects do
-  let_it_be(:topic) { create(:topic, name: 'test-topic', title: 'Test topic', organization: current_organization) }
-  let_it_be(:empty_topic) { create(:topic, name: 'empty-topic', organization: current_organization) }
-  let_it_be(:project1) { create(:project, :public, topic_list: topic.name, organization: current_organization) }
-  let_it_be(:project2) { create(:project, :public, topic_list: topic.name, organization: current_organization) }
+RSpec.describe "Topic Feed", feature_category: :groups_and_projects do
+  let_it_be(:topic) { create(:topic, name: 'test-topic', title: 'Test topic') }
+  let_it_be(:empty_topic) { create(:topic, name: 'test-empty-topic', title: 'Test empty topic') }
+  let_it_be(:project1) { create(:project, :public, topic_list: topic.name) }
+  let_it_be(:project2) { create(:project, :public, topic_list: topic.name) }
 
   context 'when topic does not exist' do
     let(:path) { topic_explore_projects_path(topic_name: 'non-existing', format: 'atom') }

@@ -7,8 +7,7 @@ module PartitionedTable
     attr_reader :partitioning_strategy
 
     PARTITIONING_STRATEGIES = {
-      daily: Gitlab::Database::Partitioning::Time::DailyStrategy,
-      monthly: Gitlab::Database::Partitioning::Time::MonthlyStrategy,
+      monthly: Gitlab::Database::Partitioning::MonthlyStrategy,
       sliding_list: Gitlab::Database::Partitioning::SlidingListStrategy,
       ci_sliding_list: Gitlab::Database::Partitioning::CiSlidingListStrategy,
       int_range: Gitlab::Database::Partitioning::IntRangeStrategy
@@ -32,7 +31,7 @@ module PartitionedTable
     def _returning_columns_for_insert
       auto_populated_columns = []
       auto_populated_columns = super if Gitlab.next_rails?
-      (auto_populated_columns + Array(primary_key)).uniq
+      auto_populated_columns.empty? ? Array(primary_key) : auto_populated_columns
     end
   end
 end

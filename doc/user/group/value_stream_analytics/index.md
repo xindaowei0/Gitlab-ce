@@ -136,7 +136,7 @@ To view when the data was most recently updated, in the right corner next to **E
 Value stream analytics measures each stage from its start event to its end event.
 Only items that have reached their end event are included in the stage time calculation.
 
-By default, blocked issues are not included in the lifecycle overview.
+By default, blocked issues are not included in the life cycle overview.
 However, you can use custom labels (for example `workflow::blocked`) to track them.
 
 You can customize stages in value stream analytics based on pre-defined events.
@@ -287,7 +287,7 @@ You can change the name of a project environment in your GitLab CI/CD configurat
 Prerequisites:
 
 - You must have at least the Reporter role.
-- You must create a [custom value stream](#create-a-value-stream). Value stream analytics only shows custom value streams created for your group or project.
+- You must create a [custom value stream](#create-a-value-stream-with-gitlab-default-stages). Value stream analytics only shows custom value streams created for your group or project.
 
 To view value stream analytics for your group or project:
 
@@ -449,8 +449,10 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - **New value stream** [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/381002) from a dialog to a page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `vsa_standalone_settings_page`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171856) in GitLab 17.7. Feature flag `vsa_standalone_settings_page` removed.
+> - **New value stream** feature [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/381002) from a dialog to a page in GitLab 16.11 [with a flag](../../../administration/feature_flags.md) named `vsa_standalone_settings_page`. Disabled by default.
+
+FLAG:
+On self-managed GitLab, by default the **New value stream** feature is not available. To make it available, an administrator can enable the [feature flag](../../../administration/feature_flags.md) named `vsa_standalone_settings_page`. On GitLab.com and GitLab Dedicated, this feature is not available. This feature is not ready for production use.
 
 ### Create a value stream with GitLab default stages
 
@@ -465,7 +467,7 @@ create custom stages in addition to those provided in the default template.
 1. Customize the default stages:
    - To re-order stages, select the up or down arrows.
    - To hide a stage, select **Hide** (**{eye-slash}**).
-1. To add a custom stage, select **Add a stage**.
+1. To add a custom stage, select **Add another stage**.
    - Enter a name for the stage.
    - Select a **Start event** and a **Stop event**.
 1. Select **New value stream**.
@@ -483,13 +485,9 @@ When you create a value stream, you can create and add custom stages that align 
 1. For each stage:
    - Enter a name for the stage.
    - Select a **Start event** and a **Stop event**.
-1. To add another stage, select **Add a stage**.
+1. To add another stage, select **Add another stage**.
 1. To re-order the stages, select the up or down arrows.
 1. Select **New value stream**.
-
-<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For a video explanation, see [Optimizing merge request review process with Value Stream Analytics](https://www.youtube.com/watch?v=kblpge6xeL8).
-<!-- Video published on 2024-07-29 -->
 
 #### Label-based stages for custom value streams
 
@@ -510,7 +508,7 @@ To learn more about the implementation, see the blog post [Applying GitLab Label
 
 #### Example for custom value stream configuration
 
-![Example configuration](img/object_hierarchy_v14_10.png "Example custom value stream configuration")
+![Example configuration](img/object_hierarchy_example_V14_10.png "Example custom value stream configuration")
 
 In the example above, two independent value streams are set up for two teams that are using different development workflows in the **Test Group** (top-level namespace).
 
@@ -522,20 +520,22 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - **Edit value stream** [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/381002) from a dialog to a page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `vsa_standalone_settings_page`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171856) in GitLab 17.7. Feature flag `vsa_standalone_settings_page` removed.
+> - **Edit value stream** feature [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/381002) from a dialog to a page in GitLab 16.11 [with a flag](../../../administration/feature_flags.md) named `vsa_standalone_settings_page`. Disabled by default.
+
+FLAG:
+On self-managed GitLab, by default the **Edit value stream** feature is not available. To make it available, an administrator can enable the [feature flag](../../../administration/feature_flags.md) named `vsa_standalone_settings_page`. On GitLab.com and GitLab Dedicated, this feature is not available. This feature is not ready for production use.
 
 After you create a value stream, you can customize it to suit your purposes. To edit a value stream:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Analyze > Value stream analytics**.
-1. From the value stream dropdown list, select the value stream you want to edit.
+1. Select **Analyze > Value Stream analytics**.
+1. In the upper-right corner, select the dropdown list, then select a value stream.
 1. Next to the value stream dropdown list, select **Edit**.
 1. Optional:
    - Rename the value stream.
    - Hide or re-order default stages.
    - Remove existing custom stages.
-   - To add new stages, select **Add a stage**.
+   - To add new stages, select **Add another stage**.
    - Select the start and end events for the stage.
 1. Optional. To undo any modifications, select **Restore value stream defaults**.
 1. Select **Save Value Stream**.
@@ -549,9 +549,11 @@ DETAILS:
 To delete a custom value stream:
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
-1. Select **Analyze > Value stream analytics**.
-1. From the value stream dropdown list, select the value stream you want to delete, then **Delete (name of value stream)**.
+1. In the upper-right corner, select the dropdown list, then select the value stream you would like to delete.
+1. Select **Delete (name of value stream)**.
 1. To confirm, select **Delete**.
+
+![Delete value stream](img/delete_value_stream_v13_12.png "Deleting a custom value stream")
 
 ## View number of days for a cycle to complete
 
@@ -735,42 +737,6 @@ group(fullPath: "your-group-path") {
 - For periodic reporting, you can create a script and use the [scheduled pipelines](../../../ci/pipelines/schedules.md) feature to export the data in a timely manner.
 - When invoking the API, you get the current data from the database. Over time, the same metrics might change due to changes in the underlying data in the database. For example, moving or removing a project from the group might affect group-level metrics.
 - Re-requesting the metrics for previous periods and comparing them to the previously collected metrics can show skews in the data, which can help in discovering and explaining changing trends.
-
-## Forecast deployment frequency with Value Stream Forecasting
-
-DETAILS:
-**Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
-**Offering:** GitLab.com, Self-managed, GitLab Dedicated
-**Status:** Experiment
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10228) in GitLab 16.2 as an [experiment](../../../policy/development_stages_support.md#experiment).
-> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-
-Improve your planning and decision-making by predicting productivity metrics and
-identifying anomalies across your software development lifecycle.
-
-Prerequisites:
-
-- You must belong to at least one group with the [experiment and beta features setting](../../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features) enabled.
-- You must have permission to view the CI/CD analytics.
-
-To view a forecast of deployment frequency in CI/CD Analytics:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Analyze > CI/CD analytics**.
-1. Select the **Deployment frequency** tab.
-1. Turn on the **Show forecast** toggle.
-1. On the confirmation dialog, select **Accept testing terms**.
-
-The forecast is displayed as a dotted line on the chart. Data is forecasted for
-a duration that is half of the selected date range.
-
-For example, if you select a 30-day range, a forecast for the following 15 days
-is displayed.
-
-![Forecast deployment frequency](img/forecast_deployment_frequency_v16_5.png)
-
-Provide feedback on this experimental feature in [issue 416833](https://gitlab.com/gitlab-org/gitlab/-/issues/416833).
 
 ## Troubleshooting
 

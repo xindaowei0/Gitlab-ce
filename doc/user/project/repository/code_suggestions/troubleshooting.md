@@ -8,170 +8,68 @@ description: "Troubleshooting tips for common problems in Code Suggestions."
 # Troubleshooting Code Suggestions
 
 DETAILS:
-**Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
+**Tier:** Premium with GitLab Duo Pro or Ultimate with [GitLab Duo Pro or Enterprise](../../../../subscriptions/subscription-add-ons.md)
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
-
-> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
 When working with GitLab Duo Code Suggestions, you might encounter the following issues.
 
-You can run a [health check](../../../gitlab_duo/turn_on_off.md) to test if your instance meets the requirements to run Code Suggestions.
+## Verify Code Suggestions status in Admin area
 
-## Suggestions are not displayed
+Prerequisites:
 
-If suggestions are not displayed, ensure that you:
+- You must be an administrator of the instance.
 
-- Have [configured GitLab Duo correctly](../../../gitlab_duo/turn_on_off.md).
-- Are using a [supported language](supported_extensions.md#supported-languages)
-  and [editor extension](supported_extensions.md#supported-editor-extensions).
-- Have [configured your editor extension correctly](set_up.md#configure-editor-extension).
+You can verify that Code Suggestions is set up correctly on the server. Because you are checking this on the server side and not for a specific user, it does not guarantee that Code Suggestions will work for a specific user on client side.
 
-If suggestions are still not displayed, try the following troubleshooting steps
-for the different IDEs:
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **GitLab Duo Pro**.
 
-- [VS Code or GitLab Web IDE](#suggestions-not-displayed-in-vs-code-or-gitlab-web-ide)
-- [JetBrains IDEs](#suggestions-not-displayed-in-jetbrains-ides)
-- [Microsoft Visual Studio](#suggestions-not-displayed-in-microsoft-visual-studio)
+A flash message with Code Suggestions check status is displayed at the top of the page.
 
-## Code Suggestions returns a 401 error
+## Code Suggestions are not displayed
 
-Code Suggestions [depends on a license token](../../../ai_features.md) that
-[synchronizes your subscription](../../../../administration/license.md) with GitLab.
+If Code Suggestions are not displayed, follow these steps:
 
-If the token expires, GitLab Duo Code Suggestions returns the following error
-with status `401` when the token has expired:
+1. Ensure you have [installed a supported IDE extension](supported_extensions.md#supported-editor-extensions)
+1. Ensure your administrator has [assigned you a seat](../../../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-pro-seats).
 
-```plaintext
-Token validation failed in Language Server:
-(Failed to check token: Error: Fetching Information about personal access token
-```
+If Code Suggestions are still not displayed, try the following troubleshooting steps.
 
-If GitLab has access to the [cloud server](../../../ai_features.md), try
-[manually synchronizing your license](../../../../subscriptions/self_managed/index.md#manually-synchronize-subscription-data).
+### Code Suggestions not displayed in VS Code or GitLab Web IDE
 
-## Authentication troubleshooting
-
-The problem might be driven to the recent changes in authentication,
-specifically the token system. To resolve the issue:
-
-1. Remove the existing personal access token from your GitLab account settings.
-1. Reauthorize your GitLab account using OAuth.
-1. Test the Code Suggestions feature with different file extensions to verify if the issue is resolved.
-
-## VS Code troubleshooting
-
-The following documentation is for Code Suggestions-specific troubleshooting for
-VS Code.
-
-For non-Code Suggestions troubleshooting for VS Code, see [Troubleshooting the GitLab Workflow extension for VS Code](../../../../editor_extensions/visual_studio_code/troubleshooting.md).
-
-### Suggestions not displayed in VS Code or GitLab Web IDE
-
-If you are a self-managed user, ensure that Code Suggestions for the [GitLab Web IDE](../../../project/web_ide/index.md) is enabled. The same settings apply to VS Code as local IDE.
+If you are a self-managed user, ensure that Code Suggestions for the [GitLab Web IDE](../../../project/web_ide/index.md) are enabled. The same settings apply to VS Code as local IDE.
 
 1. On the left sidebar, select **Extensions > GitLab Workflow**.
 1. Select **Settings** (**{settings}**), and then select **Extension Settings**.
-1. In **GitLab > Duo Code Suggestions**, select the **GitLab Duo Code Suggestions**
+1. In **GitLab > AI Assisted Code Suggestions**, select the **GitLab Duo Code Suggestions**
    checkbox.
 
-#### View Code Suggestions logs
+### View Code Suggestions logs
 
-If Code Suggestions are enabled for the IDE, but suggestions are still not displayed:
+If the settings are enabled, but Code Suggestions are still not displayed, try the following steps:
 
-1. In your IDE, in the GitLab Workflow **Extension Settings**, enable **GitLab: Debug**.
-1. On the top menu, select **View > Output** to open the bottom panel, then either:
-   - In the command palette, select `GitLab: Show Extension Logs`.
-   - In the bottom panel, on the right, select the dropdown list to filter the logs. Select **GitLab Workflow**.
-1. In the GitLab Workflow **Extension Settings**, clear and re-select the **GitLab Duo Code Suggestions** checkbox.
+1. In the GitLab Workflow **Extension Settings**, enable **GitLab: Debug**.
+1. Open the extension log in **View > Output** and change the dropdown list to **GitLab Workflow** as the log filter. The command palette command is `GitLab: Show Extension Logs`.
+1. Disable and re-enable the **Enable code completion** checkbox.
+1. Verify that the debug log contains similar output:
 
-### Disable streaming of code generation results
-
-By default, code generation streams AI-generated code. Streaming sends generated code
-to your editor incrementally, rather than waiting for the full code snippet to generate.
-This allows for a more interactive and responsive experience.
-
-If you prefer to see code generation results only when they are complete, you can turn off streaming.
-Disabling streaming means that code generation requests might be perceived
-as taking longer to resolve. To disable streaming:
-
-1. In VS Code, on the top bar, go to **Code > Settings > Settings**.
-1. On the top right corner, select **Open Settings (JSON)** to edit your `settings.json` file:
-
-   ![The icons on the top right corner of VS Code, including 'Open Settings.'](../../../../editor_extensions/visual_studio_code/img/open_settings_v17_5.png)
-1. In your `settings.json` file, add this line, or set it to `false` it already exists:
-
-   ```json
-   "gitlab.featureFlags.streamCodeGenerations": false,
-   ```
-
-1. Save your changes.
-
-### Error: Direct connection fails
-
-> - Direct connection [introduced](https://gitlab.com/groups/gitlab-org/-/epics/13252) in GitLab 17.2.
-
-To reduce latency, the Workflow extension tries to send suggestion completion requests directly to GitLab Cloud Connector,
-bypassing the GitLab instance. This network connection does not use the proxy and certificate settings of the VS Code extension.
-
-If your GitLab instance doesn't support direct connections, or your network prevents the extension from connecting to
-GitLab Cloud Connector, you might see these warnings in your logs:
-
-```plaintext
-Failed to fetch direct connection details from GitLab instance.
-Code suggestion requests will be sent to GitLab instance.
+```shell
+2023-07-14T17:29:00:763 [debug]: Disabling code completion
+2023-07-14T17:29:01:802 [debug]: Enabling code completion
+2023-07-14T17:29:01:802 [debug]: AI Assist: Using server: https://cloud.gitlab.com/ai/v2/code/completions
 ```
 
-This error means your instance either doesn't support direct connections, or is misconfigured.
+To enable debug logging for the Language Server (LS), enable **GitLab › Ls: Debug**.
 
-If you see this error, the extension can't connect to GitLab Cloud Connector, and is reverting to use your GitLab instance:
+### Code Suggestions not displayed in JetBrains IDEs
 
-```plaintext
-Direct connection for code suggestions failed.
-Code suggestion requests will be sent to your GitLab instance.
-```
-
-The indirect connection through your GitLab instance is about 100 ms slower, but otherwise works the same.
-This issue is often caused by network connection problems, like with your LAN firewall or proxy settings.
-
-## JetBrains IDEs troubleshooting
-
-The following documentation is for Code Suggestions-specific troubleshooting for
-JetBrains IDEs.
-
-For non-Code Suggestions troubleshooting for JetBrains IDEs, see [JetBrains troubleshooting](../../../../editor_extensions/jetbrains_ide/jetbrains_troubleshooting.md).
-
-### Suggestions not displayed in JetBrains IDEs
-
+1. Ensure you have properly [set up the extension](https://gitlab.com/gitlab-org/editor-extensions/gitlab-intellij-plugin#setup).
 1. From the **Tools > GitLab Duo** menu, select **Verify setup**. Make sure the health check passes.
 1. Verify that your JetBrains IDE natively supports the language of the file you are
    working on. Go to **Settings** > **Languages & Frameworks** to see the full list of
    languages and frameworks supported by your JetBrains IDE.
 
-### Error: `unable to find valid certification path to requested target`
-
-The GitLab Duo plugin verifies TLS certificate information before connecting to your GitLab instance.
-You can [add a custom SSL certificate](set_up.md#add-a-custom-certificate-for-code-suggestions).
-
-### Error: `Failed to check token`
-
-This error occurs when the provided connection instance URL and authentication token passed through to the
-GitLab Language Server process are invalid. To re-enable Code Suggestions:
-
-1. In your IDE, on the top bar, select your IDE name, then select **Settings**.
-1. On the left sidebar, select **Tools > GitLab Duo**.
-1. Under **Connection**, select **Verify setup**.
-1. Update your **Connection** details as needed.
-1. Select **Verify setup**, and confirm that authentication succeeds.
-1. Select **OK** or **Save**.
-
-## Microsoft Visual Studio troubleshooting
-
-The following documentation is for Code Suggestions-specific troubleshooting for
-Microsoft Visual Studio.
-
-For non-Code Suggestions troubleshooting for Microsoft Visual Studio, see [Visual Studio troubleshooting](../../../../editor_extensions/visual_studio/visual_studio_troubleshooting.md).
-
-### Suggestions not displayed in Microsoft Visual Studio
+### Code Suggestions not displayed in Microsoft Visual Studio
 
 1. Ensure you have properly [set up the extension](https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension#setup).
 1. From the **Tools > Options** menu, find the **GitLab** option. Ensure **Log Level** is set to **Debug**.
@@ -184,36 +82,27 @@ For non-Code Suggestions troubleshooting for Microsoft Visual Studio, see [Visua
 14:48:21:346 LS(55096): time="2023-07-17T14:48:21-05:00" level=info msg="update context"
 ```
 
-If another extension provides similar suggestion or completion features, the extension might not return suggestions. To resolve this:
+## Code Suggestions return a 401 error
 
-1. Disable all other Visual Studio extensions.
-1. Confirm that you now receive Code Suggestions.
-1. Re-enable extensions one at a time, testing for Code Suggestions each time, to find the extension that conflicts.
+Code Suggestions [depend on a license token](../../../ai_features.md) that
+[synchronizes your subscription](../../../../administration/license.md) with GitLab.
 
-## Neovim troubleshooting
+If the token expires, GitLab Duo code suggestions returns the following error
+with status `401` when the token has expired:
 
-The following documentation is for Code Suggestions-specific troubleshooting for
-Neovim.
+```plaintext
+Token validation failed in Language Server:
+(Failed to check token: Error: Fetching Information about personal access token
+```
 
-For non-Code Suggestions troubleshooting for Neovim, see [Neovim troubleshooting](../../../../editor_extensions/neovim/neovim_troubleshooting.md).
+If GitLab has access to the [cloud server](../../../ai_features.md), try
+[manually synchronizing your license](../../../../subscriptions/self_managed/index.md#manually-synchronize-subscription-data).
 
-### Code completions fails
+## Authentication troubleshooting
 
-1. Confirm `omnifunc` is set in Neovim:
+If the above steps do not solve your issue, the problem may be related to the recent changes in authentication,
+specifically the token system. To resolve the issue:
 
-   ```lua
-   :verbose set omnifunc?
-   ```
-
-1. Confirm the Language Server is active by running this command in Neovim:
-
-   ```lua
-   :lua =vim.lsp.get_active_clients()
-   ```
-
-1. Check the logs for the Language Server in `~/.local/state/nvim/lsp.log`.
-1. Inspect the `vim.lsp` log path for errors by running this command in Neovim:
-
-   ```lua
-   :lua =vim.cmd('view ' .. vim.lsp.get_log_path())
-   ```
+1. Remove the existing personal access token from your GitLab account settings.
+1. Reauthorize your GitLab account in VS Code using OAuth.
+1. Test the Code Suggestions feature with different file extensions to verify if the issue is resolved.

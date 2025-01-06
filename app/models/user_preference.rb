@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class UserPreference < ApplicationRecord
+  include IgnorableColumns
+
+  ignore_column :use_web_ide_extension_marketplace, remove_with: '17.4', remove_after: '2024-08-15'
+
   # We could use enums, but Rails 4 doesn't support multiple
   # enum options with same name for multiple fields, also it creates
   # extra methods that aren't really needed here.
@@ -26,6 +30,7 @@ class UserPreference < ApplicationRecord
   validates :time_display_relative, allow_nil: false, inclusion: { in: [true, false] }
   validates :render_whitespace_in_code, allow_nil: false, inclusion: { in: [true, false] }
   validates :pass_user_identities_to_ci_jwt, allow_nil: false, inclusion: { in: [true, false] }
+
   validates :pinned_nav_items, json_schema: { filename: 'pinned_nav_items' }
 
   validates :time_display_format, inclusion: { in: TIME_DISPLAY_FORMATS.values }, presence: true
@@ -38,11 +43,10 @@ class UserPreference < ApplicationRecord
   attribute :render_whitespace_in_code, default: false
   attribute :project_shortcut_buttons, default: true
   attribute :keyboard_shortcuts_enabled, default: true
-  attribute :dpop_enabled, default: false
+  attribute :use_web_ide_extension_marketplace, default: false
 
   enum :visibility_pipeline_id_type, { id: 0, iid: 1 }, scopes: false
 
-  enum text_editor_type: { not_set: 0, plain_text_editor: 1, rich_text_editor: 2 }
   enum extensions_marketplace_opt_in_status: Enums::WebIde::ExtensionsMarketplaceOptInStatus.statuses
   enum organization_groups_projects_display: { projects: 0, groups: 1 }
 
@@ -74,6 +78,19 @@ class UserPreference < ApplicationRecord
     self[notes_filter_field_for(resource)]
   end
 
+  def tab_width
+    read_attribute(:tab_width) || self.class.column_defaults['tab_width']
+  end
+
+  def tab_width=(value)
+    if value.nil?
+      default = self.class.column_defaults['tab_width']
+      super(default)
+    else
+      super(value)
+    end
+  end
+
   class << self
     def time_display_formats
       {
@@ -81,6 +98,38 @@ class UserPreference < ApplicationRecord
         s_('Time Display|12-hour: 2:34 PM') => TIME_DISPLAY_FORMATS[:non_iso_format],
         s_('Time Display|24-hour: 14:34') => TIME_DISPLAY_FORMATS[:iso_format]
       }
+    end
+  end
+
+  def time_display_relative
+    value = read_attribute(:time_display_relative)
+    return value unless value.nil?
+
+    self.class.column_defaults['time_display_relative']
+  end
+
+  def time_display_relative=(value)
+    if value.nil?
+      default = self.class.column_defaults['time_display_relative']
+      super(default)
+    else
+      super(value)
+    end
+  end
+
+  def render_whitespace_in_code
+    value = read_attribute(:render_whitespace_in_code)
+    return value unless value.nil?
+
+    self.class.column_defaults['render_whitespace_in_code']
+  end
+
+  def render_whitespace_in_code=(value)
+    if value.nil?
+      default = self.class.column_defaults['render_whitespace_in_code']
+      super(default)
+    else
+      super(value)
     end
   end
 
@@ -98,31 +147,6 @@ class UserPreference < ApplicationRecord
     status = ActiveRecord::Type::Boolean.new.cast(value) ? 'enabled' : 'disabled'
 
     self.extensions_marketplace_opt_in_status = status
-  end
-
-  def dpop_enabled=(value)
-    if value.nil?
-      default = self.class.column_defaults['dpop_enabled']
-      super(default)
-    else
-      super(value)
-    end
-  end
-
-  def text_editor
-    text_editor_type
-  end
-
-  def text_editor=(value)
-    self.text_editor_type = value
-  end
-
-  def default_text_editor_enabled
-    text_editor == "rich_text_editor" || text_editor == "plain_text_editor"
-  end
-
-  def default_text_editor_enabled=(value)
-    self.text_editor = value ? "rich_text_editor" : "not_set"
   end
 
   private

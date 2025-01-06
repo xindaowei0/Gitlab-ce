@@ -2,19 +2,16 @@
 data_category: operational
 key_path: gitlab_pages.version
 description: The version number of GitLab Pages
-product_group: knowledge
-product_categories:
-- pages
+product_group: remote_development
 value_type: string
 status: active
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/51974
 time_frame: none
 data_source: system
 distribution:
 - ce
 - ee
-tiers:
+tier:
 - free
 - premium
 - ultimate

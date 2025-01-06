@@ -28,7 +28,7 @@ class RegistrationsController < Devise::RegistrationsController
 
   feature_category :instance_resiliency
 
-  helper_method :arkose_labs_enabled?, :preregistration_tracking_label, :onboarding_status_presenter
+  helper_method :arkose_labs_enabled?, :registration_path_params, :preregistration_tracking_label
 
   def new
     @resource = build_resource
@@ -38,11 +38,13 @@ class RegistrationsController < Devise::RegistrationsController
   def create
     set_resource_fields
 
-    super do |new_user|
-      if new_user.persisted?
-        after_successful_create_hook(new_user)
-      else
-        track_error(new_user)
+    Namespace.with_disabled_organization_validation do
+      super do |new_user|
+        if new_user.persisted?
+          after_successful_create_hook(new_user)
+        else
+          track_error(new_user)
+        end
       end
     end
     # Devise sets a flash message on both successful & failed signups,
@@ -100,13 +102,8 @@ class RegistrationsController < Devise::RegistrationsController
   def after_successful_create_hook(user)
     accept_pending_invitations
     persist_accepted_terms_if_required(user)
-    execute_system_hooks(user)
     notify_new_instance_access_request(user)
     track_successful_user_creation(user)
-  end
-
-  def execute_system_hooks(user)
-    SystemHooksService.new.execute_hooks_for(user, :create)
   end
 
   def notify_new_instance_access_request(user)
@@ -146,21 +143,24 @@ class RegistrationsController < Devise::RegistrationsController
 
   private
 
-  def onboarding_status_presenter
-    Onboarding::StatusPresenter.new(onboarding_status_params, session['user_return_to'], resource)
+  def onboarding_status
+    Onboarding::Status.new(onboarding_status_params, session, resource)
   end
-  strong_memoize_attr :onboarding_status_presenter
+  strong_memoize_attr :onboarding_status
 
-  # rubocop:disable Gitlab/NoCodeCoverageComment -- Fully tested in EE and tested in Foss through feature specs in spec/features/invites_spec.rb
-  # :nocov:
   def onboarding_status_params
-    # Onboarding::StatusPresenter does not use any params in CE, we'll override in EE
-    {}
+    # We'll override this in the trial registrations controller so we can add on trial param
+    # and make it so we can figure out the registration_type with the same code.
+    params.to_unsafe_h.deep_symbolize_keys
   end
-  # rubocop:enable Gitlab/NoCodeCoverageComment
 
   def allow_flash_content?(user)
-    user.blocked_pending_approval? || onboarding_status_presenter.single_invite?
+    user.blocked_pending_approval? || onboarding_status.single_invite?
+  end
+
+  # overridden in EE
+  def registration_path_params
+    {}
   end
 
   def track_successful_user_creation(user)
@@ -190,7 +190,6 @@ class RegistrationsController < Devise::RegistrationsController
   end
 
   def check_captcha
-    set_current_organization
     return unless show_recaptcha_sign_up?
     return unless Gitlab::Recaptcha.load_configurations!
 
@@ -237,8 +236,7 @@ class RegistrationsController < Devise::RegistrationsController
   def resource
     @resource ||= Users::RegistrationsBuildService
                     .new(current_user, sign_up_params.merge({ skip_confirmation: skip_confirmation?,
-                                                              preferred_language: preferred_language,
-                                                              organization_id: Current.organization_id }))
+                                                              preferred_language: preferred_language }))
                     .execute
   end
 
@@ -298,7 +296,7 @@ class RegistrationsController < Devise::RegistrationsController
 
     return unless member
 
-    Gitlab::Tracking.event(self.class.name, 'accepted', label: 'invite_email', user: resource)
+    Gitlab::Tracking.event(self.class.name, 'accepted', label: 'invite_email', property: member.id.to_s, user: resource)
   end
 
   def context_user
@@ -314,7 +312,7 @@ class RegistrationsController < Devise::RegistrationsController
     # overridden by EE module
   end
 
-  def arkose_labs_enabled?(user:) # rubocop:disable Lint/UnusedMethodArgument -- Param is unused here but used in EE override
+  def arkose_labs_enabled?(user: nil) # rubocop:disable Lint/UnusedMethodArgument -- Param is unused here but used in EE override
     false
   end
 

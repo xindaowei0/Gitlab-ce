@@ -21,11 +21,9 @@ module ResourceAccessTokens
 
       return error(s_('AccessTokens|Access token limit reached')) if reached_access_token_limit?
 
-      response = create_user
+      user = create_user
 
-      return error(response.message) if response.error?
-
-      user = response.payload[:user]
+      return error(user.errors.full_messages.to_sentence) unless user.persisted?
 
       user.update!(external: true) if current_user.external?
 
@@ -77,7 +75,7 @@ module ResourceAccessTokens
     end
 
     def delete_failed_user(user)
-      DeleteUserWorker.perform_async(current_user.id, user.id, hard_delete: true, skip_authorization: true, reason_for_deletion: "Access token creation failed")
+      DeleteUserWorker.perform_async(current_user.id, user.id, hard_delete: true, skip_authorization: true)
     end
 
     def default_user_params
@@ -87,15 +85,13 @@ module ResourceAccessTokens
         username: username_and_email_generator.username,
         user_type: :project_bot,
         skip_confirmation: true, # Bot users should always have their emails confirmed.
-        organization_id: resource.organization_id,
-        bot_namespace: bot_namespace
+        organization_id: resource.organization_id
       }
     end
 
     def create_personal_access_token(user)
-      organization_id = resource.organization_id || params[:organization_id]
       PersonalAccessTokens::CreateService.new(
-        current_user: user, target_user: user, organization_id: organization_id, params: personal_access_token_params
+        current_user: user, target_user: user, params: personal_access_token_params
       ).execute
     end
 
@@ -104,8 +100,7 @@ module ResourceAccessTokens
         name: params[:name] || "#{resource_type}_bot",
         impersonation: false,
         scopes: params[:scopes] || default_scopes,
-        expires_at: pat_expiration,
-        description: params[:description]
+        expires_at: pat_expiration
       }
     end
 
@@ -129,12 +124,6 @@ module ResourceAccessTokens
       end
 
       nil
-    end
-
-    def bot_namespace
-      return resource if resource_type == 'group'
-
-      resource.project_namespace
     end
 
     def log_event(token)

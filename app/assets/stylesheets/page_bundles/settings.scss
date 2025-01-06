@@ -42,14 +42,6 @@
   &.animating {
     overflow: hidden;
   }
-
-  .settings-toggle svg {
-    @apply gl-transition;
-  }
-
-  &.expanded .settings-toggle svg {
-    transform: rotate(90deg);
-  }
 }
 
 .vue-settings-block {
@@ -67,7 +59,7 @@
 
 .settings-header {
   position: relative;
-  padding: $gl-spacing-scale-5 $gl-spacing-scale-7 0 0;
+  padding: $gl-spacing-scale-5 110px 0 0;
 
   h4 {
     margin-top: 0;
@@ -94,7 +86,7 @@
   position: relative;
   max-height: 1px;
   overflow-y: hidden;
-  @apply gl-pr-7;
+  padding-right: 110px;
   animation: collapseMaxHeight 300ms ease-out;
   // Keep the section from expanding when we scroll over it
   pointer-events: none;
@@ -138,9 +130,10 @@
     background-color: var(--gl-background-color-subtle);
   }
 
+  .bs-callout,
   .form-check:first-child,
-  .form-check .form-text,
-  .form-check + .form-text {
+  .form-check .form-text.text-muted,
+  .form-check + .form-text.text-muted {
     margin-top: 0;
   }
 
@@ -153,13 +146,13 @@
     }
   }
 
-  .form-check .form-text {
+  .form-check .form-text.text-muted {
     margin-bottom: $grid-size;
   }
 }
 
 .settings-list-icon {
-  @apply gl-text-subtle;
+  color: var(--gray-500, $gl-text-color-secondary);
   font-size: $default-icon-size;
   line-height: 42px;
 }
@@ -171,4 +164,65 @@
   background-color: var(--orange-50, $orange-50);
   border: 1px solid var(--orange-200, $orange-200);
   border-radius: $gl-border-radius-base;
+}
+
+.prometheus-metrics-monitoring {
+  // stylelint-disable-next-line gitlab/no-gl-class
+  .gl-card {
+    .badge.badge-pill {
+      font-size: 12px;
+      line-height: 12px;
+    }
+
+    // stylelint-disable-next-line gitlab/no-gl-class
+    .gl-card-header .label-count {
+      color: var(--white, $white);
+      background: var(--gray-800, $gray-800);
+    }
+
+    .flash-container {
+      margin-bottom: 0;
+      cursor: default;
+
+      .flash-notice,
+      .flash-warning {
+        margin-top: 0;
+        border-radius: 0;
+      }
+    }
+  }
+
+  .custom-monitored-metrics {
+    .custom-metric {
+      display: flex;
+      align-items: center;
+    }
+
+    .custom-metric-link-bold {
+      font-weight: $gl-font-weight-bold;
+      text-decoration: none;
+    }
+  }
+
+  .loading-metrics .metrics-load-spinner {
+    color: var(--gray-700, $gray-700);
+  }
+
+  .metrics-list {
+    margin-bottom: 0;
+
+    li {
+      padding: $gl-padding;
+
+      .badge.badge-pill {
+        margin-left: 5px;
+        background: $badge-bg;
+      }
+
+      /* Ensure we don't add border if there's only single li */
+      + li {
+        border-top: 1px solid var(--gl-border-color-default);
+      }
+    }
+  }
 }

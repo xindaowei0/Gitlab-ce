@@ -23,7 +23,7 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
   it 'adds draft note' do
     write_diff_comment
 
-    expect(find('.draft-note')).to have_content('Line is wrong')
+    expect(find('.draft-note-component')).to have_content('Line is wrong')
 
     expect(page).to have_selector('[data-testid="review_bar_component"]')
 
@@ -40,7 +40,7 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
 
     wait_for_requests
 
-    expect(page).not_to have_selector('.draft-note', text: 'Line is wrong')
+    expect(page).not_to have_selector('.draft-note-component', text: 'Line is wrong')
 
     expect(page).to have_selector('.note:not(.draft-note)', text: 'Line is wrong')
   end
@@ -58,7 +58,7 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
 
     wait_for_requests
 
-    expect(page).not_to have_selector('.draft-note', text: 'Line is wrong')
+    expect(page).not_to have_selector('.draft-note-component', text: 'Line is wrong')
   end
 
   it 'edits draft note' do
@@ -73,24 +73,7 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
 
     write_comment(text: 'Testing update', button_text: 'Save comment')
 
-    expect(page).to have_selector('.draft-note', text: 'Testing update')
-  end
-
-  context 'draft merge request' do
-    let(:merge_request) do
-      create(:merge_request_with_diffs, :draft_merge_request, source_project: project, target_project: project, source_branch: 'merge-test')
-    end
-
-    it 'shows /ready command explanation' do
-      text = <<~TEXT
-        Example comment
-
-        /ready
-      TEXT
-      write_diff_comment(text: text)
-
-      expect(page).to have_text("Marks this merge request as ready.")
-    end
+    expect(page).to have_selector('.draft-note-component', text: 'Testing update')
   end
 
   context 'multiple times on the same diff line' do
@@ -144,9 +127,9 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
       end
 
       it 'can add comment to review' do
-        write_comment(selector: '.js-main-target-form', field: 'note-body', text: 'Its a draft comment', button_text: 'Add to review')
+        write_comment(selector: '.js-main-target-form', field: 'note-body', text: 'Its a draft comment', button_text: 'Add comment to review')
 
-        expect(page).to have_selector('.draft-note', text: 'Its a draft comment')
+        expect(page).to have_selector('.draft-note-component', text: 'Its a draft comment')
 
         click_button('Pending comments')
 
@@ -175,8 +158,8 @@ RSpec.describe 'Merge request > Batch comments', :js, feature_category: :code_re
       write_parallel_comment('2f6fcd96b88b36ce98c38da085c795a27d92a3dd_10_9')
       write_parallel_comment('2f6fcd96b88b36ce98c38da085c795a27d92a3dd_9_9', button_text: 'Add to review', text: 'Another wrong line')
 
-      expect(find('.new .draft-note')).to have_content('Line is wrong')
-      expect(find('.old .draft-note')).to have_content('Another wrong line')
+      expect(find('.new .draft-note-component')).to have_content('Line is wrong')
+      expect(find('.old .draft-note-component')).to have_content('Another wrong line')
 
       expect(find('.review-bar-content .gl-badge')).to have_content('2')
     end

@@ -133,7 +133,6 @@ module Support
         [:vulnerability, :with_cluster_image_scanning_finding],
         [:vulnerability, :with_findings],
         [:vulnerability_export, :finished],
-        [:vulnerabilities_finding_signature, :finding], # https://gitlab.com/gitlab-org/gitlab/-/issues/473014
         [:member_role, :instance] # this trait is not available for saas
       ].freeze
     end
@@ -168,6 +167,9 @@ module Support
         project_namespace
         project_repository
         project_security_setting
+        prometheus_alert
+        prometheus_alert_event
+        prometheus_metric
         protected_branch
         protected_branch_merge_access_level
         protected_branch_push_access_level
@@ -253,6 +255,7 @@ RSpec.shared_examples 'Lint factories' do |with_factory_defaults, without_factor
 
   shared_context 'with stubbed storage' do
     before do
+      stub_composer_cache_object_storage # [:composer_cache_file, :object_storage]
       stub_package_file_object_storage # [:package_file, :object_storage]
       debian_component_file_object_storage # [:debian_project_component_file, :object_storage]
       debian_distribution_release_file_object_storage # [:debian_project_distribution, :object_storage]

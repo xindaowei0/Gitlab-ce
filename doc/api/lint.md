@@ -25,14 +25,14 @@ POST /projects/:id/ci/lint
 | Attribute      | Type    | Required | Description |
 |----------------|---------|----------|-------------|
 | `content`      | string  | Yes      | The CI/CD configuration content. |
-| `dry_run`      | boolean | No       | Run [pipeline creation simulation](../ci/yaml/lint.md#simulate-a-pipeline), or only do static check. Default: `false`. |
+| `dry_run`      | boolean | No       | Run [pipeline creation simulation](../ci/lint.md#simulate-a-pipeline), or only do static check. Default: `false`. |
 | `include_jobs` | boolean | No       | If the list of jobs that would exist in a static check or pipeline simulation should be included in the response. Default: `false`. |
 | `ref`          | string  | No       | When `dry_run` is `true`, sets the branch or tag context to use to validate the CI/CD YAML configuration. Defaults to the project's default branch when not set. |
 
 Example request:
 
 ```shell
-curl --header "Content-Type: application/json" "https://gitlab.example.com/api/v4/projects/:id/ci/lint" --data '{"content": "{ \"image\": \"ruby:2.6\", \"services\": [\"postgres\"], \"before_script\": [\"bundle install\", \"bundle exec rake db:create\"], \"variables\": {\"DB_NAME\": \"postgres\"}, \"stages\": [\"test\", \"deploy\", \"notify\"], \"rspec\": { \"script\": \"rake spec\", \"tags\": [\"ruby\", \"postgres\"], \"only\": [\"branches\"]}}"}'
+curl --header "Content-Type: application/json" "https://gitlab.example.com/api/v4/projects/:id/ci/lint" --data '{"content": "{ \"image\": \"ruby:2.6\", \"services\": [\"postgres\"], \"before_script\": [\"bundle install\", \"bundle exec rake db:create\"], \"variables\": {\"DB_NAME\": \"postgres\"}, \"types\": [\"test\", \"deploy\", \"notify\"], \"rspec\": { \"script\": \"rake spec\", \"tags\": [\"ruby\", \"postgres\"], \"only\": [\"branches\"]}}"}'
 ```
 
 Example responses:
@@ -44,8 +44,7 @@ Example responses:
     "valid": true,
     "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
     "errors": [],
-    "warnings": [],
-    "includes": []
+    "warnings": []
   }
   ```
 
@@ -54,12 +53,11 @@ Example responses:
   ```json
   {
     "valid": false,
+    "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
     "errors": [
       "jobs config should contain at least one visible job"
     ],
-    "warnings": [],
-    "merged_yaml": "---\n\".job\":\n  script:\n  - echo \"A hidden job\"\n",
-    "includes": []
+    "warnings": []
   }
   ```
 
@@ -96,81 +94,29 @@ curl "https://gitlab.example.com/api/v4/projects/:id/ci/lint"
 
 Example responses:
 
-- Valid configuration, with `include.yml` as an [included file](../ci/yaml/index.md#include)
-  and `include_jobs` set to `true`:
+- Valid configuration:
 
-  ```json
-  {
-    "valid": true,
-    "errors": [],
-    "warnings": [],
-    "merged_yaml": "---\ninclude-job:\n  script:\n  - echo \"An included job\"\njob:\n  rules:\n  - if: \"$CI_COMMIT_BRANCH\"\n  script:\n  - echo \"A test job\"\n",
-    "includes": [
-      {
-        "type": "local",
-        "location": "include.yml",
-        "blob": "https://gitlab.example.com/test-group/test-project/-/blob/ef5014c045873c5c4ffeb7a2f5be021a1d3ed703/include.yml",
-        "raw": "https://gitlab.example.com/test-group/test-project/-/raw/ef5014c045873c5c4ffeb7a2f5be021a1d3ed703/include.yml",
-        "extra": {},
-        "context_project": "test-group/test-project",
-        "context_sha": "ef5014c045873c5c4ffeb7a2f5be021a1d3ed703"
-      }
-    ],
-    "jobs": [
-      {
-        "name": "include-job",
-        "stage": "test",
-        "before_script": [],
-        "script": [
-          "echo \"An included job\""
-        ],
-        "after_script": [],
-        "tag_list": [],
-        "only": {
-          "refs": [
-            "branches",
-            "tags"
-          ]
-        },
-        "except": null,
-        "environment": null,
-        "when": "on_success",
-        "allow_failure": false,
-        "needs": null
-      },
-      {
-        "name": "job",
-        "stage": "test",
-        "before_script": [],
-        "script": [
-          "echo \"A test job\""
-        ],
-        "after_script": [],
-        "tag_list": [],
-        "only": null,
-        "except": null,
-        "environment": null,
-        "when": "on_success",
-        "allow_failure": false,
-        "needs": null
-      }
-    ]
-  }
-  ```
+```json
+{
+  "valid": true,
+  "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
+  "errors": [],
+  "warnings": []
+}
+```
 
 - Invalid configuration:
 
-  ```json
-  {
-    "valid": false,
-    "errors": [
-      "jobs config should contain at least one visible job"
-    ],
-    "warnings": [],
-    "merged_yaml": "---\n\".job\":\n  script:\n  - echo \"A hidden job\"\n",
-    "includes": []
-  }
-  ```
+```json
+{
+  "valid": false,
+  "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
+  "errors": [
+    "jobs config should contain at least one visible job"
+  ],
+  "warnings": []
+}
+```
 
 ## Use jq to create and process YAML & JSON payloads
 

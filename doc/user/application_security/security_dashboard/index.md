@@ -1,6 +1,6 @@
 ---
-stage: Security Risk Management
-group: Security Insights
+stage: Govern
+group: Threat Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -13,7 +13,7 @@ DETAILS:
 ## Security Dashboards
 
 Security Dashboards are used to assess the security posture of your applications. GitLab provides
-you with a collection of metrics, ratings, and charts for the vulnerabilities detected by the [security scanners](../detect/index.md) run on your project. The security dashboard provides data such as:
+you with a collection of metrics, ratings, and charts for the vulnerabilities detected by the [security scanners](../index.md#application-coverage) run on your project. The security dashboard provides data such as:
 
 - Vulnerability trends over a 30, 60, or 90-day time-frame for all projects in a group
 - A letter grade rating for each project based on vulnerability severity
@@ -35,7 +35,7 @@ You can view vulnerability metrics also in the [Value Streams Dashboard](../../.
 To view the Security Dashboards, the following is required:
 
 - You must have the Developer role for the group or project.
-- At least one [security scanner](../detect/index.md) configured in your project.
+- At least one [security scanner](../index.md#application-coverage) configured within your project.
 - A successful security scan performed on the [default branch](../../project/repository/branches/default.md) of your project.
 - At least 1 detected vulnerability in the project.
 
@@ -51,9 +51,8 @@ Each dashboard provides a unique viewpoint of your security posture.
 ### Project Security Dashboard
 
 The Project Security Dashboard shows the total number of vulnerabilities detected over time,
-with up to 365 days of historical data for a given project. The dashboard is an historical view of open vulnerabilities in the default branch. Open vulnerabilities are those of only `Needs triage` or `Confirmed` status (`Dismissed` or `Resolved` vulnerabilities are excluded).
-
-To view a project's security dashboard:
+with up to 365 days of historical data for a given project. You can view the Project Security
+Dashboard:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Secure > Security dashboard**.
@@ -64,7 +63,7 @@ To view a project's security dashboard:
      across the chart.
    - To reset to the original range, select **Remove Selection** (**{redo}**).
 
-![Project Security Dashboard](img/project_security_dashboard_v16_6.png)
+![Project Security Dashboard](img/project_security_dashboard.png)
 
 #### Downloading the vulnerability chart
 
@@ -107,7 +106,7 @@ To view group security dashboard:
    - You can see how many vulnerabilities of a particular severity are found in a project
    - You can select a project's name to directly access its project security dashboard
 
-![Group Security Dashboard](img/group_security_dashboard_v16_6.png)
+![Group Security Dashboard](img/group_security_dashboard.png)
 
 ## Security Center
 

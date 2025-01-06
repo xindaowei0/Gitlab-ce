@@ -4,7 +4,6 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
 import { isGid, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { glEmojiTag } from '~/emoji';
 import { __, sprintf } from '~/locale';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import TimeagoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 
@@ -16,7 +15,6 @@ export default {
     GlAvatarLink,
     GlAvatarLabeled,
     GlTooltip,
-    PageHeading,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -90,27 +88,37 @@ export default {
 </script>
 
 <template>
-  <page-heading v-if="name" data-testid="job-header-content">
-    <template #heading>
-      <span data-testid="job-name">{{ name }}</span>
-    </template>
+  <header
+    class="page-content-header md:gl-flex gl-flex-wrap gl-min-h-7 gl-pb-2! gl-w-full"
+    data-testid="job-header-content"
+  >
+    <div
+      v-if="name"
+      class="gl-display-flex gl-justify-content-space-between gl-align-items-center gl-w-full"
+    >
+      <h1 class="gl-font-size-h-display gl-my-0 gl-display-inline-block" data-testid="job-name">
+        {{ name }}
+      </h1>
 
-    <template #actions>
-      <gl-button
-        :aria-label="__('Toggle sidebar')"
-        category="secondary"
-        class="gl-ml-2 lg:gl-hidden"
-        icon="chevron-double-lg-left"
-        @click="onClickSidebarButton"
-      />
-    </template>
+      <div class="gl-display-flex gl-align-self-start -gl-mt-2">
+        <div class="gl-flex-grow-1 gl-flex-shrink-0 gl-text-right">
+          <gl-button
+            :aria-label="__('Toggle sidebar')"
+            category="secondary"
+            class="lg:gl-hidden gl-ml-2"
+            icon="chevron-double-lg-left"
+            @click="onClickSidebarButton"
+          />
+        </div>
+      </div>
+    </div>
+    <section class="header-main-content gl-display-flex gl-align-items-center gl-mr-3">
+      <ci-icon class="gl-mr-3" :status="status" show-status-text />
 
-    <template #description>
-      <ci-icon class="gl-mr-1" :status="status" show-status-text />
       <template v-if="shouldRenderTriggeredLabel">{{ __('Started') }}</template>
       <template v-else>{{ __('Created') }}</template>
 
-      <timeago-tooltip :time="time" />
+      <timeago-tooltip :time="time" class="gl-mx-2" />
 
       {{ __('by') }}
 
@@ -121,13 +129,13 @@ export default {
           :data-name="user.name"
           :href="webUrl"
           target="_blank"
-          class="js-user-link gl-mx-2 gl-items-center gl-align-middle"
+          class="js-user-link gl-align-middle gl-mx-2 gl-align-items-center"
         >
           <gl-avatar-labeled
             :size="24"
             :src="avatarUrl"
             :label="user.name"
-            class="gl-hidden sm:gl-inline-flex"
+            class="gl-hidden sm:gl-inline-flex gl-mx-1"
           />
           <strong class="author gl-inline sm:gl-hidden">@{{ user.username }}</strong>
           <gl-tooltip v-if="message" :target="() => $refs[$options.EMOJI_REF]">
@@ -142,6 +150,6 @@ export default {
           ></span>
         </gl-avatar-link>
       </template>
-    </template>
-  </page-heading>
+    </section>
+  </header>
 </template>

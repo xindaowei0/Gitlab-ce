@@ -59,12 +59,6 @@ export default {
     agentIdNumber() {
       return isGid(this.agentId) ? getIdFromGraphQLId(this.agentId) : this.agentId;
     },
-    isRunningOnGitlabDotCom() {
-      return gon?.dot_com;
-    },
-    currentHost() {
-      return gon?.gitlab_url;
-    },
     command() {
       if (this.isConfigured) {
         return this.glabCommand;
@@ -78,12 +72,7 @@ export default {
       - id: <current project path>`;
     },
     glabCommand() {
-      const baseCommand = `glab cluster agent update-kubeconfig --repo ${this.projectPath} --agent ${this.agentIdNumber} --use-context`;
-      const hostVar = 'GITLAB_HOST';
-
-      const hostPrefix = this.isRunningOnGitlabDotCom ? '' : `${hostVar}=${this.currentHost} `;
-
-      return `${hostPrefix}${baseCommand}`;
+      return `glab cluster agent update-kubeconfig --repo ${this.projectPath} --agent ${this.agentIdNumber} --use-context`;
     },
     commandLanguage() {
       return this.isConfigured ? 'shell' : 'yaml';
@@ -124,7 +113,7 @@ export default {
     <p class="gl-flex gl-items-start">
       <code-block-highlighted
         :language="commandLanguage"
-        class="gl-border gl-mb-0 gl-mr-3 gl-w-full gl-px-3 gl-py-2"
+        class="gl-border gl-px-3 gl-py-2 gl-w-full gl-mb-0 gl-mr-3"
         :code="command"
       />
       <modal-copy-button :text="command" :modal-id="$options.modalId" category="tertiary" />

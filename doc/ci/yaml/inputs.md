@@ -70,7 +70,7 @@ Additionally, use:
   understand the input details or expected values.
 - [`spec:inputs:options`](index.md#specinputsoptions) to specify a list of allowed values
   for an input.
-- [`spec:inputs:regex`](index.md#specinputsregex) to specify a regular expression
+- [`spec:inputs:regex`](index.md#specinputsoptions) to specify a regular expression
   that the input must match.
 - [`spec:inputs:type`](index.md#specinputstype) to force a specific input type, which
   can be `string` (default when not specified), `array`, `number`, or `boolean`.
@@ -106,7 +106,7 @@ spec:
   stage: $[[ inputs.job-stage ]]
   script:
     - echo "scanning website -e $[[ inputs.environment ]] -c $[[ inputs.concurrency ]] -v $[[ inputs.version ]]"
-    - if $[[ inputs.export_results ]]; then echo "export results"; fi
+    - if [ $[[ inputs.export_results ]] ]; then echo "export results"; fi
 ```
 
 In this example:
@@ -252,44 +252,24 @@ include:
       stage: my-stage
 ```
 
-### Use `inputs` with downstream pipelines
+### Use `inputs` with child pipelines
 
-You can pass inputs to [downstream pipelines](../pipelines/downstream_pipelines.md),
-if the downstream pipeline's configuration file uses [`spec:inputs`](#define-input-parameters-with-specinputs).
+You can pass inputs to [child pipelines](../pipelines/downstream_pipelines.md),
+if the child pipeline's configuration file uses [`spec:inputs`](#define-input-parameters-with-specinputs).
 For example:
 
-::Tabs
-
-:::TabTitle Parent-child pipeline
-
 ```yaml
 trigger-job:
   trigger:
     strategy: depend
     include:
-      - local: path/to/child-pipeline.yml
-        inputs:
-          job-name: "defined"
-  rules:
-    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
-```
-
-:::TabTitle Multi-project pipeline
-
-```yaml
-trigger-job:
-  trigger:
-    strategy: depend
-    include:
-      - project: project-group/my-downstream-project
+      - project: my-group/my-project
         file: ".gitlab-ci.yml"
         inputs:
           job-name: "defined"
   rules:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 ```
-
-::EndTabs
 
 ### Include the same file multiple times
 

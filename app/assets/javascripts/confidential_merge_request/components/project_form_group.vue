@@ -1,18 +1,17 @@
 <script>
-import { GlLink, GlSprintf } from '@gitlab/ui';
+import { GlIcon, GlLink, GlSprintf } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import Api from '~/api';
 import { __ } from '~/locale';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import state from '../state';
 import Dropdown from './dropdown.vue';
 
 export default {
   components: {
+    GlIcon,
     GlLink,
     GlSprintf,
     Dropdown,
-    HelpIcon,
   },
   props: {
     namespacePath: {
@@ -117,7 +116,7 @@ export default {
         :selected-project="selectedProject"
         @select="selectProject"
       />
-      <p class="gl-mb-0 gl-mt-1 gl-text-subtle">
+      <p class="gl-text-gray-600 gl-mt-1 gl-mb-0">
         <template v-if="projects.length">
           {{ $options.i18n.privateForkSelected }}
         </template>
@@ -131,10 +130,11 @@ export default {
         </template>
         <gl-link
           :href="helpPagePath"
-          class="gl-inline-block gl-w-auto gl-bg-transparent gl-p-0"
+          class="gl-w-auto gl-p-0 gl-display-inline-block gl-bg-transparent"
           target="_blank"
         >
-          <help-icon :aria-label="$options.i18n.readMore" />
+          <span class="sr-only">{{ $options.i18n.readMore }}</span>
+          <gl-icon name="question-o" />
         </gl-link>
       </p>
     </div>

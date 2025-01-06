@@ -3,13 +3,12 @@
 module Gitlab
   module Middleware
     class PathTraversalCheck
-      PATH_TRAVERSAL_MESSAGE = 'Potential path traversal attempt detected.'
+      PATH_TRAVERSAL_MESSAGE = 'Potential path traversal attempt detected'
       # Query param names known to have string parts detected as path traversal even though
       # they are valid genuine requests
       EXCLUDED_QUERY_PARAM_NAMES = %w[
         search
         search_title
-        search_query
         term
         name
         filter
@@ -18,13 +17,6 @@ module Gitlab
         body
         commit_message
         content
-        description
-      ].freeze
-      NESTED_PARAMETERS_MAX_LEVEL = 5
-      REJECT_RESPONSE = [
-        Rack::Utils::SYMBOL_TO_STATUS_CODE[:bad_request],
-        { 'Content-Type' => 'text/plain' },
-        [PATH_TRAVERSAL_MESSAGE]
       ].freeze
 
       def initialize(app)
@@ -34,82 +26,47 @@ module Gitlab
       def call(env)
         return @app.call(env) unless Feature.enabled?(:check_path_traversal_middleware, Feature.current_request)
 
-        request = ::Rack::Request.new(env.dup)
         log_params = {}
 
-        return @app.call(env) unless path_traversal_attempt?(request, log_params)
+        request = ::Rack::Request.new(env.dup)
+        check(request, log_params)
 
-        if Feature.enabled?(:check_path_traversal_middleware_reject_requests, Feature.current_request)
-          result = REJECT_RESPONSE
-          log_params[:request_rejected] = true
-        else
-          result = @app.call(env)
+        result = @app.call(env)
+
+        unless log_params.empty?
           log_params[:status] = result.first
+          log(log_params)
         end
-
-        log(log_params)
 
         result
       end
 
       private
 
-      def path_traversal_attempt?(request, log_params)
-        with_duration_metric do |metric_labels|
-          original_fullpath = request.fullpath
-          exclude_query_parameters(request)
+      def check(request, log_params)
+        exclude_query_parameters(request)
 
-          decoded_fullpath = CGI.unescape(request.fullpath)
+        decoded_fullpath = CGI.unescape(request.fullpath)
 
-          if Gitlab::PathTraversal.path_traversal?(decoded_fullpath, match_new_line: false)
-            metric_labels[:request_rejected] =
-              Feature.enabled?(:check_path_traversal_middleware_reject_requests, Feature.current_request)
+        return unless Gitlab::PathTraversal.path_traversal?(decoded_fullpath, match_new_line: false)
 
-            log_params[:method] = request.request_method
-            log_params[:fullpath] = original_fullpath
-            log_params[:message] = PATH_TRAVERSAL_MESSAGE
-
-            true
-          else
-            metric_labels[:request_rejected] = false
-            false
-          end
-        end
+        log_params[:method] = request.request_method
+        log_params[:fullpath] = request.fullpath
+        log_params[:message] = PATH_TRAVERSAL_MESSAGE
       end
 
       def exclude_query_parameters(request)
         query_params = request.GET
         return if query_params.empty?
 
-        cleanup_query_parameters!(query_params)
-
+        query_params.except!(*EXCLUDED_QUERY_PARAM_NAMES)
         request.set_header(Rack::QUERY_STRING, Rack::Utils.build_nested_query(query_params))
       end
 
-      def cleanup_query_parameters!(params, level: 1)
-        return params if params.empty? || level > NESTED_PARAMETERS_MAX_LEVEL
-
-        params.except!(*EXCLUDED_QUERY_PARAM_NAMES)
-        params.each { |k, v| params[k] = cleanup_query_parameters!(v, level: level + 1) if v.is_a?(Hash) }
-      end
-
       def log(payload)
-        ::Gitlab::InstrumentationHelper.add_instrumentation_data(payload)
-        Gitlab::AppLogger.warn(payload.merge(class_name: self.class.name))
-      end
-
-      def with_duration_metric
-        result = nil
-        labels = {}
-
-        duration = Benchmark.realtime do
-          result = yield(labels)
-        end
-
-        ::Gitlab::Instrumentation::Middleware::PathTraversalCheck.duration = duration
-        ::Gitlab::Metrics::Middleware::PathTraversalCheck.increment(labels: labels, duration: duration)
-
-        result
+        Gitlab::AppLogger.warn(
+          payload.merge(class_name: self.class.name)
+        )
       end
     end
   end

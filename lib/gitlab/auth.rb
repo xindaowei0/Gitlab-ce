@@ -25,8 +25,6 @@ module Gitlab
     AI_FEATURES_SCOPES = [AI_FEATURES].freeze
     AI_WORKFLOW = :ai_workflows
     AI_WORKFLOW_SCOPES = [AI_WORKFLOW].freeze
-    DYNAMIC_USER = :"user:*"
-    DYNAMIC_SCOPES = [DYNAMIC_USER].freeze
 
     PROFILE_SCOPE = :profile
     EMAIL_SCOPE = :email
@@ -60,8 +58,6 @@ module Gitlab
     ADMIN_MODE_SCOPE = :admin_mode
     ADMIN_SCOPES = [SUDO_SCOPE, ADMIN_MODE_SCOPE, READ_SERVICE_PING_SCOPE].freeze
 
-    Q_SCOPES = [API_SCOPE, REPOSITORY_SCOPES].flatten.freeze
-
     # Default scopes for OAuth applications that don't define their own
     DEFAULT_SCOPES = [API_SCOPE].freeze
 
@@ -87,7 +83,7 @@ module Gitlab
         result =
           service_request_check(login, password, project) ||
           build_access_token_check(login, password) ||
-          lfs_token_check(login, password, project, request) ||
+          lfs_token_check(login, password, project) ||
           oauth_access_token_check(password) ||
           personal_access_token_check(password, project) ||
           deploy_token_check(login, password, project) ||
@@ -230,12 +226,9 @@ module Gitlab
 
       def oauth_access_token_check(password)
         if password.present?
-          token = OauthAccessToken.by_token(password)
+          token = Doorkeeper::AccessToken.by_token(password)
 
           if valid_oauth_token?(token)
-            identity = ::Gitlab::Auth::Identity.link_from_oauth_token(token)
-            return if identity && !identity.valid?
-
             user = User.id_in(token.resource_owner_id).first
             return unless user && user.can_log_in_with_non_expired_password?
 
@@ -292,8 +285,7 @@ module Gitlab
           read_repository: %i[download_code],
           write_repository: %i[download_code push_code],
           create_runner: %i[create_instance_runner create_runner],
-          manage_runner: %i[assign_runner update_runner delete_runner],
-          ai_workflows: %i[push_code download_code]
+          manage_runner: %i[assign_runner update_runner delete_runner]
         }
 
         scopes.flat_map do |scope|
@@ -321,9 +313,8 @@ module Gitlab
         end
       end
 
-      def lfs_token_check(login, encoded_token, project, request)
+      def lfs_token_check(login, encoded_token, project)
         return unless login
-        return unless git_lfs_request?(request)
 
         deploy_key_matches = login.match(/\Alfs\+deploy-key-(\d+)\z/)
 
@@ -426,7 +417,7 @@ module Gitlab
 
       # Other available scopes
       def optional_scopes
-        all_available_scopes + OPENID_SCOPES + PROFILE_SCOPES + AI_WORKFLOW_SCOPES + DYNAMIC_SCOPES - DEFAULT_SCOPES
+        all_available_scopes + OPENID_SCOPES + PROFILE_SCOPES - DEFAULT_SCOPES + AI_WORKFLOW_SCOPES
       end
 
       def registry_scopes
@@ -440,10 +431,6 @@ module Gitlab
       end
 
       private
-
-      def git_lfs_request?(request)
-        Gitlab::PathRegex.repository_git_lfs_route_regex.match?(request.path)
-      end
 
       def available_scopes_for_resource(resource)
         case resource
@@ -483,8 +470,7 @@ module Gitlab
       end
 
       def find_build_by_token(token)
-        ::Gitlab::Database::LoadBalancing::SessionMap
-          .with_sessions([::ApplicationRecord, ::Ci::ApplicationRecord]).use_primary do
+        ::Gitlab::Database::LoadBalancing::Session.current.use_primary do
           ::Ci::AuthJobFinder.new(token: token).execute
         end
       end
@@ -498,5 +484,3 @@ module Gitlab
     end
   end
 end
-
-Gitlab::Auth.prepend_mod_with('Gitlab::Auth')

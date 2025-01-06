@@ -2,7 +2,7 @@
 data_category: optional
 key_path: counts_monthly.projects_with_alerts_created
 description: Monthly count of unique projects with HTTP alerting enabled
-product_group: platform_insights
+product_group: respond
 value_type: number
 status: active
 time_frame: 28d
@@ -11,10 +11,9 @@ instrumentation_class: CountProjectsWithAlertsCreatedMetric
 distribution:
 - ce
 - ee
-tiers:
+tier:
 - free
 - premium
 - ultimate
 performance_indicator_type: []
 milestone: "<13.9"
-introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/54332

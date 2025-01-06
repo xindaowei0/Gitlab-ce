@@ -15,8 +15,7 @@ Use the Code Owners feature to define who has expertise for specific parts of yo
 Define the owners of files and directories in a repository to:
 
 - **Require owners to approve changes.** Combine protected branches with Code Owners to require
-  experts to approve merge requests before they merge into a protected branch. For more information,
-  see [Code Owners and protected branches](#code-owners-and-protected-branches).
+  experts to approve merge requests before they merge into a protected branch.
 - **Identify owners.** Code Owner names are displayed on the files and directories they own:
 
   ![Code Owners displayed in UI](../img/codeowners_in_UI_v15_10.png)
@@ -47,31 +46,6 @@ For example:
   <iframe src="https://www.youtube-nocookie.com/embed/RoyBySTUSB0" frameborder="0" allowfullscreen> </iframe>
 </figure>
 
-## Code Owners and protected branches
-
-To ensure merge request changes are reviewed and approved by Code Owners, specified in the
-[`CODEOWNERS` file](#codeowners-file), the merge request's target branch must be
-[protected](../repository/branches/protected.md)
-and [Code Owner approval](../repository/branches/protected.md#require-code-owner-approval-on-a-protected-branch) must be enabled.
-
-The following features are available when you enable Code Owner approvals on protected branches:
-
-- [Require approvals from Code Owners](../repository/branches/protected.md#require-code-owner-approval-on-a-protected-branch).
-- [Require multiple approvals from Code Owners](#require-multiple-approvals-from-code-owners).
-- [Optional approvals from Code Owners](#make-a-code-owners-section-optional).
-
-### Practical example
-
-Your project contains sensitive and important information in a `config/` directory. You can:
-
-1. Assign ownership of the directory. To do this, set up a `CODEOWNERS` file.
-1. Create a protected branch for your default branch. For example, `main`.
-1. Enable **Required approval from code owners** on the protected branch.
-1. Optional. Edit the `CODEOWNERS` file to add a rule for multiple approvals.
-
-With this configuration, merge requests that change files in the `config/`directory and target the `main` branch
-require approval from the designated Code Owners before merging.
-
 ## View Code Owners of a file or directory
 
 To view the Code Owners of a file or directory:
@@ -93,13 +67,13 @@ Prerequisites:
 1. Define some rules in the file following the [Code Owners syntax reference](reference.md).
    Some suggestions:
    - Configure [All eligible approvers](../merge_requests/approvals/rules.md#code-owners-as-eligible-approvers) approval rule.
-   - [Require Code Owner approval](../repository/branches/protected.md#require-code-owner-approval-on-a-protected-branch) on a protected branch.
+   - [Require Code Owner approval](../protected_branches.md#require-code-owner-approval-on-a-protected-branch) on a protected branch.
 1. Commit your changes, and push them up to GitLab.
 
 ### `CODEOWNERS` file
 
 A `CODEOWNERS` file (with no extension) specifies the users or
-[shared groups](../members/sharing_projects_groups.md) responsible for
+[shared groups](../members/share_project_with_groups.md) responsible for
 specific files and directories in a repository.
 
 Each repository uses a single `CODEOWNERS` file. GitLab checks these locations
@@ -120,37 +94,6 @@ To enter the new names, you must edit the file.
 Organizations using SAML SSO can [set usernames](../../../integration/saml.md#set-a-username) to
 prevent users from being able to change their usernames.
 
-### Add a role as a Code Owner
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/282438) in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `codeowner_role_approvers`.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/497504) in GitLab 17.8.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-You can add or set a role for direct project members as Code Owners:
-
-- Use the `@@` prefix to set a role.
-- Only Developer, Maintainer, and Owner roles are available.
-- Roles are not inclusive of higher roles. For example, specifying `@@developer`
-  does not include users with Maintainer or Owner roles.
-- Only direct project members with the specified roles are eligible Code Owners.
-- It is possible to specify plural roles. For example, `@@developers` will be accepted.
-
-The following example sets all direct project members with the Developer or Maintainer
-role as Code Owners for `file.md`:
-
-1. Open the `CODEOWNERS` file.
-1. Add a line using the following pattern:
-
-   ```plaintext
-   file.md @@developer @@maintainer
-   ```
-
-1. Save the file.
-1. Commit and merge the changes.
-
 ### Add a group as a Code Owner
 
 To set the members of a group or subgroup as a Code Owner:
@@ -167,23 +110,6 @@ file.md @group-x/subgroup-y
 # All group and subgroup members as Code Owners for a file
 file.md @group-x @group-x/subgroup-y
 ```
-
-NOTE:
-When [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled, you cannot set a group or subgroup as a Code Owner. For more information, see [Incompatibility with Global SAML group memberships lock](#incompatibility-with-global-saml-group-memberships-lock).
-
-If you encounter issues, refer to [User not shown as possible approver](troubleshooting.md#user-not-shown-as-possible-approver).
-
-#### Incompatibility with Global SAML group memberships lock
-
-The Code Owners feature requires direct group memberships to projects.
-When the [Global SAML group memberships lock](../../group/saml_sso/group_sync.md#global-saml-group-memberships-lock) is enabled,
-it prevents groups from being invited as direct members to projects. This creates an incompatibility between the two features.
-
-If you enabled Global SAML group memberships lock, you can't use groups or subgroups as Code Owners.
-In this case, you have the following options:
-
-- Use individual users as Code Owners instead of groups.
-- If using group-based Code Owners is a higher priority, disable the Global SAML group memberships lock.
 
 #### Group inheritance and eligibility
 
@@ -211,7 +137,7 @@ The eligible Code Owners are:
 
 ##### Inviting subgroups to projects in parent groups
 
-You can [invite](../members/sharing_projects_groups.md) **Subgroup Y** to **Project A**
+You can [invite](../members/share_project_with_groups.md) **Subgroup Y** to **Project A**
 so that their members also become eligible Code Owners.
 
 ```mermaid
@@ -307,9 +233,9 @@ internal/README.md @user2
 ```
 
 Each Code Owner in the merge request widget is listed under a label.
-The following image shows **Default**, **Frontend**, and **Technical Writing** sections:
+The following image shows **Groups** and **Documentation** sections:
 
-![MR widget - Sectional Code Owners](../img/sectional_code_owners_v17_4.png)
+![MR widget - Sectional Code Owners](../img/sectional_code_owners_v13.2.png)
 
 #### Set default owner for a section
 
@@ -439,7 +365,7 @@ In this example, the `[Go]` section is optional:
 
 The optional Code Owners section displays in merge requests under the description:
 
-![MR widget - Optional Code Owners sections](../img/optional_code_owners_sections_v17_4.png)
+![MR widget - Optional Code Owners sections](../img/optional_code_owners_sections_v13_8.png)
 
 If a section is duplicated in the file, and one of them is marked as optional and the other isn't, the section is required.
 
@@ -492,7 +418,7 @@ skips the merge request process, the protected branch features
 and Code Owner approvals built into merge requests are also skipped.
 
 This permission is often granted to accounts associated with
-automation ([internal users](../../../administration/internal_users.md)
+automation ([internal users](../../../development/internal_users.md))
 and release tooling.
 
 All changes from users _without_ the **Allowed to push** permission must be routed through a merge request.
@@ -501,5 +427,3 @@ All changes from users _without_ the **Allowed to push** permission must be rout
 
 - [Syntax reference](reference.md)
 - [Development guidelines](../../../development/code_owners/index.md)
-- [Troubleshooting Code Owners](troubleshooting.md)
-- [Protected branches](../repository/branches/protected.md)

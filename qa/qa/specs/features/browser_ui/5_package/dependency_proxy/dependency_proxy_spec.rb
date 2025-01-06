@@ -9,7 +9,7 @@ module QA
       let(:project) { create(:project, :private, name: 'dependency-proxy-project') }
       let!(:runner) do
         create(:project_runner,
-          name: "qa-runner-#{SecureRandom.hex(6)}",
+          name: "qa-runner-#{Time.now.to_i}",
           tags: ["runner-for-#{project.name}"],
           executor: :docker,
           project: project)
@@ -22,14 +22,22 @@ module QA
           scopes: %w[read_registry write_registry])
       end
 
-      let(:personal_access_token) { Runtime::User::Store.default_api_client.personal_access_token }
+      let(:personal_access_token) { Runtime::Env.personal_access_token }
+
       let(:gitlab_host_with_port) { Support::GitlabAddress.host_with_port }
       let(:dependency_proxy_url) { "#{gitlab_host_with_port}/#{project.group.full_path}/dependency_proxy/containers" }
       let(:image_sha) { 'alpine@sha256:c3d45491770c51da4ef58318e3714da686bc7165338b7ab5ac758e75c7455efb' }
 
       before do
         Flow::Login.sign_in
+
         project.group.visit!
+
+        Page::Group::Menu.perform(&:go_to_package_settings)
+
+        Page::Group::Settings::PackageRegistries.perform do |index|
+          expect(index).to have_dependency_proxy_enabled
+        end
       end
 
       after do
@@ -87,32 +95,20 @@ module QA
         end
 
         it "pulls an image using the dependency proxy", testcase: params[:testcase] do
-          Page::Group::Menu.perform(&:go_to_package_settings)
-          Page::Group::Settings::PackageRegistries.perform do |index|
-            expect(index).to have_dependency_proxy_enabled
-          end
-
-          create(:commit, project: project, commit_message: 'Add .gitlab-ci.yml', actions: [
-            {
-              action: 'create',
-              file_path: '.gitlab-ci.yml',
-              content: <<~YAML
+          Support::Retrier.retry_on_exception(max_attempts: 3, sleep_interval: 2) do
+            create(:commit, project: project, commit_message: 'Add .gitlab-ci.yml', actions: [
+              {
+                action: 'create',
+                file_path: '.gitlab-ci.yml',
+                content: <<~YAML
                   dependency-proxy-pull-test:
                     image: "#{docker_client_version}"
                     services:
-                      - name: "#{docker_client_version}-dind"
-                        command: ["--insecure-registry=#{gitlab_host_with_port}"]
-                    variables:
-                      DOCKER_TLS_CERTDIR: ""
+                    - name: "#{docker_client_version}-dind"
+                      command: ["--insecure-registry=gitlab.test:80"]
                     before_script:
-                      - |
-                        echo "Waiting for docker to start..."
-                        for i in $(seq 1 30); do
-                          docker info && break
-                          sleep 1s
-                        done
                       - apk add curl jq grep
-                      - docker login -u #{auth_user} -p #{auth_token} #{gitlab_host_with_port}
+                      - docker login -u #{auth_user} -p #{auth_token} gitlab.test:80
                     script:
                       - docker pull #{dependency_proxy_url}/#{image_sha}
                       - TOKEN=$(curl "https://auth.docker.io/token?service=registry.docker.io&scope=repository:ratelimitpreview/test:pull" | jq --raw-output .token)
@@ -120,20 +116,27 @@ module QA
                       - docker pull #{dependency_proxy_url}/#{image_sha}
                       - 'curl --head --header "Authorization: Bearer $TOKEN" "https://registry-1.docker.io/v2/ratelimitpreview/test/manifests/latest" 2>&1'
                     tags:
-                      - "runner-for-#{project.name}"
-              YAML
-            }
-          ])
+                    - "runner-for-#{project.name}"
+                YAML
+              }
+            ])
+          end
 
           project.visit!
-          Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
-          project.visit_job('dependency-proxy-pull-test')
+          Flow::Pipeline.visit_latest_pipeline
+
+          Page::Project::Pipeline::Show.perform do |pipeline|
+            pipeline.click_job('dependency-proxy-pull-test')
+          end
+
           Page::Project::Job::Show.perform do |job|
             expect(job).to be_successful(timeout: 800)
           end
 
           project.group.visit!
+
           Page::Group::Menu.perform(&:go_to_dependency_proxy)
+
           Page::Group::DependencyProxy.perform do |index|
             expect(index).to have_blob_count(/Contains [1-9]\d* blobs of images/)
           end

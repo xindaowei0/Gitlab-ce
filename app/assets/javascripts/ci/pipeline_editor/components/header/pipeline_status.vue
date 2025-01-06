@@ -4,11 +4,11 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { truncateSha } from '~/lib/utils/text_utility';
 import { s__ } from '~/locale';
 import getPipelineQuery from '~/ci/pipeline_editor/graphql/queries/pipeline.query.graphql';
-import getPipelineStatusQuery from '~/ci/pipeline_editor/graphql/queries/get_pipeline_status.query.graphql';
 import getPipelineEtag from '~/ci/pipeline_editor/graphql/queries/client/pipeline_etag.query.graphql';
 import { getQueryHeaders, toggleQueryPollingByVisibility } from '~/ci/pipeline_details/graph/utils';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
+import PipelineMiniGraph from '~/ci/pipeline_mini_graph/pipeline_mini_graph.vue';
 import PipelineEditorMiniGraph from './pipeline_editor_mini_graph.vue';
 
 const POLL_INTERVAL = 10000;
@@ -32,6 +32,7 @@ export default {
     GlLoadingIcon,
     GlSprintf,
     PipelineEditorMiniGraph,
+    PipelineMiniGraph,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -46,29 +47,41 @@ export default {
     },
   },
   apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     pipelineEtag: {
       query: getPipelineEtag,
       update(data) {
         return data.etags?.pipeline;
       },
     },
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     pipeline: {
       context() {
         return getQueryHeaders(this.pipelineEtag);
       },
-      query() {
-        return this.isUsingPipelineMiniGraphQueries ? getPipelineStatusQuery : getPipelineQuery;
-      },
+      query: getPipelineQuery,
       variables() {
         return {
           fullPath: this.projectFullPath,
           sha: this.commitSha,
         };
       },
-      update({ project }) {
-        return project?.pipeline || {};
+      update(data) {
+        const {
+          id,
+          iid,
+          commit = {},
+          detailedStatus = {},
+          stages,
+          status,
+        } = data.project?.pipeline || {};
+
+        return {
+          id,
+          iid,
+          commit,
+          detailedStatus,
+          stages,
+          status,
+        };
       },
       result(res) {
         if (res.data?.project?.pipeline) {
@@ -131,10 +144,12 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-w-full gl-flex-wrap gl-items-center gl-justify-between">
+  <div
+    class="gl-display-flex gl-justify-content-space-between gl-align-items-center gl-flex-wrap gl-w-full"
+  >
     <template v-if="showLoadingState">
       <div>
-        <gl-loading-icon class="gl-mr-auto gl-inline-block" size="sm" />
+        <gl-loading-icon class="gl-mr-auto gl-display-inline-block" size="sm" />
         <span data-testid="pipeline-loading-msg">{{ $options.i18n.fetchLoading }}</span>
       </div>
     </template>
@@ -145,7 +160,7 @@ export default {
       </div>
     </template>
     <template v-else>
-      <div class="gl-mr-1 gl-truncate md:gl-max-w-1/2">
+      <div class="gl-text-truncate gl-md-max-w-50p gl-mr-1">
         <ci-icon :status="status" data-testid="pipeline-status-icon" />
         <span class="gl-font-bold">
           <gl-sprintf :message="$options.i18n.pipelineInfo">
@@ -166,10 +181,16 @@ export default {
           </gl-sprintf>
         </span>
       </div>
-      <div class="gl-flex-wrap-wrap gl-flex">
-        <pipeline-editor-mini-graph :pipeline="pipeline" v-on="$listeners" />
+      <div class="gl-display-flex gl-flex-wrap-wrap">
+        <pipeline-mini-graph
+          v-if="isUsingPipelineMiniGraphQueries"
+          :full-path="projectFullPath"
+          :iid="pipeline.iid"
+          :pipeline-etag="pipelineEtag"
+        />
+        <pipeline-editor-mini-graph v-else :pipeline="pipeline" v-on="$listeners" />
         <gl-button
-          class="gl-ml-3 gl-self-center"
+          class="gl-ml-3 gl-align-self-center"
           size="small"
           :href="status.detailsPath"
           data-testid="pipeline-view-btn"

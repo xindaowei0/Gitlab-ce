@@ -102,9 +102,6 @@ export default class Todos {
     }
     currentTarget.setAttribute('disabled', true);
     currentTarget.classList.add('disabled');
-    const loadingSpinner = currentTarget.querySelector('.gl-spinner-container');
-
-    loadingSpinner.classList.remove('hidden');
 
     currentTarget.querySelector('.js-todo-button-icon').classList.add('hidden');
 
@@ -125,12 +122,10 @@ export default class Todos {
     const row = target.closest('li');
     const restoreBtn = row.querySelector('.js-undo-todo');
     const doneBtn = row.querySelector('.js-done-todo');
-    const loadingSpinner = row.querySelector('.gl-spinner-container');
 
     target.classList.add('hidden');
     target.removeAttribute('disabled');
     target.classList.remove('disabled');
-    loadingSpinner.classList.add('hidden');
 
     target.querySelector('.js-todo-button-icon').classList.remove('hidden');
 
@@ -138,10 +133,10 @@ export default class Todos {
       restoreBtn.classList.add('hidden');
       doneBtn.classList.remove('hidden');
     } else if (target === doneBtn) {
-      row.classList.add('done-reversible', 'gl-bg-gray-10', 'gl-border-subtle');
+      row.classList.add('done-reversible', 'gl-bg-gray-10', 'gl-border-gray-50');
       restoreBtn.classList.remove('hidden');
     } else if (target === restoreBtn) {
-      row.classList.remove('done-reversible', 'gl-bg-gray-10', 'gl-border-subtle');
+      row.classList.remove('done-reversible', 'gl-bg-gray-10', 'gl-border-gray-50');
       doneBtn.classList.remove('hidden');
     } else {
       row.parentNode.removeChild(row);
@@ -155,9 +150,6 @@ export default class Todos {
     const { currentTarget } = e;
     currentTarget.setAttribute('disabled', true);
     currentTarget.classList.add('disabled');
-    const loadingSpinner = currentTarget.querySelector('.gl-spinner-container');
-
-    loadingSpinner.classList.remove('hidden');
 
     currentTarget.querySelector('.gl-spinner-container').classList.add('gl-mr-2');
 
@@ -180,11 +172,9 @@ export default class Todos {
     const undoAllBtn = document.querySelector('.js-todos-undo-all');
     const todoListContainer = document.querySelector('.js-todos-list-container');
     const nothingHereContainer = document.querySelector('.js-nothing-here-container');
-    const loadingSpinner = target.querySelector('.gl-spinner-container');
 
     target.removeAttribute('disabled');
     target.classList.remove('disabled');
-    loadingSpinner.classList.add('hidden');
 
     target.querySelector('.gl-spinner-container').classList.remove('gl-mr-2');
 

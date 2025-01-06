@@ -1,9 +1,8 @@
 <script>
-import { GlButton, GlFormCheckbox, GlLink, GlLoadingIcon } from '@gitlab/ui';
+import { GlButton, GlFormCheckbox, GlIcon, GlLink, GlLoadingIcon } from '@gitlab/ui';
 import { createAlert } from '~/alert';
 import { __, sprintf } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import updateCiJobTokenPermissionsMutation from '../graphql/mutations/update_ci_job_token_permissions.mutation.graphql';
 import getCiJobTokenPermissionsQuery from '../graphql/queries/get_ci_job_token_permissions.query.graphql';
@@ -13,10 +12,10 @@ export default {
   components: {
     GlButton,
     GlFormCheckbox,
+    GlIcon,
     GlLink,
     GlLoadingIcon,
     CrudComponent,
-    HelpIcon,
   },
   inject: ['fullPath'],
   apollo: {
@@ -46,7 +45,6 @@ export default {
       allowPushToRepo: false,
       isUpdating: false,
       projectName: '',
-      ciCdSettings: null,
     };
   },
   computed: {
@@ -93,7 +91,7 @@ export default {
     },
   },
   docsLink: helpPagePath('ci/jobs/ci_job_token', {
-    anchor: 'allow-git-push-requests-to-your-project-repository',
+    anchor: 'push-to-a-project-repository-using-a-job-token',
   }),
 };
 </script>
@@ -107,13 +105,13 @@ export default {
 
       <gl-form-checkbox :checked="allowPushToRepo" @input="updateAllowPushToRepo">
         {{ s__('CICD|Allow Git push requests to the repository') }}
-        <p class="gl-mb-3 gl-text-subtle">
+        <p class="gl-text-subtle gl-mb-3">
           {{
             s__(
               'CICD|CI/CD job token can be used to authenticate a Git push to this repository, using the permissions of the user that started the job.',
             )
           }}<gl-link :href="$options.docsLink" target="_blank">
-            <help-icon class="gl-ml-2" />
+            <gl-icon name="question-o" class="gl-ml-2 gl-text-blue-500" />
           </gl-link>
         </p>
       </gl-form-checkbox>

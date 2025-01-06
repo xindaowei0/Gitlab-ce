@@ -105,7 +105,7 @@ export default {
     :title="s__('Webhooks|Custom headers')"
     icon="code"
     :count="customHeaders.length"
-    class="gl-mb-5 gl-mt-3"
+    class="gl-mt-3 gl-mb-5"
     data-testid="custom-headers-card"
   >
     <template #actions>
@@ -117,7 +117,7 @@ export default {
       >
         {{ s__('Webhooks|Add custom header') }}
       </gl-button>
-      <span v-else class="gl-text-subtle">
+      <span v-else class="gl-text-secondary">
         {{ s__("Webhooks|You've reached the maximum number of custom headers.") }}
       </span>
     </template>
@@ -132,13 +132,13 @@ export default {
       :value-state="!isEmpty(value) || !isValidated"
       :invalid-key-feedback="keyErrorFeedback(key)"
       :invalid-value-feedback="valueErrorFeedback(value)"
-      :class="{ 'gl-border-b gl-mb-4 gl-pb-4': index < customHeaders.length - 1 }"
+      :class="{ 'gl-pb-4 gl-mb-4 gl-border-b': index < customHeaders.length - 1 }"
       @update:header-key="onUpdate(index, { key: $event, value })"
       @update:header-value="onUpdate(index, { key, value: $event })"
       @remove="removeItem(index)"
     />
 
-    <span v-if="customHeaders.length === 0" class="gl-text-subtle">
+    <span v-if="customHeaders.length === 0" class="gl-text-secondary">
       {{ s__('Webhooks|No custom headers configured.') }}
     </span>
   </crud-component>

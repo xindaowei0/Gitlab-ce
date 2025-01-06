@@ -8,11 +8,14 @@ import {
   REPORT_TYPE_SAST,
   REPORT_TYPE_SAST_IAC,
   REPORT_TYPE_SECRET_DETECTION,
+  REPORT_TYPE_CONTAINER_SCANNING_FOR_REGISTRY,
 } from '~/vue_shared/security_reports/constants';
 
 import configureSastMutation from './graphql/configure_sast.mutation.graphql';
 import configureSastIacMutation from './graphql/configure_iac.mutation.graphql';
 import configureSecretDetectionMutation from './graphql/configure_secret_detection.mutation.graphql';
+
+import ContainerScanningForRegistry from './components/container_scanning_for_registry.vue';
 
 /**
  * Translations for Security Configuration Page
@@ -20,8 +23,6 @@ import configureSecretDetectionMutation from './graphql/configure_secret_detecti
  */
 export const SAST_NAME = __('Static Application Security Testing (SAST)');
 export const SAST_SHORT_NAME = s__('ciReport|SAST');
-
-export const ADVANCED_SAST_NAME = s__('ciReport|Advanced SAST Scanning');
 
 export const SAST_IAC_NAME = __('Infrastructure as Code (IaC) Scanning');
 export const SAST_IAC_SHORT_NAME = s__('ciReport|SAST IaC');
@@ -31,6 +32,9 @@ export const DAST_SHORT_NAME = s__('ciReport|DAST');
 
 export const DAST_PROFILES_NAME = __('DAST profiles');
 export const DAST_HELP_PATH = helpPagePath('user/application_security/dast/index');
+
+export const BAS_NAME = s__('SecurityConfiguration|Breach and Attack Simulation (BAS)');
+export const BAS_SHORT_NAME = s__('SecurityConfiguration|BAS');
 
 export const SECRET_DETECTION_NAME = __('Secret Detection');
 
@@ -54,7 +58,6 @@ export const PRE_RECEIVE_SECRET_DETECTION_NAME = __('Secret push protection');
 
 export const SCANNER_NAMES_MAP = {
   SAST: SAST_SHORT_NAME,
-  SAST_ADVANCED: ADVANCED_SAST_NAME,
   SAST_IAC: SAST_IAC_NAME,
   DAST: DAST_SHORT_NAME,
   API_FUZZING: API_FUZZING_NAME,
@@ -63,9 +66,16 @@ export const SCANNER_NAMES_MAP = {
   COVERAGE_FUZZING: COVERAGE_FUZZING_NAME,
   SECRET_DETECTION: SECRET_DETECTION_NAME,
   DEPENDENCY_SCANNING: DEPENDENCY_SCANNING_NAME,
+  BREACH_AND_ATTACK_SIMULATION: BAS_NAME,
   CLUSTER_IMAGE_SCANNING: CLUSTER_IMAGE_SCANNING_NAME,
   PRE_RECEIVE_SECRET_DETECTION: PRE_RECEIVE_SECRET_DETECTION_NAME,
   GENERIC: s__('ciReport|Manually added'),
+};
+
+export const securityFeatures = {
+  [REPORT_TYPE_CONTAINER_SCANNING_FOR_REGISTRY]: {
+    slotComponent: ContainerScanningForRegistry,
+  },
 };
 
 export const featureToMutationMap = {

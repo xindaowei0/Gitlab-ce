@@ -26,7 +26,7 @@ To set up a repository for GitOps deployments:
 1. [Configure Flux to sync your manifests](#configure-flux-to-sync-your-manifests)
 1. [Verify your configuration](#verify-your-configuration)
 
-Before you begin:
+Prerequisites:
 
 - You have a Flux repository connected to a Kubernetes cluster.
   If you're starting from scratch, see [Set up Flux for GitOps](flux_tutorial.md).
@@ -83,7 +83,7 @@ To create a deployment branch:
 1. Create a [CI/CD variable](../../../../ci/variables/index.md) with a token value named `DEPLOYMENT_TOKEN`.
    Remember to [mask](../../../../ci/variables/index.md#mask-a-cicd-variable) the value so that it won't show in
    job logs.
-1. Add a rule to [protect](../../../../user/project/repository/branches/protected.md)
+1. Add a rule to [protect](../../../../user/project/protected_branches.md)
    your deployment branch with the following values:
 
    - Allowed to merge: No one.

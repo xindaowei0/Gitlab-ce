@@ -1,58 +1,28 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
 import { GlAlert } from '@gitlab/ui';
-import { isNull } from 'lodash';
 import { createAlert } from '~/alert';
 import { fetchPolicies } from '~/lib/graphql';
 import { Mousetrap } from '~/lib/mousetrap';
 import { keysFor, ISSUE_CLOSE_DESIGN } from '~/behaviors/shortcuts/keybindings';
-import { updateGlobalTodoCount } from '~/sidebar/utils';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { ROUTES } from '../../../constants';
+import { WORK_ITEM_ROUTE_NAME } from '../../../constants';
 import getDesignQuery from '../graphql/design_details.query.graphql';
-import getLocalDesignQuery from '../graphql/local_design.query.graphql';
-import getWorkItemDesignListQuery from '../graphql/design_collection.query.graphql';
-import createImageDiffNoteMutation from '../graphql/create_image_diff_note.mutation.graphql';
-import repositionImageDiffNoteMutation from '../graphql/reposition_image_diff_note.mutation.graphql';
-import archiveDesignMutation from '../graphql/archive_design.mutation.graphql';
-import {
-  extractDesign,
-  extractDiscussions,
-  getPageLayoutElement,
-  extractVersions,
-  findVersionId,
-  repositionImageDiffNoteOptimisticResponse,
-} from '../utils';
-import {
-  updateStoreAfterDesignsArchive,
-  updateWorkItemDesignCurrentTodosWidget,
-  updateStoreAfterAddImageDiffNote,
-  updateStoreAfterRepositionImageDiffNote,
-} from '../cache_updates';
-import {
-  DESIGN_DETAIL_LAYOUT_CLASSLIST,
-  DESIGN_NOT_FOUND_ERROR,
-  DESIGN_VERSION_NOT_EXIST_ERROR,
-  DESIGN_SINGLE_ARCHIVE_ERROR,
-  UPDATE_IMAGE_DIFF_NOTE_ERROR,
-  DELETE_NOTE_ERROR,
-} from '../constants';
-import DesignReplyForm from '../design_notes/design_reply_form.vue';
+import { extractDesign, getPageLayoutElement } from '../utils';
+import { DESIGN_DETAIL_LAYOUT_CLASSLIST } from '../constants';
+import { DESIGN_NOT_FOUND_ERROR, DESIGN_VERSION_NOT_EXIST_ERROR } from '../error_messages';
 import DesignPresentation from './design_presentation.vue';
 import DesignToolbar from './design_toolbar.vue';
 import DesignSidebar from './design_sidebar.vue';
-import DesignScaler from './design_scaler.vue';
 
 const DEFAULT_SCALE = 1;
 const DEFAULT_MAX_SCALE = 2;
 
 export default {
+  WORK_ITEM_ROUTE_NAME,
   components: {
     DesignPresentation,
     DesignSidebar,
     DesignToolbar,
-    DesignScaler,
-    DesignReplyForm,
     GlAlert,
   },
   inject: ['fullPath'],
@@ -90,44 +60,30 @@ export default {
   },
   data() {
     return {
-      designSource: {},
-      localDesign: {},
+      design: {},
       annotationCoordinates: null,
       errorMessage: '',
       scale: DEFAULT_SCALE,
       resolvedDiscussionsExpanded: false,
       prevCurrentUserTodos: null,
       maxScale: DEFAULT_MAX_SCALE,
+      discussions: [],
       workItemId: '',
       workItemTitle: '',
       isSidebarOpen: true,
-      allVersions: [],
     };
   },
   apollo: {
-    // If a design is opened and closed, the design is cached by Apollo.
-    // But it will replace the design widget cache of the design list query.
-    // So, while writing the designSource cache, Apollo is not able to find the existing cache
-    // and throws error while writing the cache. This is a known issue.
-    // As a workaround, the local design will help in maintaining the design cache.
-    // https://gitlab.com/gitlab-org/gitlab/-/issues/461539
-    localDesign: {
-      query: getLocalDesignQuery,
-      variables() {
-        return {
-          filenames: [this.$route.params.id],
-          atVersion: this.designsVersion,
-        };
-      },
-    },
-    designSource: {
+    design: {
       query: getDesignQuery,
-      fetchPolicy: fetchPolicies.NO_CACHE,
+      // We want to see cached design version if we have one, and fetch newer version on the background to update discussions
+      fetchPolicy: fetchPolicies.CACHE_AND_NETWORK,
+      // We need this for handling loading state when using frontend cache
       notifyOnNetworkStatusChange: true,
       variables() {
         return this.designVariables;
       },
-      update: (data) => data,
+      update: (data) => extractDesign(data),
       result(res) {
         this.onDesignQueryResult(res);
       },
@@ -138,13 +94,7 @@ export default {
   },
   computed: {
     isLoading() {
-      return this.$apollo.loading && !this.design.id;
-    },
-    design() {
-      return this.localDesign || {};
-    },
-    markdownPreviewPath() {
-      return `/${this.fullPath}/-/preview_markdown?target_type=Issue`;
+      return this.$apollo.queries.design.loading && !this.design.id;
     },
     designVariables() {
       return {
@@ -152,24 +102,6 @@ export default {
         iid: this.iid,
         filenames: [this.$route.params.id],
         atVersion: this.designsVersion,
-      };
-    },
-    mutationVariables() {
-      const { x, y, width, height } = this.annotationCoordinates;
-      return {
-        noteableId: this.design.id,
-        position: {
-          headSha: this.design.diffRefs.headSha,
-          baseSha: this.design.diffRefs.baseSha,
-          startSha: this.design.diffRefs.startSha,
-          x,
-          y,
-          width,
-          height,
-          paths: {
-            newPath: this.design.fullPath,
-          },
-        },
       };
     },
     hasValidVersion() {
@@ -180,100 +112,11 @@ export default {
         ? `gid://gitlab/DesignManagement::Version/${this.$route.query.version}`
         : null;
     },
-    discussions() {
-      if (!this.design.discussions) {
-        return [];
-      }
-      return extractDiscussions(this.design.discussions);
-    },
-    resolvedDiscussions() {
-      return this.discussions.filter((discussion) => discussion.resolved);
-    },
-    currentUserDesignTodos() {
-      return this.design?.currentUserTodos?.nodes;
-    },
-    designCollectionQueryBody() {
-      return {
-        query: getWorkItemDesignListQuery,
-        variables: { id: this.workItemId, atVersion: null },
-      };
-    },
-    latestVersionId() {
-      const latestVersion = this.allVersions[0];
-      return latestVersion && findVersionId(latestVersion.id);
-    },
-    isLatestVersion() {
-      if (this.allVersions.length > 0) {
-        return (
-          !this.hasValidVersion ||
-          !this.latestVersionId ||
-          this.hasValidVersion === this.latestVersionId
-        );
-      }
-      return true;
-    },
-    isAnnotating() {
-      return Boolean(this.annotationCoordinates);
-    },
-  },
-  watch: {
-    resolvedDiscussions(val) {
-      if (!val.length) {
-        this.resolvedDiscussionsExpanded = false;
-      }
-    },
   },
   mounted() {
     Mousetrap.bind(keysFor(ISSUE_CLOSE_DESIGN), this.closeDesign);
   },
   methods: {
-    addImageDiffNoteToStore({ store, data }) {
-      const { createImageDiffNote } = data;
-
-      updateStoreAfterAddImageDiffNote(
-        store,
-        createImageDiffNote,
-        getLocalDesignQuery,
-        this.designVariables,
-      );
-      this.closeCommentForm(data);
-    },
-    async onMoveNote({ noteId, discussionId, position }) {
-      const currentDiscussion = this.discussions.find((el) => el.id === discussionId);
-      const note = currentDiscussion?.notes.find(
-        ({ discussion }) => discussion?.id === discussionId,
-      );
-
-      try {
-        await this.$apollo.mutate({
-          mutation: repositionImageDiffNoteMutation,
-          variables: {
-            input: {
-              id: noteId,
-              position,
-            },
-          },
-          optimisticResponse:
-            note &&
-            repositionImageDiffNoteOptimisticResponse(note, {
-              position,
-            }),
-          update: this.afterDesignMove,
-        });
-      } catch (error) {
-        Sentry.captureException(error);
-        this.onQueryError(UPDATE_IMAGE_DIFF_NOTE_ERROR);
-        this.errorMessage = UPDATE_IMAGE_DIFF_NOTE_ERROR;
-      }
-    },
-    afterDesignMove(store, { data: { repositionImageDiffNote } }) {
-      return updateStoreAfterRepositionImageDiffNote(
-        store,
-        repositionImageDiffNote,
-        getLocalDesignQuery,
-        this.designVariables,
-      );
-    },
     onDesignQueryResult({ data, loading }) {
       // On the initial load with cache-and-network policy data is undefined while loading is true
       // To prevent throwing an error, we don't perform any logic until loading is false
@@ -289,40 +132,21 @@ export default {
         const workItem = data.project.workItems.nodes[0];
         this.workItemId = workItem.id;
         this.workItemTitle = workItem.title;
-        this.allVersions = extractVersions(data);
-
-        // Write to the localDesign cache which is separate from designSource when design is opened.
-        this.$apollo.provider.defaultClient.cache.writeQuery({
-          query: getLocalDesignQuery,
-          variables: {
-            filenames: [this.$route.params.id],
-            atVersion: this.designsVersion,
-          },
-          data: {
-            localDesign: extractDesign(data),
-          },
-        });
       }
-    },
-    onError(message, e) {
-      this.errorMessage = message;
-      if (e) throw e;
     },
     onQueryError(message) {
       // because we redirect user to work item page,
       // we want to create these alerts on the work item page
       createAlert({ message });
-      this.$router.push({ name: ROUTES.workItem });
+      this.$router.push({ name: this.$options.WORK_ITEM_ROUTE_NAME });
     },
-    onDeleteNoteError(e) {
-      this.onError(DELETE_NOTE_ERROR, e);
-    },
-    onResolveDiscussionError(e) {
-      this.onError(UPDATE_IMAGE_DIFF_NOTE_ERROR, e);
+    onError(message, e) {
+      this.errorMessage = message;
+      if (e) throw e;
     },
     closeDesign() {
       this.$router.push({
-        name: ROUTES.workItem,
+        name: this.$options.WORK_ITEM_ROUTE_NAME,
         query: this.$route.query,
       });
     },
@@ -332,86 +156,28 @@ export default {
     toggleSidebar() {
       this.isSidebarOpen = !this.isSidebarOpen;
     },
-    toggleResolvedComments(newValue) {
-      this.resolvedDiscussionsExpanded = newValue;
-    },
-    updateWorkItemDesignCurrentTodosWidgetCache({ cache, todos }) {
-      // Write the updated todos to the localDesign cache instead of designSource
-      // to maintain it even if a new design is opened.
-      updateWorkItemDesignCurrentTodosWidget({
-        store: cache,
-        todos,
-        query: {
-          query: getLocalDesignQuery,
-          variables: {
-            filenames: [this.$route.params.id],
-            atVersion: this.designsVersion,
-          },
-        },
-      });
-    },
-    async onArchiveDesign() {
-      try {
-        await this.$apollo.mutate({
-          mutation: archiveDesignMutation,
-          variables: {
-            filenames: [this.design.filename],
-            projectPath: this.fullPath,
-            iid: this.iid,
-          },
-          update: this.afterArchiveDesign,
-        });
-      } catch (error) {
-        this.onQueryError(DESIGN_SINGLE_ARCHIVE_ERROR);
-        this.errorMessage = DESIGN_SINGLE_ARCHIVE_ERROR;
-      } finally {
-        this.closeDesign();
-      }
-    },
-    afterArchiveDesign(store, { data: { designManagementDelete } }) {
-      updateStoreAfterDesignsArchive(
-        store,
-        designManagementDelete,
-        this.designCollectionQueryBody,
-        [this.design.filename],
-      );
-    },
-    openCommentForm(annotationCoordinates) {
-      this.annotationCoordinates = annotationCoordinates;
-    },
-    closeCommentForm(data) {
-      this.annotationCoordinates = null;
-
-      if (data?.data && !isNull(this.prevCurrentUserTodos)) {
-        updateGlobalTodoCount(this.currentUserTodos - this.prevCurrentUserTodos);
-        this.prevCurrentUserTodos = this.currentUserTodos;
-      }
-    },
   },
-  createImageDiffNoteMutation,
 };
 </script>
 
 <template>
   <div
-    class="design-detail js-design-detail fixed-top gl-flex gl-w-full gl-flex-col gl-justify-center gl-bg-gray-10 lg:gl-flex-row"
+    class="design-detail js-design-detail fixed-top gl-w-full gl-flex gl-justify-content-center gl-flex-col gl-lg-flex-direction-row gl-bg-gray-10"
   >
-    <div class="gl-relative gl-flex gl-grow gl-flex-col gl-overflow-hidden">
+    <div class="gl-flex gl-overflow-hidden gl-grow gl-flex-col gl-relative">
       <design-toolbar
         :work-item-title="workItemTitle"
         :design="design"
         :design-filename="$route.params.id"
         :is-loading="isLoading"
         :is-sidebar-open="isSidebarOpen"
-        :is-latest-version="isLatestVersion"
         :all-designs="allDesigns"
-        :current-user-design-todos="currentUserDesignTodos"
         @toggle-sidebar="toggleSidebar"
-        @archive-design="onArchiveDesign"
-        @todosUpdated="updateWorkItemDesignCurrentTodosWidgetCache"
       />
-      <div class="gl-relative gl-flex gl-grow gl-flex-col gl-overflow-hidden lg:gl-flex-row">
-        <div class="gl-relative gl-flex gl-grow-2 gl-flex-col gl-overflow-hidden">
+      <div
+        class="gl-flex gl-overflow-hidden gl-flex-col gl-lg-flex-direction-row gl-grow gl-relative"
+      >
+        <div class="gl-flex gl-overflow-hidden gl-flex-grow-2 gl-flex-col gl-relative">
           <div v-if="errorMessage" class="gl-p-5">
             <gl-alert variant="danger" @dismiss="errorMessage = null">
               {{ errorMessage }}
@@ -421,48 +187,14 @@ export default {
             :image="design.image"
             :image-name="design.filename"
             :discussions="discussions"
-            :is-annotating="isAnnotating"
             :scale="scale"
             :resolved-discussions-expanded="resolvedDiscussionsExpanded"
-            :is-sidebar-open="isSidebarOpen"
             :is-loading="isLoading"
-            :disable-commenting="!isSidebarOpen"
-            @openCommentForm="openCommentForm"
-            @moveNote="onMoveNote"
+            disable-commenting
             @setMaxScale="setMaxScale"
           />
         </div>
-        <div
-          class="design-scaler-wrapper gl-absolute gl-mb-6 gl-flex gl-items-center gl-justify-center"
-        >
-          <design-scaler :max-scale="maxScale" @scale="scale = $event" />
-        </div>
-        <design-sidebar
-          :design="design"
-          :design-variables="designVariables"
-          :is-loading="isLoading"
-          :is-open="isSidebarOpen"
-          :markdown-preview-path="markdownPreviewPath"
-          :resolved-discussions-expanded="resolvedDiscussionsExpanded"
-          :is-comment-form-present="isAnnotating"
-          @deleteNoteError="onDeleteNoteError"
-          @resolveDiscussionError="onResolveDiscussionError"
-          @toggleResolvedComments="toggleResolvedComments"
-        >
-          <template #reply-form>
-            <design-reply-form
-              v-if="isAnnotating"
-              ref="newDiscussionForm"
-              :design-note-mutation="$options.createImageDiffNoteMutation"
-              :mutation-variables="mutationVariables"
-              :markdown-preview-path="markdownPreviewPath"
-              :noteable-id="design.id"
-              :iid="iid"
-              @note-submit-complete="addImageDiffNoteToStore"
-              @cancel-form="closeCommentForm"
-            />
-          </template>
-        </design-sidebar>
+        <design-sidebar :design="design" :is-loading="isLoading" :is-open="isSidebarOpen" />
       </div>
     </div>
   </div>

@@ -36,13 +36,13 @@
     }
 
     a {
-      @apply gl-text-subtle;
+      color: $gray-500;
 
       &:hover,
       &:active,
       &:visited {
         text-decoration: underline;
-        @apply gl-text-subtle;
+        color: $gray-500;
       }
     }
   }
@@ -50,7 +50,7 @@
   // line timestamp
   .log-line time {
     flex-shrink: 0;
-    @apply gl-text-subtle;
+    color: $gray-500;
     user-select: none;
   }
 
@@ -61,12 +61,6 @@
     word-break: break-all;
     word-wrap: break-word;
     flex-grow: 0;
-
-    span {
-      // Our default 1.5 line-height leave gaps between lines with `xterm-bg` backgrounds classes.
-      // Add extra padding to fill the line. Helps with ANSI art.
-      padding: 1.25px 0;
-    }
   }
 
   .loader-animation {

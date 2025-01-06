@@ -1,9 +1,8 @@
-import { GlButton, GlLoadingIcon } from '@gitlab/ui';
+import { GlLoadingIcon } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
-import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 import Item from '~/ide/components/merge_requests/item.vue';
 import List from '~/ide/components/merge_requests/list.vue';
 import TokenedInput from '~/ide/components/shared/tokened_input.vue';
@@ -11,16 +10,11 @@ import { mergeRequests as mergeRequestsMock } from '../../mock_data';
 
 Vue.use(Vuex);
 
-const skipReason = new SkipReason({
-  name: 'IDE merge requests list',
-  reason: 'Legacy WebIDE is due for deletion',
-  issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/508949',
-});
-describeSkipVue3(skipReason, () => {
+describe('IDE merge requests list', () => {
   let wrapper;
   let fetchMergeRequestsMock;
 
-  const findSearchTypeButtons = () => wrapper.findAllComponents(GlButton);
+  const findSearchTypeButtons = () => wrapper.findAll('button');
   const findTokenedInput = () => wrapper.findComponent(TokenedInput);
 
   const createComponent = (state = {}) => {
@@ -80,7 +74,7 @@ describeSkipVue3(skipReason, () => {
     findTokenedInput().vm.$emit('focus');
 
     await nextTick();
-    await findSearchTypeButtons().at(0).vm.$emit('click');
+    findSearchTypeButtons().at(0).trigger('click');
 
     await nextTick();
     const searchType = wrapper.vm.$options.searchTypes[0];
@@ -160,7 +154,7 @@ describeSkipVue3(skipReason, () => {
 
       describe('with search type', () => {
         beforeEach(async () => {
-          await findSearchTypeButtons().at(0).vm.$emit('click');
+          findSearchTypeButtons().at(0).trigger('click');
 
           await nextTick();
           await input.vm.$emit('focus');
