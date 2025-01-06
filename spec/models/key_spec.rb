@@ -213,6 +213,44 @@ RSpec.describe Key, :mailer do
       end
     end
 
+    describe 'created at scopes', :time_freeze do
+      let!(:created_last_month_key) { create(:key, :expired, created_at: 1.month.ago) }
+      let!(:created_next_month_key) { create(:key, created_at: 1.month.from_now) }
+      let!(:created_two_months_key) { create(:key, created_at: 2.months.from_now) }
+
+      describe '.created_before' do
+        it 'finds keys that expire before or on date' do
+          expect(described_class.created_before(1.month.ago)).to contain_exactly(created_last_month_key)
+        end
+      end
+
+      describe '.created_after' do
+        it 'finds keys that created after or on date' do
+          expect(described_class.created_after(1.month.from_now.beginning_of_hour))
+            .to contain_exactly(created_next_month_key, created_two_months_key)
+        end
+      end
+    end
+
+    describe 'expires at scopes', :time_freeze do
+      let!(:expires_last_month_key) { create(:key, :expired, expires_at: 1.month.ago) }
+      let!(:expires_next_month_key) { create(:key, expires_at: 1.month.from_now) }
+      let!(:expires_two_months_key) { create(:key, expires_at: 2.months.from_now) }
+
+      describe '.expires_before' do
+        it 'finds keys that expire before or on date' do
+          expect(described_class.expires_before(1.month.ago)).to contain_exactly(expires_last_month_key)
+        end
+      end
+
+      describe '.expires_after' do
+        it 'finds keys that expires after or on date' do
+          expect(described_class.expires_after(1.month.from_now.beginning_of_hour))
+            .to contain_exactly(expires_next_month_key, expires_two_months_key)
+        end
+      end
+    end
+
     describe '.order_last_used_at_desc' do
       it 'sorts by last_used_at descending, with null values at last' do
         key_1 = create(:personal_key, last_used_at: 7.days.ago)
