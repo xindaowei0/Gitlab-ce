@@ -18086,6 +18086,29 @@ The edge type for [`WorkItemType`](#workitemtype).
 | <a id="workitemtypeedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="workitemtypeedgenode"></a>`node` | [`WorkItemType`](#workitemtype) | The item at the end of the edge. |
 
+#### `WorkItemUserPreferenceConnection`
+
+The connection type for [`WorkItemUserPreference`](#workitemuserpreference).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="workitemuserpreferenceconnectionedges"></a>`edges` | [`[WorkItemUserPreferenceEdge]`](#workitemuserpreferenceedge) | A list of edges. |
+| <a id="workitemuserpreferenceconnectionnodes"></a>`nodes` | [`[WorkItemUserPreference]`](#workitemuserpreference) | A list of nodes. |
+| <a id="workitemuserpreferenceconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `WorkItemUserPreferenceEdge`
+
+The edge type for [`WorkItemUserPreference`](#workitemuserpreference).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="workitemuserpreferenceedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="workitemuserpreferenceedgenode"></a>`node` | [`WorkItemUserPreference`](#workitemuserpreference) | The item at the end of the edge. |
+
 #### `WorkspaceConnection`
 
 The connection type for [`Workspace`](#workspace).
@@ -26335,6 +26358,26 @@ four standard [pagination arguments](#pagination-arguments):
 | ---- | ---- | ----------- |
 | <a id="groupworkitemtypesname"></a>`name` | [`IssueType`](#issuetype) | Filter work item types by the given name. |
 
+##### `Group.workItemUserPreferences`
+
+Find user preferences for work item types for the namespace.
+
+DETAILS:
+**Introduced** in GitLab 17.8.
+**Status**: Experiment.
+
+Returns [`WorkItemUserPreferenceConnection`](#workitemuserpreferenceconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="groupworkitemuserpreferencesworkitemtype"></a>`workItemType` | [`WorkItemsTypeID!`](#workitemstypeid) | Filter user preferences by the given namespace. |
+
 ##### `Group.workItems`
 
 Work items that belong to the namespace.
@@ -27607,7 +27650,6 @@ Defines which user roles, users, or groups can merge into a protected branch.
 | <a id="mergerequestavailableautomergestrategies"></a>`availableAutoMergeStrategies` | [`[String!]`](#string) | Array of available auto merge strategies. |
 | <a id="mergerequestawardemoji"></a>`awardEmoji` | [`AwardEmojiConnection`](#awardemojiconnection) | List of emoji reactions associated with the merge request. (see [Connections](#connections)) |
 | <a id="mergerequestblockingmergerequests"></a>`blockingMergeRequests` **{warning-solid}** | [`BlockingMergeRequests`](#blockingmergerequests) | **Introduced** in GitLab 16.5. **Status**: Experiment. Merge requests that block another merge request from merging. |
-| <a id="mergerequestchangerequesters"></a>`changeRequesters` | [`UserCoreConnection`](#usercoreconnection) | Users that have requested changes to the merge request. (see [Connections](#connections)) |
 | <a id="mergerequestclosedat"></a>`closedAt` | [`Time`](#time) | Timestamp of when the merge request was closed, null if not closed. |
 | <a id="mergerequestcodequalityreportscomparer"></a>`codequalityReportsComparer` | [`CodequalityReportsComparer`](#codequalityreportscomparer) | Code quality reports comparison reported on the merge request. |
 | <a id="mergerequestcommenters"></a>`commenters` | [`UserCoreConnection!`](#usercoreconnection) | All commenters on this noteable. (see [Connections](#connections)) |
@@ -30173,6 +30215,26 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="namespaceworkitemtypesname"></a>`name` | [`IssueType`](#issuetype) | Filter work item types by the given name. |
+
+##### `Namespace.workItemUserPreferences`
+
+Find user preferences for work item types for the namespace.
+
+DETAILS:
+**Introduced** in GitLab 17.8.
+**Status**: Experiment.
+
+Returns [`WorkItemUserPreferenceConnection`](#workitemuserpreferenceconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="namespaceworkitemuserpreferencesworkitemtype"></a>`workItemType` | [`WorkItemsTypeID!`](#workitemstypeid) | Filter user preferences by the given namespace. |
 
 ### `NamespaceBan`
 
@@ -37525,6 +37587,14 @@ Represents Depth limit reached for the allowed work item type.
 | ---- | ---- | ----------- |
 | <a id="workitemtypedepthlimitreachedbytypedepthlimitreached"></a>`depthLimitReached` | [`Boolean!`](#boolean) | Indicates if maximum allowed depth has been reached for the descendant type. |
 | <a id="workitemtypedepthlimitreachedbytypeworkitemtype"></a>`workItemType` | [`WorkItemType!`](#workitemtype) | Work item type. |
+
+### `WorkItemUserPreference`
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="workitemuserpreferencesort"></a>`sort` | [`WorkItemSort`](#workitemsort) | Sort order for work item lists. |
 
 ### `WorkItemWidgetAssignees`
 

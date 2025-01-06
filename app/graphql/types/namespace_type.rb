@@ -120,6 +120,13 @@ module Types
       null: true, experiment: { milestone: '17.6' },
       description: 'Work item description templates available to the namespace.'
 
+    field :work_item_user_preferences,
+      WorkItems::UserPreferenceType.connection_type,
+      null: true,
+      experiment: { milestone: '17.8' },
+      description: 'Find user preferences for work item types for the namespace.',
+      resolver: Resolvers::WorkItems::UserPreferenceResolver
+
     markdown_field :description_html, null: true
 
     def achievements_path
