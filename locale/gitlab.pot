@@ -159,11 +159,6 @@ msgid_plural "%d approvals"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d approval required"
-msgid_plural "%d approvals required"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d approver"
 msgid_plural "%d approvers"
 msgstr[0] ""
@@ -612,7 +607,7 @@ msgstr ""
 msgid "%{author} has added you as an approver."
 msgstr ""
 
-msgid "%{author} requested to merge %{source_branch} %{copy_button} into %{target_branch} %{target_copy_button} %{created_at}"
+msgid "%{author} requested to merge %{source_branch} %{copy_button} into %{target_branch} %{created_at}"
 msgstr ""
 
 msgid "%{board_target} not found"
@@ -860,9 +855,6 @@ msgid "%{failures} of %{total} failed"
 msgstr ""
 
 msgid "%{filePath} deleted"
-msgstr ""
-
-msgid "%{filesChanged}, %{fileAdditions}, %{fileDeletions}"
 msgstr ""
 
 msgid "%{firstLabel} +%{labelCount} more"
@@ -1180,9 +1172,6 @@ msgstr ""
 msgid "%{redirect_link_start} Click here to redirect to %{redirect_uri_val} %{redirect_link_end}"
 msgstr ""
 
-msgid "%{reference} %{author} %{stats} %{milestone}"
-msgstr ""
-
 msgid "%{reference} %{divider} created %{createdAt} by %{author} %{milestone}"
 msgstr ""
 
@@ -1297,7 +1286,7 @@ msgstr ""
 msgid "%{source_type} cannot block %{type_type}"
 msgstr ""
 
-msgid "%{source} %{copyButton} into %{target} %{targetCopyButton}"
+msgid "%{source} %{copyButton} into %{target}"
 msgstr ""
 
 msgid "%{spammable_titlecase} was submitted to Akismet successfully."
@@ -5887,9 +5876,6 @@ msgid "Allow users to extend their session"
 msgstr ""
 
 msgid "Allow users to register any application to use GitLab as an OAuth provider. This setting does not affect group-level OAuth applications."
-msgstr ""
-
-msgid "Allow users to use resource owner password credentials flow without oauth client credentials"
 msgstr ""
 
 msgid "Allow users with up to Guest role to create groups and personal projects"
@@ -11594,9 +11580,6 @@ msgstr ""
 msgid "Changes"
 msgstr ""
 
-msgid "Changes requested"
-msgstr ""
-
 msgid "Changes requested to the current merge request."
 msgstr ""
 
@@ -11754,9 +11737,6 @@ msgid "Checkout|Failed to load the payment form. Refresh the page and try again.
 msgstr ""
 
 msgid "Checkout|Your subscription will be applied to this group"
-msgstr ""
-
-msgid "Checks"
 msgstr ""
 
 msgid "Cherry-pick this commit"
@@ -15525,7 +15505,7 @@ msgstr ""
 msgid "ContainerRegistry|No container image tags are protected."
 msgstr ""
 
-msgid "ContainerRegistry|No container repositories are protected."
+msgid "ContainerRegistry|No container repositories are protected yet."
 msgstr ""
 
 msgid "ContainerRegistry|Not yet scheduled"
@@ -15558,7 +15538,7 @@ msgstr ""
 msgid "ContainerRegistry|Push an image"
 msgstr ""
 
-msgid "ContainerRegistry|Registry cleanup disabled. Either no cleanup policies are enabled, or this project has no container images."
+msgid "ContainerRegistry|Registry cleanup disabled. Either no cleanup policies enabled, or this project has no container images."
 msgstr ""
 
 msgid "ContainerRegistry|Regular expression without the \\A and \\z anchors."
@@ -15594,6 +15574,9 @@ msgid "ContainerRegistry|Save storage space by automatically deleting tags from 
 msgstr ""
 
 msgid "ContainerRegistry|Set cleanup rules"
+msgstr ""
+
+msgid "ContainerRegistry|Set rules to automatically remove unused image tags to save storage space."
 msgstr ""
 
 msgid "ContainerRegistry|Set up cleanup"
@@ -38178,9 +38161,6 @@ msgstr ""
 msgid "Number of users for user cap"
 msgstr ""
 
-msgid "OAuth authorizations"
-msgstr ""
-
 msgid "OK"
 msgstr ""
 
@@ -39952,7 +39932,7 @@ msgstr ""
 msgid "PackageRegistry|Name pattern"
 msgstr ""
 
-msgid "PackageRegistry|No packages are protected."
+msgid "PackageRegistry|No packages are protected yet."
 msgstr ""
 
 msgid "PackageRegistry|Npm"
@@ -40977,7 +40957,7 @@ msgstr ""
 msgid "PipelineEditorTutorial|Select the pipeline ID to view the full details about your first pipeline run."
 msgstr ""
 
-msgid "PipelineEditorTutorial|The pipeline stages and jobs are defined in a %{codeStart}.gitlab-ci.yml%{codeEnd} file. You can edit, visualize and validate the syntax in this file by using the pipeline editor. Use the %{codeStart}rules%{codeEnd} keyword to %{linkStart}configure jobs to run in merge requests%{linkEnd}."
+msgid "PipelineEditorTutorial|The pipeline stages and jobs are defined in a %{codeStart}.gitlab-ci.yml%{codeEnd} file. You can edit, visualize and validate the syntax in this file by using the pipeline editor."
 msgstr ""
 
 msgid "PipelineEditorTutorial|The pipeline status is at the top of the page."
@@ -41529,9 +41509,6 @@ msgstr ""
 msgid "Pipelines|Pipeline %{linkStart}#%{pipelineId}%{linkEnd} %{status}"
 msgstr ""
 
-msgid "Pipelines|Pipeline %{status} for %{linkStart}%{commit}%{linkEnd} "
-msgstr ""
-
 msgid "Pipelines|Pipeline editor"
 msgstr ""
 
@@ -41602,9 +41579,6 @@ msgid "Pipelines|There are currently no pipelines."
 msgstr ""
 
 msgid "Pipelines|There are no merge trains for the %{branch} target branch in %{projectName}. Merge requests added to a merge train are displayed on this page. Go to a merge request to %{linkStart}start a merge train.%{linkEnd}"
-msgstr ""
-
-msgid "Pipelines|There was a problem fetching the pipeline iid."
 msgstr ""
 
 msgid "Pipelines|There was a problem with loading the pipeline data."
@@ -43616,9 +43590,6 @@ msgstr ""
 msgid "Project avatar"
 msgstr ""
 
-msgid "Project cannot be deleted because it is linked as Security Policy Project"
-msgstr ""
-
 msgid "Project cannot be shared with the group it is in or one of its ancestors."
 msgstr ""
 
@@ -44066,6 +44037,9 @@ msgstr ""
 msgid "ProjectService|Mock CI URL"
 msgstr ""
 
+msgid "ProjectService|Must have permission to trigger a manual build in TeamCity."
+msgstr ""
+
 msgid "ProjectService|Perform common operations on GitLab project: %{project_name}"
 msgstr ""
 
@@ -44079,6 +44053,9 @@ msgid "ProjectService|Run CI/CD pipelines with JetBrains TeamCity."
 msgstr ""
 
 msgid "ProjectService|TeamCity server URL"
+msgstr ""
+
+msgid "ProjectService|The build configuration ID of the TeamCity project."
 msgstr ""
 
 msgid "ProjectService|To configure this integration, you should:"
@@ -45965,18 +45942,6 @@ msgstr ""
 msgid "PushoverService|See project %{project_full_name}"
 msgstr ""
 
-msgid "PushoverService|The application key."
-msgstr ""
-
-msgid "PushoverService|The priority."
-msgstr ""
-
-msgid "PushoverService|The sound of the notification."
-msgstr ""
-
-msgid "PushoverService|The user key."
-msgstr ""
-
 msgid "PushoverService|Total commits count: %{total_commits_count}"
 msgstr ""
 
@@ -47587,9 +47552,6 @@ msgstr ""
 msgid "Review requests"
 msgstr ""
 
-msgid "Review started"
-msgstr ""
-
 msgid "Review the changes locally."
 msgstr ""
 
@@ -47610,16 +47572,10 @@ msgid_plural "%d Reviewers"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Reviewer commented"
-msgstr ""
-
 msgid "Reviewers"
 msgstr ""
 
 msgid "Reviewers left feedback, or requested changes from you, on these merge requests."
-msgstr ""
-
-msgid "Reviewers needed"
 msgstr ""
 
 msgid "Reviewing"
@@ -49443,25 +49399,10 @@ msgstr ""
 msgid "ScanResultPolicy|License status"
 msgstr ""
 
-msgid "ScanResultPolicy|License type"
-msgstr ""
-
 msgid "ScanResultPolicy|Make approval rules optional using scan execution policies"
 msgstr ""
 
 msgid "ScanResultPolicy|Matching"
-msgstr ""
-
-msgid "ScanResultPolicy|Maximum of one license status criteria allowed"
-msgstr ""
-
-msgid "ScanResultPolicy|Maximum of one license type criteria allowed"
-msgstr ""
-
-msgid "ScanResultPolicy|Maximum of two attribute criteria allowed"
-msgstr ""
-
-msgid "ScanResultPolicy|Maximum of two status criteria allowed"
 msgstr ""
 
 msgid "ScanResultPolicy|Merge request approval settings"
@@ -49483,6 +49424,15 @@ msgid "ScanResultPolicy|No settings available for this policy"
 msgstr ""
 
 msgid "ScanResultPolicy|Only 1 age criteria is allowed"
+msgstr ""
+
+msgid "ScanResultPolicy|Only 1 licence status criteria is allowed"
+msgstr ""
+
+msgid "ScanResultPolicy|Only 2 attribute criteria are allowed"
+msgstr ""
+
+msgid "ScanResultPolicy|Only 2 status criteria are allowed"
 msgstr ""
 
 msgid "ScanResultPolicy|Override project approval settings"
@@ -49605,10 +49555,7 @@ msgstr ""
 msgid "ScanResultPolicy|When this policy's criteria %{strongStart}cannot be met:%{strongEnd}"
 msgstr ""
 
-msgid "ScanResultPolicy|You can specify either a denylist or an allowlist, not both."
-msgstr ""
-
-msgid "ScanResultPolicy|You can specify either a license state (allowlist or denylist) or a license type, not both."
+msgid "ScanResultPolicy|You can have only one of the two: deny list or allow list."
 msgstr ""
 
 msgid "ScanResultPolicy|You have selected all protected branches in this policy's rules. To better protect your project, you should leave this setting enabled. %{linkStart}What are the risks of allowing pushing and force pushing?%{linkEnd}"
@@ -50618,9 +50565,6 @@ msgstr ""
 msgid "SecurityOrchestration|Add regular branches"
 msgstr ""
 
-msgid "SecurityOrchestration|Additional configuration"
-msgstr ""
-
 msgid "SecurityOrchestration|After dismissing the alert, the information will never be shown again."
 msgstr ""
 
@@ -50652,9 +50596,6 @@ msgid "SecurityOrchestration|All types"
 msgstr ""
 
 msgid "SecurityOrchestration|Allow except on these packages"
-msgstr ""
-
-msgid "SecurityOrchestration|Allow users to skip pipelines"
 msgstr ""
 
 msgid "SecurityOrchestration|Allowed licenses"
@@ -50742,12 +50683,6 @@ msgid "SecurityOrchestration|Compliance framework has no projects"
 msgstr ""
 
 msgid "SecurityOrchestration|Compliance pipeline migration to pipeline execution policy"
-msgstr ""
-
-msgid "SecurityOrchestration|Configuration"
-msgstr ""
-
-msgid "SecurityOrchestration|Configure policies to allow individual users or service accounts to use %{linkStart}skip_ci%{linkEnd} to skip pipelines."
 msgstr ""
 
 msgid "SecurityOrchestration|Configure your conditions in the pipeline execution file. %{linkStart}What can pipeline execution do?%{linkEnd}"
@@ -50853,9 +50788,6 @@ msgid "SecurityOrchestration|Every time a pipeline runs for %{branches}%{branchE
 msgstr ""
 
 msgid "SecurityOrchestration|Except"
-msgstr ""
-
-msgid "SecurityOrchestration|Except for following users:"
 msgstr ""
 
 msgid "SecurityOrchestration|Exception branches"
@@ -51394,12 +51326,6 @@ msgstr ""
 msgid "SecurityOrchestration|Use default mode for scoping"
 msgstr ""
 
-msgid "SecurityOrchestration|Users can skip pipelines"
-msgstr ""
-
-msgid "SecurityOrchestration|Users can't skip pipelines"
-msgstr ""
-
 msgid "SecurityOrchestration|Validating branch names, which might take a while."
 msgstr ""
 
@@ -51545,9 +51471,6 @@ msgid "SecurityOrchestration|compliance frameworks"
 msgstr ""
 
 msgid "SecurityOrchestration|default"
-msgstr ""
-
-msgid "SecurityOrchestration|except for:"
 msgstr ""
 
 msgid "SecurityOrchestration|except groups"
@@ -55725,18 +55648,6 @@ msgstr ""
 msgid "Team domain"
 msgstr ""
 
-msgid "TeamCityIntegration|A user with permissions to trigger a manual build."
-msgstr ""
-
-msgid "TeamCityIntegration|TeamCity root URL (for example, `https://teamcity.example.com`)."
-msgstr ""
-
-msgid "TeamCityIntegration|The build configuration ID of the TeamCity project."
-msgstr ""
-
-msgid "TeamCityIntegration|The password of the user."
-msgstr ""
-
 msgid "TeamcityIntegration|Trigger TeamCity CI after a merge request has been created or updated"
 msgstr ""
 
@@ -56207,9 +56118,6 @@ msgid "The Pivotal Tracker token."
 msgstr ""
 
 msgid "The Planner role is suitable for team members who need to manage projects and track work items but do not need to contribute code."
-msgstr ""
-
-msgid "The Pumble webhook (for example, `https://api.pumble.com/workspaces/x/...`)."
 msgstr ""
 
 msgid "The Slack notifications integration is deprecated and will be removed in a future release. To continue to receive notifications from Slack, use the GitLab for Slack app instead. %{learn_more_link_start}Learn more%{link_end}."
@@ -58585,9 +58493,6 @@ msgstr ""
 msgid "Todos| What actions create to-do items?"
 msgstr ""
 
-msgid "Todos|%{day}, %{time}"
-msgstr ""
-
 msgid "Todos|(removed)"
 msgstr ""
 
@@ -58657,12 +58562,6 @@ msgstr ""
 msgid "Todos|Failed adding todo. Try again later."
 msgstr ""
 
-msgid "Todos|Failed to snooze todo. Try again later."
-msgstr ""
-
-msgid "Todos|Failed to un-snooze todo. Try again later."
-msgstr ""
-
 msgid "Todos|Filter by author"
 msgstr ""
 
@@ -58676,9 +58575,6 @@ msgid "Todos|Filter to-do items"
 msgstr ""
 
 msgid "Todos|First sent %{timeago}"
-msgstr ""
-
-msgid "Todos|For one hour"
 msgstr ""
 
 msgid "Todos|Give yourself a pat on the back!"
@@ -58770,9 +58666,6 @@ msgstr ""
 msgid "Todos|Reason"
 msgstr ""
 
-msgid "Todos|Remove snooze"
-msgstr ""
-
 msgid "Todos|Removed from Merge Train"
 msgstr ""
 
@@ -58797,9 +58690,6 @@ msgid "Todos|SSH key expiring soon"
 msgstr ""
 
 msgid "Todos|Select this item to sign in with SAML and view it."
-msgstr ""
-
-msgid "Todos|Snooze"
 msgstr ""
 
 msgid "Todos|Snoozed"
@@ -58845,12 +58735,6 @@ msgid "Todos|Undo mark all as done"
 msgstr ""
 
 msgid "Todos|Unmergeable"
-msgstr ""
-
-msgid "Todos|Until later today"
-msgstr ""
-
-msgid "Todos|Until tomorrow"
 msgstr ""
 
 msgid "Todos|Updated"
@@ -62772,19 +62656,19 @@ msgstr ""
 msgid "Wait for the file to load to copy its contents"
 msgstr ""
 
-msgid "Waiting for approval"
-msgstr ""
-
 msgid "Waiting for approvals"
 msgstr ""
 
-msgid "Waiting for assignee"
+msgid "Waiting for author"
 msgstr ""
 
 msgid "Waiting for merge (open and assigned)"
 msgstr ""
 
 msgid "Waiting for others"
+msgstr ""
+
+msgid "Waiting for reviewer"
 msgstr ""
 
 msgid "Want to see the data? Please ask an administrator for access."
@@ -64212,9 +64096,6 @@ msgstr ""
 msgid "WorkItem|Requirements"
 msgstr ""
 
-msgid "WorkItem|Reset template"
-msgstr ""
-
 msgid "WorkItem|Rose"
 msgstr ""
 
@@ -65144,9 +65025,6 @@ msgstr ""
 msgid "You can’t edit files directly in this project. Fork this project and submit a merge request with your changes."
 msgstr ""
 
-msgid "You commented"
-msgstr ""
-
 msgid "You currently have no custom domains."
 msgstr ""
 
@@ -65433,9 +65311,6 @@ msgid "You need to upload a GitLab project export archive (ending in .gz)."
 msgstr ""
 
 msgid "You need to verify your primary email first before enabling Two-Factor Authentication."
-msgstr ""
-
-msgid "You requested changes"
 msgstr ""
 
 msgid "You should run a new pipeline, because the target branch has changed for this merge request."
@@ -68154,9 +68029,6 @@ msgid "severity|Unknown"
 msgstr ""
 
 msgid "should be a valid NPM package name with optional wildcard characters."
-msgstr ""
-
-msgid "should be a valid PyPI package name with optional wildcard characters."
 msgstr ""
 
 msgid "should be a valid container repository path with optional wildcard characters."

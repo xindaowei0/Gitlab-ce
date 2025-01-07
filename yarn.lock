@@ -1413,10 +1413,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/noop/-/noop-1.0.0.tgz#b1ecb8ae6b2abf9b2e28927e4fbb05b7a1b2704b"
   integrity sha512-nOltttik5o2BjBo8LnyeTFzHoLpMY/XcCVOC+lm9ZwU+ivEam8wafacMF0KTbRn1KVrIoHYdo70QnqS+vJiOVw==
 
-"@gitlab/query-language-rust@0.3.1":
-  version "0.3.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/query-language-rust/-/query-language-rust-0.3.1.tgz#eb758c9b21326765a541dc016e8d459ad4f6b8db"
-  integrity sha512-nXmLZHjEMJwiQbdwrTZiTCKkzLbyG7+XOUK/ARrRZGKHg775EhVCY5sj9i6eGGXwUBxnJ0Os2oH12Nc1/s47cQ==
+"@gitlab/query-language-rust@0.2.0":
+  version "0.2.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/query-language-rust/-/query-language-rust-0.2.0.tgz#109e7c8ed4246dfebb65b3203fc3f3e8d49cf18e"
+  integrity sha512-j+kgb4wV/h825r4GlstgDFF8rc563882LExoGHdUqK6HyjROYvdvIJNpYIL88g/O7HyCFsK21lurxnX2nfTeoA==
 
 "@gitlab/stylelint-config@6.2.2":
   version "6.2.2"
@@ -1432,10 +1432,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.121.0.tgz#57cacc895929aef4320632396373797a64b230ff"
   integrity sha512-ZekVjdMZrjrNEjdrOHsJYCu7A+ea3AkuNUxWIZ3FaNgJj4Oh21RlTP7bQKnRSXVhBbV1jg1PgzQ1ANEoCW8t4g==
 
-"@gitlab/ui@106.0.0":
-  version "106.0.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-106.0.0.tgz#602f2bbbac99958331e4baa9349d4139d5682b48"
-  integrity sha512-TRxwguN2kwTuaOUUZnHAzcI7vZr3o3b9WEOpPzUNhh4K770ytwNYJezt+MrqXe/AX+y1dsFC5CcDyCiXujwsGg==
+"@gitlab/ui@105.7.0":
+  version "105.7.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-105.7.0.tgz#30a2e78b14ab586bff13d7779991e6650bbff735"
+  integrity sha512-UWtO3mLpJOmxtp7QN4oPdX9SEFtIclMsEFZlYr2tfDRxULmY9JbGhBXO9fCmELExwM6+hUXGV1gvDz1NtOLnjA==
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"

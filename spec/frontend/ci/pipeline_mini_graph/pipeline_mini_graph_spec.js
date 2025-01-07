@@ -16,11 +16,11 @@ describe('PipelineMiniGraph', () => {
   let wrapper;
 
   const defaultProps = {
-    downstreamPipelines: mockDownstreamPipelinesGraphql.nodes,
     isMergeTrain: true,
+    downstream: mockDownstreamPipelinesGraphql.nodes,
     pipelinePath: '/path/to/pipeline',
-    pipelineStages: [pipelineStage],
-    upstreamPipeline: singlePipeline,
+    stages: [pipelineStage],
+    upstream: singlePipeline,
   };
 
   const createComponent = ({ props = {} } = {}) => {
@@ -49,7 +49,7 @@ describe('PipelineMiniGraph', () => {
       it('sends the necessary props', () => {
         expect(findStages().props()).toMatchObject({
           isMergeTrain: defaultProps.isMergeTrain,
-          stages: defaultProps.pipelineStages,
+          stages: defaultProps.stages,
         });
       });
 
@@ -67,7 +67,7 @@ describe('PipelineMiniGraph', () => {
 
       it('does not render upstream if not available', () => {
         createComponent({
-          props: { upstreamPipeline: {} },
+          props: { upstream: {} },
         });
         expect(findUpstream().exists()).toBe(false);
       });
@@ -94,7 +94,7 @@ describe('PipelineMiniGraph', () => {
 
       it('does not render downstream if not available', () => {
         createComponent({
-          props: { downstreamPipelines: [] },
+          props: { downstream: [] },
         });
         expect(findDownstream().exists()).toBe(false);
       });

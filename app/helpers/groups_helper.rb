@@ -31,6 +31,10 @@ module GroupsHelper
     Ability.allowed?(current_user, :admin_group_member, group)
   end
 
+  def can_admin_service_accounts?(group)
+    false
+  end
+
   def show_prevent_inviting_groups_outside_hierarchy_setting?(group)
     group.root?
   end
@@ -300,10 +304,6 @@ module GroupsHelper
       endpoint: endpoint,
       initial_sort: project_list_sort_by
     }.to_json
-  end
-
-  def group_merge_requests(group)
-    MergeRequestsFinder.new(current_user, group_id: group.id, include_subgroups: true, non_archived: true).execute
   end
 
   private
