@@ -11,7 +11,6 @@ import eventHub from '../event_hub';
 import issuableStateMixin from '../mixins/issuable_state';
 import resolvable from '../mixins/resolvable';
 import { COMMENT_FORM } from '../i18n';
-import { isSlashCommand } from '../utils';
 import CommentFieldLayout from './comment_field_layout.vue';
 
 export default {
@@ -105,11 +104,6 @@ export default {
       type: Boolean,
       required: false,
       default: true,
-    },
-    restoreFromAutosave: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -251,9 +245,6 @@ export default {
     shouldDisableField() {
       return this.isSubmitting && !this.isMeasuringCommentTemperature;
     },
-    shouldMeasureNoteTemperature() {
-      return !isSlashCommand(this.updatedNoteBody) && this.glAbilities.measureCommentTemperature;
-    },
   },
   watch: {
     noteBody() {
@@ -331,7 +322,7 @@ export default {
     handleUpdate({ shouldMeasureTemperature = true } = {}) {
       const beforeSubmitDiscussionState = this.discussionResolved;
       this.isSubmitting = true;
-      if (shouldMeasureTemperature && this.shouldMeasureNoteTemperature) {
+      if (shouldMeasureTemperature && this.glAbilities.measureCommentTemperature) {
         this.runCommentTemperatureMeasurement('handleUpdate');
         return;
       }
@@ -364,7 +355,7 @@ export default {
         (this.discussionResolved && !this.isUnresolving) ||
         (!this.discussionResolved && this.isResolving);
       this.isSubmitting = true;
-      if (shouldMeasureTemperature && this.shouldMeasureNoteTemperature) {
+      if (shouldMeasureTemperature && this.glAbilities.measureCommentTemperature) {
         this.runCommentTemperatureMeasurement('handleAddToReview');
         return;
       }
@@ -421,7 +412,6 @@ export default {
           :disabled="shouldDisableField"
           supports-quick-actions
           :autofocus="autofocus"
-          :restore-from-autosave="restoreFromAutosave"
           @keydown.shift.meta.enter="handleKeySubmit((forceUpdate = true))"
           @keydown.shift.ctrl.enter="handleKeySubmit((forceUpdate = true))"
           @keydown.meta.enter.exact="handleKeySubmit()"

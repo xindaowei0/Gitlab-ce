@@ -4,7 +4,8 @@ require 'spec_helper'
 
 RSpec.describe Ci::JobToken::AuthorizationsCompactor, feature_category: :secrets_management do
   let_it_be(:accessed_project) { create(:project) }
-  let(:compactor) { described_class.new(accessed_project.id) }
+  let(:excluded_namespace_paths) { [] }
+  let(:compactor) { described_class.new(accessed_project.id, excluded_namespace_paths) }
 
   # [1, 21],            ns1, p1
   # [1, 2, 3],          ns1, ns2, p2
@@ -111,6 +112,30 @@ RSpec.describe Ci::JobToken::AuthorizationsCompactor, feature_category: :secrets
         end.not_to raise_error
       end
     end
+
+    context 'with excluded_namespace_paths' do
+      describe 'when a single namespace path is excluded' do
+        let(:excluded_namespace_paths) { [ns6.traversal_ids] }
+
+        it 'removes it from the compaction process' do
+          compactor.compact(4 - excluded_namespace_paths.count)
+
+          expect(compactor.allowlist_groups).to match_array([ns2, ns4])
+          expect(compactor.allowlist_projects).to match_array([pns1.project])
+        end
+      end
+
+      describe 'when a multiple namespace paths are excluded' do
+        let(:excluded_namespace_paths) { [ns6.traversal_ids, ns2.traversal_ids] }
+
+        it 'removes it from the compaction process' do
+          compactor.compact(4 - excluded_namespace_paths.count)
+
+          expect(compactor.allowlist_groups).to match_array([ns4])
+          expect(compactor.allowlist_projects).to match_array([pns1.project])
+        end
+      end
+    end
   end
 
   describe '#origin_traversal_ids' do
@@ -118,7 +143,7 @@ RSpec.describe Ci::JobToken::AuthorizationsCompactor, feature_category: :secrets
       accessed_project_control = create(:project)
       create(:ci_job_token_authorization, origin_project: pns1.project, accessed_project: accessed_project_control,
         last_authorized_at: 1.day.ago)
-      compactor_control = described_class.new(accessed_project_control.id)
+      compactor_control = described_class.new(accessed_project_control.id, [])
       control = ActiveRecord::QueryRecorder.new do
         compactor_control.origin_project_traversal_ids
       end

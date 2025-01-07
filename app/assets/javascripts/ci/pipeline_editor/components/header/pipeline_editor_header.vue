@@ -56,7 +56,9 @@ export default {
       context() {
         return getQueryHeaders(this.pipelineEtag);
       },
-      query: getPipelineIidQuery,
+      query() {
+        return getPipelineIidQuery;
+      },
       skip() {
         return !this.commitSha;
       },

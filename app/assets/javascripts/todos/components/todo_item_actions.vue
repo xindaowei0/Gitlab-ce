@@ -145,7 +145,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-gap-2" @click.prevent>
+  <div @click.prevent>
     <gl-button
       v-if="glFeatures.todosSnoozing && isSnoozed"
       v-gl-tooltip
