@@ -36,6 +36,10 @@ module Gitlab
         @operation_hash[operation_name] || UNKNOWN
       end
 
+      def known?(query)
+        from_query(query) != UNKNOWN
+      end
+
       def operations
         @operation_hash.values
       end

@@ -1,0 +1,9 @@
+---
+name: graphql_schema_usage_analyzer
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/353008
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167395
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/506180
+milestone: '17.8'
+group: group::import and integrate
+type: gitlab_com_derisk
+default_enabled: false
