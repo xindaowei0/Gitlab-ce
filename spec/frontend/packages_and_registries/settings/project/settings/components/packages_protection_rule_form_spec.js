@@ -71,23 +71,6 @@ describe('Packages Protection Rule Form', () => {
         expect(packageTypeSelectOptions()).toEqual(['CONAN', 'NPM', 'PYPI']);
       });
 
-      describe('when feature flag packagesProtectedPackagesPypi is disabled', () => {
-        it('contains available options without option "PYPI"', () => {
-          mountComponent({
-            provide: {
-              ...defaultProvidedValues,
-              glFeatures: {
-                ...defaultProvidedValues.glFeatures,
-                packagesProtectedPackagesPypi: false,
-              },
-            },
-          });
-
-          expect(findPackageTypeSelect().exists()).toBe(true);
-          expect(packageTypeSelectOptions()).toEqual(['CONAN', 'NPM']);
-        });
-      });
-
       describe('when feature flag packagesProtectedPackagesConan is disabled', () => {
         it('contains available options without option "CONAN"', () => {
           mountComponent({
