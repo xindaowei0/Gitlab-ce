@@ -1432,10 +1432,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.121.0.tgz#57cacc895929aef4320632396373797a64b230ff"
   integrity sha512-ZekVjdMZrjrNEjdrOHsJYCu7A+ea3AkuNUxWIZ3FaNgJj4Oh21RlTP7bQKnRSXVhBbV1jg1PgzQ1ANEoCW8t4g==
 
-"@gitlab/ui@106.0.0":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8783746303/artifacts/raw/gitlab-ui.button-group-darkmode-border-color.tgz":
   version "106.0.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-106.0.0.tgz#602f2bbbac99958331e4baa9349d4139d5682b48"
-  integrity sha512-TRxwguN2kwTuaOUUZnHAzcI7vZr3o3b9WEOpPzUNhh4K770ytwNYJezt+MrqXe/AX+y1dsFC5CcDyCiXujwsGg==
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/8783746303/artifacts/raw/gitlab-ui.button-group-darkmode-border-color.tgz#4b1befd94ff449ba0671daa94cf599216793c35d"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
