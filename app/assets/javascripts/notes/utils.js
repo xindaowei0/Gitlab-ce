@@ -48,3 +48,7 @@ export const updateNoteErrorMessage = (e) => {
 
   return UPDATE_COMMENT_FORM.defaultError;
 };
+
+export const isSlashCommand = (message) => {
+  return message?.startsWith('/') || false;
+};
