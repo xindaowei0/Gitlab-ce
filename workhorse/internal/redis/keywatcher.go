@@ -20,6 +20,7 @@ import (
 // KeyWatcher is responsible for watching keys in Redis and notifying subscribers.
 type KeyWatcher struct {
 	mu               sync.Mutex
+	newSubscriber    chan struct{}
 	subscribers      map[string][]chan string
 	shutdown         chan struct{}
 	reconnectBackoff backoff.Backoff
@@ -30,6 +31,7 @@ type KeyWatcher struct {
 // NewKeyWatcher initializes a KeyWatcher for managing Redis key subscriptions.
 func NewKeyWatcher(redisConn *redis.Client) *KeyWatcher {
 	return &KeyWatcher{
+		newSubscriber: make(chan struct{}, 1),
 		shutdown: make(chan struct{}),
 		reconnectBackoff: backoff.Backoff{
 			Min:    100 * time.Millisecond,
@@ -141,18 +143,30 @@ func (kw *KeyWatcher) Process() {
 	ctx := context.Background() // lint:allow context.Background
 
 	for {
-		pubsub := kw.redisConn.Subscribe(ctx, []string{}...)
-		if err := pubsub.Ping(ctx); err != nil {
-			log.WithError(fmt.Errorf("keywatcher: %v", err)).Error()
-			time.Sleep(kw.reconnectBackoff.Duration())
-			continue
+		if kw.getNumSubscribers() == 0 {
+			<-kw.newSubscriber
 		}
 
-		kw.reconnectBackoff.Reset()
+		kw.processSubscriptions(ctx)
 
-		if err := kw.receivePubSubStream(ctx, pubsub); err != nil {
-			log.WithError(fmt.Errorf("keywatcher: receivePubSubStream: %v", err)).Error()
-		}
+		// Avoid spinning in a loop
+		time.Sleep(100 * time.Millisecond)
+	}
+}
+
+func (kw *KeyWatcher) processSubscriptions(ctx context.Context) {
+	log.Info("keywatcher: listening for subscriptions")
+	pubsub := kw.redisConn.Subscribe(ctx, []string{}...)
+	if err := pubsub.Ping(ctx); err != nil {
+		log.WithError(fmt.Errorf("keywatcher: %v", err)).Error()
+		time.Sleep(kw.reconnectBackoff.Duration())
+		return
+	}
+
+	kw.reconnectBackoff.Reset()
+
+	if err := kw.receivePubSubStream(ctx, pubsub); err != nil {
+		log.WithError(fmt.Errorf("keywatcher: receivePubSubStream: %v", err)).Error()
 	}
 }
 
@@ -191,6 +205,14 @@ func (kw *KeyWatcher) notifySubscribers(key, value string) {
 }
 
 func (kw *KeyWatcher) addSubscription(ctx context.Context, key string, notify chan string) error {
+	// Use a non-blocking send because we only want to initiate the connection if not present
+	// Note that this doesn't guarantee that the connection will be set up by the time we attempt
+	// to subscribe to the channel, but missing one long poll should not be a big deal.
+	select {
+	case kw.newSubscriber <- struct{}{}:
+	default: // Drop the value if channel is full
+	}
+
 	kw.mu.Lock()
 	defer kw.mu.Unlock()
 
@@ -242,6 +264,12 @@ func (kw *KeyWatcher) delSubscription(ctx context.Context, key string, notify ch
 			kw.conn.Unsubscribe(ctx, channelPrefix+key) // nolint:errcheck,gosec // ignore errors
 		}
 	}
+}
+func (kw *KeyWatcher) getNumSubscribers() int {
+	kw.mu.Lock()
+	defer kw.mu.Unlock()
+
+	return len(kw.subscribers)
 }
 
 // WatchKeyStatus is used to tell how WatchKey returned
