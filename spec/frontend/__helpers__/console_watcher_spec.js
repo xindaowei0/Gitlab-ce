@@ -1,7 +1,6 @@
 import {
   setupConsoleWatcher,
-  throwErrorFromCalls,
-  forgetConsoleCalls,
+  throwWhenConsoleCalled,
   getConsoleCalls,
   ignoreConsoleMessages,
   // eslint-disable-next-line import/no-deprecated
@@ -51,39 +50,14 @@ describe('__helpers__/console_watcher', () => {
 
   afterEach(() => {
     // why: We need to forget calls or else our main test_setup will pick up on console calls and throw an error
-    forgetConsoleCalls();
-  });
-
-  describe('throwErrorFromCalls', () => {
-    it('throws error with message containing calls', () => {
-      const calls = [
-        { method: 'error', args: ['Hello world', 2, 'Lorem\nIpsum\nDolar\nSit'] },
-        { method: 'info', args: [] },
-        { method: 'warn', args: ['Hello world', 'something bad happened'] },
-      ];
-
-      expect(() => throwErrorFromCalls(calls)).toThrowErrorMatchingInlineSnapshot(`
-"Unexpected calls to console (3) with:
-	
-	[1] error: Hello world,2,Lorem
-	Ipsum
-	Dolar
-	Sit
-	
-	[2] info: 
-	
-	[3] warn: Hello world,something bad happened
-	
-"
-`);
-    });
+    consoleWatcher.forgetCalls();
   });
 
   describe('setupConsoleWatcher', () => {
     beforeAll(() => {
       testEnvironment = { global: {} };
       consoleWatcher = setupConsoleWatcher(testEnvironment, testConsole, {
-        ignores: ['Full message to ignore.', /partial ignore/],
+        ignores: [TEST_IGNORED_MESSAGE, /partial ignore/],
       });
     });
 
@@ -92,18 +66,21 @@ describe('__helpers__/console_watcher', () => {
     });
 
     describe.each(['warn', 'error'])('with %s', (method) => {
-      it('with unexpected message, calls original console method', () => {
+      it('records unexpected message and calls original console', () => {
         testConsole[method]('BOOM!');
+
+        expect(getConsoleCalls()).toEqual(['BOOM!']);
 
         expect(testConsoleOriginalFn).toHaveBeenCalledTimes(1);
         expect(testConsoleOriginalFn).toHaveBeenCalledWith(method, 'BOOM!');
       });
 
-      it('with ignored message, calls original console method', () => {
+      it('records ignored message and does not call original console', () => {
         testConsole[method](TEST_IGNORED_MESSAGE);
 
-        expect(testConsoleOriginalFn).toHaveBeenCalledTimes(1);
-        expect(testConsoleOriginalFn).toHaveBeenCalledWith(method, TEST_IGNORED_MESSAGE);
+        expect(getConsoleCalls()).toEqual([TEST_IGNORED_MESSAGE]);
+
+        expect(testConsoleOriginalFn).not.toHaveBeenCalled();
       });
     });
 
@@ -113,7 +90,20 @@ describe('__helpers__/console_watcher', () => {
       it('adds to ignored messages only for describe block', () => {
         callConsoleMethods();
 
-        expect(getConsoleCalls()).toEqual([]);
+        expect(getConsoleCalls()).toEqual([
+          TEST_IGNORED_REGEX_MESSAGE,
+          'Hello world warn',
+          'Hello world error',
+          TEST_IGNORED_MESSAGE,
+        ]);
+
+        expect(testConsoleOriginalFn.mock.calls).toEqual([
+          ['log', 'Hello world log'],
+          ['info', 'Hello world info'],
+          ['info', 'Full message to ignore.'],
+          ['warn', 'Part of this message matches partial ignore.'],
+          ['error', 'Full message to ignore.'],
+        ]);
       });
     });
 
@@ -132,16 +122,11 @@ describe('__helpers__/console_watcher', () => {
       callConsoleMethods();
 
       expect(getConsoleCalls()).toEqual([
-        { method: 'warn', args: ['Hello world warn'] },
-        { method: 'error', args: ['Hello world error'] },
+        TEST_IGNORED_REGEX_MESSAGE,
+        'Hello world warn',
+        'Hello world error',
+        TEST_IGNORED_MESSAGE,
       ]);
-    });
-
-    it('with forgetConsoleCalls, clears out calls', () => {
-      callConsoleMethods();
-      forgetConsoleCalls();
-
-      expect(getConsoleCalls()).toEqual([]);
     });
   });
 
@@ -149,7 +134,7 @@ describe('__helpers__/console_watcher', () => {
     beforeAll(() => {
       testEnvironment = { global: {} };
       consoleWatcher = setupConsoleWatcher(testEnvironment, testConsole, {
-        ignores: ['Full message to ignore.', /partial ignore/],
+        ignores: [TEST_IGNORED_MESSAGE, /partial ignore/],
         shouldThrowImmediately: true,
       });
     });
@@ -170,6 +155,55 @@ describe('__helpers__/console_watcher', () => {
 	
 "
 `);
+    });
+  });
+
+  describe('throwWhenConsoleCalled', () => {
+    beforeAll(() => {
+      testEnvironment = { global: {} };
+      consoleWatcher = setupConsoleWatcher(testEnvironment, testConsole, {
+        ignores: [TEST_IGNORED_MESSAGE, /partial ignore/],
+      });
+    });
+
+    afterAll(() => {
+      consoleWatcher.dispose();
+    });
+
+    it('does not throw error', () => {
+      expect(() => throwWhenConsoleCalled()).not.toThrow();
+    });
+
+    it('does not throw error for ignored errors', () => {
+      testConsole.error(TEST_IGNORED_MESSAGE);
+      testConsole.error('A message that says "partial ignore".');
+      testConsole.warn(TEST_IGNORED_MESSAGE);
+      testConsole.warn('A message that says "partial ignore".');
+
+      expect(() => throwWhenConsoleCalled()).not.toThrow();
+    });
+
+    it('throws error once with message containing calls', () => {
+      testConsole.error('Hello world', 2, 'Lorem\nIpsum\nDolar\nSit');
+      testConsole.error();
+      testConsole.warn('Hello world', 'something bad happened');
+
+      expect(() => throwWhenConsoleCalled()).toThrowErrorMatchingInlineSnapshot(`
+"Unexpected calls to console (3) with:
+	
+	[1] error: Hello world,2,Lorem
+	Ipsum
+	Dolar
+	Sit
+	
+	[2] error: 
+	
+	[3] warn: Hello world,something bad happened
+	
+"
+`);
+
+      expect(() => throwWhenConsoleCalled()).not.toThrow();
     });
   });
 });

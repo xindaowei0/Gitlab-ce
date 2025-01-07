@@ -1,4 +1,6 @@
 import { mountExtended, shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { getConsoleCalls, ignoreConsoleMessages } from 'helpers/console_watcher';
+
 import IssuablePresenter from '~/glql/components/presenters/issuable.vue';
 import ListPresenter from '~/glql/components/presenters/list.vue';
 import StatePresenter from '~/glql/components/presenters/state.vue';
@@ -17,10 +19,6 @@ describe('ListPresenter', () => {
       },
       propsData: { data, config, ...moreProps },
     });
-  };
-
-  const mockConsoleError = () => {
-    jest.spyOn(console, 'error').mockImplementation(() => {});
   };
 
   it('renders a list of items presented by appropriate presenters', () => {
@@ -74,21 +72,23 @@ describe('ListPresenter', () => {
     expect(wrapper.text()).toContain('No data found for this query');
   });
 
-  it.each`
-    scenario                         | props                                                                      | fieldNameWithError
-    ${'for data without a nodes'}    | ${{ config: {}, data: {} }}                                                | ${'data'}
-    ${'for config without a fields'} | ${{ data: MOCK_ISSUES, config: {} }}                                       | ${'config'}
-    ${'for incorrect listType'}      | ${{ data: MOCK_ISSUES, config: { fields: MOCK_FIELDS }, listType: 'div' }} | ${'listType'}
-  `(
-    'shows a prop validation error if any other listType is passed',
-    ({ props, fieldNameWithError }) => {
-      mockConsoleError();
+  describe('prop validation', () => {
+    ignoreConsoleMessages([/\[Vue warn\]: Invalid prop: custom validator check failed/]);
+
+    it.each`
+      scenario                     | props                                                                      | fieldNameWithError
+      ${'data without a nodes'}    | ${{ config: { fields: MOCK_FIELDS }, data: {} }}                           | ${'data'}
+      ${'config without a fields'} | ${{ data: MOCK_ISSUES, config: {} }}                                       | ${'config'}
+      ${'incorrect listType'}      | ${{ data: MOCK_ISSUES, config: { fields: MOCK_FIELDS }, listType: 'div' }} | ${'listType'}
+    `('shows validator warning for $scenario', ({ props, fieldNameWithError }) => {
       createWrapper(props);
 
-      // eslint-disable-next-line no-console
-      expect(console.error.mock.calls[0][0]).toContain(
-        `[Vue warn]: Invalid prop: custom validator check failed for prop "${fieldNameWithError}"`,
-      );
-    },
-  );
+      expect(getConsoleCalls()).toHaveLength(1);
+      expect(getConsoleCalls()).toEqual([
+        expect.stringContaining(
+          `[Vue warn]: Invalid prop: custom validator check failed for prop "${fieldNameWithError}"`,
+        ),
+      ]);
+    });
+  });
 });

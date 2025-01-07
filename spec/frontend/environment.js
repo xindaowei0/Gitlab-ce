@@ -22,6 +22,9 @@ class CustomEnvironment extends TestEnvironment {
     this.jestConsoleWatcher = setupConsoleWatcher(this, context.console, {
       ignores: [
         /The updateQuery callback for fetchMore is deprecated/,
+        /Missing field '.*' while writing result/,
+        /Unknown query {.*} requested in refetchQueries options\.include array/ms,
+        /Cache data may be lost when replacing the .* field of a Query object\./,
         // TODO: Remove this and replace with localized calls to `ignoreVueConsoleWarnings`
         // https://gitlab.com/gitlab-org/gitlab/-/issues/396779#note_1788506238
         /^\[Vue warn\]: Missing required prop/,

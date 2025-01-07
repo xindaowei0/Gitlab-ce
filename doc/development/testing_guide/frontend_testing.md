@@ -850,7 +850,7 @@ We want our test environment to be strict, so your tests should fail when unexpe
 
 ### Ignoring console messages from watcher
 
-Since there's a lot of code outside of our control, there are some console messages that
+There's a lot of code outside of our control, so some console messages that
 are ignored by default and will **not** fail a test if used. This list of ignored
 messages can be maintained where we call `setupConsoleWatcher`. Example:
 
@@ -882,10 +882,18 @@ describe('foos/components/foo.vue', () => {
     ignoreConsoleMessages([
       /^Lorem ipsum/
     ]);
+
+    it('checks lorem ipsum was called', () => {
+      console.warn('Lorem ipsum'); // does not fail
+
+      expect(getConsoleCalls()).toEqual([
+        'Lorem ipsum'
+      ]);
+    });
   });
 
   describe('default', () => {
-    // Will fail a test if `console.warn('Lorem ipsum')` is called
+    // Will fail a test if `console.warn('Lorem ipsum')
   });
 });
 ```

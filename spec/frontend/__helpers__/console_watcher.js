@@ -1,6 +1,8 @@
+import { memoize } from 'lodash';
+
 const METHODS_TO_WATCH = ['error', 'warn'];
 
-const matchesStringOrRegex = (target, strOrRegex) => {
+const matchesStringOrRegex = memoize((target, strOrRegex) => {
   if (typeof strOrRegex === 'string') {
     return target === strOrRegex;
   }
@@ -12,9 +14,18 @@ const matchesStringOrRegex = (target, strOrRegex) => {
   }
 
   throw new Error(`Unexpected value to match (${strOrRegex}). Expected string or RegExp.`);
-};
+});
 
-export const throwErrorFromCalls = (consoleCalls) => {
+export const getConsoleCalls = () =>
+  global.jestConsoleWatcher?.getCalls().map(({ args }) => args.map(String).join()) || [];
+
+export const throwWhenConsoleCalled = (forgetCalls = true) => {
+  const consoleCalls = global.jestConsoleWatcher?.getCalls().filter(({ ignore }) => !ignore) || [];
+
+  if (forgetCalls) {
+    global.jestConsoleWatcher?.forgetCalls();
+  }
+
   const consoleCallsList = consoleCalls
     .map(({ method, args }, idx) => `\n[${idx + 1}] ${method}: ${args}\n`)
     .join('')
@@ -22,9 +33,11 @@ export const throwErrorFromCalls = (consoleCalls) => {
     .map((x) => `\t${x}`)
     .join('\n');
 
-  throw new Error(
-    `Unexpected calls to console (${consoleCalls.length}) with:\n${consoleCallsList}\n`,
-  );
+  if (consoleCalls.length) {
+    throw new Error(
+      `Unexpected calls to console (${consoleCalls.length}) with:\n${consoleCallsList}\n`,
+    );
+  }
 };
 
 class ConsoleWatcher {
@@ -111,26 +124,27 @@ class ConsoleWatcher {
   }
 
   getCalls() {
-    return this.#calls.filter((call) => !this.#shouldIgnore(call));
+    return this.#calls;
   }
 
-  #shouldIgnore({ args }) {
+  #shouldIgnore(args) {
     const argsAsStr = args.map(String).join();
-
     return this.#ignores.some((ignoreMatcher) => matchesStringOrRegex(argsAsStr, ignoreMatcher));
   }
 
   #handleCall(method, args) {
-    const call = { method, args };
-
-    if (this.#shouldThrowImmediately && !this.#shouldIgnore(call)) {
-      throwErrorFromCalls([call]);
-      return;
-    }
+    const call = { method, args, ignore: this.#shouldIgnore(args) };
 
     this.#calls.push(call);
 
-    this.#original[method](...args);
+    if (this.#shouldThrowImmediately && !call.ignore) {
+      throwWhenConsoleCalled([call]);
+      return;
+    }
+
+    if (!call.ignore) {
+      this.#original[method](...args);
+    }
   }
 }
 
@@ -154,10 +168,6 @@ export const setupConsoleWatcher = (environment, console, options) => {
 
   return consoleWatcher;
 };
-
-export const forgetConsoleCalls = () => global.jestConsoleWatcher?.forgetCalls();
-
-export const getConsoleCalls = () => global.jestConsoleWatcher?.getCalls() || [];
 
 /**
  * Flags whether or the current `describe` should adopt the legacy test behavior of throwing immediately on `console.warn` or `console.error`
