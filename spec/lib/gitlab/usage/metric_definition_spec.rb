@@ -14,6 +14,8 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       product_group: 'platform_insights',
       time_frame: 'none',
       data_source: 'database',
+      distribution: %w[ee ce],
+      tier: %w[free premium ultimate],
       tiers: %w[free premium ultimate],
       data_category: 'standard',
       removed_by_url: 'http://gdk.test'
@@ -64,18 +66,10 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       end
 
       context 'for uniq counter' do
-        let(:attributes) { { key_path: 'metric1', data_source: 'internal_events', events: [{ name: 'a', unique: 'user.id' }] } }
+        let(:attributes) { { key_path: 'metric1', data_source: 'internal_events', events: [{ name: 'a', unique: :id }] } }
 
         it 'returns UniqueCountMetric' do
           expect(definition.instrumentation_class).to eq('UniqueCountMetric')
-        end
-      end
-
-      context 'for sum' do
-        let(:attributes) { { key_path: 'metric1', data_source: 'internal_events', events: [{ name: 'a', operator: 'sum(value)' }] } }
-
-        it 'returns TotalSumMetric' do
-          expect(definition.instrumentation_class).to eq('TotalSumMetric')
         end
       end
     end
@@ -198,8 +192,9 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       :time_frame         | '29d'
       :data_source        | 'other'
       :data_source        | nil
+      :distribution       | nil
       :distribution       | 'test'
-      :tiers              | %w[test ee]
+      :tier               | %w[test ee]
       :repair_issue_url   | nil
       :removed_by_url     | 1
       :another_attribute  | nil
@@ -341,17 +336,6 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
               expect_validation_errors
             end
           end
-        end
-      end
-
-      # ToDo: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/469514 is closed
-      context 'when metric has no distribution' do
-        before do
-          attributes[:distribution] = nil
-        end
-
-        it 'has no validation errors' do
-          expect_no_validation_errors
         end
       end
     end
@@ -557,6 +541,8 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
         product_group: 'platform_insights',
         time_frame: 'none',
         data_source: 'database',
+        distribution: %w[ee ce],
+        tier: %w[free starter premium ultimate bronze silver gold],
         tiers: %w[free starter premium ultimate bronze silver gold],
         data_category: 'optional'
       }

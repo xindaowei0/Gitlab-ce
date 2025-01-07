@@ -52,12 +52,12 @@ export default {
 </script>
 <template>
   <span class="gl-inline-flex">
-    <gl-button-group v-if="shouldRenderDropdown">
+    <gl-button-group v-if="shouldRenderDropdown" size="small">
       <review-app-link
         :display="appButtonText"
         :link="deploymentExternalUrl"
         size="small"
-        css-class="deploy-link js-deploy-url"
+        css-class="deploy-link js-deploy-url gl-inline"
       />
       <gl-collapsible-listbox
         :items="filteredChanges"
@@ -70,7 +70,7 @@ export default {
           <gl-link :href="item.value" target="_blank" rel="noopener noreferrer nofollow">
             <div>
               <strong class="gl-mb-0 gl-block gl-truncate">{{ item.text }}</strong>
-              <p class="gl-mb-0 gl-block gl-truncate gl-text-subtle">
+              <p class="gl-mb-0 gl-block gl-truncate gl-text-secondary">
                 {{ item.value }}
               </p>
             </div>
@@ -83,7 +83,7 @@ export default {
       :display="appButtonText"
       :link="deploymentExternalUrl"
       size="small"
-      css-class="deploy-link js-deploy-url"
+      css-class="deploy-link js-deploy-url gl-inline"
     />
   </span>
 </template>

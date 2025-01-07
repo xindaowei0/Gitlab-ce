@@ -15,11 +15,10 @@ DETAILS:
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `ai_custom_model`. Disabled by default.
 > - [Enabled on self-managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-> - Feature flag `ai_custom_model` removed in GitLab 17.8
 
 To configure your GitLab instance to access the available self-hosted models in your infrastructure:
 
-1. [Confirm that a fully self-hosted model configuration is appropriate for your use case](index.md#decide-on-your-configuration-type).
+1. Use a [locally hosted or GitLab.com AI gateway](index.md#choose-a-configuration-type).
 1. Configure your GitLab instance.
 1. Configure the self-hosted model.
 1. Configure the GitLab Duo features to use your self-hosted model.
@@ -31,10 +30,6 @@ Prerequisites:
 - [Upgrade to the latest version of GitLab](../../update/index.md).
 
 To configure your GitLab instance to access the AI gateway:
-
-::Tabs
-
-:::TabTitle Linux package
 
 1. Where your GitLab instance is installed, update the `/etc/gitlab/gitlab.rb` file:
 
@@ -55,29 +50,6 @@ To configure your GitLab instance to access the AI gateway:
    ```shell
    sudo gitlab-ctl reconfigure
    ```
-
-:::TabTitle Helm Chart (Kubernetes)
-
-1. Add the following values to your Helm chart:
-
-   ```yaml
-   gitlab:
-     webservice:
-       extraEnv:
-         AI_GATEWAY_URL: '<path_to_your_ai_gateway>:<port>'
-     sidekiq:
-       extraEnv:
-         AI_GATEWAY_URL: '<path_to_your_ai_gateway>:<port>'
-     toolbox:
-       extraEnv:
-         AI_GATEWAY_URL: '<path_to_your_ai_gateway>:<port>'
-   ```
-
-   - The `AI_GATEWAY_URL` parameter for `webservice` must be externally accessible because it is given to editor extensions
-   for direct connection to the AI gateway.
-   - The `AI_GATEWAY_URL` parameters for `sidekiq` and `toolbox` can be either externally accessible or Kubernetes internal addresses (for example, `ai-gateway.gitlab.svc.cluster.local`). It might be more time and resource efficient to use Kubernetes internal addresses, so the requests do not have to go through the external load balancer and the Ingress controller to re-enter the cluster.
-
-::EndTabs
 
 ## Configure the self-hosted model
 
@@ -138,16 +110,3 @@ Configure the GitLab Duo feature to send queries to the configured self-hosted m
 1. Select **Self-hosted models**.
 1. Select the **AI-powered features** tab.
 1. For the feature you want to configure, from the dropdown list, choose the self-hosted model you want to use. For example, `Mistral`.
-
-### Configure the feature to use GitLab AI Vendor models
-
-Prerequisites:
-
-- You must use an [online license](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/#what-is-cloud-licensing).
-
-Configure the GitLab Duo feature to send queries to the Cloud Connector and use the GitLab AI Vendor model:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Self-hosted models**.
-1. Select the **AI-powered features** tab.
-1. For the feature you want to configure, from the dropdown list, select **GitLab AI Vendor**.

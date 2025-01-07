@@ -36,10 +36,7 @@
 
   .cur {
     .avatar {
-      transition-property: none !important;
-      transform: none !important;
-      animation: none !important;
-      border: 1px solid $white;
+      @include disable-all-animation;
     }
   }
 

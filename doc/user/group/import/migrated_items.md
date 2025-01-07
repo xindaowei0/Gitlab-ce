@@ -53,13 +53,13 @@ Group items that are migrated to the destination GitLab instance include:
 
 **Footnotes:**
 
-1. State and state ID [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/28203) in GitLab 13.7.
-   Label associations [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/62074) in GitLab 13.12.
-   System note metadata [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/63551) in GitLab 14.0.
-   Epic resource state events [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/291983) in GitLab 15.4.
-1. Group labels cannot retain any associated label priorities during import.
-   You must prioritize these labels again manually after you migrate the relevant project to the destination instance.
-1. See [user contribution and membership mapping](direct_transfer_migrations.md#user-contribution-and-membership-mapping).
+1. Epic resource state events [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/291983) in GitLab 15.4, label
+   associations [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/62074) in GitLab 13.12, state and
+   state ID [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/28203) in GitLab 13.7, and system note
+   metadata [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/63551) in GitLab 14.0.
+1. Group Labels cannot retain any associated Label Priorities during import. These labels will need to be re-prioritized manually
+   once the relevant Project is migrated to the destination instance.
+1. See [User contributions and membership mapping](direct_transfer_migrations.md#user-contributions-and-membership-mapping).
 
 <!-- vale gitlab_base.OutdatedVersions = YES -->
 
@@ -73,7 +73,6 @@ Some group items are excluded from migration because they:
   - Webhooks
 - Are not supported:
   - Push rules
-  - Iteration cadence settings
 
 ## Migrated project items
 
@@ -138,16 +137,15 @@ Project items that are migrated to the destination GitLab instance include:
 | Snippets                                | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/issues/343438)        |
 | Settings                                | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/issues/339416)        |
 | Uploads                                 | [GitLab 14.5](https://gitlab.com/gitlab-org/gitlab/-/issues/339401)        |
-| Vulnerability report                    | [GitLab 17.7](https://gitlab.com/gitlab-org/gitlab/-/issues/501466)        |
 | Wikis                                   | [GitLab 14.6](https://gitlab.com/gitlab-org/gitlab/-/issues/345923)        |
 
 <!-- vale gitlab_base.OutdatedVersions = YES -->
 
 **Footnotes:**
 
-1. Imported branches respect the [default branch protection settings](../../project/repository/branches/protected.md) of the destination group.
-   These settings might cause an unprotected branch to be imported as protected.
-1. See [user contribution and membership mapping](direct_transfer_migrations.md#user-contribution-and-membership-mapping).
+1. Imported branches respect the [default branch protection settings](../../project/repository/branches/protected.md)
+   of the destination group, which could cause an unprotected branch to be imported as protected.
+1. See [User contributions and membership mapping](direct_transfer_migrations.md#user-contributions-and-membership-mapping).
 
 ### Issue-related items
 

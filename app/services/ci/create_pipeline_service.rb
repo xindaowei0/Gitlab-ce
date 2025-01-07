@@ -8,13 +8,13 @@ module Ci
     LOG_MAX_PIPELINE_SIZE = 2_000
     LOG_MAX_CREATION_THRESHOLD = 20.seconds
     SEQUENCE = [Gitlab::Ci::Pipeline::Chain::Build,
+      Gitlab::Ci::Pipeline::Chain::Build::Associations,
       Gitlab::Ci::Pipeline::Chain::Validate::Abilities,
       Gitlab::Ci::Pipeline::Chain::Validate::Repository,
-      Gitlab::Ci::Pipeline::Chain::Build::Associations,
       Gitlab::Ci::Pipeline::Chain::Limit::RateLimit,
       Gitlab::Ci::Pipeline::Chain::Validate::SecurityOrchestrationPolicy,
       Gitlab::Ci::Pipeline::Chain::AssignPartition,
-      Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::EvaluatePolicies,
+      Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::FindConfigs,
       Gitlab::Ci::Pipeline::Chain::Skip,
       Gitlab::Ci::Pipeline::Chain::Config::Content,
       Gitlab::Ci::Pipeline::Chain::Config::Process,
@@ -29,7 +29,7 @@ module Ci
       Gitlab::Ci::Pipeline::Chain::Validate::External,
       Gitlab::Ci::Pipeline::Chain::Populate,
       Gitlab::Ci::Pipeline::Chain::PopulateMetadata,
-      Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::ApplyPolicies,
+      Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::MergeJobs,
       Gitlab::Ci::Pipeline::Chain::StopDryRun,
       Gitlab::Ci::Pipeline::Chain::EnsureEnvironments,
       Gitlab::Ci::Pipeline::Chain::EnsureResourceGroups,
@@ -126,18 +126,6 @@ module Ci
       @command_logger.commit(pipeline: pipeline, command: command) if command
     end
     # rubocop: enable Metrics/ParameterLists, Metrics/AbcSize
-
-    def execute_async(source, options)
-      pipeline_creation_request = ::Ci::PipelineCreation::Requests.start_for_project(project)
-      creation_params = params.merge(pipeline_creation_request: pipeline_creation_request)
-
-      ::CreatePipelineWorker.perform_async(
-        project.id, current_user.id, params[:ref], source.to_s,
-        options.stringify_keys, creation_params.except(:ref).stringify_keys
-      )
-
-      ServiceResponse.success(payload: pipeline_creation_request['id'])
-    end
 
     private
 

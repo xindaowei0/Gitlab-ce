@@ -522,21 +522,14 @@ module Types
       deprecated: { reason: 'Use `container_tags_expiration_policy`', milestone: '17.5' },
       description: 'Container expiration policy of the project.'
 
-    field :container_protection_repository_rules,
+    field :container_registry_protection_rules,
       Types::ContainerRegistry::Protection::RuleType.connection_type,
       null: true,
       description: 'Container protection rules for the project.',
       experiment: { milestone: '16.10' },
       resolver: Resolvers::ProjectContainerRegistryProtectionRulesResolver
 
-    field :container_protection_tag_rules,
-      Types::ContainerRegistry::Protection::TagRuleType.connection_type,
-      null: true,
-      experiment: { milestone: '17.8' },
-      description: 'Container repository tag protection rules for the project. ' \
-        'Returns an empty array if the `container_registry_protected_tags` feature flag is disabled.'
-
-    field :container_repositories, Types::ContainerRegistry::ContainerRepositoryType.connection_type,
+    field :container_repositories, Types::ContainerRepositoryType.connection_type,
       null: true,
       description: 'Container repositories of the project.',
       resolver: Resolvers::ContainerRepositoriesResolver
@@ -577,12 +570,6 @@ module Types
       null: true,
       description: 'The CI Job Tokens scope of access.',
       resolver: Resolvers::Ci::JobTokenScopeResolver
-
-    field :ci_job_token_scope_allowlist, Types::Ci::JobTokenScope::AllowlistType,
-      null: true,
-      experiment: { milestone: '17.6' },
-      description: 'List of CI job token scopes where the project is the source.',
-      resolver: Resolvers::Ci::JobTokenScopeAllowlistResolver
 
     field :ci_job_token_auth_logs, Types::Ci::JobTokenAuthLogType.connection_type,
       null: true,
@@ -725,11 +712,6 @@ module Types
       experiment: { milestone: '16.8' },
       description: 'Finds machine learning models',
       resolver: Resolvers::Ml::FindModelsResolver
-
-    field :ml_experiments, ::Types::Ml::ExperimentType.connection_type,
-      null: true,
-      description: 'Find machine learning experiments',
-      resolver: ::Resolvers::Ml::FindExperimentsResolver
 
     field :allows_multiple_merge_request_assignees,
       GraphQL::Types::Boolean,
@@ -949,12 +931,6 @@ module Types
         id: project.to_param,
         namespace_id: project.namespace.to_param
       )
-    end
-
-    def container_protection_tag_rules
-      return [] unless Feature.enabled?(:container_registry_protected_tags, object)
-
-      object.container_registry_protection_tag_rules
     end
 
     private

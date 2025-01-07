@@ -29,6 +29,7 @@ describe('GLQL Query Parser', () => {
       webUrl
       reference
       state
+      type
       author {
         id
         avatarUrl
@@ -69,6 +70,7 @@ describe('GLQL Query Parser', () => {
       webUrl
       reference
       state
+      type
       author {
         id
         avatarUrl
@@ -95,7 +97,7 @@ describe('GLQL Query Parser', () => {
       const config = { fields: MOCK_FIELDS, limit: 100 };
 
       await expect(parseQuery(query, config)).rejects.toThrow(
-        'Unexpected `query syntax`, expected operator (one of IN, =, !=, >, or <)',
+        'Unexpected `q`, expected operator (one of IN, =, !=, >, or <)',
       );
     });
   });

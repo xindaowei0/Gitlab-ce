@@ -19,19 +19,14 @@ class PersonalAccessToken < ApplicationRecord
 
   add_authentication_token_field :token,
     digest: true,
-    format_with_prefix: :prefix_from_application_current_settings,
-    routable_token: {
-      if: ->(token_owner_record) { Feature.enabled?(:routable_pat, token_owner_record.user) },
-      payload: {
-        o: ->(token_owner_record) { token_owner_record.organization_id },
-        u: ->(token_owner_record) { token_owner_record.user_id }
-      }
-    }
+    format_with_prefix: :prefix_from_application_current_settings
 
   columns_changing_default :organization_id
 
   attribute :organization_id, default: -> { Organizations::Organization::DEFAULT_ORGANIZATION_ID }
 
+  # PATs are 20 characters + optional configurable settings prefix (0..20)
+  TOKEN_LENGTH_RANGE = (20..40)
   MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS_BUFFERED = 400
   MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS = 365
 
@@ -127,14 +122,6 @@ class PersonalAccessToken < ApplicationRecord
     where(sql_string, min_expiry_date, max_expiry_date).without_impersonation
   end
 
-  def self.max_expiration_lifetime_in_days
-    if ::Feature.enabled?(:buffered_token_expiration_limit) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- Group setting but checked at user
-      MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS_BUFFERED
-    else
-      MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS
-    end
-  end
-
   def hook_attrs
     Gitlab::HookData::ResourceAccessTokenBuilder.new(self).build
   end
@@ -168,7 +155,11 @@ class PersonalAccessToken < ApplicationRecord
   end
 
   def max_expiration_lifetime_in_days
-    self.class.max_expiration_lifetime_in_days
+    if ::Feature.enabled?(:buffered_token_expiration_limit) # rubocop:disable Gitlab/FeatureFlagWithoutActor -- Group setting but checked at user
+      MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS_BUFFERED
+    else
+      MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS
+    end
   end
 
   def expires_at_before_instance_max_expiry_date
