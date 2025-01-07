@@ -35,6 +35,7 @@ export const ROUGE_TO_HLJS_LANGUAGE_MAP = {
   fortran: 'fortran',
   fsharp: 'fsharp',
   gherkin: 'gherkin',
+  gleam: 'gleam',
   glsl: 'glsl',
   go: 'go',
   gradle: 'gradle',
