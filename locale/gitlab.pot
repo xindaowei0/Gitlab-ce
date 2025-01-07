@@ -35144,7 +35144,10 @@ msgstr ""
 msgid "Microsoft|Client secret"
 msgstr ""
 
-msgid "Microsoft|Enable Microsoft Azure integration for this group"
+msgid "Microsoft|Enable Microsoft Azure integration"
+msgstr ""
+
+msgid "Microsoft|Enable this setting to support friendly group names. By default, group unique identifiers are used."
 msgstr ""
 
 msgid "Microsoft|Graph API endpoint"
@@ -35166,6 +35169,9 @@ msgid "Microsoft|Sync group memberships from Microsoft Azure when SAML response 
 msgstr ""
 
 msgid "Microsoft|Tenant ID"
+msgstr ""
+
+msgid "Microsoft|Use Group names"
 msgstr ""
 
 msgid "Microsoft|Use the default value, unless you're using Azure AD for US Government or Azure AD China operated by 22Vianet."
