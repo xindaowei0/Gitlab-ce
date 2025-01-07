@@ -9,7 +9,9 @@ RSpec.describe Ci::InitialPipelineProcessWorker, feature_category: :continuous_i
   let(:pipeline) { create(:ci_pipeline, stages: [stage], status: :created, project: project, builds: [job]) }
 
   describe '#perform' do
-    include_examples 'an idempotent worker' do
+    subject(:perform) { described_class.new.perform(pipeline.id) }
+
+    it_behaves_like 'an idempotent worker' do
       let(:job_args) { pipeline.id }
 
       it 'marks the pipeline as pending' do

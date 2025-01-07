@@ -10,7 +10,7 @@ RSpec.describe Issuable::CreateReminderWorker, feature_category: :code_review_wo
 
   subject(:worker_perform) { described_class.new.perform(*job_args) }
 
-  include_examples "an idempotent worker"
+  it_behaves_like "an idempotent worker"
 
   describe "#perform" do
     context "when the user does not exist" do

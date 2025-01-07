@@ -14,7 +14,7 @@ RSpec.describe JiraConnect::SendUninstalledHookWorker, feature_category: :integr
       allow(JiraConnectInstallations::ProxyLifecycleEventService).to receive(:execute).and_return(service_response)
     end
 
-    include_examples 'an idempotent worker' do
+    it_behaves_like 'an idempotent worker' do
       it 'calls the ProxyLifecycleEventService service' do
         expect(JiraConnectInstallations::ProxyLifecycleEventService).to receive(:execute).with(
           jira_connect_installation,

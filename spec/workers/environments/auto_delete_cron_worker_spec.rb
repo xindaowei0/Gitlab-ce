@@ -95,7 +95,7 @@ RSpec.describe Environments::AutoDeleteCronWorker, feature_category: :continuous
     end
 
     context 'with idempotent flag' do
-      include_examples 'an idempotent worker' do
+      it_behaves_like 'an idempotent worker' do
         it 'deletes the environment' do
           expect { subject }.to change { Environment.count }.by(-1)
         end

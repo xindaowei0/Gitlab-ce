@@ -9,7 +9,7 @@ RSpec.describe Namespaces::ProcessSyncEventsWorker, feature_category: :cell do
 
   subject(:worker) { described_class.new }
 
-  include_examples 'an idempotent worker'
+  it_behaves_like 'an idempotent worker'
 
   describe 'deduplication' do
     before do

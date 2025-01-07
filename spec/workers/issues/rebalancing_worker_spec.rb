@@ -36,7 +36,7 @@ RSpec.describe Issues::RebalancingWorker, feature_category: :team_planning do
         described_class.new.perform # all arguments are nil
       end
 
-      it 'does not schedule a new rebalance if it finished under 1h ago' do
+      it 'does not schedule a new rebalance if it finished under 1h ago', :clean_gitlab_redis_shared_state do
         container_type = arguments.second.present? ? ::Gitlab::Issues::Rebalancing::State::PROJECT : ::Gitlab::Issues::Rebalancing::State::NAMESPACE
         container_id = arguments.second || arguments.third
 
@@ -69,11 +69,11 @@ RSpec.describe Issues::RebalancingWorker, feature_category: :team_planning do
         let(:arguments) { [nil, -1] }
       end
 
-      include_examples 'an idempotent worker' do
+      it_behaves_like 'an idempotent worker' do
         let(:job_args) { [-1, project.id] }
       end
 
-      include_examples 'an idempotent worker' do
+      it_behaves_like 'an idempotent worker' do
         let(:job_args) { [nil, -1] }
       end
     end
@@ -87,11 +87,11 @@ RSpec.describe Issues::RebalancingWorker, feature_category: :team_planning do
         let(:arguments) { [nil, nil, -1] }
       end
 
-      include_examples 'an idempotent worker' do
+      it_behaves_like 'an idempotent worker' do
         let(:job_args) { [nil, nil, group.id] }
       end
 
-      include_examples 'an idempotent worker' do
+      it_behaves_like 'an idempotent worker' do
         let(:job_args) { [nil, nil, -1] }
       end
     end
