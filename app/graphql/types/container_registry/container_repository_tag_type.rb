@@ -23,6 +23,23 @@ module Types
       field :revision, GraphQL::Types::String, null: true, description: 'Revision of the tag.'
       field :short_revision, GraphQL::Types::String, null: true, description: 'Short revision of the tag.'
       field :total_size, GraphQL::Types::BigInt, null: true, description: 'Size of the tag.'
+
+      field :protection_rules,
+        Types::ContainerRegistry::Protection::TagRuleType.connection_type,
+        null: true,
+        experiment: { milestone: '17.8' },
+        description: 'Container repository tag protection rules of the project that matched the name of this tag. ' \
+          'Returns an empty array if the `container_registry_protected_tags` feature flag is disabled.'
+
+      def protection_rules
+        project = object.repository.project
+
+        return [] unless Feature.enabled?(:container_registry_protected_tags, project)
+
+        project.container_registry_protection_tag_rules.map do |rule|
+          rule if Regexp.new(rule.tag_name_pattern).match?(object.name)
+        end
+      end
     end
   end
 end

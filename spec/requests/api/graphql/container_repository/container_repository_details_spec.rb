@@ -546,6 +546,63 @@ RSpec.describe 'container repository details', feature_category: :container_regi
       end
     end
 
+    context 'tag protection_rules field' do
+      let_it_be(:tag_protection_rule) { create(:container_registry_protection_tag_rule, project: project, tag_name_pattern: '.*') }
+      let(:raw_tags_response) { [{ name: 'latest', digest: 'sha256:123' }] }
+      let(:response_body) { { response_body: ::Gitlab::Json.parse(raw_tags_response.to_json) } }
+
+      let(:query) do
+        <<~GQL
+          query($id: ContainerRepositoryID!) {
+            containerRepository(id: $id) {
+              tags(first: 5) {
+                nodes {
+                  protectionRules {
+                    nodes {
+                      id
+                      tagNamePattern
+                    }
+                  }
+                }
+              }
+            }
+          }
+        GQL
+      end
+
+      let(:rule_nodes_from_response) do
+        container_repository_details_response.dig('tags', 'nodes')[0].dig('protectionRules', 'nodes')
+      end
+
+      before_all do
+        create(:container_registry_protection_tag_rule, project: project, tag_name_pattern: 'non-matching-pattern')
+      end
+
+      it 'returns the matching tag protection rule' do
+        subject
+
+        expect(rule_nodes_from_response.length).to eq(1)
+        expect(rule_nodes_from_response[0]).to eq(
+          {
+            'id' => tag_protection_rule.to_global_id.to_s,
+            'tagNamePattern' => tag_protection_rule.tag_name_pattern
+          }
+        )
+      end
+
+      context 'when the feature container_registry_protected_tags is disabled' do
+        before do
+          stub_feature_flags(container_registry_protected_tags: false)
+        end
+
+        it 'returns an empty array' do
+          subject
+
+          expect(rule_nodes_from_response).to eq([])
+        end
+      end
+    end
+
     it_behaves_like 'handling graphql network errors with the container registry'
   end
 
