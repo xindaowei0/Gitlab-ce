@@ -310,9 +310,7 @@ export default {
         this.isSubmittingWithKeydown = true;
         this.handleUpdate();
       }
-      if (!this.isMeasuringCommentTemperature) {
-        this.updatedNoteBody = '';
-      }
+      this.updatedNoteBody = '';
     },
     runCommentTemperatureMeasurement(onSaveHandler) {
       this.isMeasuringCommentTemperature = true;
