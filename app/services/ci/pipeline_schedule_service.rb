@@ -2,8 +2,10 @@
 
 module Ci
   class PipelineScheduleService < BaseService
+    include Services::ReturnServiceResponses
+
     def execute(schedule)
-      return unless project.persisted?
+      return error("Failed to schedule pipeline.", :error) unless project.persisted?
 
       # Ensure `next_run_at` is set properly before creating a pipeline.
       # Otherwise, multiple pipelines could be created in a short interval.

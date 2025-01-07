@@ -41,6 +41,10 @@ RSpec.describe Ci::PipelineScheduleService, feature_category: :continuous_integr
         expect { subject }.not_to raise_error
       end
 
+      it "returns a service response error" do
+        expect(subject).to be_error
+      end
+
       it 'does not run RunPipelineScheduleWorker' do
         expect(RunPipelineScheduleWorker)
           .not_to receive(:perform_async).with(schedule.id, schedule.owner.id)
