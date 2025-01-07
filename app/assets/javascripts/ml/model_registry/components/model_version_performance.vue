@@ -53,7 +53,7 @@ export default {
           @click="copyMlflowId"
         />
       </p>
-      <candidate-detail :candidate="candidate" />
+      <candidate-detail :candidate="candidate" :show-info-section="false" />
     </div>
   </div>
 </template>

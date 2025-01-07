@@ -4,7 +4,7 @@ import { helpPagePath } from '~/helpers/help_page_helper';
 import SettingsBlock from '~/vue_shared/components/settings/settings_block.vue';
 import ContainerRegistrySection from '~/packages_and_registries/settings/project/components/container_registry_section.vue';
 import ContainerExpirationPolicy from '~/packages_and_registries/settings/project/components/container_expiration_policy.vue';
-import ContainerProtectionRepositoryRules from '~/packages_and_registries/settings/project/components/container_protection_repository_rules.vue';
+import ContainerProtectionRules from '~/packages_and_registries/settings/project/components/container_protection_rules.vue';
 import ContainerProtectionTagRules from '~/packages_and_registries/settings/project/components/container_protection_tag_rules.vue';
 
 describe('Container registry project settings section', () => {
@@ -13,8 +13,7 @@ describe('Container registry project settings section', () => {
   const findSettingsBlock = () => wrapper.findComponent(SettingsBlock);
   const findLink = () => findSettingsBlock().findComponent(GlLink);
   const findContainerExpirationPolicy = () => wrapper.findComponent(ContainerExpirationPolicy);
-  const findContainerProtectionRepositoryRules = () =>
-    wrapper.findComponent(ContainerProtectionRepositoryRules);
+  const findContainerProtectionRules = () => wrapper.findComponent(ContainerProtectionRules);
   const findContainerProtectionTagRules = () => wrapper.findComponent(ContainerProtectionTagRules);
 
   const defaultProvide = {
@@ -24,13 +23,9 @@ describe('Container registry project settings section', () => {
     },
   };
 
-  const mountComponent = ({ provide = defaultProvide, props = {} } = {}) => {
+  const mountComponent = (provide = defaultProvide) => {
     wrapper = shallowMount(ContainerRegistrySection, {
       provide,
-      propsData: {
-        enabled: false,
-        ...props,
-      },
       stubs: {
         GlSprintf,
       },
@@ -44,7 +39,6 @@ describe('Container registry project settings section', () => {
 
     it('renders with title', () => {
       expect(findSettingsBlock().props('title')).toBe('Container registry');
-      expect(findSettingsBlock().props('defaultExpanded')).toBe(false);
     });
 
     it('renders with description', () => {
@@ -61,48 +55,36 @@ describe('Container registry project settings section', () => {
     });
 
     it('renders container registry settings components', () => {
+      mountComponent();
+
       expect(findContainerExpirationPolicy().exists()).toBe(true);
-      expect(findContainerProtectionRepositoryRules().exists()).toBe(true);
+      expect(findContainerProtectionRules().exists()).toBe(true);
       expect(findContainerProtectionTagRules().exists()).toBe(true);
     });
-  });
 
-  describe('with `expanded` prop set', () => {
-    beforeEach(() => {
-      mountComponent({ props: { expanded: true } });
-    });
-
-    it('sets settings block `defaultExpanded` prop to true', () => {
-      expect(findSettingsBlock().props('defaultExpanded')).toBe(true);
-    });
-  });
-
-  describe('when feature flag "containerRegistryProtectedContainers" is disabled', () => {
-    it('container protection repository rules settings is hidden', () => {
-      mountComponent({
-        provide: {
+    describe('when feature flag "containerRegistryProtectedContainers" is disabled', () => {
+      it('container protection rules settings is hidden', () => {
+        mountComponent({
           ...defaultProvide,
           glFeatures: { containerRegistryProtectedContainers: false },
-        },
+        });
+
+        expect(findContainerProtectionRules().exists()).toBe(false);
+        expect(findContainerExpirationPolicy().exists()).toBe(true);
       });
-
-      expect(findContainerProtectionRepositoryRules().exists()).toBe(false);
-      expect(findContainerExpirationPolicy().exists()).toBe(true);
     });
-  });
 
-  describe('when feature flag "containerRegistryProtectedTags" is disabled', () => {
-    it('container protection tag rules settings is hidden', () => {
-      mountComponent({
-        provide: {
+    describe('when feature flag "containerRegistryProtectedTags" is disabled', () => {
+      it('container protection tag rules settings is hidden', () => {
+        mountComponent({
           ...defaultProvide,
           glFeatures: { containerRegistryProtectedTags: false },
-        },
-      });
+        });
 
-      expect(findContainerExpirationPolicy().exists()).toBe(true);
-      expect(findContainerProtectionRepositoryRules().exists()).toBe(false);
-      expect(findContainerProtectionTagRules().exists()).toBe(false);
+        expect(findContainerExpirationPolicy().exists()).toBe(true);
+        expect(findContainerProtectionRules().exists()).toBe(false);
+        expect(findContainerProtectionTagRules().exists()).toBe(false);
+      });
     });
   });
 });

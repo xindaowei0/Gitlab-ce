@@ -28,7 +28,6 @@ import {
   WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_DEVELOPMENT,
-  STATE_OPEN,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
@@ -311,9 +310,6 @@ export default {
     parentWorkItem() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
     },
-    parentWorkItemId() {
-      return this.parentWorkItem?.id;
-    },
     hasParent() {
       const { workItemType, parentWorkItem, hasSubepicsFeature } = this;
 
@@ -454,12 +450,6 @@ export default {
     },
     activeChildItemId() {
       return this.activeChildItem?.id;
-    },
-    workItemIsOpen() {
-      return this.workItem?.state === STATE_OPEN;
-    },
-    showCreateBranchMergeRequestSplitButton() {
-      return this.workItemDevelopment && this.workItemIsOpen;
     },
   },
   methods: {
@@ -701,7 +691,6 @@ export default {
       :work-item-author-id="workItemAuthorId"
       :is-group="isGroupWorkItem"
       :allowed-child-types="allowedChildTypes"
-      :parent-id="parentWorkItemId"
       @hideStickyHeader="hideStickyHeader"
       @showStickyHeader="showStickyHeader"
       @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
@@ -799,7 +788,6 @@ export default {
                 :work-item-state="workItem.state"
                 :has-children="hasChildren"
                 :has-parent="shouldShowAncestors"
-                :parent-id="parentWorkItemId"
                 :work-item-author-id="workItemAuthorId"
                 :can-create-related-item="workItemLinkedItems !== undefined"
                 :is-group="isGroupWorkItem"
@@ -877,7 +865,7 @@ export default {
                     @error="onUploadDesignError"
                   />
                   <work-item-create-branch-merge-request-split-button
-                    v-if="showCreateBranchMergeRequestSplitButton"
+                    v-if="workItemDevelopment"
                     :work-item-id="workItem.id"
                     :work-item-iid="iid"
                     :work-item-full-path="workItemFullPath"
@@ -967,7 +955,6 @@ export default {
               :is-work-item-confidential="workItem.confidential"
               class="gl-pt-5"
               :use-h2="!isModal"
-              :parent-id="parentWorkItemId"
               @error="updateError = $event"
               @openReportAbuse="openReportAbuseModal"
             />

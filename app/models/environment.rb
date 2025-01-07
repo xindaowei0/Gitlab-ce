@@ -208,7 +208,7 @@ class Environment < ApplicationRecord
 
   state_machine :state, initial: :available do
     event :start do
-      transition %i[stopped stopping] => :available
+      transition stopped: :available
     end
 
     event :stop do
