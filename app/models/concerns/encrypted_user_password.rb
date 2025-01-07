@@ -69,7 +69,16 @@ module EncryptedUserPassword
   end
 
   def migrate_password!(password)
-    return true if password_strategy == encryptor
+    if password_strategy == encryptor
+      return true unless Feature.enabled?(:increase_password_storage_stretches, self)
+
+      if bcrypt_password?
+        return true if ::BCrypt::Password.new(encrypted_password).cost == self.class.stretches
+      elsif pbkdf2_password?
+        return true if Devise::Pbkdf2Encryptable::Encryptors::Pbkdf2Sha512.new(encrypted_password).password_stretches ==
+          Devise::Pbkdf2Encryptable::Encryptors::Pbkdf2Sha512::STRETCHES
+      end
+    end
 
     update_attribute(:password, password)
   end
