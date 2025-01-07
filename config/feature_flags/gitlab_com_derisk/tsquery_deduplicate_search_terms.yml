@@ -1,0 +1,9 @@
+---
+name: tsquery_deduplicate_search_terms
+feature_issue_url:
+introduced_by_url:
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/512140
+milestone: '17.8'
+group: group::database frameworks
+type: gitlab_com_derisk
+default_enabled: false
