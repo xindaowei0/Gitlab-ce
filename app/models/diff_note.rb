@@ -24,7 +24,7 @@ class DiffNote < Note
   validate :verify_supported, unless: :importing?
 
   before_validation :set_line_code, if: :on_text?, unless: :importing?
-  after_save :keep_around_commits, if: -> { needs_keep_around_ref? }
+  after_save :keep_around_commits, unless: -> { importing? || skip_keep_around_commits }
 
   NoteDiffFileCreationError = Class.new(StandardError)
 
@@ -131,17 +131,6 @@ class DiffNote < Note
     end
   end
 
-  def latest_diff_file_path
-    latest_diff_file.file_path
-  end
-
-  def raw_truncated_diff_lines
-    discussion
-      .truncated_diff_lines(highlight: false)
-      .map(&:text)
-      .join("\n")
-  end
-
   private
 
   def enqueue_diff_file_creation_job
@@ -200,7 +189,7 @@ class DiffNote < Note
   end
 
   def keep_around_commits
-    repository.keep_around(*shas, source: "#{noteable_type}/#{self.class.name}")
+    repository.keep_around(*shas, source: self.class.name)
   end
 
   def repository

@@ -109,6 +109,7 @@ module Ci
         protected: project.protected_for?(ref),
         ci_stage: stage,
         stage_idx: stage.position,
+        stage: 'external',
         partition_id: pipeline.partition_id
       ).tap do |new_commit_status|
         new_commit_status.assign_attributes(optional_commit_status_params)
@@ -134,8 +135,6 @@ module Ci
         job.drop!(:api_failure)
       when 'canceled'
         job.cancel!
-      when 'skipped'
-        job.skip!
       else
         raise('invalid state')
       end

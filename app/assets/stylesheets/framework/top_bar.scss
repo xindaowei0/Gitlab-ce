@@ -3,7 +3,7 @@
 }
 
 .top-bar-fixed {
-  @apply gl-shadow-inner-b-1-border-default;
+  @apply gl-shadow-inner-b-1-gray-100;
   @apply gl-bg-default;
   position: fixed;
   left: var(--application-bar-left);
@@ -20,8 +20,3 @@
     @apply gl-transition-[width,left,right];
   }
 }
-
-.top-app-header {
-  top: $calc-application-header-height;
-}
-

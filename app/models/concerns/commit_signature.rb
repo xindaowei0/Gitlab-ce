@@ -44,20 +44,13 @@ module CommitSignature
 
   def reverified_status
     return verification_status unless Feature.enabled?(:check_for_mailmapped_commit_emails, project)
-    return verification_status unless verified? || verified_system?
+    return verification_status unless verified? && ssh?
 
-    return 'unverified_author_email' if emails_for_verification&.exclude?(commit&.author_email)
-
-    verification_status
-  end
-
-  private
-
-  def emails_for_verification
-    if x509?
-      x509_certificate.all_emails
+    verified_emails = signed_by_user&.verified_emails
+    if verified_emails&.exclude?(commit.author_email)
+      'unverified_author_email'
     else
-      signed_by_user&.verified_emails
+      verification_status
     end
   end
 end

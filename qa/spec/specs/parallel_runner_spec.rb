@@ -8,84 +8,43 @@ RSpec.describe QA::Specs::ParallelRunner do
   subject(:runner) { described_class }
 
   let(:parallel_tests) { instance_double(ParallelTests::CLI, run: nil) }
-  let(:parallel_processes) { 2 }
-  let(:runtime_log) { "tmp/parallel_runtime_rspec.log" }
-  let(:example_data) { { "./1_spec.rb[1:1]" => "passed", "./2_spec.rb[1:1]" => "pending" } }
 
   before do
     allow(ParallelTests::CLI).to receive(:new).and_return(parallel_tests)
-    allow(Etc).to receive(:nprocessors).and_return(parallel_processes)
+    allow(Etc).to receive(:nprocessors).and_return(8)
     allow(ENV).to receive(:store)
-    allow(File).to receive(:write).with(runtime_log, kind_of(String))
 
-    allow(QA::Support::KnapsackReport).to receive(:knapsack_report).with(example_data).and_return({ "spec.rb" => 1 })
     allow(QA::Runtime::Browser).to receive(:configure!)
     allow(QA::Runtime::Release).to receive(:perform_before_hooks)
 
     stub_env("QA_GITLAB_URL", "http://127.0.0.1:3000")
-    stub_env("QA_PARALLEL_PROCESSES", parallel_processes.to_s)
+    stub_env("QA_PARALLEL_PROCESSES", "8")
   end
 
-  def parallel_cli_args(processes = parallel_processes)
-    [
+  it "runs cli without additional rspec args" do
+    runner.run([])
+
+    expect(parallel_tests).to have_received(:run).with([
       "--type", "rspec",
-      "-n", processes.to_s,
-      "--runtime-log", runtime_log,
+      "-n", "8",
       "--serialize-stdout",
       "--first-is-1",
       "--combine-stderr"
-    ]
+    ])
   end
 
-  shared_examples "parallel cli runner" do |name, processes:, input_args:, received_args:|
-    it name do
-      runner.run(input_args, example_data)
+  it "runs cli with additional rspec args" do
+    runner.run(["--force-color", "qa/specs/features/api"])
 
-      expect(parallel_tests).to have_received(:run).with([*parallel_cli_args(processes), *received_args])
-    end
-  end
-
-  it_behaves_like "parallel cli runner", "builds correct arguments without additional rspec args", {
-    processes: 2,
-    input_args: [],
-    received_args: []
-  }
-  it_behaves_like "parallel cli runner", "builds correct arguments with additional rspec args", {
-    processes: 2,
-    input_args: ['--force-color'],
-    received_args: ['--', '--force-color']
-  }
-  it_behaves_like "parallel cli runner", "builds correct arguments with specific specs", {
-    processes: 1,
-    input_args: ["qa/specs/features/api_spec.rb"],
-    received_args: ["--", "qa/specs/features/api_spec.rb"]
-  }
-  it_behaves_like "parallel cli runner", "builds correct arguments with specific spec folder", {
-    processes: 2,
-    input_args: ["qa/specs/features"],
-    received_args: ["--", "qa/specs/features"]
-  }
-  it_behaves_like "parallel cli runner", "builds correct arguments with specific specs and rspec options", {
-    processes: 2,
-    input_args: [
-      "--force-color",
-      "qa/specs/features/api_spec.rb", "qa/specs/features/api_2_spec.rb", "qa/specs/features/api_2_spec.rb"
-    ],
-    received_args: [
+    expect(parallel_tests).to have_received(:run).with([
+      "--type", "rspec",
+      "-n", "8",
+      "--serialize-stdout",
+      "--first-is-1",
+      "--combine-stderr",
       "--", "--force-color",
-      "--", "qa/specs/features/api_spec.rb", "qa/specs/features/api_2_spec.rb", "qa/specs/features/api_2_spec.rb"
-    ]
-  }
-  it_behaves_like "parallel cli runner", "builds correct arguments with default spec folder", {
-    processes: 1,
-    input_args: QA::Specs::Runner::DEFAULT_TEST_PATH_ARGS.reject { |arg| arg == "--" },
-    received_args: ["--", "1_spec.rb"]
-  }
-
-  it "creates runtime log" do
-    runner.run([], example_data)
-
-    expect(File).to have_received(:write).with(runtime_log, "spec.rb:1")
+      "--", "qa/specs/features/api"
+    ])
   end
 
   context "with QA_GITLAB_URL not set" do
@@ -100,7 +59,7 @@ RSpec.describe QA::Specs::ParallelRunner do
     end
 
     it "sets QA_GITLAB_URL variable for subprocess" do
-      runner.run([], example_data)
+      runner.run([])
 
       expect(ENV).to have_received(:store).with("QA_GITLAB_URL", "http://127.0.0.1:3000")
     end
@@ -115,13 +74,19 @@ RSpec.describe QA::Specs::ParallelRunner do
     it "sets number of processes to half of available processors" do
       allow(QA::Runtime::Env).to receive(:parallel_processes).and_call_original
 
-      runner.run([], example_data)
+      runner.run([])
 
       expect(QA::Runtime::Env).to have_received(:parallel_processes)
       actual_processes = QA::Runtime::Env.parallel_processes
 
       expect(parallel_tests).to have_received(:run) do |args|
-        expect(args).to eq(parallel_cli_args(actual_processes))
+        expect(args).to eq([
+          "--type", "rspec",
+          "-n", actual_processes.to_s,
+          "--serialize-stdout",
+          "--first-is-1",
+          "--combine-stderr"
+        ])
       end
     end
   end

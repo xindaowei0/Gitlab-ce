@@ -5,12 +5,10 @@ issues:
 - own_award_emoji
 - author
 - assignees
-- assignees_by_name_and_id
 - updated_by
 - milestone
 - iteration
 - work_item_type
-- correct_work_item_type
 - notes
 - resource_label_events
 - resource_weight_events
@@ -87,6 +85,7 @@ issues:
 work_item_type:
 - issues
 - namespace
+- work_items
 - widget_definitions
 - enabled_widget_definitions
 - child_restrictions
@@ -275,12 +274,10 @@ merge_requests:
 - scan_result_policy_violations
 - applicable_post_merge_approval_rules
 - requested_changes
-- change_requesters
 - scan_result_policy_reads_through_violations
-- security_policies_through_violations
 - scan_result_policy_reads_through_approval_rules
 - running_scan_result_policy_violations
-- failed_scan_result_policy_violations
+- completed_scan_result_policy_violations
 external_pull_requests:
 - project
 merge_request_diff:
@@ -304,7 +301,7 @@ merge_schedule:
 - merge_request
 cleanup_schedule:
 - merge_request
-ci_pipelines: &pipeline_definition
+ci_pipelines:
 - project
 - user
 - ci_ref
@@ -322,14 +319,12 @@ ci_pipelines: &pipeline_definition
 - processables
 - generic_commit_statuses
 - trigger_requests
-- trigger
 - variables
 - auto_canceled_by
 - auto_canceled_pipelines
 - auto_canceled_jobs
 - pending_builds
 - failed_builds
-- limited_failed_builds
 - retryable_builds
 - cancelable_statuses
 - manual_actions
@@ -354,6 +349,7 @@ ci_pipelines: &pipeline_definition
 - parent_pipeline
 - downstream_bridges
 - job_artifacts
+- vulnerabilities_finding_pipelines
 - vulnerability_findings
 - pipeline_config
 - security_scans
@@ -542,7 +538,6 @@ protected_branches:
 - approval_project_rules_with_unique_policies
 - external_status_checks
 - required_code_owners_sections
-- squash_option
 protected_tags:
 - project
 - create_access_levels
@@ -569,7 +564,6 @@ project:
 - catalog_resource_versions
 - ci_components
 - ci_component_usages
-- ci_component_last_usages
 - external_status_checks
 - base_tags
 - project_topics
@@ -726,7 +720,6 @@ project:
 - container_repositories
 - container_registry_data_repair_detail
 - container_registry_protection_rules
-- container_registry_protection_tag_rules
 - uploads
 - file_uploads
 - import_state
@@ -890,7 +883,7 @@ project:
 - dora_performance_scores
 - xray_reports
 - member_approvals
-- zoekt_repositories
+- zoekt_repository
 - security_policy_management_project_linked_configurations
 - security_policy_project_linked_projects
 - security_policy_project_linked_namespaces
@@ -907,8 +900,6 @@ project:
 - observability_logs
 - security_exclusions
 - security_statistics
-- vulnerability_management_policies
-- project_control_compliance_statuses
 award_emoji:
 - awardable
 - user
@@ -973,7 +964,6 @@ epic_issues:
 - issue
 - epic
 - work_item
-- work_item_parent_link
 feature_flag_issues:
 - issue
 - feature_flag
@@ -1083,12 +1073,10 @@ epic:
 - epic_board_positions
 - work_item
 - own_subscriptions
-- work_item_parent_link
 epic_issue:
 - epic
 - issue
 - work_item
-- work_item_parent_link
 system_note_metadata:
 - note
 - description_version
@@ -1172,57 +1160,3 @@ timelog_category:
   - billing_rate
 note_diff_file:
   - diff_note
-vulnerabilities:
-  - vulnerability_finding
-  - findings
-  - vulnerability_read
-  - award_emoji
-  - author
-  - resolved_by
-  - dismissed_by
-  - confirmed_by
-  - group
-  - representation_information
-  - dismissed_findings
-  - merge_request_links
-  - merge_requests
-  - external_issue_links
-  - issue_links
-  - related_issues
-  - state_transitions
-  - notes
-  - user_mentions
-vulnerability_finding:
-  - scanner
-  - primary_identifier
-  - vulnerability
-  - one_vulnerability
-  - state_transitions
-  - issue_links
-  - external_issue_links
-  - merge_request_links
-  - finding_identifiers
-  - identifiers
-  - finding_links
-  - finding_remediations
-  - remediations
-  - initial_finding_pipeline
-  - latest_finding_pipeline
-  - signatures
-  - vulnerability_flags
-  - feedbacks
-  - finding_evidence
-  - security_findings
-scanner:
-  - findings
-  - security_findings
-identifiers: &identifiers_definition
-  - finding_identifiers
-  - findings
-  - primary_findings
-primary_identifier: *identifiers_definition
-initial_finding_pipeline: *pipeline_definition
-latest_finding_pipeline: *pipeline_definition
-vulnerability_read:
-  - vulnerability
-  - scanner

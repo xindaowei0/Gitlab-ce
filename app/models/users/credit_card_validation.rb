@@ -2,6 +2,9 @@
 
 module Users
   class CreditCardValidation < ApplicationRecord
+    include IgnorableColumns
+
+    RELEASE_DAY = Date.new(2021, 5, 17)
     DAILY_VERIFICATION_LIMIT = 5
 
     self.table_name = 'user_credit_card_validations'
@@ -82,6 +85,8 @@ module Users
     end
 
     def exceeded_daily_verification_limit?
+      return false unless Feature.enabled?(:credit_card_validation_daily_limit, user, type: :gitlab_com_derisk)
+
       duplicate_record_count = self.class
         .where(stripe_card_fingerprint: stripe_card_fingerprint)
         .where('credit_card_validated_at > ?', 24.hours.ago)

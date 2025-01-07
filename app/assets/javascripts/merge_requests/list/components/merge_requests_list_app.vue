@@ -68,20 +68,19 @@ import {
   PARAM_PAGE_BEFORE,
   PARAM_STATE,
   urlSortParams,
-  PARAM_SORT,
 } from '~/issues/list/constants';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import MergeRequestReviewers from '~/issuable/components/merge_request_reviewers.vue';
-import IssuableByEmail from '~/issuable/components/issuable_by_email.vue';
 import setSortPreferenceMutation from '~/issues/list/queries/set_sort_preference.mutation.graphql';
 import issuableEventHub from '~/issues/list/eventhub';
-import searchLabelsQuery from '~/issues/list/queries/search_labels.query.graphql';
 import { AutocompleteCache } from '../../utils/autocomplete_cache';
 import { i18n, BRANCH_LIST_REFRESH_INTERVAL } from '../constants';
+import getMergeRequestsQuery from '../queries/get_merge_requests.query.graphql';
+import getMergeRequestsCountsQuery from '../queries/get_merge_requests_counts.query.graphql';
+import searchLabelsQuery from '../queries/search_labels.query.graphql';
 import MergeRequestStatistics from './merge_request_statistics.vue';
 import MergeRequestMoreActionsDropdown from './more_actions_dropdown.vue';
 import EmptyState from './empty_state.vue';
-import DiscussionsBadge from './discussions_badge.vue';
 
 const UserToken = () => import('~/vue_shared/components/filtered_search_bar/tokens/user_token.vue');
 const BranchToken = () =>
@@ -116,10 +115,6 @@ export default {
     ApprovalCount,
     EmptyState,
     IssuableMilestone,
-    IssuableByEmail,
-    DiscussionsBadge,
-    NewResourceDropdown: () =>
-      import('~/vue_shared/components/new_resource_dropdown/new_resource_dropdown.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -138,16 +133,10 @@ export default {
     environmentNamesPath: { default: '' },
     mergeTrainsPath: { default: undefined },
     defaultBranch: { default: '' },
-    initialEmail: { default: '' },
-    getMergeRequestsQuery: { default: undefined },
-    getMergeRequestsCountsQuery: { default: undefined },
-    isProject: { default: true },
-    groupId: { default: undefined },
-    showNewResourceDropdown: { default: undefined },
   },
   data() {
     return {
-      namespaceId: null,
+      projectId: null,
       branchCacheAges: {},
       filterTokens: [],
       mergeRequests: [],
@@ -163,14 +152,12 @@ export default {
   },
   apollo: {
     mergeRequests: {
-      query() {
-        return this.getMergeRequestsQuery;
-      },
+      query: getMergeRequestsQuery,
       variables() {
         return this.queryVariables;
       },
       update(data) {
-        return data.namespace.mergeRequests?.nodes ?? [];
+        return data.project.mergeRequests?.nodes ?? [];
       },
       fetchPolicy: fetchPolicies.CACHE_AND_NETWORK,
       nextFetchPolicy: fetchPolicies.CACHE_FIRST,
@@ -179,35 +166,31 @@ export default {
         if (!data) {
           return;
         }
-        this.namespaceId = getIdFromGraphQLId(data.namespace.id);
-        this.pageInfo = data.namespace.mergeRequests?.pageInfo ?? {};
+        this.projectId = getIdFromGraphQLId(data.project.id);
+        this.pageInfo = data.project.mergeRequests?.pageInfo ?? {};
       },
       error(error) {
         this.mergeRequestsError = this.$options.i18n.errorFetchingMergeRequests;
         Sentry.captureException(error);
       },
       skip() {
-        return !this.hasAnyMergeRequests || isEmpty(this.pageParams) || !this.getMergeRequestsQuery;
+        return !this.hasAnyMergeRequests || isEmpty(this.pageParams);
       },
     },
     mergeRequestCounts: {
-      query() {
-        return this.getMergeRequestsCountsQuery;
-      },
+      query: getMergeRequestsCountsQuery,
       variables() {
         return this.queryVariables;
       },
       update(data) {
-        return data.namespace ?? {};
+        return data.project ?? {};
       },
       error(error) {
         this.mergeRequestsError = this.$options.i18n.errorFetchingCounts;
         Sentry.captureException(error);
       },
       skip() {
-        return (
-          !this.hasAnyMergeRequests || isEmpty(this.pageParams) || !this.getMergeRequestsCountsQuery
-        );
+        return !this.hasAnyMergeRequests || isEmpty(this.pageParams);
       },
     },
   },
@@ -242,28 +225,33 @@ export default {
       return convertToSearchQuery(this.filterTokens);
     },
     searchTokens() {
-      const preloadedUsers = [
-        window.gon?.current_user_id && {
-          id: convertToGraphQLId(TYPENAME_USER, gon.current_user_id),
-          name: gon.current_user_fullname,
-          username: gon.current_username,
-          avatar_url: gon.current_user_avatar_url,
-        },
-      ].filter(Boolean);
-
-      return [
+      const preloadedUsers = [];
+      const tokens = [
         {
-          type: TOKEN_TYPE_AUTHOR,
-          title: TOKEN_TITLE_AUTHOR,
-          icon: 'pencil',
+          type: TOKEN_TYPE_APPROVED_BY,
+          title: TOKEN_TITLE_APPROVED_BY,
+          icon: 'approval',
           token: UserToken,
           dataType: 'user',
-          defaultUsers: [],
+          operators: OPERATORS_IS_NOT,
           fullPath: this.fullPath,
-          isProject: this.isProject,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-author`,
+          isProject: true,
+          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-approved_by`,
           preloadedUsers,
-          multiselect: false,
+          multiSelect: false,
+        },
+        {
+          type: TOKEN_TYPE_APPROVER,
+          title: TOKEN_TITLE_APPROVER,
+          icon: 'approval',
+          token: UserToken,
+          dataType: 'user',
+          operators: OPERATORS_IS,
+          fullPath: this.fullPath,
+          isProject: true,
+          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-approvers`,
+          preloadedUsers,
+          multiSelect: false,
         },
         {
           type: TOKEN_TYPE_ASSIGNEE,
@@ -271,8 +259,9 @@ export default {
           icon: 'user',
           token: UserToken,
           dataType: 'user',
+          operators: OPERATORS_IS_NOT,
           fullPath: this.fullPath,
-          isProject: this.isProject,
+          isProject: true,
           recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-assignee`,
           preloadedUsers,
           multiSelect: false,
@@ -284,11 +273,41 @@ export default {
           icon: 'user',
           token: UserToken,
           dataType: 'user',
+          operators: OPERATORS_IS_NOT,
           fullPath: this.fullPath,
-          isProject: this.isProject,
+          isProject: true,
           recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-reviewer`,
           preloadedUsers,
           multiSelect: false,
+          unique: true,
+        },
+        {
+          type: TOKEN_TYPE_AUTHOR,
+          title: TOKEN_TITLE_AUTHOR,
+          icon: 'pencil',
+          token: UserToken,
+          dataType: 'user',
+          defaultUsers: [],
+          operators: OPERATORS_IS,
+          fullPath: this.fullPath,
+          isProject: true,
+          recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-author`,
+          preloadedUsers,
+          multiselect: false,
+        },
+        {
+          type: TOKEN_TYPE_DRAFT,
+          title: TOKEN_TITLE_DRAFT,
+          icon: 'pencil-square',
+          token: GlFilteredSearchToken,
+          operators: OPERATORS_IS,
+          fullPath: this.fullPath,
+          isProject: true,
+          multiselect: false,
+          options: [
+            { value: 'yes', title: this.$options.i18n.yes },
+            { value: 'no', title: this.$options.i18n.no },
+          ],
           unique: true,
         },
         {
@@ -300,54 +319,51 @@ export default {
           defaultUsers: [],
           operators: OPERATORS_IS,
           fullPath: this.fullPath,
-          isProject: this.isProject,
+          isProject: true,
           recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-merged_by`,
           preloadedUsers,
           multiselect: false,
           unique: true,
         },
         {
-          type: TOKEN_TYPE_APPROVER,
-          title: TOKEN_TITLE_APPROVER,
-          icon: 'approval',
-          token: UserToken,
-          dataType: 'user',
-          operators: OPERATORS_IS,
-          fullPath: this.fullPath,
-          isProject: this.isProject,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-approvers`,
-          preloadedUsers,
-          multiSelect: false,
-        },
-        {
-          type: TOKEN_TYPE_APPROVED_BY,
-          title: TOKEN_TITLE_APPROVED_BY,
-          icon: 'approval',
-          token: UserToken,
-          dataType: 'user',
-          fullPath: this.fullPath,
-          isProject: this.isProject,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-approved_by`,
-          preloadedUsers,
-          multiSelect: false,
-        },
-        {
           type: TOKEN_TYPE_MILESTONE,
           title: TOKEN_TITLE_MILESTONE,
           icon: 'milestone',
           token: MilestoneToken,
+          operators: OPERATORS_IS,
           recentSuggestionsStorageKey: `${this.fullPath}-merge-requests-recent-tokens-milestone`,
           shouldSkipSort: true,
           fullPath: this.fullPath,
-          isProject: this.isProject,
+          isProject: true,
           multiselect: false,
           unique: true,
+        },
+        {
+          type: TOKEN_TYPE_TARGET_BRANCH,
+          title: TOKEN_TITLE_TARGET_BRANCH,
+          icon: 'arrow-right',
+          token: BranchToken,
+          operators: OPERATORS_IS,
+          fullPath: this.fullPath,
+          isProject: true,
+          fetchBranches: this.fetchTargetBranches,
+        },
+        {
+          type: TOKEN_TYPE_SOURCE_BRANCH,
+          title: TOKEN_TITLE_SOURCE_BRANCH,
+          icon: 'branch',
+          token: BranchToken,
+          operators: OPERATORS_IS,
+          fullPath: this.fullPath,
+          isProject: true,
+          fetchBranches: this.fetchSourceBranches,
         },
         {
           type: TOKEN_TYPE_LABEL,
           title: TOKEN_TITLE_LABEL,
           icon: 'labels',
           token: LabelToken,
+          operators: OPERATORS_IS_NOT,
           fetchLabels: this.fetchLabels,
           recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-label`,
         },
@@ -358,48 +374,6 @@ export default {
           token: ReleaseToken,
           operators: OPERATORS_IS_NOT,
           releasesEndpoint: this.releasesEndpoint,
-        },
-        this.isSignedIn && {
-          type: TOKEN_TYPE_MY_REACTION,
-          title: TOKEN_TITLE_MY_REACTION,
-          icon: 'thumb-up',
-          token: EmojiToken,
-          unique: true,
-          fetchEmojis: this.fetchEmojis,
-          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-my_reaction`,
-        },
-        {
-          type: TOKEN_TYPE_DRAFT,
-          title: TOKEN_TITLE_DRAFT,
-          icon: 'pencil-square',
-          token: GlFilteredSearchToken,
-          operators: OPERATORS_IS,
-          fullPath: this.fullPath,
-          isProject: this.isProject,
-          multiselect: false,
-          options: [
-            { value: 'yes', title: this.$options.i18n.yes },
-            { value: 'no', title: this.$options.i18n.no },
-          ],
-          unique: true,
-        },
-        {
-          type: TOKEN_TYPE_TARGET_BRANCH,
-          title: TOKEN_TITLE_TARGET_BRANCH,
-          icon: 'arrow-right',
-          token: BranchToken,
-          fullPath: this.fullPath,
-          isProject: this.isProject,
-          fetchBranches: this.fetchTargetBranches,
-        },
-        {
-          type: TOKEN_TYPE_SOURCE_BRANCH,
-          title: TOKEN_TITLE_SOURCE_BRANCH,
-          icon: 'branch',
-          token: BranchToken,
-          fullPath: this.fullPath,
-          isProject: this.isProject,
-          fetchBranches: this.fetchSourceBranches,
         },
         {
           type: TOKEN_TYPE_ENVIRONMENT,
@@ -425,7 +399,31 @@ export default {
           token: DateToken,
           operators: OPERATORS_IS,
         },
-      ].filter(Boolean);
+      ];
+
+      if (gon.current_user_id) {
+        preloadedUsers.push({
+          id: convertToGraphQLId(TYPENAME_USER, gon.current_user_id),
+          name: gon.current_user_fullname,
+          username: gon.current_username,
+          avatar_url: gon.current_user_avatar_url,
+        });
+      }
+
+      if (this.isSignedIn) {
+        tokens.push({
+          type: TOKEN_TYPE_MY_REACTION,
+          title: TOKEN_TITLE_MY_REACTION,
+          icon: 'thumb-up',
+          token: EmojiToken,
+          operators: OPERATORS_IS_NOT,
+          unique: true,
+          fetchEmojis: this.fetchEmojis,
+          recentSuggestionsStorageKey: `${this.fullPath}-merge_requests-recent-tokens-my_reaction`,
+        });
+      }
+
+      return tokens;
     },
     showPaginationControls() {
       return (
@@ -434,7 +432,7 @@ export default {
       );
     },
     sortOptions() {
-      return getSortOptions({ hasManualSort: false, hasMergedDate: this.state === STATUS_MERGED });
+      return getSortOptions({ hasManualSort: false });
     },
     tabCounts() {
       const { openedMergeRequests, closedMergeRequests, mergedMergeRequests, allMergeRequests } =
@@ -461,7 +459,7 @@ export default {
       return (
         this.$apollo.queries.mergeRequests.loading &&
         !this.$apollo.provider.clients.defaultClient.readQuery({
-          query: this.getMergeRequestsQuery,
+          query: getMergeRequestsQuery,
           variables: this.queryVariables,
         })
       );
@@ -471,24 +469,6 @@ export default {
     },
     isBulkEditButtonDisabled() {
       return this.showBulkEditSidebar || !this.mergeRequests.length;
-    },
-    resourceDropdownQueryVariables() {
-      return { fullPath: this.fullPath };
-    },
-  },
-  watch: {
-    $route(newValue, oldValue) {
-      if (newValue.fullPath !== oldValue.fullPath) {
-        this.updateData(getParameterByName(PARAM_SORT));
-      }
-    },
-    state: {
-      handler(val) {
-        document
-          .querySelector('.js-status-dropdown-container')
-          ?.classList.toggle('gl-hidden', val === STATUS_MERGED);
-      },
-      immediate: true,
     },
   },
   created() {
@@ -510,8 +490,8 @@ export default {
       };
       const url = typeUrls[branchType];
 
-      return url && this.namespaceId
-        ? mergeUrlParams({ [this.isProject ? 'project_id' : 'group_id']: this.namespaceId }, url)
+      return url && this.projectId
+        ? mergeUrlParams({ project_id: this.projectId }, url)
         : typeUrls.other;
     },
     async updateBranchCache(branchType, path) {
@@ -571,10 +551,10 @@ export default {
       return this.$apollo
         .query({
           query: searchLabelsQuery,
-          variables: { fullPath: this.fullPath, search, isProject: this.isProject },
+          variables: { fullPath: this.fullPath, search },
           fetchPolicy,
         })
-        .then(({ data }) => (data.project || data.group).labels.nodes)
+        .then(({ data }) => data.project.labels.nodes)
         .then((labels) =>
           // TODO remove once we can search by title-only on the backend
           // https://gitlab.com/gitlab-org/gitlab/-/issues/346353
@@ -648,7 +628,7 @@ export default {
       this.$apollo
         .mutate({
           mutation: setSortPreferenceMutation,
-          variables: { input: { mergeRequestsSort: sortKey } },
+          variables: { input: { issuesSort: sortKey } },
         })
         .then(({ data }) => {
           if (data.userPreferencesUpdate.errors.length) {
@@ -714,166 +694,130 @@ export default {
 </script>
 
 <template>
-  <div>
-    <issuable-list
-      v-if="hasAnyMergeRequests"
-      :namespace="fullPath"
-      recent-searches-storage-key="merge_requests"
-      :search-tokens="searchTokens"
-      :has-scoped-labels-feature="hasScopedLabelsFeature"
-      :initial-filter-value="filterTokens"
-      :sort-options="sortOptions"
-      :initial-sort-by="sortKey"
-      :issuables="mergeRequests"
-      issuable-symbol="!"
-      :error="mergeRequestsError"
-      :tabs="$options.mergeRequestListTabs"
-      :current-tab="state"
-      :tab-counts="tabCounts"
-      :issuables-loading="isLoading"
-      :show-pagination-controls="showPaginationControls"
-      :default-page-size="pageSize"
-      sync-filter-and-sort
-      use-keyset-pagination
-      :has-next-page="pageInfo.hasNextPage"
-      :has-previous-page="pageInfo.hasPreviousPage"
-      issuable-item-class="merge-request"
-      :show-bulk-edit-sidebar="showBulkEditSidebar"
-      @click-tab="handleClickTab"
-      @next-page="handleNextPage"
-      @previous-page="handlePreviousPage"
-      @sort="handleSort"
-      @filter="handleFilter"
-      @update-legacy-bulk-edit="handleUpdateLegacyBulkEdit"
-    >
-      <template #nav-actions>
-        <div class="gl-flex gl-gap-3">
-          <gl-button
-            v-if="mergeTrainsPath"
-            :href="mergeTrainsPath"
-            data-testid="merge-trains"
-            variant="link"
-            class="gl-mr-3"
-          >
-            {{ __('Merge trains') }}
-          </gl-button>
-          <gl-button
-            v-if="canBulkUpdate"
-            class="gl-grow"
-            :disabled="isBulkEditButtonDisabled"
-            data-testid="bulk-edit"
-            @click="handleBulkUpdateClick"
-          >
-            {{ __('Bulk edit') }}
-          </gl-button>
+  <issuable-list
+    v-if="hasAnyMergeRequests"
+    :namespace="fullPath"
+    recent-searches-storage-key="merge_requests"
+    :search-tokens="searchTokens"
+    :has-scoped-labels-feature="hasScopedLabelsFeature"
+    :initial-filter-value="filterTokens"
+    :sort-options="sortOptions"
+    :initial-sort-by="sortKey"
+    :issuables="mergeRequests"
+    :error="mergeRequestsError"
+    :tabs="$options.mergeRequestListTabs"
+    :current-tab="state"
+    :tab-counts="tabCounts"
+    :issuables-loading="isLoading"
+    :show-pagination-controls="showPaginationControls"
+    :default-page-size="pageSize"
+    sync-filter-and-sort
+    use-keyset-pagination
+    :has-next-page="pageInfo.hasNextPage"
+    :has-previous-page="pageInfo.hasPreviousPage"
+    issuable-item-class="merge-request"
+    :show-bulk-edit-sidebar="showBulkEditSidebar"
+    @click-tab="handleClickTab"
+    @next-page="handleNextPage"
+    @previous-page="handlePreviousPage"
+    @sort="handleSort"
+    @filter="handleFilter"
+    @update-legacy-bulk-edit="handleUpdateLegacyBulkEdit"
+  >
+    <template #nav-actions>
+      <div class="gl-flex gl-gap-3">
+        <gl-button v-if="mergeTrainsPath" :href="mergeTrainsPath" data-testid="merge-trains">
+          {{ __('Merge trains') }}
+        </gl-button>
+        <gl-button
+          v-if="canBulkUpdate"
+          class="gl-grow"
+          :disabled="isBulkEditButtonDisabled"
+          data-testid="bulk-edit"
+          @click="handleBulkUpdateClick"
+        >
+          {{ __('Bulk edit') }}
+        </gl-button>
 
-          <gl-button
-            v-if="newMergeRequestPath"
-            variant="confirm"
-            :href="newMergeRequestPath"
-            data-testid="new-merge-request-button"
-            data-event-tracking="click_new_merge_request_list"
-          >
-            {{ $options.i18n.newMergeRequest }}
-          </gl-button>
+        <gl-button
+          v-if="newMergeRequestPath"
+          variant="confirm"
+          :href="newMergeRequestPath"
+          data-testid="new-merge-request-button"
+          data-event-tracking="click_new_merge_request_list"
+        >
+          {{ $options.i18n.newMergeRequest }}
+        </gl-button>
 
-          <new-resource-dropdown
-            v-if="showNewResourceDropdown"
-            resource-type="merge-request"
-            :group-id="groupId"
-            :query-variables="resourceDropdownQueryVariables"
-            with-local-storage
-          />
+        <merge-request-more-actions-dropdown />
+      </div>
+    </template>
 
-          <merge-request-more-actions-dropdown />
-        </div>
-      </template>
+    <template #status="{ issuable = {} }">
+      {{ getStatus(issuable) }}
+      <gl-link
+        v-if="issuable.state === $options.STATUS_OPEN && isMergeRequestBroken(issuable)"
+        v-gl-tooltip
+        :href="issuable.webUrl"
+        :title="__('Cannot be merged automatically')"
+        data-testid="merge-request-cannot-merge"
+      >
+        <gl-icon name="warning-solid" class="gl-text-gray-900" />
+      </gl-link>
+    </template>
 
-      <template #status="{ issuable = {} }">
-        {{ getStatus(issuable) }}
+    <template #timeframe="{ issuable = {} }">
+      <issuable-milestone v-if="issuable.milestone" :milestone="issuable.milestone" />
+    </template>
+
+    <template #target-branch="{ issuable = {} }">
+      <span
+        v-if="issuable.targetBranch !== defaultBranch"
+        class="project-ref-path gl-inline-block gl-max-w-26 gl-truncate gl-align-bottom"
+        data-testid="target-branch"
+      >
         <gl-link
-          v-if="issuable.state === $options.STATUS_OPEN && isMergeRequestBroken(issuable)"
           v-gl-tooltip
-          :href="issuable.webUrl"
-          :title="__('Cannot be merged automatically')"
-          data-testid="merge-request-cannot-merge"
+          :href="issuable.targetBranchPath"
+          :title="targetBranchTooltip(issuable)"
+          class="ref-name !gl-text-gray-500"
         >
-          <gl-icon name="warning-solid" variant="strong" />
+          <gl-icon name="branch" :size="12" class="gl-mr-2" />{{ issuable.targetBranch }}
         </gl-link>
-      </template>
+      </span>
+    </template>
 
-      <template #timeframe="{ issuable = {} }">
-        <issuable-milestone v-if="issuable.milestone" :milestone="issuable.milestone" />
-      </template>
+    <template #statistics="{ issuable = {} }">
+      <merge-request-statistics :merge-request="issuable" />
+    </template>
 
-      <template #target-branch="{ issuable = {} }">
-        <span
-          v-if="defaultBranch && issuable.targetBranch !== defaultBranch"
-          class="project-ref-path gl-inline-block gl-max-w-26 gl-truncate gl-align-bottom"
-          data-testid="target-branch"
-        >
-          <gl-link
-            v-gl-tooltip
-            :href="issuable.targetBranchPath"
-            :title="targetBranchTooltip(issuable)"
-            class="ref-name !gl-text-subtle"
-          >
-            <gl-icon name="branch" :size="12" class="gl-mr-2" />{{ issuable.targetBranch }}
-          </gl-link>
-        </span>
-      </template>
+    <template #approval-status="{ issuable = {} }">
+      <approval-count :merge-request="issuable" full-text />
+    </template>
 
-      <template #discussions="{ issuable = {} }">
-        <li v-if="issuable.resolvableDiscussionsCount" class="!gl-mr-0 gl-hidden sm:gl-inline-flex">
-          <discussions-badge :merge-request="issuable" />
-        </li>
-      </template>
+    <template #pipeline-status="{ issuable = {} }">
+      <li
+        v-if="issuable.headPipeline && issuable.headPipeline.detailedStatus"
+        class="issuable-pipeline-status gl-hidden sm:gl-flex"
+      >
+        <ci-icon :status="issuable.headPipeline.detailedStatus" use-link show-tooltip />
+      </li>
+    </template>
 
-      <template #statistics="{ issuable = {} }">
-        <li
-          v-if="issuable.upvotes || issuable.downvotes"
-          class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
-        >
-          <merge-request-statistics :merge-request="issuable" class="gl-flex" />
-        </li>
-      </template>
+    <template #reviewers="{ issuable = {} }">
+      <li v-if="getReviewers(issuable).length" class="!gl-mr-0">
+        <merge-request-reviewers
+          :reviewers="getReviewers(issuable)"
+          :icon-size="16"
+          :max-visible="4"
+          class="gl-flex gl-items-center"
+        />
+      </li>
+    </template>
 
-      <template #approval-status="{ issuable = {} }">
-        <li v-if="issuable.approvalsRequired || issuable.approvedBy.nodes.length" class="!gl-mr-0">
-          <approval-count :merge-request="issuable" full-text class="gl-mt-1" />
-        </li>
-      </template>
-
-      <template #pipeline-status="{ issuable = {} }">
-        <li
-          v-if="issuable.headPipeline && issuable.headPipeline.detailedStatus"
-          class="issuable-pipeline-status !gl-mr-0 gl-hidden sm:gl-flex"
-        >
-          <ci-icon :status="issuable.headPipeline.detailedStatus" use-link show-tooltip />
-        </li>
-      </template>
-
-      <template #reviewers="{ issuable = {} }">
-        <li v-if="getReviewers(issuable).length" class="issuable-reviewers !gl-mr-0">
-          <merge-request-reviewers
-            :reviewers="getReviewers(issuable)"
-            :icon-size="16"
-            :max-visible="4"
-            class="gl-flex gl-items-center"
-          />
-        </li>
-      </template>
-
-      <template #empty-state>
-        <empty-state :has-search="hasSearch" :is-open-tab="isOpenTab" />
-      </template>
-    </issuable-list>
-    <empty-state v-else :has-merge-requests="false" />
-    <issuable-by-email
-      v-if="initialEmail"
-      class="gl-pb-7 gl-pt-5 gl-text-center"
-      data-track-action="click_email_issue_project_issues_empty_merge_request_page"
-      data-track-label="email_issue_project_merge_request_empty_list"
-    />
-  </div>
+    <template #empty-state>
+      <empty-state :has-search="hasSearch" :is-open-tab="isOpenTab" />
+    </template>
+  </issuable-list>
+  <empty-state v-else :has-merge-requests="false" />
 </template>

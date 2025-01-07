@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -21,7 +21,7 @@ to prove their identity:
 they would need both factors.
 
 NOTE:
-If you are [using and enforcing SSO](../user/group/saml_sso/index.md#sso-enforcement), you might already be enforcing 2FA on the identity provider (IdP) side. Enforcing 2FA on GitLab as well might be unnecessary.
+If you are [using and enforcing SSO](../user/group/saml_sso/index.md#sso-enforcement), you might already be enforcing 2FA on the identity provider (IDP) side. Enforcing 2FA on GitLab as well might be unnecessary.
 
 ## Enforce 2FA for all users
 
@@ -84,16 +84,11 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-You can enforce 2FA for all users in a group or subgroup.
-
-NOTE:
-2FA enforcement applies to both [direct and inherited members](../user/project/members/index.md#membership-types) group members. If 2FA is enforced on a subgroup, members of the parent group must also enroll an authentication factor.
-
 Prerequisites:
 
 - You must have the Maintainer or Owner role for the group.
 
-To enforce 2FA for a group:
+To enforce 2FA only for certain groups:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > General**.
@@ -101,9 +96,11 @@ To enforce 2FA for a group:
 1. Select **All users in this group must set up two-factor authentication**.
 1. Optional. In **Delay 2FA enforcement (hours)**, enter the number of hours you
    want the grace period to last for.
-   If there are multiple different grace periods in a top-level group and its subgroups
+   If there are multiple different grace periods in a top level group and its subgroups
    and projects, the shortest grace period is used.
 1. Select **Save changes**.
+
+Enforcement affects all [direct and inherited members](../user/project/members/index.md#membership-types) in the group.
 
 Access tokens are not required to provide a second factor for authentication because
 they are API-based. Tokens generated before 2FA is enforced remain valid.
@@ -112,13 +109,17 @@ The GitLab [incoming email](../administration/incoming_email.md) feature does no
 
 ### 2FA in subgroups
 
-By default, each subgroup can configure 2FA requirements that might differ from the parent group.
+You can enable and enforce 2FA for individual subgroups in the same way as a top
+level group.
 
-To prevent subgroups from setting individual 2FA requirements:
+You can prevent subgroups from setting up their own 2FA requirements:
 
-1. Go to the top-level group's **Settings > General**.
+1. Go to the top level group's **Settings > General**.
 1. Expand the **Permissions and group features** section.
 1. Clear the **Allow subgroups to set up their own two-factor authentication rule** checkbox.
+
+This action causes all subgroups with 2FA requirements to stop requiring 2FA from
+their members.
 
 ### 2FA in projects
 
@@ -144,7 +145,7 @@ DETAILS:
 
 You can disable 2FA for a single user or all users.
 
-This action is permanent and irreversible. Users must reactivate 2FA to use it again.
+This is a permanent and irreversible action. Users must reactivate 2FA to use it again.
 
 WARNING:
 Disabling 2FA for users does not disable the [enforce 2FA for all users](#enforce-2fa-for-all-users)
@@ -219,7 +220,7 @@ Then authenticate by either:
 
 - Entering the correct OTP.
 - In GitLab 15.3 and later, responding to a device push notification if
-  [FortiAuthenticator is enabled](../user/profile/account/two_factor_authentication.md#enable-a-one-time-password-authenticator-using-fortiauthenticator).
+  [FortiAuthenticator is enabled](../user/profile/account/two_factor_authentication.md#enable-one-time-password-using-fortiauthenticator).
 
 After successful authentication, you can perform [Git over SSH operations](../development/gitlab_shell/features.md#git-operations) for 15 minutes (default) with the associated
 SSH key.

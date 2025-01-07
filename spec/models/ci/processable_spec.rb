@@ -52,7 +52,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
         create(
           :ci_build, :failed, :picked, :expired, :erased, :queued, :coverage, :tags,
           :allowed_to_fail, :on_tag, :triggered, :teardown_environment, :resource_group,
-          description: 'my-job', stage_id: stage.id,
+          description: 'my-job', stage: 'test', stage_id: stage.id,
           pipeline: pipeline, auto_canceled_by: another_pipeline,
           scheduled_at: 10.seconds.since
         )
@@ -61,7 +61,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
       let_it_be(:internal_job_variable) { create(:ci_job_variable, job: processable) }
 
       let(:clone_accessors) do
-        %i[pipeline project ref tag options name allow_failure stage_idx trigger_request yaml_variables
+        %i[pipeline project ref tag options name allow_failure stage stage_idx trigger_request yaml_variables
            when environment coverage_regex description tag_list protected needs_attributes job_variables_attributes
            resource_group scheduling_type ci_stage partition_id id_tokens interruptible]
       end
@@ -121,7 +121,7 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
 
     shared_examples_for 'clones the processable' do
       before_all do
-        processable.assign_attributes(stage_id: stage.id, interruptible: true)
+        processable.assign_attributes(stage: 'test', stage_id: stage.id, interruptible: true)
         processable.save!
 
         create(:ci_build_need, build: processable)
@@ -466,6 +466,21 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
         expect(build.waiting_for_resource_at).not_to be_nil
       end
 
+      context 'when `assign_resource_worker_deduplicate_until_executing` FF is enabled and the override is disabled' do
+        before do
+          stub_feature_flags(assign_resource_worker_deduplicate_until_executing: true)
+          stub_feature_flags(assign_resource_worker_deduplicate_until_executing_override: false)
+        end
+
+        it 'is waiting for resource when build is enqueued' do
+          expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2).to receive(:perform_async).with(resource_group.id)
+
+          expect { build.enqueue! }.to change { build.status }.from('created').to('waiting_for_resource')
+
+          expect(build.waiting_for_resource_at).not_to be_nil
+        end
+      end
+
       context 'when build is waiting for resource' do
         before do
           build.update_column(:status, 'waiting_for_resource')
@@ -488,6 +503,28 @@ RSpec.describe Ci::Processable, feature_category: :continuous_integration do
           expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorker).to receive(:perform_async).with(build.resource_group_id)
 
           build.success!
+        end
+
+        context 'when `assign_resource_worker_deduplicate_until_executing` FF is enabled and the override is disabled' do
+          before do
+            stub_feature_flags(assign_resource_worker_deduplicate_until_executing: true)
+            stub_feature_flags(assign_resource_worker_deduplicate_until_executing_override: false)
+          end
+
+          it 'releases a resource when build finished' do
+            expect(build.resource_group).to receive(:release_resource_from).with(build).and_return(true).and_call_original
+            expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2).to receive(:perform_async).with(build.resource_group_id)
+
+            build.enqueue_waiting_for_resource!
+            build.success!
+          end
+
+          it 're-checks the resource group even if the processable does not retain a resource' do
+            expect(build.resource_group).to receive(:release_resource_from).with(build).and_return(false).and_call_original
+            expect(Ci::ResourceGroups::AssignResourceFromResourceGroupWorkerV2).to receive(:perform_async).with(build.resource_group_id)
+
+            build.success!
+          end
         end
 
         context 'when build has prerequisites' do

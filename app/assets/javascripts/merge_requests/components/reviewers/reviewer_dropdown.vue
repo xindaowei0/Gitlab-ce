@@ -1,6 +1,6 @@
 <script>
 import { debounce } from 'lodash';
-import { GlCollapsibleListbox, GlButton, GlAvatar, GlIcon } from '@gitlab/ui';
+import { GlCollapsibleListbox, GlAvatar, GlIcon } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { TYPENAME_MERGE_REQUEST } from '~/graphql_shared/constants';
@@ -25,7 +25,6 @@ export default {
   },
   components: {
     GlCollapsibleListbox,
-    GlButton,
     GlAvatar,
     GlIcon,
     UpdateReviewers,
@@ -39,11 +38,6 @@ export default {
       default: () => [],
     },
     selectedReviewers: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    visibleReviewers: {
       type: Array,
       required: false,
       default: () => [],
@@ -63,10 +57,10 @@ export default {
       const items = [];
       let users;
 
-      if (this.selectedReviewersToShow.length && !this.search) {
+      if (this.selectedReviewers.length && !this.search) {
         items.push({
           text: __('Reviewers'),
-          options: this.selectedReviewersToShow.map((user) => this.mapUser(user)),
+          options: this.selectedReviewers.map((user) => this.mapUser(user)),
         });
       }
 
@@ -87,11 +81,6 @@ export default {
       });
 
       return items;
-    },
-    selectedReviewersToShow() {
-      return this.selectedReviewers.filter((user) =>
-        this.visibleReviewers.map((gqlUser) => gqlUser.id).includes(user.id),
-      );
     },
   },
   watch: {
@@ -158,8 +147,13 @@ export default {
     <template #default="{ loading, updateReviewers }">
       <gl-collapsible-listbox
         v-model="currentSelectedReviewers"
+        :toggle-text="__('Edit')"
+        toggle-class="!gl-text-primary"
         :header-text="$options.i18n.selectReviewer"
         :reset-button-label="$options.i18n.unassign"
+        category="tertiary"
+        no-caret
+        size="small"
         searchable
         multiple
         placement="bottom-end"
@@ -173,20 +167,6 @@ export default {
         @hidden="updateReviewers"
         @reset="removeAllReviewers"
       >
-        <template #toggle>
-          <gl-button
-            class="js-sidebar-dropdown-toggle *:!gl-text-default"
-            size="small"
-            category="tertiary"
-            :loading="loading"
-            data-track-action="click_edit_button"
-            data-track-label="right_sidebar"
-            data-track-property="reviewer"
-            data-testid="reviewers-edit-button"
-          >
-            {{ __('Edit') }}
-          </gl-button>
-        </template>
         <template #list-item="{ item }">
           <span class="gl-flex gl-items-center">
             <div class="gl-relative gl-mr-3">

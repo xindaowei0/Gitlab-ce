@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -10,7 +10,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Use this API to interact with personal access tokens. For more information, see [Personal access tokens](../user/profile/personal_access_tokens.md).
+You can read more about [personal access tokens](../user/profile/personal_access_tokens.md).
 
 ## List personal access tokens
 
@@ -71,7 +71,6 @@ Example response:
         "name": "Test Token",
         "revoked": false,
         "created_at": "2020-07-23T14:31:47.729Z",
-        "description": "Test Token description",
         "scopes": [
             "api"
         ],
@@ -98,7 +97,6 @@ Example response:
         "name": "Test Token",
         "revoked": false,
         "created_at": "2020-07-23T14:31:47.729Z",
-        "description": "Test Token description",
         "scopes": [
             "api"
         ],
@@ -125,7 +123,6 @@ Example response:
         "name": "Revoked Test Token",
         "revoked": true,
         "created_at": "2022-01-01T14:31:47.729Z",
-        "description": "Test Token description",
         "scopes": [
             "api"
         ],
@@ -200,7 +197,6 @@ Example response:
     "name": "Test Token",
     "revoked": false,
     "created_at": "2020-07-23T14:31:47.729Z",
-    "description": "Test Token description",
     "scopes": [
         "api"
     ],
@@ -213,7 +209,7 @@ Example response:
 
 ## Rotate a personal access token
 
-Rotate a personal access token. Revokes the previous token and creates a new token that expires in one week.
+Rotate a personal access token. Revokes the previous token and creates a new token that expires in one week
 
 You can either:
 
@@ -224,7 +220,7 @@ You can either:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/403042) in GitLab 16.0
 
-In GitLab 16.6 and later, you can use the `expires_at` parameter to set a different expiry date. This non-default expiry date is subject to the [maximum allowable lifetime limits](../user/profile/personal_access_tokens.md#access-token-expiration).
+In GitLab 16.6 and later, you can use the `expires_at` parameter to set a different expiry date. This non-default expiry date can be up to a maximum of one year from the rotation date.
 
 ```plaintext
 POST /personal_access_tokens/:id/rotate
@@ -233,7 +229,7 @@ POST /personal_access_tokens/:id/rotate
 | Attribute | Type      | Required | Description         |
 |-----------|-----------|----------|---------------------|
 | `id` | integer/string | yes      | ID of personal access token |
-| `expires_at` | date   | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416795) in GitLab 16.6. If undefined, the token expires after one week. |
+| `expires_at` | date   | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416795) in GitLab 16.6. |
 
 NOTE:
 Non-administrators can rotate their own tokens. Administrators can rotate tokens of any user.
@@ -250,7 +246,6 @@ Example response:
     "name": "Rotated Token",
     "revoked": false,
     "created_at": "2023-08-01T15:00:00.000Z",
-    "description": "Test Token description",
     "scopes": ["api"],
     "user_id": 1337,
     "last_used_at": null,
@@ -277,7 +272,7 @@ Requires:
 
 - `api` scope.
 
-In GitLab 16.6 and later, you can use the `expires_at` parameter to set a different expiry date. This non-default expiry date is subject to the [maximum allowable lifetime limits](../user/profile/personal_access_tokens.md#access-token-expiration).
+You can use the `expires_at` parameter to set a different expiry date. This non-default expiry date can be up to a maximum of one year from the rotation date.
 
 ```plaintext
 POST /personal_access_tokens/self/rotate
@@ -295,7 +290,6 @@ Example response:
     "name": "Rotated Token",
     "revoked": false,
     "created_at": "2023-08-01T15:00:00.000Z",
-    "description": "Test Token description",
     "scopes": ["api"],
     "user_id": 1337,
     "last_used_at": null,
@@ -480,7 +474,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed, GitLab Dedicated
 
-See the [User tokens API](user_tokens.md#create-a-personal-access-token) for
+See the [User tokens API](user_tokens.md#create-a-personal-access-token-with-limited-scopes-for-your-account) for
 information on creating a personal access token for the currently authenticated user.
 
 ## Troubleshooting access tokens

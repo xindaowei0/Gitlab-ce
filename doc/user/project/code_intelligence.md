@@ -135,7 +135,7 @@ SCIP index and converts it to LSIF for use in GitLab:
 ::EndTabs
 
 NOTE:
-GitLab limits the artifact produced by the code generation jobs to 200 MB by the
+GitLab limits the artifact produced by the code generation jobs to 100 MB by the
 [(`ci_max_artifact_size_lsif`)](../../administration/instance_limits.md#maximum-file-size-per-type-of-artifact)
 artifact application limit. On self-managed installations, an instance administrator
 can change this value.
@@ -165,8 +165,5 @@ Use code intelligence to see all uses of an object:
    - Enter the `/~` keyboard shortcut to open the file finder, and enter the file's name.
    - In the upper right, select **Find file**.
 1. Point to the object, then select it.
-1. In the dialog, select:
-   - **Definition** to see a definition of this object.
-   - **References** to view a list of the files that use this object.
-
-   ![This variable is referenced twice in this project.](img/code_intelligence_refs_v17_6.png)
+1. In the dialog, select **References** to view a list of the
+   files that use this object.

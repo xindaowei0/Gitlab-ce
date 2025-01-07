@@ -12,7 +12,6 @@
 #     project_id; integer
 #     target_id; integer
 #     state: 'pending' (default) or 'done'
-#     is_snoozed: boolean
 #     type: 'Issue' or 'MergeRequest' or ['Issue', 'MergeRequest']
 #
 
@@ -25,9 +24,7 @@ class TodosFinder
 
   NONE = '0'
 
-  TODO_TYPES = Set.new(
-    %w[Commit Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace Project Key]
-  ).freeze
+  TODO_TYPES = Set.new(%w[Commit Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace Project Key]).freeze
 
   attr_accessor :current_user, :params
 
@@ -52,7 +49,6 @@ class TodosFinder
     items = by_action(items)
     items = by_author(items)
     items = by_state(items)
-    items = by_snoozed_status(items) if Feature.enabled?(:todos_snoozing, current_user)
     items = by_target_id(items)
     items = by_types(items)
     items = by_group(items)
@@ -105,10 +101,6 @@ class TodosFinder
     params[:action]
   end
 
-  def snoozed?
-    params[:is_snoozed]
-  end
-
   def author?
     params[:author_id].present?
   end
@@ -142,24 +134,12 @@ class TodosFinder
   end
 
   def invalid_type_message
-    _("Unsupported todo type passed. Supported todo types are: %{todo_types}") % {
-      todo_types: self.class.todo_types.to_a.join(', ')
-    }
+    _("Unsupported todo type passed. Supported todo types are: %{todo_types}") % { todo_types: self.class.todo_types.to_a.join(', ') }
   end
 
   def sort(items)
     if params[:sort]
-      # For users with a lot of todos, sorting by created_at can be unusably slow.
-      # Given that todos have sequential ids, we can simply sort by them instead
-      sort_by = case params[:sort]
-                when :created_desc
-                  :id_desc
-                when :created_asc
-                  :id_asc
-                else
-                  params[:sort]
-                end
-      items.sort_by_attribute(sort_by)
+      items.sort_by_attribute(params[:sort])
     else
       items.order_id_desc
     end
@@ -216,13 +196,6 @@ class TodosFinder
   def by_state(items)
     return items.pending if filter_pending_only?
     return items.done if filter_done_only?
-
-    items
-  end
-
-  def by_snoozed_status(items)
-    return items.snoozed if snoozed?
-    return items.not_snoozed if filter_pending_only?
 
     items
   end

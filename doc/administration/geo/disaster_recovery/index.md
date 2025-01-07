@@ -10,8 +10,8 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** Self-managed
 
-Geo replicates your database, your Git repositories, and other assets.
-Some [known issues](../index.md#known-issues) exist.
+Geo replicates your database, your Git repositories, and few other assets,
+but there are some [limitations](../index.md#limitations).
 
 WARNING:
 Multi-secondary configurations require the complete re-synchronization and re-configuration of all non-promoted secondaries and
@@ -272,7 +272,7 @@ changing Git remotes and API URLs.
    ```
 
    NOTE:
-   Changing `external_url` does not prevent access through the old secondary URL, as
+   Changing `external_url` does not prevent access via the old secondary URL, as
    long as the secondary DNS records are still intact.
 
 1. Update the **secondary**'s SSL certificate:

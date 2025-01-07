@@ -38,13 +38,13 @@ namespace :ci do
       append_to_file(env_file, "QA_SKIP_ALL_TESTS=true")
     end
 
-    # on run-all label or framework changes do not infer specific tests
+    # on run-all label of framework changes do not infer specific tests
     tests = run_all_label_present || qa_changes.framework_changes? ? nil : qa_changes.qa_tests
 
     # When QA_TESTS only contain folders or exceeds certain size, use KNAPSACK_FILE_PATTERN to limit what specs to run
-    files_pattern = nil
+    files_pattern = ""
     tests_array = tests&.split(' ')
-    if tests_array&.none? { |item| item.include?('_spec.rb') }
+    if tests_array&.none? { |item| item.include?('_spec') }
       test_paths = tests_array.map { |item| "#{item}**/*" }
 
       files_pattern = "{#{test_paths.join(',')}}"
@@ -55,6 +55,12 @@ namespace :ci do
       tests = nil # Unset QA_TESTS when KNAPSACK_FILE_PATTERN is set
     end
 
+    logger.info(" Files pattern for tests: #{files_pattern}")
+
+    append_to_file(env_file, <<~TXT)
+      KNAPSACK_TEST_FILE_PATTERN='#{files_pattern}'
+    TXT
+
     if run_all_label_present
       logger.info(" merge request has pipeline:run-all-e2e label, full test suite will be executed")
       append_to_file(env_file, "QA_RUN_ALL_E2E_LABEL=true\n")
@@ -64,19 +70,13 @@ namespace :ci do
     elsif tests
       logger.info(" detected following specs to execute: '#{tests}'")
     elsif files_pattern
-      append_to_file(env_file, "KNAPSACK_TEST_FILE_PATTERN='#{files_pattern}'\n")
       logger.info(" detected following specs to execute in parallel: '#{files_pattern}'")
     else
       logger.info(" no specific specs to execute detected")
     end
 
     # always check all test suites in case a suite is defined but doesn't have any runnable specs
-    suites = QA::Tools::Ci::ScenarioExamples.fetch(tests&.split(" "))
-      # filter out all examples that would not be executed (dry-run produces statuses passed or pending)
-      .reject { |_scenario, examples| examples.select { |example| example[:status] == "passed" }.empty? }
-      .keys
-      .join(" ")
-
+    suites = QA::Tools::Ci::NonEmptySuites.new(tests).fetch
     append_to_file(env_file, <<~TXT)
       QA_SUITES='#{suites}'
       QA_TESTS='#{tests}'

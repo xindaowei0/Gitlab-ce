@@ -71,7 +71,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
         create_list(:issue, 3, project: exportable, relative_position: -5000) # ascending ids, same position negative
         create_list(:issue, 3, project: exportable, relative_position: 0) # ascending ids, duplicate positions
         create_list(:issue, 3, project: exportable, relative_position: nil, closed_by: closing_user) # no position, closed by a user
-        create_list(:issue, 3, :with_desc_relative_position, project: exportable) # ascending ids, descending position
+        create_list(:issue, 3, :with_desc_relative_position, project: exportable ) # ascending ids, descending position
       end
 
       it 'calls json_writer.write_relation_array with proper params and clears SafeRequestStore' do
@@ -195,7 +195,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
         let(:json_writer) do
           Class.new do
             def write_relation_array(_, _, enumerator)
-              enumerator.each(&:itself)
+              enumerator.each { _1 }
             end
           end.new
         end
@@ -318,7 +318,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
         let(:json_writer) do
           Class.new do
             def write_relation_array(_, _, enumerator)
-              enumerator.each(&:itself)
+              enumerator.each { _1 }
             end
           end.new
         end
@@ -354,12 +354,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
 
     describe 'load balancing' do
       it 'reads from replica' do
-        expect(Gitlab::Database::LoadBalancing::SessionMap)
-          .to receive(:with_sessions).with(Gitlab::Database::LoadBalancing.base_models).and_call_original
-
-        expect_next_instance_of(Gitlab::Database::LoadBalancing::ScopedSessions) do |inst|
-          expect(inst).to receive(:use_replicas_for_read_queries).and_call_original
-        end
+        expect(Gitlab::Database::LoadBalancing::Session.current).to receive(:use_replicas_for_read_queries).and_call_original
 
         subject.execute
       end
@@ -513,7 +508,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
       let(:json_writer) do
         Class.new do
           def write_relation_array(_, _, enumerator)
-            enumerator.each(&:itself)
+            enumerator.each { _1 }
           end
         end.new
       end
@@ -534,7 +529,7 @@ RSpec.describe Gitlab::ImportExport::Json::StreamingSerializer, :clean_gitlab_re
       let(:json_writer) do
         Class.new do
           def write_relation_array(_, _, enumerator)
-            enumerator.each(&:itself)
+            enumerator.each { _1 }
           end
         end.new
       end

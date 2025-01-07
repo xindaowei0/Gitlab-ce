@@ -1,11 +1,11 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 description: SSH key limits, 2FA, tokens, hardening.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Secure GitLab
+# Secure your installation
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -22,7 +22,7 @@ This section covers some general information and recommendations regarding the p
 
 ## Recommendations
 
-For more information about improving the security posture of your GitLab environment, see the [hardening recommendations](hardening.md).
+The [Hardening Guide](hardening.md) contains additional general recommendations that can be implemented for hardening an install.
 
 ### Antivirus software
 
@@ -59,7 +59,7 @@ You can find all those directories listed in the [Linux package configuration do
 
 ### Platform usage and settings
 
-- [Review GitLab token type and usages](tokens/index.md).
+- [Review GitLab token type and usages](token_overview.md).
 - [How to configure rate limits improve security and availability](rate_limits.md).
 - [How to filter outbound webhook requests](webhooks.md).
 - [How to configure import and export limits and timeouts](../administration/settings/import_and_export_settings.md).

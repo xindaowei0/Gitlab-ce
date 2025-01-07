@@ -6,8 +6,6 @@ module QA
       module Integration
         class Registry < Test::Instance::All
           tags :registry
-
-          pipeline_mappings test_on_cng: ["cng-registry"]
         end
       end
     end
