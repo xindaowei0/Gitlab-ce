@@ -265,8 +265,7 @@ class SessionsController < Devise::SessionsController
     # Prevent alert from popping up on the first page shown after authentication.
     flash[:alert] = nil
 
-    @provider_path = omniauth_authorize_path(:user, provider)
-    render 'devise/sessions/redirect_to_provider', layout: false
+    redirect_to omniauth_authorize_path(:user, provider)
   end
 
   def valid_otp_attempt?(user)

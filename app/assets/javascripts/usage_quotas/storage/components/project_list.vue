@@ -144,7 +144,7 @@ export default {
         :project-avatar-url="project.avatarUrl"
         :size="16"
         :alt="project.name"
-        class="gl-mr-2"
+        class="gl-mr-2 gl-inline-block !gl-text-center"
       />
 
       <gl-link
@@ -170,7 +170,7 @@ export default {
             href="user/storage_usage_quotas#view-project-fork-storage-usage"
             target="_blank"
           >
-            <help-icon />
+            <help-icon size="small" />
           </help-page-link>
         </div>
       </template>
