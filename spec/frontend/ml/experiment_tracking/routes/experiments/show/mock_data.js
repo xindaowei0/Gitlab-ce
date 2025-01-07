@@ -8,6 +8,7 @@ export const MOCK_PAGE_INFO = {
 };
 
 export const MOCK_EXPERIMENT = {
+  id: 1,
   name: 'experiment',
   metadata: [],
   path: '/path/to/experiment',
