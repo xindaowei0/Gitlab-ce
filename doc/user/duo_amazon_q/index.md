@@ -12,6 +12,7 @@ DETAILS:
 **Status:** Preview/Beta
 
 > - Introduced as [beta](../../policy/development_stages_support.md#beta) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
+> - Enabled on self-managed in GitLab 17.8.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.

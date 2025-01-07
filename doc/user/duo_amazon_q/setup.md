@@ -12,6 +12,7 @@ DETAILS:
 **Status:** Preview/Beta
 
 > - Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
+> - Enabled on self-managed in GitLab 17.8.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -40,7 +41,6 @@ To set up GitLab Duo with Amazon Q, you must:
   - With an HTTPS URL that can be accessed by Amazon Q (the SSL certificate must not be self-signed).
     For more details about SSL, see [Configure SSL for a Linux package installation](https://docs.gitlab.com/omnibus/settings/ssl/).
   - With an Ultimate subscription that is synchronized with GitLab. (No trial access.)
-  - With the `amazon_q_integration` [feature flag enabled](../../administration/feature_flags.md).
 - GitLab Duo features [must be turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
   (Experimental and beta features are off by default.)
 
