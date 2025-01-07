@@ -595,6 +595,19 @@ To install a package by using `sbt`:
 
 ::EndTabs
 
+### Object storage proxy download option
+
+The GitLab Maven package registry implements the [remote included checksums](https://maven.apache.org/resolver/expected-checksums.html#remote-included-checksums).
+When pulling a file, Maven clients will receive the request file if found _and_ they will also receive the related checksums.
+
+By receiving the checksums with the requested file, Maven clients will completely skip firing another web request to get the checksums.
+This helps to reduce the amount of web requests that a Maven client will trigger to the GitLab Maven package registry. This, in turn, will
+lower the load on the GitLab instance and also improve execution time on the Maven client running command.
+
+However, there is a tradeoff here. The GitLab Maven package registry will need to proxy the requested file. When not using object storage,
+this will not be impactful. When using object storage, this means that the Maven package registry will completely ignore the [proxy download](../../../administration/object_storage.md#proxy-download)
+option in the object storage configuration for `packages` and _force_ it to be enabled.
+
 ## CI/CD integration for Maven packages
 
 You can use CI/CD to automatically build, test, and publish Maven packages.
