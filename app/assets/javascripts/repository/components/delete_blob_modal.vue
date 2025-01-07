@@ -4,7 +4,7 @@ import { visitUrl } from '~/lib/utils/url_utility';
 import { logError } from '~/lib/logger';
 import { createAlert } from '~/alert';
 import { __ } from '~/locale';
-import CommitChangesModal from './commit_changes_modal.vue';
+import CommitChangesModal from './commit_changes_modal/commit_changes_modal.vue';
 
 export default {
   components: {

@@ -3,17 +3,16 @@ import {
   GlModal,
   GlFormCheckbox,
   GlFormInput,
-  GlFormRadioGroup,
   GlForm,
   GlSprintf,
-  GlFormRadio,
 } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { RENDER_ALL_SLOTS_TEMPLATE, stubComponent } from 'helpers/stub_component';
 import setWindowLocation from 'helpers/set_window_location_helper';
-import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
+import CommitChangesModal from '~/repository/components/commit_changes_modal/commit_changes_modal.vue';
+import BranchSelectionRadioGroup from '~/repository/components/commit_changes_modal/branch_selection_radio_group.vue';
 import { sprintf } from '~/locale';
 
 jest.mock('~/lib/utils/csrf', () => ({ token: 'mock-csrf-token' }));
@@ -61,10 +60,7 @@ describe('CommitChangesModal', () => {
   const findSlot = () => wrapper.findByTestId('test-slot');
   const findForm = () => findModal().findComponent(GlForm);
   const findCommitTextarea = () => findForm().findComponent(GlFormTextarea);
-  const findFormRadioGroup = () => findForm().findComponent(GlFormRadioGroup);
-  const findRadioGroup = () => findForm().findAllComponents(GlFormRadio);
-  const findCurrentBranchRadioOption = () => findRadioGroup().at(0);
-  const findNewBranchRadioOption = () => findRadioGroup().at(1);
+  const findFormRadioGroup = () => findForm().findComponent(BranchSelectionRadioGroup);
   const findCreateMrCheckbox = () => findForm().findComponent(GlFormCheckbox);
   const findBranchNameInput = () => findForm().findComponent(GlFormInput);
   const findBranchNameLabel = () => findForm().find(`label[for=branchNameInput]`);
@@ -155,12 +151,6 @@ describe('CommitChangesModal', () => {
     expect(findCommitTextarea().attributes()).toEqual(
       expect.objectContaining({ disabled: 'true' }),
     );
-    expect(findCurrentBranchRadioOption().attributes()).toEqual(
-      expect.objectContaining({ disabled: 'true' }),
-    );
-    expect(findNewBranchRadioOption().attributes()).toEqual(
-      expect.objectContaining({ disabled: 'true' }),
-    );
   });
 
   describe('form', () => {
@@ -172,7 +162,7 @@ describe('CommitChangesModal', () => {
     it('shows the correct form fields when repo is empty', () => {
       createComponent({ props: { emptyRepo: true } });
       expect(findCommitTextarea().exists()).toBe(true);
-      expect(findRadioGroup().exists()).toBe(false);
+      expect(findFormRadioGroup().exists()).toBe(false);
       expect(findModal().text()).toContain(
         'GitLab will create a default branch, main, and commit your changes.',
       );
@@ -181,9 +171,7 @@ describe('CommitChangesModal', () => {
     it('shows the correct form fields when commit to current branch', () => {
       createComponent();
       expect(findCommitTextarea().exists()).toBe(true);
-      expect(findRadioGroup()).toHaveLength(2);
-      expect(findCurrentBranchRadioOption().text()).toContain(initialProps.originalBranch);
-      expect(findNewBranchRadioOption().text()).toBe('Commit to a new branch');
+      expect(findFormRadioGroup().exists()).toBe(true);
     });
 
     it('shows the correct form fields when commit to new branch', async () => {
@@ -201,7 +189,7 @@ describe('CommitChangesModal', () => {
       createComponent({ props: { canPushToBranch: false, canPushCode: true } });
       expect(wrapper.vm.$data.form.fields.branch_name.value).toBe('some-target-branch');
       expect(findCommitTextarea().exists()).toBe(true);
-      expect(findRadioGroup().exists()).toBe(false);
+      expect(findFormRadioGroup().exists()).toBe(false);
       expect(findBranchNameInput().exists()).toBe(true);
       expect(findBranchNameLabel().text()).toBe(
         "You don't have permission to commit to main. Learn more.",
@@ -216,7 +204,7 @@ describe('CommitChangesModal', () => {
       it('shows the correct form fields when `branchAllowsCollaboration` is `true`', () => {
         createComponent({ props: { canPushCode: false, branchAllowsCollaboration: true } });
         expect(findCommitTextarea().exists()).toBe(true);
-        expect(findRadioGroup().exists()).toBe(false);
+        expect(findFormRadioGroup().exists()).toBe(false);
         expect(findModal().text()).toContain(commitInBranchMessage);
         expect(findBranchInForkMessage().exists()).toBe(false);
       });
@@ -229,7 +217,7 @@ describe('CommitChangesModal', () => {
           },
         });
         expect(findCommitTextarea().exists()).toBe(true);
-        expect(findRadioGroup().exists()).toBe(false);
+        expect(findFormRadioGroup().exists()).toBe(false);
         expect(findModal().text()).not.toContain(commitInBranchMessage);
         expect(findBranchInForkMessage().exists()).toBe(true);
       });

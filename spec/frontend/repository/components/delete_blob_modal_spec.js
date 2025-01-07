@@ -2,7 +2,7 @@ import axios from 'axios';
 import MockAdapter from 'axios-mock-adapter';
 import { shallowMount } from '@vue/test-utils';
 import DeleteBlobModal from '~/repository/components/delete_blob_modal.vue';
-import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
+import CommitChangesModal from '~/repository/components/commit_changes_modal/commit_changes_modal.vue';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import * as urlUtility from '~/lib/utils/url_utility';
 import { createAlert } from '~/alert';

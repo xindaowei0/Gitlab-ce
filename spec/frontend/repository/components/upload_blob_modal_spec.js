@@ -8,7 +8,7 @@ import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
 import * as urlUtility from '~/lib/utils/url_utility';
 import UploadBlobModal from '~/repository/components/upload_blob_modal.vue';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
-import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
+import CommitChangesModal from '~/repository/components/commit_changes_modal/commit_changes_modal.vue';
 import { logError } from '~/lib/logger';
 
 jest.mock('~/alert');

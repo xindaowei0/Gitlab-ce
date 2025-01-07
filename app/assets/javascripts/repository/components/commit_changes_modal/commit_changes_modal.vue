@@ -6,8 +6,6 @@ import {
   GlFormGroup,
   GlFormInput,
   GlFormTextarea,
-  GlFormRadio,
-  GlFormRadioGroup,
   GlForm,
   GlSprintf,
   GlLink,
@@ -21,7 +19,8 @@ import {
   COMMIT_LABEL,
   COMMIT_MESSAGE_SUBJECT_MAX_LENGTH,
   COMMIT_MESSAGE_BODY_MAX_LENGTH,
-} from '../constants';
+} from '../../constants';
+import BranchSelectionRadioGroup from './branch_selection_radio_group.vue';
 
 export default {
   csrf,
@@ -31,12 +30,11 @@ export default {
     GlFormCheckbox,
     GlFormGroup,
     GlFormInput,
-    GlFormRadio,
-    GlFormRadioGroup,
     GlFormTextarea,
     GlForm,
     GlSprintf,
     GlLink,
+    BranchSelectionRadioGroup,
   },
   i18n: {
     BRANCH: __('Branch'),
@@ -332,27 +330,12 @@ export default {
           <input type="hidden" name="original_branch" :value="originalBranch" />
           <input v-if="createNewMr" type="hidden" name="create_merge_request" value="1" />
           <template v-if="canPushCode">
-            <gl-form-group
-              v-if="canPushToBranch"
-              :label="$options.i18n.BRANCH"
-              label-for="branch_selection"
-            >
-              <gl-form-radio-group
+            <gl-form-group v-if="canPushToBranch" :label="$options.i18n.BRANCH">
+              <branch-selection-radio-group
                 v-model="createNewBranch"
-                name="branch_selection"
-                :label="$options.i18n.BRANCH"
-              >
-                <gl-form-radio :value="false" :disabled="loading">
-                  <gl-sprintf :message="$options.i18n.CURRENT_BRANCH_LABEL">
-                    <template #branchName
-                      ><code>{{ originalBranch }}</code>
-                    </template>
-                  </gl-sprintf>
-                </gl-form-radio>
-                <gl-form-radio :value="true" :disabled="loading">
-                  {{ $options.i18n.NEW_BRANCH_LABEl }}
-                </gl-form-radio>
-              </gl-form-radio-group>
+                :loading="loading"
+                :original-branch="originalBranch"
+              />
               <div v-if="createNewBranch" class="gl-ml-6">
                 <gl-form-group :invalid-feedback="form.fields['branch_name'].feedback">
                   <gl-form-input

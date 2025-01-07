@@ -14,11 +14,11 @@ module QA
               element 'source-editor-preview-container'
             end
 
-            base.view 'app/assets/javascripts/repository/components/commit_changes_modal.vue' do
+            base.view 'app/assets/javascripts/repository/components/commit_changes_modal/commit_changes_modal.vue' do
               element 'commit-change-modal'
             end
 
-            base.view 'app/assets/javascripts/repository/components/commit_changes_modal.vue' do
+            base.view 'app/assets/javascripts/repository/components/commit_changes_modal/commit_changes_modal.vue' do
               element 'commit-change-modal-commit-button'
             end
 

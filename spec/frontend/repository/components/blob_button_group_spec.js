@@ -2,7 +2,7 @@ import { GlButton } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent } from 'helpers/stub_component';
 import BlobButtonGroup from '~/repository/components/blob_button_group.vue';
-import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
+import CommitChangesModal from '~/repository/components/commit_changes_modal/commit_changes_modal.vue';
 import UploadBlobModal from '~/repository/components/upload_blob_modal.vue';
 
 const DEFAULT_PROPS = {

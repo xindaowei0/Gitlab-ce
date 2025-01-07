@@ -9,7 +9,7 @@ import { numberToHumanSize } from '~/lib/utils/number_utils';
 import { visitUrl, joinPaths } from '~/lib/utils/url_utility';
 import { __ } from '~/locale';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
-import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
+import CommitChangesModal from '~/repository/components/commit_changes_modal/commit_changes_modal.vue';
 
 export default {
   components: {

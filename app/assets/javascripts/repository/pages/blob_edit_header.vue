@@ -3,7 +3,7 @@ import { GlButton } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
 import axios from '~/lib/utils/axios_utils';
 import { __, sprintf } from '~/locale';
-import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
+import CommitChangesModal from '~/repository/components/commit_changes_modal/commit_changes_modal.vue';
 import { getParameterByName, visitUrl } from '~/lib/utils/url_utility';
 import { createAlert } from '~/alert';
 import { BLOB_EDIT_ERROR } from '~/blob_edit/constants';
