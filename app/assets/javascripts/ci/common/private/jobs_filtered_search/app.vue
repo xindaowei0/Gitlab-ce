@@ -74,7 +74,7 @@ export default {
                 },
               ];
             case 'name':
-              if (!this.glFeatures.populateAndUseBuildNamesTable) {
+              if (!this.glFeatures.fe_search_build_by_name) {
                 return acc;
               }
 
@@ -103,7 +103,7 @@ export default {
 
 <template>
   <gl-filtered-search
-    v-if="glFeatures.populateAndUseBuildNamesTable"
+    v-if="glFeatures.fe_search_build_by_name"
     :placeholder="s__('Jobs|Search or filter jobs...')"
     :available-tokens="tokens"
     :value="filteredSearchValue"

@@ -28,7 +28,7 @@ describe('Jobs filtered search', () => {
         ...props,
       },
       provide: {
-        glFeatures: { adminJobsFilterRunnerType: true, populateAndUseBuildNamesTable: true },
+        glFeatures: { adminJobsFilterRunnerType: true, fe_search_build_by_name: true },
         ...provideOptions,
       },
     });
@@ -144,8 +144,8 @@ describe('Jobs filtered search', () => {
     });
   });
 
-  describe('when feature flag `populateAndUseBuildNamesTable` is disabled', () => {
-    const provideOptions = { glFeatures: { populateAndUseBuildNamesTable: false } };
+  describe('when feature flag `fe_search_build_by_name` is disabled', () => {
+    const provideOptions = { glFeatures: { fe_search_build_by_name: false } };
 
     describe('with query string passed', () => {
       it('filtered search returns only data shape for search token `status`', () => {
