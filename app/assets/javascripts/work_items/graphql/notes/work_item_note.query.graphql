@@ -2,6 +2,13 @@
 
 query workItemNote($id: NoteID!) {
   note(id: $id) {
-    ...WorkItemNote
+    discussion {
+      id
+      notes {
+        nodes {
+          ...WorkItemNote
+        }
+      }
+    }
   }
 }

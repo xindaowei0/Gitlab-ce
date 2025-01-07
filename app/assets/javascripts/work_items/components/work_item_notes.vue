@@ -186,11 +186,7 @@ export default {
       const modalOpen = urlParams.has('show');
 
       if (this.previewNote && !this.previewNoteLoadedInList && !modalOpen) {
-        const preview = {
-          notes: {
-            nodes: [this.previewNote],
-          },
-        };
+        const preview = this.previewNote;
         visibleNotes = [...visibleNotes, preview];
       }
 
@@ -245,7 +241,7 @@ export default {
         };
       },
       update(data) {
-        return data?.note;
+        return data?.note?.discussion;
       },
       result(result) {
         if (result?.errors?.length > 0) {
