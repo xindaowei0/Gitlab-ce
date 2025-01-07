@@ -11,7 +11,7 @@
       = _('Generate group access tokens scoped to this group for your applications that need access to the GitLab API.')
       = html_escape(_('You can also use group access tokens with Git to authenticate over HTTP(S). %{link_start}Learn more.%{link_end}')) % { link_start: help_link_start, link_end: '</a>'.html_safe }
     - else
-      = _('Group access token creation is disabled in this group.')
+      = _('Group access token creation is disabled in this group. On GitLab.com, only Premium or Ultimate groups which are not on a trial have access to token creation. You can still use and manage existing tokens. For more information, see [group access tokens](https://docs.gitlab.com/ee/user/group/settings/group_access_tokens.html).')
       - root_group = @group.root_ancestor
       - if current_user.can?(:admin_group, root_group)
         - group_settings_link = edit_group_path(root_group)
