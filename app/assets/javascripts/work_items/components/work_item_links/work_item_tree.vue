@@ -33,6 +33,7 @@ import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import namespaceWorkItemTypesQuery from '../../graphql/namespace_work_item_types.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
+import WorkItemChildrenShowClosed from '../shared/work_item_children_show_closed.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
@@ -54,6 +55,7 @@ export default {
     WorkItemMoreActions,
     WorkItemRolledUpData,
     WorkItemRolledUpCount,
+    WorkItemChildrenShowClosed,
   },
   inject: ['hasSubepicsFeature'],
   provide() {
@@ -271,9 +273,24 @@ export default {
         return acc;
       }, {});
     },
-    hasAllChildItemsHidden() {
+
+    displayableChildrenCount() {
       const filterClosed = getItems(this.showClosed);
-      return filterClosed(this.children).length === 0;
+      return filterClosed(this.children)?.length;
+    },
+    hasAllChildItemsHidden() {
+      return this.displayableChildrenCount === 0;
+    },
+    showClosedItemsButton() {
+      return (
+        !this.showClosed &&
+        !this.hasNextPage &&
+        this.children.length > this.displayableChildrenCount
+      );
+    },
+
+    closedChildrenCount() {
+      return this.children.length - this.displayableChildrenCount;
     },
   },
   mounted() {
@@ -478,6 +495,19 @@ export default {
         data-testid="work-item-no-child-items-open"
       >
         {{ $options.i18n.noChildItemsOpen }}
+      </div>
+
+      <div>
+        <work-item-children-show-closed
+          v-if="showClosedItemsButton"
+          :class="{
+            '!gl-pl-6': hasIndirectChildren,
+            '!gl-px-3 gl-pb-3 gl-pt-2': !hasAllChildItemsHidden,
+          }"
+          data-testid="work-item-show-closed"
+          :closed-items="closedChildrenCount"
+          @show-closed="toggleShowClosed"
+        />
       </div>
     </template>
   </crud-component>

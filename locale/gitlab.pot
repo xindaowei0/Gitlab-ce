@@ -53064,6 +53064,9 @@ msgstr ""
 msgid "Should you ever lose your phone or access to your one time password secret, each of these recovery codes can be used one time each to regain access to your account. Please save them in a safe place, or you %{boldStart}will%{boldEnd} lose access to your account."
 msgstr ""
 
+msgid "Show %{count} closed %{itemText}"
+msgstr ""
+
 msgid "Show Pipeline ID"
 msgstr ""
 
@@ -67206,6 +67209,9 @@ msgid "it's not allowed to add this type of parent item"
 msgstr ""
 
 msgid "item"
+msgstr ""
+
+msgid "items"
 msgstr ""
 
 msgid "key result"
