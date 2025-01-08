@@ -938,6 +938,19 @@ Returns [`PackageDetailsType`](#packagedetailstype).
 | ---- | ---- | ----------- |
 | <a id="querypackageid"></a>`id` | [`PackagesPackageID!`](#packagespackageid) | Global ID of the package. |
 
+### `Query.pipelineCreationStatus`
+
+Get status of an asynchronous pipeline creation request.
+
+Returns [`PipelineCreationStatus`](#pipelinecreationstatus).
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="querypipelinecreationstatusprojectpath"></a>`projectPath` | [`ID!`](#id) | Full path of the project. |
+| <a id="querypipelinecreationstatusrequestid"></a>`requestId` | [`String!`](#string) | ID of the pipeline creation request. |
+
 ### `Query.project`
 
 Find a project.
@@ -31310,6 +31323,18 @@ Represents pipeline counts for the project.
 | <a id="pipelinecountsfinished"></a>`finished` | [`Int`](#int) | Number of pipelines with scope FINISHED for the project. |
 | <a id="pipelinecountspending"></a>`pending` | [`Int`](#int) | Number of pipelines with scope PENDING for the project. |
 | <a id="pipelinecountsrunning"></a>`running` | [`Int`](#int) | Number of pipelines with scope RUNNING for the project. |
+
+### `PipelineCreationStatus`
+
+Status of an asynchronous pipeline creation request.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="pipelinecreationstatuserrormessage"></a>`errorMessage` | [`String`](#string) | Error message if pipeline creation failed. |
+| <a id="pipelinecreationstatuspipelineid"></a>`pipelineId` | [`Int`](#int) | ID of the created pipeline if creation was successful. |
+| <a id="pipelinecreationstatusstatus"></a>`status` | [`String!`](#string) | Current status of the pipeline creation. |
 
 ### `PipelineExecutionPolicy`
 

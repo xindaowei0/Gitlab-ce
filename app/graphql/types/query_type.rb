@@ -21,6 +21,9 @@ module Types
         required: true, description: 'Global ID of the CI stage.'
     end
 
+    field :pipeline_creation_status, resolver: Resolvers::Ci::PipelineCreationStatusResolver,
+      description: 'Get status of an asynchronous pipeline creation request.'
+
     field :ci_catalog_resources,
       ::Types::Ci::Catalog::ResourceType.connection_type,
       null: true,
