@@ -11,7 +11,12 @@ import ExperimentMetadata from '~/ml/experiment_tracking/components/experiment_m
 import PerformanceGraph from '~/ml/experiment_tracking/components/performance_graph.vue';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
-import { MOCK_PAGE_INFO, MOCK_EXPERIMENT, MOCK_CANDIDATES } from './mock_data';
+import {
+  MOCK_PAGE_INFO,
+  MOCK_EXPERIMENT,
+  MOCK_MODEL_EXPERIMENT,
+  MOCK_CANDIDATES,
+} from './mock_data';
 
 jest.mock('~/ml/experiment_tracking/components/experiment_metadata.vue', () => {
   const { props } = jest.requireActual(
@@ -123,6 +128,16 @@ describe('MlExperimentsShow', () => {
     });
   });
 
+  describe('With model id', () => {
+    beforeEach(() => {
+      createWrapper({ experiment: MOCK_MODEL_EXPERIMENT });
+    });
+
+    it('does not show delete button', () => {
+      expect(findDeleteButton().exists()).toBe(false);
+    });
+  });
+
   describe('CSV download', () => {
     beforeEach(() => {
       createWrapper();
@@ -160,15 +175,15 @@ describe('MlExperimentsShow', () => {
       expect(findMetadataTab().attributes('title')).toBe('Overview');
     });
 
-    it('renders candidates tab', () => {
-      expect(findCandidatesTab().text()).toContain('Candidates');
+    it('renders runs tab', () => {
+      expect(findCandidatesTab().text()).toContain('Runs');
     });
 
     it('renders performance tab', () => {
       expect(findPerformanceTab().attributes('title')).toBe('Performance');
     });
 
-    it('shows the number of candidates in the tab', () => {
+    it('shows the number of runs in the tab', () => {
       expect(findCandidatesCountBadge().text()).toBe(MOCK_CANDIDATES.length.toString());
     });
 
