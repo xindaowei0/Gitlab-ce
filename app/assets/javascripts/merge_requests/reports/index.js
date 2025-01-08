@@ -1,7 +1,7 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 import VueApollo from 'vue-apollo';
-import createDefaultClient from '~/lib/graphql';
+import { defaultClient } from '~/graphql_shared/issuable_client';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import routes from './routes';
 import MergeRequestReportsApp from './components/app.vue';
@@ -13,7 +13,7 @@ export default () => {
   const el = document.getElementById('js-reports-tab');
   const { projectPath, iid, basePath, hasPolicies } = el.dataset;
   const apolloProvider = new VueApollo({
-    defaultClient: createDefaultClient(),
+    defaultClient,
   });
   const router = new VueRouter({
     base: basePath,

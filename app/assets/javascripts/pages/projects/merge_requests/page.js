@@ -10,6 +10,7 @@ import initSidebarBundle from '~/sidebar/sidebar_bundle';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { initMrMoreDropdown } from '~/mr_more_dropdown';
+import fetchReportsBadgeCount from 'ee_else_ce/merge_requests/reports/badge';
 import initShow from './init_merge_request_show';
 import getStateQuery from './queries/get_state.query.graphql';
 
@@ -99,4 +100,6 @@ requestIdleCallback(() => {
       },
     });
   }
+
+  fetchReportsBadgeCount();
 });
