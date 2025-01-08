@@ -15,7 +15,7 @@ DETAILS:
 > - Changed to [beta](../../policy/development_stages_support.md#beta) for SaaS in GitLab 16.6.
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11251) as a [beta](../../policy/development_stages_support.md#beta) for self-managed in GitLab 16.8.
 > - Changed from Ultimate to [Premium](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142808) tier in GitLab 16.9 while in [beta](../../policy/development_stages_support.md#beta).
-> - [Generally available](../../policy/development_stages_support.md#generally-available) in GitLab 16.11.
+> - Changed to [generally available](../../policy/development_stages_support.md#generally-available-ga) in GitLab 16.11.
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
 GitLab Duo Chat is your personal AI-powered assistant for boosting productivity.
@@ -61,9 +61,6 @@ In the IDEs, GitLab Duo Chat knows about these areas:
 In addition, in the IDEs, when you use any of the slash commands,
 like `/explain`, `/refactor`, `/fix`, or `/tests,` Duo Chat has access to the
 code you selected.
-
-NOTE:
-[Repository X-Ray](../project/repository/code_suggestions/repository_xray.md) automatically enriches code generation requests for [GitLab Duo Code Suggestions](../project/repository/code_suggestions/index.md). If your project has access to Code Suggestions, then the `/refactor`, `/fix`, and `/tests` slash commands also have access to the latest Repository X-Ray report, and include that report as context for Duo.
 
 Duo Chat always has access to:
 
@@ -129,7 +126,6 @@ If you have selected code in the editor, this selection is sent along with your 
 ### In the editor window
 
 > - Introduced as [generally available](https://gitlab.com/groups/gitlab-org/-/epics/15218) in the GitLab Workflow extension for VS Code 5.15.0.
-> - Insert Snippet [added](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/2150) in the GitLab Workflow extension for VS Code 5.25.0.
 
 To open GitLab Duo Chat in the editor window, use any of these methods:
 
@@ -147,7 +143,6 @@ After Quick Chat opens:
    - Enter `/` to display all available commands.
    - Enter `/re` to display `/refactor`.
 1. To send your question, select **Send**, or press <kbd>Command</kbd> + <kbd>Enter</kbd>.
-1. Use the **Copy Snippet** and **Insert Snippet** links above code blocks in the responses to interact with them.
 1. To exit chat, either select the chat icon in the gutter, or press **Escape** while focused on the chat.
 
 ## Use GitLab Duo Chat in Visual Studio for Windows

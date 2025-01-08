@@ -548,7 +548,7 @@ DETAILS:
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/432045) to [beta](../../policy/development_stages_support.md#beta) in GitLab 16.7.
 > - [Made Generally Available](https://gitlab.com/gitlab-org/gitlab/-/issues/454306) in GitLab 17.0.
 
-The [CI/CD Catalog](https://gitlab.com/explore/catalog) is a list of projects with published CI/CD components you can use
+The CI/CD Catalog is a list of projects with published CI/CD components you can use
 to extend your CI/CD workflow.
 
 Anyone can [create a component project](#create-a-component-project) and add it to
@@ -680,7 +680,7 @@ and is maintained by users verified by GitLab:
   GitLab partners can contact a member of the GitLab Partner Alliance to have their
   namespace flagged as GitLab-verified. Then any CI/CD components located in the
   namespace are badged as GitLab Partner components. The Partner Alliance member
-  creates an internal request issue on behalf of the verified partner (GitLab team members only):
+  creates an internal request issue on behalf of the verified partner:
   `https://gitlab.com/gitlab-com/support/internal-requests/-/issues/new?issuable_template=CI%20Catalog%20Badge%20Request`.
 
   WARNING:

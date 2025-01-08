@@ -29,6 +29,7 @@ import {
   workItemHierarchyTreeFailureResponse,
   workItemHierarchyNoChildrenTreeResponse,
   workItemHierarchyTreeSingleClosedItemResponse,
+  workItemWithParentAsChild,
 } from '../../mock_data';
 
 jest.mock('~/alert');
@@ -315,6 +316,7 @@ describe('WorkItemLinkChild', () => {
       });
     });
   });
+
   describe('drag & drop', () => {
     const allowedChildrenByType = { Issue: ['Task'], Epic: ['Epic', 'Issue'] };
     const getWorkItemTreeNoChildrenQueryHandler = jest
@@ -368,25 +370,16 @@ describe('WorkItemLinkChild', () => {
     );
   });
 
-  describe('active state', () => {
-    it('applies blue background when child item is active', () => {
+  describe('when parent is same as the grand child', () => {
+    it('hide the expand to avoid cyclic calls', () => {
       createComponent({
+        childItem: workItemWithParentAsChild,
         props: {
-          activeChildItemId: workItemObjectiveWithChild.id,
+          parentId: 'gid://gitlab/WorkItem/1',
         },
       });
 
-      expect(findWorkItemLinkChildContents().classes()).toContain('gl-bg-blue-50');
-    });
-
-    it('does not apply blue background when child item is not active', () => {
-      createComponent({
-        props: {
-          activeChildItemId: 'gid://gitlab/WorkItem/3',
-        },
-      });
-
-      expect(findWorkItemLinkChildContents().classes()).not.toContain('gl-bg-blue-50');
+      expect(findExpandButton().exists()).toBe(false);
     });
   });
 });
