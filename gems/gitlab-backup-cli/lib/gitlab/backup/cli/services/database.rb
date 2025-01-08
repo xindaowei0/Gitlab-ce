@@ -4,6 +4,11 @@ module Gitlab
   module Backup
     module Cli
       module Services
+        # GitLab installations may include multiple databases
+        # in a denormalized setup
+        #
+        # This represents either the main one or one of the denormalized
+        # with the required connection params
         class Database
           # @return [ActiveRecord::DatabaseConfigurations::HashConfig] database configuration
           attr_reader :configuration

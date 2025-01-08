@@ -7,6 +7,8 @@
 require "rainbow/ext/string"
 require 'active_support/all'
 require 'active_record'
+require 'tmpdir'
+require 'base64'
 
 module Gitlab
   module Backup
@@ -49,11 +51,7 @@ module Gitlab
       end
 
       def self.rails_environment!
-        require File.join(GITLAB_PATH, 'config/application')
 
-        Rails.application.require_environment!
-        Rails.application.autoloaders
-        Rails.application.load_tasks
       end
     end
   end
