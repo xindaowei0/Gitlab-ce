@@ -56,11 +56,6 @@ export default {
       required: false,
       default: null,
     },
-    autosaveKey: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   idState() {
     return {
@@ -304,7 +299,7 @@ export default {
           <div v-for="draft in lineDrafts(line, 'left')" :key="draft.id" class="content">
             <article class="note-wrapper">
               <ul class="notes draft-notes">
-                <draft-note :draft="draft" :line="line.left" :autosave-key="autosaveKey" />
+                <draft-note :draft="draft" :line="line.left" />
               </ul>
             </article>
           </div>
@@ -316,7 +311,7 @@ export default {
           <div v-for="draft in lineDrafts(line, 'right')" :key="draft.id" class="content">
             <article class="note-wrapper">
               <ul class="notes draft-notes">
-                <draft-note :draft="draft" :line="line.right" :autosave-key="autosaveKey" />
+                <draft-note :draft="draft" :line="line.right" />
               </ul>
             </article>
           </div>

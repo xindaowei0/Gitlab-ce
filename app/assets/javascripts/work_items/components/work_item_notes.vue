@@ -192,7 +192,12 @@ export default {
       const modalOpen = urlParams.has('show');
 
       if (this.previewNote && !this.previewNoteLoadedInList && !modalOpen) {
-        visibleNotes = [...visibleNotes, this.previewNote];
+        const preview = {
+          notes: {
+            nodes: [this.previewNote],
+          },
+        };
+        visibleNotes = [...visibleNotes, preview];
       }
 
       if (this.sortOrder === DESC) {
@@ -246,7 +251,7 @@ export default {
         };
       },
       update(data) {
-        return data?.note?.discussion;
+        return data?.note;
       },
       result(result) {
         if (result?.errors?.length > 0) {

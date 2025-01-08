@@ -3,7 +3,6 @@ import { GlLink, GlIcon } from '@gitlab/ui';
 import { s__, sprintf } from '~/locale';
 import dateFormat from '~/lib/dateformat';
 import { formatDate, getDayDifference, fallsBefore } from '~/lib/utils/datetime_utility';
-import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { INSTRUMENT_TODO_ITEM_FOLLOW, TODO_STATE_DONE } from '../constants';
@@ -89,7 +88,7 @@ export default {
         });
       }
 
-      const time = localeDateFormat.asTime.format(snoozedUntil);
+      const time = snoozedUntil.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
       if (difference === TODAY) {
         return sprintf(s__('Todos|Snoozed until %{time}'), { time });
@@ -138,7 +137,7 @@ export default {
         class="sm:gl-order-3"
         :todo="todo"
         :is-snoozed="isSnoozed"
-        @change="$emit('change')"
+        @change="(id, markedAsDone) => $emit('change', id, markedAsDone)"
       />
 
       <span
