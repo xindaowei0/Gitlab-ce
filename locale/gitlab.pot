@@ -2287,7 +2287,7 @@ msgstr ""
 msgid "AIPoweredSM|Enable %{link_start}AI-powered features%{link_end} for this instance."
 msgstr ""
 
-msgid "AISummary|Generates a summary of this issue"
+msgid "AISummary|Generates a summary of all comments"
 msgstr ""
 
 msgid "AISummary|View summary"
@@ -9477,9 +9477,6 @@ msgstr ""
 msgid "Billing|Unlimited members during your trial"
 msgstr ""
 
-msgid "Billing|User successfully scheduled for removal. This process might take some time. Refresh the page to see the changes."
-msgstr ""
-
 msgid "Billing|User was successfully removed"
 msgstr ""
 
@@ -9519,19 +9516,10 @@ msgstr ""
 msgid "BlobViewer|If you delete the file, it will be removed from the branch %{branch}."
 msgstr ""
 
-msgid "BlobViewer|The file could not be displayed because it is too large."
-msgstr ""
-
 msgid "BlobViewer|This file will still take up space in your LFS storage. %{linkStart}How do I remove tracked objects from Git LFS?%{linkEnd}"
 msgstr ""
 
 msgid "BlobViewer|View on %{environmentName}"
-msgstr ""
-
-msgid "BlobViewer|You can %{linkStart}download it%{linkEnd}."
-msgstr ""
-
-msgid "BlobViewer|You can either %{rawLinkStart}view the raw file%{rawLinkEnd} or %{downloadLinkStart}download it%{downloadLinkEnd}."
 msgstr ""
 
 msgid "Block"
@@ -17902,9 +17890,6 @@ msgstr ""
 msgid "DastProfiles|Choose a scan method"
 msgstr ""
 
-msgid "DastProfiles|Comma-separated list of check identifiers to use for the scan. For identifiers, see %{linkStart}vulnerability checks.%{linkEnd}"
-msgstr ""
-
 msgid "DastProfiles|Could not create the scanner profile. Please try again."
 msgstr ""
 
@@ -19204,13 +19189,7 @@ msgstr ""
 msgid "DeployKeys|Loading deploy keys"
 msgstr ""
 
-msgid "DeployKeys|Name"
-msgstr ""
-
 msgid "DeployKeys|No deploy keys found, start by adding a new one above."
-msgstr ""
-
-msgid "DeployKeys|No search results found."
 msgstr ""
 
 msgid "DeployKeys|Privately accessible deploy keys"
@@ -19223,9 +19202,6 @@ msgid "DeployKeys|Publicly accessible deploy keys"
 msgstr ""
 
 msgid "DeployKeys|Read access only"
-msgstr ""
-
-msgid "DeployKeys|SHA"
 msgstr ""
 
 msgid "DeployTokens|Active deploy tokens"
@@ -41847,6 +41823,9 @@ msgstr ""
 msgid "Pipeline|Pipeline"
 msgstr ""
 
+msgid "Pipeline|Pipeline %{idStart}#%{idEnd} %{statusStart}%{statusEnd} for %{commitStart}%{commitEnd}"
+msgstr ""
+
 msgid "Pipeline|Pipeline cannot be run."
 msgstr ""
 
@@ -41950,6 +41929,15 @@ msgid "Pipeline|Variables"
 msgstr ""
 
 msgid "Pipeline|View all"
+msgstr ""
+
+msgid "Pipeline|View commit"
+msgstr ""
+
+msgid "Pipeline|View pipeline"
+msgstr ""
+
+msgid "Pipeline|We are currently unable to fetch pipeline data"
 msgstr ""
 
 msgid "Pipeline|What is a merge request pipeline?"
@@ -43628,9 +43616,6 @@ msgstr ""
 msgid "Project avatar"
 msgstr ""
 
-msgid "Project cannot be deleted because it is linked as Security Policy Project"
-msgstr ""
-
 msgid "Project cannot be shared with the group it is in or one of its ancestors."
 msgstr ""
 
@@ -44078,6 +44063,9 @@ msgstr ""
 msgid "ProjectService|Mock CI URL"
 msgstr ""
 
+msgid "ProjectService|Must have permission to trigger a manual build in TeamCity."
+msgstr ""
+
 msgid "ProjectService|Perform common operations on GitLab project: %{project_name}"
 msgstr ""
 
@@ -44091,6 +44079,9 @@ msgid "ProjectService|Run CI/CD pipelines with JetBrains TeamCity."
 msgstr ""
 
 msgid "ProjectService|TeamCity server URL"
+msgstr ""
+
+msgid "ProjectService|The build configuration ID of the TeamCity project."
 msgstr ""
 
 msgid "ProjectService|To configure this integration, you should:"
@@ -49791,9 +49782,6 @@ msgstr ""
 msgid "Search comment templates"
 msgstr ""
 
-msgid "Search deploy keys"
-msgstr ""
-
 msgid "Search files"
 msgstr ""
 
@@ -50574,9 +50562,6 @@ msgstr ""
 msgid "SecurityOrchestration|%{pageSize}+ projects which have compliance framework:"
 msgstr ""
 
-msgid "SecurityOrchestration|%{requireStart}Generates a bot comment%{requireEnd} and selected users as the security consultant that developers can reach out for help."
-msgstr ""
-
 msgid "SecurityOrchestration|%{scanners}"
 msgstr ""
 
@@ -50604,9 +50589,6 @@ msgid "SecurityOrchestration|.yaml preview"
 msgstr ""
 
 msgid "SecurityOrchestration|A compliance framework is a label to identify that your project has certain compliance requirements. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "SecurityOrchestration|A consultant will show up in the bot comment and developers should ask them for help if needed."
 msgstr ""
 
 msgid "SecurityOrchestration|Actions"
@@ -50637,9 +50619,6 @@ msgid "SecurityOrchestration|Add protected branches"
 msgstr ""
 
 msgid "SecurityOrchestration|Add regular branches"
-msgstr ""
-
-msgid "SecurityOrchestration|Additional configuration"
 msgstr ""
 
 msgid "SecurityOrchestration|After dismissing the alert, the information will never be shown again."
@@ -50763,9 +50742,6 @@ msgid "SecurityOrchestration|Compliance pipeline migration to pipeline execution
 msgstr ""
 
 msgid "SecurityOrchestration|Configuration"
-msgstr ""
-
-msgid "SecurityOrchestration|Configure policies to control whether individual users or service accounts can use %{linkStart}skip_ci%{linkEnd} to skip pipelines."
 msgstr ""
 
 msgid "SecurityOrchestration|Configure your conditions in the pipeline execution file. %{linkStart}What can pipeline execution do?%{linkEnd}"
@@ -51151,9 +51127,6 @@ msgstr ""
 msgid "SecurityOrchestration|Policy type"
 msgstr ""
 
-msgid "SecurityOrchestration|Prevent users from skipping pipelines"
-msgstr ""
-
 msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers}"
 msgstr ""
 
@@ -51448,9 +51421,6 @@ msgstr ""
 msgid "SecurityOrchestration|Vulnerability management policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Warn in merge request"
-msgstr ""
-
 msgid "SecurityOrchestration|What does an example message look like?"
 msgstr ""
 
@@ -51464,9 +51434,6 @@ msgid "SecurityOrchestration|When license scanner finds any license except %{lic
 msgstr ""
 
 msgid "SecurityOrchestration|When license scanner finds any license matching %{licenses}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
-msgstr ""
-
-msgid "SecurityOrchestration|Who is a consultant?"
 msgstr ""
 
 msgid "SecurityOrchestration|With the %{template} security job template"
@@ -51572,9 +51539,6 @@ msgid "SecurityOrchestration|compliance frameworks"
 msgstr ""
 
 msgid "SecurityOrchestration|default"
-msgstr ""
-
-msgid "SecurityOrchestration|except for:"
 msgstr ""
 
 msgid "SecurityOrchestration|except groups"
@@ -55752,18 +55716,6 @@ msgstr ""
 msgid "Team domain"
 msgstr ""
 
-msgid "TeamCityIntegration|A user with permissions to trigger a manual build."
-msgstr ""
-
-msgid "TeamCityIntegration|TeamCity root URL (for example, `https://teamcity.example.com`)."
-msgstr ""
-
-msgid "TeamCityIntegration|The build configuration ID of the TeamCity project."
-msgstr ""
-
-msgid "TeamCityIntegration|The password of the user."
-msgstr ""
-
 msgid "TeamcityIntegration|Trigger TeamCity CI after a merge request has been created or updated"
 msgstr ""
 
@@ -56234,9 +56186,6 @@ msgid "The Pivotal Tracker token."
 msgstr ""
 
 msgid "The Planner role is suitable for team members who need to manage projects and track work items but do not need to contribute code."
-msgstr ""
-
-msgid "The Pumble webhook (for example, `https://api.pumble.com/workspaces/x/...`)."
 msgstr ""
 
 msgid "The Slack notifications integration is deprecated and will be removed in a future release. To continue to receive notifications from Slack, use the GitLab for Slack app instead. %{learn_more_link_start}Learn more%{link_end}."
@@ -58687,9 +58636,6 @@ msgstr ""
 msgid "Todos|Failed to snooze todo. Try again later."
 msgstr ""
 
-msgid "Todos|Failed to un-snooze todo. Try again later."
-msgstr ""
-
 msgid "Todos|Filter by author"
 msgstr ""
 
@@ -58795,9 +58741,6 @@ msgid "Todos|Raw text search is not currently supported. Please use the availabl
 msgstr ""
 
 msgid "Todos|Reason"
-msgstr ""
-
-msgid "Todos|Remove snooze"
 msgstr ""
 
 msgid "Todos|Removed from Merge Train"
@@ -59917,6 +59860,9 @@ msgstr ""
 msgid "Unable to fetch projects. Reload the page to try again."
 msgstr ""
 
+msgid "Unable to fetch upstream and downstream pipelines."
+msgstr ""
+
 msgid "Unable to find Jira project to import data from."
 msgstr ""
 
@@ -60113,6 +60059,9 @@ msgid "Unknown"
 msgstr ""
 
 msgid "Unknown Error"
+msgstr ""
+
+msgid "Unknown data source: %{source}"
 msgstr ""
 
 msgid "Unknown format"
@@ -60375,7 +60324,7 @@ msgstr ""
 msgid "UpdateProject|Pruning unreachable objects can lead to repository corruption."
 msgstr ""
 
-msgid "UpdateProject|The `pages_primary_domain` attribute is missing from the domain list in the Pages project configuration. Assign `pages_primary_domain` to the Pages project or reset it."
+msgid "UpdateProject|The `pages_default_domain_redirect` attribute is missing from the domain list in the Pages project configuration. Assign `pages_default_domain_redirect` to the Pages project or reset it."
 msgstr ""
 
 msgid "UpdateProject|Updating default branch is blocked by security policy"
@@ -64167,9 +64116,6 @@ msgstr ""
 msgid "WorkItem|No milestone"
 msgstr ""
 
-msgid "WorkItem|No template"
-msgstr ""
-
 msgid "WorkItem|None"
 msgstr ""
 
@@ -64234,9 +64180,6 @@ msgid "WorkItem|Reopening %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|Requirements"
-msgstr ""
-
-msgid "WorkItem|Reset template"
 msgstr ""
 
 msgid "WorkItem|Rose"
@@ -67321,9 +67264,6 @@ msgid_plural "merge requests"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "merged"
-msgstr ""
-
 msgid "mergedCommitsAdded| (commits were squashed)"
 msgstr ""
 
@@ -68066,9 +68006,6 @@ msgstr ""
 msgid "reached maximum depth"
 msgstr ""
 
-msgid "read-only"
-msgstr ""
-
 msgid "recent activity"
 msgstr ""
 
@@ -68184,9 +68121,6 @@ msgid "severity|Unknown"
 msgstr ""
 
 msgid "should be a valid NPM package name with optional wildcard characters."
-msgstr ""
-
-msgid "should be a valid PyPI package name with optional wildcard characters."
 msgstr ""
 
 msgid "should be a valid container repository path with optional wildcard characters."

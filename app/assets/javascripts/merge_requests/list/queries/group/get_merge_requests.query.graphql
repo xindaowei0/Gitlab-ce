@@ -57,7 +57,6 @@ query getGroupMergeRequests(
       deployedAfter: $deployedAfter
       environmentName: $environmentName
       not: $not
-      includeSubgroups: true
       before: $beforeCursor
       after: $afterCursor
       first: $firstPageSize

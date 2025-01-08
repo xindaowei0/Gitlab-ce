@@ -39,4 +39,42 @@ end
 
 ## Contributing
 
-TODO
+### Registering a queue
+
+Queues keep track of items needing to be processed in bulk asyncronously. A queue definition has a unique key registers queues based on the shards of shards defined. Each shard creates a queue.
+
+To create a new queue: add a file, extend `ActiveContext::Concerns::Queue`, define `number_of_shards` and call `register!`:
+
+```ruby
+# frozen_string_literal: true
+
+module Ai
+  module Context
+    module Queues
+      class MergeRequest
+        extend ActiveContext::Concerns::Queue
+
+        def self.number_of_shards
+          2
+        end
+
+        register!
+      end
+    end
+  end
+end
+```
+
+To access the unique queues:
+
+```ruby
+ActiveContext.queues
+=> #<Set: {"ai_context_queues:{merge_request}"}>
+```
+
+To view sharded queues:
+
+```ruby
+ActiveContext.raw_queues
+=> ["ai_context_queues:{merge_request}:0", "ai_context_queues:{merge_request}:1"]
+```

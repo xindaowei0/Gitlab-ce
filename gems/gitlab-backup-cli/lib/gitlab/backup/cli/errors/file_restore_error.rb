@@ -8,14 +8,11 @@ module Gitlab
           attr_reader :error_message
 
           def initialize(error_message:)
+            super
             @error_message = error_message
-
-            super(build_message)
           end
 
-          private
-
-          def build_message
+          def message
             "Restore operation failed: #{error_message}"
           end
         end
