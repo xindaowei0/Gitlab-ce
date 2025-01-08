@@ -24,7 +24,7 @@ export default {
     PipelineStages,
   },
   props: {
-    downstreamPipelines: {
+    downstream: {
       type: Array,
       required: false,
       default: () => [],
@@ -39,11 +39,11 @@ export default {
       required: false,
       default: '',
     },
-    pipelineStages: {
+    stages: {
       type: Array,
       required: true,
     },
-    upstreamPipeline: {
+    upstream: {
       type: Object,
       required: false,
       default: () => {},
@@ -51,14 +51,20 @@ export default {
   },
   emits: ['jobActionExecuted', 'miniGraphStageClick'],
   computed: {
-    latestDownstreamPipelines() {
-      return keepLatestDownstreamPipelines(this.downstreamPipelines);
+    downstreamPipelines() {
+      return keepLatestDownstreamPipelines(this.downstream);
     },
     hasDownstreamPipelines() {
-      return Boolean(this.latestDownstreamPipelines.length);
+      return Boolean(this.downstreamPipelines.length);
     },
     hasUpstreamPipeline() {
       return this.upstreamPipeline?.id;
+    },
+    pipelineStages() {
+      return this.stages || [];
+    },
+    upstreamPipeline() {
+      return this.upstream;
     },
     upstreamTooltipText() {
       return `${this.upstreamPipeline?.project?.name} - ${this.upstreamPipeline?.detailedStatus?.label}`;
@@ -101,7 +107,7 @@ export default {
     />
     <downstream-pipelines
       v-if="hasDownstreamPipelines"
-      :pipelines="latestDownstreamPipelines"
+      :pipelines="downstreamPipelines"
       :pipeline-path="pipelinePath"
       data-testid="pipeline-mini-graph-downstream"
     />

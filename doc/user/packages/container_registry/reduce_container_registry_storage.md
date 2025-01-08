@@ -32,7 +32,8 @@ To view the storage usage for the container registry:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Usage Quotas**.
 
-For self-managed instances, you must [upgrade your container registry to use a metadata database](../../../administration/packages/container_registry_metadata_database.md).
+You cannot view container registry usage for self-managed instances, but this is
+proposed in [epic 5521](https://gitlab.com/groups/gitlab-org/-/epics/5521).
 
 ## How container registry usage is calculated
 
@@ -179,8 +180,7 @@ To create a cleanup policy in the UI:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Packages and registries**.
-1. Expand **Container registry**.
-1. Under **Container registry cleanup policies**, select **Set cleanup rules**.
+1. In the **Container registry cleanup policies** section, select **Set cleanup rules**.
 1. Complete the fields:
 
    | Field                      | Description |

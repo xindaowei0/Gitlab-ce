@@ -20,15 +20,9 @@ including:
 - Linked issues
 - Actions log
 - Filename and line number of the vulnerability (if available)
-- Severity
-
-For vulnerabilities in the [Common Vulnerabilities and Exposures (CVE)](https://www.cve.org/)
-catalog you can also retrieve the following by using the GraphQL API:
-
-- EPSS score
-- KEV status
-
-For details on how to retrieve this additional data, see [vulnerability risk assessment data](risk_assessment_data.md).
+- Vulnerability risk data
+  - Severity - [Common Vulnerability Scoring System (CVSS)](severities.md)
+  - Likelihood of exploitation - [EPSS](risk_assessment_data.md#epss)
 
 If the scanner determined the vulnerability to be a false positive, an alert message is included at
 the top of the vulnerability's page.
@@ -264,7 +258,7 @@ Vulnerability Resolution in a merge request sometimes cannot generate a suggeste
   - A new request may succeed, so you can try to resolve the vulnerability again.
   - If you continue to see these errors, contact GitLab for assistance.
 - **Resolution target could not be found in the merge request, unable to create suggestion:**
-  - This error may occur when the target branch has not run a full security scan pipeline. See the [merge request documentation](../detect/security_scan_results.md#merge-request).
+  - This error may occur when the target branch has not run a full security scan pipeline. See the [merge request documentation](../index.md#ultimate).
 
 ## Vulnerability code flow
 

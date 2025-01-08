@@ -203,6 +203,8 @@
   - 1
 - - ci_user_cancel_pipeline
   - 1
+- - click_house_audit_event_partition_sync
+  - 1
 - - click_house_buffer_sync
   - 1
 - - click_house_ci_finished_builds_sync
@@ -576,8 +578,6 @@
 - - namespaces_free_user_cap_group_over_limit_notification
   - 1
 - - namespaces_process_sync_events
-  - 1
-- - namespaces_remove_dormant_members
   - 1
 - - namespaces_storage_usage_export
   - 1

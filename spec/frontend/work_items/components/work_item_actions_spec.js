@@ -129,7 +129,7 @@ describe('WorkItemActions component', () => {
     hasChildren = false,
     canCreateRelatedItem = true,
     workItemsBeta = true,
-    parentId = null,
+    isDrawer = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemActions, {
       isLoggedIn: isLoggedIn(),
@@ -160,7 +160,7 @@ describe('WorkItemActions component', () => {
         hideSubscribe,
         hasChildren,
         canCreateRelatedItem,
-        parentId,
+        isDrawer,
       },
       mocks: {
         $toast,
@@ -623,11 +623,11 @@ describe('WorkItemActions component', () => {
 
       expect(findChangeTypeButton().exists()).toBe(false);
     });
-  });
 
-  it('passes the `parentId` prop down to the `WorkItemStateToggle` component', () => {
-    createComponent({ parentId: 'example-id' });
+    it('hides the action in case of drawer', () => {
+      createComponent({ isDrawer: true });
 
-    expect(findWorkItemToggleOption().props('parentId')).toBe('example-id');
+      expect(findChangeTypeButton().exists()).toBe(false);
+    });
   });
 });

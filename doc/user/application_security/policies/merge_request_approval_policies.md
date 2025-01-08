@@ -43,9 +43,7 @@ The following video gives you an overview of GitLab merge request approval polic
 - You can assign a maximum of five rules to each policy.
 - You can assign a maximum of five merge request approval policies to each security policy project.
 - Policies created for a group or subgroup can take some time to apply to all the merge requests in
-  the group. The time it takes is determined by the number of projects and the number of merge requests
-  in those projects. Typically, the time taken is a matter of seconds. For groups with many thousands of projects
-  and merge requests, this could take several minutes, based on what we've previously observed.
+  the group.
 - Merge request approval policies do not check the integrity or authenticity of the scan results
   generated in the artifact reports.
 - A merge request approval policy is evaluated according to its rules. By default, if the rules are
@@ -89,7 +87,7 @@ pipelines, each of which may contain a security scan.
   when enforcing merge request approval policies.
 
 If a project uses [merge request pipelines](../../../ci/pipelines/merge_request_pipelines.md), you must use the [`latest` security templates](../../../development/cicd/templates.md) so that the security scanning jobs are present in the pipeline.
-For more information see [Use security scanning tools with merge request pipelines](../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
+For more information see [Use security scanning tools with merge request pipelines](../index.md#use-security-scanning-tools-with-merge-request-pipelines).
 
 ## Merge request approval policy editor
 
@@ -207,8 +205,7 @@ This rule enforces the defined actions for any merge request based on the commit
 This action sets an approval rule to be required when conditions are met for at least one rule in
 the defined policy.
 
-> - [Added](https://gitlab.com/groups/gitlab-org/-/epics/12319) support for up to five separate `require_approval` actions in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `multiple_approval_actions`.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/505374) in GitLab 17.8. Feature flag `multiple_approval_actions` removed.
+> - [Added](https://gitlab.com/groups/gitlab-org/-/epics/12319) support for up to five separate `require_approval` actions in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `multiple_approval_actions`. Disabled by default.
 
 | Field | Type | Required | Possible values | Description |
 |-------|------|----------|-----------------|-------------|
@@ -619,14 +616,3 @@ Search in the following files:
 Common failure reasons:
 
 - Scanner removed by MR: Merge request approval policy expects that the scanners defined in the policy are present and that they successfully produce an artifact for comparison.
-
-### Inconsistent approvals from merge request approval policies
-
-If you notice any inconsistencies in your merge request approval rules, you can take either of the following steps to resynchronize your policies:
-
-- Unassign and then reassign the security policy project to the affected group or project.
-- Alternatively, you can update a policy to trigger that policy to resynchronize for the affected group or project.
-
-These actions help ensure that your merge request approval policies are correctly applied and consistent across all merge requests.
-
-If you continue to experience issues with merge request approval policies after taking these steps, contact GitLab support for assistance.
