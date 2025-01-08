@@ -45,7 +45,6 @@ RSpec.describe API::ImportGithub, feature_category: :importers do
     context 'when Github Importer is disabled' do
       before do
         stub_application_setting(import_sources: nil)
-        stub_feature_flags(override_github_disabled: false)
       end
 
       it 'rejects requests' do
@@ -56,38 +55,6 @@ RSpec.describe API::ImportGithub, feature_category: :importers do
         }
 
         expect(response).to have_gitlab_http_status(:forbidden)
-      end
-
-      context 'when override_github_disabled ops flag is enabled for the user' do
-        before do
-          stub_feature_flags(override_github_disabled: user)
-        end
-
-        it 'accepts requests' do
-          post api("/import/github", user), params: {
-            target_namespace: user.namespace_path,
-            personal_access_token: token,
-            repo_id: non_existing_record_id
-          }
-
-          expect(response).to have_gitlab_http_status(:created)
-        end
-      end
-
-      context 'when override_github_disabled ops flag is enabled for another user' do
-        before do
-          stub_feature_flags(override_github_disabled: create(:user))
-        end
-
-        it 'rejects requests' do
-          post api("/import/github", user), params: {
-            target_namespace: user.namespace_path,
-            personal_access_token: token,
-            repo_id: non_existing_record_id
-          }
-
-          expect(response).to have_gitlab_http_status(:forbidden)
-        end
       end
     end
 
