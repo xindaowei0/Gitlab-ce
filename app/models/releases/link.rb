@@ -11,6 +11,7 @@ module Releases
     FILEPATH_REGEX = %r{\A\/[^\/](?!.*\/\/.*)[\-\.\w\/]+[\da-zA-Z]+\z}
     FILEPATH_MAX_LENGTH = 128
 
+    validates :project, presence: true
     validates :url, presence: true, addressable_url: { schemes: %w[http https ftp] }, uniqueness: { scope: :release }
     validates :name, presence: true, uniqueness: { scope: :release }
     validates :filepath, uniqueness: { scope: :release }, allow_blank: true
