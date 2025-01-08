@@ -54,6 +54,7 @@ module WorkItems
         Gitlab::EventStore.publish(
           WorkItems::WorkItemCreatedEvent.new(data: {
             id: work_item.id,
+            iid: work_item.iid,
             namespace_id: work_item.namespace_id
           })
         )

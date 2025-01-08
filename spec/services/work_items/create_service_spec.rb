@@ -199,6 +199,7 @@ RSpec.describe WorkItems::CreateService, feature_category: :team_planning do
           .to change { WorkItem.count }.by(1)
             .and publish_event(WorkItems::WorkItemCreatedEvent).with(
               id: kind_of(Numeric),
+              iid: kind_of(Numeric),
               namespace_id: kind_of(Numeric)
             )
       end

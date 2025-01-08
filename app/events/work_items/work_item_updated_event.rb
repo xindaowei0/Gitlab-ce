@@ -5,9 +5,10 @@ module WorkItems
     def schema
       {
         'type' => 'object',
-        'required' => %w[id namespace_id],
+        'required' => %w[id iid namespace_id],
         'properties' => {
           'id' => { 'type' => 'integer' },
+          'iid' => { 'type' => 'integer' },
           'namespace_id' => { 'type' => 'integer' },
           'previous_work_item_parent_id' => { 'type' => 'integer' },
           'updated_attributes' => {

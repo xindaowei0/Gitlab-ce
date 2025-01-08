@@ -209,6 +209,14 @@
   - 1
 - - cluster_agent
   - 1
+- - clusters_agents_auto_flow_issue_closed_event
+  - 1
+- - clusters_agents_auto_flow_issue_created_event
+  - 1
+- - clusters_agents_auto_flow_issue_reopened_event
+  - 1
+- - clusters_agents_auto_flow_issue_updated_event
+  - 1
 - - compliance_management_chain_of_custody_report
   - 1
 - - compliance_management_framework_export_mailer

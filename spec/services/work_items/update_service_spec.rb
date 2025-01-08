@@ -39,6 +39,7 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
           .to publish_event(WorkItems::WorkItemUpdatedEvent)
           .with({
             id: work_item.id,
+            iid: work_item.iid,
             namespace_id: work_item.namespace.id,
             updated_attributes: attributes,
             updated_widgets: widgets

@@ -48,6 +48,7 @@ module WorkItems
         events = previous_parents.map do |previous_parent|
           WorkItems::WorkItemUpdatedEvent.new(data: {
             id: previous_parent.id,
+            iid: previous_parent.iid,
             namespace_id: previous_parent.namespace_id,
             updated_widgets: ['hierarchy_widget']
           })

@@ -128,6 +128,7 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
           expect { subject }.to publish_event(WorkItems::WorkItemUpdatedEvent)
             .with({
               id: previous_parent.id,
+              iid: previous_parent.iid,
               namespace_id: previous_parent.namespace.id,
               updated_widgets: ["hierarchy_widget"]
             })
@@ -150,11 +151,13 @@ RSpec.describe WorkItems::ParentLinks::CreateService, feature_category: :portfol
           expect { subject }.to publish_event(WorkItems::WorkItemUpdatedEvent)
             .with({
               id: previous_parent1.id,
+              iid: previous_parent1.iid,
               namespace_id: previous_parent1.namespace.id,
               updated_widgets: ["hierarchy_widget"]
             }).and publish_event(WorkItems::WorkItemUpdatedEvent)
             .with({
               id: previous_parent2.id,
+              iid: previous_parent2.iid,
               namespace_id: previous_parent2.namespace.id,
               updated_widgets: ["hierarchy_widget"]
             })

@@ -67,6 +67,7 @@ module WorkItems
     def publish_event(work_item, old_associations)
       event = WorkItems::WorkItemUpdatedEvent.new(data: {
         id: work_item.id,
+        iid: work_item.iid,
         namespace_id: work_item.namespace_id,
         previous_work_item_parent_id: old_associations[:work_item_parent_id],
         updated_attributes: work_item.previous_changes&.keys&.map(&:to_s),
