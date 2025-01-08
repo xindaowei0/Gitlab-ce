@@ -1,29 +1,23 @@
 import { parallelLineKey, showDraftOnSide } from '../utils';
 
-export function draftsCount() {
-  return this.drafts.length;
-}
+export const draftsCount = (state) => state.drafts.length;
 
-export function getNotesData() {
-  return this.tryStore('legacyNotes').getNotesData;
-}
+// eslint-disable-next-line max-params
+export const getNotesData = (state, getters, rootState, rootGetters) => rootGetters.getNotesData;
 
-export function hasDrafts() {
-  return this.drafts.length > 0;
-}
+export const hasDrafts = (state) => state.drafts.length > 0;
 
-export function draftsPerDiscussionId() {
-  return this.drafts.reduce((acc, draft) => {
+export const draftsPerDiscussionId = (state) =>
+  state.drafts.reduce((acc, draft) => {
     if (draft.discussion_id) {
       acc[draft.discussion_id] = draft;
     }
 
     return acc;
   }, {});
-}
 
-export function draftsPerFileHashAndLine() {
-  return this.drafts.reduce((acc, draft) => {
+export const draftsPerFileHashAndLine = (state) =>
+  state.drafts.reduce((acc, draft) => {
     if (draft.file_hash) {
       if (!acc[draft.file_hash]) {
         acc[draft.file_hash] = {};
@@ -38,72 +32,57 @@ export function draftsPerFileHashAndLine() {
 
     return acc;
   }, {});
-}
 
-export function shouldRenderDraftRow() {
-  return (diffFileSha, line) =>
-    Boolean(
-      diffFileSha in this.draftsPerFileHashAndLine &&
-        this.draftsPerFileHashAndLine[diffFileSha][line.line_code],
-    );
-}
+export const shouldRenderDraftRow = (state, getters) => (diffFileSha, line) =>
+  Boolean(
+    diffFileSha in getters.draftsPerFileHashAndLine &&
+      getters.draftsPerFileHashAndLine[diffFileSha][line.line_code],
+  );
 
-export function shouldRenderParallelDraftRow() {
-  return (diffFileSha, line) => {
-    const drafts = this.draftsPerFileHashAndLine[diffFileSha];
-    const [lkey, rkey] = [parallelLineKey(line, 'left'), parallelLineKey(line, 'right')];
+export const shouldRenderParallelDraftRow = (state, getters) => (diffFileSha, line) => {
+  const draftsForFile = getters.draftsPerFileHashAndLine[diffFileSha];
+  const [lkey, rkey] = [parallelLineKey(line, 'left'), parallelLineKey(line, 'right')];
 
-    return drafts ? Boolean(drafts[lkey] || drafts[rkey]) : false;
-  };
-}
+  return draftsForFile ? Boolean(draftsForFile[lkey] || draftsForFile[rkey]) : false;
+};
 
-export function hasParallelDraftLeft() {
-  return (diffFileSha, line) => {
-    const drafts = this.draftsPerFileHashAndLine[diffFileSha];
-    const lkey = parallelLineKey(line, 'left');
+export const hasParallelDraftLeft = (state, getters) => (diffFileSha, line) => {
+  const draftsForFile = getters.draftsPerFileHashAndLine[diffFileSha];
+  const lkey = parallelLineKey(line, 'left');
 
-    return drafts ? Boolean(drafts[lkey]) : false;
-  };
-}
+  return draftsForFile ? Boolean(draftsForFile[lkey]) : false;
+};
 
-export function hasParallelDraftRight() {
-  return (diffFileSha, line) => {
-    const drafts = this.draftsPerFileHashAndLine[diffFileSha];
-    const rkey = parallelLineKey(line, 'left');
+export const hasParallelDraftRight = (state, getters) => (diffFileSha, line) => {
+  const draftsForFile = getters.draftsPerFileHashAndLine[diffFileSha];
+  const rkey = parallelLineKey(line, 'left');
 
-    return drafts ? Boolean(drafts[rkey]) : false;
-  };
-}
+  return draftsForFile ? Boolean(draftsForFile[rkey]) : false;
+};
 
-export function shouldRenderDraftRowInDiscussion() {
-  return (discussionId) => typeof this.draftsPerDiscussionId[discussionId] !== 'undefined';
-}
+export const shouldRenderDraftRowInDiscussion = (state, getters) => (discussionId) =>
+  typeof getters.draftsPerDiscussionId[discussionId] !== 'undefined';
 
-export function draftForDiscussion() {
-  return (discussionId) => this.draftsPerDiscussionId[discussionId] || {};
-}
+export const draftForDiscussion = (state, getters) => (discussionId) =>
+  getters.draftsPerDiscussionId[discussionId] || {};
 
-export function draftsForLine() {
-  return (diffFileSha, line, side = null) => {
-    const drafts = this.draftsPerFileHashAndLine[diffFileSha];
+export const draftsForLine =
+  (state, getters) =>
+  (diffFileSha, line, side = null) => {
+    const draftsForFile = getters.draftsPerFileHashAndLine[diffFileSha];
     const key = side !== null ? parallelLineKey(line, side) : line.line_code;
     const showDraftsForThisSide = showDraftOnSide(line, side);
 
-    if (showDraftsForThisSide && drafts?.[key]) {
-      return drafts[key].filter((d) => d.position.position_type === 'text');
+    if (showDraftsForThisSide && draftsForFile?.[key]) {
+      return draftsForFile[key].filter((d) => d.position.position_type === 'text');
     }
     return [];
   };
-}
 
-export function draftsForFile() {
-  return (diffFileSha) => this.drafts.filter((draft) => draft.file_hash === diffFileSha);
-}
+export const draftsForFile = (state) => (diffFileSha) =>
+  state.drafts.filter((draft) => draft.file_hash === diffFileSha);
 
-export function isPublishingDraft() {
-  return (draftId) => this.currentlyPublishingDrafts.indexOf(draftId) !== -1;
-}
+export const isPublishingDraft = (state) => (draftId) =>
+  state.currentlyPublishingDrafts.indexOf(draftId) !== -1;
 
-export function sortedDrafts() {
-  return [...this.drafts].sort((a, b) => a.id > b.id);
-}
+export const sortedDrafts = (state) => [...state.drafts].sort((a, b) => a.id > b.id);
