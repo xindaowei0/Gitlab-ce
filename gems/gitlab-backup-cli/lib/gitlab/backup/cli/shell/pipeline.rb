@@ -4,7 +4,7 @@ module Gitlab
   module Backup
     module Cli
       module Shell
-        class Pipeline < Base
+        class Pipeline
           # Result data structure from running a pipeline
           #
           # @attr [String] stderr
@@ -18,10 +18,9 @@ module Gitlab
             end
           end
 
-          # List of Shell::Commands that are part of the pipeline
           attr_reader :shell_commands
 
-          # @param [Array<Shell::Command>] shell_commands list of commands
+          # @param [Array<Shell::Command>] shell_commands
           def initialize(*shell_commands)
             @shell_commands = shell_commands
           end
@@ -33,9 +32,6 @@ module Gitlab
           # @return [Pipeline::Result]
           def run!(input: nil, output: nil)
             start = Time.now
-            input = typecast_input!(input)
-            output = typecast_output!(output)
-
             # Open3 writes on `err_write` and we receive from `err_read`
             err_read, err_write = IO.pipe
 
@@ -62,13 +58,8 @@ module Gitlab
 
           private
 
-          # Returns an array of arrays that contains the expanded command args with their env hashes when available
-          #
-          # The output is intended to be used directly by Open3.pipeline
-          #
-          # @return [Array<Array<Hash,String>>]
           def build_command_list
-            @shell_commands.map { |command| command.cmd_args(with_env: true) }
+            @shell_commands.map(&:cmd_args)
           end
         end
       end

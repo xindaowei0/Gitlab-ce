@@ -550,6 +550,7 @@ included_attributes:
     - :name
     - :options
     - :allow_failure
+    - :stage
     - :stage_idx
     - :tag
     - :ref
@@ -1056,12 +1057,10 @@ excluded_attributes:
     - :start_date_sourcing_epic_id
     - :due_date_sourcing_epic_id
     - :issue_id
-    - :work_item_parent_link_id
   epic_issue:
     - :epic_id
     - :issue_id
     - :namespace_id
-    - :work_item_parent_link_id
   system_note_metadata:
     - :description_version_id
     - :note_id
@@ -1223,21 +1222,14 @@ ee:
       - approval_rules:
         - :approval_project_rules_protected_branches
         - :approval_project_rules_users
-      - vulnerabilities:
-        - vulnerability_finding:
-          - :scanner
-          - :primary_identifier
-          - :identifiers
-          - :initial_finding_pipeline
-          - :latest_finding_pipeline
-        - vulnerability_read:
-          - :scanner
 
   included_attributes:
     issuable_sla:
       - :issue
       - :due_at
     push_rule:
+      - :force_push_regex
+      - :delete_branch_regex
       - :commit_message_regex
       - :author_email_regex
       - :file_name_regex
@@ -1307,55 +1299,6 @@ ee:
       - :protected_branch
     approval_project_rules_users:
       - :user_id
-    vulnerabilities:
-      - :project_id
-      - :author_id
-      - :title
-      - :description
-      - :severity
-      - :report_type
-      - :findings
-    findings:
-      - :project_fingerprint
-      - :project_id
-      - :location_fingerprint
-      - :primary_identifier_fingerprint
-      - :name
-      - :report_type
-      - :severity
-      - :detection_method
-      - :metadata_version
-      - :raw_metadata
-    scanner:
-      - :project_id
-      - :name
-      - :vendor
-      - :external_id
-    identifiers: &identifiers_definition
-      - :project_id
-      - :external_type
-      - :external_id
-      - :fingerprint
-      - :name
-      - :url
-    primary_identifier: *identifiers_definition
-    vulnerability_finding:
-      - :uuid
-      - :project_fingerprint
-      - :project_id
-      - :location_fingerprint
-      - :name
-      - :report_type
-      - :severity
-      - :detection_method
-      - :metadata_version
-      - :raw_metadata
-    initial_finding_pipeline:
-      - :iid
-    latest_finding_pipeline:
-      - :iid
-    vulnerability_read:
-      - :project_id
   excluded_attributes:
     project:
       - :vulnerability_hooks_integrations

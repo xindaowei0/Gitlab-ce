@@ -1,12 +1,9 @@
-import { GlAvatar, GlAvatarLink, GlEmptyState, GlLink, GlTableLite } from '@gitlab/ui';
+import { GlEmptyState, GlLink, GlTableLite } from '@gitlab/ui';
 import MlExperimentsIndexApp from '~/ml/experiment_tracking/routes/experiments/index';
+import Pagination from '~/vue_shared/components/incubation/pagination.vue';
 import ModelExperimentsHeader from '~/ml/experiment_tracking/components/model_experiments_header.vue';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import Pagination from '~/ml/experiment_tracking/components/pagination.vue';
-import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
-import { MLFLOW_USAGE_MODAL_ID } from '~/ml/experiment_tracking/routes/experiments/index/constants';
-import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-
+import { TITLE_LABEL } from '~/ml/experiment_tracking/routes/experiments/index/translations';
 import {
   startCursor,
   firstExperiment,
@@ -18,8 +15,7 @@ import {
 let wrapper;
 const createWrapper = (defaultExperiments = [], pageInfo = defaultPageInfo) => {
   wrapper = mountExtended(MlExperimentsIndexApp, {
-    directives: { GlModal: createMockDirective('gl-modal') },
-    propsData: { experiments: defaultExperiments, count: 3, pageInfo, emptyStateSvgPath: 'path' },
+    propsData: { experiments: defaultExperiments, pageInfo, emptyStateSvgPath: 'path' },
   });
 };
 
@@ -33,7 +29,6 @@ const findColumnInRow = (row, col) => findNthTableRow(row).findAll('td').at(col)
 const hrefInRowAndColumn = (row, col) =>
   findColumnInRow(row, col).findComponent(GlLink).attributes().href;
 const findTitleHeader = () => wrapper.findComponent(ModelExperimentsHeader);
-const findDocsButton = () => wrapper.findByTestId('empty-create-using-button');
 
 describe('MlExperimentsIndex', () => {
   describe('empty state', () => {
@@ -54,18 +49,13 @@ describe('MlExperimentsIndex', () => {
     it('renders header', () => {
       expect(findTitleHeader().exists()).toBe(true);
     });
-
-    it('creates button to docs', () => {
-      expect(findDocsButton().text()).toBe('Create an experiment using MLflow');
-      expect(getBinding(findDocsButton().element, 'gl-modal').value).toBe(MLFLOW_USAGE_MODAL_ID);
-    });
   });
 
   describe('Title header', () => {
     beforeEach(() => createWrapper(experiments));
 
     it('has the right title', () => {
-      expect(findTitleHeader().props('pageTitle')).toBe('Model experiments');
+      expect(findTitleHeader().props('pageTitle')).toBe(TITLE_LABEL);
     });
   });
 
@@ -74,8 +64,6 @@ describe('MlExperimentsIndex', () => {
     const secondRow = 1;
     const nameColumn = 0;
     const candidateCountColumn = 1;
-    const creatorColumn = 2;
-    const lastActivityColumn = 3;
 
     beforeEach(() => createWrapper(experiments));
 
@@ -84,7 +72,7 @@ describe('MlExperimentsIndex', () => {
     });
 
     it('sets headers correctly', () => {
-      const expectedColumnNames = ['Name', 'Number of candidates', 'Creator', 'Last activity'];
+      const expectedColumnNames = ['Experiment', 'Logged candidates for experiment'];
 
       expect(findTableHeaders().wrappers.map((h) => h.text())).toEqual(expectedColumnNames);
     });
@@ -98,37 +86,6 @@ describe('MlExperimentsIndex', () => {
       it('is a link to the experiment', () => {
         expect(hrefInRowAndColumn(firstRow, nameColumn)).toBe(firstExperiment.path);
         expect(hrefInRowAndColumn(secondRow, nameColumn)).toBe(secondExperiment.path);
-      });
-    });
-
-    describe('experiment last activity column', () => {
-      it('displays the last activity column', () => {
-        expect(
-          findColumnInRow(firstRow, lastActivityColumn).findComponent(TimeAgoTooltip).props('time'),
-        ).toBe('2021-04-01');
-        expect(
-          findColumnInRow(secondRow, lastActivityColumn)
-            .findComponent(TimeAgoTooltip)
-            .props('time'),
-        ).toBe('2021-04-01');
-      });
-    });
-
-    describe('experiment creator column', () => {
-      it('displays creator avatars and links', () => {
-        expect(
-          findColumnInRow(firstRow, creatorColumn).findComponent(GlAvatarLink).attributes(),
-        ).toMatchObject({ href: firstExperiment.user.path, title: firstExperiment.user.name });
-        expect(
-          findColumnInRow(firstRow, creatorColumn).findComponent(GlAvatar).props(),
-        ).toMatchObject({ src: firstExperiment.user.avatar_url });
-
-        expect(
-          findColumnInRow(secondRow, creatorColumn).findComponent(GlAvatarLink).attributes(),
-        ).toMatchObject({ href: secondExperiment.user.path, title: secondExperiment.user.name });
-        expect(
-          findColumnInRow(secondRow, creatorColumn).findComponent(GlAvatar).props(),
-        ).toMatchObject({ src: secondExperiment.user.avatar_url });
       });
     });
 

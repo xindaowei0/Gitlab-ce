@@ -46,7 +46,7 @@ export default {
       return this.suggestion.state === STATUS_CLOSED;
     },
     stateIconClass() {
-      return this.isClosed ? 'gl-fill-icon-info' : 'gl-fill-icon-success';
+      return this.isClosed ? 'gl-text-blue-500' : 'gl-text-green-500';
     },
     stateIconName() {
       return this.isClosed ? 'issue-close' : 'issue-open-m';
@@ -77,12 +77,12 @@ export default {
       <gl-link
         :href="suggestion.webUrl"
         target="_blank"
-        class="suggestion str-truncated-100 gl-font-bold !gl-text-default"
+        class="suggestion str-truncated-100 gl-font-bold !gl-text-gray-900"
       >
         {{ suggestion.title }}
       </gl-link>
     </div>
-    <div class="suggestion-footer gl-text-subtle">
+    <div class="text-secondary suggestion-footer">
       <span ref="state">
         <gl-icon :name="stateIconName" :class="stateIconClass" class="gl-cursor-help" />
       </span>

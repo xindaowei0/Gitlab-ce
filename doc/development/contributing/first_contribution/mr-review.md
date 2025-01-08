@@ -13,7 +13,7 @@ Now you're ready to push changes from the community fork to the main GitLab repo
 1. Go to [the community fork on GitLab.com](https://gitlab.com/gitlab-community/gitlab).
    You should see a message like this one:
 
-   ![Create merge request banner](../img/mr_button_v15_11.png)
+   ![Create merge request banner](../img/mr_button.png)
 
    Select **Create merge request**.
    If you don't see this message, on the left sidebar, select **Code > Merge requests > New merge request**.
@@ -21,7 +21,7 @@ Now you're ready to push changes from the community fork to the main GitLab repo
 1. Take a look at the branch names. You should be merging from your branch
    in the community fork to the `master` branch in the GitLab repository.
 
-   ![New merge request](../img/new_merge_request_v15_11.png)
+   ![New merge request](../img/new_merge_request.png)
 
 1. Fill out the information and then select **Save changes**.
    Don't worry if your merge request is not complete.
@@ -31,7 +31,7 @@ Now you're ready to push changes from the community fork to the main GitLab repo
 
 1. Select the **Changes** tab. It should look something like this:
 
-   ![Changes tab](../img/changes_tab_v15_11.png)
+   ![Changes tab](../img/changes_tab.png)
 
    The red text shows the code before you made changes. The green shows what
    the code looks like now.
@@ -51,8 +51,7 @@ that runs tests, linting, security scans, and more.
 Your pipeline must be successful for your merge request to be merged.
 
 - To check the status of your pipeline, at the top of your merge request, select **Pipelines**.
-- If you need help understanding or fixing the pipeline, use the `@gitlab-bot help` command in a comment to tag an MR coach.
-  - For more on MR coaching, visit [How GitLab Merge Request Coaches Can Help You](../merge_request_coaches.md).
+- If you need help understanding or fixing the pipeline, in a comment, use the `@gitlab-bot help` command.
 
 ### Getting a review
 

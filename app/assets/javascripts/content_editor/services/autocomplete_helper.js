@@ -129,20 +129,16 @@ export default class AutocompleteHelper {
       ? dataSourceUrls
       : gl.GfmAutoComplete?.dataSources || {};
 
-    this.getDataSource = memoize(this.#getDataSource, (referenceType, { command } = {}) => {
-      if (referenceType === 'command') return referenceType;
-      return referenceType + (command ? `_${command}` : '');
-    });
+    this.getDataSource = memoize(this.#getDataSource, (referenceType) => referenceType);
   }
 
-  #getDataSource = (referenceType, { command } = {}) => {
+  #getDataSource = (referenceType, config = {}) => {
     const sources = {
       user: this.dataSourceUrls.members,
       issue: this.dataSourceUrls.issues,
       snippet: this.dataSourceUrls.snippets,
       label: this.dataSourceUrls.labels,
       epic: this.dataSourceUrls.epics,
-      iteration: this.dataSourceUrls.iterations,
       milestone: this.dataSourceUrls.milestones,
       merge_request: this.dataSourceUrls.mergeRequests,
       vulnerability: this.dataSourceUrls.vulnerabilities,
@@ -156,7 +152,6 @@ export default class AutocompleteHelper {
       snippet: ['id', 'title'],
       label: ['title'],
       epic: ['iid', 'title'],
-      iteration: ['id', 'title'],
       vulnerability: ['id', 'title'],
       merge_request: ['iid', 'title'],
       milestone: ['title', 'iid'],
@@ -168,8 +163,8 @@ export default class AutocompleteHelper {
     const filters = {
       label: (items) =>
         items.filter((item) => {
-          if (command === COMMANDS.UNLABEL) return item.set;
-          if (command === COMMANDS.LABEL) return !item.set;
+          if (config.command === COMMANDS.UNLABEL) return item.set;
+          if (config.command === COMMANDS.LABEL) return !item.set;
 
           return true;
         }),
@@ -182,10 +177,10 @@ export default class AutocompleteHelper {
             (reviewer) => reviewer.username === item.username,
           );
 
-          if (command === COMMANDS.ASSIGN) return !assigned;
-          if (command === COMMANDS.ASSIGN_REVIEWER) return !assignedReviewer;
-          if (command === COMMANDS.UNASSIGN) return assigned;
-          if (command === COMMANDS.UNASSIGN_REVIEWER) return assignedReviewer;
+          if (config.command === COMMANDS.ASSIGN) return !assigned;
+          if (config.command === COMMANDS.ASSIGN_REVIEWER) return !assignedReviewer;
+          if (config.command === COMMANDS.UNASSIGN) return assigned;
+          if (config.command === COMMANDS.UNASSIGN_REVIEWER) return assignedReviewer;
 
           return true;
         }),
@@ -213,7 +208,7 @@ export default class AutocompleteHelper {
       mapper: mappers[referenceType] || mappers.default,
       sorter: sorters[referenceType] || sorters.default,
       filter: filters[referenceType],
-      command,
+      ...config,
     });
   };
 }

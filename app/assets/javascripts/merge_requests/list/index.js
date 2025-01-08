@@ -6,11 +6,7 @@ import { defaultClient } from '~/graphql_shared/issuable_client';
 import MergeRequestsListApp from './components/merge_requests_list_app.vue';
 import MoreactionsDropdown from './components/more_actions_dropdown.vue';
 
-export async function mountMergeRequestListsApp({
-  getMergeRequestsQuery,
-  getMergeRequestsCountsQuery,
-  isProject = true,
-} = {}) {
+export async function mountMergeRequestListsApp() {
   const el = document.querySelector('.js-merge-request-list-root');
 
   if (!el) {
@@ -23,7 +19,6 @@ export async function mountMergeRequestListsApp({
   const {
     autocompleteAwardEmojisPath,
     fullPath,
-    groupId,
     hasAnyMergeRequests,
     hasScopedLabelsFeature,
     initialSort,
@@ -41,12 +36,6 @@ export async function mountMergeRequestListsApp({
     environmentNamesPath,
     mergeTrainsPath,
     defaultBranch,
-    initialEmail,
-    emailsHelpPagePath,
-    quickActionsHelpPath,
-    markdownHelpPath,
-    resetPath,
-    showNewResourceDropdown,
   } = el.dataset;
 
   return new Vue({
@@ -80,16 +69,6 @@ export async function mountMergeRequestListsApp({
       environmentNamesPath,
       mergeTrainsPath,
       defaultBranch,
-      initialEmail,
-      emailsHelpPagePath,
-      quickActionsHelpPath,
-      markdownHelpPath,
-      resetPath,
-      getMergeRequestsQuery,
-      getMergeRequestsCountsQuery,
-      isProject,
-      groupId: groupId ? `${groupId}` : null,
-      showNewResourceDropdown: parseBoolean(showNewResourceDropdown),
     },
     render: (createComponent) => createComponent(MergeRequestsListApp),
   });

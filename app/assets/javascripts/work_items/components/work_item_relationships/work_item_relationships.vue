@@ -1,24 +1,23 @@
 <script>
 import { produce } from 'immer';
-import { GlAlert, GlButton, GlBadge } from '@gitlab/ui';
+import { GlAlert, GlButton, GlLink, GlBadge } from '@gitlab/ui';
 import { cloneDeep } from 'lodash';
 
 import { s__, n__, sprintf } from '~/locale';
+import { helpPagePath } from '~/helpers/help_page_helper';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 
 import workItemLinkedItemsQuery from '../../graphql/work_item_linked_items.query.graphql';
 import removeLinkedItemsMutation from '../../graphql/remove_linked_items.mutation.graphql';
 import {
   findLinkedItemsWidget,
-  saveToggleToLocalStorage,
-  getToggleFromLocalStorage,
-  isItemDisplayable,
+  saveShowLabelsToLocalStorage,
+  getShowLabelsFromLocalStorage,
 } from '../../utils';
 import {
   LINKED_CATEGORIES_MAP,
   LINKED_ITEMS_ANCHOR,
   WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY,
-  WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY,
   sprintfWorkItem,
 } from '../../constants';
 
@@ -28,9 +27,11 @@ import WorkItemAddRelationshipForm from './work_item_add_relationship_form.vue';
 
 export default {
   linkedCategories: LINKED_CATEGORIES_MAP,
+  helpPath: helpPagePath('/user/okrs.md#linked-items-in-okrs'),
   components: {
     GlAlert,
     GlButton,
+    GlLink,
     GlBadge,
     CrudComponent,
     WorkItemRelationshipList,
@@ -113,11 +114,10 @@ export default {
       linksIsBlockedBy: [],
       linksBlocks: [],
       widgetName: LINKED_ITEMS_ANCHOR,
+      defaultShowLabels: true,
       showLabels: true,
-      showClosed: true,
       linkedWorkItems: [],
       showLabelsLocalStorageKey: WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY,
-      showClosedLocalStorageKey: WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY,
     };
   },
   computed: {
@@ -133,9 +133,6 @@ export default {
     isEmptyRelatedWorkItems() {
       return !this.error && this.linkedWorkItems.length === 0;
     },
-    hasAllLinkedItemsHidden() {
-      return this.displayableLinks(this.linkedWorkItems).length === 0;
-    },
     countBadgeAriaLabel() {
       const message = sprintf(
         n__(
@@ -147,19 +144,12 @@ export default {
       );
       return sprintfWorkItem(message, this.workItemType);
     },
-    openRelatesToLinks() {
-      return this.displayableLinks(this.linksRelatesTo);
-    },
-    openIsBlockedByLinks() {
-      return this.displayableLinks(this.linksIsBlockedBy);
-    },
-    openBlocksLinks() {
-      return this.displayableLinks(this.linksBlocks);
-    },
   },
   mounted() {
-    this.showLabels = getToggleFromLocalStorage(this.showLabelsLocalStorageKey);
-    this.showClosed = getToggleFromLocalStorage(this.showClosedLocalStorageKey);
+    this.showLabels = getShowLabelsFromLocalStorage(
+      this.showLabelsLocalStorageKey,
+      this.defaultShowLabels,
+    );
   },
   methods: {
     showLinkItemForm() {
@@ -170,11 +160,7 @@ export default {
     },
     toggleShowLabels() {
       this.showLabels = !this.showLabels;
-      saveToggleToLocalStorage(this.showLabelsLocalStorageKey, this.showLabels);
-    },
-    toggleShowClosed() {
-      this.showClosed = !this.showClosed;
-      saveToggleToLocalStorage(this.showClosedLocalStorageKey, this.showClosed);
+      saveShowLabelsToLocalStorage(this.showLabelsLocalStorageKey, this.showLabels);
     },
     /**
      * We are relying on calling two mutations sequentially to achieve drag and drop
@@ -275,9 +261,6 @@ export default {
         this.error = this.$options.i18n.removeLinkedItemErrorMessage;
       }
     },
-    displayableLinks(items) {
-      return items.filter((item) => isItemDisplayable(item.workItem, this.showClosed));
-    },
   },
   i18n: {
     title: s__('WorkItem|Linked items'),
@@ -285,7 +268,6 @@ export default {
     emptyStateMessage: s__(
       "WorkItem|Link items together to show that they're related or that one is blocking others.",
     ),
-    noLinkedItemsOpen: s__('WorkItem|No linked items are currently open.'),
     removeLinkedItemErrorMessage: s__(
       'WorkItem|Something went wrong when removing item. Please refresh this page.',
     ),
@@ -304,7 +286,6 @@ export default {
     :title="$options.i18n.title"
     :is-loading="isLoading"
     is-collapsible
-    persist-collapsed-state
     data-testid="work-item-relationships"
   >
     <template #count>
@@ -331,10 +312,8 @@ export default {
         :full-path="workItemFullPath"
         :work-item-type="workItemType"
         :show-labels="showLabels"
-        :show-closed="showClosed"
         :show-view-roadmap-action="false"
         @toggle-show-labels="toggleShowLabels"
-        @toggle-show-closed="toggleShowClosed"
       />
     </template>
 
@@ -353,6 +332,9 @@ export default {
 
     <template v-if="isEmptyRelatedWorkItems" #empty>
       {{ $options.i18n.emptyStateMessage }}
+      <gl-link :href="$options.helpPath" data-testid="help-link">
+        {{ __('Learn more.') }}
+      </gl-link>
     </template>
 
     <template #default>
@@ -361,10 +343,10 @@ export default {
       </gl-alert>
 
       <work-item-relationship-list
-        v-if="openBlocksLinks.length"
+        v-if="linksBlocks.length"
         :parent-work-item-id="workItemId"
         :parent-work-item-iid="workItemIid"
-        :linked-items="openBlocksLinks"
+        :linked-items="linksBlocks"
         :relationship-type="$options.linkedCategories.BLOCKS"
         :heading="$options.i18n.blockingTitle"
         :can-update="canAdminWorkItemLink"
@@ -381,10 +363,10 @@ export default {
         @updateLinkedItem="updateLinkedItem"
       />
       <work-item-relationship-list
-        v-if="openIsBlockedByLinks.length"
+        v-if="linksIsBlockedBy.length"
         :parent-work-item-id="workItemId"
         :parent-work-item-iid="workItemIid"
-        :linked-items="openIsBlockedByLinks"
+        :linked-items="linksIsBlockedBy"
         :relationship-type="$options.linkedCategories.IS_BLOCKED_BY"
         :heading="$options.i18n.blockedByTitle"
         :can-update="canAdminWorkItemLink"
@@ -401,10 +383,10 @@ export default {
         @updateLinkedItem="updateLinkedItem"
       />
       <work-item-relationship-list
-        v-if="openRelatesToLinks.length"
+        v-if="linksRelatesTo.length"
         :parent-work-item-id="workItemId"
         :parent-work-item-iid="workItemIid"
-        :linked-items="openRelatesToLinks"
+        :linked-items="linksRelatesTo"
         :relationship-type="$options.linkedCategories.RELATES_TO"
         :heading="$options.i18n.relatedToTitle"
         :can-update="canAdminWorkItemLink"
@@ -420,14 +402,6 @@ export default {
         @removeLinkedItem="removeLinkedItem"
         @updateLinkedItem="updateLinkedItem"
       />
-
-      <div
-        v-if="hasAllLinkedItemsHidden"
-        class="gl-text-subtle"
-        data-testid="work-item-no-linked-items-open"
-      >
-        {{ $options.i18n.noLinkedItemsOpen }}
-      </div>
     </template>
   </crud-component>
 </template>

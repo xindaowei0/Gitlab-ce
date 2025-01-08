@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class OmniauthCallbacksController < Devise::OmniauthCallbacksController
-  include ActionView::Helpers::TextHelper
   include AuthenticatesWithTwoFactorForAdminMode
   include Devise::Controllers::Rememberable
   include AuthHelper
@@ -11,7 +10,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   include Onboarding::Redirectable
   include InternalRedirect
   include SafeFormatHelper
-  include SynchronizeBroadcastMessageDismissals
 
   ACTIVE_SINCE_KEY = 'active_since'
 
@@ -172,8 +170,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
       current_auth_user = build_auth_user(auth_module::User)
       set_remember_me(current_user, current_auth_user)
-      # We are also calling this here in the case that devise re-logins and current_user is set
-      synchronize_broadcast_message_dismissals(current_user)
 
       store_idp_two_factor_status(current_auth_user.bypass_two_factor?)
 
@@ -200,8 +196,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def redirect_identity_link_failed(error_message)
-    redirect_to profile_account_path,
-      notice: _("Authentication failed: %{error_message}") % { error_message: error_message }
+    redirect_to profile_account_path, notice: _("Authentication failed: %{error_message}") % { error_message: error_message }
   end
 
   def redirect_identity_linked
@@ -253,21 +248,16 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
       else
         if @user.deactivated?
           @user.activate
-          flash[:notice] =
-            _('Welcome back! Your account had been deactivated due to inactivity but is now reactivated.')
+          flash[:notice] = _('Welcome back! Your account had been deactivated due to inactivity but is now reactivated.')
         end
 
         # session variable for storing bypass two-factor request from IDP
         store_idp_two_factor_status(true)
 
         accept_pending_invitations(user: @user) if new_user
-        synchronize_broadcast_message_dismissals(@user) unless new_user
         persist_accepted_terms_if_required(@user) if new_user
 
         perform_registration_tasks(@user, oauth['provider']) if new_user
-
-        enqueue_after_sign_in_workers(@user)
-
         sign_in_and_redirect_or_verify_identity(@user, auth_user, new_user)
       end
     else
@@ -285,31 +275,15 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     redirect_path = new_user_session_path
     label = Gitlab::Auth::OAuth::Provider.label_for(oauth['provider'])
     simple_url = Settings.gitlab.url.sub(%r{^https?://(www\.)?}i, '')
-    message = [
-      _('Signing in using your %{label} account without a pre-existing ' \
-        'account in %{simple_url} is not allowed.') % {
-          label: label, simple_url: simple_url
-        }
-    ]
+    message = [_("Signing in using your %{label} account without a pre-existing account in %{simple_url} is not allowed.") % { label: label, simple_url: simple_url }]
 
     if Gitlab::CurrentSettings.allow_signup?
       redirect_path = new_user_registration_path
-      doc_pair = tag_pair(view_context.link_to(
-        '',
-        help_page_path('user/profile/index.md', anchor: 'sign-in-services')),
-        :doc_start,
-        :doc_end
-      )
-      message << safe_format(
-        _('Create an account in %{simple_url} first, and then %{doc_start}connect it to ' \
-          'your %{label} account%{doc_end}.'),
-        doc_pair,
-        label: label,
-        simple_url: simple_url
-      )
+      doc_pair = tag_pair(view_context.link_to('', help_page_path('user/profile/index.md', anchor: 'sign-in-services')), :doc_start, :doc_end)
+      message << safe_format(_("Create an account in %{simple_url} first, and then %{doc_start}connect it to your %{label} account%{doc_end}."), doc_pair, label: label, simple_url: simple_url)
     end
 
-    flash[:alert] = sanitize(message.join(' '))
+    flash[:alert] = message.join(' ').html_safe # rubocop:disable Rails/OutputSafety -- Generated message is safe
 
     redirect_to redirect_path
   end
@@ -347,13 +321,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def handle_identity_with_untrusted_extern_uid
     label = Gitlab::Auth::OAuth::Provider.label_for(oauth['provider'])
-    flash[:alert] = format(
-      _('Signing in using your %{label} account has been disabled for security reasons. ' \
-        'Please sign in to your GitLab account using another authentication method and ' \
-        'reconnect to your %{label} account.'
-       ),
-      label: label
-    )
+    flash[:alert] = format(_("Signing in using your %{label} account has been disabled for security reasons. Please sign in to your GitLab account using another authentication method and reconnect to your %{label} account."), label: label)
 
     redirect_to new_user_session_path
   end
@@ -430,20 +398,14 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     store_location_for(:user, after_sign_up_path)
   end
 
-  def onboarding_status_presenter
-    Onboarding::StatusPresenter
-      .new(request.env.fetch('omniauth.params', {}).deep_symbolize_keys, session['user_return_to'], @user)
+  def onboarding_status
+    Onboarding::Status.new(request.env.fetch('omniauth.params', {}).deep_symbolize_keys, session, @user)
   end
-  strong_memoize_attr :onboarding_status_presenter
+  strong_memoize_attr :onboarding_status
 
   # overridden in EE
   def sign_in_and_redirect_or_verify_identity(user, _, _)
     sign_in_and_redirect(user, event: :authentication)
-  end
-
-  # overridden in specific EE class
-  def enqueue_after_sign_in_workers(_user)
-    true
   end
 
   def store_idp_two_factor_status(bypass_2fa)

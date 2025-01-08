@@ -30,7 +30,9 @@ module BlobHelper
       return ide_edit_path(target_project, branch, path)
     end
 
-    params = { target_project: target_project.full_path } if target_project != source_project
+    if target_project != source_project
+      params = { target_project: target_project.full_path }
+    end
 
     result = File.join(ide_path, 'project', source_project.full_path, 'merge_requests', merge_request.to_param)
     result += "?#{params.to_query}" unless params.nil?
@@ -230,10 +232,14 @@ module BlobHelper
   def contribution_options(project)
     options = []
 
-    options << link_to("submit an issue", new_project_issue_path(project)) if can?(current_user, :create_issue, project)
+    if can?(current_user, :create_issue, project)
+      options << link_to("submit an issue", new_project_issue_path(project))
+    end
 
     merge_project = merge_request_source_project_for_project(@project)
-    options << link_to("create a merge request", project_new_merge_request_path(project)) if merge_project
+    if merge_project
+      options << link_to("create a merge request", project_new_merge_request_path(project))
+    end
 
     options
   end
@@ -297,39 +303,9 @@ module BlobHelper
       project_path: project.full_path,
       resource_id: project.to_global_id,
       user_id: current_user.present? ? current_user.to_global_id : '',
-      target_branch: selected_branch,
-      original_branch: ref,
+      target_branch: project.empty_repo? ? ref : @ref,
+      original_branch: @ref,
       can_download_code: can?(current_user, :download_code, project).to_s
-    }
-  end
-
-  def vue_blob_header_app_data(project, blob, ref)
-    {
-      blob_path: blob.path,
-      breadcrumbs: breadcrumb_data_attributes,
-      escaped_ref: ActionDispatch::Journey::Router::Utils.escape_path(ref),
-      history_link: project_commits_path(project, ref),
-      project_id: project.id,
-      project_root_path: project_path(project),
-      project_path: project.full_path,
-      project_short_path: project.path,
-      ref_type: @ref_type.to_s,
-      ref: ref
-    }
-  end
-
-  def edit_blob_app_data(project, id, blob, ref)
-    {
-      update_path: project_update_blob_path(project, id),
-      cancel_path: project_blob_path(project, id),
-      original_branch: ref,
-      target_branch: selected_branch,
-      can_push_code: can?(current_user, :push_code, project).to_s,
-      can_push_to_branch: project.present(current_user: current_user).can_current_user_push_to_branch?(ref).to_s,
-      empty_repo: project.empty_repo?.to_s,
-      blob_name: blob.name,
-      branch_allows_collaboration: project.branch_allows_collaboration?(current_user, ref).to_s,
-      last_commit_sha: @last_commit_sha
     }
   end
 end

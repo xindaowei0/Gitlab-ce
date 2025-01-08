@@ -68,8 +68,7 @@ pre-push:
       tags: backend frontend view haml
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD | while read file;do git diff --unified=1 $(git merge-base origin/master HEAD)..HEAD $file | grep -Fqe '_(' && echo $file;done; true
       glob: '*.{haml,rb,js,vue}'
-      run: tooling/bin/gettext_extractor /dev/stdout --silent | diff - locale/gitlab.pot
-      fail_text: PO files need to be updated. Try running tooling/bin/gettext_extractor locale/gitlab.pot
+      run: tooling/bin/gettext_extractor /dev/stdout --silent | diff - locale/gitlab.pot || ( echo "\nPO files need to be updated. Try running tooling/bin/gettext_extractor locale/gitlab.pot" && exit 1 )
     docs-metadata: # See https://docs.gitlab.com/ee/development/documentation/metadata.html
       tags: documentation style
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
@@ -95,23 +94,16 @@ pre-push:
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
       glob: '{db/migrate/*.rb,db/post_migrate/*.rb,ee/elastic/migrate/*.rb}'
       run: scripts/validate_name_collisions_between_migrations
-    db-migration-timestamp:
-      tags: database
-      files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
-      glob: '{db/migrate/*.rb,db/post_migrate/*.rb}'
-      run: scripts/validate_migration_timestamps
     static-verification:
       skip: true # This is disabled by default. You can enable this check by adding skip: false in lefthook-local.yml https://github.com/evilmartians/lefthook/blob/master/docs/configuration.md#skip
       tags: backend
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
       glob: '*.{rb}'
       run: bundle exec rake lint:static_verification
-    bundler-lint:
+    bundler-checksum-lint:
       tags: backend bundler
-      files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD
-      glob: 'Gemfile*'
-      run: FROM_LEFTHOOK=1 bundle exec rake bundler:gemfile:check
-      fail_text: Gemfiles not in sync, please run 'bundle exec rake bundler:gemfile:sync'
+      glob: 'Gemfile.lock'
+      run: bundle exec bundler-checksum lint
     audit_event_types_docs:
       tags: documentation
       files: git diff --name-only --diff-filter=d $(git merge-base origin/master HEAD)..HEAD

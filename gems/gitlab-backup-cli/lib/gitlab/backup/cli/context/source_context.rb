@@ -103,37 +103,13 @@ module Gitlab
             absolute_path(path).join('uploads')
           end
 
-          def database_config_file_path
-            gitlab_basepath.join('config/database.yml')
-          end
-
           def config(object_type)
-            gitlab_config[object_type]
+            Gitlab.config[object_type]
           end
 
           def env
             @env ||= ActiveSupport::EnvironmentInquirer.new(
               ENV["RAILS_ENV"].presence || ENV["RACK_ENV"].presence || "development")
-          end
-
-          def config_repositories_storages
-            gitlab_config.dig(env, 'repositories', 'storages')
-          end
-
-          def gitaly_backup_path
-            gitlab_config.dig(env, 'backup', 'gitaly_backup_path')
-          end
-
-          def gitaly_token
-            gitlab_config.dig(env, 'gitaly', 'token')
-          end
-
-          # Return the GitLab base directory
-          # @return [Pathname]
-          def gitlab_basepath
-            return Pathname.new(GITLAB_PATH) if GITLAB_PATH
-
-            raise ::Gitlab::Backup::Cli::Error, 'GITLAB_PATH is missing'
           end
 
           private
@@ -156,6 +132,14 @@ module Gitlab
           def absolute_path(path)
             # Joins with gitlab_basepath when relative, otherwise return full path
             Pathname(File.expand_path(path, gitlab_basepath))
+          end
+
+          # Return the GitLab base directory
+          # @return [Pathname]
+          def gitlab_basepath
+            return Pathname.new(GITLAB_PATH) if GITLAB_PATH
+
+            raise ::Gitlab::Backup::Cli::Error, 'GITLAB_PATH is missing'
           end
 
           def gitlab_config

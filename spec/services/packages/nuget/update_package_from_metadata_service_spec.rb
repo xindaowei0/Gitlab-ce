@@ -6,8 +6,7 @@ RSpec.describe Packages::Nuget::UpdatePackageFromMetadataService, :clean_gitlab_
   include ExclusiveLeaseHelpers
 
   let!(:package) { create(:nuget_package, :processing, :with_symbol_package, :with_build) }
-  # Reload factory to reset associations cache for package files
-  let(:package_file) { package.reload.package_files.first }
+  let(:package_file) { package.package_files.first }
   let(:package_zip_file) { Zip::File.new(package_file.file) }
   let(:service) { described_class.new(package_file, package_zip_file) }
   let(:package_name) { 'DummyProject.DummyPackage' }
@@ -237,8 +236,7 @@ RSpec.describe Packages::Nuget::UpdatePackageFromMetadataService, :clean_gitlab_
     end
 
     context 'with a symbol package' do
-      # Reload factory to reset associations cache for package files
-      let(:package_file) { package.reload.package_files.last }
+      let(:package_file) { package.package_files.last }
       let(:package_file_name) { 'dummyproject.dummypackage.1.0.0.snupkg' }
 
       context 'with no existing package' do
@@ -248,13 +246,10 @@ RSpec.describe Packages::Nuget::UpdatePackageFromMetadataService, :clean_gitlab_
       end
 
       context 'with existing package' do
-        let!(:existing_package) do
-          create(:nuget_package, :with_symbol_package, project: package.project, name: package_name, version: package_version, without_package_files: true)
-        end
-
+        let!(:existing_package) { create(:nuget_package, project: package.project, name: package_name, version: package_version) }
         let(:package_id) { existing_package.id }
         let(:package_zip_file) do
-          Zip::File.open(existing_package.package_files.first.file.path) do |zipfile|
+          Zip::File.open(package_file.file.path) do |zipfile|
             zipfile.add('package.pdb', expand_fixture_path('packages/nuget/symbol/package.pdb'))
             zipfile
           end

@@ -3,7 +3,7 @@ import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { __, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { STATE_OPEN, WORK_ITEM_TYPE_VALUE_TASK } from '../../constants';
-import { findHierarchyWidgets, getDefaultHierarchyChildrenCount, getItems } from '../../utils';
+import { findHierarchyWidgets, getDefaultHierarchyChildrenCount } from '../../utils';
 import toggleHierarchyTreeChildMutation from '../../graphql/client/toggle_hierarchy_tree_child.mutation.graphql';
 import isExpandedHierarchyTreeChildQuery from '../../graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
 import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
@@ -49,11 +49,6 @@ export default {
       required: false,
       default: true,
     },
-    showClosed: {
-      type: Boolean,
-      required: false,
-      default: true,
-    },
     workItemFullPath: {
       type: String,
       required: false,
@@ -64,25 +59,15 @@ export default {
       required: false,
       default: false,
     },
-    draggedItemType: {
-      type: String,
+    allowedChildTypes: {
+      type: Array,
       required: false,
-      default: null,
+      default: () => [],
     },
     showTaskWeight: {
       type: Boolean,
       required: false,
       default: true,
-    },
-    allowedChildrenByType: {
-      type: Object,
-      required: false,
-      default: () => {},
-    },
-    activeChildItemId: {
-      type: String,
-      required: false,
-      default: null,
     },
     parentId: {
       type: String,
@@ -166,13 +151,8 @@ export default {
       if (this.parentId === this.childItem.id) {
         return false;
       }
-      const rolledUpCountsByType =
-        findHierarchyWidgets(this.childItem.widgets)?.rolledUpCountsByType || [];
-      const nrOpenChildren = rolledUpCountsByType
-        .map((i) => i.countsByState.all - i.countsByState.closed)
-        .reduce((sum, n) => sum + n, 0);
 
-      return this.hasChildren && (nrOpenChildren > 0 || this.showClosed);
+      return this.hasChildren;
     },
     pageInfo() {
       return this.hierarchyWidget.pageInfo || {};
@@ -191,7 +171,7 @@ export default {
     },
     iconClass() {
       if (this.childItemType === WORK_ITEM_TYPE_VALUE_TASK) {
-        return this.isItemOpen ? 'gl-fill-icon-success' : 'gl-fill-icon-info';
+        return this.isItemOpen ? 'gl-text-green-500' : 'gl-text-blue-500';
       }
       return '';
     },
@@ -210,27 +190,16 @@ export default {
     childItemClass() {
       return {
         '!gl-ml-0': this.hasChildren || (!this.hasIndirectChildren && this.isTopLevel),
-        'gl-bg-blue-50 hover:gl-bg-blue-50 gl-border-default': this.isActive,
       };
     },
     shouldShowWeight() {
       return this.childItemType === WORK_ITEM_TYPE_VALUE_TASK ? this.showTaskWeight : true;
     },
-    allowedChildTypes() {
-      return this.allowedChildrenByType?.[this.childItemType] || [];
-    },
-    draggedItemTypeIsAllowed() {
-      return this.allowedChildTypes.includes(this.draggedItemType);
+    allowedChildren() {
+      return this.allowedChildTypes.length > 0;
     },
     showChildrenDropzone() {
-      return !this.hasChildren && this.draggedItemTypeIsAllowed;
-    },
-    displayableChildren() {
-      const filterClosed = getItems(this.showClosed);
-      return filterClosed(this.children);
-    },
-    isActive() {
-      return this.activeChildItemId === this.childItem.id;
+      return !this.hasChildren && this.allowedChildren;
     },
   },
   methods: {
@@ -287,7 +256,7 @@ export default {
           :loading="isLoadingChildren && !fetchNextPageInProgress"
           class="!gl-px-0 !gl-py-3"
           data-testid="expand-child"
-          @click.stop="toggleItem"
+          @click="toggleItem"
         />
       </div>
       <div
@@ -305,10 +274,8 @@ export default {
           :parent-work-item-id="issuableGid"
           :work-item-type="workItemType"
           :show-labels="showLabels"
-          :show-closed="showClosed"
           :work-item-full-path="workItemFullPath"
           :show-weight="shouldShowWeight"
-          :is-active="isActive"
           @click="$emit('click', $event)"
           @removeChild="$emit('removeChild', childItem)"
         />
@@ -321,20 +288,14 @@ export default {
         :work-item-id="issuableGid"
         :work-item-iid="childItem.iid"
         :work-item-type="workItemType"
-        :children="displayableChildren"
+        :children="children"
         :parent="childItem"
         :show-labels="showLabels"
-        :show-closed="showClosed"
         :full-path="workItemFullPath"
         :is-top-level="false"
         :show-task-weight="showTaskWeight"
         :has-indirect-children="hasIndirectChildren"
-        :dragged-item-type="draggedItemType"
-        :allowed-children-by-type="allowedChildrenByType"
-        :active-child-item-id="activeChildItemId"
         :parent-id="parentId"
-        @drag="$emit('drag', $event)"
-        @drop="$emit('drop')"
         @removeChild="$emit('removeChild', childItem)"
         @error="$emit('error', $event)"
         @click="$emit('click', $event)"

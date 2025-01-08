@@ -4,7 +4,6 @@ import { isEmpty } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
-import WorkItemHealthStatus from '~/work_items/components/work_item_health_status.vue';
 import {
   convertToApiParams,
   convertToSearchQuery,
@@ -101,7 +100,6 @@ export default {
     IssueCardStatistics,
     IssueCardTimeInfo,
     WorkItemDrawer,
-    WorkItemHealthStatus,
   },
   mixins: [glFeatureFlagMixin()],
   inject: [
@@ -161,7 +159,10 @@ export default {
 
         if (data?.[this.namespace]) {
           if (this.isGroup) {
-            const rootBreadcrumbName = this.isEpicsList ? __('Epics') : s__('WorkItem|Work items');
+            const rootBreadcrumbName =
+              this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC
+                ? __('Epics')
+                : s__('WorkItem|Work items');
             document.title = `${rootBreadcrumbName} · ${data.group.name} · GitLab`;
           } else {
             document.title = `Issues · ${data.project.name} · GitLab`;
@@ -216,10 +217,7 @@ export default {
       });
     },
     workItemDrawerEnabled() {
-      return this.isEpicsList ? this.glFeatures.epicsListDrawer : this.glFeatures.issuesListDrawer;
-    },
-    isEpicsList() {
-      return this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC;
+      return this.glFeatures?.issuesListDrawer;
     },
     hasSearch() {
       return Boolean(this.searchQuery);
@@ -241,7 +239,6 @@ export default {
         search: this.searchQuery,
         ...this.apiFilterParams,
         ...this.pageParams,
-        excludeProjects: this.isEpicsList,
         includeDescendants: !this.apiFilterParams.fullPath,
         types: this.apiFilterParams.types || this.workItemType || this.defaultWorkItemTypes,
         isGroup: this.isGroup,
@@ -410,11 +407,7 @@ export default {
       };
     },
     activeWorkItemType() {
-      const activeWorkItemTypeName =
-        typeof this.activeItem?.workItemType === 'object'
-          ? this.activeItem?.workItemType?.name
-          : this.activeItem?.workItemType;
-      return this.workItemType || activeWorkItemTypeName;
+      return this.workItemType || this.activeItem?.workItemType;
     },
   },
   watch: {
@@ -664,7 +657,7 @@ export default {
       </template>
 
       <template #timeframe="{ issuable = {} }">
-        <issue-card-time-info :issue="issuable" :is-work-item-list="true" />
+        <issue-card-time-info :issue="issuable" />
       </template>
 
       <template #status="{ issuable }">
@@ -689,10 +682,6 @@ export default {
 
       <template #sidebar-items="{ checkedIssuables }">
         <slot name="sidebar-items" :checked-issuables="checkedIssuables"></slot>
-      </template>
-
-      <template #health-status="{ issuable = {} }">
-        <work-item-health-status :issue="issuable" />
       </template>
     </issuable-list>
   </div>

@@ -6,7 +6,6 @@
 # while we have this dependency, we need this external require
 require "rainbow/ext/string"
 require 'active_support/all'
-require 'active_record'
 
 module Gitlab
   module Backup
@@ -16,13 +15,11 @@ module Gitlab
       autoload :BaseExecutor, 'gitlab/backup/cli/base_executor'
       autoload :Commands, 'gitlab/backup/cli/commands'
       autoload :Context, 'gitlab/backup/cli/context'
-      autoload :Services, 'gitlab/backup/cli/services'
       autoload :Dependencies, 'gitlab/backup/cli/dependencies'
       autoload :Errors, 'gitlab/backup/cli/errors'
       autoload :GitlabConfig, 'gitlab/backup/cli/gitlab_config'
       autoload :Metadata, 'gitlab/backup/cli/metadata'
       autoload :Output, 'gitlab/backup/cli/output'
-      autoload :RepoType, 'gitlab/backup/cli/repo_type'
       autoload :RestoreExecutor, 'gitlab/backup/cli/restore_executor'
       autoload :Runner, 'gitlab/backup/cli/runner'
       autoload :Shell, 'gitlab/backup/cli/shell'

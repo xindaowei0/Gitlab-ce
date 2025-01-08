@@ -7,7 +7,6 @@ import VueRouter from 'vue-router';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
-import WorkItemHealthStatus from '~/work_items/components/work_item_health_status.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -42,11 +41,7 @@ import { sortOptions, urlSortParams } from '~/work_items/pages/list/constants';
 import getWorkItemStateCountsQuery from '~/work_items/graphql/list/get_work_item_state_counts.query.graphql';
 import getWorkItemsQuery from '~/work_items/graphql/list/get_work_items.query.graphql';
 import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
-import {
-  STATE_CLOSED,
-  DETAIL_VIEW_QUERY_PARAM_NAME,
-  WORK_ITEM_TYPE_ENUM_EPIC,
-} from '~/work_items/constants';
+import { STATE_CLOSED, DETAIL_VIEW_QUERY_PARAM_NAME } from '~/work_items/constants';
 import { createRouter } from '~/work_items/router';
 import {
   groupWorkItemsQueryResponse,
@@ -77,7 +72,6 @@ describeSkipVue3(skipReason, () => {
   const findIssuableList = () => wrapper.findComponent(IssuableList);
   const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
   const findIssueCardTimeInfo = () => wrapper.findComponent(IssueCardTimeInfo);
-  const findWorkItemHealthStatus = () => wrapper.findComponent(WorkItemHealthStatus);
   const findDrawer = () => wrapper.findComponent(WorkItemDrawer);
 
   const mountComponent = ({
@@ -154,11 +148,6 @@ describeSkipVue3(skipReason, () => {
 
     it('renders IssueCardTimeInfo component', () => {
       expect(findIssueCardTimeInfo().exists()).toBe(true);
-      expect(findIssueCardTimeInfo().props('isWorkItemList')).toBe(true);
-    });
-
-    it('renders IssueHealthStatus component', () => {
-      expect(findWorkItemHealthStatus().exists()).toBe(true);
     });
 
     it('renders work items', () => {
@@ -176,12 +165,6 @@ describeSkipVue3(skipReason, () => {
           state: STATUS_OPEN,
           firstPageSize: 20,
           types: ['ISSUE', 'INCIDENT', 'TASK'],
-        }),
-      );
-
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          excludeProjects: false,
         }),
       );
     });
@@ -224,21 +207,6 @@ describeSkipVue3(skipReason, () => {
           sort: CREATED_DESC,
           state: STATUS_OPEN,
           types: type,
-        }),
-      );
-    });
-  });
-
-  describe('when workItemType EPIC is provided', () => {
-    it('sends excludeProjects variable in GraphQL query', async () => {
-      const type = 'EPIC';
-      mountComponent({ provide: { workItemType: type } });
-
-      await waitForPromises();
-
-      expect(defaultQueryHandler).toHaveBeenCalledWith(
-        expect.objectContaining({
-          excludeProjects: true,
         }),
       );
     });
@@ -472,134 +440,92 @@ describeSkipVue3(skipReason, () => {
   });
 
   describe('work item drawer', () => {
-    describe('when rendering issues list', () => {
-      describe('when issues_list_drawer feature is disabled', () => {
-        it('is not rendered when feature is disabled', async () => {
-          mountComponent({
-            provide: {
-              glFeatures: {
-                issuesListDrawer: false,
-                epicsListDrawer: true,
-              },
+    describe('when issues_list_drawer feature is disabled', () => {
+      it('is not rendered when feature is disabled', async () => {
+        mountComponent({
+          provide: {
+            glFeatures: {
+              issuesListDrawer: false,
             },
-          });
-          await waitForPromises();
-
-          expect(findDrawer().exists()).toBe(false);
+          },
         });
-      });
+        await waitForPromises();
 
-      describe('when issues_list_drawer feature is enabled', () => {
-        beforeEach(async () => {
-          mountComponent({
-            provide: {
-              glFeatures: {
-                issuesListDrawer: true,
-                epicsListDrawer: false,
-              },
-            },
-          });
-          await waitForPromises();
-        });
-
-        it('is rendered when feature is enabled', () => {
-          expect(findDrawer().exists()).toBe(true);
-        });
-
-        describe('selecting issues', () => {
-          const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
-          const payload = {
-            iid: issue.iid,
-            webUrl: issue.webUrl,
-            fullPath: issue.namespace.fullPath,
-          };
-
-          beforeEach(async () => {
-            findIssuableList().vm.$emit('select-issuable', payload);
-
-            await nextTick();
-          });
-
-          it('opens drawer when work item is selected', () => {
-            expect(findDrawer().props('open')).toBe(true);
-            expect(findDrawer().props('activeItem')).toEqual(payload);
-          });
-
-          const checkThatDrawerPropsAreEmpty = () => {
-            expect(findDrawer().props('activeItem')).toBeNull();
-            expect(findDrawer().props('open')).toBe(false);
-          };
-
-          it('resets the selected item when the drawer is closed', async () => {
-            findDrawer().vm.$emit('close');
-
-            await nextTick();
-
-            checkThatDrawerPropsAreEmpty();
-          });
-
-          it('refetches and resets when work item is deleted', async () => {
-            expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
-
-            findDrawer().vm.$emit('workItemDeleted');
-
-            await nextTick();
-
-            checkThatDrawerPropsAreEmpty();
-
-            expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
-          });
-
-          it('refetches when the selected work item is closed', async () => {
-            expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
-
-            // component displays open work items by default
-            findDrawer().vm.$emit('work-item-updated', {
-              state: STATE_CLOSED,
-            });
-
-            await nextTick();
-
-            expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
-          });
-        });
+        expect(findDrawer().exists()).toBe(false);
       });
     });
 
-    describe('when rendering epics list', () => {
-      describe('when epics_list_drawer feature is disabled', () => {
-        it('is not rendered when feature is disabled', async () => {
-          mountComponent({
-            provide: {
-              glFeatures: {
-                issuesListDrawer: true,
-                epicsListDrawer: false,
-              },
-              workItemType: WORK_ITEM_TYPE_ENUM_EPIC,
+    describe('when issues_list_drawer feature is enabled', () => {
+      beforeEach(async () => {
+        mountComponent({
+          provide: {
+            glFeatures: {
+              issuesListDrawer: true,
             },
-          });
-          await waitForPromises();
-
-          expect(findDrawer().exists()).toBe(false);
+          },
         });
+        await waitForPromises();
       });
 
-      describe('when issues_list_drawer feature is enabled', () => {
+      it('is rendered when feature is enabled', () => {
+        expect(findDrawer().exists()).toBe(true);
+      });
+
+      describe('selecting issues', () => {
+        const issue = groupWorkItemsQueryResponse.data.group.workItems.nodes[0];
+        const payload = {
+          iid: issue.iid,
+          webUrl: issue.webUrl,
+          fullPath: issue.namespace.fullPath,
+        };
+
         beforeEach(async () => {
-          mountComponent({
-            provide: {
-              glFeatures: {
-                issuesListDrawer: false,
-                epicsListDrawer: true,
-              },
-              workItemType: WORK_ITEM_TYPE_ENUM_EPIC,
-            },
-          });
-          await waitForPromises();
+          findIssuableList().vm.$emit('select-issuable', payload);
+
+          await nextTick();
         });
 
-        it('is rendered when feature is enabled', () => {
-          expect(findDrawer().exists()).toBe(true);
+        it('opens drawer when work item is selected', () => {
+          expect(findDrawer().props('open')).toBe(true);
+          expect(findDrawer().props('activeItem')).toEqual(payload);
+        });
+
+        const checkThatDrawerPropsAreEmpty = () => {
+          expect(findDrawer().props('activeItem')).toBeNull();
+          expect(findDrawer().props('open')).toBe(false);
+        };
+
+        it('resets the selected item when the drawer is closed', async () => {
+          findDrawer().vm.$emit('close');
+
+          await nextTick();
+
+          checkThatDrawerPropsAreEmpty();
+        });
+
+        it('refetches and resets when work item is deleted', async () => {
+          expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
+
+          findDrawer().vm.$emit('workItemDeleted');
+
+          await nextTick();
+
+          checkThatDrawerPropsAreEmpty();
+
+          expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
+        });
+
+        it('refetches when the selected work item is closed', async () => {
+          expect(defaultQueryHandler).toHaveBeenCalledTimes(1);
+
+          // component displays open work items by default
+          findDrawer().vm.$emit('work-item-updated', {
+            state: STATE_CLOSED,
+          });
+
+          await nextTick();
+
+          expect(defaultQueryHandler).toHaveBeenCalledTimes(2);
         });
       });
     });

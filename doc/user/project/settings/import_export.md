@@ -102,6 +102,7 @@ For example:
 ### Configure file exports as an import source
 
 DETAILS:
+**Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed, GitLab Dedicated
 
 Before you can migrate projects on a self-managed GitLab instance using file exports, GitLab administrators must:
@@ -186,8 +187,7 @@ For a quick overview, items that are exported include:
 - Design management files and data
 - LFS objects
 - Issue boards
-- CI/CD pipelines
-- Pipeline schedules (inactive and assigned to the user who initiated the import)
+- CI/CD pipelines and pipeline schedules
 - Protected branches and tags
 - Push rules
 - Emoji reactions
@@ -198,7 +198,6 @@ For a quick overview, items that are exported include:
 - Some merge request approval rules:
   - [Approvals for protected branches](../merge_requests/approvals/rules.md#approvals-for-protected-branches)
   - [Eligible approvers](../merge_requests/approvals/rules.md#eligible-approvers)
-- Vulnerability report ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/501466) in GitLab 17.7)
 
 #### Project items that are not exported
 
@@ -219,7 +218,6 @@ Items that are **not** exported include:
 - Security policies associated with your project
 - Links between issues and linked items
 - Links to related merge requests
-- Pipeline schedule variables
 
 Migrating projects with file exports uses the same export and import mechanisms as creating projects from templates at the [group](../../group/custom_project_templates.md) and
 [instance](../../../administration/custom_project_templates.md) levels. Therefore, the list of exported items is the same.
@@ -275,6 +273,7 @@ Deploy keys aren't imported. To use deploy keys, you must enable them in your im
 #### Import large projects
 
 DETAILS:
+**Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed, GitLab Dedicated
 
 If you have a larger project, consider [using a Rake task](../../../administration/raketasks/project_import_export.md#import-large-projects).
@@ -282,6 +281,7 @@ If you have a larger project, consider [using a Rake task](../../../administrati
 ### Set maximum import file size
 
 DETAILS:
+**Tier:** Free, Premium, Ultimate
 **Offering:** Self-managed, GitLab Dedicated
 
 Administrators can set the maximum import file size one of two ways:

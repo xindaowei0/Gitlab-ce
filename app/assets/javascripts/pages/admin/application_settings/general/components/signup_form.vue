@@ -10,7 +10,7 @@ import {
   GlModal,
 } from '@gitlab/ui';
 import { toSafeInteger } from 'lodash';
-import { SEAT_CONTROL } from 'ee_else_ce/pages/admin/application_settings/general/constants';
+import SeatControlsSection from 'ee_component/pages/admin/application_settings/general/components/seat_controls_section.vue';
 import csrf from '~/lib/utils/csrf';
 import { __, n__, s__, sprintf } from '~/locale';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
@@ -33,10 +33,7 @@ export default {
     GlLink,
     SignupCheckbox,
     GlModal,
-    SeatControlsSection: () =>
-      import(
-        'ee_component/pages/admin/application_settings/general/components/seat_controls_section.vue'
-      ),
+    SeatControlsSection,
     PasswordComplexityCheckboxGroup: () =>
       import(
         'ee_component/pages/admin/application_settings/general/components/password_complexity_checkbox_group.vue'
@@ -63,7 +60,6 @@ export default {
     'emailRestrictions',
     'afterSignUpText',
     'pendingUserCount',
-    'seatControl',
   ],
   data() {
     return {
@@ -87,18 +83,16 @@ export default {
         supportedSyntaxLinkUrl: this.supportedSyntaxLinkUrl,
         emailRestrictions: this.emailRestrictions,
         afterSignUpText: this.afterSignUpText,
-        seatControl: this.seatControl,
-        shouldProceedWithAutoApproval: false,
       },
     };
   },
   computed: {
     isOldUserCapUnlimited() {
-      // The previous/initial value of User Cap is unlimited if it was empty
+      // User cap is set to unlimited if no value is provided in the field
       return this.newUserSignupsCap === '';
     },
     isNewUserCapUnlimited() {
-      // The current value of User Cap is unlimited if no value is provided in the field
+      // User cap is set to unlimited if no value is provided in the field
       return this.form.userCap === '';
     },
     hasUserCapChangedFromUnlimitedToLimited() {
@@ -108,7 +102,9 @@ export default {
       return !this.isOldUserCapUnlimited && this.isNewUserCapUnlimited;
     },
     hasUserCapBeenIncreased() {
-      if (this.hasUserCapChangedFromUnlimitedToLimited) return false;
+      if (this.hasUserCapChangedFromUnlimitedToLimited) {
+        return false;
+      }
 
       const oldValueAsInteger = toSafeInteger(this.newUserSignupsCap);
       const newValueAsInteger = toSafeInteger(this.form.userCap);
@@ -116,35 +112,24 @@ export default {
       return this.hasUserCapChangedFromLimitedToUnlimited || newValueAsInteger > oldValueAsInteger;
     },
     canUsersBeAccidentallyApproved() {
-      if (!this.hasPendingUsers) return false;
-      // This should move to EE context. See https://gitlab.com/gitlab-org/gitlab/-/issues/512284
-      if (this.isBlockOveragesEnabled) return false;
-      if (this.hasSignupApprovalBeenToggledOff) return true;
+      const hasUserCapBeenToggledOff =
+        this.requireAdminApprovalAfterUserSignup && !this.form.requireAdminApproval;
+      const currentlyPendingUsers = this.pendingUserCount > 0;
 
-      return this.hasUserCapBeenIncreased;
-    },
-    hasPendingUsers() {
-      return this.pendingUserCount > 0;
-    },
-    isBlockOveragesEnabled() {
-      return this.seatControl === SEAT_CONTROL.BLOCK_OVERAGES;
-    },
-    hasSignupApprovalBeenToggledOff() {
-      return this.requireAdminApprovalAfterUserSignup && !this.form.requireAdminApproval;
-    },
-    shouldShowSeatControlSection() {
-      return this.seatControl !== '';
+      return (this.hasUserCapBeenIncreased || hasUserCapBeenToggledOff) && currentlyPendingUsers;
     },
     signupEnabledHelpText() {
-      return sprintf(
+      const text = sprintf(
         s__('ApplicationSettings|Any user that visits %{host} can create an account.'),
         {
           host: this.host,
         },
       );
+
+      return text;
     },
     requireAdminApprovalHelpText() {
-      return sprintf(
+      const text = sprintf(
         s__(
           'ApplicationSettings|Any user that visits %{host} and creates an account must be explicitly approved by an administrator before they can sign in. Only effective if sign-ups are enabled.',
         ),
@@ -152,6 +137,8 @@ export default {
           host: this.host,
         },
       );
+
+      return text;
     },
     approveUsersModal() {
       const { pendingUserCount } = this;
@@ -159,30 +146,24 @@ export default {
       return {
         id: 'signup-settings-modal',
         text: n__(
-          'ApplicationSettings|By changing this setting, you can also automatically approve %d user who is pending approval.',
-          'ApplicationSettings|By changing this setting, you can also automatically approve %d users who are pending approval.',
+          'ApplicationSettings|By making this change, you will automatically approve %d user who is pending approval.',
+          'ApplicationSettings|By making this change, you will automatically approve %d users who are pending approval.',
           pendingUserCount,
         ),
         actionPrimary: {
           text: n__(
-            'ApplicationSettings|Proceed and approve %d user',
-            'ApplicationSettings|Proceed and approve %d users',
+            'ApplicationSettings|Approve %d user',
+            'ApplicationSettings|Approve %d users',
             pendingUserCount,
           ),
           attributes: {
             variant: 'confirm',
           },
         },
-        actionSecondary: {
-          text: s__('ApplicationSettings|Proceed without auto-approval'),
-          attributes: {
-            category: 'secondary',
-            variant: 'confirm',
-          },
-        },
         actionCancel: {
           text: __('Cancel'),
         },
+        title: s__('ApplicationSettings|Approve users who are pending approval?'),
       };
     },
   },
@@ -211,18 +192,8 @@ export default {
         [name]: value,
       };
     },
-    async submitForm() {
-      // the nextTick is to ensure the form is updated before we submit it
-      await this.$nextTick();
+    submitForm() {
       this.$refs.form.submit();
-    },
-    submitFormWithAutoApproval() {
-      this.form.shouldProceedWithAutoApproval = true;
-      this.submitForm();
-    },
-    submitFormWithoutAutoApproval() {
-      this.form.shouldProceedWithAutoApproval = false;
-      this.submitForm();
     },
     modalHideHandler() {
       this.showModal = false;
@@ -253,6 +224,9 @@ export default {
       'ApplicationSettings|Only users with e-mail addresses that match these domain(s) can sign up. Wildcards allowed. Enter multiple entries on separate lines. Example: domain.com, *.domain.com',
     ),
     userCapLabel: s__('ApplicationSettings|User cap'),
+    userCapDescription: s__(
+      'ApplicationSettings|After the instance reaches the user cap, any user who is added or requests access must be approved by an administrator. Leave blank for unlimited.',
+    ),
     domainDenyListGroupLabel: s__('ApplicationSettings|Domain denylist'),
     domainDenyListLabel: s__('ApplicationSettings|Enable domain denylist for sign-ups'),
     domainDenyListTypeFileLabel: s__('ApplicationSettings|Upload denylist file'),
@@ -336,12 +310,19 @@ export default {
         </gl-form-radio-group>
       </gl-form-group>
 
-      <input
-        type="hidden"
-        name="application_setting[auto_approve_pending_users]"
-        :value="form.shouldProceedWithAutoApproval"
-      />
-      <seat-controls-section v-if="shouldShowSeatControlSection" v-model="form" />
+      <seat-controls-section @form-value-change="setFormValue" />
+
+      <gl-form-group
+        :label="$options.i18n.userCapLabel"
+        :description="$options.i18n.userCapDescription"
+      >
+        <gl-form-input
+          v-model="form.userCap"
+          type="text"
+          name="application_setting[new_user_signups_cap]"
+          data-testid="user-cap-input"
+        />
+      </gl-form-group>
 
       <gl-form-group :label="$options.i18n.minimumPasswordLengthLabel">
         <gl-form-input
@@ -489,10 +470,8 @@ export default {
       :modal-id="approveUsersModal.id"
       :action-cancel="approveUsersModal.actionCancel"
       :action-primary="approveUsersModal.actionPrimary"
-      :action-secondary="approveUsersModal.actionSecondary"
-      :title="s__('ApplicationSettings|Change setting and approve pending users?')"
-      @primary="submitFormWithAutoApproval"
-      @secondary="submitFormWithoutAutoApproval"
+      :title="approveUsersModal.title"
+      @primary="submitForm"
       @hide="modalHideHandler"
     >
       {{ approveUsersModal.text }}

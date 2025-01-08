@@ -58,7 +58,6 @@ export default {
     :aria-label="visibilityTooltip"
     :name="visibilityIcon"
     :title="visibilityTooltip"
-    class="gl-inline-flex"
-    variant="subtle"
+    class="gl-inline-flex gl-text-secondary"
   />
 </template>

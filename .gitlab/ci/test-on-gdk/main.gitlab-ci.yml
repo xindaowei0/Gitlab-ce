@@ -4,9 +4,41 @@ include:
   - local: .gitlab/ci/qa-common/rules.gitlab-ci.yml
   - local: .gitlab/ci/qa-common/variables.gitlab-ci.yml
 
-workflow:
+# code pattern changes
+.code-pattern-changes-with-selective-disabled: &code-pattern-changes-with-selective-disabled
+  if: $MR_CODE_PATTERNS == "true" && $SELECTIVE_EXECUTION_IMPROVED != "true"
+
+# code pattern changes with selective execution enabled
+.code-pattern-with-selective-enabled-knapsack-set: &code-pattern-with-selective-enabled-knapsack-set
+  if: $MR_CODE_PATTERNS == "true" && $KNAPSACK_TEST_FILE_PATTERN != "" && $SELECTIVE_EXECUTION_IMPROVED == "true"
+
+.code-pattern-with-selective-enabled-knapsack-unset: &code-pattern-with-selective-enabled-knapsack-unset
+  if: $MR_CODE_PATTERNS == "true" && $QA_TESTS != "" && $KNAPSACK_TEST_FILE_PATTERN == "" && $SELECTIVE_EXECUTION_IMPROVED == "true"
+
+.rules:gdk:qa-selective:
   rules:
-    - when: always
+    - <<: *code-pattern-changes-with-selective-disabled
+      when: never
+    - <<: *code-pattern-with-selective-enabled-knapsack-set
+      when: never
+    - <<: *code-pattern-with-selective-enabled-knapsack-unset
+    - !reference [.rules:test:qa-selective, rules]
+    - if: $QA_SUITES =~ /Test::Instance::Blocking/
+
+.rules:gdk:qa-parallel:
+  rules:
+    # To account for cases where a group label is set which may trigger selective execution
+    # But we want to execute full blocking suite on gdk in case of code-pattern-changes
+    - <<: *code-pattern-changes-with-selective-disabled
+      variables:
+        QA_TESTS: ""
+        KNAPSACK_TEST_FILE_PATTERN: ""
+    - <<: *code-pattern-with-selective-enabled-knapsack-unset
+      when: never
+    - <<: *code-pattern-with-selective-enabled-knapsack-set
+    - !reference [.rules:test:qa-parallel, rules]
+    - if: $QA_SUITES =~ /Test::Instance::Blocking/
+    - !reference [.rules:test:manual, rules]
 
 .rules:test:gdk-load-balancer-changes:
   rules:
@@ -35,9 +67,6 @@ workflow:
     - .docker-in-docker
     - .gitlab-qa-report
     - .qa-run-e2e-with-bundler
-    # ignore runtime data from gdk because it's significantly slower than cng and runtime data for
-    # optimizing parallel distribution should be geared towards test-on-cng
-    - .with-ignored-runtime-data
   stage: test
   services:
     - name: docker:${DOCKER_VERSION}-dind
@@ -78,42 +107,112 @@ workflow:
     expire_in: 7 days
     when: always
 
+# Take the existing GDK docker image and reconfigure it with Postgres load
+# balancing. Adding 5s lag to 1 of the replicas to validate robustness of
+# the load balancer.
+.gdk-with-load-balancer-setup:
+  variables:
+    WITH_LOAD_BALANCER: "true"
+
+# ==========================================
+# Pre stage
+# ==========================================
+# override .download-knapsack-report job to not depend on qa-image build
+download-knapsack-report:
+  extends:
+    - .download-knapsack-report
+    - .ruby-image
+    - .bundler-variables
+    - .qa-cache
+    - .rules:download-knapsack
+  variables:
+    GIT_STRATEGY: clone
+  before_script:
+    - cd qa && bundle install
+  after_script: []
+
 # ==========================================
 # Test stage
 # ==========================================
 
-gdk-instance:
+# ------------------------------------------
+# Blocking tests
+# ------------------------------------------
+gdk-qa-blocking:
   extends:
     - .gdk-qa-base
     - .with-parallel
+    - .rules:gdk:qa-parallel
   variables:
-    QA_SCENARIO: Test::Instance::All
+    QA_SCENARIO: Test::Instance::Blocking
+    QA_RUN_TYPE: gdk-qa-blocking
 
-gdk-instance-ff-inverse:
-  extends: gdk-instance
+gdk-qa-blocking-ff-inverse:
+  extends: gdk-qa-blocking
   variables:
     QA_FEATURE_FLAGS: $FEATURE_FLAGS
   rules:
     - !reference [.rules:test:feature-flags-set, rules]
 
-gdk-instance-gitaly-transactions:
-  extends: gdk-instance
+gdk-qa-blocking-selective:
+  extends:
+    - .gdk-qa-base
+    - .rules:gdk:qa-selective
+  variables:
+    QA_SCENARIO: Test::Instance::Blocking
+    QA_RUN_TYPE: gdk-qa-blocking
+
+gdk-qa-blocking-gitaly-transactions:
+  extends: gdk-qa-blocking
   variables:
     QA_GITALY_TRANSACTIONS_ENABLED: "true"
   rules:
     - !reference [.rules:test:never-schedule-pipeline, rules]
     - !reference [.rules:test:gdk-gitaly-version-change, rules]
 
-# Take the existing GDK docker image and reconfigure it with Postgres load
-# balancing. Adding 5s lag to 1 of the replicas to validate robustness of
-# the load balancer.
-gdk-instance-with-load-balancer:
-  extends: gdk-instance
+# ------------------------------------------
+# Non Blocking tests
+# ------------------------------------------
+gdk-qa-blocking-with-load-balancer:
+  extends:
+    - .gdk-qa-base
+    - .gdk-with-load-balancer-setup
+    - .with-gdk-log
+    - .with-parallel
   variables:
-    WITH_LOAD_BALANCER: "true"
+    QA_SCENARIO: Test::Instance::Blocking
+    QA_RUN_TYPE: gdk-qa-blocking
+  artifacts:
+    paths:
+      - log
+    reports:
+      dotenv: ""
   rules:
     - !reference [".rules:test:never-schedule-pipeline", rules]
     - !reference [".rules:test:gdk-load-balancer-changes", rules]
+
+gdk-qa-non-blocking:
+  extends:
+    - .gdk-qa-base
+    - .with-gdk-log
+  variables:
+    QA_SCENARIO: Test::Instance::NonBlocking
+    QA_RUN_TYPE: gdk-qa-non-blocking
+  allow_failure: true
+  artifacts:
+    paths:
+      - '*.log'
+      - qa/tmp/test-metrics-*.json
+      - qa/tmp/*.txt
+      - qa/tmp/*.log
+      - qa/tmp/qa-test-*/*
+    reports:
+      dotenv: ""
+  rules:
+    # run tests on master pipelines to collect metrics and move tests to `blocking` job until `non-blocking` job
+    # is removed entirely
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+    - when: manual
 
 # ==========================================
 # Post test stage
@@ -123,10 +222,12 @@ e2e-test-report:
   variables:
     ALLURE_REPORT_RESULTS_GLOB: "qa/tmp/allure-results"
 
-upload-test-runtime-data:
+upload-knapsack-report:
   extends:
-    - .upload-test-runtime-data
-    - .rules:report:upload-test-runtime-data
+    - .upload-knapsack-report
+    - .rules:report:process-results
+  variables:
+    QA_KNAPSACK_REPORT_FILE_PATTERN: $CI_PROJECT_DIR/qa/tmp/knapsack/*/*.json
 
 export-test-metrics:
   extends:

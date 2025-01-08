@@ -10,7 +10,7 @@ RSpec.describe WorkItems::DataSync::Handlers::CopyDataHandler, feature_category:
   let_it_be(:target_work_item_type) { create(:work_item_type) }
   let_it_be(:current_user) { create(:user) }
 
-  let(:params) { { operation: 'move', data_sync_params: { some_param: "some data" } } }
+  let(:params) { { some: 'params' } }
   let(:overwritten_params) { { overwritten: 'params' } }
 
   subject(:copy_data_handler) do
@@ -29,32 +29,19 @@ RSpec.describe WorkItems::DataSync::Handlers::CopyDataHandler, feature_category:
 
     before do
       allow(WorkItems::DataSync::BaseCreateService).to receive(:new).and_return(base_create_service)
+      allow(base_create_service).to receive(:execute)
     end
 
     it 'calls BaseCreateService with correct parameters' do
-      result = ServiceResponse.success(payload: { work_item: instance_double(WorkItem) })
-
-      allow(base_create_service).to receive(:execute)
-
       expect(WorkItems::DataSync::BaseCreateService).to receive(:new).with(
         original_work_item: work_item,
         container: target_namespace,
         current_user: current_user,
-        operation: anything,
-        params: copy_data_handler.create_params.merge(params.except(:operation))
-      ).and_return(base_create_service)
-      expect(base_create_service).to receive(:execute).with(skip_system_notes: true).and_return(result)
-      allow(copy_data_handler).to receive(:maintaining_elasticsearch?).and_return(false)
+        params: copy_data_handler.create_params
+      )
+      expect(base_create_service).to receive(:execute).with(skip_system_notes: true)
 
       copy_data_handler.execute
-    end
-
-    context 'when BaseCreateService raises an error' do
-      it 'raises error' do
-        allow(base_create_service).to receive(:execute).and_raise("Some error")
-
-        expect { copy_data_handler.execute }.to raise_error("Some error")
-      end
     end
   end
 

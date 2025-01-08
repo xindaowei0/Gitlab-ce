@@ -36,6 +36,7 @@ places. This can be done by defining the columns to ignore. For example, in rele
 
 ```ruby
 class User < ApplicationRecord
+  include IgnorableColumns
   ignore_column :updated_at, remove_with: '12.7', remove_after: '2019-12-22'
 end
 ```
@@ -62,11 +63,6 @@ example, this avoids a situation where we deploy a bulk of changes that include 
 to ignore the column and subsequently remove the column ignore (which would result in a downtime).
 
 In this example, the change to ignore the column went into release `12.5`.
-
-NOTE:
-Ignoring and dropping columns should not occur simultaneously in the same release. Dropping a column before proper ignoring it in the model can cause problems with zero-downtime migrations,
-where the running instances can fail trying to look up for the removed column until the Rails schema cache expires. This can be an issue for self-managed customers whom attempt to follow zero-downtime upgrades,
-forcing them to explicit restart all running GitLab instances to re-load the updated schema. To avoid this scenario, first, ignore the column (release M), then, drop it in the next release (release M+1).
 
 ### Dropping the column (release M+1)
 
@@ -188,6 +184,7 @@ This step is similar to [the first step when column is dropped](#ignoring-the-co
 
 ```ruby
 class User < ApplicationRecord
+  include IgnorableColumns
   ignore_column :updated_at, remove_with: '12.7', remove_after: '2019-12-22'
 end
 ```
@@ -223,10 +220,9 @@ Same as when column is dropped, after the rename is completed, we need to [remov
 ## Changing column constraints
 
 Adding or removing a `NOT NULL` clause (or another constraint) can typically be
-done without requiring downtime. Adding a `NOT NULL` contraint requires that any application
-changes are deployed _first_, so it should happen in a post-deployment migration.
-In contrary removing a `NOT NULL` contraint should be done in a regular migration.
-This way any code which insers `NULL` values can safely run for the column.
+done without requiring downtime. However, this does require that any application
+changes are deployed _first_. Thus, changing the constraints of a column should
+happen in a post-deployment migration.
 
 Avoid using `change_column` as it produces an inefficient query because it re-defines
 the whole column type.
@@ -311,7 +307,7 @@ Changing column defaults is difficult because of how Rails handles values
 that are equal to the default.
 
 NOTE:
-Rails ignores sending the default values to PostgreSQL when inserting records, if the [partial_inserts](https://gitlab.com/gitlab-org/gitlab/-/blob/55ac06c9083434e6c18e0a2aaf8be5f189ef34eb/config/application.rb#L40) config has been enabled. It leaves this task to
+Rails ignores sending the default values to PostgreSQL when writing records. It leaves this task to
 the database. When migrations change the default values of the columns, the running application is unaware
 of this change due to the schema cache. The application is then under the risk of accidentally writing
 wrong data to the database, especially when deploying the new version of the code
@@ -467,6 +463,7 @@ Ignore the new `bigint` columns:
 # frozen_string_literal: true
 
 class MergeRequest::Metrics < ApplicationRecord
+  include IgnorableColumns
   ignore_column :id_convert_to_bigint, remove_with: '16.0', remove_after: '2023-05-22'
 end
 ```
@@ -492,12 +489,6 @@ class BackfillMergeRequestMetricsForBigintConversion < Gitlab::Database::Migrati
   end
 end
 ```
-
-NOTES:
-
-- With [Issue#438124](https://gitlab.com/gitlab-org/gitlab/-/issues/438124) new instances have all ID columns in bigint.
-  The list of IDs yet to be converted to bigint in old instances (includes `Gitlab.com` SaaS) is maintained in `db/integer_ids_not_yet_initialized_to_bigint.yml`.
-- Since the schema file already has all IDs in `bigint`, don't push any changes to `db/structure.sql`.
 
 ### Monitor the background migration
 
@@ -580,32 +571,10 @@ After the background migration is complete and the new `bigint` columns are popu
 swap the columns. Swapping is done with post-deployment migration. The exact process depends on the
 table being converted, but in general it's done in the following steps:
 
-1. Using the provided `ensure_backfill_conversion_of_integer_to_bigint_is_finished` helper, make sure the batched
-   migration has finished.
+1. Using the provided `ensure_batched_background_migration_is_finished` helper, make sure the batched
+   migration has finished ([see an example](https://gitlab.com/gitlab-org/gitlab/-/blob/41fbe34a4725a4e357a83fda66afb382828767b2/db/post_migrate/20210707210916_finalize_ci_stages_bigint_conversion.rb#L13-18)).
    If the migration has not completed, the subsequent steps fail anyway. By checking in advance we
    aim to have more helpful error message.
-
-   ```ruby
-   disable_ddl_transaction!
-
-   restrict_gitlab_migration gitlab_schema: :gitlab_ci
-
-   def up
-     ensure_backfill_conversion_of_integer_to_bigint_is_finished(
-       :ci_builds,
-       %i[
-         project_id
-         runner_id
-         user_id
-       ],
-       # optional. Only needed when there is no primary key e.g. like schema_migrations
-       primary_key: :id
-     )
-   end
-
-   def down; end
-   ```
-
 1. Use the `add_bigint_column_indexes` helper method from `Gitlab::Database::MigrationHelpers::ConvertToBigint` module
    to create indexes with the `bigint` columns that match the existing indexes using the `integer` column.
    - The helper method is expected to create all required `bigint` indexes, but it's advised to recheck to make sure

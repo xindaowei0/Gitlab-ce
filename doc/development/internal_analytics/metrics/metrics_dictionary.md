@@ -7,11 +7,7 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 # Metrics Dictionary Guide
 
 [Service Ping](../service_ping/index.md) metrics are defined in individual YAML files definitions from which the
-[Metrics Dictionary](https://metrics.gitlab.com/) is built. Currently, the metrics dictionary is built automatically once an hour.
-
-- When a change to a metric is made in a YAML file, you can see the change in the dictionary within 1 hour of the change getting deployed to production.
-- When a change to an event is made in a YAML file, you can see the change in the dictionary within 1 hour of the change getting merged to the master branch.
-
+[Metrics Dictionary](https://metrics.gitlab.com/) is built. Currently, the metrics dictionary is built automatically once a day. When a change to a metric is made in a YAML file, you can see the change in the dictionary within 24 hours.
 This guide describes the dictionary and how it's implemented.
 
 ## Metrics Definition and validation
@@ -24,8 +20,6 @@ This process is meant to ensure consistent and valid metrics defined for Service
 - Have a unique `key_path` .
 - Have an owner.
 
-We currently have `tier` as one of the required fields for a metric definition file, however, we are now moving towards replacing `tier` with `tiers`, for this purpose it is valid to add `tiers` as a field in the metric definition files. Until the replacement process is complete, both `tier` and `tiers` would be valid fields that can be added to the metric definition files.
-
 All metrics are stored in YAML files:
 
 - [`config/metrics`](https://gitlab.com/gitlab-org/gitlab/-/tree/master/config/metrics)
@@ -33,7 +27,7 @@ All metrics are stored in YAML files:
 WARNING:
 Only metrics with a metric definition YAML and whose status is not `removed` are added to the Service Ping JSON payload.
 
-Each metric is defined in a YAML file consisting of a number of fields:
+Each metric is defined in a separate YAML file consisting of a number of fields:
 
 | Field                        | Required | Additional information |
 |------------------------------|----------|------------------------|
@@ -42,13 +36,13 @@ Each metric is defined in a YAML file consisting of a number of fields:
 | `product_group`              | yes      | The [group](https://gitlab.com/gitlab-com/www-gitlab-com/blob/master/data/stages.yml) that owns the metric. |
 | `value_type`                 | yes      | `string`; one of [`string`, `number`, `boolean`, `object`](https://json-schema.org/understanding-json-schema/reference/type). |
 | `status`                     | yes      | `string`; [status](#metric-statuses) of the metric, may be set to `active`, `removed`, `broken`. |
-| `time_frame`                 | yes      | `string` or `array`; may be set to `7d`, `28d`, `all`, `none` or an array including any of these values except for `none`. |
+| `time_frame`                 | yes      | `string`; may be set to a value like `7d`, `28d`, `all`, `none`. |
 | `data_source`                | yes      | `string`; may be set to a value like `database`, `redis`, `redis_hll`, `prometheus`, `system`, `license`, `internal_events`. |
 | `data_category`              | yes      | `string`; [categories](#data-category) of the metric, may be set to `operational`, `optional`, `subscription`, `standard`. The default value is `optional`. |
 | `instrumentation_class`      | no       | `string`; used for metrics with `data_source` other than `internal_events`. See [the class that implements the metric](metrics_instrumentation.md). |
-| `performance_indicator_type` | no       | `array`; may be set to one of [`gmau`, `smau`, `paid_gmau`, `umau`, `customer_health_score`, `devops_report`, `lighthouse`, or `leading_indicator`](https://handbook.gitlab.com/handbook/business-technology/data-team/data-catalog/). |
+| `distribution`               | yes      | `array`; may be set to one of `ce, ee` or `ee`. The [distribution](https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/product-and-solution-marketing/tiers/#definitions) where the tracked feature is available. |
+| `performance_indicator_type` | no       | `array`; may be set to one of [`gmau`, `smau`, `paid_gmau`, `umau`, `customer_health_score` or `devops_report`](https://handbook.gitlab.com/handbook/business-technology/data-team/data-catalog/). |
 | `tier`                       | yes      | `array`; may contain one or a combination of `free`, `premium` or `ultimate`. The [tier](https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/product-and-solution-marketing/tiers/#definitions) where the tracked feature is available. This should be verbose and contain all tiers where a metric is available. |
-| `tiers`                       | no      | `array`; may contain one or a combination of `free`, `premium` or `ultimate`. The [tiers](https://handbook.gitlab.com/handbook/marketing/brand-and-product-marketing/product-and-solution-marketing/tiers/#definitions) where the tracked feature is available. This should be verbose and contain all tiers where a metric is available. |
 | `milestone`                  | yes      | The milestone when the metric is introduced and when it's available to self-managed instances with the official GitLab release. |
 | `milestone_removed`          | no       | The milestone when the metric is removed. Required for removed metrics. |
 | `introduced_by_url`          | yes      | The URL to the merge request that introduced the metric to be available for self-managed instances. |
@@ -62,15 +56,12 @@ The `key_path` of the metric is the location in the JSON Service Ping payload.
 
 The `key_path` could be composed from multiple parts separated by `.` and it must be unique.
 
-If a metric definition has an array `time_frame`, the `key_path` defined in the YAML file will have a suffix automatically added for each of the included time frames:
+We recommend to add the metric in one of the top-level keys:
 
-| time_frame | `key_path` suffix|
-|------------|------------------|
-| `all`      | no suffix |
-| `7d`       | `_weekly` |
-| `28d`      | `_monthly` |
-
-The `key_path`s shown in the [Metrics Dictionary](https://metrics.gitlab.com/) include those suffixes.
+- `settings`: for settings related metrics.
+- `counts_weekly`: for counters that have data for the most recent 7 days.
+- `counts_monthly`: for counters that have data for the most recent 28 days.
+- `counts`: for counters that have data for all time.
 
 ### Metric statuses
 
@@ -94,7 +85,7 @@ Metric definitions can have one of the following values for `value_type`:
 
 ### Metric `time_frame`
 
-A metric's time frame is calculated based on the `time_frame` field and the `data_source` of the metric. When `time_frame` is an array, the metric's values are calculated for each of the included time frames.
+A metric's time frame is calculated based on the `time_frame` field and the `data_source` of the metric.
 
 | data_source            | time_frame | Description                                     |
 |------------------------|------------|-------------------------------------------------|
@@ -132,11 +123,10 @@ instrumentation_class: UuidMetric
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/1521
 time_frame: none
 data_source: database
+distribution:
+- ce
+- ee
 tier:
-- free
-- premium
-- ultimate
-tiers:
 - free
 - premium
 - ultimate

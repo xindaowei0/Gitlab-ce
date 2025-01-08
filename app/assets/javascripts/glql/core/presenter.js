@@ -1,4 +1,3 @@
-import IterationPresenter from 'ee_else_ce/glql/components/presenters/iteration.vue';
 import BoolPresenter from '../components/presenters/bool.vue';
 import CollectionPresenter from '../components/presenters/collection.vue';
 import HealthPresenter from '../components/presenters/health.vue';
@@ -8,7 +7,6 @@ import LinkPresenter from '../components/presenters/link.vue';
 import ListPresenter from '../components/presenters/list.vue';
 import MilestonePresenter from '../components/presenters/milestone.vue';
 import NullPresenter from '../components/presenters/null.vue';
-import HtmlPresenter from '../components/presenters/html.vue';
 import StatePresenter from '../components/presenters/state.vue';
 import TablePresenter from '../components/presenters/table.vue';
 import TextPresenter from '../components/presenters/text.vue';
@@ -16,22 +14,16 @@ import TimePresenter from '../components/presenters/time.vue';
 import UserPresenter from '../components/presenters/user.vue';
 
 const presentersByObjectType = {
-  MergeRequest: IssuablePresenter,
   Issue: IssuablePresenter,
   Epic: IssuablePresenter,
   Milestone: MilestonePresenter,
-  MergeRequestReviewer: UserPresenter,
-  MergeRequestAssignee: UserPresenter,
   UserCore: UserPresenter,
   Label: LabelPresenter,
-  Iteration: IterationPresenter,
 };
 
 const presentersByFieldName = {
   healthStatus: HealthPresenter,
   state: StatePresenter,
-  description: HtmlPresenter,
-  descriptionHtml: HtmlPresenter,
 };
 
 const presentersByDisplayType = {
@@ -67,17 +59,17 @@ export function componentForField(field, fieldName) {
 }
 
 export default class Presenter {
-  #config;
   #component;
 
+  // NOTE: This method will eventually start using `this.#config`
+  // eslint-disable-next-line class-methods-use-this
   forField(item, fieldName) {
     const field = fieldName === 'title' || !fieldName ? item : item[fieldName];
     const component = componentForField(field, fieldName);
-    const { source } = this.#config || {};
 
     return {
       render(h) {
-        return h(component, { props: { data: field, source } });
+        return h(component, { props: { data: field } });
       },
     };
   }
@@ -93,7 +85,6 @@ export default class Presenter {
     const component = presentersByDisplayType[display] || ListPresenter;
     const additionalProps = additionalPropsByDisplayType[display] || {};
 
-    this.#config = config;
     this.#component = {
       provide: {
         presenter: this,
