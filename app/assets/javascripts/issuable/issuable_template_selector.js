@@ -63,6 +63,10 @@ export default class IssuableTemplateSelector extends LegacyTemplateSelector {
     this.setInputValueToTemplateContent();
     this.setToggleText(__('Choose a template'));
     this.previousSelectedIndex = null;
+
+    const currentUrl = new URL(window.location.href);
+    currentUrl.searchParams.delete('issuable_template');
+    window.history.replaceState({}, '', currentUrl.toString());
   }
 
   setToggleText(text) {
@@ -94,6 +98,13 @@ export default class IssuableTemplateSelector extends LegacyTemplateSelector {
       this.currentTemplate = currentTemplate;
       this.stopLoadingSpinner();
       this.setInputValueToTemplateContent();
+
+      // Update URL with template param when template is selected
+      if (this.currentTemplate?.name) {
+        const currentUrl = new URL(window.location.href);
+        currentUrl.searchParams.set('issuable_template', this.currentTemplate.name);
+        window.history.replaceState({}, '', currentUrl.toString());
+      }
     };
 
     this.startLoadingSpinner();
