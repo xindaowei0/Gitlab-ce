@@ -1,0 +1,9 @@
+---
+name: migrate_gl_form_input
+feature_issue_url:
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.8'
+group: team::Foundations
+type: gitlab_com_derisk
+default_enabled: false
