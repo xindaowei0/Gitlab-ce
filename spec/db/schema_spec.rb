@@ -263,7 +263,7 @@ RSpec.describe 'Database schema',
     {
       approval_merge_request_rules: 17,
       ci_builds: 27,
-      ci_pipelines: 24,
+      ci_pipelines: 23,
       deployments: 18,
       epics: 19,
       issues: 41,
@@ -271,7 +271,7 @@ RSpec.describe 'Database schema',
       merge_requests: 33,
       namespaces: 26,
       p_ci_builds: 27,
-      p_ci_pipelines: 24,
+      p_ci_pipelines: 23,
       packages_packages: 27,
       projects: 55,
       sbom_occurrences: 25,
@@ -449,7 +449,6 @@ RSpec.describe 'Database schema',
         "Organizations::OrganizationSetting" => %w[settings], # Custom validations
         "Packages::Composer::Metadatum" => %w[composer_json],
         "RawUsageData" => %w[payload], # Usage data payload changes often, we cannot use one schema
-        "ServicePing::NonSqlServicePing" => %w[payload], # Usage data payload changes often, we cannot use one schema
         "Releases::Evidence" => %w[summary],
         "Vulnerabilities::Finding::Evidence" => %w[data], # Validation work in progress
         "Ai::DuoWorkflows::Checkpoint" => %w[checkpoint metadata], # https://gitlab.com/gitlab-org/gitlab/-/issues/468632

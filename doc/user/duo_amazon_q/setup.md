@@ -18,6 +18,9 @@ The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is a Preview/Beta and is available for testing, but not ready for production use.
 
+NOTE:
+This feature is not available with Duo Pro or Duo Enterprise add on.
+
 To use GitLab Duo with Amazon Q, you can [request access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
 
 If you'd prefer to set up GitLab Duo with Amazon Q on your self-managed GitLab installation,

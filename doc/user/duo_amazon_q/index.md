@@ -18,6 +18,9 @@ The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is Preview/Beta and is available for testing, but not ready for production use.
 
+NOTE:
+This feature is not available with Duo Pro or Duo Enterprise add on.
+
 At Re:Invent 2024, Amazon announced the GitLab Duo with Amazon Q integration.
 With this integration, you can automate tasks and increase productivity.
 
