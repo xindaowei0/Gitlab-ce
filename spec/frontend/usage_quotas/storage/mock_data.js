@@ -17,7 +17,7 @@ export const defaultProjectProvideValues = {
 };
 
 export const defaultNamespaceProvideValues = {
-  namespaceId: 0,
+  namespaceId: '0',
   namespacePath: 'GitLab',
   userNamespace: false,
   defaultPerPage: 20,
@@ -33,8 +33,6 @@ export const defaultNamespaceProvideValues = {
   totalRepositorySizeExcess: undefined,
   isUsingProjectEnforcementWithLimits: undefined,
   isUsingProjectEnforcementWithNoLimits: undefined,
-  aboveSizeLimit: undefined,
-  subjectToHighLimit: undefined,
   isUsingNamespaceEnforcement: undefined,
 };
 

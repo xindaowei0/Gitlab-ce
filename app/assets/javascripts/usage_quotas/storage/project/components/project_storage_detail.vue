@@ -1,8 +1,12 @@
 <script>
 import { GlIcon, GlLink, GlSprintf, GlTableLite, GlPopover } from '@gitlab/ui';
 import NumberToHumanSize from '~/vue_shared/components/number_to_human_size/number_to_human_size.vue';
-import { sprintf, s__ } from '~/locale';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
+import { sprintf } from '~/locale';
+import {
+  HELP_LINK_ARIA_LABEL,
+  PROJECT_TABLE_LABEL_STORAGE_TYPE,
+  PROJECT_TABLE_LABEL_USAGE,
+} from '../../constants';
 import StorageTypeIcon from './storage_type_icon.vue';
 
 export default {
@@ -15,7 +19,6 @@ export default {
     StorageTypeIcon,
     GlPopover,
     NumberToHumanSize,
-    HelpIcon,
   },
   props: {
     storageTypes: {
@@ -25,7 +28,7 @@ export default {
   },
   methods: {
     helpLinkAriaLabel(linkTitle) {
-      return sprintf(s__('UsageQuota|%{linkTitle} help link'), {
+      return sprintf(HELP_LINK_ARIA_LABEL, {
         linkTitle,
       });
     },
@@ -33,12 +36,12 @@ export default {
   projectTableFields: [
     {
       key: 'storageType',
-      label: s__('UsageQuota|Storage type'),
+      label: PROJECT_TABLE_LABEL_STORAGE_TYPE,
       thClass: 'gl-w-9/10',
     },
     {
       key: 'value',
-      label: s__('UsageQuota|Usage'),
+      label: PROJECT_TABLE_LABEL_USAGE,
       thClass: 'gl-w-1/10',
     },
   ],
@@ -67,7 +70,7 @@ export default {
               :aria-label="helpLinkAriaLabel(item.name)"
               :data-testid="`${item.id}-help-link`"
             >
-              <help-icon />
+              <gl-icon name="question-o" :size="12" />
             </gl-link>
           </p>
           <p class="gl-mb-0" :data-testid="`${item.id}-description`">

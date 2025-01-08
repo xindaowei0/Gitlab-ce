@@ -20,9 +20,6 @@ $work-item-overview-gap-width: 2rem;
   }
 }
 
-
-// stylelint-disable-next-line gitlab/no-gl-class
-.gl-modal .work-item-view,
 .work-item-drawer .work-item-view:not(:has(.design-detail)) {
   container-name: work-item-view;
   container-type: inline-size;
@@ -87,6 +84,10 @@ $work-item-overview-gap-width: 2rem;
     overflow-x: hidden;
   }
 
+  .work-item-date-picker {
+    max-width: 175px;
+  }
+
   .work-item-overview-right-sidebar {
     margin-top: 0;
     grid-row-start: 1;
@@ -122,11 +123,6 @@ $work-item-overview-gap-width: 2rem;
   .gl-toggle-label {
     font-weight: normal;
   }
-
-  a, a:hover {
-    @apply gl-text-default;
-    text-decoration: none;
-  }
 }
 
 .editable-wi-title {
@@ -145,6 +141,17 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   &::after {
     background-color: var(--gray-50, $gray-50);
   }
+}
+
+@mixin hierarchy-path-chevron {
+  content: '';
+  position: absolute;
+  background-color: inherit;
+  top: 0.39rem;
+  right: px-to-rem(-9px);
+  width: $disclosure-hierarchy-chevron-dimension;
+  height: $disclosure-hierarchy-chevron-dimension;
+  transform: rotate(45deg) skew(14deg, 14deg);
 }
 
 .disclosure-hierarchy {
@@ -174,18 +181,10 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   line-height: $gl-line-height-16;
   padding-right: $grid-size;
   background: var(--gl-background-color-default);
-  color: var(--gl-action-neutral-foreground-color-default);
 
   &::before,
   &::after {
-    content: '';
-    position: absolute;
-    background-color: inherit;
-    top: 0.39rem;
-    right: px-to-rem(-9px);
-    width: $disclosure-hierarchy-chevron-dimension;
-    height: $disclosure-hierarchy-chevron-dimension;
-    transform: rotate(45deg) skew(14deg, 14deg);
+    @include hierarchy-path-chevron;
     border: 1px solid var(--gray-100, $gray-100);
     border-color: inherit;
     border-bottom-color: transparent;
@@ -234,14 +233,14 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   }
 
   &[disabled] {
-    @apply gl-text-disabled;
+    color: $gl-text-color-disabled;
     cursor: not-allowed;
   }
 
   &:not([disabled]):hover {
     border-color: var(--gray-400, $gray-400);
     @include hierarchy-active-item-color;
-    color: var(--gl-action-neutral-foreground-color-hover);
+    color: var(--gray-900, $gray-900);
 
     &::after {
       border-left: 1px solid var(--gray-50, $gray-50);
@@ -261,7 +260,6 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
     @include hierarchy-active-item-color;
     z-index: 2;
     border-radius: $gl-border-radius-small;
-    color: var(--gl-action-neutral-foreground-color-focus);
 
     &::before, &::after {
       box-shadow: 2px -2px 0 1px $blue-400;
@@ -337,10 +335,4 @@ $disclosure-hierarchy-chevron-dimension: 1.2rem;
   bottom: 0;
   left: 50%;
   transform: translateX(-50%);
-}
-
-.create-work-item-modal {
-  .note-textarea {
-    overflow-y: scroll !important;
-  }
 }

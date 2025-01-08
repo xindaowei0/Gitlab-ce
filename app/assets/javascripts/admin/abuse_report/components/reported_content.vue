@@ -98,9 +98,9 @@ export default {
       </div>
     </div>
     <gl-card
-      header-class="js-test-card-header"
-      body-class="gl-py-3 js-test-card-body"
-      footer-class="js-test-card-footer"
+      header-class="gl-bg-white js-test-card-header"
+      body-class="gl-bg-gray-50 gl-px-5 gl-py-3 js-test-card-body"
+      footer-class="gl-bg-white js-test-card-footer"
     >
       <template v-if="report.content" #header>
         <gl-truncate-text>
@@ -124,7 +124,7 @@ export default {
             </gl-link>
             <time-ago-tooltip
               :time="report.reportedAt"
-              class="gl-ml-3 gl-w-full gl-text-subtle sm:gl-w-auto"
+              class="gl-ml-3 gl-w-full gl-text-secondary sm:gl-w-auto"
             />
           </div>
         </div>

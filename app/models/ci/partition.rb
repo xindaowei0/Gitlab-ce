@@ -4,10 +4,6 @@ module Ci
   class Partition < Ci::ApplicationRecord
     MAX_PARTITION_SIZE = 100.gigabytes
 
-    INITIAL_PARTITION_VALUE = 100
-    LATEST_PARTITION_VALUE = 102
-    DEFAULT_PARTITION_VALUES = (INITIAL_PARTITION_VALUE..LATEST_PARTITION_VALUE).to_a.freeze
-
     validates :id, :status, presence: true
     validates :status, uniqueness: { if: ->(partition) { partition.status_changed? && partition.current? } }
 
@@ -22,10 +18,10 @@ module Ci
       end
 
       event :switch_writes do
-        transition [:ready, :active] => :current
+        transition ready: :current
       end
 
-      before_transition any => :current do
+      before_transition [:ready] => :current do
         Ci::Partition.with_status(:current).update_all(status: Ci::Partition.statuses[:active])
       end
     end

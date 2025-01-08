@@ -11,7 +11,6 @@ import {
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_HIERARCHY,
-  WIDGET_TYPE_DESIGNS,
 } from '~/work_items/constants';
 
 import isExpandedHierarchyTreeChildQuery from '~/work_items/graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
@@ -43,29 +42,6 @@ export const config = {
           },
           isExpandedHierarchyTreeChild: (_, { variables, toReference }) =>
             toReference({ __typename: 'LocalWorkItemChildIsExpanded', id: variables.id }),
-        },
-      },
-      WorkItemDescriptionTemplateConnection: {
-        fields: {
-          nodes: {
-            read(_, { variables }) {
-              const templates = [
-                /* eslint-disable @gitlab/require-i18n-strings */
-                { name: 'template 1', content: 'A template' },
-                { name: 'template 2', content: 'Another template' },
-                { name: 'template 3', content: 'Secret template omg wow' },
-                { name: 'template 4', content: 'Another another template' },
-                /* eslint-enable @gitlab/require-i18n-strings */
-              ];
-              if (variables.search) {
-                return templates.filter(({ name }) => name.includes(variables.search));
-              }
-              if (variables.name) {
-                return templates.filter(({ name }) => name === variables.name);
-              }
-              return templates;
-            },
-          },
         },
       },
       Project: {
@@ -181,11 +157,6 @@ export const config = {
                   };
                 }
 
-                // Prevent cache being overwritten when opening a design
-                if (incomingWidget?.type === WIDGET_TYPE_DESIGNS && context.variables.filenames) {
-                  return existingWidget;
-                }
-
                 return { ...existingWidget, ...incomingWidget };
               });
             },
@@ -219,15 +190,6 @@ export const config = {
       },
       MergeRequestApprovalState: {
         merge: true,
-      },
-      WorkItemType: {
-        fields: {
-          widgetDefinitions: {
-            merge(existing = [], incoming) {
-              return [...existing, ...incoming];
-            },
-          },
-        },
       },
     },
   },

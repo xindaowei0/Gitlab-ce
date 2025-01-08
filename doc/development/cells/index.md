@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Cells Infrastructure
+stage: Data Stores
+group: Tenant Scale
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 
@@ -12,15 +12,10 @@ For background of GitLab Cells, refer to the [design document](https://handbook.
 
 Depending on the use case, your feature may be [cell-local or clusterwide](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/#how-do-i-decide-whether-to-move-my-feature-to-the-cluster-cell-or-organization-level) and hence the tables used for the feature should also use the appropriate schema.
 
-When you choose the appropriate [schema](../database/multiple_databases.md#gitlab-schema) for tables, consider the following guidelines as part of the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture:
+When you choose the appropriate schema for tables, consider the following guidelines as part of the [Cells](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/) architecture:
 
 - Default to `gitlab_main_cell`: We expect most tables to be assigned to the `gitlab_main_cell` schema by default. Choose this schema if the data in the table is related to `projects` or `namespaces`.
 - Consult with the Tenant Scale group: If you believe that the `gitlab_main_clusterwide` schema is more suitable for a table, seek approval from the Tenant Scale group. This is crucial because it has scaling implications and may require reconsideration of the schema choice.
-
-Tables with `gitlab_main_clusterwide` schema will need additional work to be replicated to other / all cells.
-The replication strategy will likely be different for each case, but will involve internal APIs.
-The application may also need to be modified to restrict writes to prevent conflicts.
-We may also ask teams to update tables from `gitlab_main_clusterwide` to `gitlab_main_cell` as required, which also might require adding sharding keys to these tables.
 
 To understand how existing tables are classified, you can use [this dashboard](https://manojmj.gitlab.io/tenant-scale-schema-progress/).
 
@@ -97,23 +92,14 @@ The following are examples of valid sharding keys:
 
 ### The sharding key must be immutable
 
-The choice of a `sharding_key` should always be immutable. This is because the
-sharding key column will be used as an index for the planned
-[Org Mover](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/cells/migration/),
-and also the
-[enforcement of isolation](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/organization/isolation/)
-of Organization data.
-Any mutation of the `sharding_key` could result in in-consistent data being read.
-
-Therefore, if your feature requires a user experience which allows data to be
-moved between projects or groups/namespaces, then you may need to redesign the
-move feature to create new rows.
-An example of this can be seen in the
+The choice of a `sharding_key` should always be immutable. Therefore, if your feature
+requires a user experience which allows data to be moved between projects or
+groups/namespaces, then you may need to redesign the move feature to create new rows. An
+example of this can be seen in the
 [move an issue feature](../../user/project/issues/managing_issues.md#move-an-issue).
 This feature does not actually change the `project_id` column for an existing
 `issues` row but instead creates a new `issues` row and creates a link in the
-database from the original `issues` row.
-If there is a particularly challenging
+database from the original `issues` row. If there is a particularly challenging
 existing feature that needs to allow moving data you will need to reach out to
 the Tenant Scale team early on to discuss options for how to manage the
 sharding key.

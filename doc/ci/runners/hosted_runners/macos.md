@@ -15,8 +15,8 @@ Hosted runners on macOS provide an on-demand macOS environment, fully integrated
 You can use these runners to build, test, and deploy apps for the Apple ecosystem (macOS, iOS, watchOS, tvOS).
 Our [Mobile DevOps section](../../../ci/jobs/mobile_devops.md#ios-build-environments) provides features, documentation, and guidance on building and deploying mobile applications for iOS.
 
-Hosted runners on macOS are in [beta](../../../policy/development_stages_support.md#beta) and available for open source programs and customers in Premium and Ultimate plans.
-[General availability](../../../policy/development_stages_support.md#generally-available) of Hosted runners on macOS is proposed in [epic 8267](https://gitlab.com/groups/gitlab-org/-/epics/8267).
+Hosted runners on macOS are in [beta](../../../policy/experiment-beta-support.md#beta) and available for open source programs and customers in Premium and Ultimate plans.
+[General availability](../../../policy/experiment-beta-support.md#generally-available-ga) of Hosted runners on macOS is proposed in [epic 8267](https://gitlab.com/groups/gitlab-org/-/epics/8267).
 
 ## Machine types available for macOS
 
@@ -34,11 +34,10 @@ GitLab provides a set of VM images for macOS.
 You can execute your build in one of the following images, which you specify
 in your `.gitlab-ci.yml` file. Each image runs a specific version of macOS and Xcode.
 
-| VM image                   | Status       |              |
-|----------------------------|--------------|--------------|
-| `macos-13-xcode-14`        | `deprecated` | [Preinstalled Software](https://gitlab-org.gitlab.io/ci-cd/shared-runners/images/macos-image-inventory/macos-13-xcode-14/) |
-| `macos-14-xcode-15`        | `GA`         | [Preinstalled Software](https://gitlab-org.gitlab.io/ci-cd/shared-runners/images/macos-image-inventory/macos-14-xcode-15/) |
-| `macos-15-xcode-16`        | `beta`       | [Preinstalled Software](https://gitlab-org.gitlab.io/ci-cd/shared-runners/images/macos-image-inventory/macos-15-xcode-16/) |
+| VM image                   | Status |              |
+|----------------------------|--------|--------------|
+| `macos-13-xcode-14`        | `GA`   | [Preinstalled Software](https://gitlab-org.gitlab.io/ci-cd/shared-runners/images/macos-image-inventory/macos-13-xcode-14/) |
+| `macos-14-xcode-15`        | `GA`   | [Preinstalled Software](https://gitlab-org.gitlab.io/ci-cd/shared-runners/images/macos-image-inventory/macos-14-xcode-15/) |
 
 If no image is specified, the macOS runner uses `macos-14-xcode-15`.
 
@@ -46,12 +45,12 @@ If no image is specified, the macOS runner uses `macos-14-xcode-15`.
 
 The images and installed components are updated with each GitLab release, to keep the preinstalled software up-to-date. GitLab typically supports multiple versions of preinstalled software. For more information, see the [full list of preinstalled software](https://gitlab.com/gitlab-org/ci-cd/shared-runners/images/job-images/-/tree/main/toolchain).
 
-Major and minor releases of macOS and Xcode are made available in the milestone subsequent to the Apple release.
+Major and minor releases of macOS and Xcode, are made available within two weeks of Apple's release.
 
-A new major release image is initially made available as beta, and becomes generally available with the release of the first minor release.
-Because only two generally available images are supported at a time, the oldest image becomes deprecated and will be removed after three months according to the [supported image lifecycle](../index.md#supported-image-lifecycle).
+A new major release image is initially made available as beta, and becomes generally available (GA) with the release of the first minor release.
+Because only two GA images are supported at a time, the oldest image becomes deprecated and will be removed after three months according to the [supported image lifecycle](../index.md#supported-image-lifecycle).
 
-When a new major release is generally available, it becomes the default image for all macOS jobs.
+When a new major release is GA, it becomes the default image for all macOS jobs.
 
 ## Example `.gitlab-ci.yml` file
 

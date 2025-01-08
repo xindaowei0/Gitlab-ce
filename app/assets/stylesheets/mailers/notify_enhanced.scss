@@ -13,7 +13,7 @@
 
 // @gitlab/ui variables, mixins, functions
 @import '@gitlab/ui/src/scss/variables';
-@import '@gitlab/ui/src/scss/mixins';
+@import '@gitlab/ui/src/scss/utility-mixins/index';
 
 // @gitlab/ui styles
 @import '@gitlab/ui/src/components/base/icon/icon';
@@ -48,7 +48,7 @@ pre {
 
 .content {
   hr {
-    border: 1px solid $gl-border-color-default;
+    border: 1px solid #e1e1e1;
   }
 
   blockquote {

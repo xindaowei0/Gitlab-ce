@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Manage' do
+  RSpec.describe 'Manage', :blocking do
     describe 'Jira issue import', :jira, :orchestrated, :requires_admin, product_group: :import_and_integrate do
       let(:jira_project_key) { "JITD" }
       let(:jira_issue_title) { "[#{jira_project_key}-1] Jira to GitLab Test Issue" }
@@ -48,7 +48,7 @@ module QA
         end
 
         expect(page).not_to have_text("Url is blocked")
-        expect(page).to have_text("Jira issues settings saved and active.")
+        expect(page).to have_text("Jira settings saved and active.")
       end
 
       def import_jira_issues

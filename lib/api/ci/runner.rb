@@ -80,11 +80,9 @@ module API
           requires :token, type: String, desc: "The runner's authentication token"
         end
         delete '/', urgency: :low, feature_category: :runner do
-          authenticate_runner!(ensure_runner_manager: false, update_contacted_at: false)
+          authenticate_runner!
 
-          destroy_conditionally!(current_runner) do
-            ::Ci::Runners::UnregisterRunnerService.new(current_runner, params[:token]).execute
-          end
+          destroy_conditionally!(current_runner) { ::Ci::Runners::UnregisterRunnerService.new(current_runner, params[:token]).execute }
         end
 
         desc 'Delete a registered runner manager' do
@@ -98,22 +96,18 @@ module API
         delete '/managers', urgency: :low, feature_category: :fleet_visibility do
           authenticate_runner!(ensure_runner_manager: false)
 
-          runner_manager = current_runner.runner_managers.find_by_system_xid(params[:system_id])
-          not_found!('Runner manager not found') unless runner_manager
-
-          destroy_conditionally!(runner_manager) do
+          destroy_conditionally!(current_runner) do
             ::Ci::Runners::UnregisterRunnerManagerService.new(
               current_runner,
               params[:token],
-              system_id: params[:system_id]
-            ).execute
+              system_id: params[:system_id]).execute
           end
         end
 
         desc 'Validate authentication credentials' do
           summary "Verify authentication for a registered runner"
           success Entities::Ci::RunnerRegistrationDetails
-          http_codes [[200, 'Credentials are valid'], [403, 'Forbidden'], [422, 'Runner is orphaned']]
+          http_codes [[200, 'Credentials are valid'], [403, 'Forbidden']]
         end
         params do
           requires :token, type: String, desc: "The runner's authentication token"
@@ -128,8 +122,6 @@ module API
           status 200
 
           present current_runner, with: Entities::Ci::RunnerRegistrationDetails
-        rescue ::API::Ci::Helpers::Runner::UnknownRunnerOwnerError
-          unprocessable_entity!('Runner is orphaned')
         end
 
         desc 'Reset runner authentication token with current token' do
@@ -155,8 +147,7 @@ module API
           http_codes [[201, 'Job was scheduled'],
                       [204, 'No job for Runner'],
                       [403, 'Forbidden'],
-                      [409, 'Conflict'],
-                      [422, 'Runner is orphaned']]
+                      [409, 'Conflict']]
         end
         params do
           requires :token, type: String, desc: "Runner's authentication token"
@@ -228,8 +219,6 @@ module API
             Gitlab::Metrics.add_event(:build_invalid)
             conflict!
           end
-        rescue ::API::Ci::Helpers::Runner::UnknownRunnerOwnerError
-          unprocessable_entity!('Runner is orphaned')
         end
 
         desc 'Update a job' do
@@ -259,7 +248,7 @@ module API
             .new(job, declared_params(include_missing: false))
 
           service.execute.then do |result|
-            track_ci_minutes_usage!(job)
+            track_ci_minutes_usage!(job, current_runner)
 
             header 'Job-Status', job.status
             header 'X-GitLab-Trace-Update-Interval', result.backoff
@@ -298,7 +287,7 @@ module API
             break error!('416 Range Not Satisfiable', 416, { 'Range' => "0-#{result.stream_size}" })
           end
 
-          track_ci_minutes_usage!(job)
+          track_ci_minutes_usage!(job, current_runner)
 
           status result.status
           header 'Job-Status', job.status

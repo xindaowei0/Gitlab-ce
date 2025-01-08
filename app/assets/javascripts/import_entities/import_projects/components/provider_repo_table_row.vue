@@ -1,10 +1,18 @@
 <script>
-import { GlIcon, GlBadge, GlFormInput, GlButton, GlLink, GlTooltip, GlSprintf } from '@gitlab/ui';
+import {
+  GlIcon,
+  GlBadge,
+  GlFormInput,
+  GlButton,
+  GlLink,
+  GlTooltip,
+  GlSprintf,
+  GlTooltipDirective,
+} from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters, mapActions } from 'vuex';
 import { __ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import HelpPopover from '~/vue_shared/components/help_popover.vue';
 import ImportTargetDropdown from '../../components/import_target_dropdown.vue';
 import ImportStatus from '../../components/import_status.vue';
 import { STATUSES } from '../../constants';
@@ -13,7 +21,6 @@ import { isProjectImportable, isImporting, isIncompatible, getImportStatus } fro
 export default {
   name: 'ProviderRepoTableRow',
   components: {
-    HelpPopover,
     ImportStatus,
     ImportTargetDropdown,
     GlFormInput,
@@ -24,14 +31,16 @@ export default {
     GlTooltip,
     GlSprintf,
   },
-  inject: {
-    userNamespace: {
-      default: null,
-    },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   props: {
     repo: {
       type: Object,
+      required: true,
+    },
+    userNamespace: {
+      type: String,
       required: true,
     },
     optionalStages: {
@@ -57,11 +66,6 @@ export default {
 
     displayFullPath() {
       return this.repo.importedProject?.fullPath.replace(/^\//, '');
-    },
-
-    showMembershipsWarning() {
-      const userNamespaceSelected = this.importTarget.targetNamespace === this.userNamespace;
-      return this.isImportNotStarted && userNamespaceSelected;
     },
 
     isFinished() {
@@ -148,10 +152,7 @@ export default {
     },
   },
 
-  helpPath: helpPagePath('/user/project/import/github'),
-  membershipsHelpPath: helpPagePath('user/project/import/index', {
-    anchor: 'user-contribution-and-membership-mapping',
-  }),
+  helpUrl: helpPagePath('/user/project/import/github.md'),
 };
 </script>
 
@@ -162,7 +163,7 @@ export default {
     :data-qa-source-project="repo.importSource.fullName"
   >
     <td>
-      <gl-link :href="repo.importSource.providerLink" target="_blank" data-testid="provider-link"
+      <gl-link :href="repo.importSource.providerLink" target="_blank" data-testid="providerLink"
         >{{ repo.importSource.fullName }}
         <gl-icon v-if="repo.importSource.providerLink" name="external-link" />
       </gl-link>
@@ -219,7 +220,7 @@ export default {
               'ImportProjects|Imported files will be kept. You can import this repository again later.',
             )
           }}
-          <gl-link :href="$options.helpPath" target="_blank">{{ __('Learn more.') }}</gl-link>
+          <gl-link :href="$options.helpUrl" target="_blank">{{ __('Learn more.') }}</gl-link>
         </div>
       </gl-tooltip>
       <gl-button
@@ -239,34 +240,22 @@ export default {
       >
         {{ importButtonText }}
       </gl-button>
-      <span class="gl-ml-3 gl-inline-flex gl-gap-3">
-        <help-popover
-          v-show="showMembershipsWarning"
-          icon="warning"
-          trigger-class="!gl-text-orange-500"
-          data-testid="memberships-warning"
-        >
-          {{
-            s__(
-              'ImportProjects|Importing a project into a personal namespace results in all contributions being mapped to the same bot user. To map contributions to real users, import projects into a group instead.',
-            )
-          }}
-          <gl-link :href="$options.membershipsHelpPath" target="_blank">{{
-            __('Learn more.')
-          }}</gl-link>
-        </help-popover>
+      <gl-icon
+        v-if="isFinished"
+        v-gl-tooltip
+        :size="16"
+        name="information-o"
+        :title="
+          s__(
+            'ImportProjects|Re-import creates a new project. It does not sync with the existing project.',
+          )
+        "
+        class="gl-ml-3"
+      />
 
-        <help-popover v-if="isFinished" icon="information-o">
-          {{
-            s__(
-              'ImportProjects|Re-import creates a new project. It does not sync with the existing project.',
-            )
-          }}
-        </help-popover>
-        <gl-badge v-else-if="isIncompatible" variant="danger">{{
-          __('Incompatible project')
-        }}</gl-badge>
-      </span>
+      <gl-badge v-else-if="isIncompatible" variant="danger">{{
+        __('Incompatible project')
+      }}</gl-badge>
     </td>
   </tr>
 </template>

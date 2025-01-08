@@ -1,5 +1,5 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 type: reference, howto
@@ -12,10 +12,6 @@ To run a DAST scan:
 - Read the [requirements](requirements.md) conditions for running a DAST scan.
 - Create a [DAST job](#create-a-dast-cicd-job) in your CI/CD pipeline.
 - [Authenticate](authentication.md) as a user if your application requires it.
-
-The DAST job runs in a Docker container defined by the `image` keyword in the DAST CI/CD template file.
-When you run the job, DAST connects to the target application specified by the `DAST_TARGET_URL` variable
-and crawls the site using an embedded browser.
 
 ## Create a DAST CI/CD job
 
@@ -64,7 +60,7 @@ stages:
   - dast
 
 include:
-  - template: Security/DAST.gitlab-ci.yml
+  - template: DAST.gitlab-ci.yml
 
 dast:
   variables:

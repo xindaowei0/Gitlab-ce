@@ -92,91 +92,6 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
     end
   end
 
-  describe '#create_dates_source_from_current_dates' do
-    let_it_be(:start_date) { nil }
-    let_it_be(:due_date) { nil }
-    let(:dates_source) { work_item.dates_source }
-
-    let_it_be_with_reload(:work_item) do
-      create(:work_item, project: reusable_project, start_date: start_date, due_date: due_date)
-    end
-
-    before do
-      work_item.update!(start_date: start_date, due_date: due_date)
-    end
-
-    subject(:create_dates_source_from_current_dates) { work_item.create_dates_source_from_current_dates }
-
-    context 'when both due_date and start_date are present' do
-      let_it_be(:due_date) { Time.zone.tomorrow }
-      let_it_be(:start_date) { Time.zone.today }
-
-      it 'creates dates_source with correct attributes' do
-        expect { create_dates_source_from_current_dates }.to change { WorkItems::DatesSource.count }.by(1)
-
-        expect(dates_source.reload).to have_attributes(
-          due_date: due_date,
-          start_date: start_date,
-          start_date_is_fixed: true,
-          due_date_is_fixed: true,
-          start_date_fixed: start_date,
-          due_date_fixed: due_date
-        )
-      end
-    end
-
-    context 'when only due_date is present' do
-      let_it_be(:due_date) { Time.zone.tomorrow }
-      let_it_be(:start_date) { nil }
-
-      it 'creates dates_source with correct attributes' do
-        create_dates_source_from_current_dates
-
-        expect(dates_source).to have_attributes(
-          due_date: work_item.due_date,
-          start_date: nil,
-          start_date_is_fixed: true,
-          due_date_is_fixed: true,
-          start_date_fixed: nil,
-          due_date_fixed: work_item.due_date
-        )
-      end
-    end
-
-    context 'when only start_date is present' do
-      let_it_be(:due_date) { nil }
-      let_it_be(:start_date) { Time.zone.today }
-
-      it 'creates dates_source with correct attributes' do
-        create_dates_source_from_current_dates
-
-        expect(dates_source).to have_attributes(
-          due_date: nil,
-          start_date: work_item.start_date,
-          start_date_is_fixed: true,
-          due_date_is_fixed: true,
-          start_date_fixed: work_item.start_date,
-          due_date_fixed: nil
-        )
-      end
-    end
-
-    context 'when neither due_date nor start_date is present' do
-      it 'creates dates_source with correct attributes' do
-        dates_source = work_item.create_dates_source_from_current_dates
-
-        expect(dates_source).to have_attributes(
-          due_date: nil,
-          start_date: nil,
-          start_date_is_fixed: false,
-          due_date_is_fixed: false,
-          start_date_fixed: nil,
-          due_date_fixed: nil
-        )
-      end
-    end
-  end
-
   describe '#noteable_target_type_name' do
     it 'returns `issue` as the target name' do
       work_item = build(:work_item)
@@ -244,20 +159,7 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
   end
 
   describe '#supported_quick_action_commands' do
-    let_it_be(:custom_type_without_widgets) { create(:work_item_type, :non_default) }
-    let_it_be(:custom_work_item_type) do
-      create(:work_item_type, :non_default, widgets: [
-        :assignees,
-        :labels,
-        :start_and_due_date,
-        :current_user_todos
-      ])
-    end
-
-    let_it_be(:work_item_with_widgets) { build(:work_item, work_item_type: custom_work_item_type) }
-    let_it_be(:work_item_without_widgets) { build(:work_item, work_item_type: custom_type_without_widgets) }
-
-    let(:work_item) { work_item_without_widgets }
+    let(:work_item) { build(:work_item, :task) }
 
     subject { work_item.supported_quick_action_commands }
 
@@ -266,39 +168,64 @@ RSpec.describe WorkItem, feature_category: :portfolio_management do
         :subscribe, :unsubscribe, :confidential, :award)
     end
 
-    it 'omits quick action commands from assignees widget' do
-      is_expected.not_to include(:assign, :unassign, :reassign)
-    end
-
-    it 'omits quick action commands from labels widget' do
-      is_expected.not_to include(:label, :labels, :relabel, :remove_label, :unlabel)
-    end
-
-    it 'omits quick action commands from start and due date widget' do
-      is_expected.not_to include(:due, :remove_due_date)
-    end
-
-    it 'omits quick action commands from current user todos widget' do
-      is_expected.not_to include(:todo, :done)
-    end
-
-    context 'when work item type has relevant widgets' do
-      let(:work_item) { work_item_with_widgets }
-
-      it 'returns quick action commands from assignee widget' do
+    context 'when work item supports the assignee widget' do
+      it 'returns assignee related quick action commands' do
         is_expected.to include(:assign, :unassign, :reassign)
       end
+    end
 
-      it 'returns quick action commands from labels widget' do
+    context 'when work item does not the assignee widget' do
+      let(:work_item) { build(:work_item, :test_case) }
+
+      it 'omits assignee related quick action commands' do
+        is_expected.not_to include(:assign, :unassign, :reassign)
+      end
+    end
+
+    context 'when work item supports the labels widget' do
+      it 'returns labels related quick action commands' do
         is_expected.to include(:label, :labels, :relabel, :remove_label, :unlabel)
       end
+    end
 
-      it 'returns quick action commands from start and due date widget' do
+    context 'when work item does not support the labels widget' do
+      let(:work_item) { build(:work_item, :incident) }
+
+      it 'omits labels related quick action commands' do
+        is_expected.not_to include(:label, :labels, :relabel, :remove_label, :unlabel)
+      end
+    end
+
+    context 'when work item supports the start and due date widget' do
+      it 'returns due date related quick action commands' do
         is_expected.to include(:due, :remove_due_date)
       end
+    end
 
-      it 'returns quick action commands from current user todos widget' do
+    context 'when work item does not support the start and due date widget' do
+      let(:work_item) { build(:work_item, :incident) }
+
+      it 'omits due date related quick action commands' do
+        is_expected.not_to include(:due, :remove_due_date)
+      end
+    end
+
+    context 'when work item supports the current user todos widget' do
+      it 'returns todos related quick action commands' do
         is_expected.to include(:todo, :done)
+      end
+    end
+
+    context 'when work item does not support current user todos widget' do
+      let(:work_item) { build(:work_item, :task) }
+
+      before do
+        WorkItems::Type.default_by_type(:task).widget_definitions
+                       .find_by_widget_type(:current_user_todos).update!(disabled: true)
+      end
+
+      it 'omits todos related quick action commands' do
+        is_expected.not_to include(:todo, :done)
       end
     end
   end

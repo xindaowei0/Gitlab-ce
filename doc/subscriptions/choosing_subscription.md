@@ -5,57 +5,56 @@ description: Options for accessing GitLab.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# GitLab plans
+# Choose a GitLab subscription
 
 To choose the right GitLab subscription, select an offering and a tier.
 
-## Choose an offering
+## Choose a subscription
 
-Choose which GitLab offering suits your needs:
+Choose which GitLab subscription suits your needs:
 
-- GitLab.com: The GitLab software-as-a-service offering.
+- [GitLab.com](gitlab_com/index.md): The GitLab software-as-a-service offering.
   You don't need to install anything to use GitLab.com, you only need to
   [sign up](https://gitlab.com/users/sign_up) and start using GitLab straight away.
 - [GitLab Dedicated](gitlab_dedicated/index.md): A single-tenant SaaS service for highly regulated and large enterprises.
-- GitLab self-managed: Install, administer, and maintain your own GitLab instance.
+- [GitLab self-managed](self_managed/index.md): Install, administer, and maintain
+  your own GitLab instance.
 
 On a GitLab self-managed instance, a GitLab subscription provides the same set of
-features for all users.
-
-On GitLab.com, you can apply a subscription to a top-level group
+features for _all_ users. On GitLab.com, you can apply a subscription to a top-level group
 namespace. You cannot apply a subscription to a personal namespace.
 
 NOTE:
 Subscriptions cannot be transferred between GitLab.com and GitLab self-managed.
 A new subscription must be purchased and applied as needed.
 
-## Choose a subscription tier
+## Choose a GitLab tier
 
 Pricing is [tier-based](https://about.gitlab.com/pricing/), allowing you to choose
 the features that fit your budget.
 
 For more details, see [a comparison of features available in each tier](https://about.gitlab.com/pricing/feature-comparison/).
 
-## Choose a subscription add-on
+## Find your subscription
 
-An add-on is an additional paid feature or service that you can purchase on top of an existing
-GitLab subscription. Add-ons provide extra functionality or resources to enhance your GitLab
-experience.
+The following chart should help you determine your subscription model. Select
+the list item to go to the respective help page.
 
-You can purchase the following add-ons:
+```mermaid
+%%{init: { "fontFamily": "GitLab Sans" }}%%
+graph TD
+  accTitle: My subscription
+  accDescr: Determine your subscription model and see its help page
 
-- [GitLab Duo](subscription-add-ons.md): Get access to AI-powered features like Code Suggestions, GitLab
-Duo Chat, and more.
-- [Enterprise Agile Planning](gitlab_com/index.md#enterprise-agile-planning): Increase collaboration between
-technical and non-technical teams on a single platform. Non-engineering team members can participate in planning,
-measure impact with Value Stream Analytics, and gain visibility into software development velocity.
-- [Storage](gitlab_com/index.md#purchase-more-storage): Buy more storage when you exceed your
-free 10 GiB storage quota.
-- [Compute minutes](gitlab_com/compute_minutes.md): Buy additional compute minutes when your
-plan exceeds its allocated amount and you need to continue running automated
-builds, tests, and deployments without interruption.
+A(Is your user account on GitLab.com?)
+A --> B(Yes)
+A --> C(No)
+B --> D(fa:fa-link View your subscription on GitLab.com)
+C --> E(fa:fa-link View your self-hosted subscription)
 
-Some add-ons are only available to specific subscription tiers and offerings.
+click D "./gitlab_com/index.html#view-your-gitlabcom-subscription"
+click E "./self_managed/index.html#view-your-subscription"
+```
 
 ## Contact Support
 

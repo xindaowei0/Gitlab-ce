@@ -243,120 +243,6 @@ apollo: {
 }
 ```
 
-## Splitting queries in GraphQL
-
-Splitting queries in Apollo is often done to optimize data fetching by breaking down larger, monolithic queries into smaller, more manageable pieces.
-
-### Why split queries in GraphQL
-
-1. **Increased query complexity** We have [limits](../../api/graphql#limits) for GraphQL queries which should be adhered to.
-1. **Performance** Smaller, targeted queries often result in faster response times from the server, which directly benefits the frontend by getting data to the client sooner.
-1. **Better Component Decoupling and Maintainability** Each component can handle its own data needs, making it easier to reuse components across your app without requiring access to a large, shared query.
-
-### How to split queries
-
-1. Define multiple queries and use them independently in various parts of your component hierarchy. This way, each component fetches only the data it needs.
-
-If you look at [work item query architecture](../work_items_widgets.md#frontend-architecture) , we have [split the queries](../work_items_widgets.md#widget-responsibility-and-structure) for most of the widgets for the same reason of query complexity and splitting of concerned data.
-
-```javascript
-#import "ee_else_ce/work_items/graphql/work_item_development.fragment.graphql"
-
-query workItemDevelopment($id: WorkItemID!) {
-  workItem(id: $id) {
-    id
-    iid
-    namespace {
-      id
-    }
-    widgets {
-      ... on WorkItemWidgetDevelopment {
-        ...WorkItemDevelopmentFragment
-      }
-    }
-  }
-}
-```
-
-```javascript
-#import "~/graphql_shared/fragments/user.fragment.graphql"
-
-query workItemParticipants($fullPath: ID!, $iid: String!) {
-  workspace: namespace(fullPath: $fullPath) {
-    id
-    workItem(iid: $iid) {
-      id
-      widgets {
-        ... on WorkItemWidgetParticipants {
-          type
-          participants {
-            nodes {
-              ...User
-            }
-          }
-        }
-      }
-    }
-  }
-}
-```
-
-1. Conditional Queries Using the `@include` and `@skip` Directives
-
-Apollo supports conditional queries using these directives, allowing you to split queries based on a component's state or other conditions
-
-```javascript
-query projectWorkItems(
-  $searchTerm: String
-  $fullPath: ID!
-  $types: [IssueType!]
-  $in: [IssuableSearchableField!]
-  $iid: String = null
-  $searchByIid: Boolean = false
-  $searchByText: Boolean = true
-) {
-  workspace: project(fullPath: $fullPath) {
-    id
-    workItems(search: $searchTerm, types: $types, in: $in) @include(if: $searchByText) {
-      nodes {
-        ...
-      }
-    }
-    workItemsByIid: workItems(iid: $iid, types: $types) @include(if: $searchByIid) {
-      nodes {
-        ...
-      }
-    }
-  }
-}
-```
-
-```javascript
-#import "../fragments/user.fragment.graphql"
-#import "~/graphql_shared/fragments/user_availability.fragment.graphql"
-
-query workspaceAutocompleteUsersSearch(
-  $search: String!
-  $fullPath: ID!
-  $isProject: Boolean = true
-) {
-  groupWorkspace: group(fullPath: $fullPath) @skip(if: $isProject) {
-    id
-    users: autocompleteUsers(search: $search) {
-      ...
-    }
-  }
-  workspace: project(fullPath: $fullPath) {
-    id
-    users: autocompleteUsers(search: $search) {
-      ...
-    }
-  }
-}
-```
-
-**CAUTION** We have to be careful to make sure that we do not invalidate the existing GraphQL queries when we split queries. We should ensure to check the inspector that the same quries are not called multiple times when we split queries.
-
 ## Immutability and cache updates
 
 From Apollo version 3.0.0 all the cache updates need to be immutable. It needs to be replaced entirely
@@ -1208,7 +1094,7 @@ query getPipelineEtag {
 ```
 
 ```javascript
-/* pipeline_editor/components/header/pipeline_editor_header.vue */
+/* pipeline_editor/components/header/pipeline_status.vue */
 
 import getPipelineEtag from '~/ci/pipeline_editor/graphql/queries/client/pipeline_etag.query.graphql';
 
@@ -1220,8 +1106,8 @@ apollo: {
     context() {
       return getQueryHeaders(this.pipelineEtag);
     },
-    query: getPipelineIidQuery,
-    pollInterval: PIPELINE_POLL_INTERVAL,
+    query: getPipelineQuery,
+    pollInterval: POLL_INTERVAL,
   },
 }
 
@@ -1271,6 +1157,9 @@ If you are using Chrome and keep seeing `200` HTTP status codes, it might be thi
 #### Subscriptions
 
 We use [subscriptions](https://www.apollographql.com/docs/react/data/subscriptions/) to receive real-time updates from GraphQL API via websockets. Currently, the number of existing subscriptions is limited, you can check a list of available ones in [GraphqiQL explorer](https://gitlab.com/-/graphql-explorer)
+
+**NOTE:**
+We cannot test subscriptions using GraphiQL, because they require an ActionCable client, which GraphiQL does not support at the moment.
 
 Refer to the [Real-time widgets developer guide](../real_time.md) for a comprehensive introduction to subscriptions.
 
@@ -1827,7 +1716,8 @@ When [using Vuex](#using-with-vuex), disable the cache when:
   if the data is being cached elsewhere, or if there is no need for it for the given use case.
 
 ```javascript
-import createDefaultClient, { fetchPolicies } from '~/lib/graphql';
+import createDefaultClient from '~/lib/graphql';
+import fetchPolicies from '~/graphql_shared/fetch_policy_constants';
 
 const defaultClient = createDefaultClient(
   {},

@@ -10,6 +10,7 @@ $profile-grid-flex: 1fr;
   }
 
   @include media-breakpoint-down(sm) {
+    .input-md,
     .input-lg {
       max-width: 100%;
     }
@@ -71,7 +72,7 @@ $profile-grid-flex: 1fr;
 
 .user-contrib-text {
   font-size: 11px;
-  fill: var(--gl-text-color-subtle);
+  fill: $calendar-user-contrib-text;
 }
 
 .user-profile {
@@ -123,6 +124,7 @@ $profile-grid-flex: 1fr;
 }
 
 .ssh-keys-list {
+  .last-used-at,
   .expires,
   .key-created-at {
     line-height: 32px;
@@ -158,8 +160,8 @@ $profile-grid-flex: 1fr;
   display: inline-block;
   margin-right: 10px;
   margin-bottom: 10px;
+  border: 1px solid $border-color;
   border-radius: 3px;
-  @apply gl-border;
 
   &:last-child {
     margin-right: 0;
@@ -177,7 +179,7 @@ $profile-grid-flex: 1fr;
 .provider-btn-image {
   display: inline-block;
   padding: 5px 10px;
-  @apply gl-border-r gl-border-r-default;
+  border-right: 1px solid $border-color;
 
   > img {
     width: 20px;
@@ -189,7 +191,7 @@ $profile-grid-flex: 1fr;
   padding: 5px 10px;
   margin-left: -3px;
   line-height: 22px;
-  @apply gl-bg-subtle;
+  background-color: var(--gl-gray-10);
 }
 
 .user-activity-content {
@@ -204,7 +206,7 @@ $profile-grid-flex: 1fr;
     height: 22px;
 
     svg {
-      fill: var(--gl-status-neutral-icon-color) !important;
+      fill: $gray-600 !important;
     }
   }
 }

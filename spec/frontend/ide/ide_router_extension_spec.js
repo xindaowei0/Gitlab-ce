@@ -1,14 +1,9 @@
 import VueRouter from 'vue-router';
-import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 import IdeRouter from '~/ide/ide_router_extension';
 
 jest.mock('vue-router');
-const skipReason = new SkipReason({
-  name: 'IDE overrides of VueRouter',
-  reason: 'Legacy WebIDE is due for deletion',
-  issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/508949',
-});
-describeSkipVue3(skipReason, () => {
+
+describe('IDE overrides of VueRouter', () => {
   const paths = (branch) => [
     `${branch}`,
     `/${branch}`,
