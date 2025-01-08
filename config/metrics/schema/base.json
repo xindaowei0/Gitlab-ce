@@ -132,9 +132,7 @@
           "paid_gmau",
           "umau",
           "customer_health_score",
-          "devops_report",
-          "lighthouse",
-          "leading_indicator"
+          "devops_report"
         ]
       }
     },
