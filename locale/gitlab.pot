@@ -67928,6 +67928,9 @@ msgstr ""
 msgid "only available on top-level groups."
 msgstr ""
 
+msgid "only project level work items can be created to resolve merge request discussions"
+msgstr ""
+
 msgid "only supports valid HTTP(S) URLs"
 msgstr ""
 
@@ -68325,6 +68328,9 @@ msgid "this document"
 msgstr ""
 
 msgid "time summary"
+msgstr ""
+
+msgid "to resolve a discussion please also provide the `merge_request_id_to_resolve_discussions_of` argument"
 msgstr ""
 
 msgid "to yourself"

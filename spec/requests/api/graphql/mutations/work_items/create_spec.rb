@@ -784,4 +784,111 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
       end
     end
   end
+
+  context 'when resolving a merge request discussion' do
+    let_it_be(:merge_request) { create(:merge_request, source_project: project) }
+    let_it_be_with_reload(:discussion_note1) do
+      create(:discussion_note, project: project, noteable: merge_request)
+    end
+
+    let_it_be_with_reload(:discussion_note2) do
+      create(:discussion_note, project: project, noteable: merge_request)
+    end
+
+    let_it_be_with_reload(:discussion_reply1) do
+      create(:discussion_note, project: project, noteable: merge_request, in_reply_to: discussion_note1)
+    end
+
+    let_it_be_with_reload(:discussion_reply2) do
+      create(:discussion_note, project: project, noteable: merge_request, in_reply_to: discussion_note2)
+    end
+
+    let(:namespace_argument) { { 'namespacePath' => project.full_path } }
+    let(:mutation) do
+      graphql_mutation(
+        :workItemCreate,
+        input.merge(resolve_discussion_arguments).merge(namespace_argument),
+        fields
+      )
+    end
+
+    let(:fields) do
+      <<~GRAPHQL
+        workItem {
+          id
+        }
+        resolvedDiscussionsMessage
+        errors
+      GRAPHQL
+    end
+
+    context 'when no discussion ID is provided' do
+      let(:resolve_discussion_arguments) do
+        { merge_request_id_to_resolve_discussions_of: merge_request.to_gid.to_s }
+      end
+
+      it 'resolves all discussions for the MR', :aggregate_failures do
+        expect do
+          post_graphql_mutation(mutation, current_user: current_user)
+        end.to change { discussion_note1.reload.resolved? }.from(false).to(true)
+          .and(change { discussion_note1.reload.resolved? }.from(false).to(true))
+
+        expect(mutation_response['resolvedDiscussionsMessage']).to eq(
+          _('Resolved all discussions.')
+        )
+      end
+
+      context 'when user cannot resolve discussions' do
+        it 'returns an error' do
+          post_graphql_mutation(mutation, current_user: create(:user, guest_of: project))
+
+          expect(graphql_errors).to contain_exactly(
+            hash_including(
+              'message' => "The resource that you are attempting to access does not exist or you don't " \
+                'have permission to perform this action'
+            )
+          )
+        end
+      end
+    end
+
+    context 'when a discussion ID is provided', :aggregate_failures do
+      let(:resolve_discussion_arguments) do
+        {
+          merge_request_id_to_resolve_discussions_of: merge_request.to_gid.to_s,
+          discussion_to_resolve_id: discussion_note1.discussion_id
+        }
+      end
+
+      it 'resolves only the specified discussion' do
+        expect do
+          post_graphql_mutation(mutation, current_user: current_user)
+        end.to change { discussion_note1.reload.resolved? }.from(false).to(true)
+          .and(change { discussion_reply1.reload.resolved? }.from(false).to(true))
+          .and(not_change { discussion_note2.reload.resolved? }.from(false))
+          .and(not_change { discussion_reply2.reload.resolved? }.from(false))
+
+        expect(mutation_response['resolvedDiscussionsMessage']).to eq(
+          _('Resolved 1 discussion.')
+        )
+      end
+
+      context 'when no merge_request_id_to_resolve_discussions_of id provided' do
+        let(:resolve_discussion_arguments) { { discussion_to_resolve_id: discussion_note1.discussion_id } }
+
+        it 'returns an error' do
+          post_graphql_mutation(mutation, current_user: current_user)
+
+          expect(graphql_errors).to contain_exactly(
+            hash_including(
+              'message' => _(
+                'to resolve a discussion please also provide the `merge_request_id_to_resolve_discussions_of` ' \
+                  'argument'
+              )
+            )
+          )
+        end
+      end
+    end
+  end
 end
