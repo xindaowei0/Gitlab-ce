@@ -72,10 +72,11 @@ export default {
     },
     isMergeRequestBroken() {
       return (
-        this.mergeRequest.commitCount === 0 ||
-        !this.mergeRequest.sourceBranchExists ||
-        !this.mergeRequest.targetBranchExists ||
-        this.mergeRequest.conflicts
+        this.mergeRequest.state === 'opened' &&
+        (this.mergeRequest.commitCount === 0 ||
+          !this.mergeRequest.sourceBranchExists ||
+          !this.mergeRequest.targetBranchExists ||
+          this.mergeRequest.conflicts)
       );
     },
   },
