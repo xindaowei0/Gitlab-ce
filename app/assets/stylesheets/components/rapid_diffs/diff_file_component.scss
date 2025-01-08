@@ -1,7 +1,5 @@
 .rd-diff-file {
   padding-bottom: $gl-padding;
-
-  --rd-diff-file-border-radius: #{calc($gl-border-radius-base - 1px)};
 }
 
 .rd-diff-file-header {
@@ -10,8 +8,7 @@
   border: 1px solid var(--gl-border-color-default);
   padding: $gl-padding-8 $gl-padding;
   min-height: px-to-rem($file-header-height);
-  border-radius: var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius) 0 0;
-  word-break: break-word;
+  border-radius: calc($gl-border-radius-base - 1px) calc($gl-border-radius-base - 1px) 0 0;
 }
 
 .rd-diff-file-stats {
@@ -24,15 +21,10 @@
 
 .rd-lines-removed {
   color: $red-500;
-  margin-left: $gl-padding-4;
 }
 
 .rd-diff-file-body {
   border: 1px solid var(--gl-border-color-default);
   border-top: 0;
-  border-radius: 0 0 var(--rd-diff-file-border-radius) var(--rd-diff-file-border-radius);
-
-  > :only-child {
-    border-radius: inherit;
-  }
+  border-radius: 0 0 calc($gl-border-radius-base - 1px) calc($gl-border-radius-base - 1px);
 }

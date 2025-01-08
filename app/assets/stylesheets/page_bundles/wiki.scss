@@ -28,8 +28,7 @@
 
   li > .wiki-list {
     min-height: 30px;
-    @apply gl-mx-2;
-    margin-bottom: 1px;
+    padding: 0 $gl-padding-8;
 
     &:hover,
     &.active {
@@ -44,7 +43,7 @@
 
     &:hover, &:focus, &:focus-within {
       .wiki-list-create-child-button {
-        display: inline-flex;
+        display: block;
       }
     }
   }
@@ -146,16 +145,3 @@ ul.wiki-pages-list.content-list {
     display: none !important;
   }
 }
-
-.edited-text {
-  color: var(--gray-500, $gray-500);
-  display: block;
-  margin: 16px 0 0;
-  font-size: $gl-font-size-small;
-
-  .author-link {
-    color: var(--gray-700, $gray-700);
-    font-size: $gl-font-size-small;
-  }
-}
-

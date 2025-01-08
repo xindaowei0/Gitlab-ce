@@ -109,20 +109,10 @@ export default {
       required: false,
       default: null,
     },
-    autosaveKey: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    restoreFromAutosave: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      isEditingLocal: false,
+      isEditing: false,
       isDeleting: false,
       isRequesting: false,
       isResolving: false,
@@ -133,19 +123,6 @@ export default {
   computed: {
     ...mapGetters('diffs', ['getDiffFileByHash']),
     ...mapGetters(['targetNoteHash', 'getNoteableData', 'getUserData', 'commentsDisabled']),
-    isEditing: {
-      get() {
-        return this.note.isEditing ?? this.isEditingLocal;
-      },
-      set(value) {
-        this.isEditingLocal = value;
-        if (value) {
-          this.$emit('handleEdit');
-        } else {
-          this.$emit('cancelForm');
-        }
-      },
-    },
     author() {
       return this.note.author;
     },
@@ -291,6 +268,7 @@ export default {
     editHandler() {
       this.isEditing = true;
       this.setSelectedCommentPositionHover();
+      this.$emit('handleEdit');
     },
     async deleteHandler() {
       let { commentType } = this;
@@ -327,7 +305,7 @@ export default {
       }
     },
     updateSuccess() {
-      this.isEditingLocal = false;
+      this.isEditing = false;
       this.isRequesting = false;
       this.oldContent = null;
       renderGFM(this.$refs.noteBody.$el);
@@ -413,6 +391,7 @@ export default {
       }
       this.recoverNoteContent();
       this.isEditing = false;
+      this.$emit('cancelForm');
     }),
     recoverNoteContent() {
       if (this.oldContent) {
@@ -442,7 +421,7 @@ export default {
     <div
       v-if="showMultiLineComment"
       data-testid="multiline-comment"
-      class="gl-border-b gl-border-section gl-px-5 gl-py-3 gl-text-subtle"
+      class="gl-border-b-1 gl-border-gray-100 gl-px-5 gl-py-3 gl-text-gray-500 gl-border-b-solid"
     >
       <gl-sprintf :message="__('Comment on lines %{startLine} to %{endLine}')">
         <template #startLine>
@@ -548,8 +527,6 @@ export default {
             :line="line"
             :file="diffFile"
             :is-editing="isEditing"
-            :autosave-key="autosaveKey"
-            :restore-from-autosave="restoreFromAutosave"
             :help-page-path="helpPagePath"
             @handleFormUpdate="formUpdateHandler"
             @cancelForm="formCancelHandler"

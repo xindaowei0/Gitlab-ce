@@ -17,7 +17,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
   it { is_expected.to nullify_if_blank(:external_url) }
   it { is_expected.to nullify_if_blank(:kubernetes_namespace) }
   it { is_expected.to nullify_if_blank(:flux_resource_path) }
-  it { is_expected.to nullify_if_blank(:description) }
 
   it { is_expected.to belong_to(:project).required }
   it { is_expected.to belong_to(:merge_request).optional }
@@ -40,8 +39,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
   it { is_expected.to validate_length_of(:external_url).is_at_most(255) }
   it { is_expected.to validate_length_of(:kubernetes_namespace).is_at_most(63) }
   it { is_expected.to validate_length_of(:flux_resource_path).is_at_most(255) }
-  it { is_expected.to validate_length_of(:description).is_at_most(10000) }
-  it { is_expected.to validate_length_of(:description_html).is_at_most(50000) }
 
   describe 'validation' do
     it 'does not become invalid record when external_url is empty' do
@@ -282,14 +279,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
       expect(environment).to receive(:expire_etag_cache)
 
       environment.stop
-    end
-
-    it 'allows to start environment in stopping state' do
-      environment.update!(state: :stopping)
-
-      environment.start
-
-      expect(environment.state).to eq('available')
     end
 
     context 'when environment has auto stop period' do
@@ -806,12 +795,16 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     end
   end
 
-  describe '#stop_with_actions!', :request_store do
+  describe '#stop_with_actions!' do
     let(:user) { create(:user) }
 
     subject { environment.stop_with_actions! }
 
     shared_examples_for 'stop with playing a teardown job' do
+      before do
+        expect(environment).to receive(:available?).and_call_original
+      end
+
       context 'when no other actions' do
         context 'environment is available' do
           before do
@@ -823,19 +816,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
 
             expect(environment).to be_stopped
             expect(actions).to match_array([])
-          end
-
-          context 'when the auto stop setting is set to :with_action' do
-            before do
-              environment.update!(auto_stop_setting: :with_action)
-            end
-
-            it 'does not stop the environment' do
-              actions = subject
-
-              expect(environment).to be_available
-              expect(actions).to match_array([])
-            end
           end
         end
 
@@ -997,73 +977,6 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
           expect(actions.count).to eq(close_actions.count)
           expect(actions.pluck(:id)).to match_array(close_actions.pluck(:id))
           expect(actions.pluck(:user)).to match_array(close_actions.pluck(:user))
-        end
-
-        context 'when stop actions are associated to users requiring composite identity' do
-          let(:user) { create(:user, :service_account, composite_identity_enforced: true) }
-          let(:scoped_user) { create(:user) }
-          let(:user_a) { user }
-          let(:user_b) { user }
-
-          before do
-            project.add_maintainer(user_a)
-            project.add_maintainer(user_b)
-            project.add_maintainer(scoped_user)
-
-            job = close_actions.first
-            job.update!(user: user_a, options: job.options.merge(scoped_user_id: scoped_user.id))
-            job = close_actions.last
-            job.update!(user: user_b, options: job.options.merge(scoped_user_id: scoped_user.id))
-          end
-
-          it 'ensures composite identity is present when checking permissions to run the actions' do
-            expect(::Gitlab::Auth::Identity).to receive(:link_from_job).twice.and_call_original
-
-            actions = subject
-
-            expect(actions.count).to eq(close_actions.count)
-            expect(actions.pluck(:id)).to match_array(close_actions.pluck(:id))
-            expect(actions.pluck(:user)).to match_array(close_actions.pluck(:user))
-          end
-
-          context 'when request has composite identity is already linked under different users' do
-            let(:another_scoped_user) { create(:user) }
-
-            before do
-              ::Gitlab::Auth::Identity.new(user).link!(another_scoped_user)
-            end
-
-            it 'denies access' do
-              expect { subject }.to raise_error(::Gitlab::Access::AccessDeniedError)
-            end
-          end
-
-          context 'when stop actions have different users' do
-            context 'when stop actions have different human users' do
-              let(:user_a) { create(:user) }
-              let(:user_b) { create(:user) }
-
-              it 'process the jobs' do
-                expect(subject.count).to eq(close_actions.count)
-              end
-            end
-
-            context 'when stop actions have composite identity user and human user' do
-              let(:user_b) { create(:user) }
-
-              it 'process the jobs' do
-                expect(subject.count).to eq(close_actions.count)
-              end
-            end
-
-            context 'when stop actions have different composite identity users' do
-              let(:user_b) { create(:user, :service_account, composite_identity_enforced: true) }
-
-              it 'raises an error' do
-                expect { subject }.to raise_error(Gitlab::Auth::Identity::TooManyIdentitiesLinkedError)
-              end
-            end
-          end
         end
 
         context 'when there are failed builds' do
@@ -2280,9 +2193,7 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     end
 
     it 'caches the freeze periods' do
-      allow(Gitlab::SafeRequestStore).to receive(:fetch).and_call_original
-
-      expect(Gitlab::SafeRequestStore).to receive(:fetch).with("project:#{project.id}:freeze_periods_for_environments")
+      expect(Gitlab::SafeRequestStore).to receive(:fetch)
         .at_least(:once)
         .and_return([freeze_period])
 

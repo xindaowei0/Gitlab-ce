@@ -5,18 +5,11 @@ require 'spec_helper'
 RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management do
   let(:app) { double(:app) }
   let(:middleware) { described_class.new(app) }
-  let(:instance_host) { 'localhost' }
-  let(:instance_url) { "http://#{instance_host}" }
   let(:env) do
     {
       'rack.input' => '',
       'REQUEST_METHOD' => 'GET'
     }
-  end
-
-  before do
-    stub_config_setting(url: instance_url)
-    stub_config_setting(host: instance_host)
   end
 
   describe '#call' do
@@ -34,7 +27,7 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
     describe 'when go-get=1' do
       before do
         env['QUERY_STRING'] = 'go-get=1'
-        env['PATH_INFO'] = "/#{path}"
+        env['PATH_INFO'] = +"/#{path}"
       end
 
       shared_examples 'go-get=1' do |enabled_protocol:|
@@ -55,24 +48,6 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
             context 'when the project is public' do
               it 'returns the full project path' do
                 expect_response_with_path(go, enabled_protocol, project.full_path)
-              end
-            end
-
-            context 'when a custom url is set' do
-              let(:instance_url) { "http://#{instance_host}/gitlab" }
-
-              it 'returns the full project path' do
-                expect_response_with_path(go, enabled_protocol, project.full_path, url_based: true)
-              end
-
-              context 'when feature flag is disabled' do
-                before do
-                  stub_feature_flags(go_get_handle_relative_url: false)
-                end
-
-                it 'returns the full project path' do
-                  expect_response_with_path(go, enabled_protocol, project.full_path, url_based: false)
-                end
               end
             end
 
@@ -143,6 +118,12 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
                 project.update_attribute(:visibility_level, Project::PRIVATE)
               end
 
+              shared_examples 'when no authentication header' do
+                it 'returns the 2-segment group path' do
+                  expect_response_with_path(go, enabled_protocol, group.full_path)
+                end
+              end
+
               context 'when invalid authentication header exists' do
                 before do
                   env['HTTP_AUTHORIZATION'] = ActionController::HttpAuthentication::Basic.encode_credentials('invalid', 'invalid')
@@ -185,55 +166,54 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
                     expect_404_response(go)
                   end
                 end
-              end
 
-              context 'using basic auth' do
-                let(:current_user) { project.creator }
+                context 'using basic auth' do
+                  context 'using a personal access token' do
+                    let(:personal_access_token) { create(:personal_access_token, user: current_user) }
 
-                context 'using a personal access token' do
-                  let(:personal_access_token) { create(:personal_access_token, user: current_user) }
-
-                  before do
-                    env['REMOTE_ADDR'] = "192.168.0.1"
-                    env['HTTP_AUTHORIZATION'] = ActionController::HttpAuthentication::Basic.encode_credentials(current_user.username, personal_access_token.token)
-                  end
-
-                  context 'with api scope' do
-                    it_behaves_like 'when authenticated'
-                  end
-
-                  context 'with read_user scope' do
                     before do
-                      personal_access_token.update_attribute(:scopes, [:read_user])
+                      env['REMOTE_ADDR'] = "192.168.0.1"
+                      env['HTTP_AUTHORIZATION'] = ActionController::HttpAuthentication::Basic.encode_credentials(current_user.username, personal_access_token.token)
                     end
 
-                    it 'returns 404' do
-                      expect_404_response(go)
+                    context 'with api scope' do
+                      it_behaves_like 'when authenticated'
+                    end
+
+                    context 'with read_user scope' do
+                      before do
+                        personal_access_token.update_attribute(:scopes, [:read_user])
+                      end
+
+                      it_behaves_like 'when invalid authentication header exists'
+                    end
+
+                    context 'with a denylisted ip' do
+                      it 'returns forbidden' do
+                        err = Gitlab::Auth::IpBlocked.new
+                        expect(Gitlab::Auth).to receive(:find_for_git_client).and_raise(err)
+                        response = go
+
+                        expect(response[0]).to eq(403)
+                        expect(response[2]).to eq([err.message])
+                      end
                     end
                   end
 
-                  context 'with a denylisted ip' do
-                    it 'returns forbidden' do
-                      err = Gitlab::Auth::IpBlocked.new
-                      expect(Gitlab::Auth).to receive(:find_for_git_client).and_raise(err)
+                  context 'when a personal access token is missing' do
+                    before do
+                      env['REMOTE_ADDR'] = '192.168.0.1'
+                      env['HTTP_AUTHORIZATION'] = ActionController::HttpAuthentication::Basic.encode_credentials(current_user.username, 'dummy_password')
+                    end
+
+                    it 'returns unauthorized' do
+                      expect(Gitlab::Auth).to receive(:find_for_git_client).and_raise(Gitlab::Auth::MissingPersonalAccessTokenError)
                       response = go
 
-                      expect(response[0]).to eq(403)
-                      expect(response[2]).to eq([err.message])
+                      expect(response[0]).to eq(401)
+                      expect(response[1]['Content-Length']).to be_nil
+                      expect(response[2]).to eq([''])
                     end
-                  end
-                end
-
-                context 'when a personal access token is missing' do
-                  before do
-                    env['REMOTE_ADDR'] = '192.168.0.1'
-                    env['HTTP_AUTHORIZATION'] = ActionController::HttpAuthentication::Basic.encode_credentials(current_user.username, 'dummy_password')
-                  end
-
-                  it 'returns 404' do
-                    expect(Gitlab::Auth).to receive(:find_for_git_client).and_raise(Gitlab::Auth::MissingPersonalAccessTokenError)
-
-                    expect_404_response(go)
                   end
                 end
               end
@@ -320,20 +300,19 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
       expect(response[0]).to eq(404)
     end
 
-    def expect_response_with_path(response, protocol, path, url_based: false)
-      root_url = url_based ? Gitlab.config.gitlab.url.gsub(%r{\Ahttps?://}, '') : Gitlab.config.gitlab.host
-
+    def expect_response_with_path(response, protocol, path, source_branch = nil)
       repository_url = case protocol
                        when :ssh
                          shell = Gitlab.config.gitlab_shell
                          "ssh://#{shell.ssh_user}@#{shell.ssh_host}/#{path}.git"
                        else
-                         "http://#{root_url}/#{path}.git"
+                         "http://#{Gitlab.config.gitlab.host}/#{path}.git"
                        end
-
+      project_url = "http://#{Gitlab.config.gitlab.host}/#{path}"
       expect(response[0]).to eq(200)
       expect(response[1]['Content-Type']).to eq('text/html')
-      expected_body = %(<html><head><meta name="go-import" content="#{root_url}/#{path} git #{repository_url}"></head><body>go get #{root_url}/#{path}</body></html>)
+      go_source = source_branch ? %(<meta name="go-source" content="#{Gitlab.config.gitlab.host}/#{path} #{project_url} #{project_url}/-/tree/#{source_branch}{/dir} #{project_url}/-/blob/#{source_branch}{/dir}/{file}#L{line}">) : ''
+      expected_body = %(<html><head><meta name="go-import" content="#{Gitlab.config.gitlab.host}/#{path} git #{repository_url}">#{go_source}</head><body>go get #{Gitlab.config.gitlab.host}/#{path}</body></html>)
       expect(response[2]).to eq([expected_body])
     end
   end

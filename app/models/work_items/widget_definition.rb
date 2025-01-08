@@ -2,7 +2,11 @@
 
 module WorkItems
   class WidgetDefinition < ApplicationRecord
+    include IgnorableColumns
+
     self.table_name = 'work_item_widget_definitions'
+
+    ignore_column :namespace_id, remove_with: '17.5', remove_after: '2024-09-19'
 
     belongs_to :work_item_type, class_name: 'WorkItems::Type', inverse_of: :widget_definitions
 
@@ -36,6 +40,7 @@ module WorkItems
       award_emoji: 16,
       linked_items: 17,
       color: 18, # EE-only
+      rolledup_dates: 19, # EE-only
       participants: 20,
       time_tracking: 21,
       designs: 22,
@@ -44,7 +49,7 @@ module WorkItems
       email_participants: 25
     }
 
-    attribute :widget_options, ::Gitlab::Database::Type::IndifferentJsonb.new
+    attribute :widget_options, :ind_jsonb
 
     def self.available_widgets
       enabled.filter_map(&:widget_class).uniq

@@ -120,26 +120,8 @@ export default {
     commitTitle() {
       return this.pipeline?.commit?.title;
     },
-    pipelineIdentifier() {
-      const { name, path, pipeline_schedule: pipelineSchedule } = this.pipeline || {};
-
-      // pipeline name should take priority over
-      // pipeline schedule description
-      if (name) {
-        return {
-          text: name,
-          link: path,
-        };
-      }
-
-      if (pipelineSchedule) {
-        return {
-          text: pipelineSchedule.description,
-          link: pipelineSchedule.path,
-        };
-      }
-
-      return false;
+    pipelineName() {
+      return this.pipeline?.name;
     },
   },
   methods: {
@@ -151,24 +133,20 @@ export default {
 </script>
 <template>
   <div class="pipeline-tags" data-testid="pipeline-url-table-cell">
-    <div v-if="pipelineIdentifier" class="gl-mb-2" data-testid="pipeline-identifier-container">
+    <div v-if="pipelineName" class="gl-mb-2" data-testid="pipeline-name-container">
       <span class="gl-flex">
-        <tooltip-on-truncate
-          :title="pipelineIdentifier.text"
-          class="gl-grow gl-truncate gl-text-default"
-        >
-          <gl-link :href="pipelineIdentifier.link" data-testid="pipeline-identifier-link">{{
-            pipelineIdentifier.text
-          }}</gl-link>
+        <tooltip-on-truncate :title="pipelineName" class="gl-grow gl-truncate gl-text-gray-900">
+          <gl-link
+            :href="pipeline.path"
+            class="!gl-text-blue-600"
+            data-testid="pipeline-url-link"
+            >{{ pipelineName }}</gl-link
+          >
         </tooltip-on-truncate>
       </span>
     </div>
 
-    <div
-      v-if="!pipelineIdentifier"
-      class="commit-title gl-mb-2"
-      data-testid="commit-title-container"
-    >
+    <div v-if="!pipelineName" class="commit-title gl-mb-2" data-testid="commit-title-container">
       <span v-if="commitTitle" class="gl-flex">
         <tooltip-on-truncate
           :title="commitTitle"
@@ -176,26 +154,27 @@ export default {
         >
           <gl-link
             :href="commitUrl"
-            class="commit-row-message"
+            class="commit-row-message !gl-text-blue-600"
             data-testid="commit-title"
             @click="trackClick('click_commit_title')"
             >{{ commitTitle }}</gl-link
           >
         </tooltip-on-truncate>
       </span>
-      <span v-else class="gl-text-subtle">{{ __("Can't find HEAD commit for this branch") }}</span>
+      <span v-else class="gl-text-gray-500">{{
+        __("Can't find HEAD commit for this branch")
+      }}</span>
     </div>
-
     <div class="gl-mb-2">
       <gl-link
         :href="pipeline.path"
-        class="gl-mr-1"
+        class="gl-mr-1 !gl-text-blue-500"
         data-testid="pipeline-url-link"
         @click="trackClick('click_pipeline_id')"
         >#{{ pipeline[pipelineIdType] }}</gl-link
       >
       <!--Commit row-->
-      <div class="gl-inline-flex gl-rounded-base gl-bg-gray-50 gl-px-2 gl-text-subtle">
+      <div class="gl-inline-flex gl-rounded-base gl-bg-gray-50 gl-px-2 gl-text-gray-700">
         <tooltip-on-truncate :title="tooltipTitle" truncate-target="child" placement="top">
           <gl-icon
             v-gl-tooltip
@@ -203,12 +182,11 @@ export default {
             :title="commitIconTooltipTitle"
             :size="12"
             data-testid="commit-icon-type"
-            variant="subtle"
           />
           <gl-link
             v-if="mergeRequestRef"
             :href="mergeRequestRef.path"
-            class="gl-text-sm !gl-text-subtle gl-font-monospace"
+            class="gl-text-sm !gl-text-gray-700 gl-font-monospace hover:!gl-text-gray-900"
             :class="refClass"
             data-testid="merge-request-ref"
             @click="trackClick('click_mr_ref')"
@@ -217,7 +195,7 @@ export default {
           <gl-link
             v-else
             :href="refUrl"
-            class="gl-text-sm !gl-text-subtle gl-font-monospace"
+            class="gl-text-sm !gl-text-gray-700 gl-font-monospace hover:!gl-text-gray-900"
             :class="refClass"
             data-testid="commit-ref-name"
             @click="trackClick('click_commit_name')"
@@ -225,7 +203,6 @@ export default {
           >
         </tooltip-on-truncate>
       </div>
-
       <div class="gl-inline-block gl-rounded-base gl-bg-gray-50 gl-px-2 gl-text-sm gl-text-default">
         <gl-icon
           v-gl-tooltip
@@ -237,13 +214,12 @@ export default {
         />
         <gl-link
           :href="commitUrl"
-          class="gl-mr-0 gl-text-sm !gl-text-subtle gl-font-monospace"
+          class="gl-mr-0 gl-text-sm !gl-text-gray-700 gl-font-monospace"
           data-testid="commit-short-sha"
           @click="trackClick('click_commit_sha')"
           >{{ commitShortSha }}</gl-link
         >
       </div>
-
       <user-avatar-link
         v-if="commitAuthor"
         :link-href="commitAuthor.path"

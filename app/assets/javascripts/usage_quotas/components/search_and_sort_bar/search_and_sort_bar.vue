@@ -10,7 +10,7 @@ export default {
   props: {
     // Search
     namespace: {
-      type: [Number, String],
+      type: String,
       required: true,
     },
     searchInputPlaceholder: {

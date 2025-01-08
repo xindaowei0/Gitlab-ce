@@ -7,17 +7,9 @@ module Projects
 
       def experiment_as_data(project, experiment)
         data = {
-          id: experiment.id,
           name: experiment.name,
           metadata: experiment.metadata,
-          path: link_to_experiment(project, experiment),
-          model_id: experiment.model&.id,
-          created_at: experiment.created_at,
-          user: {
-            id: experiment.user.id,
-            name: experiment.user.name,
-            path: user_path(experiment.user)
-          }
+          path: link_to_experiment(project, experiment)
         }
 
         Gitlab::Json.generate(data)

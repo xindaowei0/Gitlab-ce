@@ -96,6 +96,20 @@ RSpec.describe LooseForeignKeys::CleanerService, feature_category: :database do
           issue.reload
           expect(issue[target_column]).to eq(target_value)
         end
+
+        context 'when loose_foreign_keys_update_column_to is disabled' do
+          before do
+            stub_feature_flags(loose_foreign_keys_update_column_to: false)
+          end
+
+          it 'does not perform UPDATE query' do
+            allow(ApplicationRecord.connection).to receive(:execute).and_call_original
+            expect(ApplicationRecord.connection).not_to receive(:execute).with(update_query)
+            expect(Sidekiq.logger).to receive(:error).with('Invalid on_delete argument: update_column_to')
+
+            cleaner_service.execute
+          end
+        end
       end
     end
 
@@ -171,11 +185,5 @@ RSpec.describe LooseForeignKeys::CleanerService, feature_category: :database do
         cleaner_service.execute
       end
     end
-
-    # The spec for Loose Foreign Keys (LFK) with conditions has been relocated to
-    # ee/spec/services/loose_foreign_keys/cleaner_service_spec.rb.
-    # This allows testing LFK with conditions for Notes related to Vulnerabilities, which is
-    # currently the only example available.
-    # The spec can be moved here once we have an example that is not exclusive to EE.
   end
 end

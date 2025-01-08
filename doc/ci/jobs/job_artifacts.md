@@ -18,7 +18,7 @@ You can download job artifacts by using the GitLab UI or the [API](../../api/job
 For an overview of job artifacts, watch the video [GitLab CI pipelines, artifacts, and environments](https://www.youtube.com/watch?v=PCKDICEe10s).
 Or, for an introduction, watch [GitLab CI pipeline tutorial for beginners](https://www.youtube.com/watch?v=Jav4vbUrqII).
 
-For administrator information about job artifact storage, see [administering job artifacts](../../administration/cicd/job_artifacts.md).
+For administrator information about job artifact storage, see [administering job artifacts](../../administration/job_artifacts.md).
 
 ## Create job artifacts
 
@@ -194,8 +194,8 @@ job:
 
 ## View all job artifacts in a project
 
-> - Interface improvements [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/33418) in GitLab 15.6.
-> - Performance improvements [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387765) in GitLab 15.9.
+> - [Improved look](https://gitlab.com/gitlab-org/gitlab/-/issues/33418) in GitLab 15.6.
+> - [Improved performance](https://gitlab.com/gitlab-org/gitlab/-/issues/387765) in GitLab 15.9.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/407475) in GitLab 16.0. Feature flag `artifacts_management_page` removed.
 
 You can view all artifacts stored in a project from the **Build > Artifacts** page.

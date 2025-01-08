@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -301,7 +301,7 @@ If your LDAP server has a rate limit, that limit might be reached during the gro
 ::EndTabs
 
 To take advantage of group sync, group Owners or users with the [Maintainer role](../../../user/permissions.md) must
-[create one or more LDAP group links](../../../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
+[create one or more LDAP group links](../../../user/group/access_and_permissions.md#manage-group-memberships-via-ldap).
 
 NOTE:
 If you frequently experience connection issues between your LDAP server and GitLab instance, try reducing the frequency with which GitLab performs an LDAP group sync by
@@ -310,7 +310,7 @@ If you frequently experience connection issues between your LDAP server and GitL
 ### Add group links
 
 For information on adding group links by using CNs and filters, refer to the
-[GitLab groups documentation](../../../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
+[GitLab groups documentation](../../../user/group/access_and_permissions.md#manage-group-memberships-via-ldap).
 
 ### Administrator sync
 
@@ -445,7 +445,7 @@ To enable global group memberships lock:
 
 ### Change LDAP group synchronization settings management
 
-By default, group members with the Owner role can manage [LDAP group synchronization settings](../../../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
+By default, group members with the Owner role can manage [LDAP group synchronization settings](../../../user/group/access_and_permissions.md#manage-group-memberships-via-ldap).
 
 GitLab administrators can remove this permission from group Owners:
 
@@ -545,104 +545,6 @@ task.
        servers:
          main:
            external_groups: ['interns', 'contractors']
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   # For systems running systemd
-   sudo systemctl restart gitlab.target
-
-   # For systems running SysV init
-   sudo service gitlab restart
-   ```
-
-::EndTabs
-
-### GitLab Duo add-on for groups
-
-The `duo_add_on_groups` setting automatically [manages Duo add-on seats](../../../administration/duo_add_on_seat_management_with_ldap.md) for users who authenticate through LDAP. This feature helps organizations to streamline their **GitLab Duo** seat allocation process based on LDAP group memberships.
-
-To enable add-on seat management for groups, you must configure the `duo_add_on_groups` setting in your GitLab instance:
-
-::Tabs
-
-:::TabTitle Linux package (Omnibus)
-
-1. Edit `/etc/gitlab/gitlab.rb`:
-
-   ```ruby
-   gitlab_rails['ldap_servers'] = {
-     'main' => {
-       'duo_add_on_groups' => ['duo_group_1', 'duo_group_2'],
-       }
-   }
-   ```
-
-1. Save the file and reconfigure GitLab:
-
-   ```shell
-   sudo gitlab-ctl reconfigure
-   ```
-
-:::TabTitle Helm chart (Kubernetes)
-
-1. Export the Helm values:
-
-   ```shell
-   helm get values gitlab > gitlab_values.yaml
-   ```
-
-1. Edit `gitlab_values.yaml`:
-
-   ```yaml
-   global:
-     appConfig:
-       ldap:
-         servers:
-           main:
-           duo_add_on_groups: => ['duo_group_1', 'duo_group_2'],
-   ```
-
-1. Save the file and apply the new values:
-
-   ```shell
-   helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
-   ```
-
-:::TabTitle Docker
-
-1. Edit `docker-compose.yml`:
-
-   ```yaml
-   version: "3.6"
-   services:
-     gitlab:
-       environment:
-         GITLAB_OMNIBUS_CONFIG: |
-           gitlab_rails['ldap_servers'] = {
-             'main' => {
-                 'duo_add_on_groups' => ['duo_group_1', 'duo_group_2'],
-             }
-           }
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   docker compose up -d
-   ```
-
-:::TabTitle Self-compiled (source)
-
-1. Edit `/home/git/gitlab/config/gitlab.yml`:
-
-   ```yaml
-   production: &base
-     ldap:
-       servers:
-         main:
-           duo_add_on_groups: ['duo_group_1', 'duo_group_2']
    ```
 
 1. Save the file and restart GitLab:

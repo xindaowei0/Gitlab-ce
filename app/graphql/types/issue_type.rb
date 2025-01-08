@@ -68,10 +68,9 @@ module Types
 
     field :related_merge_requests, Types::MergeRequestType.connection_type,
       null: true,
-      resolver: ::Resolvers::MergeRequests::IssueRelatedResolver,
       description: 'Merge requests related to the issue. This field can only be resolved for one issue in any single request.' do
-        extension ::Gitlab::Graphql::Limit::FieldCallCount, limit: 1
-      end
+      extension ::Gitlab::Graphql::Limit::FieldCallCount, limit: 1
+    end
 
     field :relative_position, GraphQL::Types::Int, null: true,
       description: 'Relative position of the issue (used for positioning in epic tree and issue boards).'
@@ -174,11 +173,6 @@ module Types
 
     field :external_author, GraphQL::Types::String, null: true, description: 'Email address of non-GitLab user reporting the issue. For guests, the email address is obfuscated.'
 
-    field :linked_work_items, ::Types::WorkItemType.connection_type,
-      null: true, complexity: 5, resolver: Resolvers::WorkItems::LinkedItemsResolver,
-      description: 'Work items linked to the issue.', extras: [:lookahead],
-      experiment: { milestone: '17.8' }
-
     markdown_field :title_html, null: true
     markdown_field :description_html, null: true
 
@@ -200,6 +194,17 @@ module Types
 
     def closed_as_duplicate_of
       Gitlab::Graphql::Loaders::BatchModelLoader.new(Issue, object.duplicated_to_id).find
+    end
+
+    def related_merge_requests
+      # rubocop: disable CodeReuse/ActiveRecord
+      MergeRequest.where(
+        id: ::Issues::ReferencedMergeRequestsService.new(container: object.project, current_user: current_user)
+        .execute(object)
+        .first
+        .map(&:id)
+      )
+      # rubocop: enable CodeReuse/ActiveRecord
     end
 
     def discussion_locked

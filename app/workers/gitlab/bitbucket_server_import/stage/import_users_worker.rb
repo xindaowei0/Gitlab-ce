@@ -10,7 +10,13 @@ module Gitlab
 
         private
 
-        def import(project); end
+        def import(project)
+          importer = importer_class.new(project)
+
+          importer.execute
+
+          ImportPullRequestsWorker.perform_async(project.id)
+        end
 
         def importer_class
           Importers::UsersImporter

@@ -19,14 +19,11 @@ export default {
     ToolbarMoreDropdown,
     CommentTemplatesModal,
     HeaderDivider,
-    SummarizeCodeChanges: () =>
-      import('ee_component/merge_requests/components/summarize_code_changes.vue'),
   },
   inject: {
     newCommentTemplatePaths: { default: () => [] },
     tiptapEditor: { default: null },
     contentEditor: { default: null },
-    canSummarizeChanges: { default: false },
   },
   props: {
     supportsQuickActions: {
@@ -78,7 +75,7 @@ export default {
 </script>
 <template>
   <div
-    class="gl-border-b gl-flex gl-w-full gl-flex-wrap gl-items-center gl-gap-y-2 gl-rounded-t-base gl-border-default gl-px-3 gl-py-3"
+    class="gl-border-b gl-flex gl-w-full gl-flex-wrap gl-items-center gl-gap-y-2 gl-rounded-t-base gl-border-gray-100 gl-px-3 gl-py-3"
     data-testid="formatting-toolbar"
   >
     <div class="gl-flex">
@@ -210,10 +207,5 @@ export default {
       @select="insertSavedReply"
     />
     <toolbar-more-dropdown data-testid="more" @execute="trackToolbarControlExecution" />
-    <div v-if="canSummarizeChanges" class="gl-flex">
-      <header-divider />
-      <summarize-code-changes />
-    </div>
-    <slot name="header-buttons"></slot>
   </div>
 </template>
