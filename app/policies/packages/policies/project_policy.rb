@@ -12,6 +12,10 @@ module Packages
           Gitlab::CurrentSettings.package_registry_allow_anyone_to_pull_option
       end
 
+      condition(:allow_guest_plus_roles_to_pull_packages_enabled, scope: :subject) do
+        Feature.enabled?(:allow_guest_plus_roles_to_pull_packages, @subject.project.group&.root_ancestor)
+      end
+
       rule { project.packages_disabled }.policy do
         prevent(:read_package)
       end
@@ -21,6 +25,10 @@ module Packages
       end
 
       rule { can?(:public_access) }.policy do
+        enable :read_package
+      end
+
+      rule { can?(:guest_access) & allow_guest_plus_roles_to_pull_packages_enabled }.policy do
         enable :read_package
       end
 

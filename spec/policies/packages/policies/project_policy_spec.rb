@@ -40,6 +40,7 @@ RSpec.describe Packages::Policies::ProjectPolicy, feature_category: :package_reg
       ref(:private_project)  | ProjectFeature::DISABLED | ref(:anonymous)  | false
       ref(:private_project)  | ProjectFeature::DISABLED | ref(:non_member) | false
       ref(:private_project)  | ProjectFeature::DISABLED | ref(:guest)      | false
+      ref(:private_project)  | ProjectFeature::DISABLED | ref(:planner)    | false
       ref(:private_project)  | ProjectFeature::DISABLED | ref(:reporter)   | false
       ref(:private_project)  | ProjectFeature::DISABLED | ref(:developer)  | false
       ref(:private_project)  | ProjectFeature::DISABLED | ref(:maintainer) | false
@@ -48,7 +49,8 @@ RSpec.describe Packages::Policies::ProjectPolicy, feature_category: :package_reg
 
       ref(:private_project)  | ProjectFeature::PRIVATE  | ref(:anonymous)  | false
       ref(:private_project)  | ProjectFeature::PRIVATE  | ref(:non_member) | false
-      ref(:private_project)  | ProjectFeature::PRIVATE  | ref(:guest)      | false
+      ref(:private_project)  | ProjectFeature::PRIVATE  | ref(:guest)      | true
+      ref(:private_project)  | ProjectFeature::PRIVATE  | ref(:planner)    | true
       ref(:private_project)  | ProjectFeature::PRIVATE  | ref(:reporter)   | true
       ref(:private_project)  | ProjectFeature::PRIVATE  | ref(:developer)  | true
       ref(:private_project)  | ProjectFeature::PRIVATE  | ref(:maintainer) | true
@@ -58,6 +60,7 @@ RSpec.describe Packages::Policies::ProjectPolicy, feature_category: :package_reg
       ref(:private_project)  | ProjectFeature::PUBLIC   | ref(:anonymous)  | true
       ref(:private_project)  | ProjectFeature::PUBLIC   | ref(:non_member) | true
       ref(:private_project)  | ProjectFeature::PUBLIC   | ref(:guest)      | true
+      ref(:private_project)  | ProjectFeature::PUBLIC   | ref(:planner)    | true
       ref(:private_project)  | ProjectFeature::PUBLIC   | ref(:reporter)   | true
       ref(:private_project)  | ProjectFeature::PUBLIC   | ref(:developer)  | true
       ref(:private_project)  | ProjectFeature::PUBLIC   | ref(:maintainer) | true
@@ -67,6 +70,7 @@ RSpec.describe Packages::Policies::ProjectPolicy, feature_category: :package_reg
       ref(:internal_project) | ProjectFeature::DISABLED | ref(:anonymous)  | false
       ref(:internal_project) | ProjectFeature::DISABLED | ref(:non_member) | false
       ref(:internal_project) | ProjectFeature::DISABLED | ref(:guest)      | false
+      ref(:internal_project) | ProjectFeature::DISABLED | ref(:planner)    | false
       ref(:internal_project) | ProjectFeature::DISABLED | ref(:reporter)   | false
       ref(:internal_project) | ProjectFeature::DISABLED | ref(:developer)  | false
       ref(:internal_project) | ProjectFeature::DISABLED | ref(:maintainer) | false
@@ -76,6 +80,7 @@ RSpec.describe Packages::Policies::ProjectPolicy, feature_category: :package_reg
       ref(:internal_project) | ProjectFeature::ENABLED  | ref(:anonymous)  | false
       ref(:internal_project) | ProjectFeature::ENABLED  | ref(:non_member) | true
       ref(:internal_project) | ProjectFeature::ENABLED  | ref(:guest)      | true
+      ref(:internal_project) | ProjectFeature::ENABLED  | ref(:planner)    | true
       ref(:internal_project) | ProjectFeature::ENABLED  | ref(:reporter)   | true
       ref(:internal_project) | ProjectFeature::ENABLED  | ref(:developer)  | true
       ref(:internal_project) | ProjectFeature::ENABLED  | ref(:maintainer) | true
@@ -85,6 +90,7 @@ RSpec.describe Packages::Policies::ProjectPolicy, feature_category: :package_reg
       ref(:internal_project) | ProjectFeature::PUBLIC   | ref(:anonymous)  | true
       ref(:internal_project) | ProjectFeature::PUBLIC   | ref(:non_member) | true
       ref(:internal_project) | ProjectFeature::PUBLIC   | ref(:guest)      | true
+      ref(:internal_project) | ProjectFeature::PUBLIC   | ref(:planner)    | true
       ref(:internal_project) | ProjectFeature::PUBLIC   | ref(:reporter)   | true
       ref(:internal_project) | ProjectFeature::PUBLIC   | ref(:developer)  | true
       ref(:internal_project) | ProjectFeature::PUBLIC   | ref(:maintainer) | true
@@ -94,6 +100,7 @@ RSpec.describe Packages::Policies::ProjectPolicy, feature_category: :package_reg
       ref(:public_project)   | ProjectFeature::DISABLED | ref(:anonymous)  | false
       ref(:public_project)   | ProjectFeature::DISABLED | ref(:non_member) | false
       ref(:public_project)   | ProjectFeature::DISABLED | ref(:guest)      | false
+      ref(:public_project)   | ProjectFeature::DISABLED | ref(:planner)    | false
       ref(:public_project)   | ProjectFeature::DISABLED | ref(:reporter)   | false
       ref(:public_project)   | ProjectFeature::DISABLED | ref(:developer)  | false
       ref(:public_project)   | ProjectFeature::DISABLED | ref(:maintainer) | false
@@ -103,6 +110,7 @@ RSpec.describe Packages::Policies::ProjectPolicy, feature_category: :package_reg
       ref(:public_project)   | ProjectFeature::PUBLIC   | ref(:anonymous)  | true
       ref(:public_project)   | ProjectFeature::PUBLIC   | ref(:non_member) | true
       ref(:public_project)   | ProjectFeature::PUBLIC   | ref(:guest)      | true
+      ref(:public_project)   | ProjectFeature::PUBLIC   | ref(:planner)    | true
       ref(:public_project)   | ProjectFeature::PUBLIC   | ref(:reporter)   | true
       ref(:public_project)   | ProjectFeature::PUBLIC   | ref(:developer)  | true
       ref(:public_project)   | ProjectFeature::PUBLIC   | ref(:maintainer) | true
@@ -118,6 +126,28 @@ RSpec.describe Packages::Policies::ProjectPolicy, feature_category: :package_reg
           is_expected.to be_allowed(:read_package)
         else
           is_expected.to be_disallowed(:read_package)
+        end
+      end
+    end
+
+    context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
+      using RSpec::Parameterized::TableSyntax
+
+      let(:project) { private_project }
+
+      before do
+        stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
+      end
+
+      %i[guest planner].each do |role|
+        context "with #{role}" do
+          let(:current_user) { send(role) }
+
+          before do
+            project.project_feature.update!(package_registry_access_level: ProjectFeature::PRIVATE)
+          end
+
+          it { is_expected.to be_disallowed(:read_package) }
         end
       end
     end

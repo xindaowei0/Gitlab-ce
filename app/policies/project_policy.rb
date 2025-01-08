@@ -320,6 +320,10 @@ class ProjectPolicy < BasePolicy
     can?(:reporter_access) || can?(:planner_access)
   end
 
+  condition(:allow_guest_plus_roles_to_pull_packages_enabled, scope: :subject) do
+    Feature.enabled?(:allow_guest_plus_roles_to_pull_packages, @subject.group&.root_ancestor)
+  end
+
   # `:read_project` may be prevented in EE, but `:read_project_for_iids` should
   # not.
   rule { guest | admin | organization_owner }.enable :read_project_for_iids
@@ -1095,6 +1099,8 @@ class ProjectPolicy < BasePolicy
   rule { can?(:create_pipeline_schedule) }.policy do
     enable :read_ci_pipeline_schedules_plan_limit
   end
+
+  rule { guest & allow_guest_plus_roles_to_pull_packages_enabled }.enable :read_package
 
   private
 

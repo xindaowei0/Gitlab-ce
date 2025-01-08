@@ -1698,6 +1698,52 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   end
 
   describe 'read_package' do
+    using RSpec::Parameterized::TableSyntax
+
+    before_all do
+      group.add_guest(guest)
+      group.add_planner(planner)
+      group.add_reporter(reporter)
+      group.add_developer(developer)
+      group.add_maintainer(maintainer)
+      group.add_owner(owner)
+    end
+
+    where(:project, :role, :allowed) do
+      ref(:public_project)           | :anonymous  | true
+      ref(:public_project)           | :non_member | true
+      ref(:public_project)           | :guest      | true
+      ref(:public_project)           | :planner    | true
+      ref(:public_project)           | :reporter   | true
+      ref(:public_project)           | :developer  | true
+      ref(:public_project)           | :maintainer | true
+      ref(:public_project)           | :owner      | true
+      ref(:private_project)          | :anonymous  | false
+      ref(:private_project)          | :non_member | false
+      ref(:private_project)          | :guest      | false
+      ref(:private_project)          | :planner    | false
+      ref(:private_project)          | :reporter   | true
+      ref(:private_project)          | :developer  | true
+      ref(:private_project)          | :maintainer | true
+      ref(:private_project)          | :owner      | true
+      ref(:private_project_in_group) | :anonymous  | false
+      ref(:private_project_in_group) | :non_member | false
+      ref(:private_project_in_group) | :guest      | true
+      ref(:private_project_in_group) | :planner    | true
+      ref(:private_project_in_group) | :reporter   | true
+      ref(:private_project_in_group) | :developer  | true
+      ref(:private_project_in_group) | :maintainer | true
+      ref(:private_project_in_group) | :owner      | true
+    end
+
+    with_them do
+      let(:current_user) { send(role) }
+
+      it do
+        expect(subject.can?(:read_package)).to be(allowed)
+      end
+    end
+
     context 'with admin' do
       let(:current_user) { admin }
 
@@ -1706,11 +1752,21 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       it_behaves_like 'package access with repository disabled'
     end
 
-    %w[anonymous non_member guest planner reporter developer maintainer owner].each do |role|
-      context "with #{role}" do
-        let(:current_user) { send(role) }
+    context 'with private project in group namespace' do
+      let(:project) { private_project_in_group }
 
-        it { is_expected.to be_allowed(:read_package) }
+      context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
+        before do
+          stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
+        end
+
+        %w[guest planner].each do |role|
+          context "with #{role}" do
+            let(:current_user) { send(role) }
+
+            it { is_expected.to be_disallowed(:read_package) }
+          end
+        end
       end
     end
   end
