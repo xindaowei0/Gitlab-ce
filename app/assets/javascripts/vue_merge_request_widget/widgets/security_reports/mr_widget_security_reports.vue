@@ -51,6 +51,7 @@ export default {
                 name: reportType.name,
                 id: reportType.id,
                 path: artifact.downloadPath,
+                fileType: artifact.fileType,
               });
             }
           });
@@ -74,9 +75,10 @@ export default {
       return { title: this.$options.i18n.scansHaveRun };
     },
     listboxOptions() {
-      return this.artifacts.map(({ name, path }) => ({
-        text: sprintf(s__('SecurityReports|Download %{artifactName}'), {
+      return this.artifacts.map(({ name, path, fileType }) => ({
+        text: sprintf(s__('SecurityReports|Download %{artifactName} (%{fileType})'), {
           artifactName: name,
+          fileType: fileType.toLowerCase(),
         }),
         href: path,
         extraAttrs: {

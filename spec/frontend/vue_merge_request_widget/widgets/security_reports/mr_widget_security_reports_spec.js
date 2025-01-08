@@ -55,21 +55,21 @@ describe('vue_merge_request_widget/widgets/security_reports/mr_widget_security_r
     });
 
     it.each`
-      artifactName       | downloadPath
-      ${'sam_scan'}      | ${'/root/security-reports/-/jobs/14/artifacts/download?file_type=sast'}
-      ${'sast-spotbugs'} | ${'/root/security-reports/-/jobs/11/artifacts/download?file_type=sast'}
-      ${'sast-eslint'}   | ${'/root/security-reports/-/jobs/8/artifacts/download?file_type=sast'}
-      ${'secrets'}       | ${'/root/security-reports/-/jobs/7/artifacts/download?file_type=secret_detection'}
+      artifactName       | downloadPath                                                                       | fileType
+      ${'sam_scan'}      | ${'/root/security-reports/-/jobs/14/artifacts/download?file_type=sast'}            | ${'sast'}
+      ${'sast-spotbugs'} | ${'/root/security-reports/-/jobs/11/artifacts/download?file_type=sast'}            | ${'sast'}
+      ${'sast-eslint'}   | ${'/root/security-reports/-/jobs/8/artifacts/download?file_type=sast'}             | ${'sast'}
+      ${'secrets'}       | ${'/root/security-reports/-/jobs/7/artifacts/download?file_type=secret_detection'} | ${'secret_detection'}
     `(
-      'has a dropdown item to download $artifactName artifacts',
-      ({ artifactName, downloadPath }) => {
+      'has a dropdown item to download $artifactName artifacts with $fileType type',
+      ({ artifactName, downloadPath, fileType }) => {
         expect(findDropdown().exists()).toBe(true);
 
         expect(findDropdown().props('items')).toEqual(
           expect.arrayContaining([
             {
               href: downloadPath,
-              text: `Download ${artifactName}`,
+              text: `Download ${artifactName} (${fileType})`,
               extraAttrs: {
                 download: '',
                 rel: 'nofollow',
@@ -81,19 +81,19 @@ describe('vue_merge_request_widget/widgets/security_reports/mr_widget_security_r
     );
 
     it.each`
-      artifactName       | downloadPath
-      ${'sast-sobelow'}  | ${''}
-      ${'sast-pmd-apex'} | ${''}
+      artifactName       | downloadPath | fileType
+      ${'sast-sobelow'}  | ${''}        | ${''}
+      ${'sast-pmd-apex'} | ${''}        | ${''}
     `(
-      'does not have a dropdown item to download $artifactName artifacts',
-      ({ artifactName, downloadPath }) => {
+      'does not have a dropdown item to download $artifactName ($fileType) artifacts',
+      ({ artifactName, downloadPath, fileType }) => {
         expect(findDropdown().exists()).toBe(true);
 
         expect(findDropdown().props('items')).not.toEqual(
           expect.arrayContaining([
             {
               href: downloadPath,
-              text: `Download ${artifactName}`,
+              text: `Download ${artifactName} (${fileType})`,
               extraAttrs: {
                 download: '',
                 rel: 'nofollow',
