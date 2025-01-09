@@ -22,6 +22,7 @@ module Ci
       @runner = runner
       @runner_manager = runner_manager
       @metrics = ::Gitlab::Ci::Queue::Metrics.new(runner)
+      @logger = ::Ci::RegisterJobService::Logger.new(runner: runner)
     end
 
     def execute(params = {})
@@ -31,8 +32,12 @@ module Ci
       @metrics.increment_queue_operation(:queue_attempt)
 
       result = @metrics.observe_queue_time(:process, @runner.runner_type) do
-        process_queue(params)
+        @logger.instrument(:process_queue, once: true) do
+          process_queue(params)
+        end
       end
+
+      @logger.commit
 
       # Since we execute this query against replica it might lead to false-positive
       # We might receive the positive response: "hi, we don't have any more builds for you".
@@ -82,7 +87,9 @@ module Ci
           next
         end
 
-        result = process_build(build, params)
+        result = @logger.instrument(:process_build) do
+          process_build(build, params)
+        end
         next unless result
 
         if result.valid?
@@ -129,7 +136,9 @@ module Ci
         builds = queue.builds_with_any_tags(builds)
       end
 
-      build_and_partition_ids = retrieve_queue(-> { queue.execute(builds) })
+      build_and_partition_ids = @logger.instrument(:retrieve_queue) do
+        retrieve_queue(-> { queue.execute(builds) })
+      end
 
       @metrics.observe_queue_size(-> { build_and_partition_ids.size }, @runner.runner_type)
 
