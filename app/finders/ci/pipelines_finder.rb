@@ -44,7 +44,7 @@ module Ci
     private
 
     # rubocop: disable CodeReuse/ActiveRecord
-    def ids_for_ref(items, refs)
+    def ids_for_ref(items)
       unfiltered_items =
         if Feature.enabled?(:exclude_child_pipelines_from_tag_branch_query, project)
           items
@@ -52,13 +52,23 @@ module Ci
           pipelines
         end
 
-      unfiltered_items.where(ref: refs).group(:ref).select('max(id)')
+      query = Arel.sql("#{Ci::Pipeline.table_name}.ref = refs.ref")
+      unfiltered_items.where(query).select(:id).order(id: :desc).limit(1)
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
     # rubocop: disable CodeReuse/ActiveRecord
-    def from_ids(ids)
-      pipelines.unscoped.where(project_id: project.id, id: ids)
+    def from_ids(ids, refs)
+      # Create list of form `[['main'], ['branch1']]`
+      list = refs.map{ |ref| Array(ref) }
+
+      # Create values list of form `(VALUES ('main'), ('branch1'))`
+      values_list = Arel::Nodes::Grouping.new(Arel::Nodes::ValuesList.new(list))
+
+      # (VALUES ('main'), ('branch1')) AS refs(ref)
+      derived_table = Arel::Nodes::As.new(values_list, Arel.sql('refs(ref)'))
+
+      pipelines.unscoped.from([derived_table, ids.arel.lateral.as(Ci::Pipeline.table_name)])
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -102,9 +112,9 @@ module Ci
       when ALLOWED_SCOPES[:FINISHED]
         items.finished
       when ALLOWED_SCOPES[:BRANCHES]
-        from_ids(ids_for_ref(items, branches))
+        from_ids(ids_for_ref(items), branches)
       when ALLOWED_SCOPES[:TAGS]
-        from_ids(ids_for_ref(items, tags))
+        from_ids(ids_for_ref(items), tags)
       else
         items
       end
