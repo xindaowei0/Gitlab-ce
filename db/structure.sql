@@ -10772,7 +10772,8 @@ CREATE TABLE compliance_framework_security_policies (
     updated_at timestamp with time zone NOT NULL,
     policy_index smallint NOT NULL,
     project_id bigint,
-    namespace_id bigint
+    namespace_id bigint,
+    CONSTRAINT check_41618488c8 CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE compliance_framework_security_policies_id_seq
@@ -12053,6 +12054,7 @@ CREATE TABLE draft_notes (
     internal boolean DEFAULT false NOT NULL,
     note_type smallint,
     project_id bigint,
+    CONSTRAINT check_2a752d05fe CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_c497a94a0e CHECK ((char_length(line_code) <= 255))
 );
 
