@@ -1061,9 +1061,6 @@ msgstr ""
 msgid "%{linkStart}Advanced search%{linkEnd} is enabled."
 msgstr ""
 
-msgid "%{linkStart}View%{linkEnd} powered by GLQL"
-msgstr ""
-
 msgid "%{link_start}Communication Preference Center%{link_end}."
 msgstr ""
 
@@ -2290,7 +2287,7 @@ msgstr ""
 msgid "AIPoweredSM|Enable %{link_start}AI-powered features%{link_end} for this instance."
 msgstr ""
 
-msgid "AISummary|Generates a summary of this issue"
+msgid "AISummary|Generates a summary of all comments"
 msgstr ""
 
 msgid "AISummary|View summary"
@@ -3663,9 +3660,6 @@ msgstr ""
 msgid "AdminAIPoweredFeatures|An error occurred while loading the AI feature settings. Please try again."
 msgstr ""
 
-msgid "AdminAIPoweredFeatures|An error occurred while loading the current license. Please try again."
-msgstr ""
-
 msgid "AdminAIPoweredFeatures|Compatible models"
 msgstr ""
 
@@ -3939,7 +3933,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|An error occurred while loading the self-hosted model. Please try again."
 msgstr ""
 
-msgid "AdminSelfHostedModels|An error occurred while updating the self-hosted model, please try again."
+msgid "AdminSelfHostedModels|An error occurred while updating the sefl-hosted model, please try again."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Configure GitLab Duo by adding and managing your own %{self_hosted_models_link_start}self-hosted models%{self_hosted_models_link_end}. To get started, you must first accept the %{gitlab_testing_agreement_link_start}GitLab Testing Agreement%{gitlab_testing_agreement_link_end}."
@@ -6863,7 +6857,7 @@ msgstr ""
 msgid "Analytics|Invalid visualization configuration"
 msgstr ""
 
-msgid "Analytics|Learn more about %{docsLinkStart}AI impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo seats%{subscriptionLinkEnd}."
+msgid "Analytics|Learn more about %{docsLinkStart}AI impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo Pro seat usage%{subscriptionLinkEnd}."
 msgstr ""
 
 msgid "Analytics|Line chart"
@@ -7152,9 +7146,6 @@ msgid "ApplicationSettings|A user cap that exceeds the current licensed user cou
 msgstr ""
 
 msgid "ApplicationSettings|Add a link to Grafana"
-msgstr ""
-
-msgid "ApplicationSettings|Adding billable users above licensed user count is blocked"
 msgstr ""
 
 msgid "ApplicationSettings|After sign-up text"
@@ -9526,9 +9517,6 @@ msgid "Blame for binary files is not supported."
 msgstr ""
 
 msgid "BlobViewer|If you delete the file, it will be removed from the branch %{branch}."
-msgstr ""
-
-msgid "BlobViewer|Open raw"
 msgstr ""
 
 msgid "BlobViewer|The file could not be displayed because it is too large."
@@ -17881,12 +17869,6 @@ msgstr ""
 msgid "DastProfiles|Active"
 msgstr ""
 
-msgid "DastProfiles|Active scan timeout"
-msgstr ""
-
-msgid "DastProfiles|Active scan worker count"
-msgstr ""
-
 msgid "DastProfiles|Add DAST variable"
 msgstr ""
 
@@ -17897,9 +17879,6 @@ msgid "DastProfiles|Additional request headers (optional)"
 msgstr ""
 
 msgid "DastProfiles|Additional variables"
-msgstr ""
-
-msgid "DastProfiles|After-login actions"
 msgstr ""
 
 msgid "DastProfiles|Are you sure you want to delete this profile?"
@@ -17914,9 +17893,6 @@ msgstr ""
 msgid "DastProfiles|Authentication URL"
 msgstr ""
 
-msgid "DastProfiles|Before-login actions"
-msgstr ""
-
 msgid "DastProfiles|Change scanner profile"
 msgstr ""
 
@@ -17924,9 +17900,6 @@ msgid "DastProfiles|Change site profile"
 msgstr ""
 
 msgid "DastProfiles|Choose a scan method"
-msgstr ""
-
-msgid "DastProfiles|Clear input fields"
 msgstr ""
 
 msgid "DastProfiles|Comma-separated list of check identifiers to use for the scan. For identifiers, see %{linkStart}vulnerability checks.%{linkEnd}"
@@ -17971,16 +17944,10 @@ msgstr ""
 msgid "DastProfiles|Debug messages"
 msgstr ""
 
-msgid "DastProfiles|Delete"
-msgstr ""
-
 msgid "DastProfiles|Delete profile"
 msgstr ""
 
 msgid "DastProfiles|Disables clearing of username and password fields before attempting manual login. Set to false by default."
-msgstr ""
-
-msgid "DastProfiles|Edit DAST variable"
 msgstr ""
 
 msgid "DastProfiles|Edit profile"
@@ -18011,9 +17978,6 @@ msgid "DastProfiles|Excluded URLs"
 msgstr ""
 
 msgid "DastProfiles|Excluded URLs (optional)"
-msgstr ""
-
-msgid "DastProfiles|Excluded checks"
 msgstr ""
 
 msgid "DastProfiles|Excluded paths"
@@ -18197,9 +18161,6 @@ msgid "DastProfiles|URL"
 msgstr ""
 
 msgid "DastProfiles|URLs to skip during the authenticated scan."
-msgstr ""
-
-msgid "DastProfiles|Update variable"
 msgstr ""
 
 msgid "DastProfiles|Username"
@@ -19243,13 +19204,7 @@ msgstr ""
 msgid "DeployKeys|Loading deploy keys"
 msgstr ""
 
-msgid "DeployKeys|Name"
-msgstr ""
-
 msgid "DeployKeys|No deploy keys found, start by adding a new one above."
-msgstr ""
-
-msgid "DeployKeys|No search results found."
 msgstr ""
 
 msgid "DeployKeys|Privately accessible deploy keys"
@@ -19262,9 +19217,6 @@ msgid "DeployKeys|Publicly accessible deploy keys"
 msgstr ""
 
 msgid "DeployKeys|Read access only"
-msgstr ""
-
-msgid "DeployKeys|SHA"
 msgstr ""
 
 msgid "DeployTokens|Active deploy tokens"
@@ -20792,12 +20744,6 @@ msgstr ""
 msgid "Due to inactivity, this project is scheduled to be deleted on %{deletion_date}. %{link_start}Why is this scheduled?%{link_end}"
 msgstr ""
 
-msgid "DuoChat|%{linkStart}Learn how%{linkEnd} to set up Code Suggestions and Chat in your IDE. You can also use Chat in GitLab. Ask questions about:"
-msgstr ""
-
-msgid "DuoChat|AI features are now available"
-msgstr ""
-
 msgid "DuoChat|An administrator has turned off GitLab Duo for this %{reason}"
 msgstr ""
 
@@ -20829,6 +20775,9 @@ msgid "DuoChat|The issue, epic, merge request, or code you're viewing"
 msgstr ""
 
 msgid "DuoChat|There was an error communicating with GitLab Duo Chat. Please try again later."
+msgstr ""
+
+msgid "DuoChat|Use AI to answer questions about things like:"
 msgstr ""
 
 msgid "DuoChat|What is a fork?"
@@ -24720,6 +24669,9 @@ msgstr ""
 msgid "Generate site and private keys at"
 msgstr ""
 
+msgid "Generated by %{linkStart}GLQL%{linkEnd}"
+msgstr ""
+
 msgid "Generated files are collapsed by default. To change this behavior, edit the %{tagStart}.gitattributes%{tagEnd} file. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
@@ -25600,9 +25552,6 @@ msgstr ""
 msgid "GitLabPages|Domains"
 msgstr ""
 
-msgid "GitLabPages|Don’t enforce a primary domain"
-msgstr ""
-
 msgid "GitLabPages|Edit"
 msgstr ""
 
@@ -25610,9 +25559,6 @@ msgid "GitLabPages|Expired"
 msgstr ""
 
 msgid "GitLabPages|Force HTTPS (requires valid certificates)"
-msgstr ""
-
-msgid "GitLabPages|If selected, requests to your Pages site from any other domain (including the GitLab-provided domain) are redirected here. Use this to ensure all visitors and search engines see a single, consistent domain."
 msgstr ""
 
 msgid "GitLabPages|Maximum size (MB)"
@@ -25625,9 +25571,6 @@ msgid "GitLabPages|Only project maintainers can remove pages"
 msgstr ""
 
 msgid "GitLabPages|Pages"
-msgstr ""
-
-msgid "GitLabPages|Primary domain"
 msgstr ""
 
 msgid "GitLabPages|Regenerate unique domain"
@@ -35527,6 +35470,9 @@ msgstr ""
 msgid "MlExperimentTracking|Candidates"
 msgstr ""
 
+msgid "MlExperimentTracking|Create a new experiment"
+msgstr ""
+
 msgid "MlExperimentTracking|Create an experiment using MLflow"
 msgstr ""
 
@@ -35543,9 +35489,6 @@ msgid "MlExperimentTracking|Creating an experiment"
 msgstr ""
 
 msgid "MlExperimentTracking|Creating experiments using the MLflow client:"
-msgstr ""
-
-msgid "MlExperimentTracking|Creator"
 msgstr ""
 
 msgid "MlExperimentTracking|Delete candidate"
@@ -35572,6 +35515,9 @@ msgstr ""
 msgid "MlExperimentTracking|Download as CSV"
 msgstr ""
 
+msgid "MlExperimentTracking|Experiment"
+msgstr ""
+
 msgid "MlExperimentTracking|Experiment created %{timeAgo} by %{author}"
 msgstr ""
 
@@ -35584,9 +35530,6 @@ msgstr ""
 msgid "MlExperimentTracking|Experiments keep track of comparable model candidates, and determine which parameters provides the best performance."
 msgstr ""
 
-msgid "MlExperimentTracking|Failed to load experiment candidates with error: %{message}"
-msgstr ""
-
 msgid "MlExperimentTracking|Filter candidates"
 msgstr ""
 
@@ -35596,7 +35539,7 @@ msgstr ""
 msgid "MlExperimentTracking|Key"
 msgstr ""
 
-msgid "MlExperimentTracking|Last activity"
+msgid "MlExperimentTracking|Logged candidates for experiment"
 msgstr ""
 
 msgid "MlExperimentTracking|Machine learning experiment tracking"
@@ -35617,9 +35560,6 @@ msgstr ""
 msgid "MlExperimentTracking|No candidates"
 msgstr ""
 
-msgid "MlExperimentTracking|No candidates associated with this experiment"
-msgstr ""
-
 msgid "MlExperimentTracking|No candidates logged for the query. Create new candidates using the MLflow client."
 msgstr ""
 
@@ -35629,9 +35569,6 @@ msgstr ""
 msgid "MlExperimentTracking|No name"
 msgstr ""
 
-msgid "MlExperimentTracking|Number of candidates"
-msgstr ""
-
 msgid "MlExperimentTracking|Overview"
 msgstr ""
 
@@ -35639,9 +35576,6 @@ msgid "MlExperimentTracking|Performance"
 msgstr ""
 
 msgid "MlExperimentTracking|To learn more about MLflow client compatibility, see %{linkStart}the documentation%{linkEnd}."
-msgstr ""
-
-msgid "MlExperimentTracking|Use candidates to track performance, parameters, and metadata"
 msgstr ""
 
 msgid "MlExperimentTracking|Using the MLflow client"
@@ -35655,11 +35589,6 @@ msgstr ""
 
 msgid "MlExperimentTracking|by %{author}"
 msgstr ""
-
-msgid "MlModelRegistry|%d experiment"
-msgid_plural "MlModelRegistry|%d experiments"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "MlModelRegistry|%d model"
 msgid_plural "MlModelRegistry|%d models"
@@ -36477,11 +36406,6 @@ msgstr ""
 msgid "NamespaceLimits|You must select a namespace and add a reason for excluding it"
 msgstr ""
 
-msgid "NamespaceStorageSize|%{namespace_name} has %{readonly_project_count} read-only project"
-msgid_plural "NamespaceStorageSize|%{namespace_name} has %{readonly_project_count} read-only projects"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "NamespaceStorageSize|%{namespace_name} is now read-only. Your ability to write new data to this namespace is restricted. %{read_only_link_start}Which actions are restricted?%{link_end}"
 msgstr ""
 
@@ -36492,9 +36416,6 @@ msgid "NamespaceStorageSize|If %{namespace_name} exceeds the storage quota, your
 msgstr ""
 
 msgid "NamespaceStorageSize|If a project reaches 100%% of the storage quota (%{free_size_limit}) the project will be in a read-only state, and you won't be able to push to your repository or add large files."
-msgstr ""
-
-msgid "NamespaceStorageSize|To manage your usage and prevent your projects from being placed in a read-only state, you should immediately %{manage_storage_link_start}reduce storage%{link_end}, or %{support_link_start}contact support%{link_end} to help you manage your usage."
 msgstr ""
 
 msgid "NamespaceStorageSize|To prevent your projects from being in a read-only state %{manage_storage_link_start}manage your storage usage%{link_end}, or %{purchase_more_link_start}purchase more storage%{link_end}."
@@ -36518,9 +36439,6 @@ msgstr ""
 msgid "NamespaceStorageSize|To remove the read-only state, reduce git repository and git LFS storage, or contact a user with the %{group_member_link_start}owner role for this namespace%{link_end} and ask them to %{purchase_more_link_start}purchase more storage%{link_end}."
 msgstr ""
 
-msgid "NamespaceStorageSize|We've noticed an unusually high storage usage on %{namespace_name}"
-msgstr ""
-
 msgid "NamespaceStorageSize|You have consumed all available storage and you can't push or add large files to projects over the free tier limit (%{free_size_limit})."
 msgstr ""
 
@@ -36536,6 +36454,9 @@ msgid "NamespaceStorageSize|You have used %{usage_in_percent} of the purchased s
 msgstr ""
 
 msgid "NamespaceStorageSize|You have used %{usage_in_percent} of the storage quota for %{namespace_name} (%{used_storage} of %{storage_limit})"
+msgstr ""
+
+msgid "NamespaceStorageSize|You have used all available storage for %{namespace_name}"
 msgstr ""
 
 msgid "NamespaceStorage|%{name_with_link} is now read-only. Projects under this namespace are locked and actions are restricted."
@@ -49861,9 +49782,6 @@ msgstr ""
 msgid "Search comment templates"
 msgstr ""
 
-msgid "Search deploy keys"
-msgstr ""
-
 msgid "Search files"
 msgstr ""
 
@@ -50644,9 +50562,6 @@ msgstr ""
 msgid "SecurityOrchestration|%{pageSize}+ projects which have compliance framework:"
 msgstr ""
 
-msgid "SecurityOrchestration|%{requireStart}Generates a bot comment%{requireEnd} and selected users as the security consultant that developers can reach out for help."
-msgstr ""
-
 msgid "SecurityOrchestration|%{scanners}"
 msgstr ""
 
@@ -50674,9 +50589,6 @@ msgid "SecurityOrchestration|.yaml preview"
 msgstr ""
 
 msgid "SecurityOrchestration|A compliance framework is a label to identify that your project has certain compliance requirements. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "SecurityOrchestration|A consultant will show up in the bot comment and developers should ask them for help if needed."
 msgstr ""
 
 msgid "SecurityOrchestration|Actions"
@@ -50743,6 +50655,9 @@ msgid "SecurityOrchestration|All types"
 msgstr ""
 
 msgid "SecurityOrchestration|Allow except on these packages"
+msgstr ""
+
+msgid "SecurityOrchestration|Allow users to skip pipelines"
 msgstr ""
 
 msgid "SecurityOrchestration|Allowed licenses"
@@ -50835,7 +50750,7 @@ msgstr ""
 msgid "SecurityOrchestration|Configuration"
 msgstr ""
 
-msgid "SecurityOrchestration|Configure policies to control whether individual users or service accounts can use %{linkStart}skip_ci%{linkEnd} to skip pipelines."
+msgid "SecurityOrchestration|Configure policies to allow individual users or service accounts to use %{linkStart}skip_ci%{linkEnd} to skip pipelines."
 msgstr ""
 
 msgid "SecurityOrchestration|Configure your conditions in the pipeline execution file. %{linkStart}What can pipeline execution do?%{linkEnd}"
@@ -51221,9 +51136,6 @@ msgstr ""
 msgid "SecurityOrchestration|Policy type"
 msgstr ""
 
-msgid "SecurityOrchestration|Prevent users from skipping pipelines"
-msgstr ""
-
 msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers}"
 msgstr ""
 
@@ -51518,9 +51430,6 @@ msgstr ""
 msgid "SecurityOrchestration|Vulnerability management policy"
 msgstr ""
 
-msgid "SecurityOrchestration|Warn in merge request"
-msgstr ""
-
 msgid "SecurityOrchestration|What does an example message look like?"
 msgstr ""
 
@@ -51534,9 +51443,6 @@ msgid "SecurityOrchestration|When license scanner finds any license except %{lic
 msgstr ""
 
 msgid "SecurityOrchestration|When license scanner finds any license matching %{licenses}%{detection} in an open merge request %{targeting}%{branches}%{branchExceptionsString}"
-msgstr ""
-
-msgid "SecurityOrchestration|Who is a consultant?"
 msgstr ""
 
 msgid "SecurityOrchestration|With the %{template} security job template"
@@ -51855,9 +51761,6 @@ msgid "SecurityReports|Does not have merge request"
 msgstr ""
 
 msgid "SecurityReports|Download %{artifactName}"
-msgstr ""
-
-msgid "SecurityReports|Download %{artifactName} (%{fileType})"
 msgstr ""
 
 msgid "SecurityReports|Download results"
@@ -54408,33 +54311,6 @@ msgid "Squash commits"
 msgstr ""
 
 msgid "Squash commits when merge request is accepted."
-msgstr ""
-
-msgid "Squash commits when merging"
-msgstr ""
-
-msgid "SquashSettings|Allow"
-msgstr ""
-
-msgid "SquashSettings|Checkbox is visible and selected by default."
-msgstr ""
-
-msgid "SquashSettings|Checkbox is visible and unselected by default."
-msgstr ""
-
-msgid "SquashSettings|Do not allow"
-msgstr ""
-
-msgid "SquashSettings|Encourage"
-msgstr ""
-
-msgid "SquashSettings|Require"
-msgstr ""
-
-msgid "SquashSettings|Squashing is always performed. Checkbox is visible and selected, and users cannot change it."
-msgstr ""
-
-msgid "SquashSettings|Squashing is never performed and the checkbox is hidden."
 msgstr ""
 
 msgid "SquashTmIntegration|Secret token (optional)"
@@ -57130,6 +57006,9 @@ msgid "There was a problem fetching the job token scope value"
 msgstr ""
 
 msgid "There was a problem fetching the keep latest artifacts setting."
+msgstr ""
+
+msgid "There was a problem fetching the pipeline mini graph."
 msgstr ""
 
 msgid "There was a problem fetching the pipeline stage jobs."
@@ -60134,9 +60013,6 @@ msgstr ""
 msgid "Unauthorized to create a package protection rule"
 msgstr ""
 
-msgid "Unauthorized to create a protection rule for container image tags"
-msgstr ""
-
 msgid "Unauthorized to create an environment"
 msgstr ""
 
@@ -60146,16 +60022,10 @@ msgstr ""
 msgid "Unauthorized to delete a package protection rule"
 msgstr ""
 
-msgid "Unauthorized to delete a protection rule for container image tags"
-msgstr ""
-
 msgid "Unauthorized to update a container registry protection rule"
 msgstr ""
 
 msgid "Unauthorized to update a package protection rule"
-msgstr ""
-
-msgid "Unauthorized to update a protection rule for container image tags"
 msgstr ""
 
 msgid "Unauthorized to update the environment"
@@ -60481,7 +60351,7 @@ msgstr ""
 msgid "UpdateProject|Pruning unreachable objects can lead to repository corruption."
 msgstr ""
 
-msgid "UpdateProject|The `pages_primary_domain` attribute is missing from the domain list in the Pages project configuration. Assign `pages_primary_domain` to the Pages project or reset it."
+msgid "UpdateProject|The `pages_default_domain_redirect` attribute is missing from the domain list in the Pages project configuration. Assign `pages_default_domain_redirect` to the Pages project or reset it."
 msgstr ""
 
 msgid "UpdateProject|Updating default branch is blocked by security policy"
@@ -60626,9 +60496,6 @@ msgid "UsageQuota|Buy additional compute minutes"
 msgstr ""
 
 msgid "UsageQuota|Buy storage"
-msgstr ""
-
-msgid "UsageQuota|Cache for frequently-accessed Docker images and packages."
 msgstr ""
 
 msgid "UsageQuota|Code packages and container images."
@@ -63145,7 +63012,7 @@ msgstr ""
 msgid "Webhooks|A subgroup is created or removed."
 msgstr ""
 
-msgid "Webhooks|A vulnerability is created or updated."
+msgid "Webhooks|A vulnerability is updated."
 msgstr ""
 
 msgid "Webhooks|A webhook in this group was automatically disabled after being retried multiple times."
@@ -64702,9 +64569,6 @@ msgstr ""
 msgid "Workspaces|Creating"
 msgstr ""
 
-msgid "Workspaces|Defines the workspace's development environment."
-msgstr ""
-
 msgid "Workspaces|Devfile location"
 msgstr ""
 
@@ -64721,6 +64585,9 @@ msgid "Workspaces|Failed to create workspace"
 msgstr ""
 
 msgid "Workspaces|Failed to update workspace"
+msgstr ""
+
+msgid "Workspaces|Git reference"
 msgstr ""
 
 msgid "Workspaces|Group agents"
@@ -64762,12 +64629,6 @@ msgstr ""
 msgid "Workspaces|Project"
 msgstr ""
 
-msgid "Workspaces|Project reference"
-msgstr ""
-
-msgid "Workspaces|Provide a relative path if the devfile is not in the project's root directory."
-msgstr ""
-
 msgid "Workspaces|Restart"
 msgstr ""
 
@@ -64801,7 +64662,7 @@ msgstr ""
 msgid "Workspaces|Terminating"
 msgstr ""
 
-msgid "Workspaces|The source branch, tag, or commit hash of your workspace."
+msgid "Workspaces|The branch, tag, or commit hash GitLab uses to create your workspace."
 msgstr ""
 
 msgid "Workspaces|This agent is already allowed."
@@ -66836,9 +66697,6 @@ msgid "contacts can only be added to root groups and groups configured as CRM ta
 msgstr ""
 
 msgid "container registry images"
-msgstr ""
-
-msgid "container_protection_tag_rule and current_user must be set"
 msgstr ""
 
 msgid "contains URLs that exceed the %{limit} character limit"
