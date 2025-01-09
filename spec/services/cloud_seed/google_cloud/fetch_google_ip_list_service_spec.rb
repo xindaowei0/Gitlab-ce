@@ -33,7 +33,7 @@ RSpec.describe CloudSeed::GoogleCloud::FetchGoogleIpListService, :use_clean_rail
 
     context 'with rate limit in effect' do
       before do
-        allow(Gitlab::ApplicationRateLimiter).to receive(:throttled?).and_return(true)
+        10.times { described_class.new.execute }
       end
 
       it 'returns rate limit error' do

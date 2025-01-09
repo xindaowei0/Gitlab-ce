@@ -118,7 +118,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
             put :reset_registration_token
             post :create_deploy_token, path: 'deploy_token/create', to: 'repository#create_deploy_token'
             get :runner_setup_scripts, format: :json
-            get :export_job_token_authorizations, defaults: { format: :csv }
+            get :export_job_token_authorizations, format: :csv
           end
 
           resource :operations, only: [:show, :update] do
@@ -156,11 +156,6 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
           resources :access_tokens, only: [:index, :create] do
             member do
               put :revoke
-              put :rotate
-            end
-
-            collection do
-              get :inactive, format: :json
             end
           end
 
@@ -534,8 +529,7 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         defaults: { format: 'json' },
         constraints: { template_type: %r{issue|merge_request}, format: 'json' }
 
-      resource :pages, only: [:new, :show, :update, :destroy, :regenerate_unique_domain] do # rubocop: disable Cop/PutProjectRoutesUnderScope
-        post :regenerate_unique_domain # rubocop:todo Cop/PutProjectRoutesUnderScope
+      resource :pages, only: [:new, :show, :update, :destroy] do # rubocop: disable Cop/PutProjectRoutesUnderScope
         resources :domains, except: :index, controller: 'pages_domains', constraints: { id: %r{[^/]+} } do # rubocop: disable Cop/PutProjectRoutesUnderScope
           member do
             post :verify # rubocop:todo Cop/PutProjectRoutesUnderScope

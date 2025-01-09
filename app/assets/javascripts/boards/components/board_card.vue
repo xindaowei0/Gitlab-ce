@@ -219,12 +219,12 @@ export default {
     :data-item-iid="item.iid"
     :data-item-path="item.referencePath"
     data-testid="board-card"
-    class="board-card gl-border gl-relative gl-mb-3 gl-rounded-base gl-border-section gl-bg-section gl-leading-normal hover:gl-bg-subtle dark:hover:gl-bg-gray-200"
+    class="board-card gl-border gl-relative gl-mb-3 gl-rounded-base gl-leading-normal hover:gl-bg-gray-10"
   >
     <button
       :class="[
         {
-          'focus:gl-bg-subtle dark:focus:gl-bg-gray-200': showFocusBackground,
+          'focus:gl-bg-gray-10': showFocusBackground,
           'gl-border-l-4 gl-pl-4 gl-border-l-solid': itemColor,
         },
       ]"
@@ -233,7 +233,7 @@ export default {
       :data-row-index="rowIndex"
       :style="cardStyle"
       data-testid="board-card-button"
-      class="board-card-button gl-block gl-h-full gl-w-full gl-rounded-base gl-border-0 gl-bg-transparent gl-p-4 gl-text-left gl-outline-none focus:gl-focus"
+      class="board-card-button btn-transparent gl-block gl-h-full gl-w-full gl-rounded-base gl-p-4 gl-text-left gl-outline-none focus:gl-focus"
       @click="toggleIssue"
       @keydown.left.exact.prevent="focusLeft"
       @keydown.right.exact.prevent="focusRight"

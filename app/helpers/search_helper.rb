@@ -11,8 +11,7 @@ module SearchHelper
     :snippets,
     :sort,
     :force_search_results,
-    :project_ids,
-    :type
+    :project_ids
   ].freeze
 
   def search_autocomplete_opts(term, filter: nil, scope: nil)
@@ -163,7 +162,7 @@ module SearchHelper
   end
 
   # Overridden in EE
-  def search_blob_title(_project, path)
+  def search_blob_title(project, path)
     path
   end
 
@@ -255,16 +254,18 @@ module SearchHelper
     elsif current_controller?(:commits)
       'commits'
     elsif current_controller?(:groups)
-      controller.action_name if %w[issues merge_requests].include?(controller.action_name)
+      if %w[issues merge_requests].include?(controller.action_name)
+        controller.action_name
+      end
     end
+  end
+
+  def should_show_work_items_as_epics_in_results?
+    ::Elastic::DataMigrationService.migration_has_finished?(:backfill_work_items)
   end
 
   def should_show_zoekt_results?(_scope, _search_type)
     false
-  end
-
-  def blob_data_oversize_message
-    _('The file could not be displayed because it is empty.')
   end
 
   private
@@ -491,35 +492,16 @@ module SearchHelper
     end
   end
 
-  def active_nav?(active_scope, active_type, type)
-    return active_scope unless @scope.to_s == 'issues'
-    return active_type if type
-    return active_scope if params[:type].nil?
-
-    false
-  end
-
-  def search_filter_link_json(scope, label, data, search, type)
+  def search_filter_link_json(scope, label, data, search)
     scope_name = scope.to_s
-    search_params = params
-      .merge(search)
-      .merge(scope: scope_name)
-      .merge(type: type)
-      .permit(SEARCH_GENERIC_PARAMS)
-
+    search_params = params.merge(search).merge({ scope: scope_name }).permit(SEARCH_GENERIC_PARAMS)
     active_scope = @scope == scope_name
 
-    active_type = params[:type].to_s == type.to_s
+    result = { label: label, scope: scope_name, data: data, link: search_path(search_params), active: active_scope }
 
-    result = {
-      label: label,
-      scope: scope_name,
-      data: data,
-      link: search_path(search_params),
-      active: active_nav?(active_scope, active_type, type)
-    }
-
-    result[:count] = formatted_count(scope_name) if active_scope
+    if active_scope
+      result[:count] = formatted_count(scope_name)
+    end
 
     result[:count_link] = search_count_path(search_params) unless active_scope
 
@@ -540,18 +522,10 @@ module SearchHelper
       options: nav_options
     )
     sorted_navigation = search_navigation.tabs.sort_by { |_, h| h[:sort] }
-    parse_navigation(sorted_navigation).to_json
-  end
 
-  def parse_navigation(navigation)
-    navigation.each_with_object({}) do |(key, value), hash|
-      next unless value[:condition]
-
-      scope = value[:scope] || key
-      hash[key] = search_filter_link_json(scope, value[:label], value[:data], value[:search], value[:type])
-
-      hash[key][:sub_items] = parse_navigation(value[:sub_items].sort_by { |_, h| h[:sort] }) if value[:sub_items]
-    end
+    sorted_navigation.each_with_object({}) do |(key, value), hash|
+      hash[key] = search_filter_link_json(key, value[:label], value[:data], value[:search]) if value[:condition]
+    end.to_json
   end
 
   def search_filter_input_options(type, placeholder = _('Search or filter results…'))

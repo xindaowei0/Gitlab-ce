@@ -7,12 +7,6 @@ RSpec.describe 'projects/pages/_pages_settings', feature_category: :pages do
   let_it_be(:user) { build_stubbed(:user) }
 
   before do
-    stub_config(pages: {
-      enabled: true,
-      external_http: true,
-      external_https: true,
-      access_control: false
-    })
     assign(:project, project)
     allow(view).to receive(:current_user).and_return(user)
   end
@@ -25,30 +19,31 @@ RSpec.describe 'projects/pages/_pages_settings', feature_category: :pages do
     end
   end
 
-  context 'when pages_domains is empty' do
-    before do
-      allow(project).to receive(:pages_domains).and_return([])
+  context 'for pages multiple versions' do
+    context 'when current user does not have access to pages parallel deployments toggle' do
+      it 'shows the multiple versions toggle' do
+        allow(view)
+          .to receive(:can?)
+          .with(user, :pages_multiple_versions, project)
+          .and_return(false)
+
+        render
+
+        expect(rendered).not_to have_content('Enable parallel deployments')
+      end
     end
 
-    it 'does not render the redirect domains section' do
-      render
+    context 'when current user have access to pages multiple versions toggle' do
+      it 'shows the multiple versions toggle' do
+        allow(view)
+          .to receive(:can?)
+          .with(user, :pages_multiple_versions, project)
+          .and_return(true)
 
-      expect(rendered).not_to have_selector('.form-group', text: 'Primary domain')
-    end
-  end
+        render
 
-  context 'when pages_domains is not empty' do
-    before do
-      allow(project).to receive(:pages_domains).and_return([build_stubbed(:pages_domain)])
-      allow(view).to receive(:project_pages_domain_choices).and_return(
-        options_for_select([['new.domain.com', 'new.domain.com']])
-      )
-    end
-
-    it 'renders the redirect domains section' do
-      render
-
-      expect(rendered).to have_content('Primary domain')
+        expect(rendered).to have_content('Enable parallel deployments')
+      end
     end
   end
 end

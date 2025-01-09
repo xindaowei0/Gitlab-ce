@@ -1,13 +1,20 @@
 <script>
-import { GlIcon, GlBadge, GlTooltipDirective, GlPopover, GlSprintf } from '@gitlab/ui';
+import {
+  GlAvatarLabeled,
+  GlIcon,
+  GlLink,
+  GlBadge,
+  GlTooltipDirective,
+  GlPopover,
+  GlSprintf,
+  GlTruncateText,
+} from '@gitlab/ui';
 import uniqueId from 'lodash/uniqueId';
 
 import {
   renderDeleteSuccessToast,
   deleteParams,
 } from 'ee_else_ce/vue_shared/components/resource_lists/utils';
-import ProjectListItemDescription from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_description.vue';
-import ProjectListItemActions from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_actions.vue';
 import ProjectListItemInactiveBadge from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_inactive_badge.vue';
 import { VISIBILITY_TYPE_ICON, PROJECT_VISIBILITY_TYPE } from '~/visibility_level/constants';
 import { ACCESS_LEVEL_LABELS, ACCESS_LEVEL_NO_ACCESS_INTEGER } from '~/access_level/constants';
@@ -15,7 +22,10 @@ import { FEATURABLE_ENABLED } from '~/featurable/constants';
 import { __, s__ } from '~/locale';
 import { numberToMetricPrefix } from '~/lib/utils/number_utils';
 import { truncate } from '~/lib/utils/text_utility';
-import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
+import SafeHtml from '~/vue_shared/directives/safe_html';
+import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
+import ListActions from '~/vue_shared/components/list_actions/list_actions.vue';
+import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import DeleteModal from '~/projects/components/shared/delete_modal.vue';
 import {
   TIMESTAMP_TYPE_CREATED_AT,
@@ -23,9 +33,6 @@ import {
 } from '~/vue_shared/components/resource_lists/constants';
 import { deleteProject } from '~/rest_api';
 import { createAlert } from '~/alert';
-import ListItem from '~/vue_shared/components/resource_lists/list_item.vue';
-import ListItemStat from '~/vue_shared/components/resource_lists/list_item_stat.vue';
-import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 
 const MAX_TOPICS_TO_SHOW = 3;
 const MAX_TOPIC_TITLE_LENGTH = 15;
@@ -39,24 +46,30 @@ export default {
     topics: __('Topics'),
     topicsPopoverTargetText: __('+ %{count} more'),
     moreTopics: __('More topics'),
+    [TIMESTAMP_TYPE_CREATED_AT]: __('Created'),
+    [TIMESTAMP_TYPE_UPDATED_AT]: __('Updated'),
+    actions: __('Actions'),
+    showMore: __('Show more'),
+    showLess: __('Show less'),
     project: __('Project'),
     deleteErrorMessage: s__(
       'Projects|An error occurred deleting the project. Please refresh the page to try again.',
     ),
     ciCatalogBadge: s__('CiCatalog|CI/CD Catalog project'),
   },
+  truncateTextToggleButtonProps: { class: '!gl-text-sm' },
   components: {
+    GlAvatarLabeled,
     GlIcon,
+    GlLink,
     GlBadge,
     GlPopover,
     GlSprintf,
-    ListItem,
-    ListItemStat,
+    GlTruncateText,
+    TimeAgoTooltip,
     DeleteModal,
-    ProjectListItemDescription,
-    ProjectListItemActions,
+    ListActions,
     ProjectListItemInactiveBadge,
-    CiIcon,
     ProjectListItemDelayedDeletionModalFooter: () =>
       import(
         'ee_component/vue_shared/components/projects_list/project_list_item_delayed_deletion_modal_footer.vue'
@@ -64,6 +77,7 @@ export default {
   },
   directives: {
     GlTooltip: GlTooltipDirective,
+    SafeHtml,
   },
   props: {
     /**
@@ -198,14 +212,27 @@ export default {
 
       return numberToMetricPrefix(this.project.openIssuesCount);
     },
+    actions() {
+      return {
+        [ACTION_EDIT]: {
+          href: this.project.editPath,
+        },
+        [ACTION_DELETE]: {
+          action: this.onActionDelete,
+        },
+      };
+    },
     hasActions() {
       return this.project.availableActions?.length;
     },
     hasActionDelete() {
       return this.project.availableActions?.includes(ACTION_DELETE);
     },
-    pipelineStatus() {
-      return this.project.pipeline?.detailedStatus;
+    timestampText() {
+      return this.$options.i18n[this.timestampType];
+    },
+    timestamp() {
+      return this.project[this.timestampType];
     },
   },
   methods: {
@@ -231,7 +258,7 @@ export default {
 
       try {
         await deleteProject(this.project.id, deleteParams(this.project));
-        this.$emit('refetch');
+        this.$emit('delete-complete');
         renderDeleteSuccessToast(this.project, this.$options.i18n.project);
       } catch (error) {
         createAlert({ message: this.$options.i18n.deleteErrorMessage, error, captureError: true });
@@ -244,130 +271,184 @@ export default {
 </script>
 
 <template>
-  <list-item
-    :resource="project"
-    :show-icon="showProjectIcon"
-    icon-name="project"
-    :timestamp-type="timestampType"
-  >
-    <template #avatar-meta>
-      <gl-icon
-        v-if="visibility"
-        v-gl-tooltip="visibilityTooltip"
-        :name="visibilityIcon"
-        variant="subtle"
-      />
-      <gl-badge
-        v-if="project.isCatalogResource"
-        icon="catalog-checkmark"
-        variant="info"
-        data-testid="ci-catalog-badge"
-        :href="project.exploreCatalogPath"
-        >{{ $options.i18n.ciCatalogBadge }}</gl-badge
-      >
-      <gl-badge v-if="shouldShowAccessLevel" class="gl-block" data-testid="access-level-badge">{{
-        accessLevelLabel
-      }}</gl-badge>
-    </template>
-
-    <template #avatar-default>
-      <project-list-item-description :project="project" />
-      <div v-if="hasTopics" class="gl-mt-3" data-testid="project-topics">
-        <div
-          class="-gl-mx-2 -gl-my-2 gl-inline-flex gl-w-full gl-flex-wrap gl-items-center gl-text-base gl-font-normal"
+  <li class="projects-list-item gl-border-b gl-flex gl-py-5">
+    <div class="gl-grow md:gl-flex">
+      <div class="gl-flex gl-grow gl-items-start">
+        <div v-if="showProjectIcon" class="gl-mr-3 gl-flex gl-h-9 gl-shrink-0 gl-items-center">
+          <gl-icon name="project" variant="subtle" />
+        </div>
+        <gl-avatar-labeled
+          :entity-id="project.id"
+          :entity-name="project.name"
+          :label="project.name"
+          :label-link="project.webUrl"
+          :src="project.avatarUrl"
+          shape="rect"
+          :size="48"
         >
-          <span class="gl-p-2 gl-text-sm gl-text-subtle">{{ $options.i18n.topics }}:</span>
-          <div v-for="topic in visibleTopics" :key="topic" class="gl-p-2">
-            <gl-badge v-gl-tooltip="topicTooltipTitle(topic)" :href="topicPath(topic)">
-              {{ topicTitle(topic) }}
-            </gl-badge>
-          </div>
-          <template v-if="popoverTopics.length">
-            <div
-              :id="topicsPopoverTarget"
-              class="gl-p-2 gl-text-sm gl-text-subtle"
-              role="button"
-              tabindex="0"
-            >
-              <gl-sprintf :message="$options.i18n.topicsPopoverTargetText">
-                <template #count>{{ popoverTopics.length }}</template>
-              </gl-sprintf>
-            </div>
-            <gl-popover :target="topicsPopoverTarget" :title="$options.i18n.moreTopics">
-              <div class="-gl-mx-2 -gl-my-2 gl-text-base gl-font-normal">
-                <div v-for="topic in popoverTopics" :key="topic" class="gl-inline-block gl-p-2">
-                  <gl-badge v-gl-tooltip="topicTooltipTitle(topic)" :href="topicPath(topic)">
-                    {{ topicTitle(topic) }}
-                  </gl-badge>
+          <template #meta>
+            <div class="gl-px-2">
+              <div class="-gl-mx-2 gl-flex gl-flex-wrap gl-items-center">
+                <div class="gl-px-2">
+                  <gl-icon
+                    v-if="visibility"
+                    v-gl-tooltip="visibilityTooltip"
+                    :name="visibilityIcon"
+                    variant="subtle"
+                  />
+                </div>
+                <div v-if="project.isCatalogResource" class="gl-px-2">
+                  <gl-badge
+                    icon="catalog-checkmark"
+                    variant="info"
+                    data-testid="ci-catalog-badge"
+                    :href="project.exploreCatalogPath"
+                    >{{ $options.i18n.ciCatalogBadge }}</gl-badge
+                  >
+                </div>
+                <div class="gl-px-2">
+                  <gl-badge
+                    v-if="shouldShowAccessLevel"
+                    class="gl-block"
+                    data-testid="access-level-badge"
+                    >{{ accessLevelLabel }}</gl-badge
+                  >
                 </div>
               </div>
-            </gl-popover>
+            </div>
           </template>
+          <gl-truncate-text
+            v-if="project.descriptionHtml"
+            :lines="2"
+            :mobile-lines="2"
+            :show-more-text="$options.i18n.showMore"
+            :show-less-text="$options.i18n.showLess"
+            :toggle-button-props="$options.truncateTextToggleButtonProps"
+            class="gl-mt-2 gl-max-w-88"
+          >
+            <div
+              v-safe-html="project.descriptionHtml"
+              class="md gl-text-sm gl-text-secondary"
+              data-testid="project-description"
+            ></div>
+          </gl-truncate-text>
+          <div v-if="hasTopics" class="gl-mt-3" data-testid="project-topics">
+            <div
+              class="-gl-mx-2 -gl-my-2 gl-inline-flex gl-w-full gl-flex-wrap gl-items-center gl-text-base gl-font-normal"
+            >
+              <span class="gl-p-2 gl-text-sm gl-text-secondary">{{ $options.i18n.topics }}:</span>
+              <div v-for="topic in visibleTopics" :key="topic" class="gl-p-2">
+                <gl-badge v-gl-tooltip="topicTooltipTitle(topic)" :href="topicPath(topic)">
+                  {{ topicTitle(topic) }}
+                </gl-badge>
+              </div>
+              <template v-if="popoverTopics.length">
+                <div
+                  :id="topicsPopoverTarget"
+                  class="gl-p-2 gl-text-sm gl-text-secondary"
+                  role="button"
+                  tabindex="0"
+                >
+                  <gl-sprintf :message="$options.i18n.topicsPopoverTargetText">
+                    <template #count>{{ popoverTopics.length }}</template>
+                  </gl-sprintf>
+                </div>
+                <gl-popover :target="topicsPopoverTarget" :title="$options.i18n.moreTopics">
+                  <div class="-gl-mx-2 -gl-my-2 gl-text-base gl-font-normal">
+                    <div v-for="topic in popoverTopics" :key="topic" class="gl-inline-block gl-p-2">
+                      <gl-badge v-gl-tooltip="topicTooltipTitle(topic)" :href="topicPath(topic)">
+                        {{ topicTitle(topic) }}
+                      </gl-badge>
+                    </div>
+                  </div>
+                </gl-popover>
+              </template>
+            </div>
+          </div>
+        </gl-avatar-labeled>
+      </div>
+      <div
+        class="gl-mt-3 gl-shrink-0 gl-flex-col gl-items-end md:gl-mt-0 md:gl-flex md:gl-pl-0"
+        :class="showProjectIcon ? 'gl-pl-12' : 'gl-pl-10'"
+      >
+        <div class="gl-flex gl-items-center gl-gap-x-3 md:gl-h-9">
+          <project-list-item-inactive-badge :project="project" />
+          <gl-link
+            v-gl-tooltip="$options.i18n.stars"
+            :href="starsHref"
+            :aria-label="$options.i18n.stars"
+            class="gl-text-secondary"
+            data-testid="stars-btn"
+          >
+            <gl-icon name="star-o" />
+            <span>{{ starCount }}</span>
+          </gl-link>
+          <gl-link
+            v-if="isForkingEnabled"
+            v-gl-tooltip="$options.i18n.forks"
+            :href="forksHref"
+            :aria-label="$options.i18n.forks"
+            class="gl-text-secondary"
+            data-testid="forks-btn"
+          >
+            <gl-icon name="fork" />
+            <span>{{ forksCount }}</span>
+          </gl-link>
+          <gl-link
+            v-if="isMergeRequestsEnabled"
+            v-gl-tooltip="$options.i18n.mergeRequests"
+            :href="mergeRequestsHref"
+            :aria-label="$options.i18n.mergeRequests"
+            class="gl-text-secondary"
+            data-testid="mrs-btn"
+          >
+            <gl-icon name="merge-request" />
+            <span>{{ openMergeRequestsCount }}</span>
+          </gl-link>
+          <gl-link
+            v-if="isIssuesEnabled"
+            v-gl-tooltip="$options.i18n.issues"
+            :href="issuesHref"
+            :aria-label="$options.i18n.issues"
+            class="gl-text-secondary"
+            data-testid="issues-btn"
+          >
+            <gl-icon name="issues" />
+            <span>{{ openIssuesCount }}</span>
+          </gl-link>
+        </div>
+        <div
+          v-if="timestamp"
+          class="gl-mt-3 gl-whitespace-nowrap gl-text-sm gl-text-secondary md:-gl-mt-2"
+        >
+          <span>{{ timestampText }}</span>
+          <time-ago-tooltip :time="timestamp" />
         </div>
       </div>
-    </template>
+    </div>
+    <div class="gl-ml-3 gl-flex gl-h-9 gl-items-center">
+      <list-actions
+        v-if="hasActions"
+        :actions="actions"
+        :available-actions="project.availableActions"
+      />
+    </div>
 
-    <template #stats>
-      <ci-icon v-if="pipelineStatus" :status="pipelineStatus" />
-      <project-list-item-inactive-badge :project="project" />
-      <list-item-stat
-        :href="starsHref"
-        :tooltip-text="$options.i18n.stars"
-        icon-name="star-o"
-        :stat="starCount"
-        data-testid="stars-btn"
-      />
-      <list-item-stat
-        v-if="isForkingEnabled"
-        :href="forksHref"
-        :tooltip-text="$options.i18n.forks"
-        icon-name="fork"
-        :stat="forksCount"
-        data-testid="forks-btn"
-      />
-      <list-item-stat
-        v-if="isMergeRequestsEnabled"
-        :href="mergeRequestsHref"
-        :tooltip-text="$options.i18n.mergeRequests"
-        icon-name="merge-request"
-        :stat="openMergeRequestsCount"
-        data-testid="mrs-btn"
-      />
-      <list-item-stat
-        v-if="isIssuesEnabled"
-        :href="issuesHref"
-        :tooltip-text="$options.i18n.issues"
-        icon-name="issues"
-        :stat="openIssuesCount"
-        data-testid="issues-btn"
-      />
-    </template>
-
-    <template v-if="hasActions" #actions>
-      <project-list-item-actions
-        :project="project"
-        @refetch="$emit('refetch')"
-        @delete="onActionDelete"
-      />
-    </template>
-
-    <template #footer>
-      <delete-modal
-        v-if="hasActionDelete"
-        v-model="isDeleteModalVisible"
-        :confirm-phrase="project.name"
-        :is-fork="project.isForked"
-        :confirm-loading="isDeleteLoading"
-        :merge-requests-count="openMergeRequestsCount"
-        :issues-count="openIssuesCount"
-        :forks-count="forksCount"
-        :stars-count="starCount"
-        @primary="onDeleteModalPrimary"
-      >
-        <template #modal-footer
-          ><project-list-item-delayed-deletion-modal-footer :project="project"
-        /></template>
-      </delete-modal>
-    </template>
-  </list-item>
+    <delete-modal
+      v-if="hasActionDelete"
+      v-model="isDeleteModalVisible"
+      :confirm-phrase="project.name"
+      :is-fork="project.isForked"
+      :confirm-loading="isDeleteLoading"
+      :merge-requests-count="openMergeRequestsCount"
+      :issues-count="openIssuesCount"
+      :forks-count="forksCount"
+      :stars-count="starCount"
+      @primary="onDeleteModalPrimary"
+    >
+      <template #modal-footer
+        ><project-list-item-delayed-deletion-modal-footer :project="project"
+      /></template>
+    </delete-modal>
+  </li>
 </template>

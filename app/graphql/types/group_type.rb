@@ -151,7 +151,7 @@ module Types
       resolver: Resolvers::GroupMembersResolver
 
     field :container_repositories,
-      Types::ContainerRegistry::ContainerRepositoryType.connection_type,
+      Types::ContainerRepositoryType.connection_type,
       null: true,
       description: 'Container repositories of the group.',
       resolver: Resolvers::ContainerRepositoriesResolver,
@@ -341,10 +341,6 @@ module Types
       null: true,
       method: :linked_to_subscription?,
       description: 'Indicates if group is linked to a subscription.'
-
-    field :allowed_custom_statuses, Types::WorkItems::Widgets::CustomStatusType.connection_type,
-      null: true, description: 'Allowed custom statuses for the group.',
-      experiment: { milestone: '17.8' }, resolver: Resolvers::WorkItems::Widgets::CustomStatusResolver
 
     def label(title:)
       BatchLoader::GraphQL.for(title).batch(key: group) do |titles, loader, args|
