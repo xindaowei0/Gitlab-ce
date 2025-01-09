@@ -7837,7 +7837,8 @@ CREATE TABLE approvals (
     created_at timestamp without time zone,
     updated_at timestamp without time zone,
     patch_id_sha bytea,
-    project_id bigint
+    project_id bigint,
+    CONSTRAINT check_9da7c942dc CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE approvals_id_seq
@@ -10772,7 +10773,8 @@ CREATE TABLE compliance_framework_security_policies (
     updated_at timestamp with time zone NOT NULL,
     policy_index smallint NOT NULL,
     project_id bigint,
-    namespace_id bigint
+    namespace_id bigint,
+    CONSTRAINT check_41618488c8 CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE compliance_framework_security_policies_id_seq
