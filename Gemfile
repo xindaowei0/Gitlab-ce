@@ -646,7 +646,7 @@ gem 'gitlab-kas-grpc', '~> 17.7.0', feature_category: :deployment_management
 # https://gitlab.com/gitlab-org/gitlab/-/issues/473169#note_2028352939
 # Or we can upgrade to a more recent version as long as we can confirm
 # that it doesn't have the same issues.
-gem 'grpc', '= 1.63.0', feature_category: :shared
+gem 'grpc', '= 1.69.0', feature_category: :shared
 
 gem 'google-protobuf', '~> 3.25', '>= 3.25.3' # rubocop:todo Gemfile/MissingFeatureCategory
 
