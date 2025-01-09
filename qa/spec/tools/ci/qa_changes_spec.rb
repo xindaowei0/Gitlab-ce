@@ -4,13 +4,10 @@ require "fog/google"
 
 RSpec.describe QA::Tools::Ci::QaChanges do
   include QA::Support::Helpers::StubEnv
-  subject(:qa_changes) { described_class.new(mr_diff, mr_labels) }
-
-  let(:mr_labels) { [] }
+  subject(:qa_changes) { described_class.new(mr_diff) }
 
   before do
     allow(File).to receive(:directory?).and_return(false)
-    stub_env('SELECTIVE_EXECUTION_IMPROVED', false)
   end
 
   context "with spec only changes" do
@@ -23,7 +20,7 @@ RSpec.describe QA::Tools::Ci::QaChanges do
 
     it ".qa_tests return changed specs" do
       expect(qa_changes.qa_tests).to eq(
-        "qa/specs/features/test_spec.rb qa/specs/features/another_test_spec.rb"
+        ["qa/specs/features/test_spec.rb", "qa/specs/features/another_test_spec.rb"]
       )
     end
 
@@ -71,13 +68,7 @@ RSpec.describe QA::Tools::Ci::QaChanges do
       expect(qa_changes.quarantine_changes?).to eq(false)
     end
 
-    context "without mr labels" do
-      it ".qa_tests do not return any specific specs" do
-        expect(qa_changes.qa_tests).to be_nil
-      end
-    end
-
-    context "with SELECTIVE_EXECUTION_IMPROVED enabled", skip: "Re-enable with gitlab-org/quality/analytics/team#18" do
+    context "with SELECTIVE_EXECUTION_IMPROVED enabled" do
       let(:code_paths_mapping_data) do
         {
           "./qa/specs/features/test_spec.rb:23": %w[./lib/model.rb ./lib/second.rb],
@@ -85,7 +76,7 @@ RSpec.describe QA::Tools::Ci::QaChanges do
         }.stringify_keys
       end
 
-      let(:selected_specs) { "qa/specs/features/test_spec.rb" }
+      let(:selected_specs) { ["qa/specs/features/test_spec.rb"] }
       let(:gcs_project_id) { 'gitlab-qa-resources' }
       let(:gcs_creds) { 'gcs-creds' }
       let(:gcs_bucket_name) { 'metrics-gcs-bucket' }
@@ -98,7 +89,6 @@ RSpec.describe QA::Tools::Ci::QaChanges do
       before do
         stub_env('SELECTIVE_EXECUTION_IMPROVED', true)
         stub_env('QA_CODE_PATH_MAPPINGS_GCS_CREDENTIALS', gcs_creds)
-        stub_env('CI_MERGE_REQUEST_TARGET_BRANCH_NAME', "master")
 
         allow(QA::Tools::Ci::CodePathsMapping).to receive(:new).and_return(code_paths_mapping)
         allow(Fog::Storage::Google).to receive(:new)
@@ -111,7 +101,7 @@ RSpec.describe QA::Tools::Ci::QaChanges do
           let(:mr_diff) { [{ path: 'lib/model.rb' }] }
 
           it "returns specific specs" do
-            expect(qa_changes.qa_tests.split(" ")).to include(selected_specs)
+            expect(qa_changes.qa_tests(from_code_path_mapping: true)).to eq(selected_specs)
           end
         end
 
@@ -119,7 +109,7 @@ RSpec.describe QA::Tools::Ci::QaChanges do
           let(:mr_diff) { [{ path: 'lib/new.rb' }] }
 
           it "returns nil" do
-            expect(qa_changes.qa_tests).to be_nil
+            expect(qa_changes.qa_tests(from_code_path_mapping: true)).to be_empty
           end
         end
 
@@ -130,7 +120,7 @@ RSpec.describe QA::Tools::Ci::QaChanges do
           end
 
           it "does not throw an error" do
-            expect(qa_changes.qa_tests).to be_nil
+            expect(qa_changes.qa_tests(from_code_path_mapping: true)).to be_empty
           end
         end
       end
@@ -150,7 +140,7 @@ RSpec.describe QA::Tools::Ci::QaChanges do
       let(:mr_diff) { [{ path: dependency_file }] }
 
       it ".qa_tests do not return specific specs" do
-        expect(qa_changes.qa_tests).to be_nil
+        expect(qa_changes.qa_tests).to be_empty
       end
     end
   end
