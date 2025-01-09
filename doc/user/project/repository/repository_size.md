@@ -43,7 +43,35 @@ The following methods are available to reduce the size of a repository:
 
 - [Purge files from history](#purge-files-from-repository-history)
 - [Clean up repository](#clean-up-repository)
-- [Remove blobs](#remove-files)
+- [Remove blobs](#remove-blobs)
+  - A Git binary large object (blob) stores the contents of a file without metadata.
+    Each blob is identified by a unique SHA hash and represents a specific version of a
+    file's data in the repository.
+
+Before you reduce your repository size, you should create a full backup of your repository.
+These methods are irreversible and can potentially affect your project's history and data.
+
+For information on how to create a backup, see [Back up and restore GitLab](../../../administration/backup_restore/index.md).
+
+The following table compares the different methods to reduce repository size:
+
+| Aspect | Purge files | Clean up repository | Remove blobs |
+|--------|--------------------------|---------------------|--------------|
+| Purpose | Remove large files from entire Git history. | Remove internal Git references and unreferenced objects. | Permanently delete blobs containing sensitive or confidential information. |
+| Suitable for sensitive data | No | No | Yes |
+| Impact on Git history | Modifies entire history. | Removes internal references. | Rewrites history. |
+| Effect on merge requests | Might affect open MRs. | Associated MR commits become unavailable. | Open MRs might fail to merge. |
+| Effect on pipelines | Might affect existing pipelines. | Associated pipeline details become unavailable. | Pipelines referencing old commit SHAs might break. |
+| Effect on local clones | Requires re-cloning. | No effect. | Requires re-cloning. |
+| LFS objects | Not affected. | Unlinks unused LFS objects. | Not specified. |
+| Commit signatures | Not specified. | Not affected. | Dropped during rewrite. |
+| Reversibility | Irreversible | Irreversible | Irreversible |
+
+When you reduce your repository size with any of the available methods, you don't need to block
+access to your project. You can perform these operations while your project remains accessible to
+users. These methods don't have any known performance implications and don't cause downtime.
+However, you should perform these actions during periods of low activity to minimize
+the potential impact on users.
 
 ### Purge files from repository history
 
@@ -52,7 +80,7 @@ Use this method to remove large files from the entire Git history.
 It is not suitable for removing sensitive data like passwords or keys from your repository.
 Information about commits, including file content, is cached in the database, and remain visible
 even after they have been removed from the repository. To remove sensitive data, use the method
-described in [Remove blobs](#remove-files).
+described in [Remove blobs](#remove-blobs).
 
 For more information, see [use Git to purge files from repository history](../../../topics/git/repository.md#purge-files-from-repository-history).
 
@@ -95,13 +123,13 @@ To clean up a repository:
 
 GitLab sends an email notification with the recalculated repository size after the cleanup completes.
 
-### Remove files
+### Remove blobs
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/450701) in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `rewrite_history_ui`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.2.
 > - [Enabled on self-managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/462999) in GitLab 17.3.
 
-Use this method to permanently delete files containing sensitive or confidential information from your repository.
+Use this method to permanently delete blobs containing sensitive or confidential information from your repository.
 
 WARNING:
 **This action is irreversible.**
@@ -146,7 +174,7 @@ Prerequisites:
 
 - The repository must be cloned to your local machine.
 
-To get a list of files at a given commit or branch sorted by size:
+To get a list of blobs at a given commit or branch sorted by size:
 
 1. Open a terminal and go to your repository directory.
 1. Run the following command:
