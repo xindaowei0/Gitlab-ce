@@ -31,8 +31,8 @@ RSpec.describe API::CommitStatuses, :clean_gitlab_redis_cache, feature_category:
       context "reporter user" do
         let(:statuses_id) { json_response.map { |status| status['id'] } }
 
-        def create_status(commit, opts = {})
-          create(:commit_status, { pipeline: commit, ref: commit.ref }.merge(opts))
+        def create_status(pipeline, opts = {})
+          create(:commit_status, { pipeline: pipeline, ref: pipeline.ref }.merge(opts))
         end
 
         let!(:status1) { create_status(master, status: 'running', retried: true) }
@@ -41,6 +41,58 @@ RSpec.describe API::CommitStatuses, :clean_gitlab_redis_cache, feature_category:
         let!(:status4) { create_status(master, name: 'coverage', status: 'success') }
         let!(:status5) { create_status(develop, name: 'coverage', status: 'success') }
         let!(:status6) { create_status(master, status: 'success') }
+
+        shared_examples_for 'get commit statuses' do |query_params, expected_statuses|
+          let(:params) { instance_exec(&query_params) }
+          let(:expected_value) { instance_exec(&expected_statuses) }
+
+          before do
+            get api(get_url, reporter), params: params
+          end
+
+          it 'returns all commit statuses' do
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(response).to include_pagination_headers
+            expect(json_response).to be_an Array
+            expect(statuses_id).to eq(expected_value)
+          end
+        end
+
+        context 'Get all commit statuses' do
+          it_behaves_like 'get commit statuses', -> { { all: 1 } }, -> { [status1.id, status2.id, status3.id, status4.id, status5.id, status6.id] }
+        end
+
+        context 'latest commit statuses for specific ref' do
+          it_behaves_like 'get commit statuses', -> { { ref: 'develop' } }, -> { [status3.id, status5.id] }
+        end
+
+        context 'latest commit statues for specific name' do
+          it_behaves_like 'get commit statuses', -> { { name: 'coverage' } }, -> { [status4.id, status5.id] }
+        end
+
+        context 'latest commit statuses for specific pipeline' do
+          it_behaves_like 'get commit statuses', -> { { pipeline_id: develop.id } }, -> { [status3.id, status5.id] }
+        end
+
+        context 'return commit statuses sort by desc id' do
+          it_behaves_like 'get commit statuses', -> { { all: 1, sort: "desc" } }, -> { [status6.id, status5.id, status4.id, status3.id, status2.id, status1.id] }
+        end
+
+        context 'return commit statuses sort by desc pipeline_id' do
+          it_behaves_like 'get commit statuses', -> { { all: 1, order_by: "pipeline_id", sort: "desc" } }, -> { [status3.id, status5.id, status1.id, status2.id, status4.id, status6.id] }
+        end
+
+        context 'return commit statuses sort by asc pipeline_id' do
+          it_behaves_like 'get commit statuses', -> { { all: 1, order_by: "pipeline_id" } }, -> { [status1.id, status2.id, status4.id, status6.id, status3.id, status5.id] }
+        end
+
+        context 'Bad filter commit statuses' do
+          it 'return commit statuses order by an unmanaged field' do
+            get api(get_url, reporter), params: { all: 1, order_by: "name" }
+
+            expect(response).to have_gitlab_http_status(:bad_request)
+          end
+        end
 
         context 'latest commit statuses' do
           before do
@@ -55,47 +107,6 @@ RSpec.describe API::CommitStatuses, :clean_gitlab_redis_cache, feature_category:
             expect(statuses_id).to contain_exactly(status3.id, status4.id, status5.id, status6.id)
             json_response.sort_by! { |status| status['id'] }
             expect(json_response.map { |status| status['allow_failure'] }).to eq([true, false, false, false])
-          end
-        end
-
-        context 'all commit statuses' do
-          before do
-            get api(get_url, reporter), params: { all: 1 }
-          end
-
-          it 'returns all commit statuses' do
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response).to include_pagination_headers
-            expect(json_response).to be_an Array
-            expect(statuses_id).to contain_exactly(
-              status1.id, status2.id, status3.id, status4.id, status5.id, status6.id
-            )
-          end
-        end
-
-        context 'latest commit statuses for specific ref' do
-          before do
-            get api(get_url, reporter), params: { ref: 'develop' }
-          end
-
-          it 'returns latest commit statuses for specific ref' do
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response).to include_pagination_headers
-            expect(json_response).to be_an Array
-            expect(statuses_id).to contain_exactly(status3.id, status5.id)
-          end
-        end
-
-        context 'latest commit statues for specific name' do
-          before do
-            get api(get_url, reporter), params: { name: 'coverage' }
-          end
-
-          it 'return latest commit statuses for specific name' do
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(response).to include_pagination_headers
-            expect(json_response).to be_an Array
-            expect(statuses_id).to contain_exactly(status4.id, status5.id)
           end
         end
       end
