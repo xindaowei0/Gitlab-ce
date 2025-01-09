@@ -1,0 +1,13 @@
+---
+table_name: compliance_controls_events
+classes:
+- ComplianceManagement::ComplianceFramework::ComplianceControlsEvent
+feature_categories:
+- compliance_management
+description: Stores the compliance events for a compliance management framework
+introduced_by_url:
+milestone: '17.8'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  namespace_id: namespaces
+table_size: small

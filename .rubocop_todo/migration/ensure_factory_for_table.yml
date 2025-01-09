@@ -26,3 +26,5 @@ Migration/EnsureFactoryForTable:
     - 'db/migrate/20240404192955_create_early_access_program_tracking_events.rb'
     - 'db/migrate/20241216070908_create_compliance_requirements_controls.rb'
     - 'db/migrate/20241227065733_create_project_control_compliance_statuses.rb'
+    - 'db/migrate/20250108191102_add_compliance_controls_events_table.rb'
+    - 'db/migrate/20250108191445_add_compliance_requirements_controls_evidence_table.rb'
