@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# test label model change
+
 class Label < ApplicationRecord
   include BaseLabel
   include Referable
