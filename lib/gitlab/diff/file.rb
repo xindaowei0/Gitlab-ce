@@ -71,7 +71,9 @@ module Gitlab
       end
 
       def line_code(line)
-        line.legacy_id(file_path)
+        return if line.meta?
+
+        Gitlab::Git.diff_line_code(file_path, line.new_pos, line.old_pos)
       end
 
       def line_for_line_code(code)
