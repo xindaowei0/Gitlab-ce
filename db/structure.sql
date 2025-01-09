@@ -19760,7 +19760,8 @@ CREATE TABLE sbom_occurrences_vulnerabilities (
     vulnerability_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id bigint
+    project_id bigint,
+    CONSTRAINT check_a02e48df9c CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE sbom_occurrences_vulnerabilities_id_seq
