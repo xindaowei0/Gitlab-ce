@@ -6863,7 +6863,7 @@ msgstr ""
 msgid "Analytics|Invalid visualization configuration"
 msgstr ""
 
-msgid "Analytics|Learn more about %{docsLinkStart}AI impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo seats%{subscriptionLinkEnd}."
+msgid "Analytics|Learn more about %{docsLinkStart}AI impact analytics%{docsLinkEnd} and %{subscriptionLinkStart}GitLab Duo Pro seat usage%{subscriptionLinkEnd}."
 msgstr ""
 
 msgid "Analytics|Line chart"
@@ -17953,10 +17953,16 @@ msgstr ""
 msgid "DastProfiles|Debug messages"
 msgstr ""
 
+msgid "DastProfiles|Delete"
+msgstr ""
+
 msgid "DastProfiles|Delete profile"
 msgstr ""
 
 msgid "DastProfiles|Disables clearing of username and password fields before attempting manual login. Set to false by default."
+msgstr ""
+
+msgid "DastProfiles|Edit DAST variable"
 msgstr ""
 
 msgid "DastProfiles|Edit profile"
@@ -18170,6 +18176,9 @@ msgid "DastProfiles|URL"
 msgstr ""
 
 msgid "DastProfiles|URLs to skip during the authenticated scan."
+msgstr ""
+
+msgid "DastProfiles|Update variable"
 msgstr ""
 
 msgid "DastProfiles|Username"
@@ -25567,9 +25576,6 @@ msgstr ""
 msgid "GitLabPages|Domains"
 msgstr ""
 
-msgid "GitLabPages|Don’t enforce a primary domain"
-msgstr ""
-
 msgid "GitLabPages|Edit"
 msgstr ""
 
@@ -25577,9 +25583,6 @@ msgid "GitLabPages|Expired"
 msgstr ""
 
 msgid "GitLabPages|Force HTTPS (requires valid certificates)"
-msgstr ""
-
-msgid "GitLabPages|If selected, requests to your Pages site from any other domain (including the GitLab-provided domain) are redirected here. Use this to ensure all visitors and search engines see a single, consistent domain."
 msgstr ""
 
 msgid "GitLabPages|Maximum size (MB)"
@@ -25592,9 +25595,6 @@ msgid "GitLabPages|Only project maintainers can remove pages"
 msgstr ""
 
 msgid "GitLabPages|Pages"
-msgstr ""
-
-msgid "GitLabPages|Primary domain"
 msgstr ""
 
 msgid "GitLabPages|Regenerate unique domain"
@@ -60084,9 +60084,6 @@ msgstr ""
 msgid "Unauthorized to create a package protection rule"
 msgstr ""
 
-msgid "Unauthorized to create a protection rule for container image tags"
-msgstr ""
-
 msgid "Unauthorized to create an environment"
 msgstr ""
 
@@ -60096,16 +60093,10 @@ msgstr ""
 msgid "Unauthorized to delete a package protection rule"
 msgstr ""
 
-msgid "Unauthorized to delete a protection rule for container image tags"
-msgstr ""
-
 msgid "Unauthorized to update a container registry protection rule"
 msgstr ""
 
 msgid "Unauthorized to update a package protection rule"
-msgstr ""
-
-msgid "Unauthorized to update a protection rule for container image tags"
 msgstr ""
 
 msgid "Unauthorized to update the environment"
@@ -60576,9 +60567,6 @@ msgid "UsageQuota|Buy additional compute minutes"
 msgstr ""
 
 msgid "UsageQuota|Buy storage"
-msgstr ""
-
-msgid "UsageQuota|Cache for frequently-accessed Docker images and packages."
 msgstr ""
 
 msgid "UsageQuota|Code packages and container images."
@@ -63095,7 +63083,7 @@ msgstr ""
 msgid "Webhooks|A subgroup is created or removed."
 msgstr ""
 
-msgid "Webhooks|A vulnerability is created or updated."
+msgid "Webhooks|A vulnerability is updated."
 msgstr ""
 
 msgid "Webhooks|A webhook in this group was automatically disabled after being retried multiple times."
@@ -66780,9 +66768,6 @@ msgid "contacts can only be added to root groups and groups configured as CRM ta
 msgstr ""
 
 msgid "container registry images"
-msgstr ""
-
-msgid "container_protection_tag_rule and current_user must be set"
 msgstr ""
 
 msgid "contains URLs that exceed the %{limit} character limit"
