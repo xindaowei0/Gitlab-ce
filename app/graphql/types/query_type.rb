@@ -244,6 +244,12 @@ module Types
       extras: [:lookahead],
       resolver: Resolvers::WorkItemReferencesResolver
 
+    field :work_items,
+      null: true,
+      resolver: Resolvers::WorkItems::UserWorkItemsResolver,
+      experiment: { milestone: '17.9' },
+      description: 'Find a work items visible to the current user.'
+
     field :feature_flag_enabled, GraphQL::Types::Boolean,
       null: false,
       deprecated: { reason: 'Replaced with metadata.featureFlags', milestone: '17.4' },

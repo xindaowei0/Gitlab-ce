@@ -132,7 +132,8 @@ RSpec.describe GitlabSchema.types['Query'], feature_category: :shared do
     subject { described_class.fields['timelogs'] }
 
     it 'returns timelogs' do
-      is_expected.to have_graphql_arguments(:startDate, :endDate, :startTime, :endTime, :username, :projectId, :groupId, :after, :before, :first, :last, :sort)
+      is_expected.to have_graphql_arguments(:startDate, :endDate, :startTime, :endTime, :username, :projectId,
+        :groupId, :after, :before, :first, :last, :sort)
       is_expected.to have_graphql_type(Types::TimelogType.connection_type)
       is_expected.to have_graphql_resolver(Resolvers::TimelogResolver)
     end
@@ -175,6 +176,95 @@ RSpec.describe GitlabSchema.types['Query'], feature_category: :shared do
       is_expected.to have_graphql_type(GraphQL::Types::Boolean.to_non_null_type)
       is_expected.to have_graphql_arguments(:name)
       is_expected.to have_graphql_resolver(Resolvers::FeatureFlagResolver)
+    end
+  end
+
+  describe 'issues field' do
+    subject { described_class.fields['issues'] }
+
+    it "finds an issues" do
+      is_expected.to have_graphql_arguments(
+        :after,
+        :assigneeId,
+        :assigneeUsername,
+        :assigneeUsernames,
+        :assigneeWildcardId,
+        :authorUsername,
+        :before,
+        :closedAfter,
+        :closedBefore,
+        :confidential,
+        :createdAfter,
+        :createdBefore,
+        :crmContactId,
+        :crmOrganizationId,
+        :dueAfter,
+        :dueBefore,
+        :epicId,
+        :epicWildcardId,
+        :first,
+        :healthStatusFilter,
+        :iid,
+        :iids,
+        :in,
+        :includeArchived,
+        :includeSubepics,
+        :iterationCadenceId,
+        :iterationId,
+        :iterationTitle,
+        :iterationWildcardId,
+        :labelName,
+        :last,
+        :milestoneTitle,
+        :milestoneWildcardId,
+        :myReactionEmoji,
+        :not,
+        :or,
+        :search,
+        :sort,
+        :state,
+        :subscribed,
+        :types,
+        :updatedAfter,
+        :updatedBefore,
+        :weight,
+        :weightWildcardId
+      )
+      is_expected.to have_graphql_type(Types::IssueType.connection_type)
+    end
+  end
+
+  describe 'work_items field' do
+    subject { described_class.fields['workItems'] }
+
+    it "finds an work_items" do
+      is_expected.to have_graphql_arguments(
+        :after,
+        :assigneeUsernames,
+        :assigneeWildcardId,
+        :authorUsername,
+        :before,
+        :confidential,
+        :first,
+        :iid,
+        :iids,
+        :in,
+        :labelName,
+        :last,
+        :milestoneTitle,
+        :milestoneWildcardId,
+        :myReactionEmoji,
+        :not,
+        :or,
+        :requirementLegacyWidget,
+        :search,
+        :sort,
+        :state,
+        :statusWidget,
+        :subscribed,
+        :types
+      )
+      is_expected.to have_graphql_type(Types::WorkItemType.connection_type)
     end
   end
 end
