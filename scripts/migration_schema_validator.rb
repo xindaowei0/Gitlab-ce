@@ -1,6 +1,9 @@
 # frozen_string_literal: true
 
 require 'open3'
+require 'active_support'
+require 'active_support/core_ext/string'
+require 'yaml'
 
 class MigrationSchemaValidator
   FILENAME = 'db/structure.sql'
@@ -9,15 +12,31 @@ class MigrationSchemaValidator
 
   SCHEMA_VERSION_DIR = 'db/schema_migrations'
 
+  DB_DOCS_DIR = 'db/docs'
+  DOC_URL = "https://docs.gitlab.com/ee/development/database/avoiding_downtime_in_migrations.html"
+
   VERSION_DIGITS = 14
 
   SKIP_VALIDATION_LABEL = 'pipeline:skip-check-migrations'
+
+  MIGRATION_METHODS = %w[remove_column cleanup_concurrent_column_rename cleanup_conversion_of_integer_to_bigint].freeze
+  MIGRATION_METHODS_REGEX = /(#{MIGRATION_METHODS.join('|')})[(\s]/
+  TABLE_AND_COLUMN_NAME_REGEX = /(?:#{MIGRATION_METHODS.join('|')})\s+:(\w+),\s+:(\w+)/
+  UP_METHOD_REGEX = /^.+(def\sup)/
+  END_METHOD_REGEX = /^.+(end)/
+
+  def initialize
+    @models_missing_ignore = Hash.new { |h, k| h[k] = [] }
+  end
 
   def validate!
     if committed_migrations.empty?
       puts "\e[32m No migrations found, skipping schema validation\e[0m"
       return
     end
+
+    # this should never be skipped, the ignore_column directive must always be present
+    validate_ignore_columns!
 
     if skip_validation?
       puts "\e[32m Label #{SKIP_VALIDATION_LABEL} is present, skipping schema validation\e[0m"
@@ -33,6 +52,70 @@ class MigrationSchemaValidator
 
   def skip_validation?
     ENV.fetch('CI_MERGE_REQUEST_LABELS', '').split(',').include?(SKIP_VALIDATION_LABEL)
+  end
+
+  def validate_ignore_columns!
+    base_message = <<~MSG.freeze
+        Column operations, like [dropping](#{DOC_URL}#dropping-columns), [renaming](#{DOC_URL}#renaming-columns) or
+        [primary key conversion](#{DOC_URL}#migrating-integer-primary-keys-to-bigint), require columns to be ignored in
+        the model. This step is necessary because Rails caches the columns and re-uses it in various places across the
+        application. Please ensure that columns are properly ignored in the models
+    MSG
+
+    committed_migrations.each do |file_name|
+      check_file(file_name)
+    end
+
+    return if @models_missing_ignore.empty?
+
+    models_missing_text = @models_missing_ignore.map { |key, values| "#{key}: #{values.join(', ')}" }.join("\n")
+    die "#{base_message}\n#{models_missing_text}"
+  end
+
+  def extract_up_method(file_content)
+    up_method_content = file_content.match(/def up(.*?)end/m)
+    up_method_content ? up_method_content[1].strip : nil
+  end
+
+  def check_file(file_path)
+    return unless File.exist?(file_path)
+
+    file_content = File.read(file_path)
+    up_method_content = extract_up_method(file_content)
+
+    return unless up_method_content&.match?(MIGRATION_METHODS_REGEX)
+
+    table_column_pairs = up_method_content.scan(TABLE_AND_COLUMN_NAME_REGEX)
+    table_column_pairs.each do |table, column|
+      model_name = model(table)
+      model_file_path = model_path(model_name)
+      next unless File.exist?(model_file_path)
+
+      model_content = File.read(model_file_path)
+
+      next if model_content.match?(/\s(ignore_column|ignore_columns)\s(:|%i\[)\s*#{column}/)
+
+      @models_missing_ignore[model_name.to_s] << column
+    end
+  end
+
+  def model(table_name)
+    db_docs_file = "#{DB_DOCS_DIR}/#{table_name}.yml"
+    return unless File.exist?(db_docs_file)
+
+    data = YAML.safe_load(File.read(db_docs_file))
+    data['classes'].first
+  end
+
+  def model_path(model)
+    nested_model = model.underscore
+    file_path = "app/models/#{nested_model}.rb"
+
+    if File.exist?(file_path)
+      file_path
+    else
+      "ee/app/models/#{nested_model}.rb"
+    end
   end
 
   def validate_schema_on_rollback!
