@@ -13,7 +13,6 @@ The following GitLab features are deprecated and no longer recommended for use.
 - Some features cause breaking changes when they are removed.
 - On GitLab.com, deprecated features can be removed at any time during the month leading up to the release.
 - To view documentation for a removed feature, see the [GitLab Docs archive](https://docs.gitlab.com/archives/).
-- For GraphQL API deprecations, you should [verify your API calls work without the deprecated items](https://docs.gitlab.com/ee/api/graphql/index.html#verify-against-the-future-breaking-change-schema).
 
 For advanced searching and filtering of this deprecation information, try
 [a tool built by our Customer Success team](https://gitlab-com.gitlab.io/cs-tools/gitlab-cs-tools/what-is-new-since/?tab=deprecations).
@@ -205,24 +204,6 @@ to your Slack workspace.
 </div>
 
 The `Project.services` GraphQL field is deprecated. A `Project.integrations` field is proposed instead in [issue 389904](https://gitlab.com/gitlab-org/gitlab/-/issues/389904).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
-### `scanResultPolicies` GraphQL field is deprecated
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.8</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/439199).
-
-</div>
-
-In 16.10, scan result policies were renamed to merge request approval policies to more accurately reflect the change in scope and capability for the policy type.
-
-As a result, we updated the GraphQL endpoints. Use `approvalPolicies` instead of `scanResultPolicies`.
 
 </div>
 
@@ -640,28 +621,6 @@ See also how to [prevent your runner registration workflow from breaking](https:
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
-### GitLab Runner support for Alpine versions
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.7</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/38369).
-
-</div>
-
-GitLab Runner versions 17.7 and later support only a single Alpine version (`latest`) instead of specific versions.
-Alpine versions 3.18 and 3.19 will be supported to the stated EOL date. In contrast, Ubuntu 20.04, as an LTS release,
-will be supported to its EOL date, at which point we will move to the most recent LTS release.
-
-When you upgrade an Alpine container, make sure your container image uses
-[a supported named version](https://docs.gitlab.com/runner/install/support-policy.html),
-`latest` (for GitLab Runner images), or `alpine-latest` (for GitLab Runner helper images).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
 ### GitLab chart use of NGINX controller image v1.3.1
 
 <div class="deprecation-notes">
@@ -786,23 +745,22 @@ We also plan to make this easier to manage by adding an option to control this f
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
-### Limit number of scan execution policy actions allowed per policy
+### Limited `scan` actions in a scan execution policy
 
 <div class="deprecation-notes">
 
 - Announced in GitLab <span class="milestone">17.5</span>
 - Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/510897).
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/472213).
 
 </div>
 
-New limits have been added for maximum scan execution policy actions allowed per policy. This change was introduced in 17.4 behind feature flags `scan_execution_policy_action_limit` and `scan_execution_policy_action_limit_group`. When enabled, only the first 10 actions of a scan execution policy are processed.
+Starting in GitLab 18.0, [scan execution policies](https://docs.gitlab.com/ee/user/application_security/policies/scan_execution_policies.html)
+are limited to 10 `scan` actions per policy. You can't create new policies that exceed the limit, and you
+can't update existing policies if they exceed the limit. For any existing policy that exceeds the limit,
+only the policy's first 10 `scan` actions are run.
 
-By adding limits, we can ensure performance and scalability for security policies.
-
-If additional actions are needed, limit existing polices to no more than 10 actions. Then, create new scan execution policies with additional actions, within the limit of 5 scan execution policies per security policy project.
-
-For self-managed users, you can configure a custom limit on self-managed instances with the `scan_execution_policies_action_limit` application setting.
+You can configure a custom limit on self-managed instances with the `scan_execution_policies_action_limit` application setting.
 
 </div>
 

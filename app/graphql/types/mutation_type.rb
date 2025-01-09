@@ -41,7 +41,6 @@ module Types
     mount_mutation Mutations::Boards::Lists::Destroy
     mount_mutation Mutations::Repositories::Branches::Create, calls_gitaly: true
     mount_mutation Mutations::Repositories::Branches::Delete, calls_gitaly: true
-    mount_mutation Mutations::Repositories::Tags::Create, calls_gitaly: true
     mount_mutation Mutations::Clusters::Agents::Create
     mount_mutation Mutations::Clusters::Agents::Delete
     mount_mutation Mutations::Clusters::AgentTokens::Create
@@ -161,9 +160,6 @@ module Types
     mount_mutation Mutations::ContainerRegistry::Protection::Rule::Create, experiment: { milestone: '16.6' }
     mount_mutation Mutations::ContainerRegistry::Protection::Rule::Delete, experiment: { milestone: '16.7' }
     mount_mutation Mutations::ContainerRegistry::Protection::Rule::Update, experiment: { milestone: '16.7' }
-    mount_mutation Mutations::ContainerRegistry::Protection::TagRule::Create, experiment: { milestone: '17.8' }
-    mount_mutation Mutations::ContainerRegistry::Protection::TagRule::Delete, experiment: { milestone: '17.8' }
-    mount_mutation Mutations::ContainerRegistry::Protection::TagRule::Update, experiment: { milestone: '17.8' }
     mount_mutation Mutations::ContainerRepositories::Destroy
     mount_mutation Mutations::ContainerRepositories::DestroyTags
     mount_mutation Mutations::Ci::Catalog::Resources::Create, experiment: { milestone: '15.11' }

@@ -475,9 +475,6 @@ export default {
     resourceDropdownQueryVariables() {
       return { fullPath: this.fullPath };
     },
-    currentTabCount() {
-      return this.tabCounts[this.state] || 0;
-    },
   },
   watch: {
     $route(newValue, oldValue) {
@@ -788,7 +785,7 @@ export default {
             with-local-storage
           />
 
-          <merge-request-more-actions-dropdown :count="currentTabCount" />
+          <merge-request-more-actions-dropdown />
         </div>
       </template>
 
@@ -833,11 +830,8 @@ export default {
       </template>
 
       <template #statistics="{ issuable = {} }">
-        <li
-          v-if="issuable.upvotes || issuable.downvotes"
-          class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
-        >
-          <merge-request-statistics :merge-request="issuable" class="gl-flex" />
+        <li v-if="issuable.upvotes || issuable.downvotes" class="!gl-mr-0">
+          <merge-request-statistics :merge-request="issuable" />
         </li>
       </template>
 
