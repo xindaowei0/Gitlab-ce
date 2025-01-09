@@ -17,6 +17,7 @@ module Gitlab
       def add(record, issue_event)
         json = issue_event.to_hash.to_json
 
+        # Test change to see if MR will choose right coach
         if json.bytesize > MAX_EVENT_SIZE
           Logger.warn(
             message: 'Event too large to cache',
