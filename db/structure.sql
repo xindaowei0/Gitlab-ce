@@ -10772,7 +10772,8 @@ CREATE TABLE compliance_framework_security_policies (
     updated_at timestamp with time zone NOT NULL,
     policy_index smallint NOT NULL,
     project_id bigint,
-    namespace_id bigint
+    namespace_id bigint,
+    CONSTRAINT check_41618488c8 CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE compliance_framework_security_policies_id_seq
@@ -22547,7 +22548,8 @@ CREATE TABLE wiki_repository_states (
     verification_checksum bytea,
     verification_failure text,
     project_id bigint,
-    CONSTRAINT check_2933ff60dc CHECK ((char_length(verification_failure) <= 255))
+    CONSTRAINT check_2933ff60dc CHECK ((char_length(verification_failure) <= 255)),
+    CONSTRAINT check_69aed91301 CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE wiki_repository_states_id_seq
@@ -29963,6 +29965,8 @@ CREATE UNIQUE INDEX index_chat_teams_on_namespace_id ON chat_teams USING btree (
 CREATE UNIQUE INDEX index_ci_build_needs_on_build_id_and_name ON ci_build_needs USING btree (build_id, name);
 
 CREATE INDEX index_ci_build_needs_on_partition_id_build_id ON ci_build_needs USING btree (partition_id, build_id);
+
+CREATE INDEX index_ci_build_needs_on_project_id ON ci_build_needs USING btree (project_id);
 
 CREATE UNIQUE INDEX index_ci_build_pending_states_on_build_id ON ci_build_pending_states USING btree (build_id);
 
