@@ -1916,7 +1916,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
       end
 
       context 'cross project references' do
-        it_behaves_like 'failed command' do
+        it_behaves_like 'copy_metadata command' do
           let(:other_project) { create(:project, :public) }
           let(:source_issuable) { create(:labeled_issue, project: other_project, labels: [todo_label, inreview_label]) }
           let(:content) { "/copy_metadata #{source_issuable.to_reference(project)}" }
