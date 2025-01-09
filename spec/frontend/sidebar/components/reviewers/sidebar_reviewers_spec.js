@@ -21,7 +21,7 @@ describe('sidebar reviewers', () => {
   let mediator;
   let axiosMock;
 
-  const createComponent = (props) => {
+  const createComponent = (props, computed = {}) => {
     wrapper = shallowMount(SidebarReviewers, {
       apolloProvider: apolloMock,
       propsData: {
@@ -39,6 +39,7 @@ describe('sidebar reviewers', () => {
         issuableIid: 1,
         multipleApprovalRulesAvailable: false,
       },
+      computed,
       stubs: {
         ApprovalSummary: true,
       },
@@ -60,6 +61,15 @@ describe('sidebar reviewers', () => {
     SidebarStore.singleton = null;
     SidebarMediator.singleton = null;
     axiosMock.restore();
+  });
+
+  it.each`
+    copy               | canUpdate | expected
+    ${'shows'}         | ${true}   | ${true}
+    ${'does not show'} | ${false}  | ${false}
+  `('$copy Assign button when canUpdate is $canUpdate', ({ canUpdate, expected }) => {
+    createComponent({}, { canUpdate: () => canUpdate });
+    expect(wrapper.find('[data-testid="sidebar-reviewers-assign-buton"]').exists()).toBe(expected);
   });
 
   it('calls the mediator when it saves the reviewers', () => {
