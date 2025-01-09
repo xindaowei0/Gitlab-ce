@@ -22,6 +22,7 @@ import {
   NEW_WORK_ITEM_IID,
   TRACKING_CATEGORY_SHOW,
   WIDGET_TYPE_DESCRIPTION,
+  ROUTES,
 } from '../constants';
 import WorkItemDescriptionRendered from './work_item_description_rendered.vue';
 import WorkItemDescriptionTemplateListbox from './work_item_description_template_listbox.vue';
@@ -113,63 +114,6 @@ export default {
       appliedTemplate: '',
       showTemplateApplyWarning: false,
     };
-  },
-  apollo: {
-    workItem: {
-      query: workItemByIidQuery,
-      skip() {
-        return !this.workItemIid;
-      },
-      variables() {
-        return {
-          fullPath: this.workItemFullPath,
-          iid: this.workItemIid,
-        };
-      },
-      update(data) {
-        return data?.workspace?.workItem || {};
-      },
-      result() {
-        if (this.isEditing && !this.createFlow) {
-          this.checkForConflicts();
-        }
-        if (this.isEditing && this.createFlow) {
-          this.startEditing();
-        }
-      },
-      error() {
-        this.$emit('error', i18n.fetchError);
-      },
-    },
-    descriptionTemplate: {
-      query: workItemDescriptionTemplateQuery,
-      skip() {
-        return !this.selectedTemplate;
-      },
-      variables() {
-        return {
-          fullPath: this.fullPath,
-          name: this.selectedTemplate,
-        };
-      },
-      update(data) {
-        return data.namespace.workItemDescriptionTemplates.nodes[0] || {};
-      },
-      result() {
-        const isDirty = this.descriptionText !== this.workItemDescription?.description;
-        const isUnchangedTemplate = this.descriptionText === this.appliedTemplate;
-        const hasContent = this.descriptionText !== '';
-        if (!isUnchangedTemplate && (isDirty || hasContent)) {
-          this.showTemplateApplyWarning = true;
-        } else {
-          this.applyTemplate();
-        }
-      },
-      error(e) {
-        Sentry.captureException(e);
-        this.$emit('error', s__('WorkItem|Unable to find selected template.'));
-      },
-    },
   },
   computed: {
     createFlow() {
@@ -265,6 +209,9 @@ export default {
       const hasEditedTemplate = this.descriptionText !== this.appliedTemplate;
       return hasAppliedTemplate && hasEditedTemplate;
     },
+    shouldUpdateTemplateUrlParam() {
+      return this.$route?.name === ROUTES.new;
+    },
   },
   watch: {
     updateInProgress(newValue) {
@@ -278,6 +225,68 @@ export default {
       if (newValue) {
         this.startEditing();
       }
+    },
+  },
+  mounted() {
+    if (this.shouldUpdateTemplateUrlParam) {
+      this.selectedTemplate = this.$route.query.description_template;
+    }
+  },
+  apollo: {
+    workItem: {
+      query: workItemByIidQuery,
+      skip() {
+        return !this.workItemIid;
+      },
+      variables() {
+        return {
+          fullPath: this.workItemFullPath,
+          iid: this.workItemIid,
+        };
+      },
+      update(data) {
+        return data?.workspace?.workItem || {};
+      },
+      result() {
+        if (this.isEditing && !this.createFlow) {
+          this.checkForConflicts();
+        }
+        if (this.isEditing && this.createFlow) {
+          this.startEditing();
+        }
+      },
+      error() {
+        this.$emit('error', i18n.fetchError);
+      },
+    },
+    descriptionTemplate: {
+      query: workItemDescriptionTemplateQuery,
+      skip() {
+        return !this.selectedTemplate;
+      },
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          name: this.selectedTemplate,
+        };
+      },
+      update(data) {
+        return data.namespace.workItemDescriptionTemplates.nodes[0] || {};
+      },
+      result() {
+        const isDirty = this.descriptionText !== this.workItemDescription?.description;
+        const isUnchangedTemplate = this.descriptionText === this.appliedTemplate;
+        const hasContent = this.descriptionText !== '';
+        if (!isUnchangedTemplate && (isDirty || hasContent)) {
+          this.showTemplateApplyWarning = true;
+        } else {
+          this.applyTemplate();
+        }
+      },
+      error(e) {
+        Sentry.captureException(e);
+        this.$emit('error', s__('WorkItem|Unable to find selected template.'));
+      },
     },
   },
   methods: {
@@ -359,11 +368,26 @@ export default {
       this.setDescriptionText(this.descriptionTemplateContent);
       this.onInput();
       this.showTemplateApplyWarning = false;
+
+      if (this.shouldUpdateTemplateUrlParam) {
+        this.$router.replace({
+          query: {
+            description_template: this.selectedTemplate,
+          },
+        });
+      }
     },
     cancelApplyTemplate() {
       this.selectedTemplate = '';
       this.descriptionTemplate = null;
       this.showTemplateApplyWarning = false;
+      if (this.shouldUpdateTemplateUrlParam) {
+        this.$router.replace({
+          query: {
+            description_template: undefined,
+          },
+        });
+      }
     },
     handleClearTemplate() {
       if (this.appliedTemplate) {

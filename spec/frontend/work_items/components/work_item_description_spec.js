@@ -16,6 +16,7 @@ import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutati
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import workItemDescriptionTemplateQuery from '~/work_items/graphql/work_item_description_template.query.graphql';
 import { autocompleteDataSources, markdownPreviewPath, newWorkItemId } from '~/work_items/utils';
+import { ROUTES } from '~/work_items/constants';
 import {
   updateWorkItemMutationResponse,
   workItemByIidResponseFactory,
@@ -27,6 +28,7 @@ jest.mock('~/lib/utils/autosave');
 
 describe('WorkItemDescription', () => {
   let wrapper;
+  let router;
 
   Vue.use(VueApollo);
 
@@ -76,7 +78,13 @@ describe('WorkItemDescription', () => {
     editMode = false,
     showButtonsBelowField,
     descriptionTemplateHandler = successfulTemplateHandler,
+    routeName = '',
+    routeQuery = {},
   } = {}) => {
+    router = {
+      replace: jest.fn(),
+    };
+
     wrapper = shallowMountExtended(WorkItemDescription, {
       apolloProvider: createMockApollo([
         [workItemByIidQuery, workItemResponseHandler],
@@ -97,6 +105,13 @@ describe('WorkItemDescription', () => {
         glFeatures: {
           workItemsAlpha: true,
         },
+      },
+      mocks: {
+        $route: {
+          name: routeName,
+          query: routeQuery,
+        },
+        $router: router,
       },
       stubs: {
         GlAlert,
@@ -386,6 +401,68 @@ describe('WorkItemDescription', () => {
 
         it('emits an error event', () => {
           expect(wrapper.emitted('error')).toEqual([['Unable to find selected template.']]);
+        });
+      });
+
+      describe('URL param handling', () => {
+        describe('when on new work item route', () => {
+          beforeEach(async () => {
+            await createComponent({
+              routeName: ROUTES.new,
+              routeQuery: { description_template: 'example-template' },
+              isEditing: true,
+            });
+          });
+
+          it('sets selected template from URL on mount', () => {
+            expect(wrapper.vm.selectedTemplate).toBe('example-template');
+          });
+
+          it('updates URL when applying template', async () => {
+            await wrapper.vm.applyTemplate();
+
+            expect(router.replace).toHaveBeenCalledWith({
+              query: {
+                description_template: 'example-template',
+              },
+            });
+          });
+
+          it('removes template from URL when canceling template', async () => {
+            await wrapper.vm.cancelApplyTemplate();
+
+            expect(router.replace).toHaveBeenCalledWith({
+              query: {
+                description_template: undefined,
+              },
+            });
+          });
+        });
+
+        describe('when not on new work item route', () => {
+          beforeEach(async () => {
+            await createComponent({
+              routeName: ROUTES.workItem,
+              routeQuery: { description_template: 'example-template' },
+              isEditing: true,
+            });
+          });
+
+          it('does not set selected template from URL on mount', () => {
+            expect(wrapper.vm.selectedTemplate).toBe('');
+          });
+
+          it('does not update URL when applying template', async () => {
+            await wrapper.vm.applyTemplate();
+
+            expect(router.replace).not.toHaveBeenCalled();
+          });
+
+          it('does not update URL when canceling template', async () => {
+            await wrapper.vm.cancelApplyTemplate();
+
+            expect(router.replace).not.toHaveBeenCalled();
+          });
         });
       });
     });
