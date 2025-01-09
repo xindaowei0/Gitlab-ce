@@ -5,7 +5,6 @@ import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import DeleteButton from '~/ml/experiment_tracking/components/delete_button.vue';
 import CandidateList from '~/ml/experiment_tracking/components/candidate_list.vue';
-import { convertToGraphQLId } from '~/graphql_shared/utils';
 import ExperimentMetadata from '~/ml/experiment_tracking/components/experiment_metadata.vue';
 import { visitUrl } from '~/lib/utils/url_utility';
 import {
@@ -90,11 +89,6 @@ export default {
       default: '',
     },
   },
-  data() {
-    return {
-      experimentGid: convertToGraphQLId('Ml::Experiment', this.experiment.id),
-    };
-  },
   computed: {
     deleteButtonInfo() {
       return {
@@ -112,9 +106,6 @@ export default {
     },
     createdMessage() {
       return s__('MlExperimentTracking|Experiment created %{timeAgo} by %{author}');
-    },
-    showDeleteButton() {
-      return !this.experiment.model_id;
     },
   },
   methods: {
@@ -171,7 +162,7 @@ export default {
         <gl-button class="gl-mr-3" @click="downloadCsv">{{
           $options.i18n.DOWNLOAD_AS_CSV_LABEL
         }}</gl-button>
-        <delete-button v-if="showDeleteButton" v-bind="deleteButtonInfo" />
+        <delete-button v-bind="deleteButtonInfo" />
       </template>
     </title-area>
     <gl-tabs :value="tabIndex">
@@ -192,7 +183,6 @@ export default {
       :param-names="paramNames"
       :page-info="pageInfo"
       :empty-state-svg-path="emptyStateSvgPath"
-      :experiment-id="experimentGid"
     />
   </div>
 </template>

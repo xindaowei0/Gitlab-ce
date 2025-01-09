@@ -19,6 +19,7 @@ export default {
   components: {
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
+    LockFileDropdownItem: () => import('ee_component/repository/components/lock_file_dropdown_item.vue'),
   },
   directives: {
     GlTooltipDirective,
@@ -162,6 +163,13 @@ export default {
       :toggle-text="$options.i18n.dropdownLabel"
       text-sr-only
     >
+      <lock-file-dropdown-item
+        name="fileName"
+        path="some-path"
+        project-path="some-project"
+        :is-locked="false"
+        :can-lock="true"
+      />
       <gl-disclosure-dropdown-item
         v-if="showCopyButton"
         :item="copyFileContentsItem"

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Auth::Saml::User, feature_category: :system_access do
+RSpec.describe Gitlab::Auth::Saml::User do
   include LdapHelpers
   include LoginHelpers
 
@@ -68,22 +68,12 @@ RSpec.describe Gitlab::Auth::Saml::User, feature_category: :system_access do
           end
         end
 
-        context 'when the external_provider config is set to saml' do
-          before do
-            stub_omniauth_saml_config(external_providers: [provider], block_auto_created_users: false)
-          end
-
-          context 'when an existing saml external_user is removed from their external_group' do
-            before do
-              stub_saml_group_config([])
-            end
-
-            it 'retains the external:true attribute', :aggregate_failures do
-              saml_user.save # rubocop:disable Rails/SaveBang -- Gitlab::Auth::OAuth::User#save is a custom method
-              expect(gl_user).to eq existing_user
-              expect(gl_user).to be_valid
-              expect(gl_user.external).to be_truthy
-            end
+        context 'user was external, now should not be' do
+          it 'makes user internal' do
+            existing_user.update_attribute('external', true)
+            saml_user.save # rubocop:disable Rails/SaveBang
+            expect(gl_user).to be_valid
+            expect(gl_user.external).to be_falsey
           end
         end
       end
@@ -426,22 +416,6 @@ RSpec.describe Gitlab::Auth::Saml::User, feature_category: :system_access do
         stub_saml_group_config(%w[Freelancers])
 
         expect(saml_user.find_user.external).to be_falsy
-      end
-    end
-
-    context 'when the external_providers config includes saml' do
-      before do
-        stub_omniauth_saml_config(external_providers: [provider], block_auto_created_users: false)
-        stub_saml_group_config(%w[Freelancers])
-      end
-
-      it 'marks external:true for all users, regardless of the existence of external_groups', :aggregate_failures do
-        saml_user.find_user
-
-        saml_user.save # rubocop:disable Rails/SaveBang -- Gitlab::Auth::OAuth::User#save is a custom method
-        expect(gl_user).to be_valid
-        expect(gl_user).to be_truthy
-        expect(gl_user.external).to be_truthy
       end
     end
   end

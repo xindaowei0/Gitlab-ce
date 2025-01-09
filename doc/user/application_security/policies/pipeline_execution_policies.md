@@ -207,7 +207,7 @@ the only jobs that run are the pipeline execution policy jobs.
 
 ### `override_project_ci`
 
-> - Updated handling of workflow rules [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175088) in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `policies_always_override_project_ci`. Enabled by default.
+> - Updated handling of workflow rules [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175088) in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `policies_always_override_project_ci`. Disabled by default.
 
 This strategy replaces the project's existing CI/CD configuration with a new one defined by the pipeline execution policy. This strategy is ideal when the entire pipeline needs to be standardized or replaced, like when you want to enforce organization-wide CI/CD standards or compliance requirements in a highly regulated industry. To override the pipeline configuration, define the CI/CD jobs and do not use `include:project`.
 
@@ -399,7 +399,7 @@ pipeline_execution_policy:
 
 You can customize enforced jobs, based on the presence of a project variable. In this example,
 the value of `CS_IMAGE` is defined in the policy as `alpine:latest`. However, if the project
-also defines the value of `PROJECT_CS_IMAGE`, that value is used instead. The CI/CD variable must be a
+also defines the value of `CS_IMAGE`, that value is used instead. The CI/CD variable must be a
 predefined project variable, not defined in the project's `.gitlab-ci.yml` file.
 
 ```yaml
@@ -410,7 +410,7 @@ variables:
 policy::container-security:
   stage: .pipeline-policy-pre
   rules:
-    - if: $PROJECT_CS_IMAGE
+    - if: $CS_IMAGE
       variables:
         CS_IMAGE: $PROJECT_CS_IMAGE
     - when: always
