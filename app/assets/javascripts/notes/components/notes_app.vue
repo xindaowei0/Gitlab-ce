@@ -174,6 +174,7 @@ export default {
       handler(isReady) {
         if (!isReady) return;
         this.$nextTick(() => {
+          this.cleanup();
           window.mrTabs?.eventHub.$emit('NotesAppReady');
         });
       },
@@ -195,7 +196,7 @@ export default {
     window.addEventListener('hashchange', this.handleHashChanged);
 
     if (this.targetNoteHash && this.targetNoteHash.startsWith('note_')) {
-      scrollToTargetOnResize();
+      this.cleanup = scrollToTargetOnResize();
     }
 
     eventHub.$on('notesApp.updateIssuableConfidentiality', this.setConfidentiality);
