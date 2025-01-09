@@ -2,43 +2,31 @@
 
 module Gitlab
   class GlRepository
-    class ContainerClassMismatchError < StandardError
-      def initialize(container_class, repo_type)
-        @container_class = container_class
-        @repo_type = repo_type
-      end
-
-      def message
-        "Expected container class to be #{@repo_type.container_class} for " \
-          "repo type #{@repo_type.name}, but found #{@container_class} instead."
-      end
-    end
-
     class RepoType
-      attr_reader :name,
-        :access_checker_class,
+      attr_reader :access_checker_class,
         :repository_resolver,
         :container_class,
         :project_resolver,
-        :guest_read_ability,
-        :suffix
+        :guest_read_ability
 
       def initialize(
-        name:,
         access_checker_class:,
         repository_resolver:,
         container_class: default_container_class,
         project_resolver: nil,
-        guest_read_ability: :download_code,
-        suffix: nil)
-        @name = name
+        guest_read_ability: :download_code)
         @access_checker_class = access_checker_class
         @repository_resolver = repository_resolver
         @container_class = container_class
         @project_resolver = project_resolver
         @guest_read_ability = guest_read_ability
-        @suffix = suffix
       end
+
+      def name
+        raise NotImplementedError, 'Define a name in a RepoType subclass'
+      end
+
+      def suffix = nil
 
       def identifier_for_container(container)
         "#{name}-#{container.id}"
