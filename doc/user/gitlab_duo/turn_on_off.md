@@ -33,17 +33,49 @@ When GitLab Duo is turned off for a group, project, or instance:
 :::TabTitle In 17.7 and later
 
 In GitLab 17.7 and later, follow these instructions to turn off GitLab Duo
-for a group and its subgroups and projects.
+for a top-level group and it's projects.
 
 Prerequisites:
 
 - You must have the Owner role for the group.
 
-To turn off GitLab Duo for a group:
+DETAILS:
+**Offering:** GitLab.com
+
+To turn off GitLab Duo for a top-level group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > GitLab Duo**.
 1. Select **Change configuration**.
+1. Choose an option:
+   - To turn off GitLab Duo for the group, but let other groups or projects turn it on, select **Off by default**.
+   - To turn off GitLab Duo for the group, and to prevent other groups or projects from turning it on, select **Always off**.
+1. Select **Save changes**.
+
+In GitLab 17.8 and later, follow these instructions to turn off GitLab Duo
+for a subgroups and projects.
+
+To turn off GitLab Duo for a subgroup:
+
+1. On the left sidebar, select **Search or go to** and find your subgroup.
+1. Select **Settings > General**.
+1. Expand **GitLab Duo features**.
+1. Choose an option:
+   - To turn off GitLab Duo for the group, but let other groups or projects turn it on, select **Off by default**.
+   - To turn off GitLab Duo for the group, and to prevent other groups or projects from turning it on, select **Always off**.
+1. Select **Save changes**.
+
+DETAILS:
+**Offering:** Self-managed
+
+In GitLab 17.8 and later, follow these instructions to turn off GitLab Duo
+for a group and its subgroups and projects.
+
+To turn off GitLab Duo for a top-level group and subgroups:
+
+1. On the left sidebar, select **Search or go to** and find your subgroup.
+1. Select **Settings > General**.
+1. Expand **GitLab Duo features**.
 1. Choose an option:
    - To turn off GitLab Duo for the group, but let other groups or projects turn it on, select **Off by default**.
    - To turn off GitLab Duo for the group, and to prevent other groups or projects from turning it on, select **Always off**.
