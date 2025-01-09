@@ -28,6 +28,7 @@ Any dependencies are noted in the `Description` column for each permission.
 | Permission | Description | API Attribute | Scope | Introduced |
 |:-----------|:------------|:--------------|:------|:-----------|
 | Read-only access to admin dashboard | Read-only access to admin dashboard | [`read_admin_dashboard`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171581) | Instance | GitLab [17.6](https://gitlab.com/gitlab-org/gitlab/-/issues/501549) |
+| Read-only access to admin users | Read-only access to admin users | [`read_admin_users`]() | Instance | GitLab [17.8](https://gitlab.com/gitlab-org/gitlab/-/issues/508782) |
 
 ## Code review workflow
 
