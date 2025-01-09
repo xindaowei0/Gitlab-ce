@@ -67,7 +67,7 @@ export default {
       <gl-form-group :label="$options.i18n.uploadCsvFileText" class="gl-truncate" label-for="file">
         <input id="file" type="file" name="file" accept=".csv,text/csv" />
       </gl-form-group>
-      <p class="gl-text-subtle">
+      <p class="text-secondary">
         {{ $options.i18n.helpText }}
         {{ maxFileSizeText }}
       </p>

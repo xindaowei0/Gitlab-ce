@@ -167,58 +167,19 @@ export const EXTENSION_ICON_NAMES = {
 };
 
 export const EXTENSION_ICON_CLASS = {
-  failed: {
-    backgroundClass: 'gl-bg-status-danger',
-    iconClass: 'gl-fill-status-danger',
-  },
-  warning: {
-    backgroundClass: 'gl-bg-status-warning',
-    iconClass: 'gl-fill-status-warning',
-  },
-  success: {
-    backgroundClass: 'gl-bg-status-success',
-    iconClass: 'gl-fill-status-success',
-  },
-  neutral: {
-    backgroundClass: 'gl-bg-status-neutral',
-    iconClass: 'gl-fill-status-neutral',
-  },
-  error: {
-    backgroundClass: 'gl-bg-status-danger',
-    iconClass: 'gl-fill-status-danger',
-  },
-  notice: {
-    backgroundClass: 'gl-bg-status-neutral',
-    iconClass: 'gl-fill-status-neutral',
-  },
-  scheduled: {
-    backgroundClass: 'gl-bg-status-info',
-    iconClass: 'gl-fill-status-info',
-  },
-  severityCritical: {
-    backgroundClass: 'gl-bg-red-100',
-    iconClass: 'gl-fill-red-800',
-  },
-  severityHigh: {
-    backgroundClass: 'gl-bg-red-100',
-    iconClass: 'gl-fill-red-600',
-  },
-  severityMedium: {
-    backgroundClass: 'gl-bg-orange-100',
-    iconClass: 'gl-fill-orange-400',
-  },
-  severityLow: {
-    backgroundClass: 'gl-bg-orange-100',
-    iconClass: 'gl-fill-orange-300',
-  },
-  severityInfo: {
-    backgroundClass: 'gl-bg-status-info',
-    iconClass: 'gl-fill-status-info',
-  },
-  severityUnknown: {
-    backgroundClass: 'gl-bg-status-neutral',
-    iconClass: 'gl-fill-status-neutral',
-  },
+  failed: 'gl-text-red-500',
+  warning: 'gl-text-orange-500',
+  success: 'gl-text-green-500',
+  neutral: 'gl-text-gray-400',
+  error: 'gl-text-red-500',
+  notice: 'gl-text-gray-500',
+  scheduled: 'gl-text-blue-500',
+  severityCritical: 'gl-text-red-800',
+  severityHigh: 'gl-text-red-600',
+  severityMedium: 'gl-text-orange-400',
+  severityLow: 'gl-text-orange-300',
+  severityInfo: 'gl-text-blue-400',
+  severityUnknown: 'gl-text-gray-400',
 };
 
 export const VIEW_MERGE_REQUEST_WIDGET = 'view_merge_request_widget';

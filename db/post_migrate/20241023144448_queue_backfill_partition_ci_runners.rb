@@ -11,12 +11,10 @@ class QueueBackfillPartitionCiRunners < Gitlab::Database::Migration[2.2]
   TABLE_NAME = 'ci_runners'
 
   def up
-    # no-op because we lost some group and project runners due to LFKs, which have been
-    # removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176804
+    enqueue_partitioning_data_migration TABLE_NAME, MIGRATION
   end
 
   def down
-    # no-op because we lost some group and project runners due to LFKs, which have been
-    # removed in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176804
+    cleanup_partitioning_data_migration TABLE_NAME, MIGRATION
   end
 end

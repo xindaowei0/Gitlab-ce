@@ -9,9 +9,13 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8560) in GitLab 15.11.
-> - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/9341) in GitLab 17.8.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8560) in GitLab 15.11 as an [experiment](../../../../policy/experiment-beta-support.md#experiment) release [with a flag](../../../../administration/feature_flags.md) named `ml_experiment_tracking`. Disabled by default.
+
+NOTE:
+Model experiment tracking is an [experiment](../../../../policy/experiment-beta-support.md).
+Provide feedback [for model experiment tracking](https://gitlab.com/gitlab-org/gitlab/-/issues/381660). Provide feedback for [model registry](https://gitlab.com/gitlab-org/gitlab/-/epics/9423).
 
 [MLflow](https://mlflow.org/) is a popular open source tool for Machine Learning experiment tracking.
 GitLab [Model experiment tracking](index.md) and GitLab
@@ -311,7 +315,6 @@ of the methods below are also supported with the same caveats.
 
 | Method                   | Supported       | Version Added | Comments                                                                                     |
 |--------------------------|-----------------|---------------|----------------------------------------------------------------------------------------------|
-| `create_experiment`      | Yes             | 15.11         |                                                                                              |
 | `get_experiment`         | Yes             | 15.11         |                                                                                              |
 | `get_experiment_by_name` | Yes             | 15.11         |                                                                                              |
 | `delete_experiment`      | Yes             | 17.5          |                                                                                              |
@@ -354,7 +357,7 @@ Other MLflowClient methods:
 | `create_registered_model` | Yes              | 16.8          |                                                  |
 | `create_registered_model` | Yes              | 16.8          |                                                  |
 
-## Known issues
+## Limitations
 
 - The API GitLab supports is the one defined at MLflow version 2.7.1.
 - MLflow client methods not listed above are not supported.

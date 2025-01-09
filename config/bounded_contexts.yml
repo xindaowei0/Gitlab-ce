@@ -87,7 +87,7 @@ domains:
       - fleet_visibility
       - job_artifacts
       - pipeline_reports
-      - artifact_security
+      - secure_artifacts
       - code_testing
 
   CloudConnector:

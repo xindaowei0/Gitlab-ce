@@ -54,7 +54,6 @@ of a merge request. Each **Reviewer** shows the status to the right of the user'
 
 > - Enhanced reviewer drawer [introduced](https://gitlab.com/groups/gitlab-org/-/epics/12878) in GitLab 17.5 [with a flag](../../../../administration/feature_flags.md) named `reviewer_assign_drawer`.
 > - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/467205) on GitLab.com and self-managed in GitLab 17.5.
-> - [Feature flag](https://gitlab.com/gitlab-org/gitlab/-/issues/467205) `reviewer_assign_drawer` removed in GitLab 17.8.
 
 When you've finished preparing your changes, it's time to request a review. To assign a reviewer to your merge request,
 either use the `/assign_reviewer @user`
@@ -96,8 +95,7 @@ In this example, the merge request requires 3 Code Owner approvals, but has none
 ### Re-request a review
 
 After a reviewer completes their [merge request reviews](../../../discussions/index.md),
-the author of the merge request can request a new review from the reviewer.
-To do this, either use the `/request_review @user` quick action in any text field on the merge request, or:
+the author of the merge request can request a new review from the reviewer:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Merge requests** and find your merge request.

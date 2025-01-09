@@ -14,8 +14,6 @@ module Pages
 
     def force_https? = project.pages_https_only?
 
-    def pages_primary_domain = project.project_setting.pages_primary_domain
-
     private
 
     attr_reader :project
