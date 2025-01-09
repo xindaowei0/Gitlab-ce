@@ -30,9 +30,13 @@ To connect to an external repository:
 1. Select **GitHub** or **Repository by URL**.
 1. Complete the fields.
 
-If the **Run CI/CD for external repository** option is not available, the GitLab instance
-might not have any import sources configured. Ask an administrator for your instance to check
-the [import sources configuration](../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources).
+If the **Run CI/CD for external repository** option is not available, check the following:
+
+- The GitLab instance might not have any import sources configured. Ask an administrator for your instance to check the
+  [import sources configuration](../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources).
+- [Project mirroring](../../user/project/repository/mirror/index.md) may be disabled. Ask an administrator for your
+  instance to check the [Project mirroring configuration](../../administration/settings/visibility_and_access_controls.md#enable-project-mirroring).
+  If the option is disabled, only administrator users will see the **Run CI/CD for external repository** option.
 
 ## Pipelines for external pull requests
 
