@@ -114,6 +114,12 @@ module Types
       description: 'To-do items of the user.',
       resolver: Resolvers::TodosResolver
 
+    field :events,
+      Types::EventType.connection_type,
+      description: 'Recent user activity',
+      resolver: Resolvers::Users::EventsResolver,
+      experiment: { milestone: '17.9' }
+
     # Merge request field: MRs can be authored, assigned, or assigned-for-review:
     field :authored_merge_requests,
       resolver: Resolvers::AuthoredMergeRequestsResolver,

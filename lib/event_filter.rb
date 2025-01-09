@@ -17,10 +17,14 @@ class EventFilter
 
   PROJECT_ONLY_EVENT_TYPES = [PUSH, MERGED, TEAM, ISSUE, DESIGNS].freeze
 
+  def self.filters
+    [ALL, PUSH, MERGED, ISSUE, COMMENTS, TEAM, WIKI, DESIGNS]
+  end
+
   def initialize(filter)
     # Split using comma to maintain backward compatibility Ex/ "filter1,filter2"
     filter = filter.to_s.split(',')[0].to_s
-    @filter = filters.include?(filter) ? filter : ALL
+    @filter = self.class.filters.include?(filter) ? filter : ALL
   end
 
   def active?(key)
@@ -212,10 +216,6 @@ class EventFilter
 
   def design_events(events)
     events.for_design
-  end
-
-  def filters
-    [ALL, PUSH, MERGED, ISSUE, COMMENTS, TEAM, WIKI, DESIGNS]
   end
 end
 # rubocop: enable CodeReuse/ActiveRecord
