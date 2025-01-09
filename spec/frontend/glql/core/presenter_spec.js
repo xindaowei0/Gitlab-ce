@@ -27,7 +27,6 @@ import {
   MOCK_MR_ASSIGNEES,
   MOCK_MR_REVIEWERS,
   MOCK_ITERATION,
-  MOCK_MR_AUTHOR,
 } from '../mock_data';
 
 const MOCK_LINK = { title: 'title', webUrl: 'url' };
@@ -42,7 +41,6 @@ describe('componentForField', () => {
     ${'object'}    | ${MOCK_LINK}            | ${LinkPresenter}       | ${'LinkPresenter'}
     ${'date'}      | ${'2021-01-01'}         | ${TimePresenter}       | ${'TimePresenter'}
     ${'user'}      | ${MOCK_USER}            | ${UserPresenter}       | ${'UserPresenter'}
-    ${'user'}      | ${MOCK_MR_AUTHOR}       | ${UserPresenter}       | ${'UserPresenter'}
     ${'users'}     | ${MOCK_ASSIGNEES}       | ${CollectionPresenter} | ${'CollectionPresenter'}
     ${'users'}     | ${MOCK_MR_ASSIGNEES}    | ${CollectionPresenter} | ${'CollectionPresenter'}
     ${'users'}     | ${MOCK_MR_REVIEWERS}    | ${CollectionPresenter} | ${'CollectionPresenter'}

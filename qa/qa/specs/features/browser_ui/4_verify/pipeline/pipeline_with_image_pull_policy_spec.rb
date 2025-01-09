@@ -26,10 +26,7 @@ module QA
         runner.remove_via_api!
       end
 
-      context 'when policy is allowed', quarantine: {
-        type: :flaky,
-        issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/504929'
-      } do
+      context 'when policy is allowed' do
         let(:allowed_policies) { %w[if-not-present always never] }
 
         where do
