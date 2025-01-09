@@ -16457,7 +16457,8 @@ CREATE TABLE packages_build_infos (
     id bigint NOT NULL,
     package_id bigint NOT NULL,
     pipeline_id bigint,
-    project_id bigint
+    project_id bigint,
+    CONSTRAINT check_d979c653e1 CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE packages_build_infos_id_seq
