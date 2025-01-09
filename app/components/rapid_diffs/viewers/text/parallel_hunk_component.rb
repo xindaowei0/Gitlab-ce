@@ -4,10 +4,9 @@ module RapidDiffs
   module Viewers
     module Text
       class ParallelHunkComponent < ViewComponent::Base
-        def initialize(diff_hunk:, file_hash:, file_path:)
+        def initialize(diff_hunk:, diff_file:)
           @diff_hunk = diff_hunk
-          @file_hash = file_hash
-          @file_path = file_path
+          @diff_file = diff_file
         end
 
         def sides(line_pair)
