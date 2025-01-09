@@ -219,6 +219,11 @@ export default {
       required: false,
       default: () => [],
     },
+    namespaceFullName: {
+      type: String,
+      required: false,
+      default: '',
+    },
   },
   data() {
     return {
@@ -313,7 +318,7 @@ export default {
         : this.$options.i18n.confidentialityEnabled;
     },
     showChangeType() {
-      return !this.isEpic && this.glFeatures.workItemsBeta;
+      return !this.isEpic && this.glFeatures.workItemsBeta && this.$options.isLoggedIn;
     },
   },
   methods: {
@@ -612,12 +617,14 @@ export default {
       v-if="showChangeType"
       ref="workItemsChangeTypeModal"
       :work-item-id="workItemId"
+      :work-item-iid="workItemIid"
       :work-item-type="workItemType"
       :full-path="fullPath"
       :has-children="hasChildren"
       :has-parent="hasParent"
       :widgets="widgets"
       :allowed-child-types="allowedChildTypes"
+      :namespace-full-name="namespaceFullName"
       @workItemTypeChanged="$emit('workItemTypeChanged')"
     />
   </div>

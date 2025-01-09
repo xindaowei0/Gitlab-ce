@@ -6,6 +6,9 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __, s__, sprintf } from '~/locale';
 import { findDesignWidget } from '~/work_items/utils';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
+import { visitUrl } from '~/lib/utils/url_utility';
+
+import promoteToEpicMutation from '~/issues/show/queries/promote_to_epic.mutation.graphql';
 
 import {
   WIDGET_TYPE_HIERARCHY,
@@ -13,12 +16,16 @@ import {
   WORK_ITEM_ALLOWED_CHANGE_TYPE_MAP,
   WORK_ITEM_TYPE_ENUM_OBJECTIVE,
   WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+  WORK_ITEM_TYPE_VALUE_ISSUE,
+  WORK_ITEM_TYPE_ENUM_EPIC,
+  WORK_ITEM_TYPE_VALUE_EPIC,
   sprintfWorkItem,
   I18N_WORK_ITEM_CHANGE_TYPE_PARENT_ERROR,
   I18N_WORK_ITEM_CHANGE_TYPE_CHILD_ERROR,
   I18N_WORK_ITEM_CHANGE_TYPE_MISSING_FIELDS_ERROR,
   WORK_ITEM_WIDGETS_NAME_MAP,
   WIDGET_TYPE_DESIGNS,
+  WIDGET_TYPE_WEIGHT,
 } from '../constants';
 
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
@@ -36,11 +43,16 @@ export default {
     text: __('Cancel'),
   },
   mixins: [glFeatureFlagMixin()],
-  inject: ['hasOkrsFeature'],
+  inject: ['hasOkrsFeature', 'hasEpicsFeature', 'canCreateEpic'],
   props: {
     workItemId: {
       type: String,
       required: true,
+    },
+    workItemIid: {
+      type: String,
+      required: false,
+      default: '',
     },
     workItemType: {
       type: String,
@@ -71,6 +83,11 @@ export default {
       required: false,
       default: () => [],
     },
+    namespaceFullName: {
+      type: String,
+      required: false,
+      default: '',
+    },
   },
   data() {
     return {
@@ -80,6 +97,8 @@ export default {
       errorMessage: '',
       changeTypeDisabled: true,
       hasDesigns: false,
+      workItemFullPath: this.fullPath,
+      typeFieldNote: '',
     };
   },
   apollo: {
@@ -87,7 +106,7 @@ export default {
       query: namespaceWorkItemTypesQuery,
       variables() {
         return {
-          fullPath: this.fullPath,
+          fullPath: this.workItemFullPath,
         };
       },
       update(data) {
@@ -120,7 +139,7 @@ export default {
     allowedConversionWorkItemTypes() {
       // The logic will be simplified once we implement
       // https://gitlab.com/gitlab-org/gitlab/-/issues/498656
-      return [
+      const allowedWorkItemTypes = [
         { text: __('Select type'), value: null },
         ...Object.entries(WORK_ITEMS_TYPE_MAP)
           .map(([key, value]) => ({
@@ -141,12 +160,30 @@ export default {
             return WORK_ITEM_ALLOWED_CHANGE_TYPE_MAP.includes(item.value);
           }),
       ];
+      // Adding hardcoded EPIC will be till we have epic conversion support
+      // https://gitlab.com/gitlab-org/gitlab/-/issues/478486
+      if (
+        this.workItemType === WORK_ITEM_TYPE_VALUE_ISSUE &&
+        this.hasEpicsFeature &&
+        this.canCreateEpic
+      ) {
+        allowedWorkItemTypes.push({
+          text: __('Epic (Promote to group)'),
+          value: WORK_ITEM_TYPE_ENUM_EPIC,
+        });
+      }
+
+      return allowedWorkItemTypes;
     },
     isOkrsEnabled() {
       return this.hasOkrsFeature && this.glFeatures.okrsMvc;
     },
     selectedWorkItemTypeWidgetDefinitions() {
-      return this.getWidgetDefinitions(this.selectedWorkItemType?.text);
+      // Adding hardcoded EPIC will be till we have epic conversion support
+      // https://gitlab.com/gitlab-org/gitlab/-/issues/478486
+      return this.selectedWorkItemType?.value === WORK_ITEM_TYPE_ENUM_EPIC
+        ? this.getEpicWidgetDefinitions()
+        : this.getWidgetDefinitions(this.selectedWorkItemType?.text);
     },
     currentWorkItemTypeWidgetDefinitions() {
       return this.getWidgetDefinitions(this.workItemType);
@@ -200,6 +237,9 @@ export default {
       }));
     },
     hasWidgetDifference() {
+      if (this.hasParent || this.hasChildren) {
+        return false;
+      }
       return this.widgetsWithExistingData.length > 0;
     },
     parentWorkItem() {
@@ -209,7 +249,7 @@ export default {
       return this.parentWorkItem?.workItemType?.name;
     },
     workItemTypeId() {
-      return this.workItemTypes.find((type) => type.name === this.selectedWorkItemType.text).id;
+      return this.workItemTypes.find((type) => type.name === this.selectedWorkItemType?.text).id;
     },
     selectedWorkItemTypeValue() {
       return this.selectedWorkItemType?.value || null;
@@ -223,9 +263,44 @@ export default {
         },
       };
     },
+    isWorkItemTypesQueryLoading() {
+      return this.$apollo.queries.workItemTypes.loading;
+    },
   },
   methods: {
-    async changeType() {
+    changeType() {
+      if (this.selectedWorkItemType.value === WORK_ITEM_TYPE_ENUM_EPIC) {
+        this.promoteToEpic();
+      } else {
+        this.convertType();
+      }
+    },
+    async promoteToEpic() {
+      try {
+        const { data } = await this.$apollo.mutate({
+          mutation: promoteToEpicMutation,
+          variables: {
+            input: {
+              iid: String(this.workItemIid),
+              projectPath: this.fullPath,
+            },
+          },
+        });
+
+        if (data.promoteToEpic.errors.length > 0) {
+          this.showErrorMessage(data.promoteToEpic.errors[0]);
+          return;
+        }
+
+        this.$toast.show(s__('WorkItem|Type changed.'));
+
+        visitUrl(data.promoteToEpic.epic.webPath);
+      } catch (error) {
+        this.showErrorMessage(error);
+        Sentry.captureException(error);
+      }
+    },
+    async convertType() {
       try {
         const {
           data: {
@@ -258,9 +333,23 @@ export default {
       }
       return this.workItemTypes.find((widget) => widget.name === type)?.widgetDefinitions;
     },
-    validateWorkItemType(value) {
-      this.changeTypeDisabled = false;
-      this.warningMessage = '';
+    getEpicWidgetDefinitions() {
+      const epicWidgets = this.workItemTypes.find(
+        (widget) => widget.name === WORK_ITEM_TYPE_VALUE_EPIC,
+      )?.widgetDefinitions;
+
+      const updatedWidgetDefinitions = epicWidgets.filter((widget) => {
+        if (widget.type === WIDGET_TYPE_WEIGHT) {
+          return widget.editable === true;
+        }
+        return true;
+      });
+
+      return updatedWidgetDefinitions;
+    },
+    updateWorkItemFullPath(value) {
+      this.typeFieldNote = '';
+
       if (!value) {
         this.resetModal();
         return;
@@ -270,27 +359,44 @@ export default {
         (item) => item.value === value,
       );
 
-      if (this.hasParent) {
-        this.showWarningMessage(
-          sprintfWorkItem(
-            I18N_WORK_ITEM_CHANGE_TYPE_PARENT_ERROR,
-            this.selectedWorkItemType.text,
-            this.parentWorkItemType,
-          ),
+      if (value === WORK_ITEM_TYPE_ENUM_EPIC) {
+        this.workItemFullPath = this.fullPath.substring(0, this.fullPath.lastIndexOf('/'));
+        this.typeFieldNote = sprintf(
+          s__('WorkItem|Epic will be moved to parent group %{groupName}.'),
+          {
+            groupName: this.getImmediateGroupName(this.namespaceFullName),
+          },
         );
+      }
+      this.validateWorkItemType();
+    },
+    validateWorkItemType() {
+      this.changeTypeDisabled = false;
+      this.warningMessage = '';
+
+      if (this.hasParent) {
+        this.warningMessage = sprintfWorkItem(
+          I18N_WORK_ITEM_CHANGE_TYPE_PARENT_ERROR,
+          this.selectedWorkItemType.value === WORK_ITEM_TYPE_ENUM_EPIC
+            ? WORK_ITEM_TYPE_VALUE_EPIC
+            : this.selectedWorkItemType.text,
+          this.parentWorkItemType,
+        );
+
         this.changeTypeDisabled = true;
         return;
       }
 
       if (this.hasChildren) {
-        const msg = sprintf(I18N_WORK_ITEM_CHANGE_TYPE_CHILD_ERROR, {
+        this.warningMessage = sprintf(I18N_WORK_ITEM_CHANGE_TYPE_CHILD_ERROR, {
           workItemType: capitalizeFirstCharacter(
-            this.selectedWorkItemType.text.toLocaleLowerCase(),
+            this.selectedWorkItemType.value === WORK_ITEM_TYPE_ENUM_EPIC
+              ? WORK_ITEM_TYPE_VALUE_EPIC.toLocaleLowerCase()
+              : this.selectedWorkItemType.text.toLocaleLowerCase(),
           ),
           childItemType: this.allowedChildTypes?.[0]?.name?.toLocaleLowerCase(),
         });
 
-        this.showWarningMessage(msg);
         this.changeTypeDisabled = true;
         return;
       }
@@ -299,12 +405,11 @@ export default {
       if (this.hasWidgetDifference) {
         this.warningMessage = sprintfWorkItem(
           I18N_WORK_ITEM_CHANGE_TYPE_MISSING_FIELDS_ERROR,
-          this.selectedWorkItemType.text,
+          this.selectedWorkItemType.value === WORK_ITEM_TYPE_ENUM_EPIC
+            ? WORK_ITEM_TYPE_VALUE_EPIC
+            : this.selectedWorkItemType.text,
         );
       }
-    },
-    showWarningMessage(message) {
-      this.warningMessage = message;
     },
     showErrorMessage(message) {
       this.errorMessage = message;
@@ -324,6 +429,12 @@ export default {
       this.showDifferenceMessage = false;
       this.selectedWorkItemType = null;
       this.changeTypeDisabled = false;
+      this.typeFieldNote = '';
+    },
+    getImmediateGroupName(name) {
+      const parts = name.split('/');
+      // get the last second string part
+      return parts.length > 1 ? parts[parts.length - 2].trim() : null;
     },
   },
 };
@@ -356,15 +467,17 @@ export default {
     <gl-form-group :label="__('Type')" label-for="work-item-type-select">
       <gl-form-select
         id="work-item-type-select"
+        class="gl-mb-2"
         data-testid="work-item-change-type-select"
         :value="selectedWorkItemTypeValue"
         width="md"
         :options="allowedConversionWorkItemTypes"
-        @change="validateWorkItemType"
+        @change="updateWorkItemFullPath"
       />
+      <p v-if="typeFieldNote" class="gl-text-subtle">{{ typeFieldNote }}</p>
     </gl-form-group>
     <gl-alert
-      v-if="warningMessage"
+      v-if="warningMessage && !isWorkItemTypesQueryLoading"
       data-testid="change-type-warning-message"
       variant="warning"
       :dismissible="false"
