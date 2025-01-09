@@ -5,7 +5,7 @@
     options: { class: 'gl-mt-5' },
     body_options: { class: 'gl-p-3' }) do |c|
     - c.with_body do
-      %ul.related-merge-requests.content-list
+      %ul.related-merge-requests.content-list{ class: '!-gl-mx-3 !-gl-my-2' }
         - @related_branches.each do |branch|
           %li{ class: '!gl-p-0 !gl-border-b-0' }
             .item-body.gl-p-3

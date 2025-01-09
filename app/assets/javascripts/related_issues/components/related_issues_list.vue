@@ -109,7 +109,11 @@ export default {
           class="gl-mt-2"
         />
       </div>
-      <ul ref="list" :class="{ 'content-list': !canReorder }" class="related-items-list !gl-m-3">
+      <ul
+        ref="list"
+        :class="{ 'content-list': !canReorder }"
+        class="related-items-list !gl-m-2 !gl-mt-3"
+      >
         <li
           v-for="issue in relatedIssues"
           :key="issue.id"

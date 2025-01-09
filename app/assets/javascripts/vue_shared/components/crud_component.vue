@@ -167,16 +167,16 @@ export default {
   <section
     :id="anchorId"
     ref="crudComponent"
-    class="crud gl-border gl-rounded-base gl-border-section gl-bg-subtle"
-    :class="{ 'gl-mt-5': isCollapsible }"
+    class="crud gl-rounded-lg gl-bg-strong gl-px-3 gl-pb-3"
+    :class="{ 'gl-mt-5': isCollapsible, '!gl-pb-0': !isContentVisible }"
   >
     <header
-      class="crud-header gl-border-b gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-base gl-border-section gl-bg-section gl-px-5 gl-py-4"
+      class="crud-header gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-base gl-px-3 gl-py-4"
       :class="[
         headerClass,
         {
           'gl-rounded-base gl-border-b-transparent': !isContentVisible,
-          'gl-relative gl-pr-10': isCollapsible,
+          'gl-relative gl-pr-9': isCollapsible,
         },
       ]"
     >
@@ -228,7 +228,7 @@ export default {
         >
         <div
           v-if="isCollapsible"
-          class="gl-border-l gl-absolute gl-right-5 gl-top-4 gl-h-6 gl-border-l-section gl-pl-3"
+          class="gl-border-l gl-absolute gl-right-3 gl-top-4 gl-h-6 gl-border-l-section gl-pl-3"
         >
           <gl-button
             v-gl-tooltip
@@ -247,22 +247,22 @@ export default {
       </div>
     </header>
 
-    <div
-      v-if="isFormUsedAndVisible"
-      class="gl-border-b gl-border-section gl-bg-section gl-p-5 gl-pt-4"
-      data-testid="crud-form"
-    >
+    <div v-if="isFormUsedAndVisible" class="gl-bg-strong gl-px-5 gl-pb-5" data-testid="crud-form">
       <slot name="form" :hide-form="hideForm"></slot>
     </div>
 
     <div
       v-if="isContentVisible"
-      class="crud-body gl-mx-5 gl-my-4"
-      :class="[bodyClass, { 'gl-rounded-b-base': !$scopedSlots.footer }]"
+      class="crud-body gl-rounded-base gl-bg-default gl-py-[1px] dark:gl-bg-subtle"
+      :class="[bodyClass, { '!gl-py-4': isLoading }]"
       data-testid="crud-body"
     >
       <gl-loading-icon v-if="isLoading" size="sm" data-testid="crud-loading" />
-      <span v-else-if="$scopedSlots.empty" class="gl-text-subtle" data-testid="crud-empty">
+      <span
+        v-else-if="$scopedSlots.empty"
+        class="gl-inline-flex gl-p-4 gl-text-subtle"
+        data-testid="crud-empty"
+      >
         <slot name="empty"></slot>
       </span>
       <slot v-else :show-form="showForm"></slot>
@@ -276,11 +276,7 @@ export default {
       </div>
     </div>
 
-    <footer
-      v-if="$scopedSlots.footer"
-      class="gl-border-t gl-rounded-b-base gl-border-section gl-bg-section gl-px-5 gl-py-4"
-      data-testid="crud-footer"
-    >
+    <footer v-if="$scopedSlots.footer" class="gl-px-3 gl-pb-3 gl-pt-4" data-testid="crud-footer">
       <slot name="footer"></slot>
     </footer>
   </section>

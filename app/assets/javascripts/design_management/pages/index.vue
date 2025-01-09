@@ -362,10 +362,13 @@ export default {
       class="!gl-mt-3"
       :class="{ 'gl-border-0 gl-bg-transparent': !showToolbar }"
       :header-class="{ 'gl-hidden': !showToolbar }"
-      :body-class="{
-        '!gl-my-0': showToolbar && !isLoading,
-        '!gl-m-0 !gl-p-0': !showToolbar && !isLoading,
-      }"
+      :body-class="[
+        'gl-px-4',
+        {
+          '!gl-my-0': showToolbar && !isLoading,
+          '!gl-m-0 !gl-p-0': !showToolbar && !isLoading,
+        },
+      ]"
       :is-loading="isLoading && !error"
       is-collapsible
       data-testid="design-toolbar-wrapper"

@@ -64,7 +64,7 @@ $crud-header-min-height: px-to-rem(49px);
     }
 
     tr th, tr td {
-      @apply gl-border-section;
+      @apply gl-border-subtle;
     }
   }
 
@@ -92,7 +92,7 @@ $crud-header-min-height: px-to-rem(49px);
 
   .content-list > li {
     padding-inline: $gl-spacing-scale-5;
-    @apply gl-border-b-section #{!important};
+    @apply gl-border-b-subtle #{!important};
   }
 }
 
