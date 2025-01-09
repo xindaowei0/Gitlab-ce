@@ -31,6 +31,7 @@ RSpec.shared_context 'with group members shared context' do
   let_it_be(:group_developer_3) { create(:group_member, :developer, group: group, user: users[2]) }
   let_it_be(:sub_sub_group_owner_4) { create(:group_member, :owner, group: sub_sub_group_1, user: users[3]) }
   let_it_be(:sub_sub_group_owner_5) { create(:group_member, :owner, group: sub_sub_group_1, user: users[4]) }
+  let_it_be(:invited_member) { create(:group_member, :developer, :invited, group: sub_sub_sub_group_1) }
   let_it_be(:shared_maintainer_5) { create(:group_member, :maintainer, group: shared_group, user: users[4]) }
   let_it_be(:shared_maintainer_6) { create(:group_member, :maintainer, group: shared_group, user: users[5]) }
 
