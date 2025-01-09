@@ -30,15 +30,25 @@ module API
 
           # MLflow handles directories differently than GitLab does so when MLflow checks if a path is a directory
           # we return an empty array as 404s would cause issues for MLflow
-          files = path.present? ? [] : list_model_artifacts(user_project, model_version).all
+          if model_version&.start_with?('candidate:')
+            run_version = model_version.delete_prefix('candidate:')
+            files = path.present? ? [] : list_run_artifacts(user_project, run_version).all
+          else
+            files = path.present? ? [] : list_model_artifacts(user_project, model_version).all
+          end
 
           package_files = { files: files }
           present package_files, with: Entities::Ml::MlflowArtifacts::ArtifactsList
         end
 
         get 'artifacts/:model_version/*file_path', format: false, urgency: :low do
-          present_package_file!(find_model_artifact(user_project, params[:model_version],
-            CGI.escape(params[:file_path])))
+          if params[:model_version]&.start_with?('candidate:')
+            version = params[:model_version].delete_prefix('candidate:')
+            present_package_file!(find_run_artifact(user_project, version, CGI.escape(params[:file_path])))
+          else
+            present_package_file!(find_model_artifact(user_project, params[:model_version],
+              CGI.escape(params[:file_path])))
+          end
         end
       end
     end
