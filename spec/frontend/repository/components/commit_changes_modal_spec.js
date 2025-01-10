@@ -134,15 +134,6 @@ describe('CommitChangesModal', () => {
     expect(findSlot().text()).toBe('test body slot');
   });
 
-  it('renders the form field slot when one is provided', () => {
-    createComponent({
-      slots: {
-        body: '<div data-testid="test-slot">test form fields slot</div>',
-      },
-    });
-    expect(findSlot().text()).toBe('test form fields slot');
-  });
-
   it('disables actionable while loading', () => {
     createComponent({ props: { loading: true } });
 

@@ -200,21 +200,6 @@ export default {
       return !this.isUsingLfs || (this.isUsingLfs && this.lfsWarningDismissed);
     },
   },
-  watch: {
-    createNewBranch: {
-      handler(newValue) {
-        if (newValue) {
-          this.form.fields.branch_name.value = '';
-        } else {
-          this.form.fields.branch_name = {
-            ...this.form.fields.branch_name,
-            value: this.originalBranch,
-            state: true,
-          };
-        }
-      },
-    },
-  },
   methods: {
     show() {
       this.$refs[this.modalId].show();
@@ -233,9 +218,7 @@ export default {
       e.preventDefault(); // Prevent modal from closing
 
       if (this.showLfsWarning) {
-        this.lfsWarningDismissed = true;
-        await this.$nextTick();
-        this.$refs.message?.$el.focus();
+        await this.handleContinueLfsWarning();
         return;
       }
 
@@ -291,7 +274,6 @@ export default {
     <div v-if="showForm">
       <gl-form ref="form" novalidate>
         <input :value="$options.csrf.token" type="hidden" name="authenticity_token" />
-        <slot name="form-fields"></slot>
         <gl-form-group
           :label="$options.i18n.COMMIT_LABEL"
           label-for="commit_message"
