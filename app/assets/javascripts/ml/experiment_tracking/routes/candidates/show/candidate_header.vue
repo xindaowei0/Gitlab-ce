@@ -1,5 +1,5 @@
 <script>
-import { GlBadge, GlButton, GlIcon, GlLink } from '@gitlab/ui';
+import { GlBadge, GlIcon, GlLink } from '@gitlab/ui';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
@@ -11,7 +11,6 @@ export default {
   components: {
     DeleteButton,
     GlBadge,
-    GlButton,
     GlIcon,
     GlLink,
     PageHeading,
@@ -26,7 +25,7 @@ export default {
   },
   computed: {
     title() {
-      return sprintf(s__('MlExperimentTracking|Run %{id}'), { id: this.info.iid });
+      return sprintf(s__('MlExperimentTracking|Candidate %{id}'), { id: this.info.iid });
     },
     authorInfo() {
       return sprintf(s__('MlExperimentTracking|by %{author}'), { author: this.info.authorName });
@@ -37,11 +36,10 @@ export default {
   },
   i18n: {
     deleteCandidateConfirmationMessage: s__(
-      'MlExperimentTracking|Deleting this run will delete the associated parameters, metrics, and metadata.',
+      'MlExperimentTracking|Deleting this candidate will delete the associated parameters, metrics, and metadata.',
     ),
-    deleteCandidatePrimaryActionLabel: s__('MlExperimentTracking|Delete run'),
-    deleteCandidateModalTitle: s__('MlExperimentTracking|Delete run?'),
-    promoteText: s__('ExperimentTracking|Promote run'),
+    deleteCandidatePrimaryActionLabel: s__('MlExperimentTracking|Delete candidate'),
+    deleteCandidateModalTitle: s__('MlExperimentTracking|Delete candidate?'),
   },
   statusVariants: {
     running: 'success',
@@ -82,16 +80,12 @@ export default {
         </div>
       </template>
     </page-heading>
-    <div class="gl-flex">
-      <gl-button v-if="info.canPromote" :href="info.promotePath" variant="confirm" class="gl-mr-3">
-        {{ $options.i18n.promoteText }}
-      </gl-button>
-      <delete-button
-        :delete-path="info.path"
-        :delete-confirmation-text="$options.i18n.deleteCandidateConfirmationMessage"
-        :action-primary-text="$options.i18n.deleteCandidatePrimaryActionLabel"
-        :modal-title="$options.i18n.deleteCandidateModalTitle"
-      />
-    </div>
+
+    <delete-button
+      :delete-path="info.path"
+      :delete-confirmation-text="$options.i18n.deleteCandidateConfirmationMessage"
+      :action-primary-text="$options.i18n.deleteCandidatePrimaryActionLabel"
+      :modal-title="$options.i18n.deleteCandidateModalTitle"
+    />
   </div>
 </template>

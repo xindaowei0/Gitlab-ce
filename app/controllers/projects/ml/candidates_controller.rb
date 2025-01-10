@@ -5,13 +5,11 @@ module Projects
     class CandidatesController < ApplicationController
       before_action :set_candidate
       before_action :check_read, only: [:show]
-      before_action :check_write, only: [:destroy, :promote]
+      before_action :check_write, only: [:destroy]
 
       feature_category :mlops
 
       def show; end
-
-      def promote; end
 
       def destroy
         @experiment = @candidate.experiment
@@ -19,7 +17,7 @@ module Projects
 
         redirect_to project_ml_experiment_path(@project, @experiment.iid),
           status: :found,
-          notice: s_("MlExperimentTracking|Run removed")
+          notice: s_("MlExperimentTracking|Candidate removed")
       end
 
       private
