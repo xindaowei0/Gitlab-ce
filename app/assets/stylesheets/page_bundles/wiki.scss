@@ -4,158 +4,131 @@
 .wiki-page-header {
   @include media-breakpoint-up(md) {
     &.has-sidebar-toggle {
-      padding-right: 0;
+      @apply gl-pr-0;
     }
 
     button.sidebar-toggle {
-      display: none;
+      @apply gl-hidden;
     }
   }
 }
 
 .right-sidebar.wiki-sidebar {
   &.right-sidebar-collapsed {
-    display: none;
+    @apply gl-hidden;
   }
 
   .sidebar-container {
-    padding-right: 100px;
-    height: 100%;
-    overflow-y: scroll;
-    overflow-x: hidden;
+    @apply gl-pr-8 gl-h-full gl-overflow-y-scroll gl-overflow-x-hidden;
     -webkit-overflow-scrolling: touch;
   }
 
   li > .wiki-list {
-    min-height: 30px;
-    @apply gl-mx-2;
-    margin-bottom: 1px;
+    @apply gl-min-h-8 gl-mx-2 gl-mb-px;
 
     &:hover,
     &.active {
-      background: var(--gray-50, $gray-50);
+      @apply gl-bg-gray-50;
     }
 
     &:hover {
       a {
-        color: var(--gl-text-color-default);
+        @apply gl-text-default;
       }
     }
 
     &:hover, &:focus, &:focus-within {
       .wiki-list-create-child-button {
-        display: inline-flex;
+        @apply gl-inline-flex;
       }
     }
   }
 
   ul.wiki-pages,
   ul.wiki-pages li {
-    list-style: none;
-    padding: 0;
-    margin: 0;
+    @apply gl-list-none gl-p-0 gl-m-0;
   }
 
   ul.wiki-pages ul {
-    padding-left: 20px;
+    @apply gl-pl-5;
   }
 }
 
 ul.wiki-pages-list.content-list {
   ul {
-    list-style: none;
-    margin-left: 0;
-    padding-left: 15px;
+    @apply gl-list-none gl-ml-0 gl-pl-4;
 
     li {
-      margin-top: $gl-spacing-scale-2;
+      @apply gl-mt-4;  // $gl-spacing-scale-2 → gl-spacing-4
     }
   }
 }
 
 .wiki-pages-list:not(.wiki-templates-list) {
-  margin-top: $gl-spacing-scale-4;
+  @apply gl-mt-8;  // $gl-spacing-scale-4 → gl-spacing-8
 
   li {
-    border-bottom: 0 !important;
-    padding: 0 !important;
+    @apply gl-border-b-0 #{!important};
+    @apply gl-p-0 #{!important};
   }
 
   li, ul, .wiki-list {
-    margin-bottom: $gl-spacing-scale-3;
+    @apply gl-mb-6;  // $gl-spacing-scale-3 → gl-spacing-6
   }
 }
 
 .wiki-form .markdown-area,
 .wiki-form .ProseMirror {
-  min-height: min(20vh, 320px);
-  max-height: 55vh;
+  @apply gl-min-h-[min(20vh,320px)] gl-max-h-[55vh];
 }
 
 .wiki-list {
   .wiki-list-create-child-button {
-    display: none;
+    @apply gl-hidden;
   }
 
   .wiki-list-expand-button {
-    display: none;
+    @apply gl-hidden;
   }
 
   &.collapsed {
     .wiki-list-collapse-button {
-      display: none;
+      @apply gl-hidden;
     }
 
     .wiki-list-expand-button {
-      display: block;
+      @apply gl-block;
     }
   }
 
   &.collapsed + ul {
-    display: none;
+    @apply gl-hidden;
   }
 }
 
 .drawio-editor {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: 100vw;
-  height: 100vh;
-  border: 0;
-  z-index: 1100;
-  visibility: hidden;
+  @apply gl-fixed gl-top-0 gl-left-0 gl-bottom-0 gl-w-screen gl-h-screen gl-border-0;
+  @apply gl-z-3 gl-invisible;
 }
 
 @media print {
   .top-bar-fixed {
-    display: none;
+    @apply gl-hidden;
   }
 
   .content-wrapper {
-    padding: 0 !important;
+    @apply gl-p-0 #{!important};
   }
 
   .container-limited.limit-container-width {
-    max-width: 100%;
-  }
-
-  // stylelint-disable-next-line gitlab/no-gl-class
-  .gl-disclosure-dropdown {
-    display: none !important;
+    @apply gl-max-w-full;
   }
 }
 
 .edited-text {
-  color: var(--gray-500, $gray-500);
-  display: block;
-  margin: 16px 0 0;
-  font-size: $gl-font-size-small;
+  @apply gl-text-gray-500 gl-block gl-mt-4 gl-text-sm;
 
   .author-link {
-    color: var(--gray-700, $gray-700);
-    font-size: $gl-font-size-small;
+    @apply gl-text-gray-700 gl-text-sm;
   }
 }
-
