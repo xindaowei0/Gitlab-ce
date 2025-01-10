@@ -1,10 +1,10 @@
-import { parseYAMLConfig } from '~/glql/core/parser/config';
+import { parseConfig } from '~/glql/core/parser/config';
 
-describe('parseYAMLConfig', () => {
+describe('parseConfig', () => {
   it('parses the frontmatter and returns an object', () => {
     const frontmatter = 'fields: title, assignees, dueDate\ndisplay: list';
 
-    expect(parseYAMLConfig(frontmatter)).toEqual({
+    expect(parseConfig(frontmatter)).toEqual({
       fields: [
         { name: 'title', label: 'Title', key: 'title' },
         { name: 'assignees', label: 'Assignees', key: 'assignees' },
@@ -17,7 +17,7 @@ describe('parseYAMLConfig', () => {
   it('returns default fields if none are provided', () => {
     const frontmatter = 'display: list';
 
-    expect(parseYAMLConfig(frontmatter, { fields: ['title', 'assignees', 'dueDate'] })).toEqual({
+    expect(parseConfig(frontmatter, { fields: ['title', 'assignees', 'dueDate'] })).toEqual({
       fields: [
         { name: 'title', label: 'Title', key: 'title' },
         { name: 'assignees', label: 'Assignees', key: 'assignees' },

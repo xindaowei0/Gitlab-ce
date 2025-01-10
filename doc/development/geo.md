@@ -9,7 +9,7 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 Geo connects GitLab instances together. One GitLab instance is
 designated as a **primary** site and can be run with multiple
 **secondary** sites. Geo orchestrates quite a few components that can be seen on
-the diagram below and are described in more detail in this document.
+the diagram below and are described in more detail within this document.
 
 ![Geo Architecture Diagram](../administration/geo/replication/img/geo_architecture_v13_8.png)
 
@@ -411,6 +411,10 @@ To write a migration for the database, run:
 ```shell
 rails g migration [args] [options] --database geo
 ```
+
+Geo should continue using `Gitlab::Database::Migration[1.0]` until the `gitlab_geo` schema is supported, and is for the time being exempt from being validated by `Gitlab::Database::Migration[2.0]`. This requires a developer to manually amend the migration file to change from `[2.0]` to `[1.0]` due to the migration defaults being 2.0.
+
+For more information, see the [Enable Geo migrations to use Migration[2.0]](https://gitlab.com/gitlab-org/gitlab/-/issues/363491) issue.
 
 To migrate the tracking database, run:
 

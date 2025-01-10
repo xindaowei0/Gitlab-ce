@@ -1,13 +1,13 @@
 <script>
-import { GlLink } from '@gitlab/ui';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
-import { sprintf, s__ } from '~/locale';
+import { GlLink, GlIcon } from '@gitlab/ui';
+import { sprintf } from '~/locale';
+import { HELP_LINK_ARIA_LABEL } from '~/usage_quotas/storage/constants';
 
 export default {
   name: 'StorageTypeHelpLink',
   components: {
     GlLink,
-    HelpIcon,
+    GlIcon,
   },
   props: {
     storageType: {
@@ -21,7 +21,7 @@ export default {
   },
   computed: {
     ariaLabel() {
-      return sprintf(s__('UsageQuota|%{linkTitle} help link'), {
+      return sprintf(HELP_LINK_ARIA_LABEL, {
         linkTitle: this.storageType,
       });
     },
@@ -31,6 +31,6 @@ export default {
 
 <template>
   <gl-link :href="helpLinks[storageType]" target="_blank" :aria-label="ariaLabel" class="gl-ml-3">
-    <help-icon />
+    <gl-icon name="question-o" :size="16" />
   </gl-link>
 </template>

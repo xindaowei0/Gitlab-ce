@@ -7,7 +7,7 @@ RSpec.describe Ci::JobTokenScope::AddProjectService, feature_category: :continuo
   let_it_be(:project) { create(:project, ci_outbound_job_token_scope_enabled: true).tap(&:save!) }
   let_it_be(:target_project) { create(:project) }
   let_it_be(:current_user) { create(:user) }
-  let_it_be(:policies) { %w[read_containers read_packages] }
+  let_it_be(:policies) { %w[read_project read_package] }
 
   shared_examples 'adds project' do |context|
     it 'adds the project to the scope', :aggregate_failures do
@@ -20,7 +20,6 @@ RSpec.describe Ci::JobTokenScope::AddProjectService, feature_category: :continuo
       expect(project_link.source_project).to eq(project)
       expect(project_link.target_project).to eq(target_project)
       expect(project_link.added_by).to eq(current_user)
-      expect(project_link.default_permissions).to eq(default_permissions)
       expect(project_link.job_token_policies).to eq(policies)
     end
 
@@ -39,16 +38,13 @@ RSpec.describe Ci::JobTokenScope::AddProjectService, feature_category: :continuo
         expect(project_link.source_project).to eq(project)
         expect(project_link.target_project).to eq(target_project)
         expect(project_link.added_by).to eq(current_user)
-        expect(project_link.default_permissions).to be(true)
         expect(project_link.job_token_policies).to eq([])
       end
     end
   end
 
   describe '#execute' do
-    subject(:result) { service.execute(target_project, default_permissions: default_permissions, policies: policies) }
-
-    let(:default_permissions) { false }
+    subject(:result) { service.execute(target_project, policies: policies) }
 
     it_behaves_like 'editable job token scope' do
       context 'when user has permissions on source and target projects' do
@@ -60,12 +56,6 @@ RSpec.describe Ci::JobTokenScope::AddProjectService, feature_category: :continuo
         end
 
         it_behaves_like 'adds project'
-
-        context 'when default_permissions is set to true' do
-          let(:default_permissions) { true }
-
-          it_behaves_like 'adds project'
-        end
 
         context 'when token scope is disabled' do
           before do

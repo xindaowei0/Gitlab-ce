@@ -81,19 +81,17 @@ Selecting an individual job shows you its [job log](job_logs.md), and allows you
 DETAILS:
 **Offering:** GitLab.com, Self-managed
 
-> - Filtering jobs by job name [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387547) as an [experiment](../../policy/development_stages_support.md) on GitLab.com and self-managed in GitLab 17.3 [with flags](../../administration/feature_flags.md) named `populate_and_use_build_names_table` for the API and `fe_search_build_by_name` for the UI. Disabled by default.
+> - Filtering jobs by job name [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387547) on GitLab.com and self-managed in GitLab 17.3 [with a flag](../../administration/feature_flags.md) named `populate_and_use_build_names_table`. On GitLab.com, this feature is enabled by default. On self-managed, this feature is disabled by default.
 
 FLAG:
 The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-Filtering jobs by name is an [experiment](../../policy/development_stages_support.md). For more information about the development of this feature, see [issue 387547](https://gitlab.com/gitlab-org/gitlab/-/issues/387547).
 
 To view the full list of jobs that ran in a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Build > Jobs**.
 
-You can filter the list by [job status](#view-jobs-in-a-pipeline) and [job name](#job-name).
+You can filter the list by [job status](#view-jobs-in-a-pipeline) and [job name](#job-name-limitations).
 
 ## See why a job failed
 
@@ -114,7 +112,7 @@ You can also see the reason it failed on the Job detail page.
 
 You can use GitLab Duo Root Cause Analysis in GitLab Duo Chat to [troubleshoot failed CI/CD jobs](../../user/gitlab_duo_chat/examples.md#troubleshoot-failed-cicd-jobs-with-root-cause-analysis).
 
-## Job name
+## Job name limitations
 
 You can't use these keywords as job names:
 
@@ -221,12 +219,12 @@ You can use hidden jobs that start with `.` as templates for reusable configurat
 - The [`extends` keyword](../yaml/index.md#extends).
 - [YAML anchors](../yaml/yaml_optimization.md#anchors).
 
-## Control the inheritance of default keywords and variables
+## Control the inheritance of default keywords and global variables
 
 You can control the inheritance of:
 
 - [default keywords](../yaml/index.md#default) with [`inherit:default`](../yaml/index.md#inheritdefault).
-- [default variables](../yaml/index.md#default) with [`inherit:variables`](../yaml/index.md#inheritvariables).
+- [global variables](../yaml/index.md#default) with [`inherit:variables`](../yaml/index.md#inheritvariables).
 
 For example:
 

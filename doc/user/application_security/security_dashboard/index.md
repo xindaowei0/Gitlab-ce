@@ -1,6 +1,6 @@
 ---
-stage: Security Risk Management
-group: Security Insights
+stage: Govern
+group: Threat Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -13,7 +13,7 @@ DETAILS:
 ## Security Dashboards
 
 Security Dashboards are used to assess the security posture of your applications. GitLab provides
-you with a collection of metrics, ratings, and charts for the vulnerabilities detected by the [security scanners](../detect/index.md) run on your project. The security dashboard provides data such as:
+you with a collection of metrics, ratings, and charts for the vulnerabilities detected by the [security scanners](../index.md#application-coverage) run on your project. The security dashboard provides data such as:
 
 - Vulnerability trends over a 30, 60, or 90-day time-frame for all projects in a group
 - A letter grade rating for each project based on vulnerability severity
@@ -35,7 +35,7 @@ You can view vulnerability metrics also in the [Value Streams Dashboard](../../.
 To view the Security Dashboards, the following is required:
 
 - You must have the Developer role for the group or project.
-- At least one [security scanner](../detect/index.md) configured in your project.
+- At least one [security scanner](../index.md#application-coverage) configured within your project.
 - A successful security scan performed on the [default branch](../../project/repository/branches/default.md) of your project.
 - At least 1 detected vulnerability in the project.
 
@@ -112,11 +112,7 @@ To view group security dashboard:
 ## Security Center
 
 The Security Center is a configurable personal space where you can view vulnerabilities across all the
-projects you belong to. You can add up to 1,000 projects to the Security Center, however the **Project** listing in
-the **Security Center** settings page displays a maximum of 100 projects. You can use the search filter to find projects not
-shown in the first 100 projects.
-
-The Security Center includes:
+projects you belong to. The Security Center includes:
 
 - The group Security Dashboard
 - A [vulnerability report](../vulnerability_report/index.md)
@@ -132,9 +128,9 @@ To view the Security Center:
 
 The Security Center is blank by default. You must add a project which have been configured with at least one security scanner.
 
-### Adding projects to the Security Center
+### Adding Projects to the Security Center
 
-To add projects:
+To add projects to the Security Center:
 
 1. On the left sidebar, select **Search or go to**.
 1. Select **Your work**.
@@ -143,20 +139,7 @@ To add projects:
 1. Use the **Search your projects** text box to search for and select projects.
 1. Select **Add projects**.
 
-After you add projects, the security dashboard and vulnerability report show the vulnerabilities found in those projects' default branches.
-
-### Removing projects from the Security Center
-
-The Security Center displays a maximum of 100 projects, so you may need to use the search function to remove a project. To remove projects:
-
-1. On the left sidebar, select **Search or go to**.
-1. Select **Your work**.
-1. Expand **Security**.
-1. Select **Settings**.
-1. Use the **Search your projects** text box to search for the project.
-1. Select **Remove project from dashboard** (**{remove}**).
-
-After you remove projects, the security dashboard and vulnerability report no longer show the vulnerabilities found in those projects' default branches.
+After you add projects, the security dashboard and vulnerability report show the vulnerabilities found in those projects' default branches. You can add a maximum of 1,000 projects, however the **Project** filter in the **Vulnerability Report** is limited to 100 projects.
 
 ## Related topics
 

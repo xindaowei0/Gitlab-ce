@@ -213,7 +213,7 @@ export default {
         sort-by="key"
         sort-direction="asc"
         stacked="md"
-        table-class="gl-text-subtle"
+        table-class="text-secondary"
         show-empty
         :empty-text="$options.i18n.noFilesMessage"
       >

@@ -28,8 +28,8 @@ Expected batched background migration for the given configuration to be marked a
   }
 ```
 
-First, check if you have followed the [version-specific upgrade instructions for 14.2](https://archives.docs.gitlab.com/17.3/ee/update/versions/gitlab_14_changes.html#1420).
-If you have, you can [manually finish the batched background migration](background_migrations.md#finish-a-failed-migration-manually).
+First, check if you have followed the [version-specific upgrade instructions for 14.2](https://docs.gitlab.com/17.3/ee/update/versions/gitlab_14_changes.html#1420).
+If you have, you can [manually finish the batched background migration](background_migrations.md#finish-a-failed-migration-manually)).
 If you haven't, choose one of the following methods:
 
 1. [Rollback and upgrade](#roll-back-and-follow-the-required-upgrade-path) through one of the required
@@ -189,7 +189,7 @@ For other advanced search migrations stuck in pending, see [how to retry a halte
 If you upgrade GitLab before all pending advanced search migrations are completed, any pending migrations
 that have been removed in the new version cannot be executed or retried.
 In this case, you must
-[re-create your index from scratch](../integration/elasticsearch/troubleshooting/indexing.md#last-resort-to-recreate-an-index).
+[re-create your index from scratch](../integration/advanced_search/elasticsearch_troubleshooting.md#last-resort-to-recreate-an-index).
 
 ## What do you do for the error `Elasticsearch version not compatible`
 
