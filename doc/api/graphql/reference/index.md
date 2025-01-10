@@ -13322,6 +13322,29 @@ The connection type for [`ComplianceRequirement`](#compliancerequirement).
 | <a id="compliancerequirementconnectionnodes"></a>`nodes` | [`[ComplianceRequirement]`](#compliancerequirement) | A list of nodes. |
 | <a id="compliancerequirementconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
 
+#### `ComplianceRequirementControlConnection`
+
+The connection type for [`ComplianceRequirementControl`](#compliancerequirementcontrol).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="compliancerequirementcontrolconnectionedges"></a>`edges` | [`[ComplianceRequirementControlEdge]`](#compliancerequirementcontroledge) | A list of edges. |
+| <a id="compliancerequirementcontrolconnectionnodes"></a>`nodes` | [`[ComplianceRequirementControl]`](#compliancerequirementcontrol) | A list of nodes. |
+| <a id="compliancerequirementcontrolconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `ComplianceRequirementControlEdge`
+
+The edge type for [`ComplianceRequirementControl`](#compliancerequirementcontrol).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="compliancerequirementcontroledgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="compliancerequirementcontroledgenode"></a>`node` | [`ComplianceRequirementControl`](#compliancerequirementcontrol) | The item at the end of the edge. |
+
 #### `ComplianceRequirementEdge`
 
 The edge type for [`ComplianceRequirement`](#compliancerequirement).
@@ -21633,6 +21656,7 @@ Represents a ComplianceRequirement associated with a ComplianceFramework.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
+| <a id="compliancerequirementcompliancerequirementscontrols"></a>`complianceRequirementsControls` | [`ComplianceRequirementControlConnection`](#compliancerequirementcontrolconnection) | Compliance controls of the compliance requirement. (see [Connections](#connections)) |
 | <a id="compliancerequirementcontrolexpression"></a>`controlExpression` | [`String`](#string) | Control expression of the compliance requirement. |
 | <a id="compliancerequirementdescription"></a>`description` | [`String!`](#string) | Description of the compliance requirement. |
 | <a id="compliancerequirementid"></a>`id` | [`ID!`](#id) | Compliance requirement ID. |
