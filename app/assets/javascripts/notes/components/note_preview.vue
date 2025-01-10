@@ -1,6 +1,6 @@
 <script>
 import { renderGFM } from '~/behaviors/markdown/render_gfm';
-import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_NOTE } from '~/graphql_shared/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -77,19 +77,21 @@ export default {
         };
       },
       update(data) {
-        if (!data?.note) return null;
-        return {
-          ...data.note,
-          author: {
-            ...data.note.author,
-            id: getIdFromGraphQLId(data.note.author.id),
-          },
-          last_edited_by: {
-            ...data.note.last_edited_by,
-            id: getIdFromGraphQLId(data.note.last_edited_by?.id),
-          },
-          id: getIdFromGraphQLId(data.note.id),
-        };
+        if (!data?.note?.discussion) return null;
+
+        return data.note.discussion;
+        // return {
+        //   ...data.note,
+        //   author: {
+        //     ...data.note.author,
+        //     id: getIdFromGraphQLId(data.note.author.id),
+        //   },
+        //   last_edited_by: {
+        //     ...data.note.last_edited_by,
+        //     id: getIdFromGraphQLId(data.note.last_edited_by?.id),
+        //   },
+        //   id: getIdFromGraphQLId(data.note.id),
+        // };
       },
       result(result) {
         if (result?.errors?.length > 0) {

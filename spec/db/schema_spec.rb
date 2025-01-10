@@ -263,23 +263,16 @@ RSpec.describe 'Database schema',
     {
       approval_merge_request_rules: 17,
       ci_builds: 27,
-      ci_pipelines: 24,
-      ci_runners: 16,
-      ci_runners_e59bb2812d: 16,
+      ci_pipelines: 23,
       deployments: 18,
       epics: 19,
-      events: 16,
-      group_type_ci_runners_e59bb2812d: 16,
-      instance_type_ci_runners_e59bb2812d: 16,
       issues: 41,
       members: 21,
       merge_requests: 33,
       namespaces: 26,
       p_ci_builds: 27,
-      p_ci_pipelines: 24,
-      packages_package_files: 16,
+      p_ci_pipelines: 23,
       packages_packages: 27,
-      project_type_ci_runners_e59bb2812d: 16,
       projects: 55,
       sbom_occurrences: 25,
       users: 32,
@@ -456,7 +449,6 @@ RSpec.describe 'Database schema',
         "Organizations::OrganizationSetting" => %w[settings], # Custom validations
         "Packages::Composer::Metadatum" => %w[composer_json],
         "RawUsageData" => %w[payload], # Usage data payload changes often, we cannot use one schema
-        "ServicePing::NonSqlServicePing" => %w[payload], # Usage data payload changes often, we cannot use one schema
         "Releases::Evidence" => %w[summary],
         "Vulnerabilities::Finding::Evidence" => %w[data], # Validation work in progress
         "Ai::DuoWorkflows::Checkpoint" => %w[checkpoint metadata], # https://gitlab.com/gitlab-org/gitlab/-/issues/468632

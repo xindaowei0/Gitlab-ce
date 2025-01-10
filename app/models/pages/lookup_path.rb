@@ -68,10 +68,10 @@ module Pages
     end
     strong_memoize_attr :root_directory
 
-    def primary_domain
-      project&.project_setting&.pages_primary_domain
+    def default_domain_redirect
+      project&.project_setting&.pages_default_domain_redirect
     end
-    strong_memoize_attr :primary_domain
+    strong_memoize_attr :default_domain_redirect
 
     private
 

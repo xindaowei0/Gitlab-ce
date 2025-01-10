@@ -53,16 +53,6 @@ export default {
       required: false,
       default: '',
     },
-    autosaveKey: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    restoreFromAutosave: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     ...mapGetters(['getDiscussion', 'suggestionsCount', 'getSuggestionsFilePaths']),
@@ -201,8 +191,6 @@ export default {
       :help-page-path="helpPagePath"
       :discussion="discussion"
       :resolve-discussion="note.resolve_discussion"
-      :autosave-key="autosaveKey"
-      :restore-from-autosave="restoreFromAutosave"
       @handleFormUpdate="handleFormUpdate"
       @cancelForm="formCancelHandler"
     />
@@ -216,7 +204,7 @@ export default {
     ></textarea>
     <!-- eslint-enable vue/no-mutating-props -->
     <note-edited-text
-      v-if="note.last_edited_at"
+      v-if="note.last_edited_at && note.last_edited_at !== note.created_at"
       :edited-at="note.last_edited_at"
       :edited-by="note.last_edited_by"
       :action-text="__('Edited')"
