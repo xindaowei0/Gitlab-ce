@@ -115,9 +115,9 @@ module QA
           payload = post_body.is_a?(String) ? { query: post_body } : post_body
           graphql_response = post(Runtime::API::Request.new(api_client, post_path).url, payload, args)
 
-          body = extract_graphql_body(graphql_response)
+          parsed_body = parse_body(graphql_response)
 
-          unless graphql_response.code == HTTP_STATUS_OK && (body[:errors].nil? || body[:errors].empty?)
+          unless graphql_response.code == HTTP_STATUS_OK && (parsed_body[:errors].nil? || parsed_body[:errors].empty?)
             action = /mutation {\s+destroy/.match?(post_body) ? 'Deletion' : 'Fabrication'
             raise(ResourceFabricationFailedError, <<~MSG.strip)
               #{action} of #{self.class.name} using the API failed (#{graphql_response.code}) with `#{graphql_response}`.
@@ -125,8 +125,8 @@ module QA
             MSG
           end
 
+          body = extract_graphql_body(parsed_body)
           body[:id] = extract_graphql_id(body) if body.key?(:id)
-
           body.deep_transform_keys { |key| key.to_s.underscore.to_sym }
         else
           response = post(Runtime::API::Request.new(api_client, post_path).url, post_body, args)
@@ -221,8 +221,7 @@ module QA
         end.join('&').prepend('?').chomp('?') # prepend `?` unless the string is blank
       end
 
-      def extract_graphql_body(graphql_response)
-        parsed_body = parse_body(graphql_response)
+      def extract_graphql_body(parsed_body)
         data = Hash[parsed_body.values[0]]
         Hash[data.values[0]]
       end
