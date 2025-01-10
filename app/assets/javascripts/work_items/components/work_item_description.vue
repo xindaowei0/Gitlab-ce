@@ -394,6 +394,7 @@ export default {
       >
         <work-item-description-template-listbox
           v-if="canShowDescriptionTemplateSelector"
+          class="gl-mb-2"
           :full-path="fullPath"
           :template="selectedTemplate"
           @selectTemplate="handleSelectTemplate"
