@@ -11,7 +11,8 @@ module Gitlab
         agent_tracker: Gitlab::Agent::AgentTracker::Rpc::AgentTracker::Stub,
         configuration_project: Gitlab::Agent::ConfigurationProject::Rpc::ConfigurationProject::Stub,
         autoflow: Gitlab::Agent::AutoFlow::Rpc::AutoFlow::Stub,
-        notifications: Gitlab::Agent::Notifications::Rpc::Notifications::Stub
+        notifications: Gitlab::Agent::Notifications::Rpc::Notifications::Stub,
+        managed_resources: Gitlab::Agent::ManagedResources::Rpc::Provisioner::Stub
       }.freeze
 
       AUTOFLOW_CI_VARIABLE_ENV_SCOPE = 'autoflow/internal-use'
@@ -102,6 +103,47 @@ module Gitlab
           .cloud_event(request, metadata: metadata)
       end
 
+      def get_environment_template(project:, template_name:, agent_name:)
+        request = Gitlab::Agent::ManagedResources::Rpc::GetEnvironmentTemplateRequest.new(
+          template_name: template_name,
+          agent_name: agent_name,
+          gitaly_info: gitaly_info(project),
+          gitaly_repository: repository(project),
+          default_branch: project.default_branch_or_main
+        )
+
+        stub_for(:managed_resources)
+          .get_environment_template(request, metadata: metadata)
+      end
+
+      def get_default_environment_template
+        request = Gitlab::Agent::ManagedResources::Rpc::GetDefaultEnvironmentTemplateRequest.new
+        stub_for(:managed_resources)
+          .get_default_environment_template(request, metadata: metadata)
+          .template
+      end
+
+      def render_environment_template(template:, environment:, build:)
+        request = Gitlab::Agent::ManagedResources::Rpc::RenderEnvironmentTemplateRequest.new(
+          template: Gitlab::Agent::ManagedResources::EnvironmentTemplate.new(
+            name: template.name,
+            data: template.data),
+          info: templating_info(environment:, build:))
+        stub_for(:managed_resources)
+          .render_environment_template(request, metadata: metadata)
+          .template
+      end
+
+      def ensure_environment(template:, environment:, build:)
+        request = Gitlab::Agent::ManagedResources::Rpc::EnsureEnvironmentRequest.new(
+          template: Gitlab::Agent::ManagedResources::RenderedEnvironmentTemplate.new(
+            name: template.name,
+            data: template.data),
+          info: templating_info(environment:, build:))
+        stub_for(:managed_resources)
+          .ensure_environment(request, metadata: metadata)
+      end
+
       private
 
       def stub_for(service)
@@ -144,6 +186,39 @@ module Gitlab
           token.issuer = Settings.gitlab.host
           token.audience = JWT_AUDIENCE
         end.encoded
+      end
+
+      def templating_info(environment:, build:)
+        agent = environment.cluster_agent
+        project = environment.project
+
+        Gitlab::Agent::ManagedResources::TemplatingInfo.new(
+          agent: Gitlab::Agent::ManagedResources::Agent.new(
+            id: agent.id,
+            name: agent.name,
+            url: agent_url(project, agent.name)),
+          environment: Gitlab::Agent::ManagedResources::Environment.new(
+            name: environment.name,
+            slug: environment.slug,
+            url: environment_url(project, environment),
+            tier: environment.tier),
+          project: Gitlab::Agent::ManagedResources::Project.new(
+            id: project.id,
+            slug: project.full_path_slug,
+            path: project.full_path,
+            url: project.web_url),
+          pipeline: Gitlab::Agent::ManagedResources::Pipeline.new(id: build.pipeline_id),
+          job: Gitlab::Agent::ManagedResources::Job.new(id: build.id),
+          user: Gitlab::Agent::ManagedResources::User.new(id: build.user_id, username: build.user.username)
+        )
+      end
+
+      def agent_url(project, agent_name)
+        "#{Gitlab.config.gitlab.url}/#{project.full_path}/-/cluster_agents/#{agent_name}"
+      end
+
+      def environment_url(project, environment)
+        "#{Gitlab.config.gitlab.url}/#{project.full_path}/-/environments/#{environment.id}"
       end
     end
   end
