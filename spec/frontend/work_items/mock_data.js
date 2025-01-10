@@ -1264,54 +1264,6 @@ export const workItemDevelopmentResponse = ({
   },
 });
 
-export const mockRolledUpCountsByType = [
-  {
-    countsByState: {
-      opened: 0,
-      all: 3,
-      closed: 0,
-      __typename: 'WorkItemStateCountsType',
-    },
-    workItemType: {
-      id: 'gid://gitlab/WorkItems::Type/8',
-      name: 'Epic',
-      iconName: 'issue-type-epic',
-      __typename: 'WorkItemType',
-    },
-    __typename: 'WorkItemTypeCountsByState',
-  },
-  {
-    countsByState: {
-      opened: 0,
-      all: 5,
-      closed: 2,
-      __typename: 'WorkItemStateCountsType',
-    },
-    workItemType: {
-      id: 'gid://gitlab/WorkItems::Type/1',
-      name: 'Issue',
-      iconName: 'issue-type-issue',
-      __typename: 'WorkItemType',
-    },
-    __typename: 'WorkItemTypeCountsByState',
-  },
-  {
-    countsByState: {
-      opened: 0,
-      all: 2,
-      closed: 1,
-      __typename: 'WorkItemStateCountsType',
-    },
-    workItemType: {
-      id: 'gid://gitlab/WorkItems::Type/5',
-      name: 'Task',
-      iconName: 'issue-type-task',
-      __typename: 'WorkItemType',
-    },
-    __typename: 'WorkItemTypeCountsByState',
-  },
-];
-
 export const workItemResponseFactory = ({
   iid = '1',
   id = 'gid://gitlab/WorkItem/1',
@@ -1587,7 +1539,7 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetHierarchy',
               type: 'HIERARCHY',
               hasChildren: true,
-              rolledUpCountsByType: mockRolledUpCountsByType,
+              rolledUpCountsByType: [],
               hasParent,
               children: {
                 nodes: [
@@ -2383,38 +2335,6 @@ export const workItemObjectiveWithChild = {
   __typename: 'WorkItem',
 };
 
-export const workItemWithParentAsChild = {
-  id: 'gid://gitlab/WorkItem/1',
-  iid: '1',
-  title: 'Cyclic parent 1',
-  description: 'Objective description',
-  state: 'OPEN',
-  confidential: false,
-  reference: 'test-project-path#12',
-  createdAt: '2022-08-03T12:41:54Z',
-  updatedAt: null,
-  closedAt: null,
-  workItemType: {
-    id: 'gid://gitlab/WorkItems::Type/2411',
-    name: 'Objective',
-    iconName: 'issue-type-objective',
-    __typename: 'WorkItemType',
-  },
-  widgets: [
-    {
-      type: 'HIERARCHY',
-      hasChildren: true,
-      parent: null,
-      rolledUpCountsByType: [],
-      children: {
-        nodes: [],
-      },
-      __typename: 'WorkItemWidgetHierarchy',
-    },
-  ],
-  __typename: 'WorkItem',
-};
-
 export const workItemObjectiveWithoutChild = {
   id: 'gid://gitlab/WorkItem/12',
   iid: '12',
@@ -2579,6 +2499,54 @@ export const mockDepthLimitReachedByType = [
     },
     depthLimitReached: false,
     __typename: 'WorkItemTypeDepthLimitReachedByType',
+  },
+];
+
+export const mockRolledUpCountsByType = [
+  {
+    countsByState: {
+      opened: 0,
+      all: 3,
+      closed: 0,
+      __typename: 'WorkItemStateCountsType',
+    },
+    workItemType: {
+      id: 'gid://gitlab/WorkItems::Type/8',
+      name: 'Epic',
+      iconName: 'issue-type-epic',
+      __typename: 'WorkItemType',
+    },
+    __typename: 'WorkItemTypeCountsByState',
+  },
+  {
+    countsByState: {
+      opened: 0,
+      all: 5,
+      closed: 2,
+      __typename: 'WorkItemStateCountsType',
+    },
+    workItemType: {
+      id: 'gid://gitlab/WorkItems::Type/1',
+      name: 'Issue',
+      iconName: 'issue-type-issue',
+      __typename: 'WorkItemType',
+    },
+    __typename: 'WorkItemTypeCountsByState',
+  },
+  {
+    countsByState: {
+      opened: 0,
+      all: 2,
+      closed: 1,
+      __typename: 'WorkItemStateCountsType',
+    },
+    workItemType: {
+      id: 'gid://gitlab/WorkItems::Type/5',
+      name: 'Task',
+      iconName: 'issue-type-task',
+      __typename: 'WorkItemType',
+    },
+    __typename: 'WorkItemTypeCountsByState',
   },
 ];
 

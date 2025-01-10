@@ -186,6 +186,13 @@ a.ci-icon:focus {
   }
 }
 
+.password-status-icon-success {
+  svg {
+    vertical-align: middle;
+    @apply gl-fill-icon-success;
+  }
+}
+
 .user-avatar-link {
   text-decoration: none;
 }

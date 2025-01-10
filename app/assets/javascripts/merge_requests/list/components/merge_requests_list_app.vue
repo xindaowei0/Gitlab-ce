@@ -475,9 +475,6 @@ export default {
     resourceDropdownQueryVariables() {
       return { fullPath: this.fullPath };
     },
-    currentTabCount() {
-      return this.tabCounts[this.state] || 0;
-    },
   },
   watch: {
     $route(newValue, oldValue) {
@@ -788,7 +785,7 @@ export default {
             with-local-storage
           />
 
-          <merge-request-more-actions-dropdown :count="currentTabCount" />
+          <merge-request-more-actions-dropdown />
         </div>
       </template>
 
