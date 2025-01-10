@@ -196,6 +196,13 @@ function createApolloClient(resolvers = {}, config = {}) {
     new HttpLink({ ...httpOptions, fetch: fetchIntervention }),
   );
 
+  const namedLink = new ApolloLink((operation, forward) => {
+    operation.setContext(() => ({
+      uri: `${httpOptions.uri}?${operation.operationName}`,
+    }));
+    return forward ? forward(operation) : null;
+  });
+
   const uploadsLink = ApolloLink.split(
     (operation) => operation.getContext().hasUpload,
     createUploadLink(httpOptions),
@@ -260,6 +267,7 @@ function createApolloClient(resolvers = {}, config = {}) {
         performanceBarLink,
         new StartupJSLink(),
         apolloCaptchaLink,
+        namedLink,
         persistLink,
         uploadsLink,
         requestLink,
