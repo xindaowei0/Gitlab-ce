@@ -33,7 +33,7 @@ module Ci
     end
 
     def all_jobs
-      raise Gitlab::Access::AccessDeniedError unless current_user&.can_admin_all_resources?
+      raise Gitlab::Access::AccessDeniedError unless can_read_all_jobs?
 
       type.all
     end
@@ -115,6 +115,10 @@ module Ci
       else
         raise ArgumentError, "finder does not support #{type} type"
       end
+    end
+
+    def can_read_all_jobs?
+      current_user&.can_admin_all_resources?
     end
   end
 end

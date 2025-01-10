@@ -43,7 +43,7 @@ module Ci
 
     private
 
-    attr_reader :group, :project
+    attr_reader :group, :project, :current_user
 
     def runner_type
       @params[:type_type]&.to_sym
@@ -61,7 +61,7 @@ module Ci
     end
 
     def all_runners
-      raise Gitlab::Access::AccessDeniedError unless @current_user&.can_admin_all_resources?
+      raise Gitlab::Access::AccessDeniedError unless can_read_all_runners?
 
       Ci::Runner.all
     end
@@ -188,6 +188,10 @@ module Ci
       return items if @params.include?(:preload) && !@params.dig(:preload, :tag_name) # Backward-compatible behavior
 
       items.with_tags
+    end
+
+    def can_read_all_runners?
+      @current_user&.can_admin_all_resources?
     end
   end
 end
