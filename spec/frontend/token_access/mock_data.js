@@ -76,8 +76,6 @@ export const mockGroups = [
     name: 'some-group',
     fullPath: 'some-group',
     webUrl: 'http://localhost/some-group',
-    defaultPermissions: false,
-    jobTokenPolicies: ['READ_JOBS', 'ADMIN_CONTAINERS'],
     __typename: 'Group',
   },
   {
@@ -85,8 +83,6 @@ export const mockGroups = [
     name: 'another-group',
     fullPath: 'another-group',
     webUrl: 'http://localhost/another-group',
-    defaultPermissions: true,
-    jobTokenPolicies: [],
     __typename: 'Group',
   },
   {
@@ -94,8 +90,6 @@ export const mockGroups = [
     name: 'a-sub-group',
     fullPath: 'another-group/a-sub-group',
     webUrl: 'http://localhost/a-sub-group',
-    defaultPermissions: false,
-    jobTokenPolicies: [],
     __typename: 'Group',
   },
 ];
@@ -110,8 +104,6 @@ export const mockProjects = [
     },
     fullPath: 'root/merge-train-stuff',
     webUrl: 'http://localhost/root/merge-train-stuff',
-    defaultPermissions: false,
-    jobTokenPolicies: ['READ_JOBS'],
     isLocked: false,
     __typename: 'Project',
   },
@@ -124,8 +116,6 @@ export const mockProjects = [
     },
     fullPath: 'root/ci-project',
     webUrl: 'http://localhost/root/ci-project',
-    defaultPermissions: true,
-    jobTokenPolicies: [],
     isLocked: true,
     __typename: 'Project',
   },
@@ -197,9 +187,9 @@ export const inboundGroupsAndProjectsWithScopeResponse = {
   },
 };
 
-export const getSaveNamespaceHandler = (error) =>
+export const getAddNamespaceHandler = (error) =>
   jest.fn().mockResolvedValue({
-    data: { saveNamespace: { errors: error ? [error] : [] } },
+    data: { ciJobTokenScopeAddGroupOrProject: { errors: error ? [error] : [] } },
   });
 
 export const inboundRemoveNamespaceSuccess = {

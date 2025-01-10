@@ -23,9 +23,8 @@ import WorkItemDrawer from '~/work_items/components/work_item_drawer.vue';
 import TodosToggle from '~/work_items/components/shared/todos_toggle.vue';
 import DesignWidget from '~/work_items/components/design_management/design_management_widget.vue';
 import DesignUploadButton from '~/work_items/components//design_management/upload_button.vue';
-import WorkItemCreateBranchMergeRequestSplitButton from '~/work_items/components/work_item_development/work_item_create_branch_merge_request_split_button.vue';
 import uploadDesignMutation from '~/work_items/components/design_management/graphql/upload_design.mutation.graphql';
-import { i18n, STATE_CLOSED } from '~/work_items/constants';
+import { i18n } from '~/work_items/constants';
 import workItemByIdQuery from '~/work_items/graphql/work_item_by_id.query.graphql';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
@@ -125,8 +124,6 @@ describe('WorkItemDetail component', () => {
   const findDesignUploadButton = () => wrapper.findComponent(DesignUploadButton);
   const findDetailWrapper = () => wrapper.findByTestId('detail-wrapper');
   const findDrawer = () => wrapper.findComponent(WorkItemDrawer);
-  const findCreateMergeRequestSplitButton = () =>
-    wrapper.findComponent(WorkItemCreateBranchMergeRequestSplitButton);
 
   const createComponent = ({
     isModal = false,
@@ -912,46 +909,6 @@ describe('WorkItemDetail component', () => {
     });
   });
 
-  describe('work item dev widget create split button', () => {
-    it('should not show the button by default', async () => {
-      createComponent();
-      await waitForPromises();
-
-      expect(findCreateMergeRequestSplitButton().exists()).toBe(false);
-    });
-
-    it('should show the button when the widget is applicable', async () => {
-      createComponent({
-        handler: jest.fn().mockResolvedValue(
-          workItemByIidResponseFactory({
-            canUpdate: true,
-            canDelete: true,
-            developmentWidgetPresent: true,
-          }),
-        ),
-      });
-      await waitForPromises();
-
-      expect(findCreateMergeRequestSplitButton().exists()).toBe(true);
-    });
-
-    it('should not show the button when the work item is closed', async () => {
-      createComponent({
-        handler: jest.fn().mockResolvedValue(
-          workItemByIidResponseFactory({
-            canUpdate: true,
-            canDelete: true,
-            developmentWidgetPresent: true,
-            state: STATE_CLOSED,
-          }),
-        ),
-      });
-      await waitForPromises();
-
-      expect(findCreateMergeRequestSplitButton().exists()).toBe(false);
-    });
-  });
-
   describe('work item attributes wrapper', () => {
     beforeEach(async () => {
       createComponent();
@@ -1067,31 +1024,6 @@ describe('WorkItemDetail component', () => {
       await waitForPromises();
 
       expect(findWorkItemAttributesWrapper().props('isGroup')).toBe(true);
-    });
-  });
-
-  describe('work item parent id', () => {
-    const parentId = 'gid://gitlab/Issue/1';
-
-    it('passes the `parentWorkItemId` value down to the `WorkItemStickyHeader` component', async () => {
-      createComponent();
-      await waitForPromises();
-
-      expect(findStickyHeader().props('parentId')).toBe(parentId);
-    });
-
-    it('passes the `parentWorkItemId` value down to the `WorkItemActions` component', async () => {
-      createComponent();
-      await waitForPromises();
-
-      expect(findWorkItemActions().props('parentId')).toBe(parentId);
-    });
-
-    it('passes the `parentWorkItemId` value down to the `WorkItemNotes` component', async () => {
-      createComponent();
-      await waitForPromises();
-
-      expect(findNotesWidget().props('parentId')).toBe(parentId);
     });
   });
 });

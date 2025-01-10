@@ -155,7 +155,11 @@ You can also remove (**{close}**) a merge request from the merge train details v
 > - Auto-merge for merge trains [introduced](https://gitlab.com/groups/gitlab-org/-/epics/10874) in GitLab 17.2 [with a flag](../../administration/feature_flags.md) named `merge_when_checks_pass_merge_train`. Disabled by default.
 > - Auto-merge for merge trains [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/470667) on GitLab.com in GitLab 17.2.
 > - Auto-merge for merge trains [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/470667) by default in GitLab 17.4.
-> - Auto-merge for merge trains [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/174357) in GitLab 17.7. Feature flag `merge_when_checks_pass_merge_train` removed.
+> - Auto-merge for merge trains [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/470667) in GitLab 17.7. Feature flag `merge_when_checks_pass_merge_train` removed.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
 Prerequisites:
 
@@ -283,7 +287,7 @@ See [issue 12267](https://gitlab.com/gitlab-org/gitlab/-/issues/12267) for more 
 
 ### Cannot retry merge train pipeline
 
-When a merge train pipeline fails, the merge request is dropped from the train and the pipeline can't be retried after it fails.
+When a merge train pipeline fails, the merge request is dropped from the train so the pipeline can't be retried after it fails.
 Merge train pipelines run on the merged result of the changes in the merge request and
 changes from other merge requests already on the train. If the merge request is dropped from the train,
 the merged result is out of date and the pipeline can't be retried.
@@ -295,7 +299,7 @@ You can:
 - Add the [`retry`](../yaml/index.md#retry) keyword to the job if it fails intermittently.
   If it succeeds after a retry, the merge request is not removed from the merge train.
 
-### Cannot add a merge request to the merge train
+### Unable to add to the merge train
 
 When [**Pipelines must succeed**](../../user/project/merge_requests/auto_merge.md#require-a-successful-pipeline-for-merge)
 is enabled, but the latest pipeline failed:

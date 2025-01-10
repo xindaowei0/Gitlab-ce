@@ -123,19 +123,17 @@ export default {
     pipelineIdentifier() {
       const { name, path, pipeline_schedule: pipelineSchedule } = this.pipeline || {};
 
-      // pipeline name should take priority over
-      // pipeline schedule description
-      if (name) {
-        return {
-          text: name,
-          link: path,
-        };
-      }
-
       if (pipelineSchedule) {
         return {
           text: pipelineSchedule.description,
           link: pipelineSchedule.path,
+        };
+      }
+
+      if (name) {
+        return {
+          text: name,
+          link: path,
         };
       }
 

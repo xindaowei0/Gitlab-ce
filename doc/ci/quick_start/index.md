@@ -44,9 +44,7 @@ In GitLab, runners are agents that run your CI/CD jobs.
 
 To view available runners:
 
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > CI/CD**.
-1. Expand **Runners**.
+- Go to **Settings > CI/CD** and expand **Runners**.
 
 As long as you have at least one runner that's active, with a green circle next to it,
 you have a runner available to process your jobs.

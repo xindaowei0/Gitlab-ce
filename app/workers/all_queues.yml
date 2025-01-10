@@ -390,6 +390,15 @@
   :weight: 1
   :idempotent: false
   :tags: []
+- :name: cronjob:click_house_audit_events_sync
+  :worker_name: ClickHouse::AuditEventsSyncWorker
+  :feature_category: :compliance_management
+  :has_external_dependencies: true
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: cronjob:concurrency_limit_resume
   :worker_name: ConcurrencyLimit::ResumeWorker
   :feature_category: :scalability
@@ -2991,6 +3000,15 @@
   :weight: 1
   :idempotent: true
   :tags: []
+- :name: click_house_audit_event_partition_sync
+  :worker_name: ClickHouse::AuditEventPartitionSyncWorker
+  :feature_category: :compliance_management
+  :has_external_dependencies: true
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: counters_cleanup_refresh
   :worker_name: Counters::CleanupRefreshWorker
   :feature_category: :not_owned
@@ -3897,15 +3915,6 @@
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :cpu
-  :weight: 1
-  :idempotent: true
-  :tags: []
-- :name: projects_import_export_import_completion_notification
-  :worker_name: Projects::ImportExport::ImportCompletionNotificationWorker
-  :feature_category: :importers
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
   :tags: []

@@ -178,22 +178,6 @@ The project maintainer can disable this feature on:
 
 For example URLs, see [GitLab Pages default domain names](getting_started_part_one.md#gitlab-pages-default-domain-names).
 
-## Primary domain
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/481334) in GitLab 17.8.
-
-When you use GitLab Pages with custom domains, you can redirect all requests to GitLab Pages to a primary domain.
-
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
-- A [custom domain](custom_domains_ssl_tls_certification/index.md#set-up-a-custom-domain) must be set up.
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy > Pages**.
-1. From the **Primary domain** dropdown list, select the domain to redirect to.
-1. Select **Save changes**.
-
 ## Expiring deployments
 
 DETAILS:
@@ -257,8 +241,7 @@ DETAILS:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [experiment](../../../policy/development_stages_support.md) [with a flag](../../feature_flags.md) named `pages_multiple_versions_setting`. Disabled by default.
 > - [Renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/480195) from "multiple deployments" to "parallel deployments" in GitLab 17.4.
 > - [Enabled on GitLab.com, self-managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/422145) in GitLab 17.4.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/502219) to remove the project setting in GitLab 17.7.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/507423) to allow periods in `path_prefix` in GitLab 17.8.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/502219) to remove the project setting.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -275,8 +258,8 @@ The value of `pages.path_prefix` is:
 
 - Converted to lowercase.
 - Shortened to 63 bytes.
-- Any character except numbers (`0-9`), letters (`a-z`) and periods (`.`) is replaced with a hyphen (`-`).
-- Leading and trailing hyphens (`-`) and period (`.`) are removed.
+- Any character except numbers (`0-9`) and letter (`a-z`) is replaced with a hyphen (`-`).
+- Leading and trailing hyphens (`-`) are removed.
 
 ### Example configuration
 

@@ -109,8 +109,11 @@ module Ci
     scope :stale, -> do
       stale_timestamp = stale_deadline
 
-      where(created_at: ..stale_timestamp)
-        .and(never_contacted.or(where(contacted_at: ..stale_timestamp)))
+      created_before_stale_deadline = arel_table[:created_at].lteq(stale_timestamp)
+      contacted_before_stale_deadline = arel_table[:contacted_at].lteq(stale_timestamp)
+      never_contacted = arel_table[:contacted_at].eq(nil)
+
+      where(created_before_stale_deadline).where(never_contacted.or(contacted_before_stale_deadline))
     end
     scope :ordered, -> { order(id: :desc) }
 
@@ -133,8 +136,6 @@ module Ci
     scope :belonging_to_group, ->(group_id) {
       joins(:runner_namespaces).where(ci_runner_namespaces: { namespace_id: group_id })
     }
-
-    scope :created_by_admins, -> { with_creator_id(User.admins.ids) }
 
     scope :with_creator_id, ->(value) { where(creator_id: value) }
 
@@ -448,6 +449,8 @@ module Ci
     override :save_tags
     def save_tags
       super do |new_tags, old_tags|
+        next if ::Feature.disabled?(:write_to_ci_runner_taggings, owner)
+
         if old_tags.present?
           tag_links
             .where(tag_id: old_tags)
