@@ -23,11 +23,11 @@ export default {
 };
 </script>
 <template>
-  <div class="gl-inline gl-align-middle">
+  <div class="gl-inline-flex gl-flex-wrap gl-gap-2 gl-align-middle">
     <div
       v-for="stage in stages"
       :key="stage.id"
-      class="pipeline-mini-graph-stage-container dropdown gl-mr-2 gl-inline-flex gl-align-middle"
+      class="pipeline-mini-graph-stage-container dropdown gl-inline-flex gl-align-middle"
     >
       <pipeline-stage-dropdown
         :stage="stage"
