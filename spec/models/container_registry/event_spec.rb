@@ -360,25 +360,25 @@ RSpec.describe ContainerRegistry::Event, feature_category: :container_registry d
       end
     end
 
-    context 'when it is a manifest delete event' do
-      let(:raw_event) { { 'action' => 'delete', 'target' => { 'digest' => 'x' }, 'actor' => {} } }
+    describe 'internal event tracking' do
+      let(:event) { 'delete_manifest_container_registry' }
+      let(:category) { 'ContainerRegistry::Event' }
+      let(:event_attribute_overrides) { { project: nil, namespace: nil } }
 
-      it 'calls the ContainerRegistryEventCounter' do
-        expect(::Gitlab::UsageDataCounters::ContainerRegistryEventCounter)
-          .to receive(:count).with('i_container_registry_delete_manifest')
-
-        subject
+      before do
+        allow(::Gitlab::Tracking).to receive(:event).with(described_class::EVENT_TRACKING_CATEGORY, anything)
       end
-    end
 
-    context 'when it is not a manifest delete event' do
-      let(:raw_event) { { 'action' => 'push', 'target' => { 'digest' => 'x' }, 'actor' => {} } }
+      context 'when it is a manifest delete event' do
+        let(:raw_event) { { 'action' => 'delete', 'target' => { 'digest' => 'x' }, 'actor' => {} } }
 
-      it 'does not call the ContainerRegistryEventCounter' do
-        expect(::Gitlab::UsageDataCounters::ContainerRegistryEventCounter)
-          .not_to receive(:count).with('i_container_registry_delete_manifest')
+        it_behaves_like 'internal event tracking'
+      end
 
-        subject
+      context 'when it is not a manifest delete event' do
+        let(:raw_event) { { 'action' => 'push', 'target' => { 'digest' => 'x' }, 'actor' => {} } }
+
+        it_behaves_like 'internal event not tracked'
       end
     end
   end
