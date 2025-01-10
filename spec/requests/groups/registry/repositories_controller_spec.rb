@@ -48,6 +48,8 @@ RSpec.describe Groups::Registry::RepositoriesController, feature_category: :cont
 
     it_behaves_like 'having the feature flag "containerRegistryProtectedContainers"'
 
+    it_behaves_like 'pushed feature flag', :container_registry_protected_tags
+
     it 'avoids N+1 queries' do
       project = create(:project, group: group)
       create(:container_repository, project: project)
@@ -80,5 +82,7 @@ RSpec.describe Groups::Registry::RepositoriesController, feature_category: :cont
     it { is_expected.to have_gitlab_http_status(:ok) }
 
     it_behaves_like 'having the feature flag "containerRegistryProtectedContainers"'
+
+    it_behaves_like 'pushed feature flag', :container_registry_protected_tags
   end
 end
