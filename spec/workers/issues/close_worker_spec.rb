@@ -53,19 +53,6 @@ RSpec.describe Issues::CloseWorker, feature_category: :team_planning do
           expect(issue).not_to be_closed
         end
       end
-
-      # TODO: Remove with https://gitlab.com/gitlab-org/gitlab/-/work_items/509422
-      context "when user is not provided to the worker (backwards compatibility)" do
-        let(:current_user_id) { nil }
-
-        it 'does closes the issue' do
-          perform_job
-
-          issue.reload
-
-          expect(issue).to be_closed
-        end
-      end
     end
 
     shared_examples "when object does not exist" do
