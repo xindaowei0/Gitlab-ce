@@ -7,14 +7,14 @@ module QA
     class ParallelRunner
       RUNTIME_LOG_FILE = "tmp/parallel_runtime_rspec.log"
 
-      def self.run(rspec_args, paths, example_data)
-        new(rspec_args, paths, example_data).run
+      def self.run(rspec_args, example_data, paths = nil)
+        new(rspec_args, example_data, paths).run
       end
 
-      def initialize(rspec_args, paths, example_data)
+      def initialize(rspec_args, example_data, paths = nil)
         @rspec_args = rspec_args
-        @example_data = example_data
         @paths = paths
+        @example_data = example_data
       end
 
       # Execute tests using parallel runner
@@ -40,13 +40,6 @@ module QA
 
       # @return [Hash<String, String>]
       attr_reader :example_data
-
-      # Specific spec paths are default paths containing all specs
-      #
-      # @return [Boolean]
-      def default_paths?
-        paths == Runner::DEFAULT_TEST_PATH_ARGS
-      end
 
       # Executable specs based on example data
       #
@@ -79,7 +72,7 @@ module QA
       #
       # @return [Array]
       def path_options
-        @path_options ||= default_paths? ? executable_specs : paths
+        @path_options ||= paths.presence || executable_specs
       end
 
       # Execution arguments for parallel runner

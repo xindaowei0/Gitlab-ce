@@ -40,23 +40,23 @@ RSpec.describe QA::Specs::ParallelRunner do
 
   shared_examples "parallel cli runner" do |name, processes:, input_args:, specs:, received_args:|
     it name do
-      runner.run(input_args, specs, example_data)
+      runner.run(input_args, example_data, specs)
 
       expect(parallel_tests).to have_received(:run).with([*parallel_cli_args(processes), *received_args])
     end
   end
 
   it_behaves_like "parallel cli runner", "builds correct arguments without additional rspec args", {
-    processes: 2,
+    processes: 1,
     input_args: [],
-    specs: [],
-    received_args: []
+    specs: nil,
+    received_args: ["--", "1_spec.rb"]
   }
   it_behaves_like "parallel cli runner", "builds correct arguments with additional rspec args", {
-    processes: 2,
-    input_args: ['--force-color'],
-    specs: [],
-    received_args: ['--', '--force-color']
+    processes: 1,
+    input_args: ["--force-color"],
+    specs: nil,
+    received_args: ["--", "--force-color", "--", "1_spec.rb"]
   }
   it_behaves_like "parallel cli runner", "builds correct arguments with specific specs", {
     processes: 1,
@@ -73,15 +73,9 @@ RSpec.describe QA::Specs::ParallelRunner do
       "--", "qa/specs/features/api_spec.rb", "qa/specs/features/api_2_spec.rb", "qa/specs/features/api_2_spec.rb"
     ]
   }
-  it_behaves_like "parallel cli runner", "builds correct arguments with default spec folder", {
-    processes: 1,
-    input_args: [],
-    specs: QA::Specs::Runner::DEFAULT_TEST_PATH_ARGS,
-    received_args: ["--", "1_spec.rb"]
-  }
 
   it "creates runtime log" do
-    runner.run([], spec_paths, example_data)
+    runner.run([], example_data, spec_paths)
 
     expect(File).to have_received(:write).with(runtime_log, "spec.rb:1")
   end
@@ -98,7 +92,7 @@ RSpec.describe QA::Specs::ParallelRunner do
     end
 
     it "sets QA_GITLAB_URL variable for subprocess" do
-      runner.run([], spec_paths, example_data)
+      runner.run([], example_data, spec_paths)
 
       expect(ENV).to have_received(:store).with("QA_GITLAB_URL", "http://127.0.0.1:3000")
     end
@@ -113,13 +107,13 @@ RSpec.describe QA::Specs::ParallelRunner do
     it "sets number of processes to half of available processors" do
       allow(QA::Runtime::Env).to receive(:parallel_processes).and_call_original
 
-      runner.run([], spec_paths, example_data)
+      runner.run([], example_data, spec_paths)
 
       expect(QA::Runtime::Env).to have_received(:parallel_processes)
       actual_processes = QA::Runtime::Env.parallel_processes
 
       expect(parallel_tests).to have_received(:run) do |args|
-        expect(args).to eq(parallel_cli_args(actual_processes))
+        expect(args).to eq([*parallel_cli_args(actual_processes), "--", "1_spec.rb"])
       end
     end
   end

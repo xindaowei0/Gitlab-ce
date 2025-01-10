@@ -61,7 +61,12 @@ module QA
       end
 
       def custom_spec_paths
-        @spec_paths ||= options.select { |opt| opt.include?(DEFAULT_TEST_PATH) }
+        @spec_paths ||= options.each_with_index.filter_map do |opt, index|
+          next opt if index == 0 && opt.include?(DEFAULT_TEST_PATH)
+          next opt if opt.include?(DEFAULT_TEST_PATH) && !options[index - 1].start_with?('--')
+
+          nil
+        end
       end
 
       def rspec_paths
@@ -88,7 +93,7 @@ module QA
             abort if status.nonzero?
           end
         elsif run_in_parallel?
-          ParallelRunner.run(args, rspec_paths, example_data)
+          ParallelRunner.run(args, example_data)
         elsif Runtime::Scenario.attributes[:loop]
           LoopRunner.run(full_arg_list)
         else
@@ -167,7 +172,7 @@ module QA
       #
       # @return [Hash<String, String>]
       def example_data
-        Support::ExampleData.fetch(rspec_tags).each_with_object({}) do |example, ids|
+        Support::ExampleData.fetch(rspec_tags, rspec_paths).each_with_object({}) do |example, ids|
           ids[example[:id]] = example[:status]
         end
       end

@@ -4,8 +4,9 @@ module QA
   module Specs
     class KnapsackRunner
       class << self
-        def run(args, rspec_paths, example_data, parallel: false)
-          test_pattern = knapsack_pattern(rspec_paths)
+        def run(args, example_data, parallel: false)
+          specs = executable_specs(example_data)
+          test_pattern = knapsack_pattern(specs)
 
           knapsack_reporter = Support::KnapsackReport.new(test_pattern: test_pattern)
           knapsack_reporter.configure!
@@ -39,6 +40,16 @@ module QA
           end
 
           "{#{paths.join(',')}}"
+        end
+
+        # List of specs that would be executed
+        #
+        # @param example_data [Hash]
+        # @return [Array]
+        def executable_specs(example_data)
+          example_data.each_with_object([]) do |(id, status), paths|
+            paths << id.match(%r{\./(\S+)\[\S+\]})[1] if status == "passed"
+          end.uniq
         end
       end
     end
