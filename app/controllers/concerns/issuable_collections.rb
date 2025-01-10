@@ -16,6 +16,8 @@ module IssuableCollections
 
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   def set_issuables_index
+    return if ::Feature.enabled?(:vue_merge_request_list, current_user)
+
     @issuables = issuables_collection
     set_pagination
 

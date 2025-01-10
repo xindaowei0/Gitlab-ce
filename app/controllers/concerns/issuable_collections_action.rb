@@ -29,7 +29,7 @@ module IssuableCollectionsAction
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
   def merge_requests
-    render_merge_requests
+    render_merge_requests unless ::Feature.enabled?(:vue_merge_request_list, current_user)
   end
 
   def issues_calendar
