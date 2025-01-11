@@ -10,4 +10,4 @@ level: error
 nonword: true
 scope: raw
 tokens:
-  - ^\*\*Offering:\*\* (Dedicated|[^\n]*(SaaS|self-managed|Self-Managed|GitLab dedicated|and|GitLab Dedicated,|, GitLab\.com|, Dedicated))
+  - ^\*\*Offering:\*\* (Dedicated|[^\n]*(SaaS|self-managed|Self-managed|GitLab dedicated|and|GitLab Dedicated,|, GitLab\.com|, Dedicated))
