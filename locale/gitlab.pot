@@ -64978,6 +64978,9 @@ msgstr ""
 msgid "Workspaces|Create a new workspace"
 msgstr ""
 
+msgid "Workspaces|Create new workspace"
+msgstr ""
+
 msgid "Workspaces|Create workspace"
 msgstr ""
 
