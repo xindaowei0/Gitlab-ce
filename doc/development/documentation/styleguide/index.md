@@ -827,7 +827,7 @@ However, you should avoid putting too many links on any page. Too many links can
 To link to another documentation (`.md`) file in the same repository:
 
 - Use an inline link with a relative file path. For example, `[GitLab.com settings](../user/gitlab_com/index.md)`.
-- Put the entire link on a single line, even if the link is very long. ([Vale](../testing/vale.md) rule: [`MultiLineLinks.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/MultiLineLinks.yml)).
+- Put the entire link on a single line, even if the link is very long. ([Vale](../testing/vale.md) rule: [`SubstitutionWarning.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/MultiLineLinks.yml)).
 
 To link to a file outside of the documentation files, for example to link from development
 documentation to a specific code file, you can:
@@ -1025,15 +1025,6 @@ To open group settings:
 
 ```markdown
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > CI/CD**.
-1. Expand **General pipelines**.
-```
-
-To open settings for a top-level group:
-
-```markdown
-1. On the left sidebar, select **Search or go to** and find your group.
-   This group must be at the top level.
 1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 ```
@@ -1329,7 +1320,6 @@ When writing alt text:
 - Try to avoid repeating text you've already used in the topic.
 - Do not use inline styling like bold, italics, or backticks.
   Screen readers read `**text**` as `star star text star star`.
-- Use an empty alt text tag (`alt=""`) instead of omitting the tag altogether when the image does not add any unique information to the page. For example, when the image is decorative or is already fully described in the body text or caption. An empty alt tag tells assistive technologies that you have omitted the text intentionally, while a missing alt tag is ambiguous.
 
 #### Automatic screenshot generator
 
@@ -1729,9 +1719,6 @@ It renders on the GitLab documentation site as:
 <!-- markdownlint-disable tabs-blank-lines -->
 
 On the docs site, you can format text so it's displayed as tabs.
-
-WARNING:
-Do not put version history bullets, topic headings, HTML, or tabs in tabs. Only use paragraphs, lists, alert boxes, and code blocks. Other styles might not render properly. When in doubt, keep things simple.
 
 To create a set of tabs, follow this example:
 

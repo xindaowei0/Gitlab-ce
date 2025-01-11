@@ -34,7 +34,7 @@ For most people, using GraphiQL will be the easiest way to explore the GitLab Gr
 You can either use GraphiQL:
 
 - [On GitLab.com](https://gitlab.com/-/graphql-explorer).
-- On GitLab Self-Managed on `https://<your-gitlab-site.com>/-/graphql-explorer`.
+- On your self-managed GitLab instance on `https://<your-gitlab-site.com>/-/graphql-explorer`.
 
 Sign in to GitLab first to authenticate the requests with your GitLab account.
 
@@ -286,7 +286,7 @@ More about mutations:
 ### Update project settings
 
 You can update multiple project settings in a single GraphQL mutation.
-This example is a workaround for [the major change](../../update/deprecations.md#cicd-job-token---authorized-groups-and-projects-allowlist-enforcement)
+This example is a workaround for [the major change](../../update/deprecations.md#default-cicd-job-token-ci_job_token-scope-changed)
 in `CI_JOB_TOKEN` scoping behavior.
 
 ```graphql

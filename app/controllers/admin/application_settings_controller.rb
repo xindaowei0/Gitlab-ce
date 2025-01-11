@@ -56,7 +56,7 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
 
     @integrations = Integration.find_or_initialize_all_non_project_specific(
       Integration.for_instance, include_instance_specific: true
-    ).sort_by { |int| int.title.downcase }
+    ).sort_by(&:title)
   end
 
   def update
@@ -191,6 +191,7 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
           allowed_to_push: [:access_level]
         }
       ] },
+      :can_create_organization,
       :lets_encrypt_notification_email,
       :lets_encrypt_terms_of_service_accepted,
       :domain_denylist_file,
@@ -199,7 +200,6 @@ class Admin::ApplicationSettingsController < Admin::ApplicationController
       :notes_create_limit,
       :pipeline_limit_per_project_user_sha,
       :default_branch_name,
-      :auto_approve_pending_users,
       { disabled_oauth_sign_in_sources: [],
         import_sources: [],
         package_metadata_purl_types: [],

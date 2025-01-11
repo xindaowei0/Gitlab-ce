@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
-For more information, see the history of the [**Distributed tracing** feature](../../development/tracing.md).
+For more information, see the history of the [**Distributed tracing** feature](../../operations/tracing.md).
 <!-- Update this note when observability_features flag is removed -->
 
 In this tutorial, you'll learn how to configure, instrument, and monitor a NodeJS application using GitLab Observability features.
@@ -83,7 +83,7 @@ Next, we need to instrument the NodeJS application.
    ```
 
    Be sure to replace the `PROJECT_ID`, and `ACCESS_TOKEN` with the values you obtained earlier.
-   If using GitLab Self-Managed, replace `gitlab.com` with your self-managed instance hostname.
+   If using a self-managed GitLab instance, replace `gitlab.com` with your self-managed instance hostname.
 
 ## View traces
 

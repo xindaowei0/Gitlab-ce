@@ -2,9 +2,7 @@
 data_category: operational
 key_path: counts.ci_runners_group_type_active
 description: Total active Group Runners
-product_group: runner
-product_categories:
-- fleet_visibility
+product_group: pipeline_execution
 value_type: number
 status: active
 milestone: "13.12"

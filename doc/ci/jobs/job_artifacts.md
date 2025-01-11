@@ -179,22 +179,11 @@ artifacts:
     - "*.txt"
 ```
 
-## Fetching artifacts
+## Prevent a job from fetching artifacts
 
-By default, jobs fetch all artifacts from jobs defined in previous stages. These artifacts are downloaded into the job's working directory.
-
-You can control which artifacts to download by using these keywords:
-
-- [`dependencies`](../yaml/index.md#dependencies): Specify which jobs to download artifacts from.
-- [`needs`](../yaml/index.md#needs): Define relationships between jobs and specify which artifacts to download.
-
-When you use these keywords, the default behavior changes and artifacts are fetched from only the jobs you specify.
-
-### Prevent a job from fetching artifacts
-
-To prevent a job from downloading any artifacts, set
-[`dependencies`](../yaml/index.md#dependencies) to an empty array
-(`[]`):
+Jobs download all artifacts from the completed jobs in previous stages by default.
+To prevent a job from downloading any artifacts, set [`dependencies`](../yaml/index.md#dependencies)
+to an empty array (`[]`):
 
 ```yaml
 job:
@@ -205,8 +194,8 @@ job:
 
 ## View all job artifacts in a project
 
-> - Interface improvements [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/33418) in GitLab 15.6.
-> - Performance improvements [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387765) in GitLab 15.9.
+> - [Improved look](https://gitlab.com/gitlab-org/gitlab/-/issues/33418) in GitLab 15.6.
+> - [Improved performance](https://gitlab.com/gitlab-org/gitlab/-/issues/387765) in GitLab 15.9.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/407475) in GitLab 16.0. Feature flag `artifacts_management_page` removed.
 
 You can view all artifacts stored in a project from the **Build > Artifacts** page.

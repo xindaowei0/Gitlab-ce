@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -16,10 +16,10 @@ These words are listed in the
 where:
 
 - `TOP_LEVEL_ROUTES` are names reserved as usernames or top-level groups.
-- `PROJECT_WILDCARD_ROUTES` are names reserved for subgroups or projects.
+- `PROJECT_WILDCARD_ROUTES` are names reserved for child groups or projects.
 - `GROUP_ROUTES` are names reserved for all groups or projects.
 
-## Rules for usernames, project and group names, and slugs
+## Limitations on usernames, project and group names and slugs
 
 - Usernames must start and end with a letter (`a-zA-Z`) or a digit (`0-9`). Additionally:
   - Usernames and group names can contain only letters (`a-zA-Z`), digits (`0-9`), emoji, underscores (`_`), dots (`.`), parentheses (`()`), dashes (`-`), or spaces.

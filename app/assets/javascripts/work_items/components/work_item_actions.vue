@@ -20,7 +20,6 @@ import { isLoggedIn } from '~/lib/utils/common_utils';
 
 import {
   sprintfWorkItem,
-  BASE_ALLOWED_CREATE_TYPES,
   I18N_WORK_ITEM_DELETE,
   I18N_WORK_ITEM_ARE_YOU_SURE_DELETE,
   I18N_WORK_ITEM_ARE_YOU_SURE_DELETE_HIERARCHY,
@@ -28,7 +27,6 @@ import {
   TEST_ID_NOTIFICATIONS_TOGGLE_FORM,
   TEST_ID_DELETE_ACTION,
   TEST_ID_PROMOTE_ACTION,
-  TEST_ID_CHANGE_TYPE_ACTION,
   TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION,
   TEST_ID_COPY_REFERENCE_ACTION,
   TEST_ID_TOGGLE_ACTION,
@@ -42,15 +40,13 @@ import {
   TEST_ID_LOCK_ACTION,
   TEST_ID_REPORT_ABUSE,
   TEST_ID_NEW_RELATED_WORK_ITEM,
-  WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_VALUE_EPIC,
-  WORK_ITEM_TYPE_VALUE_MAP,
+  WORK_ITEM_TYPE_ENUM_EPIC,
 } from '../constants';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '../graphql/update_work_item_notifications.mutation.graphql';
 import convertWorkItemMutation from '../graphql/work_item_convert.mutation.graphql';
 import namespaceWorkItemTypesQuery from '../graphql/namespace_work_item_types.query.graphql';
-import WorkItemChangeTypeModal from './work_item_change_type_modal.vue';
 import WorkItemStateToggle from './work_item_state_toggle.vue';
 import CreateWorkItemModal from './create_work_item_modal.vue';
 
@@ -58,8 +54,6 @@ export default {
   i18n: {
     enableConfidentiality: s__('WorkItem|Turn on confidentiality'),
     disableConfidentiality: s__('WorkItem|Turn off confidentiality'),
-    confidentialityEnabled: s__('WorkItem|Confidentiality turned on.'),
-    confidentialityDisabled: s__('WorkItem|Confidentiality turned off.'),
     confidentialParentTooltip: s__(
       'WorkItem|Child items of a confidential parent must be confidential. Turn off confidentiality on the parent item first.',
     ),
@@ -71,7 +65,6 @@ export default {
     emailAddressCopied: __('Email address copied'),
     moreActions: __('More actions'),
     reportAbuse: __('Report abuse'),
-    changeWorkItemType: s__('WorkItem|Change type'),
   },
   WORK_ITEM_TYPE_ENUM_EPIC,
   components: {
@@ -83,7 +76,6 @@ export default {
     GlToggle,
     WorkItemStateToggle,
     CreateWorkItemModal,
-    WorkItemChangeTypeModal,
   },
   directives: {
     GlModal: GlModalDirective,
@@ -97,12 +89,10 @@ export default {
   copyCreateNoteEmailTestId: TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION,
   deleteActionTestId: TEST_ID_DELETE_ACTION,
   promoteActionTestId: TEST_ID_PROMOTE_ACTION,
-  changeTypeTestId: TEST_ID_CHANGE_TYPE_ACTION,
   lockDiscussionTestId: TEST_ID_LOCK_ACTION,
   stateToggleTestId: TEST_ID_TOGGLE_ACTION,
   reportAbuseActionTestId: TEST_ID_REPORT_ABUSE,
   newRelatedItemTestId: TEST_ID_NEW_RELATED_WORK_ITEM,
-  inject: ['hasOkrsFeature'],
   props: {
     fullPath: {
       type: String,
@@ -168,11 +158,6 @@ export default {
       required: false,
       default: null,
     },
-    workItemWebUrl: {
-      type: String,
-      required: false,
-      default: null,
-    },
     workItemCreateNoteEmail: {
       type: String,
       required: false,
@@ -193,16 +178,6 @@ export default {
       required: false,
       default: false,
     },
-    hasParent: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    parentId: {
-      type: String,
-      required: false,
-      default: null,
-    },
     workItemAuthorId: {
       type: Number,
       required: false,
@@ -213,30 +188,16 @@ export default {
       required: false,
       default: false,
     },
-    isGroup: {
-      type: Boolean,
-      required: true,
-    },
-    widgets: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    allowedChildTypes: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
       isLockDiscussionUpdating: false,
       isDropdownVisible: false,
       isCreateWorkItemModalVisible: false,
-      workItemTypes: [],
     };
   },
   apollo: {
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     workItemTypes: {
       query: namespaceWorkItemTypesQuery,
       variables() {
@@ -266,12 +227,8 @@ export default {
           I18N_WORK_ITEM_ERROR_COPY_EMAIL,
           this.workItemType,
         ),
+        newRelatedItemLabel: sprintfWorkItem(I18N_WORK_ITEM_NEW_RELATED_ITEM, this.workItemType),
       };
-    },
-    newRelatedItemLabel() {
-      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
-        ? sprintfWorkItem(I18N_WORK_ITEM_NEW_RELATED_ITEM, this.workItemType)
-        : s__('WorkItem|New related item');
     },
     areYouSureDeleteMessage() {
       return this.hasChildren
@@ -312,38 +269,12 @@ export default {
     relatedItemData() {
       return {
         id: this.workItemId,
-        reference: this.workItemReference,
         type: this.workItemType,
-        webUrl: this.workItemWebUrl,
+        reference: this.workItemReference,
       };
     },
     isEpic() {
       return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC;
-    },
-    confidentialityToggledText() {
-      return this.isConfidential
-        ? this.$options.i18n.confidentialityDisabled
-        : this.$options.i18n.confidentialityEnabled;
-    },
-    showChangeType() {
-      return !this.isEpic && this.glFeatures.workItemsBeta;
-    },
-    allowedWorkItemTypes() {
-      if (this.isGroup) {
-        return [];
-      }
-
-      if (this.glFeatures.okrsMvc && this.hasOkrsFeature) {
-        return BASE_ALLOWED_CREATE_TYPES.concat(
-          WORK_ITEM_TYPE_VALUE_KEY_RESULT,
-          WORK_ITEM_TYPE_VALUE_OBJECTIVE,
-        );
-      }
-
-      return BASE_ALLOWED_CREATE_TYPES;
-    },
-    workItemTypeNameEnum() {
-      return WORK_ITEM_TYPE_VALUE_MAP[this.workItemType];
     },
   },
   methods: {
@@ -357,7 +288,6 @@ export default {
     handleToggleWorkItemConfidentiality() {
       this.track('click_toggle_work_item_confidentiality');
       this.$emit('toggleWorkItemConfidentiality', !this.isConfidential);
-      toast(this.confidentialityToggledText);
       this.closeDropdown();
     },
     handleDelete() {
@@ -478,9 +408,6 @@ export default {
       this.$emit('toggleReportAbuseModal', true);
       this.closeDropdown();
     },
-    showChangeTypeModal() {
-      this.$refs.workItemsChangeTypeModal.show();
-    },
   },
 };
 </script>
@@ -527,7 +454,6 @@ export default {
         :work-item-state="workItemState"
         :work-item-type="workItemType"
         :full-path="fullPath"
-        :parent-id="parentId"
         show-as-dropdown-item
         @error="emitStateToggleError"
         @workItemStateUpdated="$emit('workItemStateUpdated')"
@@ -538,7 +464,7 @@ export default {
         :data-testid="$options.newRelatedItemTestId"
         @action="isCreateWorkItemModalVisible = true"
       >
-        <template #list-item>{{ newRelatedItemLabel }}</template>
+        <template #list-item>{{ i18n.newRelatedItemLabel }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
@@ -547,14 +473,6 @@ export default {
         @action="promoteToObjective"
       >
         <template #list-item>{{ __('Promote to objective') }}</template>
-      </gl-disclosure-dropdown-item>
-
-      <gl-disclosure-dropdown-item
-        v-if="showChangeType"
-        :data-testid="$options.changeTypeTestId"
-        @action="showChangeTypeModal"
-      >
-        <template #list-item>{{ $options.i18n.changeWorkItemType }}</template>
       </gl-disclosure-dropdown-item>
 
       <gl-disclosure-dropdown-item
@@ -629,28 +547,13 @@ export default {
     </gl-modal>
 
     <create-work-item-modal
-      :allowed-work-item-types="allowedWorkItemTypes"
-      :always-show-work-item-type-select="!isGroup"
       :visible="isCreateWorkItemModalVisible"
       :related-item="relatedItemData"
-      :work-item-type-name="workItemTypeNameEnum"
+      :work-item-type-name="workItemType.toUpperCase()"
       :show-project-selector="!isEpic"
-      :is-group="isGroup"
       hide-button
       @workItemCreated="$emit('workItemCreated')"
       @hideModal="isCreateWorkItemModalVisible = false"
-    />
-    <work-item-change-type-modal
-      v-if="showChangeType"
-      ref="workItemsChangeTypeModal"
-      :work-item-id="workItemId"
-      :work-item-type="workItemType"
-      :full-path="fullPath"
-      :has-children="hasChildren"
-      :has-parent="hasParent"
-      :widgets="widgets"
-      :allowed-child-types="allowedChildTypes"
-      @workItemTypeChanged="$emit('workItemTypeChanged')"
     />
   </div>
 </template>

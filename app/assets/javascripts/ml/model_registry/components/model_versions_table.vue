@@ -56,7 +56,7 @@ export default {
       });
       createAlert({
         message: s__(
-          'MlModelRegistry|Something went wrong while trying to delete the model version. Please try again later.',
+          'MLOps|Something went wrong while trying to delete the model version. Please try again later.',
         ),
         variant: VARIANT_DANGER,
       });
@@ -95,10 +95,9 @@ export default {
     </template>
     <template #cell(author)="{ item: { author } }">
       <gl-avatar-link
-        v-if="author"
         :href="author.webUrl"
         :title="author.name"
-        class="js-user-link !gl-text-subtle"
+        class="js-user-link !gl-text-gray-500"
       >
         <gl-avatar :src="author.avatarUrl" :size="16" :entity-name="author.name" class="mr-2" />
         {{ author.name }}

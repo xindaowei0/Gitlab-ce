@@ -3,14 +3,13 @@
 require 'spec_helper'
 
 RSpec.describe PersonalAccessToken, feature_category: :system_access do
-  include ::TokenAuthenticatableMatchers
+  subject { described_class }
 
   describe 'default values' do
     subject(:personal_access_token) { described_class.new }
 
     it { expect(personal_access_token.organization_id).to eq(Organizations::Organization::DEFAULT_ORGANIZATION_ID) }
     it { expect(personal_access_token.organization).to eq(Organizations::Organization.default_organization) }
-    it { expect(personal_access_token.description).to be_nil }
   end
 
   describe '.build' do
@@ -117,25 +116,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
           old_formerly_used_token,
           old_still_used_token
         )
-      end
-    end
-
-    describe 'expires scopes', :time_freeze do
-      let!(:expires_last_month_token) { create(:personal_access_token, expires_at: 1.month.ago) }
-      let!(:expires_next_month_token) { create(:personal_access_token, expires_at: 1.month.from_now) }
-      let!(:expires_two_months_token) { create(:personal_access_token, expires_at: 2.months.from_now) }
-
-      describe '.expires_before' do
-        it 'finds tokens that expire before or on date' do
-          expect(described_class.expires_before(1.month.ago)).to contain_exactly(expires_last_month_token)
-        end
-      end
-
-      describe '.expires_after' do
-        it 'finds tokens that expires after or on date' do
-          expect(described_class.expires_after(1.month.from_now.beginning_of_hour))
-            .to contain_exactly(expires_next_month_token, expires_two_months_token)
-        end
       end
     end
 
@@ -342,13 +322,6 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
 
       it "rejects creating a token with unavailable scopes" do
         personal_access_token.scopes = [:openid, :api]
-
-        expect(personal_access_token).not_to be_valid
-        expect(personal_access_token.errors[:scopes].first).to eq "can only contain available scopes"
-      end
-
-      it "rejects creating a token with dynamic scopes" do
-        personal_access_token.scopes = [:"user:123"]
 
         expect(personal_access_token).not_to be_valid
         expect(personal_access_token.errors[:scopes].first).to eq "can only contain available scopes"
@@ -680,82 +653,25 @@ RSpec.describe PersonalAccessToken, feature_category: :system_access do
     end
   end
 
-  it_behaves_like 'TokenAuthenticatable' do
-    let(:token_field) { :token }
-  end
+  describe 'token format' do
+    let(:personal_access_token) { described_class.new }
 
-  describe '#token' do
-    let(:random_bytes) { 'a' * Authn::TokenField::Generator::RoutableToken::RANDOM_BYTES_LENGTH }
-    let(:devise_token) { 'devise-token' }
-    let_it_be(:user) { create(:user) }
-    let_it_be(:organization) { create(:organization) }
-    let(:token_digest) { nil }
-    let(:token_owner_record) do
-      create(:personal_access_token,
-        organization: organization,
-        user: user,
-        scopes: [:api],
-        token_digest: token_digest)
+    it 'generates a token' do
+      expect { personal_access_token.ensure_token }
+        .to change { personal_access_token.token }.from(nil).to(a_string_starting_with(described_class.token_prefix))
     end
 
-    subject(:token) { token_owner_record.token }
+    context 'when there is an existing token' do
+      let(:token) { 'an_existing_secret_token' }
 
-    before do
-      allow(Authn::TokenField::Generator::RoutableToken)
-        .to receive(:random_bytes).with(Authn::TokenField::Generator::RoutableToken::RANDOM_BYTES_LENGTH)
-        .and_return(random_bytes)
-      allow(Devise).to receive(:friendly_token).and_return(devise_token)
-      allow(Settings).to receive(:cell).and_return({ id: 1 })
-    end
-
-    context 'when :routable_pat feature flag is disabled' do
       before do
-        stub_feature_flags(routable_pat: false)
+        personal_access_token.set_token(token)
       end
 
-      it_behaves_like 'a digested token' do
-        let(:expected_token) { token }
-        let(:expected_token_payload) { devise_token }
-        let(:expected_token_prefix) { described_class.token_prefix }
-        let(:expected_token_digest) { token_owner_record.token_digest }
+      it 'does not change the existing token' do
+        expect { personal_access_token.ensure_token }
+          .not_to change { personal_access_token.token }.from(token)
       end
-    end
-
-    shared_examples 'a routable token' do
-      context 'when token_digest is not set yet' do
-        it_behaves_like 'a digested routable token' do
-          let(:expected_token) { token }
-          let(:expected_routing_payload) { "c:1\no:#{organization.id.to_s(36)}\nu:#{user.id.to_s(36)}" }
-          let(:expected_random_bytes) { random_bytes }
-          let(:expected_token_prefix) { described_class.token_prefix }
-          let(:expected_token_digest) { token_owner_record.token_digest }
-        end
-      end
-
-      context 'with token_digest already generated' do
-        let(:token_digest) { 's3cr3t' }
-
-        it 'does not change the token' do
-          expect(token).to be_nil
-          expect(token_owner_record.token_digest).to eq(token_digest)
-        end
-      end
-    end
-
-    context 'when :routable_pat feature flag is enabled for the user' do
-      before do
-        stub_feature_flags(routable_pat: token_owner_record.user)
-      end
-
-      it_behaves_like 'a routable token'
-    end
-
-    context 'when :routable_pat feature flag is enabled globally' do
-      before do
-        stub_feature_flags(routable_pat: true)
-      end
-
-      it_behaves_like 'a routable token'
     end
   end
 end

@@ -151,7 +151,7 @@ module PageLayoutHelper
   end
 
   def full_content_class
-    "#{container_class} #{@content_class}"
+    "#{container_class} #{@content_class}" # rubocop:disable Rails/HelperInstanceVariable
   end
 
   def page_itemtype(itemtype = nil)

@@ -14,7 +14,7 @@ RSpec.describe API::ProjectContainerRegistryProtectionRules, :aggregate_failures
   let_it_be(:invalid_token) { 'invalid-token123' }
   let_it_be(:headers_with_invalid_token) { { Gitlab::Auth::AuthFinders::PRIVATE_TOKEN_HEADER => invalid_token } }
 
-  let(:path) { 'registry/protection/repository/rules' }
+  let(:path) { 'registry/protection/rules' }
   let(:url) { "/projects/#{project.id}/#{path}" }
 
   let(:params) do
@@ -24,10 +24,18 @@ RSpec.describe API::ProjectContainerRegistryProtectionRules, :aggregate_failures
   end
 
   shared_examples 'rejecting container registry protection rules request when enough permissions' do
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(container_registry_protected_containers: false)
+      end
+
+      it_behaves_like 'returning response status', :not_found
+    end
+
     it_behaves_like 'rejecting protection rules request when invalid project'
   end
 
-  describe 'GET /projects/:id/registry/protection/repository/rules' do
+  describe 'GET /projects/:id/registry/protection/rules' do
     subject(:get_container_registry_rules) { get(api(url, api_user)) }
 
     it_behaves_like 'rejecting project protection rules request when not enough permissions'
@@ -73,7 +81,7 @@ RSpec.describe API::ProjectContainerRegistryProtectionRules, :aggregate_failures
     end
   end
 
-  describe 'POST /projects/:id/registry/protection/repository/rules' do
+  describe 'POST /projects/:id/registry/protection/rules' do
     subject(:post_container_registry_rule) { post(api(url, api_user), params: params) }
 
     it_behaves_like 'rejecting project protection rules request when not enough permissions'
@@ -163,8 +171,8 @@ RSpec.describe API::ProjectContainerRegistryProtectionRules, :aggregate_failures
     end
   end
 
-  describe 'PATCH /projects/:id/registry/protection/repository/rules/:protection_rule_id' do
-    let(:path) { "registry/protection/repository/rules/#{protection_rule_id}" }
+  describe 'PATCH /projects/:id/registry/protection/rules/:protection_rule_id' do
+    let(:path) { "registry/protection/rules/#{protection_rule_id}" }
 
     subject(:patch_container_registry_protection_rule) { patch(api(url, api_user), params: params) }
 
@@ -285,8 +293,8 @@ RSpec.describe API::ProjectContainerRegistryProtectionRules, :aggregate_failures
     end
   end
 
-  describe 'DELETE /projects/:id/registry/protection/repository/rules/:protection_rule_id' do
-    let(:path) { "registry/protection/repository/rules/#{protection_rule_id}" }
+  describe 'DELETE /projects/:id/registry/protection/rules/:protection_rule_id' do
+    let(:path) { "registry/protection/rules/#{protection_rule_id}" }
 
     subject(:delete_protection_rule) { delete(api(url, api_user)) }
 

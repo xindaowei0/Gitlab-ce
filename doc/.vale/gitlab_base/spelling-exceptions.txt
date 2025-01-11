@@ -221,9 +221,7 @@ CTAs
 CTEs
 CUnit
 customappsso
-CVE
 CVEs
-CVSS
 CWEs
 cybersecurity
 CycloneDX
@@ -329,11 +327,9 @@ enqueued
 enqueues
 enricher
 enrichers
-Entra
 enum
 enums
 Enviroments
-EPSS
 ESLint
 ESXi
 ETag
@@ -514,7 +510,6 @@ Karma
 Kata
 KCachegrind
 Kerberos
-KEV
 Keycloak
 keyless
 keyset
@@ -766,7 +761,6 @@ pseudonymizer
 Pulumi
 Puma
 Pumble
-Pylint
 PyPI
 pytest
 Python

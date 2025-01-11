@@ -33,7 +33,7 @@ The GitLab GraphQL API endpoint is located at `/api/graphql`.
 Explore the GraphQL API using the interactive GraphQL explorer, either:
 
 - [On GitLab.com](https://gitlab.com/-/graphql-explorer).
-- On GitLab Self-Managed on `https://<your-gitlab-site.com>/-/graphql-explorer`.
+- On your self-managed GitLab instance on `https://<your-gitlab-site.com>/-/graphql-explorer`.
 
 For more information, see [GraphiQL](getting_started.md#graphiql).
 
@@ -213,8 +213,6 @@ To avoid having a breaking change affect your integrations, you should:
 - Frequently [verify your API calls against the future breaking-change schema](#verify-against-the-future-breaking-change-schema).
 
 For more information, see [Deprecating GitLab features](../../development/deprecation_guidelines/index.md).
-
-For GitLab self-managed instances, [downgrading](../../downgrade_ee_to_ce/index.md) from an EE instance to CE causes breaking changes.
 
 ### Breaking change exemptions
 

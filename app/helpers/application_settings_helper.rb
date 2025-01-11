@@ -196,7 +196,7 @@ module ApplicationSettingsHelper
   end
 
   def external_authorization_client_url_help_text
-    s_("ExternalAuthorization|Classification label to use when requesting authorization if no specific "\
+    s_("ExternalAuthorization|Classification label to use when requesting authorization if no specific  "\
       "label is defined on the project.")
   end
 
@@ -319,7 +319,6 @@ module ApplicationSettingsHelper
       :jira_connect_application_key,
       :jira_connect_public_key_storage_enabled,
       :jira_connect_proxy_url,
-      :jira_connect_additional_audience_url,
       :math_rendering_limits_enabled,
       :max_artifacts_content_include_size,
       :max_artifacts_size,
@@ -481,8 +480,6 @@ module ApplicationSettingsHelper
       :keep_latest_artifact,
       :whats_new_variant,
       :user_deactivation_emails_enabled,
-      :resource_access_token_notify_inherited,
-      :lock_resource_access_token_notify_inherited,
       :sentry_enabled,
       :sentry_dsn,
       :sentry_clientside_dsn,
@@ -504,7 +501,6 @@ module ApplicationSettingsHelper
       :pipeline_limit_per_project_user_sha,
       :invitation_flow_enforcement,
       :can_create_group,
-      :can_create_organization,
       :bulk_import_concurrent_pipeline_batch_limit,
       :concurrent_relation_batch_export_limit,
       :bulk_import_enabled,
@@ -514,6 +510,7 @@ module ApplicationSettingsHelper
       :allow_runner_registration_token,
       :user_defaults_to_private_profile,
       :deactivation_email_additional_text,
+      :resource_token_expiry_inherited_members,
       :projects_api_rate_limit_unauthenticated,
       :group_api_limit,
       :group_invited_groups_api_limit,
@@ -542,12 +539,9 @@ module ApplicationSettingsHelper
       :ai_action_api_rate_limit,
       :code_suggestions_api_rate_limit,
       :require_personal_access_token_expiry,
-      :observability_backend_ssl_verification_enabled,
-      :show_migrate_from_jenkins_banner,
-      :ropc_without_client_credentials
+      :observability_backend_ssl_verification_enabled
     ].tap do |settings|
       unless Gitlab.com?
-        settings << :resource_usage_limits
         settings << :deactivate_dormant_users
         settings << :deactivate_dormant_users_period
         settings << :nuget_skip_metadata_url_validation
@@ -617,7 +611,7 @@ module ApplicationSettingsHelper
 
   def signup_form_data
     {
-      host: new_user_registration_url(host: Gitlab.config.gitlab.host),
+      host: new_user_session_url(host: Gitlab.config.gitlab.host),
       settings_path: general_admin_application_settings_path(anchor: 'js-signup-settings'),
       signup_enabled: @application_setting[:signup_enabled].to_s,
       require_admin_approval_after_user_signup: @application_setting[:require_admin_approval_after_user_signup].to_s,
@@ -637,9 +631,7 @@ module ApplicationSettingsHelper
       supported_syntax_link_url: 'https://github.com/google/re2/wiki/Syntax',
       email_restrictions: @application_setting.email_restrictions.to_s,
       after_sign_up_text: @application_setting[:after_sign_up_text].to_s,
-      pending_user_count: pending_user_count,
-      # This is going to be removed with https://gitlab.com/gitlab-org/gitlab/-/issues/509583
-      seat_control: ''
+      pending_user_count: pending_user_count
     }
   end
 end
