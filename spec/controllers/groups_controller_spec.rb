@@ -197,7 +197,7 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
           project = create(:project, group: group)
           create(:event, project: project)
         end
-        subgroup = create(:group, parent: group, organization: group.organization)
+        subgroup = create(:group, parent: group)
         project = create(:project, group: subgroup)
         create(:event, project: project)
 
@@ -505,6 +505,16 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
       end
     end
 
+    context 'when creating a group with the `role` attribute present' do
+      it 'changes the users role' do
+        sign_in(user)
+
+        expect do
+          post :create, params: { group: { name: 'new_group', path: 'new_group' }, user: { role: 'devops_engineer' } }
+        end.to change { user.reload.role }.to('devops_engineer')
+      end
+    end
+
     context 'when creating a group with the `setup_for_company` attribute present' do
       before do
         sign_in(user)
@@ -602,10 +612,6 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
     end
 
     context 'rendering views' do
-      before do
-        stub_feature_flags(vue_merge_request_list: false)
-      end
-
       render_views
 
       it 'displays MR counts in nav' do
@@ -633,8 +639,6 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
     context 'when an ActiveRecord::QueryCanceled is raised' do
       before do
-        stub_feature_flags(vue_merge_request_list: false)
-
         allow_next_instance_of(Gitlab::IssuableMetadata) do |instance|
           allow(instance).to receive(:data).and_raise(ActiveRecord::QueryCanceled)
         end

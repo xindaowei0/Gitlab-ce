@@ -1,12 +1,10 @@
 <script>
-import { GlTable, GlLink, GlSprintf } from '@gitlab/ui';
-import ReadOnlyProjectBadge from 'ee_component/usage_quotas/storage/components/read_only_project_badge.vue';
+import { GlTable, GlLink, GlSprintf, GlIcon } from '@gitlab/ui';
 import { __ } from '~/locale';
 import ProjectAvatar from '~/vue_shared/components/project_avatar.vue';
+import { containerRegistryPopover } from '~/usage_quotas/storage/constants';
 import NumberToHumanSize from '~/vue_shared/components/number_to_human_size/number_to_human_size.vue';
 import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import StorageTypeHelpLink from './storage_type_help_link.vue';
 import StorageTypeWarning from './storage_type_warning.vue';
 
@@ -16,19 +14,14 @@ export default {
     GlTable,
     GlLink,
     GlSprintf,
-    HelpIcon,
+    GlIcon,
     ProjectAvatar,
     NumberToHumanSize,
     HelpPageLink,
     StorageTypeHelpLink,
     StorageTypeWarning,
-    ReadOnlyProjectBadge,
   },
   props: {
-    namespace: {
-      type: Object,
-      required: true,
-    },
     projects: {
       type: Array,
       required: true,
@@ -49,6 +42,7 @@ export default {
     sortableFields: {
       type: Object,
       required: true,
+      default: null,
     },
   },
   created() {
@@ -100,10 +94,7 @@ export default {
       return project.statistics.storageSize !== project.statistics.costFactoredStorageSize;
     },
   },
-  containerRegistryDocsLink: helpPagePath(
-    'user/packages/container_registry/reduce_container_registry_storage.html',
-    { anchor: 'view-container-registry-usage' },
-  ),
+  containerRegistryPopover,
 };
 </script>
 
@@ -130,12 +121,8 @@ export default {
           :storage-type="field.key"
           :help-links="helpLinks"
         /><storage-type-warning v-if="field.key == 'containerRegistry'">
-          {{
-            s__(
-              'UsageQuotas|Container Registry storage statistics are not used to calculate the total project storage. Total project storage is calculated after namespace container deduplication, where the total of all unique containers is added to the namespace storage total.',
-            )
-          }}
-          <gl-link :href="$options.containerRegistryDocsLink" target="_blank">
+          {{ $options.containerRegistryPopover.content }}
+          <gl-link :href="$options.containerRegistryPopover.docsLink" target="_blank">
             {{ __('Learn more.') }}
           </gl-link>
         </storage-type-warning>
@@ -149,18 +136,16 @@ export default {
         :project-avatar-url="project.avatarUrl"
         :size="16"
         :alt="project.name"
-        class="gl-mr-2"
+        class="gl-mr-2 gl-inline-block !gl-text-center"
       />
 
       <gl-link
         :href="getUsageQuotasUrl(project.webUrl)"
-        class="js-project-link !gl-text-default gl-break-anywhere"
+        class="js-project-link !gl-text-gray-900 gl-break-anywhere"
         data-testid="project-link"
       >
         {{ getProjectRelativePath(project.nameWithNamespace) }}
       </gl-link>
-
-      <read-only-project-badge :project="project" :namespace="namespace" />
     </template>
 
     <template #cell(storage)="{ item: project }">
@@ -177,7 +162,7 @@ export default {
             href="user/storage_usage_quotas#view-project-fork-storage-usage"
             target="_blank"
           >
-            <help-icon />
+            <gl-icon name="question-o" :size="12" />
           </help-page-link>
         </div>
       </template>

@@ -59,18 +59,23 @@ the repository, and should store only non-sensitive project configuration. For e
 the URL of a database saved in a `DATABASE_URL` variable. Sensitive variables containing values
 like secrets or keys should be [added in the UI](#define-a-cicd-variable-in-the-ui).
 
-You can define `variables` in:
+You can define `variables` in a job or at the top level of the `.gitlab-ci.yml` file.
+If the variable is defined:
 
-- A job: The variable is only available in that job's `script`, `before_script`, or `after_script` sections, and with some [job keywords](../yaml/index.md#job-keywords).
-- The top-level of the `.gitlab-ci.yml` file: The variable is available as a default for all jobs in a pipeline, unless a job defines a variable with the same name. The job's variable takes precedence.
+- In a job, only that job can use it. You can use the variable in the job's `script`, `before_script`, or `after_script` sections,
+  and also with some [job keywords](../yaml/index.md#job-keywords), but not [global keywords](../yaml/index.md#global-keywords).
+- In a global (top-level) `variables` section, it acts as a default variable for all jobs.
+  Each global variable is made available to every job in the pipeline, except when the job already has a variable
+  defined with the same name. The variable defined in the job [takes precedence](../variables/index.md#cicd-variable-precedence),
+  so you cannot use the value of the global variable with the same name in the job.
 
-In both cases, you cannot use these variables with [global keywords](../yaml/index.md#global-keywords).
+  Like job variables, you cannot use global variables as values for other global keywords.
 
 For example:
 
 ```yaml
 variables:
-  ALL_JOBS_VAR: "A default variable"
+  ALL_JOBS_VAR: "A global variable"
 
 job1:
   variables:
@@ -80,7 +85,7 @@ job1:
 
 job2:
   variables:
-    ALL_JOBS_VAR: "Different value than default"
+    ALL_JOBS_VAR: "Different value than global"
     JOB2_VAR: "Job 2 variable"
   script:
     - echo "Variables are '$ALL_JOBS_VAR', '$JOB2_VAR', and '$JOB1_VAR'"
@@ -88,21 +93,21 @@ job2:
 
 In this example:
 
-- `job1` outputs: `Variables are 'A default variable' and 'Job 1 variable'`
-- `job2` outputs: `Variables are 'Different value than default', 'Job 2 variable', and ''`
+- `job1` outputs: `Variables are 'A global variable' and 'Job 1 variable'`
+- `job2` outputs: `Variables are 'Different value than global', 'Job 2 variable', and ''`
 
 Use the [`value` and `description`](../yaml/index.md#variablesdescription) keywords
 to define [variables that are prefilled](../pipelines/index.md#prefill-variables-in-manual-pipelines)
 for [manually-triggered pipelines](../pipelines/index.md#run-a-pipeline-manually).
 
-### Skip default variables in a single job
+### Skip global variables in a single job
 
-If you don't want default variables to be available in a job, set `variables`
+If you don't want globally defined variables to be available in a job, set `variables`
 to `{}`:
 
 ```yaml
 variables:
-  DEFAULT_VAR: "A default variable"
+  GLOBAL_VAR: "A global variable"
 
 job1:
   variables: {}
@@ -646,7 +651,7 @@ To also reference the variable in other stages, write the variable to both the `
 build-job:
   stage: build
   script:
-    - echo "ARCH=$(arch)" | tee -a $GITLAB_ENV >> build.env
+    - echo "ARCH=$(arch)" | tee >> $GITLAB_ENV build.env
     - touch some-file-$(arch)
   artifacts:
     paths:
@@ -771,8 +776,8 @@ The order of precedence for variables is (from highest to lowest):
    `Subgroup 2` takes precedence.
 1. Instance [variables](#for-an-instance).
 1. [Variables from `dotenv` reports](#pass-an-environment-variable-to-another-job).
-1. Job variables, defined in jobs in the `.gitlab-ci.yml` file.
-1. Default variables for all jobs, defined at the top-level of the `.gitlab-ci.yml` file.
+1. Variables defined in jobs in the `.gitlab-ci.yml` file.
+1. Variables defined outside of jobs (globally) in the `.gitlab-ci.yml` file.
 1. [Deployment variables](predefined_variables.md#deployment-variables).
 1. [Predefined variables](predefined_variables.md).
 
@@ -790,7 +795,7 @@ job1:
 ```
 
 In this example, `job1` outputs `The variable is 'secure'` because variables defined in jobs in the `.gitlab-ci.yml` file
-have higher precedence than default variables.
+have higher precedence than variables defined globally in the `.gitlab-ci.yml` file.
 
 ## Use pipeline variables
 
@@ -833,8 +838,11 @@ use this setting for control over the environment the pipeline runs in.
 
 #### Set a minimum role for pipeline variables
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440338) in GitLab 17.1.
-> - For GitLab.com, setting defaults [updated for all new projects in new namespaces](https://gitlab.com/gitlab-org/gitlab/-/issues/502382) to `enabled` for `restrict_user_defined_variables` and `no_one_allowed` for `ci_pipeline_variables_minimum_override_role` in GitLab 17.7.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440338) in GitLab 17.1
+
+When [pipeline variables are restricted](#restrict-pipeline-variables), you can also
+set a specific minimum [role](../../user/permissions.md#roles) that can run pipelines
+with pipeline variables.
 
 Prerequisites:
 
@@ -845,11 +853,10 @@ To change the setting, use [the projects API](../../api/projects.md#edit-a-proje
 to set `ci_pipeline_variables_minimum_override_role` to one of:
 
 - `no_one_allowed`: No pipelines can run with pipeline variables.
-  Default for new projects in new namespaces on GitLab.com.
 - `owner`: Only users with the Owner role can run pipelines with pipeline variables.
   You must have the Owner role for the project to change the setting to this value.
 - `maintainer`: Only users with at least the Maintainer role can run pipelines with pipeline variables.
-  Default when not specified on self-managed and Dedicated.
+  Default when not specified.
 - `developer`: Only users with at least the Developer role can run pipelines with pipeline variables.
 
 ## Exporting variables
@@ -1104,12 +1111,12 @@ As a workaround you can either:
 - If a single large variable is larger than `ARG_MAX`, try using [Secure Files](../secure_files/index.md), or
   bring the file to the job through some other mechanism.
 
-### Default variable doesn't expand in job variable of the same name
+### Global variable doesn't expand in job variable of the same name
 
-You cannot use a default variable's value in a job variable of the same name. A default variable
+You cannot use a global variable's value in a job variable of the same name. A global variable
 is only made available to a job when the job does not have a variable defined with the same name.
 If the job has a variable with the same name, the job's variable takes precedence
-and the default variable is not available in the job.
+and the global variable is not available in the job.
 
 For example, these two samples are equivalent:
 
@@ -1122,12 +1129,12 @@ For example, these two samples are equivalent:
     script: echo "Value is '$MY_VAR'"
   ```
 
-- In this sample, `$MY_VAR` has no value because the default variable with the same name
+- In this sample, `$MY_VAR` has no value because the global variable with the same name
   is not available in the job:
 
   ```yaml
   variables:
-    MY_VAR: "Default value"
+    MY_VAR: "Global value"
 
   Job-with-same-name-variable:
     variables:
@@ -1137,16 +1144,16 @@ For example, these two samples are equivalent:
 
 In both cases, the echo command outputs `Value is '$MY_VAR'`.
 
-In general, you should use the default variable directly in a job rather than reassigning its value to a new variable.
+In general, you should use the global variable directly in a job rather than reassigning its value to a new variable.
 If you need to do this, use variables with different names instead. For example:
 
 ```yaml
 variables:
-  MY_VAR1: "Default value1"
-  MY_VAR2: "Default value2"
+  MY_VAR1: "Global value1"
+  MY_VAR2: "Global value2"
 
 overwrite-same-name:
   variables:
-    MY_VAR2_FROM_DEFAULTS: $MY_VAR2
-  script: echo "Values are '$MY_VAR1' and '$MY_VAR2_FROM_DEFAULTS'"
+    MY_VAR2_FROM_GLOBALS: $MY_VAR2
+  script: echo "Values are '$MY_VAR1' and '$MY_VAR2_FROM_GLOBALS'"
 ```

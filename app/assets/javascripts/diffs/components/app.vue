@@ -4,7 +4,6 @@ import { GlBreakpointInstance as bp } from '@gitlab/ui/dist/utils';
 import { debounce, throttle } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters, mapActions } from 'vuex';
-import FindingsDrawer from 'ee_component/diffs/components/shared/findings_drawer.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import api from '~/api';
@@ -26,7 +25,6 @@ import { __ } from '~/locale';
 
 import notesEventHub from '~/notes/event_hub';
 import { DynamicScroller, DynamicScrollerItem } from 'vendor/vue-virtual-scroller';
-import getMRCodequalityAndSecurityReports from 'ee_else_ce/diffs/components/graphql/get_mr_codequality_and_security_reports.query.graphql';
 import { sortFindingsByFile } from '../utils/sort_findings_by_file';
 import {
   MR_TREE_SHOW_KEY,
@@ -52,6 +50,7 @@ import { reviewStatuses } from '../utils/file_reviews';
 import { diffsApp } from '../utils/performance';
 import { updateChangesTabCount, extractFileHash } from '../utils/merge_request';
 import { queueRedisHllEvents } from '../utils/queue_events';
+import FindingsDrawer from './shared/findings_drawer.vue';
 import CollapsedFilesWarning from './collapsed_files_warning.vue';
 import CommitWidget from './commit_widget.vue';
 import CompareVersions from './compare_versions.vue';
@@ -61,6 +60,7 @@ import NoChanges from './no_changes.vue';
 import VirtualScrollerScrollSync from './virtual_scroller_scroll_sync';
 import DiffsFileTree from './diffs_file_tree.vue';
 import DiffAppControls from './diff_app_controls.vue';
+import getMRCodequalityAndSecurityReports from './graphql/get_mr_codequality_and_security_reports.query.graphql';
 
 export const FINDINGS_STATUS_PARSED = 'PARSED';
 export const FINDINGS_STATUS_ERROR = 'ERROR';
@@ -181,13 +181,8 @@ export default {
         return !this.codequalityReportAvailable && !this.sastReportAvailable;
       },
       update(data) {
-        if (!data?.project?.mergeRequest) {
-          return;
-        }
-
-        const { codequalityReportsComparer, sastReport } = data.project.mergeRequest;
-        this.activeProject = data.project.mergeRequest.project;
-
+        const { codequalityReportsComparer, sastReport } = data?.project?.mergeRequest || {};
+        this.activeProject = data?.project?.mergeRequest?.project;
         if (
           (sastReport?.status === FINDINGS_STATUS_PARSED || !this.sastReportAvailable) &&
           (!this.codequalityReportAvailable ||
@@ -463,8 +458,6 @@ export default {
       'toggleTreeList',
       'expandAllFiles',
       'collapseAllFiles',
-      'setDiffViewType',
-      'setShowWhitespace',
     ]),
     ...mapActions('findingsDrawer', ['setDrawer']),
     closeDrawer() {
@@ -749,12 +742,6 @@ export default {
     isDiffViewActive(item) {
       return this.virtualScrollCurrentIndex >= 0 && this.currentDiffFileId === item.file_hash;
     },
-    toggleFileByFile() {
-      this.setFileByFile({ fileByFile: !this.viewDiffsFileByFile });
-    },
-    toggleWhitespace(updatedSetting) {
-      this.setShowWhitespace({ showWhitespace: updatedSetting });
-    },
   },
   howToMergeDocsPath: helpPagePath('user/project/merge_requests/merge_request_troubleshooting.md', {
     anchor: 'check-out-merge-requests-locally-through-the-head-ref',
@@ -775,14 +762,8 @@ export default {
           :diffs-count="numTotalFiles"
           :added-lines="addedLines"
           :removed-lines="removedLines"
-          :show-whitespace="showWhitespace"
-          :view-diffs-file-by-file="viewDiffsFileByFile"
-          :diff-view-type="diffViewType"
           @expandAllFiles="expandAllFiles"
           @collapseAllFiles="collapseAllFiles"
-          @updateDiffViewType="setDiffViewType"
-          @toggleWhitespace="toggleWhitespace"
-          @toggleFileByFile="toggleFileByFile"
         />
       </div>
 

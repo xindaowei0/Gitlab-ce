@@ -2,7 +2,7 @@
 stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-description: "Control project visibility, creation, retention, and deletion on GitLab Self-Managed."
+description: "Control project visibility, creation, retention, and deletion on your self-managed GitLab instance."
 ---
 
 # Control access and visibility
@@ -40,7 +40,6 @@ Prerequisites:
 1. For **Default project creation protection**, select the desired roles:
    - No one.
    - Administrators.
-   - Owners.
    - Maintainers.
    - Developers and Maintainers.
 1. Select **Save changes**.

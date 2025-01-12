@@ -723,10 +723,6 @@ class Note < ApplicationRecord
     attributes.keys
   end
 
-  def uploads_sharding_key
-    { namespace_id: namespace_id }
-  end
-
   private
 
   def trigger_note_subscription?
@@ -797,9 +793,7 @@ class Note < ApplicationRecord
   def does_not_exceed_notes_limit?
     return unless noteable
 
-    notes_count = noteable.persisted? ? noteable.notes.count : noteable.notes.size
-
-    errors.add(:base, _('Maximum number of comments exceeded')) if notes_count >= Noteable::MAX_NOTES_LIMIT
+    errors.add(:base, _('Maximum number of comments exceeded')) if noteable.notes.count >= Noteable::MAX_NOTES_LIMIT
   end
 
   def noteable_label_url_method

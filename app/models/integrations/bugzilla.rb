@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
 module Integrations
-  class Bugzilla < Integration
-    include Base::IssueTracker
+  class Bugzilla < BaseIssueTracker
     include Integrations::HasIssueTrackerFields
     include HasAvatar
 

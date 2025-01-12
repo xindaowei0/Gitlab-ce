@@ -18,7 +18,7 @@ You can run scans and view [pipeline secret detection JSON report artifacts](../
 
 With GitLab Ultimate, pipeline secret detection results are also processed so you can:
 
-- See them in the [merge request widget](../../detect/security_scan_results.md#merge-request), [pipeline security report](../../vulnerability_report/pipeline.md), and [vulnerability report](../../vulnerability_report/index.md) UIs.
+- See them in the [merge request widget](../../index.md#merge-request), [pipeline security report](../../vulnerability_report/pipeline.md), and [vulnerability report](../../vulnerability_report/index.md) UIs.
 - Use them in approval workflows.
 - Review them in the security dashboard.
 - [Automatically respond](../automatic_response.md) to leaks in public repositories.
@@ -86,7 +86,7 @@ pipeline secret detection can detect if a secret was added in one commit and rem
 - Merge request
 
   In a merge request, pipeline secret detection scans every commit made on the source branch. To use this
-  feature, you must use the [`latest` pipeline secret detection template](../../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines), as it supports
+  feature, you must use the [`latest` pipeline secret detection template](../../index.md#use-security-scanning-tools-with-merge-request-pipelines), as it supports
   [merge request pipelines](../../../../ci/pipelines/merge_request_pipelines.md). Pipeline secret detection's
   results are only available after the pipeline is completed.
 
@@ -266,7 +266,7 @@ To enable full history scan, set the variable `SECRET_DETECTION_HISTORIC_SCAN` t
 
 #### Run jobs in merge request pipelines
 
-See [Use security scanning tools with merge request pipelines](../../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
+See [Use security scanning tools with merge request pipelines](../../index.md#use-security-scanning-tools-with-merge-request-pipelines).
 
 #### Override the analyzer jobs
 
@@ -330,7 +330,7 @@ To create a ruleset configuration file:
 
 #### Modify rules from the default ruleset
 
-You can modify rules predefined in the [default ruleset](../detected_secrets.md).
+You can modify rules predefined in the [default ruleset](../pipeline/detected_secrets.md).
 
 Modifying rules can help you adapt pipeline secret detection to an existing workflow or tool. For example you may want to override the severity of a detected secret or disable a rule from being detected at all.
 
@@ -810,7 +810,7 @@ In previous GitLab versions, the following variables were also available:
 ### Offline configuration
 
 DETAILS:
-**Tier:** Premium, Ultimate
+**Tier:** PREMIUM
 **Offering:** Self-managed
 
 An offline environment has limited, restricted, or intermittent access to external resources through
@@ -1000,32 +1000,6 @@ the `secret-detection` job on.
 
 The GitLab pipeline secret detection analyzer [only supports](#enable-the-analyzer) running on the `amd64` CPU architecture.
 This message indicates that the job is being run on a different architecture, such as `arm`.
-
-#### Error: `fatal: detected dubious ownership in repository at '/builds/<project dir>'`
-
-Secret detection might fail with an exit status of 128. This can be caused by a change to the user on the Docker image.
-
-For example:
-
-```shell
-$ /analyzer run
-[INFO] [secrets] [2024-06-06T07:28:13Z] ▶ GitLab secrets analyzer v6.0.1
-[INFO] [secrets] [2024-06-06T07:28:13Z] ▶ Detecting project
-[INFO] [secrets] [2024-06-06T07:28:13Z] ▶ Analyzer will attempt to analyze all projects in the repository
-[INFO] [secrets] [2024-06-06T07:28:13Z] ▶ Loading ruleset for /builds....
-[WARN] [secrets] [2024-06-06T07:28:13Z] ▶ /builds/....secret-detection-ruleset.toml not found, ruleset support will be disabled.
-[INFO] [secrets] [2024-06-06T07:28:13Z] ▶ Running analyzer
-[FATA] [secrets] [2024-06-06T07:28:13Z] ▶ get commit count: exit status 128
-```
-
-To work around this issue, add a `before_script` with the following:
-
-```yaml
-before_script:
-    - git config --global --add safe.directory "$CI_PROJECT_DIR"
-```
-
-For more information about this issue, see [issue 465974](https://gitlab.com/gitlab-org/gitlab/-/issues/465974).
 
 ## Warnings
 

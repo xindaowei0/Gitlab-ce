@@ -54,7 +54,6 @@ of a merge request. Each **Reviewer** shows the status to the right of the user'
 
 > - Enhanced reviewer drawer [introduced](https://gitlab.com/groups/gitlab-org/-/epics/12878) in GitLab 17.5 [with a flag](../../../../administration/feature_flags.md) named `reviewer_assign_drawer`.
 > - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/467205) on GitLab.com and self-managed in GitLab 17.5.
-> - [Feature flag](https://gitlab.com/gitlab-org/gitlab/-/issues/467205) `reviewer_assign_drawer` removed in GitLab 17.8.
 
 When you've finished preparing your changes, it's time to request a review. To assign a reviewer to your merge request,
 either use the `/assign_reviewer @user`
@@ -96,8 +95,7 @@ In this example, the merge request requires 3 Code Owner approvals, but has none
 ### Re-request a review
 
 After a reviewer completes their [merge request reviews](../../../discussions/index.md),
-the author of the merge request can request a new review from the reviewer.
-To do this, either use the `/request_review @user` quick action in any text field on the merge request, or:
+the author of the merge request can request a new review from the reviewer:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Merge requests** and find your merge request.
@@ -186,26 +184,6 @@ A reviewer [requesting changes](#submit-a-review) blocks a merge request from me
 When this happens, the merge request reports area shows the message
 **The change requests must be completed or resolved.** To unblock the merge request,
 the reviewer who requested changes should [re-review and approve](#re-request-a-review) the merge request.
-
-### Remove a change request
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/480412) in GitLab 17.8.
-
-If you previously requested changes, you can remove your change request. You might need to do this
-if both of the following are true:
-
-- You can no longer approve the merge request.
-- You want to cancel your change request, but don't want to submit a new review.
-
-To remove your change request without submitting a new review:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code > Merge requests** and find your merge request.
-1. Select the title of the merge request to view it.
-1. On the merge request **Overview**, scroll to the merge request reports area.
-1. Next to **The change requests must be completed or resolved**, select **Remove**:
-
-   ![A merge request that is blocked because a user requested changes](img/remove_v17_8.png)
 
 ### Bypass a request for changes
 

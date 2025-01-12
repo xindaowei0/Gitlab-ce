@@ -3,12 +3,14 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::BackgroundMigration::BackfillCiRunnersPartitionedTable,
-  feature_category: :runner, migration: :gitlab_ci do
+  feature_category: :runner,
+  schema: 20241023144448,
+  migration: :gitlab_ci do
   let(:connection) { Ci::ApplicationRecord.connection }
 
   describe '#perform' do
-    let(:runners) { table(:ci_runners, database: :ci) }
-    let(:partitioned_runners) { table(:ci_runners_e59bb2812d, database: :ci) }
+    let(:runners) { table(:ci_runners) }
+    let(:partitioned_runners) { table(:ci_runners_e59bb2812d) }
     let(:args) do
       min, max = runners.pick('MIN(id)', 'MAX(id)')
 
@@ -25,20 +27,25 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillCiRunnersPartitionedTable,
     end
 
     before do
-      connection.transaction do
-        connection.execute <<~SQL
-          ALTER TABLE ci_runners DISABLE TRIGGER ALL; -- Don't sync records to partitioned table
+      # Don't sync records to partitioned table
+      connection.execute <<~SQL
+        DROP TRIGGER table_sync_trigger_61879721b5 ON ci_runners;
+      SQL
 
-          INSERT INTO ci_runners(runner_type) VALUES (1);
-          INSERT INTO ci_runners(runner_type, sharding_key_id) VALUES (2, 89);
-          INSERT INTO ci_runners(runner_type, sharding_key_id) VALUES (2, NULL);
-          INSERT INTO ci_runners(runner_type, sharding_key_id) VALUES (3, 10);
-          INSERT INTO ci_runners(runner_type, sharding_key_id) VALUES (3, NULL);
-          INSERT INTO ci_runners(runner_type, sharding_key_id) VALUES (3, 100);
+      runners.create!(runner_type: 1)
+      runners.create!(runner_type: 2, sharding_key_id: 89)
+      runners.create!(runner_type: 2, sharding_key_id: nil)
+      runners.create!(runner_type: 3, sharding_key_id: 10)
+      runners.create!(runner_type: 3, sharding_key_id: nil)
+      runners.create!(runner_type: 3, sharding_key_id: 100)
 
-          ALTER TABLE ci_runners ENABLE TRIGGER ALL;
-        SQL
-      end
+    ensure
+      connection.execute <<~SQL
+        CREATE TRIGGER table_sync_trigger_61879721b5
+        AFTER INSERT OR DELETE OR UPDATE ON ci_runners
+        FOR EACH ROW
+        EXECUTE FUNCTION table_sync_function_686d6c7993 ();
+      SQL
     end
 
     subject(:perform_migration) { described_class.new(**args).perform }
