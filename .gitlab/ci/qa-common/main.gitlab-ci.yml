@@ -108,11 +108,12 @@ stages:
     - .qa-install
     - .ruby-image
   stage: report
-  when: always
   variables:
     QA_JSON_REPORT_FILE_PATTERN: $CI_PROJECT_DIR/qa/tmp/rspec-*.json
   script:
     - bundle exec rake "knapsack:upload_example_runtimes[$QA_JSON_REPORT_FILE_PATTERN]"
+  rules:
+    - when: on_success
 
 .export-test-metrics:
   extends:
