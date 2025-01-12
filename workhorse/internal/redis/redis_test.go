@@ -277,6 +277,7 @@ func TestSentinelTLSOptions(t *testing.T) {
 		description    string
 		sentinelConfig *config.SentinelConfig
 		expectedError  *error
+		expectedCerts  int
 	}{
 		{
 			description:    "no tls defined",
@@ -296,6 +297,11 @@ func TestSentinelTLSOptions(t *testing.T) {
 		{
 			description:    "tls defined",
 			sentinelConfig: &config.SentinelConfig{TLS: &config.TLSConfig{Certificate: certFile, Key: keyFile, CACertificate: caCert}},
+			expectedCerts:  1,
+		},
+		{
+			description:    "default TLS settings",
+			sentinelConfig: &config.SentinelConfig{TLS: &config.TLSConfig{}},
 		},
 	}
 
@@ -306,7 +312,7 @@ func TestSentinelTLSOptions(t *testing.T) {
 			if tc.expectedError != nil {
 				require.ErrorIs(t, *tc.expectedError, err)
 			} else {
-				require.Len(t, tlsConfig.Certificates, 1)
+				require.Len(t, tlsConfig.Certificates, tc.expectedCerts)
 			}
 		})
 	}

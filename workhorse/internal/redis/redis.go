@@ -272,19 +272,6 @@ func sentinelTLSOptions(sentinelCfg *config.SentinelConfig) (*tls.Config, error)
 		return tlsConfig, errSentinelTLSNotDefined
 	}
 
-	if sentinelCfg.TLS.Certificate == "" {
-		return tlsConfig, errSentinelTLSCertificateNotDefined
-	}
-
-	if sentinelCfg.TLS.Key == "" {
-		return tlsConfig, errSentinelTLSKeyNotDefined
-	}
-
-	cert, err := tls.LoadX509KeyPair(sentinelCfg.TLS.Certificate, sentinelCfg.TLS.Key)
-	if err != nil {
-		return tlsConfig, err
-	}
-
 	certPool := x509.NewCertPool()
 
 	if sentinelCfg.TLS.CACertificate != "" {
@@ -300,11 +287,25 @@ func sentinelTLSOptions(sentinelCfg *config.SentinelConfig) (*tls.Config, error)
 	}
 
 	tlsConfig = &tls.Config{ //nolint:gosec
-		Certificates: []tls.Certificate{cert},
-		RootCAs:      certPool,
-		MinVersion:   config.TLSVersions[sentinelCfg.TLS.MinVersion],
-		MaxVersion:   config.TLSVersions[sentinelCfg.TLS.MaxVersion],
+		RootCAs:    certPool,
+		MinVersion: config.TLSVersions[sentinelCfg.TLS.MinVersion],
+		MaxVersion: config.TLSVersions[sentinelCfg.TLS.MaxVersion],
 	}
+
+	if sentinelCfg.TLS.Certificate == "" && sentinelCfg.TLS.Key == "" {
+		return tlsConfig, nil
+	} else if sentinelCfg.TLS.Certificate == "" && sentinelCfg.TLS.Key != "" {
+		return tlsConfig, errSentinelTLSCertificateNotDefined
+	} else if sentinelCfg.TLS.Certificate != "" && sentinelCfg.TLS.Key == "" {
+		return tlsConfig, errSentinelTLSKeyNotDefined
+	}
+
+	cert, err := tls.LoadX509KeyPair(sentinelCfg.TLS.Certificate, sentinelCfg.TLS.Key)
+	if err != nil {
+		return tlsConfig, err
+	}
+
+	tlsConfig.Certificates = []tls.Certificate{cert}
 
 	return tlsConfig, nil
 }
