@@ -429,19 +429,28 @@ RSpec.describe Gitlab::Auth::Saml::User, feature_category: :system_access do
       end
     end
 
-    context 'when the external_providers config includes saml' do
-      before do
-        stub_omniauth_saml_config(external_providers: [provider], block_auto_created_users: false)
-        stub_saml_group_config(%w[Freelancers])
+    context 'when user is an external user', :aggregate_failures do
+      it 'always returns a boolean' do
+        stub_basic_saml_config
+        saml_user.find_user
+        expect(saml_user.external_user?(nil)).to be(false)
+        expect(saml_user.external_user?(true)).to be(true)
       end
 
-      it 'marks external:true for all users, regardless of the existence of external_groups', :aggregate_failures do
-        saml_user.find_user
+      context 'when the external_providers config includes saml' do
+        before do
+          stub_omniauth_saml_config(external_providers: [provider], block_auto_created_users: false)
+          stub_saml_group_config(%w[Freelancers])
+        end
 
-        saml_user.save # rubocop:disable Rails/SaveBang -- Gitlab::Auth::OAuth::User#save is a custom method
-        expect(gl_user).to be_valid
-        expect(gl_user).to be_truthy
-        expect(gl_user.external).to be_truthy
+        it 'marks external:true for all users, regardless of the existence of external_groups', :aggregate_failures do
+          saml_user.find_user
+
+          saml_user.save # rubocop:disable Rails/SaveBang -- Gitlab::Auth::OAuth::User#save is a custom method
+          expect(gl_user).to be_valid
+          expect(gl_user).to be_truthy
+          expect(gl_user.external).to be_truthy
+        end
       end
     end
   end

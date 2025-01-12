@@ -18,7 +18,7 @@ module Gitlab
           user ||= find_or_build_ldap_user if auto_link_ldap_user?
           user ||= build_new_user if signup_enabled?
 
-          user&.external = external_user?
+          user&.external = external_user?(user.external)
 
           user
         end
@@ -36,6 +36,14 @@ module Gitlab
 
         def protocol_name
           'SAML'
+        end
+
+        def external_user?(current_status)
+          return true if external_provider?
+          return intersecting_external_groups? if external_users_enabled?
+          return current_status unless current_status.nil?
+
+          false
         end
 
         protected
@@ -57,14 +65,6 @@ module Gitlab
         end
 
         private
-
-        def external_user?
-          if external_provider?
-            true
-          elsif external_users_enabled?
-            intersecting_external_groups?
-          end
-        end
 
         def intersecting_external_groups?
           !(auth_hash.groups & saml_config.external_groups).empty?
