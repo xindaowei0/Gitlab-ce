@@ -99,11 +99,6 @@ export default {
       default: false,
       required: false,
     },
-    parentId: {
-      type: String,
-      default: null,
-      required: false,
-    },
   },
   data() {
     return {
@@ -165,7 +160,6 @@ export default {
         autocompleteDataSources: this.autocompleteDataSources,
         isDiscussionLocked: this.isDiscussionLocked,
         isWorkItemConfidential: this.isWorkItemConfidential,
-        parentId: this.parentId,
       };
     },
     notesArray() {
@@ -192,7 +186,12 @@ export default {
       const modalOpen = urlParams.has('show');
 
       if (this.previewNote && !this.previewNoteLoadedInList && !modalOpen) {
-        visibleNotes = [...visibleNotes, this.previewNote];
+        const preview = {
+          notes: {
+            nodes: [this.previewNote],
+          },
+        };
+        visibleNotes = [...visibleNotes, preview];
       }
 
       if (this.sortOrder === DESC) {
@@ -246,7 +245,7 @@ export default {
         };
       },
       update(data) {
-        return data?.note?.discussion;
+        return data?.note;
       },
       result(result) {
         if (result?.errors?.length > 0) {
@@ -436,12 +435,7 @@ export default {
     <div v-if="someNotesLoaded" class="issuable-discussion gl-mb-5 !gl-clearfix">
       <div v-if="formAtTop && !commentsDisabled" class="js-comment-form">
         <ul class="notes notes-form timeline">
-          <work-item-add-note
-            v-bind="workItemCommentFormProps"
-            @startEditing="$emit('startEditing')"
-            @stopEditing="$emit('stopEditing')"
-            @error="$emit('error', $event)"
-          />
+          <work-item-add-note v-bind="workItemCommentFormProps" @error="$emit('error', $event)" />
         </ul>
       </div>
       <work-item-notes-loading v-if="formAtTop && isLoadingMore" />
@@ -471,8 +465,6 @@ export default {
               @deleteNote="showDeleteNoteModal($event, discussion)"
               @reportAbuse="reportAbuse(true, $event)"
               @error="$emit('error', $event)"
-              @startEditing="$emit('startEditing')"
-              @cancelEditing="$emit('stopEditing')"
             />
           </template>
         </template>
@@ -485,12 +477,7 @@ export default {
       <work-item-notes-loading v-if="!formAtTop && isLoadingMore" />
       <div v-if="!formAtTop && !commentsDisabled" class="js-comment-form">
         <ul class="notes notes-form timeline">
-          <work-item-add-note
-            v-bind="workItemCommentFormProps"
-            @startEditing="$emit('startEditing')"
-            @stopEditing="$emit('stopEditing')"
-            @error="$emit('error', $event)"
-          />
+          <work-item-add-note v-bind="workItemCommentFormProps" @error="$emit('error', $event)" />
         </ul>
       </div>
     </div>

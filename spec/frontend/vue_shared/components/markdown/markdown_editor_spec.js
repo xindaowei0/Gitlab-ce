@@ -260,6 +260,13 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
   });
 
   describe('autosize', () => {
+    it('autosizes the textarea when the value changes', async () => {
+      buildWrapper();
+      await findTextarea().setValue('Lots of newlines\n\n\n\n\n\n\nMore content\n\n\nand newlines');
+      await nextTick();
+      expect(Autosize.update).toHaveBeenCalled();
+    });
+
     it('autosizes the textarea when the value changes from outside the component', async () => {
       buildWrapper();
       wrapper.setProps({ value: 'Lots of newlines\n\n\n\n\n\n\nMore content\n\n\nand newlines' });
@@ -312,15 +319,6 @@ describe('vue_shared/component/markdown/markdown_editor', () => {
       buildWrapper({ propsData: { autosaveKey: 'issue/1234', value: '' } });
 
       expect(localStorage.setItem).not.toHaveBeenCalled();
-    });
-
-    it('can restore note directly from autosave', () => {
-      localStorage.setItem('autosave/issue/1234', 'foo edited');
-      buildWrapper({
-        propsData: { autosaveKey: 'issue/1234', value: 'foo', restoreFromAutosave: true },
-      });
-
-      expect(findTextarea().element.value).toBe('foo edited');
     });
 
     describe('clear local storage event handler', () => {

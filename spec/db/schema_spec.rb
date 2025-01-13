@@ -31,6 +31,7 @@ RSpec.describe 'Database schema',
       ci_sources_pipelines: [%w[source_partition_id source_pipeline_id], %w[partition_id pipeline_id]],
       ci_sources_projects: [%w[partition_id pipeline_id]], # index on pipeline_id is sufficient
       ci_stages: [%w[partition_id pipeline_id]], # the index on pipeline_id is sufficient
+      issues: [%w[correct_work_item_type_id]],
       notes: %w[namespace_id], # this index is added in an async manner, hence it needs to be ignored in the first phase.
       p_ci_build_trace_metadata: [%w[partition_id build_id], %w[partition_id trace_artifact_id]], # the index on build_id is enough
       p_ci_builds: [%w[partition_id stage_id], %w[partition_id execution_config_id], %w[auto_canceled_by_partition_id auto_canceled_by_id], %w[upstream_pipeline_partition_id upstream_pipeline_id], %w[partition_id commit_id]], # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142804#note_1745483081
@@ -156,7 +157,7 @@ RSpec.describe 'Database schema',
       gitlab_subscription_histories: %w[gitlab_subscription_id hosted_plan_id namespace_id],
       identities: %w[user_id],
       import_failures: %w[project_id],
-      issues: %w[last_edited_by_id state_id work_item_type_id],
+      issues: %w[last_edited_by_id state_id correct_work_item_type_id],
       issue_emails: %w[email_message_id],
       jira_tracker_data: %w[jira_issue_transition_id],
       keys: %w[user_id],
@@ -263,23 +264,16 @@ RSpec.describe 'Database schema',
     {
       approval_merge_request_rules: 17,
       ci_builds: 27,
-      ci_pipelines: 24,
-      ci_runners: 17,
-      ci_runners_e59bb2812d: 16,
+      ci_pipelines: 23,
       deployments: 18,
       epics: 19,
-      events: 16,
-      group_type_ci_runners_e59bb2812d: 16,
-      instance_type_ci_runners_e59bb2812d: 16,
       issues: 41,
       members: 21,
       merge_requests: 33,
       namespaces: 26,
       p_ci_builds: 27,
-      p_ci_pipelines: 24,
-      packages_package_files: 16,
+      p_ci_pipelines: 23,
       packages_packages: 27,
-      project_type_ci_runners_e59bb2812d: 16,
       projects: 55,
       sbom_occurrences: 25,
       users: 32,
@@ -456,7 +450,6 @@ RSpec.describe 'Database schema',
         "Organizations::OrganizationSetting" => %w[settings], # Custom validations
         "Packages::Composer::Metadatum" => %w[composer_json],
         "RawUsageData" => %w[payload], # Usage data payload changes often, we cannot use one schema
-        "ServicePing::NonSqlServicePing" => %w[payload], # Usage data payload changes often, we cannot use one schema
         "Releases::Evidence" => %w[summary],
         "Vulnerabilities::Finding::Evidence" => %w[data], # Validation work in progress
         "Ai::DuoWorkflows::Checkpoint" => %w[checkpoint metadata], # https://gitlab.com/gitlab-org/gitlab/-/issues/468632

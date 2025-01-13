@@ -178,7 +178,7 @@ module Gitlab
             env: :blocklist,
             remote_ip: request.ip,
             request_method: request.request_method,
-            path: request.filtered_path,
+            path: request.fullpath,
             login: login
           )
         end

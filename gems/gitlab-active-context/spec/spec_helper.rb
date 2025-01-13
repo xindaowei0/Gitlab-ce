@@ -2,6 +2,8 @@
 
 require "active_context"
 require 'logger'
+require 'active_support/concern'
+require 'redis'
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure

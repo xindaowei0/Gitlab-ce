@@ -193,9 +193,41 @@ module API
           'slack-slash-commands' => ::Integrations::SlackSlashCommands.api_arguments,
           'packagist' => ::Integrations::Packagist.api_arguments,
           'phorge' => ::Integrations::Phorge.api_arguments,
-          'pipelines-email' => ::Integrations::PipelinesEmail.api_arguments,
+          'pipelines-email' => [
+            {
+              required: true,
+              name: :recipients,
+              type: String,
+              desc: 'Comma-separated list of recipient email addresses'
+            },
+            {
+              required: false,
+              name: :notify_only_broken_pipelines,
+              type: ::Grape::API::Boolean,
+              desc: 'Notify only broken pipelines'
+            },
+            {
+              required: false,
+              name: :notify_only_default_branch,
+              type: ::Grape::API::Boolean,
+              desc: 'Send notifications only for the default branch'
+            },
+            {
+              required: false,
+              name: :branches_to_be_notified,
+              type: String,
+              desc: 'Branches for which notifications are to be sent'
+            }
+          ],
           'pivotaltracker' => ::Integrations::Pivotaltracker.api_arguments,
-          'pumble' => ::Integrations::Pumble.api_arguments,
+          'pumble' => [
+            {
+              required: true,
+              name: :webhook,
+              type: String,
+              desc: 'The Pumble chat webhook. For example, https://api.pumble.com/workspaces/x/...'
+            }
+          ].flatten,
           'pushover' => ::Integrations::Pushover.api_arguments,
           'redmine' => ::Integrations::Redmine.api_arguments,
           'ewm' => ::Integrations::Ewm.api_arguments,
@@ -210,11 +242,67 @@ module API
             ::Integrations::Mattermost.api_arguments,
             chat_notification_channels
           ].flatten,
-          'teamcity' => ::Integrations::Teamcity.api_arguments,
+          'teamcity' => [
+            {
+              required: true,
+              name: :teamcity_url,
+              type: String,
+              desc: 'TeamCity root URL like https://teamcity.example.com'
+            },
+            {
+              required: false,
+              name: :enable_ssl_verification,
+              type: ::Grape::API::Boolean,
+              desc: 'Enable SSL verification'
+            },
+            {
+              required: true,
+              name: :build_type,
+              type: String,
+              desc: 'Build configuration ID'
+            },
+            {
+              required: true,
+              name: :username,
+              type: String,
+              desc: 'A user with permissions to trigger a manual build'
+            },
+            {
+              required: true,
+              name: :password,
+              type: String,
+              desc: 'The password of the user'
+            }
+          ],
           'telegram' => ::Integrations::Telegram.api_arguments,
           'unify-circuit' => ::Integrations::UnifyCircuit.api_arguments,
           'webex-teams' => ::Integrations::WebexTeams.api_arguments,
-          'zentao' => ::Integrations::Zentao.api_arguments,
+          'zentao' => [
+            {
+              required: true,
+              name: :url,
+              type: String,
+              desc: 'The base URL to the ZenTao instance web interface which is being linked to this GitLab project. For example, https://www.zentao.net'
+            },
+            {
+              required: false,
+              name: :api_url,
+              type: String,
+              desc: 'The base URL to the ZenTao instance API. Web URL value will be used if not set. For example, https://www.zentao.net'
+            },
+            {
+              required: true,
+              name: :api_token,
+              type: String,
+              desc: 'The API token created from ZenTao dashboard'
+            },
+            {
+              required: true,
+              name: :zentao_product_xid,
+              type: String,
+              desc: 'The product ID of ZenTao project'
+            }
+          ],
           'squash-tm' => ::Integrations::SquashTm.api_arguments
         }
       end

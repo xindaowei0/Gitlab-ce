@@ -72,11 +72,10 @@ export default {
     },
     isMergeRequestBroken() {
       return (
-        this.mergeRequest.state === 'opened' &&
-        (this.mergeRequest.commitCount === 0 ||
-          !this.mergeRequest.sourceBranchExists ||
-          !this.mergeRequest.targetBranchExists ||
-          this.mergeRequest.conflicts)
+        this.mergeRequest.commitCount === 0 ||
+        !this.mergeRequest.sourceBranchExists ||
+        !this.mergeRequest.targetBranchExists ||
+        this.mergeRequest.conflicts
       );
     },
   },
@@ -150,11 +149,11 @@ export default {
                 <gl-icon name="doc-new" />
                 <span>{{ mergeRequest.diffStatsSummary.fileCount }}</span>
               </div>
-              <div class="gl-flex gl-items-center gl-text-success">
+              <div class="gl-flex gl-items-center gl-text-green-400">
                 <span>+</span>
                 <span>{{ mergeRequest.diffStatsSummary.additions }}</span>
               </div>
-              <div class="gl-flex gl-items-center gl-text-danger">
+              <div class="gl-flex gl-items-center gl-text-red-400">
                 <span>−</span>
                 <span>{{ mergeRequest.diffStatsSummary.deletions }}</span>
               </div>
@@ -178,7 +177,6 @@ export default {
           name="warning-solid"
           variant="subtle"
           class="gl-mt-1"
-          data-testid="mr-broken-badge"
         />
         <discussions-badge
           v-if="mergeRequest.resolvableDiscussionsCount"
@@ -206,11 +204,11 @@ export default {
           <gl-icon name="doc-code" />
           <span>{{ mergeRequest.diffStatsSummary.fileCount }}</span>
         </div>
-        <div class="gl-flex gl-items-center gl-font-bold gl-text-success">
+        <div class="gl-flex gl-items-center gl-font-bold gl-text-green-600">
           <span>+</span>
           <span>{{ mergeRequest.diffStatsSummary.additions }}</span>
         </div>
-        <div class="gl-flex gl-items-center gl-font-bold gl-text-danger">
+        <div class="gl-flex gl-items-center gl-font-bold gl-text-red-500">
           <span>−</span>
           <span>{{ mergeRequest.diffStatsSummary.deletions }}</span>
         </div>

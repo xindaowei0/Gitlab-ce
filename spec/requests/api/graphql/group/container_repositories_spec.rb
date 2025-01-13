@@ -14,7 +14,7 @@ RSpec.describe 'getting container repositories in a group', feature_category: :s
   let_it_be(:container_repositories) { [container_repository, container_repositories_delete_scheduled, container_repositories_delete_failed].flatten }
   let_it_be(:container_expiration_policy) { project.container_expiration_policy }
 
-  let(:excluded_fields) { %w[pipeline jobs productAnalyticsState mlModels mergeTrains mlExperiments] }
+  let(:excluded_fields) { %w[pipeline jobs productAnalyticsState mlModels mergeTrains] }
   let(:container_repositories_fields) do
     <<~GQL
       edges {
@@ -156,7 +156,7 @@ RSpec.describe 'getting container repositories in a group', feature_category: :s
   it_behaves_like 'handling graphql network errors with the container registry'
 
   it_behaves_like 'not hitting graphql network errors with the container registry' do
-    let(:excluded_fields) { %w[pipeline jobs tags tagsCount productAnalyticsState mlModels mergeTrains mlExperiments] }
+    let(:excluded_fields) { %w[pipeline jobs tags tagsCount productAnalyticsState mlModels mergeTrains] }
   end
 
   it 'returns the total count of container repositories' do
@@ -202,6 +202,19 @@ RSpec.describe 'getting container repositories in a group', feature_category: :s
 
     it 'executes only one database queries for all projects' do
       expect { subject }.to match_query_count(1).for_model(::ContainerRegistry::Protection::Rule)
+    end
+
+    context 'when feature flag :container_registry_protected_containers disabled' do
+      before do
+        stub_feature_flags(container_registry_protected_containers: false)
+      end
+
+      it 'returns false even for protected container respositories' do
+        subject
+
+        expect(container_repositories_response.count).to eq 7
+        expect(container_repositories_response).to all(include('node' => include('protectionRuleExists' => false)))
+      end
     end
 
     context 'when 25 container repositories belong to group' do
