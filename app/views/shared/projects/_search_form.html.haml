@@ -1,5 +1,6 @@
 - placeholder = local_assigns[:search_form_placeholder] ? search_form_placeholder : _('Filter by name')
 - admin_view ||= false
+- topic_view ||= false
 
 = form_tag filter_projects_path, method: :get, class: "project-filter-form !gl-flex gl-flex-wrap gl-w-full gl-gap-3", data: { testid: 'project-filter-form-container' }, id: 'project-filter-form' do |f|
   = search_field_tag :name, params[:name],
@@ -39,7 +40,8 @@
 
   = submit_tag nil, class: '!gl-hidden'
 
-  = render 'shared/projects/dropdown'
+  - if !topic_view
+    = render 'shared/projects/dropdown'
 
   = render_if_exists 'shared/projects/search_fields'
 
