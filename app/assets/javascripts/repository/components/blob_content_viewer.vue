@@ -125,6 +125,7 @@ export default {
       isEmptyRepository: false,
       projectId: null,
       showBlame: this.$route?.query?.blame === '1',
+      loadAnyway: false,
     };
   },
   computed: {
@@ -152,7 +153,7 @@ export default {
     },
     isTooLarge() {
       const { tooLarge, renderError } = this.viewer || {};
-      return tooLarge || renderError === 'collapsed';
+      return !this.loadAnyway && (tooLarge || renderError === 'collapsed');
     },
     blobViewer() {
       const { fileType } = this.viewer;
@@ -224,6 +225,10 @@ export default {
         const useSimpleViewer = plainValue === '1' || !this.hasRichViewer;
         this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER);
       },
+    },
+    loadAnyway(newValue) {
+      if (!newValue) return;
+      this.initHighlightWorker(this.blobInfo, this.isUsingLfs);
     },
   },
   methods: {
@@ -401,6 +406,7 @@ export default {
         :current-ref="currentRef"
         class="blob-viewer"
         @error="onError"
+        @load-anyway="loadAnyway = true"
       />
       <code-intelligence
         v-if="blobViewer || legacyViewerLoaded"

@@ -13,7 +13,7 @@ export default {
   i18n: {
     header: s__('BlobViewer|The file could not be displayed because it is too large.'),
     collapsedDescription: s__(
-      'BlobViewer|You can either %{rawLinkStart}view the raw file%{rawLinkEnd} or %{downloadLinkStart}download it%{downloadLinkEnd}.',
+      'BlobViewer|You can either %{loadAnywayLinkStart}load it anyway%{loadAnywayLinkEnd}, %{rawLinkStart}view the raw file%{rawLinkEnd} or %{downloadLinkStart}download it%{downloadLinkEnd}.',
     ),
     tooLargeDescription: s__('BlobViewer|You can %{linkStart}download it%{linkEnd}.'),
   },
@@ -45,6 +45,11 @@ export default {
       <template #rawLink="{ content }">
         <gl-link :href="filePath" rel="nofollow" target="_blank">{{ content }}</gl-link>
       </template>
+
+      <template #loadAnywayLink="{ content }">
+        <gl-link @click="$emit('load-anyway')">{{ content }}</gl-link>
+      </template>
+
       <template #downloadLink="{ content }">
         <gl-link :href="filePath" rel="nofollow" target="_blank" :download="fileName">{{
           content
