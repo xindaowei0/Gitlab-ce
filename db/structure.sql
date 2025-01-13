@@ -829,7 +829,8 @@ ELSIF (TG_OP = 'UPDATE') THEN
     "binary" = NEW."binary",
     "external_diff_offset" = NEW."external_diff_offset",
     "external_diff_size" = NEW."external_diff_size",
-    "generated" = NEW."generated"
+    "generated" = NEW."generated",
+    "project_id" = NEW."project_id"
   WHERE merge_request_diff_files_99208b8fac."merge_request_diff_id" = NEW."merge_request_diff_id" AND merge_request_diff_files_99208b8fac."relative_order" = NEW."relative_order";
 ELSIF (TG_OP = 'INSERT') THEN
   INSERT INTO merge_request_diff_files_99208b8fac ("new_file",
@@ -846,7 +847,8 @@ ELSIF (TG_OP = 'INSERT') THEN
     "external_diff_size",
     "generated",
     "merge_request_diff_id",
-    "relative_order")
+    "relative_order",
+    "project_id")
   VALUES (NEW."new_file",
     NEW."renamed_file",
     NEW."deleted_file",
@@ -861,7 +863,8 @@ ELSIF (TG_OP = 'INSERT') THEN
     NEW."external_diff_size",
     NEW."generated",
     NEW."merge_request_diff_id",
-    NEW."relative_order");
+    NEW."relative_order",
+    NEW."project_id");
 END IF;
 RETURN NULL;
 
@@ -9184,7 +9187,8 @@ CREATE TABLE boards_epic_lists (
     "position" integer,
     list_type smallint DEFAULT 1 NOT NULL,
     group_id bigint,
-    CONSTRAINT boards_epic_lists_position_constraint CHECK (((list_type <> 1) OR (("position" IS NOT NULL) AND ("position" >= 0))))
+    CONSTRAINT boards_epic_lists_position_constraint CHECK (((list_type <> 1) OR (("position" IS NOT NULL) AND ("position" >= 0)))),
+    CONSTRAINT check_86641111a7 CHECK ((group_id IS NOT NULL))
 );
 
 CREATE SEQUENCE boards_epic_lists_id_seq
@@ -15471,7 +15475,8 @@ CREATE TABLE merge_request_diff_files (
     external_diff_offset integer,
     external_diff_size integer,
     generated boolean,
-    encoded_file_path boolean DEFAULT false NOT NULL
+    encoded_file_path boolean DEFAULT false NOT NULL,
+    project_id bigint
 );
 
 CREATE TABLE merge_request_diffs (
@@ -32370,6 +32375,8 @@ CREATE INDEX index_merge_request_diff_details_on_verification_state ON merge_req
 
 CREATE INDEX index_merge_request_diff_details_pending_verification ON merge_request_diff_details USING btree (verified_at NULLS FIRST) WHERE (verification_state = 0);
 
+CREATE INDEX index_merge_request_diff_files_on_project_id ON merge_request_diff_files USING btree (project_id);
+
 CREATE INDEX index_merge_request_diffs_by_id_partial ON merge_request_diffs USING btree (id) WHERE ((files_count > 0) AND ((NOT stored_externally) OR (stored_externally IS NULL)));
 
 CREATE INDEX index_merge_request_diffs_on_external_diff ON merge_request_diffs USING btree (external_diff);
@@ -37336,6 +37343,9 @@ ALTER TABLE ONLY subscription_user_add_on_assignments
 
 ALTER TABLE ONLY approval_project_rules_users
     ADD CONSTRAINT fk_0dfcd9e339 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY merge_request_diff_files
+    ADD CONSTRAINT fk_0e3ba01603 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY ci_runner_projects
     ADD CONSTRAINT fk_0e743433ff FOREIGN KEY (runner_id) REFERENCES ci_runners(id) ON DELETE CASCADE NOT VALID;
