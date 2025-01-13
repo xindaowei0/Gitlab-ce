@@ -215,7 +215,7 @@ class ProjectsFinder < UnionFinder
   def by_topic_id(items)
     return items unless params[:topic_id].present?
 
-    topic = Projects::Topic.find_by(id: params[:topic_id]) # rubocop: disable CodeReuse/ActiveRecord
+    topic = Projects::Topic.find_by(id: params[:topic_id], organization: params[:organization]) # rubocop: disable CodeReuse/ActiveRecord
     return Project.none unless topic
 
     items.with_topic(topic)

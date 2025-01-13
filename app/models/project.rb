@@ -841,8 +841,8 @@ class Project < ApplicationRecord
 
   scope :with_topic, ->(topic) { where(id: topic.project_topics.select(:project_id)) }
 
-  scope :with_topic_by_name, ->(topic_name) do
-    topic = Projects::Topic.find_by_name(topic_name)
+  scope :with_topic_by_name, ->(topic_name, organization) do
+    topic = Projects::Topic.find_by(name: topic_name, organization: organization)
 
     topic ? with_topic(topic) : none
   end
