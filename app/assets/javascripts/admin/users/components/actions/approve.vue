@@ -36,6 +36,9 @@ export default {
         path: this.path,
         method: 'put',
         modalAttributes: {
+          errorAlertMessage: s__(
+            'AdminUsers|There are no more seats left in your subscription. New users cannot be approved for this instance.',
+          ),
           title: sprintf(s__('AdminUsers|Approve user %{username}?'), {
             username: this.username,
           }),
@@ -44,7 +47,11 @@ export default {
           },
           actionPrimary: {
             text: I18N_USER_ACTIONS.approve,
-            attributes: { variant: 'confirm', 'data-testid': 'approve-user-confirm-button' },
+            attributes: {
+              variant: 'confirm',
+              disabled: true,
+              'data-testid': 'approve-user-confirm-button',
+            },
           },
           messageHtml,
         },
