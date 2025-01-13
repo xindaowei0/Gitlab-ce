@@ -13,6 +13,8 @@ RSpec.describe Gitlab::CryptoHelper do
   end
 
   describe '.aes256_gcm_encrypt' do
+    let(:base_encrypt_options) { { algorithm: 'aes-256-gcm', key: Settings.attr_encrypted_db_key_base_32.last, value: 'some-value' } }
+
     it 'is Base64 encoded string without new line character' do
       encrypted = described_class.aes256_gcm_encrypt('some-value')
 
@@ -21,7 +23,7 @@ RSpec.describe Gitlab::CryptoHelper do
     end
 
     it 'encrypts using static iv' do
-      expect(Encryptor).to receive(:encrypt).with(described_class::AES256_GCM_OPTIONS.merge(value: 'some-value', iv: described_class::AES256_GCM_IV_STATIC)).and_return('hashed_value')
+      expect(Encryptor).to receive(:encrypt).with(base_encrypt_options.merge(iv: described_class::AES256_GCM_IV_STATIC)).and_return('hashed_value')
 
       described_class.aes256_gcm_encrypt('some-value')
     end
@@ -30,7 +32,7 @@ RSpec.describe Gitlab::CryptoHelper do
       let(:iv) { create_nonce }
 
       it 'encrypts using provided iv' do
-        expect(Encryptor).to receive(:encrypt).with(described_class::AES256_GCM_OPTIONS.merge(value: 'some-value', iv: iv)).and_return('hashed_value')
+        expect(Encryptor).to receive(:encrypt).with(base_encrypt_options.merge(iv: iv)).and_return('hashed_value')
 
         described_class.aes256_gcm_encrypt('some-value', nonce: iv)
       end

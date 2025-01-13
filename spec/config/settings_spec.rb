@@ -73,9 +73,10 @@ RSpec.describe Settings, feature_category: :system_access do
   end
 
   describe '.attr_encrypted_db_key_base_truncated' do
-    it 'is a string with maximum 32 bytes size' do
-      expect(described_class.attr_encrypted_db_key_base_truncated.bytesize)
-        .to be <= 32
+    it 'is an array of string with maximum 32 bytes size' do
+      described_class.attr_encrypted_db_key_base_truncated.each do |key|
+        expect(key.bytesize).to be <= 32
+      end
     end
   end
 
@@ -84,12 +85,24 @@ RSpec.describe Settings, feature_category: :system_access do
       before do
         allow(described_class)
           .to receive(:attr_encrypted_db_key_base)
-          .and_return('a' * 10)
+          .and_return(['a' * 10, '❤' * 3])
       end
 
-      it 'expands db key base secret to 12 bytes' do
-        expect(described_class.attr_encrypted_db_key_base_12)
-          .to eq(('a' * 10) + ('0' * 2))
+      it 'expands the last item from .attr_encrypted_db_key_base to 12 bytes' do
+        expect(described_class.attr_encrypted_db_key_base_12).to eq(('❤' * 3) + ('0' * 3))
+      end
+    end
+
+    context 'when db key base secret is 12 bytes' do
+      before do
+        allow(described_class)
+          .to receive(:attr_encrypted_db_key_base)
+          .and_return(['a' * 12, 'b' * 12])
+      end
+
+      it 'returns the first 12 bytes from last item from attr_encrypted_db_key_base_12' do
+        expect(described_class.attr_encrypted_db_key_base_12.bytesize).to eq(12)
+        expect(described_class.attr_encrypted_db_key_base_12).to eq('b' * 12)
       end
     end
 
@@ -97,14 +110,12 @@ RSpec.describe Settings, feature_category: :system_access do
       before do
         allow(described_class)
           .to receive(:attr_encrypted_db_key_base)
-          .and_return('❤' * 18)
+          .and_return(['a' * 18, '❤' * 18])
       end
 
-      it 'does not use more than 32 bytes' do
-        db_key_base = described_class.attr_encrypted_db_key_base_12
-
-        expect(db_key_base).to eq('❤' * 4)
-        expect(db_key_base.bytesize).to eq 12
+      it 'returns the first 12 bytes from last item from attr_encrypted_db_key_base_12' do
+        expect(described_class.attr_encrypted_db_key_base_12.bytesize).to eq(12)
+        expect(described_class.attr_encrypted_db_key_base_12).to eq('❤' * 4)
       end
     end
   end
@@ -114,15 +125,14 @@ RSpec.describe Settings, feature_category: :system_access do
       before do
         allow(described_class)
           .to receive(:attr_encrypted_db_key_base)
-          .and_return('a' * 10)
+          .and_return(['a' * 10, '❤' * 6])
       end
 
       it 'expands db key base secret to 32 bytes' do
-        expanded_key_base = ('a' * 10) + ('0' * 22)
-
-        expect(expanded_key_base.bytesize).to eq 32
-        expect(described_class.attr_encrypted_db_key_base_32)
-          .to eq expanded_key_base
+        expect(described_class.attr_encrypted_db_key_base_32.first.bytesize).to eq(32)
+        expect(described_class.attr_encrypted_db_key_base_32.first).to eq(('a' * 10) + ('0' * 22))
+        expect(described_class.attr_encrypted_db_key_base_32.last.bytesize).to eq(32)
+        expect(described_class.attr_encrypted_db_key_base_32.last).to eq(('❤' * 6) + ('0' * 14))
       end
     end
 
@@ -130,12 +140,14 @@ RSpec.describe Settings, feature_category: :system_access do
       before do
         allow(described_class)
           .to receive(:attr_encrypted_db_key_base)
-          .and_return('a' * 32)
+          .and_return(['a' * 32, 'b' * 32])
       end
 
       it 'returns original value' do
-        expect(described_class.attr_encrypted_db_key_base_32)
-          .to eq 'a' * 32
+        expect(described_class.attr_encrypted_db_key_base_32.first.bytesize).to eq(32)
+        expect(described_class.attr_encrypted_db_key_base_32.first).to eq('a' * 32)
+        expect(described_class.attr_encrypted_db_key_base_32.last.bytesize).to eq(32)
+        expect(described_class.attr_encrypted_db_key_base_32.last).to eq('b' * 32)
       end
     end
 
@@ -143,29 +155,42 @@ RSpec.describe Settings, feature_category: :system_access do
       before do
         allow(described_class)
           .to receive(:attr_encrypted_db_key_base)
-          .and_return('❤' * 6)
+          .and_return(['a' * 36, '❤' * 11])
       end
 
       it 'does not use more than 32 bytes' do
-        db_key_base = described_class.attr_encrypted_db_key_base_32
+        expect(described_class.attr_encrypted_db_key_base_32.first.bytesize).to eq(32)
+        expect(described_class.attr_encrypted_db_key_base_32.first).to eq('a' * 32)
+        expect(described_class.attr_encrypted_db_key_base_32.last.bytesize).to eq(32)
+        expect(described_class.attr_encrypted_db_key_base_32.last).to eq(('❤' * 10) + ('0' * 2))
+      end
+    end
+  end
 
-        expect(db_key_base).to eq '❤❤❤❤❤❤' + ('0' * 14)
-        expect(db_key_base.bytesize).to eq 32
+  describe '.attr_encrypted_db_key_base' do
+    context 'when db key base secret is a string' do
+      before do
+        allow(Gitlab::Application.credentials)
+          .to receive(:db_key_base)
+          .and_return('a')
+      end
+
+      it 'wraps the secret in an array' do
+        expect(described_class.attr_encrypted_db_key_base)
+          .to eq(['a'])
       end
     end
 
-    context 'when db key base multi-byte UTF chars exceeding 32 bytes' do
+    context 'when db key base secret is an array' do
       before do
-        allow(described_class)
-          .to receive(:attr_encrypted_db_key_base)
-          .and_return('❤' * 18)
+        allow(Gitlab::Application.credentials)
+          .to receive(:db_key_base)
+          .and_return(%w[a b])
       end
 
-      it 'does not use more than 32 bytes' do
-        db_key_base = described_class.attr_encrypted_db_key_base_32
-
-        expect(db_key_base).to eq(('❤' * 10) + ('0' * 2))
-        expect(db_key_base.bytesize).to eq 32
+      it 'returns the array' do
+        expect(described_class.attr_encrypted_db_key_base)
+          .to eq(%w[a b])
       end
     end
   end

@@ -133,7 +133,9 @@ Settings = GitlabSettings.load(file, Rails.env) do
 
   # Don't use this in new code, use attr_encrypted_db_key_base_32 instead!
   def attr_encrypted_db_key_base_truncated
-    Gitlab::Application.credentials.db_key_base[0..31]
+    attr_encrypted_db_key_base.map do |key| # rubocop:disable Rails/Pluck -- No Rails context
+      key[0..31]
+    end
   end
 
   # Ruby 2.4+ requires passing in the exact required length for OpenSSL keys
@@ -144,19 +146,21 @@ Settings = GitlabSettings.load(file, Rails.env) do
   # truncating or right-padding it with ASCII 0s. Use this when
   # using :per_attribute_iv mode for attr_encrypted.
   def attr_encrypted_db_key_base_32
-    Gitlab::Utils.ensure_utf8_size(attr_encrypted_db_key_base, bytes: 32.bytes)
+    attr_encrypted_db_key_base.map do |key|
+      Gitlab::Utils.ensure_utf8_size(key, bytes: 32.bytes)
+    end
   end
 
   def attr_encrypted_db_key_base_12
-    Gitlab::Utils.ensure_utf8_size(attr_encrypted_db_key_base, bytes: 12.bytes)
+    Gitlab::Utils.ensure_utf8_size(attr_encrypted_db_key_base.last, bytes: 12.bytes)
   end
 
-  # This should be used for :per_attribute_salt_and_iv mode. There is no
+  # This should be used for :per_attribute_iv_and_salt mode. There is no
   # need to truncate the key because the encryptor will use the salt to
   # generate a hash of the password:
   # https://github.com/attr-encrypted/encryptor/blob/c3a62c4a9e74686dd95e0548f9dc2a361fdc95d1/lib/encryptor.rb#L77
   def attr_encrypted_db_key_base
-    Gitlab::Application.credentials.db_key_base
+    Array(Gitlab::Application.credentials.db_key_base)
   end
 
   def encrypted(path)

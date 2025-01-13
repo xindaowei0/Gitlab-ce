@@ -18,7 +18,7 @@ class User
   self.attr_encrypted_options[:key] = Proc.new { |user| SECRET_KEY } # default key
   self.attr_encrypted_options[:mode] = :per_attribute_iv_and_salt
 
-  attr_encrypted :email, :without_encoding, :key => SECRET_KEY
+  attr_encrypted :email, :without_encoding, :key => [PREVIOUS_SECRET_KEY, SECRET_KEY]
   attr_encrypted :password, :prefix => 'crypted_', :suffix => '_test'
   attr_encrypted :ssn, :key => :secret_key, :attribute => 'ssn_encrypted'
   attr_encrypted :credit_card, :encryptor => SillyEncryptor, :encrypt_method => :silly_encrypt, :decrypt_method => :silly_decrypt, :some_arg => 'test'

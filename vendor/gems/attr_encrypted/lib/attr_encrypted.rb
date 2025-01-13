@@ -239,19 +239,29 @@ module AttrEncrypted
   #   email = User.attr_decrypt(:email, 'SOME_ENCRYPTED_EMAIL_STRING')
   def attr_decrypt(attribute, encrypted_value, options = {})
     options = attr_encrypted_attributes[attribute.to_sym].merge(options)
-    if options[:if] && !options[:unless] && not_empty?(encrypted_value)
+
+    return encrypted_value unless decrypt_value?(encrypted_value, options)
+
+    keys = Array(options[:key])
+
+    keys.each.with_index do |key, index|
       encrypted_value = encrypted_value.unpack(options[:encode]).first if options[:encode]
-      value = options[:encryptor].send(options[:decrypt_method], options.merge!(value: encrypted_value))
+      value = options[:encryptor].send(options[:decrypt_method], options.merge!(value: encrypted_value, key: key))
       if options[:marshal]
         value = options[:marshaler].send(options[:load_method], value)
       elsif defined?(Encoding)
         encoding = Encoding.default_internal || Encoding.default_external
         value = value.force_encoding(encoding.name)
       end
-      value
-    else
-      encrypted_value
+
+      return value
+    rescue OpenSSL::Cipher::CipherError
+      raise if index == keys.length - 1
     end
+  end
+
+  def decrypt_value?(encrypted_value, options = {})
+    options[:if] && !options[:unless] && not_empty?(encrypted_value)
   end
 
   # Encrypts a value for the attribute specified
@@ -265,7 +275,9 @@ module AttrEncrypted
   #   encrypted_email = User.attr_encrypt(:email, 'test@example.com')
   def attr_encrypt(attribute, value, options = {})
     options = attr_encrypted_attributes[attribute.to_sym].merge(options)
-    if options[:if] && !options[:unless] && (options[:allow_empty_value] || not_empty?(value))
+    options[:key] = Array(options[:key]).last
+
+    if encrypt_value?(value, options)
       value = options[:marshal] ? options[:marshaler].send(options[:dump_method], value) : value.to_s
       encrypted_value = options[:encryptor].send(options[:encrypt_method], options.merge!(value: value))
       encrypted_value = [encrypted_value].pack(options[:encode]) if options[:encode]
@@ -273,6 +285,10 @@ module AttrEncrypted
     else
       value
     end
+  end
+
+  def encrypt_value?(value, options = {})
+    options[:if] && !options[:unless] && (options[:allow_empty_value] || not_empty?(value))
   end
 
   def not_empty?(value)
