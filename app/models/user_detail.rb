@@ -3,8 +3,6 @@
 class UserDetail < ApplicationRecord
   extend ::Gitlab::Utils::Override
 
-  REGISTRATION_OBJECTIVE_PAIRS = { basics: 0, move_repository: 1, code_storage: 2, exploring: 3, ci: 4, other: 5, joining_team: 6 }.freeze
-
   belongs_to :user
   belongs_to :bot_namespace, class_name: 'Namespace', optional: true, inverse_of: :bot_user_details
 
@@ -55,8 +53,6 @@ class UserDetail < ApplicationRecord
 
   before_validation :sanitize_attrs
   before_save :prevent_nil_fields
-
-  enum registration_objective: REGISTRATION_OBJECTIVE_PAIRS, _suffix: true
 
   def sanitize_attrs
     %i[bluesky discord linkedin mastodon skype twitter website_url].each do |attr|
