@@ -7,6 +7,7 @@ RSpec.describe Ci::ScheduleOldPipelinesRemovalCronWorker,
   let(:worker) { described_class.new }
 
   let_it_be(:project) { create(:project, ci_delete_pipelines_in_seconds: 2.weeks.to_i) }
+  let_it_be(:pipeline) { create(:ci_pipeline, project: project, created_at: 1.month.ago) }
 
   it { is_expected.to include_module(CronjobQueue) }
   it { expect(described_class.idempotent?).to be_truthy }
@@ -42,6 +43,7 @@ RSpec.describe Ci::ScheduleOldPipelinesRemovalCronWorker,
 
     context 'when the worker continues processing from previous execution' do
       let_it_be(:other_project) { create(:project, ci_delete_pipelines_in_seconds: 2.weeks.to_i) }
+      let_it_be(:other_pipeline) { create(:ci_pipeline, project: other_project, created_at: 1.month.ago) }
 
       before do
         Gitlab::Redis::SharedState.with do |redis|

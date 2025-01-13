@@ -29,13 +29,43 @@ module Ci
 
     private
 
+    # rubocop: disable CodeReuse/ActiveRecord -- Specific logic
     def fetch_next_project_ids(limit)
-      ProjectCiCdSetting
-        .configured_to_delete_old_pipelines
-        .for_project(last_processed_id..)
-        .order_project_id_asc
-        .pluck_project_id(limit)
+      queue = []
+      start_at = last_processed_id
+      lateral_query = Ci::Pipeline
+        .select(:project_id)
+        .where('p_ci_pipelines.project_id = project_cutoffs.project_id')
+        .where('p_ci_pipelines.created_at < project_cutoffs.cutoff_timestamp::timestamp')
+        .limit(1)
+        .to_sql
+
+      loop do
+        inputs = ProjectCiCdSetting
+          .configured_to_delete_old_pipelines
+          .for_project(start_at..)
+          .order_project_id_asc
+          .limit(100)
+          .pluck(:project_id, :delete_pipelines_in_seconds)
+          .map { |id, time| [id, time.seconds.ago] }
+
+        values_list = Arel::Nodes::ValuesList.new(inputs).to_sql
+        values = "SELECT v.project_id, v.cutoff_timestamp FROM(#{values_list}) v(project_id, cutoff_timestamp)"
+        cte = Gitlab::SQL::CTE.new('project_cutoffs', values)
+
+        project_ids = Ci::Pipeline
+          .with(cte.to_arel)
+          .from("project_cutoffs INNER JOIN LATERAL (#{lateral_query}) pipelines ON true")
+          .pluck("project_cutoffs.project_id")
+
+        queue.concat(project_ids)
+        start_at = project_ids.last
+        break if project_ids.empty? || queue.size >= limit || queue.include?(start_at)
+      end
+
+      queue
     end
+    # rubocop: enable CodeReuse/ActiveRecord
 
     def queued_entries_count
       with_redis do |redis|
