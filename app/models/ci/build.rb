@@ -819,8 +819,12 @@ module Ci
 
       ActiveRecord::Associations::Preloader.new(records: [self], associations: { runner: :tags }).call
 
-      project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
-      project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
+      if Feature.enabled?(:async_build_hooks, project)
+        Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
+      else
+        project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
+        project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
+      end
     end
 
     def browsable_artifacts?
