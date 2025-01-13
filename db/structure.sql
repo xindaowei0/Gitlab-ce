@@ -3917,7 +3917,8 @@ CREATE TABLE merge_request_diff_files_99208b8fac (
     generated boolean,
     merge_request_diff_id bigint NOT NULL,
     relative_order integer NOT NULL,
-    project_id bigint
+    project_id bigint,
+    encoded_file_path boolean DEFAULT false NOT NULL
 )
 PARTITION BY RANGE (merge_request_diff_id);
 
@@ -9184,7 +9185,8 @@ CREATE TABLE boards_epic_lists (
     "position" integer,
     list_type smallint DEFAULT 1 NOT NULL,
     group_id bigint,
-    CONSTRAINT boards_epic_lists_position_constraint CHECK (((list_type <> 1) OR (("position" IS NOT NULL) AND ("position" >= 0))))
+    CONSTRAINT boards_epic_lists_position_constraint CHECK (((list_type <> 1) OR (("position" IS NOT NULL) AND ("position" >= 0)))),
+    CONSTRAINT check_86641111a7 CHECK ((group_id IS NOT NULL))
 );
 
 CREATE SEQUENCE boards_epic_lists_id_seq
