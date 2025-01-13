@@ -8,6 +8,7 @@ fragment AllowlistEntry on CiJobTokenScopeAllowlistEntry {
       fullPath
       avatarUrl
       webUrl
+      autopopulated
     }
     ... on Project {
       id
@@ -15,6 +16,7 @@ fragment AllowlistEntry on CiJobTokenScopeAllowlistEntry {
       fullPath
       avatarUrl
       webUrl
+      autopopulated
     }
   }
 }

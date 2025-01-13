@@ -57,6 +57,14 @@ module Ci
         )
       end
 
+      def autopopulated_project_global_ids
+        source_links.where(autopopulated: true).map { |link| link.target_project.to_global_id }.uniq
+      end
+
+      def autopopulated_group_global_ids
+        group_links.where(autopopulated: true).map { |link| link.target_group.to_global_id }.uniq
+      end
+
       private
 
       def add_policies_to_ci_job_token_enabled
