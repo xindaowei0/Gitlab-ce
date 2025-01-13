@@ -714,7 +714,7 @@ module Ci
     end
 
     def cancelable?
-      cancelable_statuses.any? && internal_pipeline?
+      cancelable_statuses.any?
     end
 
     def auto_canceled?

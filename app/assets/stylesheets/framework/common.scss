@@ -439,12 +439,13 @@ li.note {
 }
 
 .ref-container {
-  color: var(--gl-link-mention-text-color-default) !important;
-  background-color: var(--gl-link-mention-background-color-default);
+  @apply gl-text-link #{!important};
+  background-color: var(--blue-50, $blue-50);
 }
 
 .commit-sha-container {
-  @apply gl-bg-strong gl-text-subtle #{!important};
+  @apply gl-text-subtle #{!important};
+  background-color: var(--gray-50, $gray-50);
 }
 
 [readonly] {
