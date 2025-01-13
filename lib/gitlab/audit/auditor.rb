@@ -188,7 +188,7 @@ module Gitlab
 
       def log_to_database(events)
         if events.one?
-          events.first.save!
+          events.sole.save!
           events
         else
           event_ids = AuditEvent.bulk_insert!(events, returns: :ids)
@@ -196,6 +196,8 @@ module Gitlab
         end
       rescue ActiveRecord::RecordInvalid => e
         ::Gitlab::ErrorTracking.track_exception(e, audit_operation: @name)
+
+        nil
       end
 
       def log_to_file(events)
