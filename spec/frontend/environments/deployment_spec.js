@@ -3,7 +3,6 @@ import VueApollo from 'vue-apollo';
 import { GlLoadingIcon } from '@gitlab/ui';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { useFakeDate } from 'helpers/fake_date';
-import { stubTransition } from 'helpers/stub_transition';
 import { localeDateFormat } from '~/lib/utils/datetime_utility';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import Deployment from '~/environments/components/deployment.vue';
@@ -31,7 +30,6 @@ describe('~/environments/components/deployment.vue', () => {
     ]);
 
     return mountExtended(Deployment, {
-      stubs: { transition: stubTransition() },
       propsData: {
         deployment,
         visible: true,
