@@ -2892,6 +2892,7 @@ class User < ApplicationRecord
 
   def create_default_organization_user
     return unless organizations.blank?
+    return unless user_type == 'human'
 
     Organizations::OrganizationUser.create_default_organization_record_for(id, user_is_admin: admin?)
   end

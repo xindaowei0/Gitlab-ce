@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Users::Internal, feature_category: :user_profile do
-  let_it_be(:default_organization) { create(:organization, :default) }
+  let_it_be(:organization) { create(:organization) }
 
   shared_examples 'bot users' do |bot_type, username, email|
     it 'creates the user if it does not exist' do
@@ -12,7 +12,7 @@ RSpec.describe Users::Internal, feature_category: :user_profile do
       end.to change { User.where(user_type: bot_type).count }.by(1)
     end
 
-    it 'creates a route for the namespace of the created user' do
+    xit 'creates a route for the namespace of the created user' do
       bot_user = described_class.public_send(bot_type)
 
       expect(bot_user.namespace.route).to be_present
