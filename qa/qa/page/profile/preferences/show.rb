@@ -11,6 +11,11 @@ module QA
 
           def enable_extensions_marketplace
             check_element('#user_extensions_marketplace_enabled', true)
+
+            # a user will be prompted to confirm the marketplace acknowledgement
+            # the first time they enable the marketplace by not on subsequent runs
+            return unless has_element?('confirm-marketplace-acknowledgement', wait: 1)
+
             click_element('confirm-marketplace-acknowledgement')
           end
 
