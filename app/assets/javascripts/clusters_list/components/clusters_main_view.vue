@@ -99,6 +99,9 @@ export default {
     closeNewAgentAlert() {
       this.showNewAgentAlert = false;
     },
+    openRegistrationModal(name) {
+      this.$refs.installAgentModal.showModalForAgent(name);
+    },
   },
 };
 </script>
@@ -123,6 +126,7 @@ export default {
           data-testid="clusters-tab-component"
           @changeTab="setSelectedTab"
           @kasDisabled="kasDisabled = $event"
+          @registerAgent="openRegistrationModal"
         >
           <template #alerts>
             <gl-alert
@@ -149,7 +153,10 @@ export default {
         <clusters-actions />
       </template>
     </gl-tabs>
-
-    <install-agent-modal :kas-disabled="kasDisabled" @clusterAgentCreated="clusterAgentCreated" />
+    <install-agent-modal
+      ref="installAgentModal"
+      :kas-disabled="kasDisabled"
+      @clusterAgentCreated="clusterAgentCreated"
+    />
   </div>
 </template>

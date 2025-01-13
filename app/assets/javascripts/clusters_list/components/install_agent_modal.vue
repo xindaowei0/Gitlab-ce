@@ -194,6 +194,10 @@ export default {
       }
       this.registerAgent();
     },
+    showModalForAgent(name) {
+      this.agentName = name;
+      this.$refs.modal?.show();
+    },
   },
 };
 </script>

@@ -100,6 +100,8 @@ describe('ClustersMainViewComponent', () => {
         ${1} | ${AGENT}
         ${2} | ${CERTIFICATE_BASED}
       `('when the active tab is $tabName', ({ tab, tabName }) => {
+        const modalSpy = jest.fn();
+
         beforeEach(() => {
           findTabs().vm.$emit('input', tab);
         });
@@ -108,11 +110,18 @@ describe('ClustersMainViewComponent', () => {
           expect(findComponent().props('defaultBranchName')).toBe(defaultBranchName);
         });
 
-        it(`passes kasDisabled param if received from the component to the modal`, async () => {
+        it('passes kasDisabled param if received from the component to the modal', async () => {
           findComponent().vm.$emit('kasDisabled', true);
           await nextTick();
 
           expect(findModal().props('kasDisabled')).toBe(true);
+        });
+
+        it('calls showModalForAgent when registerAgent is received from the component', () => {
+          findModal().vm.showModalForAgent = modalSpy;
+          findComponent().vm.$emit('registerAgent', 'new-agent-name');
+
+          expect(modalSpy).toHaveBeenCalledWith('new-agent-name');
         });
 
         it(`sends the correct tracking event with the property '${tabName}'`, () => {
