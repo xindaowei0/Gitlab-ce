@@ -10,7 +10,14 @@ module Gitlab
       def initialize(app, options = {})
         super
 
-        @session_cookie_token_prefix = options.fetch(:session_cookie_token_prefix, "") || ""
+        cell_id = Gitlab.config.cell.id
+        @session_cookie_token_prefix = if options.fetch(:session_cookie_token_prefix, '').present?
+                                         options[:session_cookie_token_prefix]
+                                       elsif cell_id.present?
+                                         "cell-#{cell_id}"
+                                       else
+                                         ""
+                                       end
       end
 
       def generate_sid
