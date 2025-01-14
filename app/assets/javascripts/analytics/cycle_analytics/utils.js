@@ -2,6 +2,7 @@ import { extractVSAFeaturesFromGON } from '~/analytics/shared/utils';
 import { parseSeconds, newDate } from '~/lib/utils/datetime_utility';
 import { formatTimeAsSummary } from '~/lib/utils/datetime/date_format_utility';
 import { joinPaths } from '~/lib/utils/url_utility';
+import { OVERVIEW_STAGE_ID } from '~/analytics/cycle_analytics/constants';
 
 /**
  * Takes the stages and median data, combined with the selected stage, to build an
@@ -21,7 +22,7 @@ export const transformStagesForPathNavigation = ({
 }) => {
   const formattedStages = stages.map((stage) => {
     return {
-      metric: medians[stage?.id],
+      metric: stage?.id === OVERVIEW_STAGE_ID ? null : medians[stage?.id], // Don't show the Overview stage's median cf. https://gitlab.com/gitlab-org/gitlab/-/issues/368297
       selected: stage?.id === selectedStage?.id, // Also could null === null cause an issue here?
       stageCount: stageCounts && stageCounts[stage?.id],
       icon: null,
