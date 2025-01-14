@@ -9,6 +9,14 @@ description: Information relating to Requirements as implemented by the Requirem
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/26097
 milestone: '12.9'
 gitlab_schema: gitlab_main_cell
-sharding_key:
-  project_id: projects
-table_size: small
+allow_cross_foreign_keys:
+- gitlab_main_clusterwide
+desired_sharding_key:
+  project_id:
+    references: projects
+    backfill_via:
+      parent:
+        foreign_key: issue_id
+        table: issues
+        sharding_key: project_id
+        belongs_to: requirement_issue
