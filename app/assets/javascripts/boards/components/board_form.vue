@@ -330,10 +330,9 @@ export default {
     :title="title"
     :action-primary="primaryProps"
     :action-cancel="cancelProps"
+    :no-close-on-backdrop="true"
     @primary="submit"
-    @cancel="cancel"
-    @close="cancel"
-    @hide.prevent
+    @hide="cancel"
   >
     <gl-alert
       v-if="error"
