@@ -79,28 +79,6 @@ module API
         PACKAGE_FILENAME
       end
 
-      def legacy_upload_nuget_package_file(symbol_package: false)
-        project = project_or_group
-        authorize_upload!(project)
-        bad_request!('File is too large') if project.actual_limits.exceeded?(:nuget_max_file_size, params[:package].size)
-
-        file_params = params.merge(
-          file: params[:package],
-          file_name: file_name(symbol_package)
-        )
-
-        check_duplicate(file_params, symbol_package)
-
-        package = ::Packages::CreateTemporaryPackageService.new(
-          project, current_user, declared_params.merge(build: current_authenticated_job)
-        ).execute(:nuget, name: temp_file_name(symbol_package))
-
-        package_file = ::Packages::CreatePackageFileService.new(package, file_params.merge(build: current_authenticated_job))
-                                                            .execute
-
-        ::Packages::Nuget::ExtractionWorker.perform_async(package_file.id) # rubocop:disable CodeReuse/Worker
-      end
-
       def upload_nuget_package_file(symbol_package: false)
         authorize_upload!(project_or_group)
         bad_request!('File is too large') if project_or_group.actual_limits.exceeded?(:nuget_max_file_size, params[:package].size)
@@ -130,8 +108,6 @@ module API
       end
 
       def create_temp_package_and_enqueue_worker(file_params, symbol_package)
-        check_duplicate(file_params, symbol_package)
-
         package = ::Packages::CreateTemporaryPackageService.new(
           project_or_group, current_user, declared_params.merge(build: current_authenticated_job)
         ).execute(:nuget, name: temp_file_name(symbol_package))
@@ -155,20 +131,8 @@ module API
       end
       strong_memoize_attr :nuspec_file_service
 
-      def check_duplicate(file_params, symbol_package)
-        return if symbol_package || Feature.enabled?(:create_nuget_packages_on_the_fly, project_or_group)
-
-        service_params = file_params.merge(remote_url: params['package.remote_url'])
-        response = ::Packages::Nuget::CheckDuplicatesService.new(project_or_group, current_user, service_params).execute
-        render_api_error!(response.message, response.reason) if response.error?
-      end
-
       def publish_package(symbol_package: false)
-        if Feature.enabled?(:create_nuget_packages_on_the_fly, project_or_group)
-          upload_nuget_package_file(symbol_package: symbol_package)
-        else
-          legacy_upload_nuget_package_file(symbol_package: symbol_package)
-        end
+        upload_nuget_package_file(symbol_package: symbol_package)
 
         track_package_event(
           symbol_package ? 'push_symbol_package' : 'push_package',
