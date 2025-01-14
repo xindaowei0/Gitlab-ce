@@ -821,7 +821,7 @@ class ApplicationSetting < ApplicationRecord
   private_class_method def self.encryption_options_base_32_aes_256_gcm
     {
       mode: :per_attribute_iv,
-      key: Settings.attr_encrypted_db_key_base_32,
+      key: :dynamic_encryption_key,
       algorithm: 'aes-256-gcm',
       encode: true
     }

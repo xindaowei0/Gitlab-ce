@@ -457,6 +457,16 @@ module AttrEncrypted
         prefix = '_'
         salt.slice(0).eql?(prefix) ? salt.slice(1..-1).unpack(encoding).first : salt
       end
+
+      def dynamic_encryption_key
+        operation = attr_encrypted_attributes[attribute.to_sym][:operation]
+
+        if operation == :encrypting
+          EncryptionKey.current_db_key_base_encryption_key
+        else
+          EncryptionKey.current_db_key_base_decryption_keys(self)
+        end
+      end
   end
 
   protected

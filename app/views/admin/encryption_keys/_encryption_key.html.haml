@@ -1,0 +1,15 @@
+%tr{ role: 'row' }
+  %td{ role: 'cell', data: { label: _('ID') } }
+    %code= encryption_key.id
+  %td{ role: 'cell', data: { label: _('Fingerprint') } }
+    %code= encryption_key.fingerprint
+  %td{ role: 'cell', data: { label: _('Type') } }
+    %code= encryption_key.key_type
+  %td{ role: 'cell', data: { label: _('Status') } }
+    %code= EncryptionKey::STATUSES.key(encryption_key.status)
+  %td{ role: 'cell', data: { label: _('Current usage') } }
+  %td{ role: 'cell', data: { label: _('Created') } }
+    %code= encryption_key.created_at
+  %td{ role: 'cell', data: { label: _('Activated') } }
+    %code= encryption_key.activated_at
+  %td{ role: 'cell', data: { label: _('Actions') } }
