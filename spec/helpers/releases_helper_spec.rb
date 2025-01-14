@@ -179,6 +179,23 @@ RSpec.describe ReleasesHelper, feature_category: :release_orchestration do
             expect(helper.data_for_show_page[:deployments]).to eq('[]')
           end
         end
+
+        context 'when deployable is nil' do
+          let_it_be(:deployment_without_deployable) do
+            create(:deployment, environment: environment, project: project, sha: project.repository.commit.id,
+              deployable: nil)
+          end
+
+          before do
+            allow(release).to receive(:related_deployments).and_return([deployment_without_deployable])
+          end
+
+          it 'does not include triggerer information' do
+            result = helper.data_for_show_page[:deployments]
+
+            expect(Gitlab::Json.parse(result).first['triggerer']).to be_nil
+          end
+        end
       end
     end
   end
