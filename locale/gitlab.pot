@@ -17111,6 +17111,9 @@ msgstr ""
 msgid "Credentials"
 msgstr ""
 
+msgid "CredentialsInventory|Expired"
+msgstr ""
+
 msgid "CredentialsInventory|GPG Keys"
 msgstr ""
 
@@ -17121,6 +17124,12 @@ msgid "CredentialsInventory|Personal access tokens"
 msgstr ""
 
 msgid "CredentialsInventory|Project and group access tokens"
+msgstr ""
+
+msgid "CredentialsInventory|Revoke"
+msgstr ""
+
+msgid "CredentialsInventory|Revoked"
 msgstr ""
 
 msgid "CredentialsInventory|SSH Keys"
@@ -21534,6 +21543,9 @@ msgid "Edit in single-file editor"
 msgstr ""
 
 msgid "Edit inline"
+msgstr ""
+
+msgid "Edit issue"
 msgstr ""
 
 msgid "Edit label"
@@ -37796,6 +37808,9 @@ msgstr ""
 msgid "Not enabled"
 msgstr ""
 
+msgid "Not fixed"
+msgstr ""
+
 msgid "Not found"
 msgstr ""
 
@@ -52574,6 +52589,9 @@ msgid "Select an iteration"
 msgstr ""
 
 msgid "Select an option"
+msgstr ""
+
+msgid "Select artifacts"
 msgstr ""
 
 msgid "Select assignee"
