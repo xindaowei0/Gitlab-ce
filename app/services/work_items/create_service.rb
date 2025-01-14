@@ -59,6 +59,14 @@ module WorkItems
         )
       end
     end
+
+    override :after_create
+    def after_create(work_item)
+      # Ensure updated_at has correct value if param was set because it may have been updated during during callbacks
+      return unless params.key?(:updated_at) && params[:updated_at] != work_item.updated_at
+
+      work_item.update_column(:updated_at, params[:updated_at])
+    end
   end
 end
 

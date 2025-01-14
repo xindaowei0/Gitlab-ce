@@ -22,12 +22,15 @@ RSpec.shared_context 'with container for work items service' do |container_type|
   let_it_be(:parent) { create(:work_item, **container_args) }
   let_it_be(:guest) { create(:user) }
   let_it_be(:reporter) { create(:user) }
+  let_it_be(:user_with_owner_access) { create(:user) }
   let_it_be(:user_with_no_access) { create(:user) }
 
   let(:widget_params) { {} }
   let(:extra_params) { {} }
   let(:perform_spam_check) { false }
   let(:current_user) { guest }
+  let(:created_at_date) { '2025-01-01T01:00:00Z' }
+  let(:updated_at_date) { '2025-01-02T01:00:00Z' }
   let(:opts) do
     {
       title: 'Awesome work_item',
@@ -49,5 +52,6 @@ RSpec.shared_context 'with container for work items service' do |container_type|
     memberships_container = container.is_a?(Namespaces::ProjectNamespace) ? container.reload.project : container
     memberships_container.add_guest(guest)
     memberships_container.add_reporter(reporter)
+    memberships_container.add_owner(user_with_owner_access)
   end
 end

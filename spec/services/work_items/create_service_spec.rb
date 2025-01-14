@@ -25,6 +25,26 @@ RSpec.describe WorkItems::CreateService, feature_category: :team_planning do
         end
       end
 
+      shared_examples 'creates work item with given timestamps' do
+        let(:current_user) { user_with_owner_access }
+        let(:opts) do
+          {
+            title: 'Awesome work_item',
+            description: 'please fix',
+            work_item_type: WorkItems::Type.default_by_type(:task),
+            created_at: created_at_date,
+            updated_at: updated_at_date
+          }
+        end
+
+        it 'sets timestamps' do
+          work_item = service_result[:work_item]
+
+          expect(work_item.created_at).to eq(created_at_date)
+          expect(work_item.updated_at).to eq(updated_at_date)
+        end
+      end
+
       subject(:service_result) { service.execute }
 
       context 'when user is not allowed to create a work item in the container' do
@@ -122,6 +142,8 @@ RSpec.describe WorkItems::CreateService, feature_category: :team_planning do
         end
       end
 
+      it_behaves_like 'creates work item with given timestamps'
+
       it_behaves_like 'work item widgetable service' do
         let(:widget_params) do
           {
@@ -199,6 +221,8 @@ RSpec.describe WorkItems::CreateService, feature_category: :team_planning do
             let(:error_message) { 'No matching work item found. Make sure that you are adding a valid work item ID.' }
           end
         end
+
+        it_behaves_like 'creates work item with given timestamps'
       end
 
       it "publishes WorkItems::WorkItemCreatedEvent" do
