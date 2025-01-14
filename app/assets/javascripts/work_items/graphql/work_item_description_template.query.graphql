@@ -3,7 +3,7 @@ query workItemDescriptionTemplate($fullPath: ID!, $name: String!) {
     id
     workItemDescriptionTemplates(name: $name) {
       __typename
-      nodes @client {
+      nodes {
         name
         content
       }

@@ -94,9 +94,6 @@ describe('WorkItemDescription', () => {
       },
       provide: {
         isGroup,
-        glFeatures: {
-          workItemsAlpha: true,
-        },
       },
       stubs: {
         GlAlert,
