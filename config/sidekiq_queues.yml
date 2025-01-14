@@ -735,8 +735,6 @@
   - 1
 - - remote_mirror_notification
   - 2
-- - repositories_post_receive
-  - 5
 - - repositories_rewrite_history
   - 1
 - - repository_check
@@ -782,6 +780,8 @@
 - - search_zoekt_adjust_indices_reserved_storage_bytes_event
   - 1
 - - search_zoekt_default_branch_changed
+  - 1
+- - search_zoekt_delete_project
   - 1
 - - search_zoekt_delete_project_event
   - 1
