@@ -1,0 +1,61 @@
+.multiple-choice {
+  &-item {
+    @apply gl-p-5;
+    @include gl-prefers-reduced-motion-transition;
+    transition: background-color $gl-transition-duration-medium $gl-easing-out-cubic,
+                border-color $gl-transition-duration-medium $gl-easing-out-cubic;
+
+    &:not(:last-child) {
+      @apply gl-border-b;
+    }
+
+    &:first-child {
+      @apply gl-rounded-t-base;
+    }
+
+    &:last-child {
+      @apply gl-rounded-b-base;
+    }
+
+    // stylelint-disable-next-line gitlab/no-gl-class
+    &.multiple-choice-item .gl-form-checkbox.gl-form-checkbox label,
+    &.multiple-choice-item .gl-form-radio.gl-form-radio label {
+      width: 100%;
+      margin-bottom: 0;
+    }
+
+    &:has(input:checked) {
+      border: 1px solid var(--gl-control-border-color-selected-default);
+      background-color: var(--gl-background-color-subtle);
+      @apply gl-rounded-base;
+    }
+
+    &:has(input:checked) + &:has(input:checked) {
+      @apply gl-rounded-t-none;
+    }
+
+    &:has(input:checked):has(+ & input:checked) {
+      @apply gl-rounded-b-none;
+    }
+
+    &:not(:last-child):has(input:checked) {
+      margin: -1px -1px 0;
+    }
+
+    &:last-child:has(input:checked) {
+      margin: -1px;
+    }
+  }
+
+  &-click-area {
+    position: absolute;
+    top: -$gl-spacing-scale-5;
+    left: -$gl-spacing-scale-7;
+    width: 100%;
+    height: 100%;
+    @apply gl-p-5;
+    @apply gl-pl-7;
+    box-sizing: content-box;
+    z-index: -1;
+  }
+}
