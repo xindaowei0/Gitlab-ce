@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **LLMs:** Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet), Anthropic [Claude 3 Haiku](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-haiku), and [Vertex AI Search](https://cloud.google.com/enterprise-search). The LLM depends on the question asked.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117695) as an [experiment](../../policy/development_stages_support.md#experiment) for SaaS in GitLab 16.0.
@@ -32,23 +32,12 @@ You can use GitLab Duo Chat in:
 - Visual Studio for Windows, with the [GitLab Extension for Visual Studio](https://marketplace.visualstudio.com/items?itemName=GitLab.GitLabExtensionForVisualStudio)
 
 NOTE:
-If you have GitLab Self-Managed: GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, however the experience may be degraded.
+If you have self-managed GitLab: GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, however the experience may be degraded.
 
 ## The context Chat is aware of
 
 GitLab Duo Chat is sometimes aware of the context you're working in.
 Other times, you must be more specific with your request.
-
-The context Chat is aware of also depends on your subscription tier:
-
-- In the GitLab UI:
-  - Chat is aware of code files if you have either Premium with GitLab Duo Pro, or
-    Ultimate with GitLab Duo Pro or Enterprise.
-  - For all other areas, you must have Ultimate with GitLab Duo Enterprise.
-- In the IDEs:
-  - Chat is aware of selected lines in the editor if you have either Premium with
-    GitLab Duo Pro, or Ultimate with GitLab Duo Pro or Enterprise.
-  - For all other areas, you must have Ultimate with GitLab Duo Enterprise.
 
 In the GitLab UI, GitLab Duo Chat knows about these areas:
 

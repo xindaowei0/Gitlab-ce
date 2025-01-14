@@ -105,7 +105,7 @@ export default {
     },
     dashboardsPath() {
       return this.showLinkToDashboard
-        ? generateValueStreamsDashboardLink(this.namespace.restApiRequestPath, true)
+        ? generateValueStreamsDashboardLink(this.namespace.fullPath)
         : null;
     },
     query() {
@@ -119,7 +119,7 @@ export default {
       };
     },
     filterBarNamespacePath() {
-      return this.groupPath || this.namespace.restApiRequestPath;
+      return this.groupPath || this.namespace.fullPath;
     },
   },
   methods: {
@@ -183,7 +183,7 @@ export default {
       />
     </div>
     <value-stream-metrics
-      :request-path="namespace.restApiRequestPath"
+      :request-path="namespace.fullPath"
       :request-params="filterParams"
       :group-by="$options.VSA_METRICS_GROUPS"
       :dashboards-path="dashboardsPath"

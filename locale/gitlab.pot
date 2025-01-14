@@ -2959,9 +2959,6 @@ msgstr ""
 msgid "AccessTokens|Static object token"
 msgstr ""
 
-msgid "AccessTokens|The last five distinct IP addresses from where the token was used"
-msgstr ""
-
 msgid "AccessTokens|The last time a token was used"
 msgstr ""
 
@@ -9504,9 +9501,6 @@ msgid_plural "Billing|This action will remove GitLab Duo seats from %d users"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Billing|This user is scheduled for removal."
-msgstr ""
-
 msgid "Billing|To ensure all members can access the group when your trial ends, you can upgrade to a paid tier."
 msgstr ""
 
@@ -14804,9 +14798,6 @@ msgstr ""
 msgid "ComplianceReport|View the framework details"
 msgstr ""
 
-msgid "ComplianceReport|and %{count} more"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence| Standards adherence export"
 msgstr ""
 
@@ -15378,9 +15369,6 @@ msgstr ""
 msgid "ContainerRegistry|Add rule"
 msgstr ""
 
-msgid "ContainerRegistry|Are you sure you want to delete the protected container tags rule %{tagNamePattern}?"
-msgstr ""
-
 msgid "ContainerRegistry|Build an image"
 msgstr ""
 
@@ -15487,12 +15475,6 @@ msgid "ContainerRegistry|Delete image repository"
 msgstr ""
 
 msgid "ContainerRegistry|Delete image repository?"
-msgstr ""
-
-msgid "ContainerRegistry|Delete protection rule"
-msgstr ""
-
-msgid "ContainerRegistry|Delete rule"
 msgstr ""
 
 msgid "ContainerRegistry|Delete selected tags"
@@ -15791,7 +15773,7 @@ msgstr ""
 msgid "ContainerRegistry|We are having trouble connecting to the Container Registry. Please try refreshing the page. If this error persists, please review %{docLinkStart}the troubleshooting documentation%{docLinkEnd}."
 msgstr ""
 
-msgid "ContainerRegistry|When a container image tag is protected, only certain user roles can create, update, and delete the protected tag, which helps to prevent unauthorized changes. You can add up to 5 protection rules per project."
+msgid "ContainerRegistry|When a container image tag is protected, only certain user roles can create, update, and delete the protected tag, which helps to prevent unauthorized changes. You can add upto 5 protection rules per project."
 msgstr ""
 
 msgid "ContainerRegistry|When a container repository is protected, only certain user roles can push the protected container image, which helps to avoid tampering with the container image."
@@ -17022,6 +17004,9 @@ msgid "Created %{timeAgo} by %{email} via %{author}"
 msgstr ""
 
 msgid "Created %{time_ago}"
+msgstr ""
+
+msgid "Created %{timeago}"
 msgstr ""
 
 msgid "Created %{timestamp}"
@@ -19633,6 +19618,9 @@ msgstr ""
 msgid "DeployTokens|Your new project deploy token has been created."
 msgstr ""
 
+msgid "Deployed %{timeago}"
+msgstr ""
+
 msgid "Deployed to"
 msgstr ""
 
@@ -19794,6 +19782,9 @@ msgstr ""
 msgid "Deployment|Deployment #%{iid}"
 msgstr ""
 
+msgid "Deployment|Deployment ID"
+msgstr ""
+
 msgid "Deployment|Deployment approvals require a Premium or Ultimate subscription"
 msgstr ""
 
@@ -19902,15 +19893,6 @@ msgid "Deployment|Tag"
 msgstr ""
 
 msgid "Deployment|There was an issue fetching the deployment, please try again later."
-msgstr ""
-
-msgid "Deployment|Triggered by %{username}"
-msgstr ""
-
-msgid "Deployment|Triggered by %{username} on %{time}"
-msgstr ""
-
-msgid "Deployment|Triggered on %{time}"
 msgstr ""
 
 msgid "Deployment|Triggerer"
@@ -20090,9 +20072,6 @@ msgid "DesignManagement|Discussion"
 msgstr ""
 
 msgid "DesignManagement|Download design"
-msgstr ""
-
-msgid "DesignManagement|Drag images here to add designs."
 msgstr ""
 
 msgid "DesignManagement|Drop your images to start the upload."
@@ -22250,9 +22229,6 @@ msgstr ""
 msgid "Environments|A freeze period is in effect from %{startTime} to %{endTime}. Deployments might fail during this time. For more information, see the %{docsLinkStart}deploy freeze documentation%{docsLinkEnd}."
 msgstr ""
 
-msgid "Environments|Actions"
-msgstr ""
-
 msgid "Environments|An error occurred while canceling the auto stop, please try again"
 msgstr ""
 
@@ -22325,9 +22301,6 @@ msgstr ""
 msgid "Environments|Deployment history"
 msgstr ""
 
-msgid "Environments|Deployments"
-msgstr ""
-
 msgid "Environments|Edit environment"
 msgstr ""
 
@@ -22374,9 +22347,6 @@ msgid "Environments|Kustomizations"
 msgstr ""
 
 msgid "Environments|Learn more about stopping environments"
-msgstr ""
-
-msgid "Environments|Name"
 msgstr ""
 
 msgid "Environments|New environment"
@@ -27160,9 +27130,6 @@ msgid "Group by:"
 msgstr ""
 
 msgid "Group can't be be deleted"
-msgstr ""
-
-msgid "Group cannot be deleted because one of its projects is linked as Security Policy Project"
 msgstr ""
 
 msgid "Group comment templates"
@@ -32896,9 +32863,6 @@ msgstr ""
 msgid "Last Used"
 msgstr ""
 
-msgid "Last Used IPs"
-msgstr ""
-
 msgid "Last accessed on"
 msgstr ""
 
@@ -33633,13 +33597,13 @@ msgstr ""
 msgid "Lock %{issuableType}"
 msgstr ""
 
+msgid "Lock File?"
+msgstr ""
+
 msgid "Lock directory?"
 msgstr ""
 
 msgid "Lock discussion"
-msgstr ""
-
-msgid "Lock file?"
 msgstr ""
 
 msgid "Lock label after a merge request is merged"
@@ -59495,16 +59459,7 @@ msgstr ""
 msgid "Topics could not be merged!"
 msgstr ""
 
-msgid "Topics|+%{count} more"
-msgstr ""
-
-msgid "Topics|More topics"
-msgstr ""
-
 msgid "Topics|Subscribe to the new projects feed"
-msgstr ""
-
-msgid "Topics|Topics"
 msgstr ""
 
 msgid "Total"
@@ -60578,9 +60533,6 @@ msgid "Unlock account"
 msgstr ""
 
 msgid "Unlock discussion"
-msgstr ""
-
-msgid "Unlock file?"
 msgstr ""
 
 msgid "Unlock more features with GitLab Ultimate"
@@ -66188,10 +66140,7 @@ msgstr ""
 msgid "Your account has been deactivated by your administrator. Please log back in to reactivate your account."
 msgstr ""
 
-msgid "Your account has been deactivated for %{gitlab_host_link}. You will not be able to: "
-msgstr ""
-
-msgid "Your account has been deactivated for %{host}. You will not be able to: "
+msgid "Your account has been deactivated. You will not be able to: "
 msgstr ""
 
 msgid "Your account is authenticated with SSO or SAML. To push and pull over %{protocol} with Git using this account, you must %{set_password_link_start}set a password%{link_end} or %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password."

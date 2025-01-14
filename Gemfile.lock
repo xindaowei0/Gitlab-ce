@@ -29,7 +29,6 @@ PATH
     gitlab-active-context (0.0.1)
       activesupport
       connection_pool
-      elasticsearch
       pg
       zeitwerk
 
@@ -1227,7 +1226,7 @@ GEM
     octokit (9.2.0)
       faraday (>= 1, < 3)
       sawyer (~> 0.9)
-    ohai (18.1.18)
+    ohai (18.1.3)
       chef-config (>= 14.12, < 19)
       chef-utils (>= 16.0, < 19)
       ffi (~> 1.9)
