@@ -9,7 +9,7 @@ description: "Configure the maximum diff size to display on GitLab Self-Managed.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can set a maximum size for display of diff files (patches).
 

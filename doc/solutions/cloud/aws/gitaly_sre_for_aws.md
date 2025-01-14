@@ -9,7 +9,7 @@ description: Doing SRE for Gitaly instances on AWS.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 ## Gitaly SRE considerations
 

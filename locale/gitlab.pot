@@ -2959,9 +2959,6 @@ msgstr ""
 msgid "AccessTokens|Static object token"
 msgstr ""
 
-msgid "AccessTokens|The last five distinct IP addresses from where the token was used"
-msgstr ""
-
 msgid "AccessTokens|The last time a token was used"
 msgstr ""
 
@@ -3625,9 +3622,6 @@ msgid "Adds this %{issuable_type} as related to the %{issuable_type} it was crea
 msgstr ""
 
 msgid "Adjust how frequently the GitLab UI polls for updates."
-msgstr ""
-
-msgid "Admin"
 msgstr ""
 
 msgid "Admin Mode"
@@ -9504,9 +9498,6 @@ msgid_plural "Billing|This action will remove GitLab Duo seats from %d users"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Billing|This user is scheduled for removal."
-msgstr ""
-
 msgid "Billing|To ensure all members can access the group when your trial ends, you can upgrade to a paid tier."
 msgstr ""
 
@@ -14804,9 +14795,6 @@ msgstr ""
 msgid "ComplianceReport|View the framework details"
 msgstr ""
 
-msgid "ComplianceReport|and %{count} more"
-msgstr ""
-
 msgid "ComplianceStandardsAdherence| Standards adherence export"
 msgstr ""
 
@@ -15585,6 +15573,12 @@ msgstr ""
 msgid "ContainerRegistry|Minimum access level to push"
 msgstr ""
 
+msgid "ContainerRegistry|Minimum role allowed to delete"
+msgstr ""
+
+msgid "ContainerRegistry|Minimum role allowed to push"
+msgstr ""
+
 msgid "ContainerRegistry|Missing or insufficient permission, delete button disabled"
 msgstr ""
 
@@ -15603,6 +15597,12 @@ msgstr ""
 msgid "ContainerRegistry|Note: Any policy update will result in a change to the scheduled run date and time"
 msgstr ""
 
+msgid "ContainerRegistry|Only users with atleast this role can delete tags with a name that matches the protection rule."
+msgstr ""
+
+msgid "ContainerRegistry|Only users with atleast this role can push tags with a name that matches the protection rule."
+msgstr ""
+
 msgid "ContainerRegistry|Partial cleanup complete"
 msgstr ""
 
@@ -15610,6 +15610,9 @@ msgid "ContainerRegistry|Path pattern with %{linkStart}wildcards%{linkEnd} such 
 msgstr ""
 
 msgid "ContainerRegistry|Please try different search criteria"
+msgstr ""
+
+msgid "ContainerRegistry|Protect container tags matching:"
 msgstr ""
 
 msgid "ContainerRegistry|Protected container image tags"
@@ -15729,6 +15732,9 @@ msgid "ContainerRegistry|Tags that match these rules are %{strongStart}removed%{
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are kept. %{linkStart}View regex examples.%{linkEnd}"
+msgstr ""
+
+msgid "ContainerRegistry|Tags with names that match this regex pattern are protected. Must be less than 100 characters. %{linkStart}What regex patterns are supported?%{linkEnd}"
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are removed. %{linkStart}View regex examples.%{linkEnd}"
@@ -17022,6 +17028,9 @@ msgid "Created %{timeAgo} by %{email} via %{author}"
 msgstr ""
 
 msgid "Created %{time_ago}"
+msgstr ""
+
+msgid "Created %{timeago}"
 msgstr ""
 
 msgid "Created %{timestamp}"
@@ -19633,6 +19642,9 @@ msgstr ""
 msgid "DeployTokens|Your new project deploy token has been created."
 msgstr ""
 
+msgid "Deployed %{timeago}"
+msgstr ""
+
 msgid "Deployed to"
 msgstr ""
 
@@ -19794,6 +19806,9 @@ msgstr ""
 msgid "Deployment|Deployment #%{iid}"
 msgstr ""
 
+msgid "Deployment|Deployment ID"
+msgstr ""
+
 msgid "Deployment|Deployment approvals require a Premium or Ultimate subscription"
 msgstr ""
 
@@ -19902,15 +19917,6 @@ msgid "Deployment|Tag"
 msgstr ""
 
 msgid "Deployment|There was an issue fetching the deployment, please try again later."
-msgstr ""
-
-msgid "Deployment|Triggered by %{username}"
-msgstr ""
-
-msgid "Deployment|Triggered by %{username} on %{time}"
-msgstr ""
-
-msgid "Deployment|Triggered on %{time}"
 msgstr ""
 
 msgid "Deployment|Triggerer"
@@ -22250,9 +22256,6 @@ msgstr ""
 msgid "Environments|A freeze period is in effect from %{startTime} to %{endTime}. Deployments might fail during this time. For more information, see the %{docsLinkStart}deploy freeze documentation%{docsLinkEnd}."
 msgstr ""
 
-msgid "Environments|Actions"
-msgstr ""
-
 msgid "Environments|An error occurred while canceling the auto stop, please try again"
 msgstr ""
 
@@ -22325,9 +22328,6 @@ msgstr ""
 msgid "Environments|Deployment history"
 msgstr ""
 
-msgid "Environments|Deployments"
-msgstr ""
-
 msgid "Environments|Edit environment"
 msgstr ""
 
@@ -22374,9 +22374,6 @@ msgid "Environments|Kustomizations"
 msgstr ""
 
 msgid "Environments|Learn more about stopping environments"
-msgstr ""
-
-msgid "Environments|Name"
 msgstr ""
 
 msgid "Environments|New environment"
@@ -27160,9 +27157,6 @@ msgid "Group by:"
 msgstr ""
 
 msgid "Group can't be be deleted"
-msgstr ""
-
-msgid "Group cannot be deleted because one of its projects is linked as Security Policy Project"
 msgstr ""
 
 msgid "Group comment templates"
@@ -32896,9 +32890,6 @@ msgstr ""
 msgid "Last Used"
 msgstr ""
 
-msgid "Last Used IPs"
-msgstr ""
-
 msgid "Last accessed on"
 msgstr ""
 
@@ -33633,13 +33624,13 @@ msgstr ""
 msgid "Lock %{issuableType}"
 msgstr ""
 
+msgid "Lock File?"
+msgstr ""
+
 msgid "Lock directory?"
 msgstr ""
 
 msgid "Lock discussion"
-msgstr ""
-
-msgid "Lock file?"
 msgstr ""
 
 msgid "Lock label after a merge request is merged"
@@ -60571,9 +60562,6 @@ msgstr ""
 msgid "Unlock discussion"
 msgstr ""
 
-msgid "Unlock file?"
-msgstr ""
-
 msgid "Unlock more features with GitLab Ultimate"
 msgstr ""
 
@@ -64276,6 +64264,9 @@ msgstr ""
 msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
+msgid "WorkItem|Adds this %{workItemType} as related to the %{relatedWorkItemType} it was created from"
+msgstr ""
+
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -64559,6 +64550,9 @@ msgid "WorkItem|New %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|New related %{workItemType}"
+msgstr ""
+
+msgid "WorkItem|New related item"
 msgstr ""
 
 msgid "WorkItem|New task"
@@ -66179,10 +66173,7 @@ msgstr ""
 msgid "Your account has been deactivated by your administrator. Please log back in to reactivate your account."
 msgstr ""
 
-msgid "Your account has been deactivated for %{gitlab_host_link}. You will not be able to: "
-msgstr ""
-
-msgid "Your account has been deactivated for %{host}. You will not be able to: "
+msgid "Your account has been deactivated. You will not be able to: "
 msgstr ""
 
 msgid "Your account is authenticated with SSO or SAML. To push and pull over %{protocol} with Git using this account, you must %{set_password_link_start}set a password%{link_end} or %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password."
