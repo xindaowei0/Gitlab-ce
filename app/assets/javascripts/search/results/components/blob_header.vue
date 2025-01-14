@@ -94,7 +94,7 @@ export default {
 };
 </script>
 <template>
-  <div class="file-header-content gl-flex gl-items-center gl-leading-1">
+  <div class="file-header-content gl-leading-1">
     <file-icon :file-name="filePath" :size="16" aria-hidden="true" css-classes="gl-mr-3" />
 
     <gl-link
@@ -120,7 +120,6 @@ export default {
       :gfm="gfmCopyText"
       :title="__('Copy file path')"
       category="tertiary"
-      css-class="gl-mr-2"
       @click="trackClipboardClick"
     />
     <gl-label

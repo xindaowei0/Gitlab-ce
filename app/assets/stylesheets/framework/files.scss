@@ -215,7 +215,10 @@ span.idiff {
   }
 
   .file-header-content {
-    padding-right: 30px;
+    display: flex;
+    align-items: center;
+    gap: $gl-spacing-scale-3;
+    padding-right: $gl-spacing-scale-7;
   }
 
   a {

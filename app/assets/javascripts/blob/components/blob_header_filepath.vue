@@ -56,15 +56,15 @@ export default {
 };
 </script>
 <template>
-  <div class="file-header-content gl-flex gl-items-center gl-leading-1">
+  <div class="file-header-content gl-leading-1">
     <slot name="filepath-prepend"></slot>
 
     <template v-if="fileName">
-      <file-icon :file-name="fileName" :size="16" aria-hidden="true" css-classes="gl-mr-3" />
+      <file-icon :file-name="fileName" :size="16" aria-hidden="true" />
       <component
         :is="showAsLink ? 'gl-link' : 'strong'"
         v-bind="linkHref"
-        class="file-title-name mr-1 js-blob-header-filepath gl-break-all gl-font-bold"
+        class="file-title-name js-blob-header-filepath gl-break-all gl-font-bold"
         :class="{ '!gl-text-blue-700 hover:gl-cursor-pointer': showAsLink }"
         data-testid="file-title-content"
         >{{ fileName }}</component
@@ -76,10 +76,9 @@ export default {
       :gfm="gfmCopyText"
       :title="__('Copy file path')"
       category="tertiary"
-      css-class="gl-mr-2"
     />
 
-    <small v-if="showBlobSize" class="gl-mr-3">{{ blobSize }}</small>
+    <small v-if="showBlobSize">{{ blobSize }}</small>
 
     <gl-badge v-if="showLfsBadge">{{ __('LFS') }}</gl-badge>
   </div>

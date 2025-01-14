@@ -282,7 +282,6 @@ export default {
       <gl-button
         v-if="collapsible"
         ref="collapseButton"
-        class="gl-mr-2"
         category="tertiary"
         size="small"
         :icon="collapseIcon"
@@ -291,7 +290,7 @@ export default {
       />
       <a
         :v-once="!viewDiffsFileByFile"
-        class="gl-mr-2 gl-break-all !gl-no-underline"
+        class="gl-break-all !gl-no-underline"
         :href="titleLink"
         data-testid="file-title"
         @click="handleFileNameClick"
@@ -340,13 +339,13 @@ export default {
         v-if="isModeChanged"
         ref="fileMode"
         v-gl-tooltip.hover.focus
-        class="gl-mr-2 gl-text-subtle"
+        class="gl-text-subtle"
         :title="$options.i18n.fileModeTooltip"
       >
         {{ diffFile.a_mode }} → {{ diffFile.b_mode }}
       </small>
 
-      <gl-badge v-if="isUsingLfs" variant="neutral" class="gl-mr-2" data-testid="label-lfs">{{
+      <gl-badge v-if="isUsingLfs" variant="neutral" data-testid="label-lfs">{{
         __('LFS')
       }}</gl-badge>
     </div>
