@@ -1190,7 +1190,7 @@ Use the descriptor of **instance** as needed. Do not use **installation**.
 Use:
 
 - GitLab Self-Managed
-- a GitLab Self-Managed instance
+- a instance
 
 Instead of:
 

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 When a security incident occurs, you should primarily follow the processes defined by your organization. The GitLab Security Operations team created this guide:
 
-- For administrators and maintainers of GitLab Self-Managed instances and groups on GitLab.com.
+- For administrators and maintainers of instances and groups on GitLab.com.
 - To provide additional information and best practices on how to respond to various security incidents related to GitLab services.
 - As a supplement to the processes defined by your organization to handle security incidents. It is **not a replacement**.
 
