@@ -1,5 +1,6 @@
 <script>
 import {
+  GlBadge,
   GlSkeletonLoader,
   GlTable,
   GlLink,
@@ -59,6 +60,7 @@ const INITIAL_PAGINATION_STATE = {
 export default {
   name: 'JobArtifactsTable',
   components: {
+    GlBadge,
     GlSkeletonLoader,
     GlTable,
     GlLink,
@@ -336,6 +338,11 @@ export default {
       this.jobArtifactsToDelete = job.artifacts.nodes.map((node) => node.id);
       this.handleBulkDeleteModalShow();
     },
+    securityArtifactBadges(artifacts = []) {
+      return artifacts
+        .filter((artifact) => artifact.fileType === 'SAST' || artifact.fileType === 'DAST')
+        .map((artifact) => artifact.fileType.toLowerCase());
+    },
   },
   fields: [
     {
@@ -473,6 +480,14 @@ export default {
           <gl-link :href="item.webPath">
             {{ item.name }}
           </gl-link>
+          <span v-if="securityArtifactBadges(item.artifacts.nodes).length" class="gl-mr-2">
+            <gl-badge
+              v-for="(fileType, index) in securityArtifactBadges(item.artifacts.nodes)"
+              :key="index"
+            >
+              {{ fileType }}
+            </gl-badge>
+          </span>
         </div>
         <div class="gl-mb-1">
           <gl-icon name="pipeline" class="gl-mr-2" />

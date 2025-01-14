@@ -1,4 +1,5 @@
 import {
+  GlBadge,
   GlSkeletonLoader,
   GlTable,
   GlLink,
@@ -8,6 +9,7 @@ import {
 } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
+// Fixtures located in spec/frontend/fixtures/job_artifacts.rb
 import getJobArtifactsResponse from 'test_fixtures/graphql/ci/artifacts/graphql/queries/get_job_artifacts.query.graphql.json';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -97,6 +99,8 @@ describe('JobArtifactsTable component', () => {
     await waitForPromises();
   };
 
+  const findSecurityBadges = () => wrapper.findComponent(GlBadge);
+
   const projectId = 'some/project/id';
 
   let enoughJobsToPaginate = [...getJobArtifactsResponse.data.project.jobs.nodes];
@@ -121,6 +125,37 @@ describe('JobArtifactsTable component', () => {
   const emptyJob = {
     ...job,
     artifacts: { nodes: [] },
+  };
+
+  const getJobArtifactsResponseWithSecurityReport = {
+    data: {
+      ...getJobArtifactsResponse.data,
+      project: {
+        ...getJobArtifactsResponse.data.project,
+        jobs: {
+          nodes: [
+            {
+              ...getJobArtifactsResponse.data.project.jobs.nodes[0],
+              artifacts: {
+                nodes: [
+                  {
+                    __typename: 'CiJobArtifact',
+                    id: 'gid://gitlab/Ci::JobArtifact/9500',
+                    name: 'gl-sast-report.json',
+                    fileType: 'SAST',
+                    downloadPath:
+                      '/root/security-reports/-/jobs/12281/artifacts/download?file_type=sast',
+                    size: '2036',
+                    expireAt: '2025-02-08T17:00:46Z',
+                  },
+                ],
+              },
+            },
+          ],
+          pageInfo: { ...getJobArtifactsResponse.data.project.jobs.pageInfo },
+        },
+      },
+    },
   };
 
   const getJobArtifactsResponseWithEmptyJob = {
@@ -216,6 +251,7 @@ describe('JobArtifactsTable component', () => {
 
     expect(findTable().attributes('aria-busy')).toBe('false');
     expect(findSkeletonLoader().exists()).toBe(false);
+    expect(findSecurityBadges().exists()).toBe(false);
   });
 
   describe('job details', () => {
@@ -923,6 +959,24 @@ describe('JobArtifactsTable component', () => {
         nextPageCursor: pageInfo.endCursor,
       });
       expect(findPagination().props('value')).toEqual(2);
+    });
+  });
+
+  describe('with security artifacts', () => {
+    const query = jest.fn().mockResolvedValue(getJobArtifactsResponseWithSecurityReport);
+
+    beforeEach(async () => {
+      createComponent({
+        handlers: {
+          getJobArtifactsQuery: query,
+        },
+      });
+
+      await waitForPromises();
+    });
+
+    it('displays security badge', () => {
+      expect(findSecurityBadges().exists()).toBe(true);
     });
   });
 });
