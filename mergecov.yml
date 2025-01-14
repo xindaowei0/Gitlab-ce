@@ -1,0 +1,64 @@
+ignore:
+- ^/(ee/)?(bin|gems|vendor)
+- ^/(ee/)?db/fixtures/development
+- ^/(ee/)?db/migrate/\d{14}_init_schema\.rb$
+
+groups:
+  - name: Channels
+    regex: ^/(ee/)?app/channels
+  - name: Components
+    regex: ^/(ee/)?app/components
+  - name: Config
+    regex: ^/(ee/)?config
+  - name: Controllers
+    regex: ^/(ee/)?app/controllers
+  - name: Elastic migrations
+    regex: ^/(ee/)?elastic
+  - name: Enums
+    regex: ^/(ee/)?app/enums
+  - name: Events
+    regex: ^/(ee/)?app/events
+  - name: Experiments
+    regex: ^/(ee/)?app/experiments
+  - name: Finders
+    regex: ^/(ee/)?app/finders
+  - name: Fixtures
+    regex: ^/(ee/)?db/fixtures
+  - name: GraphQL
+    regex: ^/(ee/)?app/graphql
+  - name: Helpers
+    regex: ^/(ee/)?app/helpers
+  - name: Libraries
+    regex: ^/(ee/)?lib
+  - name: Mailers
+    regex: ^/(ee/)?app/mailers
+  - name: Metrics server
+    regex: ^/(ee/)?metrics_server
+  - name: Migrations
+    regex: ^/(ee/)?db/(geo/)?(migrate|optional_migrations|post_migrate)
+  - name: Models
+    regex: ^/(ee/)?app/models
+  - name: Policies
+    regex: ^/(ee/)?app/policies
+  - name: Presenters
+    regex: ^/(ee/)?app/presenters
+  - name: Replicators
+    regex: ^/(ee/)?app/replicators
+  - name: Seeds
+    regex: ^/(ee/)?db/seeds
+  - name: Serializers
+    regex: ^/(ee/)?app/serializers
+  - name: Services
+    regex: ^/(ee/)?app/services
+  - name: Sidekiq cluster
+    regex: ^/(ee/)?sidekiq_cluster
+  - name: Tooling
+    regex: ^/(ee/)?(danger|haml_lint|rubocop|scripts|tooling)
+  - name: Uploaders
+    regex: ^/(ee/)?app/uploaders
+  - name: Validators
+    regex: ^/(ee/)?app/validators
+  - name: Views
+    regex: ^/(ee/)?app/views
+  - name: Workers
+    regex: ^/(ee/)?app/workers
