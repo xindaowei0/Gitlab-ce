@@ -586,7 +586,7 @@ export default {
       return !isEmpty(this.activeIssuable);
     },
     issuesDrawerEnabled() {
-      return this.glFeatures?.issuesListDrawer;
+      return this.glFeatures?.issuesListDrawer || gon.current_user_use_work_items_view;
     },
   },
   watch: {
