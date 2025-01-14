@@ -31,18 +31,20 @@
       = html_header_message
       = yield
     .footer{ style: "margin-top: 10px;" }
-      %p
-        &mdash;
-        %br
-        - if show_no_diff_preview_message
-          = _('This project does not include diff previews in email notifications.')
-          %br
+      %p{ style: 'margin-bottom: 0;' }
         - if @target_url
           - if @reply_by_email
             = _('Reply to this email directly or %{view_it_on_gitlab}.').html_safe % { view_it_on_gitlab: link_to(_("view it on GitLab"), @target_url) }
           - else
             #{link_to _('View it on GitLab'), @target_url}.
           %br
+      %p{ style: 'margin-top: 0;' }
+        &mdash;
+        %br
+        - if show_no_diff_preview_message
+          = _('This project does not include diff previews in email notifications.')
+          %br
+        - if @target_url
           = notification_reason_text(reason: @reason, show_manage_notifications_link: !@labels_url, show_help_link: true, manage_label_subscriptions_url: @labels_url, unsubscribe_url: @unsubscribe_url, format: :html)
 
           = email_action @target_url

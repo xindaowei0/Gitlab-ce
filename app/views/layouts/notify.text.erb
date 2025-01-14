@@ -9,16 +9,17 @@
 
 <%= yield -%>
 
--- <%# signature marker %>
-<%  if show_no_diff_preview_message -%>
-<%=   "This project does not include diff previews in email notifications.\n" -%>
-<%  end -%>
 <%  if @target_url -%>
 <%    if @reply_by_email -%>
 <%=     "Reply to this email directly or view it on GitLab: #{@target_url}" -%>
 <%    else -%>
 <%=     "View it on GitLab: #{@target_url}" -%>
 <%    end -%>
+<%  end -%>
+
+-- <%# signature marker %>
+<%  if show_no_diff_preview_message -%>
+<%=   "This project does not include diff previews in email notifications.\n" -%>
 <%  end -%>
 
 <%= notification_reason_text(reason: @reason) %>
