@@ -55126,6 +55126,12 @@ msgstr ""
 msgid "Step %{step}"
 msgstr ""
 
+msgid "Step %{thisStep}"
+msgstr ""
+
+msgid "Step %{thisStep} of %{stepsNumber}"
+msgstr ""
+
 msgid "Step 1."
 msgstr ""
 
