@@ -338,7 +338,7 @@ module Gitlab
       end
 
       def content_changed?
-        return blobs_changed? if diff_refs
+        return blobs_changed? if diff_refs && repository.commit(new_sha)
         return false if new_file? || deleted_file? || renamed_file?
 
         text? && diff_lines.any?
