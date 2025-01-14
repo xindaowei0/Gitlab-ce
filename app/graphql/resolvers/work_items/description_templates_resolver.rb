@@ -22,6 +22,7 @@ module Resolvers
 
         template_name = args.delete(:name)
 
+        # executes once
         Array.wrap(::TemplateFinder.new(:issues, project, { name: template_name }).execute)
 
       rescue Gitlab::Template::Finders::RepoTemplateFinder::FileNotFoundError, ActiveRecord::RecordNotFound

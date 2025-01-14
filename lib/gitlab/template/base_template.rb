@@ -58,6 +58,7 @@ module Gitlab
           if categories.any?
             categories.keys.flat_map { |cat| by_category(cat, project) }
           else
+            # executes multiple times
             by_category("", project)
           end
         end

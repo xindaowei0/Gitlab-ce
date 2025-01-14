@@ -50,6 +50,7 @@ class TemplateFinder
     if params[:name]
       vendored_templates.find(params[:name], project)
     else
+      # executes once
       vendored_templates.all(project)
     end
   end
