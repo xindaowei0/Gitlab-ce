@@ -5,6 +5,7 @@ stages:
   - build-images
   - fixtures
   - lint
+  - trigger-duo-ui
   - test-frontend
   - test
   - post-test
@@ -17,6 +18,15 @@ stages:
   - release-environments
   - benchmark
   - ai-gateway
+
+trigger-duo-ui:
+  stage: trigger-duo-ui
+  trigger:
+    project: gitlab-org/duo-ui  # Replace with the actual path of the duo-ui project
+    branch: main               # Replace with the target branch of duo-ui
+  when: on_failure             # Ensure the parent pipeline fails if the triggered pipeline fails
+  rules:
+    - when: always
 
 # always use `gitlab-org` runners, however
 # in cases where jobs require Docker-in-Docker, the job
