@@ -21536,6 +21536,9 @@ msgstr ""
 msgid "Edit inline"
 msgstr ""
 
+msgid "Edit issue"
+msgstr ""
+
 msgid "Edit label"
 msgstr ""
 
@@ -37794,6 +37797,9 @@ msgid "Not confidential"
 msgstr ""
 
 msgid "Not enabled"
+msgstr ""
+
+msgid "Not fixed"
 msgstr ""
 
 msgid "Not found"
