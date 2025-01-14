@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Configure Gitaly in one of two ways:
 
@@ -419,21 +419,21 @@ Configure Gitaly clients in one of two ways. These instructions are for unencryp
    # Use the same token value configured on all Gitaly servers
    gitlab_rails['gitaly_token'] = '<AUTH_TOKEN>'
 
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      'default'  => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
      'storage1' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
      'storage2' => { 'gitaly_address' => 'tcp://gitaly2.internal:8075' },
-   }
+   })
    ```
 
    Alternatively, if each Gitaly server is configured to use a different authentication token:
 
    ```ruby
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      'default'  => { 'gitaly_address' => 'tcp://gitaly1.internal:8075', 'gitaly_token' => '<AUTH_TOKEN_1>' },
      'storage1' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075', 'gitaly_token' => '<AUTH_TOKEN_1>' },
      'storage2' => { 'gitaly_address' => 'tcp://gitaly2.internal:8075', 'gitaly_token' => '<AUTH_TOKEN_2>' },
-   }
+   })
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
@@ -493,23 +493,23 @@ configuration that mixes local and remote configuration. The following setup is 
   invalid for some of the Gitaly servers.
 
 ```ruby
-gitlab_rails['repositories_storages'] = {
+git_data_dirs({
   'default' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
-  'storage1' => { 'gitaly_address' => 'unix:/var/opt/gitlab/gitaly/gitaly.socket' },
+  'storage1' => { 'path' => '/mnt/gitlab/git-data' },
   'storage2' => { 'gitaly_address' => 'tcp://gitaly2.internal:8075' },
-}
+})
 ```
 
 To combine local and remote Gitaly servers, use an external address for the local Gitaly server. For
 example:
 
 ```ruby
-gitlab_rails['repositories_storages'] = {
+git_data_dirs({
   'default' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
   # Address of the GitLab server that also has Gitaly running on it
   'storage1' => { 'gitaly_address' => 'tcp://gitlab.internal:8075' },
   'storage2' => { 'gitaly_address' => 'tcp://gitaly2.internal:8075' },
-}
+})
 
 gitaly['configuration'] = {
   # ...
@@ -537,8 +537,8 @@ If it's excluded, default Git storage directory is used for that storage shard.
 ### GitLab requires a default repository storage
 
 When adding Gitaly servers to an environment, you might want to replace the original `default` Gitaly service. However, you can't
-reconfigure the GitLab application servers to remove the `default` storage because GitLab requires a storage called `default`.
-[Read more](https://gitlab.com/gitlab-org/gitlab/-/issues/36175) about this limitation.
+reconfigure the GitLab application servers to remove the `default` entry from `git_data_dirs` because GitLab requires a
+`git_data_dirs` entry called `default`. [Read more](https://gitlab.com/gitlab-org/gitlab/-/issues/36175) about this limitation.
 
 To work around the limitation:
 
@@ -874,7 +874,7 @@ result as you did at the start. For example:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 [Gitaly](index.md), the service that provides storage for Git
 repositories, can be configured to cache a short rolling window of Git
@@ -1118,7 +1118,7 @@ Configure the `cat-file` cache in the [Gitaly configuration file](reference.md).
 > - [Enabled by default](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6876) on self-managed and GitLab Dedicated in GitLab 17.0.
 
 FLAG:
-On GitLab Self-Managed, by default this feature is available. To hide the feature,
+On self-managed GitLab, by default this feature is available. To hide the feature,
 an administrator can [disable the feature flag](../feature_flags.md) named `gitaly_gpg_signing`.
 On GitLab.com, this feature is not available. On GitLab Dedicated, this feature is available.
 

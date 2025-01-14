@@ -6,6 +6,7 @@ import { __, sprintf } from '~/locale';
 import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 import { getParameterByName, visitUrl } from '~/lib/utils/url_utility';
 import { createAlert } from '~/alert';
+import { BLOB_EDIT_ERROR } from '~/blob_edit/constants';
 import getRefMixin from '../mixins/get_ref';
 
 export default {
@@ -15,7 +16,6 @@ export default {
   },
   mixins: [getRefMixin],
   inject: [
-    'action',
     'editor',
     'updatePath',
     'cancelPath',
@@ -39,24 +39,11 @@ export default {
     updateModalId() {
       return uniqueId('update-modal');
     },
-    isEditBlob() {
-      return this.action === 'update';
-    },
     updateModalCommitMessage() {
-      return this.isEditBlob
-        ? sprintf(__('Edit %{name}'), { name: this.blobName })
-        : __('Add new file');
+      return sprintf(__('Edit %{name}'), { name: this.blobName });
     },
     fromMergeRequestIid() {
       return getParameterByName('from_merge_request_iid') || '';
-    },
-    headerText() {
-      return this.isEditBlob ? __('Edit file') : __('New file');
-    },
-    errorMessage() {
-      return this.isEditBlob
-        ? __('An error occurred editing the blob')
-        : __('An error occurred creating the blob');
     },
   },
   methods: {
@@ -68,16 +55,11 @@ export default {
       this.filePath = this.editor.filepathFormMediator?.$filenameInput?.val();
       this.$refs[this.updateModalId].show();
     },
-    handleFormSubmit(formData) {
-      if (this.isEditBlob) {
-        formData.append('file', this.fileContent);
-        formData.append('file_path', this.filePath);
-        formData.append('last_commit_sha', this.lastCommitSha);
-        formData.append('from_merge_request_iid', this.fromMergeRequestIid);
-      } else {
-        formData.append('file_name', this.filePath);
-        formData.append('content', this.fileContent);
-      }
+    handleBlobEdit(formData) {
+      formData.append('file', this.fileContent);
+      formData.append('file_path', this.filePath);
+      formData.append('last_commit_sha', this.lastCommitSha);
+      formData.append('from_merge_request_iid', this.fromMergeRequestIid);
 
       // Object.fromEntries is used here to handle potential line ending mutations in `FormData`.
       // `FormData` uses the "multipart/form-data" format (RFC 2388), which follows MIME data stream rules (RFC 2046).
@@ -86,7 +68,7 @@ export default {
       const data = Object.fromEntries(formData);
 
       return axios({
-        method: this.isEditBlob ? 'put' : 'post',
+        method: 'put',
         url: this.updatePath,
         data,
       })
@@ -95,15 +77,16 @@ export default {
             visitUrl(response.data.filePath);
           } else {
             this.$ref.commitChangesModal.hide();
-            createAlert({ message: this.errorMessage, captureError: true });
+            createAlert({ message: BLOB_EDIT_ERROR, captureError: true });
           }
         })
         .catch(() => {
-          createAlert({ message: this.errorMessage, captureError: true });
+          createAlert({ message: BLOB_EDIT_ERROR, captureError: true });
         });
     },
   },
   i18n: {
+    headerText: __('Edit file'),
     cancelButtonText: __('Cancel'),
     commitButtonText: __('Commit changes'),
     confirmationMessage: __('Leave edit mode? All unsaved changes will be lost.'),
@@ -114,7 +97,7 @@ export default {
 <template>
   <div class="gl-mb-4 gl-mt-5 gl-items-center gl-justify-between md:gl-flex lg:gl-my-5">
     <h1 class="gl-heading-1 gl-inline-block md:!gl-mb-0">
-      {{ headerText }}
+      {{ $options.i18n.headerText }}
     </h1>
     <div class="gl-flex gl-gap-3">
       <gl-button
@@ -139,7 +122,7 @@ export default {
       :empty-repo="emptyRepo"
       :can-push-to-branch="canPushToBranch"
       :branch-allows-collaboration="branchAllowsCollaboration"
-      @submit-form="handleFormSubmit"
+      @submit-form="handleBlobEdit"
     />
   </div>
 </template>

@@ -27,7 +27,7 @@ The version-specific changes page should use the following format:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 This page contains upgrade information for minor and patch versions of GitLab X.
 Ensure you review these instructions for:

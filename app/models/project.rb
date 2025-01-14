@@ -817,11 +817,6 @@ class Project < ApplicationRecord
       .where(project_pages_metadata: { project_id: nil })
   end
 
-  scope :with_namespace_domain_pages, -> do
-    joins(:project_setting)
-      .where(project_setting: { pages_unique_domain_enabled: false })
-  end
-
   scope :with_api_commit_entity_associations, -> {
     preload(:project_feature, :route, namespace: [:route, :owner])
   }
@@ -2363,10 +2358,6 @@ class Project < ApplicationRecord
     !(pages_metadatum&.onboarding_complete || pages_deployed?)
   end
 
-  def pages_unique_domain_enabled?
-    project_setting.pages_unique_domain_enabled
-  end
-
   def remove_private_deploy_keys
     exclude_keys_linked_to_other_projects = <<-SQL
       NOT EXISTS (
@@ -3258,8 +3249,9 @@ class Project < ApplicationRecord
   end
 
   def enforced_runner_token_expiration_interval
-    group_settings = NamespaceSetting.where(namespace_id: parent_groups)
-    group_interval = group_settings.where.not(project_runner_token_expiration_interval: nil).minimum(:project_runner_token_expiration_interval)&.seconds
+    all_parent_groups = Gitlab::ObjectHierarchy.new(Group.where(id: group)).base_and_ancestors
+    all_group_settings = NamespaceSetting.where(namespace_id: all_parent_groups)
+    group_interval = all_group_settings.where.not(project_runner_token_expiration_interval: nil).minimum(:project_runner_token_expiration_interval)&.seconds
 
     [
       Gitlab::CurrentSettings.project_runner_token_expiration_interval&.seconds,
@@ -3361,7 +3353,7 @@ class Project < ApplicationRecord
   end
 
   def pages_domain_present?(domain_url)
-    pages_url == domain_url || pages_domains.any? { |domain| domain.url == domain_url }
+    pages_url == domain_url || pages_domains.exists?(domain: domain_url)
   end
 
   # overridden in EE

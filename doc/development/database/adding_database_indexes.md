@@ -1,6 +1,6 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 
@@ -98,14 +98,14 @@ timings are unaffected.
 
 ### Index limitations
 
-GitLab enforces a limit of **15 indexes** per table. This limitation:
+GitLab enforces a limit of **16 indexes** per table. This limitation:
 
 - Helps maintain optimal database performance
 - Reduces maintenance overhead
 - Prevents excessive disk space usage
 
 NOTE:
-If you need to add an index to a table that already has 15 indexes, consider:
+If you need to add an index to a table that already has 16 indexes, consider:
 
 - Removing unused indexes
 - Combining existing indexes

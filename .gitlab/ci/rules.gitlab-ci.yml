@@ -2001,7 +2001,7 @@
       when: never
     - <<: *if-merge-request-targeting-stable-branch
       when: never
-    - <<: *if-not-merge-request
+    - <<: *if-default-refs
       when: never
     - !reference [".rails:rules:ee-and-foss-migration", rules]
 
