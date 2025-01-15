@@ -250,6 +250,12 @@ module Ci
     after_commit :track_ci_secrets_management_id_tokens_usage, on: :create, if: :id_tokens?
     after_commit :track_ci_build_created_event, on: :create
 
+    enum :managed_resource_status, {
+      not_processed: 0,
+      completed: 1,
+      failed: 2
+    }
+
     class << self
       # This is needed for url_for to work,
       # as the controller is JobsController

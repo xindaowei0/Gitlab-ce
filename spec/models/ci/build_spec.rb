@@ -184,6 +184,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
+  describe 'managed_resource_status' do
+    subject { build.managed_resource_status }
+
+    context 'default value' do
+      it { is_expected.to eq 'not_processed' }
+    end
+  end
+
   it_behaves_like 'has ID tokens', :ci_build
 
   it_behaves_like 'a retryable job'
