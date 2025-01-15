@@ -15,8 +15,6 @@
   - c.with_body do
     - if oauth_applications_enabled
       = render ::Layouts::CrudComponent.new(_('Your applications'),
-        icon: 'applications',
-        count: @applications.count,
         toggle_text: _('Add new application'),
         toggle_options: { class: hide_class },
         form_options: { form_errors: form_errors(@application) },
@@ -51,7 +49,7 @@
                           = render 'shared/doorkeeper/applications/delete_form', path: application_url.call(application), small: true
 
               - if @group.present?
-                = keyset_paginate @applications
+                = keyset_paginate @applications, without_first_and_last_pages: true
           - else
             .gl-text-subtle= _("You don't have any applications.")
 
