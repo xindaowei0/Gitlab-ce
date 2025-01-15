@@ -16,9 +16,6 @@ const PANELS = [
     name: 'blank_project',
     selector: '#blank-project-pane',
     title: s__('ProjectsNew|Create blank project'),
-    description: s__(
-      'ProjectsNew|Create a blank project to store your files, plan your work, and collaborate on code, among other things.',
-    ),
     imageSrc: PROJECT_CREATE_NEW_SVG_URL,
   },
   {

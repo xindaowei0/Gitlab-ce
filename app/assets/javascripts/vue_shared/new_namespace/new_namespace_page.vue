@@ -150,12 +150,9 @@ export default {
     </div>
 
     <template v-if="activePanel">
-      <div data-testid="active-panel-template" class="gl-flex gl-items-center gl-py-5">
-        <div class="col-auto">
-          <img aria-hidden :src="activePanel.imageSrc" />
-        </div>
-        <div class="col">
-          <h4>{{ activePanel.title }}</h4>
+      <div data-testid="active-panel-template" class="gl-py-5">
+        <div>
+          <h1>{{ activePanel.title }}</h1>
 
           <p v-if="hasTextDetails">{{ details }}</p>
           <component :is="details" v-else v-bind="detailProps" />
