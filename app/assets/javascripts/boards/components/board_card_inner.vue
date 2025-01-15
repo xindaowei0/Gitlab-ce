@@ -249,16 +249,18 @@ export default {
           v-gl-tooltip
           name="eye-slash"
           :title="__('Confidential')"
-          class="confidential-icon gl-mr-2 gl-cursor-help gl-text-orange-500"
+          class="gl-mr-2 gl-cursor-help"
           :aria-label="__('Confidential')"
+          variant="warning"
         />
         <gl-icon
           v-if="item.hidden"
           v-gl-tooltip
           name="spam"
           :title="__('This issue is hidden because its author has been banned.')"
-          class="hidden-icon gl-mr-2 gl-cursor-help gl-text-orange-500"
+          class="hidden-icon gl-mr-2 gl-cursor-help"
           data-testid="hidden-icon"
+          variant="warning"
         />
         <a
           :href="item.path || item.webUrl || ''"
