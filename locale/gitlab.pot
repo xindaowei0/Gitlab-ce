@@ -1439,9 +1439,6 @@ msgstr[1] ""
 msgid "%{strong_start}Read %{help_link_start}these instructions%{help_link_end} to understand the implications of enabling this setting.%{strong_end} Removed members no longer have access to this top-level group, its subgroups, and their projects."
 msgstr ""
 
-msgid "%{strong_start}no%{strong_end}"
-msgstr ""
-
 msgid "%{tabname} changed"
 msgstr ""
 
@@ -14376,9 +14373,6 @@ msgid "Compliance Center Export|You will be emailed after the export is processe
 msgstr ""
 
 msgid "Compliance Center|Frameworks"
-msgstr ""
-
-msgid "Compliance Center|Report and manage standards adherence, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "Compliance Center|Standards Adherence"
@@ -34485,6 +34479,9 @@ msgstr ""
 msgid "MemberRole|Actions"
 msgstr ""
 
+msgid "MemberRole|Added from %{role}"
+msgstr ""
+
 msgid "MemberRole|Are you sure you want to delete this custom role?"
 msgstr ""
 
@@ -43974,9 +43971,6 @@ msgstr ""
 msgid "Project '%{project_name}' was successfully updated."
 msgstr ""
 
-msgid "Project '%{project_name}' will be deleted on %{date}."
-msgstr ""
-
 msgid "Project Badges"
 msgstr ""
 
@@ -47280,6 +47274,9 @@ msgid "Report abuse"
 msgstr ""
 
 msgid "Report abuse to administrator"
+msgstr ""
+
+msgid "Report and manage standards adherence, violations, and compliance frameworks for the group."
 msgstr ""
 
 msgid "Report couldn't be prepared."
@@ -62373,6 +62370,9 @@ msgstr ""
 msgid "ValueStreamAnalytics|There was an error while fetching flow metrics data."
 msgstr ""
 
+msgid "ValueStreamAnalytics|There was an error while fetching value stream analytics %{requestTypeName} data."
+msgstr ""
+
 msgid "ValueStreamAnalytics|Total number of deploys to production."
 msgstr ""
 
@@ -68343,9 +68343,6 @@ msgstr ""
 msgid "new merge request"
 msgstr ""
 
-msgid "no"
-msgstr ""
-
 msgid "no expiration"
 msgstr ""
 
@@ -68533,6 +68530,9 @@ msgid "reached maximum depth"
 msgstr ""
 
 msgid "read-only"
+msgstr ""
+
+msgid "recent activity"
 msgstr ""
 
 msgid "register"
@@ -68785,6 +68785,9 @@ msgid "then"
 msgstr ""
 
 msgid "this document"
+msgstr ""
+
+msgid "time summary"
 msgstr ""
 
 msgid "to yourself"
