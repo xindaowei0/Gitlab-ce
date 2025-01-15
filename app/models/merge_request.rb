@@ -1048,6 +1048,10 @@ class MergeRequest < ApplicationRecord
     @source_branch_sha || source_branch_head.try(:sha)
   end
 
+  def source_branch_sha_at(timestamp)
+    merge_request_diffs.regular.where('created_at < ?', timestamp).select(:head_commit_sha).last.head_commit_sha
+  end
+
   def diff_refs
     if importing? || persisted?
       merge_request_diff.diff_refs

@@ -174,6 +174,7 @@ class DiffNote < Note
     end
 
     file ||= original_position.diff_file(repository)
+    file ||= fallback_original_position.diff_file(repository)
     file&.unfold_diff_lines(position)
 
     file
@@ -197,6 +198,14 @@ class DiffNote < Note
     return if self.original_position.complete? && self.position.complete?
 
     errors.add(:position, "is incomplete")
+  end
+
+  def fallback_original_position
+    return unless noteable.is_a?(MergeRequest) && original_position.on_file?
+    return unless Feature.enabled?(:diff_note_fallback_original_position_if_diff_file_is_missing, project)
+
+    fallback_original_head_sha = noteable.source_branch_sha_at(created_at)
+    original_position.with(head_sha: fallback_original_head_sha)
   end
 
   def keep_around_commits

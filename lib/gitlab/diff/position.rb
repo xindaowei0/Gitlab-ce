@@ -41,6 +41,10 @@ module Gitlab
         self
       end
 
+      def with(attrs = {})
+        self.class.new(to_h.merge(attrs))
+      end
+
       def encode_with(coder)
         coder['attributes'] = formatter.to_h
       end

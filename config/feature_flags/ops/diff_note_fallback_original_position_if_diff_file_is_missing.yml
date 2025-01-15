@@ -1,0 +1,9 @@
+---
+name: diff_note_fallback_original_position_if_diff_file_is_missing
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/511302
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178062
+rollout_issue_url: 
+milestone: '17.8'
+group: group::code review
+type: ops
+default_enabled: false
