@@ -1,0 +1,24 @@
+- title: "SAST jobs no longer use global cache settings"
+  removal_milestone: "18.0"
+  announcement_milestone: "17.9"
+  breaking_change: true
+  window: 1
+  reporter: thiagocsf
+  stage: application security testing
+  issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/512564
+  impact: medium
+  scope: instance
+  resolution_role: Developer
+  manual_task: true
+  body: |  # (required) Don't change this line.
+    In GitLab 18.0, the SAST job templates explicitly disable the use of cache. The following
+    templates are affected:
+
+    - `SAST.gitlab-ci.yml`
+    - `SAST-IaC.gitlab-ci.yml`
+
+    The cache directories are not normally scanned, and doing so by default may cause timeout or
+    false-positives.
+
+    The previous behavior can be restored by overriding the
+    [`cache`](https://docs.gitlab.com/ee/ci/yaml/#cache) property in the project's CI configuration.

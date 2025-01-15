@@ -1229,6 +1229,32 @@ In GitLab 18.0, only the runner registration methods implemented in the new GitL
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
+### SAST jobs no longer use global cache settings
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.9</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/512564).
+
+</div>
+
+In GitLab 18.0, the SAST job templates explicitly disable the use of cache. The following
+templates are affected:
+
+- `SAST.gitlab-ci.yml`
+- `SAST-IaC.gitlab-ci.yml`
+
+The cache directories are not normally scanned, and doing so by default may cause timeout or
+false-positives.
+
+The previous behavior can be restored by overriding the
+[`cache`](https://docs.gitlab.com/ee/ci/yaml/#cache) property in the project's CI configuration.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
 ### Support for REST API endpoints that reset runner registration tokens
 
 <div class="deprecation-notes">
