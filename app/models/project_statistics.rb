@@ -108,6 +108,7 @@ class ProjectStatistics < ApplicationRecord
   # we have to update the storage_size separately in an after_commit action.
   def refresh_storage_size!
     self.class.where(id: id).update_all("storage_size = #{storage_size_sum}")
+    notify_storage_usage
   end
 
   # For counter attributes, storage_size will be refreshed after the counter is flushed,
@@ -166,6 +167,9 @@ class ProjectStatistics < ApplicationRecord
       Namespaces::ScheduleAggregationWorker.perform_async(project.namespace_id)
     end
   end
+
+  # overriden in EE
+  def notify_storage_usage; end
 
   def storage_size_components_changed?
     (previous_changes.keys & STORAGE_SIZE_COMPONENTS.map(&:to_s)).any?
