@@ -550,6 +550,7 @@ included_attributes:
     - :name
     - :options
     - :allow_failure
+    - :stage
     - :stage_idx
     - :tag
     - :ref
@@ -1227,7 +1228,6 @@ ee:
         - vulnerability_finding:
           - :scanner
           - :primary_identifier
-          - :identifiers
           - :initial_finding_pipeline
           - :latest_finding_pipeline
         - vulnerability_read:
@@ -1319,7 +1319,6 @@ ee:
       - :project_fingerprint
       - :project_id
       - :location_fingerprint
-      - :primary_identifier_fingerprint
       - :name
       - :report_type
       - :severity
@@ -1331,14 +1330,13 @@ ee:
       - :name
       - :vendor
       - :external_id
-    identifiers: &identifiers_definition
+    primary_identifier:
       - :project_id
       - :external_type
       - :external_id
       - :fingerprint
       - :name
       - :url
-    primary_identifier: *identifiers_definition
     vulnerability_finding:
       - :uuid
       - :project_fingerprint

@@ -3,7 +3,6 @@ import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import MergeRequest from '~/merge_request_dashboard/components/merge_request.vue';
-import StatusBadge from '~/merge_request_dashboard/components/status_badge.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 
 Vue.use(VueApollo);
@@ -11,20 +10,13 @@ Vue.use(VueApollo);
 describe('Merge request dashboard merge request component', () => {
   let wrapper;
 
-  const findBrokenBadge = () => wrapper.findByTestId('mr-broken-badge');
-
-  function createComponent(mergeRequest = {}, newListsEnabled = false) {
+  function createComponent(mergeRequest = {}) {
     const mockApollo = createMockApollo();
 
     wrapper = shallowMountExtended(MergeRequest, {
       apolloProvider: mockApollo,
-      provide: {
-        newListsEnabled,
-      },
       propsData: {
-        listId: 'returned_to_you',
         mergeRequest: {
-          state: 'opened',
           reference: '!123456',
           title: 'Merge request title',
           author: {
@@ -105,31 +97,6 @@ describe('Merge request dashboard merge request component', () => {
       icon: 'status_success',
       text: 'Passed',
       detailsPath: '/',
-    });
-  });
-
-  describe('when newListsEnabled is true', () => {
-    it('renders template', () => {
-      createComponent({}, true);
-
-      expect(wrapper.element).toMatchSnapshot();
-    });
-
-    it('renders status badge component', () => {
-      createComponent({}, true);
-
-      expect(wrapper.findComponent(StatusBadge).exists()).toBe(true);
-    });
-
-    it.each`
-      state       | exists   | test
-      ${'opened'} | ${true}  | ${'renders'}
-      ${'closed'} | ${false} | ${'does not render'}
-      ${'merged'} | ${false} | ${'does not render'}
-    `('$test broken badge when state is $state', ({ state, exists }) => {
-      createComponent({ state }, true);
-
-      expect(findBrokenBadge().exists()).toBe(exists);
     });
   });
 });

@@ -21,8 +21,8 @@ exceptions:
   - ANSI
   - APAC
   - API
-  - APM
   - ARIA
+  - APM
   - ARM
   - ARN
   - ASCII
@@ -59,13 +59,13 @@ exceptions:
   - DHCP
   - DML
   - DNS
+  - DSN
   - DOM
   - DORA
   - DSA
   - DSL
-  - DSN
-  - DUOENT
   - DUOPRO
+  - DUOENT
   - DVCS
   - DVD
   - EBS
@@ -127,7 +127,6 @@ exceptions:
   - JPEG
   - JPG
   - JSON
-  - JSONB
   - JVM
   - JWT
   - KICS
@@ -181,6 +180,7 @@ exceptions:
   - RAM
   - RBAC
   - RDP
+  - RDS
   - RDS
   - REST
   - RFC
@@ -248,6 +248,7 @@ exceptions:
   - TTL
   - UBI
   - UDP
+  - UID
   - UID
   - UNIX
   - URI
