@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 To authenticate with the container registry, you can use a:
 
@@ -115,5 +115,5 @@ unauthorized: authentication required
 ```
 
 This error happens when your authentication token expires before the image push is complete.
-By default, tokens for the container registry on GitLab Self-Managed instances expire after five minutes.
+By default, tokens for the container registry on self-managed GitLab instances expire after five minutes.
 On GitLab.com, the token expiration time is 15 minutes.

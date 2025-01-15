@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 ## Secrets Management
 
@@ -40,7 +40,7 @@ in a CI/CD pipeline, but variables are less secure than secrets management provi
 Variable values:
 
 - Are stored in the GitLab project, group, or instance settings. Users with access
-  to the settings have access to variables values that are not [hidden](../variables/index.md#hide-a-cicd-variable).
+  to the settings have access to the variables.
 - Can be [overridden](../variables/index.md#use-pipeline-variables),
   making it hard to determine which value was used.
 - Can be exposed by accidental pipeline misconfiguration.
@@ -53,4 +53,3 @@ sensitivity data that you want to store in a CI/CD variable, be sure to always:
 - [Mask the variables](../variables/index.md#mask-a-cicd-variable)
   or [Mask and hide the variable](../variables/index.md#hide-a-cicd-variable).
 - [Protect the variables](../variables/index.md#protect-a-cicd-variable) when possible.
-- [Hide the variables](../variables/index.md#hide-a-cicd-variable) when possible.

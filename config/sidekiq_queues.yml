@@ -47,8 +47,6 @@
   - 1
 - - anti_abuse_trust_score_cleanup
   - 1
-- - app_config_cascade_duo_features_enabled
-  - 1
 - - app_sec_container_scanning_scan_image
   - 1
 - - app_sec_dast_scanner_profiles_builds_consistency
@@ -202,8 +200,6 @@
 - - ci_runners_export_usage_csv
   - 1
 - - ci_runners_process_runner_version_update
-  - 1
-- - ci_runners_update_project_runners_owner
   - 1
 - - ci_unlock_pipelines_in_queue
   - 1
@@ -735,8 +731,6 @@
   - 1
 - - remote_mirror_notification
   - 2
-- - repositories_post_receive
-  - 5
 - - repositories_rewrite_history
   - 1
 - - repository_check
@@ -783,6 +777,8 @@
   - 1
 - - search_zoekt_default_branch_changed
   - 1
+- - search_zoekt_delete_project
+  - 1
 - - search_zoekt_delete_project_event
   - 1
 - - search_zoekt_index_marked_as_to_delete_event
@@ -816,6 +812,8 @@
 - - search_zoekt_repo_to_index_event
   - 1
 - - search_zoekt_task_failed_event
+  - 1
+- - search_zoekt_update_index_used_bytes
   - 1
 - - secrets_management_provision_project_secrets_manager
   - 1
