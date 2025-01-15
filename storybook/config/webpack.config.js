@@ -99,7 +99,15 @@ function sassSmartImporter(url, prev) {
 const sassLoaderOptions = {
   sassOptions: {
     functions: {
-      'image-url($url)': function sassImageUrlStub() {
+      'image-url($url)': function sassImageUrlStub(url) {
+        const urlString = url.getValue();
+        const filePath = path.resolve(__dirname, '../../app/assets/images', urlString);
+
+        if (existsSync(filePath)) {
+          // If the file exists, return the absolute file path
+          return new sass.types.String(`url(${filePath})`);
+        }
+
         return new sass.types.String(TRANSPARENT_1X1_PNG);
       },
       'asset_path($url)': function sassAssetPathStub() {
@@ -108,8 +116,13 @@ const sassLoaderOptions = {
       'asset_url($url)': function sassAssetUrlStub() {
         return new sass.types.String(TRANSPARENT_1X1_PNG);
       },
-      'url($url)': function sassUrlStub() {
-        return new sass.types.String(TRANSPARENT_1X1_PNG);
+      'url($url)': function sassUrlStub(url) {
+        const urlString = url.getValue();
+
+        if (urlString.startsWith('data:')) {
+          return new sass.types.String(`url('${urlString}')`); // Return as is if it's a data URL
+        }
+        return new sass.types.String(`url('/assets/images/${urlString}')`);
       },
     },
     includePaths: SASS_INCLUDE_PATHS,
