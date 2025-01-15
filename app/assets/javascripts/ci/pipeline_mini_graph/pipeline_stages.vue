@@ -1,12 +1,12 @@
 <script>
-import PipelineStageDropdown from './pipeline_stage_dropdown.vue';
+import PipelineStage from './pipeline_stage.vue';
 /**
  * Renders the pipeline stages portion of the pipeline mini graph.
  */
 export default {
   name: 'PipelineStages',
   components: {
-    PipelineStageDropdown,
+    PipelineStage,
   },
   props: {
     isMergeTrain: {
@@ -27,9 +27,9 @@ export default {
     <div
       v-for="stage in stages"
       :key="stage.id"
-      class="pipeline-mini-graph-stage-container dropdown gl-my-1 gl-mr-2 gl-inline-flex gl-align-middle"
+      class="pipeline-mini-graph-stage-container dropdown gl-mr-2 gl-inline-flex gl-align-middle"
     >
-      <pipeline-stage-dropdown
+      <pipeline-stage
         :stage="stage"
         :is-merge-train="isMergeTrain"
         @jobActionExecuted="$emit('jobActionExecuted')"

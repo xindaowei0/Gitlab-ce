@@ -1181,30 +1181,9 @@ See also:
 
 Try to avoid **GitLab SaaS** and instead, refer to the [specific offering](#offerings) instead.
 
-## GitLab Self-Managed
+## GitLab self-managed
 
-Use **GitLab Self-Managed** to refer to an installation of GitLab that customers manage.
-
-Use the descriptor of **instance** as needed. Do not use **installation**.
-
-Use:
-
-- GitLab Self-Managed
-- a GitLab Self-Managed instance
-
-Instead of:
-
-- A GitLab Self-Managed installation
-- A Self-Managed GitLab installation
-- A self-managed GitLab installation
-- A GitLab instance that is GitLab Self-Managed
-
-You can use **instance** on its own to describe GitLab Self-Managed. For example:
-
-- On your instance, ensure the port is open.
-- Verify that the instance is publicly accessible.
-
-See also [self-managed](#self-managed).
+Use **GitLab self-managed** to refer to the product offering. It refers to a GitLab instance managed by customers themselves.
 
 ## GitLab.com
 
@@ -1735,7 +1714,7 @@ Instead of:
 The current product offerings are:
 
 - [GitLab.com](#gitlabcom)
-- [GitLab Self-Managed](#self-managed)
+- [GitLab self-managed](#gitlab-self-managed)
 - [GitLab Dedicated](#gitlab-dedicated)
 
 The [availability details](availability_details.md) reflect these offerings.
@@ -1949,10 +1928,6 @@ Use **press** when talking about keyboard keys. For example:
 
 Do not use profanity. Doing so may negatively affect other users and contributors, which is contrary to the GitLab value of [Diversity, Inclusion, and Belonging](https://handbook.gitlab.com/handbook/values/#diversity-inclusion).
 
-## project
-
-See [repository, project](#repository-project).
-
 ## project access token
 
 Use sentence case for **project access token**.
@@ -2020,12 +1995,6 @@ When writing about the Reporter role:
 Do not use bold.
 
 Do not use **Reporter permissions**. A user who is assigned the Reporter role has a set of associated permissions.
-
-## repository, project
-
-A GitLab project contains, among other things, a Git repository. Use **repository** when referring to the
-Git repository. Use **project** to refer to the GitLab user interface for managing and configuring the
-Git repository, wiki, and other features.
 
 ## Repository Mirroring
 
@@ -2186,7 +2155,7 @@ When referring to the subscription billing model:
 
 - For GitLab.com, use **seats**. Customers purchase seats. Users occupy seats when they are invited
   to a group, with some [exceptions](../../../subscriptions/gitlab_com/index.md#how-seat-usage-is-determined).
-- For GitLab Self-Managed, use **users**. Customers purchase subscriptions for a specified number of **users**.
+- For GitLab self-managed, use **users**. Customers purchase subscriptions for a specified number of **users**.
 
 ## section
 
@@ -2229,11 +2198,7 @@ If you're writing about [self-hosted models](#self-hosted-model), no need to use
 
 ## self-managed
 
-Use **GitLab Self-Managed** to refer to a customer's installation of GitLab.
-
-- Do not use **self-hosted**.
-
-See [GitLab Self-Managed](#gitlab-self-managed).
+Use **self-managed** to refer to a customer's installation of GitLab. Do not use **self-hosted**.
 
 ## Service Desk
 

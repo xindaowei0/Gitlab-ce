@@ -1,46 +1,43 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
+import { GlButton } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import TodoItemActions from '~/todos/components/todo_item_actions.vue';
-import ToggleSnoozedStatus from '~/todos/components/toggle_snoozed_status.vue';
+import SnoozeTodoDropdown from '~/todos/components/snooze_todo_dropdown.vue';
 import { TODO_STATE_DONE, TODO_STATE_PENDING } from '~/todos/constants';
-import markAsDoneMutation from '~/todos/components/mutations/mark_as_done.mutation.graphql';
-import markAsPendingMutation from '~/todos/components/mutations/mark_as_pending.mutation.graphql';
+import unSnoozeTodoMutation from '~/todos/components/mutations/un_snooze_todo.mutation.graphql';
 
 Vue.use(VueApollo);
 
 describe('TodoItemActions', () => {
   let wrapper;
+  const mockCurrentTime = new Date('2024-12-18T13:24:00');
   const mockTodo = {
     id: 'gid://gitlab/Todo/1',
     state: TODO_STATE_PENDING,
   };
   const mockToastShow = jest.fn();
 
-  const markAsDoneMutationSuccessHandler = jest.fn().mockResolvedValue({
+  const unSnoozeTodoMutationSuccessHandler = jest.fn().mockResolvedValue({
     data: {
-      toggleStatus: {
-        todo: { ...mockTodo, state: TODO_STATE_DONE },
-        errors: [],
-      },
-    },
-  });
-  const markAsPendingMutationSuccessHandler = jest.fn().mockResolvedValue({
-    data: {
-      toggleStatus: {
-        todo: { ...mockTodo, state: TODO_STATE_PENDING },
+      todoUnSnooze: {
+        todo: { ...mockTodo, snoozedUntil: mockCurrentTime },
         errors: [],
       },
     },
   });
 
-  const createComponent = ({ props = {}, todosSnoozingEnabled = true } = {}) => {
-    const mockApollo = createMockApollo([
-      [markAsDoneMutation, markAsDoneMutationSuccessHandler],
-      [markAsPendingMutation, markAsPendingMutationSuccessHandler],
-    ]);
+  const createComponent = ({
+    props = {},
+    unSnoozeTodoMutationHandler = unSnoozeTodoMutationSuccessHandler,
+    todosSnoozingEnabled = false,
+  } = {}) => {
+    const mockApollo = createMockApollo();
+
+    mockApollo.defaultClient.setRequestHandler(unSnoozeTodoMutation, unSnoozeTodoMutationHandler);
 
     wrapper = shallowMountExtended(TodoItemActions, {
       apolloProvider: mockApollo,
@@ -54,6 +51,9 @@ describe('TodoItemActions', () => {
           todosSnoozing: todosSnoozingEnabled,
         },
       },
+      directives: {
+        GlTooltip: createMockDirective('gl-tooltip'),
+      },
       mocks: {
         $toast: {
           show: mockToastShow,
@@ -62,27 +62,27 @@ describe('TodoItemActions', () => {
     });
   };
 
-  const findToggleSnoozedStatus = () => wrapper.findComponent(ToggleSnoozedStatus);
-  const findToggleStatusButton = () => wrapper.findByTestId('toggle-status-button');
+  const findSnoozeTodoDropdown = () => wrapper.findComponent(SnoozeTodoDropdown);
+  const findUnSnoozeButton = () => wrapper.findByTestId('un-snooze-button');
 
   it('sets correct icon for pending todo action button', () => {
     createComponent();
-    expect(findToggleStatusButton().props('icon')).toBe('check');
+    expect(wrapper.findComponent(GlButton).props('icon')).toBe('check');
   });
 
   it('sets correct icon for done todo action button', () => {
     createComponent({ props: { todo: { ...mockTodo, state: TODO_STATE_DONE } } });
-    expect(findToggleStatusButton().props('icon')).toBe('redo');
+    expect(wrapper.findComponent(GlButton).props('icon')).toBe('redo');
   });
 
   it('sets correct aria-label for pending todo', () => {
     createComponent();
-    expect(findToggleStatusButton().attributes('aria-label')).toBe('Mark as done');
+    expect(wrapper.findComponent(GlButton).attributes('aria-label')).toBe('Mark as done');
   });
 
   it('sets correct aria-label for done todo', () => {
     createComponent({ props: { todo: { ...mockTodo, state: TODO_STATE_DONE } } });
-    expect(findToggleStatusButton().attributes('aria-label')).toBe('Undo');
+    expect(wrapper.findComponent(GlButton).attributes('aria-label')).toBe('Undo');
   });
 
   describe('tooltipTitle', () => {
@@ -97,54 +97,113 @@ describe('TodoItemActions', () => {
     });
   });
 
-  describe('toggling the status', () => {
-    it('marks pending todos as done and emits the `change` event', async () => {
-      createComponent();
-      findToggleStatusButton().vm.$emit('click');
-      await waitForPromises();
+  describe('snoozing dropdown', () => {
+    it('renders the dropdown if `isSnoozed` is `false` and the todo is pending', () => {
+      createComponent({ todosSnoozingEnabled: true, props: { isSnoozed: false } });
 
-      expect(markAsDoneMutationSuccessHandler).toHaveBeenCalled();
-      expect(wrapper.emitted('change')).toHaveLength(1);
+      expect(findSnoozeTodoDropdown().exists()).toBe(true);
     });
 
-    it('marks done todos as pending and emits the `change` event', async () => {
-      createComponent({ props: { todo: { ...mockTodo, state: TODO_STATE_DONE } } });
-      findToggleStatusButton().vm.$emit('click');
-      await waitForPromises();
+    it('does not render the dropdown if `isSnoozed` is `true` and the todo is pending', () => {
+      createComponent({ todosSnoozingEnabled: true, props: { isSnoozed: true } });
 
-      expect(markAsPendingMutationSuccessHandler).toHaveBeenCalled();
-      expect(wrapper.emitted('change')).toHaveLength(1);
+      expect(findSnoozeTodoDropdown().exists()).toBe(false);
+    });
+
+    it('does not render the dropdown if `isSnoozed` is `false` and the todo is done', () => {
+      createComponent({
+        todosSnoozingEnabled: true,
+        props: { isSnoozed: false, todo: { ...mockTodo, state: TODO_STATE_DONE } },
+      });
+
+      expect(findSnoozeTodoDropdown().exists()).toBe(false);
     });
   });
 
-  describe('toggling the snoozed status', () => {
-    it('renders the ToggleSnoozedStatus component', () => {
-      createComponent();
+  describe('un-snooze button', () => {
+    it('renders if the to-do item is snoozed', () => {
+      createComponent({ todosSnoozingEnabled: true, props: { isSnoozed: true } });
 
-      expect(findToggleSnoozedStatus().exists()).toBe(true);
+      expect(findUnSnoozeButton().exists()).toBe(true);
     });
 
-    it.each(['snoozed', 'un-snoozed'])(
-      'emits the `change` event when it receives the `%s` event',
-      (event) => {
-        createComponent();
+    it('has the correct attributes', () => {
+      createComponent({ todosSnoozingEnabled: true, props: { isSnoozed: true } });
 
-        expect(wrapper.emitted('change')).toBeUndefined();
+      expect(findUnSnoozeButton().attributes()).toMatchObject({
+        icon: 'time-out',
+        title: 'Remove snooze',
+        'aria-label': 'Remove snooze',
+      });
+    });
 
-        findToggleSnoozedStatus().vm.$emit(event);
+    it('triggers the un-snooze mutation', () => {
+      createComponent({ todosSnoozingEnabled: true, props: { isSnoozed: true } });
 
-        expect(wrapper.emitted('change')).toHaveLength(1);
+      findUnSnoozeButton().vm.$emit('click');
 
-        expect(findToggleSnoozedStatus().exists()).toBe(true);
-      },
-    );
+      expect(unSnoozeTodoMutationSuccessHandler).toHaveBeenCalledWith({
+        todoId: mockTodo.id,
+      });
+    });
+
+    it('shows an error when the to un-snooze mutation returns some errors', async () => {
+      createComponent({
+        todosSnoozingEnabled: true,
+        props: { isSnoozed: true },
+        unSnoozeTodoMutationHandler: jest.fn().mockResolvedValue({
+          data: {
+            todoUnSnooze: {
+              todo: { ...mockTodo },
+              errors: ['Could not un-snooze todo-item.'],
+            },
+          },
+        }),
+      });
+
+      findUnSnoozeButton().vm.$emit('click');
+      await waitForPromises();
+
+      expect(mockToastShow).toHaveBeenCalledWith('Failed to un-snooze todo. Try again later.', {
+        variant: 'danger',
+      });
+    });
+
+    it('shows an error when it fails to un-snooze the to-do item', async () => {
+      createComponent({
+        todosSnoozingEnabled: true,
+        props: { isSnoozed: true },
+        unSnoozeTodoMutationHandler: jest.fn().mockRejectedValue(),
+      });
+
+      findUnSnoozeButton().vm.$emit('click');
+      await waitForPromises();
+
+      expect(mockToastShow).toHaveBeenCalledWith('Failed to un-snooze todo. Try again later.', {
+        variant: 'danger',
+      });
+    });
+
+    it('has a tooltip attached', () => {
+      createComponent({ todosSnoozingEnabled: true, props: { isSnoozed: true } });
+
+      const tooltip = getBinding(findUnSnoozeButton().element, 'gl-tooltip');
+
+      expect(tooltip).toBeDefined();
+    });
   });
 
   describe('when the `todosSnoozing` feature flag is disabled', () => {
-    it('never renders the ToggleSnoozedStatus component', () => {
+    it('never renders the dropdown', () => {
       createComponent({ todosSnoozingEnabled: false, props: { isSnoozed: false } });
 
-      expect(findToggleSnoozedStatus().exists()).toBe(false);
+      expect(findSnoozeTodoDropdown().exists()).toBe(false);
+    });
+
+    it('never renders the un-snooze button', () => {
+      createComponent({ todosSnoozingEnabled: false, props: { isSnoozed: true } });
+
+      expect(findUnSnoozeButton().exists()).toBe(false);
     });
   });
 });

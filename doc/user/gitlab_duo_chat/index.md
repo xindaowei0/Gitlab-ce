@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **LLMs:** Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet), Anthropic [Claude 3 Haiku](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-haiku), and [Vertex AI Search](https://cloud.google.com/enterprise-search). The LLM depends on the question asked.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/117695) as an [experiment](../../policy/development_stages_support.md#experiment) for SaaS in GitLab 16.0.
@@ -32,43 +32,31 @@ You can use GitLab Duo Chat in:
 - Visual Studio for Windows, with the [GitLab Extension for Visual Studio](https://marketplace.visualstudio.com/items?itemName=GitLab.GitLabExtensionForVisualStudio)
 
 NOTE:
-If you have GitLab Self-Managed: GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, however the experience may be degraded.
+If you have self-managed GitLab: GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, however the experience may be degraded.
 
 ## The context Chat is aware of
 
 GitLab Duo Chat is sometimes aware of the context you're working in.
 Other times, you must be more specific with your request.
 
-The context Chat is aware of also depends on your subscription tier:
-
-- In the GitLab UI:
-  - Chat is aware of code files if you have either Premium with GitLab Duo Pro, or
-    Ultimate with GitLab Duo Pro or Enterprise.
-  - For all other areas, you must have Ultimate with GitLab Duo Enterprise.
-- In the IDEs:
-  - Chat is aware of selected lines in the editor if you have either Premium with
-    GitLab Duo Pro, or Ultimate with GitLab Duo Pro or Enterprise.
-  - For all other areas, you must have Ultimate with GitLab Duo Enterprise.
-
 In the GitLab UI, GitLab Duo Chat knows about these areas:
 
-| Area           | How to ask Chat |
-|----------------|-----------------|
-| Epics          | From the epic, ask about `this epic`, `this`, or the URL. From any UI area, ask about the URL. |
-| Issues         | From the issue, ask about `this issue`, `this`, or the URL. From any UI area, ask about the URL. |
-| Code files     | From the single file, ask about `this code` or `this file`. From any UI area, ask about the URL. |
+| Area          | How to ask Chat                                                                                                  |
+|---------------|------------------------------------------------------------------------------------------------------------------|
+| Epics         | From the epic, ask about `this epic`, `this`, or the URL. From any UI area, ask about the URL.                   |
+| Issues        | From the issue, ask about `this issue`, `this`, or the URL. From any UI area, ask about the URL.                 |
+| Code files    | From the single file, ask about `this code` or `this file`. From any UI area, ask about the URL.                 |
 | Merge requests | From the merge request, ask about `this merge request`, `this`, or the URL. For more information, see [Ask about a specific merge request](examples.md#ask-about-a-specific-merge-request). |
-| Commits        | From the commit, ask about `this commit` or `this`. From any UI area, ask about the URL. |
-| Pipeline jobs  | From the pipeline job, ask about `this pipeline job` or `this`. From any UI area, ask about the URL. |
+| Commits        | From the commit, ask about `this commit` or `this`. From any UI area, ask about the URL.                        |
+| Pipeline jobs  | From the pipeline job, ask about `this pipeline job` or `this`. From any UI area, ask about the URL.            |
 
 In the IDEs, GitLab Duo Chat knows about these areas:
 
-| Area                         | How to ask Chat |
-|------------------------------|-----------------|
+| Area    | How to ask Chat  |
+|---------|------------------|
 | Selected lines in the editor | With the lines selected, ask about `this code` or `this file`. Chat is not aware of the file; you must select the lines you want to ask about. |
-| Epics                        | Ask about the URL. |
-| Issues                       | Ask about the URL. |
-| Files                        | Use the `/include` command to search for project files to add to Duo Chat's context. After you've added the files, you can ask Duo Chat questions about the file contents. Available for VS Code only. For more information see [Include Context in the IDE](examples.md#ask-about-specific-files) |
+| Epics   | Ask about the URL. |
+| Issues  | Ask about the URL. |
 
 In addition, in the IDEs, when you use any of the slash commands,
 like `/explain`, `/refactor`, `/fix`, or `/tests,` Duo Chat has access to the
@@ -80,17 +68,6 @@ Duo Chat always has access to:
 - General programming and coding knowledge.
 
 We are continuously working to expand contextual awareness of Chat to include more types of content.
-
-### Additional features
-
-[Repository X-Ray](../project/repository/code_suggestions/repository_xray.md) automatically enriches
-code generation requests for [GitLab Duo Code Suggestions](../project/repository/code_suggestions/index.md).
-If your project has access to Code Suggestions, then the `/refactor`, `/fix`, and `/tests` slash commands
-also have access to the latest Repository X-Ray report, and include that report as context for Duo.
-
-The extensions for GitLab Duo scan for secrets and sensitive values matching known formats. The extensions
-redact this sensitive content locally before sending it to Duo Chat, or using it for code generation.
-This applies to files added via `/include`, and all generation commands.
 
 ## Use GitLab Duo Chat in the GitLab UI
 
@@ -149,7 +126,6 @@ If you have selected code in the editor, this selection is sent along with your 
 ### In the editor window
 
 > - Introduced as [generally available](https://gitlab.com/groups/gitlab-org/-/epics/15218) in the GitLab Workflow extension for VS Code 5.15.0.
-> - Insert Snippet [added](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/merge_requests/2150) in the GitLab Workflow extension for VS Code 5.25.0.
 
 To open GitLab Duo Chat in the editor window, use any of these methods:
 
@@ -167,7 +143,6 @@ After Quick Chat opens:
    - Enter `/` to display all available commands.
    - Enter `/re` to display `/refactor`.
 1. To send your question, select **Send**, or press <kbd>Command</kbd> + <kbd>Enter</kbd>.
-1. Use the **Copy Snippet** and **Insert Snippet** links above code blocks in the responses to interact with them.
 1. To exit chat, either select the chat icon in the gutter, or press **Escape** while focused on the chat.
 
 ## Use GitLab Duo Chat in Visual Studio for Windows

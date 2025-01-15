@@ -10,7 +10,7 @@ import {
   VALUE_STREAM_METRIC_TILE_METADATA,
 } from '../constants';
 import { rawMetricToMetricTile, extractQueryResponseFromNamespace, toYmd } from '../utils';
-import { BUCKETING_INTERVAL_ALL, FLOW_METRICS_QUERY_FILTERS } from '../graphql/constants';
+import { BUCKETING_INTERVAL_ALL } from '../graphql/constants';
 import FlowMetricsQuery from '../graphql/flow_metrics.query.graphql';
 import FOSSFlowMetricsQuery from '../graphql/foss.flow_metrics.query.graphql';
 import DoraMetricsQuery from '../graphql/dora_metrics.query.graphql';
@@ -19,6 +19,9 @@ import ValueStreamsDashboardLink from './value_streams_dashboard_link.vue';
 import MetricTile from './metric_tile.vue';
 
 const extractMetricsGroupData = (keyList = [], data = []) => {
+  const dataKeys = data.map(({ identifier }) => identifier);
+  if (!keyList.length || !dataKeys.some((key) => keyList.includes(key))) return [];
+
   return keyList.reduce((acc, curr) => {
     const metric = data.find((item) => item.identifier === curr);
     return metric ? [...acc, metric] : acc;
@@ -92,16 +95,12 @@ export default {
   },
   computed: {
     queryDateRange() {
-      const { startDate, endDate } = this.requestParams;
+      const { created_after: startDate, created_before: endDate } = this.requestParams;
       return { startDate: toYmd(startDate), endDate: toYmd(endDate) };
     },
     flowMetricsVariables() {
-      const additionalParams = FLOW_METRICS_QUERY_FILTERS.reduce((acc, key) => {
-        if (this.requestParams[key]) {
-          return { ...acc, [key]: this.requestParams[key] };
-        }
-        return acc;
-      }, {});
+      const { label_names: labelNames } = this.requestParams;
+      const additionalParams = labelNames?.length ? { labelNames } : {};
       return { fullPath: this.requestPath, ...this.queryDateRange, ...additionalParams };
     },
     hasGroupedMetrics() {
