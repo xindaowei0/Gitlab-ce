@@ -20,7 +20,7 @@ export default {
         details: {
           status: pipeline.details.status,
         },
-        yamlError: pipeline.yaml_errors,
+        yamlError: pipeline.error_messages,
       };
       state.stages = pipeline.details.stages.map((stage, i) => {
         const foundStage = state.stages.find((s) => s.id === i);
