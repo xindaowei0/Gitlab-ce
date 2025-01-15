@@ -3891,6 +3891,17 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
+  describe '#yaml_errors' do
+    let(:pipeline) { build_stubbed(:ci_pipeline) }
+
+    it 'concatenates error messages' do
+      pipeline.add_error_message('An error message')
+      pipeline.add_error_message('Another error')
+
+      expect(pipeline.yaml_errors).to include('An error message', 'Another error')
+    end
+  end
+
   describe '#add_error_message' do
     let(:pipeline) { build_stubbed(:ci_pipeline) }
 
@@ -3949,7 +3960,7 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
       it 'returns true if yaml_errors is set' do
         expect(pipeline).to have_yaml_errors
-        expect(pipeline.yaml_errors).to include('File not foun')
+        expect(pipeline.yaml_errors).to include('File not found')
       end
     end
 

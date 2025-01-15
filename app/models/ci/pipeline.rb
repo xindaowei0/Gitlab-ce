@@ -844,6 +844,11 @@ module Ci
       self.status = 'failed'
     end
 
+    # This is a temporary piece of code so we can remove the usage of `yaml_errors` in lieu of error_messages.
+    def yaml_errors
+      error_messages.map(&:content)
+    end
+
     # We can't use `messages.error` scope here because messages should also be
     # read when the pipeline is not persisted. Using the scope will return no
     # results as it would query persisted data.
