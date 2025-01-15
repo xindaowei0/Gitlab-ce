@@ -44,23 +44,21 @@ RSpec.describe Ci::PipelinesFinder do
     end
 
     context 'when scope is branches or tags' do
-      let!(:pipeline_branches1) { create_list(:ci_pipeline, 2, project: project) }
-      let!(:pipeline_branch2) { create(:ci_pipeline, project: project, ref: '2-mb-file') }
-      let!(:pipeline_tag1) { create(:ci_pipeline, project: project, ref: 'v1.0.0', tag: true) }
-      let!(:pipeline_tag2) { create(:ci_pipeline, project: project, ref: 'v1.1.1', tag: true) }
+      let!(:pipeline_branch) { create(:ci_pipeline, project: project) }
+      let!(:pipeline_tag) { create(:ci_pipeline, project: project, ref: 'v1.0.0', tag: true) }
 
       context 'when scope is branches' do
         let(:params) { { scope: 'branches' } }
 
         context 'when project has child pipelines' do
-          let!(:child_pipeline) { create(:ci_pipeline, project: project, ref: pipeline_branch2.ref, source: :parent_pipeline) }
+          let!(:child_pipeline) { create(:ci_pipeline, project: project, source: :parent_pipeline) }
 
           let!(:pipeline_source) do
-            create(:ci_sources_pipeline, pipeline: child_pipeline, source_pipeline: pipeline_branch2)
+            create(:ci_sources_pipeline, pipeline: child_pipeline, source_pipeline: pipeline_branch)
           end
 
-          it 'displays parent pipelines' do
-            is_expected.to match_array([pipeline_branches1.last, pipeline_branch2])
+          it 'displays child pipelines' do
+            is_expected.to contain_exactly(pipeline_branch)
           end
 
           context 'when exclude_child_pipelines_from_tag_branch_query FF is disabled' do
@@ -69,13 +67,13 @@ RSpec.describe Ci::PipelinesFinder do
             end
 
             it 'displays child pipelines' do
-              expect(subject).to match_array([pipeline_branches1.last, child_pipeline])
+              is_expected.to contain_exactly(child_pipeline)
             end
           end
         end
 
         it 'returns matched pipelines' do
-          is_expected.to match_array([pipeline_branches1.last, pipeline_branch2])
+          is_expected.to eq([pipeline_branch])
         end
       end
 
@@ -86,11 +84,11 @@ RSpec.describe Ci::PipelinesFinder do
           let!(:child_pipeline) { create(:ci_pipeline, project: project, source: :parent_pipeline, ref: 'v1.0.0', tag: true) }
 
           let!(:pipeline_source) do
-            create(:ci_sources_pipeline, pipeline: child_pipeline, source_pipeline: pipeline_tag1)
+            create(:ci_sources_pipeline, pipeline: child_pipeline, source_pipeline: pipeline_tag)
           end
 
           it 'filters out child pipelines and shows only the parents by default' do
-            is_expected.to match_array([pipeline_tag1, pipeline_tag2])
+            is_expected.to contain_exactly(pipeline_tag)
           end
 
           context 'when exclude_child_pipelines_from_tag_branch_query FF is disabled' do
@@ -99,13 +97,13 @@ RSpec.describe Ci::PipelinesFinder do
             end
 
             it 'displays child pipelines' do
-              is_expected.to match_array([child_pipeline, pipeline_tag2])
+              is_expected.to contain_exactly(child_pipeline)
             end
           end
         end
 
         it 'returns matched pipelines' do
-          is_expected.to match_array([pipeline_tag1, pipeline_tag2])
+          is_expected.to eq([pipeline_tag])
         end
       end
     end

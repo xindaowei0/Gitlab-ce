@@ -41,7 +41,7 @@ export default {
       return [
         {
           type: 'language',
-          icon: 'code',
+          icon: 'lock',
           title: __('Language'),
           token: GlFilteredSearchToken,
           unique: true,
