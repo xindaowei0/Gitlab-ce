@@ -25,17 +25,11 @@ You can use built-in dashboards by GitLab or create your own dashboards with cus
 A data source is a connection to a database or collection of data which can be used by your dashboard
 filters and visualizations to query and retrieve results.
 
-Analytics dashboards use [Value Stream Management](../analytics/value_streams_dashboard.md) as a data source.
-
 ## Built-in dashboards
 
 To help you get started with analytics, GitLab provides built-in dashboards with predefined visualizations.
 These dashboards are labeled **By GitLab**.
 You cannot edit the built-in dashboards, but you can create custom dashboards with a similar style.
-
-### Value Stream Management dashboard
-
-- **Value Streams Dashboard** displays metrics related to [DevOps performance, security exposure, and workstream optimization](../analytics/value_streams_dashboard.md#devsecops-metrics-comparison-panels).
 
 ## Custom dashboards
 
@@ -113,21 +107,9 @@ To view a list of dashboards (both built-in and custom) for a group:
 1. Select **Analyze > Analytics dashboards**.
 1. From the list of available dashboards, select the dashboard you want to view.
 
-### View the Value Streams Dashboard
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132839) in GitLab 16.6 [with a flag](../../administration/feature_flags.md) named `group_analytics_dashboard_dynamic_vsd`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/432185) in GitLab 17.0.
-> - Feature flag `group_analytics_dashboard_dynamic_vsd` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/441206) in GitLab 17.0.
-
-To view the Value Streams Dashboard as an analytics dashboard for a group:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Analyze > Analytics dashboards**.
-1. From the list of available dashboards, select **Value Streams Dashboard**.
-
 ## Change the location of dashboards
 
-You can change the location of your project or group dashboards.
+You can change the location of your project or group custom dashboards.
 
 Prerequisites:
 
@@ -138,7 +120,7 @@ Prerequisites:
 NOTE:
 [Issue 411572](https://gitlab.com/gitlab-org/gitlab/-/issues/411572) proposes connecting this feature to group-level dashboards.
 
-To change the location of a group's dashboards:
+To change the location of a group's custom dashboards:
 
 1. On the left sidebar, select **Search or go to** and find the project you want to store your dashboard files in.
    The project must belong to the group for which you create the dashboards.
@@ -168,6 +150,8 @@ To change the location of project dashboards:
 1. Select **Save changes**.
 
 ## Define a dashboard
+
+<!-- TODO do we want to remove these sections? -->
 
 To define a dashboard:
 
