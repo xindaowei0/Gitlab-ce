@@ -308,6 +308,16 @@ export const VALUE_STREAM_METRIC_METADATA = {
     projectLink: '',
     docsLink: helpPagePath('user/project/repository/code_suggestions/index'),
   },
+  [AI_METRICS.CODE_SUGGESTIONS_ACCEPTANCE_RATE]: {
+    description: s__(
+      'AiImpactAnalytics|Monthly Duo Code Suggestions Acceptance Rate. Percentage ratio calculated as monthly accepted code suggestions / total monthly of code suggestions.',
+    ),
+    groupLink: '',
+    projectLink: '',
+    docsLink: helpPagePath('user/project/repository/code_suggestions/index', {
+      anchor: 'use-code-suggestions',
+    }),
+  },
 };
 
 export const USAGE_OVERVIEW_NO_DATA_ERROR = s__(

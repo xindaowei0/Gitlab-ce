@@ -5214,7 +5214,7 @@ msgstr ""
 msgid "AiImpactAnalytics|%{duoUsedCount} out of %{duoAssignedUsersCount} GitLab Duo assigned seats used at least one AI feature in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
+msgid "AiImpactAnalytics|Code Suggestions acceptance rate"
 msgstr ""
 
 msgid "AiImpactAnalytics|Code Suggestions usage"
@@ -5224,6 +5224,9 @@ msgid "AiImpactAnalytics|Duo Chat: Unique users"
 msgstr ""
 
 msgid "AiImpactAnalytics|Duo seats: Assigned and used"
+msgstr ""
+
+msgid "AiImpactAnalytics|Monthly Duo Code Suggestions Acceptance Rate. Percentage ratio calculated as monthly accepted code suggestions / total monthly of code suggestions."
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors in the last 30 days. %{linkStart}Learn more%{linkEnd}."
@@ -14502,6 +14505,9 @@ msgid "ComplianceFrameworks|Configure requirements set forth by laws, regulation
 msgstr ""
 
 msgid "ComplianceFrameworks|Controls"
+msgstr ""
+
+msgid "ComplianceFrameworks|Controls (optional)"
 msgstr ""
 
 msgid "ComplianceFrameworks|Controls are pre-defined rules that are configured for GitLab resources."
