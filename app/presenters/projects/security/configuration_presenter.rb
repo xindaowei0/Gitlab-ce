@@ -21,9 +21,9 @@ module Projects
           gitlab_ci_history_path: gitlab_ci_history_path,
           security_training_enabled: project.security_training_available?,
           container_scanning_for_registry_enabled: container_scanning_for_registry_enabled,
-          pre_receive_secret_detection_available:
-            Gitlab::CurrentSettings.current_application_settings.pre_receive_secret_detection_enabled,
-          pre_receive_secret_detection_enabled: pre_receive_secret_detection_enabled,
+          secret_push_protection_available:
+            Gitlab::CurrentSettings.current_application_settings.secret_push_protection_available,
+          secret_push_protection_enabled: secret_push_protection_enabled,
           user_is_project_admin: user_is_project_admin?,
           secret_detection_configuration_path: secret_detection_configuration_path
         }
