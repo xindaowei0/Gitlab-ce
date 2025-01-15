@@ -11726,8 +11726,7 @@ CREATE TABLE dast_pre_scan_verifications (
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
     status smallint DEFAULT 0 NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_a764bbc378 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE dast_pre_scan_verifications_id_seq
@@ -11805,8 +11804,7 @@ CREATE TABLE dast_profiles_tags (
     id bigint NOT NULL,
     dast_profile_id bigint NOT NULL,
     tag_id bigint NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_b1aa92f799 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE dast_profiles_tags_id_seq
@@ -11957,7 +11955,6 @@ CREATE TABLE dast_site_validations (
     project_id bigint,
     CONSTRAINT check_13b34efe4b CHECK ((char_length(url_path) <= 255)),
     CONSTRAINT check_283be72e9b CHECK ((char_length(state) <= 255)),
-    CONSTRAINT check_cb7514c7d3 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_cd3b538210 CHECK ((char_length(url_base) <= 255))
 );
 
