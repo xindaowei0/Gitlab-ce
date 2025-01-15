@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 This page contains upgrade information for minor and patch versions of GitLab 16.
 Ensure you review these instructions for:
@@ -1156,7 +1156,7 @@ Workaround: A possible workaround is to [disable proxying](../../administration/
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Specific information applies to installations using Geo:
 
@@ -1270,7 +1270,7 @@ For more information, see the:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Specific information applies to installations using Geo:
 
@@ -1297,7 +1297,7 @@ configuration. Some `gitaly['..']` configuration options continue to be used by 
 - `consul_service_name`
 - `consul_service_meta`
 
-Migrate by moving your existing configuration under the new structure. `git_data_dirs` is supported [until GitLab 18.0](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/8786). The new structure is supported from GitLab 15.10.
+Migrate by moving your existing configuration under the new structure. `git_data_dirs` is supported [until GitLab 17.0](https://gitlab.com/gitlab-org/gitaly/-/issues/5133). The new structure is supported from GitLab 15.10.
 
 **Migrate to the new structure**
 

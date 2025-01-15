@@ -2959,9 +2959,6 @@ msgstr ""
 msgid "AccessTokens|Static object token"
 msgstr ""
 
-msgid "AccessTokens|The last five distinct IP addresses from where the token was used"
-msgstr ""
-
 msgid "AccessTokens|The last time a token was used"
 msgstr ""
 
@@ -9504,9 +9501,6 @@ msgid_plural "Billing|This action will remove GitLab Duo seats from %d users"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Billing|This user is scheduled for removal."
-msgstr ""
-
 msgid "Billing|To ensure all members can access the group when your trial ends, you can upgrade to a paid tier."
 msgstr ""
 
@@ -14375,9 +14369,6 @@ msgstr ""
 msgid "Compliance Center|Frameworks"
 msgstr ""
 
-msgid "Compliance Center|Report and manage standards adherence, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "Compliance Center|Standards Adherence"
 msgstr ""
 
@@ -14805,9 +14796,6 @@ msgid "ComplianceReport|Update result"
 msgstr ""
 
 msgid "ComplianceReport|View the framework details"
-msgstr ""
-
-msgid "ComplianceReport|and %{count} more"
 msgstr ""
 
 msgid "ComplianceStandardsAdherence| Standards adherence export"
@@ -15579,6 +15567,9 @@ msgstr ""
 msgid "ContainerRegistry|Manifest media type: %{mediaType}"
 msgstr ""
 
+msgid "ContainerRegistry|Maximum number of rules reached."
+msgstr ""
+
 msgid "ContainerRegistry|Minimum access level for push"
 msgstr ""
 
@@ -15586,6 +15577,12 @@ msgid "ContainerRegistry|Minimum access level to delete"
 msgstr ""
 
 msgid "ContainerRegistry|Minimum access level to push"
+msgstr ""
+
+msgid "ContainerRegistry|Minimum role allowed to delete"
+msgstr ""
+
+msgid "ContainerRegistry|Minimum role allowed to push"
 msgstr ""
 
 msgid "ContainerRegistry|Missing or insufficient permission, delete button disabled"
@@ -15606,6 +15603,12 @@ msgstr ""
 msgid "ContainerRegistry|Note: Any policy update will result in a change to the scheduled run date and time"
 msgstr ""
 
+msgid "ContainerRegistry|Only users with atleast this role can delete tags with a name that matches the protection rule."
+msgstr ""
+
+msgid "ContainerRegistry|Only users with atleast this role can push tags with a name that matches the protection rule."
+msgstr ""
+
 msgid "ContainerRegistry|Partial cleanup complete"
 msgstr ""
 
@@ -15613,6 +15616,9 @@ msgid "ContainerRegistry|Path pattern with %{linkStart}wildcards%{linkEnd} such 
 msgstr ""
 
 msgid "ContainerRegistry|Please try different search criteria"
+msgstr ""
+
+msgid "ContainerRegistry|Protect container tags matching"
 msgstr ""
 
 msgid "ContainerRegistry|Protected container image tags"
@@ -15732,6 +15738,9 @@ msgid "ContainerRegistry|Tags that match these rules are %{strongStart}removed%{
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are kept. %{linkStart}View regex examples.%{linkEnd}"
+msgstr ""
+
+msgid "ContainerRegistry|Tags with names that match this regex pattern are protected. Must be less than 100 characters. %{linkStart}What regex patterns are supported?%{linkEnd}"
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are removed. %{linkStart}View regex examples.%{linkEnd}"
@@ -17025,6 +17034,9 @@ msgid "Created %{timeAgo} by %{email} via %{author}"
 msgstr ""
 
 msgid "Created %{time_ago}"
+msgstr ""
+
+msgid "Created %{timeago}"
 msgstr ""
 
 msgid "Created %{timestamp}"
@@ -19636,6 +19648,9 @@ msgstr ""
 msgid "DeployTokens|Your new project deploy token has been created."
 msgstr ""
 
+msgid "Deployed %{timeago}"
+msgstr ""
+
 msgid "Deployed to"
 msgstr ""
 
@@ -19797,6 +19812,9 @@ msgstr ""
 msgid "Deployment|Deployment #%{iid}"
 msgstr ""
 
+msgid "Deployment|Deployment ID"
+msgstr ""
+
 msgid "Deployment|Deployment approvals require a Premium or Ultimate subscription"
 msgstr ""
 
@@ -19905,15 +19923,6 @@ msgid "Deployment|Tag"
 msgstr ""
 
 msgid "Deployment|There was an issue fetching the deployment, please try again later."
-msgstr ""
-
-msgid "Deployment|Triggered by %{username}"
-msgstr ""
-
-msgid "Deployment|Triggered by %{username} on %{time}"
-msgstr ""
-
-msgid "Deployment|Triggered on %{time}"
 msgstr ""
 
 msgid "Deployment|Triggerer"
@@ -21539,9 +21548,6 @@ msgstr ""
 msgid "Edit inline"
 msgstr ""
 
-msgid "Edit issue"
-msgstr ""
-
 msgid "Edit label"
 msgstr ""
 
@@ -22256,9 +22262,6 @@ msgstr ""
 msgid "Environments|A freeze period is in effect from %{startTime} to %{endTime}. Deployments might fail during this time. For more information, see the %{docsLinkStart}deploy freeze documentation%{docsLinkEnd}."
 msgstr ""
 
-msgid "Environments|Actions"
-msgstr ""
-
 msgid "Environments|An error occurred while canceling the auto stop, please try again"
 msgstr ""
 
@@ -22331,9 +22334,6 @@ msgstr ""
 msgid "Environments|Deployment history"
 msgstr ""
 
-msgid "Environments|Deployments"
-msgstr ""
-
 msgid "Environments|Edit environment"
 msgstr ""
 
@@ -22380,9 +22380,6 @@ msgid "Environments|Kustomizations"
 msgstr ""
 
 msgid "Environments|Learn more about stopping environments"
-msgstr ""
-
-msgid "Environments|Name"
 msgstr ""
 
 msgid "Environments|New environment"
@@ -26188,6 +26185,9 @@ msgstr ""
 msgid "GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is enabled."
 msgstr ""
 
+msgid "GlobalSearch|'Epics"
+msgstr ""
+
 msgid "GlobalSearch|Aggregations load error."
 msgstr ""
 
@@ -26225,9 +26225,6 @@ msgid "GlobalSearch|Commits"
 msgstr ""
 
 msgid "GlobalSearch|Could not load search results. Refresh the page to try again."
-msgstr ""
-
-msgid "GlobalSearch|Epics"
 msgstr ""
 
 msgid "GlobalSearch|Explore"
@@ -26302,9 +26299,6 @@ msgstr ""
 msgid "GlobalSearch|Issues assigned to me"
 msgstr ""
 
-msgid "GlobalSearch|Key results"
-msgstr ""
-
 msgid "GlobalSearch|Labels"
 msgstr ""
 
@@ -26345,9 +26339,6 @@ msgid "GlobalSearch|No results found. Edit your search and try again."
 msgstr ""
 
 msgid "GlobalSearch|Nothing found…"
-msgstr ""
-
-msgid "GlobalSearch|Objectives"
 msgstr ""
 
 msgid "GlobalSearch|Only first %{max_shown} of not indexed projects is shown"
@@ -26456,9 +26447,6 @@ msgid "GlobalSearch|Snippets"
 msgstr ""
 
 msgid "GlobalSearch|Source branch"
-msgstr ""
-
-msgid "GlobalSearch|Tasks"
 msgstr ""
 
 msgid "GlobalSearch|The search term must be at least 3 characters long."
@@ -27175,9 +27163,6 @@ msgid "Group by:"
 msgstr ""
 
 msgid "Group can't be be deleted"
-msgstr ""
-
-msgid "Group cannot be deleted because one of its projects is linked as Security Policy Project"
 msgstr ""
 
 msgid "Group comment templates"
@@ -32911,9 +32896,6 @@ msgstr ""
 msgid "Last Used"
 msgstr ""
 
-msgid "Last Used IPs"
-msgstr ""
-
 msgid "Last accessed on"
 msgstr ""
 
@@ -33648,13 +33630,13 @@ msgstr ""
 msgid "Lock %{issuableType}"
 msgstr ""
 
+msgid "Lock File?"
+msgstr ""
+
 msgid "Lock directory?"
 msgstr ""
 
 msgid "Lock discussion"
-msgstr ""
-
-msgid "Lock file?"
 msgstr ""
 
 msgid "Lock label after a merge request is merged"
@@ -37809,9 +37791,6 @@ msgid "Not confidential"
 msgstr ""
 
 msgid "Not enabled"
-msgstr ""
-
-msgid "Not fixed"
 msgstr ""
 
 msgid "Not found"
@@ -47276,6 +47255,9 @@ msgstr ""
 msgid "Report abuse to administrator"
 msgstr ""
 
+msgid "Report and manage standards adherence, violations, and compliance frameworks for the group."
+msgstr ""
+
 msgid "Report couldn't be prepared."
 msgstr ""
 
@@ -52145,9 +52127,6 @@ msgstr ""
 msgid "SecurityReports|Create Jira issue"
 msgstr ""
 
-msgid "SecurityReports|Detected in external sources such as running containers and URLs. These vulnerabilities are not necessarily associated with your GitLab project."
-msgstr ""
-
 msgid "SecurityReports|Detection"
 msgstr ""
 
@@ -52423,6 +52402,9 @@ msgstr ""
 msgid "SecurityReports|There was an error while generating the report."
 msgstr ""
 
+msgid "SecurityReports|These vulnerabilities were detected in external sources. They are not necessarily tied to your GitLab project. For example, running containers, URLs, and so on."
+msgstr ""
+
 msgid "SecurityReports|This project has reached the maximum number of vulnerabilities it can contain and some of the vulnerabilities couldn't be ingested."
 msgstr ""
 
@@ -52589,9 +52571,6 @@ msgid "Select an iteration"
 msgstr ""
 
 msgid "Select an option"
-msgstr ""
-
-msgid "Select artifacts"
 msgstr ""
 
 msgid "Select assignee"
@@ -59513,16 +59492,7 @@ msgstr ""
 msgid "Topics could not be merged!"
 msgstr ""
 
-msgid "Topics|+%{count} more"
-msgstr ""
-
-msgid "Topics|More topics"
-msgstr ""
-
 msgid "Topics|Subscribe to the new projects feed"
-msgstr ""
-
-msgid "Topics|Topics"
 msgstr ""
 
 msgid "Total"
@@ -60596,9 +60566,6 @@ msgid "Unlock account"
 msgstr ""
 
 msgid "Unlock discussion"
-msgstr ""
-
-msgid "Unlock file?"
 msgstr ""
 
 msgid "Unlock more features with GitLab Ultimate"
@@ -62365,6 +62332,9 @@ msgid "ValueStreamAnalytics|There was an error while fetching DORA metrics data.
 msgstr ""
 
 msgid "ValueStreamAnalytics|There was an error while fetching flow metrics data."
+msgstr ""
+
+msgid "ValueStreamAnalytics|There was an error while fetching value stream analytics %{requestTypeName} data."
 msgstr ""
 
 msgid "ValueStreamAnalytics|Total number of deploys to production."
@@ -64300,6 +64270,9 @@ msgstr ""
 msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
+msgid "WorkItem|Adds this %{workItemType} as related to the %{relatedWorkItemType} it was created from"
+msgstr ""
+
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -64583,6 +64556,9 @@ msgid "WorkItem|New %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|New related %{workItemType}"
+msgstr ""
+
+msgid "WorkItem|New related item"
 msgstr ""
 
 msgid "WorkItem|New task"
@@ -66203,10 +66179,7 @@ msgstr ""
 msgid "Your account has been deactivated by your administrator. Please log back in to reactivate your account."
 msgstr ""
 
-msgid "Your account has been deactivated for %{gitlab_host_link}. You will not be able to: "
-msgstr ""
-
-msgid "Your account has been deactivated for %{host}. You will not be able to: "
+msgid "Your account has been deactivated. You will not be able to: "
 msgstr ""
 
 msgid "Your account is authenticated with SSO or SAML. To push and pull over %{protocol} with Git using this account, you must %{set_password_link_start}set a password%{link_end} or %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password."
@@ -68526,6 +68499,9 @@ msgstr ""
 msgid "read-only"
 msgstr ""
 
+msgid "recent activity"
+msgstr ""
+
 msgid "register"
 msgstr ""
 
@@ -68776,6 +68752,9 @@ msgid "then"
 msgstr ""
 
 msgid "this document"
+msgstr ""
+
+msgid "time summary"
 msgstr ""
 
 msgid "to yourself"

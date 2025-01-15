@@ -94,7 +94,7 @@ export default {
       return [
         {
           type: FILTERED_SEARCH_TOKEN_LANGUAGE,
-          icon: 'code',
+          icon: 'lock',
           title: __('Language'),
           token: GlFilteredSearchToken,
           unique: true,
