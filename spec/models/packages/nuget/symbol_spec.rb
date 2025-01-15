@@ -26,6 +26,7 @@ RSpec.describe Packages::Nuget::Symbol, type: :model, feature_category: :package
     it { is_expected.to validate_presence_of(:object_storage_key) }
     it { is_expected.to validate_presence_of(:size) }
     it { is_expected.to validate_uniqueness_of(:object_storage_key).case_insensitive }
+    it { is_expected.to validate_presence_of(:project_id) }
 
     context 'for signature & file_path uniqueness' do
       let(:new_symbol) { build(:nuget_symbol, signature: symbol.signature) }
