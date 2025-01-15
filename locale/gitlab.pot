@@ -1439,9 +1439,6 @@ msgstr[1] ""
 msgid "%{strong_start}Read %{help_link_start}these instructions%{help_link_end} to understand the implications of enabling this setting.%{strong_end} Removed members no longer have access to this top-level group, its subgroups, and their projects."
 msgstr ""
 
-msgid "%{strong_start}no%{strong_end}"
-msgstr ""
-
 msgid "%{tabname} changed"
 msgstr ""
 
@@ -3095,6 +3092,9 @@ msgid "Action '%{action}' in registry %{registry_id} entry is not supported."
 msgstr ""
 
 msgid "Action not allowed."
+msgstr ""
+
+msgid "Action required: %{project_name} is read-only"
 msgstr ""
 
 msgid "Action to take when receiving an alert. %{docsLink}"
@@ -14378,9 +14378,6 @@ msgstr ""
 msgid "Compliance Center|Frameworks"
 msgstr ""
 
-msgid "Compliance Center|Report and manage standards adherence, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "Compliance Center|Standards Adherence"
 msgstr ""
 
@@ -21542,9 +21539,6 @@ msgstr ""
 msgid "Edit inline"
 msgstr ""
 
-msgid "Edit issue"
-msgstr ""
-
 msgid "Edit label"
 msgstr ""
 
@@ -24670,6 +24664,12 @@ msgstr ""
 msgid "For investigating IT service disruptions or outages"
 msgstr ""
 
+msgid "For more information %{support_link_start}contact support%{link_end}."
+msgstr ""
+
+msgid "For more information contact support: %{support_link}."
+msgstr ""
+
 msgid "For more information on how the number of active users is calculated, see the %{self_managed_subscriptions_doc_link} documentation."
 msgstr ""
 
@@ -26191,6 +26191,9 @@ msgstr ""
 msgid "GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is enabled."
 msgstr ""
 
+msgid "GlobalSearch|'Epics"
+msgstr ""
+
 msgid "GlobalSearch|Aggregations load error."
 msgstr ""
 
@@ -26228,9 +26231,6 @@ msgid "GlobalSearch|Commits"
 msgstr ""
 
 msgid "GlobalSearch|Could not load search results. Refresh the page to try again."
-msgstr ""
-
-msgid "GlobalSearch|Epics"
 msgstr ""
 
 msgid "GlobalSearch|Explore"
@@ -26305,9 +26305,6 @@ msgstr ""
 msgid "GlobalSearch|Issues assigned to me"
 msgstr ""
 
-msgid "GlobalSearch|Key results"
-msgstr ""
-
 msgid "GlobalSearch|Labels"
 msgstr ""
 
@@ -26348,9 +26345,6 @@ msgid "GlobalSearch|No results found. Edit your search and try again."
 msgstr ""
 
 msgid "GlobalSearch|Nothing found…"
-msgstr ""
-
-msgid "GlobalSearch|Objectives"
 msgstr ""
 
 msgid "GlobalSearch|Only first %{max_shown} of not indexed projects is shown"
@@ -26459,9 +26453,6 @@ msgid "GlobalSearch|Snippets"
 msgstr ""
 
 msgid "GlobalSearch|Source branch"
-msgstr ""
-
-msgid "GlobalSearch|Tasks"
 msgstr ""
 
 msgid "GlobalSearch|The search term must be at least 3 characters long."
@@ -37814,9 +37805,6 @@ msgstr ""
 msgid "Not enabled"
 msgstr ""
 
-msgid "Not fixed"
-msgstr ""
-
 msgid "Not found"
 msgstr ""
 
@@ -43974,9 +43962,6 @@ msgstr ""
 msgid "Project '%{project_name}' was successfully updated."
 msgstr ""
 
-msgid "Project '%{project_name}' will be deleted on %{date}."
-msgstr ""
-
 msgid "Project Badges"
 msgstr ""
 
@@ -47280,6 +47265,9 @@ msgid "Report abuse"
 msgstr ""
 
 msgid "Report abuse to administrator"
+msgstr ""
+
+msgid "Report and manage standards adherence, violations, and compliance frameworks for the group."
 msgstr ""
 
 msgid "Report couldn't be prepared."
@@ -52595,9 +52583,6 @@ msgid "Select an iteration"
 msgstr ""
 
 msgid "Select an option"
-msgstr ""
-
-msgid "Select artifacts"
 msgstr ""
 
 msgid "Select assignee"
@@ -58964,6 +58949,9 @@ msgstr ""
 msgid "To remove the %{link_start}read-only%{link_end} state and regain write access, you can reduce the number of users in your top-level group to %{free_limit} users or less. You can also upgrade to a paid tier, which do not have user limits. If you need additional time, you can start a free 60-day trial which includes unlimited users."
 msgstr ""
 
+msgid "To remove the read-only state, reduce git repository and git LFS storage."
+msgstr ""
+
 msgid "To resolve the conflicts, either use interactive mode to select %{use_ours} or %{use_theirs}, or edit the files inline. Commit these changes into %{branch_name}."
 msgstr ""
 
@@ -62373,6 +62361,9 @@ msgstr ""
 msgid "ValueStreamAnalytics|There was an error while fetching flow metrics data."
 msgstr ""
 
+msgid "ValueStreamAnalytics|There was an error while fetching value stream analytics %{requestTypeName} data."
+msgstr ""
+
 msgid "ValueStreamAnalytics|Total number of deploys to production."
 msgstr ""
 
@@ -65757,6 +65748,12 @@ msgstr ""
 msgid "You have been unsubscribed from this thread."
 msgstr ""
 
+msgid "You have consumed all available storage and you can't push or add large files to %{project_name}"
+msgstr ""
+
+msgid "You have consumed all available storage and you can't push or add large files to %{strong_start}%{project_name}%{strong_end}"
+msgstr ""
+
 msgid "You have declined the invitation to join %{title} %{name}."
 msgstr ""
 
@@ -68343,9 +68340,6 @@ msgstr ""
 msgid "new merge request"
 msgstr ""
 
-msgid "no"
-msgstr ""
-
 msgid "no expiration"
 msgstr ""
 
@@ -68533,6 +68527,9 @@ msgid "reached maximum depth"
 msgstr ""
 
 msgid "read-only"
+msgstr ""
+
+msgid "recent activity"
 msgstr ""
 
 msgid "register"
@@ -68785,6 +68782,9 @@ msgid "then"
 msgstr ""
 
 msgid "this document"
+msgstr ""
+
+msgid "time summary"
 msgstr ""
 
 msgid "to yourself"
