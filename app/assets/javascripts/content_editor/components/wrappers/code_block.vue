@@ -282,7 +282,7 @@ export default {
             :data-line-number="absoluteLineOffset[0] + i"
             class="diff-line-num !gl-border-transparent"
             ><span class="line_holder"
-              ><span class="line_content new !gl-text-transparent">{{ line }}</span></span
+              ><span class="line_content new">{{ line }}</span></span
             ></code
           >
         </div>
@@ -290,7 +290,7 @@ export default {
       <node-view-content
         ref="nodeViewContent"
         as="code"
-        class="gl-relative gl-z-1 !gl-break-words"
+        class="gl-relative gl-z-1 !gl-break-words !gl-text-transparent"
         :class="{
           'line_content new code': isCodeSuggestion,
           themeClass: isCodeSuggestion,
