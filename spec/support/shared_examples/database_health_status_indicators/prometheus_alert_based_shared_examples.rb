@@ -15,14 +15,12 @@ RSpec.shared_examples 'Prometheus Alert based health indicator' do
     let(:client_ready) { true }
     let(:indicator_name) { described_class.name.demodulize }
     let(:indicator) { described_class.new(context) }
-    let(:prometheus_url) { 'http://thanos:9090' }
     let(:mimir_url) { 'https://mimir-url.com/' }
     let(:client_options) { { allow_local_requests: true, verify: true } }
 
     subject(:evaluate) { indicator.evaluate }
 
     before do
-      stub_feature_flags(db_health_check_using_mimir_client: uses_mimir_client)
       stub_application_setting(prometheus_alert_db_indicators_settings: prometheus_alert_db_indicators_settings)
       allow(Gitlab::PrometheusClient).to receive(:new).with(*config).and_return(client)
       allow(client).to receive(:ready?).and_return(client_ready)
@@ -118,20 +116,9 @@ RSpec.shared_examples 'Prometheus Alert based health indicator' do
     Gitlab::Database.database_base_models_with_gitlab_shared.each do |database_base_model, connection|
       next unless connection.present?
       # TODO: temporary until CRs can be rolled out with https://gitlab.com/gitlab-org/gitlab/-/issues/501105
-      next if database_base_model == 'sec' && ::Gitlab::Database.has_database?(database_base_model)
-
-      context 'when using prometheus client' do
-        let(:uses_mimir_client) { false }
-        let(:client_user) { nil }
-        let(:client_password) { nil }
-        let(:config) { [prometheus_url, **client_options] }
-        let(:client) { instance_double(Gitlab::PrometheusClient) }
-
-        it_behaves_like 'Patroni Apdex Evaluator', database_base_model.to_sym
-      end
+      next if database_base_model == 'sec'
 
       context 'when using mimir client' do
-        let(:uses_mimir_client) { true }
         let(:client_user) { 'user' }
         let(:client_password) { 'pass' }
         let(:config) { [mimir_url: mimir_url, user: client_user, password: client_password, options: client_options] }
