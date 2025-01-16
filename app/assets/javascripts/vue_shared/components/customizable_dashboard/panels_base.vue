@@ -1,15 +1,29 @@
 <script>
-import { GlPopover, GlDashboardPanel } from '@gitlab/ui';
+import {
+  GlDisclosureDropdown,
+  GlIcon,
+  GlLoadingIcon,
+  GlPopover,
+  GlSprintf,
+  GlLink,
+} from '@gitlab/ui';
 import { alertVariantIconMap } from '@gitlab/ui/src/utils/constants';
+import uniqueId from 'lodash/uniqueId';
 import { isObject } from 'lodash';
 import { VARIANT_DANGER, VARIANT_WARNING, VARIANT_INFO } from '~/alert';
+import TooltipOnTruncate from '~/vue_shared/components/tooltip_on_truncate/tooltip_on_truncate.vue';
 import { PANEL_POPOVER_DELAY } from './constants';
 
 export default {
   name: 'PanelsBase',
   components: {
+    GlDisclosureDropdown,
+    GlLoadingIcon,
+    GlIcon,
     GlPopover,
-    GlDashboardPanel,
+    TooltipOnTruncate,
+    GlSprintf,
+    GlLink,
   },
   props: {
     title: {
@@ -62,28 +76,27 @@ export default {
   },
   data() {
     return {
+      popoverId: uniqueId('panel-alert-popover-'),
+      titleTooltipId: uniqueId('title-tooltip-id-'),
       dropdownOpen: false,
     };
   },
   computed: {
-    borderColor() {
-      return this.showAlertState ? this.$options.alertBorderColorMap[this.alertVariant] : '';
+    alertClasses() {
+      const borderColor = this.showAlertState
+        ? this.$options.alertBorderColorMap[this.alertVariant]
+        : '';
+
+      return `gl-border-t-2 gl-border-t-solid ${borderColor}`;
     },
     alertIconClasses() {
-      return this.showAlertState ? this.$options.alertIconClassMap[this.alertVariant] : '';
+      return this.$options.alertIconClassMap[this.alertVariant];
     },
     alertIcon() {
-      if (this.showAlertState) {
-        return this.$options.alertVariantIconMap[this.alertVariant] ?? alertVariantIconMap.danger;
-      }
-
-      return '';
+      return this.$options.alertVariantIconMap[this.alertVariant] ?? alertVariantIconMap.danger;
     },
     showAlertPopover() {
       return this.showAlertState && !this.dropdownOpen;
-    },
-    editingActions() {
-      return this.editing ? this.actions : [];
     },
   },
   PANEL_POPOVER_DELAY,
@@ -102,41 +115,106 @@ export default {
 </script>
 
 <template>
-  <gl-dashboard-panel
-    container-class="grid-stack-item-content"
-    :title="title"
-    :title-icon-class="alertIconClasses"
-    :title-icon="alertIcon"
-    :title-popover="tooltip"
-    :loading="loading"
-    :loading-delayed="loadingDelayed"
-    :loading-delayed-text="__('Still loading...')"
-    :actions="editingActions"
-    :actions-toggle-text="__('Actions')"
-    :border-color-class="borderColor"
-    @dropdownOpen="dropdownOpen = true"
-    @dropdownClosed="dropdownOpen = false"
+  <div
+    :id="popoverId"
+    class="grid-stack-item-content gl-border gl-h-full !gl-overflow-visible gl-rounded-base gl-bg-white gl-p-4"
+    :class="alertClasses"
   >
-    <template #body>
-      <slot name="body"></slot>
-    </template>
-    <template #alert-message="{ panelId }">
+    <div class="gl-flex gl-h-full gl-flex-col">
+      <div class="gl-flex gl-items-start gl-justify-between" data-testid="panel-title">
+        <tooltip-on-truncate
+          v-if="title"
+          :title="title"
+          placement="top"
+          boundary="viewport"
+          class="gl-truncate gl-pb-3"
+        >
+          <gl-icon
+            v-if="showAlertState"
+            class="gl-mr-1"
+            :class="alertIconClasses"
+            :name="alertIcon"
+            data-testid="panel-title-alert-icon"
+          />
+          <strong class="gl-text-subtle">{{ title }}</strong>
+          <template v-if="tooltip && tooltip.description">
+            <gl-icon
+              :id="titleTooltipId"
+              data-testid="panel-title-tooltip-icon"
+              name="information-o"
+              variant="info"
+            />
+            <gl-popover
+              data-testid="panel-title-popover"
+              boundary="viewport"
+              :target="titleTooltipId"
+            >
+              <gl-sprintf v-if="tooltip.descriptionLink" :message="tooltip.description">
+                <template #link="{ content }">
+                  <gl-link :href="tooltip.descriptionLink" class="gl-text-sm">{{
+                    content
+                  }}</gl-link>
+                </template>
+              </gl-sprintf>
+              <template v-else>
+                {{ tooltip.description }}
+              </template>
+            </gl-popover>
+          </template>
+        </tooltip-on-truncate>
+
+        <gl-disclosure-dropdown
+          v-if="editing"
+          :items="actions"
+          icon="ellipsis_v"
+          :toggle-text="__('Actions')"
+          text-sr-only
+          no-caret
+          placement="bottom-end"
+          fluid-width
+          toggle-class="gl-ml-1"
+          category="tertiary"
+          positioning-strategy="fixed"
+          @shown="dropdownOpen = true"
+          @hidden="dropdownOpen = false"
+        >
+          <template #list-item="{ item }">
+            <span> <gl-icon :name="item.icon" /> {{ item.text }}</span>
+          </template>
+        </gl-disclosure-dropdown>
+      </div>
+      <div
+        class="gl-grow gl-overflow-y-auto gl-overflow-x-hidden"
+        :class="{ 'gl-flex gl-flex-wrap gl-content-center gl-text-center': loading }"
+      >
+        <template v-if="loading">
+          <gl-loading-icon size="lg" class="gl-w-full" />
+          <div
+            v-if="loadingDelayed"
+            class="gl-w-full gl-text-subtle"
+            data-testId="panel-loading-delayed-indicator"
+          >
+            {{ __('Still loading...') }}
+          </div>
+        </template>
+        <!-- @slot The panel body to display when not loading. -->
+        <slot v-else name="body"></slot>
+      </div>
+
       <gl-popover
         v-if="showAlertPopover"
-        data-test-id="panel-alert-popover"
-        :aria-describedby="panelId"
         triggers="hover focus"
         :title="alertPopoverTitle"
         :show-close-button="false"
         placement="top"
         :css-classes="['gl-max-w-1/2']"
-        :target="panelId"
+        :target="popoverId"
         :delay="$options.PANEL_POPOVER_DELAY"
         boundary="viewport"
       >
         <!-- @slot The panel error popover body to display when showAlertState is true. -->
         <slot name="alert-popover"></slot>
       </gl-popover>
-    </template>
-  </gl-dashboard-panel>
+    </div>
+  </div>
 </template>

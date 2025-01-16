@@ -1439,9 +1439,6 @@ msgstr[1] ""
 msgid "%{strong_start}Read %{help_link_start}these instructions%{help_link_end} to understand the implications of enabling this setting.%{strong_end} Removed members no longer have access to this top-level group, its subgroups, and their projects."
 msgstr ""
 
-msgid "%{strong_start}no%{strong_end}"
-msgstr ""
-
 msgid "%{tabname} changed"
 msgstr ""
 
@@ -14378,9 +14375,6 @@ msgstr ""
 msgid "Compliance Center|Frameworks"
 msgstr ""
 
-msgid "Compliance Center|Report and manage standards adherence, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "Compliance Center|Standards Adherence"
 msgstr ""
 
@@ -14502,9 +14496,6 @@ msgid "ComplianceFrameworks|Configure requirements set forth by laws, regulation
 msgstr ""
 
 msgid "ComplianceFrameworks|Controls"
-msgstr ""
-
-msgid "ComplianceFrameworks|Controls (optional)"
 msgstr ""
 
 msgid "ComplianceFrameworks|Controls are pre-defined rules that are configured for GitLab resources."
@@ -21545,9 +21536,6 @@ msgstr ""
 msgid "Edit inline"
 msgstr ""
 
-msgid "Edit issue"
-msgstr ""
-
 msgid "Edit label"
 msgstr ""
 
@@ -26194,6 +26182,9 @@ msgstr ""
 msgid "GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is enabled."
 msgstr ""
 
+msgid "GlobalSearch|'Epics"
+msgstr ""
+
 msgid "GlobalSearch|Aggregations load error."
 msgstr ""
 
@@ -26231,9 +26222,6 @@ msgid "GlobalSearch|Commits"
 msgstr ""
 
 msgid "GlobalSearch|Could not load search results. Refresh the page to try again."
-msgstr ""
-
-msgid "GlobalSearch|Epics"
 msgstr ""
 
 msgid "GlobalSearch|Explore"
@@ -26308,9 +26296,6 @@ msgstr ""
 msgid "GlobalSearch|Issues assigned to me"
 msgstr ""
 
-msgid "GlobalSearch|Key results"
-msgstr ""
-
 msgid "GlobalSearch|Labels"
 msgstr ""
 
@@ -26351,9 +26336,6 @@ msgid "GlobalSearch|No results found. Edit your search and try again."
 msgstr ""
 
 msgid "GlobalSearch|Nothing found…"
-msgstr ""
-
-msgid "GlobalSearch|Objectives"
 msgstr ""
 
 msgid "GlobalSearch|Only first %{max_shown} of not indexed projects is shown"
@@ -26462,9 +26444,6 @@ msgid "GlobalSearch|Snippets"
 msgstr ""
 
 msgid "GlobalSearch|Source branch"
-msgstr ""
-
-msgid "GlobalSearch|Tasks"
 msgstr ""
 
 msgid "GlobalSearch|The search term must be at least 3 characters long."
@@ -37817,9 +37796,6 @@ msgstr ""
 msgid "Not enabled"
 msgstr ""
 
-msgid "Not fixed"
-msgstr ""
-
 msgid "Not found"
 msgstr ""
 
@@ -43977,9 +43953,6 @@ msgstr ""
 msgid "Project '%{project_name}' was successfully updated."
 msgstr ""
 
-msgid "Project '%{project_name}' will be deleted on %{date}."
-msgstr ""
-
 msgid "Project Badges"
 msgstr ""
 
@@ -47283,6 +47256,9 @@ msgid "Report abuse"
 msgstr ""
 
 msgid "Report abuse to administrator"
+msgstr ""
+
+msgid "Report and manage standards adherence, violations, and compliance frameworks for the group."
 msgstr ""
 
 msgid "Report couldn't be prepared."
@@ -52598,9 +52574,6 @@ msgid "Select an iteration"
 msgstr ""
 
 msgid "Select an option"
-msgstr ""
-
-msgid "Select artifacts"
 msgstr ""
 
 msgid "Select assignee"
@@ -61312,9 +61285,6 @@ msgstr ""
 msgid "Use a one-time password authenticator on your mobile device or computer to enable two-factor authentication (2FA)."
 msgstr ""
 
-msgid "Use an existing commit message"
-msgstr ""
-
 msgid "Use authorized_keys file to authenticate SSH keys"
 msgstr ""
 
@@ -61325,6 +61295,9 @@ msgid "Use cURL"
 msgstr ""
 
 msgid "Use custom color #FF0000"
+msgstr ""
+
+msgid "Use existing commit message"
 msgstr ""
 
 msgid "Use hashed storage"
@@ -62374,6 +62347,9 @@ msgid "ValueStreamAnalytics|There was an error while fetching DORA metrics data.
 msgstr ""
 
 msgid "ValueStreamAnalytics|There was an error while fetching flow metrics data."
+msgstr ""
+
+msgid "ValueStreamAnalytics|There was an error while fetching value stream analytics %{requestTypeName} data."
 msgstr ""
 
 msgid "ValueStreamAnalytics|Total number of deploys to production."
@@ -68346,9 +68322,6 @@ msgstr ""
 msgid "new merge request"
 msgstr ""
 
-msgid "no"
-msgstr ""
-
 msgid "no expiration"
 msgstr ""
 
@@ -68536,6 +68509,9 @@ msgid "reached maximum depth"
 msgstr ""
 
 msgid "read-only"
+msgstr ""
+
+msgid "recent activity"
 msgstr ""
 
 msgid "register"
@@ -68788,6 +68764,9 @@ msgid "then"
 msgstr ""
 
 msgid "this document"
+msgstr ""
+
+msgid "time summary"
 msgstr ""
 
 msgid "to yourself"
