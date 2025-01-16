@@ -43,6 +43,7 @@ export default {
   <gl-form-group
     class="gl-pt-3"
     :label="__('Trigger')"
+    label-class="!gl-pb-0"
     label-for="trigger-fields"
     data-testid="trigger-fields-group"
   >
