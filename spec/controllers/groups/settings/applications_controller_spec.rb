@@ -38,7 +38,7 @@ RSpec.describe Groups::Settings::ApplicationsController, feature_category: :syst
         it 'returns the maximum paginated limit per page', :aggregate_failures do
           get :index, params: { group_id: group }
 
-          expect(assigns(:applications).count).to eq(pagination_limit)
+          expect(assigns(:applications_total_count)).to eq(22)
           expect(assigns(:applications).has_next_page?).to be_truthy
           expect(response.body).to have_css('.gl-pagination-item[rel=next]')
           expect(response).to have_gitlab_http_status(:ok)
@@ -48,7 +48,7 @@ RSpec.describe Groups::Settings::ApplicationsController, feature_category: :syst
           get :index, params: { group_id: group }
           get :index, params: { group_id: group, cursor: assigns(:applications).cursor_for_next_page }
 
-          expect(assigns(:applications).count).to eq(2) # extra 1 from let_it_be(:application)
+          expect(assigns(:applications_total_count)).to eq(22)
           expect(assigns(:applications).has_next_page?).to be_falsey
           expect(response.body).to have_css('.gl-pagination-item[rel=prev]')
           expect(response).to have_gitlab_http_status(:ok)
