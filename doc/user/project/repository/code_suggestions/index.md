@@ -155,7 +155,7 @@ The Advanced Context feature supports these languages:
 > - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/462) in GitLab Duo for JetBrains 2.7.0.
 > - [Added](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/merge_requests/152) to the GitLab Neovim plugin on July 16, 2024.
 > - Feature flags `advanced_context_resolver` and `code_suggestions_context` enabled on GitLab.com in GitLab 17.2.
-> - Feature flags `advanced_context_resolver` and `code_suggestions_context` [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161538) in GitLab 17.4.
+> - Feature flags `advanced_context_resolver` and `code_suggestions_context` [enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161538) in GitLab 17.4.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -309,7 +309,7 @@ to the AI gateway. This might result in your requests having higher latency.
 
 Prerequisites:
 
-- You must be an administrator for the GitLab Self-Managed instance.
+- You must be an administrator for the GitLab self-managed instance.
 
 ::Tabs
 

@@ -267,21 +267,25 @@ RSpec.describe SearchController, feature_category: :global_search do
           end
         end
 
-        context 'tab feature flags' do
+        context 'tab admin settings' do
           subject { get :show, params: { scope: scope, search: 'term' }, format: :html }
 
-          where(:feature_flag, :scope) do
-            :global_search_code_tab           | 'blobs'
-            :global_search_issues_tab         | 'issues'
-            :global_search_merge_requests_tab | 'merge_requests'
-            :global_search_wiki_tab           | 'wiki_blobs'
-            :global_search_commits_tab        | 'commits'
-            :global_search_users_tab          | 'users'
+          def stub_search_setting(name, value)
+            allow(::Gitlab::CurrentSettings).to receive(:search).and_return(name => value)
+          end
+
+          where(:admin_setting, :scope) do
+            "global_search_code_enabled"           | 'blobs'
+            "global_search_work_items_enabled"     | 'issues'
+            "global_search_merge_requests_enabled" | 'merge_requests'
+            "global_search_wiki_enabled"           | 'wiki_blobs'
+            "global_search_commits_enabled"        | 'commits'
+            "global_search_users_enabled"          | 'users'
           end
 
           with_them do
             it 'returns 200 if flag is enabled' do
-              stub_feature_flags(feature_flag => true)
+              stub_search_setting(admin_setting, true)
 
               subject
 
@@ -289,7 +293,7 @@ RSpec.describe SearchController, feature_category: :global_search do
             end
 
             it 'redirects with alert if flag is disabled' do
-              stub_feature_flags(feature_flag => false)
+              stub_search_setting(admin_setting, false)
 
               subject
 

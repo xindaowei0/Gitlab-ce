@@ -4,45 +4,52 @@ group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Convert a self-compiled CE instance to EE
+# Upgrading from Community Edition to Enterprise Edition for self-compiled installations
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab Self-Managed
 
-You can convert an existing self-compiled instance from Community Edition (CE) to Enterprise Edition (EE).
+NOTE:
+In the past we used separate documents for upgrading from
+Community Edition to Enterprise Edition. These documents can be found in the
+[`doc/update` directory of Enterprise Edition's source code](https://gitlab.com/gitlab-org/gitlab/-/tree/11-8-stable-ee/doc/update).
 
-These instructions assume you have a correctly configured and tested self-compiled installation of GitLab CE.
+If you want to upgrade the version only, for example 11.8 to 11.9, *without* changing the
+GitLab edition you are using (Community or Enterprise), see the
+[Upgrading from source](upgrading_from_source.md) documentation.
 
-## Convert from CE to EE
+## General upgrading steps
 
-In the following instructions, replace:
+This guide assumes you have a correctly configured and tested installation of
+GitLab Community Edition. If you run into any trouble or if you have any
+questions contact us at `support@gitlab.com`.
 
-- `EE_BRANCH` with the EE branch for the version you are using. EE branch names use the format `major-minor-stable-ee`.
-  For example, `17-7-stable-ee`.
-- `CE_BRANCH` with the Community Edition branch. CE branch names use the format `major-minor-stable`.
-  For example, `17-7-stable`.
+In all examples, replace `EE_BRANCH` with the Enterprise Edition branch for the
+version you are using, and `CE_BRANCH` with the Community Edition branch.
+Branch names use the format `major-minor-stable-ee` for Enterprise Edition, and
+`major-minor-stable` for Community Edition. For example, for 11.8.0 you would
+use the following branches:
 
-### Backup
+- Enterprise Edition: `11-8-stable-ee`
+- Community Edition: `11-8-stable`
 
-To back up GitLab:
+### 0. Backup
+
+Make a backup just in case something goes wrong:
 
 ```shell
 cd /home/git/gitlab
 sudo -u git -H bundle exec rake gitlab:backup:create RAILS_ENV=production
 ```
 
-### Stop GitLab server
-
-To stop the GitLab server:
+### 1. Stop server
 
 ```shell
 sudo service gitlab stop
 ```
 
-### Get the EE code
-
-To get the EE code:
+### 2. Get the EE code
 
 ```shell
 cd /home/git/gitlab
@@ -50,9 +57,7 @@ sudo -u git -H git remote add -f ee https://gitlab.com/gitlab-org/gitlab.git
 sudo -u git -H git checkout EE_BRANCH
 ```
 
-### Install libraries and run migrations
-
-To install libraries and run migrations:
+### 3. Install libraries, migrations, etc
 
 ```shell
 cd /home/git/gitlab
@@ -77,25 +82,22 @@ sudo -u git -H bundle exec rake yarn:install gitlab:assets:clean gitlab:assets:c
 sudo -u git -H bundle exec rake cache:clear RAILS_ENV=production
 ```
 
-### Install `gitlab-elasticsearch-indexer`
+### 4. Install `gitlab-elasticsearch-indexer`
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab Self-Managed
 
-To install `gitlab-elasticsearch-indexer`, follow the
-[install instruction](../integration/advanced_search/elasticsearch.md#install-an-elasticsearch-or-aws-opensearch-cluster).
+Follow the [install instruction](../integration/advanced_search/elasticsearch.md#install-an-elasticsearch-or-aws-opensearch-cluster).
 
-### Start the application
-
-To start the application:
+### 5. Start application
 
 ```shell
 sudo service gitlab start
 sudo service nginx restart
 ```
 
-### Check application status
+### 6. Check application status
 
 Check if GitLab and its environment are configured correctly:
 
@@ -103,7 +105,7 @@ Check if GitLab and its environment are configured correctly:
 sudo -u git -H bundle exec rake gitlab:env:info RAILS_ENV=production
 ```
 
-To make sure you didn't miss anything, run a more thorough check:
+To make sure you didn't miss anything run a more thorough check with:
 
 ```shell
 sudo -u git -H bundle exec rake gitlab:check RAILS_ENV=production
@@ -111,20 +113,32 @@ sudo -u git -H bundle exec rake gitlab:check RAILS_ENV=production
 
 If all items are green, then congratulations upgrade complete!
 
-## Revert back to CE
+## Things went south? Revert to previous version (Community Edition)
 
-If you encounter problems converting to EE and want to revert back to CE:
+### 1. Revert the code to the previous version
 
-1. Revert the code to the previous version:
+```shell
+cd /home/git/gitlab
+sudo -u git -H git checkout CE_BRANCH
+```
 
-   ```shell
-   cd /home/git/gitlab
-   sudo -u git -H git checkout CE_BRANCH
-   ```
+### 2. Restore from the backup
 
-1. Restore from the backup:
+```shell
+cd /home/git/gitlab
+sudo -u git -H bundle exec rake gitlab:backup:restore RAILS_ENV=production
+```
 
-   ```shell
-   cd /home/git/gitlab
-   sudo -u git -H bundle exec rake gitlab:backup:restore RAILS_ENV=production
-   ```
+## Version specific steps
+
+Certain versions of GitLab may require you to perform additional steps when
+upgrading from Community Edition to Enterprise Edition. Should such steps be
+necessary, they are listed per version below.
+
+<!--
+Example:
+
+### 11.8.0
+
+Additional instructions here.
+-->

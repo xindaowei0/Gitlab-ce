@@ -56,7 +56,7 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
     before do
       allow(search_navigation).to receive(:can?).and_return(true)
       allow(search_navigation).to receive(:tab_enabled_for_project?).and_return(false)
-      allow(search_navigation).to receive(:feature_flag_tab_enabled?).and_return(false)
+      allow(search_navigation).to receive(:tab_enabled_global_search?).and_return(false)
     end
 
     subject(:tabs) { search_navigation.tabs }
@@ -95,7 +95,7 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
     end
 
     context 'for issues tab' do
-      where(:tab_enabled, :feature_flag_enabled, :project, :condition) do
+      where(:tab_enabled, :setting_enabled, :project, :condition) do
         false | false | nil | false
         false | true | nil | true
         false | true | ref(:project_double) | false
@@ -108,8 +108,8 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
 
       with_them do
         it 'data item condition is set correctly' do
-          allow(search_navigation).to receive(:feature_flag_tab_enabled?)
-            .with(:global_search_issues_tab).and_return(feature_flag_enabled)
+          allow(search_navigation).to receive(:tab_enabled_global_search?)
+            .with("global_search_work_items_enabled").and_return(setting_enabled)
           allow(search_navigation).to receive(:tab_enabled_for_project?).with(:issues).and_return(tab_enabled)
 
           expect(tabs[:issues][:condition]).to eq(condition)
@@ -118,7 +118,7 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
     end
 
     context 'for merge requests tab' do
-      where(:tab_enabled, :feature_flag_enabled, :project, :condition) do
+      where(:tab_enabled, :setting_enabled, :project, :condition) do
         false | false | nil | false
         true | false | nil | true
         false | false | ref(:project_double) | false
@@ -131,8 +131,8 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
 
       with_them do
         it 'data item condition is set correctly' do
-          allow(search_navigation).to receive(:feature_flag_tab_enabled?)
-            .with(:global_search_merge_requests_tab).and_return(feature_flag_enabled)
+          allow(search_navigation).to receive(:tab_enabled_global_search?)
+            .with("global_search_merge_requests_enabled").and_return(setting_enabled)
           allow(search_navigation).to receive(:tab_enabled_for_project?).with(:merge_requests).and_return(tab_enabled)
 
           expect(tabs[:merge_requests][:condition]).to eq(condition)
@@ -161,7 +161,7 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
     end
 
     context 'for commits tab' do
-      where(:feature_flag_enabled, :show_elasticsearch_tabs, :project, :tab_enabled, :condition) do
+      where(:setting_enabled, :show_elasticsearch_tabs, :project, :tab_enabled, :condition) do
         false | false | nil | true | true
         false | false | ref(:project_double) | true | true
         false | false | nil | false | false
@@ -177,8 +177,8 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
         let(:options) { { show_elasticsearch_tabs: show_elasticsearch_tabs } }
 
         it 'data item condition is set correctly' do
-          allow(search_navigation).to receive(:feature_flag_tab_enabled?)
-            .with(:global_search_commits_tab).and_return(feature_flag_enabled)
+          allow(search_navigation).to receive(:tab_enabled_global_search?)
+            .with("global_search_commits_enabled").and_return(setting_enabled)
           allow(search_navigation).to receive(:tab_enabled_for_project?).with(:commits).and_return(tab_enabled)
 
           expect(tabs[:commits][:condition]).to eq(condition)
@@ -227,7 +227,7 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
     end
 
     context 'for users tab' do
-      where(:feature_flag_enabled, :can_read_users_list, :project, :tab_enabled, :condition) do
+      where(:setting_enabled, :can_read_users_list, :project, :tab_enabled, :condition) do
         false | false | ref(:project_double) | true | true
         false | false | nil | false | false
         false | true | nil | false | false
@@ -241,16 +241,15 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
           allow(search_navigation).to receive(:tab_enabled_for_project?).with(:users).and_return(tab_enabled)
           allow(search_navigation).to receive(:can?)
             .with(user, :read_users_list, project_double).and_return(can_read_users_list)
-          allow(search_navigation).to receive(:feature_flag_tab_enabled?)
-            .with(:global_search_users_tab).and_return(feature_flag_enabled)
-
+          allow(search_navigation).to receive(:tab_enabled_global_search?)
+            .with("global_search_users_enabled").and_return(setting_enabled)
           expect(tabs[:users][:condition]).to eq(condition)
         end
       end
     end
 
     context 'for snippet_titles tab' do
-      where(:project, :show_snippets, :feature_flag_enabled, :condition) do
+      where(:project, :show_snippets, :setting_enabled, :condition) do
         ref(:project_double) | true | false | false
         nil | false | false | false
         ref(:project_double) | false | false | false
@@ -265,9 +264,8 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
         let(:options) { { show_snippets: show_snippets } }
 
         it 'data item condition is set correctly' do
-          allow(search_navigation).to receive(:feature_flag_tab_enabled?)
-            .with(:global_search_snippet_titles_tab).and_return(feature_flag_enabled)
-
+          allow(search_navigation).to receive(:tab_enabled_global_search?)
+            .with("global_search_snippet_titles_enabled").and_return(setting_enabled)
           expect(tabs[:snippet_titles][:condition]).to eq(condition)
         end
       end

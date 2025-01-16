@@ -83,6 +83,15 @@ RSpec.describe ApplicationSettingsHelper do
         ])
     end
 
+    it 'contains search parameters' do
+      expected_fields = %i[
+        global_search_users_enabled
+        global_search_merge_requests_enabled
+        global_search_work_items_enabled
+      ]
+      expect(helper.visible_attributes).to include(*expected_fields)
+    end
+
     it 'contains GitLab for Slack app parameters' do
       params = %i[slack_app_enabled slack_app_id slack_app_secret slack_app_signing_secret slack_app_verification_token]
 

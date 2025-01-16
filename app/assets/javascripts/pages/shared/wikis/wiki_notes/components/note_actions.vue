@@ -111,7 +111,7 @@ export default {
         icon="ellipsis_v"
         category="tertiary"
         placement="bottom-end"
-        class="note-action-button more-actions-toggle print:gl-hidden"
+        class="note-action-button more-actions-toggle"
         no-caret
       >
         <gl-disclosure-dropdown-item
