@@ -48,13 +48,12 @@ RSpec.describe ::Ml::CandidateDetailsPresenter, feature_category: :mlops do
     subject { described_class.new(candidate, user).present }
 
     it 'presents the candidate correctly' do
-      is_expected.to match(
+      is_expected.to eq(
         {
           candidate: {
             info: {
               iid: candidate.iid,
               eid: candidate.eid,
-              gid: candidate.to_global_id.to_s,
               path_to_artifact: "/#{project.full_path}/-/packages/#{candidate.artifact.id}",
               experiment_name: candidate.experiment.name,
               path_to_experiment: "/#{project.full_path}/-/ml/experiments/#{experiment.iid}",
@@ -74,21 +73,11 @@ RSpec.describe ::Ml::CandidateDetailsPresenter, feature_category: :mlops do
                   path: "/#{pipeline.user.username}",
                   username: pipeline.user.username
                 }
-              },
-              created_at: candidate.created_at,
-              author_web_url: nil,
-              author_name: candidate.user.name,
-              promote_path: "/#{project.full_path}/-/ml/candidates/#{candidate.iid}/promote",
-              can_promote: false
+              }
             },
             params: params,
             metrics: metrics,
-            metadata: [],
-            projectPath: project.full_path,
-            can_write_model_registry: false,
-            markdown_preview_path: "/#{project.full_path}/-/preview_markdown",
-            model_gid: '',
-            latest_version: nil
+            metadata: []
           }
         }
       )

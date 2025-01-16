@@ -265,7 +265,7 @@ export default {
       <span v-else-if="$scopedSlots.empty" class="gl-text-subtle" data-testid="crud-empty">
         <slot name="empty"></slot>
       </span>
-      <slot v-else :show-form="showForm"></slot>
+      <slot v-else></slot>
 
       <div
         v-if="$scopedSlots.pagination"
