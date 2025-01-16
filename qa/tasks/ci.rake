@@ -8,7 +8,7 @@ namespace :ci do
     include Task::Helpers::Util
     include QA::Tools::Ci::Helpers
 
-    logger.info("*** Analyzing merge request changes*** ")
+    logger.info("*** Analyzing which E2E tests to execute based on MR changes or Scheduled pipeline ***")
 
     pipeline_path = args[:pipeline_path] || "tmp"
     run_all_label_present = mr_labels.include?("pipeline:run-all-e2e")
