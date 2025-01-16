@@ -785,8 +785,6 @@
   - 1
 - - search_zoekt_delete_project_event
   - 1
-- - search_zoekt_index_marked_as_ready_event
-  - 1
 - - search_zoekt_index_marked_as_to_delete_event
   - 1
 - - search_zoekt_index_over_watermark_event
@@ -866,6 +864,10 @@
 - - security_scans
   - 2
 - - security_scans_purge_by_job_id
+  - 1
+- - security_sync_linked_pipeline_execution_policy_configs
+  - 1
+- - security_sync_pipeline_execution_policy_metadata
   - 1
 - - security_sync_policy
   - 1

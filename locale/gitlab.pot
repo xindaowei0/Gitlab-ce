@@ -1141,9 +1141,6 @@ msgstr ""
 msgid "%{path} on %{ref}"
 msgstr ""
 
-msgid "%{percentage}%%"
-msgstr ""
-
 msgid "%{percentage}%% complete"
 msgstr ""
 
@@ -1442,9 +1439,6 @@ msgstr[1] ""
 msgid "%{strong_start}Read %{help_link_start}these instructions%{help_link_end} to understand the implications of enabling this setting.%{strong_end} Removed members no longer have access to this top-level group, its subgroups, and their projects."
 msgstr ""
 
-msgid "%{strong_start}no%{strong_end}"
-msgstr ""
-
 msgid "%{tabname} changed"
 msgstr ""
 
@@ -1655,9 +1649,6 @@ msgid "(Copy)"
 msgstr ""
 
 msgid "(Limited to %{quota} compute minutes per month)"
-msgstr ""
-
-msgid "(Slice multiplier: %{multiplier}, Maximum running slices: %{max_slices})"
 msgstr ""
 
 msgid "(UTC %{offset})"
@@ -11339,13 +11330,13 @@ msgstr ""
 msgid "Cancel and close"
 msgstr ""
 
-msgid "Cancel deletion for all indices"
-msgstr ""
-
 msgid "Cancel downstream pipeline"
 msgstr ""
 
 msgid "Cancel editing"
+msgstr ""
+
+msgid "Cancel index deletion"
 msgstr ""
 
 msgid "Cancel pipeline"
@@ -13111,9 +13102,6 @@ msgstr ""
 msgid "ClusterAgents|Premium"
 msgstr ""
 
-msgid "ClusterAgents|Project agents"
-msgstr ""
-
 msgid "ClusterAgents|Receptive"
 msgstr ""
 
@@ -13142,9 +13130,6 @@ msgid "ClusterAgents|See agent activity updates, like tokens created or revoked 
 msgstr ""
 
 msgid "ClusterAgents|Shared"
-msgstr ""
-
-msgid "ClusterAgents|Shared agents"
 msgstr ""
 
 msgid "ClusterAgents|Tell us what you think"
@@ -14514,9 +14499,6 @@ msgid "ComplianceFrameworks|Configure requirements set forth by laws, regulation
 msgstr ""
 
 msgid "ComplianceFrameworks|Controls"
-msgstr ""
-
-msgid "ComplianceFrameworks|Controls (optional)"
 msgstr ""
 
 msgid "ComplianceFrameworks|Controls are pre-defined rules that are configured for GitLab resources."
@@ -19146,9 +19128,6 @@ msgstr ""
 msgid "Deleting this group also deletes all child projects, including archived projects, and their resources."
 msgstr ""
 
-msgid "Deletion scheduled at: %{time}"
-msgstr ""
-
 msgid "DeletionSettings|Deletion protection"
 msgstr ""
 
@@ -20832,6 +20811,9 @@ msgid "Documentation for popular identity providers"
 msgstr ""
 
 msgid "Documentation pages URL"
+msgstr ""
+
+msgid "Documents reindexed: %{processed_documents} (%{percentage}%%)"
 msgstr ""
 
 msgid "Domain"
@@ -23490,6 +23472,9 @@ msgid "Expand settings section"
 msgstr ""
 
 msgid "Expand sidebar"
+msgstr ""
+
+msgid "Expected documents: %{expected_documents}"
 msgstr ""
 
 msgid "Experiment"
@@ -26369,9 +26354,6 @@ msgid "GlobalSearch|Only first %{max_shown} of not indexed projects is shown"
 msgstr ""
 
 msgid "GlobalSearch|Open file in repository"
-msgstr ""
-
-msgid "GlobalSearch|Overview"
 msgstr ""
 
 msgid "GlobalSearch|Pages or actions"
@@ -29968,9 +29950,6 @@ msgid "Index root namespaces automatically"
 msgstr ""
 
 msgid "Index the instance"
-msgstr ""
-
-msgid "Indexed documents: %{processed_documents}/%{expected_documents}"
 msgstr ""
 
 msgid "Indexing CPU to tasks multiplier"
@@ -46679,6 +46658,9 @@ msgstr ""
 msgid "Registry setup"
 msgstr ""
 
+msgid "Reindexing Status: %{status} (Slice multiplier: %{multiplier}, Maximum running slices: %{max_slices})"
+msgstr ""
+
 msgid "Reject"
 msgstr ""
 
@@ -56179,6 +56161,9 @@ msgstr ""
 msgid "Task"
 msgstr ""
 
+msgid "Task ID: %{elastic_task}"
+msgstr ""
+
 msgid "Task list"
 msgstr ""
 
@@ -60721,7 +60706,7 @@ msgstr ""
 msgid "Unused"
 msgstr ""
 
-msgid "Unused indices scheduled for deletion"
+msgid "Unused, previous indices: %{index_names} will be deleted after %{time} automatically."
 msgstr ""
 
 msgid "Unverified"
@@ -61321,9 +61306,6 @@ msgstr ""
 msgid "Use a one-time password authenticator on your mobile device or computer to enable two-factor authentication (2FA)."
 msgstr ""
 
-msgid "Use an existing commit message"
-msgstr ""
-
 msgid "Use authorized_keys file to authenticate SSH keys"
 msgstr ""
 
@@ -61334,6 +61316,9 @@ msgid "Use cURL"
 msgstr ""
 
 msgid "Use custom color #FF0000"
+msgstr ""
+
+msgid "Use existing commit message"
 msgstr ""
 
 msgid "Use hashed storage"
@@ -68353,9 +68338,6 @@ msgid "new"
 msgstr ""
 
 msgid "new merge request"
-msgstr ""
-
-msgid "no"
 msgstr ""
 
 msgid "no expiration"
