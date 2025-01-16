@@ -301,27 +301,45 @@ RSpec.describe TodosFinder, feature_category: :notifications do
     describe '#sort' do
       context 'by date' do
         let!(:todo1) { create(:todo, user: user, project: project) }
-        let!(:todo2) { create(:todo, user: user, project: project) }
-        # Todos are created sequentially, so id is a reasonable proxy for created_at
-        # We use this fact to optimize the performance of the finder
-        # In this test we are purposefully setting the created_at to be before the todo1
-        # in order to show that we are actually sorting by id
-        let!(:todo3) { create(:todo, user: user, project: project, created_at: 3.hours.ago) }
+        let!(:todo2) { create(:todo, user: user, project: project, created_at: 3.hours.ago) }
+        let!(:todo3) { create(:todo, user: user, project: project, snoozed_until: 1.hour.ago) }
 
-        it 'sorts with oldest created first' do
+        it 'sorts with oldest created or snoozed first' do
           todos = finder.new(user, { sort: :created_asc }).execute
 
-          expect(todos.first).to eq(todo1)
-          expect(todos.second).to eq(todo2)
-          expect(todos.third).to eq(todo3)
+          expect(todos.first).to eq(todo2)
+          expect(todos.second).to eq(todo3)
+          expect(todos.third).to eq(todo1)
         end
 
-        it 'sorts with newest created first' do
+        it 'sorts with newest created or snoozed first' do
           todos = finder.new(user, { sort: :created_desc }).execute
 
-          expect(todos.first).to eq(todo3)
-          expect(todos.second).to eq(todo2)
-          expect(todos.third).to eq(todo1)
+          expect(todos.first).to eq(todo1)
+          expect(todos.second).to eq(todo3)
+          expect(todos.third).to eq(todo2)
+        end
+
+        context 'when the snoozed_todos_sort_order feature flag is disabled' do
+          before do
+            stub_feature_flags(snoozed_todos_sort_order: false)
+          end
+
+          it 'sorts by ascending ID' do
+            todos = finder.new(user, { sort: :created_asc }).execute
+
+            expect(todos.first).to eq(todo1)
+            expect(todos.second).to eq(todo2)
+            expect(todos.third).to eq(todo3)
+          end
+
+          it 'sorts by descending ID' do
+            todos = finder.new(user, { sort: :created_desc }).execute
+
+            expect(todos.first).to eq(todo3)
+            expect(todos.second).to eq(todo2)
+            expect(todos.third).to eq(todo1)
+          end
         end
       end
 

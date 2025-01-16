@@ -147,20 +147,29 @@ class TodosFinder
     }
   end
 
+  def use_snooze_custom_sort?
+    Feature.enabled?(:snoozed_todos_sort_order, current_user)
+  end
+
   def sort(items)
     if params[:sort]
       # For users with a lot of todos, sorting by created_at can be unusably slow.
       # Given that todos have sequential ids, we can simply sort by them instead
       sort_by = case params[:sort]
                 when :created_desc
+                  return items.default_sort(items) if use_snooze_custom_sort?
+
                   :id_desc
                 when :created_asc
+                  return items.default_sort(items, asc: true) if use_snooze_custom_sort?
+
                   :id_asc
                 else
                   params[:sort]
                 end
       items.sort_by_attribute(sort_by)
     else
+      items.default_sort(items) if use_snooze_custom_sort?
       items.order_id_desc
     end
   end

@@ -176,6 +176,21 @@ class Todo < ApplicationRecord
       ids
     end
 
+    def default_sort(items, asc: false)
+      direction = asc ? :asc : :desc
+
+      order = Gitlab::Pagination::Keyset::Order.build([
+        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
+          attribute_name: 'id',
+          order_expression: asc ? Arel.sql("COALESCE(todos.snoozed_until, todos.created_at)").asc : Arel.sql("COALESCE(todos.snoozed_until, todos.created_at)").desc,
+          nullable: :not_nullable,
+          order_direction: direction
+        )
+      ])
+
+      items.order(order)
+    end
+
     # Priority sorting isn't displayed in the dropdown, because we don't show
     # milestones, but still show something if the user has a URL with that
     # selected.
