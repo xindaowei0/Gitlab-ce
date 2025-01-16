@@ -313,7 +313,7 @@ export default {
           </gl-tabs>
           <router-view
             :model-version="modelVersion"
-            can-write-model-registry
+            :can-write-model-registry="canWriteModelRegistry"
             import-path
             allow-artifact-import
           />

@@ -64,7 +64,7 @@ export default {
     },
     canWriteModelRegistry: {
       type: Boolean,
-      required: true,
+      required: false,
       default: false,
     },
   },
@@ -162,13 +162,13 @@ export default {
       <model-versions-table
         v-if="modelVersions.length"
         :items="modelVersions"
-        can-write-model-registry
+        :can-write-model-registry="canWriteModelRegistry"
         @model-versions-update="submitFilters"
       />
       <models-table
         v-else-if="models.length"
         :items="models"
-        can-write-model-registry
+        :can-write-model-registry="canWriteModelRegistry"
         @models-update="submitFilters"
       />
       <candidates-table v-else-if="candidates.length" :items="candidates" />

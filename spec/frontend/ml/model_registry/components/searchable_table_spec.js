@@ -37,7 +37,7 @@ describe('ml/model_registry/components/searchable_table.vue', () => {
     errorMessage: '',
     showSearch: false,
     sortableFields: [],
-    canWriteModelRegistry: true,
+    canWriteModelRegistry: false,
   };
 
   const mountComponent = (props = {}) => {
@@ -114,7 +114,7 @@ describe('ml/model_registry/components/searchable_table.vue', () => {
         pageInfo: defaultPageInfo,
         showSearch: false,
         sortableFields: [],
-        canWriteModelRegistry: true,
+        canWriteModelRegistry: false,
       });
     });
 
@@ -147,7 +147,7 @@ describe('ml/model_registry/components/searchable_table.vue', () => {
         pageInfo: defaultPageInfo,
         showSearch: false,
         sortableFields: [],
-        canWriteModelRegistry: true,
+        canWriteModelRegistry: false,
       });
     });
 
@@ -180,7 +180,7 @@ describe('ml/model_registry/components/searchable_table.vue', () => {
         pageInfo: defaultPageInfo,
         showSearch: false,
         sortableFields: [],
-        canWriteModelRegistry: true,
+        canWriteModelRegistry: false,
       });
     });
 

@@ -128,7 +128,7 @@ module Projects
       end
 
       def can_write_model_registry?(user, project)
-        user&.can?(:write_model_registry, project)
+        !!user&.can?(:write_model_registry, project)
       end
 
       def max_allowed_file_size(project)

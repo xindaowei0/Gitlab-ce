@@ -18,7 +18,7 @@ export default {
     EmptyState,
     SearchableTable,
   },
-  inject: ['createModelVersionPath', 'latestVersion'],
+  inject: ['createModelVersionPath', 'latestVersion', 'canWriteModelRegistry'],
   props: {
     modelId: {
       type: String,
@@ -110,7 +110,7 @@ export default {
     :error-message="errorMessage"
     :is-loading="isLoading"
     :sortable-fields="$options.sortableFields"
-    can-write-model-registry
+    :can-write-model-registry="canWriteModelRegistry"
     @fetch-page="fetchPage"
   >
     <template #empty-state>
