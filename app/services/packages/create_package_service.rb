@@ -5,10 +5,11 @@ module Packages
     protected
 
     def find_or_create_package!(package_type, name: params[:name], version: params[:version])
+      created = false
       # safe_find_or_create_by! was originally called here.
       # We merely switched to `find_or_create_by!`
       # rubocop: disable CodeReuse/ActiveRecord
-      project
+      package = project
         .packages
         .with_package_type(package_type)
         .not_pending_destruction
@@ -17,17 +18,27 @@ module Packages
           package.creator = package_creator
 
           add_build_info(package)
+
+          created = true
         end
       # rubocop: enable CodeReuse/ActiveRecord
+
+      send_audit_event(package) if created
+
+      package
     end
 
     def create_package!(package_type, attrs = {})
-      project
-        .packages
-        .with_package_type(package_type)
-        .create!(package_attrs(attrs)) do |package|
-          add_build_info(package)
-        end
+      package = project
+          .packages
+          .with_package_type(package_type)
+          .create!(package_attrs(attrs)) do |package|
+            add_build_info(package)
+          end
+
+      send_audit_event(package)
+
+      package
     end
 
     def can_create_package?
@@ -67,5 +78,11 @@ module Packages
         package.build_infos.new(pipeline: params[:build].pipeline)
       end
     end
+
+    def send_audit_event(package)
+      # defined in EE
+    end
   end
 end
+
+Packages::CreatePackageService.prepend_mod

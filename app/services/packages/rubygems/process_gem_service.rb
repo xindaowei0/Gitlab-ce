@@ -35,6 +35,7 @@ module Packages
         try_obtain_lease do
           package.transaction do
             rename_package_and_set_version
+            send_audit_event
             rename_package_file
             ::Packages::Rubygems::MetadataExtractionService.new(package, gemspec).execute
             ::Packages::Rubygems::CreateGemspecService.new(package, gemspec).execute
@@ -120,6 +121,11 @@ module Packages
       def lease_timeout
         DEFAULT_LEASE_TIMEOUT
       end
+
+      # defined in EE
+      def send_audit_event; end
     end
   end
 end
+
+Packages::Rubygems::ProcessGemService.prepend_mod

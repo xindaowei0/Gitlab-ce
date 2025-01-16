@@ -25,6 +25,8 @@ module Packages
 
         package.default!
 
+        send_audit_event
+
         ::Packages::Npm::CreateMetadataCacheWorker.perform_async(package.project_id, package.name)
 
         ServiceResponse.success
@@ -70,6 +72,11 @@ module Packages
       rescue ::Gem::Package::TarInvalidError
         entry.header.name
       end
+
+      # defined in EE
+      def send_audit_event; end
     end
   end
 end
+
+Packages::Npm::ProcessPackageFileService.prepend_mod

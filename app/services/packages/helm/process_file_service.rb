@@ -20,6 +20,7 @@ module Packages
         try_obtain_lease do
           temp_package.transaction do
             rename_package_and_set_version
+            send_audit_event
             rename_package_file_and_set_metadata
             cleanup_temp_package
           end
@@ -90,6 +91,11 @@ module Packages
       def lease_timeout
         DEFAULT_LEASE_TIMEOUT
       end
+
+      # defined in EE
+      def send_audit_event; end
     end
   end
 end
+
+Packages::Helm::ProcessFileService.prepend_mod
