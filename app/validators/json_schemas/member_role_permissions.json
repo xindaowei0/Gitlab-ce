@@ -61,6 +61,9 @@
     "read_admin_dashboard": {
       "type": "boolean"
     },
+    "read_admin_subscription": {
+      "type": "boolean"
+    },
     "read_code": {
       "type": "boolean"
     },
