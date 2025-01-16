@@ -103,7 +103,7 @@ This contains the data needed to implement pagination. GitLab uses cursor-based
 
 ### `nodes`
 
-In a GraphQL query, `nodes` represents a collection of [`nodes` on a graph](https://en.wikipedia.org/wiki/Vertex_(graph_theory)).
+In a GraphQL query, `nodes` represents a collection of [`nodes` on a graph](<https://en.wikipedia.org/wiki/Vertex_(graph_theory)>).
 In this case, the collection of nodes is a collection of `User` objects. For each one,
 the output includes:
 
@@ -113,5 +113,5 @@ the output includes:
 
 ## Related topics
 
-- [GraphQL API reference](reference/index.md)
+- [GraphQL API reference](reference/_index.md)
 - [GraphQL-specific entities, like fragments and interfaces](https://graphql.org/learn/)

@@ -24,7 +24,7 @@ The GraphQL API is [versionless](https://graphql.org/learn/best-practices/#versi
 
 If you're new to the GitLab GraphQL API, see [Get started with GitLab GraphQL API](getting_started.md).
 
-You can view the available resources in the [GraphQL API reference](reference/index.md).
+You can view the available resources in the [GraphQL API reference](reference/_index.md).
 
 The GitLab GraphQL API endpoint is located at `/api/graphql`.
 
@@ -61,7 +61,7 @@ You can authenticate by using either a:
 If the authentication information is not valid, GitLab returns an error message with a status code of `401`:
 
 ```json
-{"errors":[{"message":"Invalid token"}]}
+{ "errors": [{ "message": "Invalid token" }] }
 ```
 
 #### Token authentication
@@ -112,9 +112,9 @@ curl "https://gitlab.com/api/graphql?private_token=<access_token>" \
 
 Tokens must have the correct scope to access the GraphQL API, either:
 
-| Scope      | Access  |
-|------------|---------|
-| `read_api` | Grants read access to the API. Sufficient for queries. |
+| Scope      | Access                                                          |
+| ---------- | --------------------------------------------------------------- |
+| `read_api` | Grants read access to the API. Sufficient for queries.          |
 | `api`      | Grants read and write access to the API. Required by mutations. |
 
 #### Session cookie authentication
@@ -190,7 +190,7 @@ You should not expect that a cached Global ID will be valid beyond the time of a
 
 ## Available top-level queries
 
-The top-level entry points for all queries are defined in the [`Query` type](reference/index.md#query-type) in the
+The top-level entry points for all queries are defined in the [`Query` type](reference/_index.md#query-type) in the
 GraphQL reference.
 
 ### Multiplex queries
@@ -218,7 +218,7 @@ For GitLab Self-Managed, [downgrading](../../downgrade_ee_to_ce/index.md) from a
 
 ### Breaking change exemptions
 
-Schema items labeled as experiments in the [GraphQL API reference](reference/index.md)
+Schema items labeled as experiments in the [GraphQL API reference](reference/_index.md)
 are exempt from the deprecation process. These items can be removed or changed at any
 time without notice.
 
@@ -252,7 +252,7 @@ removed entirely during the next `XX.0` major release.
 Items are marked as deprecated in:
 
 - The [schema](https://spec.graphql.org/October2021/#sec--deprecated).
-- The [GraphQL API reference](reference/index.md).
+- The [GraphQL API reference](reference/_index.md).
 - The [deprecation feature removal schedule](../../update/deprecations.md), which is linked from release posts.
 - Introspection queries of the GraphQL API.
 
@@ -267,10 +267,10 @@ possible. You should [verify your API calls against the schema without the depre
 The following fields are deprecated in different minor releases, but both
 removed in GitLab 17.0:
 
-| Field deprecated in | Reason |
-|:--------------------|:-------|
+| Field deprecated in | Reason                                                                                                                                                                      |
+| :------------------ | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 15.7                | GitLab traditionally has 12 minor releases per major release. To ensure the field is available for 6 more releases, it is removed in the 17.0 major release (and not 16.0). |
-| 16.6                | The removal in 17.0 allows for 6 months of availability. |
+| 16.6                | The removal in 17.0 allows for 6 months of availability.                                                                                                                    |
 
 ### List of removed items
 
@@ -280,13 +280,13 @@ View the [list of items removed](removed_items.md) in previous releases.
 
 The following limits apply to the GitLab GraphQL API.
 
-| Limit                                                 | Default |
-|:------------------------------------------------------|:--------|
-| Maximum page size                                     | 100 records (nodes) per page. Applies to most connections in the API. Particular connections may have different max page size limits that are higher or lower. |
-| [Maximum query complexity](#maximum-query-complexity) | 200 for unauthenticated requests and 250 for authenticated requests. |
+| Limit                                                 | Default                                                                                                                                                                                                                                                                  |
+| :---------------------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Maximum page size                                     | 100 records (nodes) per page. Applies to most connections in the API. Particular connections may have different max page size limits that are higher or lower.                                                                                                           |
+| [Maximum query complexity](#maximum-query-complexity) | 200 for unauthenticated requests and 250 for authenticated requests.                                                                                                                                                                                                     |
 | Maximum query size                                    | 10,000 characters per query or mutation. If this limit is reached, use [variables](https://graphql.org/learn/queries/#variables) and [fragments](https://graphql.org/learn/queries/#fragments) to reduce the query or mutation size. Remove white spaces as last resort. |
-| Rate limits | For GitLab.com, see [GitLab.com-specific rate limits](../../user/gitlab_com/index.md#gitlabcom-specific-rate-limits). |
-| Request timeout                                       | 30 seconds. |
+| Rate limits                                           | For GitLab.com, see [GitLab.com-specific rate limits](../../user/gitlab_com/index.md#gitlabcom-specific-rate-limits).                                                                                                                                                    |
+| Request timeout                                       | 30 seconds.                                                                                                                                                                                                                                                              |
 
 ### Maximum query complexity
 
@@ -316,8 +316,8 @@ GraphQL mutations can be detected as spam. If a mutation is detected as spam and
     "errors": [
       {
         "message": "Request denied. Spam detected",
-        "locations": [ { "line": 6, "column": 7 } ],
-        "path": [ "updateSnippet" ],
+        "locations": [{ "line": 6, "column": 7 }],
+        "path": ["updateSnippet"],
         "extensions": {
           "spam": true
         }
@@ -332,6 +332,7 @@ GraphQL mutations can be detected as spam. If a mutation is detected as spam and
   ```
 
 - A CAPTCHA service is configured, you receive a response with:
+
   - `needsCaptchaResponse` set to `true`.
   - The `spamLogId` and `captchaSiteKey` fields set.
 
@@ -342,8 +343,8 @@ GraphQL mutations can be detected as spam. If a mutation is detected as spam and
     "errors": [
       {
         "message": "Request denied. Solve CAPTCHA challenge and retry",
-        "locations": [ { "line": 6, "column": 7 } ],
-        "path": [ "updateSnippet" ],
+        "locations": [{ "line": 6, "column": 7 }],
+        "path": ["updateSnippet"],
         "extensions": {
           "needsCaptchaResponse": true,
           "captchaSiteKey": "6LeIxAcTAAAAAJcZVRqyHh71UMIEGNQ_MXjiZKhI",
@@ -353,7 +354,7 @@ GraphQL mutations can be detected as spam. If a mutation is detected as spam and
     ],
     "data": {
       "updateSnippet": {
-        "snippet": null,
+        "snippet": null
       }
     }
   }

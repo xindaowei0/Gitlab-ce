@@ -23,13 +23,12 @@ To start, retrieve the purchase ID for the GitLab Duo add-on:
 
 ```graphql
 query {
- addOnPurchases (namespaceId: "gid://gitlab/Group/YOUR_NAMESPACE_ID")
- {
-  name
-  purchasedQuantity
-  assignedQuantity
-  id
- }
+  addOnPurchases(namespaceId: "gid://gitlab/Group/YOUR_NAMESPACE_ID") {
+    name
+    purchasedQuantity
+    assignedQuantity
+    id
+  }
 }
 ```
 
@@ -39,14 +38,16 @@ Then assign seats to specific users:
 
 ```graphql
 mutation {
-  userAddOnAssignmentBulkCreate(input: {
-    addOnPurchaseId: "gid://gitlab/GitlabSubscriptions::AddOnPurchase/YOUR_ADDON_PURCHASE_ID",
-    userIds: [
-      "gid://gitlab/User/USER_ID_1",
-      "gid://gitlab/User/USER_ID_2",
-      "gid://gitlab/User/USER_ID_3"
-    ]
-  }) {
+  userAddOnAssignmentBulkCreate(
+    input: {
+      addOnPurchaseId: "gid://gitlab/GitlabSubscriptions::AddOnPurchase/YOUR_ADDON_PURCHASE_ID"
+      userIds: [
+        "gid://gitlab/User/USER_ID_1"
+        "gid://gitlab/User/USER_ID_2"
+        "gid://gitlab/User/USER_ID_3"
+      ]
+    }
+  ) {
     addOnPurchase {
       id
       name
@@ -57,8 +58,8 @@ mutation {
       nodes {
         id
         username
-        }
       }
+    }
     errors
   }
 }
@@ -74,13 +75,12 @@ You can use [GraphiQL](https://gitlab.com/-/graphql-explorer) to assign seats to
 
    ```graphql
    query {
-    addOnPurchases (namespaceId: "gid://gitlab/Group/YOUR_NAMESPACE_ID")
-    {
-     name
-     purchasedQuantity
-     assignedQuantity
-     id
-    }
+     addOnPurchases(namespaceId: "gid://gitlab/Group/YOUR_NAMESPACE_ID") {
+       name
+       purchasedQuantity
+       assignedQuantity
+       id
+     }
    }
    ```
 
@@ -89,5 +89,5 @@ You can use [GraphiQL](https://gitlab.com/-/graphql-explorer) to assign seats to
 
 ## Related topics
 
-- [GraphQL API Resources](reference/index.md)
+- [GraphQL API Resources](reference/_index.md)
 - [GraphQL specific entities, like fragments and interfaces](https://graphql.org/learn/)

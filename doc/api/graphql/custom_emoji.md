@@ -22,7 +22,13 @@ you can add them to a top-level group by using the GraphQL API.
 
 ```graphql
 mutation CreateCustomEmoji($groupPath: ID!) {
-  createCustomEmoji(input: {groupPath: $groupPath, name: "party-parrot", url: "https://cultofthepartyparrot.com/parrots/hd/parrot.gif"}) {
+  createCustomEmoji(
+    input: {
+      groupPath: $groupPath
+      name: "party-parrot"
+      url: "https://cultofthepartyparrot.com/parrots/hd/parrot.gif"
+    }
+  ) {
     clientMutationId
     customEmoji {
       name
@@ -38,11 +44,11 @@ After you add a custom emoji to the group, members can use it in the same way as
 
 The query accepts these attributes:
 
-| Attribute    | Type           | Required               | Description |
-| :----------- | :------------- | :--------------------- | :---------- |
-| `group_path` | integer/string | Yes | ID or [URL-encoded path of the top-level group](../rest/index.md#namespaced-paths). |
-| `name`       | string         | Yes | Name of the custom emoji. |
-| `file`       | string         | Yes | URL of the custom emoji image. |
+| Attribute    | Type           | Required | Description                                                                         |
+| :----------- | :------------- | :------- | :---------------------------------------------------------------------------------- |
+| `group_path` | integer/string | Yes      | ID or [URL-encoded path of the top-level group](../rest/index.md#namespaced-paths). |
+| `name`       | string         | Yes      | Name of the custom emoji.                                                           |
+| `file`       | string         | Yes      | URL of the custom emoji image.                                                      |
 
 ## Use GraphiQL
 
@@ -55,22 +61,22 @@ You can use GraphiQL to query the emoji for a group.
    In this query, `gitlab-org` is the group path.
 
    ```graphql
-       query GetCustomEmoji {
-         group(fullPath: "gitlab-org") {
-           id
-           customEmoji {
-             nodes {
-               name,
-               url
-             }
-           }
+   query GetCustomEmoji {
+     group(fullPath: "gitlab-org") {
+       id
+       customEmoji {
+         nodes {
+           name
+           url
          }
        }
+     }
+   }
    ```
 
 1. Select **Play**.
 
 ## Related topics
 
-- [GraphQL API reference](reference/index.md)
+- [GraphQL API reference](reference/_index.md)
 - [GraphQL-specific entities, like fragments and interfaces](https://graphql.org/learn/)

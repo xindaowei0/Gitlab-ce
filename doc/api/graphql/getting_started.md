@@ -106,7 +106,7 @@ In the GitLab GraphQL API, `id` refers to a
 which is an object identifier in the format of `"gid://gitlab/Issue/123"`.
 For more information, see [Global IDs](index.md#global-ids).
 
-[GitLab GraphQL Schema](reference/index.md) outlines which objects and fields are
+[GitLab GraphQL Schema](reference/_index.md) outlines which objects and fields are
 available for clients to query and their corresponding data types.
 
 Example: Get only the names of all the projects the currently authenticated user can
@@ -191,9 +191,7 @@ Example: Let's have some tea - add a `:tea:` reaction emoji to an issue.
 
 ```graphql
 mutation {
-  awardEmojiAdd(input: { awardableId: "gid://gitlab/Issue/27039960",
-      name: "tea"
-    }) {
+  awardEmojiAdd(input: { awardableId: "gid://gitlab/Issue/27039960", name: "tea" }) {
     awardEmoji {
       name
       description
@@ -215,9 +213,7 @@ issue you can write to.
 
 ```graphql
 mutation {
-  createNote(input: { noteableId: "gid://gitlab/Issue/27039960",
-      body: "*sips tea*"
-    }) {
+  createNote(input: { noteableId: "gid://gitlab/Issue/27039960", body: "*sips tea*" }) {
     note {
       id
       body
@@ -237,9 +233,7 @@ edit it to sip faster.
 
 ```graphql
 mutation {
-  updateNote(input: { id: "gid://gitlab/Note/<note ID>",
-      body: "*SIPS TEA*"
-    }) {
+  updateNote(input: { id: "gid://gitlab/Note/<note ID>", body: "*SIPS TEA*" }) {
     note {
       id
       body
@@ -291,7 +285,9 @@ in `CI_JOB_TOKEN` scoping behavior.
 
 ```graphql
 mutation DisableCI_JOB_TOKENscope {
-  projectCiCdSettingsUpdate(input:{fullPath: "<namespace>/<project-name>", inboundJobTokenScopeEnabled: false}) {
+  projectCiCdSettingsUpdate(
+    input: { fullPath: "<namespace>/<project-name>", inboundJobTokenScopeEnabled: false }
+  ) {
     ciCdSettings {
       inboundJobTokenScopeEnabled
     }
@@ -374,7 +370,7 @@ Example: Issues can be sorted by creation date:
 ```graphql
 query {
   project(fullPath: "gitlab-org/graphql-sandbox") {
-   name
+    name
     issues(sort: created_asc) {
       nodes {
         title
@@ -428,7 +424,10 @@ returned above.)
 query {
   project(fullPath: "gitlab-org/graphql-sandbox") {
     name
-    issues(first: 3, after: "eyJpZCI6IjI3MDM4OTMzIiwiY3JlYXRlZF9hdCI6IjIwMTktMTEtMTQgMDU6NTY6NDQgVVRDIn0") {
+    issues(
+      first: 3
+      after: "eyJpZCI6IjI3MDM4OTMzIiwiY3JlYXRlZF9hdCI6IjIwMTktMTEtMTQgMDU6NTY6NDQgVVRDIn0"
+    ) {
       edges {
         node {
           title
