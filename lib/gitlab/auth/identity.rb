@@ -17,36 +17,11 @@ module Gitlab
       UnexpectedIdentityError = Class.new(IdentityError)
       TooManyIdentitiesLinkedError = Class.new(IdentityError)
       MissingCompositeIdentityError = Class.new(::Gitlab::Access::AccessDeniedError)
-      MissingServiceAccountError = Class.new(::Gitlab::Access::AccessDeniedError)
 
       # TODO: why is this called 3 times in doorkeeper_access_spec.rb specs?
       def self.link_from_oauth_token(oauth_token)
         fabricate(oauth_token.user).tap do |identity|
           identity.link!(oauth_token.scope_user) if identity&.composite?
-        end
-      end
-
-      def self.link_from_job(job)
-        fabricate(job.user).tap do |identity|
-          identity.link!(job.scoped_user) if identity&.composite?
-        end
-      end
-
-      def self.link_from_scoped_user_id(user, scoped_user_id)
-        scoped_user = ::User.find_by_id(scoped_user_id)
-
-        return unless scoped_user
-
-        ::Gitlab::Auth::Identity.fabricate(user).tap do |identity|
-          identity.link!(scoped_user) if identity&.composite?
-        end
-      end
-
-      def self.link_from_web_request(service_account:, scoped_user:)
-        raise MissingServiceAccountError, 'service account is required' unless service_account
-
-        fabricate(service_account).tap do |identity|
-          identity.link!(scoped_user) if identity&.composite?
         end
       end
 
@@ -66,11 +41,7 @@ module Gitlab
           .store[COMPOSITE_IDENTITY_USERS_KEY]
           .to_a.first
 
-        return unless user.present?
-
-        identity = new(user)
-
-        block_given? ? yield(identity) : identity
+        yield new(user) if user.present?
       end
 
       def self.fabricate(user)
@@ -85,7 +56,9 @@ module Gitlab
       end
 
       def composite?
-        @user.has_composite_identity? && composite_identity_enabled?
+        return false unless composite_identity_enabled?
+
+        @user.has_composite_identity?
       end
 
       def sidekiq_link!(job)
@@ -96,12 +69,8 @@ module Gitlab
         return self unless composite_identity_enabled?
         return self unless scope_user
 
-        ##
-        # TODO: consider extracting linking to ::Gitlab::Auth::Identities::Link#create!
-        #
         validate_link!(scope_user)
         store_identity_link!(scope_user)
-        append_log!(scope_user)
 
         self
       end
@@ -156,10 +125,6 @@ module Gitlab
         composite_identities.add(@user)
 
         raise TooManyIdentitiesLinkedError if composite_identities.size > 1
-      end
-
-      def append_log!(scope_user)
-        ::Gitlab::ApplicationContext.push(scoped_user: scope_user)
       end
 
       def composite_identities

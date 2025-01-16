@@ -368,9 +368,7 @@ RSpec.describe 'Query.project(fullPath).pipelines', feature_category: :continuou
             pipelines {
               nodes {
                 warningMessages {
-                  nodes {
-                    content
-                  }
+                  content
                 }
               }
             }
@@ -382,21 +380,21 @@ RSpec.describe 'Query.project(fullPath).pipelines', feature_category: :continuou
     it 'returns pipeline warnings' do
       post_graphql(query, current_user: user)
 
-      expect(pipelines_graphql_data['warningMessages']['nodes']).to contain_exactly(
+      expect(pipelines_graphql_data['warningMessages']).to contain_exactly(
         a_hash_including('content' => 'warning')
       )
     end
 
     it 'avoids N+1 queries' do
       control_count = ActiveRecord::QueryRecorder.new do
-        post_graphql(query, current_user: create(:user))
+        post_graphql(query, current_user: user)
       end
 
       pipeline_2 = create(:ci_pipeline, project: project)
       create(:ci_pipeline_message, pipeline: pipeline_2, content: 'warning')
 
       expect do
-        post_graphql(query, current_user: create(:user))
+        post_graphql(query, current_user: user)
       end.not_to exceed_query_limit(control_count)
     end
   end

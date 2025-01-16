@@ -10,6 +10,7 @@ module QA
       extend self
 
       attr_writer :gitlab_url
+      attr_accessor :dry_run
 
       ENV_VARIABLES = Gitlab::QA::Runtime::Env::ENV_VARIABLES
 
@@ -27,6 +28,48 @@ module QA
 
       def gitlab_url
         @gitlab_url ||= ENV["QA_GITLAB_URL"] || "http://127.0.0.1:3000" # default to GDK
+      end
+
+      # Username for main test user
+      #
+      # @return [String]
+      def user_username
+        ENV['GITLAB_USERNAME']
+      end
+
+      # Password for main test user
+      #
+      # @return [String]
+      def user_password
+        ENV['GITLAB_PASSWORD']
+      end
+
+      # Personal access token for main test user
+      #
+      # @return [String]
+      def personal_access_token
+        ENV['GITLAB_QA_ACCESS_TOKEN']
+      end
+
+      # Administrator user username
+      #
+      # @return [String]
+      def admin_username
+        ENV['GITLAB_ADMIN_USERNAME']
+      end
+
+      # Administrator user password
+      #
+      # @return [String]
+      def admin_password
+        ENV['GITLAB_ADMIN_PASSWORD']
+      end
+
+      # Administrator user personal access token
+      #
+      # @return [String]
+      def admin_personal_access_token
+        ENV['GITLAB_QA_ADMIN_ACCESS_TOKEN']
       end
 
       # Retrieves the value of the gitlab_canary cookie if set or returns an empty hash.
@@ -100,10 +143,6 @@ module QA
 
       def selective_execution_improved_enabled?
         enabled?(ENV['SELECTIVE_EXECUTION_IMPROVED'], default: false)
-      end
-
-      def mr_targeting_stable_branch?
-        /^[\d-]+-stable(-ee|-jh)?$/.match?(ENV['CI_MERGE_REQUEST_TARGET_BRANCH_NAME'] || "")
       end
 
       def schedule_type
@@ -277,8 +316,7 @@ module QA
         remote_grid || (raise ArgumentError, "QA_REMOTE_GRID is required! See docs: #{docs_link}")
         video_recorder_image || (raise ArgumentError, "QA_VIDEO_RECORDER_IMAGE is required! See docs: #{docs_link}")
         selenoid_browser_image || (raise ArgumentError, "QA_SELENOID_BROWSER_IMAGE is required! See docs: #{docs_link}")
-        selenoid_browser_version || (raise ArgumentError,
-          "QA_SELENOID_BROWSER_VERSION is required! See docs: #{docs_link}")
+        selenoid_browser_version || (raise ArgumentError, "QA_SELENOID_BROWSER_VERSION is required! See docs: #{docs_link}")
       end
 
       def github_username
@@ -287,6 +325,58 @@ module QA
 
       def github_password
         ENV['QA_GITHUB_PASSWORD']
+      end
+
+      def gitlab_qa_username_1
+        ENV['GITLAB_QA_USERNAME_1'] || 'gitlab-qa-user1'
+      end
+
+      def gitlab_qa_password_1
+        ENV['GITLAB_QA_PASSWORD_1']
+      end
+
+      def gitlab_qa_access_token_1
+        ENV['GITLAB_QA_ACCESS_TOKEN_1']
+      end
+
+      def gitlab_qa_username_2
+        ENV['GITLAB_QA_USERNAME_2'] || 'gitlab-qa-user2'
+      end
+
+      def gitlab_qa_password_2
+        ENV['GITLAB_QA_PASSWORD_2']
+      end
+
+      def gitlab_qa_username_3
+        ENV['GITLAB_QA_USERNAME_3'] || 'gitlab-qa-user3'
+      end
+
+      def gitlab_qa_password_3
+        ENV['GITLAB_QA_PASSWORD_3']
+      end
+
+      def gitlab_qa_username_4
+        ENV['GITLAB_QA_USERNAME_4'] || 'gitlab-qa-user4'
+      end
+
+      def gitlab_qa_password_4
+        ENV['GITLAB_QA_PASSWORD_4']
+      end
+
+      def gitlab_qa_username_5
+        ENV['GITLAB_QA_USERNAME_5'] || 'gitlab-qa-user5'
+      end
+
+      def gitlab_qa_password_5
+        ENV['GITLAB_QA_PASSWORD_5']
+      end
+
+      def gitlab_qa_username_6
+        ENV['GITLAB_QA_USERNAME_6'] || 'gitlab-qa-user6'
+      end
+
+      def gitlab_qa_password_6
+        ENV['GITLAB_QA_PASSWORD_6']
       end
 
       def jira_admin_username
@@ -331,6 +421,14 @@ module QA
 
       def knapsack?
         ENV['CI_NODE_TOTAL'].to_i > 1 && ENV['NO_KNAPSACK'] != "true"
+      end
+
+      def ldap_username
+        ENV['GITLAB_LDAP_USERNAME']
+      end
+
+      def ldap_password
+        ENV['GITLAB_LDAP_PASSWORD']
       end
 
       def sandbox_name
@@ -426,6 +524,10 @@ module QA
         raise ArgumentError, "Please provide QA_GITHUB_ACCESS_TOKEN"
       end
 
+      def require_admin_access_token!
+        admin_personal_access_token || (raise ArgumentError, "GITLAB_QA_ADMIN_ACCESS_TOKEN is required!")
+      end
+
       # Returns true if there is an environment variable that indicates that
       # the feature is supported in the environment under test.
       # All features are supported by default.
@@ -474,6 +576,10 @@ module QA
 
       def geo_environment?
         QA::Runtime::Scenario.attributes.include?(:geo_secondary_address)
+      end
+
+      def transient_trials
+        ENV.fetch('GITLAB_QA_TRANSIENT_TRIALS', 10).to_i
       end
 
       def gitlab_tls_certificate
@@ -657,27 +763,6 @@ module QA
       # @return [Boolean]
       def no_admin_environment?
         enabled?(ENV["QA_NO_ADMIN_ENV"], default: false) || gitlab_host == "gitlab.com"
-      end
-
-      # Test run type
-      #
-      # @return [String]
-      def run_type
-        ENV["QA_RUN_TYPE"].presence
-      end
-
-      # Execution performed with --dry-run flag
-      #
-      # @return [Boolean]
-      def dry_run
-        enabled?(ENV["QA_RSPEC_DRY_RUN"], default: false)
-      end
-
-      # Ignore runtime data when generating knapsack reports
-      #
-      # @return [Boolean]
-      def ignore_runtime_data?
-        enabled?(ENV["QA_IGNORE_RUNTIME_DATA"], default: false)
       end
 
       private

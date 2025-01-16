@@ -5,7 +5,6 @@ module Gitlab
     module Importers
       class PullRequestNotesImporter
         include ::Gitlab::Import::MergeRequestHelpers
-        include ::Gitlab::Import::UsernameMentionRewriter
         include Loggable
         include ::Import::PlaceholderReferences::Pusher
 
@@ -13,6 +12,7 @@ module Gitlab
           @project = project
           @user_finder = UserFinder.new(project)
           @formatter = Gitlab::ImportFormatter.new
+          @mentions_converter = Gitlab::Import::MentionsConverter.new('bitbucket_server', project)
           @object = hash.with_indifferent_access
         end
 
@@ -30,7 +30,7 @@ module Gitlab
 
         private
 
-        attr_reader :object, :project, :formatter, :user_finder
+        attr_reader :object, :project, :formatter, :user_finder, :mentions_converter
 
         def import_notes_in_batch(merge_request)
           activities = client.activities(project_key, repository_slug, merge_request.iid)
@@ -92,6 +92,8 @@ module Gitlab
                         username: approved_event.approver_username,
                         display_name: approved_event.approver_name
                       )
+                    elsif Feature.enabled?(:bitbucket_server_user_mapping_by_username, project, type: :ops)
+                      user_finder.find_user_id(by: :username, value: approved_event.approver_username)
                     else
                       user_finder.find_user_id(by: :email, value: approved_event.approver_email)
                     end
@@ -101,8 +103,8 @@ module Gitlab
           submitted_at = approved_event.created_at || merge_request.updated_at
 
           approval, approval_note = create_approval!(project.id, merge_request.id, user_id, submitted_at)
-          push_reference(project, approval, :user_id, approved_event.approver_username) if approval
-          push_reference(project, approval_note, :author_id, approved_event.approver_username) if approval_note
+          push_reference(project, approval, :user_id, approved_event.approver_username)
+          push_reference(project, approval_note, :author_id, approved_event.approver_username)
 
           reviewer = create_reviewer!(merge_request.id, user_id, submitted_at)
           push_reference(project, reviewer, :user_id, approved_event.approver_username) if reviewer
@@ -221,26 +223,33 @@ module Gitlab
             note = "*By #{comment.author_username} (#{comment.author_email})*\n\n"
           end
 
-          comment_note = comment.note
+          comment_note = if convert_mentions?
+                           mentions_converter.convert(comment.note)
+                         else
+                           comment.note
+                         end
 
           note +=
             # Provide some context for replying
             if comment.parent_comment
-              parent_comment_note = comment.parent_comment.note.truncate(80, omission: ' ...')
-
-              "> #{parent_comment_note}\n\n#{comment_note}"
+              "> #{comment.parent_comment.note.truncate(80)}\n\n#{comment_note}"
             else
               comment_note
             end
 
           {
             project: project,
-            note: wrap_mentions_in_backticks(note),
+            note: note,
             author_id: author,
             created_at: comment.created_at,
             updated_at: comment.updated_at,
             imported_from: ::Import::SOURCE_BITBUCKET_SERVER
           }
+        end
+
+        def convert_mentions?
+          Feature.enabled?(:bitbucket_server_convert_mentions_to_users, project.creator) &&
+            !user_mapping_enabled?(project)
         end
 
         def author(comment)

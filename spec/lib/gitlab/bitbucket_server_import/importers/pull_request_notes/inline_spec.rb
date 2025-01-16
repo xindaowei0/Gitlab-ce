@@ -11,6 +11,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
 
   let_it_be(:merge_request) { create(:merge_request, source_project: project) }
   let_it_be(:now) { Time.now.utc.change(usec: 0) }
+  let_it_be(:mentions_converter) { Gitlab::Import::MentionsConverter.new('bitbucket_server', project) }
   let_it_be(:reply) do
     {
       author_email: 'reply_author@example.org',
@@ -44,7 +45,9 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
   let_it_be(:reply_source_user) { generate_source_user(project, reply[:author_username]) }
   let_it_be(:note_source_user) { generate_source_user(project, pr_inline_comment[:author_username]) }
 
-  let(:cached_references) { placeholder_user_references(::Import::SOURCE_BITBUCKET_SERVER, project.import_state.id) }
+  before do
+    allow(Gitlab::Import::MentionsConverter).to receive(:new).and_return(mentions_converter)
+  end
 
   def expect_log(stage:, message:, iid:, comment_id:)
     allow(Gitlab::BitbucketServerImport::Logger).to receive(:info).and_call_original
@@ -58,6 +61,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
     it 'pushes placeholder references' do
       importer.execute(pr_inline_comment)
 
+      cached_references = placeholder_user_references(::Import::SOURCE_BITBUCKET_SERVER, project.import_state.id)
       expect(cached_references).to contain_exactly(
         ['DiffNote', instance_of(Integer), 'author_id', note_source_user.id],
         ['DiffNote', instance_of(Integer), 'author_id', reply_source_user.id]
@@ -65,6 +69,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
     end
 
     it 'imports the threaded discussion' do
+      expect(mentions_converter).to receive(:convert).and_call_original.twice
+
       expect { importer.execute(pr_inline_comment) }.to change { Note.count }.by(2)
 
       expect(merge_request.discussions.count).to eq(1)
@@ -95,72 +101,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
       importer.execute(pr_inline_comment)
     end
 
-    context 'when one of the comments has no associated author' do
-      let(:pr_inline_comment) { super().merge(author_username: nil) }
-
-      it 'creates the comment without an author' do
-        expect { importer.execute(pr_inline_comment) }.to change { Note.count }.by(2)
-
-        start_note, reply_note = merge_request.notes.order(:id).to_a
-
-        expect(start_note.author_id).to eq(project.creator_id)
-        expect(reply_note.author_id).to eq(reply_source_user.mapped_user_id)
-      end
-
-      it 'does not push placeholder references for that comment' do
-        importer.execute(pr_inline_comment)
-
-        expect(cached_references).to contain_exactly(
-          ['DiffNote', instance_of(Integer), 'author_id', reply_source_user.id]
-        )
-      end
-    end
-
-    context 'when note has @ username mentions' do
-      let(:original_text) { "Attention: @ali has worked on this. @fred's work from @.ali-ce/group#9?" }
-      let(:expected_text) { "Attention: `@ali` has worked on this. `@fred`'s work from `@.ali-ce/group#9`?" }
-      let(:mention_reply) do
-        {
-          author_email: 'reply_author@example.org',
-          author_username: 'reply_author',
-          note: original_text,
-          created_at: now,
-          updated_at: now,
-          parent_comment_note: nil
-        }
-      end
-
-      let(:mention_comment) do
-        {
-          id: 7,
-          file_type: 'ADDED',
-          from_sha: 'c5f4288162e2e6218180779c7f6ac1735bb56eab',
-          to_sha: 'a4c2164330f2549f67c13f36a93884cf66e976be',
-          file_path: '.gitmodules',
-          old_pos: nil,
-          new_pos: 4,
-          note: original_text,
-          author_email: 'inline_note_author@example.org',
-          author_username: 'inline_note_author',
-          comments: [mention_reply],
-          created_at: now,
-          updated_at: now,
-          parent_comment_note: nil
-        }
-      end
-
-      it 'inserts backticks around the mentions' do
-        importer.execute(mention_comment)
-
-        notes = merge_request.notes.order(:id).to_a
-        start_note = notes.first
-        expect(start_note.note).to end_with(expected_text)
-
-        reply_note = notes.last
-        expect(reply_note.note).to eq(expected_text)
-      end
-    end
-
     context 'when note is invalid' do
       let(:invalid_comment) do
         pr_inline_comment.merge(
@@ -171,6 +111,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
       end
 
       it 'fallback to basic note' do
+        expect(mentions_converter).to receive(:convert).and_call_original.twice
+
         expect { importer.execute(invalid_comment) }.to change { Note.count }.by(1)
 
         expect(merge_request.discussions.count).to eq(1)
@@ -183,6 +125,7 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
       end
 
       it 'logs its fallback' do
+        expect(mentions_converter).to receive(:convert).and_call_original.twice
         expect_log(
           stage: 'create_diff_note',
           message: 'creating standalone fallback for DiffNote',
@@ -205,6 +148,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
       end
 
       it 'imports the threaded discussion' do
+        expect(mentions_converter).to receive(:convert).and_call_original.twice
+
         expect { importer.execute(pr_inline_comment) }.to change { Note.count }.by(2)
 
         expect(merge_request.discussions.count).to eq(1)
@@ -217,9 +162,20 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Inlin
         expect(reply_note.author_id).to eq(reply_author.id)
       end
 
+      context 'when converting mention is failed' do
+        it 'logs its exception' do
+          expect(mentions_converter).to receive(:convert).and_raise(StandardError)
+          expect(Gitlab::ErrorTracking).to receive(:log_exception)
+            .with(StandardError, include(import_stage: 'create_diff_note'))
+
+          importer.execute(pr_inline_comment)
+        end
+      end
+
       it 'does not push placeholder references' do
         importer.execute(pr_inline_comment)
 
+        cached_references = placeholder_user_references(::Import::SOURCE_BITBUCKET_SERVER, project.import_state.id)
         expect(cached_references).to be_empty
       end
     end

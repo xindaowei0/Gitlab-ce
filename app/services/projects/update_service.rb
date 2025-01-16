@@ -11,7 +11,6 @@ module Projects
 
     def execute
       build_topics
-      ensure_ci_cd_settings
       remove_unallowed_params
       add_pages_unique_domain
 
@@ -29,7 +28,7 @@ module Projects
 
       yield if block_given?
 
-      validate_classification_label_param!(project, :external_authorization_classification_label)
+      validate_classification_label(project, :external_authorization_classification_label)
 
       # If the block added errors, don't try to save the project
       return update_failed! if project.errors.any?
@@ -55,12 +54,6 @@ module Projects
 
     private
 
-    def ensure_ci_cd_settings
-      # It's possible that before the fix in https://gitlab.com/gitlab-org/gitlab/-/issues/421050,
-      # there were projects created that has no ci_cd_settings, so we backfill it here.
-      project.build_ci_cd_settings unless project.ci_cd_settings
-    end
-
     def add_pages_unique_domain
       return unless params.dig(:project_setting_attributes, :pages_unique_domain_enabled)
 
@@ -75,7 +68,6 @@ module Projects
       validate_default_branch_change
       validate_renaming_project_with_tags
       validate_restrict_user_defined_variables_change
-      validate_pages_primary_domain
     end
 
     def validate_restrict_user_defined_variables_change
@@ -135,15 +127,6 @@ module Projects
           error: dry_run.to_s.titleize
         )
       )
-    end
-
-    def validate_pages_primary_domain
-      primary_domain = params.dig(:project_setting_attributes, :pages_primary_domain)
-
-      return unless primary_domain.presence
-      return if project.pages_domain_present?(primary_domain)
-
-      raise_validation_error(s_("UpdateProject|The `pages_primary_domain` attribute is missing from the domain list in the Pages project configuration. Assign `pages_primary_domain` to the Pages project or reset it."))
     end
 
     def ambiguous_head_documentation_link

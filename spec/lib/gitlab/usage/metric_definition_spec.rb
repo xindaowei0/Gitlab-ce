@@ -14,6 +14,7 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       product_group: 'platform_insights',
       time_frame: 'none',
       data_source: 'database',
+      distribution: %w[ee ce],
       tiers: %w[free premium ultimate],
       data_category: 'standard',
       removed_by_url: 'http://gdk.test'
@@ -198,6 +199,7 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       :time_frame         | '29d'
       :data_source        | 'other'
       :data_source        | nil
+      :distribution       | nil
       :distribution       | 'test'
       :tiers              | %w[test ee]
       :repair_issue_url   | nil
@@ -341,17 +343,6 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
               expect_validation_errors
             end
           end
-        end
-      end
-
-      # ToDo: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/469514 is closed
-      context 'when metric has no distribution' do
-        before do
-          attributes[:distribution] = nil
-        end
-
-        it 'has no validation errors' do
-          expect_no_validation_errors
         end
       end
     end
@@ -557,6 +548,7 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
         product_group: 'platform_insights',
         time_frame: 'none',
         data_source: 'database',
+        distribution: %w[ee ce],
         tiers: %w[free starter premium ultimate bronze silver gold],
         data_category: 'optional'
       }

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 To bring existing projects to GitLab, or copy GitLab groups and projects to a different location, you can:
 
@@ -27,12 +27,12 @@ You can also copy GitLab projects by using a GitLab file export, which is a supp
 
 ## Supported import sources
 
-> - All importers default to disabled for GitLab Self-Managed installations. This change was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
+> - All importers default to disabled for GitLab self-managed installations. This change was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
 
 The import sources that are available to you by default depend on which GitLab you use:
 
 - GitLab.com: all available import sources are [enabled by default](../../gitlab_com/index.md#default-import-sources).
-- GitLab Self-Managed: no import sources are enabled by default and must be
+- GitLab self-managed: no import sources are enabled by default and must be
   [enabled](../../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources).
 
 GitLab can import projects from these supported import sources.
@@ -54,7 +54,7 @@ Only import projects from sources you trust. If you import a project from an unt
 an attacker could steal your sensitive data. For example, an imported project
 with a malicious `.gitlab-ci.yml` file could allow an attacker to exfiltrate group CI/CD variables.
 
-GitLab Self-Managed administrators can reduce their attack surface by disabling import sources they don't need:
+GitLab self-managed administrators can reduce their attack surface by disabling import sources they don't need:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
@@ -83,14 +83,11 @@ difficult, but several tools exist including:
 ## User contribution and membership mapping
 
 DETAILS:
-**Offering:** GitLab.com, GitLab Self-Managed
+**Offering:** GitLab.com, Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443557) for direct transfer in GitLab 17.4 [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bulk_import_importer_user_mapping`. Disabled by default.
 > - Introduced in GitLab 17.6 [for Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/467084) [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `gitea_user_mapping`, and [for GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/466355) with flags named `importer_user_mapping` and `github_user_mapping`. Disabled by default.
-> - Introduced in GitLab 17.7 [for Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/466356) [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bitbucket_server_user_mapping`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/472735) for direct transfer in GitLab 17.7.
-> - Enabled on GitLab.com for [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993), [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897), and [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390) in GitLab 17.7.
-> - Enabled on GitLab Self-Managed for [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993), [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897) and [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390) in GitLab 17.8.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/472735) for direct transfer in GitLab 17.7.
 
 FLAG:
 The availability of this feature is controlled by feature flags.
@@ -100,33 +97,26 @@ NOTE:
 To leave feedback about this feature, add a comment to [issue 502565](https://gitlab.com/gitlab-org/gitlab/-/issues/502565).
 
 This method of user contribution and membership mapping is available for
-[direct transfer migrations](../../group/import/index.md), [GitHub importer](github.md), [Bitbucket Server importer](bitbucket_server.md), and [Gitea importer](gitea.md) on:
+[direct transfer migrations](../../group/import/index.md) on:
 
 - GitLab.com
-- GitLab Self-Managed when two feature flags are enabled
+- GitLab self-managed when two feature flags are enabled
 
-User contribution mapping is not supported when you import projects to a personal namespace.
-For information on the other method available for GitLab Self-Managed without enabled feature flags,
+For information on the other method available for GitLab self-managed without enabled feature flags,
 see [user contribution and membership mapping](../../group/import/direct_transfer_migrations.md#user-contribution-and-membership-mapping).
 
-Any memberships and contributions you import are first mapped to [placeholder users](#placeholder-users).
-These placeholders are created on the destination instance even if
-users with the same email addresses exist on the source instance.
-Until you reassign contributions on the destination instance,
-all contributions display as associated with placeholders.
-For the behavior associated with subsequent imports to the same top-level group,
-see [placeholder user limits](#placeholder-user-limits).
+With user contribution and membership mapping, you can assign imported contributions and memberships to users on the
+destination instance after import has completed. Unlike the previous method of user contribution and membership mapping,
+no preparation is needed before the import.
 
-After the import has completed, you can:
+The process doesn't rely on email addresses, so you can map contributions for users who have different emails on source
+and destination instances.
 
-- Reassign memberships and contributions to existing users on the destination instance
-  after you review the results.
-  You can map memberships and contributions for users with different email addresses
-  on source and destination instances.
-- Create new users on the destination instance to reassign memberships and contributions to.
+Each user on the destination instance that is assigned a mapping can:
 
-When you reassign a contribution to a user on the destination instance, the user can
-[accept](#accept-contribution-reassignment) or [reject](#reject-contribution-reassignment) the reassignment.
+- [Explicitly accept](#accept-contribution-reassignment) the assignment before any imported contributions are
+  attributed to them.
+- Reject the assignment.
 
 ### Requirements
 
@@ -137,10 +127,6 @@ When you reassign a contribution to a user on the destination instance, the user
 
 Instead of immediately assigning contributions and memberships to users on the destination instance, a
 placeholder user is created for any active, inactive, or bot user with imported contributions or memberships.
-For deleted users on the source instance, placeholders are created
-without all [placeholder user attributes](#placeholder-user-attributes).
-You should [keep these users as placeholders](#keep-as-placeholder).
-For more information, see [issue 506432](https://gitlab.com/gitlab-org/gitlab/-/issues/506432).
 
 Both contributions and memberships are first assigned to these placeholder users and can be reassigned after import
 to existing users on the destination instance.
@@ -223,7 +209,7 @@ For Premium customers trying out Ultimate (Ultimate trial paid customer plan), P
 
 If these limits are not sufficient for your import, [contact GitLab Support](https://about.gitlab.com/support/).
 
-The above limits are for GitLab.com. GitLab Self-Managed has no placeholder limits by default. A self-managed instance administrator can [set a placeholder limit](../../../administration/instance_limits.md#import-placeholder-user-limits) for their installation.
+The above limits are for GitLab.com. Self-managed GitLab has no placeholder limits by default. A self-managed instance administrator can [set a placeholder limit](../../../administration/instance_limits.md#import-placeholder-user-limits) for their installation.
 
 ### Reassign contributions and memberships
 

@@ -12,7 +12,7 @@ module Packages
 
       def execute
         return ERROR_RESPONSE_UNAUTHORIZED unless can_create_package?
-        return ERROR_RESPONSE_PACKAGE_PROTECTED if package_protected?
+        return ERROR_RESPONSE_PACKAGE_PROTECTED if current_package_protected?
 
         ::Packages::Package.transaction do
           meta = Packages::Pypi::Metadatum.new(
@@ -44,8 +44,19 @@ module Packages
 
       private
 
-      def package_protected?
-        super(package_name: params[:name], package_type: :pypi)
+      def current_package_protected?
+        return false if Feature.disabled?(:packages_protected_packages_pypi, project)
+
+        service_response =
+          Packages::Protection::CheckRuleExistenceService.new(
+            project: project,
+            current_user: current_user,
+            params: { package_name: params[:name], package_type: :pypi }
+          ).execute
+
+        raise ArgumentError, service_response.message if service_response.error?
+
+        service_response[:protection_rule_exists?]
       end
 
       def created_package

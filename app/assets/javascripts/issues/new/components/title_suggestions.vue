@@ -1,13 +1,12 @@
 <script>
-import { GlTooltipDirective } from '@gitlab/ui';
+import { GlTooltipDirective, GlIcon } from '@gitlab/ui';
 import { __ } from '~/locale';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import query from '../queries/issues.query.graphql';
 import TitleSuggestionsItem from './title_suggestions_item.vue';
 
 export default {
   components: {
-    HelpIcon,
+    GlIcon,
     TitleSuggestionsItem,
   },
   directives: {
@@ -22,16 +21,6 @@ export default {
       type: String,
       required: true,
     },
-    helpText: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    title: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   apollo: {
     issues: {
@@ -40,7 +29,7 @@ export default {
       skip() {
         return this.isSearchEmpty;
       },
-      update: (data) => data?.project?.issues?.edges.map(({ node }) => node) ?? [],
+      update: (data) => data.project.issues.edges.map(({ node }) => node),
       variables() {
         return {
           fullPath: this.projectPath,
@@ -62,12 +51,6 @@ export default {
     showSuggestions() {
       return !this.isSearchEmpty && this.issues.length && !this.loading;
     },
-    helpIconTitle() {
-      return this.helpText || this.$options.helpText;
-    },
-    suggestionsTitle() {
-      return this.title || __('Similar issues');
-    },
   },
   watch: {
     search() {
@@ -85,8 +68,15 @@ export default {
 <template>
   <div v-show="showSuggestions" class="form-group">
     <div v-once class="gl-pb-3">
-      {{ suggestionsTitle }}
-      <help-icon v-gl-tooltip.bottom :title="helpIconTitle" :aria-label="helpIconTitle" />
+      {{ __('Similar issues') }}
+      <gl-icon
+        v-gl-tooltip.bottom
+        :title="$options.helpText"
+        :aria-label="$options.helpText"
+        name="question-o"
+        class="gl-cursor-help"
+        variant="subtle"
+      />
     </div>
     <ul class="gl-m-0 gl-list-none gl-p-0">
       <li

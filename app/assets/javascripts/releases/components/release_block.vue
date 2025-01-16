@@ -15,7 +15,6 @@ import ReleaseBlockAssets from './release_block_assets.vue';
 import ReleaseBlockFooter from './release_block_footer.vue';
 import ReleaseBlockTitle from './release_block_title.vue';
 import ReleaseBlockMilestoneInfo from './release_block_milestone_info.vue';
-import ReleaseBlockDeployments from './release_block_deployments.vue';
 
 export default {
   name: 'ReleaseBlock',
@@ -27,7 +26,6 @@ export default {
     ReleaseBlockFooter,
     ReleaseBlockTitle,
     ReleaseBlockMilestoneInfo,
-    ReleaseBlockDeployments,
   },
   directives: {
     SafeHtml,
@@ -43,11 +41,6 @@ export default {
       type: String,
       required: false,
       default: CREATED_ASC,
-    },
-    deployments: {
-      type: Array,
-      required: false,
-      default: () => [],
     },
   },
   data() {
@@ -91,12 +84,6 @@ export default {
 
       return undefined;
     },
-    shouldApplyDeploymentsBlockCss() {
-      return Boolean(this.shouldRenderAssets || this.hasEvidence || this.release.descriptionHtml);
-    },
-    shouldApplyAssetsBlockCss() {
-      return Boolean(this.hasEvidence || this.release.descriptionHtml);
-    },
   },
 
   mounted() {
@@ -121,7 +108,6 @@ export default {
   i18n: {
     editButton: __('Edit release'),
   },
-  commonCssClasses: 'gl-border-b-1 gl-pb-5 gl-border-b-solid',
 };
 </script>
 <template>
@@ -150,7 +136,7 @@ export default {
       </gl-button>
     </template>
 
-    <div class="gl-mx-5 gl-my-4 gl-flex gl-flex-col gl-gap-5">
+    <div class="gl-flex gl-flex-col gl-gap-5">
       <div
         v-if="shouldRenderMilestoneInfo"
         class="gl-border-b-1 gl-border-default gl-border-b-solid"
@@ -166,31 +152,19 @@ export default {
         />
       </div>
 
-      <release-block-deployments
-        v-if="deployments.length"
-        :class="{
-          [`${$options.commonCssClasses} gl-border-gray-100`]: shouldApplyDeploymentsBlockCss,
-        }"
-        :deployments="deployments"
-      />
-
       <release-block-assets
         v-if="shouldRenderAssets"
         :assets="assets"
-        :expanded="!deployments.length"
         :class="{
-          [`${$options.commonCssClasses} gl-border-default`]: shouldApplyAssetsBlockCss,
+          'gl-border-b-1 gl-border-default gl-pb-5 gl-border-b-solid':
+            hasEvidence || release.descriptionHtml,
         }"
       />
       <evidence-block v-if="hasEvidence" :release="release" />
 
       <div v-if="release.descriptionHtml" ref="gfm-content">
         <h3 class="gl-heading-5 !gl-mb-2">{{ __('Release notes') }}</h3>
-        <div
-          v-safe-html:[$options.safeHtmlConfig]="release.descriptionHtml"
-          class="md"
-          data-testid="release-description"
-        ></div>
+        <div v-safe-html:[$options.safeHtmlConfig]="release.descriptionHtml" class="md"></div>
       </div>
     </div>
 

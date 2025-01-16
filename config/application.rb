@@ -214,13 +214,12 @@ module Gitlab
     #       vulnerability:
     #       https://gitlab.com/gitlab-org/labkit/blob/master/mask/matchers.go
     config.filter_parameters += [
-      /token$/i,
+      /token$/,
       /password/,
       /secret/,
       /key$/,
       /^body$/,
       /^description$/,
-      /^query$/,
       /^note$/,
       /^text$/,
       /^title$/,
@@ -313,6 +312,7 @@ module Gitlab
     config.assets.precompile << "page_bundles/environments.css"
     config.assets.precompile << "page_bundles/epics.css"
     config.assets.precompile << "page_bundles/error_tracking_details.css"
+    config.assets.precompile << "page_bundles/error_tracking_index.css"
     config.assets.precompile << "page_bundles/escalation_policies.css"
     config.assets.precompile << "page_bundles/graph_charts.css"
     config.assets.precompile << "page_bundles/graphql_explorer.css"
@@ -370,6 +370,7 @@ module Gitlab
     config.assets.precompile << "page_bundles/todos.css"
     config.assets.precompile << "page_bundles/todos_vue.css"
     config.assets.precompile << "page_bundles/tree.css"
+    config.assets.precompile << "page_bundles/trial_discover_page.css"
     config.assets.precompile << "page_bundles/users.css"
     config.assets.precompile << "page_bundles/web_ide_loader.css"
     config.assets.precompile << "page_bundles/wiki.css"
@@ -662,7 +663,6 @@ module Gitlab
         # Used in app/services/web_hooks/log_execution_service.rb: log_execution
         ActiveSupport::TimeWithZone,
         ActiveSupport::TimeZone,
-        ActiveSupport::SafeBuffer,
         Gitlab::Color, # https://gitlab.com/gitlab-org/gitlab/-/issues/368844,
         Hashie::Array, # https://gitlab.com/gitlab-org/gitlab/-/issues/378089
         Hashie::Mash # https://gitlab.com/gitlab-org/gitlab/-/issues/440316

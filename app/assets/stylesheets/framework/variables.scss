@@ -97,7 +97,6 @@ $list-text-height: 42px;
  */
 $code-font-size: 90%;
 $code-line-height: 1.6;
-$code-font-size-fixed: 13px;
 
 /*
  * Tooltips
@@ -144,7 +143,7 @@ $general-hover-transition-curve: linear;
 $performance-bar-height: 2.5rem;
 $system-header-height: 16px;
 $system-footer-height: $system-header-height;
-$mr-sticky-header-height: 4.5rem;
+$mr-sticky-header-height: 72px;
 $mr-review-bar-height: calc(2rem + 16px);
 $top-bar-height: 48px;
 $home-panel-title-row-height: 48px;

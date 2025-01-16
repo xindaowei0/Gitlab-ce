@@ -203,7 +203,7 @@ Test and iterate on the prompt using RSpec tests that make real requests to the 
 
 - Prompts require trial and error, the non-deterministic nature of working with LLM can be surprising.
 - Anthropic provides good [guide](https://docs.anthropic.com/claude/docs/intro-to-prompting) on working on prompts.
-- GitLab [guide](ai_feature_development_playbook.md) on working with prompts.
+- GitLab [guide](prompts.md) on working with prompts.
 
 The key things to keep in mind are properly instructing the large language model through prompts and tool descriptions,
 keeping tools self-sufficient, and returning responses to the zero-shot agent. With some trial and error on prompts,
@@ -353,13 +353,10 @@ and [the issue](https://gitlab.com/gitlab-org/gitlab/-/issues/427251).
 
 The current QA evaluation test consists of the following components.
 
-#### (Deprecated) Epic and issue fixtures
-
-NOTE:
-This section is deprecated in favor of the [development seed file](index.md#seed-project-and-group-resources-for-testing-and-evaluation).
+#### Epic and issue fixtures
 
 The fixtures are the replicas of the _public_ issues and epics from projects and groups _owned by_ GitLab.
-The internal notes were excluded when they were sampled. The fixtures have been committed into the canonical `gitlab` repository.
+The internal notes were excluded when they were sampled. The fixtures have been commited into the canonical `gitlab` repository.
 See [the snippet](https://gitlab.com/gitlab-org/gitlab/-/snippets/3613745) used to create the fixtures.
 
 #### RSpec and helpers
@@ -591,10 +588,7 @@ the single source of truth and should be the most up-to-date.
 
 Please, see the video ([internal link](https://drive.google.com/file/d/1X6CARf0gebFYX4Rc9ULhcfq9LLLnJ_O-)) that covers the full setup.
 
-### (Deprecated) Issue and epic experiments
-
-NOTE:
-This section is deprecated in favor of the [development seed file](index.md#seed-project-and-group-resources-for-testing-and-evaluation).
+### Issue and epic experiments
 
 If you would like to use the evaluation framework (as described [here](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/how-to/run_duo_chat_eval.md?ref_type=heads#evaluation-on-issueepic))
 you can import the required groups and projects using this Rake task:

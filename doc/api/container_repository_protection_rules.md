@@ -9,18 +9,24 @@ description: "Documentation for the REST API for container repository protection
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed
+**Offering:** Self-managed
+**Status:** Experiment
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155798) in GitLab 17.2 [with a flag](../administration/feature_flags.md) named `container_registry_protected_containers`. Disabled by default.
-> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/429074) in GitLab 17.8.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/480385) in GitLab 17.8. Feature flag `container_registry_protected_containers` removed.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+This API endpoint manages protection rules for container repositories in a project's container registry. This feature is an experiment.
 
 ## List container repository protection rules
 
 Gets a list of container repository protection rules from a project's container registry.
 
 ```plaintext
-GET /api/v4/projects/:id/registry/protection/repository/rules
+GET /api/v4/projects/:id/registry/protection/rules
 ```
 
 Supported attributes:
@@ -42,7 +48,7 @@ Example request:
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/7/registry/protection/repository/rules"
+  --url "https://gitlab.example.com/api/v4/projects/7/registry/protection/rules"
 ```
 
 Example response:
@@ -73,7 +79,7 @@ Example response:
 Create a container repository protection rule for a project's container registry.
 
 ```plaintext
-POST /api/v4/projects/:id/registry/protection/repository/rules
+POST /api/v4/projects/:id/registry/protection/rules
 ```
 
 Supported attributes:
@@ -102,7 +108,7 @@ Example request:
 curl --request POST \
   --header "PRIVATE-TOKEN: <your_access_token>" \
   --header "Content-Type: application/json" \
-  --url "https://gitlab.example.com/api/v4/projects/7/registry/protection/repository/rules" \
+  --url "https://gitlab.example.com/api/v4/projects/7/registry/protection/rules" \
   --data '{
         "repository_path_pattern": "flightjs/flight-needs-to-be-a-unique-path",
         "minimum_access_level_for_push": "maintainer",
@@ -117,7 +123,7 @@ curl --request POST \
 Update a container repository protection rule for a project's container registry.
 
 ```plaintext
-PATCH /api/v4/projects/:id/registry/protection/repository/rules/:protection_rule_id
+PATCH /api/v4/projects/:id/registry/protection/rules/:protection_rule_id
 ```
 
 Supported attributes:
@@ -147,7 +153,7 @@ Example request:
 curl --request PATCH \
   --header "PRIVATE-TOKEN: <your_access_token>" \
   --header "Content-Type: application/json" \
-  --url "https://gitlab.example.com/api/v4/projects/7/registry/protection/repository/rules/32" \
+  --url "https://gitlab.example.com/api/v4/projects/7/registry/protection/rules/32" \
   --data '{
        "repository_path_pattern": "flight/flight-*"
     }'
@@ -160,7 +166,7 @@ curl --request PATCH \
 Deletes a container repository protection rule from a project's container registry.
 
 ```plaintext
-DELETE /api/v4/projects/:id/registry/protection/repository/rules/:protection_rule_id
+DELETE /api/v4/projects/:id/registry/protection/rules/:protection_rule_id
 ```
 
 Supported attributes:
@@ -184,5 +190,5 @@ Example request:
 
 ```shell
 curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/projects/7/registry/protection/repository/rules/1"
+  --url "https://gitlab.example.com/api/v4/projects/7/registry/protection/rules/1"
 ```

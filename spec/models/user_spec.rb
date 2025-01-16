@@ -695,18 +695,6 @@ RSpec.describe User, feature_category: :user_profile do
         end
       end
 
-      context 'when the username is assigned to another project pages unique domain' do
-        let(:username) { 'existing-domain' }
-
-        it 'is invalid' do
-          # Simulate the existing domain being in use
-          create(:project_setting, pages_unique_domain: 'existing-domain')
-
-          expect(user).not_to be_valid
-          expect(user.errors.full_messages).to eq(['Username has already been taken'])
-        end
-      end
-
       Mime::EXTENSION_LOOKUP.keys.each do |type|
         context 'with extension format' do
           let(:username) { "test.#{type}" }
@@ -1190,23 +1178,6 @@ RSpec.describe User, feature_category: :user_profile do
 
           expect(user).to be_valid
         end
-      end
-    end
-
-    describe 'composite_identity_enforced' do
-      let(:user) { build(:user) }
-
-      it 'is valid when composite_identity_enforced is false' do
-        user.composite_identity_enforced = false
-
-        expect(user).to be_valid
-      end
-
-      it 'is invalid when composite_identity_enforced is true' do
-        user.composite_identity_enforced = true
-
-        expect(user).to be_invalid
-        expect(user.errors[:composite_identity_enforced]).to include('is not included in the list')
       end
     end
   end
@@ -2078,33 +2049,6 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns stored deploy key, but not normal key' do
         expect(user.deploy_keys).to include deploy_key
         expect(user.deploy_keys).not_to include key
-      end
-    end
-  end
-
-  describe '#add_admin_note' do
-    let_it_be(:user) { create(:user) }
-    let(:note) { "Some note" }
-
-    subject(:add_admin_note) { user.add_admin_note(note) }
-
-    it 'adds the new note' do
-      add_admin_note
-
-      expect(user.note).to eq("#{note}\n")
-    end
-
-    context "when notes already exist" do
-      let(:existing_note) { "Existing note" }
-
-      before do
-        user.update!(note: existing_note)
-      end
-
-      it 'adds the new note' do
-        add_admin_note
-
-        expect(user.note).to eq("#{note}\n#{existing_note}")
       end
     end
   end
@@ -6279,12 +6223,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe '#allow_password_authentication?' do
-    subject(:allow_password_authentication?) { user.allow_password_authentication? }
-
-    it_behaves_like 'OmniAuth user password authentication'
-  end
-
   describe '#allow_password_authentication_for_web?' do
     subject(:allow_password_authentication_for_web?) { user.allow_password_authentication_for_web? }
 
@@ -6506,14 +6444,6 @@ RSpec.describe User, feature_category: :user_profile do
               expect(user.errors[:base]).to include('A user, alias, or group already exists with that username.')
             end
           end
-
-          it 'when the username is assigned to another project pages unique domain' do
-            # Simulate the existing domain being in use
-            create(:project_setting, pages_unique_domain: 'existing-domain')
-
-            expect(user.update(username: 'existing-domain')).to be_falsey
-            expect(user.errors.full_messages).to eq(['Username has already been taken'])
-          end
         end
 
         context 'when the username is not changed' do
@@ -6558,6 +6488,14 @@ RSpec.describe User, feature_category: :user_profile do
 
       it 'returns the personal namespace' do
         expect(personal_namespace).to eq(user.namespace)
+      end
+
+      context 'when organization is nil' do
+        it 'builds a new namespace using default organization' do
+          user.assign_personal_namespace(nil)
+
+          expect(user.namespace.organization).to eq(Organizations::Organization.default_organization)
+        end
       end
     end
   end
@@ -7603,10 +7541,10 @@ RSpec.describe User, feature_category: :user_profile do
 
         it { is_expected.to eq(true) }
 
-        context 'when password authentication is disabled' do
+        context 'when password authentication for web is disabled' do
           before do
             stub_application_setting(password_authentication_enabled_for_web: false)
-            stub_application_setting(password_authentication_enabled_for_git: false)
+            stub_application_setting(password_authentication_enabled_for_git: true)
           end
 
           it { is_expected.to eq(false) }
@@ -9179,64 +9117,6 @@ RSpec.describe User, feature_category: :user_profile do
       user = build_stubbed(:user)
 
       expect(user.uploads_sharding_key).to eq({})
-    end
-  end
-
-  describe 'support pin methods' do
-    let_it_be(:user_with_pin) { create(:user) }
-    let_it_be(:user_no_pin) { create(:user) }
-    let(:pin_data) { { pin: '123456', expires_at: 7.days.from_now } }
-    let(:retrieve_service) { instance_double(Users::SupportPin::RetrieveService) }
-
-    before do
-      allow(Users::SupportPin::RetrieveService).to receive(:new).and_return(retrieve_service)
-    end
-
-    describe '#support_pin' do
-      it 'returns the pin when it exists' do
-        allow(retrieve_service).to receive(:execute).and_return(pin_data)
-
-        expect(user_with_pin.support_pin).to eq('123456')
-      end
-
-      it 'returns nil when no pin exists' do
-        allow(retrieve_service).to receive(:execute).and_return(nil)
-
-        expect(user_no_pin.support_pin).to be_nil
-      end
-
-      it 'returns nil when pin key is missing' do
-        allow(retrieve_service).to receive(:execute).and_return({})
-
-        expect(user_no_pin.support_pin).to be_nil
-      end
-    end
-
-    describe '#support_pin_expires_at' do
-      it 'returns the expiration time when it exists' do
-        allow(retrieve_service).to receive(:execute).and_return(pin_data)
-
-        expect(user_with_pin.support_pin_expires_at).to be_within(2.seconds).of(pin_data[:expires_at])
-      end
-
-      it 'returns nil when no expiration time exists' do
-        allow(retrieve_service).to receive(:execute).and_return(nil)
-
-        expect(user_no_pin.support_pin_expires_at).to be_nil
-      end
-
-      it 'returns nil when expires_at key is missing' do
-        allow(retrieve_service).to receive(:execute).and_return({})
-
-        expect(user_no_pin.support_pin_expires_at).to be_nil
-      end
-    end
-
-    it 'only calls the retrieve service once for multiple method calls' do
-      expect(retrieve_service).to receive(:execute).once.and_return(pin_data)
-
-      user_with_pin.support_pin
-      user_with_pin.support_pin_expires_at
     end
   end
 end

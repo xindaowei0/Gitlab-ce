@@ -10,7 +10,12 @@ module QA
       end
 
       context 'when imported via api' do
-        it 'imports project', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347670' do
+        it 'imports project', :blocking,
+          quarantine: {
+            issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/503715',
+            type: :stale
+          },
+          testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347670' do
           expect_project_import_finished_successfully
 
           aggregate_failures do
@@ -112,13 +117,13 @@ module QA
           expect(issues.length).to eq(1)
           expect(issue.api_resource).to include(
             title: 'Test issue',
-            description: "Test issue description",
+            description: "*Created by: gitlab-qa-github*\n\nTest issue description",
             labels: ['good first issue', 'help wanted', 'question']
           )
           expect(comments).to match_array(
             [
-              "Some test comment",
-              "Another test comment"
+              "*Created by: gitlab-qa-github*\n\nSome test comment",
+              "*Created by: gitlab-qa-github*\n\nAnother test comment"
             ]
           )
           expect(events).to match_array(
@@ -149,16 +154,16 @@ module QA
             target_branch: 'main',
             source_branch: 'gitlab-qa-github-patch-1',
             labels: %w[documentation],
-            description: "Test pull request body"
+            description: "*Created by: gitlab-qa-github*\n\nTest pull request body"
           )
           expect(comments).to match_array(
             [
-              "**Review:** Commented\n\nGood but needs some improvement",
-              "```suggestion:-0+0\nProject for GitHub import test to GitLab\r\n```",
-              "Some test PR comment",
-              "approved this merge request",
-              "assigned to `@gitlab-qa-github`",
-              "requested review from `@gitlab-qa`"
+              "*Created by: gitlab-qa-github*\n\n**Review:** Commented\n\nGood but needs some improvement",
+              "*Created by: gitlab-qa-github*\n\n```suggestion:-0+0\nProject for GitHub import test to GitLab\r\n```",
+              "*Created by: gitlab-qa-github*\n\nSome test PR comment",
+              "*Created by: gitlab-qa*\n\n**Review:** Approved",
+              "assigned to @#{user.username}",
+              "requested review from @#{user.username}"
             ]
           )
           expect(events).to match_array(

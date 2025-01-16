@@ -4,14 +4,13 @@ import Vue from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import { extendedWrapper } from 'helpers/vue_test_utils_helper';
-import ValueStreamMetrics from '~/analytics/shared/components/value_stream_metrics.vue';
+import LegacyValueStreamMetrics from '~/analytics/shared/components/legacy_value_stream_metrics.vue';
 import BaseComponent from '~/analytics/cycle_analytics/components/base.vue';
 import PathNavigation from '~/analytics/cycle_analytics/components/path_navigation.vue';
 import StageTable from '~/analytics/cycle_analytics/components/stage_table.vue';
 import ValueStreamFilters from '~/analytics/cycle_analytics/components/value_stream_filters.vue';
 import { NOT_ENOUGH_DATA_ERROR } from '~/analytics/cycle_analytics/constants';
 import initState from '~/analytics/cycle_analytics/store/state';
-import { filterParams } from '~/analytics/cycle_analytics/store/getters';
 import {
   transformedProjectStagePathData,
   selectedStage,
@@ -27,7 +26,7 @@ const selectedStageEvents = issueEvents.events;
 const noDataSvgPath = 'path/to/no/data';
 const noAccessSvgPath = 'path/to/no/access';
 const selectedStageCount = stageCounts[selectedStage.id];
-const namespaceRestApiRequestPath = 'rest/full/path/to/foo';
+const fullPath = 'full/path/to/foo';
 
 Vue.use(Vuex);
 
@@ -41,13 +40,7 @@ const defaultState = {
   createdAfter,
   stageCounts,
   groupPath,
-  namespace: { restApiRequestPath: namespaceRestApiRequestPath, path },
-  filters: {
-    authors: {},
-    milestones: {},
-    assignees: {},
-    labels: {},
-  },
+  namespace: { fullPath },
 };
 
 function createStore({ initialState = {}, initialGetters = {} }) {
@@ -59,7 +52,10 @@ function createStore({ initialState = {}, initialGetters = {} }) {
     },
     getters: {
       pathNavigationData: () => transformedProjectStagePathData,
-      filterParams,
+      filterParams: () => ({
+        created_after: createdAfter,
+        created_before: createdBefore,
+      }),
       ...initialGetters,
     },
   });
@@ -83,11 +79,17 @@ function createComponent({ initialState, initialGetters } = {}) {
 const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
 const findPathNavigation = () => wrapper.findComponent(PathNavigation);
 const findFilters = () => wrapper.findComponent(ValueStreamFilters);
-const findOverviewMetrics = () => wrapper.findComponent(ValueStreamMetrics);
+const findOverviewMetrics = () => wrapper.findComponent(LegacyValueStreamMetrics);
 const findStageTable = () => wrapper.findComponent(StageTable);
 const findStageEvents = () => findStageTable().props('stageEvents');
 const findEmptyStageTitle = () => wrapper.findComponent(GlEmptyState).props('title');
 const findPagination = () => wrapper.findByTestId('vsa-stage-pagination');
+
+const hasMetricsRequests = (reqs) => {
+  const foundReqs = findOverviewMetrics().props('requests');
+  expect(foundReqs.length).toEqual(reqs.length);
+  expect(foundReqs.map(({ name }) => name)).toEqual(reqs);
+};
 
 describe('Value stream analytics component', () => {
   beforeEach(() => {
@@ -106,24 +108,8 @@ describe('Value stream analytics component', () => {
     expect(findOverviewMetrics().exists()).toBe(true);
   });
 
-  it('sets the request params for the metrics component', () => {
-    expect(findOverviewMetrics().props('requestParams')).toMatchObject({
-      assigneeUsernames: null,
-      authorUsername: null,
-      milestoneTitle: null,
-      labelNames: null,
-      endDate: '2019-01-14',
-      startDate: '2018-12-15',
-    });
-  });
-
-  it('passes relevant props to the metrics component', () => {
-    expect(findOverviewMetrics().props()).toMatchObject({
-      requestPath: path,
-      isLicensed: false,
-      queryType: 'FLOW_METRICS_QUERY_TYPE',
-      isProjectNamespace: true,
-    });
+  it('passes requests prop to the metrics component', () => {
+    hasMetricsRequests(['recent activity']);
   });
 
   it('renders the stage table', () => {
@@ -175,6 +161,16 @@ describe('Value stream analytics component', () => {
     expect(findOverviewMetrics().props('dashboardsPath')).toBeNull();
   });
 
+  describe('with `cycleAnalyticsForGroups=true` license', () => {
+    beforeEach(() => {
+      wrapper = createComponent({ initialState: { features: { cycleAnalyticsForGroups: true } } });
+    });
+
+    it('passes requests prop to the metrics component', () => {
+      hasMetricsRequests(['time summary', 'recent activity']);
+    });
+  });
+
   describe('with `groupLevelAnalyticsDashboard=true` license', () => {
     beforeEach(() => {
       wrapper = createComponent({
@@ -187,7 +183,7 @@ describe('Value stream analytics component', () => {
     it('renders a link to the value streams dashboard using the namespace path', () => {
       expect(findOverviewMetrics().props('dashboardsPath')).toBeDefined();
       expect(findOverviewMetrics().props('dashboardsPath')).toBe(
-        '/rest/full/path/to/foo/-/analytics/dashboards/value_streams_dashboard',
+        '/full/path/to/foo/-/analytics/dashboards/value_streams_dashboard',
       );
     });
   });

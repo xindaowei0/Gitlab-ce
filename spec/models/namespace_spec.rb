@@ -284,6 +284,72 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     end
   end
 
+  describe 'default values' do
+    context 'organzation_id' do
+      context 'when feature flag namespace_model_default_org is enabled' do
+        context 'and database has a default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 100")
+            described_class.reset_column_information
+          end
+
+          after do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 1")
+            described_class.reset_column_information
+          end
+
+          it 'uses value from model' do
+            expect(described_class.new.organization_id).to eq(1)
+          end
+        end
+
+        context 'and database has no default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id DROP DEFAULT")
+            described_class.reset_column_information
+          end
+
+          after do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 1")
+            described_class.reset_column_information
+          end
+
+          it 'uses value from model' do
+            expect(described_class.new.organization_id).to eq(1)
+          end
+        end
+      end
+
+      context 'when feature flag namespace_model_default_org is disabled' do
+        before do
+          stub_feature_flags(namespace_model_default_org: false)
+        end
+
+        context 'and database has a default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id SET DEFAULT 100")
+            described_class.reset_column_information
+          end
+
+          it 'uses database value' do
+            expect(described_class.new.organization_id).to eq(100)
+          end
+        end
+
+        context 'and database has no default value' do
+          before do
+            described_class.connection.execute("ALTER TABLE namespaces ALTER COLUMN organization_id DROP DEFAULT")
+            described_class.reset_column_information
+          end
+
+          it 'is nil' do
+            expect(described_class.new.organization_id).to be_nil
+          end
+        end
+      end
+    end
+  end
+
   describe "ReferencePatternValidation" do
     subject { described_class.reference_pattern }
 
@@ -753,6 +819,26 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it { is_expected.to include_module(Namespaces::Traversal::Linear) }
     it { is_expected.to include_module(Namespaces::Traversal::RecursiveScopes) }
     it { is_expected.to include_module(Namespaces::Traversal::LinearScopes) }
+  end
+
+  context 'when feature flag require_organization is disabled', :request_store do
+    before do
+      stub_feature_flags(require_organization: false)
+    end
+
+    it 'does not require organization' do
+      namespace.organization = nil
+
+      expect(namespace.valid?).to eq(true)
+    end
+  end
+
+  context 'when feature flag require_organization is enabled', :request_store do
+    it 'does require organization' do
+      namespace.organization = nil
+
+      expect(namespace.valid?).to eq(false)
+    end
   end
 
   describe '#traversal_ids' do
@@ -1436,14 +1522,12 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
     it "cleans the path and makes sure it's available", time_travel_to: '2023-04-20 00:07 -0700' do
       create :user, username: "johngitlab-etc"
       create :namespace, path: "JohnGitLab-etc1"
-      create :project_setting, pages_unique_domain: 'existing-domain'
       [nil, 1, 2, 3].each do |count|
         create :namespace, path: "pickle#{count}"
       end
 
       expect(described_class.clean_path("-john+gitlab-ETC%.git@gmail.com")).to eq("johngitlab-ETC2")
       expect(described_class.clean_path("--%+--valid_*&%name=.git.%.atom.atom.@email.com")).to eq("valid_name")
-      expect(described_class.clean_path("existing-domain")).to eq("existing-domain1")
 
       # when we have more than MAX_TRIES count of a path use a more randomized suffix
       expect(described_class.clean_path("pickle@gmail.com")).to eq("pickle4")
@@ -1718,6 +1802,28 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
       )
 
       execute_update
+    end
+
+    context 'when the feature flag `specialized_worker_for_group_lock_update_auth_recalculation` is disabled' do
+      before do
+        stub_feature_flags(specialized_worker_for_group_lock_update_auth_recalculation: false)
+      end
+
+      it 'updates authorizations leading to users from shared groups losing access', :sidekiq_inline do
+        expect { execute_update }
+          .to change { group_one_user.authorized_projects.include?(project) }.from(true).to(false)
+          .and change { group_two_user.authorized_projects.include?(project) }.from(true).to(false)
+      end
+
+      it 'updates the authorizations in a non-blocking manner' do
+        expect(AuthorizedProjectsWorker).to(
+          receive(:bulk_perform_async).with([[group_one_user.id]])).once
+
+        expect(AuthorizedProjectsWorker).to(
+          receive(:bulk_perform_async).with([[group_two_user.id]])).once
+
+        execute_update
+      end
     end
   end
 
@@ -2570,6 +2676,13 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
           expect(namespace.certificate_based_clusters_enabled?).to be_truthy
         end
       end
+    end
+  end
+
+  context 'with loose foreign key on organization_id' do
+    it_behaves_like 'cleanup by a loose foreign key' do
+      let_it_be(:parent) { create(:organization) }
+      let_it_be(:model) { create(:namespace, organization: parent) }
     end
   end
 

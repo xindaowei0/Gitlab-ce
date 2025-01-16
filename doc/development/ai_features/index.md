@@ -266,7 +266,7 @@ else:
 **IMPORTANT:** At the [cleaning up](../feature_flags/controls.md#cleaning-up) step, remove the feature flag in AI gateway repository **before** removing the flag in GitLab-Rails repository.
 If you clean up the flag in GitLab-Rails repository at first, the feature flag in AI gateway will be disabled immediately as it's the default state, hence you might encounter a surprising behavior.
 
-**IMPORTANT:** Cleaning up the feature flag in AI gateway will immediately distribute the change to all GitLab instances, including GitLab.com, GitLab Self-Managed, and GitLab Dedicated.
+**IMPORTANT:** Cleaning up the feature flag in AI gateway will immediately distribute the change to all GitLab instances, including GitLab.com, Self-managed GitLab, and Dedicated.
 
 **Technical details:**
 
@@ -395,7 +395,37 @@ a given prompt.
 ### 1. Add your action to the Cloud Connector feature list
 
 The Cloud Connector configuration stores the permissions needed to access your service, as well as additional metadata.
-If there's no entry for your feature, [add the feature as a Cloud Connector unit primitive](../cloud_connector/index.md#register-new-feature-for-self-managed-dedicated-and-gitlabcom-customers):
+If there's still not an entry for your feature, you'll need to add one in two places:
+
+- In the GitLab monolith:
+
+```yaml
+# ee/config/cloud_connector/access_data.yml
+
+services:
+  # ...
+  rewrite_description:
+    backend: 'gitlab-ai-gateway'
+    bundled_with:
+      duo_enterprise:
+        unit_primitives:
+          - rewrite_issue_description
+```
+
+- In [`customers-gitlab-com`](https://gitlab.com/gitlab-org/customers-gitlab-com):
+
+```yaml
+# config/cloud_connector.yml
+
+services:
+  # ...
+  rewrite_description:
+    backend: 'gitlab-ai-gateway'
+    bundled_with:
+      duo_enterprise:
+        unit_primitives:
+          - rewrite_issue_description
+```
 
 For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
 
@@ -655,7 +685,7 @@ arrays there that differentiate between experimental and beta features.
 
 This way we are ready for the following different cases:
 
-- If the feature is not in any array, the check will return `true`. For example, the feature is generally available.
+- If the feature is not in any array, the check will return `true`. For example, the feature was moved to GA.
 
 To move the feature from the experimental phase to the beta phase, move the name of the feature from the `EXPERIMENTAL_FEATURES` array to the `BETA_FEATURES` array.
 
@@ -852,7 +882,7 @@ Before starting a model migration:
   - Reference any model provider documentation about the changes
 
 - Verify the new model is supported in our current AI-Gateway API specification by:
-
+  
   - Check model definitions in AI gateway:
     - For LiteLLM models: `ai_gateway/models/v2/container.py`
     - For Anthropic models: `ai_gateway/models/anthropic.py`
@@ -953,35 +983,8 @@ The `ai-model-validation` team created the following library to evaluate the per
 
 For evaluation in merge request pipelines, we use:
 
-- One click [Duo Chat evaluation](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner)
+- One click [Duo Chat evaluation](https://gitlab.com/gitlab-org/gitlab/-/issues/497305)
 - Automated evaluation in [merge request pipelines](https://gitlab.com/gitlab-org/gitlab/-/issues/495410)
-
-#### Seed project and group resources for testing and evaluation
-
-To seed project and group resources for testing and evaluation, run the following command:
-
-```shell
-SEED_GITLAB_DUO=1 FILTER=gitlab_duo bundle exec rake db:seed_fu
-```
-
-This command executes the [development seed file](../development_seed_files.md) for GitLab Duo, which creates `gitlab-duo` group in your GDK.
-
-This command is responsible for seeding group and project resources for testing GitLab Duo features.
-It's mainly used by the following scenarios:
-
-- Developers or UX designers have a local GDK but don't know how to set up the group and project resources to test a feature in UI.
-- Evaluators (e.g. CEF) have input dataset that refers to a group or project resource e.g. (`Summarize issue #123` requires a corresponding issue record in PosstgreSQL)
-
-Currently, the input dataset of evaluators and this development seed file are managed seaprately.
-To ensure that the integration keeps working, this seeder has to create the **same** group/project resources every time.
-For example, ID and IID of the inserted PostgreSQL records must be the same every time we run this seeding process.
-
-These fixtures are depended by the following projects:
-
-- [Central Evaluation Framework](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library)
-- [Evaluation Runner](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner)
-
-See [this architecture doc](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner/-/blob/main/docs/architecture.md) for more information.
 
 #### Local Development
 

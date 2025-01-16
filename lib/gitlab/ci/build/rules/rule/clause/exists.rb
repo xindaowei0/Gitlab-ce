@@ -8,7 +8,7 @@ module Gitlab
 
         # The maximum number of patterned glob comparisons that will be
         # performed before the rule assumes that it has a match
-        MAX_PATTERN_COMPARISONS = 50_000
+        MAX_PATTERN_COMPARISONS = 10_000
 
         WILDCARD_NESTED_PATTERN = "**/*"
 
@@ -85,19 +85,7 @@ module Gitlab
         end
 
         def pattern_matches?(paths, pattern_globs, context)
-          comparisons = paths.size * pattern_globs.size
-
-          if comparisons > MAX_PATTERN_COMPARISONS
-            Gitlab::AppJsonLogger.info(
-              class: self.class.name,
-              message: 'rules:exists pattern comparisons limit exceeded',
-              project_id: context.project&.id,
-              paths_size: paths.size,
-              globs_size: pattern_globs.size,
-              comparisons: comparisons
-            )
-            return true
-          end
+          return true if (paths.size * pattern_globs.size) > MAX_PATTERN_COMPARISONS
 
           pattern_globs.any? do |glob|
             Gitlab::SafeRequestStore.fetch("ci_rules_exists_pattern_matches_#{context.project&.id}_#{glob}") do
@@ -154,9 +142,15 @@ module Gitlab
           full_path = expand_value_nested(@project_path, context)
           project = Project.find_by_full_path(full_path)
 
-          unless project && Ability.allowed?(user, :read_code, project)
+          unless project
             raise Rules::Rule::Clause::ParseError,
-              "rules:exists:project `#{mask_context_variables_from(context, full_path)}` not found or access denied"
+              "rules:exists:project `#{mask_context_variables_from(context, full_path)}` is not a valid project path"
+          end
+
+          unless Ability.allowed?(user, :read_code, project)
+            raise Rules::Rule::Clause::ParseError,
+              "rules:exists:project access denied to project " \
+              "`#{mask_context_variables_from(context, project.full_path)}`"
           end
 
           project

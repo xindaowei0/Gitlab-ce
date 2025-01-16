@@ -158,12 +158,14 @@ export const MOCK_NAVIGATION = {
         scope: 'issues',
         link: '/search?scope=issues&search=et',
       },
-      epic: {
-        label: 'Epics',
-        scope: 'epics',
-        link: '/search?scope=epics&search=et',
-      },
     },
+  },
+  epics: {
+    label: 'Epics',
+    scope: 'epics',
+    link: '/search?scope=epics&search=et',
+    active: true,
+    count: '0',
   },
   merge_requests: {
     label: 'Merge requests',
@@ -544,25 +546,19 @@ export const MOCK_NAVIGATION_ITEMS = [
         title: 'Issues',
       },
       {
-        id: 'menu-epic-1',
-        is_active: false,
-        link: '/search?scope=epics&search=et',
-        title: 'Epics',
-      },
-      {
-        id: 'menu-task-2',
+        id: 'menu-task-1',
         is_active: false,
         link: '/search?scope=issues&search=et',
-        title: 'Tasks',
+        title: 'Task',
       },
       {
-        id: 'menu-objective-3',
+        id: 'menu-objective-2',
         is_active: false,
         link: '/search?scope=issues&search=et',
-        title: 'Objectives',
+        title: 'Objective',
       },
       {
-        id: 'menu-key_result-4',
+        id: 'menu-key_result-3',
         is_active: false,
         link: '/search?scope=issues&search=et',
         title: 'Key results',
@@ -570,9 +566,18 @@ export const MOCK_NAVIGATION_ITEMS = [
     ],
   },
   {
+    title: 'Epics',
+    icon: 'epic',
+    id: 'menu-epics-4',
+    link: '/search?scope=epics&search=et',
+    is_active: true,
+    pill_count: '0',
+    scope: 'epics',
+  },
+  {
     title: 'Merge requests',
     icon: 'merge-request',
-    id: 'menu-merge_requests-4',
+    id: 'menu-merge_requests-5',
     link: '/search?scope=merge_requests&search=et',
     is_active: false,
     pill_count: '0',
@@ -581,7 +586,7 @@ export const MOCK_NAVIGATION_ITEMS = [
   {
     title: 'Wiki',
     icon: 'book',
-    id: 'menu-wiki_blobs-5',
+    id: 'menu-wiki_blobs-6',
     link: '/search?scope=wiki_blobs&search=et',
     is_active: false,
     pill_count: '0',
@@ -590,7 +595,7 @@ export const MOCK_NAVIGATION_ITEMS = [
   {
     title: 'Commits',
     icon: 'commit',
-    id: 'menu-commits-6',
+    id: 'menu-commits-7',
     link: '/search?scope=commits&search=et',
     is_active: false,
     pill_count: '0',
@@ -599,7 +604,7 @@ export const MOCK_NAVIGATION_ITEMS = [
   {
     title: 'Comments',
     icon: 'comments',
-    id: 'menu-notes-7',
+    id: 'menu-notes-8',
     link: '/search?scope=notes&search=et',
     is_active: false,
     pill_count: '0',
@@ -608,7 +613,7 @@ export const MOCK_NAVIGATION_ITEMS = [
   {
     title: 'Milestones',
     icon: 'milestone',
-    id: 'menu-milestones-8',
+    id: 'menu-milestones-9',
     link: '/search?scope=milestones&search=et',
     is_active: false,
     pill_count: '0',
@@ -617,7 +622,7 @@ export const MOCK_NAVIGATION_ITEMS = [
   {
     title: 'Users',
     icon: 'users',
-    id: 'menu-users-9',
+    id: 'menu-users-10',
     link: '/search?scope=users&search=et',
     is_active: false,
     pill_count: '0',
@@ -1734,60 +1739,15 @@ export const mockDataForBlobBody = {
 
 export const mockSourceBranches = [
   {
-    text: 'Master Item',
-    value: 'master-item',
+    text: 'master',
+    value: 'master',
   },
   {
-    text: 'Feature Item',
-    value: 'feature-item',
+    text: 'feature',
+    value: 'feature',
   },
   {
-    text: 'Develop Item',
-    value: 'develop-item',
-  },
-];
-
-export const mockAuthorsAxiosResponse = [
-  {
-    id: 1,
-    username: 'root',
-    name: 'Administrator',
-    state: 'active',
-    locked: false,
-    avatar_url:
-      'https://www.gravatar.com/avatar/8a2ba320206c6d79e89dd41a9081b7ae521d365f2054b3db1ac6462f692b176f?s=80&d=identicon',
-    web_url: 'http://127.0.0.1:3000/root',
-    status_tooltip_html: null,
-    show_status: false,
-    availability: null,
-    path: '/root',
-  },
-  {
-    id: 65,
-    username: 'john',
-    name: 'John Doe',
-    state: 'active',
-    locked: false,
-    avatar_url:
-      'https://www.gravatar.com/avatar/d9165b0da62fb9f9a57214a8fcc333101f2d10f494c662b53ffbeded3dcfa0dd?s=80&d=identicon',
-    web_url: 'http://127.0.0.1:3000/john',
-    status_tooltip_html: null,
-    show_status: false,
-    availability: null,
-    path: '/john',
-  },
-  {
-    id: 50,
-    username: 'jane',
-    name: 'Jane Doe',
-    state: 'active',
-    locked: false,
-    avatar_url:
-      'https://www.gravatar.com/avatar/224e81a612a566f3eb211d1d457b2335b662ad0dc7bb8d1b642056dd1b81755c?s=80&d=identicon',
-    web_url: 'http://127.0.0.1:3000/jane',
-    status_tooltip_html: null,
-    show_status: false,
-    availability: null,
-    path: '/jane',
+    text: 'develop',
+    value: 'develop',
   },
 ];

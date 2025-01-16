@@ -77,7 +77,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-field-error-anchor gl-relative">
+  <div class="gl-field-error-anchor input-icon-wrapper">
     <gl-form-input
       :id="id"
       class="js-password-complexity-validation js-track-error !gl-pr-8"
@@ -92,7 +92,7 @@ export default {
     />
     <gl-button
       v-gl-tooltip="toggleVisibilityLabel"
-      class="gl-absolute gl-right-0 gl-top-0"
+      class="input-icon-right !gl-right-0"
       category="tertiary"
       :aria-label="toggleVisibilityLabel"
       :icon="toggleVisibilityIcon"

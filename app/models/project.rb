@@ -817,11 +817,6 @@ class Project < ApplicationRecord
       .where(project_pages_metadata: { project_id: nil })
   end
 
-  scope :with_namespace_domain_pages, -> do
-    joins(:project_setting)
-      .where(project_setting: { pages_unique_domain_enabled: false })
-  end
-
   scope :with_api_commit_entity_associations, -> {
     preload(:project_feature, :route, namespace: [:route, :owner])
   }
@@ -1574,15 +1569,8 @@ class Project < ApplicationRecord
     import_url.present?
   end
 
-  def notify_project_import_complete?
-    return false if import_type.nil? || mirror? || forked?
-
-    gitea_import? || github_import? || bitbucket_import? || bitbucket_server_import?
-  end
-
-  def safe_import_url(masked: true)
-    url = Gitlab::UrlSanitizer.new(import_url)
-    masked ? url.masked_url : url.sanitized_url
+  def safe_import_url
+    Gitlab::UrlSanitizer.new(import_url).masked_url
   end
 
   def jira_import?
@@ -1603,14 +1591,6 @@ class Project < ApplicationRecord
 
   def github_import?
     import_type == 'github'
-  end
-
-  def bitbucket_import?
-    import_type == 'bitbucket'
-  end
-
-  def bitbucket_server_import?
-    import_type == 'bitbucket_server'
   end
 
   def github_enterprise_import?
@@ -2363,10 +2343,6 @@ class Project < ApplicationRecord
     !(pages_metadatum&.onboarding_complete || pages_deployed?)
   end
 
-  def pages_unique_domain_enabled?
-    project_setting.pages_unique_domain_enabled
-  end
-
   def remove_private_deploy_keys
     exclude_keys_linked_to_other_projects = <<-SQL
       NOT EXISTS (
@@ -2604,7 +2580,7 @@ class Project < ApplicationRecord
       break unless pages_enabled?
 
       variables.append(key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host)
-      variables.append(key: 'CI_PAGES_URL', value: pages_url) if Feature.disabled?(:fix_pages_ci_variables, self)
+      variables.append(key: 'CI_PAGES_URL', value: pages_url)
     end
   end
 
@@ -3136,6 +3112,14 @@ class Project < ApplicationRecord
       ).exists?
   end
 
+  # TODO: Remove with the rollout of the FF npm_extract_npm_package_model
+  # https://gitlab.com/gitlab-org/gitlab/-/issues/501469
+  def has_namespaced_npm_packages?
+    packages.with_npm_scope(root_namespace.path)
+            .not_pending_destruction
+            .exists?
+  end
+
   def default_branch_or_main
     return default_branch if default_branch
 
@@ -3258,8 +3242,9 @@ class Project < ApplicationRecord
   end
 
   def enforced_runner_token_expiration_interval
-    group_settings = NamespaceSetting.where(namespace_id: parent_groups)
-    group_interval = group_settings.where.not(project_runner_token_expiration_interval: nil).minimum(:project_runner_token_expiration_interval)&.seconds
+    all_parent_groups = Gitlab::ObjectHierarchy.new(Group.where(id: group)).base_and_ancestors
+    all_group_settings = NamespaceSetting.where(namespace_id: all_parent_groups)
+    group_interval = all_group_settings.where.not(project_runner_token_expiration_interval: nil).minimum(:project_runner_token_expiration_interval)&.seconds
 
     [
       Gitlab::CurrentSettings.project_runner_token_expiration_interval&.seconds,
@@ -3361,7 +3346,7 @@ class Project < ApplicationRecord
   end
 
   def pages_domain_present?(domain_url)
-    pages_url == domain_url || pages_domains.any? { |domain| domain.url == domain_url }
+    pages_url == domain_url || pages_domains.exists?(domain: domain_url)
   end
 
   # overridden in EE
@@ -3452,12 +3437,12 @@ class Project < ApplicationRecord
     )
   end
 
-  def pages_url(options = nil)
-    Gitlab::Pages::UrlBuilder.new(self, options).pages_url
-  end
-
   def uploads_sharding_key
     { namespace_id: namespace_id }
+  end
+
+  def pages_url
+    Gitlab::Pages::UrlBuilder.new(self).pages_url
   end
 
   private

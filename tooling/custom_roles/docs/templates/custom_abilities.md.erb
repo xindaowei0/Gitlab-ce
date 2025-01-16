@@ -18,13 +18,6 @@
 <%   return unless ability[:feature_flag] %>
 <%   "`#{ability[:feature_flag]}`" %>
 <% end %>
-<% def scope(ability) %>
-<%   scopes = [] %>
-<%   scopes << 'Instance' if ability[:admin_ability]%>
-<%   scopes << 'Group' if ability[:group_ability]%>
-<%   scopes << 'Project' if ability[:project_ability]%>
-<%   return scopes.join(',<br> ') %>
-<% end %>
 ---
 stage: Software Supply Chain Security
 group: Authorization
@@ -41,21 +34,21 @@ info: "To determine the technical writer assigned to the Stage/Group associated 
   edit `tooling/custom_roles/docs/templates/custom_abilities.md.erb`.
 -->
 
-# Custom permissions
+# Available custom permissions
 
-You can create a [custom role](../custom_roles.md) by adding one or more custom permissions to a base role.
+The following permissions are available. You can add these permissions in any combination
+to a base role to create a custom role.
 
-NOTE:
-Some permissions depend on other permissions.
-For example, the `admin_vulnerability` permission requires you to also include the `read_vulnerability` permission.
-Any dependencies are noted in the `Description` column for each permission.
+Some permissions require having other permissions enabled first. For example, administration of vulnerabilities (`admin_vulnerability`) can only be enabled if reading vulnerabilities (`read_vulnerability`) is also enabled.
+
+These requirements are documented in the `Required permission` column in the following table.
 <% custom_abilities_by_feature_category.sort.each do |category, abilities| %>
 
 ## <%= "#{humanize(category)}" %>
 
-| Permission | Description | API Attribute | Scope | Introduced |
-|:-----------|:------------|:--------------|:------|:-----------|
+| Name | Required permission | Description | Introduced in | Feature flag | Enabled in |
+|:-----|:------------|:------------------|:---------|:--------------|:---------|
 <% abilities.each do |name, ability| %>
-| <%= ability[:title] %> | <%= ability[:description] %> | <%= "[`#{name}`](#{ability[:introduced_by_mr]})" %> | <%= scope(ability) %> | GitLab <%= "[#{ability[:milestone]}](#{ability[:introduced_by_issue]})" %> |
+| <%= "[`#{name}`](#{ability[:introduced_by_mr]})" %> | <%= ability[:requirement] %> | <%= ability[:description] %> | GitLab <%= "[#{ability[:milestone]}](#{ability[:introduced_by_issue]})" %> | <%= feature_flag(ability) %> | <%= enabled_link(ability) %> |
 <% end %>
 <% end %>

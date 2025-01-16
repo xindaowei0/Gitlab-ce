@@ -617,7 +617,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
 
               wait_for_requests
 
-              within first('[data-testid="ci-job-item"]') do
+              within first('[data-testid="job-item"]') do
                 expect(find_by_testid('play-icon')).to be_visible
               end
 
@@ -777,7 +777,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           end
 
           subject(:run_pipeline) do
-            find_by_testid('run-pipeline-button', text: 'New pipeline').click
+            find_by_testid('run-pipeline-button', text: 'Run pipeline').click
 
             wait_for_requests
           end
@@ -789,10 +789,6 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
           end
 
           context 'when variables are specified' do
-            before do
-              project.update!(ci_pipeline_variables_minimum_override_role: :developer)
-            end
-
             it 'creates a new pipeline with variables' do
               within_testid('ci-variable-row-container') do
                 find_by_testid('pipeline-form-ci-variable-key-field').set('key_name')
@@ -800,7 +796,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
               end
 
               expect do
-                find_by_testid('run-pipeline-button', text: 'New pipeline').click
+                find_by_testid('run-pipeline-button', text: 'Run pipeline').click
                 wait_for_requests
               end
                 .to change { Ci::Pipeline.count }.by(1)
@@ -813,7 +809,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
 
         context 'without gitlab-ci.yml' do
           before do
-            find_by_testid('run-pipeline-button', text: 'New pipeline').click
+            find_by_testid('run-pipeline-button', text: 'Run pipeline').click
             wait_for_requests
           end
 
@@ -823,7 +819,7 @@ RSpec.describe 'Pipelines', :js, feature_category: :continuous_integration do
             stub_ci_pipeline_to_return_yaml_file
 
             expect do
-              find_by_testid('run-pipeline-button', text: 'New pipeline').click
+              find_by_testid('run-pipeline-button', text: 'Run pipeline').click
               wait_for_requests
             end
               .to change { Ci::Pipeline.count }.by(1)

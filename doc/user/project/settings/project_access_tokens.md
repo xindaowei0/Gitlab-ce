@@ -43,7 +43,6 @@ configured for personal access tokens.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/348660) in GitLab 15.3, default expiration of 30 days and default role of Guest is populated in the UI.
 > - Ability to create non-expiring project access tokens [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/392855) in GitLab 16.0.
 > - Maximum allowable lifetime limit [extended to 400 days](https://gitlab.com/gitlab-org/gitlab/-/issues/461901) in GitLab 17.6 [with a flag](../../../administration/feature_flags.md) named `buffered_token_expiration_limit`. Disabled by default.
-> - Project access token description [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443819) in GitLab 17.7.
 
 FLAG:
 The availability of the extended maximum allowable lifetime limit is controlled by a feature flag.
@@ -57,9 +56,8 @@ To create a project access token:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Access tokens**.
 1. Select **Add new token**.
-1. In **Token name**, enter a name. The token name is visible to any user with permissions to view the project.
-1. Optional. In **Token description**, enter a description for the token.
-1. In **Expiration date**, enter an expiry date for the token.
+1. Enter a name. The token name is visible to any user with permissions to view the project.
+1. Enter an expiry date for the token.
    - The token expires on that date at midnight UTC. A token with the expiration date of 2024-01-01 expires at 00:00:00 UTC on 2024-01-01.
    - If you do not enter an expiry date, the expiry date is automatically set to 30 days later than the current date.
    - By default, this date can be a maximum of 365 days later than the current date. In GitLab 17.6 or later, you can [extend this limit to 400 days](https://gitlab.com/gitlab-org/gitlab/-/issues/461901).
@@ -71,16 +69,22 @@ To create a project access token:
 A project access token is displayed. Save the project access token somewhere safe. After you leave or refresh the page, you can't view it again.
 
 WARNING:
-Project access tokens are treated as [internal users](../../../administration/internal_users.md).
+Project access tokens are treated as [internal users](../../../development/internal_users.md).
 If an internal user creates a project access token, that token is able to access
 all projects that have visibility level set to [Internal](../../public_access.md).
 
-## Revoke or rotate a project access token
+## Revoke a project access token
 
 > - Ability to view revoked tokens [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462217) in GitLab 17.3 [with a flag](../../../administration/feature_flags.md) named `retain_resource_access_token_user_after_revoke`. Disabled by default.
 
 FLAG:
 The availability of being able to view revoked tokens is controlled by a feature flag. For more information, see the history.
+
+To revoke a project access token:
+
+1. On the left sidebar, select **Search or go to** and find your project.
+1. Select **Settings > Access tokens**.
+1. Next to the project access token to revoke, select **Revoke** (**{remove}**).
 
 In GitLab 17.3 and later, if you enable the `retain_resource_access_token_user_after_revoke`
 feature flag, you can view both active and inactive revoked project access tokens
@@ -96,15 +100,6 @@ the active tokens. The inactive project access tokens table:
 - Does not contain:
   - Tokens that have already expired or been revoked.
   - Existing tokens that expire in the future or have not been revoked.
-
-### Use the UI
-
-To revoke or rotate a project access token:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > Access tokens**.
-1. For the relevant token, select **Revoke** (**{remove}**) or **Rotate** (**{retry}**).
-1. On the confirmation dialog, select **Revoke** or **Rotate**.
 
 ## Scopes for a project access token
 
@@ -146,14 +141,14 @@ depends on what GitLab offering you have, and when you upgraded to GitLab 16.0 o
 
 - On GitLab.com, during the 16.0 milestone, existing project access tokens without
   an expiry date were automatically given an expiry date of 365 days later than the current date.
-- On GitLab Self-Managed, if you upgraded from GitLab 15.11 or earlier to GitLab 16.0 or later:
+- On GitLab self-managed, if you upgraded from GitLab 15.11 or earlier to GitLab 16.0 or later:
   - On or before July 23, 2024, existing project access tokens without an expiry
     date were automatically given an expiry date of 365 days later than the current date.
     This change is a breaking change.
   - On or after July 24, 2024, existing project access tokens without an expiry
     date did not have an expiry date set.
 
-On GitLab Self-Managed, if you do a new install of one of the following GitLab
+On GitLab self-managed, if you do a new install of one of the following GitLab
 versions, your existing project access tokens do not have expiry dates
 automatically applied:
 
@@ -177,18 +172,11 @@ automatically applied:
 
 > - Sixty and thirty day expiry notification emails [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464040) in GitLab 17.6 [with a flag](../../../administration/feature_flags.md) named `expiring_pats_30d_60d_notifications`. Disabled by default.
 > - Sixty and thirty day notification emails [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173792) in GitLab 17.7. Feature flag `expiring_pats_30d_60d_notifications` removed.
-> - Notifications to inherited group members [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
 
-FLAG:
-The availability of the sixty and thirty day expiry notification emails is controlled by a feature flag. For more information, see the history.
-
-GitLab runs a check every day at 1:00 AM UTC to identify project access tokens that are expiring in the near future. Members of the project with at least the Maintainer role are notified by email when these tokens expire in a certain number of days. The number of days differs depending on the version of GitLab:
+GitLab runs a check every day at 1:00 AM UTC to identify project access tokens that are expiring in the near future. Direct members of the project with at least the Maintainer role are notified by email when these tokens expire in a certain number of days. The number of days differs depending on the version of GitLab:
 
 - In GitLab 17.6 and later, project maintainers and owners are notified by email when the check identifies their project access tokens as expiring in the next sixty days. An additional email is sent when the check identifies their project access tokens as expiring in the next thirty days.
 - Project maintainers and owners are notified by email when the check identifies their project access tokens as expiring in the next seven days.
-- In GitLab 17.7 and later, project members who have inherited the Owner or Maintainer role due to the project belonging to a group can also receive notification emails. You can enable this by changing:
-  - The [group setting](../../group/manage.md#expiry-emails-for-group-and-project-access-tokens) in any of the parent groups of the project.
-  - On GitLab Self-Managed, the [instance setting](../../../administration/settings/email.md#group-and-project-access-token-expiry-emails-to-inherited-members).
 
 ## Bot users for projects
 
@@ -217,7 +205,7 @@ Bot users for projects:
 - Can have a maximum role of Owner for a project. For more information, see
   [Create a project access token](../../../api/project_access_tokens.md#create-a-project-access-token).
 
-When the project access token is [revoked](#revoke-or-rotate-a-project-access-token):
+When the project access token is [revoked](#revoke-a-project-access-token):
 
 - The bot user is deleted.
 - All records are moved to a system-wide user with the username [Ghost User](../../profile/account/delete_account.md#associated-records).

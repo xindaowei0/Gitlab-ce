@@ -8,13 +8,13 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can modify settings for every user in your GitLab instance.
 
 ## Prerequisites
 
-- You must be an administrator of GitLab Self-Managed.
+- You must be an administrator of a self-managed GitLab instance.
 
 ## Prevent users from creating top-level groups
 

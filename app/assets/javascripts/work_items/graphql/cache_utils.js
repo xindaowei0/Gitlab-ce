@@ -1,6 +1,6 @@
 import { produce } from 'immer';
 import VueApollo from 'vue-apollo';
-import { map, isEqual } from 'lodash';
+import { map, pick, isEqual } from 'lodash';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { issuesListClient } from '~/issues/list';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
@@ -37,7 +37,6 @@ import {
   STATE_CLOSED,
 } from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
-import workItemByIdQuery from './work_item_by_id.query.graphql';
 import getWorkItemTreeQuery from './work_item_tree.query.graphql';
 
 const getNotesWidgetFromSourceData = (draftData) =>
@@ -517,14 +516,13 @@ export const setNewWorkItemCache = async (
   const draftData = JSON.parse(getDraft(autosaveKey));
 
   // get the widgets stored in draft data
-  const draftDataWidgetTypes = map(draftData?.workspace?.workItem?.widgets, 'type') || [];
-  const freshWidgetTypes = map(widgets, 'type') || [];
+  const draftDataWidgets = map(draftData?.workspace?.workItem?.widgets, pick('type')) || [];
 
   // this is to fix errors when we are introducing a new widget and the cache always updates from the old widgets
   // Like if we we introduce a new widget , the user might always see the cached data until hits cancel
   const draftWidgetsAreSameAsCacheDigits = isEqual(
-    draftDataWidgetTypes.sort(),
-    freshWidgetTypes.sort(),
+    draftDataWidgets.sort(),
+    availableWidgets.sort(),
   );
 
   const isValidDraftData =
@@ -563,7 +561,6 @@ export const setNewWorkItemCache = async (
               webUrl: `${baseURL}/groups/gitlab-org/-/work_items/new`,
               reference: '',
               createNoteEmail: null,
-              project: null,
               namespace: {
                 id: newWorkItemPath,
                 fullPath,
@@ -611,49 +608,5 @@ export const optimisticUserPermissions = {
   setWorkItemMetadata: false,
   createNote: false,
   adminWorkItemLink: false,
-  markNoteAsInternal: false,
   __typename: 'WorkItemPermissions',
-};
-
-export const updateCountsForParent = ({ cache, parentId, workItemType, isClosing }) => {
-  if (!parentId) {
-    return null;
-  }
-
-  const parent = cache.readQuery({
-    query: workItemByIdQuery,
-    variables: {
-      id: parentId,
-    },
-  });
-
-  if (!parent) {
-    return null;
-  }
-
-  const updatedParent = produce(parent, (draft) => {
-    const hierarchyWidget = findHierarchyWidgets(draft.workItem.widgets);
-
-    const counts = hierarchyWidget.rolledUpCountsByType.find(
-      (i) => i.workItemType.name === workItemType,
-    );
-
-    if (isClosing) {
-      counts.countsByState.closed += 1;
-      counts.countsByState.opened -= 1;
-    } else {
-      counts.countsByState.closed -= 1;
-      counts.countsByState.opened += 1;
-    }
-  });
-
-  cache.writeQuery({
-    query: workItemByIdQuery,
-    variables: {
-      id: parentId,
-    },
-    data: updatedParent,
-  });
-
-  return updatedParent;
 };

@@ -6,9 +6,9 @@ module QA
       class Client
         attr_reader :address, :personal_access_token
 
-        # TODO: remove this method as currently it only serves as a delegator to User::Store
+        # TODO: remove this method as currently it only serves as a delegator to UserStore
         def self.as_admin
-          User::Store.admin_api_client
+          UserStore.admin_api_client
         end
 
         def initialize(address = :gitlab, personal_access_token:)

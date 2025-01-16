@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+# rubocop:disable Cop/UserAdmin -- does not apply to test resource
 module QA
   module Resource
     class User < Base
@@ -7,7 +8,8 @@ module QA
 
       attr_reader :unique_id
       attr_writer :username, :password, :ldap_user
-      attr_accessor :provider,
+      attr_accessor :admin,
+        :provider,
         :extern_uid,
         :expect_fabrication_success,
         :hard_delete_on_api_removal,
@@ -20,11 +22,27 @@ module QA
         :first_name,
         :last_name,
         :email,
-        :commit_email,
-        :is_admin
+        :commit_email
+
+      class << self
+        # TODO: remove as these methods can end up using same user which isn't fully compatible with parallel execution
+        def fabricate_or_use(username = nil, password = nil)
+          if Runtime::Env.signup_disabled? && !Runtime::Env.personal_access_tokens_disabled?
+            fabricate_via_api! do |user|
+              user.username = username
+              user.password = password
+            end
+          else
+            fabricate! do |user|
+              user.username = username if username
+              user.password = password if password
+            end
+          end
+        end
+      end
 
       def initialize
-        @is_admin = false
+        @admin = false
         @hard_delete_on_api_removal = false
         @unique_id = SecureRandom.hex(8)
         @expect_fabrication_success = true
@@ -35,7 +53,7 @@ module QA
       end
 
       def admin?
-        is_admin
+        api_resource&.dig(:is_admin) || false
       end
 
       def username
@@ -69,7 +87,7 @@ module QA
         @commit_email ||= begin
           api_commit_email = api_resource&.dig(:commit_email)
 
-          api_commit_email && !api_commit_email.empty? ? api_commit_email : "#{username}@#{email_domain}"
+          api_commit_email && !api_commit_email.empty? ? api_commit_email : Runtime::User.default_email
         end
       end
 
@@ -143,7 +161,7 @@ module QA
 
       def api_post_body
         {
-          admin: is_admin,
+          admin: admin,
           email: email,
           password: password,
           username: username,
@@ -273,7 +291,7 @@ module QA
       #
       # @return [QA::Runtime::API::Client]
       def api_client
-        @api_client ||= Runtime::User::Store.admin_api_client || Runtime::User::Store.user_api_client
+        @api_client ||= Runtime::UserStore.admin_api_client || Runtime::UserStore.user_api_client
       end
 
       protected
@@ -328,5 +346,6 @@ module QA
     end
   end
 end
+# rubocop:enable Cop/UserAdmin
 
 QA::Resource::User.prepend_mod_with("Resource::User", namespace: QA)

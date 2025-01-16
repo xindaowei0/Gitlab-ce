@@ -8,26 +8,28 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Preview/Beta
 
 > - Introduced as [beta](../../policy/development_stages_support.md#beta) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
-> - Feature flag `amazon_q_integration` removed in GitLab 17.8.
 
-NOTE:
-If you have a Duo Pro or Duo Enterprise add-on, this feature is not available.
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is Preview/Beta and is available for testing, but not ready for production use.
 
 At Re:Invent 2024, Amazon announced the GitLab Duo with Amazon Q integration.
 With this integration, you can automate tasks and increase productivity.
 
+On December 3, 2024, the private fork of the GitLab codebase where Amazon
+and GitLab have been collaborating on the integration was unveiled.
 Select GitLab customers have been invited to a test GitLab instance
 so they can start to experiment right away.
 
 ## Set up GitLab Duo with Amazon Q
 
-To access GitLab Duo with Amazon Q, request [access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
-Alternately, if you have GitLab 17.8 or later, you can
-[set it up on your self-managed installation](setup.md).
+To access GitLab Duo with Amazon Q, you must request [access to a lab environment](https://about.gitlab.com/aws).
+Alternately, you can [set up the GitLab Development Kit](https://gitlab.com/gitlab-org/gitlab/-/blob/gitlab-duo-with-amazon-q-preview/README.md?ref_type=heads).
 
 ## Use GitLab Duo with Amazon Q in an issue
 
@@ -39,8 +41,6 @@ Turn an idea in an issue into a merge request that contains the proposed impleme
 
 Amazon Q uses the issue title and description, along with project context, to create a merge request
 with code to address the issue.
-
-[View a walkthrough](https://gitlab.navattic.com/duo-q).
 
 #### From the issue description
 
@@ -57,11 +57,9 @@ with code to address the issue.
 
 Amazon Q can analyze Java 8 or 11 code and determine the necessary Java changes to update the code to Java 17.
 
-[View a walkthrough](https://gitlab.navattic.com/duo-q-transform).
-
 Prerequisites:
 
-- You must [have a runner and a CI/CD pipeline configured for your project](../../ci/index.md).
+- You must [have a runner configured for your project](https://docs.gitlab.com/runner/register/).
 
 To upgrade Java:
 
@@ -71,10 +69,7 @@ To upgrade Java:
 1. Save the issue. Then, in a comment, type `/q transform`.
 1. Select **Comment**.
 
-A CI/CD job starts. A comment is displayed with the details and a link to the job.
-
-- If the job is successful, a merge request with the code changes needed for the upgrade is created.
-- If the job fails, a comment provides details about potential fixes.
+A merge request with the code changes needed for the upgrade is created.
 
 ## Use GitLab Duo with Amazon Q in a merge request
 
@@ -129,8 +124,3 @@ To create test coverage:
 
 - If the merge request includes a test file, it is updated with the suggested tests.
 - If the merge request does not include a test file, Amazon Q populates a comment with the suggested tests.
-
-## Related topics
-
-- [Set up GitLab Duo with Amazon Q](setup.md)
-- [GitLab Duo authentication and authorization](../gitlab_duo/security.md)

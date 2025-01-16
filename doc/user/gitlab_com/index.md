@@ -185,13 +185,12 @@ which is part of [GitLab CI/CD](#gitlab-cicd).
 
 ## GitLab container registry
 
-| Setting                                | GitLab.com                       | Default (self-managed) |
-|:---------------------------------------|:---------------------------------|------------------------|
-| Domain name                            | `registry.gitlab.com`            |                        |
-| IP address                             | `35.227.35.254`                  |                        |
-| CDN domain name                        | `cdn.registry.gitlab-static.net` |                        |
-| CDN IP address                         | `34.149.22.116`                  |                        |
-| Authorization token duration (minutes) | `15`                             | See [increase container registry token duration](../../administration/packages/container_registry.md#increase-token-duration). |
+| Setting          | GitLab.com                        |
+|:-----------------|:----------------------------------|
+| Domain name      | `registry.gitlab.com`             |
+| IP address       | `35.227.35.254`                   |
+| CDN domain name  | `cdn.registry.gitlab-static.net`  |
+| CDN IP address   | `34.149.22.116`                   |
 
 To use the GitLab container registry, Docker clients must have access to:
 
@@ -223,6 +222,7 @@ the related documentation.
 | Maximum test cases per [unit test report](../../ci/testing/unit_test_reports.md) | `500000`                                                                                                   | Unlimited.             |
 | Maximum registered runners                                                       | Free tier: `50` per group and `50` per project<br/>All paid tiers: `1000` per group and `1000` per project | See [Number of registered runners per scope](../../administration/instance_limits.md#number-of-registered-runners-per-scope). |
 | Limit of dotenv variables                                                        | Free tier: `50`<br>Premium tier: `100`<br>Ultimate tier: `150`                                             | See [Limit dotenv variables](../../administration/instance_limits.md#limit-dotenv-variables). |
+| Authorization token duration (minutes)                                           | `15`                                                                                                       | To set a custom value, in the Rails console, run `ApplicationSetting.last.update(container_registry_token_expire_delay: <integer>)`, where `<integer>` is the desired number of minutes. |
 | Maximum downstream pipeline trigger rate (for a given project, user, and commit) | `350` per minute                                                                                           | See [Maximum downstream pipeline trigger rate](../../administration/settings/continuous_integration.md#maximum-downstream-pipeline-trigger-rate). |
 
 ## Package registry limits
@@ -231,17 +231,16 @@ The [maximum file size](../../administration/instance_limits.md#file-size-limits
 for a package uploaded to the [GitLab package registry](../../user/packages/package_registry/index.md)
 varies by format:
 
-| Package type              | GitLab.com |
-|---------------------------|------------|
-| Conan                     |  5 GB      |
-| Generic                   |  5 GB      |
-| Helm                      |  5 MB      |
-| Maven                     |  5 GB      |
-| npm                       |  5 GB      |
-| NuGet                     |  5 GB      |
-| PyPI                      |  5 GB      |
-| Terraform                 |  1 GB      |
-| Machine learning model    | 10 GB      |
+| Package type | GitLab.com |
+|--------------|------------|
+| Conan        | 5 GB       |
+| Generic      | 5 GB       |
+| Helm         | 5 MB       |
+| Maven        | 5 GB       |
+| npm          | 5 GB       |
+| NuGet        | 5 GB       |
+| PyPI         | 5 GB       |
+| Terraform    | 1 GB       |
 
 ## Account and limit settings
 
@@ -275,7 +274,7 @@ The [import sources](../project/import/index.md#supported-import-sources) that a
 which GitLab you use:
 
 - GitLab.com: All available import sources are enabled by default.
-- GitLab Self-Managed: No import sources are enabled by default and must be
+- GitLab self-managed: No import sources are enabled by default and must be
   [enabled](../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources).
 
 ## Import placeholder user limits
@@ -394,7 +393,6 @@ The following table describes the rate limits for GitLab.com:
 | GitLab Pages TLS connections for a GitLab Pages domain           | 400 requests per 10 seconds   |
 | Pipeline creation requests for a project, user, or commit        | 25 requests per minute        |
 | Alert integration endpoint requests for a project                | 3,600 requests per hour       |
-| GitLab Duo `aiAction`  requests                                  | 160 requests per 8 hours      |
 | [Pull mirroring](../project/repository/mirror/pull.md) intervals | 5 minutes                     |
 | API requests from a user to `/api/v4/users/:id`                  | 300 requests per 10 minutes   |
 | GitLab package cloud requests for an IP address ([introduced](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24083) in GitLab 16.11) | 3,000 requests per minute |

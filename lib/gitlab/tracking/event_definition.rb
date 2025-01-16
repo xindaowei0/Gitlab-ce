@@ -6,6 +6,7 @@ module Gitlab
 
     class EventDefinition
       attr_reader :path
+      attr_reader :attributes
 
       class << self
         include Gitlab::Utils::StrongMemoize
@@ -47,7 +48,7 @@ module Gitlab
 
         def internal_event_actions
           @internal_event_actions ||= definitions
-            .filter_map { |event| event.action if event.internal_events? }
+            .filter_map { |event| event.action if event.attributes[:internal_events] }
             .to_set
         end
       end
@@ -57,17 +58,10 @@ module Gitlab
         @attributes = opts
       end
 
-      def additional_properties
-        @attributes.fetch(:additional_properties, {})
+      def to_h
+        attributes
       end
-
-      def internal_events?
-        @attributes[:internal_events]
-      end
-
-      def category
-        @attributes[:category]
-      end
+      alias_method :to_dictionary, :to_h
 
       def yaml_path
         path.delete_prefix(Rails.root.to_s)
@@ -78,15 +72,7 @@ module Gitlab
       end
 
       def action
-        @attributes[:action]
-      end
-
-      def extra_tracking_classes
-        @attributes[:extra_tracking_classes]&.map(&:constantize) || []
-      end
-
-      def raw_attributes
-        @attributes
+        attributes[:action]
       end
 
       private

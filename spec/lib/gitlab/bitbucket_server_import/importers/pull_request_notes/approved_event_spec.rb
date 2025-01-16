@@ -23,8 +23,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Appro
 
   let_it_be(:source_user) { generate_source_user(project, approved_event[:approver_username]) }
 
-  let(:cached_references) { placeholder_user_references(::Import::SOURCE_BITBUCKET_SERVER, project.import_state.id) }
-
   def expect_log(stage:, message:, iid:, event_id:)
     allow(Gitlab::BitbucketServerImport::Logger).to receive(:info).and_call_original
     expect(Gitlab::BitbucketServerImport::Logger)
@@ -37,25 +35,12 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Appro
     it 'pushes placeholder references' do
       importer.execute(approved_event)
 
+      cached_references = placeholder_user_references(::Import::SOURCE_BITBUCKET_SERVER, project.import_state.id)
       expect(cached_references).to contain_exactly(
         ['Approval', instance_of(Integer), 'user_id', source_user.id],
         ['MergeRequestReviewer', instance_of(Integer), 'user_id', source_user.id],
         ['Note', instance_of(Integer), 'author_id', source_user.id]
       )
-    end
-
-    context 'if approval is not persisted' do
-      before do
-        allow(Approval).to receive(:create).and_return(Approval.new)
-      end
-
-      it 'does not push placeholder references for the approval or approval note' do
-        importer.execute(approved_event)
-
-        expect(cached_references).to contain_exactly(
-          ['MergeRequestReviewer', instance_of(Integer), 'user_id', source_user.id]
-        )
-      end
     end
 
     it 'creates the approval, reviewer and approval note' do
@@ -88,26 +73,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Appro
       importer.execute(approved_event)
     end
 
-    context 'when approved event has no associated approver' do
-      let(:approved_event) { super().merge(approver_username: nil) }
-
-      it 'does not set an approver' do
-        expect_log(
-          stage: 'import_approved_event',
-          message: 'skipped due to missing user',
-          iid: merge_request.iid,
-          event_id: 4
-        )
-
-        expect { importer.execute(approved_event) }
-          .to not_change { merge_request.approvals.count }
-          .and not_change { merge_request.notes.count }
-          .and not_change { merge_request.reviewers.count }
-
-        expect(merge_request.approvals).to be_empty
-      end
-    end
-
     context 'when user contribution mapping is disabled' do
       let_it_be(:pull_request_author) do
         create(:user, username: 'pull_request_author', email: 'pull_request_author@example.org')
@@ -115,14 +80,6 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Appro
 
       before do
         project.build_or_assign_import_data(data: { user_contribution_mapping_enabled: false }).save!
-      end
-
-      it 'finds the user based on email' do
-        importer.execute(approved_event)
-
-        approval = merge_request.approvals.first
-
-        expect(approval.user_id).to eq(pull_request_author.id)
       end
 
       it 'creates the approval, reviewer and approval note' do
@@ -141,14 +98,8 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Appro
         expect(reviewer.id).to eq(pull_request_author.id)
       end
 
-      it 'does not push placeholder references' do
-        importer.execute(approved_event)
-
-        expect(cached_references).to be_empty
-      end
-
-      context 'when no users match email' do
-        let(:approved_event) { super().merge(approver_email: 'anotheremail@example.com') }
+      context 'when a user with a matching username does not exist' do
+        let(:approved_event) { super().merge(approver_username: 'another_username') }
 
         it 'does not set an approver' do
           expect_log(
@@ -165,6 +116,52 @@ RSpec.describe Gitlab::BitbucketServerImport::Importers::PullRequestNotes::Appro
 
           expect(merge_request.approvals).to be_empty
         end
+
+        context 'when bitbucket_server_user_mapping_by_username flag is disabled' do
+          before do
+            stub_feature_flags(bitbucket_server_user_mapping_by_username: false)
+          end
+
+          it 'finds the user based on email' do
+            importer.execute(approved_event)
+
+            approval = merge_request.approvals.first
+
+            expect(approval.user).to eq(pull_request_author)
+          end
+        end
+
+        context 'when no users match email or username' do
+          let(:approved_event) do
+            super().merge(
+              approver_username: 'another_username',
+              approver_email: 'anotheremail@example.com'
+            )
+          end
+
+          it 'does not set an approver' do
+            expect_log(
+              stage: 'import_approved_event',
+              message: 'skipped due to missing user',
+              iid: merge_request.iid,
+              event_id: 4
+            )
+
+            expect { importer.execute(approved_event) }
+              .to not_change { merge_request.approvals.count }
+              .and not_change { merge_request.notes.count }
+              .and not_change { merge_request.reviewers.count }
+
+            expect(merge_request.approvals).to be_empty
+          end
+        end
+      end
+
+      it 'does not push placeholder references' do
+        importer.execute(approved_event)
+
+        cached_references = placeholder_user_references(::Import::SOURCE_BITBUCKET_SERVER, project.import_state.id)
+        expect(cached_references).to be_empty
       end
     end
   end

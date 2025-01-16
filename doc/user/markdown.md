@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 When you enter text in the GitLab UI, GitLab assumes the text is in the Markdown language.
 The text is rendered with a set of styles. These styles are called *GitLab Flavored Markdown*.
@@ -73,7 +73,6 @@ functionality is extended with additional features, without affecting the standa
 The following features are not found in standard Markdown:
 
 - [Color chips written in `HEX`, `RGB` or `HSL`](#colors)
-- [Description lists](#description-lists)
 - [Diagrams and flowcharts](#diagrams-and-flowcharts)
 - [Emoji](#emoji)
 - [Footnotes](#footnotes)
@@ -701,37 +700,6 @@ For example:
 
 CommonMark ignores the blank line and renders this as one list with paragraph spacing.
 
-### Description lists
-
-> - Description lists [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/26314) in GitLab 17.7.
-
-A description list is a list of terms with corresponding descriptions.
-Each term can have multiple descriptions.
-In HTML this is represented with `<dl>`, `<dt>`, and `<dd>` tags.
-
-To create a description list, place the term on one line, with the description on the next line beginning with a colon.
-
-```markdown
-Fruits
-: apple
-: orange
-
-Vegetables
-: broccoli
-: kale
-: spinach
-```
-
-You can also have a blank line between the term and description.
-
-```markdown
-Fruits
-
-: apple
-
-: orange
-```
-
 ### Task lists
 
 > - Inapplicable checkboxes [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/85982) in GitLab 15.3.
@@ -948,6 +916,7 @@ In wikis, you can also add and edit diagrams created with the [diagrams.net edit
 ### Mermaid
 
 > - Support for Entity Relationship diagrams and mind maps [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/384386) in GitLab 16.0.
+> - Support for Architecture, Block, Kanban and Packet diagrams [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/491514) in GitLab 17.7.
 
 [View this topic rendered in GitLab](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/user/markdown.md#mermaid).
 

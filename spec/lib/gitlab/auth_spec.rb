@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_category: :system_access do
-  include StubRequests
-
   let_it_be(:project) { create(:project) }
 
   let(:auth_failure) { { actor: nil, project: nil, type: nil, authentication_abilities: nil } }
@@ -107,7 +105,6 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
         read_service_ping
         read_user
         sudo
-        user:*
         write_observability
         write_registry
         write_repository
@@ -298,10 +295,7 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
         end
 
         context 'when failure goes over threshold' do
-          let(:token_prefix) { Gitlab::ApplicationSettingFetcher.current_application_settings.personal_access_token_prefix }
-          let(:token_string) { "#{token_prefix}PAT1234" }
-          let(:relative_url) { "/some/project.git/info/refs?private_token=#{token_string}" }
-          let(:request) { request_for_url(relative_url) }
+          let(:request) { instance_double(ActionDispatch::Request, fullpath: '/some/project.git/info/refs', request_method: 'GET', ip: 'ip', path: '/some_path/example') }
 
           before do
             expect_next_instance_of(Gitlab::Auth::IpRateLimiter) do |rate_limiter|
@@ -309,14 +303,13 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
             end
           end
 
-          it 'logs a message with a filtered path' do
+          it 'logs a message' do
             expect(Gitlab::AuthLogger).to receive(:error).with(
-              message: "Rack_Attack: Git auth failures has exceeded the threshold. " \
-                "IP has been temporarily banned from Git auth.",
+              message: include('IP has been temporarily banned from Git auth'),
               env: :blocklist,
               remote_ip: request.ip,
               request_method: request.request_method,
-              path: request.filtered_path,
+              path: request.fullpath,
               login: user.username
             )
 
@@ -493,28 +486,16 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
       end
     end
 
-    describe 'using OAuth tokens as passwords' do
+    context 'while using OAuth tokens as passwords' do
       let_it_be(:organization) { create(:organization) }
-
       let(:user) { create(:user, organizations: [organization]) }
       let(:application) { Doorkeeper::Application.create!(name: 'MyApp', redirect_uri: 'https://app.com', owner: user) }
-      let(:scopes) { 'api' }
-
-      let(:token) do
-        Doorkeeper::AccessToken.create!(
-          application_id: application.id,
-          resource_owner_id: user.id,
-          scopes: scopes,
-          organization_id: organization.id).plaintext_token
-      end
-
-      def authenticate(username:, password:)
-        gl_auth.find_for_git_client(username, password, project: nil, request: request)
-      end
 
       shared_examples 'an oauth failure' do
         it 'fails' do
-          expect(authenticate(username: "oauth2", password: token))
+          access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api', organization_id: organization.id)
+
+          expect(gl_auth.find_for_git_client("oauth2", access_token.token, project: nil, request: request))
             .to have_attributes(auth_failure)
         end
       end
@@ -540,28 +521,27 @@ RSpec.describe Gitlab::Auth, :use_clean_rails_memory_store_caching, feature_cate
 
         with_them do
           it 'authenticates with correct abilities' do
-            expect(authenticate(username: 'oauth2', password: token))
+            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes, organization_id: organization.id)
+
+            expect(gl_auth.find_for_git_client("oauth2", access_token.token, project: nil, request: request))
               .to have_attributes(actor: user, project: nil, type: :oauth, authentication_abilities: abilities)
           end
 
           it 'authenticates with correct abilities without special username' do
-            expect(authenticate(username: user.username, password: token))
-              .to have_attributes(actor: user, project: nil, type: :oauth, authentication_abilities: abilities)
-          end
+            access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: scopes, organization_id: organization.id)
 
-          it 'tracks any composite identity' do
-            expect(::Gitlab::Auth::Identity).to receive(:link_from_oauth_token).and_call_original
-
-            expect(authenticate(username: "oauth2", password: token))
+            expect(gl_auth.find_for_git_client(user.username, access_token.token, project: nil, request: request))
               .to have_attributes(actor: user, project: nil, type: :oauth, authentication_abilities: abilities)
           end
         end
       end
 
       it 'does not try password auth before oauth' do
+        access_token = Doorkeeper::AccessToken.create!(application_id: application.id, resource_owner_id: user.id, scopes: 'api', organization_id: organization.id)
+
         expect(gl_auth).not_to receive(:find_with_user_password)
 
-        authenticate(username: "oauth2", password: token)
+        gl_auth.find_for_git_client("oauth2", access_token.token, project: nil, request: request)
       end
 
       context 'blocked user' do

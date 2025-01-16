@@ -99,19 +99,6 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
         end
 
         it { is_expected.to be_truthy }
-
-        it 'logs the pattern comparison limit exceeded' do
-          expect(Gitlab::AppJsonLogger).to receive(:info).with(
-            class: described_class.name,
-            message: 'rules:exists pattern comparisons limit exceeded',
-            project_id: project.id,
-            paths_size: kind_of(Integer),
-            globs_size: 1,
-            comparisons: kind_of(Integer)
-          )
-
-          satisfied_by?
-        end
       end
 
       context 'when rules:exists:project is provided' do
@@ -143,7 +130,7 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
             it 'raises an error' do
               expect { satisfied_by? }.to raise_error(
                 Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
-                "rules:exists:project `invalid/path` not found or access denied"
+                "rules:exists:project `invalid/path` is not a valid project path"
               )
             end
 
@@ -153,7 +140,7 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
               it 'raises an error' do
                 expect { satisfied_by? }.to raise_error(
                   Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
-                  "rules:exists:project `invalid/path/subdir` not found or access denied"
+                  "rules:exists:project `invalid/path/subdir` is not a valid project path"
                 )
               end
             end
@@ -164,7 +151,7 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
               it 'raises an error with the variable masked' do
                 expect { satisfied_by? }.to raise_error(
                   Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
-                  "rules:exists:project `invalid/path/[MASKED]xxxx` not found or access denied"
+                  "rules:exists:project `invalid/path/[MASKED]xxxx` is not a valid project path"
                 )
               end
             end
@@ -226,10 +213,10 @@ RSpec.describe Gitlab::Ci::Build::Rules::Rule::Clause::Exists, feature_category:
         end
 
         context 'when the user does not have access to the project' do
-          it 'raises an error without leaking information' do
+          it 'raises an error' do
             expect { satisfied_by? }.to raise_error(
               Gitlab::Ci::Build::Rules::Rule::Clause::ParseError,
-              "rules:exists:project `#{other_project.full_path}` not found or access denied"
+              "rules:exists:project access denied to project `#{other_project.full_path}`"
             )
           end
         end

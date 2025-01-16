@@ -8,16 +8,17 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Use this API to interact with namespaces, a special resource category used to organize users and groups. For more information, see [Namespaces](../user/namespace/index.md).
-
-This API uses [Pagination](rest/index.md#pagination) to filter results.
+Usernames and group names fall under a special category called
+[namespaces](../user/namespace/index.md).
 
 You might also want to view documentation for:
 
 - [Users](users.md)
 - [Groups](groups.md)
+
+[Pagination](rest/index.md#pagination) is used.
 
 ## List namespaces
 

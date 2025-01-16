@@ -314,46 +314,6 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
 
         it_behaves_like 'omniauth sign in that remembers user with two factor enabled'
       end
-
-      context 'when redirect fragment contains special characters' do
-        before do
-          request.env['omniauth.params'] = { 'redirect_fragment' => 'confirm-merge_request_diff_id-context' }
-        end
-
-        it 'redirects with fragment' do
-          post provider, session: { user_return_to: '/fake/url' }
-
-          expect(response).to redirect_to('/fake/url#confirm-merge_request_diff_id-context')
-        end
-      end
-
-      context 'when stored redirect fragment is malicious' do
-        let(:malicious_redirect_fragment) { '#code=test_code&' }
-
-        before do
-          request.env['omniauth.params'] = { 'redirect_fragment' => malicious_redirect_fragment }
-        end
-
-        it 'fails login and redirects to login path' do
-          post provider, session: { user_return_to: '/fake/url#replaceme' }
-
-          expect(response.redirect?).to be true
-          expect(response).to redirect_to(new_user_session_path)
-          expect(flash[:alert]).to match(/Invalid state/)
-        end
-
-        context 'when fragment has encoded content' do
-          let_it_be(:malicious_redirect_fragment, reload: true) { '#code%3Dtest_code&L90' }
-
-          it 'fails login and redirects to login path' do
-            post provider, session: { user_return_to: '/fake/url#replaceme' }
-
-            expect(response.redirect?).to be true
-            expect(response).to redirect_to(new_user_session_path)
-            expect(flash[:alert]).to match(/Invalid state/)
-          end
-        end
-      end
     end
 
     context 'with strategies' do
@@ -698,70 +658,6 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
 
       it_behaves_like 'omniauth sign in that remembers user with two factor enabled'
     end
-
-    context 'when multiple OIDC providers are configured' do
-      let(:oidc_providers) do
-        [
-          {
-            'name' => 'openid_connect',
-            'args' => {
-              'name' => 'openid_connect',
-              'strategy_class' => "OmniAuth::Strategies::OpenIDConnect",
-              'client_options' => { 'gitlab' => {} }
-            }
-          },
-          {
-            'name' => 'openid_connect2',
-            'args' => {
-              'name' => 'openid_connect2',
-              'strategy_class' => "OmniAuth::Strategies::OpenIDConnect",
-              'client_options' => { 'gitlab' => {} }
-            }
-          }
-        ]
-      end
-
-      let(:provider_settings) { oidc_providers.map { |provider| GitlabSettings::Options.new(provider) } }
-      let(:provider_names) { provider_settings.map(&:name).map(&:to_s) }
-
-      context 'when a non-default provider is used', :aggregate_failures do
-        let(:provider2) { provider_names[1] }
-        let(:user) { create(:omniauth_user, extern_uid: "my-uid2", provider: provider2.to_sym) }
-
-        controller(described_class) do
-          alias_method :openid_connect2, :handle_omniauth
-        end
-
-        before do
-          prepare_provider_route(provider2)
-          allow(routes).to receive(:generate_extras).and_return(["/users/auth/#{provider2}/callback", []])
-
-          stub_omniauth_setting(
-            enabled: true,
-            block_auto_created_users: false,
-            allow_single_sign_on: provider_names,
-            providers: provider_settings
-          )
-
-          request.env['devise.mapping'] = Devise.mappings[:user]
-          request.env['omniauth.auth'] = Rails.application.env_config['omniauth.auth']
-
-          mock_auth_hash(provider2, "my-uid2", user.email)
-          stub_omniauth_provider(provider2, context: request)
-        end
-
-        it 'authenticates a user with the non-default provider' do
-          prov_names = provider_names.map(&:to_sym)
-
-          expect(controller).to receive(provider2.to_sym).and_call_original
-          expect(AuthHelper.oidc_providers).to match(prov_names)
-
-          post provider2.to_sym
-
-          expect(request.env['warden']).to be_authenticated
-        end
-      end
-    end
   end
 
   describe '#saml' do
@@ -824,7 +720,7 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
 
           post :saml, params: { SAMLResponse: mock_saml_response }
 
-          expect(flash[:alert]).to eq("Signing in using your SAML account without a pre-existing account in #{Gitlab.config.gitlab.host} is not allowed. Create an account in #{Gitlab.config.gitlab.host} first, and then <a href=\"/help/user/profile/index.md#sign-in-services\">connect it to your SAML account</a>.")
+          expect(flash[:alert]).to eq('Signing in using your SAML account without a pre-existing account in localhost is not allowed. Create an account in localhost first, and then <a href="/help/user/profile/index.md#sign-in-services">connect it to your SAML account</a>.')
           expect(response).to redirect_to(new_user_registration_path)
         end
       end
@@ -839,7 +735,7 @@ RSpec.describe OmniauthCallbacksController, type: :controller, feature_category:
 
           post :saml, params: { SAMLResponse: mock_saml_response }
 
-          expect(flash[:alert]).to eq("Signing in using your SAML account without a pre-existing account in #{Gitlab.config.gitlab.host} is not allowed.")
+          expect(flash[:alert]).to eq('Signing in using your SAML account without a pre-existing account in localhost is not allowed.')
           expect(response).to redirect_to(new_user_session_path)
         end
       end

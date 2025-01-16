@@ -11,7 +11,6 @@
     # https://github.com/browserslist/browserslist/blob/a287ec6/node.js#L367-L384
     BROWSERSLIST_IGNORE_OLD_DATA: "true"
     GRAPHQL_SCHEMA_APOLLO_FILE: "tmp/tests/graphql/gitlab_schema_apollo.graphql"
-    RUBYOPT: "--yjit"
 
 update-static-analysis-cache:
   extends:
@@ -152,7 +151,6 @@ rails-next-dependency-check:
   stage: lint
   needs: []
   extends:
-    - .ruby-cache
     - .rails:rules:rails-next-dependency-check
   variables:
     BUNDLE_GEMFILE: Gemfile.next
@@ -165,7 +163,7 @@ rails-next-dependency-check:
     - |
       if [ "$CI_JOB_STATUS" == "failed" ]; then
         echo "Gemfile.next.lock contains outdated dependencies, please run the following command and push the changes:"
-        echo "bundle exec rake bundler:gemfile:sync"
+        echo "cp Gemfile.lock Gemfile.next.lock && BUNDLE_GEMFILE=Gemfile.next bundle lock && BUNDLE_GEMFILE=Gemfile.next bundle exec bundler-checksum init"
       fi
 
 feature-flags-usage:

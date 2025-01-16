@@ -11,7 +11,6 @@ module Gitlab
     LIMIT_USAGE_BUCKET = [0.25, 0.5, 0.75, 1].freeze
 
     class << self
-      include ::Gitlab::Utils::StrongMemoize
       # Application rate limits
       #
       # Threshold value can be either an Integer or a Proc
@@ -24,7 +23,6 @@ module Gitlab
           project_export: { threshold: -> { application_settings.project_export_limit }, interval: 1.minute },
           project_download_export: { threshold: -> { application_settings.project_download_export_limit }, interval: 1.minute },
           project_repositories_archive: { threshold: 5, interval: 1.minute },
-          project_repositories_changelog: { threshold: 5, interval: 1.minute },
           project_generate_new_export: { threshold: -> { application_settings.project_export_limit }, interval: 1.minute },
           project_import: { threshold: -> { application_settings.project_import_limit }, interval: 1.minute },
           play_pipeline_schedule: { threshold: 1, interval: 1.minute },
@@ -94,8 +92,7 @@ module Gitlab
           },
           downstream_pipeline_trigger: {
             threshold: -> { application_settings.downstream_pipeline_trigger_limit_per_project_user_sha }, interval: 1.minute
-          },
-          expanded_diff_files: { threshold: 6, interval: 1.minute }
+          }
         }.freeze
       end
 
@@ -225,7 +222,7 @@ module Gitlab
           env: type,
           remote_ip: request.ip,
           request_method: request.request_method,
-          path: request_path(request)
+          path: request.fullpath
         }
 
         if current_user
@@ -321,34 +318,8 @@ module Gitlab
         scoped_user = [scope].flatten.find { |s| s.is_a?(User) }
         return unless scoped_user
 
-        username = scoped_user.username.downcase
-        users_allowlist.any? { |u| u.downcase == username }
+        scoped_user.username.downcase.in?(users_allowlist)
       end
-
-      def request_path(request)
-        # req is an ActionDispatch::Request
-        if request.respond_to?(:filtered_path)
-          request.filtered_path
-        else
-          # req is a Grape::Request < Rack::Request
-          other_filtered_path(request)
-        end
-      end
-
-      def other_filtered_path(request)
-        filtered_params = initialize_filtered_params.filter(request.GET)
-
-        if filtered_params.any?
-          "#{request.path}?#{filtered_params.to_query}"
-        else
-          request.fullpath
-        end
-      end
-
-      def initialize_filtered_params
-        ActiveSupport::ParameterFilter.new(Rails.application.config.filter_parameters)
-      end
-      strong_memoize_attr :initialize_filtered_params
     end
   end
 end

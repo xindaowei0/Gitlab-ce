@@ -459,7 +459,7 @@ export default {
 </script>
 
 <template>
-  <div class="todos-filters" data-testid="todos-filtered-search-container">
+  <div class="todos-filters">
     <gl-alert
       v-if="showFullTextSearchWarning"
       variant="warning"
@@ -468,7 +468,7 @@ export default {
     >
       {{ $options.i18n.fullTextSearchWarning }}
     </gl-alert>
-    <div class="gl-border-b gl-flex gl-flex-col gl-gap-3 gl-bg-subtle gl-p-5 sm:gl-flex-row">
+    <div class="gl-border-b gl-flex gl-flex-col gl-gap-3 gl-bg-gray-10 gl-p-5 sm:gl-flex-row">
       <gl-filtered-search
         v-model="filterTokens"
         class="gl-min-w-0 gl-flex-grow"
@@ -480,7 +480,6 @@ export default {
         @clear="onFiltersCleared"
       />
       <gl-sorting
-        data-testid="todos-sorting"
         class="gl-flex"
         dropdown-class="gl-w-full"
         block

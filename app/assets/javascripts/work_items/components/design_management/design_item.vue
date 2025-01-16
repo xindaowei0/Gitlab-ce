@@ -55,11 +55,6 @@ export default {
       required: false,
       default: null,
     },
-    isDragging: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -106,13 +101,6 @@ export default {
     showImage() {
       return !this.showLoadingSpinner && !this.showImageErrorIcon;
     },
-    routerLinkProps() {
-      return {
-        name: this.$options.ROUTES.design,
-        params: { iid: this.workItemIid, id: this.filename },
-        query: this.$route.query,
-      };
-    },
   },
   methods: {
     onImageLoad() {
@@ -133,11 +121,6 @@ export default {
       this.wasInView = true;
       this.imageLoading = true;
     },
-    onTileClick(event) {
-      if (this.isDragging) {
-        event.preventDefault();
-      }
-    },
   },
   ROUTES,
 };
@@ -145,12 +128,15 @@ export default {
 
 <template>
   <router-link
-    :to="routerLinkProps"
+    :to="{
+      name: $options.ROUTES.design,
+      params: { iid: workItemIid, id: filename },
+      query: $route.query,
+    }"
     class="card js-design-list-item design-list-item gl-mb-0 gl-cursor-pointer gl-text-default hover:gl-text-default"
   >
     <div
       class="card-body gl-relative gl-flex gl-items-center gl-justify-center gl-overflow-hidden gl-rounded-t-base gl-p-0"
-      @click="onTileClick"
     >
       <div
         v-if="icon.name"

@@ -1,6 +1,6 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlModal, GlCollapsibleListbox, GlToast, GlSprintf } from '@gitlab/ui';
+import { GlModal, GlCollapsibleListbox, GlToast } from '@gitlab/ui';
 import { sprintf } from '~/locale';
 import * as util from '~/lib/utils/url_utility';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
@@ -14,7 +14,7 @@ import PageHeading from '~/vue_shared/components/page_heading.vue';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 import RuleView from '~/projects/settings/branch_rules/components/view/index.vue';
-import AccessLevelsDrawer from '~/projects/settings/branch_rules/components/view/access_levels_drawer.vue';
+import RuleDrawer from '~/projects/settings/branch_rules/components/view/rule_drawer.vue';
 import { useMockLocationHelper } from 'helpers/mock_window_location_helper';
 import Protection from '~/projects/settings/branch_rules/components/view/protection.vue';
 import ProtectionToggle from '~/projects/settings/branch_rules/components/view/protection_toggle.vue';
@@ -79,7 +79,7 @@ describe('View branch rules', () => {
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   const createComponent = async ({
-    glFeatures = { editBranchRules: true, branchRuleSquashSettings: true },
+    glFeatures = { editBranchRules: true },
     canAdminProtectedBranches = true,
     branchRulesQueryHandler = branchRulesMockRequestHandler,
     deleteMutationHandler = deleteBranchRuleSuccessHandler,
@@ -108,10 +108,9 @@ describe('View branch rules', () => {
         ProjectRules: true,
         ProtectionToggle,
         BranchRuleModal,
-        AccessLevelsDrawer,
+        RuleDrawer,
         PageHeading,
         CrudComponent,
-        GlSprintf,
         GlModal: stubComponent(GlModal, { template: RENDER_ALL_SLOTS_TEMPLATE }),
       },
       mocks: {
@@ -138,6 +137,7 @@ describe('View branch rules', () => {
   const findAllowedToMerge = () => wrapper.findByTestId('allowed-to-merge-content');
   const findAllowedToPush = () => wrapper.findByTestId('allowed-to-push-content');
   const findAllowForcePushToggle = () => wrapper.findByTestId('force-push-content');
+  const findApprovalsTitle = () => wrapper.findByText(I18N.approvalsTitle);
   const findStatusChecksTitle = () => wrapper.findByText(I18N.statusChecksTitle);
   const findDeleteRuleButton = () => wrapper.findByTestId('delete-rule-button');
   const findEditRuleNameButton = () => wrapper.findByTestId('edit-rule-name-button');
@@ -145,7 +145,7 @@ describe('View branch rules', () => {
   const findBranchRuleModal = () => wrapper.findComponent(BranchRuleModal);
   const findBranchRuleListbox = () => wrapper.findComponent(GlCollapsibleListbox);
   const findNoDataTitle = () => wrapper.findByText(I18N.noData);
-  const findAccessLevelsDrawer = () => wrapper.findComponent(AccessLevelsDrawer);
+  const findRuleDrawer = () => wrapper.findComponent(RuleDrawer);
 
   const findMatchingBranchesLink = () =>
     wrapper.findByText(
@@ -154,53 +154,6 @@ describe('View branch rules', () => {
         subject: 'branches',
       }),
     );
-
-  const findSquashSettingSection = () => wrapper.findByTestId('squash-setting-content');
-
-  describe('Squash settings', () => {
-    it('does not render squash settings section when feature flag is disabled', async () => {
-      await createComponent({ glFeatures: { branchRuleSquashSettings: false } });
-
-      expect(findSquashSettingSection().exists()).toBe(false);
-    });
-
-    it('renders squash settings section', () => {
-      expect(findSquashSettingSection().exists()).toBe(true);
-    });
-
-    it('renders squash heading and content with an empty state', async () => {
-      const branchRulesQueryHandler = jest.fn().mockResolvedValue({
-        data: {
-          project: {
-            branchRules: {
-              nodes: [
-                {
-                  ...branchProtectionsMockResponse.data.project.branchRules.nodes[0],
-                  squashOption: null,
-                },
-              ],
-            },
-          },
-        },
-      });
-
-      await createComponent({ branchRulesQueryHandler });
-      const content = findSquashSettingSection().text();
-
-      expect(content).toContain('Squash commits when merging');
-      expect(content).toContain(
-        'Set the default behavior of this option in merge requests. Changes to this are also applied to existing merge requests.',
-      );
-      expect(content).toContain('No default set until defined by user');
-    });
-
-    it('does not render squash settings for wildcard branch rules', async () => {
-      jest.spyOn(util, 'getParameterByName').mockReturnValueOnce('*');
-      await createComponent();
-
-      expect(findSquashSettingSection().exists()).toBe(false);
-    });
-  });
 
   it('renders page title', () => {
     const pageTitle = wrapper.findComponent(PageHeading).props('heading');
@@ -285,6 +238,10 @@ describe('View branch rules', () => {
 
   it('passes expected roles form merge rules via props', () => {
     expect(findAllowedToMerge().props('roles')).toEqual(protectionPropsMock.roles);
+  });
+
+  it('does not render a branch protection component for approvals', () => {
+    expect(findApprovalsTitle().exists()).toBe(false);
   });
 
   it('does not render a branch protection component for status checks', () => {
@@ -482,14 +439,14 @@ describe('View branch rules', () => {
       return nextTick();
     };
 
-    it('access levels drawer is closed by default', () => {
-      expect(findAccessLevelsDrawer().props('isOpen')).toBe(false);
+    it('rule drawer is closed by default', () => {
+      expect(findRuleDrawer().props('isOpen')).toBe(false);
     });
 
-    it('passes expected props to access levels drawer', async () => {
+    it('passes expected props to rule drawer', async () => {
       await openEditRuleDrawer();
 
-      expect(findAccessLevelsDrawer().props()).toMatchObject({
+      expect(findRuleDrawer().props()).toMatchObject({
         ...allowedToMergeDrawerProps,
         isOpen: true,
         title,
@@ -498,10 +455,10 @@ describe('View branch rules', () => {
 
     it('when save button is clicked it calls edit rule mutation', async () => {
       await openEditRuleDrawer();
-      findAccessLevelsDrawer().vm.$emit('editRule', [{ accessLevel: 30 }]);
+      findRuleDrawer().vm.$emit('editRule', [{ accessLevel: 30 }]);
       await nextTick();
 
-      expect(findAccessLevelsDrawer().props('isLoading')).toEqual(true);
+      expect(findRuleDrawer().props('isLoading')).toEqual(true);
 
       await waitForPromises();
 
@@ -518,13 +475,13 @@ describe('View branch rules', () => {
         }),
       );
 
-      expect(findAccessLevelsDrawer().props('isLoading')).toEqual(false);
+      expect(findRuleDrawer().props('isLoading')).toEqual(false);
     });
 
     it('emits a tracking event when save button is clicked', async () => {
       const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
       await openEditRuleDrawer();
-      findAccessLevelsDrawer().vm.$emit('editRule', [{ accessLevel: 30 }]);
+      findRuleDrawer().vm.$emit('editRule', [{ accessLevel: 30 }]);
       await waitForPromises();
 
       const eventName =

@@ -9,23 +9,19 @@ const MAX_VISIBLE_USERS = 3;
 const REVIEW_STATE_ICONS = {
   APPROVED: {
     name: 'check-circle',
-    backgroundClass: 'gl-bg-status-success',
-    foregroundClass: 'gl-fill-status-success',
+    class: 'gl-bg-green-100 gl-text-green-500',
   },
   REQUESTED_CHANGES: {
     name: 'error',
-    backgroundClass: 'gl-bg-status-danger',
-    foregroundClass: 'gl-fill-status-danger',
+    class: 'gl-bg-red-100 gl-text-red-500',
   },
   REVIEWED: {
     name: 'comment-lines',
-    backgroundClass: 'gl-bg-status-info',
-    foregroundClass: 'gl-fill-status-info',
+    class: 'gl-bg-blue-100 gl-text-blue-500',
   },
   REVIEW_STARTED: {
     name: 'comment-dots',
-    backgroundClass: 'gl-bg-status-neutral',
-    foregroundClass: 'gl-fill-status-neutral',
+    class: 'gl-bg-gray-100 gl-text-subtle',
   },
 };
 const USER_TOOLTIP_TITLES = {
@@ -48,7 +44,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  inject: ['newListsEnabled'],
   props: {
     users: {
       type: Array,
@@ -87,7 +82,7 @@ export default {
   },
   methods: {
     isCurrentUser(user) {
-      return !this.newListsEnabled && isCurrentUser(getIdFromGraphQLId(user.id));
+      return isCurrentUser(getIdFromGraphQLId(user.id));
     },
     reviewStateIcon(user) {
       return REVIEW_STATE_ICONS[user.mergeRequestInteraction?.reviewState];
@@ -152,15 +147,10 @@ export default {
           <span
             v-if="reviewStateIcon(user)"
             class="gl-absolute -gl-bottom-2 -gl-right-2 gl-flex gl-h-5 gl-w-5 gl-items-center gl-justify-center gl-rounded-full gl-p-1"
-            :class="reviewStateIcon(user).backgroundClass"
+            :class="reviewStateIcon(user).class"
             data-testid="review-state-icon"
           >
-            <gl-icon
-              :name="reviewStateIcon(user).name"
-              class="gl-block"
-              :class="reviewStateIcon(user).foregroundClass"
-              :size="12"
-            />
+            <gl-icon :name="reviewStateIcon(user).name" class="gl-block" :size="12" />
           </span>
         </gl-avatar-link>
       </template>

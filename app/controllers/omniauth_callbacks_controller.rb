@@ -15,13 +15,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   ACTIVE_SINCE_KEY = 'active_since'
 
-  # Following https://www.rfc-editor.org/rfc/rfc3986.txt
-  # to check for the present of reserved characters
-  # in redirect_fragment
-  INVALID_FRAGMENT_EXP = %r{[;/?:@&=+$,]+}
-
-  InvalidFragmentError = Class.new(StandardError)
-
   after_action :verify_known_sign_in
 
   protect_from_forgery except: [:failure] + AuthHelper.saml_providers, with: :exception, prepend: true
@@ -32,8 +25,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   def handle_omniauth
     if ::AuthHelper.saml_providers.include?(oauth['provider'].to_sym)
       saml
-    elsif ::AuthHelper.oidc_providers.include?(oauth['provider'].to_sym)
-      openid_connect
     else
       omniauth_flow(Gitlab::Auth::OAuth)
     end
@@ -45,7 +36,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   # overridden in EE
   def openid_connect
-    omniauth_flow(Gitlab::Auth::OAuth)
+    handle_omniauth
   end
 
   def jwt
@@ -110,14 +101,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   private
-
-  def verify_redirect_fragment(fragment)
-    if URI.decode_uri_component(fragment).match(INVALID_FRAGMENT_EXP)
-      raise InvalidFragmentError
-    else
-      fragment
-    end
-  end
 
   def track_event(user, provider, status)
     log_audit_event(user, with: provider)
@@ -189,8 +172,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     else
       sign_in_user_flow(auth_module::User)
     end
-  rescue InvalidFragmentError
-    fail_login_with_message("Invalid state")
   end
 
   def link_identity(identity_linker)
@@ -267,9 +248,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
         persist_accepted_terms_if_required(@user) if new_user
 
         perform_registration_tasks(@user, oauth['provider']) if new_user
-
-        enqueue_after_sign_in_workers(@user)
-
         sign_in_and_redirect_or_verify_identity(@user, auth_user, new_user)
       end
     else
@@ -391,7 +369,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     key = stored_location_key_for(:user)
     location = session[key]
     if uri = parse_uri(location)
-      uri.fragment = verify_redirect_fragment(redirect_fragment)
+      uri.fragment = redirect_fragment
       store_location_for(:user, uri.to_s)
     end
   end
@@ -441,11 +419,6 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   # overridden in EE
   def sign_in_and_redirect_or_verify_identity(user, _, _)
     sign_in_and_redirect(user, event: :authentication)
-  end
-
-  # overridden in specific EE class
-  def enqueue_after_sign_in_workers(_user)
-    true
   end
 
   def store_idp_two_factor_status(bypass_2fa)

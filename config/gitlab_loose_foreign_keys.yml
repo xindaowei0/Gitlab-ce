@@ -3,10 +3,6 @@ abuse_report_assignees:
   - table: users
     column: user_id
     on_delete: async_delete
-ai_conversation_messages:
-  - table: ai_conversation_threads
-    column: thread_id
-    on_delete: async_delete
 application_settings:
   - table: push_rules
     column: push_rule_id
@@ -310,6 +306,10 @@ group_security_exclusions:
   - table: namespaces
     column: group_id
     on_delete: async_delete
+group_type_ci_runners_e59bb2812d:
+  - table: namespaces
+    column: sharding_key_id
+    on_delete: async_delete
 groups_visits:
   - table: namespaces
     column: entity_id
@@ -373,12 +373,9 @@ namespace_details:
   - table: users
     column: creator_id
     on_delete: async_nullify
-notes:
-  - table: vulnerabilities
-    column: noteable_id
-    conditions:
-      - column: noteable_type
-        value: "Vulnerability"
+namespaces:
+  - table: organizations
+    column: organization_id
     on_delete: async_delete
 notification_settings:
   - table: users
@@ -497,6 +494,10 @@ project_security_statistics:
   - table: projects
     column: project_id
     on_delete: async_delete
+project_type_ci_runners_e59bb2812d:
+  - table: projects
+    column: sharding_key_id
+    on_delete: async_delete
 projects:
   - table: users
     column: marked_for_deletion_by_user_id
@@ -588,17 +589,6 @@ user_details:
   - table: namespaces
     column: enterprise_group_id
     on_delete: async_nullify
-virtual_registries_packages_maven_cache_entries:
-  - table: virtual_registries_packages_maven_upstreams
-    column: upstream_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
-  - table: namespaces
-    column: group_id
-    on_delete: update_column_to
-    target_column: status
-    target_value: 2
 virtual_registries_packages_maven_cached_responses:
   - table: virtual_registries_packages_maven_upstreams
     column: upstream_id
@@ -749,13 +739,6 @@ vulnerability_scanners:
   - table: projects
     column: project_id
     on_delete: async_delete
-vulnerability_severity_overrides:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-  - table: users
-    column: author_id
-    on_delete: async_nullify
 vulnerability_state_transitions:
   - table: projects
     column: project_id

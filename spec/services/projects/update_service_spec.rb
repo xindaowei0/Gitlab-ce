@@ -788,8 +788,6 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           .to receive(:access_allowed?).with(user, 'default_label') { true }
 
         update_project(project, user, { external_authorization_classification_label: '' })
-
-        expect(project.reload.external_authorization_classification_label).to eq('default_label')
       end
 
       it 'does not check the label when it does not change' do
@@ -970,63 +968,6 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           expect { update_project(project, user, project_setting_attributes: { pages_unique_domain_enabled: false }) }
             .not_to change { project.project_setting.pages_unique_domain_enabled }
         end
-      end
-    end
-
-    describe 'when updating pages primary domain', feature_category: :pages do
-      let(:domain_present) { true }
-
-      before do
-        stub_pages_setting(enabled: true)
-        allow(project).to receive(:pages_domain_present?).and_return(domain_present)
-      end
-
-      context 'when selecting an existing domain' do
-        it 'updates the pages primary domain setting' do
-          expect { update_project(project, user, project_setting_attributes: { pages_primary_domain: "http://example.com" }) }
-            .to change { project.project_setting.pages_primary_domain }
-                  .from(nil).to("http://example.com")
-        end
-      end
-
-      context 'when clearing the primary domain' do
-        let(:project_settings) { create(:project_setting, pages_primary_domain: "http://example.com") }
-        let(:project) { build(:project, project_setting: project_settings) }
-
-        it 'removes the pages primary domain setting' do
-          expect(project.project_setting.pages_primary_domain).to eq("http://example.com")
-
-          expect { update_project(project, user, project_setting_attributes: { pages_primary_domain: "" }) }
-            .to change { project.project_setting.pages_primary_domain }
-                  .from("http://example.com").to(nil)
-        end
-      end
-
-      context 'when selecting a non-existing domain' do
-        let(:domain_present) { false }
-
-        it 'returns an error to the user' do
-          result = update_project(project, user, project_setting_attributes: { pages_primary_domain: "http://example.com" })
-
-          expect(result).to include(status: :error)
-          expect(result[:message]).to include(_("The `pages_primary_domain` attribute is missing from the domain list in the Pages project configuration. Assign `pages_primary_domain` to the Pages project or reset it."))
-
-          expect(project.project_setting.pages_primary_domain).to be_nil
-        end
-      end
-    end
-
-    describe 'when project has missing CI/CD settings record' do
-      before do
-        project.ci_cd_settings.destroy!
-        project.reload
-      end
-
-      it 'does not fail and creates a ci_cd_settings record for the project' do
-        result = update_project(project, user, topics: 'topics')
-        expect(result[:status]).to eq(:success)
-
-        expect(project.reload.ci_cd_settings).to be_present
       end
     end
 

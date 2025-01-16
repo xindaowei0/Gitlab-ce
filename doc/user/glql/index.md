@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed
+**Offering:** GitLab.com, Self-managed
 **Status:** Experiment
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `glql_integration`. Disabled by default.
@@ -21,15 +21,11 @@ For more information, see the history.
 This feature is available for testing, but not ready for production use.
 
 GitLab Query Language (GLQL) is an experimental attempt to create a single query language for all of
-GitLab. Use it to filter and embed content from anywhere in the platform, using familiar syntax.
+GitLab.
+Use it to filter and embed content from anywhere in the platform, using familiar syntax.
 Embed queries in Markdown code blocks.
 
 This feature is an [experiment](../../policy/development_stages_support.md).
-To test it:
-
-- On GitLab Self-Managed, ask your administrator to enable the `glql_integration` feature flag on your instance.
-- On GitLab.com, contact your account representative.
-
 Share your feedback in [epic 14939](https://gitlab.com/groups/gitlab-org/-/epics/14939),
 either as a comment on the epic, or by creating a new issue under the epic with labels
 `~"group::knowledge"` and `~"type::feature"` or `~"type::bug"`.
@@ -50,12 +46,10 @@ GLQL can only query issues under a project or group.
 
 ## Syntax
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/508956) in GitLab 17.7: Configuring the presentation layer using YAML front matter is deprecated.
+The syntax of GLQL is composed of two parts:
 
-The syntax of GLQL is a superset of YAML that consists of:
-
-- The `query` parameter: Expressions joined together with a logical operator, such as `AND`.
-- Parameters related to the presentation layer, like `display`, `limit`, `fields`.
+- The query: Expressions joined together with a logical operator, such as `AND`.
+- The presentation layer: YAML front matter.
 
 A GLQL block is defined in Markdown as a code block, similar to other code blocks like Mermaid.
 
@@ -66,10 +60,12 @@ For example:
 
 ````markdown
 ```glql
+---
 display: table
 fields: title, state, health, epic, milestone, weight, updated
 limit: 5
-query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND opened = true
+---
+project = "gitlab-org/gitlab" AND assignee = currentUser() AND opened = true
 ```
 ````
 
@@ -135,16 +131,16 @@ For example:
 
 ### Presentation syntax
 
-Aside from the `query` parameter, you can configure presentation details for your GLQL query using some
-more parameters.
+GLQL presentation is configured in a YAML front matter block.
+A YAML front matter block begins and ends with `---` and contains YAML.
 
-Three parameters are supported:
+Three options are supported:
 
-| Parameter    | Default | Description |
-| ------------ | ------- | ----------- |
-| `display`    | `table` | How to display the data. Supported options: `table`, `list`, or `orderedList`. |
-| `limit`      | `100`   | How many items to display. The maximum value is `100`. |
-| `fields`     | `title` | A comma-separated list of fields. |
+| Option    | Default | Description |
+| --------- | ------- | ----------- |
+| `display` | `table` | How to display the data. Supported options: `table`, `list` or `orderedList`. |
+| `limit`   | `100`   | How many items to display. The maximum value is `100`. |
+| `fields`  | `title` | A comma-separated list of fields. |
 
 Supported fields to display:
 
@@ -213,10 +209,12 @@ In the initial version, only the `labels` function is supported.
 
   ````markdown
   ```glql
+  ---
   display: list
   fields: title, health, due, labels("workflow::*"), labels
   limit: 5
-  query: project = "gitlab-org/gitlab" AND assignee = currentUser() AND opened = true
+  ---
+  project = "gitlab-org/gitlab" AND assignee = currentUser() AND opened = true
   ```
   ````
 

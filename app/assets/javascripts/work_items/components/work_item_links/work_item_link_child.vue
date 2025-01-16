@@ -79,16 +79,6 @@ export default {
       required: false,
       default: () => {},
     },
-    activeChildItemId: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    parentId: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   data() {
     return {
@@ -160,12 +150,6 @@ export default {
       );
     },
     shouldExpandChildren() {
-      // In case the parent is the same as the child,
-      // it is creating a cycle and recursively expanding the tree
-      // Issue details: https://gitlab.com/gitlab-org/gitlab/-/issues/498106
-      if (this.parentId === this.childItem.id) {
-        return false;
-      }
       const rolledUpCountsByType =
         findHierarchyWidgets(this.childItem.widgets)?.rolledUpCountsByType || [];
       const nrOpenChildren = rolledUpCountsByType
@@ -210,7 +194,6 @@ export default {
     childItemClass() {
       return {
         '!gl-ml-0': this.hasChildren || (!this.hasIndirectChildren && this.isTopLevel),
-        'gl-bg-blue-50 hover:gl-bg-blue-50 gl-border-default': this.isActive,
       };
     },
     shouldShowWeight() {
@@ -228,9 +211,6 @@ export default {
     displayableChildren() {
       const filterClosed = getItems(this.showClosed);
       return filterClosed(this.children);
-    },
-    isActive() {
-      return this.activeChildItemId === this.childItem.id;
     },
   },
   methods: {
@@ -287,7 +267,7 @@ export default {
           :loading="isLoadingChildren && !fetchNextPageInProgress"
           class="!gl-px-0 !gl-py-3"
           data-testid="expand-child"
-          @click.stop="toggleItem"
+          @click="toggleItem"
         />
       </div>
       <div
@@ -308,7 +288,6 @@ export default {
           :show-closed="showClosed"
           :work-item-full-path="workItemFullPath"
           :show-weight="shouldShowWeight"
-          :is-active="isActive"
           @click="$emit('click', $event)"
           @removeChild="$emit('removeChild', childItem)"
         />
@@ -331,8 +310,6 @@ export default {
         :has-indirect-children="hasIndirectChildren"
         :dragged-item-type="draggedItemType"
         :allowed-children-by-type="allowedChildrenByType"
-        :active-child-item-id="activeChildItemId"
-        :parent-id="parentId"
         @drag="$emit('drag', $event)"
         @drop="$emit('drop')"
         @removeChild="$emit('removeChild', childItem)"

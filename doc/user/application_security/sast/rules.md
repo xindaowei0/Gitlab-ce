@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab SAST uses a set of [analyzers](analyzers.md) to scan code for potential vulnerabilities.
 It automatically chooses which analyzers to run based on which programming languages are found in the repository.
@@ -35,8 +35,6 @@ DETAILS:
 GitLab creates, maintains, and supports the rules for [Advanced SAST](gitlab_advanced_sast.md).
 Its rules are custom-built to leverage the Advanced SAST scanning engine's cross-file, cross-function analysis capabilities.
 The Advanced SAST ruleset is not open source, and is not the same ruleset as any other analyzer.
-
-For details of which types of vulnerabilities Advanced SAST detects, see [When vulnerabilities are reported](gitlab_advanced_sast.md#when-vulnerabilities-are-reported).
 
 ### Semgrep-based analyzer
 

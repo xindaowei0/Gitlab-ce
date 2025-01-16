@@ -3,7 +3,7 @@
 module QA
   RSpec.describe 'Data Stores' do
     describe 'User', :requires_admin, product_group: :tenant_scale do
-      let(:admin_api_client) { Runtime::User::Store.admin_api_client }
+      let(:admin_api_client) { Runtime::UserStore.admin_api_client }
       let(:followed_user_api_client) { followed_user.api_client }
 
       let(:followed_user) do
@@ -38,7 +38,7 @@ module QA
           api_client: followed_user_api_client)
       end
 
-      it 'can be followed and their activity seen',
+      it 'can be followed and their activity seen', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347678' do
         Flow::Login.sign_in(as: following_user)
         page.visit Runtime::Scenario.gitlab_address + "/#{followed_user.username}"

@@ -23,8 +23,7 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     allow_next_instance_of(Gitlab::Tracking::EventValidator) do |instance|
       allow(instance).to receive(:validate!)
     end
-    allow(event_definition).to receive_messages(event_selection_rules: event_selection_rules, raw_attributes: {})
-    allow(event_definition).to receive(:extra_tracking_classes).and_return([])
+    allow(event_definition).to receive(:event_selection_rules).and_return(event_selection_rules)
     allow(fake_snowplow).to receive(:event)
   end
 
@@ -409,30 +408,19 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
     expect_snowplow_tracking
   end
 
-  describe 'errors handling' do
-    let(:params) { { user: user, project: project } }
-    let(:error) { StandardError.new("something went wrong") }
+  it 'rescues error', :aggregate_failures do
+    params = { user: user, project: project }
+    error = StandardError.new("something went wrong")
+    allow(fake_snowplow).to receive(:event).and_raise(error)
 
-    it 'rescues error from tracking', :aggregate_failures do
-      allow(fake_snowplow).to receive(:event).and_raise(error)
+    expect(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
+      .with(
+        error,
+        snowplow_category: 'InternalEventTracking',
+        snowplow_action: event_name
+      )
 
-      expect(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
-        .with(
-          error,
-          snowplow_category: 'InternalEventTracking',
-          snowplow_action: event_name
-        )
-
-      expect { described_class.track_event(event_name, **params) }.not_to raise_error
-    end
-
-    it 'rescues error from validator' do
-      allow_next_instance_of(Gitlab::Tracking::EventValidator) do |instance|
-        allow(instance).to receive(:validate!).and_raise(error)
-      end
-
-      expect { described_class.track_event(event_name, **params) }.not_to raise_error
-    end
+    expect { described_class.track_event(event_name, **params) }.not_to raise_error
   end
 
   it 'logs warning on missing property', :aggregate_failures do
@@ -738,27 +726,6 @@ RSpec.describe Gitlab::InternalEvents, :snowplow, feature_category: :product_ana
         end
 
         it_behaves_like 'does not create early access program tracking event'
-      end
-    end
-  end
-
-  describe 'custom tracking classes' do
-    let(:event_kwargs) { { additional_properties: additional_properties, user: user, project: project } }
-    let(:custom_tracking_class) do
-      Class.new do
-        def self.track_event(event_name, **kwargs); end
-      end
-    end
-
-    context 'when custom classes are defined' do
-      before do
-        allow(event_definition).to receive(:extra_tracking_classes).and_return([custom_tracking_class])
-      end
-
-      it 'calls the custom classes' do
-        expect(custom_tracking_class).to receive(:track_event).with(event_name, **event_kwargs)
-
-        described_class.track_event(event_name, additional_properties: additional_properties, **event_kwargs)
       end
     end
   end

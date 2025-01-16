@@ -62,6 +62,8 @@ RSpec.shared_examples 'cloneable and moveable work item' do
 end
 
 RSpec.shared_examples 'cloneable and moveable widget data' do
+  using RSpec::Parameterized::TableSyntax
+
   def work_item_assignees(work_item)
     work_item.reload.assignees
   end
@@ -94,13 +96,8 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
     work_item.reload.customer_relations_contacts
   end
 
-  def work_item_labels(work_item)
-    work_item.reload.labels.pluck(:title)
-  end
-
-  def work_item_children(work_item)
-    work_item.reload.work_item_children.pluck(:title)
-  end
+  let(:move) { WorkItems::DataSync::MoveService }
+  let(:clone) { WorkItems::DataSync::CloneService }
 
   let_it_be(:users) { create_list(:user, 3) }
   let_it_be(:thumbs_ups) { create_list(:award_emoji, 2, name: 'thumbsup', awardable: original_work_item) }
@@ -181,93 +178,39 @@ RSpec.shared_examples 'cloneable and moveable widget data' do
     timelogs.pluck(:user_id, :time_spent)
   end
 
-  let_it_be(:labels) do
-    labels = []
-    if original_work_item.namespace.is_a?(Group)
-      labels = create_list(:group_label, 2, group: original_work_item.namespace)
-      create(:group_label, group: target_namespace, title: labels.first.name)
-    else
-      labels = create_list(:label, 2, project: original_work_item.project)
-      create(:label, project: target_namespace.project, title: labels.first.name)
-    end
-
-    original_work_item.update!(labels: labels)
-    [labels.first.title]
+  where(:widget_name, :eval_value, :expected_data, :operations) do
+    :assignees          | :work_item_assignees          | ref(:assignees)     | [ref(:move), ref(:clone)]
+    :award_emoji        | :work_item_award_emoji        | ref(:award_emojis)  | [ref(:move)]
+    :email_participants | :work_item_emails             | ref(:emails)        | [ref(:move)]
+    :milestone          | :work_item_milestone          | ref(:milestone)     | [ref(:move), ref(:clone)]
+    :subscriptions      | :work_item_subscriptions      | ref(:subscriptions) | [ref(:move)]
+    :sent_notifications | :work_item_sent_notifications | ref(:notifications) | [ref(:move)]
+    :timelogs           | :work_item_timelogs           | ref(:timelogs)      | [ref(:move)]
+    :customer_relations_contacts | :work_item_crm_contacts | ref(:crm_contacts) | [ref(:move), ref(:clone)]
   end
 
-  let_it_be(:child_items) do
-    child_item_type1 =  WorkItems::HierarchyRestriction.where(parent_type: original_work_item.work_item_type).order(
-      id: :asc).first.child_type.base_type
-    child_item_type2 =  WorkItems::HierarchyRestriction.where(parent_type: original_work_item.work_item_type).order(
-      id: :asc).last.child_type.base_type
-
-    child_item1 = create(:work_item, child_item_type1)
-    create(:parent_link, work_item: child_item1, work_item_parent: original_work_item)
-    child_item2 = create(:work_item, child_item_type2)
-    create(:parent_link, work_item: child_item2, work_item_parent: original_work_item)
-
-    [child_item1, child_item2].pluck(:title)
-  end
-
-  let_it_be(:move) { WorkItems::DataSync::MoveService }
-  let_it_be(:clone) { WorkItems::DataSync::CloneService }
-
-  # rubocop: disable Layout/LineLength -- improved readability with one line per widget
-  let_it_be(:widgets) do
-    [
-      { widget_name: :assignees,                   eval_value: :work_item_assignees,          expected_data: assignees,     operations: [move, clone] },
-      { widget_name: :award_emoji,                 eval_value: :work_item_award_emoji,        expected_data: award_emojis,  operations: [move] },
-      { widget_name: :email_participants,          eval_value: :work_item_emails,             expected_data: emails,        operations: [move] },
-      { widget_name: :milestone,                   eval_value: :work_item_milestone,          expected_data: milestone,     operations: [move, clone] },
-      { widget_name: :subscriptions,               eval_value: :work_item_subscriptions,      expected_data: subscriptions, operations: [move] },
-      { widget_name: :sent_notifications,          eval_value: :work_item_sent_notifications, expected_data: notifications, operations: [move] },
-      { widget_name: :timelogs,                    eval_value: :work_item_timelogs,           expected_data: timelogs,      operations: [move] },
-      { widget_name: :customer_relations_contacts, eval_value: :work_item_crm_contacts,       expected_data: crm_contacts,  operations: [move, clone] },
-      { widget_name: :labels,                      eval_value: :work_item_labels,             expected_data: labels,        operations: [move, clone] },
-      { widget_name: :work_item_children,          eval_value: :work_item_children,           expected_data: child_items,   operations: [move] }
-    ]
-  end
-  # rubocop: enable Layout/LineLength
-
-  context "with widget" do
-    before do
-      allow(original_work_item).to receive(:from_service_desk?).and_return(true)
-      allow(WorkItems::CopyTimelogsWorker).to receive(:perform_async) do |*args|
-        WorkItems::CopyTimelogsWorker.perform_inline(*args)
-      end
-    end
-
-    it_behaves_like 'for clone and move services'
-  end
-end
-
-# this shared example is only to be used for sharing the code between the shared examples for cloneable and movable
-# widget data (and for EE widget data)
-RSpec.shared_examples 'for clone and move services' do
-  it 'clones and moves the data', :aggregate_failures, :sidekiq_inline do
-    new_work_item = service.execute[:work_item]
-
-    widgets.each do |widget|
-      widget_value = send(widget[:eval_value], new_work_item)
-
-      if widget[:operations].include?(described_class)
-        expect(widget_value).not_to be_blank
-        # trick to compare single values and arrays with a single statement
-        expect([widget_value].flatten).to match_array([widget[:expected_data]].flatten)
-      else
-        expect(widget_value).to be_blank
+  with_them do
+    context "with widget" do
+      before do
+        allow(original_work_item).to receive(:from_service_desk?).and_return(true)
+        allow(WorkItems::CopyTimelogsWorker).to receive(:perform_async) do |*args|
+          WorkItems::CopyTimelogsWorker.perform_inline(*args)
+        end
       end
 
-      non_cleanupable_widgets = [:sent_notifications, :work_item_children]
-      cleanup_data = Feature.enabled?(:cleanup_data_source_work_item_data, original_work_item.resource_parent)
+      it 'clones and moves widget data', :aggregate_failures do
+        new_work_item = service.execute[:work_item]
+        widget_value = send(eval_value, new_work_item)
 
-      if cleanup_data && described_class == move
-        expect(original_work_item.reload.public_send(widget[:widget_name])).to be_blank
-      elsif non_cleanupable_widgets.exclude?(widget[:widget_name])
-        # sent notifications and child work items are re-linked to new work item during the `move`
-        # rather than deleted afterwards, so the original work item loses these items even before getting to the
-        # cleanup data step.
-        expect(original_work_item.reload.public_send(widget[:widget_name])).not_to be_blank
+        if operations.include?(described_class)
+          expect(widget_value).not_to be_blank
+          # trick to compare single values and arrays with a single statement
+          expect([widget_value].flatten).to match_array([expected_data].flatten)
+        else
+          expect(widget_value).to be_blank
+        end
+
+        expect(original_work_item.reload.public_send(widget_name)).to be_blank if described_class == move
       end
     end
   end

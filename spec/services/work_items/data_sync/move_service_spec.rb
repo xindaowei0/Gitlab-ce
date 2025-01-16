@@ -33,16 +33,6 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
 
       it_behaves_like 'fails to transfer work item', 'Cannot move work item due to insufficient permissions'
     end
-
-    context 'when work item is already moved once' do
-      let(:current_user) { projects_member }
-
-      before do
-        original_work_item.update!(moved_to: create(:issue))
-      end
-
-      it_behaves_like 'fails to transfer work item', 'Cannot move work item due to insufficient permissions'
-    end
   end
 
   context 'when user has permission to move work item' do
@@ -131,22 +121,7 @@ RSpec.describe WorkItems::DataSync::MoveService, feature_category: :team_plannin
       end
 
       it_behaves_like 'cloneable and moveable work item'
-
-      context 'when cleanup original data is enabled' do
-        before do
-          stub_feature_flags(cleanup_data_source_work_item_data: true)
-        end
-
-        it_behaves_like 'cloneable and moveable widget data'
-      end
-
-      context 'when cleanup original data is disabled' do
-        before do
-          stub_feature_flags(cleanup_data_source_work_item_data: false)
-        end
-
-        it_behaves_like 'cloneable and moveable widget data'
-      end
+      it_behaves_like 'cloneable and moveable widget data'
     end
   end
 end

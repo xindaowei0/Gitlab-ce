@@ -93,6 +93,44 @@ fragment WorkItemWidgets on WorkItemWidget {
       }
     }
   }
+  ... on WorkItemWidgetDevelopment {
+    type
+    willAutoCloseByMergeRequest
+    relatedBranches {
+      nodes {
+        name
+        comparePath
+      }
+    }
+    closingMergeRequests {
+      nodes {
+        fromMrDescription
+        mergeRequest {
+          iid
+          id
+          title
+          webUrl
+          state
+          project {
+            id
+            name
+            namespace {
+              path
+            }
+          }
+          assignees {
+            nodes {
+              webUrl
+              id
+              name
+              webPath
+              avatarUrl
+            }
+          }
+        }
+      }
+    }
+  }
   ... on WorkItemWidgetCrmContacts {
     contacts {
       nodes {

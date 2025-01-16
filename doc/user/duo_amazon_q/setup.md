@@ -8,19 +8,22 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Preview/Beta
 
 > - Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
-> - Feature flag `amazon_q_integration` removed in GitLab 17.8.
 
-NOTE:
-If you have a Duo Pro or Duo Enterprise add-on, this feature is not available.
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is a Preview/Beta and is available for testing, but not ready for production use.
 
-To use GitLab Duo with Amazon Q, you can [request access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
+DISCLAIMER:
+**These instructions are for [users of the GDK only](https://gitlab.com/gitlab-org/gitlab/-/blob/gitlab-duo-with-amazon-q-preview/README.md?ref_type=heads).**
+Others should request [access to a lab environment](https://about.gitlab.com/aws).
 
-If you'd prefer to set up GitLab Duo with Amazon Q on GitLab Self-Managed,
-complete the following steps.
+You can use GitLab Duo with Amazon Q to perform a variety of tasks,
+from creating merge requests and adding test coverage to reviewing changes for security and quality.
 
 ## Set up GitLab Duo with Amazon Q
 
@@ -30,15 +33,13 @@ To set up GitLab Duo with Amazon Q, you must:
 - [Create an identity provider](#create-an-iam-identity-provider)
 - [Create an IAM role](#create-an-iam-role)
 - [Enter the ARN in GitLab and enable Amazon Q](#enter-the-arn-in-gitlab-and-enable-amazon-q)
-- [Add the Amazon Q user to your project](#add-the-amazon-q-user-to-your-project)
 
 ### Prerequisites
 
-- You must have GitLab Self-Managed:
-  - On GitLab 17.8 or later.
-  - With an HTTPS URL that can be accessed by Amazon Q (the SSL certificate must not be self-signed).
-    For more details about SSL, see [Configure SSL for a Linux package installation](https://docs.gitlab.com/omnibus/settings/ssl/).
+- You must have a self-managed GitLab instance:
+  - With an HTTPS URL that can be accessed by Amazon Q.
   - With an Ultimate subscription that is synchronized with GitLab. (No trial access.)
+  - With the `amazon_q_integration` [feature flag enabled](../../administration/feature_flags.md).
 - GitLab Duo features [must be turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
   (Experimental and beta features are off by default.)
 
@@ -68,9 +69,6 @@ Now, create an AWS identity provider:
 
 Next, you must create an IAM role that trusts the IAM identity provider and can
 access Amazon Q.
-
-NOTE:
-After you set up the IAM role, you cannot change the AWS account that's associated with the role.
 
 1. In the AWS IAM console, select **Access Management > Roles > Create role**.
 1. Select **Web identity**.
@@ -167,24 +165,7 @@ Prerequisites:
 1. Select **Save changes**.
 
 When you save, an API should contact the AI Gateway to create an OAuth application on Amazon Q.
-
-To confirm that it was successful:
-
-- In the Amazon CloudWatch console log, check for a `204` status code. For more information, see
-  [What is Amazon CloudWatch](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/WhatIsCloudWatch.html)?
-- In GitLab, a notification that says `Amazon Q settings have been saved` is displayed.
-- In GitLab, on the left sidebar, select **Applications**. The Amazon Q OAuth application is displayed.
-
-## Add the Amazon Q user to your project
-
-Now add the Amazon Q service account user as a member of your project.
-
-1. In GitLab, on the left sidebar, select **Search or go to** and find your project.
-1. Select **Manage > Members**.
-1. In the upper-right corner, select **Invite members**.
-1. For **Username, name, or email address**, select **Amazon Q Service**.
-1. For **Select a role**, select **Developer**.
-1. Select **Invite**.
+To confirm that it was successful, check the logs for a `204`.
 
 ### Configure the AI gateway
 

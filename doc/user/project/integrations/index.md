@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 NOTE:
 This page contains user documentation for project integrations. For administrator documentation, see [Project integration administration](../../../administration/settings/project_integration_management.md).
@@ -17,7 +17,7 @@ You can integrate with external applications to add functionality to GitLab.
 
 You can view and manage integrations for the:
 
-- [Instance](../../../administration/settings/project_integration_management.md#configure-default-settings-for-an-integration) (GitLab Self-Managed)
+- [Instance](../../../administration/settings/project_integration_management.md#manage-instance-level-default-settings-for-a-project-integration) (self-managed GitLab)
 - [Group](#manage-group-default-settings-for-a-project-integration)
 
 You can use:
@@ -59,7 +59,7 @@ When you make further changes to the group defaults:
 - Subgroups and projects with custom settings selected for the integration are not immediately affected and
   may choose to use the latest defaults at any time.
 
-If [instance settings](../../../administration/settings/project_integration_management.md#configure-default-settings-for-an-integration)
+If [instance settings](../../../administration/settings/project_integration_management.md#manage-instance-level-default-settings-for-a-project-integration)
 have also been configured for the same integration, projects in the group inherit settings from the group.
 
 Only the entire settings for an integration can be inherited. Per-field inheritance
@@ -114,10 +114,6 @@ To use custom settings for a project or group integration:
 
 ## Available integrations
 
-The following integrations can be available on a GitLab instance.
-If an instance administrator has configured an [integration allowlist](../../../administration/settings/project_integration_management.md#integration-allowlist),
-only those integrations are available.
-
 | Integration                                                  | Description                                                                              | Integration hooks |
 | ------------------------------------------------------------ | ---------------------------------------------------------------------------------------- | ----------------- |
 | [Apple App Store Connect](apple_app_store.md)                | Use GitLab to build and release an app in the Apple App Store.                           | **{dotted-circle}** No |
@@ -129,7 +125,7 @@ only those integrations are available.
 | Buildkite                                                    | Run CI/CD pipelines with Buildkite.                                                      | **{check-circle}** Yes |
 | Campfire                                                     | Connect Campfire to chat.                                                                | **{dotted-circle}** No |
 | [ClickUp](clickup.md)                                        | Use ClickUp as an issue tracker.                                                         | **{dotted-circle}** No |
-| [Confluence Workspace](confluence.md)                        | Use Confluence Cloud Workspace as an internal wiki.                                      | **{dotted-circle}** No |
+| [Confluence Workspace](confluence.md)                        | Use Confluence Workspace as an internal wiki.                                            | **{dotted-circle}** No |
 | [Custom issue tracker](custom_issue_tracker.md)              | Use a custom issue tracker.                                                              | **{dotted-circle}** No |
 | [Datadog](../../../integration/datadog.md)                   | Trace your GitLab pipelines with Datadog.                                                | **{check-circle}** Yes |
 | [Diffblue Cover](../../../integration/diffblue_cover.md)     | Automatically write comprehensive, human-like Java unit tests.                           | **{check-circle}** No |
