@@ -105,8 +105,9 @@ For mirrored branches, enabling this option results in the loss of local changes
 If this option is enabled, pipelines trigger when branches or tags are
 updated from the remote repository. Depending on the activity of the remote
 repository, this may greatly increase the load on your CI runners. Only enable
-this feature if you know they can handle the load. CI uses the credentials
-assigned when you set up pull mirroring.
+this feature if you know they can handle the load. The pipelines run uses the credentials
+assigned when you set up pull mirroring. This will automatically execute code that hasn't been reviewed,
+and should only be used with first-party projects or projects where you fully trust the maintainers.
 
 ## Trigger an update by using the API
 
