@@ -9,7 +9,7 @@ RSpec.shared_examples 'conan ping endpoint' do
     get api(url)
 
     expect(response).to have_gitlab_http_status(:ok)
-    expect(response.headers['X-Conan-Server-Capabilities']).to eq(x_conan_server_capabilities_header)
+    expect(response.headers['X-Conan-Server-Capabilities']).to eq("")
   end
 
   context 'packages feature disabled' do
@@ -83,29 +83,6 @@ RSpec.shared_examples 'conan search endpoint' do
         it { is_expected.to be_blank }
       end
     end
-  end
-end
-
-RSpec.shared_examples 'conan search endpoint with access to package registry for everyone' do
-  before do
-    project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
-    project.project_feature.update!(package_registry_access_level: ProjectFeature::PUBLIC)
-
-    get api(url), params: params
-  end
-
-  subject { json_response['results'] }
-
-  context 'with a matching name' do
-    let(:params) { { q: package.conan_recipe } }
-
-    it { is_expected.to contain_exactly(package.conan_recipe) }
-  end
-
-  context 'with a * wildcard' do
-    let(:params) { { q: "#{package.name[0, 3]}*" } }
-
-    it { is_expected.to contain_exactly(package.conan_recipe) }
   end
 end
 

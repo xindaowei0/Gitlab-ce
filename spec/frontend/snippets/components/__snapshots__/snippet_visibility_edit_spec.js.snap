@@ -10,7 +10,9 @@ exports[`Snippet Visibility Edit component rendering matches the snapshot 1`] = 
       href="/foo/bar"
       target="_blank"
     >
-      <help-icon-stub />
+      <help-icon-stub
+        size="small"
+      />
     </gl-link-stub>
   </label>
   <gl-form-group-stub

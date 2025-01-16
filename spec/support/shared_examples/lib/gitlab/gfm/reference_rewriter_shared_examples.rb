@@ -61,44 +61,6 @@ RSpec.shared_examples 'rewrites references correctly' do
   end
 end
 
-RSpec.shared_examples 'does not raise errors on invalid references' do
-  let(:noteable) { source_parent.work_items.first }
-
-  let(:note_params) do
-    case source_parent
-    when ::Group
-      { namespace: source_parent, project: nil }
-    when ::Project
-      { project: source_parent }
-    when ::Namespaces::ProjectNamespace
-      { project: source_parent.project }
-    end
-  end
-
-  let(:note) { create(:note, note: text_with_reference, noteable: noteable, **note_params) }
-
-  it 'checks source and target markdown text', :aggregate_failures do
-    rewriter = described_class.new(note.note, note.note_html, source_parent, user)
-    expect { rewriter.rewrite(target_parent) }.not_to raise_error
-
-    if source_parent.is_a?(Project)
-      project_namespace = source_parent.project_namespace
-      rewriter = described_class.new(note.note, note.note_html, project_namespace, user)
-
-      expect { rewriter.rewrite(target_parent) }.not_to raise_error
-    end
-
-    # test rewriter with source and target as project namespace
-    if target_parent.is_a?(Project) && source_parent.is_a?(Project)
-      target_namespace = target_parent.project_namespace
-      source_namespace = source_parent.project_namespace
-      rewriter = described_class.new(note.note, note.note_html, source_namespace, user)
-
-      expect { rewriter.rewrite(target_namespace) }.not_to raise_error
-    end
-  end
-end
-
 def generate_html_from_markdown(text, parent)
   Banzai.render(text, **parent_argument(parent), no_original_data: true, no_sourcepos: true)
 end

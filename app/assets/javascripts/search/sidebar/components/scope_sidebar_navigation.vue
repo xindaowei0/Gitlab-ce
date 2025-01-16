@@ -23,7 +23,7 @@ export default {
     };
   },
   computed: {
-    ...mapGetters(['navigationItems']),
+    ...mapGetters(['navigationItems', 'currentScope']),
   },
   created() {
     this.fetchSidebarCount();

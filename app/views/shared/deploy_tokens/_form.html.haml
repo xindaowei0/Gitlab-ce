@@ -28,6 +28,10 @@
       = f.gitlab_ui_checkbox_component :read_registry, 'read_registry', help_text: s_('DeployTokens|Allows read-only access to registry images.'), checkbox_options: { data: { testid: 'deploy-token-read-registry-checkbox' } }
       = f.gitlab_ui_checkbox_component :write_registry, 'write_registry', help_text: s_('DeployTokens|Allows write access to registry images.'), checkbox_options: { data: { testid: 'deploy-token-write-registry-checkbox' } }
 
+    - if dependency_proxy_enabled?(group_or_project)
+      = f.gitlab_ui_checkbox_component :read_virtual_registry, 'read_virtual_registry', help_text: s_('DeployTokens|Allows read-only access to virtual registry.'), checkbox_options: { data: { testid: 'deploy-token-read-virtual-registry-checkbox' } }
+      = f.gitlab_ui_checkbox_component :write_virtual_registry, 'write_virtual_registry', help_text: s_('DeployTokens|Allows write access to virtual registry.'), checkbox_options: { data: { testid: 'deploy-token-write-virtual-registry-checkbox' } }
+
     - if packages_registry_enabled?(group_or_project)
       = f.gitlab_ui_checkbox_component :read_package_registry, 'read_package_registry', help_text: s_('DeployTokens|Allows read-only access to the package registry.'), checkbox_options: { data: { testid: 'deploy-token-read-package-registry-checkbox' } }
       = f.gitlab_ui_checkbox_component :write_package_registry, 'write_package_registry', help_text: s_('DeployTokens|Allows read and write access to the package registry.'), checkbox_options: { data: { testid: 'deploy-token-write-package-registry-checkbox' } }

@@ -9,7 +9,7 @@ ignore_in_report: true
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Experiment
 
 Disaster Recovery (Geo) promotion runbooks.

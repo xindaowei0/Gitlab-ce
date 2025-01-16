@@ -75,7 +75,7 @@ RSpec.describe Ci::JobToken::AuthorizationsCompactor, feature_category: :secrets
     it 'raises when a redundant compaction entry is found' do
       allow(Gitlab::Utils::TraversalIdCompactor).to receive(:compact).and_wrap_original do |original_method, *args|
         original_response = original_method.call(*args)
-        original_response << ns6.traversal_ids
+        original_response << original_response.last.first(2)
       end
 
       expect { compactor.compact(5) }.to raise_error(Gitlab::Utils::TraversalIdCompactor::RedundantCompactionEntry)
@@ -110,20 +110,6 @@ RSpec.describe Ci::JobToken::AuthorizationsCompactor, feature_category: :secrets
           compactor.compact(3)
         end.not_to raise_error
       end
-    end
-  end
-
-  describe '#origin_traversal_ids' do
-    it 'does not cause N+1 queries when loading projects' do
-      accessed_project_control = create(:project)
-      create(:ci_job_token_authorization, origin_project: pns1.project, accessed_project: accessed_project_control,
-        last_authorized_at: 1.day.ago)
-      compactor_control = described_class.new(accessed_project_control.id)
-      control = ActiveRecord::QueryRecorder.new do
-        compactor_control.origin_project_traversal_ids
-      end
-
-      expect { compactor.origin_project_traversal_ids }.not_to exceed_query_limit(control)
     end
   end
 end
