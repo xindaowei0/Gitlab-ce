@@ -51,7 +51,7 @@ module Ml
     attr_reader :candidate, :current_user
 
     def job_info
-      return unless candidate.from_ci? && current_user.can?(:read_build, candidate.ci_build)
+      return unless candidate.from_ci? && current_user&.can?(:read_build, candidate.ci_build)
 
       build = candidate.ci_build
 

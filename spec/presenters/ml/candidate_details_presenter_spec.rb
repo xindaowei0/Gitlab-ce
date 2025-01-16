@@ -45,53 +45,67 @@ RSpec.describe ::Ml::CandidateDetailsPresenter, feature_category: :mlops do
   end
 
   describe '#present' do
+    let(:result) do
+      {
+        candidate: {
+          info: {
+            iid: candidate.iid,
+            eid: candidate.eid,
+            gid: candidate.to_global_id.to_s,
+            path_to_artifact: "/#{project.full_path}/-/packages/#{candidate.artifact.id}",
+            experiment_name: candidate.experiment.name,
+            path_to_experiment: "/#{project.full_path}/-/ml/experiments/#{experiment.iid}",
+            path: "/#{project.full_path}/-/ml/candidates/#{candidate.iid}",
+            status: candidate.status,
+            ci_job: {
+              merge_request: {
+                iid: mr.iid,
+                path: "/#{project.full_path}/-/merge_requests/#{mr.iid}",
+                title: mr.title
+              },
+              name: "test",
+              path: "/#{project.full_path}/-/jobs/#{build.id}",
+              user: {
+                avatar: user.avatar_url,
+                name: pipeline.user.name,
+                path: "/#{pipeline.user.username}",
+                username: pipeline.user.username
+              }
+            },
+            created_at: candidate.created_at,
+            author_web_url: nil,
+            author_name: candidate.user.name,
+            promote_path: "/#{project.full_path}/-/ml/candidates/#{candidate.iid}/promote",
+            can_promote: false
+          },
+          params: params,
+          metrics: metrics,
+          metadata: [],
+          projectPath: project.full_path,
+          can_write_model_registry: false,
+          markdown_preview_path: "/#{project.full_path}/-/preview_markdown",
+          model_gid: '',
+          latest_version: nil
+        }
+      }
+    end
+
     subject { described_class.new(candidate, user).present }
 
     it 'presents the candidate correctly' do
-      is_expected.to match(
-        {
-          candidate: {
-            info: {
-              iid: candidate.iid,
-              eid: candidate.eid,
-              gid: candidate.to_global_id.to_s,
-              path_to_artifact: "/#{project.full_path}/-/packages/#{candidate.artifact.id}",
-              experiment_name: candidate.experiment.name,
-              path_to_experiment: "/#{project.full_path}/-/ml/experiments/#{experiment.iid}",
-              path: "/#{project.full_path}/-/ml/candidates/#{candidate.iid}",
-              status: candidate.status,
-              ci_job: {
-                merge_request: {
-                  iid: mr.iid,
-                  path: "/#{project.full_path}/-/merge_requests/#{mr.iid}",
-                  title: mr.title
-                },
-                name: "test",
-                path: "/#{project.full_path}/-/jobs/#{build.id}",
-                user: {
-                  avatar: user.avatar_url,
-                  name: pipeline.user.name,
-                  path: "/#{pipeline.user.username}",
-                  username: pipeline.user.username
-                }
-              },
-              created_at: candidate.created_at,
-              author_web_url: nil,
-              author_name: candidate.user.name,
-              promote_path: "/#{project.full_path}/-/ml/candidates/#{candidate.iid}/promote",
-              can_promote: false
-            },
-            params: params,
-            metrics: metrics,
-            metadata: [],
-            projectPath: project.full_path,
-            can_write_model_registry: false,
-            markdown_preview_path: "/#{project.full_path}/-/preview_markdown",
-            model_gid: '',
-            latest_version: nil
-          }
-        }
-      )
+      is_expected.to match(result)
+    end
+
+    context 'when the user is nil' do
+      let(:result_with_nil_ci) do
+        result.deep_merge({ candidate: { info: { ci_job: nil }, can_write_model_registry: nil } })
+      end
+
+      subject { described_class.new(candidate, nil).present }
+
+      it 'presents the candidate correctly' do
+        is_expected.to match(result_with_nil_ci)
+      end
     end
   end
 
