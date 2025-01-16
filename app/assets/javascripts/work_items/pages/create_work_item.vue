@@ -39,11 +39,12 @@ export default {
       skip() {
         return !this.relatedItemId;
       },
-      update(data) {
+      update({ workItem }) {
         return {
           id: this.relatedItemId,
-          reference: data.workItem.reference,
-          type: data.workItem.workItemType.name,
+          reference: workItem.reference,
+          type: workItem.workItemType.name,
+          webUrl: workItem.webUrl,
         };
       },
       error() {
@@ -118,7 +119,6 @@ export default {
       @workItemCreated="workItemCreated"
     />
     <create-work-item-cancel-confirmation-modal
-      v-if="workItemType"
       :is-visible="isCancelConfirmationModalVisible"
       :work-item-type-name="workItemType"
       @continueEditing="handleContinueEditing"
