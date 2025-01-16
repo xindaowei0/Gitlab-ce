@@ -5,14 +5,5 @@ module.exports = {
     '../../app/assets/javascripts/**/*.stories.js',
     IS_EE && '../../ee/app/assets/javascripts/**/*.stories.js',
   ].filter(Boolean),
-  addons: [
-    '@storybook/addon-docs',
-    '@storybook/addon-essentials',
-    '@storybook/addon-a11y',
-    '@storybook/addon-viewport',
-    'storybook-dark-mode',
-  ],
-  docs: {
-    autodocs: true,
-  },
+  addons: ['@storybook/addon-essentials', '@storybook/addon-a11y'],
 };

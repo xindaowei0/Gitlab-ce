@@ -76,6 +76,11 @@ export default {
       required: false,
       default: false,
     },
+    shouldScrollToNote: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
   data() {
     return {
@@ -162,11 +167,8 @@ export default {
       return !this.discussionResolved ? this.discussion.resolve_with_issue_path : '';
     },
     canShowReplyActions() {
-      if (this.shouldRenderDiffs) {
-        return (
-          this.discussion.original_position.position_type === 'file' ||
-          this.discussion.diff_file?.diff_refs
-        );
+      if (this.shouldRenderDiffs && !this.discussion.diff_file?.diff_refs) {
+        return false;
       }
 
       return true;
@@ -329,6 +331,7 @@ export default {
               :line="line"
               :should-group-replies="shouldGroupReplies"
               :is-overview-tab="isOverviewTab"
+              :should-scroll-to-note="shouldScrollToNote"
               @startReplying="showReplyForm"
             >
               <template #avatar-badge>
