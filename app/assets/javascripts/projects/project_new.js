@@ -1,6 +1,5 @@
 import $ from 'jquery';
 import { debounce } from 'lodash';
-import DEFAULT_PROJECT_TEMPLATES from 'any_else_ce/projects/default_project_templates';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import Tracking from '~/tracking';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '../lib/utils/constants';
@@ -258,11 +257,11 @@ const bindEvents = () => {
     const $selectedTemplate = this;
     $selectedTemplate.checked = true;
 
-    const { value } = $selectedTemplate;
-    const selectedTemplate = DEFAULT_PROJECT_TEMPLATES[value];
-    $selectedTemplateText.textContent = selectedTemplate.text;
-    const clone = document.querySelector(selectedTemplate.icon).cloneNode(true);
-    clone.classList.add('gl-block');
+    const { templateTitle, templateName } = $selectedTemplate.dataset;
+
+    $selectedTemplateText.textContent = templateTitle;
+    const clone = document.querySelector(`.template-option .icon-${templateName}`).cloneNode(true);
+    clone.classList.add('d-block');
 
     $selectedIcon.append(clone);
 
