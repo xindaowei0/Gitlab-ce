@@ -1,0 +1,8 @@
+---
+name: restrict_confidential_issue_access
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/xxx
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/xxx
+milestone: '17.x'
+type: ops
+group: group::project management
+default_enabled: false

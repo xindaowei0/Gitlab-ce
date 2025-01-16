@@ -17,7 +17,8 @@ module Issues
       issues = issues.confidential_only if params[:confidential]
 
       # We do not need to do the confidentiality check if we know that only public issues will be returned
-      return issues.public_only if @current_user.blank? || params[:confidential] == false
+      return issues.public_only if @current_user.blank? || params[:confidential] == false || Feature.enabled?(
+        :restrict_confidential_issue_access, @current_user)
 
       return issues if user_can_see_all_confidential_issues?
 

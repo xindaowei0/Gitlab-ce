@@ -16,7 +16,9 @@ class IssuePolicy < IssuablePolicy
   # rubocop:disable Cop/UserAdmin -- specifically check the admin attribute
   desc "User can read confidential issues"
   condition(:can_read_confidential) do
-    @user && (@user.admin? || planner_or_reporter_access? || assignee_or_author?)
+    @user &&
+      !Feature.enabled?(:restrict_confidential_issue_access, @user) &&
+      (@user.admin? || planner_or_reporter_access? || assignee_or_author?)
   end
   # rubocop:enable Cop/UserAdmin
 
