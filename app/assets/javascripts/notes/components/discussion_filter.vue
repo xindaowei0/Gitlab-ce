@@ -195,7 +195,7 @@ export default {
               :class="[
                 'gl-dropdown-item-check-icon',
                 { 'gl-invisible': !isSortDropdownItemActive(key) },
-                'gl-text-blue-400',
+                'gl-fill-status-info',
               ]"
             />
             {{ text }}
@@ -223,7 +223,7 @@ export default {
               :class="[
                 'gl-dropdown-item-check-icon',
                 { 'gl-invisible': filter.value !== currentValue },
-                'gl-text-blue-400',
+                'gl-fill-status-info',
               ]"
             />
             {{ filter.title }}
