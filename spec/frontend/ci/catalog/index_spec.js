@@ -1,7 +1,5 @@
-import { createWrapper } from '@vue/test-utils';
-import { initCatalog } from '~/ci/catalog';
+import { initCatalog } from '~/ci/catalog/';
 import * as Router from '~/ci/catalog/router';
-import GlobalCatalog from '~/ci/catalog/global_catalog.vue';
 import CiResourcesPage from '~/ci/catalog/components/pages/ci_resources_page.vue';
 
 describe('~/ci/catalog/index', () => {
@@ -9,7 +7,7 @@ describe('~/ci/catalog/index', () => {
     const SELECTOR = 'SELECTOR';
 
     let el;
-    let wrapper;
+    let component;
     const baseRoute = '/explore/catalog';
 
     const createElement = () => {
@@ -23,17 +21,15 @@ describe('~/ci/catalog/index', () => {
       el = null;
     });
 
-    const findGlobalCatalog = () => wrapper.findComponent(GlobalCatalog);
-
     describe('when the element exists', () => {
       beforeEach(() => {
         createElement();
         jest.spyOn(Router, 'createRouter');
-        wrapper = createWrapper(initCatalog(`#${SELECTOR}`));
+        component = initCatalog(`#${SELECTOR}`);
       });
 
-      it('renders the GlobalCatalog component', () => {
-        expect(findGlobalCatalog().exists()).toBe(true);
+      it('returns a Vue Instance', () => {
+        expect(component.$options.name).toBe('GlobalCatalog');
       });
 
       it('creates a router with the received base path and component', () => {
@@ -44,7 +40,7 @@ describe('~/ci/catalog/index', () => {
 
     describe('When the element does not exist', () => {
       it('returns `null`', () => {
-        expect(initCatalog('foo')).toBeNull();
+        expect(initCatalog('foo')).toBe(null);
       });
     });
   });

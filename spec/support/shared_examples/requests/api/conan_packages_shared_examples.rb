@@ -63,7 +63,7 @@ RSpec.shared_examples 'conan search endpoint' do
       :maintainer | true
       :developer  | true
       :reporter   | true
-      :guest      | true
+      :guest      | false
       :anonymous  | false
     end
 
@@ -83,29 +83,6 @@ RSpec.shared_examples 'conan search endpoint' do
         it { is_expected.to be_blank }
       end
     end
-  end
-end
-
-RSpec.shared_examples 'conan search endpoint with access to package registry for everyone' do
-  before do
-    project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
-    project.project_feature.update!(package_registry_access_level: ProjectFeature::PUBLIC)
-
-    get api(url), params: params
-  end
-
-  subject { json_response['results'] }
-
-  context 'with a matching name' do
-    let(:params) { { q: package.conan_recipe } }
-
-    it { is_expected.to contain_exactly(package.conan_recipe) }
-  end
-
-  context 'with a * wildcard' do
-    let(:params) { { q: "#{package.name[0, 3]}*" } }
-
-    it { is_expected.to contain_exactly(package.conan_recipe) }
   end
 end
 
@@ -713,18 +690,12 @@ RSpec.shared_examples 'a private project with packages' do
     expect(response.media_type).to eq('application/octet-stream')
   end
 
-  context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
-    before do
-      stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
-    end
+  it 'denies download when not enough permissions' do
+    project.add_guest(user)
 
-    it 'denies download when not enough permissions' do
-      project.add_guest(user)
+    subject
 
-      subject
-
-      expect(response).to have_gitlab_http_status(:forbidden)
-    end
+    expect(response).to have_gitlab_http_status(:forbidden)
   end
 end
 
