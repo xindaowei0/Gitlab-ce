@@ -94,9 +94,12 @@ module Ci
                         runner_type: project_runner.runner_type,
                         total_duration_s: anything,
                         process_queue_duration_s: anything,
-                        metrics_success_duration_s: anything,
                         retrieve_queue_duration_s: anything,
-                        process_build_duration_s: { count: 1, max: anything, sum: anything }
+                        process_build_duration_s: { count: 1, max: anything, sum: anything },
+                        process_build_not_pending_duration_s: { count: 1, max: anything, sum: anything },
+                        process_build_matches_build_duration_s: { count: 1, max: anything, sum: anything },
+                        process_build_present_build_duration_s: { count: 1, max: anything, sum: anything },
+                        process_build_assign_runner_duration_s: { count: 1, max: anything, sum: anything }
                       )
                     )
 
