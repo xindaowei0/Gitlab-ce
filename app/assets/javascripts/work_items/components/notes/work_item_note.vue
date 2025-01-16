@@ -6,6 +6,7 @@ import toast from '~/vue_shared/plugins/global_toast';
 import { __ } from '~/locale';
 import Tracking from '~/tracking';
 import { updateDraft, clearDraft } from '~/lib/utils/autosave';
+import { scrollToTargetOnResize } from '~/lib/utils/resize_observer';
 import { renderMarkdown } from '~/notes/utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -166,7 +167,10 @@ export default {
       return `note_${getIdFromGraphQLId(this.note.id)}`;
     },
     isTarget() {
-      return getLocationHash() === this.noteAnchorId;
+      return this.targetNoteHash === this.noteAnchorId;
+    },
+    targetNoteHash() {
+      return getLocationHash();
     },
     noteUrl() {
       const routeParamType = this.$route?.params?.type;
@@ -200,7 +204,11 @@ export default {
       return this.note.discussion.resolvedBy;
     },
   },
-
+  mounted() {
+    if (this.isTarget) {
+      scrollToTargetOnResize();
+    }
+  },
   apollo: {
     workItem: {
       query: workItemByIidQuery,
