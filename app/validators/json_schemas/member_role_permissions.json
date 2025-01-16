@@ -52,7 +52,13 @@
     "manage_project_access_tokens": {
       "type": "boolean"
     },
+    "manage_protected_environments": {
+      "type": "boolean"
+    },
     "manage_security_policy_link": {
+      "type": "boolean"
+    },
+    "read_admin_cicd": {
       "type": "boolean"
     },
     "read_admin_dashboard": {
