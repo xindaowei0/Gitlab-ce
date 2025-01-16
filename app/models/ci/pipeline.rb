@@ -608,7 +608,7 @@ module Ci
     end
 
     def stages_count
-      stages.count
+      statuses.select(:stage).distinct.count
     end
 
     def total_size
@@ -624,7 +624,8 @@ module Ci
     end
 
     def stages_names
-      stages.order(:position).pluck(:name)
+      statuses.order(:stage_idx).distinct
+        .pluck(:stage, :stage_idx).map(&:first)
     end
 
     def ref_exists?
@@ -714,7 +715,7 @@ module Ci
     end
 
     def cancelable?
-      cancelable_statuses.any? && internal_pipeline?
+      cancelable_statuses.any?
     end
 
     def auto_canceled?

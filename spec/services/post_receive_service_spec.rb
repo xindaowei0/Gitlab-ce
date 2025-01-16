@@ -65,26 +65,11 @@ RSpec.describe PostReceiveService, feature_category: :team_planning do
   end
 
   shared_examples 'post_receive_service actions' do
-    context 'when rename_post_receive_worker feature flag is disabled' do
-      before do
-        stub_feature_flags(rename_post_receive_worker: false)
-      end
+    it 'enqueues a PostReceive worker job' do
+      expect(PostReceive).to receive(:perform_async)
+        .with(gl_repository, identifier, changes, { ci: { skip: true } })
 
-      it 'enqueues a PostReceive worker job' do
-        expect(PostReceive).to receive(:perform_async)
-          .with(gl_repository, identifier, changes, { 'ci' => { 'skip' => true } })
-
-        subject
-      end
-    end
-
-    context 'when rename_post_receive_worker feature flag is enabled' do
-      it 'enqueues a PostReceiveWorker worker job' do
-        expect(Repositories::PostReceiveWorker).to receive(:perform_async)
-          .with(gl_repository, identifier, changes, { 'ci' => { 'skip' => true } })
-
-        subject
-      end
+      subject
     end
 
     it 'decreases the reference counter and returns the result' do

@@ -1,5 +1,4 @@
 import { ACTIVE_CONNECTION_TIME } from '~/clusters_list/constants';
-import { agent, tokens, connections } from '../mocks/apollo';
 
 export const agentConfigurationsResponse = {
   data: {
@@ -329,22 +328,13 @@ export const clusterAgentsResponse = {
       id: 'gid://gitlab/Project/1',
       clusterAgents: {
         nodes: agents,
-        count: agents.length,
       },
-    },
-  },
-};
-
-export const sharedAgentsResponse = {
-  data: {
-    project: {
-      id: 'gid://gitlab/Project/1',
-    },
-    ciAccessAuthorizedAgents: {
-      nodes: ciAccessAuthorizedAgentsNodes,
-    },
-    userAccessAuthorizedAgents: {
-      nodes: userAccessAuthorizedAgentsNodes,
+      ciAccessAuthorizedAgents: {
+        nodes: ciAccessAuthorizedAgentsNodes,
+      },
+      userAccessAuthorizedAgents: {
+        nodes: userAccessAuthorizedAgentsNodes,
+      },
     },
   },
 };
@@ -355,12 +345,6 @@ const trees = [
     name: 'agent-2',
     path: '.gitlab/agents/agent-2',
     webPath: '/project/path/.gitlab/agents/agent-2',
-  },
-  {
-    id: 'tree-2',
-    name: 'new-agent-2',
-    path: '.gitlab/agents/new-agent-2',
-    webPath: '/project/path/.gitlab/agents/new-agent-2',
   },
 ];
 
@@ -379,6 +363,17 @@ export const treeListResponseData = {
 };
 
 export const expectedAgentsList = [
+  {
+    id: '1',
+    name: 'agent-1',
+    webPath: '/agent-1',
+    configFolder: undefined,
+    status: 'unused',
+    lastContact: null,
+    connections: null,
+    tokens: null,
+    project: agentProject,
+  },
   {
     id: '2',
     name: 'agent-2',
@@ -401,40 +396,15 @@ export const expectedAgentsList = [
     project: agentProject,
   },
   {
-    id: '1',
-    name: 'agent-1',
-    webPath: '/agent-1',
+    id: '3',
+    name: 'ci-agent-1',
     configFolder: undefined,
+    webPath: 'shared-project/agent-1',
     status: 'unused',
+    isShared: true,
     lastContact: null,
     connections: null,
     tokens: null,
     project: agentProject,
   },
 ];
-
-export const createAgentResponse = {
-  data: {
-    createClusterAgent: {
-      clusterAgent: {
-        ...agent,
-        connections,
-        tokens,
-      },
-      errors: [],
-    },
-  },
-};
-
-export const createAgentErrorResponse = {
-  data: {
-    createClusterAgent: {
-      clusterAgent: {
-        ...agent,
-        connections,
-        tokens,
-      },
-      errors: ['could not create agent'],
-    },
-  },
-};
