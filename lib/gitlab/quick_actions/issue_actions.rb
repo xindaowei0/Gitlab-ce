@@ -79,26 +79,25 @@ module Gitlab
         end
 
         desc { _('Mark this issue as a duplicate of another issue') }
-        explanation do |duplicate_reference|
-          _("Closes this issue. Marks as related to, and a duplicate of, %{duplicate_reference}.") % { duplicate_reference: duplicate_reference }
+        explanation do |canonical_issue|
+          _, message = mark_as_duplicate(canonical_issue, for_explain: true)
+
+          message
         end
-        params '#issue'
+        params '<#Issue> | <#WorkItem> | <Issue URL> | <Work Item URL> | <Epic URL>'
         types Issue
         condition do
           quick_action_target.persisted? &&
             current_user.can?(:"set_#{quick_action_target.to_ability_name}_metadata", quick_action_target)
         end
-        command :duplicate do |duplicate_param|
-          canonical_issue = extract_references(duplicate_param, :issue).first
-
-          if canonical_issue.present?
-            @updates[:canonical_issue_id] = canonical_issue.id
-
-            message = _("Closed this issue. Marked as related to, and a duplicate of, %{duplicate_param}.") % { duplicate_param: duplicate_param }
-          else
-            message = _('Failed to mark this issue as a duplicate because referenced issue was not found.')
-          end
-
+        parse_params do |duplicate_param|
+          extract_references(duplicate_param, :issue).first ||
+            extract_references(duplicate_param, :work_item).first ||
+            extract_references(duplicate_param, :epic).first.sync_object
+        end
+        command :duplicate do |canonical_issue|
+          can_duplicate_flag, message = mark_as_duplicate(canonical_issue)
+          @updates[:canonical_issue_id] = canonical_issue.id if can_duplicate_flag
           @execution_message[:duplicate] = message
         end
 
@@ -353,6 +352,49 @@ module Gitlab
       end
 
       private
+
+      def mark_as_duplicate(canonical_issue, for_explain: false)
+        return [false, item_not_found_message(for_explain)] if canonical_issue.blank?
+        return [false, same_item_message(for_explain)] if canonical_issue.id == quick_action_target.id
+        return [false, insufficient_permission_message(for_explain)] if can_mark_as_duplicate?(canonical_issue)
+
+        [true, mark_as_duplicate_message(canonical_issue, for_explain)]
+      end
+
+      def mark_as_duplicate_message(canonical_issue, for_explain)
+        if for_explain
+          _("Closes this issue. Marks as related to, and a duplicate of, %{duplicate_param}.") % {
+            duplicate_param: Gitlab::UrlBuilder.build(canonical_issue)
+          }
+        else
+          _("Closed this issue. Marked as related to, and a duplicate of, %{duplicate_param}.") % {
+            duplicate_param: Gitlab::UrlBuilder.build(canonical_issue)
+          }
+        end
+      end
+
+      def can_mark_as_duplicate?(canonical_issue)
+        !Ability.allowed?(current_user, "update_#{quick_action_target.to_ability_name}", quick_action_target) ||
+          !Ability.allowed?(current_user, :create_note, canonical_issue)
+      end
+
+      def insufficient_permission_message(for_explain)
+        return _('Cannot mark these items as duplicates due to insufficient permissions.') if for_explain
+
+        _('Failed to mark these items as duplicates due to insufficient permissions.')
+      end
+
+      def same_item_message(for_explain)
+        return _('Cannot mark the item as duplicate of itself.') if for_explain
+
+        _('Failed to mark the item as duplicate of itself.')
+      end
+
+      def item_not_found_message(for_explain)
+        return _('Cannot mark this issue as a duplicate because referenced item was not found.') if for_explain
+
+        _('Failed to mark this issue as a duplicate because referenced item was not found.')
+      end
 
       def zoom_link_service
         ::Issues::ZoomLinkService.new(container: quick_action_target.project, current_user: current_user, params: { issue: quick_action_target })

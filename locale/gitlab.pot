@@ -11420,6 +11420,12 @@ msgstr ""
 msgid "Cannot make the epic confidential if it contains non-confidential issues"
 msgstr ""
 
+msgid "Cannot mark these items as duplicates due to insufficient permissions."
+msgstr ""
+
+msgid "Cannot mark this issue as a duplicate because referenced issue was not found."
+msgstr ""
+
 msgid "Cannot merge"
 msgstr ""
 
@@ -12626,7 +12632,7 @@ msgstr ""
 msgid "Closes this %{quick_action_target}."
 msgstr ""
 
-msgid "Closes this issue. Marks as related to, and a duplicate of, %{duplicate_reference}."
+msgid "Closes this issue. Marks as related to, and a duplicate of, %{duplicate_param}."
 msgstr ""
 
 msgid "Closing %{issuableType}..."
@@ -23941,6 +23947,12 @@ msgid "Failed to load the Web IDE"
 msgstr ""
 
 msgid "Failed to make repository read-only: %{reason}"
+msgstr ""
+
+msgid "Failed to mark the item as duplicate of itself."
+msgstr ""
+
+msgid "Failed to mark these items as duplicates due to insufficient permissions."
 msgstr ""
 
 msgid "Failed to mark this issue as a duplicate because referenced issue was not found."
@@ -60023,6 +60035,12 @@ msgstr ""
 msgid "TrialWidget|See upgrade options"
 msgstr ""
 
+msgid "TrialWidget|Ultimate"
+msgstr ""
+
+msgid "TrialWidget|Ultimate Trial"
+msgstr ""
+
 msgid "TrialWidget|Ultimate with GitLab Duo Enterprise"
 msgstr ""
 
@@ -60036,6 +60054,9 @@ msgid "TrialWidget|Your trial of GitLab Duo Enterprise has ended"
 msgstr ""
 
 msgid "TrialWidget|Your trial of GitLab Duo Pro has ended"
+msgstr ""
+
+msgid "TrialWidget|Your trial of Ultimate has ended"
 msgstr ""
 
 msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
