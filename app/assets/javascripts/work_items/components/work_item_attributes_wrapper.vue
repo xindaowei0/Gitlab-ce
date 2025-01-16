@@ -16,6 +16,7 @@ import {
   WIDGET_TYPE_START_AND_DUE_DATE,
   WIDGET_TYPE_TIME_TRACKING,
   WIDGET_TYPE_WEIGHT,
+  WIDGET_TYPE_STATUS,
   WIDGET_TYPE_COLOR,
   WIDGET_TYPE_CRM_CONTACTS,
   WORK_ITEM_TYPE_VALUE_EPIC,
@@ -41,6 +42,7 @@ export default {
     WorkItemParent,
     WorkItemTimeTracking,
     WorkItemCrmContacts,
+    WorkItemStatus: () => import('ee_component/work_items/components/work_item_status.vue'),
     WorkItemWeight: () => import('ee_component/work_items/components/work_item_weight.vue'),
     WorkItemProgress: () => import('ee_component/work_items/components/work_item_progress.vue'),
     WorkItemIteration: () => import('ee_component/work_items/components/work_item_iteration.vue'),
@@ -126,6 +128,9 @@ export default {
     workItemWeight() {
       return this.isWidgetPresent(WIDGET_TYPE_WEIGHT);
     },
+    workItemStatus() {
+      return this.isWidgetPresent(WIDGET_TYPE_STATUS);
+    },
     workItemProgress() {
       return this.isWidgetPresent(WIDGET_TYPE_PROGRESS);
     },
@@ -176,6 +181,12 @@ export default {
 
 <template>
   <div class="work-item-attributes-wrapper">
+    <template v-if="workItemStatus">
+      <work-item-status
+        class="work-item-attributes-item"
+        :widget="workItemStatus"
+      />
+    </template>
     <template v-if="workItemAssignees">
       <work-item-assignees
         class="js-assignee work-item-attributes-item"

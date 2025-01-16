@@ -1,0 +1,9 @@
+---
+table_name: work_item_current_statuses
+classes:
+- WorkItems::CurrentStatus
+feature_categories: []
+description:
+introduced_by_url:
+milestone: '17.8'
+table_size: small

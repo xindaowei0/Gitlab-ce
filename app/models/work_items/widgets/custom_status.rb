@@ -3,22 +3,30 @@
 module WorkItems
   module Widgets
     class CustomStatus < Base
-      # TODO - remove this once the widget table is implementeed
-      # https://gitlab.com/gitlab-org/gitlab/-/issues/498393
-      include GlobalID::Identification
-
-      # TODO - remove this once the widget table is implementeed
-      # All the below fields gets delegated to the model https://gitlab.com/gitlab-org/gitlab/-/issues/498393
-      def id
-        '10'
+      def self.quick_action_commands
+        [:status]
       end
 
-      def name
-        'Custom Status'
+      def self.quick_action_params
+        [:status_name]
       end
 
-      def icon_name
-        'custom_status icon'
+      # def self.process_quick_action_param(param_name, value)
+      #   return super unless param_name == :todo_event
+
+      #   { action: value == 'done' ? 'mark_as_done' : 'add' }
+      # end
+
+      NULLABLE_METHODS = %i[id to_global_id name icon_name color position].freeze
+
+      NULLABLE_METHODS.each do |method_name|
+        define_method(method_name) do
+          current_status&.public_send(method_name)
+        end
+      end
+
+      def current_status
+        work_item&.current_status&.system_defined_status
       end
     end
   end

@@ -1,0 +1,14 @@
+---
+description: When the quickaction /status is executed on a work item
+internal_events: true
+action: i_quickactions_status
+identifiers:
+- user
+product_group: project_management
+milestone: '16.9'
+introduced_by_url: TBD
+distributions:
+- ee
+tiers:
+- premium
+- ultimate

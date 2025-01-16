@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13266) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `pipeline_execution_policy_type`. Enabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/454278) in GitLab 17.3. Feature flag `pipeline_execution_policy_type` removed.
@@ -332,6 +332,14 @@ compliance_job:
  ...
 ```
 
+> Jobs from the project configuration that are defined for a custom
+> `stage` are excluded from the final pipeline.
+> To include a job in the final configuration, you can:
+>
+> - Use [stages](../../../ci/yaml/index.md#stages) to define custom stages in the pipeline execution policy configuration.
+> - Use a [default pipeline stage](../../../ci/yaml/index.md#stages)
+> - Use a reserved stage (`.pipeline-policy-pre` or `.pipeline-policy-post`).
+
 ## CI/CD variables
 
 Pipeline execution jobs are executed in isolation. Variables defined in another policy or in the project's `.gitlab-ci.yml` file are not available in the pipeline execution policy
@@ -373,7 +381,7 @@ project-job:
     - echo $MY_VAR  # This will output "Project job variable value"
 ```
 
-In this case, the job variable value `Project job variable value` takes precedence.
+In this case, the job variable value `Project job variable value` takes precedence. 
 
 ## Behavior with `[skip ci]`
 
@@ -540,25 +548,4 @@ pipeline_execution_policy:
     projects:
       excluding:
       - id: 456
-```
-
-### Configure `ci_skip` in a pipeline execution policy
-
-In the following example, the pipeline execution policy is enforced, and [skipping CI](#skip_ci-type) is disallowed except for the user with ID `75`.
-
-```yaml
-pipeline_execution_policy:
-  - name: My pipeline execution policy with ci.skip exceptions
-    description: 'Enforces CI/CD jobs'
-    enabled: true
-    pipeline_config_strategy: inject_ci
-    content:
-      include:
-        - project: group-a/project1
-          file: README.md
-    skip_ci:
-      allowed: false
-      allowlist:
-        users:
-          - id: 75
 ```

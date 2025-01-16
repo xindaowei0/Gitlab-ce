@@ -1141,9 +1141,6 @@ msgstr ""
 msgid "%{path} on %{ref}"
 msgstr ""
 
-msgid "%{percentage}%%"
-msgstr ""
-
 msgid "%{percentage}%% complete"
 msgstr ""
 
@@ -1442,9 +1439,6 @@ msgstr[1] ""
 msgid "%{strong_start}Read %{help_link_start}these instructions%{help_link_end} to understand the implications of enabling this setting.%{strong_end} Removed members no longer have access to this top-level group, its subgroups, and their projects."
 msgstr ""
 
-msgid "%{strong_start}no%{strong_end}"
-msgstr ""
-
 msgid "%{tabname} changed"
 msgstr ""
 
@@ -1655,9 +1649,6 @@ msgid "(Copy)"
 msgstr ""
 
 msgid "(Limited to %{quota} compute minutes per month)"
-msgstr ""
-
-msgid "(Slice multiplier: %{multiplier}, Maximum running slices: %{max_slices})"
 msgstr ""
 
 msgid "(UTC %{offset})"
@@ -2966,9 +2957,6 @@ msgid "AccessTokens|Select scopes"
 msgstr ""
 
 msgid "AccessTokens|Static object token"
-msgstr ""
-
-msgid "AccessTokens|The last five distinct IP addresses from where the token was used"
 msgstr ""
 
 msgid "AccessTokens|The last time a token was used"
@@ -11339,13 +11327,13 @@ msgstr ""
 msgid "Cancel and close"
 msgstr ""
 
-msgid "Cancel deletion for all indices"
-msgstr ""
-
 msgid "Cancel downstream pipeline"
 msgstr ""
 
 msgid "Cancel editing"
+msgstr ""
+
+msgid "Cancel index deletion"
 msgstr ""
 
 msgid "Cancel pipeline"
@@ -13111,9 +13099,6 @@ msgstr ""
 msgid "ClusterAgents|Premium"
 msgstr ""
 
-msgid "ClusterAgents|Project agents"
-msgstr ""
-
 msgid "ClusterAgents|Receptive"
 msgstr ""
 
@@ -13142,9 +13127,6 @@ msgid "ClusterAgents|See agent activity updates, like tokens created or revoked 
 msgstr ""
 
 msgid "ClusterAgents|Shared"
-msgstr ""
-
-msgid "ClusterAgents|Shared agents"
 msgstr ""
 
 msgid "ClusterAgents|Tell us what you think"
@@ -14390,9 +14372,6 @@ msgstr ""
 msgid "Compliance Center|Frameworks"
 msgstr ""
 
-msgid "Compliance Center|Report and manage standards adherence, violations, and compliance frameworks for the group. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "Compliance Center|Standards Adherence"
 msgstr ""
 
@@ -14514,9 +14493,6 @@ msgid "ComplianceFrameworks|Configure requirements set forth by laws, regulation
 msgstr ""
 
 msgid "ComplianceFrameworks|Controls"
-msgstr ""
-
-msgid "ComplianceFrameworks|Controls (optional)"
 msgstr ""
 
 msgid "ComplianceFrameworks|Controls are pre-defined rules that are configured for GitLab resources."
@@ -17045,6 +17021,9 @@ msgstr ""
 msgid "Created %{time_ago}"
 msgstr ""
 
+msgid "Created %{timeago}"
+msgstr ""
+
 msgid "Created %{timestamp}"
 msgstr ""
 
@@ -19146,9 +19125,6 @@ msgstr ""
 msgid "Deleting this group also deletes all child projects, including archived projects, and their resources."
 msgstr ""
 
-msgid "Deletion scheduled at: %{time}"
-msgstr ""
-
 msgid "DeletionSettings|Deletion protection"
 msgstr ""
 
@@ -19657,6 +19633,9 @@ msgstr ""
 msgid "DeployTokens|Your new project deploy token has been created."
 msgstr ""
 
+msgid "Deployed %{timeago}"
+msgstr ""
+
 msgid "Deployed to"
 msgstr ""
 
@@ -19818,6 +19797,9 @@ msgstr ""
 msgid "Deployment|Deployment #%{iid}"
 msgstr ""
 
+msgid "Deployment|Deployment ID"
+msgstr ""
+
 msgid "Deployment|Deployment approvals require a Premium or Ultimate subscription"
 msgstr ""
 
@@ -19926,15 +19908,6 @@ msgid "Deployment|Tag"
 msgstr ""
 
 msgid "Deployment|There was an issue fetching the deployment, please try again later."
-msgstr ""
-
-msgid "Deployment|Triggered by %{username}"
-msgstr ""
-
-msgid "Deployment|Triggered by %{username} on %{time}"
-msgstr ""
-
-msgid "Deployment|Triggered on %{time}"
 msgstr ""
 
 msgid "Deployment|Triggerer"
@@ -20834,6 +20807,9 @@ msgstr ""
 msgid "Documentation pages URL"
 msgstr ""
 
+msgid "Documents reindexed: %{processed_documents} (%{percentage}%%)"
+msgstr ""
+
 msgid "Domain"
 msgstr ""
 
@@ -21557,9 +21533,6 @@ msgstr ""
 msgid "Edit inline"
 msgstr ""
 
-msgid "Edit issue"
-msgstr ""
-
 msgid "Edit label"
 msgstr ""
 
@@ -22274,9 +22247,6 @@ msgstr ""
 msgid "Environments|A freeze period is in effect from %{startTime} to %{endTime}. Deployments might fail during this time. For more information, see the %{docsLinkStart}deploy freeze documentation%{docsLinkEnd}."
 msgstr ""
 
-msgid "Environments|Actions"
-msgstr ""
-
 msgid "Environments|An error occurred while canceling the auto stop, please try again"
 msgstr ""
 
@@ -22349,9 +22319,6 @@ msgstr ""
 msgid "Environments|Deployment history"
 msgstr ""
 
-msgid "Environments|Deployments"
-msgstr ""
-
 msgid "Environments|Edit environment"
 msgstr ""
 
@@ -22398,9 +22365,6 @@ msgid "Environments|Kustomizations"
 msgstr ""
 
 msgid "Environments|Learn more about stopping environments"
-msgstr ""
-
-msgid "Environments|Name"
 msgstr ""
 
 msgid "Environments|New environment"
@@ -23490,6 +23454,9 @@ msgid "Expand settings section"
 msgstr ""
 
 msgid "Expand sidebar"
+msgstr ""
+
+msgid "Expected documents: %{expected_documents}"
 msgstr ""
 
 msgid "Experiment"
@@ -26203,6 +26170,9 @@ msgstr ""
 msgid "GlobalSearch|%{linkStart}Exact code search (powered by Zoekt)%{linkEnd} is enabled."
 msgstr ""
 
+msgid "GlobalSearch|'Epics"
+msgstr ""
+
 msgid "GlobalSearch|Aggregations load error."
 msgstr ""
 
@@ -26240,9 +26210,6 @@ msgid "GlobalSearch|Commits"
 msgstr ""
 
 msgid "GlobalSearch|Could not load search results. Refresh the page to try again."
-msgstr ""
-
-msgid "GlobalSearch|Epics"
 msgstr ""
 
 msgid "GlobalSearch|Explore"
@@ -26317,9 +26284,6 @@ msgstr ""
 msgid "GlobalSearch|Issues assigned to me"
 msgstr ""
 
-msgid "GlobalSearch|Key results"
-msgstr ""
-
 msgid "GlobalSearch|Labels"
 msgstr ""
 
@@ -26362,16 +26326,10 @@ msgstr ""
 msgid "GlobalSearch|Nothing found…"
 msgstr ""
 
-msgid "GlobalSearch|Objectives"
-msgstr ""
-
 msgid "GlobalSearch|Only first %{max_shown} of not indexed projects is shown"
 msgstr ""
 
 msgid "GlobalSearch|Open file in repository"
-msgstr ""
-
-msgid "GlobalSearch|Overview"
 msgstr ""
 
 msgid "GlobalSearch|Pages or actions"
@@ -26474,9 +26432,6 @@ msgid "GlobalSearch|Snippets"
 msgstr ""
 
 msgid "GlobalSearch|Source branch"
-msgstr ""
-
-msgid "GlobalSearch|Tasks"
 msgstr ""
 
 msgid "GlobalSearch|The search term must be at least 3 characters long."
@@ -29970,9 +29925,6 @@ msgstr ""
 msgid "Index the instance"
 msgstr ""
 
-msgid "Indexed documents: %{processed_documents}/%{expected_documents}"
-msgstr ""
-
 msgid "Indexing CPU to tasks multiplier"
 msgstr ""
 
@@ -32932,9 +32884,6 @@ msgstr ""
 msgid "Last Used"
 msgstr ""
 
-msgid "Last Used IPs"
-msgstr ""
-
 msgid "Last accessed on"
 msgstr ""
 
@@ -33669,13 +33618,13 @@ msgstr ""
 msgid "Lock %{issuableType}"
 msgstr ""
 
+msgid "Lock File?"
+msgstr ""
+
 msgid "Lock directory?"
 msgstr ""
 
 msgid "Lock discussion"
-msgstr ""
-
-msgid "Lock file?"
 msgstr ""
 
 msgid "Lock label after a merge request is merged"
@@ -37830,9 +37779,6 @@ msgid "Not confidential"
 msgstr ""
 
 msgid "Not enabled"
-msgstr ""
-
-msgid "Not fixed"
 msgstr ""
 
 msgid "Not found"
@@ -43992,9 +43938,6 @@ msgstr ""
 msgid "Project '%{project_name}' was successfully updated."
 msgstr ""
 
-msgid "Project '%{project_name}' will be deleted on %{date}."
-msgstr ""
-
 msgid "Project Badges"
 msgstr ""
 
@@ -46679,6 +46622,9 @@ msgstr ""
 msgid "Registry setup"
 msgstr ""
 
+msgid "Reindexing Status: %{status} (Slice multiplier: %{multiplier}, Maximum running slices: %{max_slices})"
+msgstr ""
+
 msgid "Reject"
 msgstr ""
 
@@ -47295,6 +47241,9 @@ msgid "Report abuse"
 msgstr ""
 
 msgid "Report abuse to administrator"
+msgstr ""
+
+msgid "Report and manage standards adherence, violations, and compliance frameworks for the group."
 msgstr ""
 
 msgid "Report couldn't be prepared."
@@ -52166,9 +52115,6 @@ msgstr ""
 msgid "SecurityReports|Create Jira issue"
 msgstr ""
 
-msgid "SecurityReports|Detected in external sources such as running containers and URLs. These vulnerabilities are not necessarily associated with your GitLab project."
-msgstr ""
-
 msgid "SecurityReports|Detection"
 msgstr ""
 
@@ -52444,6 +52390,9 @@ msgstr ""
 msgid "SecurityReports|There was an error while generating the report."
 msgstr ""
 
+msgid "SecurityReports|These vulnerabilities were detected in external sources. They are not necessarily tied to your GitLab project. For example, running containers, URLs, and so on."
+msgstr ""
+
 msgid "SecurityReports|This project has reached the maximum number of vulnerabilities it can contain and some of the vulnerabilities couldn't be ingested."
 msgstr ""
 
@@ -52610,9 +52559,6 @@ msgid "Select an iteration"
 msgstr ""
 
 msgid "Select an option"
-msgstr ""
-
-msgid "Select artifacts"
 msgstr ""
 
 msgid "Select assignee"
@@ -56179,6 +56125,9 @@ msgstr ""
 msgid "Task"
 msgstr ""
 
+msgid "Task ID: %{elastic_task}"
+msgstr ""
+
 msgid "Task list"
 msgstr ""
 
@@ -59531,16 +59480,7 @@ msgstr ""
 msgid "Topics could not be merged!"
 msgstr ""
 
-msgid "Topics|+%{count} more"
-msgstr ""
-
-msgid "Topics|More topics"
-msgstr ""
-
 msgid "Topics|Subscribe to the new projects feed"
-msgstr ""
-
-msgid "Topics|Topics"
 msgstr ""
 
 msgid "Total"
@@ -60616,9 +60556,6 @@ msgstr ""
 msgid "Unlock discussion"
 msgstr ""
 
-msgid "Unlock file?"
-msgstr ""
-
 msgid "Unlock more features with GitLab Ultimate"
 msgstr ""
 
@@ -60721,7 +60658,7 @@ msgstr ""
 msgid "Unused"
 msgstr ""
 
-msgid "Unused indices scheduled for deletion"
+msgid "Unused, previous indices: %{index_names} will be deleted after %{time} automatically."
 msgstr ""
 
 msgid "Unverified"
@@ -61321,9 +61258,6 @@ msgstr ""
 msgid "Use a one-time password authenticator on your mobile device or computer to enable two-factor authentication (2FA)."
 msgstr ""
 
-msgid "Use an existing commit message"
-msgstr ""
-
 msgid "Use authorized_keys file to authenticate SSH keys"
 msgstr ""
 
@@ -61334,6 +61268,9 @@ msgid "Use cURL"
 msgstr ""
 
 msgid "Use custom color #FF0000"
+msgstr ""
+
+msgid "Use existing commit message"
 msgstr ""
 
 msgid "Use hashed storage"
@@ -62383,6 +62320,9 @@ msgid "ValueStreamAnalytics|There was an error while fetching DORA metrics data.
 msgstr ""
 
 msgid "ValueStreamAnalytics|There was an error while fetching flow metrics data."
+msgstr ""
+
+msgid "ValueStreamAnalytics|There was an error while fetching value stream analytics %{requestTypeName} data."
 msgstr ""
 
 msgid "ValueStreamAnalytics|Total number of deploys to production."
@@ -66221,10 +66161,7 @@ msgstr ""
 msgid "Your account has been deactivated by your administrator. Please log back in to reactivate your account."
 msgstr ""
 
-msgid "Your account has been deactivated for %{gitlab_host_link}. You will not be able to: "
-msgstr ""
-
-msgid "Your account has been deactivated for %{host}. You will not be able to: "
+msgid "Your account has been deactivated. You will not be able to: "
 msgstr ""
 
 msgid "Your account is authenticated with SSO or SAML. To push and pull over %{protocol} with Git using this account, you must %{set_password_link_start}set a password%{link_end} or %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password."
@@ -68355,9 +68292,6 @@ msgstr ""
 msgid "new merge request"
 msgstr ""
 
-msgid "no"
-msgstr ""
-
 msgid "no expiration"
 msgstr ""
 
@@ -68545,6 +68479,9 @@ msgid "reached maximum depth"
 msgstr ""
 
 msgid "read-only"
+msgstr ""
+
+msgid "recent activity"
 msgstr ""
 
 msgid "register"
@@ -68797,6 +68734,9 @@ msgid "then"
 msgstr ""
 
 msgid "this document"
+msgstr ""
+
+msgid "time summary"
 msgstr ""
 
 msgid "to yourself"

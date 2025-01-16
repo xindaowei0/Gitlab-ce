@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 The agent server is a component installed together with GitLab. It is required to
 manage the [GitLab agent for Kubernetes](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent).
@@ -16,7 +16,7 @@ manage the [GitLab agent for Kubernetes](https://gitlab.com/gitlab-org/cluster-i
 The KAS acronym refers to the former name, `Kubernetes agent server`.
 
 The agent server for Kubernetes is installed and available on GitLab.com at `wss://kas.gitlab.com`.
-If you use GitLab Self-Managed, by default the agent server is installed and available.
+If you use self-managed GitLab, by default the agent server is installed and available.
 
 ## Installation options
 
@@ -160,7 +160,7 @@ to authenticate and authorize the user.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12180) in GitLab 17.4.
 
@@ -204,7 +204,7 @@ To fix this issue, ensure that the paths are correct.
 
 ### `dial tcp <GITLAB_INTERNAL_IP>:443: connect: connection refused`
 
-If you are running GitLab Self-Managed and:
+If you are running self-managed GitLab and:
 
 - The instance isn't running behind an SSL-terminating proxy.
 - The instance doesn't have HTTPS configured on the GitLab instance itself.
@@ -221,38 +221,4 @@ set the following parameter in `/etc/gitlab/gitlab.rb`. Replace `gitlab.example.
 
 ```ruby
 gitlab_kas['gitlab_address'] = 'http://gitlab.example.com'
-```
-
-### Error: `x509: certificate signed by unknown authority`
-
-If you encounter this error when trying to reach the GitLab URL, it means it doesn't trust the GitLab certificate.
-
-You might see a similar error in the Kubernetes Agent Server (KAS) logs of your GitLab application server:
-
-```json
-{"level":"error","time":"2023-03-07T20:19:48.151Z","msg":"AgentInfo()","grpc_service":"gitlab.agent.agent_configuration.rpc.AgentConfiguration","grpc_method":"GetConfiguration","error":"Get \"https://gitlab.example.com/api/v4/internal/kubernetes/agent_info\": x509: certificate signed by unknown authority"}
-```
-
-To fix this error, install the public certificate of your internal CA in the `/etc/gitlab/trusted-certs` directory.
-
-Alternatively, you can configure your KAS to read the certificate from a custom directory. To do this, add to `/etc/gitlab/gitlab.rb` the following configuration:
-
-```ruby
-gitlab_kas['env'] = {
-   'SSL_CERT_DIR' => "/opt/gitlab/embedded/ssl/certs/"
- }
-```
-
-To apply the changes:
-
-1. Reconfigure GitLab:
-
-```shell
-sudo gitlab-ctl reconfigure
-```
-
-1. Restart GitLab KAS:
-
-```shell
-gitlab-ctl restart gitlab-kas
 ```

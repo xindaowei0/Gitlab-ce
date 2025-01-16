@@ -8,14 +8,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 A service account is a type of machine user that is not tied to an individual human
 user.
 
 A service account:
 
-- Does not use a licensed seat, but is not available on [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com?&glm_content=free-user-limit-faq/ee/user/free_user_limit.html) on GitLab.com. It is available on trial versions on GitLab Self-Managed.
+- Does not use a licensed seat, but is not available on [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com?&glm_content=free-user-limit-faq/ee/user/free_user_limit.html) on GitLab.com. It is available on trial versions on GitLab self-managed.
 - Is not a:
   - Billable user.
   - Bot user.
@@ -34,7 +34,7 @@ token for [Git operations](personal_access_tokens.md#clone-repository-using-pers
 [Rate limits](../../security/rate_limits.md) apply to service accounts:
 
 - On GitLab.com, there are [GitLab.com-specific rate limits](../gitlab_com/index.md#gitlabcom-specific-rate-limits).
-- On GitLab Self-Managed and GitLab Dedicated, there are both:
+- On self-managed GitLab and GitLab Dedicated, there are both:
   - [Configurable rate limits](../../security/rate_limits.md#configurable-limits).
   - [Non-configurable rate limits](../../security/rate_limits.md#non-configurable-limits).
 
@@ -50,7 +50,7 @@ accounts allowed under your license:
 How you create an account differs depending on whether you are a:
 
 - Top-level group Owner.
-- In GitLab Self-Managed, an administrator.
+- In GitLab self-managed, an administrator.
 
 ### Top-level group Owners
 
@@ -61,7 +61,7 @@ How you create an account differs depending on whether you are a:
 Prerequisites:
 
 - You must have the Owner role in a top-level group.
-- For GitLab Self-Managed or GitLab Dedicated, top-level group Owners must be [allowed to create service accounts](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts).
+- For GitLab self-managed or GitLab Dedicated, top-level group Owners must be [allowed to create service accounts](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts).
 
 1. [Create a service account](../../api/group_service_accounts.md#create-a-service-account-user).
 
@@ -81,10 +81,10 @@ Prerequisites:
 1. Make this service account a group or project member by [manually adding the service account user to the group or project](#add-a-service-account-to-subgroup-or-project).
 1. Use the returned personal access token value to authenticate as the service account user.
 
-### Administrators in GitLab Self-Managed
+### Administrators in GitLab self-managed
 
 DETAILS:
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Prerequisites:
 
@@ -179,10 +179,7 @@ Prerequisites:
 
 To delete a service account, [use the service accounts API to delete the service account user](../../api/group_service_accounts.md#delete-a-service-account-user).
 
-#### Administrators in GitLab Self-Managed
-
-DETAILS:
-**Offering:** GitLab Self-Managed
+#### Administrators in GitLab self-managed
 
 Prerequisites:
 

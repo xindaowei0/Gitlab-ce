@@ -23,10 +23,10 @@ class WorkItem < Issue
     inverse_of: :work_item,
     autosave: true
   has_one :weights_source, class_name: 'WorkItems::WeightsSource'
+  has_one :current_status, class_name: 'WorkItems::CurrentStatus', dependent: :destroy # TODO: Add foreign key and use cascading deletes
 
   has_many :child_links, class_name: '::WorkItems::ParentLink', foreign_key: :work_item_parent_id
-  has_many :work_item_children, through: :child_links, class_name: 'WorkItem',
-    foreign_key: :work_item_id, source: :work_item
+  has_many :work_item_children, through: :child_links, class_name: 'WorkItem', source: :work_item
   has_many :work_item_children_by_relative_position, ->(work_item) { work_item_children_keyset_order(work_item) },
     through: :child_links, class_name: 'WorkItem',
     foreign_key: :work_item_id, source: :work_item
@@ -117,16 +117,6 @@ class WorkItem < Issue
     def related_link_class
       WorkItems::RelatedWorkItemLink
     end
-
-    def sync_callback_class(association_name)
-      ::WorkItems::DataSync::NonWidgets.const_get(association_name.to_s.camelcase, false)
-    rescue NameError
-      nil
-    end
-
-    def non_widgets
-      [:related_vulnerabilities]
-    end
   end
 
   def create_dates_source_from_current_dates
@@ -151,12 +141,11 @@ class WorkItem < Issue
   end
 
   def widgets
-    strong_memoize(:widgets) do
-      work_item_type.widgets(resource_parent).map do |widget_definition|
-        widget_definition.widget_class.new(self, widget_definition: widget_definition)
-      end
+    work_item_type.widgets(resource_parent).map do |widget_definition|
+      widget_definition.widget_class.new(self, widget_definition: widget_definition)
     end
   end
+  strong_memoize_attr :widgets
 
   # Returns widget object if available
   # type parameter can be a symbol, for example, `:description`.
@@ -266,9 +255,9 @@ class WorkItem < Issue
       errors.add(:base, _('All child items must be confidential in order to turn on confidentiality.'))
     end
 
-    if !confidential? && work_item_parent&.confidential?
-      errors.add(:base, _('A non-confidential work item cannot have a confidential parent.'))
-    end
+    return unless !confidential? && work_item_parent&.confidential?
+
+    errors.add(:base, _('A non-confidential work item cannot have a confidential parent.'))
   end
 
   def record_create_action
@@ -303,16 +292,16 @@ class WorkItem < Issue
 
     parent_link.work_item.work_item_type_id = work_item_type_id
 
-    unless parent_link.valid?
-      errors.add(
-        :work_item_type_id,
-        format(
-          _('cannot be changed to %{new_type} when linked to a parent %{parent_type}.'),
-          new_type: work_item_type.name.downcase,
-          parent_type: parent_link.work_item_parent.work_item_type.name.downcase
-        )
+    return if parent_link.valid?
+
+    errors.add(
+      :work_item_type_id,
+      format(
+        _('cannot be changed to %{new_type} when linked to a parent %{parent_type}.'),
+        new_type: work_item_type.name.downcase,
+        parent_type: parent_link.work_item_parent.work_item_type.name.downcase
       )
-    end
+    )
   end
 
   def validate_child_restrictions(child_links)
@@ -327,12 +316,12 @@ class WorkItem < Issue
     )
 
     # We expect a restriction for every child type
-    if restrictions.size < child_type_ids.size
-      errors.add(
-        :work_item_type_id,
-        format(_('cannot be changed to %{new_type} with these child item types.'), new_type: work_item_type.name)
-      )
-    end
+    return unless restrictions.size < child_type_ids.size
+
+    errors.add(
+      :work_item_type_id,
+      format(_('cannot be changed to %{new_type} with these child item types.'), new_type: work_item_type.name)
+    )
   end
 
   def validate_depth(parent_link, child_links)
@@ -353,9 +342,9 @@ class WorkItem < Issue
         0
       end
 
-    if max_child_depth + ancestor_depth > restriction.maximum_depth - 1
-      errors.add(:work_item_type_id, _('reached maximum depth'))
-    end
+    return unless max_child_depth + ancestor_depth > restriction.maximum_depth - 1
+
+    errors.add(:work_item_type_id, _('reached maximum depth'))
   end
 
   def linked_work_items_query(link_type)

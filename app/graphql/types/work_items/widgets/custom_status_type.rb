@@ -8,23 +8,31 @@ module Types
       # rubocop:disable Graphql/AuthorizeTypes -- reason above
       class CustomStatusType < BaseObject
         graphql_name 'WorkItemWidgetCustomStatus'
-        description 'Represents Custom Status widget'
+        description 'Represents Status widget'
 
-        implements ::Types::WorkItems::WidgetInterface
+        implements Types::WorkItems::WidgetInterface
 
-        # TODO change the ID to CustomStatus model ID while implementing
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/498393
-        field :id, ::Types::GlobalIDType[::WorkItems::Widgets::CustomStatus],
-          null: false,
-          description: 'ID of the Custom Status.'
+        # We could use a `status` field instead.
+        # That way we could easily expose changed_to_status_at which is not part of the status
+        field :id, Types::GlobalIDType,
+          null: true,
+          description: 'ID of the status.'
 
         field :name, GraphQL::Types::String,
           null: true,
-          description: 'Name of the Custom Status.'
+          description: 'Name of the status.'
 
         field :icon_name, GraphQL::Types::String,
           null: true,
-          description: 'Icon name of the Custom Status.'
+          description: 'Icon name of the status.'
+
+        field :color, GraphQL::Types::String,
+          null: true,
+          description: 'Color of the status.'
+
+        field :position, GraphQL::Types::Int,
+          null: true,
+          description: 'Position of the status within its category.'
       end
       # rubocop:enable Graphql/AuthorizeTypes
     end

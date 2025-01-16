@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can enforce the following restrictions on sign ups:
 
@@ -84,7 +84,7 @@ The following settings are available:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/501717) in GitLab 17.8.
@@ -117,12 +117,14 @@ When you turn on restricted access, the following known issues might occur and r
   - You change from using the user cap to restricted access, and have users pending approval
     from before you changed to restricted access. In this case, those users remain in a pending state. If
     pending users are approved while using restricted access, you might exceed the number of seats in your subscription.
-  - You have no seats left in the subscription, and non-billable members are promoted to a [billable](../../subscriptions/self_managed/index.md#billable-users)
-    role through group or project member management. As a result, the number of seats in the subscription is exceeded.
-- If you renew your subscription through the GitLab Sales Team for fewer users than your current
+  - You have no seats left in the subscription, and non billable members are promoted to a [billable](../../subscriptions/self_managed/index.md#billable-users)
+    role through group/project member management, which results in exceeded number of seats in the subscription.
+- If you renew your subscription through the GitLab Sales Team for less users than your current
   subscription, you will incur an overage fee. To avoid this fee, remove additional users before your
-  renewal starts. For example, if you have 20 users and renew your subscription for 15 users,
-you will be charged overages for the five additional users.
+  renewal starts. For example:
+  - You have 20 users.
+  - You renew your subscription for 15 users.
+  - You will be charged overages for the five additional users.
 
 ## User cap
 
@@ -189,7 +191,7 @@ the minimum number of characters a user must have in their password using the Gi
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354965) in GitLab 15.2.
 
@@ -253,7 +255,7 @@ See the [documentation on setting up an LDAP user filter](../auth/ldap/index.md#
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 **Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433166) in GitLab 16.9 [with a flag](../feature_flags.md) named `member_promotion_management`.

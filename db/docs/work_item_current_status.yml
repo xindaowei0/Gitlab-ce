@@ -1,0 +1,11 @@
+---
+table_name: work_item_current_statuses
+classes:
+- WorkItems::CurrentStatus
+feature_categories:
+- team_planning
+description: Persists link between work item and a system defined status
+introduced_by_url: TBD
+milestone: '17.9'
+gitlab_schema: gitlab_main_cell
+table_size: unknown

@@ -90,9 +90,9 @@ module Issues
 
       canonical_issue = IssuesFinder.new(current_user).find_by(id: canonical_issue_id)
 
-      if canonical_issue
-        Issues::DuplicateService.new(container: project, current_user: current_user).execute(issue, canonical_issue)
-      end
+      return unless canonical_issue
+
+      Issues::DuplicateService.new(container: project, current_user: current_user).execute(issue, canonical_issue)
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -133,39 +133,41 @@ module Issues
 
       # we've pre-empted this from running in #execute, so let's go ahead and update the Issue now.
       update(issue)
-      Issues::CloneService.new(container: project, current_user: current_user).execute(issue, target_project, with_notes: with_notes)
+      Issues::CloneService.new(container: project, current_user: current_user).execute(issue, target_project,
+        with_notes: with_notes)
     end
 
     def create_merge_request_from_quick_action
       create_merge_request_params = params.delete(:create_merge_request)
       return unless create_merge_request_params
 
-      MergeRequests::CreateFromIssueService.new(project: project, current_user: current_user, mr_params: create_merge_request_params).execute
+      MergeRequests::CreateFromIssueService.new(project: project, current_user: current_user,
+        mr_params: create_merge_request_params).execute
     end
 
     def handle_confidential_change(issue)
-      if issue.previous_changes.include?('confidential')
-        # don't enqueue immediately to prevent todos removal in case of a mistake
-        TodosDestroyer::ConfidentialIssueWorker.perform_in(Todo::WAIT_FOR_DELETE, issue.id) if issue.confidential?
-        create_confidentiality_note(issue)
-        track_incident_action(current_user, issue, :incident_change_confidential)
-      end
+      return unless issue.previous_changes.include?('confidential')
+
+      # don't enqueue immediately to prevent todos removal in case of a mistake
+      TodosDestroyer::ConfidentialIssueWorker.perform_in(Todo::WAIT_FOR_DELETE, issue.id) if issue.confidential?
+      create_confidentiality_note(issue)
+      track_incident_action(current_user, issue, :incident_change_confidential)
     end
 
     def handle_added_labels(issue, old_labels)
       added_labels = issue.labels - old_labels
 
-      if added_labels.present?
-        notification_service.async.relabeled_issue(issue, added_labels, current_user)
-      end
+      return unless added_labels.present?
+
+      notification_service.async.relabeled_issue(issue, added_labels, current_user)
     end
 
     def handle_added_mentions(issue, old_mentioned_users)
       added_mentions = issue.mentioned_users(current_user) - old_mentioned_users
 
-      if added_mentions.present?
-        notification_service.async.new_mentions_in_issue(issue, added_mentions, current_user)
-      end
+      return unless added_mentions.present?
+
+      notification_service.async.new_mentions_in_issue(issue, added_mentions, current_user)
     end
 
     def handle_severity_change(issue, old_severity)
