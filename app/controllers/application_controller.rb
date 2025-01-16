@@ -6,6 +6,7 @@ require 'fogbugz'
 class ApplicationController < BaseActionController
   use Gitlab::Middleware::ActionControllerStaticContext
 
+  include Gitlab::Allowable
   include Gitlab::GonHelper
   include Gitlab::NoCacheHeaders
   include GitlabRoutingHelper
@@ -231,10 +232,6 @@ class ApplicationController < BaseActionController
 
   def after_sign_out_path_for(resource)
     Gitlab::CurrentSettings.after_sign_out_path.presence || new_user_session_path
-  end
-
-  def can?(user, action, subject = :global)
-    Ability.allowed?(user, action, subject)
   end
 
   def access_denied!(message = nil, status = nil)
