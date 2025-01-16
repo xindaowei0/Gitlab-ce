@@ -28,3 +28,5 @@ module EnforcesAdminAuthentication
     request.path != new_admin_session_path
   end
 end
+
+EnforcesAdminAuthentication.prepend_mod_with('EnforcesAdminAuthentication')
