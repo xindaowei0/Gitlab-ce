@@ -45,7 +45,7 @@ export default {
       aria-hidden="true"
     />
     <gl-icon v-if="item.icon" class="gl-mr-3 gl-shrink-0" :name="item.icon" />
-    <span class="gl-flex gl-flex-col">
+    <span class="gl-flex gl-flex-col gl-break-all">
       <span v-safe-html="highlightedName" class="gl-text-strong"></span>
       <span
         v-if="item.namespace"
