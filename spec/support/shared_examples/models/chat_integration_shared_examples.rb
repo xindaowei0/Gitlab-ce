@@ -391,10 +391,17 @@ RSpec.shared_examples "chat integration" do |integration_name, supports_deployme
 end
 
 RSpec.shared_examples 'supports group mentions' do |integration_factory|
-  it 'supports group mentions' do
+  it 'supports group mentions for non-instance integrations' do
     allow(subject).to receive(:webhook).and_return('http://example.com')
     allow(subject).to receive(:group_id).and_return(1)
-    expect(subject).to receive(:notify).with(an_instance_of(Integrations::ChatMessage::GroupMentionMessage), {})
+
+    if subject.instance?
+      expect(subject).not_to receive(:notify)
+    else
+      expect(subject)
+        .to receive(:notify)
+        .with(an_instance_of(Integrations::ChatMessage::GroupMentionMessage), {})
+    end
 
     subject.execute(
       object_kind: 'group_mention',

@@ -5,7 +5,7 @@ classes:
 - Integrations::Instance::Asana
 - Integrations::Instance::Assembla
 - Integrations::Instance::Bamboo
-- Integrations::Instance::Bugzilla
+- Integrations::Instance::Discord
 feature_categories:
 - integrations
 description: Support 3rd party instance-wide integrations
