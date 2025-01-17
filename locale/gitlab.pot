@@ -89,6 +89,11 @@ msgstr ""
 msgid "#general, #development"
 msgstr ""
 
+msgid "%d  character remaining."
+msgid_plural "%d characters remaining."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d Alert"
 msgid_plural "%d Alerts"
 msgstr[0] ""
@@ -22209,6 +22214,9 @@ msgid "Enter number of issues"
 msgstr ""
 
 msgid "Enter one or more user ID separated by commas"
+msgstr ""
+
+msgid "Enter text"
 msgstr ""
 
 msgid "Enter the %{name} description"
@@ -47173,6 +47181,9 @@ msgstr ""
 msgid "Remove user from project"
 msgstr ""
 
+msgid "Remove value"
+msgstr ""
+
 msgid "Remove variable"
 msgstr ""
 
@@ -64408,9 +64419,6 @@ msgstr ""
 msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
-msgid "WorkItem|Adds this %{workItemType} as related to the %{relatedWorkItemType} it was created from"
-msgstr ""
-
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -64694,9 +64702,6 @@ msgid "WorkItem|New %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|New related %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|New related item"
 msgstr ""
 
 msgid "WorkItem|New task"
