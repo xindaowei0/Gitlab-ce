@@ -2,17 +2,13 @@
 import { GlModal, GlFormGroup, GlFormSelect, GlAlert } from '@gitlab/ui';
 import { differenceBy } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __, s__, sprintf } from '~/locale';
 import { findDesignWidget } from '~/work_items/utils';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 
 import {
   WIDGET_TYPE_HIERARCHY,
-  WORK_ITEMS_TYPE_MAP,
   WORK_ITEM_ALLOWED_CHANGE_TYPE_MAP,
-  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
-  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   sprintfWorkItem,
   I18N_WORK_ITEM_CHANGE_TYPE_PARENT_ERROR,
   I18N_WORK_ITEM_CHANGE_TYPE_CHILD_ERROR,
@@ -35,8 +31,6 @@ export default {
   actionCancel: {
     text: __('Cancel'),
   },
-  mixins: [glFeatureFlagMixin()],
-  inject: ['hasOkrsFeature'],
   props: {
     workItemId: {
       type: String,
@@ -117,33 +111,30 @@ export default {
     },
   },
   computed: {
-    allowedConversionWorkItemTypes() {
-      // The logic will be simplified once we implement
-      // https://gitlab.com/gitlab-org/gitlab/-/issues/498656
-      return [
-        { text: __('Select type'), value: null },
-        ...Object.entries(WORK_ITEMS_TYPE_MAP)
-          .map(([key, value]) => ({
-            text: value.value,
-            value: key,
-          }))
-          .filter((item) => {
-            if (item.text === this.workItemType) {
-              return false;
-            }
-            // Keeping this separate for readability
-            if (
-              item.value === WORK_ITEM_TYPE_ENUM_OBJECTIVE ||
-              item.value === WORK_ITEM_TYPE_ENUM_KEY_RESULT
-            ) {
-              return this.isOkrsEnabled;
-            }
-            return WORK_ITEM_ALLOWED_CHANGE_TYPE_MAP.includes(item.value);
-          }),
-      ];
+    supportedConversionTypes() {
+      return (
+        this.workItemTypes
+          ?.find((type) => type.name === this.workItemType)
+          ?.supportedConversionTypes?.map((item) => ({
+            text: item.name,
+            value: item.id,
+          })) || []
+      );
     },
-    isOkrsEnabled() {
-      return this.hasOkrsFeature && this.glFeatures.okrsMvc;
+    allowedConversionWorkItemTypes() {
+      return [
+        {
+          text: __('Select type'),
+          value: null,
+        },
+        ...this.supportedConversionTypes.filter((item) => {
+          // API is returning Incident, Requirement, Test Case, and Ticket in addition to requires work items
+          // As these types are not migrated, they are filtered out on the frontend
+          // They will be added to the list as they are migrated
+          // Discussion: https://gitlab.com/gitlab-org/gitlab/-/issues/498656#note_2263177119
+          return WORK_ITEM_ALLOWED_CHANGE_TYPE_MAP.includes(item.text);
+        }),
+      ];
     },
     selectedWorkItemTypeWidgetDefinitions() {
       return this.getWidgetDefinitions(this.selectedWorkItemType?.text);
