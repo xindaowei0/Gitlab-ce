@@ -220,6 +220,11 @@ module API
         params[:import_type] = 'git' if params[:import_url].present?
         params
       end
+
+      def add_max_artifact_size_params(params)
+        params[:max_artifacts_size] = params.delete(:max_artifacts_size) if params.key?(:max_artifacts_size) && can?(current_user, :update_max_artifacts_size, user_project)
+        params
+      end
     end
 
     resource :users, requirements: API::USER_REQUIREMENTS do
@@ -567,6 +572,7 @@ module API
 
         attrs = translate_params_for_compatibility(attrs)
         attrs = add_import_params(attrs)
+        attrs = add_max_artifact_size_params(attrs)
         filter_attributes_using_license!(attrs)
         verify_update_project_attrs!(user_project, attrs)
 

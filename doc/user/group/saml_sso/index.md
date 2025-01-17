@@ -194,7 +194,7 @@ Optionally, you can pass user information to GitLab as attributes in the SAML as
 - The username can be either a **username** or **nickname** attribute. You should specify only
   one of these.
 
-For more information, see the [attributes available for GitLab Self-Managed](../../../integration/saml.md#configure-assertions).
+For more information, see the [attributes available for GitLab Self-Managed instances](../../../integration/saml.md#configure-assertions).
 
 ### Use metadata
 
@@ -429,10 +429,14 @@ Prerequisites:
 - You must have the Owner role for the group that the enterprise user belongs to.
 - Group SSO must be enabled.
 
-You can disable password authentication for all [enterprise users](../../enterprise_user/index.md) in a group. This also applies to enterprise users who are administrators of the group. Configuring this setting stops enterprise users from changing, resetting, or authenticating with their password. Instead, these users can authenticate with:
+You can disable password authentication for the group's [enterprise users](../../enterprise_user/index.md).
+This stops enterprise users from using their username and password to authenticate.
+Instead, these users can do either of the following:
 
-- The group SAML IdP for the GitLab web UI.
-- A personal access token for the GitLab API and Git with HTTP Basic Authentication unless the group has [disabled personal access tokens for enterprise users](../../../user/profile/personal_access_tokens.md#disable-personal-access-tokens-for-enterprise-users).
+- Use the group's SAML IdP to authenticate with GitLab web UI.
+- Use a personal access token to authenticate with GitLab API and Git using HTTP Basic Authentication, [unless personal access token use is disabled](../../../user/profile/personal_access_tokens.md#disable-personal-access-tokens-for-enterprise-users).
+
+This applies even if an enterprise user is also an administrator of the group.
 
 To disable password authentication for enterprise users:
 
