@@ -105,6 +105,26 @@ Returns [`[AddOnPurchase!]`](#addonpurchase).
 | ---- | ---- | ----------- |
 | <a id="queryaddonpurchasesnamespaceid"></a>`namespaceId` | [`NamespaceID`](#namespaceid) | ID of namespace that the add-ons were purchased for. |
 
+### `Query.aiConversationThreads`
+
+List threads for having a conversation with AI features.
+
+DETAILS:
+**Introduced** in GitLab 17.9.
+**Status**: Experiment.
+
+Returns [`AiConversationsThreadConnection!`](#aiconversationsthreadconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="queryaiconversationthreadsconversationtype"></a>`conversationType` | [`AiConversationsThreadsConversationTypeEnum`](#aiconversationsthreadsconversationtypeenum) | Conversation type of the thread. |
+
 ### `Query.aiFeatureSettings`
 
 List of configurable AI features.
@@ -144,8 +164,10 @@ four standard [pagination arguments](#pagination-arguments):
 | Name | Type | Description |
 | ---- | ---- | ----------- |
 | <a id="queryaimessagesagentversionid"></a>`agentVersionId` | [`AiAgentVersionID`](#aiagentversionid) | Global ID of the agent to answer the chat. |
+| <a id="queryaimessagesconversationtype"></a>`conversationType` | [`AiConversationsThreadsConversationTypeEnum`](#aiconversationsthreadsconversationtypeenum) | Conversation type of the thread. |
 | <a id="queryaimessagesrequestids"></a>`requestIds` | [`[ID!]`](#id) | Array of request IDs to fetch. |
 | <a id="queryaimessagesroles"></a>`roles` | [`[AiMessageRole!]`](#aimessagerole) | Array of roles to fetch. |
+| <a id="queryaimessagesthreadid"></a>`threadId` | [`AiConversationThreadID`](#aiconversationthreadid) | Global Id of the existing thread.If it is not specified, the last thread for the specified conversation_type will be retrieved. |
 
 ### `Query.aiSelfHostedModels`
 
@@ -1766,6 +1788,7 @@ Input type: `AiActionInput`
 | <a id="mutationaiactionchat"></a>`chat` | [`AiChatInput`](#aichatinput) | Input for chat AI action. |
 | <a id="mutationaiactionclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationaiactionclientsubscriptionid"></a>`clientSubscriptionId` | [`String`](#string) | Client generated ID that can be subscribed to, to receive a response for the mutation. |
+| <a id="mutationaiactionconversationtype"></a>`conversationType` | [`AiConversationsThreadsConversationTypeEnum`](#aiconversationsthreadsconversationtypeenum) | Conversation type of the thread. |
 | <a id="mutationaiactionexplainvulnerability"></a>`explainVulnerability` | [`AiExplainVulnerabilityInput`](#aiexplainvulnerabilityinput) | Input for explain_vulnerability AI action. |
 | <a id="mutationaiactiongeneratecommitmessage"></a>`generateCommitMessage` | [`AiGenerateCommitMessageInput`](#aigeneratecommitmessageinput) | Input for generate_commit_message AI action. |
 | <a id="mutationaiactiongeneratecubequery"></a>`generateCubeQuery` | [`AiGenerateCubeQueryInput`](#aigeneratecubequeryinput) | Input for generate_cube_query AI action. |
@@ -1777,6 +1800,7 @@ Input type: `AiActionInput`
 | <a id="mutationaiactionsummarizecomments"></a>`summarizeComments` | [`AiSummarizeCommentsInput`](#aisummarizecommentsinput) | Input for summarize_comments AI action. |
 | <a id="mutationaiactionsummarizenewmergerequest"></a>`summarizeNewMergeRequest` | [`AiSummarizeNewMergeRequestInput`](#aisummarizenewmergerequestinput) | Input for summarize_new_merge_request AI action. |
 | <a id="mutationaiactionsummarizereview"></a>`summarizeReview` | [`AiSummarizeReviewInput`](#aisummarizereviewinput) | Input for summarize_review AI action. |
+| <a id="mutationaiactionthreadid"></a>`threadId` | [`AiConversationThreadID`](#aiconversationthreadid) | Global Id of the existing thread to continue the conversation. If it is not specified, a new thread will be created for the specified conversation_type. |
 
 #### Fields
 
@@ -1785,6 +1809,7 @@ Input type: `AiActionInput`
 | <a id="mutationaiactionclientmutationid"></a>`clientMutationId` | [`String`](#string) | A unique identifier for the client performing the mutation. |
 | <a id="mutationaiactionerrors"></a>`errors` | [`[String!]!`](#string) | Errors encountered during execution of the mutation. |
 | <a id="mutationaiactionrequestid"></a>`requestId` | [`String`](#string) | ID of the request. |
+| <a id="mutationaiactionthreadid"></a>`threadId` | [`AiConversationThreadID`](#aiconversationthreadid) | Global Id of the thread. |
 
 ### `Mutation.aiAgentCreate`
 
@@ -11977,6 +12002,29 @@ The edge type for [`AiAgent`](#aiagent).
 | <a id="aiagentedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="aiagentedgenode"></a>`node` | [`AiAgent`](#aiagent) | The item at the end of the edge. |
 
+#### `AiConversationsThreadConnection`
+
+The connection type for [`AiConversationsThread`](#aiconversationsthread).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="aiconversationsthreadconnectionedges"></a>`edges` | [`[AiConversationsThreadEdge]`](#aiconversationsthreadedge) | A list of edges. |
+| <a id="aiconversationsthreadconnectionnodes"></a>`nodes` | [`[AiConversationsThread]`](#aiconversationsthread) | A list of nodes. |
+| <a id="aiconversationsthreadconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `AiConversationsThreadEdge`
+
+The edge type for [`AiConversationsThread`](#aiconversationsthread).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="aiconversationsthreadedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="aiconversationsthreadedgenode"></a>`node` | [`AiConversationsThread`](#aiconversationsthread) | The item at the end of the edge. |
+
 #### `AiFeatureSettingConnection`
 
 The connection type for [`AiFeatureSetting`](#aifeaturesetting).
@@ -19050,6 +19098,33 @@ Version of an AI Agent.
 | <a id="aiagentversionid"></a>`id` | [`ID!`](#id) | ID of the agent version. |
 | <a id="aiagentversionmodel"></a>`model` | [`String!`](#string) | Model of the agent. |
 | <a id="aiagentversionprompt"></a>`prompt` | [`String!`](#string) | Prompt of the agent. |
+
+### `AiConversationsMessage`
+
+Message of a thread.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="aiconversationsmessagecontent"></a>`content` | [`String!`](#string) | Content of the message. |
+| <a id="aiconversationsmessageid"></a>`id` | [`ID!`](#id) | ID of the message. |
+| <a id="aiconversationsmessagerequestid"></a>`requestId` | [`String!`](#string) | UUID of the original request. Shared between chat prompt and response. |
+| <a id="aiconversationsmessagerole"></a>`role` | [`AiMessageRole!`](#aimessagerole) | Message owner role. |
+
+### `AiConversationsThread`
+
+Thread for having a conversation with AI features.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="aiconversationsthreadconversationtype"></a>`conversationType` | [`AiConversationsThreadsConversationTypeEnum!`](#aiconversationsthreadsconversationtypeenum) | Conversation type of the thread. |
+| <a id="aiconversationsthreadcreatedat"></a>`createdAt` | [`Time!`](#time) | Created date of the thread. |
+| <a id="aiconversationsthreadfirstmessage"></a>`firstMessage` | [`AiConversationsMessage!`](#aiconversationsmessage) | First message of the thread. |
+| <a id="aiconversationsthreadid"></a>`id` | [`ID!`](#id) | ID of the thread. |
+| <a id="aiconversationsthreadlastupdatedat"></a>`lastUpdatedAt` | [`Time!`](#time) | Last updated date of the thread. |
 
 ### `AiFeatureSetting`
 
@@ -38623,6 +38698,14 @@ The category of the additional context.
 | <a id="aiadditionalcontextcategorymerge_request"></a>`MERGE_REQUEST` | Merge_request content category. |
 | <a id="aiadditionalcontextcategorysnippet"></a>`SNIPPET` | Snippet content category. |
 
+### `AiConversationsThreadsConversationTypeEnum`
+
+Conversation type of the thread.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="aiconversationsthreadsconversationtypeenumduo_chat"></a>`DUO_CHAT` | duo_chat thread. |
+
 ### `AiFeatureProviders`
 
 Providers for AI features that can be configured.
@@ -42219,6 +42302,12 @@ An example `AiAgentID` is: `"gid://gitlab/Ai::Agent/1"`.
 A `AiAgentVersionID` is a global ID. It is encoded as a string.
 
 An example `AiAgentVersionID` is: `"gid://gitlab/Ai::AgentVersion/1"`.
+
+### `AiConversationThreadID`
+
+A `AiConversationThreadID` is a global ID. It is encoded as a string.
+
+An example `AiConversationThreadID` is: `"gid://gitlab/Ai::Conversation::Thread/1"`.
 
 ### `AiDuoWorkflowsWorkflowID`
 
