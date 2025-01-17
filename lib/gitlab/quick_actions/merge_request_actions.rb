@@ -426,6 +426,25 @@ module Gitlab
               { reviewer_text: 'reviewer'.pluralize(removed_reviewers.size), reviewer_references: removed_reviewers.map(&:to_reference).to_sentence }
           end
         end
+
+        desc { _('Run pipeline for merge request') }
+        explanation { _('Run pipeline for this merge request.') }
+        types MergeRequest
+        condition do
+          ::MergeRequests::CreatePipelineService
+            .new(project: quick_action_target.project, current_user: current_user, params: { allow_duplicate: true })
+            .allowed?(quick_action_target)
+        end
+        command :run_pipeline do
+          ::MergeRequests::CreatePipelineWorker
+            .perform_async(
+              quick_action_target.project.id,
+              current_user.id,
+              quick_action_target.id,
+              { allow_duplicate: true })
+
+          @execution_message[:run_pipeline] = _('Pipeline for this merge request will be created.')
+        end
       end
 
       def reviewer_users_sentence(users)

@@ -3075,6 +3075,48 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
       end
     end
 
+    describe 'run_pipeline command' do
+      let_it_be(:merge_request) do
+        create(:merge_request, source_project: project)
+      end
+
+      let(:content) { '/run_pipeline' }
+
+      context 'when MR has no commits' do
+        before do
+          allow(merge_request).to receive(:has_no_commits?).and_return(true)
+        end
+
+        it 'does not run the command' do
+          expect(::MergeRequests::CreatePipelineWorker)
+            .not_to receive(:perform_async)
+
+          result = service.execute(content, merge_request)
+          expect(result).to eq(
+            ['', {}, 'Could not apply run_pipeline command.', ['run_pipeline']]
+          )
+        end
+      end
+
+      context 'when MR has commits' do
+        before do
+          allow(merge_request).to receive(:has_no_commits?).and_return(false)
+        end
+
+        it 'runs the pipeline async' do
+          expect(::MergeRequests::CreatePipelineWorker)
+            .to receive(:perform_async)
+            .with(project.id, current_user.id, merge_request.id, { allow_duplicate: true })
+
+          result = service.execute(content, merge_request)
+
+          expect(result).to eq(
+            ['', {}, 'Pipeline for this merge request will be created.', ['run_pipeline']]
+          )
+        end
+      end
+    end
+
     context 'crm_contact commands' do
       let_it_be(:new_contact) { create(:contact, group: group) }
       let_it_be(:another_contact) { create(:contact, group: group) }

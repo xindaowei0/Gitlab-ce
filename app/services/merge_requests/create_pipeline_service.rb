@@ -30,6 +30,10 @@ module MergeRequests
       ).execute(:merge_request_event, merge_request: merge_request)
     end
 
+    def allowed?(merge_request)
+      can_create_pipeline_for?(merge_request) && user_can_run_pipeline?(merge_request)
+    end
+
     def can_create_pipeline_for?(merge_request)
       ##
       # UpdateMergeRequestsWorker could be retried by an exception.
@@ -45,6 +49,10 @@ module MergeRequests
     end
 
     private
+
+    def user_can_run_pipeline?(merge_request)
+      current_user.can?(:create_pipeline, pipeline_project(merge_request))
+    end
 
     def pipeline_project(merge_request)
       if can_create_pipeline_in_target_project?(merge_request)
