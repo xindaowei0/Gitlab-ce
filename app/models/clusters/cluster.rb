@@ -45,6 +45,8 @@ module Clusters
 
     has_many :kubernetes_namespaces
 
+    has_one :agent_migration, class_name: 'Clusters::AgentMigration', inverse_of: :cluster
+
     accepts_nested_attributes_for :provider_gcp, update_only: true
     accepts_nested_attributes_for :provider_aws, update_only: true
     accepts_nested_attributes_for :platform_kubernetes, update_only: true

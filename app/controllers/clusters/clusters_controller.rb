@@ -3,7 +3,7 @@
 class Clusters::ClustersController < ::Clusters::BaseController
   include RoutableActions
 
-  before_action :cluster, only: [:cluster_status, :show, :update, :destroy, :clear_cache]
+  before_action :cluster, only: [:cluster_status, :show, :update, :destroy, :clear_cache, :migrate]
   before_action :user_cluster, only: [:connect]
   before_action :authorize_read_cluster!, only: [:show, :index]
   before_action :authorize_create_cluster!, only: [:connect]
@@ -99,6 +99,18 @@ class Clusters::ClustersController < ::Clusters::BaseController
     cluster.delete_cached_resources!
 
     redirect_to cluster.show_path, notice: _('Cluster cache cleared.')
+  end
+
+  def migrate
+    response = Clusters::Migration::CreateService.new(clusterable, current_user: current_user).execute
+
+    flash = if response.success?
+              { notice: _('Installing agent') }
+            else
+              { error: response.message }
+            end
+
+    redirect_to cluster.show_path, **flash
   end
 
   private

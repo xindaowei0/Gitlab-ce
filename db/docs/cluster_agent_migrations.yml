@@ -1,0 +1,13 @@
+---
+table_name: cluster_agent_migrations
+classes:
+- Clusters::AgentMigration
+feature_categories:
+- deployment_management
+description: 
+introduced_by_url: 
+milestone: '17.9'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  projects: project_id
+table_size: small
