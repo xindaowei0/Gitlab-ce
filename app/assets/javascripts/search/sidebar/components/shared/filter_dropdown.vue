@@ -1,5 +1,5 @@
 <script>
-import { GlIcon, GlCollapsibleListbox } from '@gitlab/ui';
+import { GlIcon, GlCollapsibleListbox, GlAvatar } from '@gitlab/ui';
 import { debounce } from 'lodash';
 import fuzzaldrinPlus from 'fuzzaldrin-plus';
 import { s__ } from '~/locale';
@@ -11,6 +11,7 @@ export default {
   components: {
     GlIcon,
     GlCollapsibleListbox,
+    GlAvatar,
   },
   props: {
     listData: {
@@ -146,7 +147,14 @@ export default {
       @reset="$emit('reset')"
     >
       <template #list-item="{ item }">
-        {{ item.text }}
+        <gl-avatar
+          :size="32"
+          :entity-name="item.value"
+          :src="item.avatar_url"
+          :alt="item.value"
+          class="gl-mr-3"
+        />
+        <span>{{ item.text }}</span>
       </template>
       <template #footer>
         <div

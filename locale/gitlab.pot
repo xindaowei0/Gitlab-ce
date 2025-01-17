@@ -1010,6 +1010,9 @@ msgstr ""
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
 msgstr ""
 
+msgid "%{labelStart}Report Type:%{labelEnd} %{reportType}"
+msgstr ""
+
 msgid "%{labelStart}Scanner:%{labelEnd} %{scanner}"
 msgstr ""
 
@@ -1017,9 +1020,6 @@ msgid "%{labelStart}Sent request:%{labelEnd} %{headers}"
 msgstr ""
 
 msgid "%{labelStart}Severity:%{labelEnd} %{severity}"
-msgstr ""
-
-msgid "%{labelStart}Tool:%{labelEnd} %{reportType}"
 msgstr ""
 
 msgid "%{labelStart}URL:%{labelEnd} %{url}"
@@ -2413,7 +2413,7 @@ msgstr ""
 msgid "AI|Write a summary to fill out the selected issue template"
 msgstr ""
 
-msgid "AI|Your request does not seem to contain code to %{action}. To %{human_name} select the lines of code in your %{platform} and then type the command %{command_name} in the chat. You may add additional instructions after this command. If you have no code to select, you can also simply add the code after the command."
+msgid "AI|Your request does not seem to contain code to %{action}. To %{human_name} select the lines of code in your editor and then type the command %{command_name} in the chat. You may add additional instructions after this command. If you have no code to select, you can also simply add the code after the command."
 msgstr ""
 
 msgid "API"
@@ -5220,7 +5220,7 @@ msgstr ""
 msgid "AiImpactAnalytics|%{duoUsedCount} out of %{duoAssignedUsersCount} GitLab Duo assigned seats used at least one AI feature in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Code Suggestions acceptance rate"
+msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
 msgstr ""
 
 msgid "AiImpactAnalytics|Code Suggestions usage"
@@ -5232,13 +5232,10 @@ msgstr ""
 msgid "AiImpactAnalytics|Duo seats: Assigned and used"
 msgstr ""
 
-msgid "AiImpactAnalytics|Monthly GitLab Duo Code Suggestions accepted / total Code Suggestions generated."
-msgstr ""
-
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
+msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
 msgid "AiImpactAnalytics|No usage data for the selected time range."
@@ -15606,12 +15603,6 @@ msgstr ""
 msgid "ContainerRegistry|Minimum access level to push"
 msgstr ""
 
-msgid "ContainerRegistry|Minimum role allowed to delete"
-msgstr ""
-
-msgid "ContainerRegistry|Minimum role allowed to push"
-msgstr ""
-
 msgid "ContainerRegistry|Missing or insufficient permission, delete button disabled"
 msgstr ""
 
@@ -15630,12 +15621,6 @@ msgstr ""
 msgid "ContainerRegistry|Note: Any policy update will result in a change to the scheduled run date and time"
 msgstr ""
 
-msgid "ContainerRegistry|Only users with at least this role can delete tags with a name that matches the protection rule."
-msgstr ""
-
-msgid "ContainerRegistry|Only users with at least this role can push tags with a name that matches the protection rule."
-msgstr ""
-
 msgid "ContainerRegistry|Partial cleanup complete"
 msgstr ""
 
@@ -15643,9 +15628,6 @@ msgid "ContainerRegistry|Path pattern with %{linkStart}wildcards%{linkEnd} such 
 msgstr ""
 
 msgid "ContainerRegistry|Please try different search criteria"
-msgstr ""
-
-msgid "ContainerRegistry|Protect container tags matching"
 msgstr ""
 
 msgid "ContainerRegistry|Protected container image tags"
@@ -15765,9 +15747,6 @@ msgid "ContainerRegistry|Tags that match these rules are %{strongStart}removed%{
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are kept. %{linkStart}View regex examples.%{linkEnd}"
-msgstr ""
-
-msgid "ContainerRegistry|Tags with names that match this regex pattern are protected. Must be less than 100 characters. %{linkStart}What regex patterns are supported?%{linkEnd}"
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are removed. %{linkStart}View regex examples.%{linkEnd}"
@@ -17150,25 +17129,7 @@ msgstr ""
 msgid "Credentials"
 msgstr ""
 
-msgid "CredentialsInventory|Active"
-msgstr ""
-
-msgid "CredentialsInventory|Created date"
-msgstr ""
-
-msgid "CredentialsInventory|Expiration date"
-msgstr ""
-
 msgid "CredentialsInventory|GPG Keys"
-msgstr ""
-
-msgid "CredentialsInventory|GPG keys"
-msgstr ""
-
-msgid "CredentialsInventory|Inactive"
-msgstr ""
-
-msgid "CredentialsInventory|Last used date"
 msgstr ""
 
 msgid "CredentialsInventory|No credentials found"
@@ -17180,22 +17141,7 @@ msgstr ""
 msgid "CredentialsInventory|Project and group access tokens"
 msgstr ""
 
-msgid "CredentialsInventory|Revoked"
-msgstr ""
-
 msgid "CredentialsInventory|SSH Keys"
-msgstr ""
-
-msgid "CredentialsInventory|SSH keys"
-msgstr ""
-
-msgid "CredentialsInventory|Search or filter credentials..."
-msgstr ""
-
-msgid "CredentialsInventory|State"
-msgstr ""
-
-msgid "CredentialsInventory|Type"
 msgstr ""
 
 msgid "Credit card"
@@ -36884,10 +36830,13 @@ msgstr[1] ""
 msgid "NamespaceStorageSize|%{namespace_name} is now read-only. Your ability to write new data to this namespace is restricted. %{read_only_link_start}Which actions are restricted?%{link_end}"
 msgstr ""
 
-msgid "NamespaceStorageSize|If %{namespace_name} exceeds the %{storage_docs_link_start}storage quota%{link_end}, your ability to write new data to this namespace will be restricted. %{read_only_link_start}Which actions become restricted?%{link_end}"
+msgid "NamespaceStorageSize|For more information about storage limits, see our %{faq_link_start}FAQ%{link_end}."
 msgstr ""
 
-msgid "NamespaceStorageSize|If a project reaches 100%% of the %{storage_docs_link_start}storage quota%{link_end} (%{free_size_limit}) the project will be in a read-only state, and you won't be able to push to your repository or add large files."
+msgid "NamespaceStorageSize|If %{namespace_name} exceeds the storage quota, your ability to write new data to this namespace will be restricted. %{read_only_link_start}Which actions become restricted?%{link_end}"
+msgstr ""
+
+msgid "NamespaceStorageSize|If a project reaches 100%% of the storage quota (%{free_size_limit}) the project will be in a read-only state, and you won't be able to push to your repository or add large files."
 msgstr ""
 
 msgid "NamespaceStorageSize|To manage your usage and prevent your projects from being placed in a read-only state, you should immediately %{manage_storage_link_start}reduce storage%{link_end}, or %{support_link_start}contact support%{link_end} to help you manage your usage."
@@ -36917,7 +36866,7 @@ msgstr ""
 msgid "NamespaceStorageSize|We've noticed an unusually high storage usage on %{namespace_name}"
 msgstr ""
 
-msgid "NamespaceStorageSize|You have consumed all available %{storage_docs_link_start}storage%{link_end} and you can't push or add large files to projects over the free tier limit (%{free_size_limit})."
+msgid "NamespaceStorageSize|You have consumed all available storage and you can't push or add large files to projects over the free tier limit (%{free_size_limit})."
 msgstr ""
 
 msgid "NamespaceStorageSize|You have reached the free storage limit of %{free_size_limit} for %{namespace_name}"
@@ -47515,6 +47464,9 @@ msgstr ""
 msgid "Reports|New"
 msgstr ""
 
+msgid "Reports|Report Type"
+msgstr ""
+
 msgid "Reports|See test results while the pipeline is running"
 msgstr ""
 
@@ -47525,9 +47477,6 @@ msgid "Reports|Test summary failed to load results"
 msgstr ""
 
 msgid "Reports|Test summary results are being parsed"
-msgstr ""
-
-msgid "Reports|Tool"
 msgstr ""
 
 msgid "Reports|View partial report"
@@ -52392,9 +52341,6 @@ msgid "SecurityReports|Monitored projects"
 msgstr ""
 
 msgid "SecurityReports|New feature: Grouping"
-msgstr ""
-
-msgid "SecurityReports|New status must be different than current status."
 msgstr ""
 
 msgid "SecurityReports|No identifiers found."
@@ -58125,9 +58071,6 @@ msgstr ""
 msgid "This item is disabled"
 msgstr ""
 
-msgid "This iteration contains confidential items you do not have access to."
-msgstr ""
-
 msgid "This job could not start because it could not retrieve the needed artifacts%{punctuation}%{invalid_dependencies}"
 msgstr ""
 
@@ -59352,9 +59295,6 @@ msgstr ""
 msgid "Todos|Snooze"
 msgstr ""
 
-msgid "Todos|Snooze..."
-msgstr ""
-
 msgid "Todos|Snoozed"
 msgstr ""
 
@@ -60083,6 +60023,12 @@ msgstr ""
 msgid "TrialWidget|See upgrade options"
 msgstr ""
 
+msgid "TrialWidget|Ultimate"
+msgstr ""
+
+msgid "TrialWidget|Ultimate Trial"
+msgstr ""
+
 msgid "TrialWidget|Ultimate with GitLab Duo Enterprise"
 msgstr ""
 
@@ -60096,6 +60042,9 @@ msgid "TrialWidget|Your trial of GitLab Duo Enterprise has ended"
 msgstr ""
 
 msgid "TrialWidget|Your trial of GitLab Duo Pro has ended"
+msgstr ""
+
+msgid "TrialWidget|Your trial of Ultimate has ended"
 msgstr ""
 
 msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
@@ -62993,9 +62942,6 @@ msgid "VulnerabilityManagement|Create Jira issue"
 msgstr ""
 
 msgid "VulnerabilityManagement|Dismiss as..."
-msgstr ""
-
-msgid "VulnerabilityManagement|Dismissed: %{dismissalReason}"
 msgstr ""
 
 msgid "VulnerabilityManagement|Enter a name"
