@@ -150,9 +150,12 @@ printf "${COLOR_GREEN}INFO: Checking for documentation path clashes...${COLOR_RE
 for directory in $FIND_ALL_DOCS_DIRECTORIES; do
   # Markdown files should not have the same path as a directory with an index.md file in it
   if [[ -f "${directory}.md" ]] && [[ -f "${directory}/index.md" ]]; then
-    # shellcheck disable=2059
-    printf "${COLOR_YELLOW}WARNING: File ${directory}.md clashes with file ${directory}/index.md!${COLOR_RESET} "
-    printf "For more information, see https://gitlab.com/gitlab-org/gitlab-docs/-/issues/1792.\n"
+    # Check if either file has redirect_to and skip if it does
+    if ! grep -q "^redirect_to:" "${directory}.md" && ! grep -q "^redirect_to:" "${directory}/index.md"; then
+      # shellcheck disable=2059
+      printf "${COLOR_YELLOW}WARNING: File ${directory}.md clashes with file ${directory}/index.md!${COLOR_RESET} "
+      printf "For more information, see https://gitlab.com/gitlab-org/gitlab-docs/-/issues/1792.\n"
+    fi
   fi
 done
 
