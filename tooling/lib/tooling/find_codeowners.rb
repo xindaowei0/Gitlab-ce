@@ -6,7 +6,7 @@ module Tooling
   class FindCodeowners
     def execute
       load_definitions.each do |section, group_defintions|
-        puts section
+        puts "#{section} #{group_defintions.keys[0]}"
 
         group_defintions.each do |group, list|
           print_entries(group, list[:entries]) if list[:entries]
@@ -97,13 +97,13 @@ module Tooling
 
     private
 
-    def print_entries(group, entries)
+    def print_entries(_group, entries)
       entries.each do |entry|
-        puts "#{entry} #{group}"
+        puts entry
       end
     end
 
-    def print_expanded_entries(group, list)
+    def print_expanded_entries(_group, list)
       matched_files = git_ls_files.each_line.select do |line|
         list[:allow].find do |pattern|
           path = "/#{line.chomp}"
@@ -133,9 +133,9 @@ module Tooling
         path = line.chomp
 
         if File.directory?(path)
-          puts "/#{path}/ #{group}"
+          puts "/#{path}/"
         else
-          puts "/#{path} #{group}"
+          puts "/#{path}"
         end
       end
     end

@@ -31,11 +31,11 @@ RSpec.describe Tooling::FindCodeowners do
           subject.execute
         end
       end.to output(<<~CODEOWNERS).to_stdout
-        [Section name]
-        whatever @group
-        entries @group
-        /dir0/dir1/ @group
-        /file @group
+        [Section name] @group
+        whatever
+        entries
+        /dir0/dir1/
+        /file
 
       CODEOWNERS
     end
