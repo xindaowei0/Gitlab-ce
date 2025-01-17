@@ -16,13 +16,10 @@ describe('Repository router spec', () => {
   `('sets component as $componentName for path "$path"', ({ path, component, branch }) => {
     const router = createRouter('', branch);
 
-    const componentsForRoute = router.getMatchedComponents(path);
+    const componentsForRoute = router.resolve(path);
+    const matchedComponent = componentsForRoute.matched[0]?.components?.default;
 
-    expect(componentsForRoute.length).toBe(component ? 1 : 0);
-
-    if (component) {
-      expect(componentsForRoute).toContain(component);
-    }
+    expect(matchedComponent).toBe(component || undefined);
   });
 
   describe('Storing Web IDE path globally', () => {
