@@ -18,7 +18,7 @@ module Gitlab
         absolute_path = File.join('/', file_path)
 
         patterns.each do |pattern, attrs|
-          return attrs if File.fnmatch?(pattern, absolute_path)
+          return attrs if File.fnmatch?(pattern, absolute_path, File::FNM_PATHNAME)
         end
 
         {}
@@ -103,7 +103,7 @@ module Gitlab
 
           parsed = attrs ? parse_attributes(attrs) : {}
 
-          absolute_pattern = File.join('/', pattern)
+          absolute_pattern = File.join('**/', pattern)
           pairs << [absolute_pattern, parsed]
         end
 
