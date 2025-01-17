@@ -1,0 +1,8 @@
+---
+migration_job_name: CleanOutMergeRequestDiffs
+description: Destroys non-latest merge request diffs for merged MRs not set to squash
+feature_category: code_review_workflow
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178253
+milestone: '17.9'
+queued_migration_version: 20250116214551
+finalized_by: # version of the migration that finalized this BBM
