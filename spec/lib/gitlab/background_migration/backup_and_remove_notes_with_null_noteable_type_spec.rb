@@ -6,10 +6,7 @@ RSpec.describe Gitlab::BackgroundMigration::BackupAndRemoveNotesWithNullNoteable
   feature_category: :team_planning,
   schema: 20240524152952 do
   before(:all) do
-    # This migration will not work if a sec database is configured. It should be finalized and removed prior to
-    # sec db rollout.
-    # Consult https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171707 for more info.
-    skip_if_multiple_databases_are_setup(:sec)
+    skip_when_sec_conn_enabled(url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/482647')
   end
 
   let(:notes) { table(:notes) }
