@@ -12566,6 +12566,7 @@ CREATE TABLE duo_workflows_checkpoints (
     parent_ts text,
     checkpoint jsonb NOT NULL,
     metadata jsonb NOT NULL,
+    pending_writes text,
     CONSTRAINT check_3dcc551d16 CHECK ((char_length(parent_ts) <= 255)),
     CONSTRAINT check_5d3139b983 CHECK ((char_length(thread_ts) <= 255))
 );
