@@ -438,6 +438,12 @@ four standard [pagination arguments](#pagination-arguments):
 | ---- | ---- | ----------- |
 | <a id="querydevopsadoptionenablednamespacesdisplaynamespaceid"></a>`displayNamespaceId` | [`NamespaceID`](#namespaceid) | Filter by display namespace. |
 
+### `Query.duoSettings`
+
+Get AI Duo settings.
+
+Returns [`DuoSettings`](#duosettings).
+
 ### `Query.duoWorkflowEvents`
 
 List the events for a Duo Workflow.
@@ -23701,6 +23707,17 @@ Aggregated DORA score counts for projects for the last complete month.
 | <a id="doraperformancescorecountmediumprojectscount"></a>`mediumProjectsCount` | [`Int`](#int) | Number of projects that score "medium" on the metric. |
 | <a id="doraperformancescorecountmetricname"></a>`metricName` | [`String!`](#string) | Name of the DORA metric. |
 | <a id="doraperformancescorecountnodataprojectscount"></a>`noDataProjectsCount` | [`Int`](#int) | Number of projects with no data for the metric. |
+
+### `DuoSettings`
+
+AI Duo settings.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="duosettingsaigatewayurl"></a>`aiGatewayUrl` | [`String`](#string) | URL for local AI Gateway server. |
+| <a id="duosettingsupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp of last Duo setting update. |
 
 ### `DuoWorkflow`
 
