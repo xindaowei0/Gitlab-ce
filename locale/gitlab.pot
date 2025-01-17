@@ -17150,7 +17150,25 @@ msgstr ""
 msgid "Credentials"
 msgstr ""
 
+msgid "CredentialsInventory|Active"
+msgstr ""
+
+msgid "CredentialsInventory|Created date"
+msgstr ""
+
+msgid "CredentialsInventory|Expiration date"
+msgstr ""
+
 msgid "CredentialsInventory|GPG Keys"
+msgstr ""
+
+msgid "CredentialsInventory|GPG keys"
+msgstr ""
+
+msgid "CredentialsInventory|Inactive"
+msgstr ""
+
+msgid "CredentialsInventory|Last used date"
 msgstr ""
 
 msgid "CredentialsInventory|No credentials found"
@@ -17162,7 +17180,22 @@ msgstr ""
 msgid "CredentialsInventory|Project and group access tokens"
 msgstr ""
 
+msgid "CredentialsInventory|Revoked"
+msgstr ""
+
 msgid "CredentialsInventory|SSH Keys"
+msgstr ""
+
+msgid "CredentialsInventory|SSH keys"
+msgstr ""
+
+msgid "CredentialsInventory|Search or filter credentials..."
+msgstr ""
+
+msgid "CredentialsInventory|State"
+msgstr ""
+
+msgid "CredentialsInventory|Type"
 msgstr ""
 
 msgid "Credit card"
@@ -37752,6 +37785,9 @@ msgstr ""
 msgid "No runner executable"
 msgstr ""
 
+msgid "No seats left in subscription"
+msgstr ""
+
 msgid "No service accounts"
 msgstr ""
 
@@ -57378,9 +57414,6 @@ msgstr ""
 msgid "There are no matching files"
 msgstr ""
 
-msgid "There are no more seats left in your subscription. New users cannot be added to this instance."
-msgstr ""
-
 msgid "There are no open epics"
 msgstr ""
 
@@ -65905,6 +65938,9 @@ msgid "You have successfully purchased %{product}. You'll receive a receipt by e
 msgstr ""
 
 msgid "You have unsaved changes"
+msgstr ""
+
+msgid "You have used all seats in your subscription, so you cannot add new users."
 msgstr ""
 
 msgid "You left the \"%{membershipable_human_name}\" %{source_type}."
