@@ -921,7 +921,7 @@ module Types
 
       if project.repository.empty?
         raise Gitlab::Graphql::Errors::MutationError,
-          _(format('You must %s before using Security features.', add_file_docs_link.html_safe)).html_safe
+          safe_format(_(format('You must %s before using Security features.', add_file_docs_link.html_safe)))
       end
 
       ::Security::CiConfiguration::SastParserService.new(object).configuration

@@ -25,7 +25,7 @@ module Security
           )
 
           return ServiceResponse.error(
-            message: _(format('You must %s before using Security features.', docs_link)).html_safe
+            message: safe_format(_(format('You must %s before using Security features.', docs_link)))
           )
         end
 
