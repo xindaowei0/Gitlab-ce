@@ -25,6 +25,7 @@ describe('Diffs Module Getters', () => {
       createCustomGetters(() => ({
         legacyDiffs: getters,
         legacyNotes: notesGetters,
+        legacyMrNotes: {},
         batchComments: {},
       })),
       globalAccessorPlugin,
@@ -43,6 +44,7 @@ describe('Diffs Module Getters', () => {
     getters = {};
     notesGetters = {};
     store = useLegacyDiffs();
+    useMrNotes();
     useNotes().$reset();
     store.$reset();
     discussionMock = { ...discussion };
