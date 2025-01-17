@@ -332,7 +332,6 @@ RSpec.describe API::Ci::JobArtifacts, feature_category: :job_artifacts do
 
                 it_behaves_like 'downloads artifact'
 
-                # https://gitlab.com/gitlab-org/gitlab/-/issues/459908
                 it 'logs context data about the job and route' do
                   allow(Gitlab::AppLogger).to receive(:info)
 

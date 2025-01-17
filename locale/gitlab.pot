@@ -1141,9 +1141,6 @@ msgstr ""
 msgid "%{path} on %{ref}"
 msgstr ""
 
-msgid "%{percentage}%%"
-msgstr ""
-
 msgid "%{percentage}%% complete"
 msgstr ""
 
@@ -1655,9 +1652,6 @@ msgid "(Copy)"
 msgstr ""
 
 msgid "(Limited to %{quota} compute minutes per month)"
-msgstr ""
-
-msgid "(Slice multiplier: %{multiplier}, Maximum running slices: %{max_slices})"
 msgstr ""
 
 msgid "(UTC %{offset})"
@@ -5220,7 +5214,7 @@ msgstr ""
 msgid "AiImpactAnalytics|%{duoUsedCount} out of %{duoAssignedUsersCount} GitLab Duo assigned seats used at least one AI feature in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Code Suggestions acceptance rate"
+msgid "AiImpactAnalytics|Code Suggestions acceptance usage"
 msgstr ""
 
 msgid "AiImpactAnalytics|Code Suggestions usage"
@@ -5232,13 +5226,10 @@ msgstr ""
 msgid "AiImpactAnalytics|Duo seats: Assigned and used"
 msgstr ""
 
-msgid "AiImpactAnalytics|Monthly GitLab Duo Code Suggestions accepted / total Code Suggestions generated."
-msgstr ""
-
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors in the last 30 days. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
+msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
 msgid "AiImpactAnalytics|No usage data for the selected time range."
@@ -11342,13 +11333,13 @@ msgstr ""
 msgid "Cancel and close"
 msgstr ""
 
-msgid "Cancel deletion for all indices"
-msgstr ""
-
 msgid "Cancel downstream pipeline"
 msgstr ""
 
 msgid "Cancel editing"
+msgstr ""
+
+msgid "Cancel index deletion"
 msgstr ""
 
 msgid "Cancel pipeline"
@@ -13114,9 +13105,6 @@ msgstr ""
 msgid "ClusterAgents|Premium"
 msgstr ""
 
-msgid "ClusterAgents|Project agents"
-msgstr ""
-
 msgid "ClusterAgents|Receptive"
 msgstr ""
 
@@ -13145,9 +13133,6 @@ msgid "ClusterAgents|See agent activity updates, like tokens created or revoked 
 msgstr ""
 
 msgid "ClusterAgents|Shared"
-msgstr ""
-
-msgid "ClusterAgents|Shared agents"
 msgstr ""
 
 msgid "ClusterAgents|Tell us what you think"
@@ -13226,6 +13211,9 @@ msgid "ClusterAgents|You cannot see this token again after you close this window
 msgstr ""
 
 msgid "ClusterAgents|You will need to create a token to connect to your agent"
+msgstr ""
+
+msgid "ClusterAgents|Your agent version is out of sync with your GitLab KAS version (v%{version}), which might cause compatibility problems. Update the agent installed on your cluster to the most recent version."
 msgstr ""
 
 msgid "ClusterAgents|Your instance doesn't have the %{linkStart}GitLab Agent Server (KAS)%{linkEnd} set up. Ask a GitLab Administrator to install it."
@@ -15606,12 +15594,6 @@ msgstr ""
 msgid "ContainerRegistry|Minimum access level to push"
 msgstr ""
 
-msgid "ContainerRegistry|Minimum role allowed to delete"
-msgstr ""
-
-msgid "ContainerRegistry|Minimum role allowed to push"
-msgstr ""
-
 msgid "ContainerRegistry|Missing or insufficient permission, delete button disabled"
 msgstr ""
 
@@ -15630,12 +15612,6 @@ msgstr ""
 msgid "ContainerRegistry|Note: Any policy update will result in a change to the scheduled run date and time"
 msgstr ""
 
-msgid "ContainerRegistry|Only users with at least this role can delete tags with a name that matches the protection rule."
-msgstr ""
-
-msgid "ContainerRegistry|Only users with at least this role can push tags with a name that matches the protection rule."
-msgstr ""
-
 msgid "ContainerRegistry|Partial cleanup complete"
 msgstr ""
 
@@ -15643,9 +15619,6 @@ msgid "ContainerRegistry|Path pattern with %{linkStart}wildcards%{linkEnd} such 
 msgstr ""
 
 msgid "ContainerRegistry|Please try different search criteria"
-msgstr ""
-
-msgid "ContainerRegistry|Protect container tags matching"
 msgstr ""
 
 msgid "ContainerRegistry|Protected container image tags"
@@ -15765,9 +15738,6 @@ msgid "ContainerRegistry|Tags that match these rules are %{strongStart}removed%{
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are kept. %{linkStart}View regex examples.%{linkEnd}"
-msgstr ""
-
-msgid "ContainerRegistry|Tags with names that match this regex pattern are protected. Must be less than 100 characters. %{linkStart}What regex patterns are supported?%{linkEnd}"
 msgstr ""
 
 msgid "ContainerRegistry|Tags with names that match this regex pattern are removed. %{linkStart}View regex examples.%{linkEnd}"
@@ -17150,25 +17120,7 @@ msgstr ""
 msgid "Credentials"
 msgstr ""
 
-msgid "CredentialsInventory|Active"
-msgstr ""
-
-msgid "CredentialsInventory|Created date"
-msgstr ""
-
-msgid "CredentialsInventory|Expiration date"
-msgstr ""
-
 msgid "CredentialsInventory|GPG Keys"
-msgstr ""
-
-msgid "CredentialsInventory|GPG keys"
-msgstr ""
-
-msgid "CredentialsInventory|Inactive"
-msgstr ""
-
-msgid "CredentialsInventory|Last used date"
 msgstr ""
 
 msgid "CredentialsInventory|No credentials found"
@@ -17180,22 +17132,7 @@ msgstr ""
 msgid "CredentialsInventory|Project and group access tokens"
 msgstr ""
 
-msgid "CredentialsInventory|Revoked"
-msgstr ""
-
 msgid "CredentialsInventory|SSH Keys"
-msgstr ""
-
-msgid "CredentialsInventory|SSH keys"
-msgstr ""
-
-msgid "CredentialsInventory|Search or filter credentials..."
-msgstr ""
-
-msgid "CredentialsInventory|State"
-msgstr ""
-
-msgid "CredentialsInventory|Type"
 msgstr ""
 
 msgid "Credit card"
@@ -19197,9 +19134,6 @@ msgstr ""
 msgid "Deleting this group also deletes all child projects, including archived projects, and their resources."
 msgstr ""
 
-msgid "Deletion scheduled at: %{time}"
-msgstr ""
-
 msgid "DeletionSettings|Deletion protection"
 msgstr ""
 
@@ -20883,6 +20817,9 @@ msgid "Documentation for popular identity providers"
 msgstr ""
 
 msgid "Documentation pages URL"
+msgstr ""
+
+msgid "Documents reindexed: %{processed_documents} (%{percentage}%%)"
 msgstr ""
 
 msgid "Domain"
@@ -23541,6 +23478,9 @@ msgid "Expand settings section"
 msgstr ""
 
 msgid "Expand sidebar"
+msgstr ""
+
+msgid "Expected documents: %{expected_documents}"
 msgstr ""
 
 msgid "Experiment"
@@ -26420,9 +26360,6 @@ msgid "GlobalSearch|Only first %{max_shown} of not indexed projects is shown"
 msgstr ""
 
 msgid "GlobalSearch|Open file in repository"
-msgstr ""
-
-msgid "GlobalSearch|Overview"
 msgstr ""
 
 msgid "GlobalSearch|Pages or actions"
@@ -30021,9 +29958,6 @@ msgstr ""
 msgid "Index the instance"
 msgstr ""
 
-msgid "Indexed documents: %{processed_documents}/%{expected_documents}"
-msgstr ""
-
 msgid "Indexing CPU to tasks multiplier"
 msgstr ""
 
@@ -31781,36 +31715,6 @@ msgid "JiraConnect|You should now see GitLab.com activity inside your Jira Cloud
 msgstr ""
 
 msgid "JiraConnect|Your browser is not supported"
-msgstr ""
-
-msgid "JiraIntegration|Enable viewing Jira issues in GitLab."
-msgstr ""
-
-msgid "JiraIntegration|Keys of Jira projects. When `issues_enabled` is `true`, this setting specifies which Jira projects to view issues from in GitLab."
-msgstr ""
-
-msgid "JiraIntegration|Prefix to match Jira issue keys."
-msgstr ""
-
-msgid "JiraIntegration|Regular expression to match Jira issue keys."
-msgstr ""
-
-msgid "JiraIntegration|The ID of one or more transitions for [custom issue transitions](../integration/jira/issues.md#custom-issue-transitions).Ignored when `jira_issue_transition_automatic` is enabled. Defaults to a blank string,which disables custom transitions."
-msgstr ""
-
-msgid "JiraIntegration|The Jira API token, password, or personal access token to use with Jira. When using Basic Authentication (`jira_auth_type` is `0`), use an API token for Jira Cloud, and a password for Jira Data Center or Jira Server. For a Jira personal access token (`jira_auth_type` is `1`), use the personal access token."
-msgstr ""
-
-msgid "JiraIntegration|The URL to the Jira project which is being linked to this GitLab project (for example, `https://jira.example.com`)."
-msgstr ""
-
-msgid "JiraIntegration|The authentication method to use with Jira. Use `0` for Basic Authentication, and `1` for Jira personal access token. Defaults to `0`."
-msgstr ""
-
-msgid "JiraIntegration|The base URL to the Jira instance API. Web URL value is used if not set (for example, `https://jira-api.example.com`)."
-msgstr ""
-
-msgid "JiraIntegration|The email or username to use with Jira. Use an email for Jira Cloud, and a username for Jira Data Center and Jira Server. Required when using Basic Authentication (`jira_auth_type` is `0`)."
 msgstr ""
 
 msgid "JiraRequest|A connection error occurred while connecting to Jira. Try your request again."
@@ -36666,7 +36570,7 @@ msgstr ""
 msgid "Multiple Prometheus integrations are not supported"
 msgstr ""
 
-msgid "Multiple components '%{name}' have '%{attribute}' attribute"
+msgid "Multiple components '%{name}' have 'gl/inject-editor' attribute"
 msgstr ""
 
 msgid "Multiple integrations of a single type are not supported for this project"
@@ -36884,10 +36788,13 @@ msgstr[1] ""
 msgid "NamespaceStorageSize|%{namespace_name} is now read-only. Your ability to write new data to this namespace is restricted. %{read_only_link_start}Which actions are restricted?%{link_end}"
 msgstr ""
 
-msgid "NamespaceStorageSize|If %{namespace_name} exceeds the %{storage_docs_link_start}storage quota%{link_end}, your ability to write new data to this namespace will be restricted. %{read_only_link_start}Which actions become restricted?%{link_end}"
+msgid "NamespaceStorageSize|For more information about storage limits, see our %{faq_link_start}FAQ%{link_end}."
 msgstr ""
 
-msgid "NamespaceStorageSize|If a project reaches 100%% of the %{storage_docs_link_start}storage quota%{link_end} (%{free_size_limit}) the project will be in a read-only state, and you won't be able to push to your repository or add large files."
+msgid "NamespaceStorageSize|If %{namespace_name} exceeds the storage quota, your ability to write new data to this namespace will be restricted. %{read_only_link_start}Which actions become restricted?%{link_end}"
+msgstr ""
+
+msgid "NamespaceStorageSize|If a project reaches 100%% of the storage quota (%{free_size_limit}) the project will be in a read-only state, and you won't be able to push to your repository or add large files."
 msgstr ""
 
 msgid "NamespaceStorageSize|To manage your usage and prevent your projects from being placed in a read-only state, you should immediately %{manage_storage_link_start}reduce storage%{link_end}, or %{support_link_start}contact support%{link_end} to help you manage your usage."
@@ -36917,7 +36824,7 @@ msgstr ""
 msgid "NamespaceStorageSize|We've noticed an unusually high storage usage on %{namespace_name}"
 msgstr ""
 
-msgid "NamespaceStorageSize|You have consumed all available %{storage_docs_link_start}storage%{link_end} and you can't push or add large files to projects over the free tier limit (%{free_size_limit})."
+msgid "NamespaceStorageSize|You have consumed all available storage and you can't push or add large files to projects over the free tier limit (%{free_size_limit})."
 msgstr ""
 
 msgid "NamespaceStorageSize|You have reached the free storage limit of %{free_size_limit} for %{namespace_name}"
@@ -37548,7 +37455,7 @@ msgstr ""
 msgid "No committers"
 msgstr ""
 
-msgid "No component has '%{attribute}' attribute"
+msgid "No component has 'gl/inject-editor' attribute"
 msgstr ""
 
 msgid "No components present in devfile"
@@ -42133,6 +42040,12 @@ msgstr ""
 msgid "Pipelines|This pipeline is stuck"
 msgstr ""
 
+msgid "Pipelines|This pipeline ran for a branch."
+msgstr ""
+
+msgid "Pipelines|This pipeline ran for a tag."
+msgstr ""
+
 msgid "Pipelines|This pipeline ran on the contents of the merge request combined with the contents of all other merge requests queued for merging into the target branch."
 msgstr ""
 
@@ -42220,6 +42133,9 @@ msgstr ""
 msgid "Pipelines|Your changes have been successfully committed. Now redirecting to the new merge request page."
 msgstr ""
 
+msgid "Pipelines|branch"
+msgstr ""
+
 msgid "Pipelines|error"
 msgstr ""
 
@@ -42242,6 +42158,9 @@ msgid "Pipelines|merged results"
 msgstr ""
 
 msgid "Pipelines|stuck"
+msgstr ""
+
+msgid "Pipelines|tag"
 msgstr ""
 
 msgid "Pipelines|yaml invalid"
@@ -42403,6 +42322,12 @@ msgstr ""
 msgid "Pipeline|This change will not change the overall test coverage if merged."
 msgstr ""
 
+msgid "Pipeline|This pipeline ran for a branch."
+msgstr ""
+
+msgid "Pipeline|This pipeline ran for a tag."
+msgstr ""
+
 msgid "Pipeline|This pipeline ran on the contents of the merge request combined with the contents of all other merge requests queued for merging into the target branch."
 msgstr ""
 
@@ -42445,6 +42370,9 @@ msgstr ""
 msgid "Pipeline|api"
 msgstr ""
 
+msgid "Pipeline|branch"
+msgstr ""
+
 msgid "Pipeline|for"
 msgstr ""
 
@@ -42458,6 +42386,9 @@ msgid "Pipeline|merged results"
 msgstr ""
 
 msgid "Pipeline|on"
+msgstr ""
+
+msgid "Pipeline|tag"
 msgstr ""
 
 msgid "PivotalTrackerService|Add commit messages as comments to Pivotal Tracker stories."
@@ -46755,6 +46686,9 @@ msgid "Registry entry enqueued to be reverified"
 msgstr ""
 
 msgid "Registry setup"
+msgstr ""
+
+msgid "Reindexing Status: %{status} (Slice multiplier: %{multiplier}, Maximum running slices: %{max_slices})"
 msgstr ""
 
 msgid "Reject"
@@ -52394,9 +52328,6 @@ msgstr ""
 msgid "SecurityReports|New feature: Grouping"
 msgstr ""
 
-msgid "SecurityReports|New status must be different than current status."
-msgstr ""
-
 msgid "SecurityReports|No identifiers found."
 msgstr ""
 
@@ -56260,6 +56191,9 @@ msgstr ""
 msgid "Task"
 msgstr ""
 
+msgid "Task ID: %{elastic_task}"
+msgstr ""
+
 msgid "Task list"
 msgstr ""
 
@@ -58125,9 +58059,6 @@ msgstr ""
 msgid "This item is disabled"
 msgstr ""
 
-msgid "This iteration contains confidential items you do not have access to."
-msgstr ""
-
 msgid "This job could not start because it could not retrieve the needed artifacts%{punctuation}%{invalid_dependencies}"
 msgstr ""
 
@@ -59352,9 +59283,6 @@ msgstr ""
 msgid "Todos|Snooze"
 msgstr ""
 
-msgid "Todos|Snooze..."
-msgstr ""
-
 msgid "Todos|Snoozed"
 msgstr ""
 
@@ -60083,6 +60011,12 @@ msgstr ""
 msgid "TrialWidget|See upgrade options"
 msgstr ""
 
+msgid "TrialWidget|Ultimate"
+msgstr ""
+
+msgid "TrialWidget|Ultimate Trial"
+msgstr ""
+
 msgid "TrialWidget|Ultimate with GitLab Duo Enterprise"
 msgstr ""
 
@@ -60096,6 +60030,9 @@ msgid "TrialWidget|Your trial of GitLab Duo Enterprise has ended"
 msgstr ""
 
 msgid "TrialWidget|Your trial of GitLab Duo Pro has ended"
+msgstr ""
+
+msgid "TrialWidget|Your trial of Ultimate has ended"
 msgstr ""
 
 msgid "TrialWidget|Your trial of Ultimate with GitLab Duo Enterprise has ended"
@@ -60799,7 +60736,7 @@ msgstr ""
 msgid "Unused"
 msgstr ""
 
-msgid "Unused indices scheduled for deletion"
+msgid "Unused, previous indices: %{index_names} will be deleted after %{time} automatically."
 msgstr ""
 
 msgid "Unverified"
@@ -62764,9 +62701,6 @@ msgstr ""
 msgid "Viewing commit"
 msgstr ""
 
-msgid "Violates security policy"
-msgstr ""
-
 msgid "Violation"
 msgstr ""
 
@@ -62996,9 +62930,6 @@ msgid "VulnerabilityManagement|Create Jira issue"
 msgstr ""
 
 msgid "VulnerabilityManagement|Dismiss as..."
-msgstr ""
-
-msgid "VulnerabilityManagement|Dismissed: %{dismissalReason}"
 msgstr ""
 
 msgid "VulnerabilityManagement|Enter a name"

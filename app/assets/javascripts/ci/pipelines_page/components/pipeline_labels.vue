@@ -150,6 +150,22 @@ export default {
       __('stuck')
     }}</gl-badge>
     <gl-badge
+      v-if="pipeline.flags.type === 'tag'"
+      v-gl-tooltip
+      :title="s__(`Pipeline|This pipeline ran for a tag.`)"
+      variant="info"
+      data-testid="pipeline-url-tag"
+      >{{ s__('Pipeline|tag') }}</gl-badge
+    >
+    <gl-badge
+      v-if="pipeline.flags.type === 'branch'"
+      v-gl-tooltip
+      :title="s__(`Pipeline|This pipeline ran for a branch.`)"
+      variant="info"
+      data-testid="pipeline-url-branch"
+      >{{ s__('Pipeline|branch') }}</gl-badge
+    >
+    <gl-badge
       v-if="pipeline.flags.detached_merge_request_pipeline"
       v-gl-tooltip
       :title="

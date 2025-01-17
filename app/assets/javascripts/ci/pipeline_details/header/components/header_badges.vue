@@ -37,6 +37,12 @@ export default {
     isMergedResultsPipeline() {
       return this.mergeRequestEventType === MERGED_RESULT_EVENT_TYPE;
     },
+    isBranchPipeline() {
+      return this.pipeline.type === 'branch';
+    },
+    isTagPipeline() {
+      return this.pipeline.type === 'tag';
+    },
     isDetachedPipeline() {
       return this.mergeRequestEventType === DETACHED_EVENT_TYPE;
     },
@@ -61,6 +67,8 @@ export default {
         latest: this.pipeline.latest,
         mergeTrainPipeline: this.isMergeTrainPipeline,
         mergedResultsPipeline: this.isMergedResultsPipeline,
+        branchPipeline: this.isBranchPipeline,
+        tagPipeline: this.isTagPipeline,
         detached: this.isDetachedPipeline,
         failed: Boolean(this.failureReason),
         autoDevops: this.isAutoDevopsPipeline,
@@ -162,6 +170,22 @@ export default {
       variant="info"
     >
       {{ s__('Pipelines|merged results') }}
+    </gl-badge>
+    <gl-badge
+      v-if="badges.branchPipeline"
+      v-gl-tooltip
+      :title="s__('Pipelines|This pipeline ran for a branch.')"
+      variant="info"
+    >
+      {{ s__('Pipelines|branch') }}
+    </gl-badge>
+    <gl-badge
+      v-if="badges.tagPipeline"
+      v-gl-tooltip
+      :title="s__('Pipelines|This pipeline ran for a tag.')"
+      variant="info"
+    >
+      {{ s__('Pipelines|tag') }}
     </gl-badge>
     <gl-badge
       v-if="badges.stuck"
