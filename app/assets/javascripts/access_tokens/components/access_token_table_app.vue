@@ -12,7 +12,6 @@ import DomElementListener from '~/vue_shared/components/dom_element_listener.vue
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import UserDate from '~/vue_shared/components/user_date.vue';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { EVENT_SUCCESS, FIELDS, INITIAL_PAGE, PAGE_SIZE } from './constants';
 
 /**
@@ -38,7 +37,6 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagsMixin()],
   lastUsedHelpLink: helpPagePath('/user/profile/personal_access_tokens.md', {
     anchor: 'view-the-time-at-and-ips-where-a-token-was-last-used',
   }),
@@ -93,10 +91,6 @@ export default {
 
       if (!this.showRole) {
         ignoredFields.push('role');
-      }
-
-      if (!this.glFeatures.patIp) {
-        ignoredFields.push('lastUsedIps');
       }
 
       const fields = FIELDS.filter(({ key }) => !ignoredFields.includes(key));

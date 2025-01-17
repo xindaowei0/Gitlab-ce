@@ -3,7 +3,7 @@
 class AddPersonalAccessTokenLastUsedIpsTable < Gitlab::Database::Migration[2.2]
   INDEX_NAME = 'idx_pat_last_used_ips_on_pat_id'
 
-  milestone '17.8'
+  milestone '17.9'
 
   def up
     create_table :personal_access_token_last_used_ips do |t|
