@@ -130,12 +130,22 @@ export default {
       required: false,
       default: null,
     },
+    workItemUrl: {
+      type: String,
+      required: false,
+      default: '',
+    },
     canUpdate: {
       type: Boolean,
       required: false,
       default: false,
     },
     canDelete: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    canReportSpam: {
       type: Boolean,
       required: false,
       default: false,
@@ -189,11 +199,6 @@ export default {
       type: Boolean,
       required: false,
       default: false,
-    },
-    parentId: {
-      type: String,
-      required: false,
-      default: null,
     },
     workItemAuthorId: {
       type: Number,
@@ -294,6 +299,10 @@ export default {
     showDropdownTooltip() {
       return !this.isDropdownVisible ? this.$options.i18n.moreActions : '';
     },
+    submitAsSpamItem() {
+      const href = this.workItemUrl.replaceAll('work_items', 'issues').concat('/mark_as_spam');
+      return { text: __('Submit as spam'), href };
+    },
     isAuthor() {
       return this.workItemAuthorId === window.gon.current_user_id;
     },
@@ -314,9 +323,6 @@ export default {
     },
     showChangeType() {
       return !this.isEpic && this.glFeatures.workItemsBeta;
-    },
-    upperCaseWorkItemTypeName() {
-      return this.workItemType?.toUpperCase();
     },
   },
   methods: {
@@ -500,7 +506,6 @@ export default {
         :work-item-state="workItemState"
         :work-item-type="workItemType"
         :full-path="fullPath"
-        :parent-id="parentId"
         show-as-dropdown-item
         @error="emitStateToggleError"
         @workItemStateUpdated="$emit('workItemStateUpdated')"
@@ -568,6 +573,7 @@ export default {
       </gl-disclosure-dropdown-item>
 
       <gl-dropdown-divider />
+
       <gl-disclosure-dropdown-item
         v-if="!isAuthor"
         :data-testid="$options.reportAbuseActionTestId"
@@ -575,6 +581,12 @@ export default {
       >
         <template #list-item>{{ $options.i18n.reportAbuse }}</template>
       </gl-disclosure-dropdown-item>
+
+      <gl-disclosure-dropdown-item
+        v-if="glFeatures.workItemsBeta && canReportSpam"
+        :item="submitAsSpamItem"
+        data-testid="submit-as-spam-item"
+      />
 
       <template v-if="canDelete">
         <gl-disclosure-dropdown-item
@@ -604,7 +616,7 @@ export default {
     <create-work-item-modal
       :visible="isCreateWorkItemModalVisible"
       :related-item="relatedItemData"
-      :work-item-type-name="upperCaseWorkItemTypeName"
+      :work-item-type-name="workItemType.toUpperCase()"
       :show-project-selector="!isEpic"
       :is-group="isGroup"
       hide-button

@@ -51,11 +51,6 @@ export default {
       required: false,
       default: false,
     },
-    parentId: {
-      type: String,
-      required: false,
-      default: null,
-    },
     showWorkItemCurrentUserTodos: {
       type: Boolean,
       required: false,
@@ -92,6 +87,9 @@ export default {
     },
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
+    },
+    canReportSpam() {
+      return this.workItem.userPermissions?.reportSpam;
     },
     isDiscussionLocked() {
       return this.workItem.widgets?.find(isNotesWidget)?.discussionLocked;
@@ -182,7 +180,9 @@ export default {
             :subscribed-to-notifications="workItemNotificationsSubscribed"
             :work-item-type="workItemType"
             :work-item-type-id="workItemTypeId"
+            :work-item-url="workItem.webUrl"
             :can-delete="canDelete"
+            :can-report-spam="canReportSpam"
             :can-update="canUpdate"
             :is-confidential="workItem.confidential"
             :is-discussion-locked="isDiscussionLocked"
@@ -195,7 +195,6 @@ export default {
             :is-group="isGroup"
             :widgets="widgets"
             :allowed-child-types="allowedChildTypes"
-            :parent-id="parentId"
             @deleteWorkItem="$emit('deleteWorkItem')"
             @toggleWorkItemConfidentiality="
               $emit('toggleWorkItemConfidentiality', !workItem.confidential)

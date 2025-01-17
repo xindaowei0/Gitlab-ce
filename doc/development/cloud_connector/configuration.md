@@ -54,8 +54,8 @@ The configuration for each unit primitive adhere to the following schema.
 | `name` | string | Unit primitive name in `snake_case` format (lowercase letters, numbers, underscores). Should follow `$VERB_$NOUN` pattern (for example, `explain_vulnerability`). |
 | `description` | string | Description of the unit primitive's purpose and functionality.                                                                                          |
 | `group` | string | Engineering group that owns the unit primitive (for example, "group::cloud connector").                                                                         |
-| `feature_category` | string | Feature category classification (see [categories](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/data/categories.yml)).                          |
-| `documentation_url` | string | URL to the unit primitive's documentation.                                                                                                              |
+| `feature_category` | string | Feature category classification (see [categories](https://gitlab.com/gitlab-com/www-gitlab-com/-/blob/master/data/categories.yml)                          |
+| `documentation_url` | string | URL to the unit primitive's documentation                                                                                                              |
 
 ##### Optional Fields
 
@@ -230,7 +230,7 @@ To add a new unit primitive, follow [Register new feature for Self-Managed, Dedi
 
 #### CustomersDot configuration
 
-For GitLab Dedicated and GitLab Self-Managed we are delegating trust to the CustomersDot, the access token issuer.
+For GitLab Dedicated and self-managed GitLab instances we are delegating trust to the CustomersDot, the access token issuer.
 
 The configuration is located in [`cloud_connector.yml`](https://gitlab.com/gitlab-org/customers-gitlab-com/-/blob/main/config/cloud_connector.yml),
 and represents an almost exact copy of the GitLab.com configuration.

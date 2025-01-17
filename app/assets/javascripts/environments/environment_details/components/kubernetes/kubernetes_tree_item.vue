@@ -49,7 +49,7 @@ export default {
           :title="status"
           :name="statusBadge.icon"
           :size="12"
-          :variant="statusBadge.variant"
+          :class="statusBadge.class"
           class="gl-ml-2"
           data-testid="resource-status-icon"
         />

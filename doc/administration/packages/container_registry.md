@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 NOTE:
 The [next-generation container registry](container_registry_metadata_database.md)
@@ -1001,19 +1001,22 @@ notifications:
 
 ::EndTabs
 
-## Run the cleanup policy
+## Run the Cleanup policy now
 
-Prerequisites:
+WARNING:
+If you're using a distributed architecture and Sidekiq is running on a different node, the cleanup
+policies don't work. To fix this:
 
-- If you use a distributed architecture where the container registry runs on a different node than Sidekiq, follow the steps in [Configure the container registry when using an external Sidekiq](../sidekiq/index.md#configure-the-container-registry-when-using-an-external-sidekiq).
+1. Configure the `gitlab.rb` file on the Sidekiq nodes to
+   point to the correct registry URL.
+1. Copy the `registry.key` file to each Sidekiq node.
 
-After you [create a cleanup policy](../../user/packages/container_registry/reduce_container_registry_storage.md#create-a-cleanup-policy), you can run it immediately to reduce the container registry storage space. You don't have to wait for the scheduled cleanup.
+For more information, see the [Sidekiq configuration](../sidekiq/index.md)
+page.
 
-To reduce the amount of container registry disk space used by a given project, administrators can:
-
-1. [Check disk space usage by project](#registry-disk-space-usage-by-project) to identify projects that need cleanup.
-1. Run the cleanup policy using the GitLab Rails console to remove image tags.
-1. [Run garbage collection](#container-registry-garbage-collection) to remove unreferenced layers and untagged manifests.
+To reduce the amount of [Container Registry disk space used by a given project](#registry-disk-space-usage-by-project),
+administrators can set up cleanup policies
+and [run garbage collection](#container-registry-garbage-collection).
 
 ### Registry Disk Space Usage by Project
 
@@ -1025,32 +1028,19 @@ projects_and_size = [["project_id", "creator_id", "registry_size_bytes", "projec
 # You need to specify the projects that you want to look through. You can get these in any manner.
 projects = Project.last(100)
 
-registry_metadata_database = ContainerRegistry::GitlabApiClient.supports_gitlab_api?
+projects.each do |p|
+   project_total_size = 0
+   container_repositories = p.container_repositories
 
-if registry_metadata_database
-  projects.each do |project|
-    size = project.container_repositories_size
-    if size > 0
-      projects_and_size << [project.project_id, project.creator&.id, size, project.full_path]
-    end
-  end
-else
-  projects.each do |project|
-    project_layers = {}
-    
-    project.container_repositories.each do |repository|
-      repository.tags.each do |tag|
-        tag.layers.each do |layer|
-          project_layers[layer.digest] ||= layer.size
-        end
-      end
-    end
+   container_repositories.each do |c|
+       c.tags.each do |t|
+          project_total_size = project_total_size + t.total_size unless t.total_size.nil?
+       end
+   end
 
-    total_size = project_layers.values.compact.sum
-    if total_size > 0
-      projects_and_size << [project.project_id, project.creator&.id, total_size, project.full_path]
-    end
-  end
+   if project_total_size > 0
+      projects_and_size << [p.project_id, p.creator&.id, project_total_size, p.full_path]
+   end
 end
 
 # print it as comma separated output
@@ -1058,9 +1048,6 @@ projects_and_size.each do |ps|
    puts "%s,%s,%s,%s" % ps
 end
 ```
-
-NOTE:
-The script calculates size based on container image layers. Since layers can be shared across multiple projects, the results are approximate but give a good indication of relative disk usage between projects.
 
 To remove image tags by running the cleanup policy, run the following commands in the
 [GitLab Rails console](../operations/rails_console.md):
@@ -1108,7 +1095,7 @@ end
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) in GitLab 17.3.
 

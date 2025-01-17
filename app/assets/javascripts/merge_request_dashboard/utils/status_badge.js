@@ -59,10 +59,7 @@ export function approvalBadge({ mergeRequest, currentUserId }) {
     };
   }
 
-  if (
-    mergeRequest.approvedBy?.nodes.find((u) => u.id === currentUserId) ||
-    mergeRequest.approvalsRequired === 0
-  ) {
+  if (mergeRequest.approvedBy.nodes.find((u) => u.id === currentUserId)) {
     return {
       icon: 'check-circle-filled',
       text: __('Approved'),

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Policies provide security and compliance teams with a way to enforce controls globally in
 their organization.
@@ -47,19 +47,6 @@ Policy changes made in a merge request take effect as soon as the merge request 
 that do not go through a merge request, but instead are committed directly to the default branch,
 may require up to 10 minutes before the policy changes take effect.
 
-## Deleting security policy projects
-
-> - The deletion protection for security policy projects was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/482967) in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `reject_security_policy_project_deletion`. Disabled by default.
-> - The deletion protection for groups that contain security policy projects was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512043) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `reject_security_policy_project_deletion_groups`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-To delete a security policy project or one of its parent groups, you must remove the link to it
-from all other projects or groups. Otherwise, an error message is displayed when you attempt
-to delete a linked security policy project or a parent group.
-
 ## Policy design guidelines
 
 When designing your policies, your goals should be to:
@@ -94,8 +81,8 @@ Policies enforced on an existing group or subgroup are automatically enforced in
 - The existing group or subgroup is already linked to the security policy project.
 
 NOTE:
-GitLab.com users can enforce policies against their top-level group or across subgroups, but cannot
-enforce policies across GitLab.com top-level groups. GitLab Self-Managed users can enforce policies
+GitLab SaaS users can enforce policies against their top-level group or across subgroups, but cannot
+enforce policies across GitLab SaaS top-level groups. GitLab self-managed users can enforce policies
 across multiple top-level groups in their instance.
 
 The following example illustrates two groups and their structure:
@@ -240,22 +227,10 @@ The Owner role and custom roles with the `manage_security_policy_link` permissio
 | Subgroup          | **{check-circle}** Yes                                        | **{check-circle}** Yes                                              | **{dotted-circle}** No                                            |
 | Project           | **{check-circle}** Yes                                        | **{check-circle}** Yes                                              | **{check-circle}** Yes                                            |
 
-#### Required permissions
-
-To create and manage security policies:
-
-- For policies enforced on groups: You must have at least the Maintainer role for the group.
-- For policies enforced on projects:
-  - You must be the project owner.
-  - You must be a group member with permissions to create projects in the group.
-
-NOTE:
-If you're not a group member, you may face limitations in adding or editing policies for your project. The ability to create and manage policies requires permissions to create projects in the group. Make sure you have the required permissions in the group, even when working with project-level policies.
-
 ## Policy implementation
 
 Implementation options for security policy projects differ slightly between GitLab.com, GitLab
-Dedicated, and GitLab Self-Managed. The main difference is that on GitLab.com it's only possible to
+Dedicated, and GitLab self-managed. The main difference is that on GitLab.com it's only possible to
 create subgroups. Ensuring separation of duties requires more granular permission configuration.
 
 ### Enforce policies globally in your GitLab.com namespace
@@ -304,11 +279,11 @@ The high-level workflow for enforcing policies globally across all subgroups and
    additional review or approval of policy changes, you can create an additional policy scoped only
    to your security policy project and enforce additional approvals.
 
-### Enforce policies globally in GitLab Dedicated or GitLab Self-Managed
+### Enforce policies globally in GitLab Dedicated or your GitLab self-managed instance
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 Prerequisites:
 
@@ -377,9 +352,6 @@ To link a group, subgroup, or project to a security policy project:
 
 To unlink a security policy project, follow the same steps but instead select the trash can icon in
 the dialog.
-You can link to a security policy project from a different subgroup in the same top-level group, or from an entirely different top-level group.
-However, when you enforce a
-[pipeline execution policy](../policies/pipeline_execution_policies.md#pipeline-execution-policy-schema), users must have at least read-only access to the project that contains the CI/CD configuration referenced in the policy to trigger the pipeline.
 
 ### Viewing the linked security policy project
 
@@ -463,6 +435,14 @@ Use the policy editor to create, edit, and delete policies:
    If you are a project owner and a security policy project is not associated with this project,
    a security policy project is created and linked to this project when the merge request is created.
 
+## Managing projects in bulk by using a script
+
+You can use the [Vulnerability-Check Migration](https://gitlab.com/gitlab-org/gitlab/-/snippets/2328089)
+script to bulk create policies or associate security policy projects with development projects. For
+instructions and a demonstration of how to use the Vulnerability-Check Migration script, see
+<i class="fa fa-youtube-play youtube" aria-hidden="true"></i>[Migration from Vulnerability-Check rules to Scan Result Policies with automated script](https://youtu.be/biU1N26DfBc).
+<!-- Video published on 2022-05-20 -->
+
 ## Troubleshooting
 
 When working with security policies, consider these troubleshooting tips:
@@ -473,8 +453,5 @@ When working with security policies, consider these troubleshooting tips:
 - When creating a merge request approval policy, neither the array `severity_levels` nor the array
   `vulnerability_states` in the [`scan_finding` rule](../policies/merge_request_approval_policies.md#scan_finding-rule-type)
   can be left empty. For a working rule, at least one entry must exist for each array.
-- The owner of a project can enforce policies for that project, provided they also have permissions to create projects in the group.
-  Project owners who are not group members may face limitations in adding or editing policies. If you're unable to manage policies for your project,
-  contact your group administrator to ensure you have the necessary permissions in the group.
 
 If you are still experiencing issues, you can [view recent reported bugs](https://gitlab.com/gitlab-org/gitlab/-/issues/?sort=popularity&state=opened&label_name%5B%5D=group%3A%3Asecurity%20policies&label_name%5B%5D=type%3A%3Abug&first_page_size=20) and raise new unreported issues.

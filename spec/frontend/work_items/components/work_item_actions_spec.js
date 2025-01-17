@@ -65,6 +65,7 @@ describe('WorkItemActions component', () => {
   const findCopyCreateNoteEmailButton = () =>
     wrapper.findByTestId(TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION);
   const findReportAbuseButton = () => wrapper.findByTestId(TEST_ID_REPORT_ABUSE);
+  const findSubmitAsSpamItem = () => wrapper.findByTestId('submit-as-spam-item');
   const findNewRelatedItemButton = () => wrapper.findByTestId(TEST_ID_NEW_RELATED_WORK_ITEM);
   const findChangeTypeButton = () => wrapper.findByTestId(TEST_ID_CHANGE_TYPE_ACTION);
   const findReportAbuseModal = () => wrapper.findComponent(WorkItemAbuseModal);
@@ -115,6 +116,7 @@ describe('WorkItemActions component', () => {
   const createComponent = ({
     canUpdate = true,
     canDelete = true,
+    canReportSpam = true,
     isConfidential = false,
     isDiscussionLocked = false,
     subscribed = false,
@@ -129,7 +131,6 @@ describe('WorkItemActions component', () => {
     hasChildren = false,
     canCreateRelatedItem = true,
     workItemsBeta = true,
-    parentId = null,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemActions, {
       isLoggedIn: isLoggedIn(),
@@ -147,9 +148,11 @@ describe('WorkItemActions component', () => {
         fullPath: 'gitlab-org/gitlab-test',
         workItemId: 'gid://gitlab/WorkItem/1',
         workItemIid: '1',
+        workItemUrl: 'gitlab-org/gitlab-test/-/work_items/1',
         isGroup: false,
         canUpdate,
         canDelete,
+        canReportSpam,
         isConfidential,
         isDiscussionLocked,
         subscribed,
@@ -160,7 +163,6 @@ describe('WorkItemActions component', () => {
         hideSubscribe,
         hasChildren,
         canCreateRelatedItem,
-        parentId,
       },
       mocks: {
         $toast,
@@ -247,6 +249,10 @@ describe('WorkItemActions component', () => {
       {
         testId: TEST_ID_REPORT_ABUSE,
         text: 'Report abuse',
+      },
+      {
+        testId: 'submit-as-spam-item',
+        text: 'Submit as spam',
       },
       {
         testId: TEST_ID_DELETE_ACTION,
@@ -535,6 +541,8 @@ describe('WorkItemActions component', () => {
   });
 
   describe('More actions menu', () => {
+    createComponent();
+
     it('renders the dropdown button', () => {
       createComponent();
 
@@ -563,6 +571,23 @@ describe('WorkItemActions component', () => {
       await nextTick();
 
       expect(wrapper.emitted('toggleReportAbuseModal')).toEqual([[true]]);
+    });
+  });
+
+  describe('submit as spam item', () => {
+    it('renders the "Submit as spam" action', () => {
+      createComponent();
+
+      expect(findSubmitAsSpamItem().props('item')).toEqual({
+        href: 'gitlab-org/gitlab-test/-/issues/1/mark_as_spam',
+        text: 'Submit as spam',
+      });
+    });
+
+    it('does not render the "Submit as spam" action when not allowed', () => {
+      createComponent({ canReportSpam: false });
+
+      expect(findSubmitAsSpamItem().exists()).toBe(false);
     });
   });
 
@@ -621,11 +646,5 @@ describe('WorkItemActions component', () => {
 
       expect(findChangeTypeButton().exists()).toBe(false);
     });
-  });
-
-  it('passes the `parentId` prop down to the `WorkItemStateToggle` component', () => {
-    createComponent({ parentId: 'example-id' });
-
-    expect(findWorkItemToggleOption().props('parentId')).toBe('example-id');
   });
 });

@@ -7,7 +7,6 @@ import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
 import { DETAIL_VIEW_QUERY_PARAM_NAME } from '~/work_items/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { visitUrl, setUrlParams, updateHistory, removeParams } from '~/lib/utils/url_utility';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { makeDrawerItemFullPath, makeDrawerUrlParam, canRouterNav } from '../utils';
 
 export default {
@@ -152,17 +151,8 @@ export default {
         url: setUrlParams({ [DETAIL_VIEW_QUERY_PARAM_NAME]: params }),
       });
     },
-    handleClose(isClickedOutside) {
+    handleClose() {
       updateHistory({ url: removeParams([DETAIL_VIEW_QUERY_PARAM_NAME]) });
-
-      if (!isClickedOutside) {
-        document
-          .getElementById(
-            `listItem-${this.activeItemFullPath}/${getIdFromGraphQLId(this.activeItem.id)}`,
-          )
-          ?.focus();
-      }
-
       this.$emit('close');
     },
     handleClickOutside(event) {
@@ -170,7 +160,6 @@ export default {
         const excludedElements = document.querySelectorAll(selector);
         for (const parent of excludedElements) {
           if (parent.contains(event.target)) {
-            this.$emit('clicked-outside');
             return;
           }
         }
@@ -179,12 +168,11 @@ export default {
         const excludedElements = document.querySelectorAll(this.clickOutsideExcludeSelector);
         for (const parent of excludedElements) {
           if (parent.contains(event.target)) {
-            this.$emit('clicked-outside');
             return;
           }
         }
       }
-      this.handleClose(true);
+      this.handleClose();
     },
     focusOnHeaderLink() {
       this.$refs?.workItemUrl?.$el?.focus();
@@ -225,7 +213,6 @@ export default {
     header-height="calc(var(--top-bar-height) + var(--performance-bar-height))"
     class="gl-w-full gl-leading-reset lg:gl-w-[480px] xl:gl-w-[768px] min-[1440px]:gl-w-[912px]"
     @close="handleClose"
-    @opened="$emit('opened')"
   >
     <template #title>
       <div class="gl-text gl-flex gl-w-full gl-items-center gl-gap-x-2 xl:gl-px-4">

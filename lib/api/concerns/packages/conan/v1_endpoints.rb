@@ -17,13 +17,6 @@ module API
           include SharedEndpoints
 
           included do
-            helpers do
-              def x_conan_server_capabilities_header
-                return [] unless Feature.enabled?(:conan_package_revisions_support, Feature.current_request)
-
-                ['revisions']
-              end
-            end
             before do
               authenticate_non_get!
             end
@@ -40,7 +33,28 @@ module API
             route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true
 
             get 'ping', urgency: :default do
-              header 'X-Conan-Server-Capabilities', x_conan_server_capabilities_header.join(',')
+              header 'X-Conan-Server-Capabilities', [].join(',')
+            end
+
+            desc 'Search for packages' do
+              detail 'This feature was introduced in GitLab 12.4'
+              success code: 200
+              failure [
+                { code: 404, message: 'Not Found' }
+              ]
+              tags %w[conan_packages]
+            end
+
+            params do
+              requires :q, type: String, desc: 'Search query', documentation: { example: 'Hello*' }
+            end
+
+            route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true
+
+            get 'conans/search', urgency: :low do
+              service = ::Packages::Conan::SearchService.new(search_project, current_user, query: params[:q]).execute
+
+              service.payload
             end
 
             namespace 'users' do
@@ -67,6 +81,23 @@ module API
                 unauthorized! unless token
 
                 token.to_jwt
+              end
+
+              desc 'Check for valid user credentials per conan CLI' do
+                detail 'This feature was introduced in GitLab 12.4'
+                success code: 200
+                failure [
+                  { code: 401, message: 'Unauthorized' },
+                  { code: 404, message: 'Not Found' }
+                ]
+                tags %w[conan_packages]
+              end
+
+              route_setting :authentication, job_token_allowed: true, basic_auth_personal_access_token: true
+
+              get 'check_credentials', urgency: :default do
+                authenticate!
+                :ok
               end
             end
 

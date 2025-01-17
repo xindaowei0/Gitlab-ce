@@ -1287,8 +1287,8 @@ production: &base
     # private_key_file: /home/git/gitlab/config/topology-service-key.pem
 
   cell:
-    # id: null
-    # name: null
+    # id: 1
+    # name: cell-1
     # skip_sequence_alteration: false
 
   gitlab_kas:
@@ -1305,9 +1305,6 @@ production: &base
 
     # The URL to the Kubernetes API proxy (used by GitLab users)
     # external_k8s_proxy_url: https://localhost:8154 # default: nil
-
-    # The client timeout in seconds for the KAS API (used by the GitLab backend)
-    # client_timeout_seconds: 5
 
   suggested_reviewers:
     # File that contains the secret key for verifying access to GitLab internal API for Suggested Reviewers.
