@@ -8,6 +8,7 @@ import {
   GlTab,
   GlTabs,
   GlTooltipDirective,
+  GlFormCheckbox,
 } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
@@ -28,6 +29,7 @@ import TodoItem from './todo_item.vue';
 import TodosEmptyState from './todos_empty_state.vue';
 import TodosFilterBar, { SORT_OPTIONS } from './todos_filter_bar.vue';
 import TodosMarkAllDoneButton from './todos_mark_all_done_button.vue';
+import TodosBulkBar from './todos_bulk_bar.vue';
 import TodosPagination from './todos_pagination.vue';
 
 export default {
@@ -38,10 +40,12 @@ export default {
     GlBadge,
     GlTabs,
     GlTab,
+    GlFormCheckbox,
     TodosEmptyState,
     TodosFilterBar,
     TodoItem,
     TodosMarkAllDoneButton,
+    TodosBulkBar,
     TodosPagination,
   },
   directives: {
@@ -81,6 +85,7 @@ export default {
       showSpinnerWhileLoading: true,
       currentTime: new Date(),
       currentTimeInterval: null,
+      multiselectState: {},
     };
   },
   apollo: {
@@ -140,6 +145,11 @@ export default {
     },
     showMarkAllAsDone() {
       return this.currentTab === getTabsIndices().pending && !this.showEmptyState;
+    },
+    selectedIds() {
+      return Object.keys(this.multiselectState).filter(
+        (key) => this.multiselectState[key] === true,
+      );
     },
   },
   created() {
@@ -223,6 +233,12 @@ export default {
 
       await this.updateCounts();
     },
+    handleSelectionChanged(id, isSelected) {
+      this.multiselectState = {
+        ...this.multiselectState,
+        [id]: isSelected,
+      };
+    },
     updateCounts() {
       return this.$apollo.queries.pendingTodosCount.refetch();
     },
@@ -256,6 +272,12 @@ export default {
         }
         this.updateTimeoutId = null;
       }, TODO_WAIT_BEFORE_RELOAD);
+    },
+    selectAll() {
+      this.multiselectState = Object.fromEntries(this.todos.map((todo) => [todo.id, true]));
+    },
+    deselectAll() {
+      this.multiselectState = {};
     },
   },
 };
@@ -319,8 +341,23 @@ export default {
 
     <todos-filter-bar :todos-status="statusByTab" @filters-changed="handleFiltersChanged" />
 
+    <transition name="fade">
+      <todos-bulk-bar v-show="selectedIds.length" :ids="selectedIds" />
+    </transition>
+
     <div>
       <div class="gl-flex gl-flex-col">
+        <div class="gl-px-5 gl-py-3">
+          <gl-form-checkbox
+            :indeterminate="selectedIds.length > 0 && selectedIds.length < todos.length"
+            @change="
+              (checked) => {
+                checked ? selectAll() : deselectAll();
+              }
+            "
+            >{{ s__('Todos|Select all') }}</gl-form-checkbox
+          >
+        </div>
         <gl-loading-icon v-if="isLoading && showSpinnerWhileLoading" size="lg" class="gl-mt-5" />
         <ul
           v-else
@@ -335,7 +372,9 @@ export default {
               :key="todo.id"
               :todo="todo"
               :current-user-id="currentUserId"
+              :selected="selectedIds.includes(todo.id)"
               @change="handleItemChanged"
+              @select-change="handleSelectionChanged"
             />
           </transition-group>
         </ul>
@@ -351,6 +390,11 @@ export default {
         </div>
       </div>
     </div>
+
+    <!-- TODO: Remove this debug info -->
+    <pre class="mt-9">
+      <strong>{{ selectedIds }}</strong>
+    </pre>
   </div>
 </template>
 
