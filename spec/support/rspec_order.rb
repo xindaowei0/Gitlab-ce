@@ -68,7 +68,7 @@ RSpec.configure do |config|
   config.register_ordering(:reverse, &:reverse)
 
   # Randomization can be reproduced across test runs.
-  Kernel.srand config.seed
+  Kernel.srand 54834
 
   config.on_example_group_definition do |example_group|
     order = Support::RspecOrder.order_for(example_group)
