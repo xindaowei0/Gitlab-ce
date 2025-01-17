@@ -35,8 +35,8 @@ RSpec.describe Packages::Tag, type: :model, feature_category: :package_registry 
   end
 
   describe '.for_package_ids' do
-    let(:package2) { create(:package, project: project, updated_at: 2.days.ago) }
-    let(:package3) { create(:package, project: project, updated_at: 1.day.ago) }
+    let(:package2) { create(:maven_package, project: project, updated_at: 2.days.ago) }
+    let(:package3) { create(:maven_package, project: project, updated_at: 1.day.ago) }
     let!(:tag1) { create(:packages_tag, package: package) }
     let!(:tag2) { create(:packages_tag, package: package2) }
     let!(:tag3) { create(:packages_tag, package: package3) }
@@ -61,7 +61,7 @@ RSpec.describe Packages::Tag, type: :model, feature_category: :package_registry 
   end
 
   describe '.with_name' do
-    let_it_be(:package) { create(:package) }
+    let_it_be(:package) { create(:maven_package) }
     let_it_be(:tag1) { create(:packages_tag, package: package, name: 'tag1') }
     let_it_be(:tag2) { create(:packages_tag, package: package, name: 'tag2') }
     let_it_be(:tag3) { create(:packages_tag, package: package, name: 'tag3') }

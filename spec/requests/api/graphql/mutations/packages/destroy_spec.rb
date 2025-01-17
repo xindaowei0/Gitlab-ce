@@ -7,7 +7,7 @@ RSpec.describe 'Destroying a package', feature_category: :package_registry do
 
   include GraphqlHelpers
 
-  let_it_be_with_reload(:package) { create(:package) }
+  let_it_be_with_reload(:package) { create(:maven_package) }
   let_it_be(:user) { create(:user) }
 
   let(:project) { package.project }
