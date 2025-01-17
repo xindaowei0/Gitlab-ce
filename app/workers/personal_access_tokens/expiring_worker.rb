@@ -156,7 +156,7 @@ module PersonalAccessTokens
 
               # webhooks do not include information about when the token expires, so
               # only trigger on seven_days interval to avoid changing existing behavior
-              execute_web_hooks(project_bot, expiring_user_token) if interval == :seven_days
+              execute_web_hooks(project_bot, expiring_user_token, interval)
 
               interval_days = PersonalAccessToken.notification_interval(interval)
               deliver_bot_notifications(project_bot, expiring_user_token.name, days_to_expire: interval_days)
@@ -241,13 +241,13 @@ module PersonalAccessTokens
       )
     end
 
-    def execute_web_hooks(bot_user, token)
+    def execute_web_hooks(bot_user, token, interval)
       resource = bot_user.resource_bot_resource
 
       return unless resource
       return if resource.is_a?(Project) && !resource.has_active_hooks?(:resource_access_token_hooks)
 
-      hook_data = Gitlab::DataBuilder::ResourceAccessToken.build(token, :expiring, resource)
+      hook_data = Gitlab::DataBuilder::ResourceAccessToken.build(token, :expiring, resource, interval)
       resource.execute_hooks(hook_data, :resource_access_token_hooks)
     end
 

@@ -113,14 +113,112 @@ module API
           'harbor' => ::Integrations::Harbor.api_arguments,
           'irker' => ::Integrations::Irker.api_arguments,
           'jenkins' => ::Integrations::Jenkins.api_arguments,
-          'jira' => ::Integrations::Jira.api_arguments,
+          'jira' => [
+            {
+              required: true,
+              name: :url,
+              type: String,
+              desc: 'The base URL to the Jira instance web interface which is being linked to this GitLab project. E.g., https://jira.example.com'
+            },
+            {
+              required: false,
+              name: :api_url,
+              type: String,
+              desc: 'The base URL to the Jira instance API. Web URL value will be used if not set. E.g., https://jira-api.example.com'
+            },
+            {
+              required: false,
+              name: :jira_auth_type,
+              type: Integer,
+              desc: 'The authentication method to be used with Jira. `0` means Basic Authentication. `1` means Jira personal access token. Defaults to `0`'
+            },
+            {
+              required: false,
+              name: :username,
+              type: String,
+              desc: 'The email or username to be used with Jira. For Jira Cloud use an email, for Jira Data Center and Jira Server use a username. Required when using Basic authentication (`jira_auth_type` is `0`)'
+            },
+            {
+              required: true,
+              name: :password,
+              type: String,
+              desc: 'The Jira API token, password, or personal access token to be used with Jira. When your authentication method is Basic (`jira_auth_type` is `0`) use an API token for Jira Cloud, or a password for Jira Data Center or Jira Server. When your authentication method is Jira personal access token (`jira_auth_type` is `1`) use a personal access token'
+            },
+            {
+              required: false,
+              name: :jira_issue_transition_automatic,
+              type: ::Grape::API::Boolean,
+              desc: 'Enable automatic issue transitions'
+            },
+            {
+              required: false,
+              name: :jira_issue_transition_id,
+              type: String,
+              desc: 'The ID of one or more transitions for custom issue transitions'
+            },
+            {
+              required: false,
+              name: :jira_issue_prefix,
+              type: String,
+              desc: 'Prefix to match Jira issue keys'
+            },
+            {
+              required: false,
+              name: :jira_issue_regex,
+              type: String,
+              desc: 'Regular expression to match Jira issue keys'
+            },
+            {
+              required: false,
+              name: :issues_enabled,
+              type: ::Grape::API::Boolean,
+              desc: 'Enable viewing Jira issues in GitLab'
+            },
+            {
+              required: false,
+              name: :project_keys,
+              type: Array[String],
+              desc: 'Keys of Jira projects to view issues from in GitLab'
+            },
+            {
+              required: false,
+              name: :comment_on_event_enabled,
+              type: ::Grape::API::Boolean,
+              desc: 'Enable comments inside Jira issues on each GitLab event (commit / merge request)'
+            }
+          ],
           'jira-cloud-app' => ::Integrations::JiraCloudApp.api_arguments,
           'matrix' => ::Integrations::Matrix.api_arguments,
           'mattermost-slash-commands' => ::Integrations::MattermostSlashCommands.api_arguments,
           'slack-slash-commands' => ::Integrations::SlackSlashCommands.api_arguments,
           'packagist' => ::Integrations::Packagist.api_arguments,
           'phorge' => ::Integrations::Phorge.api_arguments,
-          'pipelines-email' => ::Integrations::PipelinesEmail.api_arguments,
+          'pipelines-email' => [
+            {
+              required: true,
+              name: :recipients,
+              type: String,
+              desc: 'Comma-separated list of recipient email addresses'
+            },
+            {
+              required: false,
+              name: :notify_only_broken_pipelines,
+              type: ::Grape::API::Boolean,
+              desc: 'Notify only broken pipelines'
+            },
+            {
+              required: false,
+              name: :notify_only_default_branch,
+              type: ::Grape::API::Boolean,
+              desc: 'Send notifications only for the default branch'
+            },
+            {
+              required: false,
+              name: :branches_to_be_notified,
+              type: String,
+              desc: 'Branches for which notifications are to be sent'
+            }
+          ],
           'pivotaltracker' => ::Integrations::Pivotaltracker.api_arguments,
           'pumble' => ::Integrations::Pumble.api_arguments,
           'pushover' => ::Integrations::Pushover.api_arguments,
@@ -141,7 +239,32 @@ module API
           'telegram' => ::Integrations::Telegram.api_arguments,
           'unify-circuit' => ::Integrations::UnifyCircuit.api_arguments,
           'webex-teams' => ::Integrations::WebexTeams.api_arguments,
-          'zentao' => ::Integrations::Zentao.api_arguments,
+          'zentao' => [
+            {
+              required: true,
+              name: :url,
+              type: String,
+              desc: 'The base URL to the ZenTao instance web interface which is being linked to this GitLab project. For example, https://www.zentao.net'
+            },
+            {
+              required: false,
+              name: :api_url,
+              type: String,
+              desc: 'The base URL to the ZenTao instance API. Web URL value will be used if not set. For example, https://www.zentao.net'
+            },
+            {
+              required: true,
+              name: :api_token,
+              type: String,
+              desc: 'The API token created from ZenTao dashboard'
+            },
+            {
+              required: true,
+              name: :zentao_product_xid,
+              type: String,
+              desc: 'The product ID of ZenTao project'
+            }
+          ],
           'squash-tm' => ::Integrations::SquashTm.api_arguments
         }
       end

@@ -370,7 +370,7 @@ module Types
 
     field :pipelines,
       null: true,
-      description: 'Pipelines of the project.',
+      description: 'Build pipelines of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelinesResolver
 
@@ -389,14 +389,13 @@ module Types
 
     field :pipeline, Types::Ci::PipelineType,
       null: true,
-      description: 'Pipeline of the project. If no arguments are provided, returns the latest pipeline for the ' \
-        'head commit on the default branch',
+      description: 'Build pipeline of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelineResolver
 
     field :pipeline_counts, Types::Ci::PipelineCountsType,
       null: true,
-      description: 'Pipeline counts of the project.',
+      description: 'Build pipeline counts of the project.',
       resolver: Resolvers::Ci::ProjectPipelineCountsResolver
 
     field :ci_variables, Types::Ci::ProjectVariableType.connection_type,
@@ -779,34 +778,6 @@ module Types
       resolver: Resolvers::PagesDeploymentsResolver,
       connection: true,
       description: "List of the project's Pages Deployments."
-
-    field :allowed_custom_statuses, Types::WorkItems::Widgets::CustomStatusType.connection_type,
-      null: true, description: 'Allowed custom statuses for the project.',
-      experiment: { milestone: '17.8' }, resolver: Resolvers::WorkItems::Widgets::CustomStatusResolver
-
-    field :pages_force_https, GraphQL::Types::Boolean,
-      null: false,
-      description: "Project's Pages site redirects unsecured connections to HTTPS."
-
-    field :pages_use_unique_domain, GraphQL::Types::Boolean,
-      null: false,
-      description: "Project's Pages site uses a unique subdomain."
-
-    def pages_force_https
-      project.pages_https_only?
-    end
-
-    def pages_use_unique_domain
-      lazy_project_settings = BatchLoader::GraphQL.for(object.id).batch do |project_ids, loader|
-        ::ProjectSetting.for_projects(project_ids).each do |project_setting|
-          loader.call(project_setting.project_id, project_setting)
-        end
-      end
-
-      Gitlab::Graphql::Lazy.with_value(lazy_project_settings) do |settings|
-        (settings || object.project_setting).pages_unique_domain_enabled?
-      end
-    end
 
     def protectable_branches
       ProtectableDropdown.new(project, :branches).protectable_ref_names

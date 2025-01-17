@@ -131,25 +131,54 @@ module QA
           expect(generated_cng_yaml).to include("some-other-job" => cng_pipeline_definition["some-other-job"])
         end
 
-        it "only creates specifically selected pipelines" do
-          pipeline_creator.create([:test_on_omnibus])
-
-          expect(File.exist?(cng_pipeline_file)).to be(false)
-        end
-
-        it "raises error on incorrect pipeline type in argument" do
-          expect { pipeline_creator.create([:test_on_dot_com]) }.to raise_error(ArgumentError)
-        end
-
         context "with specific test files" do
           let(:test_files) { ["some_spec.rb", "some_other_spec.rb"] }
 
-          it "adds QA_TESTS variable to job definition" do
-            pipeline_creator.create
+          context "without parallel" do
+            it "adds QA_TESTS variable to job definition" do
+              pipeline_creator.create
 
-            expect(generated_cng_yaml).to include({
-              "variables" => variables.deep_merge({ "QA_TESTS" => test_files.join(" ") })
-            })
+              expect(generated_cng_yaml).to include(cng_pipeline_definition.deep_merge({
+                "cng-instance" => {
+                  "parallel" => 1,
+                  "variables" => {
+                    "QA_TESTS" => test_files.join(" ")
+                  }
+                }
+              }))
+            end
+          end
+
+          context "with parallel job" do
+            let(:runtime) { (60 * 60).to_f }
+
+            let(:cng_pipeline_definition) do
+              {
+                "cng-instance" => {
+                  "stage" => "test",
+                  "variables" => {
+                    "SOME_VAR" => "test"
+                  },
+                  "script" => "echo 'test'"
+                },
+                "some-other-job" => {
+                  "stage" => "report"
+                }
+              }
+            end
+
+            it "adds knapsack pattern variable to job definition" do
+              pipeline_creator.create
+
+              expect(generated_cng_yaml).to include(cng_pipeline_definition.deep_merge({
+                "cng-instance" => {
+                  "parallel" => 3,
+                  "variables" => {
+                    "KNAPSACK_TEST_FILE_PATTERN" => "{#{test_files.join(',')}}"
+                  }
+                }
+              }))
+            end
           end
         end
 

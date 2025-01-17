@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab Inc. periodically collects information about your instance in order
 to perform various actions.
@@ -114,8 +114,8 @@ for all authenticated users, and on the **Admin** area pages. The statuses are:
 
 ### Request flow example
 
-The following example shows a basic request/response flow between your
-instance and the GitLab Version Application:
+The following example shows a basic request/response flow between a
+self-managed GitLab instance and the GitLab Version Application:
 
 ```mermaid
 sequenceDiagram

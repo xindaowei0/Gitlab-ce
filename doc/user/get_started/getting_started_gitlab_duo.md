@@ -20,7 +20,7 @@ After your organization purchases a subscription, an administrator must assign s
 You likely received an email that notified you of your seat.
 
 The AI-powered features you have access to use language models to help streamline
-your workflow. If you're on GitLab Self-Managed, your administrator can choose to use
+your workflow. If you're on self-managed GitLab, your administrator can choose to use
 GitLab models, or self-host their own models.
 
 If you have issues accessing GitLab Duo features, ask your administrator.
@@ -80,7 +80,7 @@ For more information, see:
 - [Set up the extension for JetBrains](../../editor_extensions/jetbrains_ide/setup.md).
 - [Set up the extension for Visual Studio](../../editor_extensions/visual_studio/setup.md).
 - [Set up the extension for Neovim](../../editor_extensions/neovim/setup.md).
-- [Use the Web IDE](../project/web_ide/index.md).
+- [Use the WebIDE](../project/web_ide/index.md).
 
 ## Step 5: Confirm that Code Suggestions is on in your IDE
 

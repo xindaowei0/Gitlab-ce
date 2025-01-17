@@ -216,7 +216,6 @@ RSpec.configure do |config|
   config.include UserWithNamespaceShim
   config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
   config.include ClickHouseHelpers, :click_house
-  config.include WorkItems::DataSync::AssociationsHelpers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
 
@@ -533,13 +532,6 @@ RSpec.configure do |config|
 
       self.class.use_transactional_tests = true
     end
-  end
-
-  config.before(:context) do
-    # Clear support bot user memoization because it's created
-    # a lot of times in our test suite and ids mighht not match any more.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.clear_memoization(:support_bot_id)
   end
 end
 

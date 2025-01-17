@@ -1,12 +1,11 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import { GlAlert, GlLoadingIcon, GlBanner, GlTabs, GlTab } from '@gitlab/ui';
+import { GlAlert, GlLoadingIcon, GlBanner } from '@gitlab/ui';
 import feedbackBannerIllustration from '@gitlab/svgs/dist/illustrations/chat-sm.svg?url';
 import { s__ } from '~/locale';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import getAgentsQuery from 'ee_else_ce/clusters_list/graphql/queries/get_agents.query.graphql';
-import getSharedAgentsQuery from 'ee_else_ce/clusters_list/graphql/queries/get_shared_agents.query.graphql';
 import { AGENT_FEEDBACK_ISSUE, AGENT_FEEDBACK_KEY, KAS_DISABLED_ERROR } from '../constants';
 import getTreeList from '../graphql/queries/get_tree_list.query.graphql';
 import { getAgentLastContact, getAgentStatus } from '../clusters_util';
@@ -34,11 +33,10 @@ export default {
         };
       },
       update(data) {
-        this.updateAgentsList(data);
+        return data;
       },
-      result({ data }) {
-        this.agentsCount = data?.project?.clusterAgents?.count;
-        this.$emit('onAgentsLoad', this.agentsCount);
+      result() {
+        this.emitAgentsLoaded();
       },
       error(error) {
         this.queryErrored = true;
@@ -46,20 +44,6 @@ export default {
         if (error?.message?.indexOf(KAS_DISABLED_ERROR) >= 0) {
           this.$emit('kasDisabled', true);
         }
-      },
-    },
-    sharedAgents: {
-      query: getSharedAgentsQuery,
-      variables() {
-        return {
-          projectPath: this.projectPath,
-        };
-      },
-      update(data) {
-        return data;
-      },
-      error() {
-        this.sharedAgentsQueryErrored = true;
       },
     },
     // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
@@ -83,8 +67,6 @@ export default {
     GlAlert,
     GlLoadingIcon,
     GlBanner,
-    GlTabs,
-    GlTab,
     LocalStorageSync,
   },
   mixins: [glFeatureFlagMixin()],
@@ -111,41 +93,37 @@ export default {
       folderList: {},
       feedbackBannerDismissed: false,
       queryErrored: false,
-      sharedAgentsQueryErrored: false,
-      sharedAgents: [],
-      agentList: [],
-      agentsCount: null,
-      configFolders: [],
-      currentTab: 0,
     };
   },
   computed: {
-    sharedAgentsList() {
+    agentList() {
+      const localAgents = this.agents?.project?.clusterAgents?.nodes || [];
       const sharedAgents = [
-        ...(this.sharedAgents?.project?.ciAccessAuthorizedAgents?.nodes || []),
-        ...(this.sharedAgents?.project?.userAccessAuthorizedAgents?.nodes || []),
-      ];
-
-      const filteredList = sharedAgents.filter((node, index, list) => {
-        if (!node?.agent) return false;
-        const isDuplicate = index !== list.findIndex((agent) => agent.id === node.id);
-        const isSameProject = node.agent.project.fullPath === this.projectPath;
-        return !isDuplicate && !isSameProject;
+        ...(this.agents?.project?.ciAccessAuthorizedAgents?.nodes || []),
+        ...(this.agents?.project?.userAccessAuthorizedAgents?.nodes || []),
+      ].map((node) => {
+        return {
+          ...node.agent,
+          isShared: true,
+        };
       });
 
-      return filteredList
-        .map(({ agent }) => {
+      const filteredList = [...localAgents, ...sharedAgents]
+        .filter((node, index, list) => {
+          return node && index === list.findIndex((agent) => agent.id === node.id);
+        })
+        .map((agent) => {
+          const configFolder = this.folderList[agent.name];
           const lastContact = getAgentLastContact(agent?.tokens?.nodes);
           const status = getAgentStatus(lastContact);
-          return { ...agent, lastContact, status, isShared: true };
+          return { ...agent, configFolder, lastContact, status };
         })
-        .sort((a, b) => b.lastContact - a.lastContact);
+        .sort((a, b) => b.lastUsedAt - a.lastUsedAt);
+
+      return filteredList;
     },
-    agentListLoading() {
+    isLoading() {
       return this.$apollo.queries.agents.loading;
-    },
-    sharedAgentsLoading() {
-      return this.$apollo.queries.sharedAgents.loading;
     },
     feedbackBannerEnabled() {
       return this.glFeatures.showGitlabAgentFeedback;
@@ -156,80 +134,20 @@ export default {
     feedbackBannerIllustration() {
       return feedbackBannerIllustration;
     },
-    isLoading() {
-      return this.agentListLoading && this.sharedAgentsLoading;
-    },
-    showEmptyState() {
-      return (
-        !this.queryErrored &&
-        !this.agentList.length &&
-        !this.sharedAgentsQueryErrored &&
-        !this.sharedAgentsList.length
-      );
-    },
-    showFeedbackBanner() {
-      return this.feedbackBannerEnabled && (this.agentList.length || this.sharedAgentsList.length);
-    },
-    agentTabs() {
-      const tabs = [];
-
-      const projectAgents = {
-        name: s__('ClusterAgents|Project agents'),
-        count: this.agentsCount,
-        agents: this.agentList,
-        error: this.queryErrored,
-        loading: this.agentListLoading,
-      };
-
-      const sharedAgents = {
-        name: s__('ClusterAgents|Shared agents'),
-        count: this.sharedAgentsList.length,
-        agents: this.sharedAgentsList,
-        error: this.sharedAgentsQueryErrored,
-        loading: this.sharedAgentsLoading,
-      };
-
-      if (this.agentList.length > 0 || this.queryErrored) {
-        tabs.push(projectAgents);
-      }
-
-      if (this.sharedAgentsList.length > 0 || this.sharedAgentsQueryErrored) {
-        tabs.push(sharedAgents);
-      }
-
-      return tabs;
-    },
   },
   methods: {
-    findConfigFolder(agentName) {
-      return this.configFolders?.find((folder) => folder.name === agentName);
-    },
     updateTreeList(data) {
-      this.configFolders = data?.project?.repository?.tree?.trees?.nodes;
+      const configFolders = data?.project?.repository?.tree?.trees?.nodes;
 
-      if (this.configFolders) {
-        this.agentList = this.agentList.map((agent) => {
-          const configFolder = this.findConfigFolder(agent.name);
-          return { ...agent, configFolder };
+      if (configFolders) {
+        configFolders.forEach((folder) => {
+          this.folderList[folder.name] = folder;
         });
       }
     },
-    updateAgentsList(data) {
-      const agents = data?.project?.clusterAgents?.nodes || [];
-      this.agentList = agents
-        .map((agent) => {
-          const lastContact = getAgentLastContact(agent?.tokens?.nodes);
-          const status = getAgentStatus(lastContact);
-          const configFolder = this.findConfigFolder(agent.name);
-          return { ...agent, lastContact, status, configFolder };
-        })
-        .sort((a, b) => {
-          return b.lastContact - a.lastContact;
-        });
-
-      this.currentTab = 0;
+    emitAgentsLoaded() {
+      this.$emit('onAgentsLoad', this.agentList?.length);
     },
-
     handleBannerClose() {
       this.feedbackBannerDismissed = true;
     },
@@ -239,43 +157,40 @@ export default {
 
 <template>
   <gl-loading-icon v-if="isLoading" size="lg" />
-  <agent-empty-state v-else-if="showEmptyState" />
 
-  <div v-else>
-    <local-storage-sync
-      v-if="showFeedbackBanner"
-      v-model="feedbackBannerDismissed"
-      :storage-key="$options.AGENT_FEEDBACK_KEY"
-    >
-      <gl-banner
-        v-if="!feedbackBannerDismissed"
-        :class="feedbackBannerClasses"
-        :title="$options.i18n.feedbackBannerTitle"
-        :button-text="$options.i18n.feedbackBannerButton"
-        :button-link="$options.AGENT_FEEDBACK_ISSUE"
-        :svg-path="feedbackBannerIllustration"
-        @close="handleBannerClose"
+  <section v-else-if="!queryErrored">
+    <div v-if="agentList.length">
+      <local-storage-sync
+        v-if="feedbackBannerEnabled"
+        v-model="feedbackBannerDismissed"
+        :storage-key="$options.AGENT_FEEDBACK_KEY"
       >
-        <p>{{ $options.i18n.feedbackBannerText }}</p>
-      </gl-banner>
-    </local-storage-sync>
+        <gl-banner
+          v-if="!feedbackBannerDismissed"
+          :class="feedbackBannerClasses"
+          :title="$options.i18n.feedbackBannerTitle"
+          :button-text="$options.i18n.feedbackBannerButton"
+          :button-link="$options.AGENT_FEEDBACK_ISSUE"
+          :svg-path="feedbackBannerIllustration"
+          @close="handleBannerClose"
+        >
+          <p>{{ $options.i18n.feedbackBannerText }}</p>
+        </gl-banner>
+      </local-storage-sync>
 
-    <slot name="alerts"></slot>
+      <slot name="alerts"></slot>
 
-    <gl-tabs v-model="currentTab">
-      <gl-tab v-for="tab in agentTabs" :key="tab.name" :title="tab.name">
-        <gl-loading-icon v-if="tab.loading" size="lg" />
-        <gl-alert v-else-if="tab.error" variant="danger" :dismissible="false">
-          {{ $options.i18n.error }}
-        </gl-alert>
+      <agent-table
+        :agents="agentList"
+        :default-branch-name="defaultBranchName"
+        :max-agents="limit"
+      />
+    </div>
 
-        <agent-table
-          v-else
-          :agents="tab.agents"
-          :default-branch-name="defaultBranchName"
-          :max-agents="limit"
-        />
-      </gl-tab>
-    </gl-tabs>
-  </div>
+    <agent-empty-state v-else />
+  </section>
+
+  <gl-alert v-else variant="danger" :dismissible="false">
+    {{ $options.i18n.error }}
+  </gl-alert>
 </template>

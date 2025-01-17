@@ -18,30 +18,6 @@ class ApplicationSetting < ApplicationRecord
     encrypted_vertex_ai_access_token_iv
   ], remove_with: '17.5', remove_after: '2024-09-19'
 
-  ignore_columns %i[
-    elasticsearch_aws
-    elasticsearch_search
-    elasticsearch_indexing
-    elasticsearch_username
-    elasticsearch_aws_region
-    elasticsearch_aws_access_key
-    elasticsearch_limit_indexing
-    elasticsearch_pause_indexing
-    elasticsearch_requeue_workers
-    elasticsearch_max_bulk_size_mb
-    elasticsearch_retry_on_failure
-    elasticsearch_max_bulk_concurrency
-    elasticsearch_client_request_timeout
-    elasticsearch_worker_number_of_shards
-    elasticsearch_analyzers_smartcn_search
-    elasticsearch_analyzers_kuromoji_search
-    elasticsearch_analyzers_smartcn_enabled
-    elasticsearch_analyzers_kuromoji_enabled
-    elasticsearch_indexed_field_length_limit
-    elasticsearch_indexed_file_size_limit_kb
-    elasticsearch_max_code_indexing_concurrency
-  ], remove_with: '17.11', remove_after: '2025-04-17'
-
   INSTANCE_REVIEW_MIN_USERS = 50
   GRAFANA_URL_ERROR_MESSAGE = 'Please check your Grafana URL setting in ' \
     'Admin area > Settings > Metrics and profiling > Metrics - Grafana'
@@ -706,13 +682,6 @@ class ApplicationSetting < ApplicationRecord
     disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }]
 
   validates :sign_in_restrictions, json_schema: { filename: 'application_setting_sign_in_restrictions' }
-
-  jsonb_accessor :search,
-    global_search_merge_requests_enabled: [:boolean, { default: true }],
-    global_search_work_items_enabled: [:boolean, { default: true }],
-    global_search_users_enabled: [:boolean, { default: true }]
-
-  validates :search, json_schema: { filename: 'application_setting_search' }
 
   jsonb_accessor :transactional_emails,
     resource_access_token_notify_inherited: [:boolean, { default: false }],
