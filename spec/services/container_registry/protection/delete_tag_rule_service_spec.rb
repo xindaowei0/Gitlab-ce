@@ -13,6 +13,10 @@ RSpec.describe ContainerRegistry::Protection::DeleteTagRuleService, '#execute', 
     described_class.new(container_protection_tag_rule, current_user: current_user).execute
   end
 
+  before do
+    allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
+  end
+
   shared_examples 'a successful service response' do
     it_behaves_like 'returning a success service response' do
       it 'contains the correct payload with no errors' do
@@ -90,5 +94,14 @@ RSpec.describe ContainerRegistry::Protection::DeleteTagRuleService, '#execute', 
     let(:container_protection_tag_rule) { build_stubbed(:container_registry_protection_tag_rule, project: project) }
 
     it { expect { service_execute }.to raise_error(ArgumentError) }
+  end
+
+  context 'when the GitLab API is not supported' do
+    before do
+      allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(false)
+    end
+
+    it_behaves_like 'an erroneous service response',
+      message: 'Feature is only available for migrated container registries'
   end
 end

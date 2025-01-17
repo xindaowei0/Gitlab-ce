@@ -28,6 +28,11 @@ module ContainerRegistry
           return service_response_error(message: error_message)
         end
 
+        unless ::ContainerRegistry::GitlabApiClient.supports_gitlab_api?
+          error_message = _('Feature is only available for migrated container registries')
+          return service_response_error(message: error_message)
+        end
+
         unless container_protection_tag_rule.update(params.slice(*ALLOWED_ATTRIBUTES))
           return service_response_error(message: container_protection_tag_rule.errors.full_messages)
         end

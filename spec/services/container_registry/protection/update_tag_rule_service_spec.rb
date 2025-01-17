@@ -22,6 +22,10 @@ RSpec.describe ContainerRegistry::Protection::UpdateTagRuleService, '#execute', 
 
   subject(:service_execute) { service.execute }
 
+  before do
+    allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(true)
+  end
+
   shared_examples 'a successful service response' do
     let(:expected_attributes) { params }
 
@@ -157,5 +161,14 @@ RSpec.describe ContainerRegistry::Protection::UpdateTagRuleService, '#execute', 
     let(:current_user) { nil }
 
     it { expect { service_execute }.to raise_error(ArgumentError) }
+  end
+
+  context 'when the GitLab API is not supported' do
+    before do
+      allow(ContainerRegistry::GitlabApiClient).to receive(:supports_gitlab_api?).and_return(false)
+    end
+
+    it_behaves_like 'an erroneous service response',
+      message: 'Feature is only available for migrated container registries'
   end
 end
