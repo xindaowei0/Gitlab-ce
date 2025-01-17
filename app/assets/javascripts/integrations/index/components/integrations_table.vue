@@ -152,3 +152,16 @@ export default {
     </template>
   </gl-table>
 </template>
+
+<style lang="scss">
+.gl-dark {
+  [entity-name='Diffblue Cover'] img,
+  [entity-name='Drone'] img,
+  [entity-name='GitHub'] img,
+  [entity-name='Mattermost notifications'] img,
+  [entity-name='Mattermost slash commands'] img,
+  [entity-name='Phorge'] img {
+    filter: invert(1) brightness(2);
+  }
+}
+</style>
