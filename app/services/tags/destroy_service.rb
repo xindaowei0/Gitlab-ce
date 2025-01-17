@@ -18,10 +18,12 @@ module Tags
 
         success('Tag was removed')
       else
-        error('Failed to remove tag')
+        failed_to_remove_tag_error
       end
     rescue Gitlab::Git::PreReceiveError => ex
       error(ex.message)
+    rescue Gitlab::Git::CommandError
+      failed_to_remove_tag_error
     end
 
     def error(message, return_code = 400)
@@ -33,6 +35,10 @@ module Tags
     end
 
     private
+
+    def failed_to_remove_tag_error
+      error('Failed to remove tag')
+    end
 
     def tag_exists?(tag_name)
       repository.find_tag(tag_name)

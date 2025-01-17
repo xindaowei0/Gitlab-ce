@@ -62,5 +62,17 @@ RSpec.describe Tags::DestroyService, feature_category: :source_code_management d
         expect { subject }.to change { project.releases.count }.by(-1)
       end
     end
+
+    context 'when tag was deleted after find_tag check' do
+      before do
+        allow(repository).to receive(:find_tag).with(tag_name).and_return(true)
+      end
+
+      let(:tag_name) { 'deleted_tag' }
+
+      it 'returns an error message' do
+        expect(execute).to include(status: :error, message: 'Failed to remove tag')
+      end
+    end
   end
 end
