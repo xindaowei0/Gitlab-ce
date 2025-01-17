@@ -139,7 +139,7 @@ const mixins = {
     },
     iconClass() {
       if (this.isMergeRequest && this.isClosed) {
-        return 'merge-request-status closed issue-token-state-icon-closed';
+        return 'issue-token-state-icon-closed gl-fill-icon-danger';
       }
 
       return this.isOpen

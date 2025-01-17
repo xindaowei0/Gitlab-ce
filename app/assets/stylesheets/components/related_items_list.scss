@@ -44,10 +44,6 @@ $item-remove-button-space: 42px;
     border-color: var(--gl-border-color-section);
   }
 
-  .merge-request-status.closed {
-    color: $red-500;
-  }
-
   .issue-token-state-icon-open,
   .issue-token-state-icon-closed,
   .item-milestone .icon,
