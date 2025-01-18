@@ -74,14 +74,12 @@ export default {
     activeItem: {
       deep: true,
       immediate: true,
-      handler(newValue, oldValue) {
+      handler(newValue) {
         if (newValue?.iid) {
           this.setDrawerParams();
           // focus on header link when drawer is updated
           this.$nextTick(() => {
-            if (!oldValue || oldValue?.iid !== newValue?.iid) {
-              this.focusOnHeaderLink();
-            }
+            this.focusOnHeaderLink();
           });
         }
       },

@@ -89,6 +89,11 @@ msgstr ""
 msgid "#general, #development"
 msgstr ""
 
+msgid "%d  character remaining."
+msgid_plural "%d characters remaining."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d Alert"
 msgid_plural "%d Alerts"
 msgstr[0] ""
@@ -2774,9 +2779,6 @@ msgid "AbuseReport|Reported merge request"
 msgstr ""
 
 msgid "AbuseReport|Reported profile"
-msgstr ""
-
-msgid "AbuseReport|Reporter"
 msgstr ""
 
 msgid "AbuseReport|Screenshot of reported abuse"
@@ -22214,6 +22216,9 @@ msgstr ""
 msgid "Enter one or more user ID separated by commas"
 msgstr ""
 
+msgid "Enter text"
+msgstr ""
+
 msgid "Enter the %{name} description"
 msgstr ""
 
@@ -22704,9 +22709,6 @@ msgid "Environment|You don't have permission to view all the namespaces in the c
 msgstr ""
 
 msgid "Epic"
-msgstr ""
-
-msgid "Epic (Promote to group)"
 msgstr ""
 
 msgid "Epic Boards"
@@ -47179,6 +47181,9 @@ msgstr ""
 msgid "Remove user from project"
 msgstr ""
 
+msgid "Remove value"
+msgstr ""
+
 msgid "Remove variable"
 msgstr ""
 
@@ -52628,6 +52633,9 @@ msgid "See vulnerability %{vulnerability_link} for any Solution details."
 msgstr ""
 
 msgid "Select"
+msgstr ""
+
+msgid "Select %{name}"
 msgstr ""
 
 msgid "Select Git revision"
@@ -64414,9 +64422,6 @@ msgstr ""
 msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
-msgid "WorkItem|Adds this %{workItemType} as related to the %{relatedWorkItemType} it was created from"
-msgstr ""
-
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -64594,9 +64599,6 @@ msgstr ""
 msgid "WorkItem|Epic"
 msgstr ""
 
-msgid "WorkItem|Epic will be moved to parent group %{groupName}."
-msgstr ""
-
 msgid "WorkItem|Existing %{workItemName}"
 msgstr ""
 
@@ -64703,9 +64705,6 @@ msgid "WorkItem|New %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|New related %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|New related item"
 msgstr ""
 
 msgid "WorkItem|New task"

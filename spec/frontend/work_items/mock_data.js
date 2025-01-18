@@ -1,6 +1,12 @@
 import { map } from 'lodash';
 import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
-import { WIDGET_TYPE_LINKED_ITEMS, NEW_WORK_ITEM_IID, STATE_CLOSED } from '~/work_items/constants';
+import {
+  WIDGET_TYPE_LINKED_ITEMS,
+  NEW_WORK_ITEM_IID,
+  STATE_CLOSED,
+  WIDGET_TYPE_CUSTOM_FIELDS,
+  CUSTOM_FIELDS_TYPE_NUMBER,
+} from '~/work_items/constants';
 
 export const mockAssignees = [
   {
@@ -198,7 +204,6 @@ export const workItemQueryResponse = {
         id: '1',
         fullPath: 'test-project-path',
         name: 'Project name',
-        fullName: 'Group name',
       },
       workItemType: {
         __typename: 'WorkItemType',
@@ -320,7 +325,6 @@ export const updateWorkItemMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -456,7 +460,6 @@ export const convertWorkItemMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -1340,6 +1343,7 @@ export const workItemResponseFactory = ({
   healthStatusWidgetPresent = true,
   notesWidgetPresent = true,
   designWidgetPresent = true,
+  customFieldsWidgetPresent = true,
   confidential = false,
   discussionLocked = false,
   canInviteMembers = false,
@@ -1400,7 +1404,6 @@ export const workItemResponseFactory = ({
         id: '1',
         fullPath: 'test-project-path',
         name: 'Project name',
-        fullName: 'Group name',
       },
       workItemType,
       userPermissions: {
@@ -1416,6 +1419,29 @@ export const workItemResponseFactory = ({
       reference: 'test-project-path#1',
       createNoteEmail:
         'gitlab-incoming+test-project-path-13fp7g6i9agekcv71s0jx9p58-issue-1@gmail.com',
+      ...(customFieldsWidgetPresent
+        ? {
+            mockWidgets: [
+              {
+                __typename: 'LocalWorkItemCustomFields',
+                type: WIDGET_TYPE_CUSTOM_FIELDS,
+                customFieldValues: [
+                  {
+                    id: 'gid://gitlab/CustomFieldValue/1',
+                    customField: {
+                      id: '1-number',
+                      fieldType: CUSTOM_FIELDS_TYPE_NUMBER,
+                      name: 'Number custom field label',
+                      __typename: 'LocalWorkItemCustomField',
+                    },
+                    value: 5,
+                    __typename: 'LocalWorkItemNumberFieldValue',
+                  },
+                ],
+              },
+            ],
+          }
+        : {}),
       widgets: [
         {
           __typename: 'WorkItemWidgetDescription',
@@ -1768,7 +1794,6 @@ export const createWorkItemMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -2347,7 +2372,6 @@ export const workItemObjectiveWithChild = {
     id: '1',
     fullPath: 'test-project-path',
     name: 'Project name',
-    fullName: 'Group name',
   },
   userPermissions: {
     deleteWorkItem: true,
@@ -2437,7 +2461,6 @@ export const workItemObjectiveWithoutChild = {
     id: '1',
     fullPath: 'test-project-path',
     name: 'Project name',
-    fullName: 'Group name',
   },
   userPermissions: {
     deleteWorkItem: true,
@@ -3035,7 +3058,6 @@ export const changeWorkItemParentMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         reference: 'test-project-path#2',
         createNoteEmail:
@@ -5460,7 +5482,6 @@ export const createWorkItemQueryResponse = {
           id: 'full-path-epic-id',
           fullPath: 'full-path',
           name: 'Gitlab Org',
-          fullName: 'Group name',
           __typename: 'Namespace',
         },
         author: {
@@ -5489,6 +5510,7 @@ export const createWorkItemQueryResponse = {
           markNoteAsInternal: true,
           __typename: 'WorkItemPermissions',
         },
+        mockWidgets: [],
         widgets: [
           {
             type: 'ASSIGNEES',
@@ -5812,16 +5834,12 @@ export const mockUserPreferences = (useWorkItemsView = true) => ({
   },
 });
 
-export const mockProjectPermissionsQueryResponse = ({
-  createDesign = true,
-  moveDesign = true,
-} = {}) => ({
+export const mockProjectPermissionsQueryResponse = ({ createDesign = true } = {}) => ({
   data: {
     workspace: {
       id: 'gid://gitlab/Project/1',
       userPermissions: {
         createDesign,
-        moveDesign,
         __typename: 'ProjectPermissions',
       },
       __typename: 'Project',
