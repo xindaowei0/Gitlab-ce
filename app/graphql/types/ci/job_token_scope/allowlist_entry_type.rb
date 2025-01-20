@@ -11,7 +11,7 @@ module Types
         connection_type_class Types::CountableConnectionType
 
         field :source_project,
-          Types::ProjectType,
+          Types::Ci::JobTokenAuthLogProjectType,
           null: false,
           description: "Project that owns the allowlist entry."
 
