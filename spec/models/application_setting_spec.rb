@@ -53,9 +53,13 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { expect(setting.resource_access_token_notify_inherited).to be(false) }
     it { expect(setting.lock_resource_access_token_notify_inherited).to be(false) }
     it { expect(setting.ropc_without_client_credentials).to be(true) }
+    it { expect(setting.global_search_code_enabled).to be(true) }
+    it { expect(setting.global_search_commits_enabled).to be(true) }
     it { expect(setting.global_search_merge_requests_enabled).to be(true) }
     it { expect(setting.global_search_work_items_enabled).to be(true) }
     it { expect(setting.global_search_users_enabled).to be(true) }
+    it { expect(setting.global_search_snippet_titles_enabled).to be(true) }
+    it { expect(setting.global_search_work_items_enabled).to be(true) }
   end
 
   describe 'USERS_UNCONFIRMED_SECONDARY_EMAILS_DELETE_AFTER_DAYS' do
