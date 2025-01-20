@@ -16809,7 +16809,8 @@ CREATE TABLE operations_strategies_user_lists (
     id bigint NOT NULL,
     strategy_id bigint NOT NULL,
     user_list_id bigint NOT NULL,
-    project_id bigint
+    project_id bigint,
+    CONSTRAINT check_be4b61e4d3 CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE operations_strategies_user_lists_id_seq
@@ -34282,8 +34283,6 @@ CREATE INDEX index_vulnerabilities_common_finder_query_on_default_branch ON vuln
 CREATE INDEX index_vulnerabilities_on_author_id ON vulnerabilities USING btree (author_id);
 
 CREATE INDEX index_vulnerabilities_on_confirmed_by_id ON vulnerabilities USING btree (confirmed_by_id);
-
-CREATE INDEX index_vulnerabilities_on_detected_at_and_id ON vulnerabilities USING btree (id, detected_at);
 
 CREATE INDEX index_vulnerabilities_on_dismissed_by_id ON vulnerabilities USING btree (dismissed_by_id);
 
