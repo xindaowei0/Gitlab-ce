@@ -70,7 +70,7 @@
         }
 
         &.has-warning {
-          @apply gl-text-warning;
+          color: $orange-500;
         }
       }
 

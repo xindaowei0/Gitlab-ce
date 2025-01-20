@@ -8,37 +8,47 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9341) in GitLab 15.11.
-> - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/9341) in GitLab 17.8.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/9341) in GitLab 15.11 as an [experiment](../../../../policy/development_stages_support.md#experiment) release [with a flag](../../../../administration/feature_flags.md) named `ml_experiment_tracking`. Disabled by default. To enable the feature, an administrator can [enable the feature flag](../../../../administration/feature_flags.md) named `ml_experiment_tracking`.
+
+NOTE:
+Model experiment tracking is an [experimental feature](../../../../policy/development_stages_support.md). Refer to <https://gitlab.com/gitlab-org/gitlab/-/issues/381660> for feedback and feature requests.
 
 When creating machine learning models, data scientists often experiment with different parameters, configurations, and feature
 engineering to improve the performance of the model. Keeping track of all this metadata and the associated
 artifacts so that the data scientist can later replicate the experiment is not trivial. Machine learning experiment
 tracking enables them to log parameters, metrics, and artifacts directly into GitLab, giving easy access later on.
 
+These features have been proposed:
+
+- Searching experiments.
+- Visual comparison of candidates.
+- Creating, deleting, and updating candidates through the GitLab UI.
+
+For feature requests, see [epic 9341](https://gitlab.com/groups/gitlab-org/-/epics/9341).
+
 ## What is an experiment?
 
-In a project, an experiment is a collection of comparable model runs.
+In a project, an experiment is a collection of comparable model candidates.
 Experiments can be long-lived (for example, when they represent a use case), or
 short-lived (results from hyperparameter tuning triggered by a merge request),
-but usually hold model runs that have a similar set of parameters measured
+but usually hold model candidates that have a similar set of parameters measured
 by the same metrics.
 
-![List of experiments](img/experiments.png)
+![List of experiments](img/experiments_v15_11.png)
 
-## Model run
+## Model candidate
 
-A model run is a variation of the training of a machine learning model, that can be eventually promoted to a version
+A model candidate is a variation of the training of a machine learning model, that can be eventually promoted to a version
 of the model.
 
-![Experiment runs](img/runs.png)
+![Experiment Candidates](img/candidates_v15_11.png)
 
-The goal of a data scientist is to find the model run whose parameter values lead to the best model
+The goal of a data scientist is to find the model candidate whose parameter values lead to the best model
 performance, as indicated by the given metrics.
 
-![Run Detail](img/run.png)
+![Candidate Detail](img/candidate_v15_11.png)
 
 Some example parameters:
 
@@ -46,28 +56,38 @@ Some example parameters:
 - Hyperparameters for the algorithm (learning rate, tree depth, number of epochs).
 - Features included.
 
-## Track new experiments and runs
+## Track new experiments and candidates
 
 Experiment and trials can only be tracked through the
 [MLflow](https://www.mlflow.org/docs/latest/tracking.html) client compatibility.
 See [MLflow client compatibility](mlflow_client.md) for more information
 on how to use GitLab as a backend for the MLflow Client.
 
-## Explore model runs
+## Explore model candidates
 
 To list the current active experiments, either go to `https/-/ml/experiments` or:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Analyze > Model experiments**.
-1. To display all runs that have been logged, along with their metrics, parameters, and metadata, select an experiment.
-1. To display details for a run, select **Details**.
+1. To display all candidates that have been logged, along with their metrics, parameters, and metadata, select an experiment.
+1. To display details for a candidate, select **Details**.
 
 ## View log artifacts
 
-Trial artifacts are saved as packages. After an artifact is logged for a run, all artifacts logged for the run are listed in the package registry. The package name for a run is `ml_experiment_<experiment_id>`, where the version is the run IID. The link to the artifacts can also be accessed from the **Experiment Runs** list or **Run detail**.
+Trial artifacts are saved as [generic packages](../../../packages/generic_packages/index.md), and follow all their
+limitations. After an artifact is logged for a candidate, all artifacts logged for the candidate are listed in the
+package registry. The package name for a candidate is `ml_experiment_<experiment_id>`, where the version is the candidate
+IID. The link to the artifacts can also be accessed from the **Experiment Candidates** list or **Candidate detail**.
 
 ## View CI information
 
-You can associate runs to the CI job that created them, allowing quick links to the merge request, pipeline, and user that triggered the pipeline:
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119788) in GitLab 16.1.
 
-![CI information in run detail](img/run_detail_ci.png)
+Candidates can be associated to the CI job that created them, allowing quick links to the merge request, pipeline, and user that triggered the pipeline:
+
+![CI information in candidate detail](img/candidate_detail_ci_v16_12.png)
+
+## Related topics
+
+- Development details in [epic 8560](https://gitlab.com/groups/gitlab-org/-/epics/8560).
+- Add feedback in [issue 381660](https://gitlab.com/gitlab-org/gitlab/-/issues/381660).

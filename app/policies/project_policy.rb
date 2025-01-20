@@ -209,7 +209,7 @@ class ProjectPolicy < BasePolicy
 
   with_scope :subject
   condition(:model_experiments_enabled) do
-    @subject.feature_available?(:model_experiments, @user)
+    Feature.enabled?(:ml_experiment_tracking, @subject) && @subject.feature_available?(:model_experiments, @user)
   end
 
   with_scope :subject
@@ -320,10 +320,6 @@ class ProjectPolicy < BasePolicy
     can?(:reporter_access) || can?(:planner_access)
   end
 
-  condition(:allow_guest_plus_roles_to_pull_packages_enabled, scope: :subject) do
-    Feature.enabled?(:allow_guest_plus_roles_to_pull_packages, @subject.root_ancestor)
-  end
-
   # `:read_project` may be prevented in EE, but `:read_project_for_iids` should
   # not.
   rule { guest | admin | organization_owner }.enable :read_project_for_iids
@@ -403,7 +399,6 @@ class ProjectPolicy < BasePolicy
     enable :update_issue
     enable :reopen_issue
     enable :admin_issue
-    enable :admin_work_item
     enable :destroy_issue
     enable :read_confidential_issues
     enable :create_design
@@ -444,7 +439,6 @@ class ProjectPolicy < BasePolicy
     enable :update_issue
     enable :reopen_issue
     enable :admin_issue
-    enable :admin_work_item
     enable :admin_label
     enable :admin_milestone
     enable :admin_issue_board_list
@@ -1099,12 +1093,6 @@ class ProjectPolicy < BasePolicy
   rule { can?(:create_pipeline_schedule) }.policy do
     enable :read_ci_pipeline_schedules_plan_limit
   end
-
-  # TODO: Remove this rule and move :read_package permission from
-  # can?(:reporter_access) to can?(:guest_access)
-  # with the rollout of the FF allow_guest_plus_roles_to_pull_packages
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/512210
-  rule { can?(:guest_access) & allow_guest_plus_roles_to_pull_packages_enabled }.enable :read_package
 
   private
 

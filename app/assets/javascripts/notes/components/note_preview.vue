@@ -3,6 +3,7 @@ import { renderGFM } from '~/behaviors/markdown/render_gfm';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_NOTE } from '~/graphql_shared/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import noteQuery from '../graphql/note.query.graphql';
@@ -17,7 +18,7 @@ export default {
   directives: {
     SafeHtml,
   },
-  mixins: [timeagoMixin],
+  mixins: [timeagoMixin, glFeatureFlagMixin()],
   props: {
     noteId: {
       type: String,
@@ -111,7 +112,13 @@ export default {
 </script>
 
 <template>
-  <noteable-note v-if="showNote" :id="`note_${noteId}`" :note="note" :show-reply-button="false">
+  <noteable-note
+    v-if="showNote"
+    :id="`note_${noteId}`"
+    :note="note"
+    :show-reply-button="false"
+    should-scroll-to-note
+  >
     <template #note-body>
       <div ref="noteBody" class="note-body">
         <div v-safe-html:[$options.safeHtmlConfig]="noteHtml" class="note-text md"></div>

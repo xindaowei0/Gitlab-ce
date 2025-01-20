@@ -925,12 +925,6 @@ production: &base
         #
         admin_group: ''
 
-        # LDAP group of users who should have Duo Add-on seats assigned in GitLab
-        #
-        #   Ex. ['DuoGroup1', 'DuoGroup2']
-        #
-        duo_add_on_groups: []
-
         # LDAP group of users who should be marked as external users in GitLab
         #
         #   Ex. ['Contractors', 'Interns']
@@ -1287,8 +1281,8 @@ production: &base
     # private_key_file: /home/git/gitlab/config/topology-service-key.pem
 
   cell:
-    # id: null
-    # name: null
+    # id: 1
+    # name: cell-1
     # skip_sequence_alteration: false
 
   gitlab_kas:
@@ -1305,9 +1299,6 @@ production: &base
 
     # The URL to the Kubernetes API proxy (used by GitLab users)
     # external_k8s_proxy_url: https://localhost:8154 # default: nil
-
-    # The client timeout in seconds for the KAS API (used by the GitLab backend)
-    # client_timeout_seconds: 5
 
   suggested_reviewers:
     # File that contains the secret key for verifying access to GitLab internal API for Suggested Reviewers.

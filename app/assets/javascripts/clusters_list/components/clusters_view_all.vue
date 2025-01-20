@@ -81,12 +81,6 @@ export default {
       this.totalAgents = number;
       this.loadingAgents = false;
     },
-    onKasDisabled($event) {
-      this.$emit('kasDisabled', $event);
-    },
-    onRegisterAgent($event) {
-      this.$emit('registerAgent', $event);
-    },
     changeTab($event, tab) {
       $event.preventDefault();
       this.$emit('changeTab', tab);
@@ -142,8 +136,6 @@ export default {
           :default-branch-name="defaultBranchName"
           :is-child-component="true"
           @onAgentsLoad="onAgentsLoad"
-          @kasDisabled="onKasDisabled"
-          @registerAgent="onRegisterAgent"
         />
 
         <template #footer>

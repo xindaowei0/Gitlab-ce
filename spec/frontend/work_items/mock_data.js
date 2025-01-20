@@ -1,4 +1,3 @@
-import { map } from 'lodash';
 import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
 import { WIDGET_TYPE_LINKED_ITEMS, NEW_WORK_ITEM_IID, STATE_CLOSED } from '~/work_items/constants';
 
@@ -198,7 +197,6 @@ export const workItemQueryResponse = {
         id: '1',
         fullPath: 'test-project-path',
         name: 'Project name',
-        fullName: 'Group name',
       },
       workItemType: {
         __typename: 'WorkItemType',
@@ -320,7 +318,6 @@ export const updateWorkItemMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -456,7 +453,6 @@ export const convertWorkItemMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -942,7 +938,6 @@ export const workItemBlockedByLinkedItemsResponse = {
 
 export const workItemDevelopmentMRNodes = [
   {
-    id: 'gid://gitlab/MergeRequestsClosingIssues/61',
     fromMrDescription: true,
     mergeRequest: {
       iid: '13',
@@ -982,14 +977,13 @@ export const workItemDevelopmentMRNodes = [
     __typename: 'WorkItemClosingMergeRequest',
   },
   {
-    id: 'gid://gitlab/MergeRequestsClosingIssues/62',
     fromMrDescription: true,
     mergeRequest: {
       iid: '15',
       id: 'gid://gitlab/MergeRequest/123',
       title: 'got immutability working end to end.  Scope for some cleanup/optimization',
       webUrl: 'http://127.0.0.1:3000/flightjs/Flight/-/merge_requests/15',
-      state: 'merged',
+      state: 'opened',
       sourceBranch: '13-branch',
       reference: '!11',
       headPipeline: null,
@@ -1012,14 +1006,13 @@ export const workItemDevelopmentMRNodes = [
     __typename: 'WorkItemClosingMergeRequest',
   },
   {
-    id: 'gid://gitlab/MergeRequestsClosingIssues/63',
     fromMrDescription: true,
     mergeRequest: {
       iid: '14',
       id: 'gid://gitlab/MergeRequest/122',
       title: "Draft: Always call registry's trigger method from withRegistration",
       webUrl: 'http://127.0.0.1:3000/flightjs/Flight/-/merge_requests/14',
-      state: 'closed',
+      state: 'opened',
       sourceBranch: '13-branch',
       reference: '!11',
       headPipeline: null,
@@ -1042,7 +1035,6 @@ export const workItemDevelopmentMRNodes = [
     __typename: 'WorkItemClosingMergeRequest',
   },
   {
-    id: 'gid://gitlab/MergeRequestsClosingIssues/64',
     fromMrDescription: true,
     mergeRequest: {
       iid: '12',
@@ -1082,7 +1074,6 @@ export const workItemDevelopmentMRNodes = [
     __typename: 'WorkItemClosingMergeRequest',
   },
   {
-    id: 'gid://gitlab/MergeRequestsClosingIssues/65',
     fromMrDescription: true,
     mergeRequest: {
       iid: '11',
@@ -1195,15 +1186,10 @@ export const workItemDevelopmentFragmentResponse = ({
   willAutoCloseByMergeRequest = false,
   featureFlagNodes = workItemDevelopmentFeatureFlagNodes,
   branchNodes = workItemRelatedBranchNodes,
-  relatedMergeRequests = map(workItemDevelopmentMRNodes, 'mergeRequest'),
 } = {}) => {
   return {
     type: 'DEVELOPMENT',
     willAutoCloseByMergeRequest,
-    relatedMergeRequests: {
-      nodes: relatedMergeRequests,
-      __typename: 'MergeRequestConnection',
-    },
     featureFlags: {
       nodes: featureFlagNodes,
       __typename: 'FeatureFlagConnection',
@@ -1219,101 +1205,6 @@ export const workItemDevelopmentFragmentResponse = ({
     __typename: 'WorkItemWidgetDevelopment',
   };
 };
-
-export const workItemDevelopmentResponse = ({
-  iid = '1',
-  id = 'gid://gitlab/WorkItem/1',
-  developmentItems,
-} = {}) => ({
-  data: {
-    workItem: {
-      __typename: 'WorkItem',
-      id,
-      iid,
-      namespace: {
-        __typename: 'Project',
-        id: '1',
-      },
-      widgets: [
-        {
-          __typename: 'WorkItemWidgetIteration',
-        },
-        {
-          __typename: 'WorkItemWidgetWeight',
-        },
-        {
-          __typename: 'WorkItemWidgetAssignees',
-        },
-        {
-          __typename: 'WorkItemWidgetLabels',
-        },
-        {
-          __typename: 'WorkItemWidgetDescription',
-        },
-        {
-          __typename: 'WorkItemWidgetHierarchy',
-        },
-        {
-          __typename: 'WorkItemWidgetStartAndDueDate',
-        },
-        {
-          __typename: 'WorkItemWidgetMilestone',
-        },
-        {
-          ...developmentItems,
-        },
-      ],
-    },
-  },
-});
-
-export const mockRolledUpCountsByType = [
-  {
-    countsByState: {
-      opened: 0,
-      all: 3,
-      closed: 0,
-      __typename: 'WorkItemStateCountsType',
-    },
-    workItemType: {
-      id: 'gid://gitlab/WorkItems::Type/8',
-      name: 'Epic',
-      iconName: 'issue-type-epic',
-      __typename: 'WorkItemType',
-    },
-    __typename: 'WorkItemTypeCountsByState',
-  },
-  {
-    countsByState: {
-      opened: 0,
-      all: 5,
-      closed: 2,
-      __typename: 'WorkItemStateCountsType',
-    },
-    workItemType: {
-      id: 'gid://gitlab/WorkItems::Type/1',
-      name: 'Issue',
-      iconName: 'issue-type-issue',
-      __typename: 'WorkItemType',
-    },
-    __typename: 'WorkItemTypeCountsByState',
-  },
-  {
-    countsByState: {
-      opened: 0,
-      all: 2,
-      closed: 1,
-      __typename: 'WorkItemStateCountsType',
-    },
-    workItemType: {
-      id: 'gid://gitlab/WorkItems::Type/5',
-      name: 'Task',
-      iconName: 'issue-type-task',
-      __typename: 'WorkItemType',
-    },
-    __typename: 'WorkItemTypeCountsByState',
-  },
-];
 
 export const workItemResponseFactory = ({
   iid = '1',
@@ -1340,6 +1231,7 @@ export const workItemResponseFactory = ({
   healthStatusWidgetPresent = true,
   notesWidgetPresent = true,
   designWidgetPresent = true,
+  developmentWidgetPresent = true,
   confidential = false,
   discussionLocked = false,
   canInviteMembers = false,
@@ -1364,6 +1256,7 @@ export const workItemResponseFactory = ({
   awardEmoji = mockAwardsWidget,
   state = 'OPEN',
   linkedItems = mockEmptyLinkedItems,
+  developmentItems = workItemDevelopmentFragmentResponse(),
   color = '#1068bf',
   editableWeightWidget = true,
   hasParent = false,
@@ -1374,7 +1267,6 @@ export const workItemResponseFactory = ({
   rolledUpCompletedWeight = 0,
   descriptionText = 'some **great** text',
   descriptionHtml = '<p data-sourcepos="1:1-1:19" dir="auto">some <strong>great</strong> text</p>',
-  developmentWidgetPresent = false,
 } = {}) => ({
   data: {
     workItem: {
@@ -1400,7 +1292,6 @@ export const workItemResponseFactory = ({
         id: '1',
         fullPath: 'test-project-path',
         name: 'Project name',
-        fullName: 'Group name',
       },
       workItemType,
       userPermissions: {
@@ -1591,7 +1482,7 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetHierarchy',
               type: 'HIERARCHY',
               hasChildren: true,
-              rolledUpCountsByType: mockRolledUpCountsByType,
+              rolledUpCountsByType: [],
               hasParent,
               children: {
                 nodes: [
@@ -1679,6 +1570,13 @@ export const workItemResponseFactory = ({
               type: 'DESIGNS',
             }
           : { type: 'MOCK TYPE' },
+        developmentWidgetPresent
+          ? {
+              ...developmentItems,
+            }
+          : {
+              type: 'MOCK TYPE',
+            },
         crmContactsWidgetPresent
           ? {
               __typename: 'WorkItemWidgetCrmContacts',
@@ -1695,12 +1593,6 @@ export const workItemResponseFactory = ({
           ? {
               __typename: 'WorkItemWidgetEmailParticipants',
               type: 'EMAIL_PARTICIPANTS',
-            }
-          : { type: 'MOCK TYPE' },
-        developmentWidgetPresent
-          ? {
-              type: 'DEVELOPMENT',
-              __typename: 'WorkItemWidgetDevelopment',
             }
           : { type: 'MOCK TYPE' },
       ],
@@ -1768,7 +1660,6 @@ export const createWorkItemMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -2347,7 +2238,6 @@ export const workItemObjectiveWithChild = {
     id: '1',
     fullPath: 'test-project-path',
     name: 'Project name',
-    fullName: 'Group name',
   },
   userPermissions: {
     deleteWorkItem: true,
@@ -2437,7 +2327,6 @@ export const workItemObjectiveWithoutChild = {
     id: '1',
     fullPath: 'test-project-path',
     name: 'Project name',
-    fullName: 'Group name',
   },
   userPermissions: {
     deleteWorkItem: true,
@@ -2586,6 +2475,54 @@ export const mockDepthLimitReachedByType = [
     },
     depthLimitReached: false,
     __typename: 'WorkItemTypeDepthLimitReachedByType',
+  },
+];
+
+export const mockRolledUpCountsByType = [
+  {
+    countsByState: {
+      opened: 0,
+      all: 3,
+      closed: 0,
+      __typename: 'WorkItemStateCountsType',
+    },
+    workItemType: {
+      id: 'gid://gitlab/WorkItems::Type/8',
+      name: 'Epic',
+      iconName: 'issue-type-epic',
+      __typename: 'WorkItemType',
+    },
+    __typename: 'WorkItemTypeCountsByState',
+  },
+  {
+    countsByState: {
+      opened: 0,
+      all: 5,
+      closed: 2,
+      __typename: 'WorkItemStateCountsType',
+    },
+    workItemType: {
+      id: 'gid://gitlab/WorkItems::Type/1',
+      name: 'Issue',
+      iconName: 'issue-type-issue',
+      __typename: 'WorkItemType',
+    },
+    __typename: 'WorkItemTypeCountsByState',
+  },
+  {
+    countsByState: {
+      opened: 0,
+      all: 2,
+      closed: 1,
+      __typename: 'WorkItemStateCountsType',
+    },
+    workItemType: {
+      id: 'gid://gitlab/WorkItems::Type/5',
+      name: 'Task',
+      iconName: 'issue-type-task',
+      __typename: 'WorkItemType',
+    },
+    __typename: 'WorkItemTypeCountsByState',
   },
 ];
 
@@ -3035,7 +2972,6 @@ export const changeWorkItemParentMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         reference: 'test-project-path#2',
         createNoteEmail:
@@ -4247,14 +4183,10 @@ export const mockMoreWorkItemNotesResponse = {
   },
 };
 
-export const createWorkItemNoteResponse = ({
-  errors = [],
-  errorMessages = null,
-  messages = null,
-} = {}) => ({
+export const createWorkItemNoteResponse = {
   data: {
     createNote: {
-      errors,
+      errors: [],
       note: {
         id: 'gid://gitlab/Note/569',
         discussion: {
@@ -4316,14 +4248,10 @@ export const createWorkItemNoteResponse = ({
         bodyHtml: '<p data-sourcepos="1:1-1:9" dir="auto">Latest 22</p>',
         __typename: 'Note',
       },
-      quickActionsStatus: {
-        errorMessages,
-        messages,
-      },
       __typename: 'CreateNotePayload',
     },
   },
-});
+};
 
 export const mockWorkItemCommentNote = {
   id: 'gid://gitlab/Note/158',
@@ -5460,7 +5388,6 @@ export const createWorkItemQueryResponse = {
           id: 'full-path-epic-id',
           fullPath: 'full-path',
           name: 'Gitlab Org',
-          fullName: 'Group name',
           __typename: 'Namespace',
         },
         author: {
@@ -5553,7 +5480,7 @@ export const createWorkItemQueryResponse = {
           },
           {
             type: 'HEALTH_STATUS',
-            healthStatus: null,
+            healthStatus: 'needsAttention',
             rolledUpHealthStatus: [],
             __typename: 'WorkItemWidgetHealthStatus',
           },
@@ -5598,7 +5525,7 @@ export const createWorkItemQueryResponse = {
           },
           {
             type: 'COLOR',
-            color: '#1068bf', // default color in production
+            color: '#b7a0fd',
             textColor: '#1F1E24',
             __typename: 'WorkItemWidgetColor',
           },
@@ -5812,16 +5739,12 @@ export const mockUserPreferences = (useWorkItemsView = true) => ({
   },
 });
 
-export const mockProjectPermissionsQueryResponse = ({
-  createDesign = true,
-  moveDesign = true,
-} = {}) => ({
+export const mockProjectPermissionsQueryResponse = ({ createDesign = true } = {}) => ({
   data: {
     workspace: {
       id: 'gid://gitlab/Project/1',
       userPermissions: {
         createDesign,
-        moveDesign,
         __typename: 'ProjectPermissions',
       },
       __typename: 'Project',

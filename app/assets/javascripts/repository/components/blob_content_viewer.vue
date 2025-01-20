@@ -80,7 +80,6 @@ export default {
         const urlHash = getLocationHash(); // If there is a code line hash in the URL we render with the simple viewer
         const useSimpleViewer = usePlain || urlHash?.startsWith('L') || !this.hasRichViewer;
 
-        if (this.isTooLarge) return;
         this.initHighlightWorker(this.blobInfo, this.isUsingLfs);
         this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER); // By default, if present, use the rich viewer to render
       },
@@ -150,14 +149,9 @@ export default {
     hasRenderError() {
       return Boolean(this.viewer.renderError);
     },
-    isTooLarge() {
-      const { tooLarge, renderError } = this.viewer || {};
-      return tooLarge || renderError === 'collapsed';
-    },
     blobViewer() {
       const { fileType } = this.viewer;
-      const { isTooLarge } = this;
-      return this.shouldLoadLegacyViewer ? null : loadViewer(fileType, this.isUsingLfs, isTooLarge);
+      return this.shouldLoadLegacyViewer ? null : loadViewer(fileType, this.isUsingLfs);
     },
     shouldLoadLegacyViewer() {
       return LEGACY_FILE_TYPES.includes(this.blobInfo.fileType) || this.useFallback;
@@ -211,9 +205,6 @@ export default {
     },
     isUsingLfs() {
       return this.blobInfo.storedExternally && this.blobInfo.externalStorage === LFS_STORAGE;
-    },
-    shouldRenderAiGenie() {
-      return this.explainCodeAvailable && this.activeViewerType === 'simple' && !this.isTooLarge;
     },
   },
   watch: {
@@ -335,7 +326,6 @@ export default {
     <gl-loading-icon v-if="isLoading" size="sm" />
     <div v-if="blobInfo && !isLoading" id="fileHolder" class="file-holder">
       <blob-header
-        is-blob-page
         :blob="blobInfo"
         :hide-viewer-switcher="isBinaryFileType || isUsingLfs"
         :is-binary="isBinaryFileType"
@@ -412,7 +402,7 @@ export default {
       />
     </div>
     <ai-genie
-      v-if="shouldRenderAiGenie"
+      v-if="explainCodeAvailable && activeViewerType === 'simple'"
       container-selector=".file-content"
       :file-path="path"
       class="gl-ml-7"

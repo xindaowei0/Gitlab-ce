@@ -501,7 +501,7 @@ curl --request POST \
 "https://gitlab.com/api/v4/internal/gitlab_subscriptions/namespaces/1234/subscription_add_on_purchases"
 ```
 
-The dates should reflect the day prior to the request (that is, yesterday).
+The dates should reflect the day prior to the request, i.e., yesterday.
 
 Example response:
 
@@ -634,12 +634,12 @@ Example response:
 These endpoints have been [migrated to internal endpoints](https://gitlab.com/gitlab-org/gitlab/-/issues/463741). Now, they are
 deprecated and will be [removed in a future milestone](https://gitlab.com/gitlab-org/gitlab/-/issues/473625).
 
-### Add-On Purchases (deprecated)
+### [DEPRECATED] Add-On Purchases
 
 This API is used by CustomersDot to manage add-on purchases, excluding Compute Minutes
 and Storage packs.
 
-#### Create a subscription add-on purchase (deprecated)
+#### [DEPRECATED] Create a subscription add-on purchase
 
 Use a POST command to create a subscription add-on purchase.
 
@@ -676,7 +676,7 @@ Example response:
 }
 ```
 
-#### Update a subscription add-on purchase (deprecated)
+#### [DEPRECATED] Update a subscription add-on purchase
 
 Use a PUT command to update an existing subscription add-on purchase.
 
@@ -713,7 +713,7 @@ Example response:
 }
 ```
 
-#### Fetch a subscription add-on purchases (deprecated)
+#### [DEPRECATED] Fetch a subscription add-on purchases
 
 Use a GET command to view an existing subscription add-on purchase.
 
@@ -742,14 +742,14 @@ Example response:
 }
 ```
 
-### Compute quota provisioning (deprecated)
+### [DEPRECATED] Compute quota provisioning
 
 > - [Renamed](https://gitlab.com/groups/gitlab-com/-/epics/2150) from "CI/CD minutes" to "compute quota" and "compute minutes" in GitLab 16.1.
 
 The compute quota endpoints are used by [CustomersDot](https://gitlab.com/gitlab-org/customers-gitlab-com) (`customers.gitlab.com`)
 to apply additional packs of compute minutes, for personal namespaces or top-level groups in GitLab.com.
 
-#### Create an additional pack (deprecated)
+#### [DEPRECATED] Create an additional pack
 
 Use a POST command to create additional packs.
 
@@ -795,7 +795,7 @@ Example response:
 ]
 ```
 
-#### Move additional packs (deprecated)
+#### [DEPRECATED] Move additional packs
 
 Use a `PATCH` command to move additional packs from one namespace to another.
 
@@ -824,13 +824,13 @@ Example response:
 }
 ```
 
-### Subscriptions (deprecated)
+### [DEPRECATED] Subscriptions
 
 The subscription endpoints are used by
 [CustomersDot](https://gitlab.com/gitlab-org/customers-gitlab-com) (`customers.gitlab.com`) to
 apply subscriptions (including trials) to personal namespaces, or top-level groups on GitLab.com.
 
-#### Create a subscription (deprecated)
+#### [DEPRECATED] Create a subscription
 
 Use a POST command to create a subscription.
 
@@ -881,7 +881,7 @@ Example response:
 }
 ```
 
-#### Update a subscription (deprecated)
+#### [DEPRECATED] Update a subscription
 
 Use a PUT command to update an existing subscription.
 
@@ -932,7 +932,7 @@ Example response:
 }
 ```
 
-#### Fetch a subscription (deprecated)
+#### [DEPRECATED] Fetch a subscription
 
 Use a GET command to view an existing subscription.
 

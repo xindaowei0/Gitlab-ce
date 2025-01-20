@@ -51,11 +51,6 @@ export default {
       required: false,
       default: false,
     },
-    parentId: {
-      type: String,
-      required: false,
-      default: null,
-    },
     showWorkItemCurrentUserTodos: {
       type: Boolean,
       required: false,
@@ -84,11 +79,6 @@ export default {
       type: Array,
       required: false,
       default: () => [],
-    },
-    namespaceFullName: {
-      type: String,
-      required: false,
-      default: '',
     },
   },
   computed: {
@@ -195,14 +185,11 @@ export default {
             :work-item-reference="workItem.reference"
             :work-item-create-note-email="workItem.createNoteEmail"
             :work-item-state="workItem.state"
-            :work-item-web-url="workItem.webUrl"
             :is-modal="isModal"
             :work-item-author-id="workItemAuthorId"
             :is-group="isGroup"
             :widgets="widgets"
             :allowed-child-types="allowedChildTypes"
-            :parent-id="parentId"
-            :namespace-full-name="namespaceFullName"
             @deleteWorkItem="$emit('deleteWorkItem')"
             @toggleWorkItemConfidentiality="
               $emit('toggleWorkItemConfidentiality', !workItem.confidential)

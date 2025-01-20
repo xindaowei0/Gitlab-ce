@@ -29,8 +29,7 @@ module Gitlab
           designs: 'Designs',
           development: 'Development',
           crm_contacts: 'CRM contacts',
-          email_participants: 'Email participants',
-          custom_status: 'Custom status'
+          email_participants: 'Email participants'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -65,14 +64,10 @@ module Gitlab
             :development,
             :email_participants,
             :hierarchy,
-            :iteration,
-            :labels,
             :linked_items,
-            :milestone,
             :notes,
             :notifications,
             :participants,
-            :start_and_due_date,
             :time_tracking
           ],
           test_case: [
@@ -115,8 +110,7 @@ module Gitlab
             :participants,
             :start_and_due_date,
             :time_tracking,
-            [:weight, { editable: true, rollup: false }],
-            :custom_status
+            [:weight, { editable: true, rollup: false }]
           ],
           objective: [
             :assignees,

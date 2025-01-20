@@ -125,6 +125,7 @@ export default {
     itemPrefix() {
       return this.isEpicBoard ? '&' : '#';
     },
+
     itemId() {
       if (this.item.iid) {
         return `${this.itemPrefix}${this.item.iid}`;
@@ -248,26 +249,23 @@ export default {
           v-if="item.confidential"
           v-gl-tooltip
           name="eye-slash"
-          data-testid="confidential-icon"
           :title="__('Confidential')"
-          class="gl-mr-2 gl-cursor-help"
+          class="confidential-icon gl-mr-2 gl-cursor-help gl-text-orange-500"
           :aria-label="__('Confidential')"
-          variant="warning"
         />
         <gl-icon
           v-if="item.hidden"
           v-gl-tooltip
           name="spam"
           :title="__('This issue is hidden because its author has been banned.')"
-          class="hidden-icon gl-mr-2 gl-cursor-help"
+          class="hidden-icon gl-mr-2 gl-cursor-help gl-text-orange-500"
           data-testid="hidden-icon"
-          variant="warning"
         />
         <a
           :href="item.path || item.webUrl || ''"
           :title="item.title"
           :class="{
-            '!gl-text-disabled': isLoading,
+            '!gl-text-gray-400': isLoading,
             'js-no-trigger': !workItemDrawerEnabled,
             'js-no-trigger-title': workItemDrawerEnabled,
           }"
