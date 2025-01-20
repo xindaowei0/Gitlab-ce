@@ -74,14 +74,12 @@ export default {
     activeItem: {
       deep: true,
       immediate: true,
-      handler(newValue, oldValue) {
+      handler(newValue) {
         if (newValue?.iid) {
           this.setDrawerParams();
           // focus on header link when drawer is updated
           this.$nextTick(() => {
-            if (!oldValue || oldValue?.iid !== newValue?.iid) {
-              this.focusOnHeaderLink();
-            }
+            this.focusOnHeaderLink();
           });
         }
       },
@@ -172,7 +170,6 @@ export default {
         const excludedElements = document.querySelectorAll(selector);
         for (const parent of excludedElements) {
           if (parent.contains(event.target)) {
-            this.$emit('clicked-outside');
             return;
           }
         }
@@ -181,7 +178,6 @@ export default {
         const excludedElements = document.querySelectorAll(this.clickOutsideExcludeSelector);
         for (const parent of excludedElements) {
           if (parent.contains(event.target)) {
-            this.$emit('clicked-outside');
             return;
           }
         }
@@ -227,7 +223,6 @@ export default {
     header-height="calc(var(--top-bar-height) + var(--performance-bar-height))"
     class="gl-w-full gl-leading-reset lg:gl-w-[480px] xl:gl-w-[768px] min-[1440px]:gl-w-[912px]"
     @close="handleClose"
-    @opened="$emit('opened')"
   >
     <template #title>
       <div class="gl-text gl-flex gl-w-full gl-items-center gl-gap-x-2 xl:gl-px-4">

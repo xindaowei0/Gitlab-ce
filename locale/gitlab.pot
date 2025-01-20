@@ -2413,7 +2413,7 @@ msgstr ""
 msgid "AI|Write a summary to fill out the selected issue template"
 msgstr ""
 
-msgid "AI|Your request does not seem to contain code to %{action}. To %{human_name} select the lines of code in your editor and then type the command %{command_name} in the chat. You may add additional instructions after this command. If you have no code to select, you can also simply add the code after the command."
+msgid "AI|Your request does not seem to contain code to %{action}. To %{human_name} select the lines of code in your %{platform} and then type the command %{command_name} in the chat. You may add additional instructions after this command. If you have no code to select, you can also simply add the code after the command."
 msgstr ""
 
 msgid "API"
@@ -2774,9 +2774,6 @@ msgid "AbuseReport|Reported merge request"
 msgstr ""
 
 msgid "AbuseReport|Reported profile"
-msgstr ""
-
-msgid "AbuseReport|Reporter"
 msgstr ""
 
 msgid "AbuseReport|Screenshot of reported abuse"
@@ -5739,6 +5736,11 @@ msgstr ""
 msgid "All"
 msgstr ""
 
+msgid "All %{resolvableDiscussionsCount} thread resolved"
+msgid_plural "All %{resolvableDiscussionsCount} threads resolved"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "All (default)"
 msgstr ""
 
@@ -6641,6 +6643,9 @@ msgid "An error occurred while uploading the file. Please try again."
 msgstr ""
 
 msgid "An error occurred while validating group path"
+msgstr ""
+
+msgid "An error occurred while validating password"
 msgstr ""
 
 msgid "An error occurred while validating username"
@@ -12918,9 +12923,6 @@ msgstr ""
 msgid "ClusterAgents|Are you sure you want to revoke this token? You cannot undo this action."
 msgstr ""
 
-msgid "ClusterAgents|Available configurations"
-msgstr ""
-
 msgid "ClusterAgents|CI/CD workflow with restricted access"
 msgstr ""
 
@@ -13119,9 +13121,6 @@ msgid "ClusterAgents|Receptive"
 msgstr ""
 
 msgid "ClusterAgents|Recommended"
-msgstr ""
-
-msgid "ClusterAgents|Register an agent"
 msgstr ""
 
 msgid "ClusterAgents|Requires a Maintainer or greater role to delete agents"
@@ -16557,7 +16556,7 @@ msgstr ""
 msgid "Could not retrieve the list of branches. Use the YAML editor mode, or refresh this page later. To view the list of branches, go to %{boldStart}Code - Branches%{boldEnd}"
 msgstr ""
 
-msgid "Could not retrieve the list of protected branches. Use the YAML editor mode, or refresh this page later. To view the list of protected branches, go to %{boldStart}Settings - Repository%{boldEnd} and expand %{boldStart}Protected branches%{boldEnd}."
+msgid "Could not retrieve the list of protected branches. Use the YAML editor mode, or refresh this page later. To view the list of protected branches, go to %{boldStart}Settings - Branches%{boldEnd} and expand %{boldStart}Protected branches%{boldEnd}."
 msgstr ""
 
 msgid "Could not revoke access token %{access_token_name}."
@@ -22704,9 +22703,6 @@ msgstr ""
 msgid "Epic"
 msgstr ""
 
-msgid "Epic (Promote to group)"
-msgstr ""
-
 msgid "Epic Boards"
 msgstr ""
 
@@ -24119,9 +24115,6 @@ msgid "Failed to update the organization user"
 msgstr ""
 
 msgid "Failed to upload object map file"
-msgstr ""
-
-msgid "Failed to validate password due to server or connection issue. Try again."
 msgstr ""
 
 msgid "Failure"
@@ -36673,7 +36666,7 @@ msgstr ""
 msgid "Multiple Prometheus integrations are not supported"
 msgstr ""
 
-msgid "Multiple components '%{name}' have '%{attribute}' attribute"
+msgid "Multiple components '%{name}' have 'gl/inject-editor' attribute"
 msgstr ""
 
 msgid "Multiple integrations of a single type are not supported for this project"
@@ -36891,10 +36884,13 @@ msgstr[1] ""
 msgid "NamespaceStorageSize|%{namespace_name} is now read-only. Your ability to write new data to this namespace is restricted. %{read_only_link_start}Which actions are restricted?%{link_end}"
 msgstr ""
 
-msgid "NamespaceStorageSize|If %{namespace_name} exceeds the %{storage_docs_link_start}storage quota%{link_end}, your ability to write new data to this namespace will be restricted. %{read_only_link_start}Which actions become restricted?%{link_end}"
+msgid "NamespaceStorageSize|For more information about storage limits, see our %{faq_link_start}FAQ%{link_end}."
 msgstr ""
 
-msgid "NamespaceStorageSize|If a project reaches 100%% of the %{storage_docs_link_start}storage quota%{link_end} (%{free_size_limit}) the project will be in a read-only state, and you won't be able to push to your repository or add large files."
+msgid "NamespaceStorageSize|If %{namespace_name} exceeds the storage quota, your ability to write new data to this namespace will be restricted. %{read_only_link_start}Which actions become restricted?%{link_end}"
+msgstr ""
+
+msgid "NamespaceStorageSize|If a project reaches 100%% of the storage quota (%{free_size_limit}) the project will be in a read-only state, and you won't be able to push to your repository or add large files."
 msgstr ""
 
 msgid "NamespaceStorageSize|To manage your usage and prevent your projects from being placed in a read-only state, you should immediately %{manage_storage_link_start}reduce storage%{link_end}, or %{support_link_start}contact support%{link_end} to help you manage your usage."
@@ -36924,7 +36920,7 @@ msgstr ""
 msgid "NamespaceStorageSize|We've noticed an unusually high storage usage on %{namespace_name}"
 msgstr ""
 
-msgid "NamespaceStorageSize|You have consumed all available %{storage_docs_link_start}storage%{link_end} and you can't push or add large files to projects over the free tier limit (%{free_size_limit})."
+msgid "NamespaceStorageSize|You have consumed all available storage and you can't push or add large files to projects over the free tier limit (%{free_size_limit})."
 msgstr ""
 
 msgid "NamespaceStorageSize|You have reached the free storage limit of %{free_size_limit} for %{namespace_name}"
@@ -37555,7 +37551,7 @@ msgstr ""
 msgid "No committers"
 msgstr ""
 
-msgid "No component has '%{attribute}' attribute"
+msgid "No component has 'gl/inject-editor' attribute"
 msgstr ""
 
 msgid "No components present in devfile"
@@ -40796,16 +40792,7 @@ msgstr ""
 msgid "PagesUsageQuota|Learn about limits for Pages deployments"
 msgstr ""
 
-msgid "PagesUsageQuota|Other projects in namespace"
-msgstr ""
-
 msgid "PagesUsageQuota|Remaining deployments"
-msgstr ""
-
-msgid "PagesUsageQuota|This project"
-msgstr ""
-
-msgid "PagesUsageQuota|This project is using the namespace domain \"%{domain}\". The usage quota includes parallel deployments for all projects in the namespace that use this domain."
 msgstr ""
 
 msgid "Pages|+ %{n} more deployments"
@@ -51744,6 +51731,9 @@ msgstr ""
 msgid "SecurityOrchestration|Security policy projects store your organization's security policies. They are identified when policies are created, or when a project is linked as a security policy project. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
+msgid "SecurityOrchestration|Security policy scheduled scans maximum top-level group concurrency"
+msgstr ""
+
 msgid "SecurityOrchestration|SecurityOrchestration|Scan execution policies with more than %{maxCount} actions detected. Those policies will not work after GitLab 18.0 (May 15, 2025). Before then you must edit these policies to reduce the number of actions."
 msgstr ""
 
@@ -52405,9 +52395,6 @@ msgid "SecurityReports|Monitored projects"
 msgstr ""
 
 msgid "SecurityReports|New feature: Grouping"
-msgstr ""
-
-msgid "SecurityReports|New status must be different than current status."
 msgstr ""
 
 msgid "SecurityReports|No identifiers found."
@@ -57168,11 +57155,6 @@ msgstr ""
 
 msgid "The number of times an upload record could not find its file"
 msgstr ""
-
-msgid "The only thread is resolved"
-msgid_plural "All %{resolvableDiscussionsCount} threads resolved"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "The page could not be displayed because it timed out."
 msgstr ""
@@ -62782,9 +62764,6 @@ msgstr ""
 msgid "Viewing commit"
 msgstr ""
 
-msgid "Violates security policy"
-msgstr ""
-
 msgid "Violation"
 msgstr ""
 
@@ -63014,9 +62993,6 @@ msgid "VulnerabilityManagement|Create Jira issue"
 msgstr ""
 
 msgid "VulnerabilityManagement|Dismiss as..."
-msgstr ""
-
-msgid "VulnerabilityManagement|Dismissed: %{dismissalReason}"
 msgstr ""
 
 msgid "VulnerabilityManagement|Enter a name"
@@ -64420,9 +64396,6 @@ msgstr ""
 msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
-msgid "WorkItem|Adds this %{workItemType} as related to the %{relatedWorkItemType} it was created from"
-msgstr ""
-
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -64600,9 +64573,6 @@ msgstr ""
 msgid "WorkItem|Epic"
 msgstr ""
 
-msgid "WorkItem|Epic will be moved to parent group %{groupName}."
-msgstr ""
-
 msgid "WorkItem|Existing %{workItemName}"
 msgstr ""
 
@@ -64709,9 +64679,6 @@ msgid "WorkItem|New %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|New related %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|New related item"
 msgstr ""
 
 msgid "WorkItem|New task"

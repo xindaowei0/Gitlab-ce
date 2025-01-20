@@ -44,7 +44,7 @@ function setupMrNotesState(store, notesDataset, diffsDataset) {
   });
 }
 
-export function initMrStateLazyLoad(store = mrNotes) {
+export function initMrStateLazyLoad(store = mrNotes, { reviewBarParams } = {}) {
   store.dispatch('setActiveTab', window.mrTabs.getCurrentAction());
   window.mrTabs.eventHub.$on('MergeRequestTabChange', (value) =>
     store.dispatch('setActiveTab', value),
@@ -65,7 +65,7 @@ export function initMrStateLazyLoad(store = mrNotes) {
         eventHub.$once('fetchNotesData', () => store.dispatch('fetchNotes'));
 
         requestIdleCallback(() => {
-          initReviewBar();
+          initReviewBar(reviewBarParams);
           initOverviewTabCounter();
           initDiscussionCounter();
         });
