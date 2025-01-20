@@ -6,6 +6,7 @@ module Gitlab
       attr_reader :scope, :name
 
       include ::Gitlab::Audit::Logging
+      include ::Gitlab::Audit::ScopeValidation
 
       PERMITTED_TARGET_CLASSES = [
         ::Operations::FeatureFlag
@@ -82,7 +83,7 @@ module Gitlab
         @authentication_provider = @context[:authentication_provider]
 
         if @is_audit_event_yaml_defined
-          Gitlab::AppLogger.info(message: "Auditor initialized", scope_class: @scope.class.name)
+          validate_scope!(scope)
 
           return
         end

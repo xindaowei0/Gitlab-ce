@@ -15,13 +15,66 @@ RSpec.describe AuditEventService, :with_license, feature_category: :audit_events
       allow(Gitlab::AppLogger).to receive(:info).and_call_original
     end
 
-    it 'logs initialization message' do
-      expect(Gitlab::AppLogger).to receive(:info).with(
-        message: "AuditEventService initialized",
-        scope_class: "Project"
-      )
+    shared_examples 'scope validation examples' do |feature_flag_enabled|
+      context 'with valid scopes' do
+        where(:entity_type) do
+          [
+            [:group],
+            [:project],
+            [:user],
+            [:instance_scope]
+          ]
+        end
 
-      described_class.new(user, project, { action: :destroy })
+        with_them do
+          let(:entity) do
+            case entity_type
+            when :group then create(:group)
+            when :project then create(:project)
+            when :user then create(:user)
+            when :instance_scope then Gitlab::Audit::InstanceScope.new
+            end
+          end
+
+          it 'initializes without error' do
+            expect { described_class.new(user, entity) }.not_to raise_error
+          end
+        end
+      end
+
+      context 'with invalid scope' do
+        let(:entity) { create(:user_namespace) }
+
+        if feature_flag_enabled
+          it 'raises ArgumentError' do
+            expect { described_class.new(user, entity) }.to raise_error(
+              ArgumentError,
+              "Invalid scope class: Namespaces::UserNamespace. Must be one of: Project, Group, User, " \
+                "Gitlab::Audit::InstanceScope"
+            )
+          end
+        else
+          it 'initializes without error' do
+            expect { described_class.new(user, entity) }.not_to raise_error
+          end
+        end
+      end
+    end
+
+    context 'when scope validation feature flag is enabled' do
+      before do
+        stub_feature_flags(validate_audit_scope: true)
+      end
+
+      it_behaves_like 'scope validation examples', true
+    end
+
+    context 'when scope validation feature flag is disabled' do
+      before do
+        stub_feature_flags(validate_audit_scope: false)
+      end
+
+      it_behaves_like 'scope validation examples', false
     end
   end
 

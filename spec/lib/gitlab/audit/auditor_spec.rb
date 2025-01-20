@@ -48,22 +48,81 @@ RSpec.describe Gitlab::Audit::Auditor, feature_category: :audit_events do
     context 'when yaml definition is defined' do
       before do
         allow(Gitlab::Audit::Type::Definition).to receive(:defined?).and_return(true)
-        allow(Gitlab::AppLogger).to receive(:info).and_call_original
+      end
+
+      shared_examples 'scope validation examples' do |feature_flag_enabled|
+        context 'with valid scopes' do
+          where(:scope_type) do
+            [
+              [:group],
+              [:project],
+              [:user],
+              [:instance_scope]
+            ]
+          end
+
+          with_them do
+            let(:scope) do
+              case scope_type
+              when :group then create(:group)
+              when :project then create(:project)
+              when :user then create(:user)
+              when :instance_scope then Gitlab::Audit::InstanceScope.new
+              end
+            end
+
+            it 'does not raise error' do
+              expect { audit! }.not_to raise_error
+            end
+          end
+        end
+
+        context 'with invalid scope' do
+          let(:scope) { create(:user_namespace) }
+          let(:context) do
+            {
+              name: name,
+              author: author,
+              scope: scope,
+              target: group,
+              message: "Test audit message"
+            }
+          end
+
+          if feature_flag_enabled
+            it 'raises ArgumentError' do
+              expect { audit! }.to raise_error(
+                ArgumentError,
+                "Invalid scope class: Namespaces::UserNamespace. Must be one of: Project, Group, User, " \
+                  "Gitlab::Audit::InstanceScope"
+              )
+            end
+          else
+            it 'does not raise error' do
+              expect { audit! }.not_to raise_error
+            end
+          end
+        end
+      end
+
+      context 'when scope validation feature flag is enabled' do
+        before do
+          stub_feature_flags(validate_audit_scope: true)
+        end
+
+        it_behaves_like 'scope validation examples', true
+      end
+
+      context 'when scope validation feature flag is disabled' do
+        before do
+          stub_feature_flags(validate_audit_scope: false)
+        end
+
+        it_behaves_like 'scope validation examples', false
       end
 
       it 'does not raise an error' do
         expect { audit! }.not_to raise_error
-      end
-
-      it 'logs the initialization with correct parameters' do
-        audit!
-
-        expect(Gitlab::AppLogger).to have_received(:info).with(
-          {
-            message: "Auditor initialized",
-            scope_class: group.class.name
-          }
-        )
       end
     end
 
