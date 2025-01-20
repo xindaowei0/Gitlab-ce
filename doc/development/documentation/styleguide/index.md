@@ -386,12 +386,12 @@ when published. Example:
 
 Follow these guidelines for punctuation.
 
-<!-- vale gitlab_base.Repetition = NO -->
+<!-- vale Vale.Repetition = NO -->
 
 - End full sentences with a period, including full sentences in tables.
 - Use serial (Oxford) commas before the final **and** or **or** in a list of three or more items. (Tested in [`OxfordComma.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_base/OxfordComma.yml).)
 
-<!-- vale gitlab_base.Repetition = YES -->
+<!-- vale Vale.Repetition = YES -->
 
 When spacing content:
 

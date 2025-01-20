@@ -83,7 +83,7 @@ Prerequisites:
 You can sync data from GitLab to Jira by linking the GitLab for Jira Cloud app to one or more GitLab groups.
 To configure the GitLab for Jira Cloud app:
 
-<!-- markdownlint-disable MD044 -->
+<!-- vale Vale.Terms = NO -->
 
 1. In Jira, on the top bar, select **Apps > Manage your apps**.
 1. Expand **GitLab for Jira**. Depending on how you installed the app, the name of the app is:
@@ -103,7 +103,7 @@ To configure the GitLab for Jira Cloud app:
 1. Select **Link groups**.
 1. To link to a group, select **Link**.
 
-<!-- markdownlint-enable MD044 -->
+<!-- vale Vale.Terms = YES -->
 
 After you link to a GitLab group:
 

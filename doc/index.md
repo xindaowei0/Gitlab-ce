@@ -5,7 +5,8 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 description: 'Learn how to use and administer GitLab, the most scalable Git-based fully integrated platform for software development.'
 ---
 
-<!-- markdownlint-disable MD041 MD044-->
+<!-- markdownlint-disable MD041-->
+<!-- vale Vale.Terms = NO -->
 
 <div class="d-none">
   <h3>Visit <a href="https://docs.gitlab.com/ee/">docs.gitlab.com</a> for the latest version
@@ -13,7 +14,7 @@ description: 'Learn how to use and administer GitLab, the most scalable Git-base
 </div>
 <!-- the div above will not display on the docs site but will display on /help -->
 
-<!-- markdownlint-enable MD044 -->
+<!-- vale Vale.Terms = YES -->
 
 # GitLab Docs
 

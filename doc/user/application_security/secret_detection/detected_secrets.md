@@ -17,7 +17,7 @@ This table lists the secrets detected by:
 - Secret push protection
 
 <!-- markdownlint-disable MD034 -->
-<!-- markdownlint-disable MD044 -->
+<!-- vale Vale.Terms = NO -->
 <!-- vale gitlab_base.SentenceSpacing = NO -->
 
 | Description                                   | ID                                            | Pipeline secret detection | Client-side secret detection | Secret push protection |
@@ -148,6 +148,6 @@ This table lists the secrets detected by:
 | Yandex.Cloud IAM Cookie v1                    | Yandex.Cloud IAM Cookie v1 - 1                | **{check-circle}** Yes    | **{dotted-circle}** No       | **{dotted-circle}** No |
 | Yandex.Cloud IAM Token v1                     | Yandex.Cloud IAM Cookie v1 - 2                | **{check-circle}** Yes    | **{dotted-circle}** No       | **{dotted-circle}** No |
 
+<!-- vale Vale.Terms = YES -->
 <!-- vale gitlab_base.SentenceSpacing = YES -->
 <!-- markdownlint-enable MD034 -->
-<!-- markdownlint-enable MD044 -->

@@ -92,7 +92,7 @@ The default `before_script` generates a temporary `.npmrc` that is used to authe
 
 As part of publishing a package, semantic-release increases the version number in `package.json`. For semantic-release to commit this change and push it back to GitLab, the pipeline requires a custom CI/CD variable named `GITLAB_TOKEN`. To create this variable:
 
-<!-- markdownlint-disable MD044 -->
+<!-- vale Vale.Terms = NO -->
 
 1. On the left sidebar, select your avatar.
 1. Select **Preferences > Access tokens**.
@@ -108,7 +108,8 @@ As part of publishing a package, semantic-release increases the version number i
 1. In the **Value** box, paste the token.
 1. Select the **Mask variable** checkbox.
 1. Select **Add variable**.
-<!-- markdownlint-enable MD044 -->
+
+<!-- vale Vale.Terms = YES -->
 
 ## Configure semantic-release
 

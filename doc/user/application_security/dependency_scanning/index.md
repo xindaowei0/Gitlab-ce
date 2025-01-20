@@ -271,7 +271,7 @@ The following languages and dependency managers are supported by Dependency Scan
     <p>
       Support for <a href="https://python-poetry.org/">Poetry</a> projects with a <code>poetry.lock</code> file was <a href="https://gitlab.com/gitlab-org/gitlab/-/issues/7006">added in GitLab 15.0</a>.
       Support for projects without a <code>poetry.lock</code> file is tracked in issue:
-      <a href="https://gitlab.com/gitlab-org/gitlab/-/issues/32774">Poetry's pyproject.toml support for dependency scanning.</a>
+      <a href="https://gitlab.com/gitlab-org/gitlab/-/issues/32774">Poetry's <code>pyproject.toml</code> support for dependency scanning.</a>
     </p>
   </li>
   <li>
@@ -1268,13 +1268,11 @@ variables:
   PIPENV_PYPI_MIRROR: https://pypi.example.com/simple
 ```
 
-<!-- markdownlint-disable MD044 -->
 Alternatively, if it's not possible to use a private registry, you can load the required packages
 into the Pipenv virtual environment cache. For this option, the project must check in the
 `Pipfile.lock` into the repository, and load both default and development packages into the cache.
-See the example [python-pipenv](https://gitlab.com/gitlab-org/security-products/tests/python-pipenv/-/blob/41cc017bd1ed302f6edebcfa3bc2922f428e07b6/.gitlab-ci.yml#L20-42)
+See the example [Python Pipenv](https://gitlab.com/gitlab-org/security-products/tests/python-pipenv/-/blob/41cc017bd1ed302f6edebcfa3bc2922f428e07b6/.gitlab-ci.yml#L20-42)
 project for an example of how this can be done.
-<!-- markdownlint-enable MD044 -->
 
 ## Warnings
 

@@ -270,7 +270,8 @@ Prerequisites:
 
 To perform SAST scanning of a file in VS Code:
 
-<!-- markdownlint-disable MD044 -->
+<!-- vale Vale.Terms = NO -->
+<!-- vale gitlab_base.Uppercase = NO -->
 
 1. Open the file.
 1. Trigger the SAST scan by either:
@@ -289,7 +290,8 @@ To perform SAST scanning of a file in VS Code:
    The results of the SAST scan are listed in descending order by severity. To see details of a
    finding, select it in the **GITLAB REMOTE SCAN (SAST)** section of the extension sidebar.
 
-<!-- markdownlint-enable MD044 -->
+<!-- vale gitlab_base.Uppercase = YES -->
+<!-- vale Vale.Terms = YES -->
 
 ## Search issues and merge requests
 
