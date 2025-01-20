@@ -96,16 +96,15 @@ module Ci
 
     has_many :pages_deployments, foreign_key: :ci_build_id, inverse_of: :ci_build
 
-    has_many :tag_links,
-      ->(build) { in_partition(build) },
+    has_many :taggings, ->(build) { in_partition(build) },
       class_name: 'Ci::BuildTag',
       foreign_key: :build_id,
       partition_foreign_key: :partition_id,
       inverse_of: :build
 
-    has_many :simple_tags,
+    has_many :tags,
       class_name: 'Ci::Tag',
-      through: :tag_links,
+      through: :taggings,
       source: :tag
 
     Ci::JobArtifact.file_types.each_key do |key|
@@ -236,6 +235,32 @@ module Ci
     scope :created_after, ->(time) { where(arel_table[:created_at].gt(time)) }
     scope :updated_after, ->(time) { where(arel_table[:updated_at].gt(time)) }
     scope :for_project_ids, ->(project_ids) { where(project_id: project_ids) }
+
+    def tagged_with(tag)
+      scope = tagging_class
+        .where(tag_id: Ci::Tag.where(name: tag))
+        .where(tagging_class.arel_table[taggable_id_column].eq(taggable_class.arel_table[:id]))
+        .where(tagging_class.arel_table[partition_column].eq(taggable_class.arel_table[partition_column]))
+
+      taggable_class.where_exists(scope)
+    end
+
+    scope :with_tag, ->(name, like_search_enabled: false) do
+      query = Ci::BuildTag.merge(unscoped.scoped_tagging)
+
+      if like_search_enabled
+        query = query.where(tag_id: Tag.where("name LIKE ?", "%#{sanitize_sql_like(name)}%")) # rubocop:disable GitlabSecurity/SqlInjection -- we are sanitizing
+      else
+        query = query.where(tag_id: Tag.where(name: name))
+      end
+
+      where_exists(query)
+    end
+
+    scope :scoped_tagging, -> do
+      where(arel_table[primary_key].eq(Ci::BuildTag.arel_table[:build_id]))
+        .where(arel_table[:partition_id].eq(Ci::BuildTag.arel_table[:partition_id]))
+    end
 
     add_authentication_token_field :token,
       encrypted: :required,
@@ -431,10 +456,6 @@ module Ci
         .where(::Ci::BuildTag.arel_table[:build_id].eq(arel_table[:id]))
         .where(::Ci::BuildTag.arel_table[:partition_id].eq(arel_table[:partition_id]))
         .select('COALESCE(array_agg(tags.name ORDER BY name), ARRAY[]::text[])')
-    end
-
-    def tags_ids_relation
-      simple_tags
     end
 
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
@@ -785,14 +806,6 @@ module Ci
       update!(token_encrypted: nil)
     end
 
-    def tag_list
-      if tags.loaded?
-        tags.map(&:name)
-      else
-        super
-      end
-    end
-
     def has_tags?
       tag_list.any?
     end
@@ -817,14 +830,10 @@ module Ci
       return unless project
       return if user&.blocked?
 
-      if Feature.enabled?(:ci_async_build_hooks_execution, project)
-        return unless project.has_active_hooks?(:job_hooks) || project.has_active_integrations?(:job_hooks)
+      ActiveRecord::Associations::Preloader.new(records: [self], associations: { runner: :tags }).call
 
-        Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
-      else
-        project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
-        project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
-      end
+      project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
+      project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
     end
 
     def browsable_artifacts?
@@ -1263,10 +1272,7 @@ module Ci
     end
 
     def build_data
-      strong_memoize(:build_data) do
-        ActiveRecord::Associations::Preloader.new(records: [self], associations: { runner: :tags }).call
-        Gitlab::DataBuilder::Build.build(self)
-      end
+      strong_memoize(:build_data) { Gitlab::DataBuilder::Build.build(self) }
     end
 
     def job_artifacts_for_types(report_types)
@@ -1367,30 +1373,6 @@ module Ci
 
     def prefix_and_partition_for_token
       TOKEN_PREFIX + partition_id_prefix_in_16_bit_encode
-    end
-
-    override :save_tags
-    def save_tags
-      super do |new_tags, old_tags|
-        if old_tags.present?
-          tag_links
-            .where(tag_id: old_tags)
-            .delete_all
-        end
-
-        ci_builds_tags = new_tags.map do |tag|
-          Ci::BuildTag.new(
-            build_id: id, partition_id: partition_id,
-            tag_id: tag.id, project_id: project_id)
-        end
-
-        ::Ci::BuildTag.bulk_insert!(
-          ci_builds_tags,
-          validate: false,
-          unique_by: [:tag_id, :build_id, :partition_id],
-          returns: :id
-        )
-      end
     end
   end
 end

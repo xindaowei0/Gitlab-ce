@@ -32,14 +32,6 @@ module Gitlab
               project_id: job.project_id
             }
           end
-
-          def polymorphic_taggings?
-            true
-          end
-
-          def monomorphic_taggings?(_taggable)
-            true
-          end
         end
       end
     end

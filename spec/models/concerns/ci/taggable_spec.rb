@@ -3,10 +3,14 @@
 require 'spec_helper'
 
 RSpec.describe Ci::Taggable, feature_category: :continuous_integration do
-  let_it_be(:taggable_model) do
+  let_it_be(:taggings_model) do
     Class.new(Ci::ApplicationRecord) do |_model|
       connection.create_table :_test_gitlab_ci_taggings, force: true do |t|
-        t.string :name
+        t.integer :tag_id
+        t.integer :test_ci_taggable_id
+        t.string :taggable_name
+
+        t.index [:tag_id, :test_ci_taggable_id], unique: true, name: '_test_taggable_idx'
       end
 
       self.table_name = '_test_gitlab_ci_taggings'
@@ -15,16 +19,52 @@ RSpec.describe Ci::Taggable, feature_category: :continuous_integration do
         'TestCiTaggings'
       end
 
+      include BulkInsertSafe
+
+      belongs_to :tag, class_name: 'Ci::Tag', optional: false
+    end
+  end
+
+  let_it_be(:taggable_model) do
+    Class.new(Ci::ApplicationRecord) do |_model|
+      connection.create_table :_test_gitlab_ci_taggable, force: true do |t|
+        t.string :name
+      end
+
+      self.table_name = '_test_gitlab_ci_taggable'
+
+      def self.name
+        'TestCiTaggable'
+      end
+
       include Ci::Taggable
     end
   end
 
+  let(:configuration) do
+    double('Config', # rubocop:disable RSpec/VerifiedDoubles -- wip
+      join_model: taggings_model,
+      unique_by: [:tag_id, :test_ci_taggable_id]
+    )
+  end
+
   let(:taggable_record) { taggable_model.new(name: 'tags') }
 
-  it { expect(taggable_record).to have_many(:taggings).class_name('Ci::Tagging') }
-  it { expect(taggable_record).to have_many(:tag_taggings).class_name('Ci::Tagging') }
-  it { expect(taggable_record).to have_many(:tags).class_name('Ci::Tag').through(:tag_taggings) }
-  it { expect(taggable_record).to have_many(:base_tags).class_name('Ci::Tag').through(:taggings) }
+  before do
+    taggable_model.has_many :taggings, anonymous_class: taggings_model
+    taggable_model.has_many :tags, class_name: 'Ci::Tag', through: :taggings, source: :tag
+
+    allow(configuration).to receive(:attributes_map).with(taggable_record) do |rec|
+      { test_ci_taggable_id: rec.id, taggable_name: rec.name }
+    end
+
+    config = instance_double(Gitlab::Ci::Tags::BulkInsert::ConfigurationFactory, build: configuration)
+
+    allow(Gitlab::Ci::Tags::BulkInsert::ConfigurationFactory).to receive(:new).with(taggable_record).and_return(config)
+  end
+
+  it { expect(taggable_record).to have_many(:taggings) }
+  it { expect(taggable_record).to have_many(:tags).class_name('Ci::Tag').through(:taggings) }
 
   it { expect(taggable_record.tag_list).to be_empty }
   it { expect(taggable_record.tag_list).to be_a(Gitlab::Ci::Tags::TagList) }
@@ -56,7 +96,7 @@ RSpec.describe Ci::Taggable, feature_category: :continuous_integration do
     taggable_record.save!
 
     taggable_record.tag_list = 'ruby, docker'
-    expect { taggable_record.save! }.to change { Ci::Tagging.count }.by(-1)
+    expect { taggable_record.save! }.to change { taggings_model.count }.by(-1)
     expect(taggable_record.reload.tag_list).to match_array(%w[ruby docker])
   end
 
@@ -68,7 +108,7 @@ RSpec.describe Ci::Taggable, feature_category: :continuous_integration do
 
     expect { taggable_record.save! }
       .to change { Ci::Tag.count }.by(2)
-      .and change { Ci::Tagging.count }.by(1)
+      .and change { taggings_model.count }.by(1)
 
     expect(taggable_record.reload.tag_list).to match_array(%w[ruby docker elasticsearch golang])
   end
@@ -93,26 +133,5 @@ RSpec.describe Ci::Taggable, feature_category: :continuous_integration do
     end
 
     it { expect { taggable_record.reload }.to change { taggable_record.tag_list.object_id } }
-  end
-
-  describe '#dirtify_tag_list' do
-    before do
-      taggable_record.tag_list = 'ruby, docker, postgres'
-      taggable_record.save!
-    end
-
-    it 'resets the tag list after a tag is added' do
-      expect { taggable_record.tags << create(:ci_tag) }
-        .to change { Ci::Tagging.count }.by(1)
-        .and change { taggable_record.tag_list.size }.by(1)
-        .and change { taggable_record.tag_list_changed? }.to(true)
-    end
-
-    it 'resets the tag list after a tag is removed' do
-      expect { taggable_record.tags.destroy(Ci::Tag.find_by_name('docker')) }
-        .to change { Ci::Tagging.count }.by(-1)
-        .and change { taggable_record.tag_list.size }.by(-1)
-        .and change { taggable_record.tag_list_changed? }.to(true)
-    end
   end
 end

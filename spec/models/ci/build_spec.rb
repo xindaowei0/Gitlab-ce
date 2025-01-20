@@ -46,8 +46,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   it { is_expected.to have_many(:job_variables).with_foreign_key(:job_id) }
   it { is_expected.to have_many(:report_results).with_foreign_key(:build_id) }
   it { is_expected.to have_many(:pages_deployments).with_foreign_key(:ci_build_id) }
-  it { is_expected.to have_many(:tag_links).with_foreign_key(:build_id).class_name('Ci::BuildTag').inverse_of(:build) }
-  it { is_expected.to have_many(:simple_tags).class_name('Ci::Tag').through(:tag_links).source(:tag) }
+  it { is_expected.to have_many(:taggings).with_foreign_key(:build_id).class_name('Ci::BuildTag').inverse_of(:build) }
+  it { is_expected.to have_many(:tags).class_name('Ci::Tag').through(:taggings).source(:tag) }
 
   it { is_expected.to have_one(:runner_manager).through(:runner_manager_build) }
   it { is_expected.to have_one(:runner_session).with_foreign_key(:build_id) }
@@ -1941,8 +1941,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       expect(build.tags.count).to eq(1)
       expect(build.tags.first.name).to eq('tag')
-      expect(build.tag_links.count).to eq(1)
-      expect(build.tag_links.first.tag.name).to eq('tag')
+      expect(build.taggings.count).to eq(1)
+      expect(build.taggings.first.tag.name).to eq('tag')
     end
 
     it 'strips tags' do
@@ -1959,7 +1959,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         expect(build.tags).to be_empty
-        expect(build.tag_links).to be_empty
+        expect(build.taggings).to be_empty
       end
     end
   end
@@ -5077,95 +5077,20 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       build.clear_memoization(:build_data)
     end
 
-    context 'when ci_async_build_hooks_execution flag is disabled' do
-      before do
-        stub_feature_flags(ci_async_build_hooks_execution: false)
-      end
-
-      context 'with project services' do
-        before do
-          create(:integration, active: true, job_events: true, project: project)
-        end
-
-        it 'executes services' do
-          allow_next_instance_of(Integration) do |integration|
-            expect(integration).to receive(:async_execute)
-          end
-
-          build.execute_hooks
-        end
-      end
-
-      context 'without relevant project services' do
-        before do
-          create(:integration, active: true, job_events: false, project: project)
-        end
-
-        it 'does not execute services' do
-          allow_next_instance_of(Integration) do |integration|
-            expect(integration).not_to receive(:async_execute)
-          end
-
-          build.execute_hooks
-        end
-      end
-
-      context 'with project hooks' do
-        let(:build_data) { double(:BuildData, dup: double(:DupedData)) }
-
-        before do
-          create(:project_hook, project: project, job_events: true)
-        end
-
-        it 'executes hooks' do
-          expect(::Gitlab::DataBuilder::Build)
-            .to receive(:build).with(build).and_return(build_data)
-
-          expect(build.project)
-            .to receive(:execute_hooks).with(build_data.dup, :job_hooks)
-
-          build.execute_hooks
-        end
-
-        context 'with blocked users' do
-          before do
-            allow(build).to receive(:user) { FactoryBot.build(:user, :blocked) }
-          end
-
-          it 'does not execute hooks' do
-            expect(build.project).not_to receive(:execute_hooks)
-
-            build.execute_hooks
-          end
-        end
-      end
-
-      context 'without project hooks' do
-        it 'does not execute hooks' do
-          expect(build.project).not_to receive(:execute_hooks)
-
-          build.execute_hooks
-        end
-      end
-    end
-
-    context 'when ci_async_build_hooks_execution flag is enabled' do
-      let(:build_data) { double(:BuildData) }
+    context 'with project hooks' do
+      let(:build_data) { double(:BuildData, dup: double(:DupedData)) }
 
       before do
         create(:project_hook, project: project, job_events: true)
-        allow(Ci::ExecuteBuildHooksWorker).to receive(:perform_async)
       end
 
-      it 'enqueues ExecuteBuildHooksWorker' do
+      it 'calls project.execute_hooks(build_data, :job_hooks)' do
         expect(::Gitlab::DataBuilder::Build)
-            .to receive(:build).with(build).and_return(build_data)
+          .to receive(:build).with(build).and_return(build_data)
+        expect(build.project)
+          .to receive(:execute_hooks).with(build_data.dup, :job_hooks)
 
         build.execute_hooks
-
-        expect(Ci::ExecuteBuildHooksWorker)
-          .to have_received(:perform_async)
-          .with(project.id, build_data)
       end
 
       context 'with blocked users' do
@@ -5173,11 +5098,47 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           allow(build).to receive(:user) { FactoryBot.build(:user, :blocked) }
         end
 
-        it 'does not enqueue ExecuteBuildHooksWorker' do
-          build.execute_hooks
+        it 'does not call project.execute_hooks' do
+          expect(build.project).not_to receive(:execute_hooks)
 
-          expect(Ci::ExecuteBuildHooksWorker).not_to receive(:perform_async)
+          build.execute_hooks
         end
+      end
+    end
+
+    context 'without project hooks' do
+      it 'does not call project.execute_hooks' do
+        expect(build.project).not_to receive(:execute_hooks)
+
+        build.execute_hooks
+      end
+    end
+
+    context 'with project services' do
+      before do
+        create(:integration, active: true, job_events: true, project: project)
+      end
+
+      it 'executes services' do
+        allow_next_found_instance_of(Integration) do |integration|
+          expect(integration).to receive(:async_execute)
+        end
+
+        build.execute_hooks
+      end
+    end
+
+    context 'without relevant project services' do
+      before do
+        create(:integration, active: true, job_events: false, project: project)
+      end
+
+      it 'does not execute services' do
+        allow_next_found_instance_of(Integration) do |integration|
+          expect(integration).not_to receive(:async_execute)
+        end
+
+        build.execute_hooks
       end
     end
   end
@@ -6199,16 +6160,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       expect(build.source).to eq('scan_execution_policy')
     end
-  end
-
-  describe '#tags_ids_relation' do
-    let(:tag_list) { %w[ruby postgres docker] }
-
-    before do
-      build.update!(tag_list: tag_list)
-    end
-
-    it { expect(build.tags_ids_relation.pluck(:name)).to match_array(tag_list) }
   end
 
   describe '#token' do

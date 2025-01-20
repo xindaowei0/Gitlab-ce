@@ -34,14 +34,6 @@ module Gitlab
               sharding_key_id: runner.sharding_key_id
             }
           end
-
-          def polymorphic_taggings?
-            true
-          end
-
-          def monomorphic_taggings?(_runner)
-            true
-          end
         end
       end
     end
