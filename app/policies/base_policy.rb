@@ -7,7 +7,7 @@ class BasePolicy < DeclarativePolicy::Base
     next false if @user&.from_ci_job_token?
 
     if Gitlab::CurrentSettings.admin_mode
-      Gitlab::Auth::CurrentUserMode.new(@user).admin_mode?
+      Gitlab::Auth::CurrentUserMode.new(@user).admin_mode? && @user&.admin
     else
       @user&.admin?
     end
