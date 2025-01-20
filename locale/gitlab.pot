@@ -24157,6 +24157,9 @@ msgstr ""
 msgid "Feature flag was successfully removed."
 msgstr ""
 
+msgid "Feature is only available for migrated container registries"
+msgstr ""
+
 msgid "Feature preview"
 msgstr ""
 
