@@ -160,6 +160,7 @@ module API
         #   relative_path - relative path of repository having access checks performed.
         #   action - git action (git-upload-pack or git-receive-pack)
         #   changes - changes as "oldrev newrev ref", see Gitlab::ChangesList
+        #   gitaly_client_context_bin - context provided by Gitaly client (base64 encoded JSON string)
         #   check_ip - optional, only in EE version, may limit access to
         #     group resources based on its IP restrictions
         #

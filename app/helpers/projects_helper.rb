@@ -67,8 +67,7 @@ module ProjectsHelper
     data_attrs = {
       user_id: author.id,
       username: author.username,
-      name: author.name,
-      testid: "author-link"
+      name: author.name
     }
 
     inject_classes = ["author-link", opts[:extra_class]]
