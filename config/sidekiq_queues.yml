@@ -943,6 +943,8 @@
   - 1
 - - vulnerabilities_update_namespace_ids_of_vulnerability_reads
   - 1
+- - vulnerabilities_update_namespace_ids_of_vulnerability_statistics
+  - 1
 - - vulnerability_exports_export
   - 1
 - - vulnerability_exports_export_deletion
