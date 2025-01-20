@@ -9,7 +9,7 @@ description: "Integrate GitLab with Beyond Identity to verify GPG keys added to 
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/431433) in GitLab 16.9.
 
@@ -71,7 +71,11 @@ To skip the push check for [service accounts](../../profile/service_accounts.md)
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454372) in GitLab 17.0 [with a flag](../../../administration/feature_flags.md) named `beyond_identity_exclusions`. Enabled by default.
 > - Ability to exclude groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454372) in GitLab 17.1.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/457893) in GitLab 17.7. Feature flag `beyond_identity_exclusions` removed.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 Prerequisites:
 

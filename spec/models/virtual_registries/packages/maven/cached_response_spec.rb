@@ -14,20 +14,14 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
   end
 
   describe 'validations' do
-    %i[group file file_sha1 relative_path size].each do |attr|
+    %i[group file file_sha1 relative_path content_type size].each do |attr|
       it { is_expected.to validate_presence_of(attr) }
     end
 
-    %i[upstream_etag content_type].each do |attr|
+    %i[relative_path upstream_etag content_type].each do |attr|
       it { is_expected.to validate_length_of(attr).is_at_most(255) }
     end
-
-    %i[relative_path object_storage_key file_final_path].each do |attr|
-      it { is_expected.to validate_length_of(attr).is_at_most(1024) }
-    end
-
-    it { is_expected.to validate_length_of(:file_md5).is_equal_to(32).allow_nil }
-    it { is_expected.to validate_length_of(:file_sha1).is_equal_to(40) }
+    it { is_expected.to validate_length_of(:file_final_path).is_at_most(1024) }
 
     context 'with persisted cached response' do
       before do
@@ -35,6 +29,20 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
       end
 
       it { is_expected.to validate_uniqueness_of(:relative_path).scoped_to(:upstream_id, :status) }
+
+      context 'when upstream_id is nil' do
+        let(:new_cached_response) { build(:virtual_registries_packages_maven_cached_response) }
+
+        before do
+          cached_response.update!(upstream_id: nil)
+          new_cached_response.upstream = nil
+        end
+
+        it 'does not validate uniqueness of relative_path' do
+          new_cached_response.validate
+          expect(new_cached_response.errors.messages_for(:relative_path)).not_to include 'has already been taken'
+        end
+      end
 
       context 'with a similar cached response in a different status' do
         let!(:cached_response_in_error) do
@@ -66,10 +74,9 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
   end
 
   describe 'associations' do
-    it 'belongs to an upstream' do
+    it do
       is_expected.to belong_to(:upstream)
         .class_name('VirtualRegistries::Packages::Maven::Upstream')
-        .required
         .inverse_of(:cached_responses)
     end
   end
@@ -109,12 +116,12 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
     end
 
     it 'can not be too large' do
-      cached_response.object_storage_key = 'a' * 1025
+      cached_response.object_storage_key = 'a' * 256
       cached_response.relative_path = nil
 
       expect(cached_response).to be_invalid
       expect(cached_response.errors.full_messages)
-        .to include('Object storage key is too long (maximum is 1024 characters)')
+        .to include('Object storage key is too long (maximum is 255 characters)')
     end
 
     it 'is set before saving' do
@@ -173,15 +180,16 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
 
     subject(:create_or_update) do
       with_threads do
-        Tempfile.create('test.txt') do |file|
-          file.write('test')
-          described_class.create_or_update_by!(
-            upstream: upstream,
-            group_id: upstream.group_id,
-            relative_path: '/test',
-            updates: { file: file, size: size, file_sha1: '4e1243bd22c66e76c2ba9eddc1f91394e57f9f95' }
-          )
-        end
+        file = Tempfile.new('test.txt').tap { |f| f.write('test') }
+        described_class.create_or_update_by!(
+          upstream: upstream,
+          group_id: upstream.group_id,
+          relative_path: '/test',
+          updates: { file: file, size: size, file_sha1: 'test' }
+        )
+      ensure
+        file.close
+        file.unlink
       end
     end
 
@@ -267,36 +275,23 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
     end
   end
 
-  describe '#mark_as_pending_destruction' do
-    let_it_be_with_refind(:cached_response) { create(:virtual_registries_packages_maven_cached_response, :default) }
+  describe '#bump_statistics', :freeze_time do
+    let_it_be_with_reload(:cached_response) { create(:virtual_registries_packages_maven_cached_response) }
 
-    subject(:execute) { cached_response.mark_as_pending_destruction }
+    subject(:bump) { cached_response.bump_statistics }
 
-    shared_examples 'updating the status and relative_path properly' do
-      it 'updates the status and relative_path' do
-        previous_path = cached_response.relative_path
-
-        expect { execute }.to change { cached_response.status }.from('default').to('pending_destruction')
-          .and not_change { cached_response.object_storage_key }
-
-        expect(cached_response.relative_path).to start_with(previous_path)
-        expect(cached_response.relative_path).to include('/deleted/')
-      end
+    it 'updates the correct statistics' do
+      expect { bump }.to change { cached_response.downloaded_at }.to(Time.zone.now)
     end
 
-    it_behaves_like 'updating the status and relative_path properly'
+    context 'with include_upstream_checked_at' do
+      subject(:bump) { cached_response.bump_statistics(include_upstream_checked_at: true) }
 
-    context 'with an existing pending destruction record with same relative_path and upstream_id' do
-      let_it_be(:already_pending_destruction) do
-        create(
-          :virtual_registries_packages_maven_cached_response,
-          :pending_destruction,
-          upstream: cached_response.upstream,
-          relative_path: cached_response.relative_path
-        )
+      it 'updates the correct statistics' do
+        expect { bump }
+          .to change { cached_response.reload.downloaded_at }.to(Time.zone.now)
+          .and change { cached_response.upstream_checked_at }.to(Time.zone.now)
       end
-
-      it_behaves_like 'updating the status and relative_path properly'
     end
   end
 
@@ -304,8 +299,6 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
     it_behaves_like 'update by a loose foreign key' do
       let_it_be(:parent) { create(:virtual_registries_packages_maven_upstream) }
       let_it_be(:model) { create(:virtual_registries_packages_maven_cached_response, upstream: parent) }
-
-      let(:find_model) { model.reload }
     end
   end
 
@@ -313,8 +306,6 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
     it_behaves_like 'update by a loose foreign key' do
       let_it_be(:parent) { create(:group) }
       let_it_be(:model) { create(:virtual_registries_packages_maven_cached_response, group: parent) }
-
-      let(:find_model) { model.reload }
     end
   end
 
@@ -324,12 +315,12 @@ RSpec.describe VirtualRegistries::Packages::Maven::CachedResponse, type: :model,
     # create a race condition - structure from https://blog.arkency.com/2015/09/testing-race-conditions/
     wait_for_it = true
 
-    threads = Array.new(count) do
+    threads = Array.new(count) do |i|
       Thread.new do
         # A loop to make threads busy until we `join` them
         true while wait_for_it
 
-        yield
+        yield(i)
       end
     end
 

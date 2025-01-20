@@ -19,7 +19,7 @@ the help of [prompts](glossary.md) and [tools](#adding-a-new-tool).
 To answer a user's question asked in the Chat interface, GitLab sends a
 [GraphQL request](https://gitlab.com/gitlab-org/gitlab/-/blob/4cfd0af35be922045499edb8114652ba96fcba63/ee/app/graphql/mutations/ai/action.rb)
 to the Rails backend. Rails backend sends then instructions to the Large
-Language Model (LLM) through the [AI gateway](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/ai_gateway/).
+Language Model (LLM) through the [AI Gateway](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/ai_gateway/).
 
 ## Which use cases lend themselves most to contributing to Chat?
 
@@ -79,7 +79,7 @@ you find a solution.
 | Problem                                                               | Solution                                                                                                                                                                                                                                                                              |
 |-----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | There is no Chat button in the GitLab UI.                             | Make sure your user is a part of a group with Premium or Ultimate license and enabled Chat.                                                                                                                                                                                              |
-| Chat replies with "Forbidden by auth provider" error.                 | Backend can't access LLMs. Make sure your [AI gateway](index.md#required-install-ai-gateway) is set up correctly.                                                                                                                                                                                      |
+| Chat replies with "Forbidden by auth provider" error.                 | Backend can't access LLMs. Make sure your [AI Gateway](index.md#required-install-ai-gateway) is set up correctly.                                                                                                                                                                                      |
 | Requests take too long to appear in UI                               | Consider restarting Sidekiq by running `gdk restart rails-background-jobs`. If that doesn't work, try `gdk kill` and then `gdk start`. Alternatively, you can bypass Sidekiq entirely. To do that temporary alter `Llm::CompletionWorker.perform_async` statements with `Llm::CompletionWorker.perform_inline` |
 | There is no Chat button in GitLab UI when GDK is running on non-SaaS mode | You do not have cloud connector access token record or seat assigned. To create cloud connector access record, in rails console put following code: `CloudConnector::Access.new(data: { available_services: [{ name: "duo_chat", serviceStartTime: ":date_in_the_future" }] }).save`. |
 
@@ -160,17 +160,17 @@ conversation in GitLab Duo Chat towards predefined areas of interest or concern.
 
 ### Adding a new tool
 
-To add a new tool you need to add changes both to [AI gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist)
-and Rails Monolith. The main chat prompt is stored and assembled on AI gateway. Rails side is responsible for assembling
-required parameters of the prompt and sending them to AI gateway. AI gateway is responsible for assembling Chat prompt and
+To add a new tool you need to add changes both to [AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist)
+and Rails Monolith. The main chat prompt is stored and assembled on AI Gateway. Rails side is responsible for assembling
+required parameters of the prompt and sending them to AI Gateway. AI Gateway is responsible for assembling Chat prompt and
 selecting Chat tools that are available for user based on their subscription and addon.
 
 When LLM selects the tool to use, this tool is executed on the Rails side. Tools use different endpoint to make
-a request to AI gateway. When you add a new tool, please take into account that AI gateway works with different clients
+a request to AI Gateway. When you add a new tool, please take into account that AI Gateway works with different clients
 and GitLab applications that have different versions. That means that old versions of GitLab won't know about a new tool,
 please contact Duo Chat team if you want to add a new tool. We're working on long-term solution for this [problem](https://gitlab.com/gitlab-org/gitlab/-/issues/466247).
 
-#### Changes in AI gateway
+#### Changes in AI Gateway
 
 1. Create a new class for a tool in `ai_gateway/chat/tools/gitlab.py`. This class should include next properties:
 
@@ -203,7 +203,7 @@ Test and iterate on the prompt using RSpec tests that make real requests to the 
 
 - Prompts require trial and error, the non-deterministic nature of working with LLM can be surprising.
 - Anthropic provides good [guide](https://docs.anthropic.com/claude/docs/intro-to-prompting) on working on prompts.
-- GitLab [guide](ai_feature_development_playbook.md) on working with prompts.
+- GitLab [guide](prompts.md) on working with prompts.
 
 The key things to keep in mind are properly instructing the large language model through prompts and tool descriptions,
 keeping tools self-sufficient, and returning responses to the zero-shot agent. With some trial and error on prompts,
@@ -241,7 +241,8 @@ LangSmith has best-in-class tracing capabilities, and it's integrated with GitLa
 ![LangSmith UI](img/langsmith_v16_10.png)
 
 Tracing is especially useful for evaluation that runs GitLab Duo Chat against large dataset.
-LangSmith integration works with any tools, including [Prompt Library](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library).
+LangSmith integration works with any tools, including [Prompt Library](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library)
+and [RSpec tests](#testing-gitlab-duo-chat).
 
 ### Use tracing with LangSmith
 
@@ -269,55 +270,140 @@ It's not available in Production environment.
 1. Observe project in the LangSmith [page](https://smith.langchain.com/) > Projects > \[Project name\]. 'Runs' tab should contain
    your last requests.
 
-## Evaluate your merge request in one click
+## Testing GitLab Duo Chat
 
-To evaluate your merge request with [Central Evaluation Framework](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library) (a.k.a. CEF),
-you can use [Evaluation Runner](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner) (internal only).
-Follow [run evaluation on your merge request](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner#run-evaluation-on-your-merge-request) instruction.
+Because the success of answers to user questions in GitLab Duo Chat heavily depends
+on toolchain and prompts of each tool, it's common that even a minor change in a
+prompt or a tool impacts processing of some questions.
 
-### Prevent regressions in your merge request
+To make sure that a change in the toolchain doesn't break existing
+functionality, you can use the following RSpec tests to validate answers to some
+predefined questions when using real LLMs:
 
-When you make a change to Duo Chat or related components,
-you should run the [regression evaluator](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/eli5/duo_chat/regression_evaluator.md)
-to detect quality degradation and bugs in the merge request.
-It covers any Duo Chat execution patterns, including tool execution and slash commands.
+1. `ee/spec/lib/gitlab/llm/completions/chat_real_requests_spec.rb`
+   This test validates that the zero-shot agent is selecting the correct tools
+   for a set of Chat questions. It checks on the tool selection but does not
+   evaluate the quality of the Chat response.
+1. `ee/spec/lib/gitlab/llm/chain/agents/zero_shot/qa_evaluation_spec.rb`
+   This test evaluates the quality of a Chat response by passing the question
+   asked along with the Chat-provided answer and context to at least two other
+   LLMs for evaluation. This evaluation is limited to questions about issues and
+   epics only. Learn more about the [GitLab Duo Chat QA Evaluation Test](#gitlab-duo-chat-qa-evaluation-test).
 
-To run the regression evaluator, [run evaluation on your merge request](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner#run-evaluation-on-your-merge-request) and click a play button for the regression evaluator.
-Later, you can [compare the evaluation result of the merge request against master](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner#compare-the-evaluation-result-of-your-merge-request-against-master).
-Make sure that there are no quality degradation and bugs in the [LangSmith's comparison page](https://docs.smith.langchain.com/evaluation/how_to_guides/compare_experiment_results).
+If you are working on any changes to the GitLab Duo Chat logic, be sure to run
+the [GitLab Duo Chat CI jobs](#testing-with-ci) the merge request that contains
+your changes. Some of the CI jobs must be [manually triggered](../../ci/jobs/job_control.md#run-a-manual-job).
 
-While there are no strict guidelines for interpreting the comparison results, here are some helpful tips to consider:
+## Testing locally
 
-- If the number of degraded scores exceeds the number of improved scores, it may indicate that the merge request has introduced a quality degradation.
-- If any examples encounter errors during evaluation, it could suggest a potential bug in the merge request.
+To run the QA Evaluation test locally, the following environment variables
+must be exported:
 
-In either of these scenarios, we recommend further investigation:
+```ruby
+ANTHROPIC_API_KEY='your-key' VERTEX_AI_PROJECT='your-project-id' REAL_AI_REQUEST=1 bundle exec rspec ee/spec/lib/gitlab/llm/completions/chat_real_requests_spec.rb
+```
 
-1. Compare your results with [the daily evaluation results](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner#view-daily-evaluation-result-on-master). e.g. look at the daily evaluations from yesterday and the day before.
-1. If you observe similar patterns in these daily evaluations, it's likely that your merge request is safe to merge. However, if the patterns differ, it may indicate that your merge request has introduced unexpected changes.
+## Testing with CI
 
-We strongly recommend running the regression evaluator in at least the following environments:
+The following CI jobs for GitLab project run the tests tagged with `real_ai_request`:
 
-| Environment                                                                 | Evaluation pipeline name                                  |
-| -----------                                                                 | ------------------------                                  |
-| Self-managed GitLab and a custom model that is widely adopted               | `duo-chat regression sm: [bedrock_mistral_8x7b_instruct]` |
-| GitLab.com and GitLab Duo Enterprise add-on                                 | `duo-chat regression .com: [duo_enterprise]`              |
-| GitLab.com and GitLab Duo Pro add-on                                        | `duo-chat regression .com: [duo_pro]`                     |
+- `rspec-ee unit gitlab-duo-chat-zeroshot`:
+  the job runs `ee/spec/lib/gitlab/llm/completions/chat_real_requests_spec.rb`.
+  The job must be manually triggered and is allowed to fail.
 
-Additionally, you can run other evaluators, such as `gitlab-docs`, which has a more comprehensive dataset for specific scopes.
-See [available evaluation pipelines](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/evaluation-runner#evaluation-pipelines) for more information.
+- `rspec-ee unit gitlab-duo-chat-qa`:
+  The job runs the QA evaluation tests in
+  `ee/spec/lib/gitlab/llm/chain/agents/zero_shot/qa_evaluation_spec.rb`.
+  The job must be manually triggered and is allowed to fail.
+  Read about [GitLab Duo Chat QA Evaluation Test](#gitlab-duo-chat-qa-evaluation-test).
 
-### Add an example to the regression dataset
+- `rspec-ee unit gitlab-duo-chat-qa-fast`:
+  The job runs a single QA evaluation test from `ee/spec/lib/gitlab/llm/chain/agents/zero_shot/qa_evaluation_spec.rb`.
+  The job is always run and not allowed to fail. Although there's a chance that the QA test still might fail,
+  it is cheap and fast to run and intended to prevent a regression in the QA test helpers.
 
-When you introduce a new feature or received a regression report from users, you should add a new example to the regression dataset for expanding the coverage.
-To add an example to the regression dataset, follow [this section](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/eli5/duo_chat/regression_evaluator.md#guideline).
+- `rspec-ee unit gitlab-duo pg14`:
+  This job runs tests to ensure that the GitLab Duo features are functional without running into system errors.
+  The job is always run and not allowed to fail.
+  This job does NOT conduct evaluations. The quality of the feature is tested in the other jobs such as QA jobs.
 
-For more information, see [the guideline of the regression evaluator](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/eli5/duo_chat/regression_evaluator.md#guideline).
+### Management of credentials and API keys for CI jobs
 
-## GitLab Duo Chat Self-managed End-to-End Tests
+All API keys required to run the rspecs should be [masked](../../ci/variables/index.md#mask-a-cicd-variable)
+
+The exception is GCP credentials as they contain characters that prevent them from being masked.
+Because the CI jobs need to run on MR branches, GCP credentials cannot be added as a protected variable
+and must be added as a regular CI variable.
+For security, the GCP credentials and the associated project added to
+GitLab project's CI must not be able to access any production infrastructure and sandboxed.
+
+### GitLab Duo Chat QA Evaluation Test
+
+Evaluation of a natural language generation (NLG) system such as
+GitLab Duo Chat is a rapidly evolving area with many unanswered questions and ambiguities.
+
+A practical working assumption is LLMs can generate a reasonable answer when given a clear question and a context.
+With the assumption, we are exploring using LLMs as evaluators
+to determine the correctness of a sample of questions
+to track the overall accuracy of GitLab Duo Chat's responses and detect regressions in the feature.
+
+For the discussions related to the topic,
+see [the merge request](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/merge_requests/431)
+and [the issue](https://gitlab.com/gitlab-org/gitlab/-/issues/427251).
+
+The current QA evaluation test consists of the following components.
+
+#### Epic and issue fixtures
+
+The fixtures are the replicas of the _public_ issues and epics from projects and groups _owned by_ GitLab.
+The internal notes were excluded when they were sampled. The fixtures have been commited into the canonical `gitlab` repository.
+See [the snippet](https://gitlab.com/gitlab-org/gitlab/-/snippets/3613745) used to create the fixtures.
+
+#### RSpec and helpers
+
+1. [The RSpec file](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/spec/lib/gitlab/llm/chain/agents/zero_shot/qa_evaluation_spec.rb)
+   and the included helpers invoke the Chat service, an internal interface with the question.
+
+1. After collecting the Chat service's answer,
+   the answer is injected into a prompt, also known as an "evaluation prompt", that instructs
+   a LLM to grade the correctness of the answer based on the question and a context.
+   The context is simply a JSON serialization of the issue or epic being asked about in each question.
+
+1. The evaluation prompt is sent to two LLMs, Claude and Vertex.
+
+1. The evaluation responses of the LLMs are saved as JSON files.
+
+1. For each question, RSpec will regex-match for `CORRECT` or `INCORRECT`.
+
+#### Collection and tracking of QA evaluation with CI/CD automation
+
+The `gitlab` project's CI configurations have been setup to run the RSpec,
+collect the evaluation response as artifacts and execute
+[a reporter script](https://gitlab.com/gitlab-org/gitlab/-/blob/master/scripts/duo_chat/reporter.rb)
+that automates collection and tracking of evaluations.
+
+When `rspec-ee unit gitlab-duo-chat-qa` job runs in a pipeline for a merge request,
+the reporter script uses the evaluations saved as CI artifacts
+to generate a Markdown report and posts it as a note in the merge request.
+
+To keep track of and compare QA test results over time, you must manually
+run the `rspec-ee unit gitlab-duo-chat-qa` on the `master` the branch:
+
+1. Visit the [new pipeline page](https://gitlab.com/gitlab-org/gitlab/-/pipelines/new).
+1. Select "Run pipeline" to run a pipeline against the `master` branch
+1. When the pipeline first starts, the `rspec-ee unit gitlab-duo-chat-qa` job under the
+   "Test" stage will not be available. Wait a few minutes for other CI jobs to
+   run and then manually kick off this job by selecting the "Play" icon.
+
+When the test runs on `master`, the reporter script posts the generated report as an issue,
+saves the evaluations artifacts as a snippet, and updates the tracking issue in
+[`GitLab-org/ai-powered/ai-framework/qa-evaluation#1`](https://gitlab.com/gitlab-org/ai-powered/ai-framework/qa-evaluation/-/issues/1)
+in the project [`GitLab-org/ai-powered/ai-framework/qa-evaluation`](https://gitlab.com/gitlab-org/ai-powered/ai-framework/qa-evaluation).
+
+### GitLab Duo Chat Self-managed End-to-End Tests
 
 In MRs, the end-to-end tests exercise the Duo Chat functionality of self-managed instances by using an instance of the GitLab Linux package
-integrated with the `latest` version of AI gateway. The instance of AI gateway is configured to return [mock responses](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist#mocking-ai-model-responses).
+integrated with the `latest` version of AI Gateway. The instance of AI Gateway is configured to return [mock responses](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist#mocking-ai-model-responses).
 To view the results of these tests, open the `e2e:test-on-omnibus-ee` child pipeline and view the `ai-gateway` job.
 
 The `ai-gateway` job activates a cloud license and then assigns a Duo Pro seat to a test user, before the tests are run.
@@ -502,10 +588,7 @@ the single source of truth and should be the most up-to-date.
 
 Please, see the video ([internal link](https://drive.google.com/file/d/1X6CARf0gebFYX4Rc9ULhcfq9LLLnJ_O-)) that covers the full setup.
 
-### (Deprecated) Issue and epic experiments
-
-NOTE:
-This section is deprecated in favor of the [development seed file](index.md#seed-project-and-group-resources-for-testing-and-evaluation).
+### Issue and epic experiments
 
 If you would like to use the evaluation framework (as described [here](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/how-to/run_duo_chat_eval.md?ref_type=heads#evaluation-on-issueepic))
 you can import the required groups and projects using this Rake task:
@@ -519,15 +602,6 @@ that requires "saas" mode to create a group (necessary for importing subgroups),
 you need to set `GITLAB_SIMULATE_SAAS=1`. This is just to complete the import
 successfully, and then you can switch back to `GITLAB_SIMULATE_SAAS=0` if
 desired.
-
-#### (Deprecated) Epic and issue fixtures
-
-NOTE:
-This section is deprecated in favor of the [development seed file](index.md#seed-project-and-group-resources-for-testing-and-evaluation).
-
-The fixtures are the replicas of the _public_ issues and epics from projects and groups _owned by_ GitLab.
-The internal notes were excluded when they were sampled. The fixtures have been committed into the canonical `gitlab` repository.
-See [the snippet](https://gitlab.com/gitlab-org/gitlab/-/snippets/3613745) used to create the fixtures.
 
 ## How a Chat prompt is constructed
 
@@ -568,7 +642,7 @@ flow of how we construct a Chat prompt:
    `execute_streamed_request`, which calls `request`, a method defined in the
    `AiDependent` concern
    ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/d539f64ce6c5bed72ab65294da3bcebdc43f68c6/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb#L85))
-1. The `SingleActionExecutor#prompt_options` method assembles all prompt parameters for the AI gateway request
+1. The `SingleActionExecutor#prompt_options` method assembles all prompt parameters for the AI Gateway request
    ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/971d07aa37d9f300b108ed66304505f2d7022841/ee/lib/gitlab/llm/chain/agents/single_action_executor.rb#L120-120))
 1. `ai_request` is defined in `Llm::Completions::Chat` and evaluates to
    `AiGateway`([code](https://gitlab.com/gitlab-org/gitlab/-/blob/971d07aa37d9f300b108ed66304505f2d7022841/ee/lib/gitlab/llm/completions/chat.rb#L51-51))
@@ -576,19 +650,19 @@ flow of how we construct a Chat prompt:
    which calls `ai_client.stream`
    ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/e88256b1acc0d70ffc643efab99cad9190529312/ee/lib/gitlab/llm/chain/requests/ai_gateway.rb#L20-27))
 1. `ai_client.stream` routes to `Gitlab::Llm::AiGateway::Client#stream`, which
-   makes an API request to the AI gateway `/v2/chat/agent` endpoint
+   makes an API request to the AI Gateway `/v2/chat/agent` endpoint
    ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/e88256b1acc0d70ffc643efab99cad9190529312/ee/lib/gitlab/llm/ai_gateway/client.rb#L64-82))
-1. AI gateway receives the request
+1. AI Gateway receives the request
    ([code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/e6f55d143ecb5409e8ca4fefc042e590e5a95158/ai_gateway/api/v2/chat/agent.py#L43-43))
-1. AI gateway gets the list of tools available for user
+1. AI Gateway gets the list of tools available for user
    ([code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/e6f55d143ecb5409e8ca4fefc042e590e5a95158/ai_gateway/chat/toolset.py#L43-43))
 1. AI GW gets definitions for each tool
    ([code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/e6f55d143ecb5409e8ca4fefc042e590e5a95158/ai_gateway/chat/tools/gitlab.py#L11-11))
 1. And they are inserted into prompt template alongside other prompt parameters that come from Rails
    ([code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/e6f55d143ecb5409e8ca4fefc042e590e5a95158/ai_gateway/agents/definitions/chat/react/base.yml#L14-14))
-1. AI gateway makes request to LLM and return response to Rails.
+1. AI Gateway makes request to LLM and return response to Rails.
    ([code](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/e6f55d143ecb5409e8ca4fefc042e590e5a95158/ai_gateway/api/v2/chat/agent.py#L103-103))
-1. We've now made our first request to the AI gateway. If the LLM says that the
+1. We've now made our first request to the AI Gateway. If the LLM says that the
    answer to the first request is a final answer, we
    [parse the answer](https://gitlab.com/gitlab-org/gitlab/-/blob/971d07aa37d9f300b108ed66304505f2d7022841/ee/lib/gitlab/llm/chain/parsers/single_action_parser.rb#L41-42)
    and stream it ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/971d07aa37d9f300b108ed66304505f2d7022841/ee/lib/gitlab/llm/chain/concerns/ai_dependent.rb#L25-25))
@@ -603,7 +677,7 @@ flow of how we construct a Chat prompt:
    The `request` method uses the same `ai_request` instance
    that was injected into the `context` in `Llm::Completions::Chat`. For Chat,
    this is `Gitlab::Llm::Chain::Requests::AiGateway`. So, essentially the same
-   request to the AI gateway is put together but with a different
+   request to the AI Gateway is put together but with a different
    `prompt` / `PROMPT_TEMPLATE` than for the first request
    ([Example tool prompt template](https://gitlab.com/gitlab-org/gitlab/-/blob/70fca6dbec522cb2218c5dcee66caa908c84271d/ee/lib/gitlab/llm/chain/tools/issue_identifier/executor.rb#L39-104))
 1. If the tool answer is not final, the response is added to `agent_scratchpad`
@@ -633,7 +707,7 @@ For example:
 | Code | Layer           |
 |------|-----------------|
 | M    | Monolith        |
-| G    | AI gateway      |
+| G    | AI Gateway      |
 | A    | Third-party API |
 
 ### Error Series

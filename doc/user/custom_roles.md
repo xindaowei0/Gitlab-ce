@@ -8,14 +8,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Custom roles feature introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/106256) in GitLab 15.7 [with a flag](../administration/feature_flags.md) named `customizable_roles`.
 > - [Enabled by default](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/110810) in GitLab 15.9.
 > - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114524) in GitLab 15.10.
 > - Ability to create and remove a custom role with the UI [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393235) in GitLab 16.4.
 > - Ability to use the UI to add a user to your group with a custom role, change a user's custom role, or remove a custom role from a group member [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393239) in GitLab 16.7.
-> - Ability to create and remove an instance-wide custom role on GitLab Self-Managed [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141562) in GitLab 16.9.
+> - Ability to create and remove an instance-wide custom role on GitLab self-managed [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141562) in GitLab 16.9.
 
 Custom roles allow an organization to create user roles with the precise privileges and permissions required for that organization's needs.
 
@@ -48,7 +48,7 @@ with the permission to do all of the following:
 
 Prerequisites:
 
-- You must have the Owner role for the top-level group.
+- You must have the Owner role for the group.
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Roles and permissions**.
@@ -66,7 +66,7 @@ In **Settings > Roles and permissions**, the list of all custom roles displays t
 - Base role that the custom role uses as a template.
 - Permissions.
 
-### GitLab Self-Managed
+### GitLab self-managed
 
 Prerequisites:
 
@@ -113,7 +113,7 @@ Prerequisites:
 1. Modify the role as needed.
 1. Select **Save role** to update the role.
 
-### GitLab Self-Managed
+### GitLab self-managed
 
 Prerequisites:
 
@@ -263,7 +263,7 @@ the user also has `Manage CI/CD variables` permission in Subgroup B and Project 
 When you assign a custom role to a user with the Guest role, that user has
 access to elevated permissions over the base role, and therefore:
 
-- Is considered a [billable user](../subscriptions/self_managed/index.md#billable-users) on GitLab Self-Managed.
+- Is considered a [billable user](../subscriptions/self_managed/index.md#billable-users) on self-managed GitLab.
 - [Uses a seat](../subscriptions/gitlab_com/index.md#how-seat-usage-is-determined) on GitLab.com.
 
 This does not apply when the user's custom role only has the `read_code` permission
@@ -273,7 +273,6 @@ and do not use a seat.
 ## Assign a custom role to an invited group
 
 > - Support for custom roles for invited groups [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443369) in GitLab 17.4 behind a feature flag named `assign_custom_roles_to_group_links_sm`. Disabled by default.
-> - [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/471999) in GitLab 17.4.
 
 FLAG:
 The availability of this feature is controlled by a feature flag. For more information, see the history.
@@ -311,7 +310,7 @@ You can assign custom roles and permissions to the following:
 | Object       | Version       | Issue                                                  |
 | ----         | ----          | ----                                                   |
 | Users        | 15.9          | Released                                               |
-| Groups       | 17.7          | Partially supported. Further support for group assignment in projects is proposed in [Issue 468329](https://gitlab.com/gitlab-org/gitlab/-/issues/468329)  |
+| Groups       | Not supported | [Issue 443369](https://gitlab.com/gitlab-org/gitlab/-/issues/443369) |
 | Tokens       | Not supported | [Issue 434354](https://gitlab.com/gitlab-org/gitlab/-/issues/434354) |
 
 ## Supported group links
@@ -320,18 +319,6 @@ You can sync users to custom roles with following authentication providers:
 
 - See [Configure SAML Group Links](group/saml_sso/group_sync.md#configure-saml-group-links).
 - See [Manage group memberships via LDAP](group/access_and_permissions.md#manage-group-memberships-with-ldap).
-
-## Custom admin roles
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/15854) as an [experiment](../policy/development_stages_support.md) in GitLab 17.7 [with a flag](../administration/feature_flags.md) named `custom_ability_read_admin_dashboard`.
-
-Prerequisites:
-
-- You must be an administrator for the self-managed instance.
-
-You can use the API to [create](../api/graphql/reference/index.md#mutationmemberroleadmincreate) and [assign](../api/graphql/reference/index.md#mutationmemberroletouserassign) custom admin roles. These roles allow you to grant limited access to administrator resources.
-
-For information on available permissions, see [custom permissions](custom_roles/abilities.md#admin).
 
 ## Known issues
 

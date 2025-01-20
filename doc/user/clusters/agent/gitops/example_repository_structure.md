@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 In this tutorial, you'll create a GitLab project that builds and deploys an application
 to a Kubernetes cluster using Flux. You'll set up a sample manifest project, configure it to
@@ -26,7 +26,7 @@ To set up a repository for GitOps deployments:
 1. [Configure Flux to sync your manifests](#configure-flux-to-sync-your-manifests)
 1. [Verify your configuration](#verify-your-configuration)
 
-Before you begin:
+Prerequisites:
 
 - You have a Flux repository connected to a Kubernetes cluster.
   If you're starting from scratch, see [Set up Flux for GitOps](flux_tutorial.md).

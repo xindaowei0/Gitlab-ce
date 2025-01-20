@@ -125,24 +125,6 @@ RSpec.describe Packages::Nuget::UpdatePackageFromMetadataService, :clean_gitlab_
             .and change { ::Packages::Nuget::Metadatum.count }.by(1)
         end
       end
-
-      context 'when duplicates are not allowed' do
-        before do
-          allow(::Namespace::PackageSetting).to receive(:duplicates_allowed?).and_return(false)
-        end
-
-        it_behaves_like 'raising an', described_class::DuplicatePackageError, with_message: "A package 'DummyProject.DummyPackage' with version '1.0.0' already exists"
-
-        context 'when create_nuget_packages_on_the_fly feature flag is disabled' do
-          before do
-            stub_feature_flags(create_nuget_packages_on_the_fly: false)
-          end
-
-          it 'does not raise an error' do
-            expect { subject }.not_to raise_error
-          end
-        end
-      end
     end
 
     context 'with a nuspec file with metadata' do
@@ -266,13 +248,10 @@ RSpec.describe Packages::Nuget::UpdatePackageFromMetadataService, :clean_gitlab_
       end
 
       context 'with existing package' do
-        let!(:existing_package) do
-          create(:nuget_package, :with_symbol_package, project: package.project, name: package_name, version: package_version, without_package_files: true)
-        end
-
+        let!(:existing_package) { create(:nuget_package, project: package.project, name: package_name, version: package_version) }
         let(:package_id) { existing_package.id }
         let(:package_zip_file) do
-          Zip::File.open(existing_package.package_files.first.file.path) do |zipfile|
+          Zip::File.open(package_file.file.path) do |zipfile|
             zipfile.add('package.pdb', expand_fixture_path('packages/nuget/symbol/package.pdb'))
             zipfile
           end

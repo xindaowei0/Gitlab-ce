@@ -9,7 +9,7 @@ description: "Suggest improvements to the code in a merge request, and commit th
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Reviewers can suggest code changes with a Markdown syntax in merge request diff threads.
 The merge request author (or other users with the appropriate role) can apply any or
@@ -49,8 +49,6 @@ merge request, authored by the user who suggested the changes.
 
 ### Multi-line suggestions
 
-> - Multi-line suggestions [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172981/) in GitLab 17.7 to support rendering when the suggestion contains a code block.
-
 When you review a merge request diff, you can propose changes to multiple lines (up to 200)
 in a single suggestion, by either:
 
@@ -79,14 +77,14 @@ GitLab limits multi-line suggestions to 100 lines _above_ and 100
 lines _below_ the commented diff line. This allows for up to 201 changed lines per
 suggestion.
 
-Multi-line comments display the comment's line numbers above the body of the comment:
+Multiline comments display the comment's line numbers above the body of the comment:
 
-![Multi-line comment selection displayed above comment](img/multiline-comment-saved_v17_5.png)
+![Multiline comment selection displayed above comment](img/multiline-comment-saved_v17_5.png)
 
 #### Using the rich text editor
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388449) in GitLab 16.1 [with a flag](../../../../administration/feature_flags.md) named `content_editor_on_issues`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375172) in GitLab 16.2.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375172) in GitLab 16.2.
 > - Feature flag `content_editor_on_issues` removed in GitLab 16.5.
 
 When you insert suggestions, use the WYSIWYG [rich text editor](../../../rich_text_editor.md) to move
@@ -120,6 +118,22 @@ After you apply a suggestion, GitLab:
 - Creates a new commit with the changes.
 - (If the user has the Developer role) Pushes the suggested change directly into
   the codebase in the merge request's branch.
+
+## Nest code blocks in suggestions
+
+To add a suggestion that includes a
+[fenced code block](../../../markdown.md#code-spans-and-blocks), wrap your suggestion
+in four backticks instead of three:
+
+`````markdown
+````suggestion:-0+2
+```shell
+git config --global receive.advertisepushoptions true
+```
+````
+`````
+
+![Output of a comment with a suggestion with a fenced code block](img/suggestion_code_block_output_v16_6.png)
 
 ## Configure the commit message for applied suggestions
 

@@ -123,12 +123,12 @@ export default {
           />
         </gl-avatar-link>
         <div class="gl-flex gl-flex-col gl-items-start gl-justify-center">
-          <div class="gl-text-sm gl-text-subtle">
+          <div class="gl-text-sm gl-text-secondary">
             {{ webPath }}
           </div>
           <span class="gl-flex gl-items-center gl-gap-3">
             <gl-link
-              class="gl-text-lg gl-font-bold gl-text-default hover:gl-text-default"
+              class="gl-text-lg gl-font-bold gl-text-gray-900 hover:gl-text-gray-900"
               :href="resource.webPath"
             >
               {{ resource.name }}
@@ -139,7 +139,6 @@ export default {
               v-gl-tooltip
               class="gl-my-1"
               variant="info"
-              data-testid="latest-version-badge"
               :href="latestVersion.path"
               :title="lastReleaseText"
             >

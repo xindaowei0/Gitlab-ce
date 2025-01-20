@@ -9,7 +9,7 @@ description: "Documentation for the REST API for Git repositories in GitLab."
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 ## List repository tree
 
@@ -319,7 +319,7 @@ Example response:
 ## Add changelog data to a changelog file
 
 > - Commit range limits [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89032) in GitLab 15.1 [with a flag](../administration/feature_flags.md) named `changelog_commits_limitation`. Disabled by default.
-> - [Enabled on GitLab.com and by default on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/33893) in GitLab 15.3.
+> - [Enabled on GitLab.com and by default on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/33893) in GitLab 15.3.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/364101) in GitLab 17.3. Feature flag `changelog_commits_limitation` removed.
 
 Generate changelog data based on commits in a repository.
@@ -418,8 +418,7 @@ If the last tag is `v0.9.0` and the default branch is `main`, the range of commi
 included in this example is `v0.9.0..main`:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: token" \
+curl --request POST --header "PRIVATE-TOKEN: token" \
   --data "version=1.0.0" \
   --url "https://gitlab.com/api/v4/projects/42/repository/changelog"
 ```
@@ -428,8 +427,7 @@ To generate the data on a different branch, specify the `branch` parameter. This
 command generates data from the `foo` branch:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: token" \
+curl --request POST --header "PRIVATE-TOKEN: token" \
   --data "version=1.0.0&branch=foo" \
   --url "https://gitlab.com/api/v4/projects/42/repository/changelog"
 ```
@@ -445,15 +443,12 @@ curl --request POST --header "PRIVATE-TOKEN: token" \
 To store the results in a different file, use the `file` parameter:
 
 ```shell
-curl --request POST \
-  --header "PRIVATE-TOKEN: token" \
+curl --request POST --header "PRIVATE-TOKEN: token" \
   --data "version=1.0.0&file=NEWS" \
   --url "https://gitlab.com/api/v4/projects/42/repository/changelog"
 ```
 
 ## Generate changelog data
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172842) authentiation through [CI/CD job token](../ci/jobs/ci_job_token.md) in GitLab 17.7.
 
 Generate changelog data based on commits in a repository, without committing
 them to a changelog file.

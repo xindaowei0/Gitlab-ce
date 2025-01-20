@@ -108,7 +108,6 @@ describe('WikiForm', () => {
             ...pageInfo,
           },
           wikiUrl: '',
-          templatesUrl: '',
           pageHeading: '',
           csrfToken: '',
           pagePersisted: false,
@@ -243,10 +242,10 @@ describe('WikiForm', () => {
       expect(findTemplatesDropdown().exists()).toBe(true);
     });
 
-    it('shows templates dropdown even if no templates to show', () => {
+    it('does not show templates dropdown if no templates to show', () => {
       createWrapper({ mountFn: mount });
 
-      expect(findTemplatesDropdown().exists()).toBe(true);
+      expect(findTemplatesDropdown().exists()).toBe(false);
     });
 
     it.each`

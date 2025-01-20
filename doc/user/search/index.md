@@ -1,5 +1,5 @@
 ---
-stage: Foundations
+stage: Data Stores
 group: Global Search
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab has three types of search: **basic search**, [**advanced search**](advanced_search.md),
 and [**exact code search**](exact_code_search.md).
@@ -37,7 +37,7 @@ For more information, see [issue 477333](https://gitlab.com/gitlab-org/gitlab/-/
 ## Restrict search access
 
 DETAILS:
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Prerequisites:
 
@@ -59,7 +59,7 @@ enable the `ops` feature flag `block_anonymous_global_searches`.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/68640) in GitLab 14.3.
 

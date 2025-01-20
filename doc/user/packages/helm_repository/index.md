@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Beta
 
 WARNING:
@@ -85,11 +85,12 @@ To publish a Helm package automated through [GitLab CI/CD](../../../ci/index.md)
 For example:
 
 ```yaml
+image: curlimages/curl:latest
+
 stages:
   - upload
 
 upload:
-  image: curlimages/curl:latest
   stage: upload
   script:
     - 'curl --fail-with-body --request POST --user gitlab-ci-token:$CI_JOB_TOKEN --form "chart=@mychart-0.1.0.tgz" "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/helm/api/<channel>/charts"'

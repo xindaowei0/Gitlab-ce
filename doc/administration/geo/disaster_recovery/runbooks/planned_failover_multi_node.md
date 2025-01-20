@@ -9,13 +9,13 @@ ignore_in_report: true
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Experiment
 
 Disaster Recovery (Geo) promotion runbooks.
 
 WARNING:
-This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
+This runbook is an [experiment](../../../../policy/experiment-beta-support.md#experiment). For complete, production-ready documentation, see the
 [disaster recovery documentation](../index.md).
 
 ## Geo planned failover for a multi-node configuration

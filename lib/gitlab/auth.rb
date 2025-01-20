@@ -25,8 +25,6 @@ module Gitlab
     AI_FEATURES_SCOPES = [AI_FEATURES].freeze
     AI_WORKFLOW = :ai_workflows
     AI_WORKFLOW_SCOPES = [AI_WORKFLOW].freeze
-    DYNAMIC_USER = :"user:*"
-    DYNAMIC_SCOPES = [DYNAMIC_USER].freeze
 
     PROFILE_SCOPE = :profile
     EMAIL_SCOPE = :email
@@ -46,13 +44,6 @@ module Gitlab
     WRITE_REGISTRY_SCOPE = :write_registry
     REGISTRY_SCOPES = [READ_REGISTRY_SCOPE, WRITE_REGISTRY_SCOPE].freeze
 
-    # Scopes used for Virtual Registry access
-    READ_VIRTUAL_REGISTRY_SCOPE = :read_virtual_registry
-    WRITE_VIRTUAL_REGISTRY_SCOPE = :write_virtual_registry
-    VIRTUAL_REGISTRY_SCOPES = [
-      READ_VIRTUAL_REGISTRY_SCOPE, WRITE_VIRTUAL_REGISTRY_SCOPE
-    ].freeze
-
     # Scopes used for GitLab Observability access which is outside of the GitLab app itself.
     # Hence the lack of ability mapping in `abilities_for_scopes`.
     READ_OBSERVABILITY_SCOPE = :read_observability
@@ -66,8 +57,6 @@ module Gitlab
     SUDO_SCOPE = :sudo
     ADMIN_MODE_SCOPE = :admin_mode
     ADMIN_SCOPES = [SUDO_SCOPE, ADMIN_MODE_SCOPE, READ_SERVICE_PING_SCOPE].freeze
-
-    Q_SCOPES = [API_SCOPE, REPOSITORY_SCOPES].flatten.freeze
 
     # Default scopes for OAuth applications that don't define their own
     DEFAULT_SCOPES = [API_SCOPE].freeze
@@ -237,12 +226,9 @@ module Gitlab
 
       def oauth_access_token_check(password)
         if password.present?
-          token = OauthAccessToken.by_token(password)
+          token = Doorkeeper::AccessToken.by_token(password)
 
           if valid_oauth_token?(token)
-            identity = ::Gitlab::Auth::Identity.link_from_oauth_token(token)
-            return if identity && !identity.valid?
-
             user = User.id_in(token.resource_owner_id).first
             return unless user && user.can_log_in_with_non_expired_password?
 
@@ -296,8 +282,6 @@ module Gitlab
           read_api: read_only_authentication_abilities,
           read_registry: %i[read_container_image],
           write_registry: %i[create_container_image],
-          read_virtual_registry: %i[read_dependency_proxy],
-          write_virtual_registry: %i[write_dependency_proxy],
           read_repository: %i[download_code],
           write_repository: %i[download_code push_code],
           create_runner: %i[create_instance_runner create_runner],
@@ -435,19 +419,13 @@ module Gitlab
 
       # Other available scopes
       def optional_scopes
-        all_available_scopes + OPENID_SCOPES + PROFILE_SCOPES + AI_WORKFLOW_SCOPES + DYNAMIC_SCOPES - DEFAULT_SCOPES
+        all_available_scopes + OPENID_SCOPES + PROFILE_SCOPES - DEFAULT_SCOPES + AI_WORKFLOW_SCOPES
       end
 
       def registry_scopes
         return [] unless Gitlab.config.registry.enabled
 
         REGISTRY_SCOPES
-      end
-
-      def virtual_registry_scopes
-        return [] unless Gitlab.config.dependency_proxy.enabled
-
-        VIRTUAL_REGISTRY_SCOPES
       end
 
       def resource_bot_scopes
@@ -494,7 +472,7 @@ module Gitlab
       end
 
       def non_admin_available_scopes
-        API_SCOPES + REPOSITORY_SCOPES + registry_scopes + virtual_registry_scopes + OBSERVABILITY_SCOPES + AI_FEATURES_SCOPES
+        API_SCOPES + REPOSITORY_SCOPES + registry_scopes + OBSERVABILITY_SCOPES + AI_FEATURES_SCOPES
       end
 
       def find_build_by_token(token)

@@ -378,10 +378,10 @@ class MergeRequest < ApplicationRecord
   scope :references_project, -> { references(:target_project) }
   scope :with_api_entity_associations, -> {
     preload_routables.preload(
-      :assignees, :author, :reviewers, :merge_user,
-      :unresolved_notes, :labels, :milestone, :timelogs, :merge_schedule,
-      latest_merge_request_diff: :merge_request_diff_commits,
-      target_project: [:project_feature, :project_setting],
+      :assignees, :author, :unresolved_notes, :labels, :milestone,
+      :timelogs, :latest_merge_request_diff, :reviewers,
+      :merge_schedule,
+      target_project: :project_feature,
       metrics: [:latest_closed_by, :merged_by]
     )
   }
@@ -490,11 +490,6 @@ class MergeRequest < ApplicationRecord
     joins(:resource_state_events)
     .merge(ResourceStateEvent.merged_with_no_event_source)
   }
-
-  scope :by_blob_path, ->(path) do
-    joins(latest_merge_request_diff: :merge_request_diff_files)
-      .where(merge_request_diff_files: { old_path: path })
-  end
 
   def self.total_time_to_merge
     join_metrics
@@ -712,7 +707,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def self.use_locked_set?
-    Feature.enabled?(:unstick_locked_merge_requests_redis)
+    Feature.enabled?(:unstick_locked_merge_requests_redis) # rubocop: disable Gitlab/FeatureFlagWithoutActor -- no actor needed
   end
 
   def committers(with_merge_commits: false, lazy: false, include_author_when_signed: false)
@@ -1361,36 +1356,27 @@ class MergeRequest < ApplicationRecord
   # skip_requested_changes_check
   # skip_jira_check
   def mergeable_state?(**params)
-    execute_merge_checks(
-      self.class.mergeable_state_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    results = check_mergeability_states(checks: self.class.mergeable_state_checks, **params)
+
+    results.success?
   end
 
   # This runs only git related checks
   def mergeable_git_state?(**params)
-    execute_merge_checks(
-      self.class.mergeable_git_state_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    results = check_mergeability_states(checks: self.class.mergeable_git_state_checks, **params)
+
+    results.success?
   end
 
   # This runs all the checks
   def mergeability_checks_pass?(**params)
-    execute_merge_checks(
-      self.class.all_mergeability_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    results = check_mergeability_states(checks: self.class.all_mergeability_checks, **params)
+
+    results.success?
   end
 
   def all_mergeability_checks_results
-    execute_merge_checks(
-      self.class.all_mergeability_checks,
-      execute_all: true
-    ).payload[:results]
+    check_mergeability_states(checks: self.class.all_mergeability_checks, execute_all: true).payload[:results]
   end
 
   def ff_merge_possible?
@@ -1428,7 +1414,11 @@ class MergeRequest < ApplicationRecord
   end
 
   def default_auto_merge_strategy
-    AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS
+    if Feature.enabled?(:merge_when_checks_pass, project)
+      AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS
+    else
+      AutoMergeService::STRATEGY_MERGE_WHEN_PIPELINE_SUCCEEDS
+    end
   end
 
   def auto_merge_strategy=(strategy)
@@ -1666,8 +1656,8 @@ class MergeRequest < ApplicationRecord
   end
 
   def squash_on_merge?
-    return true if squash_always?
-    return false if squash_never?
+    return true if target_project.squash_always?
+    return false if target_project.squash_never?
 
     squash?
   end
@@ -1710,6 +1700,17 @@ class MergeRequest < ApplicationRecord
 
   def has_ci_enabled?
     has_ci? || project.has_ci?
+  end
+
+  def mergeable_ci_state?
+    # When using MWCP auto merge strategy, the ci must be mergeable, regardless of the project setting
+    return true unless only_allow_merge_if_pipeline_succeeds? || (auto_merge_strategy == ::AutoMergeService::STRATEGY_MERGE_WHEN_CHECKS_PASS && has_ci_enabled?)
+    return false unless diff_head_pipeline
+    return false if pipeline_creating?
+
+    return true if project.allow_merge_on_skipped_pipeline?(inherit_group_setting: true) && diff_head_pipeline.skipped?
+
+    diff_head_pipeline.success?
   end
 
   def environments_in_head_pipeline(deployment_status: nil)
@@ -2353,7 +2354,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def missing_required_squash?
-    !squash && squash_always?
+    !squash && target_project.squash_always?
   end
 
   def current_patch_id_sha
@@ -2426,13 +2427,19 @@ class MergeRequest < ApplicationRecord
     diff.paginated_diffs(1, limit).diff_files
   end
 
-  def squash_option
-    target_project.project_setting
+  private
+
+  def check_mergeability_states(checks:, execute_all: false, **params)
+    execute_merge_checks(
+      checks,
+      params: params,
+      execute_all: execute_all
+    )
   end
 
-  delegate :squash_always?, :squash_never?, :squash_enabled_by_default?, :squash_readonly?, to: :squash_option
-
-  private
+  def pipeline_creating?
+    Ci::PipelineCreation::Requests.pipeline_creating_for_merge_request?(self)
+  end
 
   def merge_base_pipelines
     return ::Ci::Pipeline.none unless diff_head_pipeline&.target_sha

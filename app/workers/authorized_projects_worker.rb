@@ -3,7 +3,7 @@
 class AuthorizedProjectsWorker
   include ApplicationWorker
 
-  data_consistency :sticky, feature_flag: :change_data_consistency_for_permissions_workers
+  data_consistency :always # rubocop:disable SidekiqLoadBalancing/WorkerDataConsistency -- will change to sticky with feature-flag
 
   sidekiq_options retry: 3
 

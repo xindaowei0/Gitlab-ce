@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 This page describes the GitLab reference architecture designed to target a peak load of 40 requests per second (RPS), the typical peak load of up to 2,000 users, both manual and automated, based on real data.
 
@@ -663,11 +663,11 @@ To configure the Sidekiq server, on the server node you want to use for Sidekiq:
    # of the Gitaly setup
    gitlab_rails['gitaly_token'] = 'gitalysecret'
 
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      'default' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
      'storage1' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
      'storage2' => { 'gitaly_address' => 'tcp://gitaly2.internal:8075' },
-   }
+   })
 
    ## PostgreSQL connection details
    gitlab_rails['db_adapter'] = 'postgresql'
@@ -784,11 +784,11 @@ On each node perform the following:
    # of the Gitaly setup
    gitlab_rails['gitaly_token'] = 'gitalysecret'
 
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      'default' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
      'storage1' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
      'storage2' => { 'gitaly_address' => 'tcp://gitaly2.internal:8075' },
-   }
+   })
 
    ## Disable components that will not be on the GitLab application server
    roles(['application_role'])
@@ -867,14 +867,14 @@ On each node perform the following:
    ```
 
 1. If you're using [Gitaly with TLS support](#gitaly-tls-support), make sure the
-   `gitlab_rails['repositories_storages']` entry is configured with `tls` instead of `tcp`:
+   `git_data_dirs` entry is configured with `tls` instead of `tcp`:
 
    ```ruby
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      'default' => { 'gitaly_address' => 'tls://gitaly1.internal:9999' },
      'storage1' => { 'gitaly_address' => 'tls://gitaly1.internal:9999' },
      'storage2' => { 'gitaly_address' => 'tls://gitaly2.internal:9999' },
-   }
+   })
    ```
 
    1. Copy the cert into `/etc/gitlab/trusted-certs`:
@@ -885,10 +885,7 @@ On each node perform the following:
 
 1. Copy the `/etc/gitlab/gitlab-secrets.json` file from the first Linux package node you configured and add or replace
    the file of the same name on this server. If this is the first Linux package node you are configuring then you can skip this step.
-1. Copy the SSH host keys (all in the name format `/etc/ssh/ssh_host_*_key*`) from the first Rails node you configured and
-   add or replace the files of the same name on this server. This ensures host mismatch errors aren't thrown
-   for your users as they hit the load balanced Rails nodes. If this is the first Linux package node you are configuring,
-   then you can skip this step.
+
 1. To ensure database migrations are only run during reconfigure and not automatically on upgrade, run:
 
    ```shell
@@ -1070,7 +1067,7 @@ While sharing the job logs through NFS is supported, it's recommended to avoid t
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can leverage Elasticsearch and [enable advanced search](../../integration/advanced_search/elasticsearch.md)
 for faster, more advanced code search across your entire GitLab instance.

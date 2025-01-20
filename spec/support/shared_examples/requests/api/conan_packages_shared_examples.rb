@@ -9,7 +9,7 @@ RSpec.shared_examples 'conan ping endpoint' do
     get api(url)
 
     expect(response).to have_gitlab_http_status(:ok)
-    expect(response.headers['X-Conan-Server-Capabilities']).to eq(x_conan_server_capabilities_header)
+    expect(response.headers['X-Conan-Server-Capabilities']).to eq("")
   end
 
   context 'packages feature disabled' do
@@ -63,7 +63,7 @@ RSpec.shared_examples 'conan search endpoint' do
       :maintainer | true
       :developer  | true
       :reporter   | true
-      :guest      | true
+      :guest      | false
       :anonymous  | false
     end
 
@@ -83,29 +83,6 @@ RSpec.shared_examples 'conan search endpoint' do
         it { is_expected.to be_blank }
       end
     end
-  end
-end
-
-RSpec.shared_examples 'conan search endpoint with access to package registry for everyone' do
-  before do
-    project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
-    project.project_feature.update!(package_registry_access_level: ProjectFeature::PUBLIC)
-
-    get api(url), params: params
-  end
-
-  subject { json_response['results'] }
-
-  context 'with a matching name' do
-    let(:params) { { q: package.conan_recipe } }
-
-    it { is_expected.to contain_exactly(package.conan_recipe) }
-  end
-
-  context 'with a * wildcard' do
-    let(:params) { { q: "#{package.name[0, 3]}*" } }
-
-    it { is_expected.to contain_exactly(package.conan_recipe) }
   end
 end
 
@@ -190,12 +167,10 @@ RSpec.shared_examples 'conan check_credentials endpoint' do
     subject { get api(url), headers: headers }
   end
 
-  it 'responds with a 200 OK with PAT', :aggregate_failures do
+  it 'responds with a 200 OK with PAT' do
     get api(url), headers: headers
 
     expect(response).to have_gitlab_http_status(:ok)
-    expect(response.header['Content-Type']).to eq('text/plain')
-    expect(response.body).to eq('ok')
   end
 
   context 'with job token' do
@@ -252,21 +227,6 @@ RSpec.shared_examples 'handling validation error for package' do
 
       expect(response).to have_gitlab_http_status(:bad_request)
       expect(json_response['message']).to include('Validation failed')
-    end
-  end
-
-  context 'with ActiveRecord::RecordInvalid error' do
-    before do
-      allow_next_instance_of(::Packages::Conan::CreatePackageFileService) do |service|
-        allow(service).to receive(:execute).and_raise(ActiveRecord::RecordInvalid)
-      end
-    end
-
-    it 'returns 400' do
-      subject
-
-      expect(response).to have_gitlab_http_status(:bad_request)
-      expect(json_response['message']).to include('Record invalid')
     end
   end
 end
@@ -391,8 +351,6 @@ end
 RSpec.shared_examples 'recipe download_urls' do
   let(:recipe_path) { package.conan_recipe_path }
 
-  it_behaves_like 'enforcing read_packages job token policy'
-
   it 'returns the download_urls for the recipe files' do
     expected_response = {
       'conanfile.py' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/export/conanfile.py",
@@ -410,13 +368,11 @@ end
 RSpec.shared_examples 'package download_urls' do
   let(:recipe_path) { package.conan_recipe_path }
 
-  it_behaves_like 'enforcing read_packages job token policy'
-
   it 'returns the download_urls for the package files' do
     expected_response = {
-      'conaninfo.txt' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/#{conan_package_reference}/0/conaninfo.txt",
-      'conanmanifest.txt' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/#{conan_package_reference}/0/conanmanifest.txt",
-      'conan_package.tgz' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/#{conan_package_reference}/0/conan_package.tgz"
+      'conaninfo.txt' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conaninfo.txt",
+      'conanmanifest.txt' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conanmanifest.txt",
+      'conan_package.tgz' => "#{url_prefix}/packages/conan/v1/files/#{package.conan_recipe_path}/0/package/123456789/0/conan_package.tgz"
     }
 
     subject
@@ -440,9 +396,8 @@ RSpec.shared_examples 'rejects invalid upload_url params' do
 end
 
 RSpec.shared_examples 'recipe snapshot endpoint' do
-  subject(:request) { get api(url), headers: headers }
+  subject { get api(url), headers: headers }
 
-  it_behaves_like 'enforcing read_packages job token policy'
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects recipe for invalid project'
@@ -467,9 +422,8 @@ RSpec.shared_examples 'recipe snapshot endpoint' do
 end
 
 RSpec.shared_examples 'package snapshot endpoint' do
-  subject(:request) { get api(url), headers: headers }
+  subject { get api(url), headers: headers }
 
-  it_behaves_like 'enforcing read_packages job token policy'
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects recipe for invalid project'
@@ -521,7 +475,6 @@ RSpec.shared_examples 'recipe upload_urls endpoint' do
       'conanmanifest.txt': 123 }
   end
 
-  it_behaves_like 'enforcing read_packages job token policy'
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects invalid upload_url params'
@@ -585,7 +538,6 @@ RSpec.shared_examples 'package upload_urls endpoint' do
       'conan_package.tgz': 523 }
   end
 
-  it_behaves_like 'enforcing read_packages job token policy'
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects invalid upload_url params'
@@ -637,10 +589,6 @@ RSpec.shared_examples 'delete package endpoint' do
   context 'with delete permissions' do
     before do
       project.add_maintainer(user)
-    end
-
-    it_behaves_like 'enforcing job token policies', :admin_packages do
-      let(:headers) { job_basic_auth_header(target_job) }
     end
 
     it 'triggers an internal event' do
@@ -717,7 +665,6 @@ RSpec.shared_examples 'a private project with packages' do
     project.update_column(:visibility_level, Gitlab::VisibilityLevel::PRIVATE)
   end
 
-  it_behaves_like 'enforcing read_packages job token policy'
   it_behaves_like 'denies download with no token'
   it_behaves_like 'bumping the package last downloaded at field'
 
@@ -728,18 +675,12 @@ RSpec.shared_examples 'a private project with packages' do
     expect(response.media_type).to eq('application/octet-stream')
   end
 
-  context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
-    before do
-      stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
-    end
+  it 'denies download when not enough permissions' do
+    project.add_guest(user)
 
-    it 'denies download when not enough permissions' do
-      project.add_guest(user)
+    subject
 
-      subject
-
-      expect(response).to have_gitlab_http_status(:forbidden)
-    end
+    expect(response).to have_gitlab_http_status(:forbidden)
   end
 end
 
@@ -786,7 +727,6 @@ RSpec.shared_examples 'project not found by project id' do
 end
 
 RSpec.shared_examples 'workhorse authorize endpoint' do
-  it_behaves_like 'enforcing admin_packages job token policy'
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects invalid file_name', 'conanfile.py.git%2fgit-upload-pack'
@@ -868,7 +808,7 @@ RSpec.shared_examples 'workhorse recipe file upload endpoint' do
   let(:file_name) { 'conanfile.py' }
   let(:params) { { file: temp_file(file_name) } }
 
-  subject(:request) do
+  subject do
     workhorse_finalize(
       url,
       method: :put,
@@ -879,7 +819,6 @@ RSpec.shared_examples 'workhorse recipe file upload endpoint' do
     )
   end
 
-  it_behaves_like 'enforcing admin_packages job token policy'
   it_behaves_like 'conan FIPS mode'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects invalid file_name', 'conanfile.py.git%2fgit-upload-pack'
@@ -894,7 +833,7 @@ RSpec.shared_examples 'workhorse package file upload endpoint' do
   let(:file_name) { 'conaninfo.txt' }
   let(:params) { { file: temp_file(file_name) } }
 
-  subject(:request) do
+  subject do
     workhorse_finalize(
       url,
       method: :put,
@@ -905,7 +844,6 @@ RSpec.shared_examples 'workhorse package file upload endpoint' do
     )
   end
 
-  it_behaves_like 'enforcing admin_packages job token policy'
   it_behaves_like 'rejects invalid recipe'
   it_behaves_like 'rejects invalid file_name', 'conaninfo.txttest'
   it_behaves_like 'uploads a package file'
@@ -1141,17 +1079,5 @@ end
 RSpec.shared_examples 'conan FIPS mode' do
   context 'when FIPS mode is enabled', :fips_mode do
     it_behaves_like 'returning response status', :not_found
-  end
-end
-
-RSpec.shared_examples 'enforcing read_packages job token policy' do
-  it_behaves_like 'enforcing job token policies', :read_packages do
-    let(:headers) { job_basic_auth_header(target_job) }
-  end
-end
-
-RSpec.shared_examples 'enforcing admin_packages job token policy' do
-  it_behaves_like 'enforcing job token policies', :admin_packages do
-    let(:headers_with_token) { job_basic_auth_header(target_job).merge(workhorse_headers) }
   end
 end

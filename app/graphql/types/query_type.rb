@@ -40,7 +40,7 @@ module Types
       null: true,
       description: "List of the instance's CI/CD variables.",
       resolver: Resolvers::Ci::VariablesResolver
-    field :container_repository, Types::ContainerRegistry::ContainerRepositoryDetailsType,
+    field :container_repository, Types::ContainerRepositoryDetailsType,
       null: true,
       description: 'Find a container repository.' do
       argument :id,
@@ -226,11 +226,6 @@ module Types
       experiment: { milestone: '16.7' },
       description: 'Find machine learning models.',
       resolver: Resolvers::Ml::ModelDetailResolver
-
-    field :ml_experiment, ::Types::Ml::ExperimentType,
-      null: true,
-      description: 'Find a machine learning experiment.',
-      resolver: Resolvers::Ml::ExperimentDetailResolver
 
     field :integration_exclusions, Types::Integrations::ExclusionType.connection_type,
       null: true,

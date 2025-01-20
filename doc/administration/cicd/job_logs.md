@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Job logs are sent by a runner while it's processing a job. You can see
 logs in places like job pages, pipelines, and email notifications.
@@ -213,7 +213,7 @@ For more information, see how to
 
 ## Incremental logging architecture
 
-> - To use in your instance, ask a GitLab administrator to [enable it](#enable-or-disable-incremental-logging).
+> - To use in GitLab self-managed instances, ask a GitLab administrator to [enable it](#enable-or-disable-incremental-logging).
 
 By default, job logs are sent from the GitLab Runner in chunks and cached
 temporarily on disk. After the job completes, a background job archives the job
@@ -231,7 +231,7 @@ have to be shared using NFS, which is not recommended. Instead:
 
 Before you enable the feature flag:
 
-- See [known issues](#known-issues).
+- Review [the limitations of incremental logging](#limitations).
 - [Enable object storage](job_artifacts.md#using-object-storage).
 
 To enable incremental logging:
@@ -279,11 +279,10 @@ Here is the detailed data flow:
 1. The Sidekiq worker archives the log to object storage and cleans up the log
    in Redis and a persistent store (object storage or the database).
 
-### Known issues
+### Limitations
 
 - [Redis Cluster is not supported](https://gitlab.com/gitlab-org/gitlab/-/issues/224171).
 - You must configure [object storage for CI/CD artifacts, logs, and builds](job_artifacts.md#using-object-storage)
   before you enable the feature flag. After the flag is enabled, files cannot be written
   to disk, and there is no protection against misconfiguration.
-
-For more information, see [epic 3791](https://gitlab.com/groups/gitlab-org/-/epics/3791).
+- There is [an epic tracking other potential limitations and improvements](https://gitlab.com/groups/gitlab-org/-/epics/3791).

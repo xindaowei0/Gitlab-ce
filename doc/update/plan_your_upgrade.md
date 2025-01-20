@@ -8,11 +8,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Creating an upgrade plan involves documenting:
 
-- The steps to take to upgrade your instance.
+- The steps to take to upgrade your GitLab self-managed instance.
 - The steps to take if the upgrade doesn't go smoothly.
 
 Your upgrade plan should include:

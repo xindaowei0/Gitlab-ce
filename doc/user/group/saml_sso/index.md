@@ -54,8 +54,9 @@ To set up SSO with Azure as your identity provider:
    | **Certificate fingerprint**              | **Thumbprint**                                 |
 
 1. You should set the following attributes:
-   - **Unique User Identifier (Name ID)** to `user.objectID`.
-      - **Name identifier format** to `persistent`. For more information, see how to [manage user SAML identity](#manage-user-saml-identity).
+   - **Unique User Identifier (Name identifier)** to `user.objectID`.
+   - **nameid-format** to `persistent`. For more information, see how to [manage user SAML identity](#manage-user-saml-identity).
+   - **email** to `user.mail` or similar.
    - **Additional claims** to [supported attributes](#configure-assertions).
 
 1. Make sure the identity provider is set to have provider-initiated calls
@@ -194,7 +195,7 @@ Optionally, you can pass user information to GitLab as attributes in the SAML as
 - The username can be either a **username** or **nickname** attribute. You should specify only
   one of these.
 
-For more information, see the [attributes available for GitLab Self-Managed](../../../integration/saml.md#configure-assertions).
+For more information, see the [attributes available for self-managed GitLab instances](../../../integration/saml.md#configure-assertions).
 
 ### Use metadata
 
@@ -429,10 +430,14 @@ Prerequisites:
 - You must have the Owner role for the group that the enterprise user belongs to.
 - Group SSO must be enabled.
 
-You can disable password authentication for all [enterprise users](../../enterprise_user/index.md) in a group. This also applies to enterprise users who are administrators of the group. Configuring this setting stops enterprise users from changing, resetting, or authenticating with their password. Instead, these users can authenticate with:
+You can disable password authentication for the group's [enterprise users](../../enterprise_user/index.md).
+This stops enterprise users from using their username and password to authenticate.
+Instead, these users can do either of the following:
 
-- The group SAML IdP for the GitLab web UI.
-- A personal access token for the GitLab API and Git with HTTP Basic Authentication unless the group has [disabled personal access tokens for enterprise users](../../../user/profile/personal_access_tokens.md#disable-personal-access-tokens-for-enterprise-users).
+- Use the group's SAML IdP to authenticate with GitLab web UI.
+- Use a personal access token to authenticate with GitLab API and Git using HTTP Basic Authentication, [unless personal access token use is disabled](../../../user/profile/personal_access_tokens.md#disable-personal-access-tokens-for-enterprise-users).
+
+This applies even if an enterprise user is also an administrator of the group.
 
 To disable password authentication for enterprise users:
 
@@ -578,10 +583,10 @@ For example:
 
 ## Related topics
 
-- [SAML SSO for GitLab Self-Managed](../../../integration/saml.md)
+- [SAML SSO for self-managed GitLab instances](../../../integration/saml.md)
 - [Glossary](../../../integration/saml.md#glossary)
 - [Blog post: The ultimate guide to enabling SAML and SSO on GitLab.com](https://about.gitlab.com/blog/2023/09/14/the-ultimate-guide-to-enabling-saml/)
-- [Authentication comparison between SaaS and self-managed](../../../administration/auth/index.md#gitlabcom-compared-to-gitlab-self-managed)
+- [Authentication comparison between SaaS and self-managed](../../../administration/auth/index.md#saas-vs-self-managed-comparison)
 - [Passwords for users created through integrated authentication](../../../security/passwords_for_integrated_authentication_methods.md)
 - [SAML Group Sync](group_sync.md)
 
@@ -592,8 +597,8 @@ identity provider:
 
 1. Check your identity provider's documentation. Look at their example SAML
    configurations for information on the terms they use.
-1. Check the [SAML SSO for GitLab Self-Managed documentation](../../../integration/saml.md).
-   The GitLab Self-Managed SAML configuration file supports more options
+1. Check the [SAML SSO for self-managed GitLab instances documentation](../../../integration/saml.md).
+   The self-managed GitLab instance SAML configuration file supports more options
    than the GitLab.com file. You can find information on the self-managed instance
    file in the:
    - External [OmniAuth SAML documentation](https://github.com/omniauth/omniauth-saml/).

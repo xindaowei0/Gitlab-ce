@@ -8,12 +8,14 @@ module Gitlab
           def execute(issue_event)
             review_requester_id = author_id(issue_event, author_key: :review_requester)
 
-            create_note(issue_event, review_requester_id)
+            note_body = parse_body(issue_event)
+
+            create_note(issue_event, note_body, review_requester_id)
           end
 
           private
 
-          def create_note(issue_event, review_requester_id)
+          def create_note(issue_event, note_body, review_requester_id)
             created_note = Note.create!(
               importing: true,
               system: true,
@@ -21,7 +23,7 @@ module Gitlab
               noteable_id: issuable_db_id(issue_event),
               project: project,
               author_id: review_requester_id,
-              note: parse_body(issue_event),
+              note: note_body,
               system_note_metadata: SystemNoteMetadata.new(
                 {
                   action: 'reviewer',
@@ -36,17 +38,17 @@ module Gitlab
 
             return unless mapper.user_mapping_enabled?
 
-            push_with_record(created_note, :author_id, issue_event[:review_requester]&.id, mapper.user_mapper)
+            push_with_record(created_note, :author_id, issue_event[:review_requester].id, mapper.user_mapper)
           end
 
           def parse_body(issue_event)
-            body = if issue_event.event == 'review_request_removed'
-                     SystemNotes::IssuablesService.issuable_events[:review_request_removed]
-                   else
-                     SystemNotes::IssuablesService.issuable_events[:review_requested]
-                   end
-
-            "#{body} #{backticked_username(issue_event[:requested_reviewer])}"
+            if issue_event.event == 'review_request_removed'
+              "#{SystemNotes::IssuablesService.issuable_events[:review_request_removed]} " \
+              "`@#{issue_event[:requested_reviewer].login}`"
+            else
+              "#{SystemNotes::IssuablesService.issuable_events[:review_requested]} " \
+              "`@#{issue_event[:requested_reviewer].login}`"
+            end
           end
         end
       end

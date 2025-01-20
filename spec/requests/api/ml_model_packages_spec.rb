@@ -22,7 +22,7 @@ RSpec.describe ::API::MlModelPackages, feature_category: :mlops do
     { user: user, project: project, namespace: project.namespace, property: 'i_package_ml_model_user' }
   end
 
-  let(:tokens) do
+  let_it_be(:tokens) do
     {
       personal_access_token: personal_access_token.token,
       deploy_token: deploy_token.token,
@@ -81,8 +81,8 @@ RSpec.describe ::API::MlModelPackages, feature_category: :mlops do
       true  |  :developer  | :private | true  | :personal_access_token | :success
       true  |  :developer  | :public  | true  | :job_token             | :success
       true  |  :developer  | :public  | true  | :personal_access_token | :success
-      true  |  :guest      | :private | true  | :job_token             | :success
-      true  |  :guest      | :private | true  | :personal_access_token | :success
+      true  |  :guest      | :private | true  | :job_token             | :forbidden
+      true  |  :guest      | :private | true  | :personal_access_token | :forbidden
       true  |  :guest      | :public  | true  | :job_token             | :success
       true  |  :guest      | :public  | true  | :personal_access_token | :success
       true  |  :reporter   | :private | true  | :job_token             | :success

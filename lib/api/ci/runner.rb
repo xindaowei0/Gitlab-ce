@@ -98,22 +98,18 @@ module API
         delete '/managers', urgency: :low, feature_category: :fleet_visibility do
           authenticate_runner!(ensure_runner_manager: false)
 
-          runner_manager = current_runner.runner_managers.find_by_system_xid(params[:system_id])
-          not_found!('Runner manager not found') unless runner_manager
-
-          destroy_conditionally!(runner_manager) do
+          destroy_conditionally!(current_runner) do
             ::Ci::Runners::UnregisterRunnerManagerService.new(
               current_runner,
               params[:token],
-              system_id: params[:system_id]
-            ).execute
+              system_id: params[:system_id]).execute
           end
         end
 
         desc 'Validate authentication credentials' do
           summary "Verify authentication for a registered runner"
           success Entities::Ci::RunnerRegistrationDetails
-          http_codes [[200, 'Credentials are valid'], [403, 'Forbidden'], [422, 'Runner is orphaned']]
+          http_codes [[200, 'Credentials are valid'], [403, 'Forbidden']]
         end
         params do
           requires :token, type: String, desc: "The runner's authentication token"
@@ -128,8 +124,6 @@ module API
           status 200
 
           present current_runner, with: Entities::Ci::RunnerRegistrationDetails
-        rescue ::API::Ci::Helpers::Runner::UnknownRunnerOwnerError
-          unprocessable_entity!('Runner is orphaned')
         end
 
         desc 'Reset runner authentication token with current token' do
@@ -155,8 +149,7 @@ module API
           http_codes [[201, 'Job was scheduled'],
                       [204, 'No job for Runner'],
                       [403, 'Forbidden'],
-                      [409, 'Conflict'],
-                      [422, 'Runner is orphaned']]
+                      [409, 'Conflict']]
         end
         params do
           requires :token, type: String, desc: "Runner's authentication token"
@@ -228,8 +221,6 @@ module API
             Gitlab::Metrics.add_event(:build_invalid)
             conflict!
           end
-        rescue ::API::Ci::Helpers::Runner::UnknownRunnerOwnerError
-          unprocessable_entity!('Runner is orphaned')
         end
 
         desc 'Update a job' do
@@ -395,10 +386,8 @@ module API
           optional :direct_download, default: false, type: Boolean, desc: 'Perform direct download from remote storage instead of proxying artifacts'
         end
         route_setting :authentication, job_token_allowed: true
-        route_setting :authorization, job_token_policies: :read_jobs
         get '/:id/artifacts', feature_category: :job_artifacts do
           authenticate_job_via_dependent_job!
-          authorize_job_token_policies!(current_job.project)
 
           audit_download(current_job, current_job.artifacts_file&.filename) if current_job.artifacts_file
           present_artifacts_file!(current_job.artifacts_file, supports_direct_download: params[:direct_download])

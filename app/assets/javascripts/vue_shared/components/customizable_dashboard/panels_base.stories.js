@@ -4,7 +4,7 @@ import PanelsBase from './panels_base.vue';
 
 export default {
   component: PanelsBase,
-  title: 'vue_shared/components/panels_base',
+  title: '~/vue_shared/components/panels_base',
 };
 
 const Template = (args, { argTypes }) => ({
@@ -15,8 +15,8 @@ const Template = (args, { argTypes }) => ({
       <template #body>
         <p><code>#body</code> slot content</p>
       </template>
-      <template #alert-message>
-        <div><code>#alert-message</code> slot content</div>
+      <template #alert-popover>
+        <div><code>#alert-popover</code> slot content</div>
       </template>
     </panels-base>
   `,

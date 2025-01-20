@@ -9,7 +9,7 @@
  * <clipboard-button
  *   title="Copy"
  *   text="Content to be copied"
- *   css-class="gl-border-0 gl-bg-transparent"
+ *    css-class="btn-transparent"
  * />
  */
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';

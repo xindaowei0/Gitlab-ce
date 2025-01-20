@@ -9,10 +9,10 @@ description: "Configure your GitLab workspaces to manage your GitLab development
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112397) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `remote_development_feature_flag`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/391543) in GitLab 16.0.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/391543) in GitLab 16.0.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136744) in GitLab 16.7. Feature flag `remote_development_feature_flag` removed.
 
 You can use [workspaces](index.md) to create and manage isolated development environments for your GitLab projects.
@@ -45,7 +45,6 @@ To set up infrastructure for workspaces:
 > - **Git reference** and **Devfile location** [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/392382) in GitLab 16.10.
 > - **Time before automatic termination** [renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/392382) to **Workspace automatically terminates after** in GitLab 16.10.
 > - **Variables** [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463514) in GitLab 17.1.
-> - **Workspace automatically terminates after** [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166065) in GitLab 17.6.
 
 Prerequisites:
 
@@ -66,6 +65,8 @@ To create a workspace:
    GitLab uses to create the workspace.
 1. In **Devfile location**, enter the path to the devfile you use to configure the workspace.
    If your devfile is not in the root directory of your project, specify a relative path.
+1. In **Workspace automatically terminates after**, enter the number of hours until the workspace automatically terminates.
+   This timeout is a safety measure to prevent a workspace from consuming excessive resources or running indefinitely.
 1. In **Variables**, enter the keys and values of the environment variables you want to inject into the workspace.
    To add a new variable, select **Add variable**.
 1. Select **Create workspace**.
@@ -81,9 +82,7 @@ You also have access to the terminal and can install any necessary dependencies.
 To use images from private container registries:
 
 1. Create an [image pull secret in Kubernetes](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/).
-1. Add the `name` and `namespace` of this secret to the [GitLab agent configuration](gitlab_agent_configuration.md).
-
-For more information, see [`image_pull_secrets`](gitlab_agent_configuration.md#image_pull_secrets).
+1. Add the `name` and `namespace` of this secret to the [GitLab agent configuration](gitlab_agent_configuration.md#image_pull_secrets).
 
 ## Configure sudo access for a workspace
 
@@ -230,7 +229,7 @@ When working with workspaces, you might encounter the following issues.
 
 ### Error: `Failed to renew lease`
 
-Creating a workspace can fail due to a known issue in the GitLab agent for Kubernetes.
+You might not be able to create a workspace due to a known issue in the GitLab agent for Kubernetes.
 The following error message might appear in the agent's log:
 
 ```plaintext

@@ -29,8 +29,8 @@ You can follow this tutorial to familiarize yourself with the contribution proce
 1. We recommend you join the [GitLab Discord server](https://discord.com/invite/gitlab), where GitLab team
    members and the wider community are ready and waiting to answer your questions and offer support
    for making contributions.
-1. Once your community forks access request is approved you can start using [GitLab Duo](../../../user/gitlab_duo/index.md),
-   our AI-powered features including Code Suggestions, Chat, Root Cause Analysis and more.
+1. Visit the [Duo access project](https://gitlab.com/gitlab-community/community-members/duo-access)
+   to request a GitLab Duo Pro license and learn more about the benefits of Code Suggestions, Chat and more AI-powered features with [GitLab Duo](https://about.gitlab.com/gitlab-duo/).
 
 ## Choose how you want to contribute
 
@@ -51,7 +51,7 @@ To get started, select the development option that works best for you:
 
 - GitLab Development Kit (GDK) and GDK-in-a-box - Fully local development.
 
-  GDK is a local development environment that includes an installation of GitLab Self-Managed,
+  GDK is a local development environment that includes an installation of self-managed GitLab,
   sample projects, and administrator access with which you can test functionality.
   These options rely on local hardware and may be resource intensive.
 

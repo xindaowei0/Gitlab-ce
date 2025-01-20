@@ -81,11 +81,7 @@ module Gitlab
         @authentication_event = @context.fetch(:authentication_event, false)
         @authentication_provider = @context[:authentication_provider]
 
-        if @is_audit_event_yaml_defined
-          Gitlab::AppLogger.info(message: "Auditor initialized", scope_class: @scope.class.name)
-
-          return
-        end
+        return if @is_audit_event_yaml_defined
 
         raise StandardError, "Audit event type YML file is not defined for #{@name}. Please read " \
                              "https://docs.gitlab.com/ee/development/audit_event_guide/" \
@@ -196,8 +192,6 @@ module Gitlab
         end
       rescue ActiveRecord::RecordInvalid => e
         ::Gitlab::ErrorTracking.track_exception(e, audit_operation: @name)
-
-        nil
       end
 
       def log_to_file(events)

@@ -174,9 +174,8 @@ module Gitlab
 
           {
             name: project.name,
-            type: namespace.type,
-            path: project.full_path,
-            rest_api_request_path: project.full_path
+            full_path: project.full_path,
+            type: namespace.type
           }
         end
 

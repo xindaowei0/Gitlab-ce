@@ -19,7 +19,7 @@ module Search
     end
 
     def tabs
-      nav = {
+      {
         projects: {
           sort: 1,
           label: _("Projects"),
@@ -74,34 +74,9 @@ module Search
           condition: show_snippets_search_tab?
         }
       }
-
-      return nav unless ::Feature.enabled?(:work_item_scope_frontend, user)
-
-      nav[:issues] = {
-        sort: 4,
-        label: _("Work items"),
-        sub_items: get_sub_items,
-        condition: show_issues_search_tab?
-      }
-
-      nav
     end
 
     private
-
-    def get_sub_items
-      ::WorkItems::Type::TYPE_NAMES.each_with_object({}) do |(key, value, index), hash|
-        next if key.to_s == 'epic'
-
-        hash[key] ||= {}
-        hash[key][:scope] = 'issues'
-        hash[key][:label] = value
-        hash[key][:type] = key
-        hash[key][:sort] = index
-        hash[key][:active] = ''
-        hash[key][:condition] = show_issues_search_tab?
-      end
-    end
 
     attr_reader :user, :project, :group, :options
 

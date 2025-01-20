@@ -9,7 +9,7 @@ description: "Propose, review, and collaborate on changes to a project."
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Sidebar actions menu [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/373757) to also move actions on issues, incidents, and epics in GitLab 16.0.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/127001) in GitLab 16.9. Feature flag `moved_mr_sidebar` removed.
@@ -175,21 +175,10 @@ GitLab adds the merge request to the user's **Assigned merge requests** page.
 
 ## Merge a merge request
 
-During the [merge request review process](reviews/index.md), reviewers provide
-feedback on your changes. When a reviewer is satisfied with the changes,
-they can enable [auto-merge](auto_merge.md), even if some merge checks are failing.
-After all merge checks pass, the merge request is automatically merged, without further action from you.
-
-Default merge permissions:
-
-- The default branch, typically `main`, is protected.
-- Only Maintainers and higher roles can merge into the default branch.
-- Developers can merge any merge requests targeting non-protected branches.
-
-To determine if you have permission to merge a specific merge request, GitLab checks:
-
-- Your [role in the project](../../permissions.md#roles). For example, Developer, Maintainer, or Owner.
-- The [branch protections](../repository/branches/protected.md) of the target branch.
+During the merge request [review process](reviews/index.md), reviewers provide feedback on your merge request.
+When a reviewer decides that the contents of your merge request are acceptable, the reviewer can set
+[auto-merge](auto_merge.md) on it, even if some merge checks are failing. When a merge request is set to auto-merge,
+it merges after all merge checks pass, without more action from you.
 
 ## Close a merge request
 
@@ -227,7 +216,7 @@ If the user lacks the correct role, such as in a forked project, the source bran
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Merge requests are often chained together, with one merge request depending on
 the code added or changed in another merge request. To support keeping individual
@@ -286,7 +275,7 @@ For a web developer writing a webpage for your company's website:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/115383) in GitLab 15.11 [with a flag](../../../administration/feature_flags.md) named `mr_activity_filters`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/387070) in GitLab 16.0.
-> - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/126998) in GitLab 16.3 by default.
+> - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/126998) in GitLab 16.3 by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132355) in GitLab 16.5. Feature flag `mr_activity_filters` removed.
 > - Filtering bot comments [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128473) in GitLab 16.9.
 
@@ -384,15 +373,15 @@ Threads on lines that don't change and top-level resolvable threads are not reso
 
 ## Move notifications and to-dos
 
-DETAILS:
+DETAILs:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132678) in GitLab 16.5 [with a flag](../../../administration/feature_flags.md) named `notifications_todos_buttons`. Disabled by default.
 > - [Issues, incidents](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/133474), and [epics](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/133881) also updated.
 
 FLAG:
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `notifications_todos_buttons`.
+On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `notifications_todos_buttons`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 
 Enabling this feature flag moves the notifications and to-do item buttons to the upper right corner of the page.

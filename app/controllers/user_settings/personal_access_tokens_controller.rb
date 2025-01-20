@@ -8,9 +8,6 @@ module UserSettings
     feature_category :system_access
 
     before_action :check_personal_access_tokens_enabled
-    before_action do
-      push_frontend_feature_flag(:pat_ip, current_user)
-    end
     prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:ics) }
 
     def index
@@ -18,7 +15,6 @@ module UserSettings
       scopes = params[:scopes].split(',').map(&:squish).select(&:present?).map(&:to_sym) unless params[:scopes].nil?
       @personal_access_token = finder.build(
         name: params[:name],
-        description: params[:description],
         scopes: scopes
       )
 
@@ -87,7 +83,7 @@ module UserSettings
     end
 
     def personal_access_token_params
-      params.require(:personal_access_token).permit(:name, :expires_at, :description, scopes: [])
+      params.require(:personal_access_token).permit(:name, :expires_at, scopes: [])
     end
 
     def set_index_vars

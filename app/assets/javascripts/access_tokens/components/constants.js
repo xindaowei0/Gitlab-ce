@@ -14,14 +14,6 @@ const BASE_FIELDS = [
     sortable: true,
   },
   {
-    formatter(description) {
-      return description ?? '-';
-    },
-    key: 'description',
-    label: __('Description'),
-    sortable: true,
-  },
-  {
     formatter(scopes) {
       return scopes?.length ? scopes.join(', ') : __('no scopes selected');
     },
@@ -49,14 +41,6 @@ const ROLE_FIELD = {
 
 export const FIELDS = [
   ...BASE_FIELDS,
-  {
-    formatter(ips) {
-      return ips?.length ? ips?.join(', ') : '-';
-    },
-    key: 'lastUsedIps',
-    label: __('Last Used IPs'),
-    sortable: false,
-  },
   {
     key: 'expiresAt',
     label: __('Expires'),

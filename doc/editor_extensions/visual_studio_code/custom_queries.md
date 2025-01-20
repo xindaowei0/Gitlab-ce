@@ -6,7 +6,8 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 # Custom queries in the VS Code extension
 
-The **GitLab Workflow** extension adds a [sidebar](index.md#view-issues-and-merge-requests)
+The **GitLab Workflow** extension adds a
+[sidebar](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/tree/main?ref_type=heads#sidebar-details)
 to VS Code. This sidebar displays default search queries for each of your projects:
 
 - Issues assigned to me
@@ -40,7 +41,7 @@ To see search results from your project:
 ## Create a custom query
 
 Any custom queries you define override the default queries shown in the
-[VS Code sidebar](index.md#view-issues-and-merge-requests),
+[VS Code sidebar](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/tree/main?ref_type=heads#sidebar-details),
 under **Issues and Merge requests**.
 
 To override the extension's default queries and replace them with your own:
@@ -91,10 +92,10 @@ Not all item types support all parameters. These parameters apply to all query t
 | `draft`            | **{dotted-circle}** No | `no`         | Filter merge requests against their draft status: `yes` returns only merge requests in [draft status](../../user/project/merge_requests/drafts.md), `no` returns only merge requests not in draft status. Available only for merge requests. |
 | `excludeAssignee`  | **{dotted-circle}** No | not applicable          | Return items not assigned to the given username. Available only for issues. For the current user, set to `<current_user>`. |
 | `excludeAuthor`    | **{dotted-circle}** No | not applicable          | Return items not created by the given username. Available only for issues. For the current user, set to `<current_user>`. |
-| `excludeLabels`    | **{dotted-circle}** No | `[]`         | Array of label names. Available only for issues. Items returned have none of the labels in the array. Predefined names are case-insensitive. |
+| `excludeLabels`    | **{dotted-circle}** No | `[]`         | Array of label names. Available only for issues. To be returned, items must have none of the labels in the array. Predefined names are case-insensitive. |
 | `excludeMilestone` | **{dotted-circle}** No | not applicable          | The milestone title to exclude. Available only for issues. |
 | `excludeSearch`    | **{dotted-circle}** No | not applicable          | Search GitLab items that doesn't have the search key in their title or description. Works only with issues. |
-| `labels`           | **{dotted-circle}** No | `[]`         | Array of label names. Items returned have all labels in the array. `None` returns items with no labels. `Any` returns items with at least one label. Predefined names are case-insensitive. |
+| `labels`           | **{dotted-circle}** No | `[]`         | Array of label names. To be returned, items must have all labels in the array. `None` returns items with no labels. `Any` returns items with at least one label. Predefined names are case-insensitive. |
 | `maxResults`       | **{dotted-circle}** No | 20           | The number of results to show. |
 | `milestone`        | **{dotted-circle}** No | not applicable          | The milestone title. `None` lists all items with no milestone. `Any` lists all items with an assigned milestone. Not available for epics and vulnerabilities. |
 | `orderBy`          | **{dotted-circle}** No | `created_at` | Return entities ordered by the selected value. Possible values: `created_at`, `updated_at`, `priority`, `due_date`, `relative_position`, `label_priority`, `milestone_due`, `popularity`, `weight`. Some values are specific to issues, and some to merge requests. For more information, see [List merge requests](../../api/merge_requests.md#list-merge-requests). |

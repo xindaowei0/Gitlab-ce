@@ -18,8 +18,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       due_date: 1.week.from_now,
       created_at: 1.week.ago,
       last_edited_at: 1.day.ago,
-      last_edited_by: guest,
-      user_agent_detail: create(:user_agent_detail)
+      last_edited_by: guest
     )
   end
 
@@ -87,8 +86,7 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           'setWorkItemMetadata' => true,
           'createNote' => true,
           'adminWorkItemLink' => true,
-          'markNoteAsInternal' => true,
-          'reportSpam' => false
+          'markNoteAsInternal' => true
         },
         'project' => hash_including('id' => project.to_gid.to_s, 'fullPath' => project.full_path)
       )
@@ -746,48 +744,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           end
         end
       end
-
-      describe 'linked resources widget' do
-        let_it_be(:linked_resources_type) { create(:work_item_type, :non_default, widgets: [:linked_resources]) }
-        let_it_be(:work_item) { create(:work_item, project: project, work_item_type: linked_resources_type) }
-        let_it_be(:resource1) do
-          create(:zoom_meeting, issue_id: work_item.id, project: project, url: 'https://zoom.us/j/123456789')
-        end
-
-        let(:work_item_fields) do
-          <<~GRAPHQL
-            id
-            widgets {
-              type
-              ... on WorkItemWidgetLinkedResources {
-                linkedResources {
-                  nodes {
-                    url
-                  }
-                }
-              }
-            }
-          GRAPHQL
-        end
-
-        it 'returns widget information' do
-          expect(work_item_data).to include(
-            'id' => work_item.to_gid.to_s,
-            'widgets' => include(
-              hash_including(
-                'type' => 'LINKED_RESOURCES',
-                'linkedResources' => {
-                  'nodes' => containing_exactly(
-                    hash_including(
-                      'url' => resource1.url
-                    )
-                  )
-                }
-              )
-            )
-          )
-        end
-      end
     end
 
     describe 'notes widget' do
@@ -932,15 +888,15 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           let(:object_params) { { id: global_id_of(object) } }
           let(:result_fields) { {} }
 
+          let(:expected_fields) do
+            result_fields.merge({ 'filename' => design.filename, 'project' => id_hash(project) })
+          end
+
           it 'retrieves the object' do
             post_query
             data = design_collection_data[GraphqlHelpers.fieldnamerize(object_field_name)]
 
-            expect(data).to match(
-              a_hash_including(
-                result_fields.merge({ 'filename' => design.filename, 'project' => id_hash(project) })
-              )
-            )
+            expect(data).to match(a_hash_including(expected_fields))
           end
 
           context 'when the user is unauthorized' do
@@ -1146,9 +1102,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
     end
 
     describe 'development widget' do
-      let_it_be_with_reload(:merge_request1) { create(:merge_request, source_project: project) }
-      let_it_be_with_reload(:merge_request2) { create(:merge_request, source_project: project, target_branch: 'feat2') }
-
       context 'when fetching related merge requests' do
         let(:work_item_fields) do
           <<~GRAPHQL
@@ -1160,7 +1113,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
                   nodes {
                     id
                     iid
-                    author { id username }
                   }
                 }
               }
@@ -1168,60 +1120,34 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
           GRAPHQL
         end
 
-        before_all do
-          update_params = { description: "References #{work_item.to_reference}" }
-
-          [merge_request1, merge_request2].each do |merge_request|
-            ::MergeRequests::UpdateService
-              .new(project: merge_request.project, current_user: developer, params: update_params)
-              .execute(merge_request)
-          end
+        before do
+          post_graphql(query, current_user: current_user)
         end
 
         context 'when user is developer' do
           let(:current_user) { developer }
 
+          # Adding as empty list first to make the field available in next release
+          # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/503834
           it 'returns related merge requests in the response' do
-            post_graphql(query, current_user: current_user)
-
             expect(work_item_data).to include(
               'id' => work_item.to_global_id.to_s,
               'widgets' => array_including(
                 hash_including(
                   'type' => 'DEVELOPMENT',
                   'relatedMergeRequests' => {
-                    'nodes' => [
-                      hash_including('id' => merge_request2.to_gid.to_s, 'iid' => merge_request2.iid.to_s),
-                      hash_including('id' => merge_request1.to_gid.to_s, 'iid' => merge_request1.iid.to_s)
-                    ]
+                    'nodes' => []
                   }
                 )
               )
             )
           end
-
-          it 'prevents N+1 queries' do
-            post_graphql(query, current_user: current_user) # warm up
-
-            control = ActiveRecord::QueryRecorder.new(skip_cached: false) do
-              post_graphql(query, current_user: current_user)
-            end
-
-            merge_request3 = create(:merge_request, source_project: project, target_branch: 'feat3')
-            ::MergeRequests::UpdateService.new(
-              project: merge_request3.project,
-              current_user: developer,
-              params: { description: "References #{work_item.to_reference}" }
-            ).execute(merge_request3)
-
-            expect do
-              post_graphql(query, current_user: current_user)
-            end.not_to exceed_all_query_limit(control)
-          end
         end
       end
 
       context 'when fetching closing merge requests' do
+        let_it_be(:merge_request1) { create(:merge_request, source_project: project) }
+        let_it_be(:merge_request2) { create(:merge_request, source_project: project, target_branch: 'feature2') }
         let_it_be(:private_project) { create(:project, :repository, :private) }
         let_it_be(:private_merge_request) { create(:merge_request, source_project: private_project) }
         let(:work_item_fields) do
@@ -1452,37 +1378,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
       end
     end
 
-    describe 'custom status widget' do
-      let_it_be(:task_work_item) { create(:work_item, :task, project: project) }
-      let_it_be(:global_id) { task_work_item.to_global_id }
-      let(:work_item_fields) do
-        <<~GRAPHQL
-          id
-          widgets {
-            type
-            ... on WorkItemWidgetCustomStatus {
-              id
-              name
-              iconName
-            }
-          }
-        GRAPHQL
-      end
-
-      it 'returns mock custom status data' do
-        expect(work_item_data).to include(
-          'widgets' => array_including(
-            hash_including(
-              'type' => 'CUSTOM_STATUS',
-              'id' => 'gid://gitlab/WorkItems::Widgets::CustomStatus/10',
-              'name' => 'Custom Status',
-              'iconName' => 'custom_status icon'
-            )
-          )
-        )
-      end
-    end
-
     context 'when an Issue Global ID is provided' do
       let(:global_id) { Issue.find(work_item.id).to_gid.to_s }
 
@@ -1520,25 +1415,6 @@ RSpec.describe 'Query.work_item(id)', feature_category: :team_planning do
         'userPermissions' =>
           hash_including(
             'setWorkItemMetadata' => false
-          )
-      )
-    end
-  end
-
-  context 'when the user can submit a work item as spam' do
-    let(:current_user) { create(:user, :admin) }
-
-    before do
-      stub_application_setting(akismet_enabled: true)
-      post_graphql(query, current_user: current_user)
-    end
-
-    it 'returns correct user permission' do
-      expect(work_item_data).to include(
-        'id' => work_item.to_gid.to_s,
-        'userPermissions' =>
-          hash_including(
-            'reportSpam' => true
           )
       )
     end

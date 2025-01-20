@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Project migration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
 
@@ -16,7 +16,7 @@ With the group migration by direct transfer API, you can start and view the prog
 [group migration by direct transfer](../user/group/import/index.md).
 
 WARNING:
-Migrating projects with this API is in [beta](../policy/development_stages_support.md#beta). This feature is not
+Migrating projects with this API is in [beta](../policy/experiment-beta-support.md#beta). This feature is not
 ready for production use.
 
 ## Prerequisites

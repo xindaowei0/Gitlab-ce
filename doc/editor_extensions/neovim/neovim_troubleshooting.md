@@ -8,16 +8,13 @@ description: "Connect and use GitLab Duo in Neovim."
 # Neovim troubleshooting
 
 When troubleshooting the GitLab plugin for Neovim, you should confirm if an issue still occurs
-in isolation from other Neovim plugins and settings. First, run the Neovim [testing steps](#test-your-neovim-configuration),
-then the [GitLab Duo Code Suggestions troubleshooting steps](../../user/project/repository/code_suggestions/troubleshooting.md).
+in isolation from other Neovim plugins and settings. Run the Neovim [testing steps](#test-your-neovim-configuration),
+then the [troubleshooting steps](#troubleshooting-code-suggestions) for GitLab Duo Code Suggestions.
 
 If the steps on this page don't solve your problem, check the
 [list of open issues](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/issues/?sort=created_date&state=opened&first_page_size=100)
 in the Neovim plugin's project. If an issue matches your problem, update the issue.
 If no issues match your problem, [create a new issue](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/issues/new).
-
-For troubleshooting the extension for GitLab Duo Code Suggestions,
-see [Troubleshooting Code Suggestions](../../user/project/repository/code_suggestions/troubleshooting.md#neovim-troubleshooting).
 
 ## Test your Neovim configuration
 
@@ -44,21 +41,17 @@ These checks help you identify and resolve configuration issues on your own.
 
 ## Enable debug logs
 
-Enable debug logs to capture more information about problems. Debug logs can
-contain sensitive workspace configuration, so review the output before sharing
-it with others.
+To enable more logging:
 
-To enable extra logging:
-
-- Set the `vim.lsp` log level in your current buffer:
+- Set the `vim.lsp` log level in `init.lua`:
 
   ```lua
-  :lua vim.lsp.set_log_level('debug')
+  vim.lsp.set_log_level('debug')
   ```
 
 ## Reproduce the problem in a minimal project
 
-To help project maintainers understand and resolve your issue, create a sample
+To help improve the maintainers' ability to understand and resolve your issue, create a sample
 configuration or project that reproduces your issue. For example, when troubleshooting
 a problem with Code Suggestions:
 
@@ -73,8 +66,6 @@ a problem with Code Suggestions:
 1. Create a new file named `minimal.lua`, with these contents:
 
    ```lua
-   -- NOTE: Do not set this in your usual configuration, as this log level
-   -- could include sensitive workspace configuration.
    vim.lsp.set_log_level('debug')
 
    vim.opt.rtp:append('$HOME/.local/share/nvim/site/pack/gitlab/start/gitlab.vim')
@@ -93,9 +84,34 @@ a problem with Code Suggestions:
    ```
 
 1. Attempt to reproduce the behavior you experienced. Adjust `minimal.lua` or other project files as needed.
-1. View recent entries in `~/.local/state/nvim/lsp.log` and capture relevant output.
-1. Redact any references to sensitive information, such as tokens beginning with `glpat-`.
-1. Remove sensitive information from any Vim registers or log files.
+1. View recent entries in `~/.local/state/nvim/lsp.log` and capture relevant output:
+
+   ```plaintext
+   echo ~/.local/state/nvim/lsp.log
+   ```
+
+## Troubleshooting Code Suggestions
+
+If code completions fail:
+
+1. Confirm `omnifunc` is set in Neovim:
+
+   ```lua
+   :verbose set omnifunc?
+   ```
+
+1. Confirm the Language Server is active by running this command in Neovim:
+
+   ```lua
+   :lua =vim.lsp.get_active_clients()
+   ```
+
+1. Check the logs for the Language Server in `~/.local/state/nvim/lsp.log`.
+1. Inspect the `vim.lsp` log path for errors by running this command in Neovim:
+
+   ```lua
+   :lua =vim.cmd('view ' .. vim.lsp.get_log_path())
+   ```
 
 ### Error: `GCS:unavailable`
 
