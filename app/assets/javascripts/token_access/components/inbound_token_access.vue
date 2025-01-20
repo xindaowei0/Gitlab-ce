@@ -2,8 +2,9 @@
 import {
   GlAlert,
   GlButton,
-  GlLink,
+  GlCollapsibleListbox,
   GlIcon,
+  GlLink,
   GlLoadingIcon,
   GlSprintf,
   GlTooltipDirective,
@@ -25,6 +26,9 @@ import getCiJobTokenScopeAllowlistQuery from '../graphql/queries/get_ci_job_toke
 import TokenAccessTable from './token_access_table.vue';
 import NamespaceForm from './namespace_form.vue';
 
+export const JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT = 'JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT';
+export const JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG = 'JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG';
+
 export default {
   i18n: {
     radioGroupTitle: s__('CICD|Authorized groups and projects'),
@@ -38,7 +42,10 @@ export default {
     settingDisabledMessage: s__(
       'CICD|Access unrestricted, so users with sufficient permissions in this project can authenticate with a job token generated in any other project.',
     ),
+    add: __('Add'),
     addGroupOrProject: __('Add group or project'),
+    autopopulateAuthLog: __('All projects in authentication log'),
+    groupOrProject: __('Group or project'),
     projectsFetchError: __('There was a problem fetching the projects'),
     scopeFetchError: __('There was a problem fetching the job token scope value'),
     saveButtonTitle: __('Save Changes'),
@@ -61,8 +68,9 @@ export default {
   components: {
     GlAlert,
     GlButton,
-    GlLink,
+    GlCollapsibleListbox,
     GlIcon,
+    GlLink,
     GlLoadingIcon,
     GlSprintf,
     CrudComponent,
@@ -132,6 +140,7 @@ export default {
       projectName: '',
       namespaceToEdit: null,
       namespaceToRemove: null,
+      selectedForm: null,
     };
   },
   computed: {
@@ -146,6 +155,21 @@ export default {
     allowlist() {
       const { groups, projects } = this.groupsAndProjectsWithAccess;
       return [...groups, ...projects];
+    },
+    canAutopopulateAuthLog() {
+      return this.glFeatures.authenticationLogsMigrationForAllowlist;
+    },
+    crudFormActions() {
+      return [
+        {
+          text: this.$options.i18n.groupOrProject,
+          value: JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT,
+        },
+        {
+          text: this.$options.i18n.autopopulateAuthLog,
+          value: JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG,
+        },
+      ];
     },
     groupCount() {
       return this.groupsAndProjectsWithAccess.groups.length;
@@ -169,6 +193,10 @@ export default {
     },
   },
   methods: {
+    hideSelectedForm() {
+      this.namespaceToEdit = null;
+      this.selectedForm = null;
+    },
     mapAllowlistNodes(list) {
       // The defaultPermissions and jobTokenPolicies are separate fields from the target (the group or project in the
       // allowlist). Combine them into a single object.
@@ -235,11 +263,18 @@ export default {
     refetchGroupsAndProjects() {
       this.$apollo.queries.groupsAndProjectsWithAccess.refetch();
     },
+    selectForm(form, showFormFn) {
+      // TODO: render autopopulate form when selected
+      this.selectedForm = form;
+      showFormFn();
+    },
     showNamespaceForm(namespace, showFormFn) {
       this.namespaceToEdit = namespace;
       showFormFn();
     },
   },
+  JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT,
+  JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG,
 };
 </script>
 
@@ -289,10 +324,20 @@ export default {
       <crud-component
         :title="$options.i18n.cardHeaderTitle"
         :description="$options.i18n.cardHeaderDescription"
-        :toggle-text="$options.i18n.addGroupOrProject"
+        :toggle-text="!canAutopopulateAuthLog ? $options.i18n.addGroupOrProject : undefined"
         class="gl-mt-5"
-        @hideForm="namespaceToEdit = null"
+        @hideForm="hideSelectedForm"
       >
+        <template v-if="canAutopopulateAuthLog" #actions="{ showForm }">
+          <gl-collapsible-listbox
+            v-model="selectedForm"
+            :toggle-text="$options.i18n.add"
+            :items="crudFormActions"
+            data-testid="form-selector"
+            size="small"
+            @select="selectForm($event, showForm)"
+          />
+        </template>
         <template #count>
           <gl-loading-icon v-if="isAllowlistLoading" data-testid="count-loading-icon" />
           <template v-else>
