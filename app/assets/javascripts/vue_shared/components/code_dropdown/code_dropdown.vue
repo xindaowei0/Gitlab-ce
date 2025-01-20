@@ -1,5 +1,14 @@
 <script>
-import { GlDisclosureDropdown, GlDisclosureDropdownGroup, GlTooltipDirective } from '@gitlab/ui';
+import {
+  GlDisclosureDropdown,
+  GlDisclosureDropdownGroup,
+  GlTooltipDirective,
+  GlLoadingIcon,
+} from '@gitlab/ui';
+// import CeWebIdeLink from '~/vue_shared/components/web_ide_link.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import WorkspacesDropdownGroup from 'ee_component/workspaces/dropdown_group/components/workspaces_dropdown_group.vue';
+import GetProjectDetailsQuery from 'ee_component/workspaces/common/components/get_project_details_query.vue';
 import { getHTTPProtocol } from '~/lib/utils/url_utility';
 import { __, sprintf } from '~/locale';
 import CodeDropdownItem from './code_dropdown_item.vue';
@@ -9,9 +18,19 @@ export default {
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
     CodeDropdownItem,
+    GlLoadingIcon,
+    WorkspacesDropdownGroup,
+    GetProjectDetailsQuery,
+    // CeWebIdeLink,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
+  },
+  mixins: [glFeatureFlagMixin()],
+  inject: {
+    newWorkspacePath: {
+      default: '',
+    },
   },
   props: {
     sshUrl: {
@@ -44,6 +63,24 @@ export default {
       required: false,
       default: null,
     },
+    // ...CeWebIdeLink.props,
+    projectPath: {
+      type: String,
+      required: false,
+      default: '',
+    },
+    projectId: {
+      type: Number,
+      required: false,
+      default: 0,
+    },
+  },
+  data() {
+    return {
+      isDropdownVisible: false,
+      projectDetailsLoaded: false,
+      supportsWorkspaces: false,
+    };
   },
   computed: {
     httpLabel() {
@@ -115,10 +152,35 @@ export default {
         items,
       };
     },
+    isWorkspacesDropdownGroupAvailable() {
+      return this.glFeatures.remoteDevelopment;
+    },
+    shouldRenderWorkspacesDropdownGroup() {
+      return this.isWorkspacesDropdownGroupAvailable && this.isDropdownVisible;
+    },
+    shouldRenderWorkspacesDropdownGroupBeforeActions() {
+      return this.shouldRenderWorkspacesDropdownGroup && this.supportsWorkspaces;
+    },
+    shouldRenderWorkspacesDropdownGroupAfterActions() {
+      return this.shouldRenderWorkspacesDropdownGroup && !this.supportsWorkspaces;
+    },
   },
   methods: {
     closeDropdown() {
       this.$refs.dropdown.close();
+    },
+    onDropdownShown() {
+      this.isDropdownVisible = true;
+    },
+    onDropdownHidden() {
+      this.isDropdownVisible = false;
+    },
+    onProjectDetailsResult({ clusterAgents }) {
+      this.projectDetailsLoaded = true;
+      this.supportsWorkspaces = clusterAgents.length > 0;
+    },
+    onProjectDetailsError() {
+      this.projectDetailsLoaded = true;
     },
   },
   vsCodeBaseUrl: 'vscode://vscode.git/clone?url=',
@@ -145,6 +207,8 @@ export default {
     fluid-width
     data-testid="code-dropdown"
     :auto-close="false"
+    @shown="onDropdownShown"
+    @hidden="onDropdownHidden"
   >
     <gl-disclosure-dropdown-group v-if="sshUrl">
       <code-dropdown-item
@@ -189,6 +253,50 @@ export default {
       bordered
       @action="closeDropdown"
     />
+    <!--    <gl-disclosure-dropdown-group bordered>-->
+    <!--      <ce-web-ide-link-->
+    <!--        v-bind="$props"-->
+    <!--        @edit="$emit('edit', $event)"-->
+    <!--        @shown="onDropdownShown"-->
+    <!--        @hidden="onDropdownHidden"-->
+    <!--      >-->
+    <!--        <template v-if="shouldRenderWorkspacesDropdownGroup" #after-actions>-->
+    <!--          <get-project-details-query-->
+    <!--            :project-full-path="projectPath"-->
+    <!--            @result="onProjectDetailsResult"-->
+    <!--            @error="onProjectDetailsError"-->
+    <!--          />-->
+    <!--          <workspaces-dropdown-group-->
+    <!--            v-if="projectDetailsLoaded"-->
+    <!--            :new-workspace-path="newWorkspacePath"-->
+    <!--            :project-id="projectId"-->
+    <!--            :project-full-path="projectPath"-->
+    <!--            :supports-workspaces="supportsWorkspaces"-->
+    <!--            border-position="top"-->
+    <!--          />-->
+    <!--          <div v-else class="gl-my-3">-->
+    <!--            <gl-loading-icon />-->
+    <!--          </div>-->
+    <!--        </template>-->
+    <!--      </ce-web-ide-link>-->
+    <gl-disclosure-dropdown-group v-if="shouldRenderWorkspacesDropdownGroup" bordered>
+      <get-project-details-query
+        :project-full-path="projectPath"
+        @result="onProjectDetailsResult"
+        @error="onProjectDetailsError"
+      />
+      <workspaces-dropdown-group
+        v-if="projectDetailsLoaded"
+        :new-workspace-path="newWorkspacePath"
+        :project-id="projectId"
+        :project-full-path="projectPath"
+        :supports-workspaces="supportsWorkspaces"
+        border-position="top"
+      />
+      <div v-else class="gl-my-3">
+        <gl-loading-icon />
+      </div>
+    </gl-disclosure-dropdown-group>
   </gl-disclosure-dropdown>
 </template>
 <style>
