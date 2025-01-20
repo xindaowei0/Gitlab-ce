@@ -8,6 +8,7 @@ import {
   GlDisclosureDropdown,
   GlDisclosureDropdownItem,
 } from '@gitlab/ui';
+import { sprintf } from '~/locale';
 import AgentTable from '~/clusters_list/components/agent_table.vue';
 import DeleteAgentButton from '~/clusters_list/components/delete_agent_button.vue';
 import ConnectToAgentModal from '~/clusters_list/components/connect_to_agent_modal.vue';
@@ -21,12 +22,22 @@ import { clusterAgents, connectedTimeNow, connectedTimeInactive } from './mock_d
 const defaultConfigHelpUrl =
   '/help/user/clusters/agent/install/index#create-an-agent-configuration-file';
 
+const provideData = {
+  kasCheckVersion: '14.8.0',
+};
 const defaultProps = {
   agents: clusterAgents,
   maxAgents: null,
 };
 
-const DeleteAgentButtonStub = stubComponent(DeleteAgentButton, { template: '<div></div>' });
+const DeleteAgentButtonStub = stubComponent(DeleteAgentButton, {
+  template: `<div></div>`,
+});
+
+const outdatedTitle = I18N_AGENT_TABLE.versionOutdatedTitle;
+const mismatchTitle = I18N_AGENT_TABLE.versionMismatchTitle;
+const mismatchOutdatedTitle = I18N_AGENT_TABLE.versionMismatchOutdatedTitle;
+const mismatchText = I18N_AGENT_TABLE.versionMismatchText;
 
 describe('AgentTable', () => {
   let wrapper;
@@ -49,11 +60,16 @@ describe('AgentTable', () => {
     wrapper.findAllComponents(GlDisclosureDropdownItem).at(0);
   const findConnectModal = () => wrapper.findComponent(ConnectToAgentModal);
 
-  const createWrapper = ({ propsData = defaultProps } = {}) => {
+  const createWrapper = ({ provide = provideData, propsData = defaultProps } = {}) => {
     wrapper = mountExtended(AgentTable, {
       propsData,
-      stubs: { DeleteAgentButton: DeleteAgentButtonStub },
-      directives: { GlModalDirective: createMockDirective('gl-modal-directive') },
+      provide,
+      stubs: {
+        DeleteAgentButton: DeleteAgentButtonStub,
+      },
+      directives: {
+        GlModalDirective: createMockDirective('gl-modal-directive'),
+      },
     });
   };
 
@@ -164,22 +180,40 @@ describe('AgentTable', () => {
     });
 
     describe.each`
-      agentMockIdx | agentVersion | agentWarnings               | versionMismatch | text                                    | title
-      ${0}         | ${''}        | ${''}                       | ${false}        | ${''}                                   | ${''}
-      ${1}         | ${'14.8.0'}  | ${''}                       | ${false}        | ${''}                                   | ${''}
-      ${2}         | ${'14.6.0'}  | ${'This agent is outdated'} | ${false}        | ${''}                                   | ${I18N_AGENT_TABLE.versionWarningsTitle}
-      ${3}         | ${'14.7.0'}  | ${''}                       | ${true}         | ${I18N_AGENT_TABLE.versionMismatchText} | ${I18N_AGENT_TABLE.versionMismatchTitle}
-      ${4}         | ${'14.3.0'}  | ${'This agent is outdated'} | ${true}         | ${I18N_AGENT_TABLE.versionMismatchText} | ${I18N_AGENT_TABLE.versionWarningsMismatchTitle}
+      agentMockIdx | agentVersion | kasCheckVersion | versionMismatch | versionOutdated | title
+      ${0}         | ${''}        | ${'14.8.0'}     | ${false}        | ${false}        | ${''}
+      ${1}         | ${'14.8.0'}  | ${'14.8.0'}     | ${false}        | ${false}        | ${''}
+      ${2}         | ${'14.6.0'}  | ${'14.8.0'}     | ${false}        | ${true}         | ${outdatedTitle}
+      ${3}         | ${'14.7.0'}  | ${'14.8.0'}     | ${true}         | ${false}        | ${mismatchTitle}
+      ${4}         | ${'14.3.0'}  | ${'14.8.0'}     | ${true}         | ${true}         | ${mismatchOutdatedTitle}
+      ${5}         | ${'14.6.0'}  | ${'14.8.0-rc1'} | ${false}        | ${false}        | ${''}
+      ${6}         | ${'14.8.0'}  | ${'15.0.0'}     | ${false}        | ${true}         | ${outdatedTitle}
+      ${7}         | ${'14.8.0'}  | ${'15.0.0-rc1'} | ${false}        | ${true}         | ${outdatedTitle}
+      ${8}         | ${'14.8.0'}  | ${'14.8.10'}    | ${false}        | ${false}        | ${''}
+      ${9}         | ${''}        | ${'14.8.0'}     | ${false}        | ${false}        | ${''}
     `(
-      'when agent version is "$agentVersion" and agent warning is "$agentWarnings"',
-      ({ agentMockIdx, agentVersion, agentWarnings, versionMismatch, text, title }) => {
+      'when agent version is "$agentVersion", KAS version is "$kasCheckVersion" and version mismatch is "$versionMismatch"',
+      ({
+        agentMockIdx,
+        agentVersion,
+        kasCheckVersion,
+        versionMismatch,
+        versionOutdated,
+        title,
+      }) => {
         const currentAgent = clusterAgents[agentMockIdx];
-        const showWarning = versionMismatch || agentWarnings?.length;
-        const popover = () => wrapper.findByTestId(`popover-${currentAgent.name}`);
+
+        const findIcon = () => findVersionText(0).findComponent(GlIcon);
+        const findPopover = () => wrapper.findByTestId(`popover-${currentAgent.name}`);
+
+        const versionWarning = versionMismatch || versionOutdated;
+        const outdatedText = sprintf(I18N_AGENT_TABLE.versionOutdatedText, {
+          version: kasCheckVersion,
+        });
 
         beforeEach(() => {
           createWrapper({
-            provide: { projectPath: 'path/to/project' },
+            provide: { kasCheckVersion, projectPath: 'path/to/project' },
             propsData: { agents: [currentAgent] },
           });
         });
@@ -188,19 +222,27 @@ describe('AgentTable', () => {
           expect(findVersionText(0).text()).toBe(agentVersion);
         });
 
-        if (showWarning) {
-          it('shows the correct title for the popover', () => {
-            expect(popover().props('title')).toBe(title);
+        if (versionWarning) {
+          it('shows a warning icon', () => {
+            expect(findIcon().props('name')).toBe('warning');
           });
-
-          it('renders correct text for the popover', () => {
-            expect(popover().text()).toContain(text);
-            expect(popover().text()).toContain(agentWarnings);
+          it(`renders correct title for the popover when agent versions mismatch is ${versionMismatch} and outdated is ${versionOutdated}`, () => {
+            expect(findPopover().props('title')).toBe(title);
           });
+          if (versionMismatch) {
+            it(`renders correct text for the popover when agent versions mismatch is ${versionMismatch}`, () => {
+              expect(findPopover().text()).toContain(mismatchText);
+            });
+          }
+          if (versionOutdated) {
+            it(`renders correct text for the popover when agent versions outdated is ${versionOutdated}`, () => {
+              expect(findPopover().text()).toContain(outdatedText);
+            });
+          }
         } else {
-          it("doesn't show a warning icon with a popover", () => {
-            expect(findVersionText(0).findComponent(GlIcon).exists()).toBe(false);
-            expect(popover().exists()).toBe(false);
+          it(`doesn't show a warning icon with a popover when agent versions mismatch is ${versionMismatch} and outdated is ${versionOutdated}`, () => {
+            expect(findIcon().exists()).toBe(false);
+            expect(findPopover().exists()).toBe(false);
           });
         }
       },

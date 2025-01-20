@@ -11,7 +11,7 @@ DETAILS:
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 > - Introduced as an [experimental feature](../../policy/development_stages_support.md#experiment) in GitLab 16.0, [with a flag](../../administration/feature_flags.md) named `ci_namespace_catalog_experimental`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/9897) in GitLab 16.2.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/groups/gitlab-org/-/epics/9897) in GitLab 16.2.
 > - [Feature flag `ci_namespace_catalog_experimental` removed](https://gitlab.com/gitlab-org/gitlab/-/issues/394772) in GitLab 16.3.
 > - [Moved](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/130824) to [beta](../../policy/development_stages_support.md#beta) in GitLab 16.6.
 > - [Made generally available](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/134062) in GitLab 17.0.
@@ -198,17 +198,6 @@ might not be published in the CI/CD catalog, but could be used for testing.
 
 When [referencing a CI/CD catalog component](#component-versions), you can use a
 special format to specify the latest [semantic version](#semantic-versioning) in a range.
-
-This approach offers significant benefits for both consumers and authors of components:
-
-- For users, using version ranges is an excellent way to automatically receive
-  minor or patch updates without risking breaking changes from major releases. This ensures
-  your pipelines stay up-to-date with the latest bug fixes and security patches
-  while maintaining stability.
-- For component authors, the use of version ranges allows major version releases
-  without risk of immediately breaking existing pipelines. Users who have
-  specified version ranges continue to use the latest compatible minor or patch version,
-  giving them time to update their pipelines at their own pace.
 
 To specify the latest release of:
 

@@ -25,7 +25,7 @@ export const FILTERED_SEARCH_TOKEN_USER = {
 export const FILTERED_SEARCH_TOKEN_REPORTER = {
   ...FILTERED_SEARCH_TOKEN_USER,
   type: 'reporter',
-  title: s__('AbuseReport|Reporter'),
+  title: __('Reporter'),
 };
 
 export const FILTERED_SEARCH_TOKEN_STATUS = {
