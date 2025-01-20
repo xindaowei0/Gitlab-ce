@@ -9,7 +9,6 @@ module Ml
       @current_user = current_user
     end
 
-    # rubocop:disable Metrics/AbcSize -- Monoton complexity
     def present
       {
         candidate: {
@@ -27,20 +26,18 @@ module Ml
             author_web_url: candidate.user&.namespace&.web_url,
             author_name: candidate.user&.name,
             promote_path: promote_project_ml_candidate_path(candidate.project, candidate.iid),
-            can_promote: candidate.model_version_id.nil? && candidate.experiment.model_id.present?
+            can_promote: can_promote
           },
           params: candidate.params,
           metrics: candidate.metrics,
           metadata: candidate.metadata,
           projectPath: candidate.project.full_path,
-          can_write_model_registry: current_user&.can?(:write_model_registry, candidate.project),
           markdown_preview_path: project_preview_markdown_path(candidate.project),
           model_gid: candidate.experiment.model&.to_global_id.to_s,
           latest_version: candidate.experiment.model&.latest_version&.version
         }
       }
     end
-    # rubocop:enable Metrics/AbcSize
 
     def present_as_json
       Gitlab::Json.generate(present.deep_transform_keys { |k| k.to_s.camelize(:lower) })
@@ -51,7 +48,7 @@ module Ml
     attr_reader :candidate, :current_user
 
     def job_info
-      return unless candidate.from_ci? && current_user.can?(:read_build, candidate.ci_build)
+      return unless candidate.from_ci? && current_user&.can?(:read_build, candidate.ci_build)
 
       build = candidate.ci_build
 
@@ -102,6 +99,12 @@ module Ml
 
     def link_to_experiment
       project_ml_experiment_path(candidate.project, candidate.experiment.iid)
+    end
+
+    def can_promote
+      candidate.model_version_id.nil? &&
+        candidate.experiment.model_id.present? &&
+        current_user&.can?(:write_model_registry, candidate.project)
     end
   end
 end
