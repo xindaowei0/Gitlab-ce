@@ -119,8 +119,7 @@ RSpec.describe SemgrepResultProcessor, feature_category: :tooling do
 
   describe '#filter_duplicate_findings' do
     before do
-      stub_const('ENV', ENV.to_hash.merge('BOT_USER_ID' => '123'))
-      allow(processor).to receive(:get_existing_comments).and_return(existing_comments)
+      allow(processor).to receive_messages(get_bot_user_id: '123', get_existing_comments: existing_comments)
     end
 
     let(:existing_comments) do

@@ -61,6 +61,15 @@ class SemgrepResultProcessor
     exit 1
   end
 
+  def get_bot_user_id
+    uri = URI.parse("#{ENV['CI_API_V4_URL']}/user")
+    response = Net::HTTP.get(uri, { 'PRIVATE-TOKEN' => ENV['CUSTOM_SAST_RULES_BOT_PAT'] })
+    JSON.parse(response)['id'].to_s
+  rescue StandardError => e
+    puts "Error fetching bot user ID: #{e.message}"
+    nil
+  end
+
   def get_sast_results
     # Load SAST report
     raw_data = File.read(@artifact_relative_path)
@@ -102,7 +111,7 @@ class SemgrepResultProcessor
     existing_comments = get_existing_comments || []
 
     existing_headers = existing_comments.filter_map do |comment|
-      next unless comment['author']['id'].to_s == ENV['BOT_USER_ID'].to_s
+      next unless comment['author']['id'].to_s == get_bot_user_id
 
       comment["body"].match(/<!-- (.*?) -->/)&.captures&.first
     end
