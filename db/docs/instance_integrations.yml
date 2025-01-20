@@ -6,6 +6,7 @@ classes:
 - Integrations::Instance::Assembla
 - Integrations::Instance::Bamboo
 - Integrations::Instance::Bugzilla
+- Integrations::Instance::EmailsOnPush
 feature_categories:
 - integrations
 description: Support 3rd party instance-wide integrations
