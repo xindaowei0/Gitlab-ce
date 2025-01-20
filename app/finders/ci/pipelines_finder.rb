@@ -123,9 +123,17 @@ module Ci
       when ALLOWED_SCOPES[:FINISHED]
         items.finished
       when ALLOWED_SCOPES[:BRANCHES]
-        from_derived_table(pipelines_for_ref(items), refs_values(branches))
+        if branches.empty?
+          Ci::Pipeline.none
+        else
+          from_derived_table(pipelines_for_ref(items), refs_values(branches))
+        end
       when ALLOWED_SCOPES[:TAGS]
-        from_derived_table(pipelines_for_ref(items), refs_values(tags))
+        if tags.empty?
+          Ci::Pipeline.none
+        else
+          from_derived_table(pipelines_for_ref(items), refs_values(tags))
+        end
       else
         items
       end
