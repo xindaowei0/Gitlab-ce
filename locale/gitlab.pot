@@ -19322,7 +19322,7 @@ msgstr ""
 msgid "Dependencies|There was a problem fetching vulnerabilities."
 msgstr ""
 
-msgid "Dependencies|There was an error fetching the components for this group. Please try again later."
+msgid "Dependencies|There was an error fetching the components for this %{namespaceType}. Please try again later."
 msgstr ""
 
 msgid "Dependencies|There was an error fetching the package managers for this group. Please try again later."
@@ -55245,13 +55245,7 @@ msgstr ""
 msgid "StatusPage|your status page frontend."
 msgstr ""
 
-msgid "Step %{currentStep}"
-msgstr ""
-
 msgid "Step %{currentStep} of %{stepCount}"
-msgstr ""
-
-msgid "Step %{currentStep} of %{stepsTotal}"
 msgstr ""
 
 msgid "Step %{step}"
