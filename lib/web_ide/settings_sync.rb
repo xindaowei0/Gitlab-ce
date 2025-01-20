@@ -10,7 +10,7 @@ module WebIde
 
         # This value determines the extensions settings context.
         # Modifying this value could clear the set of installed extensions for users.
-        key = "web_ide_#{settings[:service_url]}_#{settings[:item_url]}_#{settings[:resource_template_url]}"
+        key = "web_ide_#{settings[:service_url]}_#{settings[:item_url]}_#{settings[:resource_url_template]}"
         Digest::SHA256.hexdigest(key).first(20)
       end
     end
