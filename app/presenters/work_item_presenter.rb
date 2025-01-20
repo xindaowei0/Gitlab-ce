@@ -17,6 +17,11 @@ class WorkItemPresenter < IssuePresenter # rubocop:todo Gitlab/NamespacedClass -
     Gitlab::UrlBuilder.build(work_item.moved_to)
   end
 
+  # Overriddden in EE
+  def promoted_to_epic_url
+    nil
+  end
+
   private
 
   def allowed_to_read_work_item?(item)

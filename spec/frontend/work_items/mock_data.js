@@ -1375,6 +1375,9 @@ export const workItemResponseFactory = ({
   descriptionText = 'some **great** text',
   descriptionHtml = '<p data-sourcepos="1:1-1:19" dir="auto">some <strong>great</strong> text</p>',
   developmentWidgetPresent = false,
+  movedToWorkItemUrl = null,
+  duplicatedToWorkItemUrl = null,
+  promotedToEpicUrl = null,
 } = {}) => ({
   data: {
     workItem: {
@@ -1391,6 +1394,9 @@ export const workItemResponseFactory = ({
       updatedAt,
       closedAt: null,
       author,
+      movedToWorkItemUrl,
+      duplicatedToWorkItemUrl,
+      promotedToEpicUrl,
       project: {
         id: 'gid://gitlab/Project/7',
         __typename: 'Project',
