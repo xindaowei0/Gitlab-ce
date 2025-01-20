@@ -1010,6 +1010,9 @@ msgstr ""
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
 msgstr ""
 
+msgid "%{labelStart}Reachable:%{labelEnd} %{reachability}"
+msgstr ""
+
 msgid "%{labelStart}Scanner:%{labelEnd} %{scanner}"
 msgstr ""
 
@@ -23872,6 +23875,9 @@ msgstr ""
 msgid "Failed to create compliance requirement"
 msgstr ""
 
+msgid "Failed to create compliance requirement control"
+msgstr ""
+
 msgid "Failed to create framework"
 msgstr ""
 
@@ -37928,6 +37934,9 @@ msgid "Not found"
 msgstr ""
 
 msgid "Not found."
+msgstr ""
+
+msgid "Not permitted to create compliance control"
 msgstr ""
 
 msgid "Not permitted to destroy framework"
@@ -60614,6 +60623,9 @@ msgid "Unauthorized to update a protection rule for container image tags"
 msgstr ""
 
 msgid "Unauthorized to update the environment"
+msgstr ""
+
+msgid "Unavailable"
 msgstr ""
 
 msgid "Unban"
