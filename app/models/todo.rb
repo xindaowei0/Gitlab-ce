@@ -317,6 +317,10 @@ class Todo < ApplicationRecord
     target_type == "Commit"
   end
 
+  def for_wiki_page?
+    target_type == WikiPage::Meta.name
+  end
+
   def for_design?
     target_type == DesignManagement::Design.name
   end

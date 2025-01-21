@@ -13,6 +13,7 @@ RSpec.describe TodosHelper do
   end
 
   let_it_be(:group) { create(:group, :public, name: 'Group 1') }
+  let_it_be(:wiki_page) { create(:wiki_page_meta, :for_wiki_page) }
 
   let_it_be(:design_todo) do
     create(
@@ -46,6 +47,10 @@ RSpec.describe TodosHelper do
 
   let_it_be(:project_access_request_todo) do
     create(:todo, target: project, action: Todo::MEMBER_ACCESS_REQUESTED)
+  end
+
+  let_it_be(:wiki_page_todo) do
+    create(:todo, target: wiki_page)
   end
 
   describe '#todo_target_path' do
@@ -130,6 +135,16 @@ RSpec.describe TodosHelper do
       let(:todo) { build(:todo, target: key, project: nil, user: user) }
 
       it { is_expected.to eq user_settings_ssh_key_path(key) }
+    end
+
+    context 'when given a wiki_page' do
+      let(:todo) { wiki_page_todo }
+
+      it 'responds with an appropriate url using slug' do
+        path = helper.todo_target_path(todo)
+
+        expect(path).to eq("/#{todo.target.project.full_path}/-/wikis/#{todo.target.canonical_slug}")
+      end
     end
   end
 

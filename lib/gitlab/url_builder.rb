@@ -58,6 +58,8 @@ module Gitlab
           wiki_url(object, **options)
         when WikiPage
           wiki_page_url(object.wiki, object, **options)
+        when WikiPage::Meta
+          wiki_page_url(object.container.wiki, object.canonical_slug, **options)
         when ::DesignManagement::Design
           design_url(object, **options)
         when ::Packages::Package
