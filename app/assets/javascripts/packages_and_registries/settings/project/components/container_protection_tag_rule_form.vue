@@ -1,12 +1,26 @@
 <script>
-import { GlFormGroup, GlForm, GlFormInput, GlFormSelect, GlLink, GlSprintf } from '@gitlab/ui';
+import {
+  GlAlert,
+  GlButton,
+  GlFormGroup,
+  GlForm,
+  GlFormInput,
+  GlFormSelect,
+  GlLink,
+  GlSprintf,
+} from '@gitlab/ui';
+import createProtectionTagRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/create_container_protection_tag_rule.mutation.graphql';
+import updateProtectionTagRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/update_container_protection_tag_rule.mutation.graphql';
 import {
   MinimumAccessLevelOptions,
   GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
 } from '~/packages_and_registries/settings/project/constants';
+import { s__ } from '~/locale';
 
 export default {
   components: {
+    GlAlert,
+    GlButton,
     GlForm,
     GlFormGroup,
     GlFormInput,
@@ -15,29 +29,154 @@ export default {
     GlSprintf,
   },
   inject: ['projectPath'],
+  props: {
+    rule: {
+      type: Object,
+      required: false,
+      default: null,
+    },
+  },
   data() {
     return {
+      alertErrorMessages: [],
       protectionRuleFormData: {
-        tagNamePattern: '',
-        minimumAccessLevelForPush: GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
-        minimumAccessLevelForDelete: GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
+        tagNamePattern: this.rule?.tagNamePattern ?? '',
+        minimumAccessLevelForPush:
+          this.rule?.minimumAccessLevelForPush ?? GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
+        minimumAccessLevelForDelete:
+          this.rule?.minimumAccessLevelForDelete ?? GRAPHQL_ACCESS_LEVEL_VALUE_MAINTAINER,
       },
+      updateInProgress: false,
+      validated: false,
     };
+  },
+  computed: {
+    createProtectionRuleMutationInput() {
+      return {
+        projectPath: this.projectPath,
+        ...this.protectionRuleFormData,
+      };
+    },
+    isInputFieldValid() {
+      return this.tagNamePattern.length > 0 && this.tagNamePattern.length < 100;
+    },
+    isValid() {
+      if (!this.validated) return true;
+      return this.isInputFieldValid;
+    },
+    invalidFeedback() {
+      if (this.tagNamePattern.length >= 100) {
+        return s__('ContainerRegistry|Must be less than 100 characters.');
+      }
+      return s__('ContainerRegistry|This field is required.');
+    },
+    mutation() {
+      return this.rule ? updateProtectionTagRuleMutation : createProtectionTagRuleMutation;
+    },
+    mutationKey() {
+      return this.rule ? 'updateContainerProtectionTagRule' : 'createContainerProtectionTagRule';
+    },
+    tagNamePattern() {
+      return this.protectionRuleFormData.tagNamePattern;
+    },
+    showLoadingIcon() {
+      return this.updateInProgress;
+    },
+    submitButtonText() {
+      return this.rule ? s__('ContainerRegistry|Save changes') : s__('ContainerRegistry|Add rule');
+    },
+    updateProtectionTagRuleMutationInput() {
+      return {
+        id: this.rule?.id,
+        ...this.protectionRuleFormData,
+      };
+    },
+  },
+  methods: {
+    submit() {
+      this.validated = true;
+
+      if (!this.isValid || this.updateInProgress) return;
+
+      this.clearAlertErrorMessages();
+
+      this.updateInProgress = true;
+      const input = this.rule
+        ? this.updateProtectionTagRuleMutationInput
+        : this.createProtectionRuleMutationInput;
+
+      this.$apollo
+        .mutate({
+          mutation: this.mutation,
+          variables: {
+            input,
+          },
+        })
+        .then(({ data }) => {
+          const errorMessages = data?.[this.mutationKey]?.errors ?? [];
+          if (errorMessages?.length) {
+            this.alertErrorMessages = Array.isArray(errorMessages)
+              ? errorMessages
+              : [errorMessages];
+            return;
+          }
+
+          this.$emit('submit', data[this.mutationKey].containerProtectionTagRule);
+        })
+        .catch((error) => {
+          this.handleError(error);
+        })
+        .finally(() => {
+          this.updateInProgress = false;
+        });
+    },
+    clearAlertErrorMessages() {
+      this.alertErrorMessages = [];
+    },
+    cancelForm() {
+      this.clearAlertErrorMessages();
+      this.$emit('cancel');
+    },
+    handleError(error) {
+      const errors = error?.graphQLErrors;
+
+      if (errors?.length) {
+        this.alertErrorMessages = errors.map((e) => e.message);
+      } else {
+        this.alertErrorMessages = [
+          s__('ContainerRegistry|Something went wrong while saving the protection rule.'),
+        ];
+      }
+    },
   },
   minimumAccessLevelOptions: MinimumAccessLevelOptions,
 };
 </script>
 
 <template>
-  <gl-form>
+  <gl-form @submit.prevent="submit" @reset="cancelForm">
+    <gl-alert
+      v-if="alertErrorMessages.length"
+      class="gl-mb-5"
+      variant="danger"
+      @dismiss="clearAlertErrorMessages"
+    >
+      <div v-for="error in alertErrorMessages" :key="error">{{ error }}</div>
+    </gl-alert>
+
     <gl-form-group
       :label="s__('ContainerRegistry|Protect container tags matching')"
       label-for="input-tag-name-pattern"
+      :invalid-feedback="invalidFeedback"
+      :state="isValid"
     >
       <gl-form-input
         id="input-tag-name-pattern"
         v-model.trim="protectionRuleFormData.tagNamePattern"
         type="text"
+        required
+        trim
+        :state="isValid"
       />
       <template #description>
         <gl-sprintf
@@ -58,10 +197,10 @@ export default {
 
     <gl-form-group
       :label="s__('ContainerRegistry|Minimum role allowed to push')"
-      label-for="input-minimum-access-level-for-push"
+      label-for="select-minimum-access-level-for-push"
     >
       <gl-form-select
-        id="input-minimum-access-level-for-push"
+        id="select-minimum-access-level-for-push"
         v-model="protectionRuleFormData.minimumAccessLevelForPush"
         :options="$options.minimumAccessLevelOptions"
       />
@@ -76,12 +215,13 @@ export default {
 
     <gl-form-group
       :label="s__('ContainerRegistry|Minimum role allowed to delete')"
-      label-for="input-minimum-access-level-for-delete"
+      label-for="select-minimum-access-level-for-delete"
     >
       <gl-form-select
-        id="input-minimum-access-level-for-delete"
+        id="select-minimum-access-level-for-delete"
         v-model="protectionRuleFormData.minimumAccessLevelForDelete"
         :options="$options.minimumAccessLevelOptions"
+        data-testid="select-minimum-access-level-for-delete"
       />
       <template #description>
         {{
@@ -91,5 +231,17 @@ export default {
         }}
       </template>
     </gl-form-group>
+
+    <div class="gl-flex gl-justify-start">
+      <gl-button
+        class="js-no-auto-disable"
+        variant="confirm"
+        type="submit"
+        data-testid="submit-btn"
+        :loading="showLoadingIcon"
+        >{{ submitButtonText }}</gl-button
+      >
+      <gl-button class="gl-ml-3" type="reset">{{ __('Cancel') }}</gl-button>
+    </div>
   </gl-form>
 </template>
