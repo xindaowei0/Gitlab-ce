@@ -194,6 +194,20 @@ RSpec.shared_examples 'when running a container_expiration_policy' do
   end
 end
 
+RSpec.shared_examples 'with protected rule tag rel*' do
+  |delete_expectations:, service_response_extra: {}, supports_caching: false|
+  let_it_be(:rule) { create(:container_registry_protection_tag_rule, tag_name_pattern: 'rel*', project: project) }
+
+  let(:params) do
+    { 'name_regex_delete' => '.*' }
+  end
+
+  it_behaves_like 'removing the expected tags',
+    service_response_extra: service_response_extra,
+    supports_caching: supports_caching,
+    delete_expectations: delete_expectations
+end
+
 RSpec.shared_examples 'not removing anything' do |service_response_extra: {}, supports_caching: false|
   it 'does not remove anything' do
     expect(Projects::ContainerRepository::DeleteTagsService).not_to receive(:new)

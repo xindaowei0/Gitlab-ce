@@ -11,6 +11,14 @@ module Projects
         tags.reject!(&:latest?)
       end
 
+      def filter_out_protected!(tags)
+        result = ::ContainerRegistry::Protection::TagRule.exist_for_project_id_and_tags(project.id, tags.map(&:name))
+
+        return if result.blank?
+
+        tags.reject! { |tag| result.include?(tag.name) }
+      end
+
       def filter_by_name!(tags)
         regex_delete = ::Gitlab::UntrustedRegexp.new("\\A#{name_regex_delete || name_regex}\\z")
         regex_retain = ::Gitlab::UntrustedRegexp.new("\\A#{name_regex_keep}\\z")

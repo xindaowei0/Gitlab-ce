@@ -29,6 +29,7 @@ module Projects
           original_size = tags.size
 
           filter_out_latest!(tags)
+          filter_out_protected!(tags)
           filter_by_name!(tags)
 
           tags = filter_by_keep_n(tags)

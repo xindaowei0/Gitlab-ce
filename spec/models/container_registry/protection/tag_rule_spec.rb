@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_category: :container_registry do
+  using RSpec::Parameterized::TableSyntax
+
   it_behaves_like 'having unique enum values'
 
   describe 'relationships' do
@@ -166,5 +168,15 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
     it 'returns false if user access level exceeds the delete minimum' do
       expect(rule.delete_restricted?(Gitlab::Access::ADMIN)).to be(false)
     end
+  end
+
+  describe '.exist_for_project_id_and_tags' do
+    let_it_be(:project1_rule) { create(:container_registry_protection_tag_rule, tag_name_pattern: 'rel*') }
+
+    let(:project1) { project1_rule.project }
+
+    subject { described_class.exist_for_project_id_and_tags(project1.id, %w[release dev]).to_a }
+
+    it { is_expected.to match_array(['release']) }
   end
 end
