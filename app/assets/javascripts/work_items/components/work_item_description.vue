@@ -43,6 +43,10 @@ export default {
     WorkItemDescriptionTemplateListbox,
   },
   mixins: [Tracking.mixin(), glFeatureFlagMixin()],
+  provide: {
+    // Hide "Insert comment template" toolbar button for description textbox
+    newCommentTemplatePaths: [],
+  },
   inject: ['isGroup'],
   props: {
     description: {
