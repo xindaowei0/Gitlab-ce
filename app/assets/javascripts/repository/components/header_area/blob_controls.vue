@@ -56,6 +56,10 @@ export default {
       skip() {
         return !this.filePath;
       },
+      result({ data }) {
+        const repository = data.project.repository || {};
+        this.isEmptyRepository = repository.empty;
+      },
       error() {
         createAlert({ message: this.$options.i18n.errorMessage });
       },
@@ -80,6 +84,7 @@ export default {
   data() {
     return {
       project: {},
+      isEmptyRepository: false,
     };
   },
   computed: {
@@ -95,7 +100,7 @@ export default {
     blobInfo() {
       return this.project?.repository?.blobs?.nodes[0] || {};
     },
-    showBlameButton() {
+    isUsingLfs() {
       return !this.blobInfo.storedExternally && this.blobInfo.externalStorage !== 'lfs';
     },
     isBinaryFileType() {
@@ -175,7 +180,7 @@ export default {
       {{ $options.i18n.findFile }}
     </gl-button>
     <gl-button
-      v-if="showBlameButton"
+      v-if="isUsingLfs"
       data-testid="blame"
       :href="blobInfo.blamePath"
       :class="$options.buttonClassList"
@@ -197,6 +202,9 @@ export default {
 
     <overflow-menu
       v-if="!isLoadingRepositoryBlob && glFeatures.blobOverflowMenu"
+      :name="blobInfo.name"
+      :project-path="projectPath"
+      :path="blobInfo.path"
       :raw-path="rawPath"
       :rich-viewer="blobInfo.richViewer"
       :simple-viewer="blobInfo.simpleViewer"
@@ -205,6 +213,12 @@ export default {
       :environment-path="blobInfo.environmentExternalUrlForRouteMap"
       :is-empty="isEmpty"
       :override-copy="true"
+      :archived="blobInfo.archived"
+      :replace-path="blobInfo.replacePath"
+      :web-path="blobInfo.webPath"
+      :is-empty-repository="isEmptyRepository"
+      :can-current-user-push-to-branch="blobInfo.canCurrentUserPushToBranch"
+      :is-using-lfs="isUsingLfs"
       @copy="onCopy"
     />
   </div>

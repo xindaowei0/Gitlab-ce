@@ -88,9 +88,7 @@ describe('WorkItemDetail component', () => {
     .mockResolvedValue(mockProjectPermissionsQueryResponse());
   const workspacePermissionsNotAllowedHandler = jest
     .fn()
-    .mockResolvedValue(
-      mockProjectPermissionsQueryResponse({ createDesign: false, moveDesign: false }),
-    );
+    .mockResolvedValue(mockProjectPermissionsQueryResponse({ createDesign: false }));
   const uploadSuccessDesignMutationHandler = jest
     .fn()
     .mockResolvedValue(mockUploadDesignMutationResponse);

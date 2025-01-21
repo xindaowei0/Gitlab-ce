@@ -91,18 +91,25 @@ export const encodedRefWithSpecialCharMock = 'feat/selected-%23-ref-%23';
 export const blobControlsDataMock = {
   id: '1234',
   repository: {
+    empty: false,
     blobs: {
       nodes: [
         {
           id: '5678',
+          name: 'file.js',
           blamePath: 'blame/file.js',
           permalinkPath: 'permalink/file.js',
+          path: 'some/file.js',
           storedExternally: false,
           externalStorage: 'https://external-storage',
           environmentFormattedExternalUrl: '',
           environmentExternalUrlForRouteMap: '',
           rawPath: 'https://testing.com/flightjs/flight/snippets/51/raw',
           rawTextBlob: 'Example raw text content',
+          archived: false,
+          replacePath: 'some/replace/file.js',
+          webPath: 'some/file.js',
+          canCurrentUserPushToBranch: true,
           simpleViewer: {
             collapsed: false,
             loadingPartialName: 'loading',

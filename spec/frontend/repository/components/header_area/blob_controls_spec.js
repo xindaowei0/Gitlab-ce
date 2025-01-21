@@ -40,6 +40,7 @@ const createComponent = async (
       project: {
         id: '1234',
         repository: {
+          empty: blobControlsDataMock.repository.empty,
           blobs: {
             nodes: [{ ...blobControlsDataMock.repository.blobs.nodes[0], ...blobInfoOverrides }],
           },
@@ -160,12 +161,19 @@ describe('Blob controls component', () => {
 
       expect(findOverflowMenu().exists()).toBe(true);
       expect(findOverflowMenu().props()).toEqual({
+        name: 'file.js',
+        projectPath: 'some/project',
+        path: 'some/file.js',
         rawPath: 'https://testing.com/flightjs/flight/snippets/51/raw',
         isBinary: true,
         environmentName: '',
         environmentPath: '',
         isEmpty: false,
         overrideCopy: true,
+        archived: false,
+        replacePath: 'some/replace/file.js',
+        webPath: 'some/file.js',
+        canCurrentUserPushToBranch: true,
         simpleViewer: {
           renderError: null,
           tooLarge: false,
@@ -178,6 +186,8 @@ describe('Blob controls component', () => {
           type: 'rich',
           fileType: 'rich',
         },
+        isEmptyRepository: false,
+        isUsingLfs: true,
       });
     });
 
