@@ -382,7 +382,7 @@ function mountSidebarReferenceWidget() {
   });
 }
 
-function mountIssuableLockForm(store, pinia) {
+function mountIssuableLockForm(store) {
   const el = document.querySelector('.js-sidebar-lock-root');
 
   if (!el || !store) {
@@ -394,7 +394,6 @@ function mountIssuableLockForm(store, pinia) {
   return new Vue({
     el,
     name: 'SidebarLockRoot',
-    pinia,
     store,
     provide: {
       fullPath,
@@ -722,7 +721,7 @@ export function mountAssigneesDropdown() {
   });
 }
 
-export function mountSidebar(mediator, store, pinia) {
+export function mountSidebar(mediator, store) {
   mountSidebarTodoWidget();
   mountSidebarAssigneesWidget();
   mountSidebarReviewers(mediator);
@@ -731,7 +730,7 @@ export function mountSidebar(mediator, store, pinia) {
   mountSidebarMilestoneWidget();
   mountSidebarDueDateWidget();
   mountSidebarReferenceWidget();
-  mountIssuableLockForm(store, pinia);
+  mountIssuableLockForm(store);
   mountSidebarParticipantsWidget();
   mountSidebarSubscriptionsWidget();
   mountCopyEmailToClipboard();

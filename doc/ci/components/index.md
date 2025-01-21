@@ -11,7 +11,7 @@ DETAILS:
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 > - Introduced as an [experimental feature](../../policy/development_stages_support.md#experiment) in GitLab 16.0, [with a flag](../../administration/feature_flags.md) named `ci_namespace_catalog_experimental`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/9897) in GitLab 16.2.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/groups/gitlab-org/-/epics/9897) in GitLab 16.2.
 > - [Feature flag `ci_namespace_catalog_experimental` removed](https://gitlab.com/gitlab-org/gitlab/-/issues/394772) in GitLab 16.3.
 > - [Moved](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/130824) to [beta](../../policy/development_stages_support.md#beta) in GitLab 16.6.
 > - [Made generally available](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/134062) in GitLab 17.0.
@@ -163,8 +163,8 @@ could extend the wrong configuration. Make sure your pipeline and the component 
 any configuration with the same name, unless you intend to [override](../yaml/includes.md#override-included-configuration-values)
 the component's configuration.
 
-To use GitLab.com components on a GitLab Self-Managed instance, you must
-[mirror the component project](#use-a-gitlabcom-component-on-gitlab-self-managed).
+To use GitLab.com components in a self-managed instance, you must
+[mirror the component project](#use-a-gitlabcom-component-in-a-self-managed-instance).
 
 WARNING:
 If a component requires the use of tokens, passwords, or other sensitive data to function,
@@ -198,17 +198,6 @@ might not be published in the CI/CD catalog, but could be used for testing.
 
 When [referencing a CI/CD catalog component](#component-versions), you can use a
 special format to specify the latest [semantic version](#semantic-versioning) in a range.
-
-This approach offers significant benefits for both consumers and authors of components:
-
-- For users, using version ranges is an excellent way to automatically receive
-  minor or patch updates without risking breaking changes from major releases. This ensures
-  your pipelines stay up-to-date with the latest bug fixes and security patches
-  while maintaining stability.
-- For component authors, the use of version ranges allows major version releases
-  without risk of immediately breaking existing pipelines. Users who have
-  specified version ranges continue to use the latest compatible minor or patch version,
-  giving them time to update their pipelines at their own pace.
 
 To specify the latest release of:
 
@@ -364,16 +353,16 @@ full URL and path for your instance (like `https://gitlab.com/api/v4`).
 
 These [predefined variables](../variables/predefined_variables.md)
 ensure that your component also works when used on another instance, for example when using
-[a GitLab.com component on a GitLab Self-Managed instance](#use-a-gitlabcom-component-on-gitlab-self-managed).
+[a GitLab.com component in a self-managed instance](#use-a-gitlabcom-component-in-a-self-managed-instance).
 
 ### Do not assume API resources are always public
 
-Ensure that the component and its testing pipeline work also [on GitLab Self-Managed](#use-a-gitlabcom-component-on-gitlab-self-managed).
+Ensure that the component and its testing pipeline work also [in a self-managed instance](#use-a-gitlabcom-component-in-a-self-managed-instance).
 While some API resources of public projects on GitLab.com could be accessed via unauthenticated requests
-on a GitLab Self-Managed instance a component project could be mirrored as private or internal project.
+on self-managed a component project could be mirrored as private or internal project.
 
 It's important that an access token can optionally be provided via inputs or variables to
-authenticate requests on GitLab Self-Managed instances.
+authenticate requests on self-managed instances.
 
 ### Avoid using global keywords
 
@@ -719,7 +708,7 @@ can be converted to a CI/CD component:
 
 You can learn more by following a practical example for [migrating the Go CI/CD template to CI/CD component](examples.md#cicd-component-migration-example-go).
 
-## Use a GitLab.com component on GitLab Self-Managed
+## Use a GitLab.com component in a self-managed instance
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -729,9 +718,9 @@ The CI/CD catalog of a fresh install of a GitLab instance starts with no publish
 To populate your instance's catalog, you can:
 
 - [Publish your own components](#publish-a-component-project).
-- Mirror components from GitLab.com in your GitLab Self-Managed instance.
+- Mirror components from GitLab.com in your self-managed instance.
 
-To mirror a GitLab.com component in your GitLab Self-Managed instance:
+To mirror a GitLab.com component in your self-managed instance:
 
 1. Make sure that [network outbound requests](../../security/webhooks.md) are allowed for `gitlab.com`.
 1. [Create a group](../../user/group/index.md#create-a-group) to host the component projects (recommended group: `components`).

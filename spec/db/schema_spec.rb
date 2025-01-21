@@ -255,8 +255,7 @@ RSpec.describe 'Database schema',
       group_scim_auth_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
       system_access_group_microsoft_graph_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
       system_access_group_microsoft_applications: %w[temp_source_id], # temporary column that is not a foreign key
-      subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
-      virtual_registries_packages_maven_cache_entries: %w[group_id] # We can't use a foreign key due to object storage references
+      subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id] # Managed by paper_trail gem, no need for FK on the historical data
     }.with_indifferent_access.freeze
   end
 
@@ -421,8 +420,7 @@ RSpec.describe 'Database schema',
         'ProjectAutoDevops' => %w[deploy_strategy],
         'ResourceLabelEvent' => %w[action],
         'User' => %w[layout dashboard project_view],
-        'Users::Callout' => %w[feature_name],
-        'Vulnerability' => %w[confidence] # this enum is in the process of being deprecated
+        'Users::Callout' => %w[feature_name]
       }.freeze
     end
 
