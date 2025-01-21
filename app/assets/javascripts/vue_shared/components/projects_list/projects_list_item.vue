@@ -4,7 +4,7 @@ import { GlIcon, GlBadge, GlTooltipDirective } from '@gitlab/ui';
 import {
   renderDeleteSuccessToast,
   deleteParams,
-} from 'ee_else_ce/vue_shared/components/projects_list/utils';
+} from 'ee_else_ce/vue_shared/components/resource_lists/utils';
 import ProjectListItemDescription from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_description.vue';
 import ProjectListItemActions from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_actions.vue';
 import ProjectListItemInactiveBadge from 'ee_else_ce/vue_shared/components/projects_list/project_list_item_inactive_badge.vue';
@@ -195,9 +195,6 @@ export default {
     pipelineStatus() {
       return this.project.pipeline?.detailedStatus;
     },
-    dataTestid() {
-      return `projects-list-item-${this.project.id}`;
-    },
   },
   methods: {
     onActionDelete() {
@@ -226,7 +223,6 @@ export default {
     :show-icon="showProjectIcon"
     icon-name="project"
     :timestamp-type="timestampType"
-    :data-testid="dataTestid"
   >
     <template #avatar-meta>
       <gl-icon
@@ -250,12 +246,7 @@ export default {
 
     <template #avatar-default>
       <project-list-item-description :project="project" />
-      <topic-badges
-        v-if="hasTopics"
-        :topics="project.topics"
-        class="gl-mt-3"
-        data-testid="project-topics"
-      />
+      <topic-badges v-if="hasTopics" :topics="project.topics" class="gl-mt-3" />
     </template>
 
     <template #stats>

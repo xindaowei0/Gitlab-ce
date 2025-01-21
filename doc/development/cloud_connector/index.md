@@ -38,7 +38,7 @@ because we do not currently have interfaces in place to self-service this.
 
 #### Register the new feature in the JWT issuer
 
-- For GitLab Dedicated and GitLab Self-Managed, the CustomersDot is the **JWT issuer**.
+- For GitLab Dedicated and GitLab Self-Managed instances, the CustomersDot is the **JWT issuer**.
 - For GitLab.com deployment, GitLab.com is the **JWT issuer**, because it's able to [self-sign and create JWTs](architecture.md#gitlabcom) for every request to a Cloud Connector feature.
 
 #### Register new feature for Self-Managed, Dedicated and GitLab.com customers
@@ -133,7 +133,7 @@ As an example, the feature is delivered as a stand-alone service called `new_fea
      - Provided parameters such as user, namespace or extra claims would be ignored for Self managed instances.
        Refer to [this section](#the-new-feature-is-introduced-through-the-existing-backend-service) to see how custom claims are handled for self-managed instances.
 
-   The **backend service** (AI gateway) must validate this token and any scopes it carries when receiving the request.
+   The **backend service** (i.e. Ai Gateway) must validate this token and any scopes it carries when receiving the request.
 
 1. If you need to embed additional claims in the token specific to your use case, you can pass these
    in the `extra_claims` argument.
