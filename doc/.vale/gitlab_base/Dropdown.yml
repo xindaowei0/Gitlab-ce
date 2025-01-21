@@ -7,7 +7,6 @@
 extends: existence
 message: "Use 'dropdown list'."
 link: https://docs.gitlab.com/ee/development/documentation/styleguide/word_list.html#dropdown-list
-vocab: false
 level: warning
 ignorecase: true
 tokens:

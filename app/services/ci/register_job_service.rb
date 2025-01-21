@@ -22,7 +22,6 @@ module Ci
       @runner = runner
       @runner_manager = runner_manager
       @metrics = ::Gitlab::Ci::Queue::Metrics.new(runner)
-      @logger = ::Ci::RegisterJobService::Logger.new(runner: runner)
     end
 
     def execute(params = {})
@@ -31,7 +30,9 @@ module Ci
 
       @metrics.increment_queue_operation(:queue_attempt)
 
-      result = process_queue_with_instrumentation(params)
+      result = @metrics.observe_queue_time(:process, @runner.runner_type) do
+        process_queue(params)
+      end
 
       # Since we execute this query against replica it might lead to false-positive
       # We might receive the positive response: "hi, we don't have any more builds for you".
@@ -46,20 +47,9 @@ module Ci
       else
         result
       end
-
-    ensure
-      @logger.commit
     end
 
     private
-
-    def process_queue_with_instrumentation(params)
-      @metrics.observe_queue_time(:process, @runner.runner_type) do
-        @logger.instrument(:process_queue, once: true) do
-          process_queue(params)
-        end
-      end
-    end
 
     def process_queue(params)
       valid = true
@@ -92,9 +82,7 @@ module Ci
           next
         end
 
-        result = @logger.instrument(:process_build) do
-          process_build(build, params)
-        end
+        result = process_build(build, params)
         next unless result
 
         if result.valid?
@@ -159,16 +147,27 @@ module Ci
       ::Gitlab::Database::LoadBalancing::SessionMap.clear_session
 
       @metrics.observe_queue_time(:retrieve, @runner.runner_type) do
-        @logger.instrument(:retrieve_queue, once: true) do
-          queue_query_proc.call
-        end
+        queue_query_proc.call
       end
     end
 
     def process_build(build, params)
-      return remove_from_queue!(build) unless build.pending?
+      unless build.pending?
+        @metrics.increment_queue_operation(:build_not_pending)
 
-      if runner_matched?(build)
+        ##
+        # If this build can not be picked because we had stale data in
+        # `ci_pending_builds` table, we need to respond with 409 to retry
+        # this operation.
+        #
+        if ::Ci::UpdateBuildQueueService.new.remove!(build)
+          return Result.new(nil, nil, nil, false)
+        end
+
+        return
+      end
+
+      if runner.matches_build?(build)
         @metrics.increment_queue_operation(:build_can_pick)
       else
         @metrics.increment_queue_operation(:build_not_pick)
@@ -176,16 +175,14 @@ module Ci
         return
       end
 
-      @logger.instrument(:process_build_link_identity) do
-        # Make sure that composite identity is propagated to `PipelineProcessWorker`
-        # when the build's status change.
-        ::Gitlab::Auth::Identity.link_from_job(build)
-      end
+      # Make sure that composite identity is propagated to `PipelineProcessWorker`
+      # when the build's status change.
+      ::Gitlab::Auth::Identity.link_from_job(build)
 
       # In case when 2 runners try to assign the same build, second runner will be declined
       # with StateMachines::InvalidTransition or StaleObjectError when doing run! or save method.
-      if assign_runner_with_instrumentation!(build, params)
-        present_build_with_instrumentation!(build)
+      if assign_runner!(build, params)
+        present_build!(build)
       end
     rescue ActiveRecord::StaleObjectError
       # We are looping to find another build that is not conflicting
@@ -220,33 +217,6 @@ module Ci
       MAX_QUEUE_DEPTH
     end
 
-    def remove_from_queue!(build)
-      @metrics.increment_queue_operation(:build_not_pending)
-
-      @logger.instrument(:process_build_not_pending) do
-        ##
-        # If this build can not be picked because we had stale data in
-        # `ci_pending_builds` table, we need to respond with 409 to retry
-        # this operation.
-        #
-        if ::Ci::UpdateBuildQueueService.new.remove!(build)
-          Result.new(nil, nil, nil, false)
-        end
-      end
-    end
-
-    def runner_matched?(build)
-      @logger.instrument(:process_build_runner_matched) do
-        runner.matches_build?(build)
-      end
-    end
-
-    def present_build_with_instrumentation!(build)
-      @logger.instrument(:process_build_present_build) do
-        present_build!(build)
-      end
-    end
-
     # Force variables evaluation to occur now
     def present_build!(build)
       # We need to use the presenter here because Gitaly calls in the presenter
@@ -269,12 +239,6 @@ module Ci
         end
 
         log_build_dependencies(size: size, count: dependencies.size) if size > 0
-      end
-    end
-
-    def assign_runner_with_instrumentation!(build, params)
-      @logger.instrument(:process_build_assign_runner) do
-        assign_runner!(build, params)
       end
     end
 
