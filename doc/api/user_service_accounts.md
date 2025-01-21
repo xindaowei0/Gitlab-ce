@@ -83,6 +83,7 @@ Supported attributes:
 |:-----------|:-------|:---------|:------------|
 | `name`     | string | no       | Name of the user. If not set, uses `Service account user`. |
 | `username` | string | no       | Username of the user account. If not set, generates a name prepended with `service_account_`. |
+| `email`    | string | no       | Email of the user account. If not set, generates a no-reply email address. |
 
 Example request:
 
