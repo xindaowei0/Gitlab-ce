@@ -817,14 +817,10 @@ module Ci
       return unless project
       return if user&.blocked?
 
-      if Feature.enabled?(:ci_async_build_hooks_execution, project)
-        return unless project.has_active_hooks?(:job_hooks) || project.has_active_integrations?(:job_hooks)
+      ActiveRecord::Associations::Preloader.new(records: [self], associations: { runner: :tags }).call
 
-        Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
-      else
-        project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
-        project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
-      end
+      project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
+      project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
     end
 
     def browsable_artifacts?
@@ -1263,10 +1259,7 @@ module Ci
     end
 
     def build_data
-      strong_memoize(:build_data) do
-        ActiveRecord::Associations::Preloader.new(records: [self], associations: { runner: :tags }).call
-        Gitlab::DataBuilder::Build.build(self)
-      end
+      strong_memoize(:build_data) { Gitlab::DataBuilder::Build.build(self) }
     end
 
     def job_artifacts_for_types(report_types)

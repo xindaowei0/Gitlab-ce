@@ -16,7 +16,7 @@ module Mutations
         def resolve(id:)
           schedule = authorized_find!(id: id)
 
-          job_id = ::Ci::PipelineSchedules::PlayService
+          job_id = ::Ci::PipelineScheduleService
             .new(schedule.project, current_user)
             .execute(schedule)
 

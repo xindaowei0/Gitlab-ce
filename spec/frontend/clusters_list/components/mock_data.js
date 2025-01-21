@@ -51,11 +51,9 @@ export const clusterAgents = [
       nodes: [
         {
           metadata: { version: 'v14.8.0' },
-          warnings: [],
         },
         {
           metadata: { version: 'v14.8.0' },
-          warnings: [],
         },
       ],
     },
@@ -81,7 +79,6 @@ export const clusterAgents = [
       nodes: [
         {
           metadata: { version: 'v14.6.0' },
-          warnings: [{ version: { message: 'This agent is outdated' } }],
         },
       ],
     },
@@ -107,11 +104,9 @@ export const clusterAgents = [
       nodes: [
         {
           metadata: { version: 'v14.7.0' },
-          warnings: [],
         },
         {
           metadata: { version: 'v14.8.0' },
-          warnings: [],
         },
       ],
     },
@@ -137,11 +132,9 @@ export const clusterAgents = [
       nodes: [
         {
           metadata: { version: 'v14.5.0' },
-          warnings: [{ version: { message: 'This agent is outdated' } }],
         },
         {
           metadata: { version: 'v14.3.0' },
-          warnings: [{ version: { message: 'This agent is outdated' } }],
         },
       ],
     },
@@ -318,22 +311,14 @@ const ciAccessAuthorizedAgentsNodes = [
       userAccessAuthorizations: null,
       connections: null,
       tokens: null,
-      project: { id: '2', fullPath: 'path/to/another/project' },
+      project: agentProject,
     },
   },
 ];
 const userAccessAuthorizedAgentsNodes = [
   {
     agent: {
-      __typename: 'ClusterAgent',
-      id: '4',
-      name: 'user-access-agent-1',
-      webPath: 'shared-project/agent-1',
-      createdAt: timestamp,
-      userAccessAuthorizations: null,
-      connections: null,
-      tokens: null,
-      project: { id: '2', fullPath: 'path/to/another/project' },
+      ...agents[0],
     },
   },
 ];
@@ -354,12 +339,12 @@ export const sharedAgentsResponse = {
   data: {
     project: {
       id: 'gid://gitlab/Project/1',
-      ciAccessAuthorizedAgents: {
-        nodes: ciAccessAuthorizedAgentsNodes,
-      },
-      userAccessAuthorizedAgents: {
-        nodes: userAccessAuthorizedAgentsNodes,
-      },
+    },
+    ciAccessAuthorizedAgents: {
+      nodes: ciAccessAuthorizedAgentsNodes,
+    },
+    userAccessAuthorizedAgents: {
+      nodes: userAccessAuthorizedAgentsNodes,
     },
   },
 };
