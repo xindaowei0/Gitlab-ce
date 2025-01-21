@@ -1,4 +1,4 @@
-import { __ } from '~/locale';
+import { __, s__ } from '~/locale';
 import projectsQuery from './graphql/queries/projects.query.graphql';
 import userProjectsQuery from './graphql/queries/user_projects.query.graphql';
 
@@ -13,6 +13,7 @@ export const CONTRIBUTED_TAB = {
   query: userProjectsQuery,
   variables: { contributed: true },
   queryPath: 'currentUser.contributedProjects',
+  emptyStateTitle: s__("Projects|You don't have any contributed projects."),
   transformVariables: transformSortToUpperCase,
 };
 
@@ -22,6 +23,7 @@ export const STARRED_TAB = {
   query: userProjectsQuery,
   variables: { starred: true },
   queryPath: 'currentUser.starredProjects',
+  emptyStateTitle: s__("Projects|You don't have any starred projects."),
   transformVariables: transformSortToUpperCase,
 };
 
@@ -31,6 +33,7 @@ export const PERSONAL_TAB = {
   query: projectsQuery,
   variables: { personal: true },
   queryPath: 'projects',
+  emptyStateTitle: s__("Projects|You don't have any personal projects."),
 };
 
 export const MEMBER_TAB = {
@@ -39,6 +42,7 @@ export const MEMBER_TAB = {
   query: projectsQuery,
   variables: { membership: true },
   queryPath: 'projects',
+  emptyStateTitle: s__('Projects|You are not a member of any projects.'),
 };
 
 export const INACTIVE_TAB = {
@@ -47,6 +51,7 @@ export const INACTIVE_TAB = {
   query: projectsQuery,
   variables: { archived: 'ONLY', membership: true },
   queryPath: 'projects',
+  emptyStateTitle: s__("Projects|You don't have any inactive projects."),
 };
 
 export const PROJECT_DASHBOARD_TABS = [

@@ -7989,6 +7989,9 @@ msgid_plural "Artifacts|%{strongStart}%{count}%{strongEnd} artifacts selected"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "Artifacts|+%{count} more"
+msgstr ""
+
 msgid "Artifacts|An error occurred while deleting the artifact"
 msgstr ""
 
@@ -45534,7 +45537,22 @@ msgstr ""
 msgid "Projects|Scheduled for deletion on %{date}"
 msgstr ""
 
-msgid "Projects|You don't have any projects yet."
+msgid "Projects|You are not a member of any projects."
+msgstr ""
+
+msgid "Projects|You don't have any contributed projects."
+msgstr ""
+
+msgid "Projects|You don't have any inactive projects."
+msgstr ""
+
+msgid "Projects|You don't have any personal projects."
+msgstr ""
+
+msgid "Projects|You don't have any projects."
+msgstr ""
+
+msgid "Projects|You don't have any starred projects."
 msgstr ""
 
 msgid "Project|already in use"

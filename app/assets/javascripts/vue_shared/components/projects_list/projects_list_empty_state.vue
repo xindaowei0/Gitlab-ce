@@ -8,7 +8,6 @@ export default {
     emptyStateSearchTitle: __('No results found'),
     emptyStateSearchMinCharDescription: __('Search must be at least 3 characters.'),
     emptyStateSearchDescription: __('Edit your criteria and try again.'),
-    emptyStateProjectsTitle: s__("Projects|You don't have any projects yet."),
     emptyStateProjectsDescription: s__(
       'Projects|Projects are where you can store your code, access issues, wiki, and other features of GitLab.',
     ),
@@ -23,6 +22,11 @@ export default {
       required: false,
       default: '',
     },
+    title: {
+      type: String,
+      required: false,
+      default: s__("Projects|You don't have any projects."),
+    },
   },
   computed: {
     hasSearch() {
@@ -31,10 +35,8 @@ export default {
     svgPath() {
       return this.hasSearch ? this.emptyStateSearchSvgPath : this.emptyStateProjectsSvgPath;
     },
-    title() {
-      return this.hasSearch
-        ? this.$options.i18n.emptyStateSearchTitle
-        : this.$options.i18n.emptyStateProjectsTitle;
+    computedTitle() {
+      return this.hasSearch ? this.$options.i18n.emptyStateSearchTitle : this.title;
     },
     description() {
       if (!this.hasSearch) {
@@ -50,5 +52,5 @@ export default {
 </script>
 
 <template>
-  <gl-empty-state :title="title" :description="description" :svg-path="svgPath" />
+  <gl-empty-state :title="computedTitle" :description="description" :svg-path="svgPath" />
 </template>

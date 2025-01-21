@@ -176,5 +176,5 @@ export default {
       <gl-keyset-pagination v-bind="pageInfo" @prev="onPrev" @next="onNext" />
     </div>
   </div>
-  <projects-list-empty-state v-else :search="search" />
+  <projects-list-empty-state v-else :title="tab.emptyStateTitle" :search="search" />
 </template>

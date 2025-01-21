@@ -283,8 +283,8 @@ describe('TabView', () => {
         await waitForPromises();
       });
 
-      it('renders an empty state', () => {
-        expect(findEmptyState().exists()).toBe(true);
+      it('renders an empty state and passes title prop', () => {
+        expect(findEmptyState().props('title')).toBe(PERSONAL_TAB.emptyStateTitle);
       });
     });
 
