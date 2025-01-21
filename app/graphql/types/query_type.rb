@@ -35,6 +35,10 @@ module Types
       description: 'A single CI/CD Catalog resource visible to an authorized user',
       resolver: ::Resolvers::Ci::Catalog::ResourceResolver
 
+    field :ci_pipeline_creation_request, resolver: Resolvers::Ci::PipelineCreation::RequestResolver,
+      description: 'Get information about an asynchronous pipeline creation request.',
+      experiment: { milestone: '17.9' }
+
     field :ci_variables,
       Types::Ci::InstanceVariableType.connection_type,
       null: true,
