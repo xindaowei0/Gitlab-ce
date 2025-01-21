@@ -79,7 +79,6 @@ module API
             end
             route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true,
               authenticate_non_public: true
-            route_setting :authorization, job_token_policies: :read_packages
             get 'dist-tags', format: false, requirements: ::API::Helpers::Packages::Npm::NPM_ENDPOINT_REQUIREMENTS do
               package_name = params[:package_name]
 
@@ -114,7 +113,6 @@ module API
                 tags %w[npm_packages]
               end
               route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true
-              route_setting :authorization, job_token_policies: :admin_packages
               put format: false do
                 package_name = params[:package_name]
                 version = env['api.request.body']
@@ -152,7 +150,6 @@ module API
                 tags %w[npm_packages]
               end
               route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true
-              route_setting :authorization, job_token_policies: :admin_packages
               delete format: false do
                 package_name = params[:package_name]
                 tag = params[:tag]
@@ -194,7 +191,6 @@ module API
             tags %w[npm_packages]
           end
           route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true
-          route_setting :authorization, job_token_policies: :read_packages
           post '-/npm/v1/security/advisories/bulk' do
             redirect_or_present_audit_report
           end
@@ -214,7 +210,6 @@ module API
             tags %w[npm_packages]
           end
           route_setting :authentication, job_token_allowed: true, deploy_token_allowed: true
-          route_setting :authorization, job_token_policies: :read_packages
           post '-/npm/v1/security/audits/quick' do
             redirect_or_present_audit_report
           end

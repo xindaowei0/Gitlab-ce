@@ -56,50 +56,34 @@ or **Accept Next Line Of Inline Suggestion**:
 
 ## Switch GitLab accounts in VS Code
 
-The GitLab Workflow extension uses one account for each [VS Code Workspace](https://code.visualstudio.com/docs/editor/workspaces) (window). The extension automatically selects the account when:
+If you use multiple GitLab accounts (such as personal and work), the extension uses your `git remote` URL
+to determine which account to use. In some cases, the extension can't determine which account to use, and
+must ask you to select which project and account to use. This can happen:
 
-- You have added only one GitLab account to the extension.
-- All workspaces in your VS Code window use the same GitLab account, based on the `git remote` configuration.
-
-In other cases, you must select a GitLab account for the active VS Code window.
-
-To change the account selection:
-
-1. Open the Command Palette:
-   - For macOS, press <kbd>Command</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-   - For Windows or Linux, press <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.
-1. Run the command `GitLab: Select Account for this Workspace`.
-1. Select your desired account from the list.
-
-You can also change accounts by selecting the GitLab account status bar item.
-
-## Select your GitLab project
-
-When your Git repository can be associated with multiple GitLab projects, the extension cannot determine which account to use. This can happen when you have multiple remotes, for example:
-
-- `origin`: `git@gitlab.com:gitlab-org/gitlab-vscode-extension.git`
-- `personal-fork`: `git@gitlab.com:myusername/gitlab-vscode-extension.git`
+- If you have a single remote URL `git@gitlab.com:gitlab-org/gitlab-vscode-extension.git`, but two accounts for
+  `gitlab.com` (like `@sidney` and `@sidney_work`).
+- If you have a single GitLab account (for example `@sidney`), but you have multiple remotes, like:
+  - `origin`: `git@gitlab.com:gitlab-org/gitlab-vscode-extension.git`
+  - `personal-fork`: `git@gitlab.com:myusername/gitlab-vscode-extension.git`
 
 In these cases, the extension adds a **(multiple projects)** label to show you must choose an account.
-
 To select an account:
 
 1. On the vertical menu bar, select **GitLab Workflow** (**{tanuki}**) to display the extension sidebar.
 1. Expand **Issues and Merge Requests**.
 1. Select the line containing **(multiple projects)** to expand the list of accounts.
-1. Select your desired project:
+1. Select the option you want to use:
    ![select project-account combination](../img/select-project-account_v17_7.png)
 
-The **Issues and Merge requests** list updates with your selected project's information.
+The **Issues and Merge requests** list updates with your information.
 
 ### Change your selection
 
-To change your project selection:
+To change your account selection for a project:
 
 1. On the vertical menu bar, select **GitLab Workflow** (**{tanuki}**) to display the extension sidebar.
 1. Expand **Issues and Merge Requests** to show the project list.
-1. Right-click the project's name.
-1. Select **Clear selected project**.
+1. Right-click the project's name, and select  **Clear selected project**.
 
 ## Use slash commands
 
@@ -187,9 +171,9 @@ Use this extension to review, comment on, and approve merge requests without lea
    merge request you want to review. Its sidebar entry expands with more information.
 1. Under the merge request's number and title, select **Description** to read more about the merge request.
 1. To review the proposed changes to a file, select the file from the list to show it in a VS Code tab.
-   GitLab shows diff comments inline in the tab. In the list, deleted files are marked in red:
+   Diff comments are shown inline in the tab. In the list, deleted files are marked in red:
 
-   ![An alphabetical list of files changed in this merge request, including the change types.](../img/vscode_view_changed_file_v17_6.png)
+   ![An alphabetical list of files changed in this merge request, including the type of changes.](../img/vscode_view_changed_file_v17_6.png)
 
 Use the diff to:
 
@@ -228,7 +212,7 @@ To open a file from your current GitLab project in the GitLab UI, with specific 
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Prerequisites:
 
@@ -256,11 +240,11 @@ DETAILS:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1675) in VS Code extension version 5.31.
 
 Static application security testing (SAST) in VS Code detects vulnerabilities in the active file.
-With early detection, you can remediate vulnerabilities before you merge your changes into the
+With early detection, you can remediate vulnerabilities before your changes are merged into the
 default branch.
 
 When you trigger a SAST scan, the content of the active file is passed to GitLab and checked against
-SAST vulnerability rules. GitLab shows scan results in the primary side bar.
+SAST vulnerability rules. Scan results are shown in the primary side bar.
 
 Prerequisites:
 
@@ -269,8 +253,6 @@ Prerequisites:
 - You've selected the [**Enable Real-time SAST scan checkbox**](setup.md#code-security).
 
 To perform SAST scanning of a file in VS Code:
-
-<!-- markdownlint-disable MD044 -->
 
 1. Open the file.
 1. Trigger the SAST scan by either:
@@ -284,11 +266,11 @@ To perform SAST scanning of a file in VS Code:
 1. View the results of the SAST scan.
    1. View the **Primary Side Bar**.
    1. Select GitLab Workflow ({tanuki}) to display the extension sidebar.
+<!-- markdownlint-disable MD044 -->
    1. Expand the **GITLAB REMOTE SCAN (SAST)** section.
 
    The results of the SAST scan are listed in descending order by severity. To see details of a
    finding, select it in the **GITLAB REMOTE SCAN (SAST)** section of the extension sidebar.
-
 <!-- markdownlint-enable MD044 -->
 
 ## Search issues and merge requests

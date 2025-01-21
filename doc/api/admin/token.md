@@ -9,14 +9,10 @@ description: "Documentation for the REST API that exposes token information."
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Experiment
 
 Use this API to retrieve details about arbitrary tokens and to revoke them. Unlike other APIs that expose token information, this API allows you to retrieve details or revoke tokens without knowing the specific type of token.
-
-## Token Prefixes
-
-When making a request, tokens must begin with `glpat` or the current [custom prefix](../../administration/settings/account_and_limit_settings.md#personal-access-token-prefix). If the token begins with a previous custom prefix, the operation will fail. Interest in support for previous custom prefixes is tracked in [issue 165663](https://gitlab.com/gitlab-org/gitlab/-/issues/165663).
 
 Prerequisites:
 
@@ -31,7 +27,6 @@ Prerequisites:
 > - [Cluster agent tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172932) in GitLab 17.7.
 > - [Runner authentication tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173987) in GitLab 17.7.
 > - [Pipeline trigger tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/174030) in GitLab 17.7.
-> - [CI/CD Job Tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175234) in GitLab 17.9.
 
 Gets information for a given token. This endpoint supports the following tokens:
 
@@ -43,7 +38,6 @@ Gets information for a given token. This endpoint supports the following tokens:
 - [Cluster agent tokens](../../security/tokens/index.md#gitlab-cluster-agent-tokens)
 - [Runner authentication tokens](../../security/tokens/index.md#runner-authentication-tokens)
 - [Pipeline trigger tokens](../../ci/triggers/index.md#create-a-pipeline-trigger-token)
-- [CI/CD Job Tokens](../../security/tokens/index.md#cicd-job-tokens)
 
 ```plaintext
 POST /api/v4/admin/token
@@ -53,7 +47,7 @@ Supported attributes:
 
 | Attribute    | Type    | Required | Description                |
 |--------------|---------|----------|----------------------------|
-| `token`      | string  | Yes      | Existing token to identify. Must begin with `glpat` or the current [custom prefix](../../administration/settings/account_and_limit_settings.md#personal-access-token-prefix). |
+| `token`      | string  | Yes      | Existing token to identify |
 
 If successful, returns [`200`](../rest/troubleshooting.md#status-codes) and information about the token.
 
@@ -125,7 +119,7 @@ Supported attributes:
 
 | Attribute    | Type    | Required | Description              |
 |--------------|---------|----------|--------------------------|
-| `token`      | string  | Yes      | Existing token to revoke. Must begin with `glpat` or the current [custom prefix](../../administration/settings/account_and_limit_settings.md#personal-access-token-prefix). |
+| `token`      | string  | Yes      | Existing token to revoke |
 
 If successful, returns [`204`](../rest/troubleshooting.md#status-codes) without content.
 
