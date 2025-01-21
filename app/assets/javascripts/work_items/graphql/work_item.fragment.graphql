@@ -4,6 +4,7 @@
 fragment WorkItem on WorkItem {
   id
   iid
+  test @client
   archived
   title
   state

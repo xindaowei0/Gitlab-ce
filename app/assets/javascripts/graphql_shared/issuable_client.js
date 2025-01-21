@@ -1,5 +1,7 @@
 import produce from 'immer';
 import VueApollo from 'vue-apollo';
+import { visit } from 'graphql';
+import { makeVar } from '@apollo/client/core';
 import { concatPagination } from '@apollo/client/utilities';
 import errorQuery from '~/boards/graphql/client/error.query.graphql';
 import selectedBoardItemsQuery from '~/boards/graphql/client/selected_board_items.query.graphql';
@@ -13,10 +15,36 @@ import {
   WIDGET_TYPE_HIERARCHY,
 } from '~/work_items/constants';
 
+import workItemByIdQuery from '~/work_items/graphql/work_item_by_id.query.graphql';
 import isExpandedHierarchyTreeChildQuery from '~/work_items/graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
 import activeBoardItemQuery from 'ee_else_ce/boards/graphql/client/active_board_item.query.graphql';
 import activeDiscussionQuery from '~/work_items/components/design_management/graphql/client/active_design_discussion.query.graphql';
 import { updateNewWorkItemCache, workItemBulkEdit } from '~/work_items/graphql/resolvers';
+
+function transformQuery(query) {
+  return visit(query, {
+    Field(node) {
+      // Check if the field has a `@client` directive
+      const hasCustomDirective =
+        node.directives && node.directives.some((d) => d.name.value === 'client');
+
+      // Only keep fields with `@client` or `id`
+      if (hasCustomDirective || node.name.value === 'id') {
+        return {
+          ...node,
+          directives: node.directives
+            ? node.directives.filter((d) => d.name.value !== 'client')
+            : [],
+        };
+      }
+
+      // Remove other fields
+      return null;
+    },
+  });
+}
+
+let placeholderField;
 
 export const config = {
   typeDefs,
@@ -133,6 +161,27 @@ export const config = {
       },
       WorkItem: {
         fields: {
+          test: {
+            read(_, { variables }) {
+              if (!placeholderField) {
+                placeholderField = makeVar('');
+
+                const client = createDefaultClient();
+                client
+                  .query({
+                    query: transformQuery(workItemByIdQuery),
+                    variables,
+                  })
+                  .then((res) => {
+                    placeholderField(res.data.workItem.test);
+                  })
+                  // eslint-disable-next-line @gitlab/require-i18n-strings
+                  .catch(() => placeholderField('some default value'));
+              }
+
+              return placeholderField();
+            },
+          },
           // widgets policy because otherwise the subscriptions invalidate the cache
           widgets: {
             merge(existing = [], incoming, context) {
