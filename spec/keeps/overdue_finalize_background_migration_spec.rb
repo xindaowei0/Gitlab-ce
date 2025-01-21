@@ -67,4 +67,63 @@ RSpec.describe Keeps::OverdueFinalizeBackgroundMigration, feature_category: :too
       end
     end
   end
+
+  describe '#migration_finalized?' do
+    let(:job_name) { "test_background_migration" }
+
+    before do
+      allow(File).to receive(:read)
+        .with(/.*overdue_finalize_background_migration\.yml$/)
+        .and_return("---\nsome: config\n")
+    end
+
+    context 'when migration contains finalization markers' do
+      before do
+        allow(keep).to receive(:`).with("git grep --name-only \"#{job_name}\"")
+          .and_return("path/to/migration_file.rb\n")
+
+        allow(File).to receive(:read)
+          .with("path/to/migration_file.rb")
+          .and_return("ensure_batched_background_migration_is_finished")
+      end
+
+      it 'returns true when ensure_batched_background_migration_is_finished is present' do
+        expect(keep.migration_finalized?(job_name)).to be true
+      end
+
+      it 'returns true when no-op is present' do
+        allow(File).to receive(:read)
+          .with("path/to/migration_file.rb")
+          .and_return("no-op")
+
+        expect(keep.migration_finalized?(job_name)).to be true
+      end
+    end
+
+    context 'when migration does not contain finalization markers' do
+      before do
+        allow(keep).to receive(:`).with("git grep --name-only \"#{job_name}\"")
+          .and_return("path/to/migration_file.rb\n")
+
+        allow(File).to receive(:read)
+          .with("path/to/migration_file.rb")
+          .and_return("some other content")
+      end
+
+      it 'returns false' do
+        expect(keep.migration_finalized?(job_name)).to be false
+      end
+    end
+
+    context 'when no matching files are found' do
+      before do
+        allow(keep).to receive(:`).with("git grep --name-only \"#{job_name}\"")
+          .and_return("")
+      end
+
+      it 'returns false' do
+        expect(keep.migration_finalized?(job_name)).to be false
+      end
+    end
+  end
 end

@@ -24,6 +24,8 @@ module Keeps
   #   -k Keeps::OverdueFinalizeBackgroundMigration
   # ```
   class OverdueFinalizeBackgroundMigration < ::Gitlab::Housekeeper::Keep
+    FINALIZATION_MARKERS = %w[ensure_batched_background_migration_is_finished no-op].freeze
+
     def each_change
       batched_background_migrations.each do |migration_yaml_file, migration|
         next unless before_cuttoff_milestone?(migration['milestone'])
@@ -44,7 +46,7 @@ module Keeps
         migration_name = truncate_migration_name("Finalize#{migration['migration_job_name']}")
         PostDeploymentMigration::PostDeploymentMigrationGenerator
           .source_root('generator_templates/post_deployment_migration/post_deployment_migration/')
-        generator = ::PostDeploymentMigration::PostDeploymentMigrationGenerator.new([migration_name], { skip: true })
+        generator = ::PostDeploymentMigration::PostDeploymentMigrationGenerator.new([migration_name])
         migration_file = generator.invoke_all.first
         change.changed_files = [migration_file]
 
@@ -199,11 +201,14 @@ module Keeps
       @postgres_ai ||= Keeps::Helpers::PostgresAi.new
     end
 
+    def contains_finalization_marker?(file_path)
+      content = File.read(file_path.chomp)
+      FINALIZATION_MARKERS.any? { |marker| content.include?(marker) }
+    end
+
     def migration_finalized?(job_name)
-      result = `git grep --name-only "#{job_name}"`.chomp
-      result.each_line.select do |file|
-        File.read(file.chomp).include?('ensure_batched_background_migration_is_finished')
-      end.any?
+      matching_files = `git grep --name-only "#{job_name}"`.chomp.lines
+      matching_files.any? { |file| contains_finalization_marker?(file) }
     end
 
     def find_queue_method_node(file)
