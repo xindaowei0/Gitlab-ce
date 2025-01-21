@@ -20,19 +20,22 @@
   .file-holder
     = render "projects/blob/header", blob: @blob, blame: true
 
-    .file-blame-legend
-      %span.left-label Newer
-      %span.legend-box.legend-box-0
-      %span.legend-box.legend-box-1
-      %span.legend-box.legend-box-2
-      %span.legend-box.legend-box-3
-      %span.legend-box.legend-box-4
-      %span.legend-box.legend-box-5
-      %span.legend-box.legend-box-6
-      %span.legend-box.legend-box-7
-      %span.legend-box.legend-box-8
-      %span.legend-box.legend-box-9
-      %span.right-label Older
+    .gl-flex.gl-justify-between.gl-bg-subtle.gl-border-b.gl-border-b-section
+      .file-blame-legend
+        %span.left-label Newer
+        %span.legend-box.legend-box-0
+        %span.legend-box.legend-box-1
+        %span.legend-box.legend-box-2
+        %span.legend-box.legend-box-3
+        %span.legend-box.legend-box-4
+        %span.legend-box.legend-box-5
+        %span.legend-box.legend-box-6
+        %span.legend-box.legend-box-7
+        %span.legend-box.legend-box-8
+        %span.legend-box.legend-box-9
+        %span.right-label Older
+      -# TODO: Add feature flag check, replace hardcoded values
+      #js-blame-preferences{ data: { has_revs_file: "true" } }
 
     .table-responsive.blame-table
       .blame-table-wrapper
