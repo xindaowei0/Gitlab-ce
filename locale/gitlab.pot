@@ -429,6 +429,11 @@ msgid_plural "%d personal projects will be removed and cannot be restored."
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%d policy violations"
+msgid_plural "%d policy violations"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d previously merged commit"
 msgid_plural "%d previously merged commits"
 msgstr[0] ""
@@ -1372,6 +1377,9 @@ msgid "%{strongStart}%{you}%{strongEnd}%{break}Assigned to %{name}"
 msgstr ""
 
 msgid "%{strongStart}%{you}%{strongEnd}%{break}Review requested from %{name}"
+msgstr ""
+
+msgid "%{strongStart}Merge reports (%{reportsCount}):%{strongEnd} %{summaryText}"
 msgstr ""
 
 msgid "%{strongStart}Tip:%{strongEnd} You can also %{linkStart}check out with merge request ID%{linkEnd}."
@@ -18828,6 +18836,9 @@ msgstr ""
 msgid "Decrement suggestion line start"
 msgstr ""
 
+msgid "Default"
+msgstr ""
+
 msgid "Default - Never run"
 msgstr ""
 
@@ -24992,6 +25003,9 @@ msgid "From line %{line1} to %{line2}"
 msgstr ""
 
 msgid "From merge request merge until deploy to production"
+msgstr ""
+
+msgid "From your code"
 msgstr ""
 
 msgid "Full"
@@ -35116,9 +35130,6 @@ msgstr ""
 msgid "Merge options"
 msgstr ""
 
-msgid "Merge reports (%{reportsCount}):"
-msgstr ""
-
 msgid "Merge request"
 msgstr ""
 
@@ -37868,6 +37879,9 @@ msgid "Non-admin users are restricted to read-only access, in both GitLab UI and
 msgstr ""
 
 msgid "None"
+msgstr ""
+
+msgid "None found"
 msgstr ""
 
 msgid "None of the group milestones have the same project as the release"
@@ -65070,7 +65084,13 @@ msgstr ""
 msgid "Workspaces|%{workspaceName} has been terminated."
 msgstr ""
 
+msgid "Workspaces|?"
+msgstr ""
+
 msgid "Workspaces|A devfile defines the development environment for a GitLab project. A workspace must have a valid devfile in the Git reference you use."
+msgstr ""
+
+msgid "Workspaces|A devfile is a file that detines a development environment by specifying the necessary tools, languages, runtimes, and other components for a GitLab project."
 msgstr ""
 
 msgid "Workspaces|A workspace is a virtual sandbox environment for your code in GitLab."
@@ -65121,6 +65141,9 @@ msgstr ""
 msgid "Workspaces|Could not retrieve cluster agents for this project"
 msgstr ""
 
+msgid "Workspaces|Could not retrieve devfiles for this project and its ref"
+msgstr ""
+
 msgid "Workspaces|Create a new workspace"
 msgstr ""
 
@@ -65134,6 +65157,9 @@ msgid "Workspaces|Creating"
 msgstr ""
 
 msgid "Workspaces|Defines the workspace's development environment."
+msgstr ""
+
+msgid "Workspaces|Devfile"
 msgstr ""
 
 msgid "Workspaces|Devfile location"
@@ -65152,6 +65178,15 @@ msgid "Workspaces|Failed to create workspace"
 msgstr ""
 
 msgid "Workspaces|Failed to update workspace"
+msgstr ""
+
+msgid "Workspaces|Git reference"
+msgstr ""
+
+msgid "Workspaces|GitLab default devfile contents"
+msgstr ""
+
+msgid "Workspaces|GitLab devfile"
 msgstr ""
 
 msgid "Workspaces|Group agents"
@@ -65262,6 +65297,12 @@ msgstr ""
 msgid "Workspaces|What is a devfile?"
 msgstr ""
 
+msgid "Workspaces|What's the Gitlab "
+msgstr ""
+
+msgid "Workspaces|When no devfile is provided, the GitLab default devfile will be used."
+msgstr ""
+
 msgid "Workspaces|Workspace automatically terminates after"
 msgstr ""
 
@@ -65271,6 +65312,9 @@ msgstr ""
 msgid "Workspaces|Workspaces Settings"
 msgstr ""
 
+msgid "Workspaces|Workspaces have built-in support for devfiles. The default location is .devfile.yaml, but you can also use a custom location. The devfile is used to automatically configure the development environment with the defined specifications."
+msgstr ""
+
 msgid "Workspaces|You can open the workspace only once it is ready."
 msgstr ""
 
@@ -65278,6 +65322,9 @@ msgid "Workspaces|You can't create a workspace for this project"
 msgstr ""
 
 msgid "Workspaces|Your workspaces"
+msgstr ""
+
+msgid "Workspaces|default devfile"
 msgstr ""
 
 msgid "Would you like to create a new branch?"
