@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 This page contains upgrade information for minor and patch versions of GitLab 17.
 Ensure you review these instructions for:
@@ -88,11 +88,6 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
   Now you should be able to complete the migrations in GitLab 17.1 and finish
   the upgrade. This bug has been fixed with GitLab 17.1.2 and upgrading from GitLab 16.x directly to 17.1.2 will not
   cause these issues.
-
-- A [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/476542) in the Git versions shipped with 
-  GitLab 17.0.x and GitLab 17.1.x causes a noticeable increase in CPU usage when under load. The primary cause of 
-  this regression was resolved in the Git versions shipped with GitLab 17.2 so, for systems that see heavy peak loads, 
-  you should upgrade to GitLab 17.2.
 
 ### Linux package installations
 
@@ -190,49 +185,12 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
    agent_configs_to_remove.delete_all
    ```
 
-## Issues to be aware of when upgrading from 17.5
-
-- Migration failures when upgrading from GitLab 17.5.
-
-  When upgrading from 17.5 to 17.6, there is a slight chance of encountering an error. During the migration process, you might see an error message like the one below:
-
-  ```shell
-  rake aborted!
-  StandardError: An error has occurred, all later migrations canceled:
-
-  PG::CheckViolation: ERROR: new row for relation "ci_deleted_objects" violates check constraint "check_98f90d6c53"
-  ```
-
-  This error occurs because the migration tries to update some of the rows from the `ci_deleted_objects` table so that they will be processed, but they could be old records with a missing value for a required check constraint.
-
-  To safely resolve this issue, follow these steps:
-
-  1. Run only the following migration to fix the records affected by the check constraint.
-  1. Re-run the migrations, and they should complete successfully.
-
-   ```shell
-   gitlab-rake db:migrate:up:ci VERSION=20241028085044
-   ```
-
-## 17.8.0
-
-- In GitLab 17.8.0, GitLab agent server for Kubernetes (KAS) does not start with the default settings on the GitLab Linux package (Omnibus) and Docker installations.
-  To resolve this issue, edit `/etc/gitlab/gitlab.rb`:
-
-  ```ruby
-  gitlab_kas['env'] = { 'OWN_PRIVATE_API_URL' => 'grpc://127.0.0.1:8155' }
-  ```
-
-  Multiple node installations should use the settings described in the [documentation](../../administration/clusters/kas.md).
-
 ## 17.7.0
 
 - Git 2.47.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 - FIPS Linux packages now use the system Libgcrypt, except FIPS Linux packages for AmazonLinux 2. Previous versions of the FIPS Linux packages used the
   same Libgcrypt used by the regular Linux packages, which was a bug. For more information, see
   [the FIPS documentation](../../development/fips_compliance.md#system-libgcrypt).
-- Linux `gitlab-runner` packages have broken out `gitlab-runner-helper-images` as a new required dependency. If you manually install `gitlab-runner` packages for upgrades,
-  be sure to also [download the helper images manually](https://docs.gitlab.com/runner/install/linux-manually/#download).
 
 ### OpenSSL 3 upgrade
 
@@ -286,11 +244,6 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
   [AWS SDK v2 for Go](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/4987) instead of the MinIO client.
   You can enable the MinIO client again by setting the `FF_USE_LEGACY_S3_CACHE_ADAPTER`
   [GitLab Runner feature flag](https://docs.gitlab.com/runner/configuration/feature-flags.html) to `true`.
-- The token used by Gitaly to authenticate with GitLab is now [its own setting](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/8688).
-  This means Gitaly doesn't need GitLab Rails and Shell recipes to run and populate the default secret file inside the shell directory,
-  and can have its own secret file. Some customized environments may need to
-  [update their authentication configuration](../../administration/gitaly/configure_gitaly.md#configure-authentication)
-  to avoid secrets mismatches.
 
 ## 17.4.0
 
@@ -309,20 +262,20 @@ The OpenSSL 3 upgrade has been postponed to GitLab 17.7.0.
   If your GitLab server's external URL configuration in the `GitLab.rb` file contains uppercase letters, the Web IDE might fail to load.
   To resolve this issue, see [update the OAuth callback URL](../../user/project/web_ide/index.md#update-the-oauth-callback-url).
 - In accordance with [RFC 7540](https://datatracker.ietf.org/doc/html/rfc7540#section-3.3),
-  Gitaly and Praefect reject TLS connections that do not support ALPN.
-  If you use a load balancer in front of Praefect with
+  Gitaly and Praefect now reject TLS connections that do not support ALPN.
+  If you use an HTTP/2 or gRPC load balancer in front of Praefect with
   TLS enabled, you may encounter `FAIL: 14:connections to all backends failing` errors
-  if ALPN is not used. You can disable this enforcement by setting `GRPC_ENFORCE_ALPN_ENABLED=false` in the
-  Praefect environment. With the Linux package, edit `/etc/gitlab/gitlab.rb`:
+  if ALPN is not used. You can temporarily disable this enforcement
+  by setting `GRPC_ENFORCE_ALPN_ENABLED=false` in the
+  Praefect environment, but we strongly advise [using a TCP load balancer instead](../../administration/gitaly/praefect.md#load-balancer). With the Linux package, edit
+  `/etc/gitlab/gitlab.rb`:
 
     ```ruby
     praefect['env'] = { 'GRPC_ENFORCE_ALPN_ENABLED' => 'false' }
     ```
 
-  Then run `gitlab-ctl reconfigure`.
-
-  ALPN enforcement has been disabled again in [GitLab 17.5.5 and other versions](../../administration/gitaly/praefect.md#alpn-enforcement).
-  Upgrading to one of those versions removes the need to set `GRPC_ENFORCE_ALPN_ENABLED`.
+  Then run `gitlab-ctl reconfigure`. Note that this setting will
+  be removed in the future.
 
 ## 17.3.0
 

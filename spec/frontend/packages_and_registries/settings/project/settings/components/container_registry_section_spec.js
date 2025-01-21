@@ -19,9 +19,9 @@ describe('Container registry project settings section', () => {
 
   const defaultProvide = {
     glFeatures: {
+      containerRegistryProtectedContainers: true,
       containerRegistryProtectedTags: true,
     },
-    isContainerRegistryMetadataDatabaseEnabled: true,
   };
 
   const mountComponent = ({ provide = defaultProvide, props = {} } = {}) => {
@@ -77,6 +77,20 @@ describe('Container registry project settings section', () => {
     });
   });
 
+  describe('when feature flag "containerRegistryProtectedContainers" is disabled', () => {
+    it('container protection repository rules settings is hidden', () => {
+      mountComponent({
+        provide: {
+          ...defaultProvide,
+          glFeatures: { containerRegistryProtectedContainers: false },
+        },
+      });
+
+      expect(findContainerProtectionRepositoryRules().exists()).toBe(false);
+      expect(findContainerExpirationPolicy().exists()).toBe(true);
+    });
+  });
+
   describe('when feature flag "containerRegistryProtectedTags" is disabled', () => {
     it('container protection tag rules settings is hidden', () => {
       mountComponent({
@@ -87,22 +101,7 @@ describe('Container registry project settings section', () => {
       });
 
       expect(findContainerExpirationPolicy().exists()).toBe(true);
-      expect(findContainerProtectionRepositoryRules().exists()).toBe(true);
-      expect(findContainerProtectionTagRules().exists()).toBe(false);
-    });
-  });
-
-  describe('when "isContainerRegistryMetadataDatabaseEnabled" is set to false', () => {
-    it('container protection tag rules settings is hidden', () => {
-      mountComponent({
-        provide: {
-          ...defaultProvide,
-          isContainerRegistryMetadataDatabaseEnabled: false,
-        },
-      });
-
-      expect(findContainerExpirationPolicy().exists()).toBe(true);
-      expect(findContainerProtectionRepositoryRules().exists()).toBe(true);
+      expect(findContainerProtectionRepositoryRules().exists()).toBe(false);
       expect(findContainerProtectionTagRules().exists()).toBe(false);
     });
   });

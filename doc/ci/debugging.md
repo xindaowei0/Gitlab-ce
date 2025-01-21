@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab provides several tools to help make it easier to debug your CI/CD configuration.
 
@@ -28,7 +28,7 @@ for that feature:
 - [Environments](environments/index.md#troubleshooting).
 - [GitLab Runner](https://docs.gitlab.com/runner/faq/).
 - [ID tokens](secrets/id_token_authentication.md#troubleshooting).
-- [Jobs](jobs/job_troubleshooting.md).
+- [Jobs](jobs/index.md#troubleshooting).
 - [Job artifacts](jobs/job_artifacts_troubleshooting.md).
 - [Merge request pipelines](pipelines/mr_pipeline_troubleshooting.md),
   [merged results pipelines](pipelines/merged_results_pipelines.md#troubleshooting),
@@ -427,7 +427,7 @@ To reduce the configuration size, you can:
 - Use [parent and child pipelines](pipelines/downstream_pipelines.md#parent-child-pipelines) to move some
   work to jobs in an independent child pipeline.
 
-On GitLab Self-Managed, you can [increase the size limits](../administration/instance_limits.md#maximum-size-and-depth-of-cicd-configuration-yaml-files).
+On a self-managed instance, you can [increase the size limits](../administration/instance_limits.md#maximum-size-and-depth-of-cicd-configuration-yaml-files).
 
 ### `500` error when editing the `.gitlab-ci.yml` file
 

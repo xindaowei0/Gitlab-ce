@@ -19,20 +19,13 @@ import timeagoMixin from '~/vue_shared/mixins/timeago';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 import WorkItemPrefetch from '~/work_items/components/work_item_prefetch.vue';
-import {
-  STATE_OPEN,
-  STATE_CLOSED,
-  LINKED_CATEGORIES_MAP,
-  WORK_ITEM_TYPE_VALUE_INCIDENT,
-  WORK_ITEM_TYPE_VALUE_ISSUE,
-} from '~/work_items/constants';
+import { STATE_OPEN, STATE_CLOSED, LINKED_CATEGORIES_MAP } from '~/work_items/constants';
 import {
   isAssigneesWidget,
   isLabelsWidget,
   findLinkedItemsWidget,
   canRouterNav,
 } from '~/work_items/utils';
-import { SUPPORT_BOT_USERNAME } from '~/issues/show/utils/issuable_data';
 
 export default {
   components: {
@@ -116,15 +109,6 @@ export default {
     workItemFullPath() {
       return (
         this.issuable.namespace?.fullPath || this.issuable.reference?.split(this.issuableSymbol)[0]
-      );
-    },
-    isIncident() {
-      return this.issuable.workItemType?.name === WORK_ITEM_TYPE_VALUE_INCIDENT;
-    },
-    isServiceDeskIssue() {
-      return (
-        this.issuable.workItemType?.name === WORK_ITEM_TYPE_VALUE_ISSUE &&
-        this.issuable?.author?.username === SUPPORT_BOT_USERNAME
       );
     },
     author() {
@@ -257,10 +241,6 @@ export default {
     issueAsWorkItem() {
       return (
         !this.isGroup &&
-        // Use legacy view for unsupported work item types
-        // incidents and Service Desk issues
-        !this.isIncident &&
-        !this.isServiceDeskIssue &&
         this.glFeatures.workItemsViewPreference &&
         gon.current_user_use_work_items_view
       );
@@ -271,10 +251,6 @@ export default {
       }
 
       return __('This issue is hidden because its author has been banned.');
-    },
-    listItemUniqueId() {
-      const availableFullPath = this.workItemFullPath || this.fullPath;
-      return `listItem-${availableFullPath}/${getIdFromGraphQLId(this.issuable.id)}`;
     },
   },
   methods: {
@@ -311,9 +287,7 @@ export default {
         return;
       }
       e.preventDefault();
-      // Unsupported types incidents and Service Desk issues
-      // should not open in drawer
-      if (this.isIncident || this.isServiceDeskIssue || !this.preventRedirect) {
+      if (!this.preventRedirect) {
         this.navigateToIssuable();
         return;
       }
@@ -413,7 +387,6 @@ export default {
         >
           <template #default="{ prefetchWorkItem, clearPrefetching }">
             <gl-link
-              :id="listItemUniqueId"
               class="issue-title-text gl-text-base"
               dir="auto"
               :href="issuableLinkHref"
@@ -430,7 +403,6 @@ export default {
         </work-item-prefetch>
         <gl-link
           v-else
-          :id="listItemUniqueId"
           class="issue-title-text gl-text-base"
           dir="auto"
           :href="issuableLinkHref"

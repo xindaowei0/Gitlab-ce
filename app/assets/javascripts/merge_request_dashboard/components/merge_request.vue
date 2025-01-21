@@ -72,11 +72,10 @@ export default {
     },
     isMergeRequestBroken() {
       return (
-        this.mergeRequest.state === 'opened' &&
-        (this.mergeRequest.commitCount === 0 ||
-          !this.mergeRequest.sourceBranchExists ||
-          !this.mergeRequest.targetBranchExists ||
-          this.mergeRequest.conflicts)
+        this.mergeRequest.commitCount === 0 ||
+        !this.mergeRequest.sourceBranchExists ||
+        !this.mergeRequest.targetBranchExists ||
+        this.mergeRequest.conflicts
       );
     },
   },
@@ -94,10 +93,7 @@ export default {
       />
       <gl-icon v-else name="dash" />
     </td>
-    <td
-      class="gl-py-4 gl-align-top"
-      :class="{ 'gl-pl-5 gl-pr-3': newListsEnabled, 'gl-px-3': !newListsEnabled }"
-    >
+    <td class="gl-px-3 gl-py-4 gl-align-top">
       <status-badge v-if="newListsEnabled" :merge-request="mergeRequest" :list-id="listId" />
       <approval-count v-else :merge-request="mergeRequest" />
     </td>
@@ -153,11 +149,11 @@ export default {
                 <gl-icon name="doc-new" />
                 <span>{{ mergeRequest.diffStatsSummary.fileCount }}</span>
               </div>
-              <div class="gl-flex gl-items-center gl-text-success">
+              <div class="gl-flex gl-items-center gl-text-green-400">
                 <span>+</span>
                 <span>{{ mergeRequest.diffStatsSummary.additions }}</span>
               </div>
-              <div class="gl-flex gl-items-center gl-text-danger">
+              <div class="gl-flex gl-items-center gl-text-red-400">
                 <span>−</span>
                 <span>{{ mergeRequest.diffStatsSummary.deletions }}</span>
               </div>
@@ -181,7 +177,6 @@ export default {
           name="warning-solid"
           variant="subtle"
           class="gl-mt-1"
-          data-testid="mr-broken-badge"
         />
         <discussions-badge
           v-if="mergeRequest.resolvableDiscussionsCount"
@@ -209,11 +204,11 @@ export default {
           <gl-icon name="doc-code" />
           <span>{{ mergeRequest.diffStatsSummary.fileCount }}</span>
         </div>
-        <div class="gl-flex gl-items-center gl-font-bold gl-text-success">
+        <div class="gl-flex gl-items-center gl-font-bold gl-text-green-600">
           <span>+</span>
           <span>{{ mergeRequest.diffStatsSummary.additions }}</span>
         </div>
-        <div class="gl-flex gl-items-center gl-font-bold gl-text-danger">
+        <div class="gl-flex gl-items-center gl-font-bold gl-text-red-500">
           <span>−</span>
           <span>{{ mergeRequest.diffStatsSummary.deletions }}</span>
         </div>

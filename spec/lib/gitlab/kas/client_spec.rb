@@ -2,11 +2,9 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
+RSpec.describe Gitlab::Kas::Client do
   let_it_be(:project) { create(:project) }
   let_it_be(:agent) { create(:cluster_agent, project: project) }
-
-  let(:client) { described_class.new }
 
   describe '#initialize' do
     context 'kas is not enabled' do
@@ -53,11 +51,11 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
       let(:server_info) { double }
       let(:response) { double(Gitlab::Agent::ServerInfo::Rpc::GetServerInfoResponse, current_server_info: server_info) }
 
-      subject { client.get_server_info }
+      subject { described_class.new.get_server_info }
 
       before do
         expect(Gitlab::Agent::ServerInfo::Rpc::ServerInfo::Stub).to receive(:new)
-          .with('example.kas.internal', :this_channel_is_insecure, timeout: client.send(:timeout))
+          .with('example.kas.internal', :this_channel_is_insecure, timeout: described_class::TIMEOUT)
           .and_return(stub)
 
         expect(Gitlab::Agent::ServerInfo::Rpc::GetServerInfoRequest).to receive(:new)
@@ -78,11 +76,11 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
 
       let(:connected_agents) { [double] }
 
-      subject { client.get_connected_agents_by_agent_ids(agent_ids: [agent.id]) }
+      subject { described_class.new.get_connected_agents_by_agent_ids(agent_ids: [agent.id]) }
 
       before do
         expect(Gitlab::Agent::AgentTracker::Rpc::AgentTracker::Stub).to receive(:new)
-          .with('example.kas.internal', :this_channel_is_insecure, timeout: client.send(:timeout))
+          .with('example.kas.internal', :this_channel_is_insecure, timeout: described_class::TIMEOUT)
           .and_return(stub)
 
         expect(Gitlab::Agent::AgentTracker::Rpc::GetConnectedAgentsByAgentIDsRequest).to receive(:new)
@@ -109,11 +107,11 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
 
       let(:agent_configurations) { [double] }
 
-      subject { client.list_agent_config_files(project: project) }
+      subject { described_class.new.list_agent_config_files(project: project) }
 
       before do
         expect(Gitlab::Agent::ConfigurationProject::Rpc::ConfigurationProject::Stub).to receive(:new)
-          .with('example.kas.internal', :this_channel_is_insecure, timeout: client.send(:timeout))
+          .with('example.kas.internal', :this_channel_is_insecure, timeout: described_class::TIMEOUT)
           .and_return(stub)
 
         expect(Gitlab::Agent::Entity::GitalyRepository).to receive(:new)
@@ -137,7 +135,7 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
     end
 
     describe '#send_autoflow_event' do
-      subject { client.send_autoflow_event(project: project, type: 'any-type', id: 'any-id', data: { 'any-data-key': 'any-data-value' }) }
+      subject { described_class.new.send_autoflow_event(project: project, type: 'any-type', id: 'any-id', data: { 'any-data-key': 'any-data-value' }) }
 
       context 'when autoflow_enabled FF is disabled' do
         before do
@@ -148,9 +146,6 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
       end
 
       context 'when autoflow_enabled FF is enabled' do
-        let_it_be(:autoflow_var1) { create(:ci_variable, project: project, key: 'test_key_1', value: 'test-value-1', environment_scope: 'autoflow/internal-use') }
-        let_it_be(:autoflow_var2) { create(:ci_variable, project: project, key: 'test_key_2', value: 'test-value-2', environment_scope: 'autoflow/internal-use') }
-        let_it_be(:other_var) { create(:ci_variable, project: project, key: 'test_key_3', value: 'test-value-3') }
         let(:stub) { instance_double(Gitlab::Agent::AutoFlow::Rpc::AutoFlow::Stub) }
         let(:request) { instance_double(Gitlab::Agent::AutoFlow::Rpc::CloudEventRequest) }
         let(:event_param) { instance_double(Gitlab::Agent::Event::CloudEvent) }
@@ -161,7 +156,7 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
           stub_feature_flags(autoflow_enabled: true)
 
           expect(Gitlab::Agent::AutoFlow::Rpc::AutoFlow::Stub).to receive(:new)
-            .with('example.kas.internal', :this_channel_is_insecure, timeout: client.send(:timeout))
+            .with('example.kas.internal', :this_channel_is_insecure, timeout: described_class::TIMEOUT)
             .and_return(stub)
 
           expect(Gitlab::Agent::Event::Project).to receive(:new)
@@ -180,14 +175,7 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
             .and_return(event_param)
 
           expect(Gitlab::Agent::AutoFlow::Rpc::CloudEventRequest).to receive(:new)
-            .with(
-              event: event_param,
-              flow_project: project_param,
-              variables: {
-                "test_key_1" => "test-value-1",
-                "test_key_2" => "test-value-2"
-              }
-            )
+            .with(event: event_param, flow_project: project_param)
             .and_return(request)
 
           expect(stub).to receive(:cloud_event)
@@ -206,11 +194,11 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
       let(:project_param) { instance_double(Gitlab::Agent::Event::Project) }
       let(:response) { double(Gitlab::Agent::Notifications::Rpc::GitPushEventResponse) }
 
-      subject { client.send_git_push_event(project: project) }
+      subject { described_class.new.send_git_push_event(project: project) }
 
       before do
         expect(Gitlab::Agent::Notifications::Rpc::Notifications::Stub).to receive(:new)
-          .with('example.kas.internal', :this_channel_is_insecure, timeout: client.send(:timeout))
+          .with('example.kas.internal', :this_channel_is_insecure, timeout: described_class::TIMEOUT)
           .and_return(stub)
 
         expect(Gitlab::Agent::Event::Project).to receive(:new)
@@ -244,13 +232,13 @@ RSpec.describe Gitlab::Kas::Client, feature_category: :deployment_management do
           .and_return(credentials)
 
         expect(Gitlab::Agent::ConfigurationProject::Rpc::ConfigurationProject::Stub).to receive(:new)
-          .with('example.kas.internal', credentials, timeout: client.send(:timeout))
+          .with('example.kas.internal', credentials, timeout: described_class::TIMEOUT)
           .and_return(stub)
 
         allow(stub).to receive(:list_agent_config_files)
           .and_return(double(config_files: []))
 
-        client.list_agent_config_files(project: project)
+        described_class.new.list_agent_config_files(project: project)
       end
     end
   end

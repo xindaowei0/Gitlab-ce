@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Renamed](https://gitlab.com/groups/gitlab-com/-/epics/2150) from "CI/CD minutes" to "compute quota" or "compute minutes" in GitLab 16.1.
 
@@ -30,7 +30,7 @@ On GitLab.com:
 - You can [purchase additional compute minutes](../../subscriptions/gitlab_com/compute_minutes.md)
   if you need more than the amount of compute in your monthly quota.
 
-Compute quotas [are disabled by default on GitLab Self-Managed](../../administration/cicd/compute_minutes.md).
+Compute quotas [are disabled by default on self-managed instances](../../administration/cicd/compute_minutes.md).
 
 ## View compute usage
 
@@ -140,7 +140,7 @@ The default cost factors for jobs running on instance runners on GitLab.com are:
 - Discounted dynamically for [community contributions to GitLab projects](#community-contributions-to-gitlab-projects).
 - Increased if you use [different types of instance runners](#gitlab-hosted-runner-cost-factors).
 
-The cost factors on GitLab Self-Managed [are different](../../administration/cicd/compute_minutes.md).
+The cost factors on self-managed instances [are different](../../administration/cicd/compute_minutes.md).
 
 #### Community contributions to GitLab projects
 
@@ -182,9 +182,8 @@ GitLab-hosted runners have different cost factors depending on the runner type
 | Linux Arm64                | `small`                | `1`         |
 | Linux Arm64                | `medium`               | `2`         |
 | Linux Arm64                | `large`                | `3`         |
-| macOS M1                   | `medium`               | `6` (**Status:** Beta)  |
-| macOS M2 Pro               | `large`                | `12` (**Status:** Beta) |
-| Windows                    | `medium`               | `1` (**Status:** Beta)  |
+| macOS M1                   | `medium`               | `6` (**Status:** Beta) |
+| Windows                    | `medium`               | `1` (**Status:** Beta) |
 
 ### Monthly reset of compute usage
 

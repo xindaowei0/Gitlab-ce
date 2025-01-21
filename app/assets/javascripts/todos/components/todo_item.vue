@@ -3,7 +3,6 @@ import { GlLink, GlIcon } from '@gitlab/ui';
 import { s__, sprintf } from '~/locale';
 import dateFormat from '~/lib/dateformat';
 import { formatDate, getDayDifference, fallsBefore } from '~/lib/utils/datetime_utility';
-import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { INSTRUMENT_TODO_ITEM_FOLLOW, TODO_STATE_DONE } from '../constants';
@@ -89,7 +88,7 @@ export default {
         });
       }
 
-      const time = localeDateFormat.asTime.format(snoozedUntil);
+      const time = snoozedUntil.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
       if (difference === TODAY) {
         return sprintf(s__('Todos|Snoozed until %{time}'), { time });
@@ -110,7 +109,7 @@ export default {
 
 <template>
   <li
-    class="gl-border-t gl-border-b gl-relative -gl-mt-px gl-flex gl-gap-y-3 gl-px-5 gl-py-3 hover:gl-z-1 hover:gl-cursor-pointer hover:gl-border-blue-200 hover:gl-bg-blue-50"
+    class="gl-border-t gl-border-b gl-relative -gl-mt-px gl-block gl-px-5 gl-py-3 hover:gl-z-1 hover:gl-cursor-pointer hover:gl-border-blue-200 hover:gl-bg-blue-50"
     :data-testid="`todo-item-${todo.id}`"
     :class="{ 'gl-bg-subtle': isDone }"
   >
@@ -118,7 +117,7 @@ export default {
       :href="targetUrl"
       :data-track-label="trackingLabel"
       :data-track-action="$options.TRACK_ACTION"
-      class="gl-flex gl-min-w-0 gl-flex-1 gl-flex-wrap gl-justify-end gl-gap-y-3 !gl-text-default !gl-no-underline sm:gl-flex-nowrap sm:gl-items-center"
+      class="gl-flex gl-flex-wrap gl-justify-end gl-gap-x-2 !gl-text-default !gl-no-underline !gl-outline-none sm:gl-flex-nowrap sm:gl-items-center"
     >
       <div
         class="gl-w-64 gl-flex-grow-2 gl-self-center gl-overflow-hidden gl-overflow-x-auto sm:gl-w-auto"
@@ -134,17 +133,18 @@ export default {
           :is-hidden-by-saml="isHiddenBySaml"
         />
       </div>
+      <div class="sm:gl-order-3">
+        <todo-item-actions
+          :todo="todo"
+          :is-snoozed="isSnoozed"
+          @change="(id, markedAsDone) => $emit('change', id, markedAsDone)"
+        />
+      </div>
 
-      <span
-        v-if="isSnoozed"
-        class="gl-w-full gl-text-nowrap gl-px-2 gl-text-sm gl-text-subtle sm:gl-w-auto"
-      >
+      <span v-if="isSnoozed" class="gl-px-2 gl-text-sm gl-text-subtle">
         {{ formattedSnoozedUntil }}
       </span>
-      <span
-        v-else-if="hasReachedSnoozeTimestamp"
-        class="gl-w-full gl-text-nowrap gl-px-2 gl-text-sm gl-text-subtle sm:gl-w-auto"
-      >
+      <span v-else-if="hasReachedSnoozeTimestamp" class="gl-px-2 gl-text-sm gl-text-subtle">
         <gl-icon name="clock" class="gl-mr-2" />
         {{ formattedCreatedAt }}
       </span>
@@ -154,11 +154,5 @@ export default {
         class="gl-w-full gl-whitespace-nowrap gl-px-2 sm:gl-w-auto"
       />
     </gl-link>
-    <todo-item-actions
-      class="gl-self-start sm:gl-self-center"
-      :todo="todo"
-      :is-snoozed="isSnoozed"
-      @change="$emit('change')"
-    />
   </li>
 </template>

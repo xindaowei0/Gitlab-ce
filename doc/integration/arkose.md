@@ -1,13 +1,13 @@
 ---
 stage: Software Supply Chain Security
-group: Authorization
+group: Anti-Abuse
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
 # Arkose Protect
 
 WARNING:
-Arkose Protect is used on GitLab.com and is not supported for GitLab Self-Managed
+Arkose Protect is used on GitLab.com and is not supported for self-managed GitLab
 instances. The following documents the internal requirements for maintaining
 Arkose Protect on GitLab.com. While this feature is theoretically usable in self-managed instances, it
 is not recommended at the moment.

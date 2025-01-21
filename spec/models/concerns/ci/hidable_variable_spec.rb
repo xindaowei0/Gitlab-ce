@@ -91,9 +91,9 @@ RSpec.describe Ci::HidableVariable, feature_category: :secrets_management do
           it 'does not pass the validation' do
             expected_error_message =
               if stored_hidden == pending_hidden && stored_masked != pending_masked
-                'The visibility setting cannot be changed for masked and hidden variables.'
+                'Updating masked attribute is not allowed on updates for hidden variables.'
               else
-                'Only new variables can be set as masked and hidden.'
+                'Updating hidden attribute is not allowed on updates.'
               end
 
             expect do

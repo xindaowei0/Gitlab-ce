@@ -1,14 +1,7 @@
 <script>
 import { isEmpty } from 'lodash';
-import {
-  GlAlert,
-  GlButton,
-  GlTooltipDirective,
-  GlEmptyState,
-  GlIntersectionObserver,
-} from '@gitlab/ui';
+import { GlAlert, GlButton, GlTooltipDirective, GlEmptyState } from '@gitlab/ui';
 import noAccessSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-search-md.svg';
-import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
 import { getParameterByName } from '~/lib/utils/url_utility';
@@ -57,7 +50,6 @@ import {
   designUploadSkippedWarning,
   UPLOAD_DESIGN_ERROR_MESSAGE,
   ALERT_VARIANTS,
-  VALID_DESIGN_FILE_MIMETYPE,
 } from './design_management/constants';
 
 import WorkItemTree from './work_item_links/work_item_tree.vue';
@@ -83,7 +75,6 @@ import WorkItemCreateBranchMergeRequestSplitButton from './work_item_development
 
 const defaultWorkspacePermissions = {
   createDesign: false,
-  moveDesign: false,
 };
 
 export default {
@@ -93,15 +84,12 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   isLoggedIn: isLoggedIn(),
-  VALID_DESIGN_FILE_MIMETYPE,
   components: {
-    DesignDropzone,
     DesignWidget,
     DesignUploadButton,
     GlAlert,
     GlButton,
     GlEmptyState,
-    GlIntersectionObserver,
     WorkItemActions,
     TodosToggle,
     WorkItemNotificationsWidget,
@@ -182,11 +170,6 @@ export default {
       designUploadErrorVariant: ALERT_VARIANTS.danger,
       workspacePermissions: defaultWorkspacePermissions,
       activeChildItem: null,
-      isEmptyStateVisible: false,
-      dragCounter: 0,
-      isDesignUploadButtonInViewport: false,
-      isDragDataValid: false,
-      isAddingNotes: false,
     };
   },
   apollo: {
@@ -328,9 +311,6 @@ export default {
     parentWorkItem() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
     },
-    parentWorkItemId() {
-      return this.parentWorkItem?.id;
-    },
     hasParent() {
       const { workItemType, parentWorkItem, hasSubepicsFeature } = this;
 
@@ -371,9 +351,6 @@ export default {
     },
     showUploadDesign() {
       return this.hasDesignWidget && this.workspacePermissions.createDesign;
-    },
-    canReorderDesign() {
-      return this.hasDesignWidget && this.workspacePermissions.moveDesign;
     },
     workItemNotificationsSubscribed() {
       return Boolean(this.isWidgetPresent(WIDGET_TYPE_NOTIFICATIONS)?.subscribed);
@@ -480,9 +457,6 @@ export default {
     },
     showCreateBranchMergeRequestSplitButton() {
       return this.workItemDevelopment && this.workItemIsOpen;
-    },
-    namespaceFullName() {
-      return this.workItem?.namespace?.fullName || '';
     },
   },
   methods: {
@@ -701,42 +675,6 @@ export default {
       this.$apollo.queries.workItem.refetch();
       this.$emit('workItemTypeChanged', this.workItem);
     },
-    isValidDragDataType({ dataTransfer }) {
-      this.isDragDataValid = Array.from(dataTransfer.items).some((item) =>
-        this.$options.VALID_DESIGN_FILE_MIMETYPE.mimetype.includes(item.type),
-      );
-    },
-    onDragEnter(event) {
-      this.dragCounter += 1;
-      this.isValidDragDataType(event);
-    },
-    onDragOver(event) {
-      this.isValidDragDataType(event);
-      if (this.isDesignUploadButtonInViewport) this.isEmptyStateVisible = true;
-    },
-    onDragLeave(event) {
-      const emptyStateDesignDropzone =
-        this.$refs.emptyStateDesignDropzone?.$el || this.$refs.emptyStateDesignDropzone;
-      if (!emptyStateDesignDropzone.contains(event.relatedTarget)) {
-        this.dragCounter -= 1;
-      }
-
-      if (this.dragCounter === 0) {
-        this.isEmptyStateVisible = false; // Hide dropzone
-      }
-    },
-    onDragLeaveMain(event) {
-      // Check if the drag is leaving the main container entirely
-      const mainContainerRef = this.$refs.workItemDetail;
-      if (!mainContainerRef.contains(event.relatedTarget)) {
-        this.dragCounter = 0;
-        this.isEmptyStateVisible = false; // Hide dropzone
-      }
-    },
-    onDrop() {
-      this.dragCounter = 0; // Reset drag state
-      this.isEmptyStateVisible = false; // Hide dropzone after drop
-    },
   },
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORKSPACE_PROJECT,
@@ -745,15 +683,7 @@ export default {
 </script>
 
 <template>
-  <div
-    ref="workItemDetail"
-    @dragstart.prevent.stop
-    @dragend.prevent.stop
-    @dragenter.prevent.stop="onDragEnter"
-    @dragover.prevent.stop="onDragOver"
-    @dragleave.prevent.stop="onDragLeaveMain"
-    @drop.prevent.stop="onDrop"
-  >
+  <div>
     <work-item-sticky-header
       v-if="showIntersectionObserver"
       :current-user-todos="currentUserTodos"
@@ -768,8 +698,6 @@ export default {
       :work-item-author-id="workItemAuthorId"
       :is-group="isGroupWorkItem"
       :allowed-child-types="allowedChildTypes"
-      :parent-id="parentWorkItemId"
-      :namespace-full-name="namespaceFullName"
       @hideStickyHeader="hideStickyHeader"
       @showStickyHeader="showStickyHeader"
       @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
@@ -862,19 +790,16 @@ export default {
                 :is-discussion-locked="isDiscussionLocked"
                 :is-parent-confidential="parentWorkItemConfidentiality"
                 :work-item-reference="workItem.reference"
-                :work-item-web-url="workItem.webUrl"
                 :work-item-create-note-email="workItem.createNoteEmail"
                 :is-modal="isModal"
                 :work-item-state="workItem.state"
                 :has-children="hasChildren"
                 :has-parent="shouldShowAncestors"
-                :parent-id="parentWorkItemId"
                 :work-item-author-id="workItemAuthorId"
                 :can-create-related-item="workItemLinkedItems !== undefined"
                 :is-group="isGroupWorkItem"
                 :widgets="widgets"
                 :allowed-child-types="allowedChildTypes"
-                :namespace-full-name="namespaceFullName"
                 @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
                 @toggleWorkItemConfidentiality="toggleConfidentiality"
                 @error="updateError = $event"
@@ -939,19 +864,13 @@ export default {
                   @emoji-updated="$emit('work-item-emoji-updated', $event)"
                 />
                 <div class="gl-flex gl-gap-3">
-                  <gl-intersection-observer
+                  <design-upload-button
                     v-if="showUploadDesign"
-                    @appear="isDesignUploadButtonInViewport = true"
-                    @disappear="isDesignUploadButtonInViewport = false"
-                  >
-                    <design-upload-button
-                      v-if="showUploadDesign"
-                      :is-saving="isSaving"
-                      data-testid="design-upload-button"
-                      @upload="onUploadDesign"
-                      @error="onUploadDesignError"
-                    />
-                  </gl-intersection-observer>
+                    :is-saving="isSaving"
+                    data-testid="design-upload-button"
+                    @upload="onUploadDesign"
+                    @error="onUploadDesignError"
+                  />
                   <work-item-create-branch-merge-request-split-button
                     v-if="showCreateBranchMergeRequestSplitButton"
                     :work-item-id="workItem.id"
@@ -988,27 +907,9 @@ export default {
               :upload-error="designUploadError"
               :upload-error-variant="designUploadErrorVariant"
               :is-saving="isSaving"
-              :can-reorder-design="canReorderDesign"
               @upload="onUploadDesign"
               @dismissError="designUploadError = null"
-            >
-              <template #empty-state>
-                <design-dropzone
-                  v-if="isEmptyStateVisible && !isSaving && isDragDataValid && !isAddingNotes"
-                  ref="emptyStateDesignDropzone"
-                  class="gl-relative gl-mt-5"
-                  show-upload-design-overlay
-                  validate-design-upload-on-dragover
-                  hide-upload-text-on-dragging
-                  :accept-design-formats="$options.VALID_DESIGN_FILE_MIMETYPE.mimetype"
-                  @change="onUploadDesign"
-                >
-                  <template #upload-text>
-                    {{ $options.i18n.addDesignEmptyState }}
-                  </template>
-                </design-dropzone>
-              </template>
-            </design-widget>
+            />
 
             <work-item-tree
               v-if="showWorkItemTree"
@@ -1061,11 +962,8 @@ export default {
               :is-work-item-confidential="workItem.confidential"
               class="gl-pt-5"
               :use-h2="!isModal"
-              :parent-id="parentWorkItemId"
               @error="updateError = $event"
               @openReportAbuse="openReportAbuseModal"
-              @startEditing="isAddingNotes = true"
-              @stopEditing="isAddingNotes = false"
             />
           </div>
         </div>

@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 WARNING:
 This feature was [deprecated](../../update/deprecations.md#codeclimate-based-code-quality-scanning-will-be-removed) in GitLab 17.3 and is planned for removal in 18.0.
@@ -55,7 +55,7 @@ To enable Code Quality, either:
   Code Quality now runs in pipelines.
 
 WARNING:
-On GitLab Self-Managed, if a malicious actor compromises the Code Quality job definition they
+On self-managed instances, if a malicious actor compromises the Code Quality job definition they
 could execute privileged Docker commands on the runner host. Having proper access control policies
 mitigates this attack vector by allowing access only to trusted actors.
 

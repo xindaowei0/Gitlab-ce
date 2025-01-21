@@ -36,6 +36,11 @@ export default {
       required: false,
       default: false,
     },
+    userPermissions: {
+      type: Object,
+      required: false,
+      default: () => ({}),
+    },
   },
   data() {
     return {
@@ -48,14 +53,18 @@ export default {
     userSignedId() {
       return Boolean(this.currentUserData?.id);
     },
-    userPermissions() {
-      return this.note.userPermissions;
-    },
     canReply() {
-      return this.userPermissions?.createNote && this.userSignedId && !this.replyNote;
+      const {
+        userPermissions: { createNote },
+        userSignedId,
+      } = this;
+
+      return createNote && userSignedId && !this.replyNote;
     },
     canEdit() {
-      return this.userSignedId && this.userPermissions?.adminNote;
+      const { currentUserData, userSignedId } = this;
+
+      return userSignedId && currentUserData?.id.toString() === this.authorId;
     },
     canReportAsAbuse() {
       const { currentUserData, userSignedId } = this;

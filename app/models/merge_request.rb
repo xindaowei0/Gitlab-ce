@@ -378,10 +378,10 @@ class MergeRequest < ApplicationRecord
   scope :references_project, -> { references(:target_project) }
   scope :with_api_entity_associations, -> {
     preload_routables.preload(
-      :assignees, :author, :reviewers, :merge_user,
-      :unresolved_notes, :labels, :milestone, :timelogs, :merge_schedule,
-      latest_merge_request_diff: :merge_request_diff_commits,
-      target_project: [:project_feature, :project_setting],
+      :assignees, :author, :unresolved_notes, :labels, :milestone,
+      :timelogs, :latest_merge_request_diff, :reviewers,
+      :merge_schedule,
+      target_project: :project_feature,
       metrics: [:latest_closed_by, :merged_by]
     )
   }
@@ -1361,36 +1361,27 @@ class MergeRequest < ApplicationRecord
   # skip_requested_changes_check
   # skip_jira_check
   def mergeable_state?(**params)
-    execute_merge_checks(
-      self.class.mergeable_state_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    results = check_mergeability_states(checks: self.class.mergeable_state_checks, **params)
+
+    results.success?
   end
 
   # This runs only git related checks
   def mergeable_git_state?(**params)
-    execute_merge_checks(
-      self.class.mergeable_git_state_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    results = check_mergeability_states(checks: self.class.mergeable_git_state_checks, **params)
+
+    results.success?
   end
 
   # This runs all the checks
   def mergeability_checks_pass?(**params)
-    execute_merge_checks(
-      self.class.all_mergeability_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    results = check_mergeability_states(checks: self.class.all_mergeability_checks, **params)
+
+    results.success?
   end
 
   def all_mergeability_checks_results
-    execute_merge_checks(
-      self.class.all_mergeability_checks,
-      execute_all: true
-    ).payload[:results]
+    check_mergeability_states(checks: self.class.all_mergeability_checks, execute_all: true).payload[:results]
   end
 
   def ff_merge_possible?
@@ -1666,8 +1657,8 @@ class MergeRequest < ApplicationRecord
   end
 
   def squash_on_merge?
-    return true if squash_always?
-    return false if squash_never?
+    return true if target_project.squash_always?
+    return false if target_project.squash_never?
 
     squash?
   end
@@ -2353,7 +2344,7 @@ class MergeRequest < ApplicationRecord
   end
 
   def missing_required_squash?
-    !squash && squash_always?
+    !squash && target_project.squash_always?
   end
 
   def current_patch_id_sha
@@ -2426,13 +2417,15 @@ class MergeRequest < ApplicationRecord
     diff.paginated_diffs(1, limit).diff_files
   end
 
-  def squash_option
-    target_project.project_setting
-  end
-
-  delegate :squash_always?, :squash_never?, :squash_enabled_by_default?, :squash_readonly?, to: :squash_option
-
   private
+
+  def check_mergeability_states(checks:, execute_all: false, **params)
+    execute_merge_checks(
+      checks,
+      params: params,
+      execute_all: execute_all
+    )
+  end
 
   def merge_base_pipelines
     return ::Ci::Pipeline.none unless diff_head_pipeline&.target_sha
