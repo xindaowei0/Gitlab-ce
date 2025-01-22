@@ -3231,6 +3231,9 @@ msgstr ""
 msgid "Add a collapsible section"
 msgstr ""
 
+msgid "Add a comment or reason for severity change (required)"
+msgstr ""
+
 msgid "Add a comment to this line"
 msgstr ""
 
@@ -11579,6 +11582,9 @@ msgstr ""
 msgid "Change role"
 msgstr ""
 
+msgid "Change severity"
+msgstr ""
+
 msgid "Change status"
 msgstr ""
 
@@ -11586,6 +11592,9 @@ msgid "Change subscription"
 msgstr ""
 
 msgid "Change template"
+msgstr ""
+
+msgid "Change the severity of this vulnerability. Only this vulnerability will be affected."
 msgstr ""
 
 msgid "Change title"
@@ -14056,6 +14065,9 @@ msgid "Comment form position"
 msgstr ""
 
 msgid "Comment is being updated"
+msgstr ""
+
+msgid "Comment is required."
 msgstr ""
 
 msgid "Comment on lines %{startLine} to %{endLine}"
@@ -37354,6 +37366,9 @@ msgstr ""
 msgid "New runners registration token has been generated!"
 msgstr ""
 
+msgid "New severity"
+msgstr ""
+
 msgid "New snippet"
 msgstr ""
 
@@ -39889,6 +39904,9 @@ msgid "Organization|You don't have any projects yet."
 msgstr ""
 
 msgid "Organization|my-organization"
+msgstr ""
+
+msgid "Original severity"
 msgstr ""
 
 msgid "Orphaned member"
@@ -47928,6 +47946,9 @@ msgstr ""
 msgid "Reset registration token"
 msgstr ""
 
+msgid "Reset severity"
+msgstr ""
+
 msgid "Reset template"
 msgstr ""
 
@@ -49593,6 +49614,9 @@ msgid "Save Changes"
 msgstr ""
 
 msgid "Save application"
+msgstr ""
+
+msgid "Save change"
 msgstr ""
 
 msgid "Save changes"
@@ -52218,6 +52242,9 @@ msgstr ""
 msgid "SecurityReports|CVSS v%{version}:"
 msgstr ""
 
+msgid "SecurityReports|Change severity"
+msgstr ""
+
 msgid "SecurityReports|Change status"
 msgstr ""
 
@@ -52689,6 +52716,9 @@ msgid "Select a repository containing templates for common files."
 msgstr ""
 
 msgid "Select a role"
+msgstr ""
+
+msgid "Select a severity"
 msgstr ""
 
 msgid "Select a template repository"
@@ -53550,6 +53580,9 @@ msgid "Settings|What is experiment?"
 msgstr ""
 
 msgid "Severity"
+msgstr ""
+
+msgid "Severity is required."
 msgstr ""
 
 msgid "Severity updated to %{severity}."
