@@ -110,8 +110,7 @@ RUN set -eux; \
     && cp .ruby-version ./gitlab/ \
     && cp .tool-versions ./gitlab/ \
     && make redis/redis.conf all \
-    && gdk kill \
-    && rm -rf ./gitlab/.git
+    && gdk kill
 
 ENTRYPOINT [ "/home/gdk/entrypoint" ]
 CMD [ "gdk", "tail" ]

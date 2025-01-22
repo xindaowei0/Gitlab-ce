@@ -3541,6 +3541,7 @@ CREATE TABLE ai_code_suggestion_events (
     event smallint NOT NULL,
     namespace_path text,
     payload jsonb,
+    personal_namespace_id bigint,
     CONSTRAINT check_ba9ae3f258 CHECK ((char_length(namespace_path) <= 255))
 )
 PARTITION BY RANGE ("timestamp");
@@ -30391,6 +30392,8 @@ CREATE UNIQUE INDEX index_ai_agents_on_project_id_and_name ON ai_agents USING bt
 
 CREATE INDEX index_ai_code_suggestion_events_on_organization_id ON ONLY ai_code_suggestion_events USING btree (organization_id);
 
+CREATE INDEX index_ai_code_suggestion_events_on_personal_namespace_id ON ONLY ai_code_suggestion_events USING btree (personal_namespace_id);
+
 CREATE INDEX index_ai_code_suggestion_events_on_user_id ON ONLY ai_code_suggestion_events USING btree (user_id);
 
 CREATE INDEX index_ai_conversation_messages_on_agent_version_id ON ai_conversation_messages USING btree (agent_version_id);
@@ -40933,6 +40936,9 @@ ALTER TABLE ONLY protected_branch_unprotect_access_levels
 
 ALTER TABLE ONLY ai_vectorizable_files
     ADD CONSTRAINT fk_rails_ea2e440084 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ai_code_suggestion_events
+    ADD CONSTRAINT fk_rails_ea8fb57646 FOREIGN KEY (personal_namespace_id) REFERENCES namespaces(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY alert_management_alert_user_mentions
     ADD CONSTRAINT fk_rails_eb2de0cdef FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE;
