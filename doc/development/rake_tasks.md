@@ -52,7 +52,7 @@ project.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can seed issues specifically for working with the
 [Insights charts](../user/project/insights/index.md) with the
@@ -401,7 +401,7 @@ See [How to update Emojis](fe_guide/emojis.md) for detailed instructions.
 
 ## Update project templates
 
-See [contributing to project templates for GitLab team members](project_templates/add_new_template.md#for-gitlab-team-members).
+See [contributing to project templates for GitLab team members](project_templates.md#for-gitlab-team-members).
 
 ## Generate route lists
 

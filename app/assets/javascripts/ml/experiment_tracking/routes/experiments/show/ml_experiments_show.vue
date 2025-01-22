@@ -89,10 +89,6 @@ export default {
       required: false,
       default: '',
     },
-    canWriteModelExperiments: {
-      type: Boolean,
-      required: true,
-    },
   },
   data() {
     return {
@@ -118,7 +114,7 @@ export default {
       return s__('MlExperimentTracking|Experiment created %{timeAgo} by %{author}');
     },
     showDeleteButton() {
-      return !this.experiment.model_id && this.canWriteModelExperiments;
+      return !this.experiment.model_id;
     },
   },
   methods: {
@@ -139,7 +135,7 @@ export default {
     PERFORMANCE_LABEL: s__('ExperimentTracking|Performance'),
     tabs: {
       metadata: s__('MlExperimentTracking|Overview'),
-      candidates: s__('MlExperimentTracking|Runs'),
+      candidates: s__('MlExperimentTracking|Candidates'),
       performance: s__('MlExperimentTracking|Performance'),
     },
   },

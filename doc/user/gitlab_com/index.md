@@ -208,7 +208,7 @@ Below are the current settings regarding [GitLab CI/CD](../../ci/index.md).
 Any settings or feature limits not listed here are using the defaults listed in
 the related documentation.
 
-| Setting                                                                          | GitLab.com                                                                                                 | Default (GitLab Self-Managed) |
+| Setting                                                                          | GitLab.com                                                                                                 | Default (self-managed) |
 |----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|------------------------|
 | Artifacts maximum size (compressed)                                              | 1 GB                                                                                                       | See [Maximum artifacts size](../../administration/settings/continuous_integration.md#maximum-artifacts-size). |
 | Artifacts [expiry time](../../ci/yaml/index.md#artifactsexpire_in)               | 30 days unless otherwise specified                                                                         | See [Default artifacts expiration](../../administration/settings/continuous_integration.md#default-artifacts-expiration). Artifacts created before June 22, 2020 have no expiry. |
@@ -231,17 +231,16 @@ The [maximum file size](../../administration/instance_limits.md#file-size-limits
 for a package uploaded to the [GitLab package registry](../../user/packages/package_registry/index.md)
 varies by format:
 
-| Package type              | GitLab.com |
-|---------------------------|------------|
-| Conan                     |  5 GB      |
-| Generic                   |  5 GB      |
-| Helm                      |  5 MB      |
-| Maven                     |  5 GB      |
-| npm                       |  5 GB      |
-| NuGet                     |  5 GB      |
-| PyPI                      |  5 GB      |
-| Terraform                 |  1 GB      |
-| Machine learning model    | 10 GB      |
+| Package type | GitLab.com |
+|--------------|------------|
+| Conan        | 5 GB       |
+| Generic      | 5 GB       |
+| Helm         | 5 MB       |
+| Maven        | 5 GB       |
+| npm          | 5 GB       |
+| NuGet        | 5 GB       |
+| PyPI         | 5 GB       |
+| Terraform    | 1 GB       |
 
 ## Account and limit settings
 
@@ -275,7 +274,7 @@ The [import sources](../project/import/index.md#supported-import-sources) that a
 which GitLab you use:
 
 - GitLab.com: All available import sources are enabled by default.
-- GitLab Self-Managed: No import sources are enabled by default and must be
+- GitLab self-managed: No import sources are enabled by default and must be
   [enabled](../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources).
 
 ## Import placeholder user limits

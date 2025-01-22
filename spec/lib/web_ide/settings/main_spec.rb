@@ -2,7 +2,7 @@
 
 require "fast_spec_helper"
 
-RSpec.describe WebIde::Settings::Main, feature_category: :web_ide do
+RSpec.describe WebIde::Settings::Main, :web_ide_fast, feature_category: :web_ide do
   let(:settings) { 'some settings' }
   let(:context_passed_along_steps) { { settings: settings } }
 
@@ -12,8 +12,7 @@ RSpec.describe WebIde::Settings::Main, feature_category: :web_ide do
       [WebIde::Settings::ExtensionsGalleryMetadataGenerator, :map],
       [Gitlab::Fp::Settings::EnvVarOverrideProcessor, :and_then],
       [WebIde::Settings::ExtensionsGalleryValidator, :and_then],
-      [WebIde::Settings::ExtensionsGalleryMetadataValidator, :and_then],
-      [WebIde::Settings::ExtensionsGalleryViewModelGenerator, :map]
+      [WebIde::Settings::ExtensionsGalleryMetadataValidator, :and_then]
     ]
   end
 

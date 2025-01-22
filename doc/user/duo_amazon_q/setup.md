@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Preview/Beta
 
 > - Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
@@ -19,7 +19,7 @@ If you have a Duo Pro or Duo Enterprise add-on, this feature is not available.
 
 To use GitLab Duo with Amazon Q, you can [request access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
 
-If you'd prefer to set up GitLab Duo with Amazon Q on GitLab Self-Managed,
+If you'd prefer to set up GitLab Duo with Amazon Q on your self-managed GitLab installation,
 complete the following steps.
 
 ## Set up GitLab Duo with Amazon Q
@@ -34,7 +34,7 @@ To set up GitLab Duo with Amazon Q, you must:
 
 ### Prerequisites
 
-- You must have GitLab Self-Managed:
+- You must have a self-managed GitLab instance:
   - On GitLab 17.8 or later.
   - With an HTTPS URL that can be accessed by Amazon Q (the SSL certificate must not be self-signed).
     For more details about SSL, see [Configure SSL for a Linux package installation](https://docs.gitlab.com/omnibus/settings/ssl/).

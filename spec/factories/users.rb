@@ -38,7 +38,8 @@ FactoryBot.define do
 
     trait :with_namespace do
       # rubocop: disable RSpec/FactoryBot/InlineAssociation -- We need to pass an Organization to this method
-      namespace { assign_personal_namespace(create(:organization)) }
+      # TODO: Remove usage of default organization https://gitlab.com/gitlab-org/gitlab/-/issues/446293
+      namespace { assign_personal_namespace(create(:organization, :default)) }
       # rubocop: enable RSpec/FactoryBot/InlineAssociation
     end
 
@@ -119,7 +120,6 @@ FactoryBot.define do
       name { 'Service account user' }
       user_type { :service_account }
       skip_confirmation { true }
-      email { "#{User::SERVICE_ACCOUNT_PREFIX}_#{generate(:username)}@#{User::NOREPLY_EMAIL_DOMAIN}" }
     end
 
     trait :migration_bot do

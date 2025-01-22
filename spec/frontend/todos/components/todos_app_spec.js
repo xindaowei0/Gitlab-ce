@@ -2,7 +2,6 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { GlLoadingIcon, GlTabs } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
-import { ignoreConsoleMessages } from 'helpers/console_watcher';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import setWindowLocation from 'helpers/set_window_location_helper';
@@ -12,7 +11,7 @@ import TodosFilterBar from '~/todos/components/todos_filter_bar.vue';
 import TodosMarkAllDoneButton from '~/todos/components/todos_mark_all_done_button.vue';
 import TodosPagination, { CURSOR_CHANGED_EVENT } from '~/todos/components/todos_pagination.vue';
 import getTodosQuery from '~/todos/components/queries/get_todos.query.graphql';
-import { INSTRUMENT_TAB_LABELS, STATUS_BY_TAB, TODO_WAIT_BEFORE_RELOAD } from '~/todos/constants';
+import { getInstrumentTabLabels, getStatusByTab, TODO_WAIT_BEFORE_RELOAD } from '~/todos/constants';
 import { mockTracking, unmockTracking } from 'jest/__helpers__/tracking_helper';
 import getPendingTodosCount from '~/todos/components/queries/get_pending_todos_count.query.graphql';
 import { todosResponse, getPendingTodosCountResponse } from '../mock_data';
@@ -28,6 +27,7 @@ describe('TodosApp', () => {
   const createComponent = ({
     todosQueryHandler = todosQuerySuccessHandler,
     todosCountsQueryHandler = todosCountsQuerySuccessHandler,
+    glFeatures = { todosSnoozing: true },
   } = {}) => {
     const mockApollo = createMockApollo();
     mockApollo.defaultClient.setRequestHandler(getTodosQuery, todosQueryHandler);
@@ -35,6 +35,9 @@ describe('TodosApp', () => {
 
     wrapper = shallowMountExtended(TodosApp, {
       apolloProvider: mockApollo,
+      provide: {
+        glFeatures,
+      },
     });
   };
 
@@ -48,10 +51,12 @@ describe('TodosApp', () => {
   const findTodoItemListContainer = () => wrapper.findByTestId('todo-item-list-container');
   const findPagination = () => wrapper.findComponent(TodosPagination);
 
-  ignoreConsoleMessages([/\[Vue warn\]: \(deprecation TRANSITION_GROUP_ROOT\)/]);
+  beforeEach(() => {
+    gon.features = { todosSnoozing: true };
+  });
 
   it('should have a tracking event for each tab', () => {
-    expect(STATUS_BY_TAB.length).toBe(INSTRUMENT_TAB_LABELS.length);
+    expect(getStatusByTab().length).toBe(getInstrumentTabLabels().length);
   });
 
   it('shows a loading state while fetching todos', () => {
