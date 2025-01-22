@@ -50,6 +50,7 @@ export default {
     SafeHtml,
   },
   mixins: [glFeatureFlagsMixin()],
+  inject: { reportsTabContent: { default: false } },
   props: {
     loadingText: {
       type: String,
@@ -175,7 +176,7 @@ export default {
   data() {
     return {
       isExpandedForTheFirstTime: true,
-      isCollapsed: true,
+      isCollapsed: !this.reportsTabContent,
       isLoadingCollapsedContent: true,
       isLoadingExpandedContent: false,
       summaryError: null,
@@ -252,6 +253,10 @@ export default {
       }
     } catch {
       this.summaryError = this.errorText;
+    }
+
+    if (this.reportsTabContent) {
+      this.fetchExpandedContent();
     }
 
     this.isLoadingCollapsedContent = false;
@@ -341,7 +346,13 @@ export default {
 
 <template>
   <section class="media-section" data-testid="widget-extension">
-    <div class="gl-flex gl-px-5 gl-py-4 gl-pr-4" :class="{ 'gl-pl-9': glFeatures.mrReportsTab }">
+    <div
+      v-if="!reportsTabContent"
+      :class="{
+        'gl-pl-9': glFeatures.mrReportsTab,
+        'gl-flex gl-px-5 gl-py-4 gl-pr-4': !reportsTabContent,
+      }"
+    >
       <status-icon
         :level="glFeatures.mrReportsTab ? 2 : 1"
         :name="widgetName"
@@ -415,11 +426,15 @@ export default {
       </div>
     </div>
     <div
-      v-if="!glFeatures.mrReportsTab && (!isCollapsed || contentError)"
-      class="gl-border-t gl-relative gl-border-t-section gl-bg-subtle"
+      v-if="!isCollapsed || contentError"
+      :class="{ 'gl-border-t gl-relative gl-border-t-section gl-bg-subtle': !reportsTabContent }"
       data-testid="widget-extension-collapsed-section"
     >
-      <div v-if="isLoadingExpandedContent" class="report-block-container gl-text-center">
+      <div
+        v-if="isLoadingExpandedContent"
+        class="gl-text-center"
+        :class="{ 'report-block-container': !reportsTabContent, 'gl-py-5': reportsTabContent }"
+      >
         <gl-loading-icon size="sm" inline /> {{ loadingText }}
       </div>
       <div v-else class="gl-flex gl-pl-5" :class="{ 'gl-pr-5': $scopedSlots.content }">
@@ -439,7 +454,8 @@ export default {
               v-if="contentWithKeyField"
               :items="contentWithKeyField"
               :min-item-size="32"
-              :style="{ maxHeight: '170px' }"
+              :style="{ maxHeight: reportsTabContent ? null : '170px' }"
+              :page-mode="glFeatures.mrReportsTab && reportsTabContent"
               data-testid="dynamic-content-scroller"
               class="gl-pr-5"
             >
