@@ -33,9 +33,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     groupId,
     hasIssueWeightsFeature,
     iid,
-    issuesListPath,
-    epicsListPath,
-    labelsManagePath,
     registerPath,
     signInPath,
     hasIterationsFeature,
@@ -63,17 +60,15 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
+
   const router = createRouter({ fullPath, workItemType, workspaceType, defaultBranch, isGroup });
-  let listPath = issuesListPath;
+
+  const listPath = isGroup
+    ? `/groups/${groupPath}/-/${listWorkItemType.toLowerCase()}s`
+    : `${fullPath}/-/issues`;
 
   const breadcrumbParams = { workItemType: listWorkItemType, isGroup };
-
-  if (isGroup) {
-    listPath = epicsListPath;
-    breadcrumbParams.listPath = epicsListPath;
-  } else {
-    breadcrumbParams.listPath = issuesListPath;
-  }
+  breadcrumbParams.listPath = listPath;
 
   injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams);
 
@@ -110,8 +105,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       hasOkrsFeature: parseBoolean(hasOkrsFeature),
       hasSubepicsFeature: parseBoolean(hasSubepicsFeature),
       hasScopedLabelsFeature: parseBoolean(hasScopedLabelsFeature),
-      issuesListPath: listPath,
-      labelsManagePath,
       registerPath,
       signInPath,
       hasIterationsFeature: parseBoolean(hasIterationsFeature),

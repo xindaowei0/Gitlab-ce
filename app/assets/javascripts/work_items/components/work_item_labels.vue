@@ -13,7 +13,12 @@ import Tracking from '~/tracking';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import updateWorkItemMutation from '../graphql/update_work_item.mutation.graphql';
 import updateNewWorkItemMutation from '../graphql/update_new_work_item.mutation.graphql';
-import { i18n, I18N_WORK_ITEM_ERROR_FETCHING_LABELS, TRACKING_CATEGORY_SHOW } from '../constants';
+import {
+  i18n,
+  I18N_WORK_ITEM_ERROR_FETCHING_LABELS,
+  TRACKING_CATEGORY_SHOW,
+  WORK_ITEM_TYPE_ENUM_ISSUE,
+} from '../constants';
 import { isLabelsWidget, newWorkItemId, newWorkItemFullPath } from '../utils';
 
 function formatLabelForListbox(label) {
@@ -33,7 +38,18 @@ export default {
     WorkItemSidebarDropdownWidget,
   },
   mixins: [Tracking.mixin()],
-  inject: ['canAdminLabel', 'issuesListPath', 'labelsManagePath'],
+  inject: {
+    canAdminLabel: {
+      default: false,
+    },
+    isGroupList: {
+      from: 'isGroup',
+    },
+    groupPath: {},
+    workItemType: {
+      default: WORK_ITEM_TYPE_ENUM_ISSUE,
+    },
+  },
   props: {
     fullPath: {
       type: String,
@@ -75,6 +91,14 @@ export default {
     };
   },
   computed: {
+    issuesListPath() {
+      return this.isGroupList
+        ? `/groups/${this.groupPath}/-/${this.workItemType.toLowerCase()}s`
+        : `/${this.fullPath}/-/issues`;
+    },
+    labelsManagePath() {
+      return this.isGroup ? `/groups/${this.groupPath}/-/labels` : `/${this.fullPath}/-/labels`;
+    },
     createFlow() {
       return this.workItemId === newWorkItemId(this.workItemType);
     },
