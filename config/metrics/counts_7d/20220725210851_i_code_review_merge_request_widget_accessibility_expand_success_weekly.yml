@@ -17,6 +17,9 @@ events:
     filter:
       label: accessibility
       property: success
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium
