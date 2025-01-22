@@ -55,6 +55,6 @@ export const duoHelpPath = helpPagePath('user/ai_features');
 export const amazonQHelpPath = helpPagePath('user/duo_amazon_q/index.md');
 
 export const pipelineExecutionPoliciesHelpPath = helpPagePath(
-  'user/application_security/policies/pipeline_execution_policies',
+  'user/application_security/policies/pipeline_execution_policies_schema',
   { anchor: 'content-type' },
 );

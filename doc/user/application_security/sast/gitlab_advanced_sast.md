@@ -106,7 +106,7 @@ To enable Advanced SAST in a [Scan Execution Policy](../policies/scan_execution_
 You can set this variable by:
 
 - Selecting it from the menu in the [policy editor](../policies/scan_execution_policies.md#scan-execution-policy-editor).
-- Adding it to the [`variables` object](../policies/scan_execution_policies.md#scan-action-type) in the scan action.
+- Adding it to the [`variables` object](../policies/scan_execution_policies_schema.md#scan-action-type) in the scan action.
 
 #### By using the pipeline editor
 

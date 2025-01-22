@@ -45,7 +45,7 @@ When a branch is protected, the default behavior enforces these restrictions on 
 1. No one can delete a protected branch using Git commands, however, users with at least Maintainer
    role can [delete a protected branch from the UI or API](#delete-a-protected-branch).
 
-You can implement a [merge request approval policy](../../../application_security/policies/merge_request_approval_policies.md#approval_settings)
+You can implement a [merge request approval policy](../../../application_security/policies/merge_request_approval_policies_schema.md#approval_settings)
 to prevent protected branches being unprotected or deleted.
 
 ### When a branch matches multiple rules

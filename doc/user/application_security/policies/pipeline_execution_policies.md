@@ -17,37 +17,6 @@ Use Pipeline execution policies to enforce CI/CD jobs for all applicable project
 
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> For a video walkthrough, see [Security Policies: Pipeline Execution Policy Type](https://www.youtube.com/watch?v=QQAOpkZ__pA).
 
-## Pipeline execution policies schema
-
-> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159858) the `suffix` field in GitLab 17.4.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165096) pipeline execution so later stages wait for the `.pipeline-policy-pre` stage to complete in GitLab 17.7. [with a flag](../../../administration/feature_flags.md) named `ensure_pipeline_policy_pre_stage_complete`. Disabled by default.
-
-The YAML file with pipeline execution policies consists of an array of objects matching pipeline execution
-policy schema nested under the `pipeline_execution_policy` key. You can configure a maximum of five
-policies under the `pipeline_execution_policy` key per security policy project. Any other policies configured after
-the first five are not applied.
-
-When you save a new policy, GitLab validates its contents against [this JSON schema](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/validators/json_schemas/security_orchestration_policy.json).
-If you're not familiar with how to read [JSON schemas](https://json-schema.org/),
-the following sections and tables provide an alternative.
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `pipeline_execution_policy` | `array` of pipeline execution policy | true | List of pipeline execution policies (maximum five) |
-
-## Pipeline execution policy schema
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `name` | `string` | true | Name of the policy. Maximum of 255 characters.|
-| `description` (optional) | `string` | true | Description of the policy. |
-| `enabled` | `boolean` | true | Flag to enable (`true`) or disable (`false`) the policy. |
-| `content` | `object` of [`content`](#content-type) | true | Reference to the CI/CD configuration to inject into project pipelines. |
-| `pipeline_config_strategy` | `string` | false | Can either be `inject_ci` or `override_project_ci`. See [Pipeline strategies](#pipeline-strategies) for more information. |
-| `policy_scope` | `object` of [`policy_scope`](index.md#scope) | false | Scopes the policy based on projects, groups, or compliance framework labels you specify. |
-| `suffix` | `string` | false | Can either be `on_conflict` (default), or `never`. Defines the behavior for handling job naming conflicts. `on_conflict` applies a unique suffix to the job names for jobs that would break the uniqueness. `never` causes the pipeline to fail if the job names across the project and all applicable policies are not unique. |
-| `skip_ci` | `object` of [`skip_ci`](pipeline_execution_policies.md#skip_ci-type) | false | Defines whether users can apply the `skip-ci` directive. By default, the use of `skip-ci` is ignored and as a result, pipelines with pipeline execution policies cannot be skipped. |
-
 Note the following:
 
 - Users triggering a pipeline must have at least read access to the pipeline execution file specified in the pipeline execution policy, otherwise the pipelines do not start.
@@ -140,51 +109,6 @@ Invalid configuration example:
 ```
 
 The pipeline fails if one or more `override_project_ci` policies has an invalid `stages` configuration.
-
-### `content` type
-
-| Field | Type | Required | Description |
-|-------|------|----------|-------------|
-| `project` | `string` | true | The full GitLab project path to a project on the same GitLab instance. |
-| `file` | `string` | true | A full file path relative to the root directory (/). The YAML files must have the `.yml` or `.yaml` extension. |
-| `ref` | `string` | false | The ref to retrieve the file from. Defaults to the HEAD of the project when not specified. |
-
-Use the `content` type in a policy to reference a CI/CD configuration stored in another repository.
-This allows you to reuse the same CI/CD configuration across multiple policies, reducing the
-overhead of maintaining these configurations. For example, if you have a custom secret detection
-CI/CD configuration you want to enforce in policy A and policy B, you can create a single YAML configuration file and reference the configuration in both policies.
-
-Prerequisites:
-
-- Users triggering pipelines run in those projects on which a policy containing the `content` type
-  is enforced must have at minimum read-only access to the project containing the CI/CD
-- In projects that enforce pipeline execution policies, users must have at least read-only access to the project that contains the CI/CD configuration to trigger the pipeline.
-
-  In GitLab 17.4 and later, you can grant the required read-only access for the CI/CD configuration file
-  specified in a security policy project using the `content` type. To do so, enable the setting **Pipeline execution policies** in the general settings of the security policy project.
-  Enabling this setting grants the user who triggered the pipeline access to
-  read the CI/CD configuration file enforced by the pipeline execution policy. This setting does not grant the user access to any other parts of the project where the configuration file is stored.
-
-### `skip_ci` type
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173480) in GitLab 17.7.
-
-Pipeline execution policies offer control over who can use the `[skip ci]` directive. You can specify certain users or service accounts that are allowed to use `[skip ci]` while still ensuring critical security and compliance checks are performed.
-
-Use the `skip_ci` keyword to specify whether users are allowed to apply the `skip_ci` directive to skip the pipelines.
-When the keyword is not specified, the `skip_ci` directive is ignored, preventing all users
-from bypassing the pipeline execution policies.
-
-| Field                   | Type     | Possible values          | Description |
-|-------------------------|----------|--------------------------|-------------|
-| `allowed` | `boolean`   | `true`, `false` | Flag to allow (`true`) or prevent (`false`) the use of the `skip-ci` directive for pipelines with enforced pipeline execution policies. |
-| `allowlist`             | `object` | `users` | Specify users who are always allowed to use `skip-ci` directive, regardless of the `allowed` flag. Use `users:` followed by an array of objects with `id` keys representing user IDs. |
-
-### Policy scope schema
-
-To customize policy enforcement, you can define a policy's scope to either include, or exclude,
-specified projects, groups, or compliance framework labels. For more details, see
-[Scope](index.md#scope).
 
 ## Pipeline strategies
 
@@ -379,7 +303,7 @@ In this case, the job variable value `Project job variable value` takes preceden
 
 By default, to prevent a regular pipeline from triggering, users can push a commit to a protected branch with `[skip ci]` in the commit message. However, jobs defined with a pipeline execution policy are always triggered, as the policy ignores the `[skip ci]` directive. This prevents developers from skipping the execution of jobs defined in the policy, which ensures that critical security and compliance checks are always performed.
 
-For more flexible control over `[skip ci]` behavior, see the [`skip_ci` type](#skip_ci-type) section.
+For more flexible control over `[skip ci]` behavior, see the [`skip_ci` type](pipeline_execution_policies_schema.md#skip_ci-type) section.
 
 ## Interaction with scan execution policies
 
@@ -544,7 +468,7 @@ pipeline_execution_policy:
 
 ### Configure `ci_skip` in a pipeline execution policy
 
-In the following example, the pipeline execution policy is enforced, and [skipping CI](#skip_ci-type) is disallowed except for the user with ID `75`.
+In the following example, the pipeline execution policy is enforced, and [skipping CI](pipeline_execution_policies_schema.md#skip_ci-type) is disallowed except for the user with ID `75`.
 
 ```yaml
 pipeline_execution_policy:
