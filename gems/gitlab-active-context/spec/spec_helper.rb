@@ -1,12 +1,13 @@
 # frozen_string_literal: true
 
-require "active_context"
+require 'active_context'
+require 'active_support/all'
 require 'logger'
 require 'elasticsearch'
 require 'opensearch'
 require 'aws-sdk-core'
-require 'active_support/concern'
 require 'redis'
+require 'byebug'
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure

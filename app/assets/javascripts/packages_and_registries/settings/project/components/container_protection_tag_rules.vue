@@ -16,7 +16,7 @@ import ContainerProtectionTagRuleForm from '~/packages_and_registries/settings/p
 import getContainerProtectionTagRulesQuery from '~/packages_and_registries/settings/project/graphql/queries/get_container_protection_tag_rules.query.graphql';
 import deleteContainerProtectionTagRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_container_protection_tag_rule.mutation.graphql';
 import { __, s__ } from '~/locale';
-import { MinimumAccessLevelText } from '~/packages_and_registries/settings/project/constants';
+import { MinimumAccessLevelOptions } from '~/packages_and_registries/settings/project/constants';
 
 const MAX_LIMIT = 5;
 const I18N_MINIMUM_ACCESS_LEVEL_TO_PUSH = s__('ContainerRegistry|Minimum access level to push');
@@ -91,9 +91,9 @@ export default {
         return {
           id: protectionRule.id,
           minimumAccessLevelForPush:
-            MinimumAccessLevelText[protectionRule.minimumAccessLevelForPush],
+            MinimumAccessLevelOptions[protectionRule.minimumAccessLevelForPush],
           minimumAccessLevelForDelete:
-            MinimumAccessLevelText[protectionRule.minimumAccessLevelForDelete],
+            MinimumAccessLevelOptions[protectionRule.minimumAccessLevelForDelete],
           tagNamePattern: protectionRule.tagNamePattern,
         };
       });
