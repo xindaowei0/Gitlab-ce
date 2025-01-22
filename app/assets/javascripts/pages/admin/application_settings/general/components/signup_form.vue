@@ -341,6 +341,7 @@ export default {
         name="application_setting[auto_approve_pending_users]"
         :value="form.shouldProceedWithAutoApproval"
       />
+
       <seat-controls-section v-if="shouldShowSeatControlSection" v-model="form" />
 
       <gl-form-group :label="$options.i18n.minimumPasswordLengthLabel">
