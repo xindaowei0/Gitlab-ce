@@ -81,22 +81,10 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
       context 'group is a subgroup' do
         let(:namespace_settings) { subgroup.namespace_settings }
 
-        it 'is valid if true' do
-          namespace_settings.allow_mfa_for_subgroups = true
-
-          expect(namespace_settings).to be_valid
-        end
-
-        it 'is invalid if false' do
+        it 'is valid' do
           namespace_settings.allow_mfa_for_subgroups = false
 
-          expect(namespace_settings).to be_invalid
-        end
-
-        it 'is invalid if nil' do
-          namespace_settings.allow_mfa_for_subgroups = nil
-
-          expect(namespace_settings).to be_invalid
+          expect(namespace_settings).to be_valid
         end
       end
     end
@@ -113,22 +101,10 @@ RSpec.describe NamespaceSetting, feature_category: :groups_and_projects, type: :
       context 'group is a subgroup' do
         let(:namespace_settings) { subgroup.namespace_settings }
 
-        it 'is invalid when resource access token creation is not enabled' do
+        it 'is valid' do
           namespace_settings.resource_access_token_creation_allowed = false
 
-          expect(namespace_settings).to be_invalid
-        end
-
-        it 'is valid when resource access tokens are enabled' do
-          namespace_settings.resource_access_token_creation_allowed = true
-
           expect(namespace_settings).to be_valid
-        end
-
-        it 'is invalid if nil' do
-          namespace_settings.resource_access_token_creation_allowed = nil
-
-          expect(namespace_settings).to be_invalid
         end
       end
     end
