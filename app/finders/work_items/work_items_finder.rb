@@ -21,7 +21,8 @@ module WorkItems
     def filter_items(items)
       items = super(items)
 
-      by_widgets(items)
+      items = by_widgets(items)
+      by_progress(items)
     end
 
     def by_widgets(items)
@@ -34,6 +35,10 @@ module WorkItems
       end
 
       items
+    end
+
+    def by_progress(items)
+      items.with_progress_between(params[:progress_greater_than_or_equal_to]..params[:progress_less_than_or_equal_to])
     end
 
     def widget_filter_for(widget_class)
