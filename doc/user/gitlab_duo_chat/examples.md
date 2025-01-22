@@ -238,11 +238,8 @@ DETAILS:
 **LLM:** Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/477258) in GitLab 17.7 [with flags](../../administration/feature_flags.md) named `duo_additional_context` and `duo_include_context_file`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-GitLab.com customers must contact their Customer Success Manager to enable this feature.
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/514555) in GitLab 17.8.
+> - [Enabled on GitLab Self-Managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/514555) in GitLab 17.9.
 
 You can add files in your VS Code workspace to ask GitLab Duo Chat about.
 
