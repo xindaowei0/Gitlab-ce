@@ -4889,6 +4889,9 @@ msgstr ""
 msgid "AdminUsers|The user will not receive any notifications"
 msgstr ""
 
+msgid "AdminUsers|There are no more seats left in your subscription. New users cannot be approved for this instance."
+msgstr ""
+
 msgid "AdminUsers|To confirm, type %{projectName}"
 msgstr ""
 
@@ -49652,6 +49655,9 @@ msgstr ""
 msgid "ScanExecutionPolicy|%{strategySelector}into the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
 msgstr ""
 
+msgid "ScanExecutionPolicy|%{strategySelector}into the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector} and ignore custom stages not defined in %{boldStart}.gitlab-ci.yml.%{boldEnd}"
+msgstr ""
+
 msgid "ScanExecutionPolicy|%{strategySelector}the %{boldStart}.gitlab-ci.yml%{boldEnd} with the following %{boldStart}pipeline execution file%{boldEnd} from %{projectSelector}"
 msgstr ""
 
@@ -49701,6 +49707,9 @@ msgid "ScanExecutionPolicy|File reference (Optional) %{refSelector}"
 msgstr ""
 
 msgid "ScanExecutionPolicy|Inject"
+msgstr ""
+
+msgid "ScanExecutionPolicy|Inject policy CI"
 msgstr ""
 
 msgid "ScanExecutionPolicy|Key"
