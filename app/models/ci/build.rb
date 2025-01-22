@@ -660,7 +660,7 @@ module Ci
 
     def pages_variables
       ::Gitlab::Ci::Variables::Collection.new.tap do |variables|
-        next variables unless pages_generator? && Feature.enabled?(:fix_pages_ci_variables, project)
+        next variables unless Feature.enabled?(:fix_pages_ci_variables, project)
 
         pages_url_builder = ::Gitlab::Pages::UrlBuilder.new(project, pages)
 
