@@ -13,13 +13,6 @@ module Gitlab
             pipeline.add_error_message(sanitized_message)
 
             drop_pipeline!(failure_reason)
-
-            # TODO: consider not to rely on AR errors directly as they can be
-            # polluted with other unrelated errors (e.g. state machine)
-            # https://gitlab.com/gitlab-org/gitlab/-/issues/220823
-            pipeline.errors.add(:base, sanitized_message)
-
-            pipeline.errors.full_messages
           end
 
           def warning(message)
