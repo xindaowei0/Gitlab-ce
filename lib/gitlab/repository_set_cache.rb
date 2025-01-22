@@ -19,17 +19,21 @@ module Gitlab
 
     def write(key, value)
       full_key = cache_key(key)
+      lock_key = "#{full_key}:lock"
+
+      script = <<~LUA
+    local current_version = redis.call('get', KEYS[2]) or 0
+    local new_version = current_version + 1
+    redis.call('del', KEYS[1])
+    redis.call('sadd', KEYS[1], unpack(ARGV, 1, #ARGV - 1))
+    redis.call('set', KEYS[2], new_version)
+    redis.call('expire', KEYS[1], ARGV[#ARGV])
+    redis.call('expire', KEYS[2], ARGV[#ARGV])
+    return new_version
+      LUA
 
       with do |redis|
-        redis.multi do |multi|
-          multi.unlink(full_key)
-
-          # Splitting into groups of 1000 prevents us from creating a too-long
-          # Redis command
-          value.each_slice(1000) { |subset| multi.sadd(full_key, subset) }
-
-          multi.expire(full_key, expires_in)
-        end
+        redis.eval(script, keys: [full_key, lock_key], argv: value + [expires_in.to_i])
       end
 
       value
@@ -37,17 +41,30 @@ module Gitlab
 
     def fetch(key, &block)
       full_key = cache_key(key)
+      lock_key = "#{full_key}:lock"
 
-      smembers, exists = with do |redis|
-        redis.multi do |multi|
-          multi.smembers(full_key)
-          multi.exists?(full_key) # rubocop:disable CodeReuse/ActiveRecord
-        end
+      script = <<~LUA
+    local members = redis.call('smembers', KEYS[1])
+    local current_version = redis.call('get', KEYS[2])
+    if #members > 0 and current_version then
+      return {members, current_version}
+    else
+      local new_value = ARGV[1]
+      local new_version = (current_version or 0) + 1
+      redis.call('del', KEYS[1])
+      redis.call('sadd', KEYS[1], unpack(cjson.decode(new_value)))
+      redis.call('set', KEYS[2], new_version)
+      redis.call('expire', KEYS[1], ARGV[2])
+      redis.call('expire', KEYS[2], ARGV[2])
+      return {cjson.decode(new_value), new_version}
+    end
+      LUA
+
+      with do |redis|
+        result = redis.eval(script, keys: [full_key, lock_key],
+          argv: [block ? yield.to_json : '[]', expires_in.to_i])
+        result[0]
       end
-
-      return smembers if exists
-
-      write(key, yield)
     end
 
     # Searches the cache set using SSCAN with the MATCH option. The MATCH

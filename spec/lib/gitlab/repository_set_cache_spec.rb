@@ -164,6 +164,99 @@ RSpec.describe Gitlab::RepositorySetCache, :clean_gitlab_redis_repository_cache,
       is_expected.to contain_exactly('block value')
       expect(cache.read(:foo)).to contain_exactly('block value')
     end
+
+    it 'is atomic' do
+      key = 'race'
+
+      fiber_1 = Fiber.new do
+        cache.fetch(key) do
+          Fiber.yield
+          ['main']
+        end
+      end
+
+      fiber_2 = Fiber.new do
+        cache.fetch(key) do
+          %w[main new]
+        end
+      end
+
+      # Start fiber_1, which will yield before writing
+      fiber_1.resume
+
+      # Run fiber_2 to completion
+      result_2 = fiber_2.resume
+
+      # Resume fiber_1 to complete its execution
+      result_1 = fiber_1.resume
+
+      # If atomic, both fibers should have the same result (the first one to complete)
+      expect(result_1).to eq(result_2)
+
+      # The cache should contain the result from the first fiber to complete
+      expect(cache.fetch(key) { ['something'] }).to eq(result_2)
+    end
+
+    it 'handles concurrent reads and writes atomically' do
+      key = 'concurrent_rw'
+      results = []
+
+      # This test simulates a concurrent write and read operation on the cache
+      # We expect both operations to be atomic, resulting in consistent data
+
+      write_fiber = Fiber.new do
+        # Attempt to write a value to the cache
+        results << cache.write(key, ['initial'])
+        Fiber.yield
+      end
+
+      read_fiber = Fiber.new do
+        # Attempt to read from the cache, with a fallback value
+        # This read should either get the written value or use the fallback
+        results << cache.fetch(key) { ['fallback'] }
+      end
+
+      # Execute write operation partially
+      write_fiber.resume
+      # Execute read operation
+      read_fiber.resume
+      # Complete write operation
+      write_fiber.resume
+
+      # We expect both operations to yield the same result
+      # This ensures that the read either got the written value
+      # or the write got the fallback value, but not a mix of both
+      expect(results.uniq.size).to eq(1)
+    end
+
+    it 'maintains consistency after multiple operations' do
+      key = 'multi_op'
+      results = []
+      fibers = []
+
+      # This test verifies that multiple concurrent operations
+      # result in a consistent state of the cache
+
+      10.times do |i|
+        fibers << Fiber.new do
+          # Each fiber attempts to fetch (and potentially set) a value
+          results << cache.fetch(key) { ["value_#{i}"] }
+          Fiber.yield
+        end
+      end
+
+      # Resume each fiber twice to ensure all operations complete
+      2.times { fibers.each(&:resume) }
+
+      # We expect all operations to yield the same result
+      # This ensures that once a value is set, all subsequent
+      # fetches return that same value
+      expect(results.uniq.size).to eq(1)
+
+      # Verify that a subsequent fetch returns the same consistent value
+      final_value = cache.fetch(key) { ['should not be used'] }
+      expect(final_value).to eq(results.first)
+    end
   end
 
   describe '#search' do
