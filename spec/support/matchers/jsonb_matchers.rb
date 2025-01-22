@@ -2,9 +2,11 @@
 
 RSpec::Matchers.define :validate_jsonb_schema do |jsonb_columns|
   match do |actual|
-    next true if jsonb_columns.blank?
+    exists = actual.validators.any? do |v|
+      (v.is_a? JsonSchemaValidator) && v.attributes.include?(jsonb_columns.first.to_sym)
+    end
 
-    expect(actual.validators).to include(a_kind_of(JsonSchemaValidator))
+    expect(exists).to be true
   end
 
   failure_message do
