@@ -16,6 +16,15 @@ $crud-header-min-height: px-to-rem(49px);
   margin-block: -1px;
   margin-inline: 0;
 
+  .table.b-table > thead > tr > th,
+  .gl-table:not(:has(thead)).table td:first-of-type {
+    border-top-color: transparent;
+  }
+
+  .gl-table:not(:has(thead)).table td:last-of-type {
+    border-bottom-color: transparent;
+  }
+
   // Table adjustments
   @mixin new-card-table-adjustments {
     tbody > tr {
