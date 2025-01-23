@@ -1,6 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlButton, GlDisclosureDropdown, GlLoadingIcon } from '@gitlab/ui';
+import { GlButton, GlDisclosureDropdown, GlDropdownDivider, GlLoadingIcon } from '@gitlab/ui';
 
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { createAlert } from '~/alert';
@@ -46,6 +46,7 @@ describe('PipelineStageDropdown', () => {
 
   const findCiIcon = () => wrapper.findComponent(CiIcon);
   const findDropdownButton = () => wrapper.findComponent(GlButton);
+  const findDropdownDivider = () => wrapper.findComponent(GlDropdownDivider);
   const findJobDropdownItems = () => wrapper.findAllComponents(JobDropdownItem);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
   const findStageDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
@@ -158,6 +159,53 @@ describe('PipelineStageDropdown', () => {
 
         expect(createAlert).toHaveBeenCalledWith({ message: pipelineStageJobsFetchError });
       });
+    });
+  });
+
+  describe('when there are failed jobs', () => {
+    beforeEach(async () => {
+      pipelineStageResponse.mockResolvedValue(mockPipelineStageJobs);
+      await createComponent();
+    });
+
+    it('renders failed jobs title', async () => {
+      await clickStageDropdown();
+      await waitForPromises();
+
+      expect(wrapper.findByText('Failed jobs').exists()).toBe(true);
+    });
+
+    it('renders divider', async () => {
+      await clickStageDropdown();
+      await waitForPromises();
+
+      expect(findDropdownDivider().exists()).toBe(true);
+    });
+  });
+
+  describe('when there are no failed jobs', () => {
+    beforeEach(async () => {
+      const withoutFailedJob = { ...mockPipelineStageJobs };
+      withoutFailedJob.data.ciPipelineStage.jobs.nodes = [
+        mockPipelineStageJobs.data.ciPipelineStage.jobs.nodes[0],
+      ];
+
+      pipelineStageResponse.mockResolvedValue(withoutFailedJob);
+      await createComponent();
+    });
+
+    it('does not render failed jobs title', async () => {
+      await clickStageDropdown();
+      await waitForPromises();
+
+      expect(wrapper.findByText('Failed jobs').exists()).toBe(false);
+    });
+
+    it('does not render divider', async () => {
+      await clickStageDropdown();
+      await waitForPromises();
+
+      expect(findDropdownDivider().exists()).toBe(false);
     });
   });
 

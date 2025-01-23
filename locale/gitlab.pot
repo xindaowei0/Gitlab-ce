@@ -41961,6 +41961,9 @@ msgstr ""
 msgid "Pipelines|Explore CI/CD Catalog"
 msgstr ""
 
+msgid "Pipelines|Failed jobs"
+msgstr ""
+
 msgid "Pipelines|Failed to update. Please reload page to update the list of artifacts."
 msgstr ""
 
@@ -42118,6 +42121,9 @@ msgid "Pipelines|There are no merge trains for the %{branch} target branch in %{
 msgstr ""
 
 msgid "Pipelines|There was a problem fetching the pipeline iid."
+msgstr ""
+
+msgid "Pipelines|There was a problem fetching the pipeline stage jobs."
 msgstr ""
 
 msgid "Pipelines|There was a problem with loading the pipeline data."
@@ -44118,9 +44124,6 @@ msgid "Project audit events"
 msgstr ""
 
 msgid "Project avatar"
-msgstr ""
-
-msgid "Project cannot be deleted because it is linked as Security Policy Project"
 msgstr ""
 
 msgid "Project cannot be shared with the group it is in or one of its ancestors."
@@ -51643,6 +51646,9 @@ msgstr ""
 msgid "SecurityOrchestration|Prevent users from skipping pipelines"
 msgstr ""
 
+msgid "SecurityOrchestration|Project cannot be deleted because it is linked as a security policy project"
+msgstr ""
+
 msgid "SecurityOrchestration|Require %{approvals} %{plural} from %{approvers}"
 msgstr ""
 
@@ -51878,6 +51884,9 @@ msgid "SecurityOrchestration|Turn off default mode to edit scope."
 msgstr ""
 
 msgid "SecurityOrchestration|Unlink project"
+msgstr ""
+
+msgid "SecurityOrchestration|Unlink the project from the following containers:"
 msgstr ""
 
 msgid "SecurityOrchestration|Unlinking a security project removes all policies stored in the linked security project. Save to confirm this action."
@@ -57573,9 +57582,6 @@ msgid "There was a problem fetching the job token scope value"
 msgstr ""
 
 msgid "There was a problem fetching the keep latest artifacts setting."
-msgstr ""
-
-msgid "There was a problem fetching the pipeline stage jobs."
 msgstr ""
 
 msgid "There was a problem fetching the pipeline summary."
