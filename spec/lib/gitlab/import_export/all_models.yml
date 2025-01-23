@@ -901,7 +901,6 @@ project:
 - security_policies
 - approval_policy_rule_project_links
 - approval_policy_rules
-- security_pipeline_execution_config_links
 - secrets_manager
 - observability_metrics
 - observability_traces
@@ -1190,7 +1189,6 @@ vulnerabilities:
   - external_issue_links
   - issue_links
   - related_issues
-  - severity_overrides
   - state_transitions
   - notes
   - user_mentions

@@ -115,23 +115,12 @@ The Markdown format is tested by using [markdownlint](../testing/markdownlint.md
 
 ### HTML in Markdown
 
-Hard-coded HTML is valid, although it's discouraged for a few reasons:
-
-- Custom markup has potential to break future site-wide changes or design system updates.
-- Custom markup does not have test coverage to ensure consistency across the site.
-- Custom markup might not be responsive or accessible.
-- Custom markup might not adhere to Pajamas guidelines.
-- HTML and CSS in Markdown do not render on `/help`.
-- Hand-coding HTML can be error-prone. It's possible to break the page layout or other components with malformed HTML.
-
-HTML is permitted if:
+Hard-coded HTML is valid, although it's discouraged from being used. HTML is permitted if:
 
 - There's no equivalent markup in Markdown.
-- The content is reviewed and approved by a technical writer.
-- There is an urgent need for the custom element that cannot wait for implementation by Technical Writing engineers.
-
-If you have an idea or request for a new element that would be useful on the Docs site, please
-submit a [feature request](https://gitlab.com/gitlab-org/gitlab-docs/-/issues/new?issuable_template=Default).
+- Advanced tables are necessary.
+- Special styling is required.
+- Reviewed and approved by a technical writer.
 
 ### Heading levels in Markdown
 
@@ -283,8 +272,8 @@ For screenshots:
 When including sample URLs in the documentation, use:
 
 - `example.com` when the domain name is generic.
-- `gitlab.example.com` when referring only to GitLab Self-Managed.
-  Use `gitlab.com` for GitLab.com.
+- `gitlab.example.com` when referring only to GitLab Self-Managed instances.
+  Use `gitlab.com` for GitLab SaaS instances.
 
 ### Fake tokens
 
@@ -1889,7 +1878,7 @@ words as part of sentences and titles, use the following phrases:
 - Self-compiled
 
 It's OK to add the explanatory parentheses when
-[using tabs](#use-tabs-to-describe-a-gitlab-self-managed-configuration-procedure):
+[using tabs](#use-tabs-to-describe-a-self-managed-configuration-procedure):
 
 - Linux package (Omnibus)
 - Helm chart (Kubernetes)
@@ -1897,7 +1886,7 @@ It's OK to add the explanatory parentheses when
 - Docker
 - Self-compiled (source)
 
-### Use tabs to describe a GitLab Self-Managed configuration procedure
+### Use tabs to describe a self-managed configuration procedure
 
 Configuration procedures can require users to edit configuration files, reconfigure
 GitLab, or restart GitLab. In this case:

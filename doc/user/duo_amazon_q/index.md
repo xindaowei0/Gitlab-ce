@@ -27,7 +27,7 @@ so they can start to experiment right away.
 
 To access GitLab Duo with Amazon Q, request [access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
 Alternately, if you have GitLab 17.8 or later, you can
-[set it up on your GitLab Self-Managed instance](setup.md).
+[set it up on your self-managed installation](setup.md).
 
 ## Use GitLab Duo with Amazon Q in an issue
 
@@ -129,8 +129,3 @@ To create test coverage:
 
 - If the merge request includes a test file, it is updated with the suggested tests.
 - If the merge request does not include a test file, Amazon Q populates a comment with the suggested tests.
-
-## Related topics
-
-- [Set up GitLab Duo with Amazon Q](setup.md)
-- [GitLab Duo authentication and authorization](../gitlab_duo/security.md)

@@ -485,16 +485,13 @@ module Ci
       options[:pages] != false && name == 'pages' # Legacy behaviour
     end
 
+    # Overriden on EE
+    # rubocop:disable Gitlab/NoCodeCoverageComment -- Fully tested in EE and tested in Foss through feature specs in spec/models/ci/build_spec.rb
+    # :nocov:
     def pages
-      return {} unless pages_generator? && publish_path_available?
-
-      {}.tap do |result|
-        result[:publish] = ExpandVariables.expand(options[:publish].to_s, -> {
-          pages_base_variables.sort_and_expand_all
-        })
-      end
+      {}
     end
-    strong_memoize_attr :pages
+    # rubocop:enable Gitlab/NoCodeCoverageComment
 
     def runnable?
       true
@@ -673,17 +670,6 @@ module Ci
       end
     end
 
-    # This method can be used for expanding extra variables in both CE and EE `build.pages`.
-    # It includes all variables that can be used as a value in pages_options.
-    def pages_base_variables
-      ::Gitlab::Ci::Variables::Collection.new
-        .concat(persisted_variables)
-        .concat(scoped_variables)
-        .concat(job_variables)
-        .concat(persisted_environment_variables)
-    end
-    strong_memoize_attr :pages_base_variables
-
     def features
       {
         trace_sections: true,
@@ -831,14 +817,10 @@ module Ci
       return unless project
       return if user&.blocked?
 
-      if Feature.enabled?(:ci_async_build_hooks_execution, project)
-        return unless project.has_active_hooks?(:job_hooks) || project.has_active_integrations?(:job_hooks)
+      ActiveRecord::Associations::Preloader.new(records: [self], associations: { runner: :tags }).call
 
-        Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
-      else
-        project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
-        project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
-      end
+      project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
+      project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
     end
 
     def browsable_artifacts?
@@ -1017,10 +999,6 @@ module Ci
 
     def supports_artifacts_exclude?
       options&.dig(:artifacts, :exclude)&.any?
-    end
-
-    def publish_path_available?
-      options&.dig(:publish).present?
     end
 
     def multi_build_steps?
@@ -1281,10 +1259,7 @@ module Ci
     end
 
     def build_data
-      strong_memoize(:build_data) do
-        ActiveRecord::Associations::Preloader.new(records: [self], associations: { runner: :tags }).call
-        Gitlab::DataBuilder::Build.build(self)
-      end
+      strong_memoize(:build_data) { Gitlab::DataBuilder::Build.build(self) }
     end
 
     def job_artifacts_for_types(report_types)
