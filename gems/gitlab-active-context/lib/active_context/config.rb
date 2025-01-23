@@ -2,7 +2,7 @@
 
 module ActiveContext
   class Config
-    Cfg = Struct.new(:enabled, :databases, :logger)
+    Cfg = Struct.new(:enabled, :databases, :logger, :migrations_paths)
 
     class << self
       def configure(&block)
@@ -19,6 +19,10 @@ module ActiveContext
 
       def databases
         current.databases || {}
+      end
+
+      def migrations_paths
+        current.migrations_paths || []
       end
 
       def logger

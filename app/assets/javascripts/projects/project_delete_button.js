@@ -15,7 +15,6 @@ export default (selector = '#js-project-delete-button') => {
     mergeRequestsCount,
     forksCount,
     starsCount,
-    buttonText,
   } = el.dataset;
 
   // eslint-disable-next-line no-new
@@ -31,7 +30,6 @@ export default (selector = '#js-project-delete-button') => {
           mergeRequestsCount: parseInt(mergeRequestsCount, 10),
           forksCount: parseInt(forksCount, 10),
           starsCount: parseInt(starsCount, 10),
-          buttonText,
         },
       });
     },
