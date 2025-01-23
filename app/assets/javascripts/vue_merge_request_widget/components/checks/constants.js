@@ -32,7 +32,6 @@ export const FAILURE_REASONS = {
   not_approved: __('All required approvals must be given.'),
   merge_request_blocked: __('Merge request dependencies must be merged.'),
   status_checks_must_pass: __('Status checks must pass.'),
-  jira_association_missing: __('Either the title or description must reference a Jira issue.'),
   requested_changes: __('The change requests must be completed or resolved.'),
   approvals_syncing: __('The merge request approvals are currently syncing.'),
   locked_paths: __('All paths must be unlocked'),
