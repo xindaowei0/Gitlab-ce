@@ -330,8 +330,12 @@ class GraphqlController < ApplicationController
     payload[:exception_object] = @exception_object if @exception_object
   end
 
+  # Can we guarantee graphql_logs is an array with an item here and not nil?
   def logs
-    RequestStore.store[:graphql_logs].to_a
+    RequestStore.store[:graphql_logs].first&.tap do |graphql_logs|
+      graphql_logs[:glql_view_id] = request.headers["X-GLQL-ID"]
+      graphql_logs[:glql_referer] = request.headers["Referer"]
+    end.to_a
   end
 
   def execute_introspection_query
