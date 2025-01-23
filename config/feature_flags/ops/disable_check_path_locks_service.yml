@@ -1,0 +1,9 @@
+---
+name: disable_check_path_locks_service
+feature_issue_url:
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178801
+rollout_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/514611
+milestone: '17.9'
+group: group::source code
+type: ops
+default_enabled: true
