@@ -21,7 +21,7 @@ If 2FA is not enabled user accounts are locked after three failed sign-in attemp
 - The next successful sign-in, at which point the user must verify their identity with a code sent to their email.
 - GitLab Support verifies the identity of the user and [manually unlocks](https://handbook.gitlab.com/handbook/support/workflows/reinstating-blocked-accounts/#manual-unlock) the account.
 
-## GitLab Self-Managed and GitLab Dedicated users
+## Self-managed users
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate

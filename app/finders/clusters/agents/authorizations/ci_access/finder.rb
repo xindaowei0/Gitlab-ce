@@ -15,6 +15,10 @@ module Clusters
               .uniq(&:agent_id)
           end
 
+          def project_and_group_authorizations
+            project_authorizations + group_authorizations
+          end
+
           private
 
           attr_reader :project

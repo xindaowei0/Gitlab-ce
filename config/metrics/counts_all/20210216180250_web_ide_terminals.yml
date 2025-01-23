@@ -14,6 +14,9 @@ options:
   prefix: web_ide
   event: terminals_count
   include_usage_prefix: false
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium
