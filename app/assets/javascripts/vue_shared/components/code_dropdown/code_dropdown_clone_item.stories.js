@@ -1,14 +1,14 @@
-import CodeDropdownItem from './code_dropdown_item.vue';
+import CodeDropdownCloneItem from './code_dropdown_clone_item.vue';
 
 export default {
-  component: CodeDropdownItem,
-  title: 'vue_shared/components/code_dropdown/code_dropdown_item',
+  component: CodeDropdownCloneItem,
+  title: 'vue_shared/components/code_dropdown/code_dropdown_clone_item',
 };
 
 const Template = (args, { argTypes }) => ({
-  components: { CodeDropdownItem },
+  components: { CodeDropdownCloneItem },
   props: Object.keys(argTypes),
-  template: '<CodeDropdownItem v-bind="$props" />',
+  template: '<CodeDropdownCloneItem v-bind="$props" />',
 });
 
 export const Default = Template.bind({});

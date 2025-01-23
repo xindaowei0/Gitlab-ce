@@ -19336,7 +19336,7 @@ msgstr ""
 msgid "Dependencies|There was a problem fetching vulnerabilities."
 msgstr ""
 
-msgid "Dependencies|There was an error fetching the components for this %{namespaceType}. Please try again later."
+msgid "Dependencies|There was an error fetching the components for this group. Please try again later."
 msgstr ""
 
 msgid "Dependencies|There was an error fetching the package managers for this group. Please try again later."
@@ -21021,6 +21021,9 @@ msgid "Download artifacts archive"
 msgstr ""
 
 msgid "Download codes"
+msgstr ""
+
+msgid "Download directory"
 msgstr ""
 
 msgid "Download export"
@@ -30552,6 +30555,9 @@ msgstr ""
 msgid "Integration|Branches for which notifications are to be sent"
 msgstr ""
 
+msgid "IntelliJ IDEA"
+msgstr ""
+
 msgid "IntelliJ IDEA (HTTPS)"
 msgstr ""
 
@@ -39544,6 +39550,9 @@ msgid "Open new window"
 msgstr ""
 
 msgid "Open raw"
+msgstr ""
+
+msgid "Open with"
 msgstr ""
 
 msgid "Open: %{open}"
@@ -62824,6 +62833,9 @@ msgid "VisibilityLevel|Unknown"
 msgstr ""
 
 msgid "Visit new homepage"
+msgstr ""
+
+msgid "Visual Studio Code"
 msgstr ""
 
 msgid "Visual Studio Code (HTTPS)"

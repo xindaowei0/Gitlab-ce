@@ -2,17 +2,21 @@
 import { GlDisclosureDropdown, GlDisclosureDropdownGroup, GlTooltipDirective } from '@gitlab/ui';
 import { getHTTPProtocol } from '~/lib/utils/url_utility';
 import { __, sprintf } from '~/locale';
-import CodeDropdownItem from './code_dropdown_item.vue';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import CodeDropdownCloneItem from './code_dropdown_clone_item.vue';
+import CompactCodeDropdown from './compact_code_dropdown.vue';
 
 export default {
   components: {
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
-    CodeDropdownItem,
+    CodeDropdownCloneItem,
+    CompactCodeDropdown,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     sshUrl: {
       type: String,
@@ -55,6 +59,9 @@ export default {
     },
     httpUrlEncoded() {
       return encodeURIComponent(this.httpUrl);
+    },
+    showUpdatedDropdown() {
+      return this.glFeatures.directoryCodeDropdownUpdates;
     },
     ideGroup() {
       const items = [
@@ -135,7 +142,18 @@ export default {
 };
 </script>
 <template>
+  <compact-code-dropdown
+    v-if="showUpdatedDropdown"
+    :ssh-url="sshUrl"
+    :http-url="httpUrl"
+    :kerberos-url="kerberosUrl"
+    :xcode-url="xcodeUrl"
+    :current-path="currentPath"
+    :directory-download-links="directoryDownloadLinks"
+    data-testid="compact-code-dropdown"
+  />
   <gl-disclosure-dropdown
+    v-else
     ref="dropdown"
     :toggle-text="$options.i18n.defaultLabel"
     category="primary"
@@ -147,9 +165,8 @@ export default {
     :auto-close="false"
   >
     <gl-disclosure-dropdown-group v-if="sshUrl">
-      <code-dropdown-item
+      <code-dropdown-clone-item
         :label="$options.i18n.cloneWithSsh"
-        label-class="!gl-text-sm !gl-pt-2"
         :link="sshUrl"
         name="ssh_project_clone"
         input-id="copy-ssh-url-input"
@@ -157,9 +174,8 @@ export default {
       />
     </gl-disclosure-dropdown-group>
     <gl-disclosure-dropdown-group v-if="httpUrl">
-      <code-dropdown-item
+      <code-dropdown-clone-item
         :label="httpLabel"
-        label-class="!gl-text-sm !gl-pt-2"
         :link="httpUrl"
         name="http_project_clone"
         input-id="copy-http-url-input"
@@ -167,7 +183,7 @@ export default {
       />
     </gl-disclosure-dropdown-group>
     <gl-disclosure-dropdown-group v-if="kerberosUrl">
-      <code-dropdown-item
+      <code-dropdown-clone-item
         :label="$options.i18n.cloneWithKerberos"
         label-class="!gl-text-sm !gl-pt-2"
         :link="kerberosUrl"

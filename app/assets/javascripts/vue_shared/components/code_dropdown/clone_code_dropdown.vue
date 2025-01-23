@@ -2,7 +2,7 @@
 import { GlDisclosureDropdown, GlTooltipDirective } from '@gitlab/ui';
 import { getHTTPProtocol } from '~/lib/utils/url_utility';
 import { __, sprintf } from '~/locale';
-import CodeDropdownItem from './code_dropdown_item.vue';
+import CodeDropdownItem from './code_dropdown_clone_item.vue';
 
 export default {
   components: {

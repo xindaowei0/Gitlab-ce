@@ -2,7 +2,7 @@ import { GlFormInputGroup } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent } from 'helpers/stub_component';
 import CloneCodeDropdown from '~/vue_shared/components/code_dropdown/clone_code_dropdown.vue';
-import CodeDropdownItem from '~/vue_shared/components/code_dropdown/code_dropdown_item.vue';
+import CodeDropdownItem from '~/vue_shared/components/code_dropdown/code_dropdown_clone_item.vue';
 
 describe('CloneCodeDropdown', () => {
   let wrapper;
