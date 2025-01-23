@@ -4,7 +4,7 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::BackgroundMigration::BackfillWorkItemParentLinksNamespaceId,
   feature_category: :team_planning,
-  schema: 20240419035504 do
+  schema: 20240411204324 do
   include_examples 'desired sharding key backfill job' do
     let(:batch_table) { :work_item_parent_links }
     let(:backfill_column) { :namespace_id }
