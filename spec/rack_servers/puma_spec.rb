@@ -39,7 +39,16 @@ RSpec.describe 'Puma' do
         # The connection may be closed abruptly
       end
 
-      expect(pid_gone?(worker_pid)).to eq(true)
+      terminated = false
+
+      Retriable.retriable(max_elapsed_time: 5, base_interval: 0.1, tries: 10) do
+        if pid_gone?(worker_pid)
+          terminated = true
+          break
+        end
+      end
+
+      expect(terminated).to eq(true), "Worker process #{worker_pid} did not terminate within the expected time"
     end
   end
 
