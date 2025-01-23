@@ -50,9 +50,5 @@ module Ci
         interval ? interval.to_f.round(3).seconds : 0.0
       end
     end
-
-    def allowed_duration_percentiles
-      @duration_percentiles & ALLOWED_PERCENTILES
-    end
   end
 end

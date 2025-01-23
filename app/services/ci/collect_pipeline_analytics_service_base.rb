@@ -25,16 +25,12 @@ module Ci
     end
 
     def execute
-      return ServiceResponse.error(message: 'Project must be specified') unless @project
+      response = validate_arguments
+      return response if response
 
       unless ::Gitlab::ClickHouse.configured?
         return ServiceResponse.error(message: 'ClickHouse database is not configured')
       end
-
-      return ServiceResponse.error(message: 'Not allowed') unless allowed?
-
-      error_message = clickhouse_model.validate_time_window(@from_time, @to_time)
-      return ServiceResponse.error(message: error_message) if error_message
 
       fetch_response
     end
@@ -50,7 +46,7 @@ module Ci
     end
 
     def clickhouse_model
-      if ::ClickHouse::Models::Ci::FinishedPipelinesHourly.time_window_valid?(@from_time, @to_time)
+      if ::ClickHouse::Models::Ci::FinishedPipelinesHourly.time_window_valid?(from_time, to_time)
         return ::ClickHouse::Models::Ci::FinishedPipelinesHourly
       end
 
@@ -58,11 +54,24 @@ module Ci
     end
 
     def base_query
-      query = clickhouse_model.for_project(@project).within_dates(@from_time, @to_time)
+      query = clickhouse_model.for_project(@project).within_dates(from_time, to_time)
       query = query.for_source(@source) if @source
       query = query.for_ref(@ref) if @ref
 
       query
+    end
+
+    def duration_percentile_symbols
+      allowed_duration_percentiles.map { |p| :"p#{p}" }
+    end
+
+    def validate_arguments
+      return ServiceResponse.error(message: 'Project must be specified') if @project.nil?
+      return ServiceResponse.error(message: 'Not allowed') unless allowed?
+      return ServiceResponse.error(message: 'invalid time window') if from_time > to_time
+
+      error_message = clickhouse_model.validate_time_window(from_time, to_time)
+      ServiceResponse.error(message: error_message) if error_message
     end
 
     def fetch_response
