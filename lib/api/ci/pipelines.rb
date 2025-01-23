@@ -315,7 +315,7 @@ module API
         post ':id/pipelines/:pipeline_id/retry', urgency: :low, feature_category: :continuous_integration do
           authorize! :update_pipeline, pipeline
 
-          response = pipeline.retry_failed(current_user)
+          response = Ci::Pipelines::ModificationService.new(pipeline, current_user).retry_all_failed_jobs
 
           if response.success?
             present pipeline, with: Entities::Ci::Pipeline

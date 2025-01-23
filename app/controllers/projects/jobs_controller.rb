@@ -81,7 +81,7 @@ class Projects::JobsController < Projects::ApplicationController
   def retry
     Gitlab::QueryLimiting.disable!('https://gitlab.com/gitlab-org/gitlab/-/issues/424184')
 
-    response = Ci::RetryJobService.new(project, current_user).execute(@build)
+    response = Ci::Pipelines::ModificationService.new(@build.pipeline, current_user).retry_job(@build)
 
     if response.success?
       if @build.is_a?(::Ci::Build)

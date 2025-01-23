@@ -721,10 +721,12 @@ module Ci
       canceled? && auto_canceled_by_id?
     end
 
+    # Todo: Remove after updating tests
     # rubocop: disable CodeReuse/ServiceClass
     def retry_failed(current_user)
-      Ci::RetryPipelineService.new(project, current_user)
-        .execute(self)
+      Ci::Pipelines::ModificationService
+        .new(self, current_user)
+        .retry_all_failed_jobs
     end
     # rubocop: enable CodeReuse/ServiceClass
 

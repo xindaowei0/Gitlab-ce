@@ -116,9 +116,11 @@ module Ci
     end
 
     def add_or_update_external_job
-      ::Ci::Pipelines::AddJobService.new(pipeline).execute!(commit_status) do |job|
-        apply_job_state!(job)
-      end
+      Ci::Pipelines::ModificationService
+        .new(pipeline, current_user)
+        .add_job(commit_status) do |job|
+          apply_job_state!(job)
+        end
     end
 
     def apply_job_state!(job)

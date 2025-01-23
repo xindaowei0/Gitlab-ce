@@ -54,7 +54,7 @@ class Projects::WebIdeTerminalsController < Projects::ApplicationController
   end
 
   def retry
-    response = Ci::RetryJobService.new(build.project, current_user).execute(build)
+    response = Ci::Pipelines::ModificationService.new(build.pipeline, current_user).retry_job(build)
 
     if response.success?
       render_terminal(response[:job])

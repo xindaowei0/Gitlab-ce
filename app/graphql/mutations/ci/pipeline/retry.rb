@@ -15,9 +15,10 @@ module Mutations
 
         def resolve(id:)
           pipeline = authorized_find!(id: id)
-          project = pipeline.project
 
-          service_response = ::Ci::RetryPipelineService.new(project, current_user).execute(pipeline)
+          service_response = Ci::Pipelines::ModificationService
+            .new(pipeline, current_user)
+            .retry_all_failed_jobs
 
           {
             pipeline: pipeline,

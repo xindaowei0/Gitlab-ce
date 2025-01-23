@@ -27,10 +27,11 @@ module Mutations
 
         def resolve(id:, variables:)
           job = authorized_find!(id: id)
-          project = job.project
           variables = variables.map(&:to_h)
 
-          response = ::Ci::RetryJobService.new(project, current_user).execute(job, variables: variables)
+          response = Ci::Pipelines::ModificationService
+            .new(job.pipeline, current_user)
+            .retry_job(job, variables: variables)
 
           if response.success?
             {
