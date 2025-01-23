@@ -3647,6 +3647,9 @@ msgstr ""
 msgid "Adjust how frequently the GitLab UI polls for updates."
 msgstr ""
 
+msgid "Admin Area &gt; GitLab Duo"
+msgstr ""
+
 msgid "Admin Mode"
 msgstr ""
 
@@ -17186,6 +17189,9 @@ msgstr ""
 msgid "CredentialsInventory|Expiration date"
 msgstr ""
 
+msgid "CredentialsInventory|Expired"
+msgstr ""
+
 msgid "CredentialsInventory|GPG Keys"
 msgstr ""
 
@@ -17205,6 +17211,9 @@ msgid "CredentialsInventory|Personal access tokens"
 msgstr ""
 
 msgid "CredentialsInventory|Project and group access tokens"
+msgstr ""
+
+msgid "CredentialsInventory|Revoke"
 msgstr ""
 
 msgid "CredentialsInventory|Revoked"
@@ -53538,6 +53547,9 @@ msgid "Setting enforced"
 msgstr ""
 
 msgid "Settings"
+msgstr ""
+
+msgid "Settings &gt; GitLab Duo"
 msgstr ""
 
 msgid "Settings for the License Compliance feature"
