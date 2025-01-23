@@ -7,3 +7,16 @@
 .gl-label-scoped {
   --label-inset-border: inset 0 0 0 1px currentColor;
 }
+
+.todo-body blockquote {
+  @apply gl-inline gl-m-0 gl-bg-subtle gl-p-3 gl-rounded-base;
+  
+  > span {
+    @apply gl-ml-3 gl-pl-1 gl-relative gl-italic;
+   
+    &::before {
+      @apply gl-absolute gl-opacity-5 -gl-left-4;
+      content: ">";
+    }
+  }
+}

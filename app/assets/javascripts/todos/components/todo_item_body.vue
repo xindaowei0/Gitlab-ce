@@ -169,7 +169,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-items-start gl-px-2" data-testid="todo-item-container">
+  <div class="todo-body gl-flex gl-items-start gl-px-2" data-testid="todo-item-container">
     <div class="gl-mr-3 gl-hidden sm:gl-inline-block">
       <gl-avatar-link :href="author.webUrl">
         <gl-avatar :size="24" :src="author.avatarUrl" role="none" />
