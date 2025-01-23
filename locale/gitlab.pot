@@ -1824,16 +1824,13 @@ msgstr ""
 msgid "/"
 msgstr ""
 
-msgid "/clear"
-msgstr ""
-
 msgid "/day"
 msgstr ""
 
 msgid "/help"
 msgstr ""
 
-msgid "/reset"
+msgid "/new"
 msgstr ""
 
 msgid "/summarize_comments"
@@ -19011,9 +19008,6 @@ msgid "Delete WebAuthn device"
 msgstr ""
 
 msgid "Delete account"
-msgstr ""
-
-msgid "Delete all messages in the current conversation."
 msgstr ""
 
 msgid "Delete asset"
@@ -37241,6 +37235,9 @@ msgstr ""
 msgid "New branch unavailable"
 msgstr ""
 
+msgid "New chat conversation."
+msgstr ""
+
 msgid "New code quality findings"
 msgstr ""
 
@@ -47920,9 +47917,6 @@ msgid "Resend unlock instructions"
 msgstr ""
 
 msgid "Reset"
-msgstr ""
-
-msgid "Reset conversation and ignore previous messages."
 msgstr ""
 
 msgid "Reset error tracking access token"
