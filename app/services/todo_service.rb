@@ -320,6 +320,17 @@ class TodoService
     excluded_user_ids = excluded_user_ids(users, attributes)
     users.reject! { |user| excluded_user_ids.include?(user.id) }
 
+    # drop users that do not want to be notified
+    #
+    recipients = users.map do |user|
+      NotificationRecipient.new(user, :mention, {
+        project: project,
+        group: namespace
+      })
+    end
+    uninterested_users = recipients.reject { |r| r.notifiable?(:todo) }
+    users -= uninterested_users.map(&:user)
+
     todos = bulk_insert_todos(users, attributes)
     users.each { |user| track_todo_creation(user, issue_type, namespace, project) }
 

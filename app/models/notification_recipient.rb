@@ -29,17 +29,17 @@ class NotificationRecipient
     @notification_level ||= notification_setting&.level&.to_sym
   end
 
-  def notifiable?
+  def notifiable?(channel = :email)
     return false if has_composite_identity?
     return false unless has_access?
-    return false if emails_disabled?
+    return false if emails_disabled? && channel == :email
     return false if own_activity?
 
     # even users with :disabled notifications receive manual subscriptions
     return !unsubscribed? if @type == :subscription
 
     return false unless suitable_notification_level?
-    return false if email_blocked?
+    return false if email_blocked? && channel == :email
 
     # check this last because it's expensive
     # nobody should receive notifications if they've specifically unsubscribed
