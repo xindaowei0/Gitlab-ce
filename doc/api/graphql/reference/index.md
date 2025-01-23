@@ -26775,8 +26775,9 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="groupworkitemdescriptiontemplatesname"></a>`name` | [`String`](#string) | Fetches the specific DescriptionTemplate. |
+| <a id="groupworkitemdescriptiontemplatesname"></a>`name` **{warning-solid}** | [`String`](#string) | **Deprecated** in GitLab 17.9. name and project ID are both required for fetching, use DescriptionTemplateContentInputType instead. |
 | <a id="groupworkitemdescriptiontemplatessearch"></a>`search` **{warning-solid}** | [`String`](#string) | **Deprecated** in GitLab 17.8. search on template names is performed on the FE only. |
+| <a id="groupworkitemdescriptiontemplatestemplatecontentinput"></a>`templateContentInput` | [`WorkItemDescriptionTemplateContentInput`](#workitemdescriptiontemplatecontentinput) | Input for fetching a specific Descriptiontemplate. |
 
 ##### `Group.workItemStateCounts`
 
@@ -30713,8 +30714,9 @@ four standard [pagination arguments](#pagination-arguments):
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="namespaceworkitemdescriptiontemplatesname"></a>`name` | [`String`](#string) | Fetches the specific DescriptionTemplate. |
+| <a id="namespaceworkitemdescriptiontemplatesname"></a>`name` **{warning-solid}** | [`String`](#string) | **Deprecated** in GitLab 17.9. name and project ID are both required for fetching, use DescriptionTemplateContentInputType instead. |
 | <a id="namespaceworkitemdescriptiontemplatessearch"></a>`search` **{warning-solid}** | [`String`](#string) | **Deprecated** in GitLab 17.8. search on template names is performed on the FE only. |
+| <a id="namespaceworkitemdescriptiontemplatestemplatecontentinput"></a>`templateContentInput` | [`WorkItemDescriptionTemplateContentInput`](#workitemdescriptiontemplatecontentinput) | Input for fetching a specific Descriptiontemplate. |
 
 ##### `Namespace.workItemTypes`
 
@@ -38063,6 +38065,7 @@ Returns [`String!`](#string).
 | <a id="workitemdescriptiontemplatecategory"></a>`category` | [`String`](#string) | Category of description template. |
 | <a id="workitemdescriptiontemplatecontent"></a>`content` | [`String!`](#string) | Content of Description Template. |
 | <a id="workitemdescriptiontemplatename"></a>`name` | [`String!`](#string) | Name of Description Template. |
+| <a id="workitemdescriptiontemplateprojectid"></a>`projectId` | [`Int!`](#int) | Project ID of the Template. |
 
 ### `WorkItemLinkedResource`
 
@@ -45673,6 +45676,15 @@ Attributes for value stream stage.
 | <a id="workitemconverttaskinputlockversion"></a>`lockVersion` | [`Int!`](#int) | Current lock version of the work item containing the task in the description. |
 | <a id="workitemconverttaskinputtitle"></a>`title` | [`String!`](#string) | Full string of the task to be replaced. New title for the created work item. |
 | <a id="workitemconverttaskinputworkitemtypeid"></a>`workItemTypeId` | [`WorkItemsTypeID!`](#workitemstypeid) | Global ID of the work item type used to create the new work item. |
+
+### `WorkItemDescriptionTemplateContentInput`
+
+#### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="workitemdescriptiontemplatecontentinputname"></a>`name` | [`String!`](#string) | Name of the description template. |
+| <a id="workitemdescriptiontemplatecontentinputprojectid"></a>`projectId` | [`Int!`](#int) | ID of the project the template belongs to. |
 
 ### `WorkItemResolveDiscussionsInput`
 

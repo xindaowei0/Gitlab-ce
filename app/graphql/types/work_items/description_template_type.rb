@@ -12,6 +12,8 @@ module Types
         description: 'Content of Description Template.', null: false, calls_gitaly: true
       field :name, GraphQL::Types::String,
         description: 'Name of Description Template.', null: false, calls_gitaly: true
+      field :project_id, GraphQL::Types::Int,
+        description: 'Project ID of the Template.', null: false, calls_gitaly: true
     end
     # rubocop: enable Graphql/AuthorizeTypes
   end
