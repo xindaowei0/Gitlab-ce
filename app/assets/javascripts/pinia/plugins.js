@@ -29,28 +29,22 @@ export const globalAccessorPlugin = (context) => {
  */
 // use this only for component migration
 export const syncWithVuex = (context) => {
-  const config = context.options.syncWith;
-  if (!config) {
+  /** @type {VuexStore} */
+  const vuexStore = context.options.syncWith;
+  if (!vuexStore) {
     return;
   }
-  const { store: vuexStore, namespace } =
-    /** @type {{ store: VuexStore, namespace: string }} */ config;
-  const getVuexState = namespace ? () => vuexStore.state[namespace] : () => vuexStore.state;
-  context.store.$patch(getVuexState());
+  context.store.$patch(vuexStore.state);
   vuexStore.subscribe(
     () => {
-      context.store.$patch(getVuexState());
+      context.store.$patch(vuexStore.state);
     },
     { prepend: true },
   );
   context.store.$subscribe(
-    namespace
-      ? () => {
-          vuexStore.state[namespace] = context.store.$state;
-        }
-      : () => {
-          vuexStore.replaceState(context.store.$state);
-        },
+    () => {
+      vuexStore.replaceState(context.store.$state);
+    },
     { flush: 'sync' },
   );
 };
