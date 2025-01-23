@@ -193,7 +193,7 @@ label {
   }
 
   .gl-field-success-message {
-    @apply gl-text-success;
+    color: $green-600;
   }
 
   .gl-field-error-message {

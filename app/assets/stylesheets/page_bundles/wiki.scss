@@ -33,7 +33,7 @@
 
     &:hover,
     &.active {
-      @apply gl-bg-neutral-50 dark:gl-bg-neutral-900;
+      background: var(--gray-50, $gray-50);
     }
 
     &:hover {
@@ -142,8 +142,15 @@ ul.wiki-pages-list.content-list {
   }
 }
 
-.discussion {
-  .toggle-replies-widget {
-    border: 0;
+.edited-text {
+  color: var(--gray-500, $gray-500);
+  display: block;
+  margin: 16px 0 0;
+  font-size: $gl-font-size-small;
+
+  .author-link {
+    color: var(--gray-700, $gray-700);
+    font-size: $gl-font-size-small;
   }
 }
+

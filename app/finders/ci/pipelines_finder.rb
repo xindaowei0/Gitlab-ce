@@ -44,7 +44,7 @@ module Ci
     private
 
     # rubocop: disable CodeReuse/ActiveRecord
-    def pipeline_for_ref_subquery(items)
+    def pipelines_for_ref(items)
       unfiltered_items =
         if Feature.enabled?(:exclude_child_pipelines_from_tag_branch_query, project)
           items
@@ -123,19 +123,11 @@ module Ci
       when ALLOWED_SCOPES[:FINISHED]
         items.finished
       when ALLOWED_SCOPES[:BRANCHES]
-        pipelines_for_refs(items, branches)
+        from_derived_table(pipelines_for_ref(items), refs_values(branches))
       when ALLOWED_SCOPES[:TAGS]
-        pipelines_for_refs(items, tags)
+        from_derived_table(pipelines_for_ref(items), refs_values(tags))
       else
         items
-      end
-    end
-
-    def pipelines_for_refs(items, refs)
-      if refs.empty?
-        Ci::Pipeline.none
-      else
-        from_derived_table(pipeline_for_ref_subquery(items), refs_values(refs))
       end
     end
 
