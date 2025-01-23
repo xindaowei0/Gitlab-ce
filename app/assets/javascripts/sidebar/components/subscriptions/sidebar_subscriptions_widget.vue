@@ -239,7 +239,7 @@ export default {
       v-if="!isMergeRequest"
       ref="tooltip"
       v-gl-tooltip.left.viewport
-      category="secondary"
+      category="tertiary"
       data-testid="subscribe-button"
       :title="notificationTooltip"
       class="sidebar-collapsed-icon sidebar-collapsed-container !gl-rounded-none !gl-border-0"
