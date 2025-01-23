@@ -3,12 +3,75 @@ import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import initAccordion from '~/accordion';
+import NewProjectFormApp from './components/new_app.vue';
 import NewProjectCreationApp from './components/app.vue';
 import NewProjectUrlSelect from './components/new_project_url_select.vue';
 import DeploymentTargetSelect from './components/deployment_target_select.vue';
 
+export function initNewProjectForm() {
+  const el = document.getElementById('js-vue-new-project-app');
+
+  if (!el) {
+    return null;
+  }
+
+  const {
+    pushToCreateProjectCommand,
+    projectHelpPath,
+    hasErrors,
+    isCiCdAvailable,
+    parentGroupUrl,
+    parentGroupName,
+    rootPath,
+    projectsUrl,
+    canImportProjects,
+    importSourcesEnabled,
+    namespaceFullPath,
+    namespaceId,
+    userNamespaceId,
+    trackLabel,
+  } = el.dataset;
+
+  const props = {
+    hasErrors: parseBoolean(hasErrors),
+    isCiCdAvailable: parseBoolean(isCiCdAvailable),
+    parentGroupUrl,
+    parentGroupName,
+    rootPath,
+    projectsUrl,
+    canImportProjects: parseBoolean(canImportProjects),
+    importSourcesEnabled: parseBoolean(importSourcesEnabled),
+    namespaceFullPath,
+    namespaceId,
+    userNamespaceId,
+    trackLabel,
+  };
+  console.log(props);
+
+  const provide = {
+    projectHelpPath,
+    pushToCreateProjectCommand,
+  };
+
+  return new Vue({
+    el,
+    apolloProvider: new VueApollo({
+      defaultClient: createDefaultClient(),
+    }),
+    provide,
+    render(h) {
+      return h(NewProjectFormApp, { props });
+    },
+  });
+}
+
+// OLD
 export function initNewProjectCreation() {
   const el = document.querySelector('.js-new-project-creation');
+
+  if (!el) {
+    return null;
+  }
 
   const {
     pushToCreateProjectCommand,
