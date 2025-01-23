@@ -26,13 +26,8 @@ module Search
           data: { testid: 'projects-tab' },
           condition: project.nil?
         },
-        blobs: {
-          sort: 2,
-          label: _("Code"),
-          data: { testid: 'code-tab' },
-          condition: show_code_search_tab?
-        },
-        #  sort: 3 is reserved for EE items
+        # sort: 2 is reserved for EE items
+        # sort: 3 is reserved for EE items
         issues: {
           sort: 4,
           label: _("Issues"),
@@ -43,16 +38,8 @@ module Search
           label: _("Merge requests"),
           condition: show_merge_requests_search_tab?
         },
-        wiki_blobs: {
-          sort: 6,
-          label: _("Wiki"),
-          condition: show_wiki_search_tab?
-        },
-        commits: {
-          sort: 7,
-          label: _("Commits"),
-          condition: show_commits_search_tab?
-        },
+        # sort: 6 is reserved for EE items
+        # sort: 7 is reserved for EE items
         notes: {
           sort: 8,
           label: _("Comments"),
@@ -128,20 +115,6 @@ module Search
       return false unless can?(user, :read_users_list)
 
       project.nil? && feature_flag_tab_enabled?(:global_search_users_tab)
-    end
-
-    def show_code_search_tab?
-      tab_enabled_for_project?(:blobs)
-    end
-
-    def show_wiki_search_tab?
-      tab_enabled_for_project?(:wiki_blobs)
-    end
-
-    def show_commits_search_tab?
-      return true if tab_enabled_for_project?(:commits)
-
-      project.nil? && show_elasticsearch_tabs? && feature_flag_tab_enabled?(:global_search_commits_tab)
     end
 
     def show_issues_search_tab?
