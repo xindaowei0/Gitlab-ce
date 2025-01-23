@@ -63,4 +63,55 @@ $(() => {
     toggleContainer(container, true);
     anchor.scrollIntoView();
   }
+
+  function crudToggleSection(section, toggleState) {
+    const isExpanded = section.ariaExpanded === 'true';
+    const collapseIcon = section.querySelector('.js-crud-collapsible-collapse');
+    const expandIcon = section.querySelector('.js-crud-collapsible-expand');
+    const crudBody = section.querySelector('[data-testid="crud-body"]');
+    const crudFooter = section.querySelector('[data-testid="crud-footer"]');
+    const crudForm = section.querySelector('[data-testid="crud-form"]');
+    const toggleButton = section.querySelector('.js-crud-collapsible-button');
+
+    if (isExpanded && !toggleState) {
+      // eslint-disable-next-line no-param-reassign
+      section.ariaExpanded = 'false';
+      collapseIcon?.classList.add('gl-hidden');
+      expandIcon?.classList.remove('gl-hidden');
+      crudBody?.classList.add('!gl-hidden');
+      crudFooter?.classList.add('!gl-hidden');
+      crudForm?.classList.add('!gl-hidden');
+      section?.classList.add('gl-rounded-base', 'gl-border-b-transparent');
+    } else {
+      // eslint-disable-next-line no-param-reassign
+      section.ariaExpanded = 'true';
+      expandIcon?.classList.add('gl-hidden');
+      collapseIcon?.classList.remove('gl-hidden');
+      crudBody?.classList.remove('!gl-hidden');
+      crudFooter?.classList.remove('!gl-hidden');
+      crudForm?.classList.remove('!gl-hidden');
+      section?.classList.remove('gl-rounded-base', 'gl-border-b-transparent');
+    }
+
+    toggleButton.setAttribute(
+      'title',
+      isExpanded ? toggleButton.dataset.collapseTitle : toggleButton.dataset.expandTitle,
+    );
+    fixTitle(toggleButton);
+  }
+
+  // Crud section collapsible.
+  document.body.addEventListener('click', (e) => {
+    if (e.target.closest('.js-crud-collapsible-button')) {
+      const button = e.target.closest('.js-crud-collapsible-button');
+      const containerEl = button.closest('.js-crud-collapsible-section');
+
+      crudToggleSection(containerEl);
+
+      const targetTag = e.target.tagName.toLowerCase();
+      if (targetTag === 'a' || targetTag === 'button') {
+        e.preventDefault();
+      }
+    }
+  });
 });
