@@ -279,6 +279,7 @@ module Gitlab
       return unless db_config
 
       db_config_name = db_config.name.delete_suffix(LoadBalancing::LoadBalancer::REPLICA_SUFFIX)
+
       primary_model = self.database_base_models.fetch(db_config_name.to_sym)
 
       self.schemas_to_base_models.select do |_, child_models|
