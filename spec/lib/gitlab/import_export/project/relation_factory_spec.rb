@@ -4,12 +4,13 @@ require 'spec_helper'
 
 RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_memory_store_caching, feature_category: :importers do
   let(:group) { create(:group, maintainers: importer_user) }
-  let(:project) { create(:project, :repository, group: group) }
   let(:members_mapper) { double('members_mapper').as_null_object }
+  let(:project) { create(:project, :repository, group: group) }
   let(:admin) { create(:admin) }
   let(:importer_user) { admin }
   let(:excluded_keys) { [] }
   let(:additional_relation_attributes) { {} }
+  let(:dummy_int) { project.id + 1 } # to avoid setting an integer that equals the current project.id
   let(:created_object) do
     described_class.create( # rubocop:disable Rails/SaveBang
       relation_sym: relation_sym,
@@ -390,15 +391,15 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     let(:relation_sym) { :hazardous_foo_model }
     let(:relation_hash) do
       {
-        'integration_id' => 99,
-        'moved_to_id' => 99,
-        'namespace_id' => 99,
-        'ci_id' => 99,
-        'random_project_id' => 99,
-        'random_id' => 99,
-        'milestone_id' => 99,
-        'project_id' => 99,
-        'user_id' => 99
+        'integration_id' => dummy_int,
+        'moved_to_id' => dummy_int,
+        'namespace_id' => dummy_int,
+        'ci_id' => dummy_int,
+        'random_project_id' => dummy_int,
+        'random_id' => dummy_int,
+        'milestone_id' => dummy_int,
+        'project_id' => dummy_int,
+        'user_id' => dummy_int
       }
     end
 
@@ -412,7 +413,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     end
 
     it 'does not preserve any foreign key IDs' do
-      expect(created_object.values).not_to include(99)
+      expect(created_object.values).not_to include(dummy_int)
     end
   end
 
@@ -451,7 +452,7 @@ RSpec.describe Gitlab::ImportExport::Project::RelationFactory, :use_clean_rails_
     end
 
     it 'does not preserve any project foreign key IDs' do
-      expect(created_object.values).not_to include(99)
+      expect(created_object.values).not_to include(dummy_int)
     end
   end
 
