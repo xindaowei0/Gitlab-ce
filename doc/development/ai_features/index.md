@@ -539,7 +539,7 @@ An [example](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/
 AI actions were initially implemented inside the GitLab monolith. As part of our
 [AI gateway as the Sole Access Point for Monolith to Access Models Epic](https://gitlab.com/groups/gitlab-org/-/epics/13024)
 we're migrating prompts, model selection and model parameters into the AI gateway. This will increase the speed at which
-we can deliver improvements to users on GitLab Self-Managed, by decoupling prompt and model changes from monolith releases. To
+we can deliver improvements to self-managed users, by decoupling prompt and model changes from monolith releases. To
 migrate an existing action:
 
 1. Follow steps 1 through 3 on [How to implement a new action](#how-to-implement-a-new-action).
@@ -591,9 +591,6 @@ What needs to be included in the code:
 
 NOTE:
 For more information, see [the GitLab AI gateway documentation](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/gitlab_ai_gateway.md#optional-enable-authentication-and-authorization-in-ai-gateway) about authentication and authorization in AI gateway.
-
-If your Duo feature involves an autonomous agent, you should use
-[composite identity](composite_identity.md) authorization.
 
 ### Pairing requests with responses
 
@@ -990,7 +987,7 @@ See [this architecture doc](https://gitlab.com/gitlab-org/modelops/ai-model-vali
 
 A valuable tool for local development to ensure the changes are correct outside of unit tests is to use [LangSmith](duo_chat.md#tracing-with-langsmith) for tracing. The tool allows you to trace LLM calls within Duo Chat to verify the LLM tool is using the correct model.
 
-To prevent regressions, we also have CI jobs to make sure our tools are working correctly. For more details, see the [Duo Chat testing section](duo_chat.md#prevent-regressions-in-your-merge-request).
+To prevent regressions, we also have CI jobs to make sure our tools are working correctly. For more details, see the [Duo Chat testing section](duo_chat.md#gitlab-duo-chat-qa-evaluation-test).
 
 ### Monitoring and Metrics
 

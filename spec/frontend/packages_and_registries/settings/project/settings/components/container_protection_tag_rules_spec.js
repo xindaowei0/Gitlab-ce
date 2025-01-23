@@ -1,17 +1,8 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import {
-  GlAlert,
-  GlBadge,
-  GlDrawer,
-  GlModal,
-  GlSkeletonLoader,
-  GlSprintf,
-  GlTable,
-} from '@gitlab/ui';
+import { GlAlert, GlBadge, GlDrawer, GlModal, GlSprintf, GlTable } from '@gitlab/ui';
 
 import containerProtectionTagRuleEmptyRulesQueryPayload from 'test_fixtures/graphql/packages_and_registries/settings/project/graphql/queries/get_container_protection_tag_rules.query.graphql.empty_rules.json';
-import containerProtectionTagRuleMaxRulesQueryPayload from 'test_fixtures/graphql/packages_and_registries/settings/project/graphql/queries/get_container_protection_tag_rules.query.graphql.max_rules.json';
 import containerProtectionTagRuleNullProjectQueryPayload from 'test_fixtures/graphql/packages_and_registries/settings/project/graphql/queries/get_container_protection_tag_rules.query.graphql.null_project.json';
 import containerProtectionTagRuleQueryPayload from 'test_fixtures/graphql/packages_and_registries/settings/project/graphql/queries/get_container_protection_tag_rules.query.graphql.json';
 import deleteContainerProtectionTagRuleMutationPayload from 'test_fixtures/graphql/packages_and_registries/settings/project/graphql/mutations/delete_container_protection_tag_rule.mutation.graphql.json';
@@ -30,7 +21,7 @@ import ContainerProtectionTagRules from '~/packages_and_registries/settings/proj
 import ContainerProtectionTagRuleForm from '~/packages_and_registries/settings/project/components/container_protection_tag_rule_form.vue';
 import getContainerProtectionTagRulesQuery from '~/packages_and_registries/settings/project/graphql/queries/get_container_protection_tag_rules.query.graphql';
 import deleteContainerProtectionTagRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_container_protection_tag_rule.mutation.graphql';
-import { MinimumAccessLevelText } from '~/packages_and_registries/settings/project/constants';
+import { MinimumAccessLevelOptions } from '~/packages_and_registries/settings/project/constants';
 
 Vue.use(VueApollo);
 
@@ -41,9 +32,7 @@ describe('ContainerProtectionTagRules', () => {
   const findCrudComponent = () => wrapper.findComponent(CrudComponent);
   const findDescription = () => wrapper.findByTestId('description');
   const findEmptyText = () => wrapper.findByTestId('empty-text');
-  const findMaxRulesText = () => wrapper.findByTestId('max-rules');
   const findLoader = () => wrapper.findByTestId('loading-icon');
-  const findSkeletonLoader = () => wrapper.findComponent(GlSkeletonLoader);
   const findTableLoader = () => wrapper.findByTestId('table-loading-icon');
   const findTableComponent = () => wrapper.findComponent(GlTable);
   const findBadge = () => wrapper.findComponent(GlBadge);
@@ -98,7 +87,7 @@ describe('ContainerProtectionTagRules', () => {
 
     it('renders card component with title', () => {
       expect(findCrudComponent().props('title')).toBe('Protected container image tags');
-      expect(findCrudComponent().props('toggleText')).toBeNull();
+      expect(findCrudComponent().props('toggleText')).toBe('Add protection rule');
     });
 
     it('renders card component with description', () => {
@@ -109,10 +98,6 @@ describe('ContainerProtectionTagRules', () => {
 
     it('shows loading icon', () => {
       expect(findLoader().exists()).toBe(true);
-    });
-
-    it('shows skeleton loader', () => {
-      expect(findSkeletonLoader().exists()).toBe(true);
     });
 
     it('drawer is hidden', () => {
@@ -161,39 +146,6 @@ describe('ContainerProtectionTagRules', () => {
           expect(findDrawer().props('open')).toBe(false);
         });
       });
-
-      describe('when form emits `cancel` event', () => {
-        beforeEach(async () => {
-          await findForm().vm.$emit('cancel');
-        });
-
-        it('closes drawer', () => {
-          expect(findDrawer().props('open')).toBe(false);
-        });
-      });
-
-      describe('when form emits `submit` event', () => {
-        it('refetches protection rules after successful graphql mutation', async () => {
-          const containerProtectionTagRuleQueryResolver = jest
-            .fn()
-            .mockResolvedValue(containerProtectionTagRuleQueryPayload);
-
-          createComponent({
-            containerProtectionTagRuleQueryResolver,
-          });
-
-          await waitForPromises();
-
-          expect(containerProtectionTagRuleQueryResolver).toHaveBeenCalledTimes(1);
-
-          await findCrudComponent().vm.$emit('showForm');
-          await findForm().vm.$emit('submit');
-
-          expect(findDrawer().props('open')).toBe(false);
-          expect(containerProtectionTagRuleQueryResolver).toHaveBeenCalledTimes(2);
-          expect($toast.show).toHaveBeenCalledWith('Container protection rule created.');
-        });
-      });
     });
   });
 
@@ -214,14 +166,6 @@ describe('ContainerProtectionTagRules', () => {
 
       it('hides loading icon', () => {
         expect(findLoader().exists()).toBe(false);
-      });
-
-      it('hides skeleton loader', () => {
-        expect(findSkeletonLoader().exists()).toBe(false);
-      });
-
-      it('sets toggleText prop on CrudComponent', () => {
-        expect(findCrudComponent().props('toggleText')).toBe('Add protection rule');
       });
 
       it('shows count badge', () => {
@@ -272,10 +216,10 @@ describe('ContainerProtectionTagRules', () => {
         tagRules.forEach((protectionRule, i) => {
           expect(findTableRowCell(i, 0).text()).toBe(protectionRule.tagNamePattern);
           expect(findTableRowCell(i, 1).text()).toBe(
-            MinimumAccessLevelText[protectionRule.minimumAccessLevelForPush],
+            MinimumAccessLevelOptions[protectionRule.minimumAccessLevelForPush],
           );
           expect(findTableRowCell(i, 2).text()).toBe(
-            MinimumAccessLevelText[protectionRule.minimumAccessLevelForDelete],
+            MinimumAccessLevelOptions[protectionRule.minimumAccessLevelForDelete],
           );
         });
       });
@@ -425,33 +369,6 @@ describe('ContainerProtectionTagRules', () => {
           expect($toast.show).toHaveBeenCalledWith('Container protection rule deleted.');
         });
       });
-    });
-  });
-
-  describe('when data is loaded & contains maximum number of tag protection rules', () => {
-    beforeEach(async () => {
-      createComponent({
-        containerProtectionTagRuleQueryResolver: jest
-          .fn()
-          .mockResolvedValue(containerProtectionTagRuleMaxRulesQueryPayload),
-      });
-      await waitForPromises();
-    });
-
-    it('hides skeleton loader', () => {
-      expect(findSkeletonLoader().exists()).toBe(false);
-    });
-
-    it('sets toggleText prop on CrudComponent to null', () => {
-      expect(findCrudComponent().props('toggleText')).toBeNull();
-    });
-
-    it('shows maximum number of rules reached text', () => {
-      expect(findMaxRulesText().text()).toBe('Maximum number of rules reached.');
-    });
-
-    it('shows count badge', () => {
-      expect(findBadge().text()).toMatchInterpolatedText('5 of 5');
     });
   });
 
