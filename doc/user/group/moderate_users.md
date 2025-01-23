@@ -68,6 +68,7 @@ To unban a user:
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com
+**Status:** Beta
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461339) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `group_remove_dormant_members`. Disabled by default.
 
