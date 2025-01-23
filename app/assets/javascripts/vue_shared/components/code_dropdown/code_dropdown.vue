@@ -2,17 +2,21 @@
 import { GlDisclosureDropdown, GlDisclosureDropdownGroup, GlTooltipDirective } from '@gitlab/ui';
 import { getHTTPProtocol } from '~/lib/utils/url_utility';
 import { __, sprintf } from '~/locale';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import CodeDropdownItem from './code_dropdown_item.vue';
+import CompactCodeDropdown from './compact_code_dropdown.vue';
 
 export default {
   components: {
     GlDisclosureDropdown,
     GlDisclosureDropdownGroup,
     CodeDropdownItem,
+    CompactCodeDropdown,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     sshUrl: {
       type: String,
@@ -55,6 +59,9 @@ export default {
     },
     httpUrlEncoded() {
       return encodeURIComponent(this.httpUrl);
+    },
+    showUpdatedDropdown() {
+      return this.glFeatures.directoryCodeDropdownUpdates;
     },
     ideGroup() {
       const items = [
@@ -135,7 +142,18 @@ export default {
 };
 </script>
 <template>
+  <compact-code-dropdown
+    v-if="showUpdatedDropdown"
+    :ssh-url="sshUrl"
+    :http-url="httpUrl"
+    :kerberos-url="kerberosUrl"
+    :xcode-url="xcodeUrl"
+    :current-path="currentPath"
+    :directory-download-links="directoryDownloadLinks"
+    data-testid="compact-code-dropdown"
+  />
   <gl-disclosure-dropdown
+    v-else
     ref="dropdown"
     :toggle-text="$options.i18n.defaultLabel"
     category="primary"

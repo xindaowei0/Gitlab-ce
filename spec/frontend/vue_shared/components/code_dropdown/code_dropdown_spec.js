@@ -4,12 +4,12 @@ import {
   GlDisclosureDropdownGroup,
   GlDisclosureDropdownItem,
 } from '@gitlab/ui';
-import { shallowMount } from '@vue/test-utils';
+import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent } from 'helpers/stub_component';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
 import CodeDropdownItem from '~/vue_shared/components/code_dropdown/code_dropdown_item.vue';
 
-describe('Clone Dropdown Button', () => {
+describe('Code Dropdown Button', () => {
   let wrapper;
   const sshUrl = 'ssh://foo.bar';
   const httpUrl = 'http://foo.bar';
@@ -39,9 +39,14 @@ describe('Clone Dropdown Button', () => {
 
   const closeDropdown = jest.fn();
 
-  const createComponent = (propsData = defaultPropsData) => {
-    wrapper = shallowMount(CodeDropdown, {
+  const createComponent = (propsData = defaultPropsData, featureFlagValue = false) => {
+    wrapper = shallowMountExtended(CodeDropdown, {
       propsData,
+      provide: {
+        glFeatures: {
+          directoryCodeDropdownUpdates: featureFlagValue,
+        },
+      },
       stubs: {
         GlFormInputGroup,
         GlDisclosureDropdownGroup,
@@ -53,6 +58,17 @@ describe('Clone Dropdown Button', () => {
       },
     });
   };
+
+  describe('feature flag', () => {
+    it('does not render compact dropdown when flag is off', () => {
+      createComponent();
+      expect(wrapper.findByTestId('compact-code-dropdown').exists()).toBe(false);
+    });
+    it('renders compact dropdown when flag is on', () => {
+      createComponent(defaultPropsData, true);
+      expect(wrapper.findByTestId('compact-code-dropdown').exists()).toBe(true);
+    });
+  });
 
   describe('copyGroup', () => {
     describe('rendering', () => {
