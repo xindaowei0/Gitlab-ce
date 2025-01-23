@@ -5,6 +5,7 @@ import dateFormat from '~/lib/dateformat';
 import { formatDate, getDayDifference, fallsBefore } from '~/lib/utils/datetime_utility';
 import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { INSTRUMENT_TODO_ITEM_FOLLOW, TODO_STATE_DONE } from '../constants';
 import TodoItemTitle from './todo_item_title.vue';
 import TodoItemBody from './todo_item_body.vue';
@@ -27,7 +28,7 @@ export default {
     TodoItemActions,
     TodoItemTitleHiddenBySaml,
   },
-  mixins: [timeagoMixin],
+  mixins: [timeagoMixin, glFeatureFlagMixin()],
   inject: ['currentTab'],
   props: {
     currentUserId: {
@@ -50,7 +51,7 @@ export default {
       return this.todo.state === TODO_STATE_DONE;
     },
     isSnoozed() {
-      if (this.todo.snoozedUntil == null) {
+      if (!this.glFeatures.todosSnoozing || this.todo.snoozedUntil == null) {
         return false;
       }
 
@@ -58,6 +59,9 @@ export default {
       return !fallsBefore(snoozedUntil, new Date());
     },
     hasReachedSnoozeTimestamp() {
+      if (!this.glFeatures.todosSnoozing) {
+        return false;
+      }
       return this.todo.snoozedUntil != null && !this.isSnoozed;
     },
     targetUrl() {
@@ -106,7 +110,7 @@ export default {
 
 <template>
   <li
-    class="gl-border-t gl-border-b gl-relative -gl-mt-px gl-flex gl-gap-3 gl-px-5 gl-py-3 hover:gl-z-1 hover:gl-cursor-pointer hover:gl-border-blue-200 hover:gl-bg-blue-50"
+    class="gl-border-t gl-border-b gl-relative -gl-mt-px gl-flex gl-gap-y-3 gl-px-5 gl-py-3 hover:gl-z-1 hover:gl-cursor-pointer hover:gl-border-blue-200 hover:gl-bg-blue-50"
     :data-testid="`todo-item-${todo.id}`"
     :class="{ 'gl-bg-subtle': isDone }"
   >

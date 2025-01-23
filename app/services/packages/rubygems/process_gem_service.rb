@@ -123,3 +123,5 @@ module Packages
     end
   end
 end
+
+Packages::Rubygems::ProcessGemService.prepend_mod

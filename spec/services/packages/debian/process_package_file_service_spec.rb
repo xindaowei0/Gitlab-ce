@@ -114,6 +114,7 @@ RSpec.describe Packages::Debian::ProcessPackageFileService, feature_category: :p
           .and change { package.publication }.from(nil)
           .and change { debian_file_metadatum.file_type }.from('unknown').to('changes')
           .and not_change { debian_file_metadatum.component }
+        expect(subject).to be_success
       end
     end
 
@@ -132,6 +133,7 @@ RSpec.describe Packages::Debian::ProcessPackageFileService, feature_category: :p
           .and change { package.publication }.from(nil)
           .and change { debian_file_metadatum.file_type }.from('unknown').to(expected_file_type)
           .and change { debian_file_metadatum.component }.from(nil).to(component_name)
+        expect(subject).to be_success
       end
     end
 
@@ -248,6 +250,7 @@ RSpec.describe Packages::Debian::ProcessPackageFileService, feature_category: :p
 
           expect { package.reload }
             .to raise_error(ActiveRecord::RecordNotFound)
+          expect(subject).to be_success
         end
       end
 
@@ -359,6 +362,8 @@ RSpec.describe Packages::Debian::ProcessPackageFileService, feature_category: :p
 
               expect { package.reload }
                 .to raise_error(ActiveRecord::RecordNotFound)
+
+              expect(subject).to be_success
             end
           end
 

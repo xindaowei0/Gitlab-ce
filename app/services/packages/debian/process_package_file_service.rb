@@ -33,6 +33,8 @@ module Packages
           end
 
           ::Packages::Debian::GenerateDistributionWorker.perform_async(:project, package.distribution.id)
+
+          ServiceResponse.success
         end
       end
 
@@ -210,3 +212,5 @@ module Packages
     end
   end
 end
+
+Packages::Debian::ProcessPackageFileService.prepend_mod

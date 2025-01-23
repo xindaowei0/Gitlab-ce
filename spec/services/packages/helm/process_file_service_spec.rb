@@ -19,6 +19,8 @@ RSpec.describe Packages::Helm::ProcessFileService, feature_category: :package_re
   end
 
   describe '#execute' do
+    include ExclusiveLeaseHelpers
+
     subject(:execute) { service.execute }
 
     context 'without a file' do
@@ -52,6 +54,7 @@ RSpec.describe Packages::Helm::ProcessFileService, feature_category: :package_re
 
         expect(package_file.helm_file_metadatum.channel).to eq(channel)
         expect(package_file.helm_file_metadatum.metadata).to eq(expected)
+        expect(execute).to be_success
       end
 
       context 'marked as pending_destruction' do
@@ -82,6 +85,7 @@ RSpec.describe Packages::Helm::ProcessFileService, feature_category: :package_re
 
         expect(package_file.helm_file_metadatum.channel).to eq(channel)
         expect(package_file.helm_file_metadatum.metadata).to eq(expected)
+        expect(execute).to be_success
       end
     end
 
@@ -115,6 +119,24 @@ RSpec.describe Packages::Helm::ProcessFileService, feature_category: :package_re
       end
 
       it { expect { execute }.to raise_error(Packages::Helm::ExtractFileMetadataService::ExtractionError, 'Error while parsing Chart.yaml: (<unknown>): did not find expected node content while parsing a flow node at line 2 column 1') }
+    end
+
+    context 'with exclusive lease guard' do
+      let(:lease_key) { service.send(:lease_key) }
+
+      it 'obtains a lease to create or update the package' do
+        expect_to_obtain_exclusive_lease(lease_key)
+
+        execute
+      end
+
+      context 'when the lease is already taken' do
+        before do
+          stub_exclusive_lease_taken(lease_key)
+        end
+
+        specify { expect(execute).to be_nil }
+      end
     end
   end
 end

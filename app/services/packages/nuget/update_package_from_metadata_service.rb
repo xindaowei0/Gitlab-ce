@@ -15,6 +15,8 @@ module Packages
 
       InvalidMetadataError = ZipError = DuplicatePackageError = Class.new(StandardError)
 
+      delegate :package, to: :@package_file, private: true
+
       def initialize(package_file, package_zip_file)
         @package_file = package_file
         @package_zip_file = package_zip_file
@@ -43,12 +45,12 @@ module Packages
 
       def process_package_update
         package_to_destroy = nil
-        target_package = @package_file.package
+        target_package = package
 
         if existing_package
           raise DuplicatePackageError, "A package '#{package_name}' with version '#{package_version}' already exists" unless symbol_package? || duplicates_allowed?
 
-          package_to_destroy = @package_file.package
+          package_to_destroy = package
           target_package = existing_package
         else
           if symbol_package?
@@ -103,15 +105,15 @@ module Packages
       end
 
       def update_linked_package
-        @package_file.package.update!(
+        package.update!(
           name: package_name,
           version: package_version,
           status: :default
         )
 
-        ::Packages::Nuget::CreateDependencyService.new(@package_file.package, package_dependencies)
+        ::Packages::Nuget::CreateDependencyService.new(package, package_dependencies)
                                                   .execute
-        @package_file.package
+        package
       end
 
       def existing_package
@@ -182,3 +184,5 @@ module Packages
     end
   end
 end
+
+Packages::Nuget::UpdatePackageFromMetadataService.prepend_mod

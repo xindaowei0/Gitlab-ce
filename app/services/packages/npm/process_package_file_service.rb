@@ -73,3 +73,5 @@ module Packages
     end
   end
 end
+
+Packages::Npm::ProcessPackageFileService.prepend_mod

@@ -69,3 +69,5 @@ module Packages
     end
   end
 end
+
+Packages::CreatePackageService.prepend_mod

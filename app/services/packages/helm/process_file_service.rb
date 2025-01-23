@@ -23,6 +23,8 @@ module Packages
             rename_package_file_and_set_metadata
             cleanup_temp_package
           end
+
+          ServiceResponse.success
         end
       end
 
@@ -93,3 +95,5 @@ module Packages
     end
   end
 end
+
+Packages::Helm::ProcessFileService.prepend_mod

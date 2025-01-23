@@ -2,7 +2,7 @@
 
 module Packages
   module Nuget
-    class CreateOrUpdatePackageService < BaseService
+    class CreateOrUpdatePackageService < ::Packages::CreatePackageService
       include ::Gitlab::Utils::StrongMemoize
       include ExclusiveLeaseGuard
 
@@ -77,6 +77,8 @@ module Packages
       end
 
       def create_build_infos
+        return unless existing_package
+
         target_package.create_build_infos!(params[:build])
       end
 
@@ -94,12 +96,7 @@ module Packages
       strong_memoize_attr :target_package
 
       def create_new_package
-        ::Packages::Nuget::Package.create!(
-          name: metadata[:package_name],
-          version: metadata[:package_version],
-          project: project,
-          creator: current_user.is_a?(User) ? current_user : nil
-        )
+        create_package!(:nuget, name: metadata[:package_name], version: metadata[:package_version])
       end
 
       def package_filename

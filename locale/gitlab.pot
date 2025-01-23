@@ -429,11 +429,6 @@ msgid_plural "%d personal projects will be removed and cannot be restored."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d policy violations"
-msgid_plural "%d policy violations"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d previously merged commit"
 msgid_plural "%d previously merged commits"
 msgstr[0] ""
@@ -1377,9 +1372,6 @@ msgid "%{strongStart}%{you}%{strongEnd}%{break}Assigned to %{name}"
 msgstr ""
 
 msgid "%{strongStart}%{you}%{strongEnd}%{break}Review requested from %{name}"
-msgstr ""
-
-msgid "%{strongStart}Merge reports (%{reportsCount}):%{strongEnd} %{summaryText}"
 msgstr ""
 
 msgid "%{strongStart}Tip:%{strongEnd} You can also %{linkStart}check out with merge request ID%{linkEnd}."
@@ -2421,7 +2413,7 @@ msgstr ""
 msgid "AI|Write a summary to fill out the selected issue template"
 msgstr ""
 
-msgid "AI|Your request does not seem to contain code to %{action}. To %{human_name} select the lines of code in your %{platform} and then type the command %{command_name} in the chat. You may add additional instructions after this command. If you have no code to select, you can also simply add the code after the command."
+msgid "AI|Your request does not seem to contain code to %{action}. To %{human_name} select the lines of code in your editor and then type the command %{command_name} in the chat. You may add additional instructions after this command. If you have no code to select, you can also simply add the code after the command."
 msgstr ""
 
 msgid "API"
@@ -4889,9 +4881,6 @@ msgstr ""
 msgid "AdminUsers|The user will not receive any notifications"
 msgstr ""
 
-msgid "AdminUsers|There are no more seats left in your subscription. New users cannot be approved for this instance."
-msgstr ""
-
 msgid "AdminUsers|To confirm, type %{projectName}"
 msgstr ""
 
@@ -5247,9 +5236,6 @@ msgid "AiImpactAnalytics|Monthly GitLab Duo Code Suggestions accepted / total Co
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors in the last 30 days. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
-msgid "AiImpactAnalytics|Monthly user engagement with AI Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
 msgstr ""
 
 msgid "AiImpactAnalytics|Monthly user engagement with GitLab Duo Code Suggestions. Percentage ratio calculated as monthly unique Code Suggestions users / total monthly unique code contributors."
@@ -7994,9 +7980,6 @@ msgid "Artifacts|%{strongStart}%{count}%{strongEnd} artifact selected"
 msgid_plural "Artifacts|%{strongStart}%{count}%{strongEnd} artifacts selected"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Artifacts|+%{count} more"
-msgstr ""
 
 msgid "Artifacts|An error occurred while deleting the artifact"
 msgstr ""
@@ -15480,9 +15463,6 @@ msgstr ""
 msgid "ContainerRegistry|Container Scanning for Registry: On"
 msgstr ""
 
-msgid "ContainerRegistry|Container protection rule created."
-msgstr ""
-
 msgid "ContainerRegistry|Container protection rule deleted."
 msgstr ""
 
@@ -15615,9 +15595,6 @@ msgstr ""
 msgid "ContainerRegistry|Manifest media type: %{mediaType}"
 msgstr ""
 
-msgid "ContainerRegistry|Maximum number of rules reached."
-msgstr ""
-
 msgid "ContainerRegistry|Minimum access level for push"
 msgstr ""
 
@@ -15634,9 +15611,6 @@ msgid "ContainerRegistry|Minimum role allowed to push"
 msgstr ""
 
 msgid "ContainerRegistry|Missing or insufficient permission, delete button disabled"
-msgstr ""
-
-msgid "ContainerRegistry|Must be less than 100 characters."
 msgstr ""
 
 msgid "ContainerRegistry|Next cleanup scheduled to run on:"
@@ -15828,9 +15802,6 @@ msgid "ContainerRegistry|There are no container images available in this group"
 msgstr ""
 
 msgid "ContainerRegistry|There are no container images stored for this project"
-msgstr ""
-
-msgid "ContainerRegistry|This field is required."
 msgstr ""
 
 msgid "ContainerRegistry|This image has no active tags"
@@ -22532,6 +22503,9 @@ msgstr ""
 msgid "Environments|Search by environment name"
 msgstr ""
 
+msgid "Environments|See all environments."
+msgstr ""
+
 msgid "Environments|Select Flux resource"
 msgstr ""
 
@@ -22554,6 +22528,9 @@ msgid "Environments|Select which environments to clean up. Protected environment
 msgstr ""
 
 msgid "Environments|Show all"
+msgstr ""
+
+msgid "Environments|Showing %{listedEnvironmentsCount} of %{totalEnvironmentsCount} environments in this folder."
 msgstr ""
 
 msgid "Environments|Stop"
@@ -30762,6 +30739,12 @@ msgstr ""
 msgid "InviteMembersModal| To get more members, the owner of this top-level group can %{trialLinkStart}start a trial%{trialLinkEnd} or %{upgradeLinkStart}upgrade%{upgradeLinkEnd} to a paid tier."
 msgstr ""
 
+msgid "InviteMembersModal|%{linkStart}Read more%{linkEnd} about access expiration"
+msgstr ""
+
+msgid "InviteMembersModal|%{linkStart}Read more%{linkEnd} about role permissions. You can change this later. Invited members are limited to this role or their current group role, whichever is lower."
+msgstr ""
+
 msgid "InviteMembersModal|Access expiration date (optional)"
 msgstr ""
 
@@ -30780,9 +30763,6 @@ msgstr ""
 msgid "InviteMembersModal|During your trial, you can invite as many members to %{groupName} as you like. When the trial ends, you'll have a maximum of %{dashboardLimit} members on the Free tier. To get more members, %{linkStart}upgrade to a paid plan%{linkEnd}."
 msgstr ""
 
-msgid "InviteMembersModal|From this date onward, the user can no longer access the group or project. Learn more about %{linkStart}access%{linkEnd}."
-msgstr ""
-
 msgid "InviteMembersModal|GitLab is better with colleagues!"
 msgstr ""
 
@@ -30796,9 +30776,6 @@ msgid "InviteMembersModal|Invite a group"
 msgstr ""
 
 msgid "InviteMembersModal|Invite members"
-msgstr ""
-
-msgid "InviteMembersModal|Invited members are limited to this role or their current group role, whichever is higher. Learn more about %{linkStart}roles%{linkEnd}."
 msgstr ""
 
 msgid "InviteMembersModal|Inviting a group %{linkStart}adds its members to your group%{linkEnd}, including members who join after the invite. This might put your group over the free %{count} user limit."
@@ -35137,6 +35114,9 @@ msgid "Merge now and restart train"
 msgstr ""
 
 msgid "Merge options"
+msgstr ""
+
+msgid "Merge reports (%{reportsCount}):"
 msgstr ""
 
 msgid "Merge request"
@@ -50755,9 +50735,6 @@ msgstr ""
 msgid "Security policy bot cannot be added as a group member"
 msgstr ""
 
-msgid "Security policy must be of type pipeline_execution_schedule_policy"
-msgstr ""
-
 msgid "Security policy project is already assigned."
 msgstr ""
 
@@ -53613,9 +53590,6 @@ msgid "Should these changes be private?"
 msgstr ""
 
 msgid "Should you ever lose your phone or access to your one time password secret, each of these recovery codes can be used one time each to regain access to your account. Please save them in a safe place, or you %{boldStart}will%{boldEnd} lose access to your account."
-msgstr ""
-
-msgid "Show %{count} closed %{itemText}"
 msgstr ""
 
 msgid "Show Pipeline ID"
@@ -67796,9 +67770,7 @@ msgid "it's not allowed to add this type of parent item"
 msgstr ""
 
 msgid "item"
-msgid_plural "items"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "key result"
 msgstr ""
@@ -67982,10 +67954,11 @@ msgstr ""
 msgid "mrWidget|%{boldStart}Merging!%{boldEnd} We're almost there…"
 msgstr ""
 
-msgid "mrWidget|%{dangerStart}1 rule can't be approved%{dangerEnd}"
-msgid_plural "mrWidget|%{dangerStart}%{count} rules can't be approved%{dangerEnd}"
-msgstr[0] ""
-msgstr[1] ""
+msgid "mrWidget|%{dangerStart}%{rules} rule can't be approved%{dangerEnd}"
+msgstr ""
+
+msgid "mrWidget|%{dangerStart}%{rules} rules can't be approved%{dangerEnd}"
+msgstr ""
 
 msgid "mrWidget|%{mergeError}."
 msgstr ""
@@ -68002,10 +67975,11 @@ msgstr ""
 msgid "mrWidget|%{metricsLinkStart} Memory %{metricsLinkEnd} usage is %{emphasisStart} unchanged %{emphasisEnd} at %{memoryFrom}MB"
 msgstr ""
 
-msgid "mrWidget|1 invalid rule has been approved automatically"
-msgid_plural "mrWidget|%{count} invalid rules have been approved automatically"
-msgstr[0] ""
-msgstr[1] ""
+msgid "mrWidget|%{rules} invalid rule has been approved automatically"
+msgstr ""
+
+msgid "mrWidget|%{rules} invalid rules have been approved automatically"
+msgstr ""
 
 msgid "mrWidget|A new merge train has started and this merge request is the first of the queue."
 msgstr ""
