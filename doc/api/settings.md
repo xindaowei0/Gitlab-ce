@@ -730,7 +730,7 @@ to configure other related settings. These requirements are
 | `require_admin_two_factor_authentication` | boolean         | no | Allow administrators to require 2FA for all administrators on the instance. |
 | `pre_receive_secret_detection_enabled` | boolean         | no | Allow projects to enable secret push protection. This does not enable secret push protection. When you enable this feature, you accept the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/). Ultimate only. |
 
-### Inactive project settings
+### Inactive settings
 
 You can configure inactive projects deletion or turn it off.
 
