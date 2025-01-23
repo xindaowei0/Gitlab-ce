@@ -212,7 +212,7 @@ export default {
       const hasEditedTemplate = this.descriptionText !== this.appliedTemplate;
       return hasAppliedTemplate && hasEditedTemplate;
     },
-    isNewWorkItemRoute() {
+    shouldUpdateTemplateUrlParam() {
       return this.$route?.name === ROUTES.new;
     },
   },
@@ -231,7 +231,7 @@ export default {
     },
   },
   mounted() {
-    if (this.isNewWorkItemRoute) {
+    if (this.shouldUpdateTemplateUrlParam) {
       this.selectedTemplate =
         this.$route.query[paramName] || this.$route.query[oldParamNameFromPreWorkItems];
     }
@@ -367,34 +367,36 @@ export default {
     handleSelectTemplate(templateName) {
       this.selectedTemplate = templateName;
     },
-    resetQueryParams() {
-      if (!this.isNewWorkItemRoute) {
-        return;
-      }
-
-      const params = new URLSearchParams(this.$route.query);
-      params.delete(paramName);
-      params.delete(oldParamNameFromPreWorkItems);
-      if (this.selectedTemplate) {
-        params.set(paramName, this.selectedTemplate);
-      }
-
-      this.$router.replace({
-        query: Object.fromEntries(params),
-      });
-    },
     applyTemplate() {
       this.appliedTemplate = this.descriptionTemplateContent;
       this.setDescriptionText(this.descriptionTemplateContent);
       this.onInput();
       this.showTemplateApplyWarning = false;
-      this.resetQueryParams();
+
+      if (this.shouldUpdateTemplateUrlParam) {
+        const params = new URLSearchParams(this.$route.query);
+        params.delete(oldParamNameFromPreWorkItems);
+        params.set(paramName, this.selectedTemplate);
+
+        this.$router.replace({
+          query: Object.fromEntries(params),
+        });
+      }
     },
     cancelApplyTemplate() {
       this.selectedTemplate = '';
       this.descriptionTemplate = null;
       this.showTemplateApplyWarning = false;
-      this.resetQueryParams();
+
+      if (this.shouldUpdateTemplateUrlParam) {
+        const params = new URLSearchParams(this.$route.query);
+        params.delete(paramName);
+        params.delete(oldParamNameFromPreWorkItems);
+
+        this.$router.replace({
+          query: Object.fromEntries(params),
+        });
+      }
     },
     handleClearTemplate() {
       if (this.appliedTemplate) {
@@ -468,7 +470,7 @@ export default {
           enable-autocomplete
           supports-quick-actions
           :autofocus="autofocus"
-          :class="{ 'gl-mt-3': canShowDescriptionTemplateSelector }"
+          :class="{ 'gl-mt-2': canShowDescriptionTemplateSelector }"
           @input="setDescriptionText"
           @keydown.meta.enter="updateWorkItem"
           @keydown.ctrl.enter="updateWorkItem"

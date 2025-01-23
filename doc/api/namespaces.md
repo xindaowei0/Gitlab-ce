@@ -14,29 +14,35 @@ Use this API to interact with namespaces, a special resource category used to or
 
 This API uses [Pagination](rest/index.md#pagination) to filter results.
 
-## List all namespaces
+You might also want to view documentation for:
+
+- [Users](users.md)
+- [Groups](groups.md)
+
+## List namespaces
 
 > - `top_level_only` [introduced](https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/7600) in GitLab 16.8.
 
-Lists all namespaces available to the current user. If the user is an
-administrator, this endpoint returns all namespaces in the instance.
+Get a list of the namespaces of the authenticated user. If the user is an
+administrator, a list of all namespaces in the GitLab instance is shown.
 
 ```plaintext
 GET /namespaces
+GET /namespaces?search=foobar
+GET /namespaces?owned_only=true
+GET /namespaces?top_level_only=true
 ```
 
 | Attribute        | Type    | Required | Description |
 | ---------------- | ------- | -------- | ----------- |
-| `search`         | string  | no       | Only returns namespaces accessible by the current user. |
-| `owned_only`     | boolean | no       | If `true`, only returns namespaces by the current user. |
-| `top_level_only` | boolean | no       | In GitLab 16.8 and later, if `true`, only returns top-level namespaces. |
+| `search`         | string  | no       | Returns a list of namespaces the user is authorized to view based on the search criteria |
+| `owned_only`     | boolean | no       | Returns a list of owned namespaces only |
+| `top_level_only` | boolean | no       | In GitLab 16.8 and later, returns a list of top level namespaces only |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/namespaces"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/namespaces"
 ```
 
 Example response:
@@ -53,7 +59,7 @@ Example response:
     "avatar_url": "https://secure.gravatar.com/avatar/e64c7d89f26bd1972efa854d13d7dd61?s=80&d=identicon",
     "web_url": "https://gitlab.example.com/user1",
     "billable_members_count": 1,
-    "plan": "ultimate",
+    "plan": "default",
     "end_date": null,
     "trial_ends_on": null,
     "trial": false,
@@ -71,7 +77,7 @@ Example response:
     "web_url": "https://gitlab.example.com/groups/group1",
     "members_count_with_descendants": 2,
     "billable_members_count": 2,
-    "plan": "ultimate",
+    "plan": "default",
     "end_date": null,
     "trial_ends_on": null,
     "trial": false,
@@ -89,36 +95,57 @@ Example response:
     "web_url": "https://gitlab.example.com/groups/foo/bar",
     "members_count_with_descendants": 5,
     "billable_members_count": 5,
+    "plan": "default",
     "end_date": null,
     "trial_ends_on": null,
     "trial": false,
     "root_repository_size": 100,
     "projects_count": 3
   }
+    "projects_count": 3
 ]
 ```
 
-Additional attributes might be returned for Group owners or on GitLab.com:
+Owners also see the `plan` property associated with a namespace:
 
 ```json
 [
   {
-    ...
-    "max_seats_used": 3,
-    "max_seats_used_changed_at":"2025-05-15T12:00:02.000Z",
-    "seats_in_use": 2,
-    "projects_count": 1,
-    "root_repository_size":0,
-    "members_count_with_descendants":26,
-    "plan": "free",
+    "id": 1,
+    "name": "user1",
+    "plan": "silver",
     ...
   }
 ]
 ```
 
-## Get details on a namespace
+Users on GitLab.com also see `max_seats_used`, `seats_in_use` and `max_seats_used_changed_at` parameters.
+`max_seats_used` is the highest number of users the group had. `seats_in_use` is
+the number of license seats currently being used. `max_seats_used_changed_at` shows the date when the `max_seats_used` value changed. All the values are updated
+once a day.
 
-Gets details on a specified namespace.
+`max_seats_used` and `seats_in_use` are non-zero only for namespaces on paid plans.
+
+```json
+[
+  {
+    "id": 1,
+    "name": "user1",
+    "billable_members_count": 2,
+    "max_seats_used": 3,
+    "max_seats_used_changed_at":"2023-02-13T12:00:02.000Z",
+    "seats_in_use": 2,
+    ...
+  }
+]
+```
+
+NOTE:
+Only group owners are presented with `members_count_with_descendants`, `root_repository_size`, `projects_count` and `plan`.
+
+## Get namespace by ID
+
+Get a namespace by ID.
 
 ```plaintext
 GET /namespaces/:id
@@ -126,14 +153,12 @@ GET /namespaces/:id
 
 | Attribute | Type           | Required | Description |
 | --------- | -------------- | -------- | ----------- |
-| `id`      | integer/string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-paths) of the namespace. |
+| `id`      | integer/string | yes      | ID or [URL-encoded path of the namespace](rest/index.md#namespaced-paths) |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/namespaces/2"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/namespaces/2"
 ```
 
 Example response:
@@ -191,9 +216,9 @@ Example response:
 }
 ```
 
-## Verify namespace availability
+## Get existence of a namespace
 
-Verifies if a specified namespace already exists. If the namespace does exist, the endpoint suggests an alternate name.
+Get existence of a namespace by path. Suggests a new namespace path that does not already exist.
 
 ```plaintext
 GET /namespaces/:namespace/exists
@@ -201,15 +226,13 @@ GET /namespaces/:namespace/exists
 
 | Attribute   | Type    | Required | Description |
 | ----------- | ------- | -------- | ----------- |
-| `namespace` | string  | yes      | Path of the namespace. |
-| `parent_id` | integer | no       | ID of the parent namespace. If unspecified, only returns top-level namespaces. |
+| `namespace` | string  | yes      | Namespace's path. |
+| `parent_id` | integer | no       | The ID of the parent namespace. If no ID is specified, only top-level namespaces are considered. |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/namespaces/my-group/exists?parent_id=1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/namespaces/my-group/exists?parent_id=1"
 ```
 
 Example response:

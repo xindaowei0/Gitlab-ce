@@ -84,12 +84,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       # See more: https://gitlab.com/gitlab-org/gitlab/-/issues/462598#note_1949768698
       'gitlab_subscription_histories.namespace_id',
       # allowed as it points to itself
-      'organizations.id',
-      # contains an object storage reference. Group_id is the sharding key but we can't use the usual cascade delete FK.
-      'virtual_registries_packages_maven_cache_entries.group_id',
-      # The table contains references in the object storage and thus can't have cascading delete
-      # nor being NULL by the definition of a sharding key.
-      'packages_nuget_symbols.project_id'
+      'organizations.id'
     ]
   end
 
@@ -195,7 +190,9 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     # To add a table to this list, create an issue under https://gitlab.com/groups/gitlab-org/-/epics/11670.
     # Use https://gitlab.com/gitlab-org/gitlab/-/issues/476206 as an example.
     work_in_progress = {
+      "namespaces" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476209',
       "organization_users" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476210',
+      "projects" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476211',
       "push_rules" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476212',
       "snippets" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/476216',
       "topics" => 'https://gitlab.com/gitlab-org/gitlab/-/issues/463254',
