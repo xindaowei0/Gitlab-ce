@@ -5,6 +5,8 @@ require 'sidekiq/cron/web'
 
 InitializerConnections.raise_if_new_database_connection do
   Rails.application.routes.draw do
+    post '/events', to: "events#forward", as: :event_forwarding
+
     concern :access_requestable do
       get :request_access, on: :collection
       post :request_access, on: :collection
