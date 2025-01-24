@@ -59,8 +59,11 @@ module Banzai
 
       override :render_item_checkbox
       def render_item_checkbox(item)
-        %(<task-button></task-button><input type="checkbox"
+        %(<task-button></task-button>
+        <label for="checkbox-#{item.id}">#{item.checkbox_text}</label>
+        <input type="checkbox"
           class="task-list-item-checkbox"
+          id="checkbox-#{item.id}"
           #{'checked="checked"' if item.complete?}
           #{'data-inapplicable' if inapplicable?(item)}
           disabled="disabled"/>)
