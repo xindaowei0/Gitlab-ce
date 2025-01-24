@@ -175,7 +175,6 @@ export default {
       isStickyHeaderShowing: false,
       editMode: false,
       draftData: {},
-      hasChildren: false,
       filesToBeSaved: [],
       allowedChildTypes: [],
       designUploadError: null,
@@ -483,6 +482,9 @@ export default {
     },
     namespaceFullName() {
       return this.workItem?.namespace?.fullName || '';
+    },
+    hasChildren() {
+      return this.workItemHierarchy?.hasChildren;
     },
   },
   methods: {
@@ -1026,7 +1028,6 @@ export default {
               :is-drawer="isDrawer"
               @show-modal="openContextualView"
               @addChild="$emit('addChild')"
-              @childrenLoaded="hasChildren = $event"
             />
             <work-item-relationships
               v-if="workItemLinkedItems"
