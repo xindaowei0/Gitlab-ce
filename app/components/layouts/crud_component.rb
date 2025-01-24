@@ -14,10 +14,11 @@ module Layouts
     # @param [Hash] form_options
     # @param [Hash] toggle_options
     # @param [Hash] footer_options
+    # @param [String] container_tag
     def initialize(
       title, description: nil, count: nil, icon: nil, icon_class: nil,
       toggle_text: nil, options: {}, count_options: {}, body_options: {},
-      form_options: {}, toggle_options: {}, footer_options: {}
+      form_options: {}, toggle_options: {}, footer_options: {}, container_tag: 'section'
     )
       @title = title
       @description = description
@@ -31,6 +32,7 @@ module Layouts
       @form_options = form_options
       @toggle_options = toggle_options
       @footer_options = footer_options
+      @container_tag = container_tag
     end
 
     renders_one :description
