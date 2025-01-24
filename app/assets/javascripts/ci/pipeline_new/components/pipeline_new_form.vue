@@ -477,6 +477,7 @@ export default {
             :selected="variable.variable_type"
             block
             fluid-width
+            :aria-label="s__('Pipeline|Variable') + ' ' + (index + 1)"
             :class="$options.formElementClasses"
             data-testid="pipeline-form-ci-variable-type"
             @select="setVariableAttribute(variable.key, 'variable_type', $event)"
