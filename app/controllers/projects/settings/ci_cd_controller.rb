@@ -18,7 +18,6 @@ module Projects
         push_frontend_feature_flag(:ci_variables_pages, current_user)
         push_frontend_feature_flag(:allow_push_repository_for_job_token, @project)
         push_frontend_feature_flag(:add_policies_to_ci_job_token, @project)
-        push_frontend_feature_flag(:authentication_logs_migration_for_allowlist, @project)
 
         push_frontend_ability(ability: :admin_project, resource: @project, user: current_user)
       end
@@ -113,6 +112,7 @@ module Projects
       def authorize_show_cicd_settings!
         return if can_any?(current_user, [
           :admin_cicd_variables,
+          :admin_protected_environments,
           :admin_runner
         ], project)
 
