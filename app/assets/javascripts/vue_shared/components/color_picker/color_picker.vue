@@ -108,6 +108,7 @@ export default {
       :class="{ '!gl-mb-3': hasSuggestedColors }"
     >
       <gl-form-input-group
+        :label="label"
         max-length="7"
         type="text"
         class="gl-align-center gl-max-w-26 gl-rounded-none gl-rounded-br-base gl-rounded-tr-base"
