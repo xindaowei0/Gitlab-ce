@@ -82,8 +82,15 @@ module Gitlab
       check_command_disabled!
       check_command_existence!
 
-      custom_action = check_custom_action
-      return custom_action if custom_action
+      # fallback check, if a repo is supposed to be redirected, this method should not be running
+      if ::Geo::ProjectRepositoryRegistry.repository_out_of_date?(project.id, true)
+        raise ForbiddenError, 'The repository is out of date. Please try again later.'
+      end
+
+      if protocol != 'http'
+        custom_action = check_custom_action
+        return custom_action if custom_action
+      end
 
       check_db_accessibility!
       check_container!
