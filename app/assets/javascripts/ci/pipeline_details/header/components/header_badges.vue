@@ -47,7 +47,7 @@ export default {
       return this.pipeline.configSource === AUTO_DEVOPS_SOURCE;
     },
     yamlErrorMessages() {
-      return this.pipeline?.yamlErrorMessages || '';
+      return this.pipeline?.errorMessages[0] || '';
     },
     triggeredByPath() {
       return this.pipeline?.triggeredByPath;
