@@ -40,7 +40,7 @@ export function getLineClasses(line) {
     'gl-px-1 gl-rounded-small gl-border-solid gl-border-1 gl-border-white',
     {
       'gl-bg-green-100 gl-text-green-800': symbol === '+',
-      'gl-bg-red-100 gl-text-red-800': symbol === '-',
+      'gl-bg-red-100 gl-text-danger': symbol === '-',
     },
   ];
 }
