@@ -131,6 +131,7 @@ export default {
       :split="isCustomNotification"
       :text="buttonText"
       :no-flip="noFlip"
+      :aria-label="__('Notification settings')"
       @click="openNotificationsModal"
     >
       <notifications-dropdown-item
