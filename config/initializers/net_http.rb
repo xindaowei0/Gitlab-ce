@@ -7,7 +7,9 @@ module Net
       def finish
         if Gitlab.config.gitlab.log_decompressed_response_bytesize > 0 &&
             @inflate.total_out > Gitlab.config.gitlab.log_decompressed_response_bytesize
-          Gitlab::AppJsonLogger.debug(message: 'net/http: response decompressed', size: @inflate.total_out)
+          Gitlab::AppJsonLogger.debug(message: 'net/http: response decompressed',
+            decompressed_response_size: @inflate.total_out,
+            decompressed_response_limit: Gitlab.config.gitlab.log_decompressed_response_bytesize)
         end
 
         super

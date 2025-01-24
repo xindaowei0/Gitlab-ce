@@ -19,9 +19,11 @@ RSpec.describe 'Net::Http patch', feature_category: :integrations do
     body
   end
 
-  shared_examples 'logging behavior for decompressed content' do |size|
+  shared_examples 'logging behavior for decompressed content' do |size, limit|
     it 'logs the decompressed content size' do
-      expect(Gitlab::AppJsonLogger).to receive(:debug).with(message: 'net/http: response decompressed', size: size)
+      expect(Gitlab::AppJsonLogger).to receive(:debug).with(message: 'net/http: response decompressed',
+        decompressed_response_size: size,
+        decompressed_response_limit: limit)
 
       res = Net::HTTPResponse.read_new(io)
       res.decode_content = true
@@ -61,7 +63,7 @@ RSpec.describe 'Net::Http patch', feature_category: :integrations do
         allow(Gitlab.config.gitlab).to receive(:log_decompressed_response_bytesize).and_return(11)
       end
 
-      it_behaves_like 'logging behavior for decompressed content', 12.bytes
+      it_behaves_like 'logging behavior for decompressed content', 12.bytes, 11
     end
 
     context 'when decompressed content size is below the log threshold' do
@@ -110,7 +112,7 @@ RSpec.describe 'Net::Http patch', feature_category: :integrations do
           allow(Gitlab.config.gitlab).to receive(:log_decompressed_response_bytesize).and_return(1.megabyte)
         end
 
-        it_behaves_like 'logging behavior for decompressed content', 2.megabytes
+        it_behaves_like 'logging behavior for decompressed content', 2.megabytes, 1.megabyte
       end
 
       context 'when decompressed content size is below the log threshold' do
