@@ -21713,6 +21713,9 @@ msgstr ""
 msgid "Editing"
 msgstr ""
 
+msgid "Editor toolbar"
+msgstr ""
+
 msgid "Edits"
 msgstr ""
 
@@ -51584,6 +51587,9 @@ msgid "SecurityOrchestration|Only overriding settings and bot message will take 
 msgstr ""
 
 msgid "SecurityOrchestration|Only owners can update Security Policy Project"
+msgstr ""
+
+msgid "SecurityOrchestration|Open policy actions dropdown"
 msgstr ""
 
 msgid "SecurityOrchestration|Override the following project settings:"
