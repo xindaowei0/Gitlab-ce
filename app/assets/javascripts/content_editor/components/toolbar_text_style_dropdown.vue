@@ -75,6 +75,7 @@ export default {
       :selected="activeItemLabel"
       :disabled="!activeItem"
       :data-qa-text-style="activeItemLabel"
+      :toggle-aria-labelled-by="activeItemLabel"
       size="small"
       toggle-class="btn-default-tertiary"
       @select="execute"
