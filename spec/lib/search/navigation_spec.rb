@@ -161,24 +161,15 @@ RSpec.describe Search::Navigation, feature_category: :global_search do
     end
 
     context 'for commits tab' do
-      where(:feature_flag_enabled, :show_elasticsearch_tabs, :project, :tab_enabled, :condition) do
-        false | false | nil | true | true
-        false | false | ref(:project_double) | true | true
-        false | false | nil | false | false
-        false | true | ref(:project_double) | false | false
-        false | true | nil | false | false
-        true | false | nil | false | false
-        true | false | ref(:project_double) | false | false
-        true | true | ref(:project_double) | false | false
-        true | true | nil | false | true
+      where(:project, :tab_enabled, :condition) do
+        nil                  | true  | true
+        nil                  | false | false
+        ref(:project_double) | true  | true
+        ref(:project_double) | false | false
       end
 
       with_them do
-        let(:options) { { show_elasticsearch_tabs: show_elasticsearch_tabs } }
-
         it 'data item condition is set correctly' do
-          allow(search_navigation).to receive(:feature_flag_tab_enabled?)
-            .with(:global_search_commits_tab).and_return(feature_flag_enabled)
           allow(search_navigation).to receive(:tab_enabled_for_project?).with(:commits).and_return(tab_enabled)
 
           expect(tabs[:commits][:condition]).to eq(condition)
