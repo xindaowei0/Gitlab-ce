@@ -15,6 +15,11 @@ module ContainerRegistry
           return service_response_error(message: error_message)
         end
 
+        unless project.container_registry_protection_tag_rules.count < tag_rule_limit
+          error_message = _('Maximum number of protection rules have been reached.')
+          return service_response_error(message: error_message)
+        end
+
         protection_rule =
           project.container_registry_protection_tag_rules.create(params.slice(*ALLOWED_ATTRIBUTES))
 
@@ -32,6 +37,10 @@ module ContainerRegistry
           message: message,
           payload: { container_protection_tag_rule: nil }
         )
+      end
+
+      def tag_rule_limit
+        ContainerRegistry::Protection::TagRule::MAX_TAG_RULES_PER_PROJECT
       end
     end
   end
