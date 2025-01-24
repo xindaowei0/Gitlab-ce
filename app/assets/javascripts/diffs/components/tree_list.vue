@@ -232,6 +232,7 @@ export default {
                 :current-diff-file-id="currentDiffFileId"
                 :style="{ '--level': item.level }"
                 :class="{ 'tree-list-parent': item.level > 0 }"
+                :tabindex="item.level > 0 ? '0' : '-1'"
                 class="gl-relative"
                 @toggleTreeOpen="toggleTreeOpen"
                 @clickFile="(path) => goToFile({ path })"

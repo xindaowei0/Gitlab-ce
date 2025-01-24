@@ -81,7 +81,9 @@ export default {
     v-gl-tooltip.right
     :title="tooltipTitle"
     :class="{ 'ml-auto': isCentered }"
+    :aria-label="tooltipTitle"
     class="file-changed-icon gl-inline-block"
+    tabindex="0"
   >
     <gl-icon v-if="showIcon" :name="changedIcon" :size="size" :class="changedIconClass" />
   </span>
