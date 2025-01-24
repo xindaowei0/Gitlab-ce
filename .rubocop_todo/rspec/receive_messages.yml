@@ -74,7 +74,6 @@ RSpec/ReceiveMessages:
     - 'ee/spec/lib/gitlab/llm/chain/tools/epic_reader/executor_spec.rb'
     - 'ee/spec/lib/gitlab/llm/vertex_ai/client_spec.rb'
     - 'ee/spec/lib/gitlab/mirror_spec.rb'
-    - 'ee/spec/lib/gitlab/search/index_curator_spec.rb'
     - 'ee/spec/lib/gitlab/vulnerability_scanning/finding_builder_spec.rb'
     - 'ee/spec/lib/google_cloud/artifact_registry/client_spec.rb'
     - 'ee/spec/lib/omni_auth/strategies/group_saml_spec.rb'

@@ -1393,7 +1393,6 @@ Style/InlineDisableAnnotation:
     - 'ee/app/workers/projects/disable_legacy_open_source_license_for_inactive_projects_worker.rb'
     - 'ee/app/workers/pull_mirrors/reenable_configuration_worker.rb'
     - 'ee/app/workers/refresh_license_compliance_checks_worker.rb'
-    - 'ee/app/workers/search/index_curation_worker.rb'
     - 'ee/app/workers/security/create_orchestration_policy_worker.rb'
     - 'ee/app/workers/security/orchestration_policy_rule_schedule_worker.rb'
     - 'ee/app/workers/security/scan_execution_policies/rule_schedule_worker.rb'
