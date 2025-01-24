@@ -13,7 +13,7 @@ module Resolvers
 
       alias_method :project, :object
 
-      argument :source, Types::Ci::PipelineCiSourcesEnum,
+      argument :source, Types::PipelineCiSourcesEnum,
         required: false,
         description: 'Source of the pipeline.',
         experiment: { milestone: '17.5' }
