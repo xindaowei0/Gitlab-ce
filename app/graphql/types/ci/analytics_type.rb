@@ -9,6 +9,16 @@ module Types
       field :aggregate, Types::Ci::AnalyticsPeriodType, null: true,
         description: 'Pipeline analytics for the specified filter.', experiment: { milestone: '17.5' }
 
+      field :time_series, [Types::Ci::AnalyticsPeriodType], null: true,
+        experiment: { milestone: '17.9' },
+        description:
+          "Pipeline analytics over time for the specified filter. " \
+          "Data points are aggregated in UTC timezone with adaptive resolution: " \
+          "hourly aggregation for time windows up to 7 days and daily aggregation for time windows " \
+          "larger than 7 days." do
+            argument :period, Types::Ci::AnalyticsAggregationPeriodEnum, description: "Periodicity of aggregated data."
+          end
+
       field :month_pipelines_labels, [GraphQL::Types::String], null: true,
         description: 'Labels for the monthly pipeline count.'
       field :month_pipelines_successful, [GraphQL::Types::Int], null: true,

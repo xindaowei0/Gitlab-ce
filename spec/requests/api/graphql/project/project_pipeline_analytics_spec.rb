@@ -269,6 +269,76 @@ RSpec.describe 'Query.project.pipelineAnalytics', :aggregate_failures, :click_ho
       end
     end
 
+    describe 'timeSeries', :aggregate_failures do
+      subject(:time_series) do
+        perform_request
+
+        graphql_data_at(:project, :pipelineAnalytics, :timeSeries)
+      end
+
+      let(:time_series_args) { { period: :DAY } }
+      let(:fields) { query_graphql_field(:timeSeries, time_series_args, period_fields) }
+
+      describe 'durationStatistics' do
+        let(:period_fields) do
+          <<~QUERY
+            label
+            durationStatistics {
+              p50
+              p75
+              p90
+              p95
+              p99
+            }
+          QUERY
+        end
+
+        subject(:perform_request) do
+          post_graphql(query, current_user: user)
+
+          graphql_data_at(:project, :pipelineAnalytics, :timeSeries, :durationStatistics)
+        end
+
+        it_behaves_like 'a working graphql query' do
+          before do
+            perform_request
+          end
+        end
+
+        context 'with no pipelines in time window', time_travel_to: Time.utc(2024, 1, 1) do
+          let(:expected_duration_statistics) do
+            [
+              { "p50" => 0.0, "p75" => 0.0, "p90" => 0.0, "p95" => 0.0, "p99" => 0.0 },
+              { "p50" => 0.0, "p75" => 0.0, "p90" => 0.0, "p95" => 0.0, "p99" => 0.0 },
+              { "p50" => 0.0, "p75" => 0.0, "p90" => 0.0, "p95" => 0.0, "p99" => 0.0 },
+              { "p50" => 0.0, "p75" => 0.0, "p90" => 0.0, "p95" => 0.0, "p99" => 0.0 },
+              { "p50" => 0.0, "p75" => 0.0, "p90" => 0.0, "p95" => 0.0, "p99" => 0.0 },
+              { "p50" => 0.0, "p75" => 0.0, "p90" => 0.0, "p95" => 0.0, "p99" => 0.0 },
+              { "p50" => 0.0, "p75" => 0.0, "p90" => 0.0, "p95" => 0.0, "p99" => 0.0 }
+            ]
+          end
+
+          it { is_expected.to eq(expected_duration_statistics) }
+        end
+
+        context 'with completed pipelines', time_travel_to: Time.utc(2024, 5, 11) do
+          let(:expected_duration_statistics) do
+            [
+              { "p50" => 2700.0, "p75" => 2700.0, "p90" => 2700.0, "p95" => 2700.0, "p99" => 2700.0 },
+              { "p50" => 0.0, "p75" => 0.0, "p90" => 0.0, "p95" => 0.0, "p99" => 0.0 },
+              { "p50" => 4500.0, "p75" => 5850.0, "p90" => 6660.0, "p95" => 6930.0, "p99" => 7146.0 },
+              { "p50" => 0.0, "p75" => 0.0, "p90" => 0.0, "p95" => 0.0, "p99" => 0.0 },
+              { "p50" => 0.0, "p75" => 0.0, "p90" => 0.0, "p95" => 0.0, "p99" => 0.0 },
+              { "p50" => 0.0, "p75" => 0.0, "p90" => 0.0, "p95" => 0.0, "p99" => 0.0 },
+              { "p50" => 1800.0, "p75" => 1800.0, "p90" => 1800.0, "p95" => 1800.0, "p99" => 1800.0 }
+            ]
+          end
+
+          it { is_expected.to eq(expected_duration_statistics) }
+        end
+      end
+    end
+
     private
 
     def create_pipeline(status, started_at, duration, ref, source)
