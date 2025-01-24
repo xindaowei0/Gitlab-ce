@@ -465,6 +465,21 @@ RSpec.describe Projects::BlobController, feature_category: :source_code_manageme
         let(:event) { target_event }
       end
     end
+
+    context 'when the commit fails' do
+      before do
+        service_instance = instance_double(Files::UpdateService)
+        allow(Files::UpdateService).to receive(:new).and_return(service_instance)
+        allow(service_instance).to receive(:execute).and_return({ status: :error, message: 'Invalid commit message' })
+      end
+
+      it 'responds with 422 Unprocessable Entity and sets flash alert' do
+        put :update, params: default_params, format: :json
+
+        expect(response).to have_gitlab_http_status(:unprocessable_entity)
+        expect(json_response['message']).to eq('failed')
+      end
+    end
   end
 
   describe 'DELETE destroy' do
