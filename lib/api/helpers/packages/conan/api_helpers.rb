@@ -162,12 +162,15 @@ module API
           def download_package_file(file_type)
             authorize_read_package!(project)
 
+            not_found!('Package') unless package
+
             package_file = ::Packages::Conan::PackageFileFinder
               .new(
                 package,
                 params[:file_name].to_s,
                 conan_file_type: file_type,
-                conan_package_reference: params[:conan_package_reference]
+                conan_package_reference: params[:conan_package_reference],
+                recipe_revision: params[:recipe_revision]
               ).execute!
 
             track_package_event('pull_package', :conan, category: 'API::ConanPackages', project: project, namespace: project.namespace) if params[:file_name] == ::Packages::Conan::FileMetadatum::PACKAGE_BINARY
