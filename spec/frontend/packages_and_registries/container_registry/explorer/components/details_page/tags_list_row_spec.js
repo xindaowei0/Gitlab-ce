@@ -28,6 +28,10 @@ import { ListItem } from '../../stubs';
 describe('tags list row', () => {
   let wrapper;
   const tag = tagsMock[0];
+  const protection = {
+    minimumAccessLevelForPush: 'MAINTAINER',
+    minimumAccessLevelForDelete: 'MAINTAINER',
+  };
   const tagWithOCIMediaType = tagsMock[2];
   const tagWithListMediaType = tagsMock[3];
 
@@ -53,6 +57,8 @@ describe('tags list row', () => {
   const findIndexBadge = () => wrapper.findByTestId('index-badge');
   const findSignatureDetailsModal = () => wrapper.findComponent(SignatureDetailsModal);
   const getTooltipFor = (component) => getBinding(component.element, 'gl-tooltip');
+  const findProtectedBadge = () => wrapper.findByTestId('protected-badge');
+  const findProtectedPopover = () => wrapper.findByTestId('protected-popover');
 
   const mountComponent = (propsData = defaultProps) => {
     wrapper = shallowMountExtended(TagsListRow, {
@@ -165,6 +171,47 @@ describe('tags list row', () => {
       mountComponent({ ...defaultProps, disabled: true });
 
       expect(findClipboardButton().attributes('disabled')).toBeDefined();
+    });
+  });
+
+  describe('protected tag', () => {
+    it('hidden if tag.protection does not exists', () => {
+      mountComponent();
+
+      expect(findProtectedBadge().exists()).toBe(false);
+    });
+
+    it('displays if tag.protection exists', () => {
+      mountComponent({
+        ...defaultProps,
+        tag: {
+          ...tag,
+          protection: {
+            ...protection,
+          },
+        },
+      });
+
+      expect(findProtectedBadge().exists()).toBe(true);
+    });
+
+    it('has the correct text for the popover', () => {
+      mountComponent({
+        ...defaultProps,
+        tag: {
+          ...tag,
+          protection: {
+            ...protection,
+          },
+        },
+      });
+
+      const popoverText = findProtectedPopover().text();
+
+      expect(popoverText).toContain('This tag is protected');
+      expect(popoverText).toContain('Minimum role to push:');
+      expect(popoverText).toContain('Minimum role to delete:');
+      expect(popoverText).toContain('MAINTAINER');
     });
   });
 

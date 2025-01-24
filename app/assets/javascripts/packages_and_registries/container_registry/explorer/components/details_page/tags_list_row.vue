@@ -7,6 +7,7 @@ import {
   GlDisclosureDropdown,
   GlBadge,
   GlLink,
+  GlPopover,
 } from '@gitlab/ui';
 import { localeDateFormat, newDate } from '~/lib/utils/datetime_utility';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
@@ -47,6 +48,7 @@ export default {
     TimeAgoTooltip,
     DetailsRow,
     SignatureDetailsModal,
+    GlPopover,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -157,6 +159,21 @@ export default {
     isDockerOrOciMediaType() {
       return this.tag.mediaType === DOCKER_MEDIA_TYPE || this.tag.mediaType === OCI_MEDIA_TYPE;
     },
+    isProtected() {
+      return (
+        this.tag.protection?.minimumAccessLevelForDelete != null ||
+        this.tag.protection?.minimumAccessLevelForPush != null
+      );
+    },
+    tagRowId() {
+      return `${this.tag.name}_badge`;
+    },
+    accessLevelForDelete() {
+      return this.tag.protection?.minimumAccessLevelForDelete;
+    },
+    accessLevelForPush() {
+      return this.tag.protection?.minimumAccessLevelForPush;
+    },
   },
 };
 </script>
@@ -182,6 +199,26 @@ export default {
         >
           {{ tag.name }}
         </div>
+
+        <template v-if="isProtected">
+          <gl-badge
+            :id="tagRowId"
+            boundary="viewport"
+            class="gl-ml-4"
+            data-testid="protected-badge"
+          >
+            {{ __('Protected') }}
+          </gl-badge>
+          <gl-popover :target="tagRowId" data-testid="protected-popover">
+            <strong>{{ s__('ContainerRegistry|This tag is protected') }}</strong>
+            <br />
+            <br />
+            <strong>{{ s__('ContainerRegistry|Minimum role to push: ') }}</strong>
+            {{ accessLevelForPush }}
+            <strong>{{ s__('ContainerRegistry|Minimum role to delete: ') }}</strong>
+            {{ accessLevelForDelete }}
+          </gl-popover>
+        </template>
 
         <clipboard-button
           v-if="tag.location"
