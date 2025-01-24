@@ -387,7 +387,7 @@ export default {
 
       <template #cell(options)="{ item }">
         <gl-disclosure-dropdown
-          :toggle-text="$options.i18n.actions"
+          :title="$options.i18n.actions"
           text-sr-only
           category="tertiary"
           no-caret
