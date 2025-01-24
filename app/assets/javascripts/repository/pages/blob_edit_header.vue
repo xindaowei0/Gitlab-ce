@@ -5,7 +5,6 @@ import axios from '~/lib/utils/axios_utils';
 import { __, sprintf } from '~/locale';
 import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 import { getParameterByName, visitUrl } from '~/lib/utils/url_utility';
-import { createAlert } from '~/alert';
 import getRefMixin from '../mixins/get_ref';
 
 export default {
@@ -33,6 +32,7 @@ export default {
       isCommitChangeModalOpen: false,
       fileContent: null,
       filePath: null,
+      error: null,
     };
   },
   computed: {
@@ -53,11 +53,6 @@ export default {
     headerText() {
       return this.isEditBlob ? __('Edit file') : __('New file');
     },
-    errorMessage() {
-      return this.isEditBlob
-        ? __('An error occurred editing the blob')
-        : __('An error occurred creating the blob');
-    },
   },
   methods: {
     handleCancelButtonClick() {
@@ -68,7 +63,12 @@ export default {
       this.filePath = this.editor.filepathFormMediator?.$filenameInput?.val();
       this.$refs[this.updateModalId].show();
     },
+    handleError(message) {
+      if (!message) return;
+      this.error = message;
+    },
     handleFormSubmit(formData) {
+      this.error = null;
       if (this.isEditBlob) {
         formData.append('file', this.fileContent);
         formData.append('file_path', this.filePath);
@@ -93,14 +93,9 @@ export default {
         .then((response) => {
           if (response.data.filePath) {
             visitUrl(response.data.filePath);
-          } else {
-            this.$ref.commitChangesModal.hide();
-            createAlert({ message: this.errorMessage, captureError: true });
           }
         })
-        .catch(() => {
-          createAlert({ message: this.errorMessage, captureError: true });
-        });
+        .catch(({ response }) => this.handleError(response?.data?.error));
     },
   },
   i18n: {
@@ -139,6 +134,7 @@ export default {
       :empty-repo="emptyRepo"
       :can-push-to-branch="canPushToBranch"
       :branch-allows-collaboration="branchAllowsCollaboration"
+      :error="error"
       @submit-form="handleFormSubmit"
     />
   </div>
