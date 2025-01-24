@@ -3,6 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe RootController do
+  before do
+    stub_feature_flags(your_work_projects_vue: false)
+  end
+
   describe 'GET index' do
     context 'when user is not logged in' do
       it 'redirects to the sign-in page' do

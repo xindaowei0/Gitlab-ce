@@ -19,6 +19,8 @@ class RootController < Dashboard::ProjectsController
   skip_before_action :projects
 
   def index
+    return if Feature.enabled?(:your_work_projects_vue, current_user)
+
     # n+1: https://gitlab.com/gitlab-org/gitlab-foss/issues/40260
     Gitlab::GitalyClient.allow_n_plus_1_calls do
       projects

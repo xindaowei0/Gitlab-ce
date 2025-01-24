@@ -11,14 +11,14 @@ class Dashboard::ProjectsController < Dashboard::ApplicationController
   prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:rss) }
   before_action :set_non_archived_param, only: [:index, :starred]
   before_action :set_sorting
-  before_action :projects, only: [:index]
+  before_action :projects, only: [:index], unless: :your_work_projects_vue_feature_flag_enabled?
   skip_cross_project_access_check :index, :starred
 
   feature_category :groups_and_projects
   urgency :low, [:starred, :index]
 
   def index
-    if Feature.enabled?(:your_work_projects_vue, current_user)
+    if your_work_projects_vue_feature_flag_enabled?
       return redirect_to personal_dashboard_projects_path if params[:personal] == "true"
       return redirect_to inactive_dashboard_projects_path if params[:archived] == "only"
     end
@@ -122,6 +122,10 @@ class Dashboard::ProjectsController < Dashboard::ApplicationController
 
   def sorting_field
     Project::SORTING_PREFERENCE_FIELD
+  end
+
+  def your_work_projects_vue_feature_flag_enabled?
+    Feature.enabled?(:your_work_projects_vue, current_user)
   end
 end
 
