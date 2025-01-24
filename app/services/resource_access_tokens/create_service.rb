@@ -36,7 +36,11 @@ module ResourceAccessTokens
         return error("Could not provision #{Gitlab::Access.human_access(access_level.to_i).downcase} access to the access token. ERROR: #{member.errors.full_messages.to_sentence}")
       end
 
-      token_response = create_personal_access_token(user)
+      if params[:ci]
+        return success("ok")
+      end
+
+      token_response = create_personal_access_token(user) unless params[:ci]
 
       if token_response.success?
         log_event(token_response.payload[:personal_access_token])
@@ -55,13 +59,14 @@ module ResourceAccessTokens
       false
     end
 
-    def username_and_email_generator
-      Gitlab::Utils::UsernameAndEmailGenerator.new(
-        username_prefix: "#{resource_type}_#{resource.id}_bot",
-        email_domain: "noreply.#{Gitlab.config.gitlab.host}"
-      )
+    def username_and_email_generator(resource_type)
+      strong_memoize_with(:username_and_email_generator, resource_type) do
+        Gitlab::Utils::UsernameAndEmailGenerator.new(
+          username_prefix: "#{resource_type}_#{resource.id}_bot",
+          email_domain: "noreply.#{Gitlab.config.gitlab.host}"
+        )
+      end
     end
-    strong_memoize_attr :username_and_email_generator
 
     def has_permission_to_create?
       %w[project group].include?(resource_type) && can?(current_user, :create_resource_access_tokens, resource)
@@ -81,11 +86,25 @@ module ResourceAccessTokens
     end
 
     def default_user_params
+      return default_ci_user_params if params[:ci]
+
       {
         name: params[:name] || "#{resource.name.to_s.humanize} bot",
-        email: username_and_email_generator.email,
-        username: username_and_email_generator.username,
+        email: username_and_email_generator(resource_type).email,
+        username: username_and_email_generator(resource_type).username,
         user_type: :project_bot,
+        skip_confirmation: true, # Bot users should always have their emails confirmed.
+        organization_id: resource.organization_id,
+        bot_namespace: bot_namespace
+      }
+    end
+
+    def default_ci_user_params
+      {
+        name: params[:name] || "ci pipelines bot",
+        email: username_and_email_generator("#{resource_type}_ci").email,
+        username: username_and_email_generator("#{resource_type}_ci").username,
+        user_type: :ci_pipeline_bot,
         skip_confirmation: true, # Bot users should always have their emails confirmed.
         organization_id: resource.organization_id,
         bot_namespace: bot_namespace
@@ -100,10 +119,22 @@ module ResourceAccessTokens
     end
 
     def personal_access_token_params
+      return personal_ci_access_token_params if params[:ci]
+
       {
         name: params[:name] || "#{resource_type}_bot",
         impersonation: false,
         scopes: params[:scopes] || default_scopes,
+        expires_at: pat_expiration,
+        description: params[:description]
+      }
+    end
+
+    def personal_ci_access_token_params
+      {
+        name: params[:name] || "ci_pipeline_bot",
+        impersonation: false,
+        scopes: [:read_repository],
         expires_at: pat_expiration,
         description: params[:description]
       }

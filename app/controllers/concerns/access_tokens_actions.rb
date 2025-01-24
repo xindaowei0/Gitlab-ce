@@ -87,7 +87,9 @@ module AccessTokensActions
   end
 
   def create_params
-    params.require(:resource_access_token).permit(:name, :expires_at, :description, :access_level, scopes: [])
+    default_params = params.require(:resource_access_token).permit(:name, :expires_at, :description, :access_level, :type, scopes: [])
+    default_params.except(:scope) if default_params[:ci]
+    default_params
   end
 
   def rotate_params
