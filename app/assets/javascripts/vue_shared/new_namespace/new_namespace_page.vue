@@ -152,7 +152,7 @@ export default {
     <template v-if="activePanel">
       <div data-testid="active-panel-template" class="gl-flex gl-items-center gl-py-5">
         <div class="col-auto">
-          <img aria-hidden :src="activePanel.imageSrc" />
+          <img role="presentation" aria-hidden :src="activePanel.imageSrc" />
         </div>
         <div class="col">
           <h4>{{ activePanel.title }}</h4>
