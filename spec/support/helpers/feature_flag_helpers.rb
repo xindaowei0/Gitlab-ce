@@ -31,7 +31,7 @@ module FeatureFlagHelpers
   end
 
   def within_feature_flag_row(index)
-    within ".gl-responsive-table-row:nth-child(#{index + 1})" do
+    within "tbody tr:nth-child(#{index + 1})" do
       yield
     end
   end
@@ -43,7 +43,7 @@ module FeatureFlagHelpers
   end
 
   def within_scope_row(index)
-    within ".gl-responsive-table-row:nth-child(#{index + 1})" do
+    within "tbody tr:nth-child(#{index + 1})" do
       yield
     end
   end
