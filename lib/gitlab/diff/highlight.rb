@@ -82,42 +82,9 @@ module Gitlab
         return unless diff_file && diff_file.diff_refs
         return diff_line_highlighting(diff_line, plain: true) if blobs_too_large? || plain
 
-        if Feature.enabled?(:diff_line_syntax_highlighting, project)
-          diff_line_highlighting(diff_line)
-        else
-          blob_highlighting(diff_line)
-        end
+        blob_highlighting(diff_line)
       end
 
-      def diff_line_highlighting(diff_line, plain: false)
-        rich_line = syntax_highlighter(diff_line).highlight(
-          diff_line.text(prefix: false),
-          plain: plain,
-          context: { line_number: diff_line.line },
-          used_on: :diff
-        )
-
-        # Only update text if line is found. This will prevent
-        # issues with submodules given the line only exists in diff content.
-        if rich_line
-          line_prefix = diff_line.text =~ PREFIX_REGEXP ? Regexp.last_match(1) : ' '
-          rich_line.prepend(line_prefix).concat("\n")
-        end
-      end
-
-      def syntax_highlighter(diff_line)
-        path = diff_line.removed? ? diff_file.old_path : diff_file.new_path
-
-        @syntax_highlighter ||= {}
-        @syntax_highlighter[path] ||= Gitlab::Highlight.new(
-          path,
-          @raw_lines,
-          language: repository&.gitattribute(path, 'gitlab-language')
-        )
-      end
-
-      # Deprecated: https://gitlab.com/gitlab-org/gitlab/-/issues/324159
-      # ------------------------------------------------------------------------
       def blob_highlighting(diff_line)
         rich_line =
           if diff_line.unchanged? || diff_line.added?

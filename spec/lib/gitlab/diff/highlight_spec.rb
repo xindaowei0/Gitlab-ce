@@ -154,13 +154,5 @@ RSpec.describe Gitlab::Diff::Highlight, feature_category: :source_code_managemen
     end
 
     it_behaves_like 'diff highlighter'
-
-    context 'when diff_line_syntax_highlighting feature flag is disabled' do
-      before do
-        stub_feature_flags(diff_line_syntax_highlighting: false)
-      end
-
-      it_behaves_like 'diff highlighter'
-    end
   end
 end
