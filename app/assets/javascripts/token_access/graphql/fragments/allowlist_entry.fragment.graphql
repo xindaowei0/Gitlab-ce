@@ -2,7 +2,7 @@ fragment AllowlistEntry on CiJobTokenScopeAllowlistEntry {
   defaultPermissions
   jobTokenPolicies
   target {
-    ... on Group {
+    ... on CiJobTokenAccessingGroup {
       id
       name
       fullPath

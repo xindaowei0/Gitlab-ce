@@ -12939,6 +12939,29 @@ The edge type for [`CiJob`](#cijob).
 | <a id="cijobedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
 | <a id="cijobedgenode"></a>`node` | [`CiJob`](#cijob) | The item at the end of the edge. |
 
+#### `CiJobTokenAccessingGroupConnection`
+
+The connection type for [`CiJobTokenAccessingGroup`](#cijobtokenaccessinggroup).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="cijobtokenaccessinggroupconnectionedges"></a>`edges` | [`[CiJobTokenAccessingGroupEdge]`](#cijobtokenaccessinggroupedge) | A list of edges. |
+| <a id="cijobtokenaccessinggroupconnectionnodes"></a>`nodes` | [`[CiJobTokenAccessingGroup]`](#cijobtokenaccessinggroup) | A list of nodes. |
+| <a id="cijobtokenaccessinggroupconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `CiJobTokenAccessingGroupEdge`
+
+The edge type for [`CiJobTokenAccessingGroup`](#cijobtokenaccessinggroup).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="cijobtokenaccessinggroupedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="cijobtokenaccessinggroupedgenode"></a>`node` | [`CiJobTokenAccessingGroup`](#cijobtokenaccessinggroup) | The item at the end of the edge. |
+
 #### `CiJobTokenAuthLogConnection`
 
 The connection type for [`CiJobTokenAuthLog`](#cijobtokenauthlog).
@@ -20990,6 +21013,20 @@ CI/CD variables for a GitLab instance.
 | <a id="cijobartifactname"></a>`name` | [`String`](#string) | File name of the artifact. |
 | <a id="cijobartifactsize"></a>`size` | [`BigInt!`](#bigint) | Size of the artifact in bytes. |
 
+### `CiJobTokenAccessingGroup`
+
+Group that can access the current project by authenticating with a CI/CD job token.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="cijobtokenaccessinggroupavatarurl"></a>`avatarUrl` | [`String`](#string) | Avatar URL of the group. |
+| <a id="cijobtokenaccessinggroupfullpath"></a>`fullPath` | [`ID!`](#id) | Full path of the group. |
+| <a id="cijobtokenaccessinggroupid"></a>`id` | [`ID!`](#id) | ID of the group. |
+| <a id="cijobtokenaccessinggroupname"></a>`name` | [`String!`](#string) | Name of the group. |
+| <a id="cijobtokenaccessinggroupweburl"></a>`webUrl` | [`String`](#string) | Web URL of the group. |
+
 ### `CiJobTokenAuthLog`
 
 #### Fields
@@ -21030,7 +21067,7 @@ Represents an allowlist entry for the CI_JOB_TOKEN.
 
 | Name | Type | Description |
 | ---- | ---- | ----------- |
-| <a id="cijobtokenscopetypegroupsallowlist"></a>`groupsAllowlist` | [`GroupConnection!`](#groupconnection) | Allowlist of groups that can access the current project by authenticating with a CI/CD job token. (see [Connections](#connections)) |
+| <a id="cijobtokenscopetypegroupsallowlist"></a>`groupsAllowlist` | [`CiJobTokenAccessingGroupConnection!`](#cijobtokenaccessinggroupconnection) | Allowlist of groups that can access the current project by authenticating with a CI/CD job token. (see [Connections](#connections)) |
 | <a id="cijobtokenscopetypegroupsallowlistcount"></a>`groupsAllowlistCount` | [`Int!`](#int) | Count of groups that can access the current project by authenticating with a CI/CD job token. The count does not include subgroups. |
 | <a id="cijobtokenscopetypeinboundallowlist"></a>`inboundAllowlist` | [`ProjectConnection!`](#projectconnection) | Allowlist of projects that can access the current project by authenticating with a CI/CD job token. (see [Connections](#connections)) |
 | <a id="cijobtokenscopetypeinboundallowlistcount"></a>`inboundAllowlistCount` | [`Int!`](#int) | Count of projects that can access the current project by authenticating with a CI/CD job token. The count does not include nested projects. |
@@ -43715,7 +43752,7 @@ Represents an object that is the target of a CI_JOB_TOKEN allowlist entry.
 
 One of:
 
-- [`Group`](#group)
+- [`CiJobTokenAccessingGroup`](#cijobtokenaccessinggroup)
 - [`Project`](#project)
 
 #### `CiRunnerCloudProvisioning`
