@@ -182,6 +182,21 @@ feature-flags-usage:
     paths:
       - tmp/feature_flags/
 
+frontend-feature-flags-usage:
+  extends:
+    - .static-analysis-base
+  stage: lint
+  needs: []
+  script:
+    - node scripts/frontend/mark_used_feature_flags.js
+  artifacts:
+    reports:
+      codequality: feature_flags_report.txt
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
 ensure-application-settings-have-definition-file:
   image: ruby:${RUBY_VERSION}-alpine
   extends:
