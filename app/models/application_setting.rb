@@ -726,7 +726,9 @@ class ApplicationSetting < ApplicationRecord
 
   validates :importers, json_schema: { filename: "application_setting_importers" }
 
-  jsonb_accessor :package_registry, nuget_skip_metadata_url_validation: [:boolean, { default: false }]
+  jsonb_accessor :package_registry,
+                nuget_skip_metadata_url_validation: [:boolean, { default: false }],
+                helm_max_packages_count: [:integer, { default: 1000 }]
 
   jsonb_accessor :oauth_provider, ropc_without_client_credentials: [:boolean, { default: true }]
 

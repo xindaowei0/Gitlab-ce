@@ -1,0 +1,29 @@
+= gitlab_ui_form_for @application_setting, url: ci_cd_admin_application_settings_path(anchor: 'js-package-settings'), html: { class: 'fieldset-form' } do |f|
+  = form_errors(@application_setting)
+
+  %fieldset
+    .form-group
+      = f.label :nuget_skip_metadata_url_validation, class: 'label-bold' do
+        = _('Skip metadata URL validation for the NuGet package JOHANNES')
+      .form-check
+        = f.check_box :nuget_skip_metadata_url_validation, value: @application_setting.package_registry&.fetch('nuget_skip_metadata_url_validation', false), class: 'form-check-input'
+        = f.label :nuget_skip_metadata_url_validation, class: 'form-check-label' do
+          = _('Skip metadata URL validation for the NuGet package')
+      .form-text.text-muted
+        = _('By default, the NuGet package validates the')
+        %code projectUrl
+        = _(', ')
+        %code iconUrl
+        = _(', and ')
+        %code licenseUrl
+        = _('metadata. In an offline environment, you cannot upload the NuGet package with this validation because these URLs cannot be resolved. You might want to select the checkbox to skip validation.')
+        %br
+        = _('Validate these URLs manually to ensure malicious packages are not uploaded to the NuGet package registry. Selecting and clearing the checkbox might lead to invalid records in the package registry that you cannot update.')
+
+    .form-group
+      = f.label :helm_max_packages_count, _('Maximum number of Helm packages per channel'), class: 'label-bold'
+      = f.number_field :helm_max_packages_count, value: @application_setting.package_registry&.fetch('helm_max_packages_count', 1000), class: 'form-control gl-form-input'
+      .form-text.text-muted
+        = _('Maximum number of Helm packages that can be listed per channel. Set to 0 to disable the limit.')
+
+    = f.submit _('Save changes'), pajamas_button: true

@@ -6,6 +6,11 @@
     "nuget_skip_metadata_url_validation": {
       "type": "boolean",
       "description": "Indicates whether to skip metadata URL validation for the NuGet package"
+    },
+    "helm_max_packages_count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Maximum number of Helm packages that can be listed per channel"
     }
   },
   "additionalProperties": false
