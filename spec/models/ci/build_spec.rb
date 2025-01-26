@@ -4356,31 +4356,9 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   describe '#pages', feature_category: :pages do
-    where(:pages_generator, :options, :result) do
-      false | {}                    | {}
-      false | { publish: 'public' } | {}
-      true  | nil                   | {}
-      true  | { publish: '' }       | {}
-      true  | {}                    | {}
-      true  | { publish: nil }      | {}
-      true  | { publish: 'public' } | { publish: 'public' }
-      true  | { publish: '$CUSTOM_FOLDER' } | { publish: 'custom_folder' }
-      true  | { publish: '$CUSTOM_FOLDER/$CUSTOM_SUBFOLDER' } | { publish: 'custom_folder/custom_subfolder' }
-    end
+    subject { build.pages }
 
-    with_them do
-      before do
-        allow(build).to receive_messages(options: options)
-        allow(build).to receive(:pages_generator?).and_return(pages_generator)
-        # Create custom variables to test that they are properly expanded in the `build.pages.publish` property
-        create(:ci_job_variable, key: 'CUSTOM_FOLDER', value: 'custom_folder', job: build)
-        create(:ci_job_variable, key: 'CUSTOM_SUBFOLDER', value: 'custom_subfolder', job: build)
-      end
-
-      subject { build.pages }
-
-      it { is_expected.to include(result) }
-    end
+    it { is_expected.to eq({}) }
   end
 
   describe 'pages deployments', feature_category: :pages do
@@ -5099,95 +5077,20 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       build.clear_memoization(:build_data)
     end
 
-    context 'when ci_async_build_hooks_execution flag is disabled' do
-      before do
-        stub_feature_flags(ci_async_build_hooks_execution: false)
-      end
-
-      context 'with project services' do
-        before do
-          create(:integration, active: true, job_events: true, project: project)
-        end
-
-        it 'executes services' do
-          allow_next_instance_of(Integration) do |integration|
-            expect(integration).to receive(:async_execute)
-          end
-
-          build.execute_hooks
-        end
-      end
-
-      context 'without relevant project services' do
-        before do
-          create(:integration, active: true, job_events: false, project: project)
-        end
-
-        it 'does not execute services' do
-          allow_next_instance_of(Integration) do |integration|
-            expect(integration).not_to receive(:async_execute)
-          end
-
-          build.execute_hooks
-        end
-      end
-
-      context 'with project hooks' do
-        let(:build_data) { double(:BuildData, dup: double(:DupedData)) }
-
-        before do
-          create(:project_hook, project: project, job_events: true)
-        end
-
-        it 'executes hooks' do
-          expect(::Gitlab::DataBuilder::Build)
-            .to receive(:build).with(build).and_return(build_data)
-
-          expect(build.project)
-            .to receive(:execute_hooks).with(build_data.dup, :job_hooks)
-
-          build.execute_hooks
-        end
-
-        context 'with blocked users' do
-          before do
-            allow(build).to receive(:user) { FactoryBot.build(:user, :blocked) }
-          end
-
-          it 'does not execute hooks' do
-            expect(build.project).not_to receive(:execute_hooks)
-
-            build.execute_hooks
-          end
-        end
-      end
-
-      context 'without project hooks' do
-        it 'does not execute hooks' do
-          expect(build.project).not_to receive(:execute_hooks)
-
-          build.execute_hooks
-        end
-      end
-    end
-
-    context 'when ci_async_build_hooks_execution flag is enabled' do
-      let(:build_data) { double(:BuildData) }
+    context 'with project hooks' do
+      let(:build_data) { double(:BuildData, dup: double(:DupedData)) }
 
       before do
         create(:project_hook, project: project, job_events: true)
-        allow(Ci::ExecuteBuildHooksWorker).to receive(:perform_async)
       end
 
-      it 'enqueues ExecuteBuildHooksWorker' do
+      it 'calls project.execute_hooks(build_data, :job_hooks)' do
         expect(::Gitlab::DataBuilder::Build)
-            .to receive(:build).with(build).and_return(build_data)
+          .to receive(:build).with(build).and_return(build_data)
+        expect(build.project)
+          .to receive(:execute_hooks).with(build_data.dup, :job_hooks)
 
         build.execute_hooks
-
-        expect(Ci::ExecuteBuildHooksWorker)
-          .to have_received(:perform_async)
-          .with(project.id, build_data)
       end
 
       context 'with blocked users' do
@@ -5195,11 +5098,47 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           allow(build).to receive(:user) { FactoryBot.build(:user, :blocked) }
         end
 
-        it 'does not enqueue ExecuteBuildHooksWorker' do
-          build.execute_hooks
+        it 'does not call project.execute_hooks' do
+          expect(build.project).not_to receive(:execute_hooks)
 
-          expect(Ci::ExecuteBuildHooksWorker).not_to receive(:perform_async)
+          build.execute_hooks
         end
+      end
+    end
+
+    context 'without project hooks' do
+      it 'does not call project.execute_hooks' do
+        expect(build.project).not_to receive(:execute_hooks)
+
+        build.execute_hooks
+      end
+    end
+
+    context 'with project services' do
+      before do
+        create(:integration, active: true, job_events: true, project: project)
+      end
+
+      it 'executes services' do
+        allow_next_found_instance_of(Integration) do |integration|
+          expect(integration).to receive(:async_execute)
+        end
+
+        build.execute_hooks
+      end
+    end
+
+    context 'without relevant project services' do
+      before do
+        create(:integration, active: true, job_events: false, project: project)
+      end
+
+      it 'does not execute services' do
+        allow_next_found_instance_of(Integration) do |integration|
+          expect(integration).not_to receive(:async_execute)
+        end
+
+        build.execute_hooks
       end
     end
   end

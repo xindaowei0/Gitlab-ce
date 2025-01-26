@@ -1,6 +1,6 @@
 ---
-stage: GitLab Dedicated
-group: Switchboard
+stage: SaaS Platforms
+group: GitLab Dedicated
 description: Available features and benefits.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -209,7 +209,6 @@ The following GitLab application features are not available:
   - For more information, see the [Supporting AI Features on GitLab Dedicated](https://about.gitlab.com/direction/saas-platforms/dedicated/#supporting-ai-features-on-gitlab-dedicated)
 - Features other than [available features](#available-features) that must be configured outside of the GitLab user interface
 - Any functionality or feature behind a feature flag that is turned `off` by default
-- [Sigstore for keyless signing and verification](../../ci/yaml/signing_examples.md)
 
 The following features are not supported:
 

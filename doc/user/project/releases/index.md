@@ -386,14 +386,15 @@ For more information, see [Deployment safety](../../../ci/environments/deploymen
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/216485) in GitLab 15.6.
 
-You can make releases accessible to non-project members while keeping repository-related information, such as [source code](release_fields.md#source-code) and [release evidence](release_evidence.md), available only to project members. These settings are ideal for
-projects that use releases to give access to new versions of software, but do not want the source code to be publicly available.
+Releases can be made accessible to non-project members while keeping repository-related information such as
+[source code](release_fields.md#source-code) and [release evidence](release_evidence.md) private. Use this for
+projects that use releases as a way to give access to new versions of software but do not want the source code to
+be public.
 
 To make releases available publicly, set the following [project settings](../settings/index.md#configure-project-features-and-permissions):
 
-- **Project visibility** is set to **Public**
-- **Repository** is enabled and set to **Only Project Members**
-- **Releases** is enabled and set to **Everyone With Access**
+- Repository is enabled and set to **Only Project Members**
+- Releases is enabled and set to **Everyone With Access**
 
 ### Create, update, and delete a release and its assets
 
@@ -451,21 +452,3 @@ See [the release permissions](#release-permissions) for more information.
 ### Note about storage
 
 This feature is built on top of Git tags, so virtually no extra data is needed besides to create the release itself. Additional assets and the release evidence that is automatically generated consume storage.
-
-### GitLab CLI version requirement
-
-The way of using the [`release` keyword](../../../ci/yaml/index.md#release) is planned to change.
-The `release-cli` tool is [being replaced](https://gitlab.com/groups/gitlab-org/-/epics/15437) by the [GitLab CLI tool](https://gitlab.com/gitlab-org/cli/).
-
-You must use GitLab CLI tool `v1.52.0` or higher, or you could receive one of these error messages:
-
-- `Error: glab command not found. Please install glab v1.52.0 or higher.`
-- `Error: Please use glab v1.52.0 or higher.`
-
-There are two ways to have the GitLab CLI tool:
-
-- If you use the `registry.gitlab.com/gitlab-org/release-cli:<version>` container image,
-  you can start using either `registry.gitlab.com/gitlab-org/cli:v1.52.0` or
-  `registry.gitlab.com/gitlab-org/release-cli:v0.21.0`, which contains `glab` `v1.52.0`.
-- If you manually installed the release-cli or GitLab CLI tool on your runners,
-  make sure the GitLab CLI version is at least `v1.52.0`.

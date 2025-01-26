@@ -25,7 +25,7 @@ RSpec.describe ::Packages::Conan::PackageFinder, feature_category: :package_regi
         :private  | :maintainer | true
         :private  | :developer  | true
         :private  | :reporter   | true
-        :private  | :guest      | true
+        :private  | :guest      | false
         :private  | :anonymous  | false
 
         :internal | :maintainer | true
@@ -80,7 +80,7 @@ RSpec.describe ::Packages::Conan::PackageFinder, feature_category: :package_regi
           let(:query) { nil }
 
           it 'returns an empty array' do
-            expect(subject).to be_empty
+            expect(subject).to match_array([])
           end
         end
 
@@ -88,7 +88,7 @@ RSpec.describe ::Packages::Conan::PackageFinder, feature_category: :package_regi
           let(:query) { "/1.0.0" }
 
           it 'returns an empty array' do
-            expect(subject).to be_empty
+            expect(subject).to match_array([])
           end
         end
 
@@ -97,19 +97,6 @@ RSpec.describe ::Packages::Conan::PackageFinder, feature_category: :package_regi
 
           it { is_expected.to match_array([private_package]) }
         end
-      end
-
-      context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
-        before_all do
-          project.update_column(:visibility_level, Gitlab::VisibilityLevel.string_options['private'])
-          project.add_guest(user)
-        end
-
-        before do
-          stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
-        end
-
-        it { is_expected.to eq([]) }
       end
     end
 
@@ -157,7 +144,7 @@ RSpec.describe ::Packages::Conan::PackageFinder, feature_category: :package_regi
           it 'returns an empty array' do
             params = { query: conan_package.conan_recipe }
             result = described_class.new(user, params).execute
-            expect(result).to be_empty
+            expect(result).to match_array([])
           end
         end
 

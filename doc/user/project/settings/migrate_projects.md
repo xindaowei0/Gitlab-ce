@@ -15,23 +15,9 @@ DETAILS:
 > - Support for transferring projects with container images within the same top-level namespace [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/499163) on GitLab.com in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `transfer_project_with_tags`. Disabled by default.
 > - Support for transferring projects with container images within the same top-level namespace [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/499163) in GitLab 17.7. Feature flag removed.
 
-Transfer a project to move it to a different group.
-A project transfer includes:
-
-- Project components:
-  - Issues
-  - Merge requests
-  - Pipelines
-  - Dashboards
-- Project members:
-  - Direct members
-  - Membership invitations
-
-   NOTE:
-   Members who inherited their access from the original group lose access
-   unless they are also members of the target group. The project inherits
-   new member permissions from the group you transfer it to.
-
+When you transfer a project to another namespace, you move the project to a different group.
+All of the project's components (such as issues, merge requests, pipelines, and dashboards)
+move with the transferred project.
 The project's [path also changes](../repository/index.md#repository-path-changes), so make sure to update the URLs to the project components where necessary.
 
 New project-level labels are created for issues and merge requests if matching group labels don't already exist in the target namespace.
@@ -46,7 +32,7 @@ Prerequisites:
 - The group must allow creation of new projects.
 - For projects where the container registry is enabled:
   - On GitLab.com: You can only transfer projects within the same top-level namespace.
-  - On GitLab Self-Managed: The project must not contain [container images](../../packages/container_registry/index.md#move-or-rename-container-registry-repositories).
+  - On GitLab self-managed: The project must not contain [container images](../../packages/container_registry/index.md#move-or-rename-container-registry-repositories).
 - The project must not have a security policy.
   If a security policy is assigned to the project, it is automatically unassigned during the transfer.
 - If the root namespace changes, you must remove npm packages that follow the [naming convention](../../../user/packages/npm_registry/index.md#naming-convention) from the project.

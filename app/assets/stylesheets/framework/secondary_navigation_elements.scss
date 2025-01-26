@@ -51,7 +51,8 @@
 }
 
 .top-area {
-  @apply gl-flex gl-border-b;
+  border-bottom: 1px solid $border-color;
+  display: flex;
 
   @include media-breakpoint-down(md) {
     flex-flow: column-reverse wrap;

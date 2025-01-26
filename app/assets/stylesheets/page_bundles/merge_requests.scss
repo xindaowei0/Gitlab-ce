@@ -414,8 +414,7 @@
     @apply gl-mt-5;
   }
 
-  &:empty,
-  &:has(.reports-widgets-container:empty) {
+  &:empty {
     display: none;
   }
 
