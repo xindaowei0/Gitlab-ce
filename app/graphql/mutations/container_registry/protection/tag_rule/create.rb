@@ -30,7 +30,7 @@ module Mutations
 
           argument :minimum_access_level_for_delete,
             Types::ContainerRegistry::Protection::TagRuleAccessLevelEnum,
-            required: true,
+            required: false,
             validates: { allow_blank: false },
             description: copy_field_description(
               Types::ContainerRegistry::Protection::TagRuleType,
@@ -39,7 +39,7 @@ module Mutations
 
           argument :minimum_access_level_for_push,
             Types::ContainerRegistry::Protection::TagRuleAccessLevelEnum,
-            required: true,
+            required: false,
             validates: { allow_blank: false },
             description: copy_field_description(
               Types::ContainerRegistry::Protection::TagRuleType,

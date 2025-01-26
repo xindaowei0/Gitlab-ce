@@ -84,27 +84,33 @@ RSpec.describe 'Creating the container registry tag protection rule', :aggregate
     end
   end
 
-  context 'with blank input for the field `minimumAccessLevelForPush`' do
-    let(:input) { super().merge(minimum_access_level_for_push: nil) }
+  context 'with both access levels blank' do
+    let(:input) { super().merge(minimum_access_level_for_delete: nil, minimum_access_level_for_push: nil) }
 
-    it_behaves_like 'not changing the protection rule count'
-
-    it 'returns an error' do
-      post_graphql_mutation_create
-
-      expect_graphql_errors_to_include([/invalid value for minimumAccessLevelForPush/])
-    end
+    it_behaves_like 'a successful response'
   end
 
-  context 'with blank input for the field `minimumAccessLevelForDelete`' do
+  context 'with only `minimumAccessLevelForDelete` blank' do
     let(:input) { super().merge(minimum_access_level_for_delete: nil) }
 
     it_behaves_like 'not changing the protection rule count'
 
-    it 'returns an error' do
+    it 'returns error with correct error message' do
       post_graphql_mutation_create
 
-      expect_graphql_errors_to_include([/invalid value for minimumAccessLevelForDelete/])
+      expect(mutation_response['errors']).to match_array ["Access levels should either both be present or both be nil"]
+    end
+  end
+
+  context 'with only `minimumAccessLevelForPush` blank' do
+    let(:input) { super().merge(minimum_access_level_for_push: nil) }
+
+    it_behaves_like 'not changing the protection rule count'
+
+    it 'returns error with correct error message' do
+      post_graphql_mutation_create
+
+      expect(mutation_response['errors']).to match_array ["Access levels should either both be present or both be nil"]
     end
   end
 
