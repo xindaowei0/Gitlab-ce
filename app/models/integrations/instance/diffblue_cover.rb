@@ -3,7 +3,7 @@
 module Integrations
   module Instance
     class DiffblueCover < Integration
-      include Integrations::Base::DiffblueCover
+      # To be updated as part of https://gitlab.com/gitlab-org/gitlab/-/issues/474809
     end
   end
 end
