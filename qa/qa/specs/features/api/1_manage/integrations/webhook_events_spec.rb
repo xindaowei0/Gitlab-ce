@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# test single non-applicable test
+
 module QA
   RSpec.describe 'Manage' do
     describe(
