@@ -666,9 +666,6 @@ msgstr ""
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
 msgstr ""
 
-msgid "%{comments}, %{fileAdditions}, %{fileDeletions}"
-msgstr ""
-
 msgid "%{commit_author_link} authored %{commit_authored_timeago}"
 msgstr ""
 
@@ -1203,9 +1200,6 @@ msgid "%{redirect_link_start} Click here to redirect to %{redirect_uri_val} %{re
 msgstr ""
 
 msgid "%{reference} %{author} %{stats} %{milestone}"
-msgstr ""
-
-msgid "%{reference} %{divider} created %{createdAt} by %{author} %{milestone}"
 msgstr ""
 
 msgid "%{ref} cannot be added: %{error}"
@@ -18048,7 +18042,13 @@ msgstr ""
 msgid "DastProfiles|A selector describing an element whose presence is used to determine if authentication has succeeded after the login form is submitted."
 msgstr ""
 
+msgid "DastProfiles|A selector describing the element clicked on to submit the login form for a single-page login form, or the password form for a multi-page login form."
+msgstr ""
+
 msgid "DastProfiles|A selector describing the element that is clicked on to submit the username form of a multi-page login process."
+msgstr ""
+
+msgid "DastProfiles|A selector describing the element used to enter the password on the login form."
 msgstr ""
 
 msgid "DastProfiles|A site profile defines the attributes and configuration details of your deployed application, website, or API. %{linkStart}Learn more%{linkEnd}."
@@ -18351,6 +18351,9 @@ msgstr ""
 msgid "DastProfiles|Password"
 msgstr ""
 
+msgid "DastProfiles|Password field"
+msgstr ""
+
 msgid "DastProfiles|Password form field"
 msgstr ""
 
@@ -18438,6 +18441,9 @@ msgstr ""
 msgid "DastProfiles|Set to a comma-separated list of cookie names to specify which cookies are used for authentication."
 msgstr ""
 
+msgid "DastProfiles|Set to a comma-separated list of request header names and values."
+msgstr ""
+
 msgid "DastProfiles|Show debug messages"
 msgstr ""
 
@@ -18460,6 +18466,9 @@ msgid "DastProfiles|Submit button"
 msgstr ""
 
 msgid "DastProfiles|Submit button (optional)"
+msgstr ""
+
+msgid "DastProfiles|Submit field"
 msgstr ""
 
 msgid "DastProfiles|Success URL"
@@ -18487,6 +18496,12 @@ msgid "DastProfiles|Target timeout"
 msgstr ""
 
 msgid "DastProfiles|The PKCS12 certificate used for sites that require Mutual TLS. Must be encoded as base64 text."
+msgstr ""
+
+msgid "DastProfiles|The URL of the website to scan."
+msgstr ""
+
+msgid "DastProfiles|The URLs to skip during the authenticated scan; comma-separated. Regular expression syntax can be used to match multiple URLs. For example, `.*` matches an arbitrary character sequence."
 msgstr ""
 
 msgid "DastProfiles|The authentication type to use."
@@ -18537,7 +18552,10 @@ msgstr ""
 msgid "DastProfiles|The number of active checks to run in parallel. Defaults to 3."
 msgstr ""
 
-msgid "DastProfiles|The password of the certificate used in `DAST_PKCS12_CERTIFICATE_BASE64`. Create sensitive %{linkStart}custom CI/CI variables%{linkEnd} using the GitLab UI."
+msgid "DastProfiles|The password of the certificate used in `DAST_PKCS12_CERTIFICATE_BASE64`. Create sensitive [custom CI/CI variables](../../../../../ci/variables/index.md#define-a-cicd-variable-in-the-ui) using the GitLab UI."
+msgstr ""
+
+msgid "DastProfiles|The password to authenticate to in the website."
 msgstr ""
 
 msgid "DastProfiles|This profile is currently being used in a policy."
@@ -18600,7 +18618,7 @@ msgstr ""
 msgid "DastProfiles|What does each method do?"
 msgstr ""
 
-msgid "DastProfiles|Which servers should be allowed for integrated authentication and delegation."
+msgid "DastProfiles|Which servers should be allowed for integrated authentication and delegation. This property sets two Chromium policies: [AuthServerAllowlist](https://chromeenterprise.google/policies/#AuthServerAllowlist) and [AuthNegotiateDelegateAllowlist.](https://chromeenterprise.google/policies/#AuthNegotiateDelegateAllowlist) [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/502476) in GitLab 17.6."
 msgstr ""
 
 msgid "DastProfiles|Worker count"
@@ -34355,6 +34373,9 @@ msgstr ""
 msgid "Maximum authenticated API requests per rate limit period per user"
 msgstr ""
 
+msgid "Maximum authenticated requests to %{open}project/:id/jobs%{close} per minute"
+msgstr ""
+
 msgid "Maximum authenticated web requests per rate limit period per user"
 msgstr ""
 
@@ -41450,9 +41471,6 @@ msgstr ""
 msgid "Pipeline schedules"
 msgstr ""
 
-msgid "Pipeline status"
-msgstr ""
-
 msgid "Pipeline status emails"
 msgstr ""
 
@@ -48195,9 +48213,6 @@ msgid "Reviewing"
 msgstr ""
 
 msgid "Reviewing (merge request !%{mergeRequestId})"
-msgstr ""
-
-msgid "Reviews requested"
 msgstr ""
 
 msgid "Revoke"
@@ -63423,9 +63438,6 @@ msgid "Waiting for assignee"
 msgstr ""
 
 msgid "Waiting for merge (open and assigned)"
-msgstr ""
-
-msgid "Waiting for others"
 msgstr ""
 
 msgid "Want to see the data? Please ask an administrator for access."
