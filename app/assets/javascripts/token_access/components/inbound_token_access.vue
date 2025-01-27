@@ -3,6 +3,7 @@ import {
   GlAlert,
   GlButton,
   GlCollapsibleListbox,
+  GlDisclosureDropdown,
   GlIcon,
   GlLink,
   GlLoadingIcon,
@@ -26,9 +27,12 @@ import getCiJobTokenScopeAllowlistQuery from '../graphql/queries/get_ci_job_toke
 import {
   JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT,
   JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG,
+  JOB_TOKEN_REMOVE_AUTOPOPULATED_ENTRIES_MODAL,
 } from '../constants';
 import TokenAccessTable from './token_access_table.vue';
 import NamespaceForm from './namespace_form.vue';
+import AutopopulateAllowlistModal from './autopopulate_allowlist_modal.vue';
+import RemoveAutopopulatedEntriesModal from './remove_autopopulated_entries_modal.vue';
 
 export default {
   i18n: {
@@ -53,6 +57,7 @@ export default {
       'CICD|Are you sure you want to remove %{namespace} from the job token allowlist?',
     ),
     removeNamespaceModalActionText: s__('CICD|Remove group or project'),
+    removeAutopopulatedEntries: s__('CICD|Remove only entries auto-added from authentication log'),
   },
   inboundJobTokenScopeOptions: [
     {
@@ -75,14 +80,17 @@ export default {
     },
   ],
   components: {
+    AutopopulateAllowlistModal,
     GlAlert,
     GlButton,
     GlCollapsibleListbox,
+    GlDisclosureDropdown,
     GlIcon,
     GlLink,
     GlLoadingIcon,
     GlSprintf,
     CrudComponent,
+    RemoveAutopopulatedEntriesModal,
     TokenAccessTable,
     GlFormRadioGroup,
     NamespaceForm,
@@ -103,7 +111,7 @@ export default {
         return project.ciCdSettings.inboundJobTokenScopeEnabled;
       },
       result({ data }) {
-        this.projectName = data?.project?.name;
+        this.projectName = data?.project?.name || '';
       },
       error() {
         createAlert({ message: this.$options.i18n.scopeFetchError });
@@ -132,6 +140,13 @@ export default {
         } else {
           projects = project?.ciJobTokenScope?.inboundAllowlist?.nodes ?? [];
           groups = project?.ciJobTokenScope?.groupsAllowlist?.nodes ?? [];
+          const groupAllowlistAutopopulatedIds =
+            project?.ciJobTokenScope?.groupAllowlistAutopopulatedIds ?? [];
+          const inboundAllowlistAutopopulatedIds =
+            project?.ciJobTokenScope?.inboundAllowlistAutopopulatedIds ?? [];
+
+          projects = this.addAutopopulatedAttribute(projects, inboundAllowlistAutopopulatedIds);
+          groups = this.addAutopopulatedAttribute(groups, groupAllowlistAutopopulatedIds);
         }
 
         return { projects, groups };
@@ -168,6 +183,17 @@ export default {
     canAutopopulateAuthLog() {
       return this.glFeatures.authenticationLogsMigrationForAllowlist;
     },
+    disclosureDropdownOptions() {
+      return [
+        {
+          text: this.$options.i18n.removeAutopopulatedEntries,
+          variant: 'danger',
+          action: () => {
+            this.selectedAction = JOB_TOKEN_REMOVE_AUTOPOPULATED_ENTRIES_MODAL;
+          },
+        },
+      ];
+    },
     groupCount() {
       return this.groupsAndProjectsWithAccess.groups.length;
     },
@@ -188,6 +214,12 @@ export default {
         namespace: this.namespaceToRemove?.fullPath,
       });
     },
+    showRemoveAutopopulatedEntriesModal() {
+      return this.selectedAction === JOB_TOKEN_REMOVE_AUTOPOPULATED_ENTRIES_MODAL;
+    },
+    showAutopopulateModal() {
+      return this.selectedAction === JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG;
+    },
   },
   methods: {
     hideSelectedAction() {
@@ -201,6 +233,7 @@ export default {
         ...node.target,
         defaultPermissions: node.defaultPermissions,
         jobTokenPolicies: node.jobTokenPolicies,
+        autopopulated: node.autopopulated,
       }));
     },
     async updateCIJobTokenScope() {
@@ -257,17 +290,28 @@ export default {
       this.refetchGroupsAndProjects();
       return Promise.resolve();
     },
+    refetchAllowlist() {
+      this.$apollo.queries.groupsAndProjectsWithAccess.refetch();
+      this.hideSelectedAction();
+    },
     refetchGroupsAndProjects() {
       this.$apollo.queries.groupsAndProjectsWithAccess.refetch();
     },
     selectAction(action, showFormFn) {
-      // TODO: render autopopulate modal when selected
       this.selectedAction = action;
-      showFormFn();
+      if (action === JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT) {
+        showFormFn();
+      }
     },
     showNamespaceForm(namespace, showFormFn) {
       this.namespaceToEdit = namespace;
       showFormFn();
+    },
+    addAutopopulatedAttribute(collection, idList) {
+      return collection.map((item) => ({
+        ...item,
+        autopopulated: idList.includes(item.id),
+      }));
     },
   },
 };
@@ -275,6 +319,17 @@ export default {
 
 <template>
   <div class="gl-mt-5">
+    <autopopulate-allowlist-modal
+      :project-name="projectName"
+      :show-modal="showAutopopulateModal"
+      @hide="hideSelectedAction"
+      @refetch-allowlist="refetchAllowlist"
+    />
+    <remove-autopopulated-entries-modal
+      :show-modal="showRemoveAutopopulatedEntriesModal"
+      @hide="hideSelectedAction"
+      @refetch-allowlist="refetchAllowlist"
+    />
     <gl-loading-icon v-if="$apollo.queries.inboundJobTokenScopeEnabled.loading" size="md" />
     <template v-else>
       <div class="gl-font-bold">
@@ -331,6 +386,12 @@ export default {
             data-testid="form-selector"
             size="small"
             @select="selectAction($event, showForm)"
+          />
+          <gl-disclosure-dropdown
+            category="tertiary"
+            icon="ellipsis_v"
+            no-caret
+            :items="disclosureDropdownOptions"
           />
         </template>
         <template #count>

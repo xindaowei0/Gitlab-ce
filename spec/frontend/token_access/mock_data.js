@@ -280,3 +280,41 @@ export const mockAuthLogsResponse = (hasNextPage = false) => ({
     },
   },
 });
+
+export const mockAutopopulateAllowlistResponse = {
+  data: {
+    ciJobTokenScopeAutopopulateAllowlist: {
+      status: 'complete',
+      errors: [],
+      __typename: 'CiJobTokenScopeAutopopulateAllowlistPayload',
+    },
+  },
+};
+
+export const mockAutopopulateAllowlistError = {
+  data: {
+    ciJobTokenScopeAutopopulateAllowlist: {
+      errors: ['An error occurred'],
+      __typename: 'CiJobTokenScopeAutopopulateAllowlistPayload',
+    },
+  },
+};
+
+export const mockRemoveAutopopulatedEntriesResponse = {
+  data: {
+    ciJobTokenScopeClearAllowlistAutopopulations: {
+      status: 'complete',
+      errors: [],
+      __typename: 'CiJobTokenScopeClearAllowlistAutopopulationsPayload',
+    },
+  },
+};
+
+export const mockRemoveAutopopulatedEntriesError = {
+  data: {
+    ciJobTokenScopeClearAllowlistAutopopulations: {
+      errors: ['An error occurred'],
+      __typename: 'CiJobTokenScopeClearAllowlistAutopopulationsPayload',
+    },
+  },
+};

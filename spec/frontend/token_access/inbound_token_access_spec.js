@@ -1,4 +1,10 @@
-import { GlAlert, GlLoadingIcon, GlFormRadioGroup } from '@gitlab/ui';
+import {
+  GlAlert,
+  GlDisclosureDropdown,
+  GlDisclosureDropdownItem,
+  GlLoadingIcon,
+  GlFormRadioGroup,
+} from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -6,8 +12,13 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
 import InboundTokenAccess from '~/token_access/components/inbound_token_access.vue';
-import { JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT } from '~/token_access/constants';
+import {
+  JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT,
+  JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG,
+} from '~/token_access/constants';
+import AutopopulateAllowlistModal from '~/token_access/components/autopopulate_allowlist_modal.vue';
 import NamespaceForm from '~/token_access/components/namespace_form.vue';
+import RemoveAutopopulatedEntriesModal from '~/token_access/components/remove_autopopulated_entries_modal.vue';
 import inboundRemoveGroupCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_remove_group_ci_job_token_scope.mutation.graphql';
 import inboundRemoveProjectCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_remove_project_ci_job_token_scope.mutation.graphql';
 import inboundUpdateCIJobTokenScopeMutation from '~/token_access/graphql/mutations/inbound_update_ci_job_token_scope.mutation.graphql';
@@ -59,6 +70,10 @@ describe('TokenAccess component', () => {
   const failureHandler = jest.fn().mockRejectedValue(error);
   const mockToastShow = jest.fn();
 
+  const findAutopopulateAllowlistModal = () => wrapper.findComponent(AutopopulateAllowlistModal);
+  const findAllowlistOptions = () => wrapper.findComponent(GlDisclosureDropdown);
+  const findAllowlistOption = (index) =>
+    wrapper.findAllComponents(GlDisclosureDropdownItem).at(index).find('button');
   const findFormSelector = () => wrapper.findByTestId('form-selector');
   const findRadioGroup = () => wrapper.findComponent(GlFormRadioGroup);
   const findLoadingIcon = () => wrapper.findComponent(GlLoadingIcon);
@@ -70,6 +85,8 @@ describe('TokenAccess component', () => {
   const findGroupCount = () => wrapper.findByTestId('group-count');
   const findProjectCount = () => wrapper.findByTestId('project-count');
   const findConfirmActionModal = () => wrapper.findComponent(ConfirmActionModal);
+  const findRemoveAutopopulatedEntriesModal = () =>
+    wrapper.findComponent(RemoveAutopopulatedEntriesModal);
   const findTokenAccessTable = () => wrapper.findComponent(TokenAccessTable);
 
   const createComponent = (
@@ -379,27 +396,86 @@ describe('TokenAccess component', () => {
     beforeEach(() =>
       createComponent(
         [
+          [inboundGetCIJobTokenScopeQuery, inboundJobTokenScopeEnabledResponseHandler],
           [
             inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
             inboundGroupsAndProjectsWithScopeResponseHandler,
           ],
         ],
-        { authenticationLogsMigrationForAllowlist: true, stubs: { CrudComponent } },
+        {
+          authenticationLogsMigrationForAllowlist: true,
+          stubs: { CrudComponent, GlDisclosureDropdown, GlDisclosureDropdownItem },
+        },
       ),
     );
 
-    it('toggle form button is replaced by actions dropdown', () => {
-      expect(findToggleFormBtn().exists()).toBe(false);
-      expect(findFormSelector().exists()).toBe(true);
+    describe('autopopulate entries', () => {
+      it('replaces toggle form button with actions dropdown', () => {
+        expect(findToggleFormBtn().exists()).toBe(false);
+        expect(findFormSelector().exists()).toBe(true);
+      });
+
+      it('renders the namespace form when clicking "Add group or project option"', async () => {
+        expect(findNamespaceForm().exists()).toBe(false);
+
+        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT);
+        await nextTick();
+
+        expect(findNamespaceForm().exists()).toBe(true);
+      });
+
+      it('renders the autopopulate allowlist modal when clicking "All projects in authentication log"', async () => {
+        expect(findAutopopulateAllowlistModal().props('showModal')).toBe(false);
+
+        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG);
+        await nextTick();
+
+        expect(findAutopopulateAllowlistModal().props('showModal')).toBe(true);
+      });
+
+      it('unselects dropdown option when autopopulate allowlist modal is hidden', async () => {
+        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG);
+        findAutopopulateAllowlistModal().vm.$emit('hide');
+        await nextTick();
+
+        expect(findFormSelector().props('selected')).toBe(null);
+      });
+
+      it('refetches allowlist when autopopulate mutation is successful', async () => {
+        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(1);
+
+        findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG);
+        findAutopopulateAllowlistModal().vm.$emit('refetch-allowlist');
+        await nextTick();
+
+        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(2);
+        expect(findFormSelector().props('selected')).toBe(null);
+      });
     });
 
-    it('Add group or project option renders the namespace form', async () => {
-      expect(findNamespaceForm().exists()).toBe(false);
+    describe('remove autopopulated entries', () => {
+      it('additional actions are available in the disclosure dropdown', () => {
+        expect(findAllowlistOptions().exists()).toBe(true);
+      });
 
-      findFormSelector().vm.$emit('select', JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT);
-      await nextTick();
+      it('Remove entries renders the remove autopopulated entries modal', async () => {
+        expect(findRemoveAutopopulatedEntriesModal().props('showModal')).toBe(false);
 
-      expect(findNamespaceForm().exists()).toBe(true);
+        findAllowlistOption(0).trigger('click');
+        await nextTick();
+
+        expect(findRemoveAutopopulatedEntriesModal().props('showModal')).toBe(true);
+      });
+
+      it('refetches allowlist when mutation is successful', async () => {
+        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(1);
+
+        findAllowlistOption(0).trigger('click');
+        findAutopopulateAllowlistModal().vm.$emit('refetch-allowlist');
+        await nextTick();
+
+        expect(inboundGroupsAndProjectsWithScopeResponseHandler).toHaveBeenCalledTimes(2);
+      });
     });
   });
 
