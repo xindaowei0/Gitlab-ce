@@ -574,3 +574,7 @@ Any misconfiguration in `user_access` might cause this private data to be access
 
 For more information about configuring `user_access`, see
 [Configure Kubernetes access](../../user/clusters/agent/user_access.md#configure-kubernetes-access).
+
+## Related topics
+
+- [Troubleshooting Workspaces](workspaces_troubleshooting.md)
