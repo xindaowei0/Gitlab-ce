@@ -63,7 +63,7 @@ To enable migration of groups and projects by direct transfer:
 1. Select **Save changes**.
 
 The same setting
-[is available](../../api/settings.md#available-settings) in the API as the
+[is available](../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls) in the API as the
 `bulk_import_enabled` attribute.
 
 ## Enable silent admin exports
@@ -85,7 +85,7 @@ To enable silent admin project and group file exports:
 
 ## Allow contribution mapping to administrators
 
-> - Introduced in GitLab 17.5 [with a flag](../../administration/feature_flags.md) named `importer_user_mapping`. Disabled by default.
+> - Introduced in GitLab 17.5 [with flag](../../administration/feature_flags.md) named `importer_user_mapping`. Disabled by default.
 
 Allow mapping of imported user contributions to administrators.
 

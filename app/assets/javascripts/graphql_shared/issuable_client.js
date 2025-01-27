@@ -11,9 +11,7 @@ import {
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_AWARD_EMOJI,
   WIDGET_TYPE_HIERARCHY,
-  WIDGET_TYPE_CUSTOM_FIELDS,
-  CUSTOM_FIELDS_TYPE_NUMBER,
-  CUSTOM_FIELDS_TYPE_TEXT,
+  WIDGET_TYPE_DESIGNS,
 } from '~/work_items/constants';
 
 import isExpandedHierarchyTreeChildQuery from '~/work_items/graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
@@ -82,11 +80,6 @@ export const config = {
           },
         },
       },
-      Namespace: {
-        fields: {
-          merge: true,
-        },
-      },
       WorkItemWidgetNotes: {
         fields: {
           // If we add any key args, the discussions field becomes discussions({"filter":"ONLY_ACTIVITY","first":10}) and
@@ -134,111 +127,8 @@ export const config = {
           },
         },
       },
-      LinkedWorkItemType: {
-        keyFields: ['linkId'],
-      },
       WorkItem: {
         fields: {
-          // @todo: Mocking CUSTOM_FIELDS widget while not suported by backend
-          mockWidgets: {
-            read() {
-              return [
-                {
-                  __typename: 'LocalWorkItemCustomFields',
-                  type: WIDGET_TYPE_CUSTOM_FIELDS,
-                  customFieldValues: [
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/1',
-                      customField: {
-                        id: '1-number',
-                        fieldType: CUSTOM_FIELDS_TYPE_NUMBER,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'Number custom field label',
-                        __typename: 'LocalWorkItemCustomField',
-                      },
-                      value: 5,
-                      __typename: 'LocalWorkItemNumberFieldValue',
-                    },
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/2',
-                      customField: {
-                        id: '2-number',
-                        fieldType: CUSTOM_FIELDS_TYPE_NUMBER,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'Null Number custom field label',
-                        __typename: 'LocalWorkItemCustomField',
-                      },
-                      value: null,
-                      __typename: 'LocalWorkItemNumberFieldValue',
-                    },
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/3',
-                      customField: {
-                        id: '1-text',
-                        fieldType: CUSTOM_FIELDS_TYPE_TEXT,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'Text custom field label',
-                        __typename: 'LocalWorkItemCustomField',
-                      },
-                      // eslint-disable-next-line @gitlab/require-i18n-strings
-                      value: 'some text',
-                      __typename: 'LocalWorkItemTextFieldValue',
-                    },
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/4',
-                      customField: {
-                        id: '11-text',
-                        fieldType: CUSTOM_FIELDS_TYPE_TEXT,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'Long Text custom field label',
-                        __typename: 'LocalWorkItemCustomField',
-                      },
-                      value:
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        'some long long lo ng long long long long long long texttt  ng long long long long long long texttt  ng long long long long long long texttt ng long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long long texttt some long long long long long long',
-                      __typename: 'LocalWorkItemTextFieldValue',
-                    },
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/5',
-                      customField: {
-                        id: '2-text',
-                        fieldType: CUSTOM_FIELDS_TYPE_TEXT,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'Link Text custom field label',
-                        __typename: 'LocalWorkItemCustomField',
-                      },
-                      value: 'https://gitlab.com/gitlab-org/gitlab/-/work_items/41',
-                      __typename: 'LocalWorkItemTextFieldValue',
-                    },
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/6',
-                      customField: {
-                        id: '3-text',
-                        fieldType: CUSTOM_FIELDS_TYPE_TEXT,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'Null Text custom field label',
-                        __typename: 'LocalWorkItemCustomField',
-                      },
-                      value: null,
-                      __typename: 'LocalWorkItemTextFieldValue',
-                    },
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/7',
-                      customField: {
-                        id: '4-text',
-                        fieldType: CUSTOM_FIELDS_TYPE_TEXT,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'Empty string Text custom field label',
-                        __typename: 'LocalWorkItemCustomField',
-                      },
-                      value: '',
-                      __typename: 'LocalWorkItemTextFieldValue',
-                    },
-                  ],
-                },
-              ];
-            },
-          },
           // widgets policy because otherwise the subscriptions invalidate the cache
           widgets: {
             merge(existing = [], incoming, context) {
@@ -296,6 +186,11 @@ export const config = {
                   };
                 }
 
+                // Prevent cache being overwritten when opening a design
+                if (incomingWidget?.type === WIDGET_TYPE_DESIGNS && context.variables.filenames) {
+                  return existingWidget;
+                }
+
                 return { ...existingWidget, ...incomingWidget };
               });
             },
@@ -331,21 +226,10 @@ export const config = {
         merge: true,
       },
       WorkItemType: {
-        // this prevents child and parent work item types from overriding each other
         fields: {
           widgetDefinitions: {
             merge(existing = [], incoming) {
-              if (existing.length === 0) {
-                return incoming;
-              }
-
-              return existing.map((existingWidget) => {
-                const incomingWidget = incoming.find(
-                  (w) => w.type && w.type === existingWidget.type,
-                );
-
-                return { ...existingWidget, ...incomingWidget };
-              });
+              return [...existing, ...incoming];
             },
           },
         },

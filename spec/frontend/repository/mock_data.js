@@ -95,32 +95,10 @@ export const blobControlsDataMock = {
       nodes: [
         {
           id: '5678',
-          name: 'file.js',
           blamePath: 'blame/file.js',
           permalinkPath: 'permalink/file.js',
-          path: 'some/file.js',
           storedExternally: false,
-          externalStorage: 'https://external-storage',
-          environmentFormattedExternalUrl: '',
-          environmentExternalUrlForRouteMap: '',
-          rawPath: 'https://testing.com/flightjs/flight/snippets/51/raw',
-          rawTextBlob: 'Example raw text content',
-          simpleViewer: {
-            collapsed: false,
-            loadingPartialName: 'loading',
-            renderError: null,
-            tooLarge: false,
-            type: 'simple',
-            fileType: 'rich',
-          },
-          richViewer: {
-            collapsed: false,
-            loadingPartialName: 'loading',
-            renderError: 'too big file',
-            tooLarge: false,
-            type: 'rich',
-            fileType: 'rich',
-          },
+          externalStorage: '',
         },
       ],
     },
@@ -262,5 +240,4 @@ export const headerAppInjected = {
   downloadArtifacts: [
     'https://gitlab.com/example-group/example-project/-/jobs/artifacts/main/download?job=build',
   ],
-  isBinary: false,
 };

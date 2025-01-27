@@ -115,23 +115,12 @@ The Markdown format is tested by using [markdownlint](../testing/markdownlint.md
 
 ### HTML in Markdown
 
-Hard-coded HTML is valid, although it's discouraged for a few reasons:
-
-- Custom markup has potential to break future site-wide changes or design system updates.
-- Custom markup does not have test coverage to ensure consistency across the site.
-- Custom markup might not be responsive or accessible.
-- Custom markup might not adhere to Pajamas guidelines.
-- HTML and CSS in Markdown do not render on `/help`.
-- Hand-coding HTML can be error-prone. It's possible to break the page layout or other components with malformed HTML.
-
-HTML is permitted if:
+Hard-coded HTML is valid, although it's discouraged from being used. HTML is permitted if:
 
 - There's no equivalent markup in Markdown.
-- The content is reviewed and approved by a technical writer.
-- There is an urgent need for the custom element that cannot wait for implementation by Technical Writing engineers.
-
-If you have an idea or request for a new element that would be useful on the Docs site, please
-submit a [feature request](https://gitlab.com/gitlab-org/gitlab-docs/-/issues/new?issuable_template=Default).
+- Advanced tables are necessary.
+- Special styling is required.
+- Reviewed and approved by a technical writer.
 
 ### Heading levels in Markdown
 
@@ -495,22 +484,15 @@ For example:
 
 ### Inline code
 
-Inline code is text that's wrapped in single backticks (`` ` ``). For example:
-
-```markdown
-In the **Name** text box, enter `test`.
-```
-
 Use inline code for:
 
 - Text a user enters in the UI.
 - Short inputs and outputs like `true`, `false`, `Job succeeded`, and similar.
-- Filenames, configuration parameters, keywords, and code. For example,
+- Filenames, configuration parameters, keywords, and code. For example:
   `.gitlab-ci.yml`, `--version`, or `rules:`.
 - Short error messages.
 - API and HTTP methods (`POST`).
 - HTTP status codes. Full (`404 File Not Found`) and abbreviated (`404`).
-- HTML elements. For example, `<sup>`. Include the angle brackets.
 
 For example:
 
@@ -518,6 +500,12 @@ For example:
 - Use the `rules:` CI/CD keyword to control when to add jobs to a pipeline.
 - Send a `DELETE` request to delete the runner. Send a `POST` request to create one.
 - The job log displays `Job succeeded` when complete.
+
+To use inline code, wrap the text in single backticks (`` ` ``). For example:
+
+```markdown
+In the **Name** text box, enter `test`.
+```
 
 ### Code blocks
 

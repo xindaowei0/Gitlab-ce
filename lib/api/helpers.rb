@@ -169,7 +169,7 @@ module API
         return handle_job_token_failure!(project)
       end
 
-      authorize_job_token_policies!(project) && return
+      return forbidden!(job_token_policies_unauthorized_message(project)) unless job_token_policies_authorized?(project)
 
       if project_moved?(id, project)
         return not_allowed!('Non GET methods are not allowed for moved projects') unless request.get?
@@ -178,10 +178,6 @@ module API
       end
 
       project
-    end
-
-    def authorize_job_token_policies!(project)
-      forbidden!(job_token_policies_unauthorized_message(project)) unless job_token_policies_authorized?(project)
     end
 
     def read_project_ability
@@ -1024,8 +1020,7 @@ module API
 
     def job_token_policies_authorized?(project)
       return true unless current_user&.from_ci_job_token?
-      return true unless Feature.enabled?(:add_policies_to_ci_job_token, project)
-      return true if skip_job_token_policies?
+      return true unless Feature.enabled?(:enforce_job_token_policies, current_user)
 
       current_user.ci_job_token_scope.policies_allowed?(project, job_token_policies)
     end
@@ -1050,12 +1045,6 @@ module API
       return [] unless respond_to?(:route_setting)
 
       Array(route_setting(:authorization).try(:fetch, :job_token_policies, nil))
-    end
-
-    def skip_job_token_policies?
-      return false unless respond_to?(:route_setting)
-
-      route_setting(:authorization).try(:fetch, :skip_job_token_policies, false)
     end
   end
 end

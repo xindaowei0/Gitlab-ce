@@ -84,17 +84,11 @@ To configure your GitLab instance to access the AI gateway:
 Prerequisites:
 
 - You must be an administrator.
-- You must have a Duo Enterprise license add-on.
 
 To configure a self-hosted model:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. In the **GitLab Duo** section, select **Change configuration**.
-1. Under **Self-hosted AI models**, select **Turn on self-hosted models**.
-1. Select **Save changes**.
-1. On the left sidebar, select **Self-hosted models**.
+1. Select **Self-hosted models**.
    - If the **Self-hosted models** menu item is not available, synchronize your
      subscription after purchase:
      1. On the left sidebar, select **Subscription**.
@@ -114,7 +108,7 @@ To configure a self-hosted model:
      |-------------|---------|---------|
      | vLLM | `custom_openai/<name of the model served through vLLM>` | `custom_openai/Mixtral-8x7B-Instruct-v0.1` |
      | Bedrock | `bedrock/<model ID of the model>` | `bedrock/mistral.mixtral-8x7b-instruct-v0:1` |
-     | Azure OpenAI | `azure/<model ID of the model>` | `azure/gpt-35-turbo` |
+     | Azure | `azure/<model ID of the model>` | `azure/gpt-35-turbo` |
      | Others | The field is optional |  |
 
 1. Select **Create self-hosted model**.

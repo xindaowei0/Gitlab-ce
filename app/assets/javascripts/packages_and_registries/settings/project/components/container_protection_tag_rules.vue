@@ -3,23 +3,18 @@ import {
   GlAlert,
   GlBadge,
   GlButton,
-  GlDrawer,
   GlLoadingIcon,
   GlModal,
   GlModalDirective,
   GlSprintf,
   GlTable,
   GlTooltipDirective,
-  GlSkeletonLoader,
 } from '@gitlab/ui';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import ContainerProtectionTagRuleForm from '~/packages_and_registries/settings/project/components/container_protection_tag_rule_form.vue';
 import getContainerProtectionTagRulesQuery from '~/packages_and_registries/settings/project/graphql/queries/get_container_protection_tag_rules.query.graphql';
 import deleteContainerProtectionTagRuleMutation from '~/packages_and_registries/settings/project/graphql/mutations/delete_container_protection_tag_rule.mutation.graphql';
 import { __, s__ } from '~/locale';
-import { MinimumAccessLevelText } from '~/packages_and_registries/settings/project/constants';
-import { InternalEvents } from '~/tracking';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import { MinimumAccessLevelOptions } from '~/packages_and_registries/settings/project/constants';
 
 const MAX_LIMIT = 5;
 const I18N_MINIMUM_ACCESS_LEVEL_TO_PUSH = s__('ContainerRegistry|Minimum access level to push');
@@ -27,15 +22,12 @@ const I18N_MINIMUM_ACCESS_LEVEL_TO_DELETE = s__('ContainerRegistry|Minimum acces
 
 export default {
   components: {
-    ContainerProtectionTagRuleForm,
     CrudComponent,
     GlAlert,
     GlBadge,
     GlButton,
-    GlDrawer,
     GlLoadingIcon,
     GlModal,
-    GlSkeletonLoader,
     GlSprintf,
     GlTable,
   },
@@ -43,7 +35,6 @@ export default {
     GlModal: GlModalDirective,
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [InternalEvents.mixin()],
   inject: ['projectPath'],
   apollo: {
     protectionRulesQueryPayload: {
@@ -63,25 +54,20 @@ export default {
       error(e) {
         this.alertErrorMessage = e.message;
       },
-      result() {
-        this.initialLoading = false;
-      },
     },
   },
   data() {
     return {
       alertErrorMessage: '',
-      initialLoading: true,
       protectionRuleMutationInProgress: false,
       protectionRuleMutationItem: null,
       protectionRulesQueryPayload: { nodes: [], pageInfo: {} },
       protectionRulesQueryPaginationParams: { first: MAX_LIMIT },
-      showDrawer: false,
     };
   },
   computed: {
     containsTableItems() {
-      return this.tagProtectionRulesCount > 0;
+      return this.protectionRulesQueryResult.length > 0;
     },
     isLoadingProtectionRules() {
       return this.$apollo.queries.protectionRulesQueryPayload.loading;
@@ -89,8 +75,8 @@ export default {
     protectionRulesQueryResult() {
       return this.protectionRulesQueryPayload.nodes;
     },
-    rulesLimitReached() {
-      return this.tagProtectionRulesCount === MAX_LIMIT;
+    showTopLevelLoadingIcon() {
+      return this.isLoadingProtectionRules && !this.containsTableItems;
     },
     showTableLoading() {
       return this.protectionRuleMutationInProgress || this.isLoadingProtectionRules;
@@ -100,29 +86,17 @@ export default {
         return {
           id: protectionRule.id,
           minimumAccessLevelForPush:
-            MinimumAccessLevelText[protectionRule.minimumAccessLevelForPush],
+            MinimumAccessLevelOptions[protectionRule.minimumAccessLevelForPush],
           minimumAccessLevelForDelete:
-            MinimumAccessLevelText[protectionRule.minimumAccessLevelForDelete],
+            MinimumAccessLevelOptions[protectionRule.minimumAccessLevelForDelete],
           tagNamePattern: protectionRule.tagNamePattern,
         };
       });
-    },
-    tagProtectionRulesCount() {
-      return this.protectionRulesQueryResult.length;
-    },
-    toggleText() {
-      if (this.initialLoading || this.rulesLimitReached) {
-        return undefined;
-      }
-      return s__('ContainerRegistry|Add protection rule');
     },
   },
   methods: {
     clearAlertMessage() {
       this.alertErrorMessage = '';
-    },
-    closeDrawer() {
-      this.showDrawer = false;
     },
     async deleteProtectionRule(protectionRule) {
       this.clearAlertMessage();
@@ -141,21 +115,11 @@ export default {
         }
         this.refetchProtectionRules();
         this.$toast.show(s__('ContainerRegistry|Container protection rule deleted.'));
-        this.trackEvent('container_protection_tag_rule_deleted');
       } catch (error) {
         this.alertErrorMessage = error.message;
-        Sentry.captureException(error);
       } finally {
         this.resetProtectionRuleMutation();
       }
-    },
-    handleSubmit() {
-      this.$toast.show(s__('ContainerRegistry|Container protection rule created.'));
-      this.closeDrawer();
-      this.refetchProtectionRules();
-    },
-    openDrawer() {
-      this.showDrawer = true;
     },
     refetchProtectionRules() {
       this.$apollo.queries.protectionRulesQueryPayload.refetch();
@@ -217,17 +181,14 @@ export default {
 
 <template>
   <crud-component
-    :collapsed="false"
     :title="$options.i18n.title"
-    :toggle-text="toggleText"
     data-testid="project-container-protection-tag-rules-settings"
-    @showForm="openDrawer"
   >
     <template v-if="containsTableItems" #count>
       <gl-badge>
         <gl-sprintf :message="s__('ContainerRegistry|%{count} of %{max}')">
           <template #count>
-            {{ tagProtectionRulesCount }}
+            {{ protectionRulesQueryResult.length }}
           </template>
           <template #max>
             {{ $options.MAX_LIMIT }}
@@ -235,19 +196,6 @@ export default {
         </gl-sprintf>
       </gl-badge>
     </template>
-
-    <template #actions>
-      <span
-        v-if="rulesLimitReached"
-        class="gl-text-base gl-font-bold gl-leading-normal"
-        data-testid="max-rules"
-        >{{ s__('ContainerRegistry|Maximum number of rules reached.') }}</span
-      >
-      <div v-if="initialLoading">
-        <gl-skeleton-loader :lines="1" :equal-width-lines="true" />
-      </div>
-    </template>
-
     <template #default>
       <p
         class="gl-pb-0 gl-text-subtle"
@@ -270,7 +218,12 @@ export default {
         {{ alertErrorMessage }}
       </gl-alert>
 
-      <gl-loading-icon v-if="initialLoading" size="sm" class="gl-my-5" data-testid="loading-icon" />
+      <gl-loading-icon
+        v-if="showTopLevelLoadingIcon"
+        size="sm"
+        class="gl-my-5"
+        data-testid="loading-icon"
+      />
       <gl-table
         v-else-if="containsTableItems"
         class="gl-border-t-1 gl-border-t-gray-100 gl-border-t-solid"
@@ -299,18 +252,6 @@ export default {
       <p v-else data-testid="empty-text" class="gl-text-subtle">
         {{ s__('ContainerRegistry|No container image tags are protected.') }}
       </p>
-
-      <gl-drawer :z-index="1400" :open="showDrawer" @close="closeDrawer">
-        <template #title>
-          <h2 class="gl-my-0 gl-text-size-h2 gl-leading-24">
-            {{ s__('ContainerRegistry|Add protection rule') }}
-          </h2>
-        </template>
-        <template #default>
-          <container-protection-tag-rule-form @cancel="closeDrawer" @submit="handleSubmit" />
-        </template>
-      </gl-drawer>
-
       <gl-modal
         v-if="protectionRuleMutationItem"
         :modal-id="$options.modal.id"

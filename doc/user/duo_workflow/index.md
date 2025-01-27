@@ -26,8 +26,8 @@ DISCLAIMER:
 This page contains information related to upcoming products, features, and functionality.
 It is important to note that the information presented is for informational purposes only.
 Please do not rely on this information for purchasing or planning purposes.
-The development, release, and timing of any products, features, or functionality may be
-subject to change or delay and remain at the sole discretion of GitLab Inc.
+The development, release, and timing of any products, features, or functionality may be subject to change or delay and remain at the
+sole discretion of GitLab Inc.
 
 GitLab Duo Workflow is an AI-powered coding agent in the Visual Studio Code (VS Code) IDE.
 
@@ -40,7 +40,7 @@ Duo Workflow:
 For more information, see:
 
 - [How to use Duo Workflow](#use-gitlab-duo-workflow-in-vs-code).
-- [How to get the best results](#how-to-get-the-best-results).
+- [Best practices for Duo Workflow](#best-practices-for-duo-workflow).
 
 ## Risks of Duo Workflow and AI Agents
 
@@ -90,7 +90,7 @@ product. The following risks are important to understand:
 
 Other risks to be aware of when using Duo Workflow:
 
-1. Duo Workflow also gets access to a time-limited `ai_workflows` scoped GitLab
+1. Duo Workflow also gets access to a time limited `ai_worfklows` scoped GitLab
    OAuth token with your user's identity. This token can be used to access
    certain GitLab APIs on your behalf. This token is limited to the duration of
    the workflow and only has access to certain APIs in GitLab but it can still,
@@ -104,16 +104,15 @@ Other risks to be aware of when using Duo Workflow:
 
 Before you can use GitLab Duo Workflow:
 
-1. Ensure you have an account on GitLab.com.
-1. Ensure that the GitLab.com project you want to use with Duo Workflow meets these requirements:
-   - You must have at least the Developer role for the project.
-   - Your project must belong to a [group namespace](../namespace/index.md)
-     with an **Ultimate** subscription and [experimental features turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
-   - The project must have [GitLab Duo turned on](../gitlab_duo/index.md).
 1. [Install Visual Studio Code](https://code.visualstudio.com/download) (VS Code).
 1. [Install and set up](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#setup) the GitLab Workflow extension for VS Code.
    Minimum version 5.16.0.
 1. [Install Docker and set the socket file path](#install-docker-and-set-the-socket-file-path).
+1. Ensure that your project meets these requirements:
+   - You must have at least the Developer role for the project. For information, see [roles and permissions](../permissions.md).
+   - It must belong to a [group namespace](../namespace/index.md)
+   with an **Ultimate** subscription and [experimental features turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
+   - It must have [GitLab Duo turned on](../gitlab_duo/index.md).
 
 ### Install Docker and set the socket file path
 
@@ -122,7 +121,7 @@ read and write files, and make API calls to GitLab.
 
 If you are on macOS or Linux, you can either:
 
-- Use the [automated setup script](#automated-setup). Recommended.
+- Recommended. Use the [automated setup script](#automated-setup).
 - Follow the [manual setup](#manual-setup).
 
 If you are not on macOS or Linux, follow the [manual setup](#manual-setup).
@@ -179,40 +178,24 @@ To use GitLab Duo Workflow:
    - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>P</kbd>.
 1. Type `Duo Workflow` and select **GitLab: Show Duo Workflow**.
 1. To create a workflow, select **New worklow**.
-1. For **Task description**, specify a junior-level code task in detail,
+1. In the **Task description** text box, specify a junior-level code task in detail,
    and then select **Start**.
 
 After you describe your task, Duo Workflow generates and executes on a plan to address it.
 While it executes, you can pause or ask it to adjust the plan.
 
-### How to get the best results
+### Best practices for Duo Workflow
 
 When you describe your task to Duo Workflow, keep these tips in mind to get the best results:
 
-- It works best within these conditions:
-  - Code tasks on the level of a junior engineer.
-  - Repositories up to medium size.
-  - In the [supported languages](#supported-languages).
-- Use mainly to work on small features or bugs.
+- It works best:
+  - On junior-level code tasks such as small features or bugs.
+  - In repositories of small or medium size.
 - Be detailed with a clear definition of done.
 - Try to add implementation examples, with commit or merge request IDs.
 - Mention files by their names, and GitLab references by their IDs.
   For example, project, issue, or merge request IDs.
-  For more information, see [the context that it's aware of](#the-context-gitlab-duo-workflow-is-aware-of).
-
-## Supported languages
-
-Duo Workflow officially supports the following languages:
-
-- CSS
-- Go
-- HTML
-- Java
-- JavaScript
-- Markdown
-- Python
-- Ruby
-- TypeScript
+  For more information, see [the context that GitLab Duo Workflow is aware of](#the-context-gitlab-duo-workflow-is-aware-of).
 
 ## The context GitLab Duo Workflow is aware of
 
@@ -223,32 +206,13 @@ GitLab Duo Workflow is aware of the context you're working in, specifically:
 | Local files | Duo Workflow can access all files available to Git in the project you have open in your editor. |
 | Merge requests | Enter the merge request ID if the MR is in the current project. In addition, enter the project ID if it is in a separate project. The accessed project must also fulfill the Duo Workflow [prerequisites](#prerequisites). |
 | Issues | Enter the issue ID if the MR is in the current project. In addition, enter the project ID if it is in a separate project. The accessed project must also fulfill the Duo Workflow [prerequisites](#prerequisites). |
-| Epics | Enter the epic ID and the name of the group the epic is in. The group must include a project that fulfills the Duo Workflow [prerequisites](#prerequisites). |
 | CI Pipeline for Merge Request | Enter the merge request ID of the pipeline, if the pipeline is in the current project. In addition, enter the project ID if it is in a separate project. The accessed project must also fulfill the Duo Workflow [prerequisites](#prerequisites).  |
 
 Duo Workflow also has access to the GitLab Search API to find related issues, merge requests, code or commits.
 
-## APIs that Duo Workflow has access to
-
-To create solutions and understand the context of the problem,
-Duo Workflow accesses several GitLab APIs.
-
-Specifically, an OAuth token with the `ai_workflows` scope has access
-to the following APIs:
-
-- [Projects API](../../api/projects.md)
-- [Search API](../../api/search.md)
-- [CI Pipelines API](../../api/pipelines.md)
-- [CI Jobs API](../../api/jobs.md)
-- [Merge Requests API](../../api/merge_requests.md)
-- [Epics API](../../api/epics.md)
-- [Issues API](../../api/issues.md)
-- [Notes API](../../api/notes.md)
-- [Usage Data API](../../api/usage_data.md)
-
 ## Current limitations
 
-Duo Workflow has the following limitations:
+Duo Workflow:
 
 - Requires the workspace folder in VS Code to have a Git repository for a GitLab project.
 - Only runs workflows for the GitLab project that's open in VS Code.
@@ -261,11 +225,11 @@ Duo Workflow has the following limitations:
 
 If you encounter issues:
 
+1. Ensure you meet the [prerequisites](#prerequisites).
 1. Ensure that you have the latest version of the GitLab Workflow extension.
-1. Ensure that the project you want to use it with meets the [prerequisites](#prerequisites).
-1. Ensure that the folder you opened in VS Code has a Git repository for your GitLab project.
+1. Check that your opened folder in VS Code has a Git repository for your GitLab project.
 1. Ensure that you've checked out the branch for the code you'd like to change.
-1. Check your Docker configuration:
+1. Check your Docker and Docker socket configuration:
    1. [Install Docker and set the socket file path](#install-docker-and-set-the-socket-file-path).
    1. Restart your container manager. For example, if you use Colima, `colima restart`.
    1. Pull the base Docker image:
@@ -274,21 +238,24 @@ If you encounter issues:
       docker pull registry.gitlab.com/gitlab-org/duo-workflow/default-docker-image/workflow-generic-image:v0.0.4
       ```
 
+   1. If this does not work the DNS configuration of Colima might be at fault. Edit the DNS setting in  `~/.colima/default/colima.yaml` to `dns: [1.1.1.1]` and then restart Colima with `colima restart`.
+1. Check the Language Server logs:
+   1. To open the logs in VS Code, select **View** > **Output**. In the output panel at the bottom, in the top-right corner, select **GitLab Workflow** or **GitLab Language Server** from the list.
+   1. Review for errors, warnings, connection issues, or authentication problems.
+   1. For more output in the logs, open the settings:
+      - On macOS: <kbd>Cmd</kbd> + <kbd>,</kbd>
    1. For permission issues, ensure your operating system user has the necessary Docker permissions.
    1. Verify Docker's internet connectivity by executing the command `docker image pull redhat/ubi8`.
+      
       If this does not work, the DNS configuration of Colima might be at fault.
       Edit the DNS setting in `~/.colima/default/colima.yaml` to `dns: [1.1.1.1]` and then restart Colima with `colima restart`.
-1. Check local debugging logs:
+1. Check the Language Server logs:
+   1. To open the logs in VS Code, select **View** > **Output**. In the output panel at the bottom, in the top-right corner, select **GitLab Workflow** or **GitLab Language Server** from the list.
+   1. Review for errors, warnings, connection issues, or authentication problems.
    1. For more output in the logs, open the settings:
-      1. On macOS: <kbd>Cmd</kbd> + <kbd>,</kbd>
-      1. On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>,</kbd>
-      1. Search for the setting **GitLab: Debug** and enable it.
-   1. Check the language server logs:
-      1. To open the logs in VS Code, select **View** > **Output**. In the output panel at the bottom, in the top-right corner, select **GitLab Workflow** or **GitLab Language Server** from the list.
-      1. Review for errors, warnings, connection issues, or authentication problems.
-   1. Check the executor logs:
-      1. Use `docker ps -a | grep duo-workflow` to get the list of Duo Workflow containers and their ids.
-      1. Use `docker logs <container_id>` to view the logs for the specific container.
+      - On macOS: <kbd>Cmd</kbd> + <kbd>,</kbd>
+      - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>,</kbd>
+   1. Search for the setting **GitLab: Debug** and enable it.
 1. Examine the [Duo Workflow Service production LangSmith trace](https://smith.langchain.com/o/477de7ad-583e-47b6-a1c4-c4a0300e7aca/projects/p/5409132b-2cf3-4df8-9f14-70204f90ed9b?timeModel=%7B%22duration%22%3A%227d%22%7D&tab=0).
 
 ## Audit log
