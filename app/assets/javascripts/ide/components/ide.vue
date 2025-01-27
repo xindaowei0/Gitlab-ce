@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import { GlButton, GlLoadingIcon } from '@gitlab/ui';
+import { GlButton, GlLoadingIcon, GlBroadcastMessage, GlLink } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapGetters, mapState } from 'vuex';
 import { __ } from '~/locale';
@@ -13,6 +13,8 @@ import {
 } from '~/performance/constants';
 import { performanceMarkAndMeasure } from '~/performance/utils';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { helpPagePath } from '~/helpers/help_page_helper';
+import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { modalTypes } from '../constants';
 import eventHub from '../eventhub';
 import { measurePerformance } from '../utils';
@@ -26,6 +28,10 @@ eventHub.$on(WEBIDE_MEASURE_FILE_AFTER_INTERACTION, () =>
     WEBIDE_MEASURE_FILE_AFTER_INTERACTION,
     WEBIDE_MARK_FILE_CLICKED,
   ),
+);
+
+const removalAnnouncementHelpPagePath = helpPagePath(
+  'update/deprecations.md#legacy-web-ide-is-deprecated',
 );
 
 export default {
@@ -44,12 +50,16 @@ export default {
     RightPane: () => import(/* webpackChunkName: 'ide_runtime' */ './panes/right.vue'),
     NewModal: () => import(/* webpackChunkName: 'ide_runtime' */ './new_dropdown/modal.vue'),
     CannotPushCodeAlert,
+    GlBroadcastMessage,
+    GlLink,
+    LocalStorageSync,
   },
   mixins: [glFeatureFlagsMixin()],
   data() {
     return {
       loadDeferred: false,
       skipBeforeUnload: false,
+      removalDismissed: false,
     };
   },
   computed: {
@@ -129,6 +139,7 @@ export default {
       this.loadDeferred = true;
     },
   },
+  removalAnnouncementHelpPagePath,
 };
 </script>
 
@@ -137,6 +148,13 @@ export default {
     class="ide position-relative flex-column align-items-stretch gl-flex"
     :class="{ [`theme-${themeName}`]: themeName }"
   >
+    <local-storage-sync v-model="removalDismissed" storage-key="web-ide-removal-broadcast" />
+    <gl-broadcast-message v-if="!removalDismissed" @dismiss="removalDismissed = true">
+      {{ __('The legacy Vue-based GitLab Web IDE will be removed in GitLab 18.0.') }}
+      <gl-link class="!gl-text-inherit" :href="$options.removalAnnouncementHelpPagePath">
+        {{ __('Learn more in the deprecations and removals announcements.') }}
+      </gl-link>
+    </gl-broadcast-message>
     <cannot-push-code-alert
       v-if="!canPushCodeStatus.isAllowed"
       :message="canPushCodeStatus.message"

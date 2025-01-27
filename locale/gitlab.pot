@@ -9564,6 +9564,21 @@ msgstr ""
 msgid "Blame for binary files is not supported."
 msgstr ""
 
+msgid "Blame|Blame preferences"
+msgstr ""
+
+msgid "Blame|Ignore specific revisions"
+msgstr ""
+
+msgid "Blame|Learn to ignore specific revisions"
+msgstr ""
+
+msgid "Blame|Newer"
+msgstr ""
+
+msgid "Blame|Older"
+msgstr ""
+
 msgid "BlobViewer|If you delete the file, it will be removed from the branch %{branch}."
 msgstr ""
 
@@ -16583,7 +16598,7 @@ msgstr ""
 msgid "Could not revoke impersonation token %{token_name}."
 msgstr ""
 
-msgid "Could not revoke personal access token %{personal_access_token_name}."
+msgid "Could not revoke personal access token \"%{personal_access_token_name}\"."
 msgstr ""
 
 msgid "Could not save configuration. Please refresh the page, or try again later."
@@ -33232,6 +33247,9 @@ msgstr ""
 msgid "Learn more about shards and replicas in the %{configuration_link_start}Advanced Search configuration%{configuration_link_end} documentation. Changes don't take place until you %{recreated_link_start}recreate%{recreated_link_end} the index."
 msgstr ""
 
+msgid "Learn more in the deprecations and removals announcements."
+msgstr ""
+
 msgid "Learn more."
 msgstr ""
 
@@ -48177,7 +48195,7 @@ msgstr ""
 msgid "Revoked impersonation token %{token_name}!"
 msgstr ""
 
-msgid "Revoked personal access token %{personal_access_token_name}!"
+msgid "Revoked personal access token \"%{personal_access_token_name}\"."
 msgstr ""
 
 msgid "Rich text editor"
@@ -57139,6 +57157,9 @@ msgid "The latest artifacts created by jobs in the most recent successful pipeli
 msgstr ""
 
 msgid "The latest pipeline for this merge request has failed."
+msgstr ""
+
+msgid "The legacy Vue-based GitLab Web IDE will be removed in GitLab 18.0."
 msgstr ""
 
 msgid "The license key is invalid."
