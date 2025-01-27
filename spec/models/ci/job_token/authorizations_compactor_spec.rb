@@ -65,7 +65,10 @@ RSpec.describe Ci::JobToken::AuthorizationsCompactor, feature_category: :secrets
     end
 
     it 'raises when an unexpected compaction entry is found' do
-      allow(Gitlab::Utils::TraversalIdCompactor).to receive(:compact).and_wrap_original do |original_method, *args|
+      traversal_ids_compactor_class = Gitlab::Utils::TraversalIdCompactor.dup
+      stub_const('Gitlab::Utils::TraversalIdCompactor', traversal_ids_compactor_class)
+
+      allow(traversal_ids_compactor_class).to receive(:compact).and_wrap_original do |original_method, *args|
         original_response = original_method.call(*args)
         original_response << [1, 2, 3]
       end
@@ -74,7 +77,10 @@ RSpec.describe Ci::JobToken::AuthorizationsCompactor, feature_category: :secrets
     end
 
     it 'raises when a redundant compaction entry is found' do
-      allow(Gitlab::Utils::TraversalIdCompactor).to receive(:compact).and_wrap_original do |original_method, *args|
+      traversal_ids_compactor_class = Gitlab::Utils::TraversalIdCompactor.dup
+      stub_const('Gitlab::Utils::TraversalIdCompactor', traversal_ids_compactor_class)
+
+      allow(traversal_ids_compactor_class).to receive(:compact).and_wrap_original do |original_method, *args|
         original_response = original_method.call(*args)
         original_response << ns6.traversal_ids
       end
