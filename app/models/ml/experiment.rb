@@ -10,6 +10,7 @@ module Ml
 
     validates :name, :project, presence: true
     validates :name, uniqueness: { scope: :project, message: "should be unique in the project" }
+    validates :model, uniqueness: true, allow_nil: true
 
     belongs_to :project
     belongs_to :user
