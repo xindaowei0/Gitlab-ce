@@ -134,7 +134,7 @@ export default {
         :name="visibilityIcon"
         variant="subtle"
       />
-      <gl-badge v-if="shouldShowAccessLevel" class="gl-block" data-testid="user-access-role">{{
+      <gl-badge v-if="shouldShowAccessLevel" class="gl-block" data-testid="access-level-badge">{{
         accessLevelLabel
       }}</gl-badge>
     </template>
