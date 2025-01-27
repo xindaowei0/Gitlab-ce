@@ -27,6 +27,7 @@ export default {
       return this.available && this.feature.configured;
     },
     shortName() {
+      // A dummy comment
       return this.feature.shortName ?? this.feature.name;
     },
     configurationButton() {

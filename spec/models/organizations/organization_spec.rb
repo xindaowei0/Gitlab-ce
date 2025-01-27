@@ -54,7 +54,7 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
 
       context 'when visibility level is changed' do
         before do
-          organization.visibility_level = Gitlab::VisibilityLevel::PRIVATE
+          organization.visibility_level = Gitlab::VisibilityLevel::PUBLIC
         end
 
         it_behaves_like 'visibility level validation'
@@ -202,10 +202,7 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
     subject { organization.visibility_level }
 
     context 'with default' do
-      specify do
-        organization = described_class.new
-        expect(organization.visibility_level).to eq(Gitlab::VisibilityLevel::PRIVATE)
-      end
+      it { is_expected.to eq(Gitlab::VisibilityLevel::PRIVATE) }
     end
 
     context 'with visibility possibilities' do
