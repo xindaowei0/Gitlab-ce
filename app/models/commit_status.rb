@@ -170,6 +170,7 @@ class CommitStatus < Ci::ApplicationRecord
     end
 
     event :cancel do
+      transition canceling: :canceled
       transition running: :canceling, if: :supports_canceling?
       transition CANCELABLE_STATUSES.map(&:to_sym) + [:manual] => :canceled
     end
