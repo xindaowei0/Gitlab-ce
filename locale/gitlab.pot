@@ -27891,7 +27891,7 @@ msgstr ""
 msgid "GroupSettings|The Auto DevOps pipeline runs if no alternative CI configuration file is found."
 msgstr ""
 
-msgid "GroupSettings|The group from which to source contacts for issues in this group and it's subgroups."
+msgid "GroupSettings|The group from which to source contacts for issues in this group and its subgroups."
 msgstr ""
 
 msgid "GroupSettings|There was a problem updating Auto DevOps pipeline: %{error_messages}."
@@ -34485,6 +34485,9 @@ msgstr ""
 msgid "Maximum requests per minute per group / project"
 msgstr ""
 
+msgid "Maximum requests per period per user"
+msgstr ""
+
 msgid "Maximum requests to the %{api_name} API per %{timeframe} per IP address for unauthenticated requests"
 msgstr ""
 
@@ -34564,6 +34567,9 @@ msgid "Medium vulnerabilities present"
 msgstr ""
 
 msgid "Member"
+msgstr ""
+
+msgid "Member Projects"
 msgstr ""
 
 msgid "Member guidelines"
@@ -46559,6 +46565,9 @@ msgstr ""
 msgid "Rate limit access to specified paths."
 msgstr ""
 
+msgid "Rate limit period (in seconds)"
+msgstr ""
+
 msgid "Rate limits can help reduce request volume (like from crawlers or abusive bots)."
 msgstr ""
 
@@ -48169,6 +48178,9 @@ msgid "Revoked impersonation token %{token_name}!"
 msgstr ""
 
 msgid "Revoked personal access token %{personal_access_token_name}!"
+msgstr ""
+
+msgid "Rich text editor"
 msgstr ""
 
 msgid "RightSidebar|Copy email address"
@@ -62860,6 +62872,9 @@ msgid "VisibilityLevel|This visibility level has been restricted by your adminis
 msgstr ""
 
 msgid "VisibilityLevel|This visibility level is not allowed because a child of %{group_name} has a less restrictive visibility level. %{learn_more_link_start}Learn more%{learn_more_link_end}."
+msgstr ""
+
+msgid "VisibilityLevel|This visibility level is not allowed because the organization has a more restrictive visibility level."
 msgstr ""
 
 msgid "VisibilityLevel|This visibility level is not allowed because the parent group has a more restrictive visibility level."
