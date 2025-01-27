@@ -16,12 +16,12 @@ RSpec.describe WebIde::Settings::SettingsInitializer, feature_category: :web_ide
     expect(returned_value).to match(
       {
         requested_setting_names: [
-          :vscode_extensions_gallery,
-          :vscode_extensions_gallery_metadata,
-          :vscode_extensions_gallery_view_model
+          :vscode_extensions_marketplace,
+          :vscode_extensions_marketplace_metadata,
+          :vscode_extensions_marketplace_view_model
         ],
         settings: {
-          vscode_extensions_gallery: {
+          vscode_extensions_marketplace: {
             control_url: "",
             item_url: "https://open-vsx.org/vscode/item",
             nls_base_url: "",
@@ -29,20 +29,20 @@ RSpec.describe WebIde::Settings::SettingsInitializer, feature_category: :web_ide
             resource_url_template: 'https://open-vsx.org/vscode/asset/{publisher}/{name}/{version}/Microsoft.VisualStudio.Code.WebResources/{path}',
             service_url: "https://open-vsx.org/vscode/gallery"
           },
-          vscode_extensions_gallery_metadata: {
+          vscode_extensions_marketplace_metadata: {
             enabled: false,
             disabled_reason: :instance_disabled
           },
-          vscode_extensions_gallery_view_model: {
+          vscode_extensions_marketplace_view_model: {
             enabled: false,
             reason: :instance_disabled,
             help_url: ''
           }
         },
         setting_types: {
-          vscode_extensions_gallery: Hash,
-          vscode_extensions_gallery_metadata: Hash,
-          vscode_extensions_gallery_view_model: Hash
+          vscode_extensions_marketplace: Hash,
+          vscode_extensions_marketplace_metadata: Hash,
+          vscode_extensions_marketplace_view_model: Hash
         },
         env_var_prefix: "GITLAB_WEB_IDE",
         env_var_failed_message_class: WebIde::Settings::Messages::SettingsEnvironmentVariableOverrideFailed

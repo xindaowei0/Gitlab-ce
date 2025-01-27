@@ -4,7 +4,8 @@ module WebIde
   module Settings
     class SettingsInitializer
       SETTINGS_DEPENDENCIES = {
-        vscode_extensions_gallery_view_model: [:vscode_extensions_gallery_metadata, :vscode_extensions_gallery]
+        vscode_extensions_marketplace_view_model: [:vscode_extensions_marketplace_metadata,
+          :vscode_extensions_marketplace]
       }.freeze
 
       # @param [Hash] context

@@ -37,7 +37,7 @@ export const initGitlabWebIDE = async (el) => {
     forkInfo: forkInfoJSON,
     editorFont: editorFontJSON,
     codeSuggestionsEnabled,
-    extensionsGallerySettings: extensionsGallerySettingsJSON,
+    extensionsMarketplaceSettings: extensionsMarketplaceSettingsJSON,
     settingsContextHash,
     signOutPath,
   } = el.dataset;
@@ -47,8 +47,8 @@ export const initGitlabWebIDE = async (el) => {
     ? convertObjectPropsToCamelCase(JSON.parse(editorFontJSON), { deep: true })
     : null;
   const forkInfo = forkInfoJSON ? JSON.parse(forkInfoJSON) : null;
-  const extensionsGallerySettings = extensionsGallerySettingsJSON
-    ? convertObjectPropsToCamelCase(JSON.parse(extensionsGallerySettingsJSON), { deep: true })
+  const extensionsMarketplaceSettings = extensionsMarketplaceSettingsJSON
+    ? convertObjectPropsToCamelCase(JSON.parse(extensionsMarketplaceSettingsJSON), { deep: true })
     : undefined;
 
   const oauthConfig = getOAuthConfig(el.dataset);
@@ -82,11 +82,13 @@ export const initGitlabWebIDE = async (el) => {
         signIn: el.dataset.signInPath,
       },
       featureFlags: {
-        crossOriginExtensionHost: getCrossOriginExtensionHostFlagValue(extensionsGallerySettings),
+        crossOriginExtensionHost: getCrossOriginExtensionHostFlagValue(
+          extensionsMarketplaceSettings,
+        ),
         languageServerWebIDE: isLanguageServerEnabled,
       },
       editorFont,
-      extensionsGallerySettings,
+      extensionsGallerySettings: extensionsMarketplaceSettings,
       ...(gon?.features?.webIdeSettingsContextHash && { settingsContextHash }),
       codeSuggestionsEnabled,
       handleContextUpdate: handleUpdateUrl,

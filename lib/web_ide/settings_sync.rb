@@ -3,10 +3,10 @@
 module WebIde
   module SettingsSync
     class << self
-      def settings_context_hash(extensions_gallery_settings:)
-        return unless extensions_gallery_settings[:enabled]
+      def settings_context_hash(extensions_marketplace_settings:)
+        return unless extensions_marketplace_settings[:enabled]
 
-        settings = extensions_gallery_settings[:vscode_settings]
+        settings = extensions_marketplace_settings[:vscode_settings]
 
         # This value determines the extensions settings context.
         # Modifying this value could clear the set of installed extensions for users.

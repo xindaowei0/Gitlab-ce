@@ -12,13 +12,13 @@ RSpec.describe WebIde::SettingsSync, feature_category: :web_ide do
   end
 
   describe '#settings_context_hash' do
-    where(:extensions_gallery_settings, :expectation) do
+    where(:extensions_marketplace_settings, :expectation) do
       ref(:enabled_vscode_settings)  | 'c6620244fe72864fa8d8'
       ref(:disabled_vscode_settings) | nil
     end
 
     subject(:settings_context_hash) do
-      described_class.settings_context_hash(extensions_gallery_settings: extensions_gallery_settings)
+      described_class.settings_context_hash(extensions_marketplace_settings: extensions_marketplace_settings)
     end
 
     with_them do

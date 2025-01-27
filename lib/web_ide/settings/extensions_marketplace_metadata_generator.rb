@@ -2,7 +2,7 @@
 
 module WebIde
   module Settings
-    class ExtensionsGalleryMetadataGenerator
+    class ExtensionsMarketplaceMetadataGenerator
       include Messages
 
       # NOTE: These `disabled_reason` enumeration values are also referenced/consumed in
@@ -21,7 +21,7 @@ module WebIde
       # @param [Hash] context
       # @return [Hash]
       def self.generate(context)
-        return context unless context.fetch(:requested_setting_names).include?(:vscode_extensions_gallery_metadata)
+        return context unless context.fetch(:requested_setting_names).include?(:vscode_extensions_marketplace_metadata)
 
         context => { options: Hash => options }
         options_with_defaults = { user: nil, vscode_extensions_marketplace_feature_flag_enabled: nil }.merge(options)
@@ -31,12 +31,12 @@ module WebIde
             extensions_marketplace_feature_flag_enabled
         }
 
-        extensions_gallery_metadata = build_metadata(
+        extensions_marketplace_metadata = build_metadata(
           user: user,
           flag_enabled: extensions_marketplace_feature_flag_enabled
         )
 
-        context[:settings][:vscode_extensions_gallery_metadata] = extensions_gallery_metadata
+        context[:settings][:vscode_extensions_marketplace_metadata] = extensions_marketplace_metadata
         context
       end
 
@@ -94,4 +94,4 @@ module WebIde
   end
 end
 
-WebIde::Settings::ExtensionsGalleryMetadataGenerator.prepend_mod
+WebIde::Settings::ExtensionsMarketplaceMetadataGenerator.prepend_mod

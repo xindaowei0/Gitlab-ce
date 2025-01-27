@@ -63,8 +63,8 @@ RSpec.describe WebIde::ExtensionsMarketplace, feature_category: :web_ide do
     it { expect(user_preferences_url).to match('/-/profile/preferences#integrations') }
   end
 
-  describe '#webide_extensions_gallery_settings' do
-    subject(:webide_settings) { described_class.webide_extensions_gallery_settings(user: current_user) }
+  describe '#webide_extensions_marketplace_settings' do
+    subject(:webide_settings) { described_class.webide_extensions_marketplace_settings(user: current_user) }
 
     context 'when instance enabled' do
       before do

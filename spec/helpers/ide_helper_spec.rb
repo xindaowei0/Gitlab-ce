@@ -132,14 +132,14 @@ RSpec.describe IdeHelper, feature_category: :web_ide do
         end
 
         with_them do
-          it 'includes extensions gallery settings and settings context hash' do
-            expect(WebIde::ExtensionsMarketplace).to receive(:webide_extensions_gallery_settings)
+          it 'includes extensions marketplace settings and settings context hash' do
+            expect(WebIde::ExtensionsMarketplace).to receive(:webide_extensions_marketplace_settings)
               .with(user: user).and_return(settings)
 
             actual = helper.ide_data(project: nil, fork_info: fork_info, params: params)
 
             expect(actual).to include({
-              'extensions-gallery-settings' => settings.to_json,
+              'extensions-marketplace-settings' => settings.to_json,
               'settings-context-hash' => expected_settings_hash
             })
           end
