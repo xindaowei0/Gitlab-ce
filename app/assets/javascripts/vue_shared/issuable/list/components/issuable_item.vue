@@ -146,7 +146,7 @@ export default {
       return this.issuable.reference || `${this.issuableSymbol}${this.issuable.iid}`;
     },
     type() {
-      return this.issuable.type || this.issuable.workItemType?.name.toUpperCase();
+      return this.issuable.type || this.issuable.workItemType?.name.toUpperCase() || 'epic';
     },
     labels() {
       return (
