@@ -1,0 +1,12 @@
+---
+table_name: merge_requests_approval_rules_users
+classes:
+  - MergeRequests::ApprovalRulesUser
+feature_categories:
+  - code_review_workflow
+description: Stores approval users for approval rules v2
+introduced_by_url: TODO
+milestone: '17.9'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  group_id: namespaces
