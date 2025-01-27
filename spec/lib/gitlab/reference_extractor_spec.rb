@@ -45,7 +45,7 @@ RSpec.describe Gitlab::ReferenceExtractor do
       > @offteam
     ))
 
-    expect(subject.users).to match_array([])
+    expect(subject.users).to be_empty
   end
 
   describe 'directly addressed users' do

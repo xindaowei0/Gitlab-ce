@@ -202,7 +202,7 @@ RSpec.describe TodosHelper do
 
   describe '.todo_groups_requiring_saml_reauth', feature_category: :system_access do
     it 'returns an empty array' do
-      expect(helper.todo_groups_requiring_saml_reauth([])).to match_array([])
+      expect(helper.todo_groups_requiring_saml_reauth([])).to be_empty
     end
   end
 end
