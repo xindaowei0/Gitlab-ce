@@ -99,6 +99,14 @@ RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feat
             expect(response).to have_gitlab_http_status(:ok)
             expect(response).to render_template('doorkeeper/authorizations/redirect')
           end
+
+          it 'creates an audit event when authorizing an OAuth application' do
+            expect(AuditEvent.last).to have_attributes(
+              name: 'user_authorized_oauth_application',
+              author_id: user.id,
+              message: 'User authorized an OAuth application'
+            )
+          end
         end
 
         context 'when application is not confidential' do
@@ -109,6 +117,14 @@ RSpec.describe Oauth::AuthorizationsController, :with_current_organization, feat
 
             expect(response).to have_gitlab_http_status(:ok)
             expect(response).to render_template('doorkeeper/authorizations/new')
+          end
+
+          it 'creates an audit event when authorizing an OAuth application' do
+            expect(AuditEvent.last).to have_attributes(
+              name: 'user_authorized_oauth_application',
+              author_id: user.id,
+              message: 'User authorized an OAuth application'
+            )
           end
         end
       end

@@ -23,6 +23,19 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
         auth = authorization.authorize
         parsed_redirect_uri = URI.parse(auth.redirect_uri)
         session.delete(:user_return_to)
+
+        ::Gitlab::Audit::Auditor.audit(
+          name: 'user_authorized_oauth_application',
+          author: current_user,
+          scope: current_user,
+          target: pre_auth.client,
+          message: "User authorised an OAuth application",
+          additional_details: {
+            application_id: pre_auth.client.id,
+            ip_address: request.remote_ip
+          }
+        )
+
         render "doorkeeper/authorizations/redirect", locals: { redirect_uri: parsed_redirect_uri }, layout: false
       else
         redirect_uri = URI(authorization.authorize.redirect_uri)
