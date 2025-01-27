@@ -314,6 +314,12 @@ domains:
     feature_categories:
       - incident_management
 
+  System:
+    description: System level concepts like Broadcast Messages
+    feature_categories:
+      - shared
+      - notifications
+
   Terraform:
     description:
     feature_categories:
