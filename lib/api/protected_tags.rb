@@ -6,7 +6,9 @@ module API
 
     TAG_ENDPOINT_REQUIREMENTS = API::NAMESPACE_OR_PROJECT_REQUIREMENTS.merge(name: API::NO_SLASH_URL_PART_REGEX)
 
-    before { authorize_admin_project }
+    before do
+      authorize! :manage_protected_tags, user_project
+    end
 
     feature_category :source_code_management
 
