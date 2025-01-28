@@ -12,6 +12,10 @@ export const semverRegex =
 
 export const noSpacesRegex = /^\S+$/;
 
+// AWS Role ARN Reference: https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html#identifiers-arns
+export const awsIamRoleArnRegex =
+  /^(arn:(?:aws|aws-cn|aws-us-gov):[\w-]+:[\w-]*:\d{0,12}:role)\/[\w-]{1,64}$/;
+
 /**
  * Checks if a string contains potential regular expression elements.
  *
