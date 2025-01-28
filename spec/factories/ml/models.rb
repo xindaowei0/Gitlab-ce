@@ -6,7 +6,13 @@ FactoryBot.define do
 
     project
     user
-    default_experiment { association :ml_experiments, project_id: project.id, name: "[model]#{name}", model: instance }
+    default_experiment do
+      association :ml_experiments,
+        project_id: project.id,
+        name: "[model]#{name}",
+        model: instance,
+        iid: generate(:iid)
+    end
 
     trait :with_versions do
       versions { Array.new(2) { association(:ml_model_versions, model: instance) } }
