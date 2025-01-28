@@ -162,11 +162,6 @@ export default {
       required: false,
       default: false,
     },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -313,9 +308,6 @@ export default {
     },
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
-    },
-    canReportSpam() {
-      return this.workItem.userPermissions?.reportSpam;
     },
     canSetWorkItemMetadata() {
       return this.workItem.userPermissions?.setWorkItemMetadata;
@@ -875,7 +867,6 @@ export default {
                 :work-item-type-id="workItemTypeId"
                 :work-item-iid="iid"
                 :can-delete="canDelete"
-                :can-report-spam="canReportSpam"
                 :can-update="canUpdate"
                 :is-confidential="workItem.confidential"
                 :is-discussion-locked="isDiscussionLocked"
@@ -1080,7 +1071,6 @@ export default {
               :report-abuse-path="reportAbusePath"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"
-              :new-comment-template-paths="newCommentTemplatePaths"
               class="gl-pt-5"
               :use-h2="!isModal"
               :parent-id="parentWorkItemId"
