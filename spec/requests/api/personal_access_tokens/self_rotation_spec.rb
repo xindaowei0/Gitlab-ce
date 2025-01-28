@@ -55,7 +55,7 @@ RSpec.describe API::PersonalAccessTokens::SelfRotation, feature_category: :syste
           let(:current_user) { create(:admin) }
           let(:token) { create(:personal_access_token, scopes: [scope], user: current_user) }
 
-          if [Gitlab::Auth::API_SCOPE, Gitlab::Auth::SELF_ROTATE_SCOPE].include? scope
+          if [Gitlab::Auth::API_SCOPE].include? scope
             it_behaves_like 'rotating token succeeds'
           else
             it_behaves_like 'rotating token denied', :forbidden
@@ -87,20 +87,11 @@ RSpec.describe API::PersonalAccessTokens::SelfRotation, feature_category: :syste
           let(:current_user) { create(:user) }
           let(:token) { create(:personal_access_token, scopes: [scope], user: current_user) }
 
-          if [Gitlab::Auth::API_SCOPE, Gitlab::Auth::SELF_ROTATE_SCOPE].include? scope
+          if [Gitlab::Auth::API_SCOPE].include? scope
             it_behaves_like 'rotating token succeeds'
           else
             it_behaves_like 'rotating token denied', :forbidden
           end
-        end
-
-        context "with '#{scope}' and 'self_rotate' scoped token" do
-          let(:current_user) { create(:user) }
-          let(:token) do
-            create(:personal_access_token, scopes: [scope, Gitlab::Auth::SELF_ROTATE_SCOPE], user: current_user)
-          end
-
-          it_behaves_like 'rotating token succeeds'
         end
       end
     end
@@ -150,7 +141,7 @@ RSpec.describe API::PersonalAccessTokens::SelfRotation, feature_category: :syste
         context "with a '#{scope}' scoped token" do
           let(:token) { create(:oauth_access_token, scopes: [scope]) }
 
-          if [Gitlab::Auth::API_SCOPE, Gitlab::Auth::SELF_ROTATE_SCOPE].include? scope
+          if [Gitlab::Auth::API_SCOPE].include? scope
             it_behaves_like 'rotating token denied', :method_not_allowed
           else
             it_behaves_like 'rotating token denied', :forbidden
@@ -179,38 +170,26 @@ RSpec.describe API::PersonalAccessTokens::SelfRotation, feature_category: :syste
     context 'when current_user is a project bot' do
       let(:current_user) { create(:user, :project_bot) }
 
-      it_behaves_like 'rotating token succeeds'
+      it_behaves_like 'rotating token denied', :forbidden
 
       context 'when expiry is defined' do
         let(:expiry_date) { Date.today + 1.month }
         let(:params) { { expires_at: expiry_date } }
 
-        it_behaves_like 'rotating token succeeds'
+        it_behaves_like 'rotating token denied', :forbidden
       end
 
       context 'with impersonated token' do
         let(:token) { create(:personal_access_token, :impersonation, user: current_user) }
 
-        it_behaves_like 'rotating token succeeds'
+        it_behaves_like 'rotating token denied', :forbidden
       end
 
       Gitlab::Auth.resource_bot_scopes.each do |scope|
         context "with a '#{scope}' scoped token" do
           let(:token) { create(:personal_access_token, scopes: [scope], user: current_user) }
 
-          if [Gitlab::Auth::API_SCOPE, Gitlab::Auth::SELF_ROTATE_SCOPE].include? scope
-            it_behaves_like 'rotating token succeeds'
-          else
-            it_behaves_like 'rotating token denied', :forbidden
-          end
-        end
-
-        context "with '#{scope}' and 'self_rotate' scoped token" do
-          let(:token) do
-            create(:personal_access_token, scopes: [scope, Gitlab::Auth::SELF_ROTATE_SCOPE], user: current_user)
-          end
-
-          it_behaves_like 'rotating token succeeds'
+          it_behaves_like 'rotating token denied', :forbidden
         end
       end
     end

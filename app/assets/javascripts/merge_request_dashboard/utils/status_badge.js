@@ -43,28 +43,17 @@ export function waitingForAssigneeBadge({ currentUserAsReviewer }) {
 }
 
 export function approvalBadge({ mergeRequest, currentUserId }) {
-  const reviewersNotApproved = mergeRequest.reviewers.nodes.filter(
-    (r) => r.mergeRequestInteraction.reviewState !== 'APPROVED',
-  );
-
-  if (
-    mergeRequest.approvalsLeft > 0 ||
-    (mergeRequest.approvalsRequired === 0 && reviewersNotApproved.length > 0)
-  ) {
+  if (mergeRequest.approvalsLeft > 0) {
     return {
       icon: 'hourglass',
-      text: n__(
-        '%d approval required',
-        '%d approvals required',
-        mergeRequest.approvalsLeft || reviewersNotApproved.length,
-      ),
+      text: n__('%d approval required', '%d approvals required', mergeRequest.approvalsLeft),
       variant: 'muted',
     };
   }
 
   if (
     mergeRequest.approvedBy?.nodes.find((u) => u.id === currentUserId) ||
-    mergeRequest.approvalsLeft === 0
+    mergeRequest.approvalsRequired === 0
   ) {
     return {
       icon: 'check-circle-filled',
