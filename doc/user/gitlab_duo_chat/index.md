@@ -68,7 +68,7 @@ In the IDEs, GitLab Duo Chat knows about these areas:
 | Selected lines in the editor | With the lines selected, ask about `this code` or `this file`. Chat is not aware of the file; you must select the lines you want to ask about. |
 | Epics                        | Ask about the URL. |
 | Issues                       | Ask about the URL. |
-| Files                        | Use the `/include` command to search for project files to add to Duo Chat's context. After you've added the files, you can ask Duo Chat questions about the file contents. Available for VS Code and JetBrains IDEs. For more information, see [Ask about specific files](examples.md#ask-about-specific-files). |
+| Files                        | Use the `/include` command to search for project files to add to Duo Chat's context. After you've added the files, you can ask Duo Chat questions about the file contents. Available for VS Code only. For more information see [Include Context in the IDE](examples.md#ask-about-specific-files) |
 
 In addition, in the IDEs, when you use any of the slash commands,
 like `/explain`, `/refactor`, `/fix`, or `/tests,` Duo Chat has access to the
@@ -128,7 +128,6 @@ If you have selected code in the editor, this selection is sent along with your 
 
 > - Introduced in GitLab 16.6 as an [experiment](../../policy/development_stages_support.md#experiment).
 > - Changed to generally available in GitLab 16.11.
-> - Status [added](https://gitlab.com/gitlab-org/gitlab-vscode-extension/-/issues/1712) in the GitLab Workflow extension for VS Code 5.29.0.
 
 Prerequisites:
 
@@ -144,8 +143,6 @@ To use GitLab Duo Chat in GitLab Workflow extension for VS Code:
      1. Select **Explain selected code** or **Generate Tests**.
    - Use the keyboard shortcut: <kbd>ALT</kbd>+<kbd>d</kbd> (on Windows and Linux) or <kbd>Option</kbd>+<kbd>d</kbd> (on Mac).
 1. In the message box, enter your question and press **Enter** or select **Send**.
-1. In the chat pane, on the top right corner, select **Show Status** to show information
-   in the Command Palette.
 
 If you have selected code in the editor, this selection is sent along with your question to the AI. This way you can ask questions about this code selection. For instance, `Could you simplify this?`.
 

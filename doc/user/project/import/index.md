@@ -48,9 +48,6 @@ GitLab can import projects from these supported import sources.
 | [Manifest file](manifest.md)                  | Upload a manifest file. |
 | [Repository by URL](repo_by_url.md)           | Provide a Git repository URL to create a new project from. |
 
-After you start a migration, you should not make any changes to imported groups or projects
-on the source instance because these changes might not be copied to the destination instance.
-
 ### Disable unused import sources
 
 Only import projects from sources you trust. If you import a project from an untrusted source,
@@ -88,12 +85,12 @@ difficult, but several tools exist including:
 DETAILS:
 **Offering:** GitLab.com, GitLab Self-Managed
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443557) in GitLab 17.4 for direct transfer [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bulk_import_importer_user_mapping`. Disabled by default.
-> - Introduced in GitLab 17.6 for [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/467084) [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `gitea_user_mapping`, and for [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/466355) with flags named `importer_user_mapping` and `github_user_mapping`. Disabled by default.
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/466356) in GitLab 17.7 for Bitbucket Server [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bitbucket_server_user_mapping`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/472735) in GitLab 17.7 for direct transfer.
-> - Enabled on GitLab.com in GitLab 17.7 for [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897), [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390), and [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993).
-> - Enabled on GitLab Self-Managed in GitLab 17.8 for [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897), [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390), and [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443557) for direct transfer in GitLab 17.4 [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bulk_import_importer_user_mapping`. Disabled by default.
+> - Introduced in GitLab 17.6 [for Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/467084) [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `gitea_user_mapping`, and [for GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/466355) with flags named `importer_user_mapping` and `github_user_mapping`. Disabled by default.
+> - Introduced in GitLab 17.7 [for Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/466356) [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bitbucket_server_user_mapping`. Disabled by default.
+> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/472735) for direct transfer in GitLab 17.7.
+> - Enabled on GitLab.com for [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993), [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897), and [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390) in GitLab 17.7.
+> - Enabled on GitLab Self-Managed for [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993), [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897) and [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390) in GitLab 17.8.
 
 FLAG:
 The availability of this feature is controlled by feature flags.
@@ -102,14 +99,15 @@ For more information, see the history.
 NOTE:
 To leave feedback about this feature, add a comment to [issue 502565](https://gitlab.com/gitlab-org/gitlab/-/issues/502565).
 
-This method of user contribution and membership mapping is available by default for
-[direct transfer](../../group/import/index.md), [GitHub importer](github.md),
-[Bitbucket Server importer](bitbucket_server.md), and [Gitea importer](gitea.md) on
-GitLab.com and GitLab Self-Managed.
-For information on the other method available for GitLab Self-Managed with disabled feature flags,
-see the documentation for each importer.
+This method of user contribution and membership mapping is available for
+[direct transfer migrations](../../group/import/index.md), [GitHub importer](github.md), [Bitbucket Server importer](bitbucket_server.md), and [Gitea importer](gitea.md) on:
+
+- GitLab.com
+- GitLab Self-Managed when two feature flags are enabled
 
 User contribution mapping is not supported when you import projects to a personal namespace.
+For information on the other method available for GitLab Self-Managed without enabled feature flags,
+see [user contribution and membership mapping](../../group/import/direct_transfer_migrations.md#user-contribution-and-membership-mapping).
 
 Any memberships and contributions you import are first mapped to [placeholder users](#placeholder-users).
 These placeholders are created on the destination instance even if
@@ -133,11 +131,7 @@ When you reassign a contribution to a user on the destination instance, the user
 ### Requirements
 
 - You must be able to create enough users, subject to [user limits](#placeholder-user-limits).
-- If you import to GitLab.com, you must set up your paid namespace before the import.
-- If you import to GitLab.com and use [SAML SSO for GitLab.com groups](../../group/saml_sso/index.md),
-  all users must link their SAML identity to their GitLab.com account before you start to
-  [reassign contributions and memberships](#reassign-contributions-and-memberships).
-  Otherwise, memberships cannot be validated and relations are not created correctly on GitLab.com.
+- If importing to GitLab.com, you must set up your paid namespace before the import.
 
 ### Placeholder users
 

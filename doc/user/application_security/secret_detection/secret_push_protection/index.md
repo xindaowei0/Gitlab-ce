@@ -96,8 +96,6 @@ To enable secret push protection in a project:
 1. On the left sidebar, select **Secure > Security configuration**.
 1. Turn on the **Secret push protection** toggle.
 
-You can also enable secret push protection for all projects in a group [with the API](../../../../api/group_security_settings.md#update-secret_push_protection_enabled-setting).
-
 ## Coverage
 
 By default, secret push protection checks the content of each file modified in a commit. If you
@@ -189,8 +187,6 @@ secret push protection is skipped. Audit event details include:
 - GitLab account name.
 - Date and time at which secret push protection was skipped.
 - Name of project that the secret was pushed to.
-- Target branch. (Introduced in GitLab 17.4)
-- Commits that skipped secret push protection. (Introduced in GitLab 17.9)
 
 If [pipeline secret detection](../pipeline/index.md) is enabled, the content of all commits are
 scanned after they are pushed to the repository.

@@ -4,10 +4,7 @@ import { __ } from '~/locale';
 import deleteWorkItemMutation from '~/work_items/graphql/delete_work_item.mutation.graphql';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { TYPE_EPIC, TYPE_ISSUE } from '~/issues/constants';
-import {
-  DETAIL_VIEW_QUERY_PARAM_NAME,
-  INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
-} from '~/work_items/constants';
+import { DETAIL_VIEW_QUERY_PARAM_NAME } from '~/work_items/constants';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { visitUrl, setUrlParams, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -26,14 +23,7 @@ export default {
     WorkItemDetail: () => import('~/work_items/components/work_item_detail.vue'),
   },
   mixins: [glFeatureFlagMixin()],
-  inject: {
-    preventRouterNav: {
-      from: INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
-      default: false,
-    },
-    isGroup: {},
-    fullPath: {},
-  },
+  inject: ['fullPath', 'isGroup'],
   inheritAttrs: false,
   props: {
     open: {
@@ -84,14 +74,12 @@ export default {
     activeItem: {
       deep: true,
       immediate: true,
-      handler(newValue, oldValue) {
+      handler(newValue) {
         if (newValue?.iid) {
           this.setDrawerParams();
           // focus on header link when drawer is updated
           this.$nextTick(() => {
-            if (!oldValue || oldValue?.iid !== newValue?.iid) {
-              this.focusOnHeaderLink();
-            }
+            this.focusOnHeaderLink();
           });
         }
       },
@@ -255,6 +243,7 @@ export default {
           data-testid="work-item-drawer-copy-button"
           :title="copyTooltipText"
           category="tertiary"
+          class="gl-text-subtle"
           icon="link"
           size="small"
           :aria-label="$options.i18n.copyTooltipText"
@@ -267,6 +256,7 @@ export default {
           :href="activeItem.webUrl"
           :title="$options.i18n.openTooltipText"
           category="tertiary"
+          class="gl-text-subtle"
           icon="maximize"
           size="small"
           :aria-label="$options.i18n.openTooltipText"

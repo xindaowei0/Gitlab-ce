@@ -90,7 +90,7 @@ product. The following risks are important to understand:
 
 Other risks to be aware of when using Duo Workflow:
 
-1. Duo Workflow also gets access to a time-limited `ai_workflows` scoped GitLab
+1. Duo Workflow also gets access to a time limited `ai_worfklows` scoped GitLab
    OAuth token with your user's identity. This token can be used to access
    certain GitLab APIs on your behalf. This token is limited to the duration of
    the workflow and only has access to certain APIs in GitLab but it can still,
@@ -104,8 +104,7 @@ Other risks to be aware of when using Duo Workflow:
 
 Before you can use GitLab Duo Workflow:
 
-1. Ensure you have an account on GitLab.com.
-1. Ensure that the GitLab.com project you want to use with Duo Workflow meets these requirements:
+1. Ensure that the project you want to use with Duo Workflow with meets these requirements:
    - You must have at least the Developer role for the project.
    - Your project must belong to a [group namespace](../namespace/index.md)
      with an **Ultimate** subscription and [experimental features turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
@@ -223,28 +222,9 @@ GitLab Duo Workflow is aware of the context you're working in, specifically:
 | Local files | Duo Workflow can access all files available to Git in the project you have open in your editor. |
 | Merge requests | Enter the merge request ID if the MR is in the current project. In addition, enter the project ID if it is in a separate project. The accessed project must also fulfill the Duo Workflow [prerequisites](#prerequisites). |
 | Issues | Enter the issue ID if the MR is in the current project. In addition, enter the project ID if it is in a separate project. The accessed project must also fulfill the Duo Workflow [prerequisites](#prerequisites). |
-| Epics | Enter the epic ID and the name of the group the epic is in. The group must include a project that fulfills the Duo Workflow [prerequisites](#prerequisites). |
 | CI Pipeline for Merge Request | Enter the merge request ID of the pipeline, if the pipeline is in the current project. In addition, enter the project ID if it is in a separate project. The accessed project must also fulfill the Duo Workflow [prerequisites](#prerequisites).  |
 
 Duo Workflow also has access to the GitLab Search API to find related issues, merge requests, code or commits.
-
-## APIs that Duo Workflow has access to
-
-To create solutions and understand the context of the problem,
-Duo Workflow accesses several GitLab APIs.
-
-Specifically, an OAuth token with the `ai_workflows` scope has access
-to the following APIs:
-
-- [Projects API](../../api/projects.md)
-- [Search API](../../api/search.md)
-- [CI Pipelines API](../../api/pipelines.md)
-- [CI Jobs API](../../api/jobs.md)
-- [Merge Requests API](../../api/merge_requests.md)
-- [Epics API](../../api/epics.md)
-- [Issues API](../../api/issues.md)
-- [Notes API](../../api/notes.md)
-- [Usage Data API](../../api/usage_data.md)
 
 ## Current limitations
 
@@ -278,17 +258,13 @@ If you encounter issues:
    1. Verify Docker's internet connectivity by executing the command `docker image pull redhat/ubi8`.
       If this does not work, the DNS configuration of Colima might be at fault.
       Edit the DNS setting in `~/.colima/default/colima.yaml` to `dns: [1.1.1.1]` and then restart Colima with `colima restart`.
-1. Check local debugging logs:
+1. Check the Language Server logs:
+   1. To open the logs in VS Code, select **View** > **Output**. In the output panel at the bottom, in the top-right corner, select **GitLab Workflow** or **GitLab Language Server** from the list.
+   1. Review for errors, warnings, connection issues, or authentication problems.
    1. For more output in the logs, open the settings:
-      1. On macOS: <kbd>Cmd</kbd> + <kbd>,</kbd>
-      1. On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>,</kbd>
-      1. Search for the setting **GitLab: Debug** and enable it.
-   1. Check the language server logs:
-      1. To open the logs in VS Code, select **View** > **Output**. In the output panel at the bottom, in the top-right corner, select **GitLab Workflow** or **GitLab Language Server** from the list.
-      1. Review for errors, warnings, connection issues, or authentication problems.
-   1. Check the executor logs:
-      1. Use `docker ps -a | grep duo-workflow` to get the list of Duo Workflow containers and their ids.
-      1. Use `docker logs <container_id>` to view the logs for the specific container.
+      - On macOS: <kbd>Cmd</kbd> + <kbd>,</kbd>
+      - On Windows and Linux: <kbd>Ctrl</kbd> + <kbd>,</kbd>
+   1. Search for the setting **GitLab: Debug** and enable it.
 1. Examine the [Duo Workflow Service production LangSmith trace](https://smith.langchain.com/o/477de7ad-583e-47b6-a1c4-c4a0300e7aca/projects/p/5409132b-2cf3-4df8-9f14-70204f90ed9b?timeModel=%7B%22duration%22%3A%227d%22%7D&tab=0).
 
 ## Audit log

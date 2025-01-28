@@ -70,7 +70,7 @@ RSpec.describe API::Conan::V1::ProjectPackages, feature_category: :package_regis
     let(:url_prefix) { "#{Settings.gitlab.base_url}/api/v4/projects/#{project_id}" }
     let(:recipe_path) { package.conan_recipe_path }
 
-    subject(:request) { get api(url), headers: headers }
+    subject { get api(url), headers: headers }
 
     describe 'GET /api/v4/projects/:id/packages/conan/v1/conans/:package_name/package_version/:package_username' \
       '/:package_channel' do
@@ -129,7 +129,7 @@ RSpec.describe API::Conan::V1::ProjectPackages, feature_category: :package_regis
 
     describe 'POST /api/v4/projects/:id/packages/conan/v1/conans/:package_name/package_version/:package_username' \
       '/:package_channel/upload_urls' do
-      subject(:request) do
+      subject do
         post api("/projects/#{project_id}/packages/conan/v1/conans/#{recipe_path}/upload_urls"), params: params.to_json,
           headers: headers
       end
@@ -139,7 +139,7 @@ RSpec.describe API::Conan::V1::ProjectPackages, feature_category: :package_regis
 
     describe 'POST /api/v4/projects/:id/packages/conan/v1/conans/:package_name/package_version/:package_username' \
       '/:package_channel/packages/:conan_package_reference/upload_urls' do
-      subject(:request) do
+      subject do
         post api("/projects/#{project_id}/packages/conan/v1/conans/#{recipe_path}/packages/123456789/upload_urls"),
           params: params.to_json, headers: headers
       end
@@ -151,9 +151,7 @@ RSpec.describe API::Conan::V1::ProjectPackages, feature_category: :package_regis
       '/:package_channel' do
       let_it_be_with_reload(:package) { create(:conan_package, project: project) }
 
-      subject(:request) do
-        delete api("/projects/#{project_id}/packages/conan/v1/conans/#{recipe_path}"), headers: headers
-      end
+      subject { delete api("/projects/#{project_id}/packages/conan/v1/conans/#{recipe_path}"), headers: headers }
 
       it_behaves_like 'delete package endpoint'
     end
@@ -162,7 +160,7 @@ RSpec.describe API::Conan::V1::ProjectPackages, feature_category: :package_regis
   context 'with file download endpoints' do
     include_context 'conan file download endpoints'
 
-    subject(:request) { get api(url), headers: headers }
+    subject { get api(url), headers: headers }
 
     describe 'GET /api/v4/projects/:id/packages/conan/v1/files/:package_name/:package_version/:package_username' \
       '/:package_channel/:recipe_revision/export/:file_name' do
@@ -196,7 +194,7 @@ RSpec.describe API::Conan::V1::ProjectPackages, feature_category: :package_regis
       '/:package_channel/:recipe_revision/export/:file_name/authorize' do
       let(:file_name) { 'conanfile.py' }
 
-      subject(:request) do
+      subject do
         put api("/projects/#{project_id}/packages/conan/v1/files/#{recipe_path}/0/export/#{file_name}/authorize"),
           headers: headers_with_token
       end
@@ -208,7 +206,7 @@ RSpec.describe API::Conan::V1::ProjectPackages, feature_category: :package_regis
       '/:package_channel/:recipe_revision/export/:conan_package_reference/:package_revision/:file_name/authorize' do
       let(:file_name) { 'conaninfo.txt' }
 
-      subject(:request) do
+      subject do
         put api("/projects/#{project_id}/packages/conan/v1/files/#{recipe_path}/0/package/123456789/0/#{file_name}" \
           "/authorize"),
           headers: headers_with_token

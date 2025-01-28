@@ -33,8 +33,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
     project.add_developer(current_user)
   end
 
-  before_all { Users::Internal.support_bot_id }
-
   describe '#execute' do
     let_it_be(:work_item) { create(:work_item, :task, project: project) }
     let(:merge_request) { create(:merge_request, source_project: project) }
@@ -1281,16 +1279,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         end
       end
 
-      context 'when users are not set' do
-        let(:content) { "/request_review , " }
-
-        it 'returns an error message' do
-          _, explanations = service.explain(content, issuable)
-
-          expect(explanations).to eq(['Failed to request a review because no user was specified.'])
-        end
-      end
-
       context 'with "me" alias' do
         let(:content) { '/request_review me' }
 
@@ -1942,28 +1930,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
         let(:content) { "/copy_metadata #{source_issuable.to_reference}" }
         let(:issuable) { issue }
-      end
-
-      context "when a work item type issue is passed" do
-        let(:content) { "/copy_metadata #{source_issuable.to_reference(project)}" }
-        let(:issuable) { create(:work_item, project: project) }
-
-        it_behaves_like 'copy_metadata command' do
-          let(:source_issuable) do
-            create(:work_item, project: project, milestone: milestone).tap do |wi|
-              wi.labels << [todo_label, inreview_label]
-            end
-          end
-        end
-
-        it_behaves_like 'failed command' do
-          let(:other_project) { build(:project, :public) }
-          let(:source_issuable) do
-            create(:work_item, project: other_project).tap do |wi|
-              wi.labels << [todo_label, inreview_label]
-            end
-          end
-        end
       end
 
       context 'when the parent issuable has a milestone' do
@@ -2868,7 +2834,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           expect(message).to eq(s_('ServiceDesk|Converted issue to Service Desk ticket.'))
           expect(issuable).to have_attributes(
             confidential: expected_confidentiality,
-            author_id: Users::Internal.support_bot_id,
+            author_id: Users::Internal.support_bot.id,
             service_desk_reply_to: 'user@example.com'
           )
         end
@@ -2944,12 +2910,12 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
       context 'when issue is Service Desk issue' do
         before do
           issue.update!(
-            author_id: Users::Internal.support_bot_id,
+            author: Users::Internal.support_bot,
             service_desk_reply_to: 'user@example.com'
           )
         end
 
-        it 'is not part of the available commands', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/512578' do
+        it 'is not part of the available commands' do
           expect(service.available_commands(issuable)).not_to include(a_hash_including(name: :convert_to_ticket))
         end
       end
@@ -3367,16 +3333,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
         expect(explanations).to eq([formatted_message])
       end
-
-      context 'when users are not set' do
-        let(:content) { "/assign_reviewer , " }
-
-        it 'returns an error message' do
-          _, explanations = service.explain(content, merge_request)
-
-          expect(explanations).to eq(['Failed to assign a reviewer because no user was specified.'])
-        end
-      end
     end
 
     describe 'milestone command' do
@@ -3447,7 +3403,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           _, explanations = service.explain(content, merge_request)
 
           expect(explanations)
-            .to contain_exactly _("Problem with copy_metadata command: Failed to find work item or merge request.")
+            .to contain_exactly _("Problem with copy_metadata command: Failed to find issue or merge request.")
         end
       end
     end

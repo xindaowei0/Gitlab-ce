@@ -329,8 +329,7 @@ export default {
           <gl-icon
             v-if="isVersionMismatch(item) || hasWarnings(item)"
             name="warning"
-            class="gl-ml-2"
-            variant="warning"
+            class="gl-ml-2 gl-text-orange-500"
           />
         </span>
 
@@ -387,7 +386,7 @@ export default {
 
       <template #cell(options)="{ item }">
         <gl-disclosure-dropdown
-          :toggle-text="$options.i18n.actions"
+          :title="$options.i18n.actions"
           text-sr-only
           category="tertiary"
           no-caret

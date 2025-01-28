@@ -45,10 +45,10 @@ tests = [
 
   {
     explanation: 'https://gitlab.com/gitlab-org/gitlab/-/issues/368628',
-    changed_file: 'lib/gitlab/usage_data_counters/work_item_activity_unique_counter.rb',
+    changed_file: 'lib/gitlab/usage_data_counters/web_ide_counter.rb',
     expected: %w[
       spec/lib/gitlab/usage_data_spec.rb
-      spec/lib/gitlab/usage_data_counters/work_item_activity_unique_counter_spec.rb
+      spec/lib/gitlab/usage_data_counters/web_ide_counter_spec.rb
     ]
   },
 
@@ -126,8 +126,8 @@ tests = [
   },
   {
     explanation: 'Migration should map to its timestamped spec',
-    changed_file: 'db/post_migrate/20241118124301_requeue_backfill_security_policies.rb',
-    expected: ['spec/migrations/20241118124301_requeue_backfill_security_policies_spec.rb']
+    changed_file: 'db/post_migrate/20231207194620_backfill_catalog_resources_visibility_level.rb',
+    expected: ['spec/migrations/20231207194620_backfill_catalog_resources_visibility_level_spec.rb']
   },
   {
     explanation: 'FOSS views should map to respective spec',
@@ -808,11 +808,6 @@ tests = [
     explanation: 'Verify attributes to be imported/exported',
     changed_file: 'spec/lib/gitlab/import_export/all_models.yml',
     expected: ['spec/lib/gitlab/import_export/model_configuration_spec.rb']
-  },
-  {
-    explanation: 'Verify application settings based on related API doc changes',
-    changed_file: 'doc/api/settings.md',
-    expected: ['spec/scripts/cells/application_settings_analysis_spec.rb']
   }
 ]
 
