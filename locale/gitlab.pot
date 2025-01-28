@@ -48249,9 +48249,6 @@ msgstr ""
 msgid "Rollback"
 msgstr ""
 
-msgid "Rotation reminder"
-msgstr ""
-
 msgid "Ruby"
 msgstr ""
 
