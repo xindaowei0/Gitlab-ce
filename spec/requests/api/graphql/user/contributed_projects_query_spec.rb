@@ -58,7 +58,7 @@ RSpec.describe 'Getting contributedProjects of the user', feature_category: :gro
       # https://gitlab.com/gitlab-org/gitlab/-/issues/442164
       expect do
         post_graphql(query, current_user: current_user)
-      end.not_to exceed_all_query_limit(control).with_threshold(7)
+      end.not_to exceed_all_query_limit(control).with_threshold(3)
     end
   end
 

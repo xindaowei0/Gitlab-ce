@@ -82,7 +82,7 @@ RSpec.describe 'Getting starredProjects of the user', feature_category: :groups_
         # https://gitlab.com/gitlab-org/gitlab/-/issues/442164
         expect do
           post_graphql(query, current_user: current_user)
-        end.not_to exceed_all_query_limit(control).with_threshold(7)
+        end.not_to exceed_all_query_limit(control).with_threshold(3)
       end
     end
   end
