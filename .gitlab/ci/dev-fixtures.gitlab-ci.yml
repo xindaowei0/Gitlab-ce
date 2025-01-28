@@ -32,6 +32,9 @@ run-dev-fixtures-ee:
     - .run-dev-fixtures
     - .dev-fixtures:rules:ee-only
     - .use-pg14-es7-ee
+    - .use-pg14-clickhouse23
+    - .rails:rules:clickhouse-changes
   script:
     - cp ee/db/fixtures/development/* $FIXTURE_PATH
+    - bundle exec rake gitlab:clickhouse:migrate
     - *run-dev-fixtures-script
