@@ -1063,8 +1063,7 @@ Settings['cell'] ||= {}
 Settings.cell['id'] ||= nil
 Settings.cell['database'] ||= {}
 Settings.cell.database['skip_sequence_alteration'] ||= false
-# This ternary operation expression to be removed when we merge https://gitlab.com/gitlab-org/gitlab-development-kit/-/merge_requests/4382
-Settings.cell['topology_service'] ||= Settings.respond_to?(:topology_service) ? Settings.topology_service || {} : {}
+Settings.cell['topology_service'] ||= {}
 Settings.cell.topology_service['enabled'] ||= false
 Settings.cell.topology_service['address'] ||= 'topology-service.gitlab.example.com:443'
 Settings.cell.topology_service['ca_file'] ||= '/home/git/gitlab/config/topology-service-ca.pem'

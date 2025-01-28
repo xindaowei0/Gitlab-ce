@@ -185,7 +185,7 @@ Settings = GitlabSettings.load(file, Rails.env) do
   end
 
   def skip_sequence_alteration?
-    cell.database.respond_to?(:skip_sequence_alteration) && cell.database.skip_sequence_alteration
+    cell.database.skip_sequence_alteration
   end
 
   private
