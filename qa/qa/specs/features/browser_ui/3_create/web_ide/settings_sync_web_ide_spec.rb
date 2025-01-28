@@ -2,8 +2,11 @@
 
 module QA
   RSpec.describe 'Create' do
-    describe 'Settings Sync in Web IDE', product_group: :remote_development do
+    describe 'Settings Sync in Web IDE',
+      feature_flag: { name: [:web_ide_settings_context_hash, :web_ide_extensions_marketplace] },
+      product_group: :remote_development do
       include_context 'Web IDE test prep'
+
       let(:project) { create(:project, :with_readme, name: 'webide-settings-sync-project') }
       let(:settings_sync_data) do
         [
@@ -14,6 +17,9 @@ module QA
       end
 
       before do
+        Runtime::Feature.enable(:web_ide_settings_context_hash)
+        Runtime::Feature.enable(:web_ide_extensions_marketplace)
+
         load_web_ide(with_extensions_marketplace: true)
         settings_context_hash = get_settings_context_hash
 
