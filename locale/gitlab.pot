@@ -199,11 +199,6 @@ msgid_plural "%d characters remaining"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d character remaining."
-msgid_plural "%d characters remaining."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d child epic"
 msgid_plural "%d child epics"
 msgstr[0] ""
@@ -22258,9 +22253,6 @@ msgstr ""
 msgid "Enter one or more user ID separated by commas"
 msgstr ""
 
-msgid "Enter text"
-msgstr ""
-
 msgid "Enter the %{name} description"
 msgstr ""
 
@@ -42976,6 +42968,9 @@ msgstr ""
 msgid "Preferences|Choose the navigation theme."
 msgstr ""
 
+msgid "Preferences|Choose the syntax highlighting theme used when viewing code and editing code in the Web Editor."
+msgstr ""
+
 msgid "Preferences|Choose what content you want to see by default on your homepage."
 msgstr ""
 
@@ -43001,9 +42996,6 @@ msgid "Preferences|Content will span %{percentage} of the page width."
 msgstr ""
 
 msgid "Preferences|Customize integrations with third party services."
-msgstr ""
-
-msgid "Preferences|Customize the appearance of the syntax."
 msgstr ""
 
 msgid "Preferences|Customize the behavior of the system layout and default views."
@@ -47232,9 +47224,6 @@ msgid "Remove user from group"
 msgstr ""
 
 msgid "Remove user from project"
-msgstr ""
-
-msgid "Remove value"
 msgstr ""
 
 msgid "Remove variable"
