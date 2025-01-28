@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can use [`include`](index.md#include) to include external YAML files in your CI/CD jobs.
 
@@ -587,7 +587,7 @@ In this example:
 
 - `builds1.yml` is included when `Dockerfile` has changed.
 - `builds2.yml` is included when `Dockerfile` has changed relative to `refs/heads/branch1`.
-- `builds3.yml` is included when `Dockerfile` has changed and the pipeline source is a merge request event. The jobs in `builds3.yml` must also be configured to run for [merge request pipelines](../pipelines/merge_request_pipelines.md#add-jobs-to-merge-request-pipelines).
+- `builds3.yml` is included when `Dockerfile` has changed and the pipeline source is a merge request event.
 
 ## Use `include:local` with wildcard file paths
 
@@ -630,7 +630,7 @@ with the [pipeline editor](../pipeline_editor/index.md), which validates if the
 limit is reached. You can remove one included file at a time to try to narrow down
 which configuration file is the source of the loop or excessive included files.
 
-In [GitLab 16.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/207270) users on GitLab Self-Managed can
+In [GitLab 16.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/207270) self-managed users can
 change the [maximum includes](../../administration/settings/continuous_integration.md#maximum-includes) value.
 
 ### `SSL_connect SYSCALL returned=5 errno=0 state=SSLv3/TLS write client hello` and other network failures

@@ -1,6 +1,6 @@
 ---
-stage: Software Supply Chain Security
-group: Authorization
+stage: Govern
+group: Anti-Abuse
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -8,12 +8,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86352) in GitLab 15.2 [with a flag](../administration/feature_flags.md) named `require_email_verification`. Disabled by default.
 
 FLAG:
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags.md) named `require_email_verification`. On GitLab.com and GitLab Dedicated, this feature is not available.
+On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags.md) named `require_email_verification`. On GitLab.com and GitLab Dedicated, this feature is not available.
 
 Account email verification provides an additional layer of GitLab account security.
 When certain conditions are met, an account is locked. If your account is locked,
@@ -43,10 +43,10 @@ To unlock your account, sign in and enter the verification code. You can also
 ## Accounts with 2FA or OAuth
 
 An account is locked when there are ten or more failed sign-in attempts, or more than the
-amount defined in the [configurable locked user policy](unlock_user.md#gitlab-self-managed-and-gitlab-dedicated-users).
+amount defined in the [configurable locked user policy](unlock_user.md#self-managed-users).
 
 Accounts with 2FA or OAuth are automatically unlocked after ten minutes, or more than the
-amount defined in the [configurable locked user policy](unlock_user.md#gitlab-self-managed-and-gitlab-dedicated-users).
+amount defined in the [configurable locked user policy](unlock_user.md#self-managed-users).
 To unlock an account manually, reset your password.
 
 ## Related topics

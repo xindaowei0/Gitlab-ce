@@ -8,18 +8,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Experiment
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.1 and officially released in GitLab 17.3 with a flag named `dependency_scanning_using_sbom_reports`.
-> - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.5.
-> - Released [lockfile-based Dependency Scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer as an [Experiment](../../../../policy/development_stages_support.md#experiment-features) in GitLab 17.4.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395692) in GitLab 17.3 behind the feature flag `dependency_scanning_using_sbom_reports`.
+> - Released [lockfile-based Dependency Scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer as an [Experiment](../../../../policy/experiment-beta-support.md#experiment-features) in GitLab 17.4.
 > - Released [Dependency Scanning CI/CD Component](https://gitlab.com/explore/catalog/components/dependency-scanning) version [`0.4.0`](https://gitlab.com/components/dependency-scanning/-/tags/0.4.0) in GitLab 17.5 with support for the [lockfile-based Dependency Scanning](https://gitlab.com/gitlab-org/security-products/analyzers/dependency-scanning/-/blob/main/README.md?ref_type=heads#supported-files) analyzer.
 
 FLAG:
-The availability of this feature is controlled by a feature flag.
+This feature uses an Experimental analyzer.
 For more information, see the history.
-This feature uses an experimental scanner.
 This feature is available for testing, but not ready for production use.
 
 Dependency scanning using CycloneDX SBOM analyzes your application's dependencies for known
@@ -113,35 +111,6 @@ repository, you need to provide one.
 
 The examples below show how to create a file that is supported by the GitLab analyzer for popular
 languages and package managers.
-
-#### Go
-
-The following example `.gitlab-ci.yml` demonstrates how to enable the CI/CD
-component with [dependency path](../../dependency_list/index.md#dependency-paths)
-support on a Go project. The dependency graph is output as a job artifact in the `build`
-stage, before dependency scanning runs.
-
-```yaml
-stages:
-  - build
-  - test
-
-include:
-  - component: $CI_SERVER_FQDN/components/dependency-scanning/main@0
-
-go:build:
-  stage: build
-  image: "golang:latest"
-  script:
-    - "go mod tidy"
-    - "go build ./..."
-    - "go mod graph >go.graph"
-  artifacts:
-    when: on_success
-    access: developer
-    paths: ["**/go.graph"]
-
-```
 
 #### Gradle
 
@@ -304,14 +273,3 @@ merge cyclonedx sboms:
     paths:
       - gl-sbom-all.cdx.json
 ```
-
-## Troubleshooting
-
-When working with dependency scanning, you might encounter the following issues.
-
-### Warning: `grep: command not found`
-
-The analyzer image contains minimal dependencies to decrease the image's attack surface.
-As a result, utilities commonly found in other images, like `grep`, are missing from the image.
-This may result in a warning like `/usr/bin/bash: line 3: grep: command not found` to appear in
-the job log. This warning does not impact the results of the analyzer and can be ignored.

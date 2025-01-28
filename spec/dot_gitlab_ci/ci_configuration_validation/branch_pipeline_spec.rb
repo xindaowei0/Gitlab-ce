@@ -58,8 +58,8 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
       end
     end
 
-    context 'with gitlab.com gitlab-org/gitlab ruby-next branch scheduled pipeline' do
-      let(:ci_commit_branch) { 'ruby-next' }
+    context 'with gitlab.com gitlab-org/gitlab ruby3_2 branch scheduled pipeline' do
+      let(:ci_commit_branch) { 'ruby3_2' }
       let(:ci_pipeline_source) { 'schedule' }
       let(:expected_job_name) { 'ruby_syntax: [${RUBY_VERSION_DEFAULT}]' }
       let(:variables_attributes) do
@@ -168,15 +168,6 @@ RSpec.describe 'CI configuration validation - branch pipelines', feature_categor
         context 'with scheduled master pipeline' do
           let(:ci_pipeline_source) { 'schedule' }
           let(:expected_job_name) { 'db:backup_and_restore single-db' }
-
-          it_behaves_like 'default branch pipeline'
-        end
-
-        # required for building an up-to-date version of GitLab
-        # see https://gitlab.com/gitlab-com/gl-infra/production/-/issues/18926
-        context 'with build-assets-image' do
-          let(:ci_commit_branch) { master_branch }
-          let(:expected_job_name) { 'build-assets-image' }
 
           it_behaves_like 'default branch pipeline'
         end

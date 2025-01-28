@@ -83,23 +83,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
     end
   end
 
-  shared_examples 'includes statistics when all_available is false' do
-    let(:params) { { all_available: false, statistics: true } }
-
-    before do
-      group1.add_developer(admin)
-      create(:group, parent: group1)
-    end
-
-    it 'returns the statistics', :aggregate_failures do
-      get api(api_endpoint, admin, admin_mode: true), params: params
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response).to be_an Array
-      expect(json_response.first).to include('statistics')
-    end
-  end
-
   describe "GET /groups" do
     shared_examples 'groups list N+1' do
       it 'avoids N+1 queries', :use_sql_query_cache do
@@ -367,10 +350,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(json_response).to be_an Array
 
         expect(json_response[0]["statistics"].keys).to match_array(stat_keys)
-      end
-
-      it_behaves_like 'includes statistics when all_available is false' do
-        let(:api_endpoint) { "/groups" }
       end
     end
 
@@ -1028,24 +1007,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       expect(group1.reload.name).to eq("#{new_group_name}_2")
     end
 
-    it 'updates the max_artifacts_size for admin users' do
-      expect(group1.max_artifacts_size).to be_nil
-
-      put api("/groups/#{group1.id}", admin, admin_mode: true), params: { max_artifacts_size: 1 }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(group1.reload.max_artifacts_size).to eq(1)
-      expect(json_response['max_artifacts_size']).to eq(1)
-    end
-
-    it 'does not update the max_artifacts_size for non admin users' do
-      put api("/groups/#{group1.id}", user1), params: { max_artifacts_size: 1 }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(group1.reload.max_artifacts_size).not_to eq(1)
-      expect(json_response['max_artifacts_size']).not_to eq(1)
-    end
-
     context 'a name is not passed in' do
       it 'does not mark name update throttling' do
         expect(::Gitlab::ApplicationRateLimiter).not_to receive(:throttled?)
@@ -1419,7 +1380,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
           it 'returns no projects' do
             get api("/groups/#{group.id}/projects", project1_guest), params: { owned: true }
             project_ids = json_response.map { |proj| proj['id'] }
-            expect(project_ids).to be_empty
+            expect(project_ids).to match_array([])
           end
         end
 
@@ -1427,7 +1388,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
           it 'returns no projects' do
             get api("/groups/#{group.id}/projects", project1_maintainer), params: { owned: true }
             project_ids = json_response.map { |proj| proj['id'] }
-            expect(project_ids).to be_empty
+            expect(project_ids).to match_array([])
           end
         end
 
@@ -2565,10 +2526,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(json_response).to be_an Array
         expect(json_response.first).to include('statistics')
       end
-
-      it_behaves_like 'includes statistics when all_available is false' do
-        let(:api_endpoint) { "/groups/#{group1.id}/subgroups" }
-      end
     end
 
     it_behaves_like 'skips searching in full path' do
@@ -2708,10 +2665,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(json_response).to be_an Array
         expect(json_response.first).to include('statistics')
       end
-
-      it_behaves_like 'includes statistics when all_available is false' do
-        let(:api_endpoint) { "/groups/#{group1.id}/descendant_groups" }
-      end
     end
 
     it_behaves_like 'skips searching in full path' do
@@ -2830,8 +2783,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         end
 
         context 'when organization is private' do
-          let_it_be(:organization) { create(:organization, :private) }
-
           it 'does not create the group' do
             post api('/groups', user3), params: attributes_for_group_api(organization_id: organization.id)
 

@@ -2,13 +2,14 @@
 data_category: optional
 key_path: counts.pages_domains
 description: Total GitLab Pages domains
-product_group: knowledge
-product_categories:
-- pages
+product_group: remote_development
 value_type: number
 status: active
 time_frame: all
 data_source: database
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

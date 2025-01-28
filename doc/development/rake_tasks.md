@@ -52,7 +52,7 @@ project.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can seed issues specifically for working with the
 [Insights charts](../user/project/insights/index.md) with the
@@ -76,7 +76,7 @@ You can seed groups with subgroups that contain milestones/projects/issues
 with the `gitlab:seed:group_seed` task:
 
 ```shell
-bin/rake "gitlab:seed:group_seed[subgroup_depth, username, organization_path]"
+bin/rake "gitlab:seed:group_seed[subgroup_depth, username]"
 ```
 
 Group are additionally seeded with epics if GitLab instance has epics feature available.
@@ -93,8 +93,8 @@ By default, the Rake task uses the `root` username to create 40 runners and 400 
 
 ```mermaid
 graph TD
-    G1[Top-level group 1] --> G11
-    G2[Top-level group 2] --> G21
+    G1[Top level group 1] --> G11
+    G2[Top level group 2] --> G21
     G11[Group 1.1] --> G111
     G11[Group 1.1] --> G112
     G111[Group 1.1.1] --> P1111
@@ -401,7 +401,7 @@ See [How to update Emojis](fe_guide/emojis.md) for detailed instructions.
 
 ## Update project templates
 
-See [contributing to project templates for GitLab team members](project_templates/add_new_template.md#for-gitlab-team-members).
+See [contributing to project templates for GitLab team members](project_templates.md#for-gitlab-team-members).
 
 ## Generate route lists
 

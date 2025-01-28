@@ -259,15 +259,15 @@ Git [pre-push hooks](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks) a
 - Run tests or other processes before pushing a branch.
 - Avoid pushing a branch if failures occur with these tests.
 
-[Lefthook](https://github.com/Arkweid/lefthook) is a Git hooks manager. It makes configuring,
+[`lefthook`](https://github.com/Arkweid/lefthook) is a Git hooks manager. It makes configuring,
 installing, and removing Git hooks simpler. Configuration for it is available in the
 [`lefthook.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lefthook.yml)
 file for the [`gitlab`](https://gitlab.com/gitlab-org/gitlab) project.
 
-To set up Lefthook for documentation linting, see
-[Pre-commit and pre-push static analysis with Lefthook](../../contributing/style_guides.md#pre-commit-and-pre-push-static-analysis-with-lefthook).
+To set up `lefthook` for documentation linting, see
+[Pre-push static analysis](../../contributing/style_guides.md#pre-push-static-analysis-with-lefthook).
 
-To show Vale errors on commit or push, see [Show Vale warnings on commit or push](vale.md#show-vale-warnings-on-commit-or-push).
+To show Vale errors on push, see [Show Vale warnings on push](vale.md#show-vale-warnings-on-push).
 
 ## Disable linting on documentation
 
@@ -320,5 +320,5 @@ We also run some documentation tests in these projects:
 - GitLab Plugin for Neovim: <https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim/-/blob/main/.gitlab-ci.yml>
 - GitLab Language Server: <https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/blob/main/.gitlab-ci.yml>
 - GitLab Extension for Visual Studio: <https://gitlab.com/gitlab-org/editor-extensions/gitlab-visual-studio-extension/-/blob/main/.gitlab-ci.yml>
-- AI gateway: <https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/.gitlab/ci/lint.gitlab-ci.yml>
+- AI Gateway: <https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/blob/main/.gitlab/ci/lint.gitlab-ci.yml>
 - Prompt Library: <https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/.gitlab-ci.yml>

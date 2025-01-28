@@ -50,37 +50,6 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
     end
   end
 
-  shared_examples 'index app data' do
-    it 'returns expected data object' do
-      expect(data).to eq(
-        {
-          'new_organization_url' => new_organization_path,
-          'can_create_organization' => true
-        }
-      )
-    end
-
-    context 'when can_create_organization admin setting is disabled' do
-      before do
-        stub_application_setting(can_create_organization: false)
-      end
-
-      it 'returns false for can_create_organization' do
-        expect(data['can_create_organization']).to be(false)
-      end
-    end
-
-    context 'when allow_organization_creation feature flag is disabled' do
-      before do
-        stub_feature_flags(allow_organization_creation: false)
-      end
-
-      it 'returns false for can_create_organization' do
-        expect(data['can_create_organization']).to be(false)
-      end
-    end
-  end
-
   describe '#organization_layout_nav' do
     context 'when current controller is not organizations' do
       it 'returns organization' do
@@ -214,9 +183,13 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
   end
 
   describe '#organization_index_app_data' do
-    subject(:data) { Gitlab::Json.parse(helper.organization_index_app_data) }
-
-    it_behaves_like 'index app data'
+    it 'returns expected data object' do
+      expect(helper.organization_index_app_data).to eq(
+        {
+          new_organization_url: new_organization_path
+        }
+      )
+    end
   end
 
   describe '#organization_new_app_data' do
@@ -301,17 +274,6 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
         }
       )
     end
-
-    context 'with private organization' do
-      let_it_be(:organization) { build_stubbed(:organization, :private) }
-
-      it 'returns correct available_visibility_levels' do
-        app_data = helper.organization_groups_new_app_data(organization)
-        available_visibility_levels = Gitlab::Json.parse(app_data)['available_visibility_levels']
-
-        expect(available_visibility_levels).to contain_exactly(Gitlab::VisibilityLevel::PRIVATE)
-      end
-    end
   end
 
   describe '#organization_groups_edit_app_data' do
@@ -342,24 +304,16 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
         }
       )
     end
-
-    context 'with private organization' do
-      let_it_be(:organization) { build_stubbed(:organization, :private) }
-      let_it_be(:group) { build_stubbed(:group, organization: organization) }
-
-      it 'returns correct available_visibility_levels' do
-        app_data = helper.organization_groups_edit_app_data(organization, group)
-        available_visibility_levels = Gitlab::Json.parse(app_data)['available_visibility_levels']
-
-        expect(available_visibility_levels).to contain_exactly(Gitlab::VisibilityLevel::PRIVATE)
-      end
-    end
   end
 
   describe '#admin_organizations_index_app_data' do
-    subject(:data) { Gitlab::Json.parse(helper.admin_organizations_index_app_data) }
-
-    it_behaves_like 'index app data'
+    it 'returns expected json' do
+      expect(Gitlab::Json.parse(helper.admin_organizations_index_app_data)).to eq(
+        {
+          'new_organization_url' => new_organization_path
+        }
+      )
+    end
   end
 
   describe '#organization_projects_edit_app_data' do
@@ -419,30 +373,6 @@ RSpec.describe Organizations::OrganizationHelper, feature_category: :cell do
           'organization_activity_all_event' => EventFilter::ALL
         }
       )
-    end
-  end
-
-  describe '#available_visibility_levels_for_group' do
-    context 'with public organization' do
-      let_it_be(:organization) { build(:organization, :public) }
-
-      it 'returns all the visibility levels' do
-        expect(helper.send(:available_visibility_levels_for_group, organization)).to contain_exactly(
-          Gitlab::VisibilityLevel::PRIVATE,
-          Gitlab::VisibilityLevel::INTERNAL,
-          Gitlab::VisibilityLevel::PUBLIC
-        )
-      end
-    end
-
-    context 'with private organization' do
-      let_it_be(:organization) { build(:organization, :private) }
-
-      it 'returns only private visibility level' do
-        expect(helper.send(:available_visibility_levels_for_group, organization)).to contain_exactly(
-          Gitlab::VisibilityLevel::PRIVATE
-        )
-      end
     end
   end
 end

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can enforce the following restrictions on sign ups:
 
@@ -80,50 +80,6 @@ The following settings are available:
 - **Soft** - Send a confirmation email during sign up. New users can sign in immediately, but must confirm their email in three days. After three days, the user is not able to sign in until they confirm their email.
 - **Off** - New users can sign up without confirming their email address.
 
-## Turn on restricted access
-
-DETAILS:
-**Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
-**Status:** Beta
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/501717) in GitLab 17.8.
-
-Use restricted access to prevent overage fees.
-Overage fees occur when you exceed the number of licensed users in your subscription,
-and must be paid at the next [quarterly reconciliation](../../subscriptions/quarterly_reconciliation.md).
-
-When you turn on restricted access, instances cannot add new billable users when there are no licensed seats
-left in the subscription.
-
-Prerequisites:
-
-- You must be an administrator.
-
-To turn on restricted access:
-
-1. On the left sidebar, select **Settings > General**.
-1. Expand **Sign-up restrictions**.
-1. Under **Seat controls**, select **Restricted access**.
-
-### Known issues
-
-When you turn on restricted access, the following known issues might occur and result in overages:
-
-- The number of billable users can still be exceeded if:
-  - You use SAML or SCIM to add new members, and have exceeded the number of seats in the subscription.
-  - Multiple users with administrator access add members simultaneously.
-  - New billable users delay accepting an invitation.
-  - You change from using the user cap to restricted access, and have users pending approval
-    from before you changed to restricted access. In this case, those users remain in a pending state. If
-    pending users are approved while using restricted access, you might exceed the number of seats in your subscription.
-  - You have no seats left in the subscription, and non-billable members are promoted to a [billable](../../subscriptions/self_managed/index.md#billable-users)
-    role through group or project member management. As a result, the number of seats in the subscription is exceeded.
-- If you renew your subscription through the GitLab Sales Team for fewer users than your current
-  subscription, you will incur an overage fee. To avoid this fee, remove additional users before your
-  renewal starts. For example, if you have 20 users and renew your subscription for 15 users,
-you will be charged overages for the five additional users.
-
 ## User cap
 
 The user cap is the maximum number of billable users who can sign up or be added to a subscription
@@ -133,12 +89,12 @@ by an administrator. Users can use their account only after they have been appro
 
 If an administrator increases or removes the user cap, users pending approval are automatically approved.
 
-You can also set up [user caps for individual groups](../../user/group/manage.md#user-cap-for-groups).
+[View how to set up a user cap for groups](../../user/group/manage.md#user-cap-for-groups).
 
 NOTE:
 For instances that use LDAP or OmniAuth, when [administrator approval for new sign-ups](#require-administrator-approval-for-new-sign-ups)
 is enabled or disabled, downtime might occur due to changes in the Rails configuration.
-You can set a user cap to enforce approvals for new users.
+You can set a user cap to enforce approvals for new users. To ensure the user cap applies immediately, set the cap to a value below the current number of billable users (for example, `1`).
 
 ### Set a user cap
 
@@ -146,7 +102,8 @@ Set a user cap to restrict the number of users who can sign up without administr
 
 The number of [billable users](../../subscriptions/self_managed/index.md#billable-users) is updated once a day.
 The user cap might apply only retrospectively after the cap has already been exceeded.
-If the cap is set to a value below the current number of billable users (for example, `1`), the cap is enabled immediately.
+To ensure the cap is enabled immediately, set the cap to a value below the current number of
+billable users (for example, `1`).
 
 Prerequisites:
 
@@ -157,7 +114,7 @@ To set a user cap:
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
-1. In the **User cap** field, enter a number or leave blank for unlimited.
+1. Enter a number in **User cap**.
 1. Select **Save changes**.
 
 ### Remove the user cap
@@ -179,6 +136,52 @@ To remove the user cap:
 1. Remove the number from **User cap**.
 1. Select **Save changes**.
 
+## Turn on restricted access
+
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
+**Status:** Beta
+
+> - Introduced in GitLab 17.5.
+
+This feature is in [beta](../../policy/experiment-beta-support.md).
+
+Use restricted access to prevent overage fees. Overage fees occur when you exceed the number of seats
+in your subscription, and must be paid at the next [quarterly reconciliation](../../subscriptions/quarterly_reconciliation.md).
+
+When you turn on restricted access, groups cannot add new billable users when there are no seats
+left in the subscription.
+
+Prerequisites:
+
+- You must have the Owner role for the group.
+- The group or one of its subgroups or projects must not be shared externally.
+
+To turn on restricted access:
+
+1. On the left sidebar, select **Settings > General**.
+1. Expand **Permissions and group features**.
+1. Under **Seat controls**, select **Restricted access**.
+
+### Known issues
+
+When you turn on restricted access, the following known issues might occur and result in overages:
+
+- The number of seats can still be exceeded if:
+  - You use SAML or SCIM to add new members, and have exceeded the number of seats in the subscription.
+  - Multiple users with the Owner role add members simultaneously.
+  - New billable members delay accepting an invitation.
+  - You change from using the user cap to restricted access, and have members pending approval
+    from before you changed to restricted access. In this case, those members remain in a pending state. If
+    pending members are approved while using restricted access, you might exceed the number of seats in your subscription.
+- If you renew your subscription through the GitLab Sales Team for less users than your current
+subscription, you will incur an overage fee. To avoid this fee, remove additional users before your
+renewal starts. For example:
+  - You have 20 users.
+  - You renew your subscription for 15 users.
+  - You will be charged overages for the five additional users.
+
 ## Minimum password length limit
 
 You can [change](../../security/password_length_limits.md#modify-minimum-password-length)
@@ -188,7 +191,7 @@ the minimum number of characters a user must have in their password using the Gi
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/354965) in GitLab 15.2.
 
@@ -252,7 +255,7 @@ See the [documentation on setting up an LDAP user filter](../auth/ldap/index.md#
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 **Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433166) in GitLab 16.9 [with a flag](../feature_flags.md) named `member_promotion_management`.
@@ -273,7 +276,7 @@ that are [pending administrator approval](../moderate_users.md#view-users-pendin
 
 - If a user who isn't an administrator adds a user to a group or project:
   - If the user does not have any billable role in any group or project, and is added or promoted to a billable role,
-  their request remains [pending until administrator approval](../moderate_users.md#view-users-pending-role-promotion).
+  their request remains [pending until administrator approval(../moderate_users.md#view-users-pending-role-promotion).
   - If the user already has a billable role, administrator approval is not required.
 
 Prerequisites:

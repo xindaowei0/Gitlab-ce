@@ -8,18 +8,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/2256) in GitLab 14.6 [with a flag](../../administration/feature_flags.md) named `customer_relations`. Disabled by default.
 > - In GitLab 14.8 and later, you can [create contacts and organizations only in top-level groups](https://gitlab.com/gitlab-org/gitlab/-/issues/350634).
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/346082) in GitLab 15.0.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/346082) in GitLab 15.0.
 > - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/346082) in GitLab 15.1.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
-NOTE:
-This feature is not under active development, but
-[community contributions](https://about.gitlab.com/community/contribute/) are welcome.
-To determine if the feature meets your needs, see the open issues in the [Managing and billing Clients Epic](https://gitlab.com/groups/gitlab-org/-/epics/5323).
 
 With customer relations management (CRM) you can create a record of contacts
 (individuals) and organizations (companies) and relate them to issues.
@@ -32,12 +26,12 @@ For more information about what is planned for the future, see [issue 2256](http
 
 ## Permissions
 
-| Permission                         | Guest | Planner | Group Reporter | Group Developer, Maintainer, and Owner |
-|------------------------------------|-------|---------|----------------|----------------------------------------|
-| View contacts/organizations        |       | ✓       | ✓              | ✓                                      |
-| View issue contacts                |       | ✓       | ✓              | ✓                                      |
-| Add/remove issue contacts          |       | ✓       | ✓              | ✓                                      |
-| Create/edit contacts/organizations |       |         |                | ✓                                      |
+| Permission | Guest            | Group Reporter | Group Developer, Maintainer, and Owner |
+| ---------- | ---------------- | -------------- | -------------------------------------- |
+| View contacts/organizations | | ✓              | ✓ |
+| View issue contacts |         | ✓              | ✓ |
+| Add/remove issue contacts |   | ✓              | ✓ |
+| Create/edit contacts/organizations | |         | ✓ |
 
 ## Enable customer relations management (CRM)
 
@@ -79,7 +73,7 @@ To configure the contact source for a group or subgroup:
 
 Prerequisites:
 
-- You must have at least the Planner role for the group.
+- You must have at least the Reporter role for the group.
 
 To view a group's contacts:
 
@@ -143,7 +137,7 @@ To change the state of a contact:
 
 Prerequisites:
 
-- You must have at least the Planner role for the group.
+- You must have at least the Reporter role for the group.
 
 To view a group's organizations:
 
@@ -198,7 +192,7 @@ issues are linked to contacts matching the email addresses in the sender and CC 
 
 Prerequisites:
 
-- You must have at least the Planner role for the group.
+- You must have at least the Reporter role for the group.
 
 To view a contact's issues, select a contact from the issue sidebar, or:
 
@@ -210,7 +204,7 @@ To view a contact's issues, select a contact from the issue sidebar, or:
 
 Prerequisites:
 
-- You must have at least the Planner role for the group.
+- You must have at least the Reporter role for the group.
 
 To view an organization's issues:
 
@@ -223,7 +217,7 @@ To view an organization's issues:
 
 Prerequisites:
 
-- You must have at least the Planner role for the group.
+- You must have at least the Reporter role for the group.
 
 You can view contacts associated with an issue in the right sidebar.
 
@@ -239,7 +233,7 @@ API.
 
 Prerequisites:
 
-- You must have at least the Planner role for the group.
+- You must have at least the Reporter role for the group.
 
 To add [active](#change-the-state-of-a-contact) contacts to an issue use the `/add_contacts [contact:address@example.com]`
 [quick action](../project/quick_actions.md).
@@ -252,7 +246,7 @@ API.
 
 Prerequisites:
 
-- You must have at least the Planner role for the group.
+- You must have at least the Reporter role for the group.
 
 To remove contacts from an issue use the `/remove_contacts [contact:address@example.com]`
 [quick action](../project/quick_actions.md).
@@ -264,7 +258,7 @@ API.
 ## Autocomplete contacts
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/2256) in GitLab 14.8 [with a flag](../../administration/feature_flags.md) named `contacts_autocomplete`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) in GitLab 15.0.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) in GitLab 15.0.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) in GitLab 15.2. [Feature flag `contacts_autocomplete`](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) removed.
 
 When you use the `/add_contacts` quick action, follow it with `[contact:` and an autocomplete list with the [active](#change-the-state-of-a-contact) contacts appears:

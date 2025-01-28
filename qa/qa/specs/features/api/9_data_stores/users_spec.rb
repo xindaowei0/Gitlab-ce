@@ -5,8 +5,7 @@ module QA
     include Support::API
 
     describe 'Users API', :smoke, product_group: :tenant_scale do
-      let(:api_client) { Runtime::User::Store.test_user.api_client }
-      let(:username) { Runtime::User::Store.test_user.username }
+      let(:api_client) { Runtime::UserStore.default_api_client }
 
       it 'GET /users', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347882' do
         request = Runtime::API::Request.new(api_client, '/users')
@@ -17,12 +16,14 @@ module QA
 
       it 'GET /users/:username with a valid username',
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/347886' do
-        request = Runtime::API::Request.new(api_client, '/users', username: username)
+        request = Runtime::API::Request.new(api_client, '/users', username: Runtime::User.username)
         response = Support::API.get(request.url)
         response_body = parse_body(response)
 
         expect(response.code).to eq(Support::API::HTTP_STATUS_OK)
-        expect(response_body).to contain_exactly(a_hash_including(username: username))
+        expect(response_body).to contain_exactly(
+          a_hash_including(username: Runtime::User.username)
+        )
       end
 
       it 'GET /users/:username with an invalid username',

@@ -41,11 +41,6 @@ class RootController < Dashboard::ProjectsController
     when 'stars'
       flash.keep
       redirect_to(starred_dashboard_projects_path)
-    when 'member_projects'
-      if Feature.enabled?(:your_work_projects_vue, current_user)
-        flash.keep
-        redirect_to(member_dashboard_projects_path)
-      end
     when 'your_activity'
       redirect_to(activity_dashboard_path)
     when 'project_activity'
@@ -57,7 +52,8 @@ class RootController < Dashboard::ProjectsController
     when 'groups'
       redirect_to(dashboard_groups_path)
     when 'todos'
-      redirect_to(dashboard_todos_path)
+      redirect_to(Feature.enabled?(:todos_vue_application,
+        current_user) ? vue_dashboard_todos_path : dashboard_todos_path)
     when 'issues'
       redirect_to(issues_dashboard_path(assignee_username: current_user.username))
     when 'merge_requests'

@@ -8,9 +8,7 @@ info: "To determine the technical writer assigned to the Stage/Group associated 
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-Use this API to interact with access requests for group and projects.
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 ## Valid access levels
 
@@ -20,7 +18,6 @@ following levels are recognized:
 - No access (`0`)
 - Minimal access (`5`)
 - Guest (`10`)
-- Planner (`15`)
 - Reporter (`20`)
 - Developer (`30`)
 - Maintainer (`40`)
@@ -42,10 +39,8 @@ GET /projects/:id/access_requests
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
---url "https://gitlab.example.com/api/v4/groups/:id/access_requests"
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
---url "https://gitlab.example.com/api/v4/projects/:id/access_requests"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/:id/access_requests"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/:id/access_requests"
 ```
 
 Example response:
@@ -91,10 +86,8 @@ POST /projects/:id/access_requests
 Example request:
 
 ```shell
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>"  \
---url "https://gitlab.example.com/api/v4/groups/:id/access_requests"
-curl --request POST --header "PRIVATE-TOKEN: <your_access_token>"  \
---url "https://gitlab.example.com/api/v4/projects/:id/access_requests"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/:id/access_requests"
+curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/:id/access_requests"
 ```
 
 Example response:
@@ -128,10 +121,8 @@ PUT /projects/:id/access_requests/:user_id/approve
 Example request:
 
 ```shell
-curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>"  \
---url "https://gitlab.example.com/api/v4/groups/:id/access_requests/:user_id/approve?access_level=20"
-curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>"  \
---url "https://gitlab.example.com/api/v4/projects/:id/access_requests/:user_id/approve?access_level=20"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/:id/access_requests/:user_id/approve?access_level=20"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/:id/access_requests/:user_id/approve?access_level=20"
 ```
 
 Example response:
@@ -164,8 +155,6 @@ DELETE /projects/:id/access_requests/:user_id
 Example request:
 
 ```shell
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>"  \
---url "https://gitlab.example.com/api/v4/groups/:id/access_requests/:user_id"
-curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
---url "https://gitlab.example.com/api/v4/projects/:id/access_requests/:user_id"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/:id/access_requests/:user_id"
+curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/:id/access_requests/:user_id"
 ```

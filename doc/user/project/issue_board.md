@@ -8,11 +8,10 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Milestones and iterations shown on issue cards [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/25758) in GitLab 16.11.
 > - Ability to delete the last board in a group or project [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/499579) in GitLab 17.6.
-> - Minimum role to manage issue boards [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 
 The issue board is a software project management tool used to plan,
 organize, and visualize a workflow for a feature or product release.
@@ -79,7 +78,7 @@ GitLab automatically loads the last board you visited.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 To create a new issue board:
 
@@ -91,7 +90,7 @@ To create a new issue board:
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 To delete the open issue board:
 
@@ -231,7 +230,7 @@ card includes:
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 When an issue is created, the system assigns a relative order value that is greater than the maximum value
 of that issue's project or top-level group. This means the issue is at the bottom of any issue list that
@@ -274,7 +273,7 @@ advanced functionality is present in [higher tiers only](https://about.gitlab.co
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 An issue board can be associated with a [milestone](milestones/index.md),
 [labels](labels.md), assignee, weight, and current [iteration](../group/iterations/index.md),
@@ -299,7 +298,7 @@ the configurable issue board feature.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 The top of each list indicates the sum of issue weights for the issues that
 belong to that list. This is useful when using boards for capacity allocation,
@@ -311,7 +310,7 @@ especially in combination with [assignee lists](#assignee-lists).
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 As in a regular list showing all issues with a chosen label, you can add
 an assignee list that shows all issues assigned to a user.
@@ -319,7 +318,7 @@ You can have a board with both label lists and assignee lists.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 To add an assignee list:
 
@@ -338,14 +337,14 @@ To remove an assignee list, just as with a label list, select the trash icon.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can create milestone lists that filter issues by the assigned
 milestone, giving you more freedom and visibility on the issue board.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 To add a milestone list:
 
@@ -364,13 +363,13 @@ As in other list types, select the trash icon to remove a list.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can create lists of issues in an iteration.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 To add an iteration list:
 
@@ -388,7 +387,7 @@ to and from a iteration list to manipulate the iteration of the dragged issues.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 With swimlanes you can visualize issues grouped by epic.
 Your issue board keeps all the other features, but with a different visual organization of issues.
@@ -399,7 +398,7 @@ For a video overview, see [Epics Swimlanes Walkthrough - 13.6](https://www.youtu
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 To group issues by epic in an issue board:
 
@@ -422,7 +421,7 @@ them to change their position and epic assignment:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can set a work in progress (WIP) limit for each issue list on an issue board. When a limit is
 set, the list's header shows the number of issues in the list and the soft limit of issues. A line in the list separates items within the limit from those in excess of the limit.
@@ -437,7 +436,7 @@ Examples:
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 To set a WIP limit for a list, in an issue board:
 
@@ -451,7 +450,7 @@ To set a WIP limit for a list, in an issue board:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 If an issue is [blocked by another issue](issues/related_issues.md#blocking-issues), an icon appears next to its title to indicate its blocked
 status.
@@ -480,7 +479,7 @@ To open the right sidebar, select an issue card (not its title).
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 You can edit the following issue attributes in the right sidebar:
 
@@ -538,7 +537,7 @@ list view that's removed. You can always create it again later if you need.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 To remove a list from an issue board:
 
@@ -551,7 +550,7 @@ To remove a list from an issue board:
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 If your board is scoped to one or more attributes, go to the issues you want to add and apply the
 same attributes as your board scope.
@@ -569,7 +568,7 @@ When an issue should no longer belong to a list, you can remove it.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 The steps depend on the scope of the list:
 
@@ -584,7 +583,7 @@ the results you want. It's similar to the filtering used in the [issue tracker](
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 You can filter by the following:
 
@@ -615,7 +614,7 @@ You can move issues and lists by dragging them.
 
 Prerequisites:
 
-- You must have at least the Planner role for a project in GitLab.
+- You must have at least the Reporter role for a project in GitLab.
 
 To move an issue, select the issue card and drag it to another position in its current list or
 into a different list. Learn about possible effects in [Dragging issues between lists](#dragging-issues-between-lists).
@@ -633,7 +632,7 @@ Your issue is moved to the top of the list even if other issues are hidden by a 
 
 Prerequisites:
 
-- You must at least have the Planner role for the project.
+- You must at least have the Reporter role for the project.
 
 To move an issue to the start of the list:
 
@@ -650,7 +649,7 @@ Your issue is moved to the bottom of the list even if other issues are hidden by
 
 Prerequisites:
 
-- You must at least have the Planner role for the project.
+- You must at least have the Reporter role for the project.
 
 To move an issue to the end of the list:
 
@@ -676,7 +675,7 @@ and the target list.
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/61955) behind a [feature flag](../feature_flags.md) named `board_multi_select` in GitLab 14.0. Disabled by default.
 
 FLAG:
-On GitLab Self-Managed, by default this feature is not available. To make it available, ask an
+On self-managed GitLab, by default this feature is not available. To make it available, ask an
 administrator to [enable the feature flag](../../administration/feature_flags.md) named `board_multi_select`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 This feature is not ready for production use.
@@ -686,7 +685,7 @@ another list. This makes it faster to reorder many issues at once.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 To select and move multiple cards:
 

@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Manage', product_group: :import_and_integrate do
-    describe 'Gitlab migration', :import, :orchestrated, requires_admin: 'creates a user via API' do
+  RSpec.describe 'Manage' do
+    describe 'Gitlab migration', product_group: :import_and_integrate do
       include_context 'with gitlab project migration'
 
       context 'with ci pipeline' do
@@ -43,7 +43,7 @@ module QA
         end
 
         it(
-          'successfully imports ci pipeline',
+          'successfully imports ci pipeline', :blocking,
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/354650'
         ) do
           expect_project_import_finished_successfully

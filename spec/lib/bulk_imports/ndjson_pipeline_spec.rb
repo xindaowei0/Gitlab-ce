@@ -104,18 +104,14 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
     context 'when importer_user_mapping is enabled' do
       before do
         allow(context).to receive(:importer_user_mapping_enabled?).and_return(true)
-
-        stub_const("#{described_class}::IGNORE_PLACEHOLDER_USER_CREATION", {})
       end
 
-      let(:relation_hash) do
-        {
+      it 'creates for each user reference in relation hash an Import::SourceUser object if they do not exist' do
+        relation_hash = {
           "author_id" => source_user_1.source_user_identifier,
           "updated_by_id" => nil,
-          "last_edited_by_id" => 107,
           "project_id" => 1,
           "title" => "Imported MR",
-          "approvals" => [{ "user_id" => 108 }],
           "notes" =>
           [
             {
@@ -147,37 +143,18 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
             "merged_by_id" => 105
           }
         }
-      end
 
-      let(:relation_definition) do
-        {
+        relation_definition = {
           "approvals" => {},
           "metrics" => {},
           "award_emoji" => {},
           "merge_request_assignees" => {},
           "notes" => { "author" => {}, "award_emoji" => {} }
         }
-      end
 
-      it 'creates for each user reference in relation hash an Import::SourceUser object if they do not exist' do
         expect { subject.deep_transform_relation!(relation_hash, 'test', relation_definition) { |a, _b| a } }
-          .to change { Import::SourceUser.count }.by(5).and change { User.count }.by(5)
-        expect(Import::SourceUser.pluck(:source_user_identifier)).to match_array(%w[101 102 103 104 105 106 107 108])
-      end
-
-      context 'when relation hash includes attributes that placeholder user creation should be ignored' do
-        before do
-          stub_const("#{described_class}::IGNORE_PLACEHOLDER_USER_CREATION", {
-            'test' => ['last_edited_by_id'],
-            'approvals' => ['user_id']
-          })
-        end
-
-        it 'does not create a source user for the ignored user references' do
-          subject.deep_transform_relation!(relation_hash, 'test', relation_definition) { |a, _b| a }
-
-          expect(Import::SourceUser.pluck(:source_user_identifier)).to match_array(%w[101 102 103 104 105 106])
-        end
+          .to change { Import::SourceUser.count }.by(3).and change { User.count }.by(3)
+        expect(Import::SourceUser.pluck(:source_user_identifier)).to match_array(%w[101 102 103 104 105 106])
       end
     end
 
@@ -198,7 +175,7 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
         end
 
         transformed['labels'].each do |label|
-          expect(label[:relation_key]).to eq('labels')
+          expect(label[:relation_key]).to eq('group_labels')
         end
       end
     end
@@ -215,7 +192,7 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
           hash.merge(relation_key: key)
         end
 
-        expect(transformed['label'][:relation_key]).to eq('label')
+        expect(transformed['label'][:relation_key]).to eq('group_label')
       end
     end
 
@@ -228,7 +205,7 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
         relation_definition = { 'label' => {} }
 
         transformed = subject.deep_transform_relation!(relation_hash, 'test', relation_definition) do |key, hash|
-          if key == 'label'
+          if key == 'group_label'
             nil
           else
             hash
@@ -479,61 +456,6 @@ RSpec.describe BulkImports::NdjsonPipeline, feature_category: :importers do
           expect(::Import::PlaceholderReferences::PushService).not_to receive(:from_record)
 
           subject.load(nil, [merge_request, original_users_map])
-        end
-      end
-
-      context 'when an exception is raised when saving a nested object' do
-        it 'still pushes a placeholder reference for the persisted objects' do
-          merge_request = build(:merge_request,
-            source_project: project,
-            target_project: project,
-            author: source_user_1.mapped_user
-          )
-
-          note = build(:note,
-            project: project,
-            author: source_user_1.mapped_user
-          )
-
-          diff_note = build(:diff_note_on_merge_request,
-            project: project,
-            author: source_user_1.mapped_user
-          )
-          allow(diff_note).to receive(:save).and_raise(DiffNote::NoteDiffFileCreationError)
-
-          merge_request.notes << note
-          merge_request.notes << diff_note
-
-          original_users_map = {}.compare_by_identity
-          original_users_map[merge_request] = {
-            'author_id' => source_user_1.source_user_identifier
-          }
-          original_users_map[note] = {
-            'author_id' => source_user_1.source_user_identifier
-          }
-          original_users_map[diff_note] = {
-            'author_id' => source_user_1.source_user_identifier
-          }
-
-          expect(Import::PlaceholderReferences::PushService).to receive(:from_record).with(
-            import_source: ::Import::SOURCE_DIRECT_TRANSFER,
-            import_uid: context.bulk_import_id,
-            record: merge_request,
-            user_reference_column: :author_id,
-            source_user: source_user_1
-          ).and_call_original
-
-          expect(Import::PlaceholderReferences::PushService).to receive(:from_record).with(
-            import_source: ::Import::SOURCE_DIRECT_TRANSFER,
-            import_uid: context.bulk_import_id,
-            record: note,
-            user_reference_column: :author_id,
-            source_user: source_user_1
-          ).and_call_original
-
-          expect { subject.load(nil, [merge_request, original_users_map]) }.to raise_error(
-            DiffNote::NoteDiffFileCreationError
-          )
         end
       end
     end

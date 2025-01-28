@@ -50,11 +50,6 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       resources :access_tokens, only: [:index, :create] do
         member do
           put :revoke
-          put :rotate
-        end
-
-        collection do
-          get :inactive, format: :json
         end
       end
 
@@ -120,10 +115,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       post :resend_invite, on: :member
 
       collection do
-        resource :bulk_reassignment_file, only: %i[show create], controller: 'bulk_placeholder_assignments' do
-          post :authorize
-        end
-
+        get :bulk_reassignment_file
         delete :leave
       end
     end

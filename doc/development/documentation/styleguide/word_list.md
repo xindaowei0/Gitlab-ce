@@ -336,7 +336,7 @@ Use lowercase for **beta**. For example:
 - This is a beta feature.
 - This beta release is ready to test.
 
-You might also want to link to [this topic](../../../policy/development_stages_support.md#beta)
+You might also want to link to [this topic](../../../policy/experiment-beta-support.md#beta)
 when writing about beta features.
 
 ## blacklist
@@ -394,27 +394,12 @@ Use **cannot** instead of **can not**.
 
 See also [contractions](index.md#contractions).
 
-## card
-
-Although the UI term might be **card**, do not use it in the documentation.
-Avoid the descriptor if you can.
-
-Use:
-
-- By **Seat utilization**, select **Assign seats**.
-
-Instead of:
-
-- On the **Seat utilization** card, select **Assign seats**.
-
 ## Chat, GitLab Duo Chat
 
 Use **Chat** with a capital `c` for **Chat** or **GitLab Duo Chat**.
 
 On first use on a page, use **GitLab Duo Chat**.
 Thereafter, use **Chat** by itself.
-
-Do not use **Duo Chat**.
 
 ## checkbox
 
@@ -532,15 +517,6 @@ Examples:
 
 - Use code generation to create code based on your comments.
 - Adjust your code generation results by adding code comments to your file.
-
-## Code Owner, `CODEOWNER`
-
-Use **Code Owner** for:
-
-- A person or group responsible for specific parts of your project's codebase.
-- The feature that defines the responsible person or group.
-
-Use `CODEOWNER` for the filename that define ownership rules.
 
 ## Code Review Summary
 
@@ -674,7 +650,6 @@ Use **default role** when referring to the following predefined roles that have
 no customized permissions added:
 
 - Guest
-- Planner
 - Reporter
 - Developer
 - Maintainer
@@ -718,15 +693,12 @@ See also: [ancestor](#ancestor), [child](#child), and [subgroup](#subgroup).
 When writing about the Developer role:
 
 - Use a capital **D**.
-- Write it out.
-  - Use: if you are assigned the Developer role
-  - Instead of: if you are a Developer
-
-- When the Developer role is the minimum required role:
+- Do not use bold.
+- Do not use the phrase, **if you are a developer** to mean someone who is assigned the Developer
+  role. Instead, write it out. For example, **if you are assigned the Developer role**.
+- To describe a situation where the Developer role is the minimum required:
   - Use: at least the Developer role
   - Instead of: the Developer role or higher
-
-Do not use bold.
 
 Do not use **Developer permissions**. A user who is assigned the Developer role has a set of associated permissions.
 
@@ -808,7 +780,7 @@ Use **drawer** to describe a [drawer UI component](../drawers.md) that:
 
 To see examples of drawers:
 
-- Go to the [Technical Writing Pipeline Editor](https://gitlab.com/gitlab-org/technical-writing/team-tasks/-/ci/editor?branch_name=main) and select **Help** (**{information-o}**).
+- Go to the [Technical Writing Pipeline Editor](https://gitlab.com/gitlab-org/technical-writing/-/ci/editor?branch_name=main) and select **Help** (**{information-o}**).
 - Open GitLab Duo Chat.
 
 Before using this term, confirm whether **drawer** or [**dialog**](#dialog) is
@@ -945,7 +917,7 @@ Use lowercase for **experiment**. For example:
 
 If you must, you can use **experimental**.
 
-You might also want to link to [this topic](../../../policy/development_stages_support.md#experiment)
+You might also want to link to [this topic](../../../policy/experiment-beta-support.md#experiment)
 when writing about experimental features.
 
 ## export
@@ -1034,11 +1006,6 @@ The **upstream project** (also known as the **source project**) and the **fork**
 If the **fork relationship** is removed, the
 **fork** is **unlinked** from the **upstream project**.
 
-## Free
-
-Use **Free**, in uppercase, for the subscription tier. When you refer to **Free**
-in the context of other subscription tiers, follow [the subscription tier](#subscription-tier) guidance.
-
 ## full screen
 
 Use two words for **full screen**.
@@ -1068,7 +1035,7 @@ do not say:
 
 - This feature has reached general availability.
 
-Do not use **GA** to abbreviate general availability.
+You can use **GA** to indicate general availability if you spell it out on first use.
 
 ## GitLab
 
@@ -1190,30 +1157,9 @@ See also:
 
 Try to avoid **GitLab SaaS** and instead, refer to the [specific offering](#offerings) instead.
 
-## GitLab Self-Managed
+## GitLab self-managed
 
-Use **GitLab Self-Managed** to refer to an installation of GitLab that customers manage.
-
-Use the descriptor of **instance** as needed. Do not use **installation**.
-
-Use:
-
-- GitLab Self-Managed
-- a GitLab Self-Managed instance
-
-Instead of:
-
-- A GitLab Self-Managed installation
-- A Self-Managed GitLab installation
-- A self-managed GitLab installation
-- A GitLab instance that is GitLab Self-Managed
-
-You can use **instance** on its own to describe GitLab Self-Managed. For example:
-
-- On your instance, ensure the port is open.
-- Verify that the instance is publicly accessible.
-
-See also [self-managed](#self-managed).
+Use **GitLab self-managed** to refer to the product offering. It refers to a GitLab instance managed by customers themselves.
 
 ## GitLab.com
 
@@ -1408,13 +1354,6 @@ Do not use:
 
 - GitLab Runner Kubernetes executor, because this can infringe on the Kubernetes trademark.
 
-## language model, large language model
-
-When referring to language models, be precise. Not all language models are large,
-and not all models are language models. When in doubt, ask a developer or PM for confirmation.
-
-You can use LLM to refer to a large language model if you spell it out on first use.
-
 ## later
 
 Use **later** when talking about version numbers.
@@ -1502,19 +1441,6 @@ Do not use:
 Use [sign in](#sign-in-sign-in) instead.
 
 However, if the user interface has **Log in**, you should match the UI.
-
-## limited availability
-
-Use lowercase for **limited availability**. For example:
-
-- This feature has limited availability.
-- Hosted runners are in limited availability.
-
-Do not use:
-
-- This feature has reached limited availability.
-
-Do not use **LA** to abbreviate limited availability.
 
 ## logged-in user, logged in user
 
@@ -1652,10 +1578,6 @@ Use:
 - The GitLab model registry supports A, B, and C.
 - You can publish a model to your project's model registry.
 
-## models
-
-For usage, see [language models](#language-model-large-language-model).
-
 ## n/a, N/A, not applicable
 
 When possible, use **not applicable**. Spelling out the phrase helps non-English speaking users and avoids
@@ -1744,7 +1666,7 @@ Instead of:
 The current product offerings are:
 
 - [GitLab.com](#gitlabcom)
-- [GitLab Self-Managed](#self-managed)
+- [GitLab self-managed](#gitlab-self-managed)
 - [GitLab Dedicated](#gitlab-dedicated)
 
 The [availability details](availability_details.md) reflect these offerings.
@@ -1905,23 +1827,6 @@ Use sentence case for **personal access token**.
 
 Capitalize the first word when you refer to the UI.
 
-## Planner
-
-When writing about the Planner role:
-
-- Use a capital **P**.
-- Write it out.
-  - Use: if you are assigned the Planner role
-  - Instead of: if you are a Planner
-
-- When the Planner role is the minimum required role:
-  - Use: at least the Planner role
-  - Instead of: the Planner role or higher
-
-Do not use bold.
-
-Do not use **Planner permissions**. A user who is assigned the Planner role has a set of associated permissions.
-
 ## please
 
 Do not use **please** in the product documentation.
@@ -1957,10 +1862,6 @@ Use **press** when talking about keyboard keys. For example:
 ## profanity
 
 Do not use profanity. Doing so may negatively affect other users and contributors, which is contrary to the GitLab value of [Diversity, Inclusion, and Belonging](https://handbook.gitlab.com/handbook/values/#diversity-inclusion).
-
-## project
-
-See [repository, project](#repository-project).
 
 ## project access token
 
@@ -2029,12 +1930,6 @@ When writing about the Reporter role:
 Do not use bold.
 
 Do not use **Reporter permissions**. A user who is assigned the Reporter role has a set of associated permissions.
-
-## repository, project
-
-A GitLab project contains, among other things, a Git repository. Use **repository** when referring to the
-Git repository. Use **project** to refer to the GitLab user interface for managing and configuring the
-Git repository, wiki, and other features.
 
 ## Repository Mirroring
 
@@ -2195,7 +2090,7 @@ When referring to the subscription billing model:
 
 - For GitLab.com, use **seats**. Customers purchase seats. Users occupy seats when they are invited
   to a group, with some [exceptions](../../../subscriptions/gitlab_com/index.md#how-seat-usage-is-determined).
-- For GitLab Self-Managed, use **users**. Customers purchase subscriptions for a specified number of **users**.
+- For GitLab self-managed, use **users**. Customers purchase subscriptions for a specified number of **users**.
 
 ## section
 
@@ -2238,11 +2133,7 @@ If you're writing about [self-hosted models](#self-hosted-model), no need to use
 
 ## self-managed
 
-Use **GitLab Self-Managed** to refer to a customer's installation of GitLab.
-
-- Do not use **self-hosted**.
-
-See [GitLab Self-Managed](#gitlab-self-managed).
+Use **self-managed** to refer to a customer's installation of GitLab. Do not use **self-hosted**.
 
 ## Service Desk
 
@@ -2471,14 +2362,6 @@ Do not use **root group**.
 ## TFA, two-factor authentication
 
 Use [**2FA** and **two-factor authentication**](#2fa-two-factor-authentication) instead.
-
-## turn on, turn off
-
-Use **turn on** and **turn off** instead of **enable** or **disable**.
-
-For details, see [the Microsoft style guide](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/t/turn-on-turn-off).
-
-See also [enable](#enable) and [disable](#disable).
 
 ## type
 

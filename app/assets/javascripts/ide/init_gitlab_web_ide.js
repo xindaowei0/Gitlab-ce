@@ -38,7 +38,6 @@ export const initGitlabWebIDE = async (el) => {
     editorFont: editorFontJSON,
     codeSuggestionsEnabled,
     extensionsGallerySettings: extensionsGallerySettingsJSON,
-    settingsContextHash,
     signOutPath,
   } = el.dataset;
 
@@ -59,8 +58,6 @@ export const initGitlabWebIDE = async (el) => {
         [csrf.headerKey]: csrf.token,
         'X-Requested-With': 'XMLHttpRequest',
       };
-
-  const isLanguageServerEnabled = gon?.features?.webIdeLanguageServer || false;
 
   try {
     // See ClientOnlyConfig https://gitlab.com/gitlab-org/gitlab-web-ide/-/blob/main/packages/web-ide-types/src/config.ts#L17
@@ -83,11 +80,9 @@ export const initGitlabWebIDE = async (el) => {
       },
       featureFlags: {
         crossOriginExtensionHost: getCrossOriginExtensionHostFlagValue(extensionsGallerySettings),
-        languageServerWebIDE: isLanguageServerEnabled,
       },
       editorFont,
       extensionsGallerySettings,
-      ...(gon?.features?.webIdeSettingsContextHash && { settingsContextHash }),
       codeSuggestionsEnabled,
       handleContextUpdate: handleUpdateUrl,
       handleTracking,

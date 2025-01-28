@@ -5,7 +5,7 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
 import IssueDueDate from '~/boards/components/issue_due_date.vue';
 import { TYPENAME_WORK_ITEM } from '~/graphql_shared/constants';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { isModifierKey } from '~/lib/utils/common_utils';
+import { isMetaKey } from '~/lib/utils/common_utils';
 import { setUrlParams, updateHistory } from '~/lib/utils/url_utility';
 import { sprintf } from '~/locale';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
@@ -93,7 +93,7 @@ export default {
   methods: {
     handleTitleClick(event) {
       if (this.workItemType === 'TASK') {
-        if (isModifierKey(event)) {
+        if (isMetaKey(event)) {
           return;
         }
         event.preventDefault();
@@ -152,8 +152,8 @@ export default {
           v-gl-tooltip
           name="eye-slash"
           :title="__('Confidential')"
+          class="confidential-icon"
           :aria-label="__('Confidential')"
-          variant="warning"
         />
         <gl-link :href="computedPath" class="sortable-link" @click="handleTitleClick">
           {{ title }}
@@ -196,7 +196,7 @@ export default {
 
             <!-- Flex order for slots is defined in the parent component: e.g. related_issues_block.vue -->
             <span v-if="weight > 0" class="order-md-1">
-              <issue-weight :weight="weight" class="item-weight gl-items-center" />
+              <issue-weight :weight="weight" class="item-weight gl-flex gl-items-center" />
             </span>
 
             <span v-if="dueDate" class="order-md-1">

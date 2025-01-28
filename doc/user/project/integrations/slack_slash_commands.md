@@ -8,10 +8,10 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 NOTE:
-This feature is only configurable on GitLab Self-Managed.
+This feature is only configurable on self-managed GitLab instances.
 For GitLab.com, use the [GitLab for Slack app](gitlab_slack_application.md) instead.
 
 You can use [slash commands](gitlab_slack_application.md#slash-commands) to run common GitLab operations,

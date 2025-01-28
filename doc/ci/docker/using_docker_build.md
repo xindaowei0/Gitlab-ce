@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can use GitLab CI/CD with Docker to create Docker images.
 For example, you can create a Docker image of your application,
@@ -289,12 +289,6 @@ build:
     - docker run my-docker-image /script/to/run/tests
 ```
 
-##### Docker-in-Docker with proxy enabled in the Docker executor
-
-You might need to configure proxy settings to use the `docker push` command.
-
-For more information, see [Proxy settings when using dind service](https://docs.gitlab.com/runner/configuration/proxy.html#proxy-settings-when-using-dind-service).
-
 #### Use the Kubernetes executor with Docker-in-Docker
 
 You can use the [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/index.html) to run jobs in a Docker container.
@@ -328,9 +322,7 @@ To use Docker-in-Docker with TLS enabled in Kubernetes:
    default:
      image: docker:24.0.5
      services:
-       - name: docker:24.0.5-dind
-         variables:
-           HEALTHCHECK_TCP_PORT: "2376"
+       - docker:24.0.5-dind
      before_script:
        - docker info
 
@@ -396,9 +388,7 @@ For example:
    default:
      image: docker:24.0.5
      services:
-       - name: docker:24.0.5-dind
-         variables:
-           HEALTHCHECK_TCP_PORT: "2375"
+       - docker:24.0.5-dind
      before_script:
        - docker info
 
@@ -494,8 +484,8 @@ sudo gitlab-runner register -n \
   --docker-volumes /var/run/docker.sock:/var/run/docker.sock
 ```
 
-For complex Docker-in-Docker setups like [Code Quality scanning using CodeClimate](../testing/code_quality_codeclimate_scanning.md), you must match host and container paths for proper execution. For more details, see
-[Use private runners for CodeClimate-based scanning](../testing/code_quality_codeclimate_scanning.md#use-private-runners).
+For complex Docker-in-Docker setups like Code Quality checks using Code Climate, you must match host and container paths for proper execution. For more details, see
+[Improve Code Quality performance with private runners](../testing/code_quality.md#improve-code-quality-performance-with-private-runners).
 
 #### Enable registry mirror for `docker:dind` service
 

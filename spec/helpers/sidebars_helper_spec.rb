@@ -5,12 +5,6 @@ require 'spec_helper'
 RSpec.describe SidebarsHelper, feature_category: :navigation do
   include Devise::Test::ControllerHelpers
 
-  let_it_be(:current_organization) { build_stubbed(:organization, name: "Current Organization") }
-
-  before do
-    Current.organization = current_organization
-  end
-
   describe '#sidebar_tracking_attributes_by_object' do
     subject(:tracking_attrs) { helper.sidebar_tracking_attributes_by_object(object) }
 
@@ -193,7 +187,7 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         can_sign_out: helper.current_user_menu?(:sign_out),
         sign_out_link: destroy_user_session_path,
         issues_dashboard_path: issues_dashboard_path(assignee_username: user.username),
-        todos_dashboard_path: dashboard_todos_path,
+        todos_dashboard_path: vue_dashboard_todos_path,
         projects_path: dashboard_projects_path,
         groups_path: dashboard_groups_path,
         gitlab_com_but_not_canary: Gitlab.com_but_not_canary?,
@@ -205,6 +199,16 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
         track_visits_path: track_namespace_visits_path,
         work_items: nil
       })
+    end
+
+    context 'when todos_vue_application is disabled' do
+      it 'returns the legacy todo dashboard path' do
+        stub_feature_flags(todos_vue_application: false)
+
+        expect(subject).to include({
+          todos_dashboard_path: dashboard_todos_path
+        })
+      end
     end
 
     it 'returns sidebar values for work item context with group id', :use_clean_rails_memory_store_caching do

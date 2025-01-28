@@ -90,6 +90,10 @@ RSpec.configure do |config|
 
   config.infer_spec_type_from_file_location!
 
+  config.define_derived_metadata(file_path: %r{(ee)?/spec/presenters/(ee)?}) do |metadata|
+    metadata[:type] = :presenter
+  end
+
   # Add :full_backtrace tag to an example if full_backtrace output is desired
   config.before(:each, :full_backtrace) do |example|
     config.full_backtrace = true
@@ -216,7 +220,6 @@ RSpec.configure do |config|
   config.include UserWithNamespaceShim
   config.include OrphanFinalArtifactsCleanupHelpers, :orphan_final_artifacts_cleanup
   config.include ClickHouseHelpers, :click_house
-  config.include WorkItems::DataSync::AssociationsHelpers
 
   config.include_context 'when rendered has no HTML escapes', type: :view
 
@@ -336,14 +339,27 @@ RSpec.configure do |config|
       # Disable suspending ClickHouse data ingestion workers
       stub_feature_flags(suspend_click_house_data_ingestion: false)
 
+      # Disable license requirement for duo chat, which is subject to change.
+      # See https://gitlab.com/gitlab-org/gitlab/-/issues/457090
+      stub_feature_flags(duo_chat_requires_licensed_seat: false)
+
+      # Disable license requirement for duo chat (self managed), which is subject to change.
+      # See https://gitlab.com/gitlab-org/gitlab/-/issues/457283
+      stub_feature_flags(duo_chat_requires_licensed_seat_sm: false)
+
       # Experimental merge request dashboard
       stub_feature_flags(merge_request_dashboard: false)
+
+      # Since we are very early in the Vue migration, there isn't much value in testing when the feature flag is enabled
+      # Please see https://gitlab.com/gitlab-org/gitlab/-/issues/466081 for tracking revisiting this.
+      stub_feature_flags(your_work_projects_vue: false)
 
       # This feature flag allows enabling self-hosted features on Staging Ref: https://gitlab.com/gitlab-org/gitlab/-/issues/497784
       stub_feature_flags(allow_self_hosted_features_for_com: false)
 
-      # we need the `cleanup_data_source_work_item_data` disabled by default to prevent deletion of some data
-      stub_feature_flags(cleanup_data_source_work_item_data: false)
+      # Our test suite is setup to test plain text editor by default with separate tests just
+      # for the rich text editor. Switch the flag off to continue testing the same way as before
+      stub_feature_flags(rich_text_editor_as_default: false)
     else
       unstub_all_feature_flags
     end
@@ -530,13 +546,6 @@ RSpec.configure do |config|
       self.class.use_transactional_tests = true
     end
   end
-
-  config.before(:context) do
-    # Clear support bot user memoization because it's created
-    # a lot of times in our test suite and ids mighht not match any more.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.clear_memoization(:support_bot_id)
-  end
 end
 
 # Disabled because it's causing N+1 queries.
@@ -604,16 +613,6 @@ module UsersInternalAllowExclusiveLease
       else
         super
       end
-    end
-
-    # TODO: Until https://gitlab.com/gitlab-org/gitlab/-/issues/442780 is resolved we're creating internal users in the
-    # first organization as a temporary workaround. Many specs lack an organization in the database, causing foreign key
-    # constraint violations when creating internal users. We're not seeding organizations before all specs for
-    # performance.
-    def create_unique_internal(scope, username, email_pattern, &creation_block)
-      Organizations::Organization.first || FactoryBot.create(:organization)
-
-      super
     end
   end
 end

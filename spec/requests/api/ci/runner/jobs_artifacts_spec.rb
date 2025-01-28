@@ -1075,11 +1075,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
 
               expect(response).to have_gitlab_http_status(:forbidden)
             end
-
-            it_behaves_like 'enforcing job token policies', :read_jobs do
-              let(:token) { target_job.token }
-              let(:request) { download_artifact }
-            end
           end
 
           context 'when using runnners token' do
@@ -1104,8 +1099,12 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
         end
 
         context 'when job does not exist anymore' do
+          before do
+            allow(job).to receive(:id).and_return(non_existing_record_id)
+          end
+
           it 'responds with 403 Forbidden' do
-            get api("/jobs/#{non_existing_record_id}/artifacts"), params: { token: token }, headers: headers
+            get api("/jobs/#{job.id}/artifacts"), params: { token: token }, headers: headers
 
             expect(response).to have_gitlab_http_status(:forbidden)
           end

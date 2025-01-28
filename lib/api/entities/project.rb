@@ -60,11 +60,9 @@ module API
       expose(:jobs_enabled, documentation: { type: 'boolean' }) { |project, options| project.feature_available?(:builds, options[:current_user]) }
       expose(:snippets_enabled, documentation: { type: 'boolean' }) { |project, options| project.feature_available?(:snippets, options[:current_user]) }
       expose(:container_registry_enabled, documentation: { type: 'boolean' }) { |project, options| project.feature_available?(:container_registry, options[:current_user]) }
-      expose(:service_desk_enabled, documentation: { type: 'boolean' }) { |project, options| ::Gitlab::ServiceDesk.enabled?(project) }
-
-      expose :service_desk_address, documentation: { type: 'string', example: 'address@example.com' },
-        if: ->(project, options) { Ability.allowed?(options[:current_user], :admin_issue, project) } do |project|
-        ::ServiceDesk::Emails.new(project).address
+      expose :service_desk_enabled, documentation: { type: 'boolean' }
+      expose :service_desk_address, documentation: { type: 'string', example: 'address@example.com' }, if: ->(project, options) do
+        Ability.allowed?(options[:current_user], :admin_issue, project)
       end
 
       expose(:can_create_merge_request_in, documentation: { type: 'boolean' }) do |project, options|
@@ -113,7 +111,6 @@ module API
       with_options if: ->(_, _) { Ability.allowed?(options[:current_user], :admin_project, project) } do
         # CI/CD Settings
         expose :ci_default_git_depth, documentation: { type: 'integer', example: 20 }
-        expose :ci_delete_pipelines_in_seconds, documentation: { type: 'integer', example: 86400 }
         expose :ci_forward_deployment_enabled, documentation: { type: 'boolean' }
         expose :ci_forward_deployment_rollback_allowed, documentation: { type: 'boolean' }
         expose(:ci_job_token_scope_enabled, documentation: { type: 'boolean' }) { |p, _| p.ci_outbound_job_token_scope_enabled? }
@@ -166,8 +163,6 @@ module API
       expose :warn_about_potentially_unwanted_characters, documentation: { type: 'boolean' }
 
       expose :autoclose_referenced_issues, documentation: { type: 'boolean' }
-
-      expose :max_artifacts_size, documentation: { type: 'integer' }
 
       # rubocop: disable CodeReuse/ActiveRecord
       def self.preload_resource(project)

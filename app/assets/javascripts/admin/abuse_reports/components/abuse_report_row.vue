@@ -67,7 +67,7 @@ export default {
     <template #left-primary>
       <gl-link
         :href="report.reportPath"
-        class="gl-font-normal gl-text-default"
+        class="gl-font-normal gl-text-gray-900"
         data-testid="abuse-report-title"
       >
         {{ title }}

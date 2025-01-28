@@ -1,6 +1,5 @@
 <script>
-import { GlTooltipDirective } from '@gitlab/ui';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
+import { GlIcon, GlTooltipDirective } from '@gitlab/ui';
 import { __ } from '~/locale';
 
 export default {
@@ -9,7 +8,7 @@ export default {
     tooltipTitle: __('A user with write access to the source branch selected this option'),
   },
   components: {
-    HelpIcon,
+    GlIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -22,10 +21,11 @@ export default {
     <span class="status-text">
       {{ $options.i18n.removesBranchText }}
     </span>
-    <help-icon
+    <gl-icon
       v-gl-tooltip.hover
       :title="$options.i18n.tooltipTitle"
       :aria-label="$options.i18n.tooltipTitle"
+      name="question-o"
     />
   </p>
 </template>

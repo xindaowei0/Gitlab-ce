@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 ## Pipelines pagination
 
@@ -469,10 +469,6 @@ Response:
 ```plaintext
 POST /projects/:id/pipelines/:pipeline_id/cancel
 ```
-
-NOTE:
-This endpoint returns a success response `200` regardless of the pipeline's state.
-For more information, see [issue 414963](https://gitlab.com/gitlab-org/gitlab/-/issues/414963).
 
 | Attribute     | Type           | Required | Description |
 |---------------|----------------|----------|-------------|

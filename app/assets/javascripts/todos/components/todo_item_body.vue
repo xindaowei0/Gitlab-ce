@@ -39,11 +39,6 @@ export default {
       type: Object,
       required: true,
     },
-    isHiddenBySaml: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     noteText() {
@@ -61,24 +56,14 @@ export default {
         this.todo.action !== TODO_ACTION_TYPE_SSH_KEY_EXPIRING_SOON
       );
     },
-    author() {
-      if (this.isHiddenBySaml) {
-        return {
-          name: s__('Todos|Someone'),
-          webUrl: this.todo.targetUrl,
-          avatarUrl: gon.default_avatar_url,
-        };
-      }
-      return this.todo.author;
-    },
     userIsAuthor() {
-      return this.author.id === this.currentUserId;
+      return this.todo.author.id === this.currentUserId;
     },
     authorOnNote() {
-      return this.userIsAuthor ? s__('Todos|You') : this.author.name;
+      return this.userIsAuthor ? s__('Todos|You') : this.todo.author.name;
     },
     actionSubject() {
-      return this.userIsAuthor && !this.isHiddenBySaml ? s__('Todos|yourself') : s__('Todos|you');
+      return this.userIsAuthor ? s__('Todos|yourself') : s__('Todos|you');
     },
     actionName() {
       if (this.todo.note) {
@@ -130,7 +115,9 @@ export default {
       if (this.todo.action === TODO_ACTION_TYPE_MEMBER_ACCESS_REQUESTED) {
         name = sprintf(s__('Todos|has requested access to %{what} %{which}'), {
           what: this.todo.memberAccessType,
-          which: this.todo.targetEntity.name,
+          // This one doesn't seem to be available via GraphQL.
+          // We probably want to move this logic to the backend anyhow...
+          which: this.todo.access_request_target_name,
         });
       }
 
@@ -139,8 +126,8 @@ export default {
       }
 
       if (this.todo.action === TODO_ACTION_TYPE_OKR_CHECKIN_REQUESTED) {
-        name = sprintf(s__('Todos|requested an OKR update for %{which}'), {
-          which: this.todo.targetEntity.name,
+        name = sprintf(s__('Todos|requested an OKR update for %{what}'), {
+          what: this.todo.targetEntity.title,
         });
       }
 
@@ -169,25 +156,21 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-items-start gl-px-2" data-testid="todo-item-container">
+  <div class="gl-flex gl-items-start gl-px-2">
     <div class="gl-mr-3 gl-hidden sm:gl-inline-block">
-      <gl-avatar-link :href="author.webUrl">
-        <gl-avatar :size="24" :src="author.avatarUrl" role="none" />
+      <gl-avatar-link :href="todo.author.webUrl">
+        <gl-avatar :size="24" :src="todo.author.avatarUrl" role="none" />
       </gl-avatar-link>
     </div>
     <div>
       <div v-if="showAuthorOnNote" class="gl-inline-flex gl-font-bold">
-        <gl-link
-          v-if="author"
-          :href="author.webUrl"
-          class="!gl-text-default"
-          data-testid="todo-author-name-content"
-          >{{ authorOnNote }}</gl-link
-        >
+        <gl-link v-if="todo.author" :href="todo.author.webUrl" class="!gl-text-gray-900">{{
+          authorOnNote
+        }}</gl-link>
         <span v-else>{{ $options.i18n.removed }}</span>
         <span v-if="todo.note">:</span>
       </div>
-      <span v-if="actionName" data-testid="todo-action-name-content">
+      <span v-if="actionName">
         {{ actionName }}
       </span>
       <span v-if="noteText" v-safe-html="noteText"></span>

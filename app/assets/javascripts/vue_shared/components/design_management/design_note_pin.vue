@@ -72,7 +72,7 @@ export default {
     :style="position"
     :aria-label="pinLabel"
     :class="{
-      'comment-indicator gl-border-0 gl-bg-transparent': isNewNote,
+      'btn-transparent comment-indicator': isNewNote,
       'js-image-badge design-note-pin': !isNewNote,
       resolved: isResolved,
       inactive: isInactive,
@@ -87,12 +87,7 @@ export default {
     @mouseup="$emit('mouseup', $event)"
     @click="$emit('click', $event)"
   >
-    <gl-icon
-      v-if="isNewNote"
-      name="image-comment-dark"
-      :size="24"
-      class="gl-rounded-full gl-border-2 gl-border-solid gl-border-white gl-bg-white"
-    />
+    <gl-icon v-if="isNewNote" name="image-comment-dark" :size="24" />
     <template v-else>
       {{ label }}
     </template>

@@ -9,7 +9,7 @@ description: "Understand merge conflicts, and learn how to fix them in Git proje
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Merge conflicts occur when two branches in a merge request, the source and target,
 have different changes to the same lines of code. In most cases, GitLab can merge changes together,
@@ -75,7 +75,9 @@ To resolve merge conflicts with interactive mode:
 1. Select **Overview**, and scroll to the merge request reports section.
 1. Find the merge conflicts message, and select **Resolve conflicts**.
    GitLab shows a list of files with merge conflicts. The lines that conflict are
-   highlighted.
+   highlighted:
+
+   ![Conflict section](img/conflict_section_v16_7.png)
 
 1. For each conflict, select **Use ours** or **Use theirs** to mark the version
    of the conflicted lines you want to keep. This decision is known as

@@ -13,7 +13,6 @@ import {
 import { __, s__, sprintf } from '~/locale';
 import { isScopedLabel } from '~/lib/utils/common_utils';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/work_item_link_child_metadata.vue';
 import RichTimestampTooltip from '../rich_timestamp_tooltip.vue';
 import WorkItemTypeIcon from '../work_item_type_icon.vue';
@@ -21,7 +20,6 @@ import WorkItemStateBadge from '../work_item_state_badge.vue';
 import { canRouterNav, findLinkedItemsWidget, getDisplayReference } from '../../utils';
 import {
   STATE_OPEN,
-  STATE_CLOSED,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
   LINKED_CATEGORIES_MAP,
@@ -134,8 +132,8 @@ export default {
     stateTimestampTypeText() {
       return this.isChildItemOpen ? this.$options.i18n.created : this.$options.i18n.closed;
     },
-    childItemTypeIconVariant() {
-      return this.isChildItemOpen ? 'default' : 'subtle';
+    childItemTypeColorClass() {
+      return this.isChildItemOpen ? 'gl-text-subtle' : 'gl-text-disabled';
     },
     displayLabels() {
       return this.showLabels && this.labels.length;
@@ -146,9 +144,7 @@ export default {
     filteredLinkedChildItems() {
       const linkedChildWorkItems = findLinkedItemsWidget(this.childItem).linkedItems?.nodes || [];
       return linkedChildWorkItems.filter((item) => {
-        return (
-          item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO && item.workItemState !== STATE_CLOSED
-        );
+        return item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO;
       });
     },
     issueAsWorkItem() {
@@ -157,9 +153,6 @@ export default {
         this.glFeatures.workItemsViewPreference &&
         gon.current_user_use_work_items_view
       );
-    },
-    childItemUniqueId() {
-      return `listItem-${this.childItemFullPath}/${getIdFromGraphQLId(this.childItem.id)}`;
     },
   },
   methods: {
@@ -202,10 +195,7 @@ export default {
     data-testid="links-child"
   >
     <div ref="stateIcon" class="gl-cursor-help">
-      <work-item-type-icon
-        :icon-variant="childItemTypeIconVariant"
-        :work-item-type="childItemType"
-      />
+      <work-item-type-icon :color-class="childItemTypeColorClass" :work-item-type="childItemType" />
       <gl-tooltip :target="() => $refs.stateIcon">
         {{ childItemType }}
       </gl-tooltip>
@@ -217,18 +207,17 @@ export default {
             <gl-icon
               v-gl-tooltip.top
               name="eye-slash"
+              class="gl-text-orange-500"
               data-testid="confidential-icon"
               :aria-label="$options.i18n.confidential"
               :title="$options.i18n.confidential"
-              variant="warning"
             />
           </span>
           <gl-link
-            :id="childItemUniqueId"
             :href="childItemWebUrl"
             :class="{ '!gl-text-subtle': !isChildItemOpen }"
             class="gl-hyphens-auto gl-break-words gl-font-semibold"
-            @click.exact.stop="handleTitleClick"
+            @click.exact="handleTitleClick"
             @mouseover="$emit('mouseover')"
             @mouseout="$emit('mouseout')"
           >
@@ -236,7 +225,7 @@ export default {
           </gl-link>
         </div>
         <div
-          class="gl-flex gl-shrink-0 gl-flex-row-reverse gl-items-center gl-justify-end gl-gap-3 sm:gl-flex-row"
+          class="gl-flex gl-shrink-0 gl-flex-row-reverse gl-items-center gl-justify-end gl-gap-3"
         >
           <gl-avatars-inline
             v-if="assignees.length"
@@ -249,7 +238,7 @@ export default {
           >
             <template #avatar="{ avatar }">
               <gl-avatar-link v-gl-tooltip :href="avatar.webUrl" :title="avatar.name">
-                <gl-avatar :alt="avatar.name" :src="avatar.avatarUrl" :size="16" @click.stop />
+                <gl-avatar :alt="avatar.name" :src="avatar.avatarUrl" :size="16" />
               </gl-avatar-link>
             </template>
           </gl-avatars-inline>
@@ -294,7 +283,6 @@ export default {
           :scoped="showScopedLabel(label)"
           class="gl-mb-auto gl-mr-2 gl-mt-2"
           tooltip-placement="top"
-          @click.stop
         />
       </div>
     </div>
@@ -308,7 +296,7 @@ export default {
         :aria-label="$options.i18n.remove"
         :title="$options.i18n.remove"
         data-testid="remove-work-item-link"
-        @click.stop="$emit('removeChild', childItem)"
+        @click="$emit('removeChild', childItem)"
       />
     </div>
   </div>

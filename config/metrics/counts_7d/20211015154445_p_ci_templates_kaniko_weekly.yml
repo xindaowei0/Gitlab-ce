@@ -2,8 +2,6 @@
 key_path: redis_hll_counters.ci_templates.p_ci_templates_kaniko_weekly
 description: ''
 product_group: environments
-product_categories:
-- continuous_delivery
 value_type: number
 status: active
 milestone: '14.5'
@@ -12,6 +10,9 @@ time_frame: 7d
 data_source: redis_hll
 data_category: optional
 instrumentation_class: RedisHLLMetric
+distribution:
+  - ce
+  - ee
 tiers:
   - free
   - premium

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
-For more information, see the history of the [**Distributed tracing** feature](../../development/tracing.md).
+For more information, see the history of the [**Distributed tracing** feature](../../operations/tracing.md).
 <!-- Update this note when observability_features flag is removed -->
 
 In this tutorial, you'll learn how to create, configure, instrument, and monitor a .NET Core application using GitLab Observability features.
@@ -17,7 +17,7 @@ In this tutorial, you'll learn how to create, configure, instrument, and monitor
 
 To follow along this tutorial, you must have:
 
-- A GitLab Ultimate subscription for GitLab.com or GitLab Self-Managed
+- A GitLab Ultimate subscription for GitLab.com or GitLab self-managed
 - A local installation of [.NET](https://dotnet.microsoft.com/en-us/)
 - Basic knowledge of Git, .NET, and the core concepts of [OpenTelemetry](https://opentelemetry.io/)
 
@@ -204,7 +204,7 @@ Next, we'll create a .NET web application that we can instrument. For this tutor
    1. Select **Copy project ID**. Save the copied ID for later.
 
 1. Configure your application with instrumentation.
-   If you're using GitLab Self-Managed, replace `gitlab.com` with your GitLab Self-Managed instance hostname.
+   If you're using self-managed GitLab, replace `gitlab.com` with your self-managed instance hostname.
 1. Run your application.
 
    ```shell

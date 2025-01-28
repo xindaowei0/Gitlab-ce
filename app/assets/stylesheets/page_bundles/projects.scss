@@ -57,7 +57,7 @@
 .save-project-loader {
   margin-top: 50px;
   margin-bottom: 50px;
-  @apply gl-text-subtle;
+  color: var(--gray-700, $gray-700);
 }
 
 .deploy-key {
@@ -91,19 +91,19 @@
 }
 
 .vs-internal {
-  @apply gl-text-warning;
+  color: var(--orange-500, $orange-500);
 }
 
 .vs-private {
-  @apply gl-text-success;
+  color: var(--green-500, $green-500);
 }
 
 .lfs-enabled {
-  @apply gl-text-success;
+  color: var(--green-500, $green-500);
 }
 
 .lfs-disabled {
-  @apply gl-text-warning;
+  color: var(--orange-500, $orange-500);
 }
 
 .breadcrumb.repo-breadcrumb {
@@ -254,7 +254,7 @@
 }
 
 .repository-language-bar-tooltip-share {
-  @apply gl-text-neutral-200;
+  @apply gl-text-gray-200 dark:gl-text-gray-600;
 }
 
 /*
@@ -549,6 +549,20 @@
       .label-hide {
         display: none;
       }
+    }
+  }
+}
+
+.projects-list-item {
+  .description {
+    max-height: $gl-spacing-scale-8;
+
+    p {
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      text-overflow: ellipsis;
+      /* stylelint-disable-next-line value-no-vendor-prefix */
+      display: -webkit-box;
     }
   }
 }

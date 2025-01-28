@@ -30,7 +30,6 @@ module Emails
 
     def user_deactivated_email(name, email)
       @name = name
-      @host = Gitlab.config.gitlab.host
 
       email_with_layout(
         to: email,
@@ -76,7 +75,7 @@ module Emails
         @reason_text = _('You are receiving this email because you are either an Owner or Maintainer of the project.')
       end
 
-      email_with_layout(
+      mail_with_locale(
         to: recipient.notification_email_or_default,
         subject: subject(
           safe_format(

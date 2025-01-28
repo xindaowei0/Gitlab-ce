@@ -121,7 +121,7 @@ export default {
         v-if="item.configured"
         v-gl-tooltip
         :name="item.active ? 'status-success' : 'status-paused'"
-        :variant="item.active ? 'success' : 'subtle'"
+        :class="item.active ? 'gl-text-green-500' : 'gl-text-gray-500'"
         :title="getStatusTooltipTitle(item)"
       />
     </template>
@@ -129,7 +129,6 @@ export default {
     <template #cell(title)="{ item }">
       <gl-avatar-link :href="item.edit_path" :title="item.title" :data-testid="`${item.name}-link`">
         <gl-avatar-labeled
-          class="integration-logo"
           :label="item.title"
           :sub-label="item.description"
           :entity-id="item.id"

@@ -8,11 +8,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/227841) in GitLab 15.5.
 
-Use this API to interact with SAML features.
+API for accessing SAML features.
 
 ## GitLab.com endpoints
 
@@ -142,7 +142,7 @@ Example response:
 }
 ```
 
-## GitLab Self-Managed endpoints
+## Self-managed GitLab endpoints
 
 ### Get a single SAML identity
 
