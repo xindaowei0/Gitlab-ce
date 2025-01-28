@@ -6,17 +6,18 @@ import ProjectsListEmptyState from '~/vue_shared/components/projects_list/projec
 import { DEFAULT_PER_PAGE } from '~/api';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
-import { TIMESTAMP_TYPES } from '~/vue_shared/components/resource_lists/constants';
+import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/formatter';
+import { TIMESTAMP_TYPE_UPDATED_AT } from '~/vue_shared/components/resource_lists/constants';
 import { FILTERED_SEARCH_TERM_KEY } from '~/projects/filtered_search_and_sort/constants';
 import { ACCESS_LEVELS_INTEGER_TO_STRING } from '~/access_level/constants';
 import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
 } from '../constants';
-import { formatProjects } from '../utils';
 
 export default {
   name: 'YourWorkProjectsTabView',
+  TIMESTAMP_TYPE_UPDATED_AT,
   i18n: {
     errorMessage: __(
       'An error occurred loading the projects. Please refresh the page to try again.',
@@ -52,13 +53,6 @@ export default {
       type: Object,
       required: true,
     },
-    timestampType: {
-      type: String,
-      required: true,
-      validator(value) {
-        return TIMESTAMP_TYPES.includes(value);
-      },
-    },
   },
   data() {
     return {
@@ -90,7 +84,7 @@ export default {
           const { nodes, pageInfo } = get(response, this.tab.queryPath);
 
           return {
-            nodes: formatProjects(nodes),
+            nodes: formatGraphQLProjects(nodes),
             pageInfo,
           };
         },
@@ -143,16 +137,9 @@ export default {
         this.programmingLanguages.find(({ id }) => id === parseInt(programmingLanguageId, 10))?.name
       );
     },
-    apolloClient() {
-      return this.$apollo.provider.defaultClient;
-    },
-    emptyState() {
-      return this.tab.emptyState || {};
-    },
   },
   methods: {
     onRefetch() {
-      this.apolloClient.resetStore();
       this.$apollo.queries.projects.refetch();
     },
     onNext(endCursor) {
@@ -178,17 +165,12 @@ export default {
       :projects="nodes"
       show-project-icon
       list-item-class="gl-px-5"
-      :timestamp-type="timestampType"
+      :timestamp-type="$options.TIMESTAMP_TYPE_UPDATED_AT"
       @refetch="onRefetch"
     />
     <div v-if="pageInfo.hasNextPage || pageInfo.hasPreviousPage" class="gl-mt-5 gl-text-center">
       <gl-keyset-pagination v-bind="pageInfo" @prev="onPrev" @next="onNext" />
     </div>
   </div>
-  <projects-list-empty-state
-    v-else
-    :title="emptyState.title"
-    :description="emptyState.description"
-    :search="search"
-  />
+  <projects-list-empty-state v-else :search="search" />
 </template>

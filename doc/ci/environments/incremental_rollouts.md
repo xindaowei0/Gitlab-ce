@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 When rolling out changes to your application, it is possible to release production changes
 to only a portion of your Kubernetes pods as a risk mitigation strategy. By releasing
@@ -78,7 +78,7 @@ available, demonstrating manually triggered incremental rollouts.
 Timed rollouts behave in the same way as manual rollouts, except that each job is defined with a
 delay in minutes before it deploys. Selecting the job reveals the countdown.
 
-![A timed rollout in progress.](img/timed_rollout_v17_9.png)
+![A timed rollout in progress.](img/timed_rollout_v12_7.png)
 
 It is possible to combine this functionality with manual incremental rollouts so that the job
 counts down and then deploys.

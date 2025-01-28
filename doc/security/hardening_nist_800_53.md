@@ -1,5 +1,5 @@
 ---
-stage: GitLab Dedicated
+stage: SaaS Platforms
 group: US Public Sector Services
 info: All material changes to this page must be approved by the [FedRAMP Compliance team](https://about.gitlab.com/handbook/security/security-assurance/dedicated-compliance/index.md). To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments.
 ---
@@ -8,7 +8,7 @@ info: All material changes to this page must be approved by the [FedRAMP Complia
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 This page provides a reference for GitLab administrators
 who want to configure self-managed instances to meet applicable
@@ -89,7 +89,7 @@ In order to meet FedRAMP requirements, ensure that the
 existing identity provider is FedRAMP authorized on the [FedRAMP Marketplace](https://marketplace.fedramp.gov/products). To
 meet requirements such as PIV, you should leverage an
 identity provider rather than using native authentication in
-GitLab Self-Managed.
+self-managed GitLab.
 
 GitLab provides resources for configuring various
 identity providers and protocols, including
@@ -150,7 +150,7 @@ requirements:
 - [Unlock users](unlock_user.md).
   By default, GitLab locks users after 10 failed sign-in attempts.
   Users remain locked for 10 minutes or until an administrator unlocks
-  the user. In GitLab 16.5 and later, administrators can [use the API](../api/settings.md#available-settings)
+  the user. In GitLab 16.5 and later, administrators can [use the API](../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls)
   to configure max login attempts and time period for remaining locked
   out. Per guidance in AC-7, FedRAMP defers to NIST 800-63B for
   defining parameters for account lockouts, which the default setting

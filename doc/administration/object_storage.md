@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab supports using an object storage service for holding numerous types of data.
 It's recommended over NFS and
@@ -230,6 +230,7 @@ To set up an instance profile:
        "Version": "2012-10-17",
        "Statement": [
            {
+               "Sid": "VisualEditor0",
                "Effect": "Allow",
                "Action": [
                    "s3:PutObject",
@@ -237,13 +238,6 @@ To set up an instance profile:
                    "s3:DeleteObject"
                ],
                "Resource": "arn:aws:s3:::test-bucket/*"
-           },
-           {
-               "Effect": "Allow",
-               "Action": [
-                   "s3:ListBucket"
-               ],
-               "Resource": "arn:aws:s3:::test-bucket"
            }
        ]
    }

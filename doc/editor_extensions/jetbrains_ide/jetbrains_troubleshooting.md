@@ -46,13 +46,9 @@ To enable GitLab Language Server debug logs:
 
 The debug logs are available in the `idea.log` log file. To view this file, either:
 
-<!-- vale gitlab_base.SubstitutionWarning = NO -->
-
 - In your IDE, go to **Help > Show Log in Finder**.
 - Go to the directory `/Users/<user>/Library/Logs/JetBrains/IntelliJIdea<build_version>`, replacing
   `<user>` and `<build_version>` with the appropriate values.
-
-<!-- vale gitlab_base.SubstitutionWarning = YES -->
 
 ## Certificate errors
 
@@ -101,13 +97,3 @@ To do this:
 1. Enable the **Ignore certificate errors** option.
 1. Select **Verify setup**.
 1. Select **OK** or **Save**.
-
-### Authentication fails in PyCharm
-
-If you encounter problems during the **Verify setup** phase of GitLab authentication, confirm you
-are running a supported version of PyCharm:
-
-1. Go to the [plugin compatibility](https://plugins.jetbrains.com/plugin/22325-gitlab-duo/versions) page.
-1. For **Compatibility**, select `PyCharm Community` or `PyCharm Professional`.
-1. For **Channels**, select your desired stability level for the GitLab plugin.
-1. For your version of PyCharm, select **Download** to download the correct GitLab plugin version, and install it.

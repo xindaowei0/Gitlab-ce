@@ -20,6 +20,8 @@ module WorkItems
             created_at: work_item.created_at,
             updated_at: work_item.updated_at,
             updated_by: work_item.updated_by,
+            last_edited_at: work_item.last_edited_at,
+            last_edited_by: work_item.last_edited_by,
             closed_at: work_item.closed_at,
             closed_by: work_item.closed_by,
             duplicated_to_id: work_item.duplicated_to_id,
@@ -47,10 +49,10 @@ module WorkItems
           # create the new work item
           ::WorkItems::DataSync::BaseCreateService.new(
             original_work_item: work_item,
-            operation: params.delete(:operation),
+            operation: params[:operation],
             container: target_namespace,
             current_user: current_user,
-            params: create_params.merge(params)
+            params: create_params
           ).execute(skip_system_notes: true)
         end
 
@@ -67,9 +69,7 @@ module WorkItems
         end
 
         def service_desk_reply_to
-          return unless target_namespace.respond_to?(:project) # only for ProjectNamespace
-
-          ::ServiceDesk::Emails.new(target_namespace.project).alias_address
+          target_namespace.service_desk_alias_address
         end
       end
     end

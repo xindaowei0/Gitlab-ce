@@ -2,6 +2,7 @@
 # Cop supports --autocorrect.
 Layout/LineEndStringConcatenationIndentation:
   Exclude:
+    - 'app/helpers/tree_helper.rb'
     - 'app/helpers/visibility_level_helper.rb'
     - 'app/models/abuse_report.rb'
     - 'app/models/bulk_imports/entity.rb'
@@ -47,6 +48,7 @@ Layout/LineEndStringConcatenationIndentation:
     - 'danger/clickhouse/Dangerfile'
     - 'danger/experiments/Dangerfile'
     - 'danger/feature_flag/Dangerfile'
+    - 'db/post_migrate/20231124133015_drop_idx_projects_id_created_at_disable_overriding_approvers_false_for_gitlab_com.rb'
     - 'ee/app/components/namespaces/combined_storage_users/base_alert_component.rb'
     - 'ee/app/components/namespaces/combined_storage_users/non_owner_alert_component.rb'
     - 'ee/app/components/namespaces/combined_storage_users/owner_alert_component.rb'
@@ -423,6 +425,7 @@ Layout/LineEndStringConcatenationIndentation:
     - 'rubocop/cop/database/avoid_using_pluck_without_limit.rb'
     - 'rubocop/cop/gitlab/avoid_current_organization.rb'
     - 'rubocop/cop/gitlab/avoid_gitlab_instance_checks.rb'
+    - 'rubocop/cop/gitlab/doc_url.rb'
     - 'rubocop/cop/gitlab/license_available_usage.rb'
     - 'rubocop/cop/gitlab/rails/safe_format.rb'
     - 'rubocop/cop/gitlab/rspec/avoid_setup.rb'
@@ -538,6 +541,7 @@ Layout/LineEndStringConcatenationIndentation:
     - 'spec/lib/slack/manifest_spec.rb'
     - 'spec/lib/system_check/incoming_email/imap_authentication_check_spec.rb'
     - 'spec/mailers/notify_spec.rb'
+    - 'spec/models/application_setting_spec.rb'
     - 'spec/models/ci/catalog/resources/component_spec.rb'
     - 'spec/models/diff_note_spec.rb'
     - 'spec/models/integrations/chat_message/group_mention_message_spec.rb'
@@ -639,6 +643,7 @@ Layout/LineEndStringConcatenationIndentation:
     - 'spec/uploaders/file_mover_spec.rb'
     - 'spec/views/layouts/_head.html.haml_spec.rb'
     - 'spec/views/profiles/preferences/show.html.haml_spec.rb'
+    - 'spec/views/projects/commit/_commit_box.html.haml_spec.rb'
     - 'spec/views/projects/issues/show.html.haml_spec.rb'
     - 'spec/views/projects/pages/show.html.haml_spec.rb'
     - 'spec/views/user_settings/profiles/show.html.haml_spec.rb'

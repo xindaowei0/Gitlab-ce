@@ -122,7 +122,7 @@ export CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1
 
 You need to restart GDK to apply the change.
 
-If you use `CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1`, the `root`/`admin` user must
+If you use `CLOUD_CONNECTOR_SELF_SIGN_TOKENS=1`, th `root`/`admin` user must
 have a [seat assigned](../../subscriptions/subscription-add-ons.md#for-gitlabcom)
 to receive a "Code completion test was successful" notification from the health check
 on the `http://localhost:3000/admin/code_suggestions` page.
@@ -266,7 +266,7 @@ else:
 **IMPORTANT:** At the [cleaning up](../feature_flags/controls.md#cleaning-up) step, remove the feature flag in AI gateway repository **before** removing the flag in GitLab-Rails repository.
 If you clean up the flag in GitLab-Rails repository at first, the feature flag in AI gateway will be disabled immediately as it's the default state, hence you might encounter a surprising behavior.
 
-**IMPORTANT:** Cleaning up the feature flag in AI gateway will immediately distribute the change to all GitLab instances, including GitLab.com, GitLab Self-Managed, and GitLab Dedicated.
+**IMPORTANT:** Cleaning up the feature flag in AI gateway will immediately distribute the change to all GitLab instances, including GitLab.com, Self-managed GitLab, and Dedicated.
 
 **Technical details:**
 
@@ -395,7 +395,37 @@ a given prompt.
 ### 1. Add your action to the Cloud Connector feature list
 
 The Cloud Connector configuration stores the permissions needed to access your service, as well as additional metadata.
-If there's no entry for your feature, [add the feature as a Cloud Connector unit primitive](../cloud_connector/index.md#register-new-feature-for-self-managed-dedicated-and-gitlabcom-customers):
+If there's still not an entry for your feature, you'll need to add one in two places:
+
+- In the GitLab monolith:
+
+```yaml
+# ee/config/cloud_connector/access_data.yml
+
+services:
+  # ...
+  rewrite_description:
+    backend: 'gitlab-ai-gateway'
+    bundled_with:
+      duo_enterprise:
+        unit_primitives:
+          - rewrite_issue_description
+```
+
+- In [`customers-gitlab-com`](https://gitlab.com/gitlab-org/customers-gitlab-com):
+
+```yaml
+# config/cloud_connector.yml
+
+services:
+  # ...
+  rewrite_description:
+    backend: 'gitlab-ai-gateway'
+    bundled_with:
+      duo_enterprise:
+        unit_primitives:
+          - rewrite_issue_description
+```
 
 For more information, see [Cloud Connector: Configuration](../cloud_connector/configuration.md).
 
@@ -528,18 +558,18 @@ however, diverging the components for each model could increase the maintenance 
 Hence, it's generally advised to reuse the existing components for multiple models as long as it doesn't degrade a feature quality.
 Here are the rules of thumbs:
 
-1. Iterate on the existing prompt template for multiple models. Do _NOT_ introduce a new one unless it causes a quality degradation for a particular model.
-1. Iterate on the existing input/output parsers and tools/functions-calling for multiple models. Do _NOT_ introduce a new one unless it causes a quality degradation for a particular model.
-1. If a quality degradation is detected for a particular model, the shared component should be diverged for the particular model.
+1. Iterate on the existing prompt template for multiple models. Do _NOT_ introduce a new one unless it causes a quality degredation for a particular model.
+1. Iterate on the existing input/output parsers and tools/functions-calling for multiple models. Do _NOT_ introduce a new one unless it causes a quality degredation for a particular model.
+1. If a quality degredation is detected for a particular model, the shared component should be diverged for the particular model.
 
-An [example](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/issues/713) of this case is that we can apply Claude specific CoT optimization to the other models such as Mixtral as long as it doesn't cause a quality degradation.
+An [example](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist/-/issues/713) of this case is that we can apply Claude specific CoT optimization to the other models such as Mixtral as long as it doesn't cause a quality degredation.
 
 ## How to migrate an existing action to the AI gateway
 
 AI actions were initially implemented inside the GitLab monolith. As part of our
 [AI gateway as the Sole Access Point for Monolith to Access Models Epic](https://gitlab.com/groups/gitlab-org/-/epics/13024)
 we're migrating prompts, model selection and model parameters into the AI gateway. This will increase the speed at which
-we can deliver improvements to users on GitLab Self-Managed, by decoupling prompt and model changes from monolith releases. To
+we can deliver improvements to self-managed users, by decoupling prompt and model changes from monolith releases. To
 migrate an existing action:
 
 1. Follow steps 1 through 3 on [How to implement a new action](#how-to-implement-a-new-action).
@@ -591,9 +621,6 @@ What needs to be included in the code:
 
 NOTE:
 For more information, see [the GitLab AI gateway documentation](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/gitlab_ai_gateway.md#optional-enable-authentication-and-authorization-in-ai-gateway) about authentication and authorization in AI gateway.
-
-If your Duo feature involves an autonomous agent, you should use
-[composite identity](composite_identity.md) authorization.
 
 ### Pairing requests with responses
 
@@ -658,7 +685,7 @@ arrays there that differentiate between experimental and beta features.
 
 This way we are ready for the following different cases:
 
-- If the feature is not in any array, the check will return `true`. For example, the feature is generally available.
+- If the feature is not in any array, the check will return `true`. For example, the feature was moved to GA.
 
 To move the feature from the experimental phase to the beta phase, move the name of the feature from the `EXPERIMENTAL_FEATURES` array to the `BETA_FEATURES` array.
 
@@ -855,7 +882,7 @@ Before starting a model migration:
   - Reference any model provider documentation about the changes
 
 - Verify the new model is supported in our current AI-Gateway API specification by:
-
+  
   - Check model definitions in AI gateway:
     - For LiteLLM models: `ai_gateway/models/v2/container.py`
     - For Anthropic models: `ai_gateway/models/anthropic.py`
@@ -964,7 +991,7 @@ For evaluation in merge request pipelines, we use:
 To seed project and group resources for testing and evaluation, run the following command:
 
 ```shell
-SEED_GITLAB_DUO=1 FILTER=gitlab_duo bundle exec rake db:seed_fu
+FILTER=gitlab_duo bundle exec rake db:seed_fu
 ```
 
 This command executes the [development seed file](../development_seed_files.md) for GitLab Duo, which creates `gitlab-duo` group in your GDK.
@@ -990,7 +1017,7 @@ See [this architecture doc](https://gitlab.com/gitlab-org/modelops/ai-model-vali
 
 A valuable tool for local development to ensure the changes are correct outside of unit tests is to use [LangSmith](duo_chat.md#tracing-with-langsmith) for tracing. The tool allows you to trace LLM calls within Duo Chat to verify the LLM tool is using the correct model.
 
-To prevent regressions, we also have CI jobs to make sure our tools are working correctly. For more details, see the [Duo Chat testing section](duo_chat.md#prevent-regressions-in-your-merge-request).
+To prevent regressions, we also have CI jobs to make sure our tools are working correctly. For more details, see the [Duo Chat testing section](duo_chat.md#gitlab-duo-chat-qa-evaluation-test).
 
 ### Monitoring and Metrics
 

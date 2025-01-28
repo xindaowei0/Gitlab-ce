@@ -33,8 +33,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
     project.add_developer(current_user)
   end
 
-  before_all { Users::Internal.support_bot_id }
-
   describe '#execute' do
     let_it_be(:work_item) { create(:work_item, :task, project: project) }
     let(:merge_request) { create(:merge_request, source_project: project) }
@@ -655,43 +653,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         _, _, message = service.execute('/move invalid', issue)
 
         expect(message).to eq(_("Failed to move this issue because target project doesn't exist."))
-      end
-
-      context "when we pass a work_item" do
-        let(:work_item) { create(:work_item, :issue) }
-        let(:move_command) { "/move #{project.full_path}" }
-
-        it '/move execution method message' do
-          _, _, message = service.execute(move_command, work_item)
-
-          expect(message).to eq("Moved this issue to #{project.full_path}.")
-        end
-      end
-    end
-
-    describe 'clone issue command' do
-      it 'returns the clone issue message' do
-        _, _, message = service.execute("/clone #{project.full_path}", issue)
-        translated_string = _("Cloned this issue to %{project_full_path}.")
-        formatted_message = format(translated_string, project_full_path: project.full_path.to_s)
-
-        expect(message).to eq(formatted_message)
-      end
-
-      it 'returns clone issue failure message when the referenced issue is not found' do
-        _, _, message = service.execute('/clone invalid', issue)
-
-        expect(message).to eq(_("Failed to clone this issue because target project doesn't exist."))
-      end
-
-      context "when we pass a work_item" do
-        let(:work_item) { create(:work_item, :issue, project: project) }
-
-        it '/clone execution method message' do
-          _, _, message = service.execute("/clone #{project.full_path}", work_item)
-
-          expect(message).to eq("Cloned this issue to #{project.full_path}.")
-        end
       end
     end
 
@@ -1934,28 +1895,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         let(:issuable) { issue }
       end
 
-      context "when a work item type issue is passed" do
-        let(:content) { "/copy_metadata #{source_issuable.to_reference(project)}" }
-        let(:issuable) { create(:work_item, project: project) }
-
-        it_behaves_like 'copy_metadata command' do
-          let(:source_issuable) do
-            create(:work_item, project: project, milestone: milestone).tap do |wi|
-              wi.labels << [todo_label, inreview_label]
-            end
-          end
-        end
-
-        it_behaves_like 'failed command' do
-          let(:other_project) { build(:project, :public) }
-          let(:source_issuable) do
-            create(:work_item, project: other_project).tap do |wi|
-              wi.labels << [todo_label, inreview_label]
-            end
-          end
-        end
-      end
-
       context 'when the parent issuable has a milestone' do
         it_behaves_like 'copy_metadata command' do
           let(:source_issuable) { create(:labeled_issue, project: project, labels: [todo_label, inreview_label], milestone: milestone) }
@@ -2353,15 +2292,15 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
       expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
         .to receive(:track_unique_action)
-        .with('shrug', args: 'test', user: developer, project: project)
+        .with('shrug', args: 'test', user: developer)
 
       expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
         .to receive(:track_unique_action)
-        .with('assign', args: 'me', user: developer, project: project)
+        .with('assign', args: 'me', user: developer)
 
       expect(Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter)
         .to receive(:track_unique_action)
-        .with('milestone', args: '%4', user: developer, project: project)
+        .with('milestone', args: '%4', user: developer)
 
       service.execute(content, issue)
     end
@@ -2550,7 +2489,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
         it 'executes command successfully' do
           expect { unlink_issues }.to change { IssueLink.count }.by(-1)
-          expect(unlink_issues[2]).to eq("Removed linked item #{other_issue.to_reference(issue)}.")
+          expect(unlink_issues[2]).to eq("Removed link with #{other_issue.to_reference(issue)}.")
           expect(issue.notes.last.note).to eq("removed the relation with #{other_issue.to_reference}")
           expect(other_issue.notes.last.note).to eq("removed the relation with #{issue.to_reference}")
         end
@@ -2858,7 +2797,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           expect(message).to eq(s_('ServiceDesk|Converted issue to Service Desk ticket.'))
           expect(issuable).to have_attributes(
             confidential: expected_confidentiality,
-            author_id: Users::Internal.support_bot_id,
+            author_id: Users::Internal.support_bot.id,
             service_desk_reply_to: 'user@example.com'
           )
         end
@@ -2934,12 +2873,12 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
       context 'when issue is Service Desk issue' do
         before do
           issue.update!(
-            author_id: Users::Internal.support_bot_id,
+            author: Users::Internal.support_bot,
             service_desk_reply_to: 'user@example.com'
           )
         end
 
-        it 'is not part of the available commands', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/512578' do
+        it 'is not part of the available commands' do
           expect(service.available_commands(issuable)).not_to include(a_hash_including(name: :convert_to_ticket))
         end
       end
@@ -3427,7 +3366,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           _, explanations = service.explain(content, merge_request)
 
           expect(explanations)
-            .to contain_exactly _("Problem with copy_metadata command: Failed to find work item or merge request.")
+            .to contain_exactly _("Problem with copy_metadata command: Failed to find issue or merge request.")
         end
       end
     end
@@ -3593,37 +3532,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
         _, explanations = service.explain(content, issue)
 
         expect(explanations).to eq([_("Moves this issue to test/project.")])
-      end
-
-      context "when work item type is an issue" do
-        let(:move_command) { "/move test/project" }
-        let(:work_item) { create(:work_item, :issue, project: project) }
-
-        it "/move is available" do
-          _, explanations = service.explain(move_command, work_item)
-
-          expect(explanations).to match_array(["Moves this issue to test/project."])
-        end
-      end
-    end
-
-    describe 'clone issue to another project command' do
-      let(:content) { '/clone test/project' }
-
-      it 'includes the project name' do
-        _, explanations = service.explain(content, issue)
-
-        expect(explanations).to match_array([_("Clones this issue, without comments, to test/project.")])
-      end
-
-      context "when work item type is an issue" do
-        let(:work_item) { create(:work_item, :issue, project: project) }
-
-        it "/clone is available" do
-          _, explanations = service.explain("/clone test/project", work_item)
-
-          expect(explanations).to match_array(["Clones this issue, without comments, to test/project."])
-        end
       end
     end
 
@@ -3802,7 +3710,7 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
 
         it '/unlink command is available' do
           _, explanations = service.explain(unlink_content, issue)
-          translated_string = _("Removes linked item %{issue}.")
+          translated_string = _("Removes link with %{issue}.")
           formatted_message = format(translated_string, issue: other_issue.to_s)
 
           expect(explanations).to eq([formatted_message])
@@ -4042,26 +3950,6 @@ RSpec.describe QuickActions::InterpretService, feature_category: :text_editors d
           a_hash_including(name: :assign),
           a_hash_including(name: :due)
         )
-      end
-    end
-
-    context 'when target is a work item type of issue' do
-      let(:target) { create(:work_item, :issue) }
-
-      context "when work_item supports move and clone commands" do
-        it 'does recognize the actions' do
-          expect(service.available_commands(target).pluck(:name)).to include(:move, :clone)
-        end
-      end
-
-      context "when work_item does not support move and clone commands" do
-        before do
-          allow(target).to receive(:supports_move_and_clone?).and_return(false)
-        end
-
-        it 'does not recognize the action' do
-          expect(service.available_commands(target).pluck(:name)).not_to include(:move, :clone)
-        end
       end
     end
   end

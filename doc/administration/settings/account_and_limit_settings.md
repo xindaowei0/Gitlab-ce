@@ -2,14 +2,14 @@
 stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-description: "Configure the maximum number of projects users can create on GitLab Self-Managed. Configure size limits for attachments, pushes, and repository size."
+description: "Configure the maximum number of projects users can create on your self-managed GitLab instance. Configure size limits for attachments, pushes, and repository size."
 ---
 
 # Account and limit settings
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 ## Default projects limit
 
@@ -103,7 +103,7 @@ You can also configure the prefix by using the
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 NOTE:
 The repository size limit includes repository files and LFS, but does not include artifacts, uploads,
@@ -192,7 +192,7 @@ Users can select the **Remember me** checkbox on sign-in, and their session rema
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/296669) in GitLab 13.9 with a [flag](../../administration/feature_flags.md) named `two_factor_for_cli`. Disabled by default. This feature flag also affects [2FA for Git over SSH operations](../../security/two_factor_authentication.md#2fa-for-git-over-ssh-operations).
 
@@ -214,7 +214,7 @@ To set a limit on how long these sessions are valid:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/470192) in GitLab 17.3.
 
@@ -248,12 +248,12 @@ When you require expiration dates for new access tokens:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163726) in GitLab 17.5 [with a feature flag](../feature_flags.md) named `allow_top_level_group_owners_to_create_service_accounts` for GitLab Self-Managed. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163726) in GitLab 17.5 [with a feature flag](../feature_flags.md) named `allow_top_level_group_owners_to_create_service_accounts` for GitLab self-managed. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172502) in GitLab 17.6. Feature flag `allow_top_level_group_owners_to_create_service_accounts` removed.
 
-By default, in GitLab Self-Managed, top-level group Owners can not create service accounts. GitLab administrators can allow top-level group Owners to create service accounts.
+By default, in GitLab self-managed, top-level group Owners can not create service accounts. GitLab administrators can allow top-level group Owners to create service accounts.
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
@@ -265,7 +265,7 @@ By default, in GitLab Self-Managed, top-level group Owners can not create servic
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/461901) the maximum allowable lifetime limit to an increased value of 400 days in GitLab 17.6 [with a flag](../../administration/feature_flags.md) named `buffered_token_expiration_limit`. Disabled by default.
 
@@ -309,7 +309,7 @@ When a user's SSH key becomes invalid they can delete and re-add the same key ag
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/461901) the maximum allowable lifetime limit to an increased value of 400 days in GitLab 17.6 [with a flag](../../administration/feature_flags.md) named `buffered_token_expiration_limit`. Disabled by default.
 
@@ -359,15 +359,15 @@ Once a lifetime for access tokens is set, GitLab:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Prerequisites:
 
-- You must be an administrator.
+You must be an administrator.
 
 The **User OAuth applications** setting controls whether users can register applications to use GitLab as an OAuth provider. This setting affects user-owned OAuth application, but does not affect group-level OAuth applications.
 
-To turn the **User OAuth applications** setting on or off:
+To toggle on or off the **User OAuth applications** setting:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
@@ -375,33 +375,11 @@ To turn the **User OAuth applications** setting on or off:
 1. Select or clear the **User OAuth applications** checkbox.
 1. Select **Save changes**.
 
-## OAuth authorizations
-
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/323615) in GitLab 17.8.
-
-Prerequisites:
-
-- You must be an administrator.
-
-The **OAuth authorizations** setting controls whether users can use the OAuth resource owner password credentials flow to authorize themselves without client credentials.
-
-To turn this setting on or off:
-
-1. On the left sidebar, under **Settings**, select **Admin area**.
-1. Select **OAuth**.
-1. Select **OAuth authorizations**.
-1. Select or clear the **Allow user to use resource owner password credentials flow without OAuth client credentialss** checkbox.
-1. Select **Save changes**.
-
 ## Disable user profile name changes
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 To maintain integrity of user details in [audit events](../../administration/audit_event_reports.md), GitLab administrators can choose to disable a user's ability to change their profile name.
 
@@ -425,7 +403,7 @@ DETAILS:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/423302) in GitLab 16.7 [with a flag](../feature_flags.md) named `ui_for_organizations`. Disabled by default.
 
 FLAG:
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags.md) named `ui_for_organizations`. On GitLab.com and GitLab Dedicated, this feature is not available. This feature is not ready for production use.
+On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../feature_flags.md) named `ui_for_organizations`. On GitLab.com and GitLab Dedicated, this feature is not available. This feature is not ready for production use.
 
 By default, users can create organizations. GitLab administrators can prevent users from creating organizations.
 
@@ -442,7 +420,7 @@ By default, new users can create top-level groups. GitLab administrators can pre
 
 - In GitLab 15.5 and later, use either:
   - The GitLab UI with the steps in this section.
-  - The [Application settings API](../../api/settings.md#update-application-settings).
+  - The [Application settings API](../../api/settings.md#change-application-settings).
 - In GitLab 15.4 and earlier, modify a [configuration file](../../administration/user_settings.md#prevent-users-from-creating-top-level-groups).
 
 1. On the left sidebar, at the bottom, select **Admin**.
@@ -463,15 +441,14 @@ GitLab administrators can prevent this behavior:
 1. Clear the **Allow users with up to Guest role to create groups and personal projects** checkbox.
 1. Select **Save changes**.
 
-## Prevent users from making their profiles private
+## Allow users to make their profiles private
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Experiment
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421310) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `disallow_private_profiles`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/427400) in GitLab 17.9. Feature flag `disallow_private_profiles` removed.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -479,10 +456,7 @@ For more information, see the history.
 This feature is available for testing, but not ready for production use.
 
 By default, users can make their profiles private.
-GitLab administrators can disable this setting to require all user profiles to be public.
-This setting does not affect [internal users](../internal_users.md) (sometimes referred to as "bots").
-
-To prevent users from making their profiles private:
+GitLab administrators can disable this setting to prevent users from making their profiles private:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
@@ -490,13 +464,13 @@ To prevent users from making their profiles private:
 1. Clear the **Allow users to make their profiles private** checkbox.
 1. Select **Save changes**.
 
-When you turn off this setting:
+NOTE:
+If this setting is disabled, [Set profiles of new users to private by default](#set-profiles-of-new-users-to-private-by-default) is also disabled.
 
-- All private user profiles become public.
-- The option to [set profiles of new users to private by default](#set-profiles-of-new-users-to-private-by-default)
-  is also turned off.
-
-When you re-enable this setting, the user's [previously set profile visibility](../../user/profile/index.md#make-your-user-profile-page-private) is selected.
+WARNING:
+When this setting is disabled, it doesn't mark existing private profiles as public.
+GitLab administrators must manually update all existing private profiles back to public.
+For more information, see [issue 461701](https://gitlab.com/gitlab-org/gitlab/-/issues/461701).
 
 ## Set profiles of new users to private by default
 
@@ -511,13 +485,13 @@ By default, newly created users have a public profile. GitLab administrators can
 1. Select **Save changes**.
 
 NOTE:
-If [**Allow users to make their profiles private**](#prevent-users-from-making-their-profiles-private) is disabled, this setting is also disabled.
+If [Allow users to make their profiles private](#allow-users-to-make-their-profiles-private) is disabled, this setting is also disabled.
 
 ## Prevent users from deleting their accounts
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/26053) in GitLab 16.1 [with a flag](../../administration/feature_flags.md) named `deleting_account_disabled_for_users`. Enabled by default.
 

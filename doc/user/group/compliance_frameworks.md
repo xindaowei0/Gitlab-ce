@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can create a compliance framework that is a label to identify that your project has certain compliance
 requirements or needs additional oversight.
@@ -21,9 +21,6 @@ Compliance frameworks are created on top-level groups. If a project is moved out
 its frameworks are removed.
 
 You can apply up to 20 compliance frameworks to each project.
-
-For a click-through demo, see [Compliance frameworks](https://gitlab.navattic.com/compliance).
-<!-- Demo published on 2025-01-27 -->
 
 ## Prerequisites
 

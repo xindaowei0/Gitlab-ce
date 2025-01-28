@@ -41,7 +41,6 @@ describe('WorkItemChangeTypeModal component', () => {
   const convertWorkItemMutationSuccessHandler = jest
     .fn()
     .mockResolvedValue(convertWorkItemMutationResponse);
-
   const graphqlError = 'GraphQL error';
   const convertWorkItemMutationErrorResponse = {
     errors: [
@@ -53,7 +52,6 @@ describe('WorkItemChangeTypeModal component', () => {
       workItemConvert: null,
     },
   };
-
   const noDesignQueryHandler = jest.fn().mockResolvedValue(designCollectionResponse([]));
   const oneDesignQueryHandler = jest.fn().mockResolvedValue(designCollectionResponse([mockDesign]));
 
@@ -65,7 +63,6 @@ describe('WorkItemChangeTypeModal component', () => {
     widgets = [],
     workItemType = WORK_ITEM_TYPE_VALUE_TASK,
     convertWorkItemMutationHandler = convertWorkItemMutationSuccessHandler,
-
     designQueryHandler = noDesignQueryHandler,
   } = {}) => {
     wrapper = mountExtended(WorkItemChangeTypeModal, {
@@ -77,7 +74,6 @@ describe('WorkItemChangeTypeModal component', () => {
       propsData: {
         workItemId: 'gid://gitlab/WorkItem/1',
         fullPath: 'gitlab-org/gitlab-test',
-        workItemIid: '1',
         hasParent,
         hasChildren,
         widgets,
@@ -102,6 +98,8 @@ describe('WorkItemChangeTypeModal component', () => {
   const findChangeTypeModal = () => wrapper.findComponent(GlModal);
   const findGlFormSelect = () => wrapper.findComponent(GlFormSelect);
   const findWarningAlert = () => wrapper.findByTestId('change-type-warning-message');
+  const findErrorAlert = () => wrapper.findByTestId('change-type-error-message');
+  const findConfirmationButton = () => wrapper.findByTestId('change-type-confirmation-button');
 
   beforeEach(async () => {
     createComponent();
@@ -111,13 +109,7 @@ describe('WorkItemChangeTypeModal component', () => {
   it('renders change type modal with the select', () => {
     expect(findChangeTypeModal().exists()).toBe(true);
     expect(findGlFormSelect().exists()).toBe(true);
-    expect(findChangeTypeModal().props('actionPrimary')).toEqual({
-      attributes: {
-        disabled: true,
-        variant: 'confirm',
-      },
-      text: 'Change type',
-    });
+    expect(findConfirmationButton().props('disabled')).toBe(true);
   });
 
   it('calls the `namespaceWorkItemTypesQuery` to get the work item types', () => {
@@ -140,13 +132,12 @@ describe('WorkItemChangeTypeModal component', () => {
     findGlFormSelect().vm.$emit('change', WORK_ITEM_TYPE_ENUM_KEY_RESULT);
 
     await nextTick();
-    await waitForPromises();
 
     expect(findWarningAlert().text()).toBe(
       'Parent item type issue is not supported on key result. Remove the parent item to change type.',
     );
 
-    expect(findChangeTypeModal().props('actionPrimary').attributes.disabled).toBe(true);
+    expect(findConfirmationButton().props('disabled')).toBe(true);
   });
 
   it('does not allow to change type and disables `Change type` button when the work item has child items', async () => {
@@ -155,12 +146,11 @@ describe('WorkItemChangeTypeModal component', () => {
     findGlFormSelect().vm.$emit('change', WORK_ITEM_TYPE_ENUM_KEY_RESULT);
 
     await nextTick();
-    await waitForPromises();
 
     expect(findWarningAlert().text()).toBe(
       'Key result does not support the task child item types. Remove child items to change type.',
     );
-    expect(findChangeTypeModal().props('actionPrimary').attributes.disabled).toBe(true);
+    expect(findConfirmationButton().props('disabled')).toBe(true);
   });
 
   describe('when widget data has difference', () => {
@@ -177,7 +167,7 @@ describe('WorkItemChangeTypeModal component', () => {
       await nextTick();
 
       expect(findWarningAlert().text()).toContain('Design');
-      expect(findChangeTypeModal().props('actionPrimary').attributes.disabled).toBe(false);
+      expect(findConfirmationButton().props('disabled')).toBe(false);
     });
 
     // These are all possible use cases of conflicts among project level work items
@@ -203,7 +193,7 @@ describe('WorkItemChangeTypeModal component', () => {
         await nextTick();
 
         expect(findWarningAlert().text()).toContain(expectedString);
-        expect(findChangeTypeModal().props('actionPrimary').attributes.disabled).toBe(false);
+        expect(findConfirmationButton().props('disabled')).toBe(false);
       },
     );
   });
@@ -218,7 +208,7 @@ describe('WorkItemChangeTypeModal component', () => {
 
       await nextTick();
 
-      findChangeTypeModal().vm.$emit('primary');
+      findConfirmationButton().vm.$emit('click');
 
       await waitForPromises();
 
@@ -231,9 +221,9 @@ describe('WorkItemChangeTypeModal component', () => {
     });
 
     it.each`
-      errorType          | expectedErrorMessage | failureHandler
-      ${'graphql error'} | ${graphqlError}      | ${jest.fn().mockResolvedValue(convertWorkItemMutationErrorResponse)}
-      ${'network error'} | ${'Network error'}   | ${jest.fn().mockRejectedValue(new Error('Network error'))}
+      errorType          | expectedErrorMessage      | failureHandler
+      ${'graphql error'} | ${graphqlError}           | ${jest.fn().mockResolvedValue(convertWorkItemMutationErrorResponse)}
+      ${'network error'} | ${'Error: Network error'} | ${jest.fn().mockRejectedValue(new Error('Network error'))}
     `(
       'emits an error when there is a $errorType',
       async ({ expectedErrorMessage, failureHandler }) => {
@@ -247,11 +237,11 @@ describe('WorkItemChangeTypeModal component', () => {
 
         await nextTick();
 
-        findChangeTypeModal().vm.$emit('primary');
+        findConfirmationButton().vm.$emit('click');
 
         await waitForPromises();
 
-        expect(wrapper.emitted('error')[0][0]).toEqual(expectedErrorMessage);
+        expect(findErrorAlert().text()).toContain(expectedErrorMessage);
       },
     );
   });

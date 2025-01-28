@@ -108,13 +108,13 @@ export default {
 
 <template>
   <div>
-    <div v-if="isLoading" class="gl-mx-2 gl-flex gl-items-center">
-      <gl-loading-icon class="gl-mr-4" />
+    <template v-if="isLoading">
+      <gl-loading-icon size="sm" inline />
       {{ $options.i18n.loading }}
-    </div>
+    </template>
     <span v-else data-testid="validation-segment">
-      <span class="gl-flex gl-max-w-full gl-items-center gl-gap-4">
-        <gl-icon :name="icon" class="gl-ml-1" />
+      <span class="gl-max-w-full">
+        <gl-icon :name="icon" class="gl-mr-2" />
         <gl-sprintf :message="message">
           <template v-if="hasLink" #link="{ content }">
             <gl-link :href="helpPath">{{ content }}</gl-link>

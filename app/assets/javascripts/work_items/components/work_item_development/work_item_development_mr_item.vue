@@ -15,7 +15,7 @@ import TooltipOnTruncate from '~/vue_shared/directives/tooltip_on_truncate';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import { s__, sprintf } from '~/locale';
 import toast from '~/vue_shared/plugins/global_toast';
-import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
+import { STATUS_OPEN, STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
 
 export default {
   components: {
@@ -48,6 +48,13 @@ export default {
   computed: {
     assignees() {
       return this.itemContent?.assignees?.nodes || [];
+    },
+    badgeClass() {
+      return {
+        'gl-fill-icon-success': this.itemContent.state === STATUS_OPEN,
+        'gl-fill-icon-danger': this.itemContent.state === STATUS_CLOSED,
+        'gl-fill-icon-info': this.itemContent.state === STATUS_MERGED,
+      };
     },
     badgeVariant() {
       return {
@@ -90,14 +97,8 @@ export default {
     mrReference() {
       return this.itemContent?.reference;
     },
-    isMRClosed() {
-      return this.itemContent.state === STATUS_CLOSED;
-    },
-    isMRMerged() {
-      return this.itemContent.state === STATUS_MERGED;
-    },
     isMergedOrClosed() {
-      return this.isMRClosed || this.isMRMerged;
+      return this.itemContent.state === STATUS_MERGED || this.itemContent.state === STATUS_CLOSED;
     },
   },
   methods: {
@@ -117,27 +118,20 @@ export default {
 <template>
   <div class="gl-flex gl-w-full gl-items-start gl-justify-between">
     <div
-      class="flex-xl-nowrap gl-flex gl-min-w-0 gl-grow gl-flex-wrap gl-items-center gl-justify-between gl-gap-2 gl-pr-2"
+      class="flex-xl-nowrap gl-flex gl-w-19/20 gl-flex-wrap gl-items-center gl-justify-between gl-gap-2"
     >
       <div class="item-title gl-flex gl-min-w-0 gl-items-center gl-gap-3">
-        <gl-icon
-          name="merge-request"
-          :size="16"
-          variant="default"
-          class="gl-shrink-0"
-          :class="{ 'gl-fill-icon-subtle': isMRClosed }"
-        />
+        <gl-icon name="merge-request" :size="16" variant="default" class="gl-shrink-0" />
         <gl-link
           v-tooltip-on-truncate
           :href="itemContent.webUrl"
           class="gl-truncate gl-font-semibold gl-text-gray-900 hover:gl-text-gray-900 hover:gl-underline"
-          :class="{ 'gl-text-subtle': isMRClosed }"
         >
           {{ itemContent.title }}
         </gl-link>
       </div>
       <div class="item-info-area gl-flex gl-shrink-0 gl-grow gl-gap-3">
-        <div class="item-meta gl-flex gl-grow gl-flex-wrap-reverse gl-gap-3 sm:gl-justify-between">
+        <div class="item-meta gl-flex gl-flex-wrap-reverse gl-gap-3 sm:gl-justify-between">
           <div class="item-path-area item-path-id gl-flex gl-flex-wrap gl-items-center gl-gap-3">
             <span class="gl-font-sm gl-text-subtle"> !{{ itemContent.iid }} </span>
             <item-milestone
@@ -148,7 +142,7 @@ export default {
           </div>
           <div class="item-attributes-area gl-flex gl-items-center gl-gap-3">
             <div
-              class="item-assignees order-md-2 gl-flex gl-shrink-0 gl-items-center gl-gap-3 gl-self-end"
+              class="item-assignees order-md-2 gl-flex gl-shrink-0 gl-items-center gl-gap-2 gl-self-end"
             >
               <gl-badge v-if="isMergedOrClosed" :variant="stateBadgeVariant">
                 {{ stateBadgeLabel }}

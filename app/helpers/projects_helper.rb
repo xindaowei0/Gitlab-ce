@@ -67,8 +67,7 @@ module ProjectsHelper
     data_attrs = {
       user_id: author.id,
       username: author.username,
-      name: author.name,
-      testid: "author-link"
+      name: author.name
     }
 
     inject_classes = ["author-link", opts[:extra_class]]
@@ -730,25 +729,16 @@ module ProjectsHelper
   end
 
   def delete_immediately_message(project)
-    _('This action will permanently delete this project, including all its resources.')
+    message = _('This action deletes %{codeOpen}%{project_path_with_namespace}%{codeClose} and everything this ' \
+      'project contains. %{strongOpen}There is no going back.%{strongClose}')
+
+    ERB::Util.html_escape(message) % delete_message_data(project)
   end
 
-  def project_delete_immediately_button_data(project, button_text = nil)
-    project_delete_button_shared_data(project, button_text).merge({
+  def project_delete_immediately_button_data(project)
+    project_delete_button_shared_data(project).merge({
       form_path: project_path(project, permanently_delete: true)
     })
-  end
-
-  def project_pages_domain_choices
-    pages_url = build_pages_url(@project)
-    blank_option = [[s_('GitLabPages|Don’t enforce a primary domain'), '']]
-    gitlab_default_option = [[pages_url, pages_url]]
-
-    domain_options = @project.pages_domains.map { |domain| [domain.url, domain.url] } || []
-    options_for_select(
-      blank_option + domain_options + gitlab_default_option,
-      selected: @project.project_setting.pages_primary_domain
-    )
   end
 
   private
@@ -764,7 +754,7 @@ module ProjectsHelper
     }
   end
 
-  def project_delete_button_shared_data(project, button_text = nil)
+  def project_delete_button_shared_data(project)
     merge_requests_count = Projects::AllMergeRequestsCountService.new(project).count
     issues_count = Projects::AllIssuesCountService.new(project).count
     forks_count = Projects::ForksCountService.new(project).count
@@ -775,8 +765,7 @@ module ProjectsHelper
       issues_count: number_with_delimiter(issues_count),
       merge_requests_count: number_with_delimiter(merge_requests_count),
       forks_count: number_with_delimiter(forks_count),
-      stars_count: number_with_delimiter(project.star_count),
-      button_text: button_text.presence || _('Delete project')
+      stars_count: number_with_delimiter(project.star_count)
     }
   end
 
@@ -837,7 +826,7 @@ module ProjectsHelper
           end
 
     link_start = '<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe % { url: help_url }
-    safe_format(s_(str), provider: provider, link_start: link_start, link_end: '</a>'.html_safe)
+    s_(str).html_safe % { provider: provider, link_start: link_start, link_end: '</a>'.html_safe }
   end
 
   def project_lfs_status(project)

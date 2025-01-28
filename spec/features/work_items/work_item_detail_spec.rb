@@ -27,7 +27,6 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     let(:linked_item) { task }
 
     before_all do
-      stub_feature_flags(comment_temperature: false)
       group.add_developer(user)
     end
 
@@ -76,27 +75,6 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     end
 
     it_behaves_like 'work items parent', :issue
-    it_behaves_like 'work items change type', 'Issue', '[data-testid="issue-type-issue-icon"]'
-  end
-
-  context 'for signed in admin' do
-    let_it_be(:admin) { create(:admin) }
-
-    context 'with akismet integration' do
-      let_it_be(:user_agent_detail) { create(:user_agent_detail, subject: work_item) }
-
-      before_all do
-        project.add_maintainer(admin)
-      end
-
-      before do
-        stub_application_setting(akismet_enabled: true)
-        sign_in(admin)
-        visit work_items_path
-      end
-
-      it_behaves_like 'work items submit as spam'
-    end
   end
 
   context 'for signed in owner' do
@@ -128,7 +106,6 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
   context 'for user not signed in' do
     before do
       visit work_items_path
-      wait_for_all_requests
     end
 
     it 'todos action is not displayed' do
@@ -144,12 +121,6 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
       wait_for_all_requests
 
       expect(page).to have_content(note.note)
-    end
-
-    it 'change type action is not displayed' do
-      click_button _('More actions'), match: :first
-
-      expect(find_by_testid('work-item-actions-dropdown')).not_to have_button(s_('WorkItem|Change type'))
     end
   end
 end

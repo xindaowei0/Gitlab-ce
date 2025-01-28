@@ -155,7 +155,6 @@ class Group < Namespace
 
   validate :visibility_level_allowed_by_projects
   validate :visibility_level_allowed_by_sub_groups
-  validate :visibility_level_allowed_by_organization, if: :should_validate_visibility_level?
   validate :visibility_level_allowed_by_parent
   validate :two_factor_authentication_allowed
   validates :variables, nested_attributes_duplicates: { scope: :environment_scope }
@@ -503,18 +502,6 @@ class Group < Namespace
     full_name
   end
 
-  def to_human_reference(from = nil)
-    return unless cross_namespace_reference?(from)
-
-    human_name
-  end
-
-  def visibility_level_allowed_by_organization?(level = self.visibility_level)
-    return true unless organization
-
-    level <= organization.visibility_level
-  end
-
   def visibility_level_allowed_by_parent?(level = self.visibility_level)
     return true unless parent_id && parent_id.nonzero?
 
@@ -530,8 +517,7 @@ class Group < Namespace
   end
 
   def visibility_level_allowed?(level = self.visibility_level)
-    visibility_level_allowed_by_organization?(level) &&
-      visibility_level_allowed_by_parent?(level) &&
+    visibility_level_allowed_by_parent?(level) &&
       visibility_level_allowed_by_projects?(level) &&
       visibility_level_allowed_by_sub_groups?(level)
   end
@@ -1141,16 +1127,6 @@ class Group < Namespace
 
   def path_changed_hook
     system_hook_service.execute_hooks_for(self, :rename)
-  end
-
-  def should_validate_visibility_level?
-    new_record? || changes.has_key?(:visibility_level)
-  end
-
-  def visibility_level_allowed_by_organization
-    return if visibility_level_allowed_by_organization?
-
-    errors.add(:visibility_level, "#{visibility} is not allowed since the organization has a #{organization.visibility} visibility.")
   end
 
   def visibility_level_allowed_by_parent
