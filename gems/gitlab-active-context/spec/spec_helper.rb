@@ -3,12 +3,6 @@
 require "active_context"
 require 'logger'
 require 'elasticsearch'
-require 'opensearch'
-require 'aws-sdk-core'
-require 'active_support/concern'
-require 'redis'
-
-Dir[File.join(__dir__, 'support/**/*.rb')].each { |f| require f }
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure

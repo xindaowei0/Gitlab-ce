@@ -370,7 +370,7 @@ module Types
 
     field :pipelines,
       null: true,
-      description: 'Pipelines of the project.',
+      description: 'Build pipelines of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelinesResolver
 
@@ -389,14 +389,13 @@ module Types
 
     field :pipeline, Types::Ci::PipelineType,
       null: true,
-      description: 'Pipeline of the project. If no arguments are provided, returns the latest pipeline for the ' \
-        'head commit on the default branch',
+      description: 'Build pipeline of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelineResolver
 
     field :pipeline_counts, Types::Ci::PipelineCountsType,
       null: true,
-      description: 'Pipeline counts of the project.',
+      description: 'Build pipeline counts of the project.',
       resolver: Resolvers::Ci::ProjectPipelineCountsResolver
 
     field :ci_variables, Types::Ci::ProjectVariableType.connection_type,
@@ -930,11 +929,7 @@ module Types
     def service_desk_address
       return unless Ability.allowed?(current_user, :admin_issue, project)
 
-      ::ServiceDesk::Emails.new(object).address
-    end
-
-    def service_desk_enabled
-      ::Gitlab::ServiceDesk.enabled?(project)
+      object.service_desk_address
     end
 
     def languages

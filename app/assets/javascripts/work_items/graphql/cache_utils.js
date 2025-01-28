@@ -568,7 +568,6 @@ export const setNewWorkItemCache = async (
                 id: newWorkItemPath,
                 fullPath,
                 name: newWorkItemPath,
-                fullName: newWorkItemPath,
                 __typename: 'Namespace',
               },
               author: {
@@ -594,7 +593,6 @@ export const setNewWorkItemCache = async (
                 createNote: true,
                 adminWorkItemLink: true,
                 markNoteAsInternal: true,
-                reportSpam: true,
                 __typename: 'WorkItemPermissions',
               },
               widgets,
@@ -614,7 +612,6 @@ export const optimisticUserPermissions = {
   createNote: false,
   adminWorkItemLink: false,
   markNoteAsInternal: false,
-  reportSpam: false,
   __typename: 'WorkItemPermissions',
 };
 

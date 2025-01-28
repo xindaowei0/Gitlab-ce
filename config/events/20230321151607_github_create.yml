@@ -16,7 +16,10 @@ product_categories:
 - importers
 milestone: "15.10"
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112062
-tiers:
+distributions:
+- ce
+- ee
+tiers: 
 - free
 - premium
 - ultimate

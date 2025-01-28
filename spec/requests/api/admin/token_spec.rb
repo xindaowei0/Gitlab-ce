@@ -53,8 +53,6 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
   let(:runner_authentication_token) { create(:ci_runner, registration_type: :authenticated_user) }
   let(:impersonation_token) { create(:personal_access_token, :impersonation, user: user) }
   let(:ci_trigger) { create(:ci_trigger) }
-  let(:ci_build) { create(:ci_build, status: :running) }
-  let(:feature_flags_client) { create(:operations_feature_flags_client) }
 
   let(:plaintext) { nil }
   let(:params) { { token: plaintext } }
@@ -74,8 +72,7 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
             [ref(:cluster_agent_token), lazy { cluster_agent_token.token }],
             [ref(:runner_authentication_token), lazy { runner_authentication_token.token }],
             [ref(:impersonation_token), lazy { impersonation_token.token }],
-            [ref(:ci_trigger), lazy { ci_trigger.token }],
-            [ref(:feature_flags_client), lazy { feature_flags_client.token }]
+            [ref(:ci_trigger), lazy { ci_trigger.token }]
           ]
         end
 
@@ -86,18 +83,6 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
             expect(response).to have_gitlab_http_status(:ok)
             expect(json_response['id']).to eq(token.id)
           end
-        end
-      end
-
-      context 'with valid CI job token' do
-        let(:token) { ci_build }
-        let(:plaintext) { ci_build.token }
-
-        it 'contains a job' do
-          post_token
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response['job']['id']).to eq(ci_build.id)
         end
       end
 

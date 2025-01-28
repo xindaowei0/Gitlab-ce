@@ -34,15 +34,15 @@ Use the following text for the tier, offering, status, and version history.
 For offering, use any combination of these words, in this order, separated by commas:
 
 - `GitLab.com`
-- `GitLab Self-Managed`
+- `Self-managed`
 - `GitLab Dedicated`
 
 For example:
 
 - `GitLab.com`
-- `GitLab.com, GitLab Self-Managed`
-- `GitLab Self-Managed`
-- `GitLab Self-Managed, GitLab Dedicated`
+- `GitLab.com, Self-managed`
+- `Self-managed`
+- `Self-managed, GitLab Dedicated`
 
 ### Tier
 
@@ -199,8 +199,8 @@ for the features on the page. For example:
 
 - If some sections apply to Premium and Ultimate, and others apply to just Ultimate,
   the H1 `Tier:` should be `Premium, Ultimate`.
-- If some sections apply to all instances, and others apply to only `GitLab Self-Managed`,
-  the `Offering:` should be `GitLab.com, GitLab Self-Managed, GitLab Dedicated`.
+- If some sections apply to all instances, and others apply to only `Self-managed`,
+  the `Offering:` should be `GitLab.com, Self-managed, GitLab Dedicated`.
 - If some sections are beta, and others are experiment, the H1 `Status:` should be `Beta`.
   If some sections are beta, and others are generally available, then there should
   be no `Status:` for the H1.
@@ -215,7 +215,7 @@ Do not assign availability details to the following pages:
 - Pages in the `/solutions` folder. These pages are automatically assigned a `Solutions` badge.
 
 Also, do not assign them when a feature does not have one obvious subscription tier or offering.
-For example, if a feature applies to one tier for GitLab.com and a different availability for GitLab Self-Managed.
+For example, if a feature applies to one tier for GitLab.com and a different availability for self-managed.
 
 In this case, do any or all of the following:
 
@@ -276,7 +276,7 @@ voters to agree.
 
 ## Administrator documentation for availability details
 
-Topics that are only for instance administrators should have the `GitLab Self-Managed` tier.
+Topics that are only for instance administrators should have the `Self-managed` tier.
 Instance administrator documentation often includes sections that mention:
 
 - Changing the `gitlab.rb` or `gitlab.yml` files.
