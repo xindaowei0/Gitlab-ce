@@ -297,6 +297,19 @@ export const updateWorkItemCurrentTodosWidget = ({ cache, fullPath, iid, todos }
   cache.writeQuery({ ...query, data: newData });
 };
 
+const objectsHaveSameKeys = (obj1, obj2) => {
+  const obj1Props = Object.keys(obj1);
+    const obj2Props = Object.keys(obj2);
+
+  if (obj1Props.length === obj2Props.length) {
+    return obj1Props.every((prop) => {
+      return obj2Props.indexOf(prop) >= 0;
+    });
+  }
+
+  return false;
+};
+
 export const setNewWorkItemCache = async (
   fullPath,
   widgetDefinitions,
@@ -331,9 +344,9 @@ export const setNewWorkItemCache = async (
   const currentUserId = convertToGraphQLId(TYPENAME_USER, gon?.current_user_id);
   const baseURL = getBaseURL();
 
-  const widgets = [];
+  const workItemWidgets = [];
 
-  widgets.push({
+  workItemWidgets.push({
     type: WIDGET_TYPE_DESCRIPTION,
     description: null,
     descriptionHtml: '',
@@ -349,7 +362,7 @@ export const setNewWorkItemCache = async (
         const assigneesWidgetData = widgetDefinitions.find(
           (definition) => definition.type === WIDGET_TYPE_ASSIGNEES,
         );
-        widgets.push({
+        workItemWidgets.push({
           type: 'ASSIGNEES',
           allowsMultipleAssignees: assigneesWidgetData.allowsMultipleAssignees || false,
           canInviteMembers: assigneesWidgetData.canInviteMembers || false,
@@ -362,7 +375,7 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_LINKED_ITEMS) {
-        widgets.push({
+        workItemWidgets.push({
           type: WIDGET_TYPE_LINKED_ITEMS,
           linkedItems: {
             nodes: [],
@@ -372,7 +385,7 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_CRM_CONTACTS) {
-        widgets.push({
+        workItemWidgets.push({
           type: 'CRM_CONTACTS',
           contacts: {
             nodes: [],
@@ -386,7 +399,7 @@ export const setNewWorkItemCache = async (
         const labelsWidgetData = widgetDefinitions.find(
           (definition) => definition.type === WIDGET_TYPE_LABELS,
         );
-        widgets.push({
+        workItemWidgets.push({
           type: 'LABELS',
           allowsScopedLabels: labelsWidgetData.allowsScopedLabels,
           labels: {
@@ -402,7 +415,7 @@ export const setNewWorkItemCache = async (
           (definition) => definition.type === WIDGET_TYPE_WEIGHT,
         );
 
-        widgets.push({
+        workItemWidgets.push({
           type: 'WEIGHT',
           weight: null,
           rolledUpWeight: 0,
@@ -416,7 +429,7 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_MILESTONE) {
-        widgets.push({
+        workItemWidgets.push({
           type: 'MILESTONE',
           milestone: null,
           __typename: 'WorkItemWidgetMilestone',
@@ -424,7 +437,7 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_ITERATION) {
-        widgets.push({
+        workItemWidgets.push({
           iteration: null,
           type: 'ITERATION',
           __typename: 'WorkItemWidgetIteration',
@@ -432,7 +445,7 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_START_AND_DUE_DATE) {
-        widgets.push({
+        workItemWidgets.push({
           type: 'START_AND_DUE_DATE',
           dueDate: null,
           startDate: null,
@@ -443,7 +456,7 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_PROGRESS) {
-        widgets.push({
+        workItemWidgets.push({
           type: 'PROGRESS',
           progress: null,
           updatedAt: null,
@@ -452,7 +465,7 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_HEALTH_STATUS) {
-        widgets.push({
+        workItemWidgets.push({
           type: 'HEALTH_STATUS',
           healthStatus: null,
           rolledUpHealthStatus: [],
@@ -461,7 +474,7 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_COLOR) {
-        widgets.push({
+        workItemWidgets.push({
           type: 'COLOR',
           color: '#1068bf',
           textColor: '#FFFFFF',
@@ -470,7 +483,7 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_HIERARCHY) {
-        widgets.push({
+        workItemWidgets.push({
           type: 'HIERARCHY',
           hasChildren: false,
           hasParent: false,
@@ -486,7 +499,7 @@ export const setNewWorkItemCache = async (
       }
 
       if (widgetName === WIDGET_TYPE_TIME_TRACKING) {
-        widgets.push({
+        workItemWidgets.push({
           type: 'TIME_TRACKING',
           timeEstimate: 0,
           timelogs: {
@@ -516,6 +529,62 @@ export const setNewWorkItemCache = async (
 
   const draftData = JSON.parse(getDraft(autosaveKey));
 
+  const workItemOtherFields = {
+    id: newWorkItemId(workItemType),
+    iid: NEW_WORK_ITEM_IID,
+    archived: false,
+    title: '',
+    state: 'OPEN',
+    description: null,
+    confidential: false,
+    createdAt: null,
+    closedAt: null,
+    webUrl: `${baseURL}/groups/gitlab-org/-/work_items/new`,
+    reference: '',
+    createNoteEmail: null,
+    project: null,
+    namespace: {
+      id: newWorkItemPath,
+      fullPath,
+      name: newWorkItemPath,
+      fullName: `${newWorkItemPath}-fullName`,
+      __typename: 'Namespace',
+    },
+    author: {
+      id: currentUserId,
+      avatarUrl: gon?.current_user_avatar_url,
+      username: gon?.current_username,
+      name: gon?.current_user_fullname,
+      webUrl: `${baseURL}/${gon?.current_username}`,
+      webPath: `/${gon?.current_username}`,
+      __typename: 'UserCore',
+    },
+    workItemType: {
+      id: workItemTypeId || 'mock-work-item-type-id',
+      name: workItemTitleCase,
+      iconName: workItemTypeIconName,
+      __typename: 'WorkItemType',
+    },
+    userPermissions: {
+      deleteWorkItem: true,
+      updateWorkItem: true,
+      adminParentLink: true,
+      setWorkItemMetadata: true,
+      createNote: true,
+      adminWorkItemLink: true,
+      markNoteAsInternal: true,
+      __typename: 'WorkItemPermissions',
+    },
+    __typename: 'WorkItem',
+  };
+
+  const { widgets, mockWidgets, ...draftDataOtherFields } = draftData?.workspace?.workItem || {};
+
+  const noNewKeysIntroducedInGraphQL = objectsHaveSameKeys(
+    workItemOtherFields,
+    draftDataOtherFields,
+  );
+
   // get the widgets stored in draft data
   const draftDataWidgetTypes = map(draftData?.workspace?.workItem?.widgets, 'type') || [];
   const freshWidgetTypes = map(widgets, 'type') || [];
@@ -531,7 +600,8 @@ export const setNewWorkItemCache = async (
     draftData?.workspace?.workItem &&
     getStorageDraftString &&
     draftData?.workspace?.workItem &&
-    draftWidgetsAreSameAsCacheDigits;
+    draftWidgetsAreSameAsCacheDigits &&
+    noNewKeysIntroducedInGraphQL;
 
   /** check in case of someone plays with the localstorage, we need to be sure */
   if (!isValidDraftData) {
@@ -550,55 +620,8 @@ export const setNewWorkItemCache = async (
           workspace: {
             id: newWorkItemPath,
             workItem: {
-              id: newWorkItemId(workItemType),
-              iid: NEW_WORK_ITEM_IID,
-              archived: false,
-              title: '',
-              state: 'OPEN',
-              description: null,
-              confidential: false,
-              createdAt: null,
-              updatedAt: null,
-              closedAt: null,
-              webUrl: `${baseURL}/groups/gitlab-org/-/work_items/new`,
-              reference: '',
-              createNoteEmail: null,
-              project: null,
-              namespace: {
-                id: newWorkItemPath,
-                fullPath,
-                name: newWorkItemPath,
-                fullName: newWorkItemPath,
-                __typename: 'Namespace',
-              },
-              author: {
-                id: currentUserId,
-                avatarUrl: gon?.current_user_avatar_url,
-                username: gon?.current_username,
-                name: gon?.current_user_fullname,
-                webUrl: `${baseURL}/${gon?.current_username}`,
-                webPath: `/${gon?.current_username}`,
-                __typename: 'UserCore',
-              },
-              workItemType: {
-                id: workItemTypeId || 'mock-work-item-type-id',
-                name: workItemTitleCase,
-                iconName: workItemTypeIconName,
-                __typename: 'WorkItemType',
-              },
-              userPermissions: {
-                deleteWorkItem: true,
-                updateWorkItem: true,
-                adminParentLink: true,
-                setWorkItemMetadata: true,
-                createNote: true,
-                adminWorkItemLink: true,
-                markNoteAsInternal: true,
-                reportSpam: true,
-                __typename: 'WorkItemPermissions',
-              },
-              widgets,
-              __typename: 'WorkItem',
+              ...workItemOtherFields,
+              widgets: workItemWidgets,
             },
             __typename: 'Namespace',
           },
@@ -614,7 +637,6 @@ export const optimisticUserPermissions = {
   createNote: false,
   adminWorkItemLink: false,
   markNoteAsInternal: false,
-  reportSpam: false,
   __typename: 'WorkItemPermissions',
 };
 
