@@ -33,6 +33,11 @@ module Ci
       time_series = create_empty_time_series
       query = base_query
 
+      if status_groups.any?
+        calculate_time_series_count(query, time_series)
+        calculate_time_series_status_group_counts(query, time_series)
+      end
+
       calculate_time_series_duration_percentiles(query, time_series)
 
       ServiceResponse.success(payload: {
@@ -44,6 +49,51 @@ module Ci
 
     def timespan_bin_query_function(query)
       query.timestamp_bin_function(time_series_period)
+    end
+
+    def calculate_time_series_count(query, time_series)
+      return if status_groups.exclude?(:any)
+
+      all_query = query
+        .select(timespan_bin_query_function(query), query.count_pipelines_function.as('all'))
+        .group_by_timestamp_bin
+
+      all_count_result =
+        ::ClickHouse::Client.select(all_query.to_sql, :main)
+          .map(&:symbolize_keys)
+          .to_h do |entry|
+            [ # TODO: Simplify this
+              date_from_timestamp(entry[:timestamp]),
+              {
+                count: { any: entry[:all] }
+              }
+            ]
+          end
+
+      time_series.deep_merge!(all_count_result)
+    end
+
+    def calculate_time_series_status_group_counts(query, time_series)
+      return unless status_groups.intersect?(STATUS_GROUPS)
+
+      query = query
+        .select(timespan_bin_query_function(query), :status, query.count_pipelines_function.as('count'))
+        .by_status(status_groups.flat_map(&STATUS_GROUP_TO_STATUSES).compact)
+        .group_by_timestamp_bin.group_by_status
+
+      result_by_status =
+        ::ClickHouse::Client.select(query.to_sql, :main)
+          .map(&:symbolize_keys)
+          .group_by { |entry| date_from_timestamp(entry[:timestamp]) }
+          .transform_values do |counts_by_status|
+            {
+              count: counts_by_status.to_h do |status_count|
+                [STATUS_TO_STATUS_GROUP[status_count[:status]], status_count[:count]]
+              end
+            }
+          end
+
+      time_series.deep_merge!(result_by_status)
     end
 
     def calculate_time_series_duration_percentiles(query, time_series)
@@ -94,6 +144,7 @@ module Ci
       {}.tap do |time_series|
         while current < to_time
           time_series[current] = {
+            count: status_groups.index_with(0),
             duration_statistics: round_percentiles(duration_percentile_symbols.index_with(0))
           }.compact_blank
 
