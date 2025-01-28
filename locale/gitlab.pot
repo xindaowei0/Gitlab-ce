@@ -661,6 +661,9 @@ msgstr ""
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
 msgstr ""
 
+msgid "%{comments}, %{fileAdditions}, %{fileDeletions}"
+msgstr ""
+
 msgid "%{commit_author_link} authored %{commit_authored_timeago}"
 msgstr ""
 
@@ -1096,9 +1099,6 @@ msgstr ""
 msgid "%{name} (Busy)"
 msgstr ""
 
-msgid "%{name} checked"
-msgstr ""
-
 msgid "%{name} is already being used for another emoji"
 msgstr ""
 
@@ -1106,9 +1106,6 @@ msgid "%{name} is reserved for %{type} report type"
 msgstr ""
 
 msgid "%{name} is scheduled for %{action}"
-msgstr ""
-
-msgid "%{name} not checked"
 msgstr ""
 
 msgid "%{name}'s avatar"
@@ -1195,6 +1192,9 @@ msgid "%{redirect_link_start} Click here to redirect to %{redirect_uri_val} %{re
 msgstr ""
 
 msgid "%{reference} %{author} %{stats} %{milestone}"
+msgstr ""
+
+msgid "%{reference} %{divider} created %{createdAt} by %{author} %{milestone}"
 msgstr ""
 
 msgid "%{ref} cannot be added: %{error}"
@@ -1475,9 +1475,6 @@ msgid "%{title} username."
 msgstr ""
 
 msgid "%{title} webhook (for example, `%{example}`)."
-msgstr ""
-
-msgid "%{tooltipText} image"
 msgstr ""
 
 msgid "%{totalCpu} (%{freeSpacePercentage}%{percentSymbol} free)"
@@ -9567,21 +9564,6 @@ msgstr ""
 msgid "Blame for binary files is not supported."
 msgstr ""
 
-msgid "Blame|Blame preferences"
-msgstr ""
-
-msgid "Blame|Ignore specific revisions"
-msgstr ""
-
-msgid "Blame|Learn to ignore specific revisions"
-msgstr ""
-
-msgid "Blame|Newer"
-msgstr ""
-
-msgid "Blame|Older"
-msgstr ""
-
 msgid "BlobViewer|If you delete the file, it will be removed from the branch %{branch}."
 msgstr ""
 
@@ -16394,7 +16376,7 @@ msgstr ""
 msgid "Copy labels and milestone from %{source_issuable_reference}."
 msgstr ""
 
-msgid "Copy labels and milestone from other work item or merge request in the same namespace"
+msgid "Copy labels and milestone from other issue or merge request in this project"
 msgstr ""
 
 msgid "Copy link"
@@ -16601,7 +16583,7 @@ msgstr ""
 msgid "Could not revoke impersonation token %{token_name}."
 msgstr ""
 
-msgid "Could not revoke personal access token \"%{personal_access_token_name}\"."
+msgid "Could not revoke personal access token %{personal_access_token_name}."
 msgstr ""
 
 msgid "Could not save configuration. Please refresh the page, or try again later."
@@ -17190,9 +17172,6 @@ msgid "CredentialsInventory|Active"
 msgstr ""
 
 msgid "CredentialsInventory|Created date"
-msgstr ""
-
-msgid "CredentialsInventory|Deleted user"
 msgstr ""
 
 msgid "CredentialsInventory|Expiration date"
@@ -23952,10 +23931,10 @@ msgstr ""
 msgid "Failed to find import label for Jira import."
 msgstr ""
 
-msgid "Failed to find users for %{missing}"
+msgid "Failed to find issue or merge request"
 msgstr ""
 
-msgid "Failed to find work item or merge request"
+msgid "Failed to find users for %{missing}"
 msgstr ""
 
 msgid "Failed to format markdown."
@@ -27912,7 +27891,7 @@ msgstr ""
 msgid "GroupSettings|The Auto DevOps pipeline runs if no alternative CI configuration file is found."
 msgstr ""
 
-msgid "GroupSettings|The group from which to source contacts for issues in this group and its subgroups."
+msgid "GroupSettings|The group from which to source contacts for issues in this group and it's subgroups."
 msgstr ""
 
 msgid "GroupSettings|There was a problem updating Auto DevOps pipeline: %{error_messages}."
@@ -34341,9 +34320,6 @@ msgstr ""
 msgid "Maximum authenticated API requests per rate limit period per user"
 msgstr ""
 
-msgid "Maximum authenticated requests to %{open}project/:id/jobs%{close} per minute"
-msgstr ""
-
 msgid "Maximum authenticated web requests per rate limit period per user"
 msgstr ""
 
@@ -34591,9 +34567,6 @@ msgid "Medium vulnerabilities present"
 msgstr ""
 
 msgid "Member"
-msgstr ""
-
-msgid "Member Projects"
 msgstr ""
 
 msgid "Member guidelines"
@@ -41439,6 +41412,9 @@ msgstr ""
 msgid "Pipeline schedules"
 msgstr ""
 
+msgid "Pipeline status"
+msgstr ""
+
 msgid "Pipeline status emails"
 msgstr ""
 
@@ -45574,34 +45550,10 @@ msgstr ""
 msgid "Projects|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
 msgstr ""
 
-msgid "Projects|Projects that are archived or pending deletion will appear here."
-msgstr ""
-
-msgid "Projects|Projects where you contribute code, create issues or epics, or participate in discussions will appear here."
-msgstr ""
-
 msgid "Projects|Scheduled for deletion on %{date}"
 msgstr ""
 
-msgid "Projects|Visit a project and select the star icon to save projects you want to find later."
-msgstr ""
-
-msgid "Projects|You aren't a member of any projects yet."
-msgstr ""
-
-msgid "Projects|You don't have any inactive projects."
-msgstr ""
-
-msgid "Projects|You don't have any personal projects yet."
-msgstr ""
-
 msgid "Projects|You don't have any projects yet."
-msgstr ""
-
-msgid "Projects|You haven't contributed to any projects yet."
-msgstr ""
-
-msgid "Projects|You haven't starred any projects yet."
 msgstr ""
 
 msgid "Project|already in use"
@@ -47830,6 +47782,9 @@ msgstr ""
 msgid "Request details"
 msgstr ""
 
+msgid "Request for a Duo Code Review queued."
+msgstr ""
+
 msgid "Request queued for administrator approval."
 msgstr ""
 
@@ -47861,6 +47816,9 @@ msgid "Requested states are invalid"
 msgstr ""
 
 msgid "Requests"
+msgstr ""
+
+msgid "Requests a Duo Code Review"
 msgstr ""
 
 msgid "Requests a review from %{reviewer_users_sentence}."
@@ -48198,6 +48156,9 @@ msgstr ""
 msgid "Reviewing (merge request !%{mergeRequestId})"
 msgstr ""
 
+msgid "Reviews requested"
+msgstr ""
+
 msgid "Revoke"
 msgstr ""
 
@@ -48213,7 +48174,7 @@ msgstr ""
 msgid "Revoked impersonation token %{token_name}!"
 msgstr ""
 
-msgid "Revoked personal access token \"%{personal_access_token_name}\"."
+msgid "Revoked personal access token %{personal_access_token_name}!"
 msgstr ""
 
 msgid "Rich text editor"
@@ -59254,6 +59215,9 @@ msgstr ""
 msgid "Todos|(removed)"
 msgstr ""
 
+msgid "Todos|Added"
+msgstr ""
+
 msgid "Todos|Added approver"
 msgstr ""
 
@@ -59261,6 +59225,12 @@ msgid "Todos|Alert"
 msgstr ""
 
 msgid "Todos|All"
+msgstr ""
+
+msgid "Todos|Any Action"
+msgstr ""
+
+msgid "Todos|Any Type"
 msgstr ""
 
 msgid "Todos|Approval required"
@@ -59370,6 +59340,9 @@ msgstr[1] ""
 msgid "Todos|Member access request"
 msgstr ""
 
+msgid "Todos|Member access requested"
+msgstr ""
+
 msgid "Todos|Mentioned"
 msgstr ""
 
@@ -59386,6 +59359,9 @@ msgid "Todos|Nothing left to do. High five!"
 msgstr ""
 
 msgid "Todos|OKR checkin requested"
+msgstr ""
+
+msgid "Todos|Pipelines"
 msgstr ""
 
 msgid "Todos|Raw text search is not currently supported"
@@ -63423,6 +63399,9 @@ msgstr ""
 msgid "Waiting for merge (open and assigned)"
 msgstr ""
 
+msgid "Waiting for others"
+msgstr ""
+
 msgid "Want to see the data? Please ask an administrator for access."
 msgstr ""
 
@@ -64467,6 +64446,9 @@ msgstr ""
 msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
+msgid "WorkItem|Adds this %{workItemType} as related to the %{relatedWorkItemType} it was created from"
+msgstr ""
+
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -64725,9 +64707,6 @@ msgstr ""
 msgid "WorkItem|Mark as done"
 msgstr ""
 
-msgid "WorkItem|Mark this item as related to: %{workItemType} %{workItemReference}"
-msgstr ""
-
 msgid "WorkItem|Merged"
 msgstr ""
 
@@ -64845,6 +64824,9 @@ msgstr ""
 msgid "WorkItem|Related to"
 msgstr ""
 
+msgid "WorkItem|Relates to %{workItemType} %{workItemReference}"
+msgstr ""
+
 msgid "WorkItem|Remove"
 msgstr ""
 
@@ -64852,9 +64834,6 @@ msgid "WorkItem|Reopen %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|Reopening %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|Requirement"
 msgstr ""
 
 msgid "WorkItem|Requirements"
@@ -65031,7 +65010,7 @@ msgstr ""
 msgid "WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least the Planner role"
 msgstr ""
 
-msgid "WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role"
+msgid "WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role."
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} is currently blocked by the following items:"
@@ -65044,9 +65023,6 @@ msgid "WorkItem|This %{workItemType} will be closed when the following is merged
 msgstr ""
 
 msgid "WorkItem|This work item is not available. It either doesn't exist or you don't have permission to view it."
-msgstr ""
-
-msgid "WorkItem|Ticket"
 msgstr ""
 
 msgid "WorkItem|Time tracking"
@@ -65124,16 +65100,7 @@ msgstr ""
 msgid "WorkItem|blocks"
 msgstr ""
 
-msgid "WorkItem|epic"
-msgstr ""
-
-msgid "WorkItem|incident"
-msgstr ""
-
 msgid "WorkItem|is blocked by"
-msgstr ""
-
-msgid "WorkItem|issue"
 msgstr ""
 
 msgid "WorkItem|issue weight completed"
@@ -65145,16 +65112,10 @@ msgstr ""
 msgid "WorkItem|items"
 msgstr ""
 
-msgid "WorkItem|key result"
-msgstr ""
-
 msgid "WorkItem|need"
 msgstr ""
 
 msgid "WorkItem|needs"
-msgstr ""
-
-msgid "WorkItem|objective"
 msgstr ""
 
 msgid "WorkItem|on track"
@@ -65163,19 +65124,7 @@ msgstr ""
 msgid "WorkItem|relates to"
 msgstr ""
 
-msgid "WorkItem|requirement"
-msgstr ""
-
-msgid "WorkItem|task"
-msgstr ""
-
-msgid "WorkItem|test case"
-msgstr ""
-
 msgid "WorkItem|the following items"
-msgstr ""
-
-msgid "WorkItem|ticket"
 msgstr ""
 
 msgid "Workspaces"

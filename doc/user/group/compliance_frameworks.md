@@ -22,9 +22,6 @@ its frameworks are removed.
 
 You can apply up to 20 compliance frameworks to each project.
 
-For a click-through demo, see [Compliance frameworks](https://gitlab.navattic.com/compliance).
-<!-- Demo published on 2025-01-27 -->
-
 ## Prerequisites
 
 - To create, edit, and delete compliance frameworks, users must have either:
