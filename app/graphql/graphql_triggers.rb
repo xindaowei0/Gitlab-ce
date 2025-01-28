@@ -80,6 +80,12 @@ module GraphqlTriggers
       :issuable_todo_updated, { issuable_id: issuable.to_gid }, issuable
     )
   end
+
+  def self.current_user_merge_request_assignee_updated(current_user)
+    return unless Feature.enabled?(:merge_request_dashboard_realtime, current_user, type: :wip)
+
+    GitlabSchema.subscriptions.trigger(:current_user_merge_request_assignee_updated, {}, current_user)
+  end
 end
 
 GraphqlTriggers.prepend_mod

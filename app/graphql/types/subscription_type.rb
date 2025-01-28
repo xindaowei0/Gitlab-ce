@@ -72,6 +72,12 @@ module Types
       subscription: Subscriptions::IssuableUpdated, null: true,
       description: 'Triggered when a todo on an issuable is updated.',
       experiment: { milestone: '17.5' }
+
+    field :current_user_merge_request_assignee_updated,
+      subscription: Subscriptions::User::CurrentUserMergeRequestAssigneeUpdated,
+      null: true,
+      description: 'Triggered when a merge request the current user is an assignee of is updated.',
+      experiment: { milestone: '17.9' }
   end
 end
 

@@ -4,7 +4,7 @@ require 'securerandom'
 
 FactoryBot.define do
   factory :import_failure do
-    project { association(:project) if group.nil? }
+    association :project, factory: :project
 
     created_at { Time.parse('2020-01-01T00:00:00Z') }
     exception_class { 'RuntimeError' }

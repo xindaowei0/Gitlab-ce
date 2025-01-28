@@ -89,6 +89,12 @@ module MergeRequests
       trigger_merge_request_reviewers_updated(merge_request)
 
       set_first_reviewer_assigned_at_metrics(merge_request) if new_reviewers.any?
+
+      merge_request.assignees.each do |assignee|
+        next unless ::Feature.enabled?(:merge_request_dashboard_realtime, assignee, type: :wip)
+
+        GraphqlTriggers.current_user_merge_request_assignee_updated(assignee)
+      end
     end
 
     def cleanup_environments(merge_request)

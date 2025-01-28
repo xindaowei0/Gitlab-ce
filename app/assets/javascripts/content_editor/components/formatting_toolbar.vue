@@ -39,11 +39,6 @@ export default {
       default: false,
       required: false,
     },
-    newCommentTemplatePathsProp: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     const modifierKey = getModifierKey();
@@ -69,11 +64,6 @@ export default {
   computed: {
     codeSuggestionsEnabled() {
       return this.contentEditor.codeSuggestionsConfig?.canSuggest;
-    },
-    commentTemplatePaths() {
-      return this.newCommentTemplatePaths.length > 0
-        ? this.newCommentTemplatePaths
-        : this.newCommentTemplatePathsProp;
     },
   },
   methods: {
@@ -212,11 +202,11 @@ export default {
         :label="__('Add a quick action')"
         @execute="trackToolbarControlExecution"
       />
-      <header-divider v-if="commentTemplatePaths.length" />
+      <header-divider v-if="newCommentTemplatePaths.length" />
     </div>
     <comment-templates-modal
-      v-if="commentTemplatePaths.length"
-      :new-comment-template-paths="commentTemplatePaths"
+      v-if="newCommentTemplatePaths.length"
+      :new-comment-template-paths="newCommentTemplatePaths"
       @select="insertSavedReply"
     />
     <toolbar-more-dropdown data-testid="more" @execute="trackToolbarControlExecution" />

@@ -1,0 +1,7 @@
+subscription currentUserAssigneeSubscription {
+  currentUserMergeRequestAssigneeUpdated {
+    ... on User {
+      id
+    }
+  }
+}

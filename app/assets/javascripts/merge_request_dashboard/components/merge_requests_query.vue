@@ -5,6 +5,43 @@ const PER_PAGE = 20;
 
 export default {
   apollo: {
+    $subscribe: {
+      // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
+      currentUserUpdated: {
+        query() {
+          return QUERIES[this.query].subscription;
+        },
+        skip() {
+          return this.mergeRequests === null || !QUERIES[this.query].subscription;
+        },
+        variables() {
+          return {
+            ...this.variables,
+            viaSubscription: true,
+            perPage: PER_PAGE,
+          };
+        },
+        result({ data: { currentUserMergeRequestAssigneeUpdated } }) {
+          if (!currentUserMergeRequestAssigneeUpdated) return;
+
+          this.fromSubscription = true;
+          this.currentMergeRequestIds = this.mergeRequests.nodes.map(
+            (mergeRequest) => mergeRequest.id,
+          );
+
+          this.$apollo.queries.mergeRequests.refetch({
+            perPage: Math.min(
+              100,
+              Math.ceil(this.mergeRequests.nodes.length / PER_PAGE) * PER_PAGE,
+            ),
+          });
+
+          if (!this.hideCount) {
+            this.$apollo.queries.count.refetch();
+          }
+        },
+      },
+    },
     mergeRequests: {
       query() {
         return QUERIES[this.query].dataQuery;
@@ -20,6 +57,21 @@ export default {
       },
       error() {
         this.error = true;
+      },
+      result({ data }) {
+        if (this.fromSubscription) {
+          this.newMergeRequestIds = data?.currentUser?.mergeRequests?.nodes.reduce(
+            (acc, mergeRequest) => {
+              if (!this.currentMergeRequestIds.includes(mergeRequest.id)) {
+                acc.push(mergeRequest.id);
+              }
+
+              return acc;
+            },
+            [],
+          );
+          this.fromSubscription = false;
+        }
       },
     },
     count: {
@@ -61,8 +113,11 @@ export default {
   data() {
     return {
       mergeRequests: null,
+      currentMergeRequestIds: [],
+      newMergeRequestIds: [],
       count: null,
       error: false,
+      fromSubscription: false,
     };
   },
   computed: {
@@ -87,6 +142,7 @@ export default {
   render() {
     return this.$scopedSlots.default({
       mergeRequests: this.mergeRequests?.nodes || [],
+      newMergeRequestIds: this.newMergeRequestIds || [],
       count: this.count,
       hasNextPage: this.hasNextPage,
       loadMore: this.loadMore,
