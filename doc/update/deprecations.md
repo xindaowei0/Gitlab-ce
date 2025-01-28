@@ -379,7 +379,7 @@ required, security patches will be backported within the latest 3 minor releases
 Specifically, the following analyzers are being deprecated and will no longer be updated after
 the GitLab 18.0 release:
 
-- GitLab Advanced SAST: version 1
+- Advanced SAST: version 1
 - Container Scanning: version 7
 - Dependency Scanning: version 0
 - Gemnasium: [all versions](https://gitlab.com/gitlab-org/gitlab/-/issues/501308)
@@ -868,30 +868,6 @@ We also plan to make this easier to manage by adding an option to control this f
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
-### Legacy Geo Prometheus repository checks metrics
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.4</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/426659).
-
-</div>
-
-Following the migration of projects to the [Geo self-service framework](https://docs.gitlab.com/ee/development/geo/framework.html) we have removed the support for [repository checks](https://docs.gitlab.com/ee/administration/repository_checks.html) using `git fsck` on Geo secondary sites.
-The following Geo-related [Prometheus](https://docs.gitlab.com/ee/administration/monitoring/prometheus/) metrics are deprecated and will be removed in GitLab 18.0.
-The table below lists the deprecated metrics and their respective replacements. The replacements are available in GitLab 16.3.0 and later.
-
-| Deprecated metric                 |  Replacement metric        |
-| --------------------------------- | -------------------------- |
-| `geo_repositories`                | `geo_project_repositories` |
-| `geo_repositories_checked`        |  None available            |
-| `geo_repositories_checked_failed` |  None available            |
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
 ### Legacy Web IDE is deprecated
 
 <div class="deprecation-notes">
@@ -1347,22 +1323,6 @@ The cache directories are not in scope for scanning in most projects, so fetchin
 
 If you need to use the cache when scanning a project, you can restore the previous behavior by [overriding](https://docs.gitlab.com/ee/user/application_security/sast/#overriding-sast-jobs) the
 [`cache`](https://docs.gitlab.com/ee/ci/yaml/#cache) property in the project's CI configuration.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
-### Secret detection analyzer doesn't run as root user by default
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.9</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/476160).
-
-</div>
-
-From GitLab 18.0, the secret detection analyzer will no longer use the root user by default. You shouldn't experience any impact as a result of this change. However, you might experience issues if you use `before_script` or `after_script` to make changes to the image. GitLab doesn't support this use of `before_script` and `after_script`.
 
 </div>
 
