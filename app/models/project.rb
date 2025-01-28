@@ -2386,6 +2386,14 @@ class Project < ApplicationRecord
     ensure_pages_metadatum.update!(onboarding_complete: true)
   end
 
+  def set_pages_force_https(value)
+    project.update!(pages_https_only: value)
+  end
+
+  def set_pages_use_unique_domain(value)
+    project.update!(pages_use_unique_domain: value)
+  end
+
   def after_import
     repository.expire_content_cache
     repository.remove_prohibited_refs
