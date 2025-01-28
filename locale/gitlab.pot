@@ -7196,7 +7196,10 @@ msgstr ""
 msgid "ApplicationSettings|Add a link to Grafana"
 msgstr ""
 
-msgid "ApplicationSettings|Adding billable users above licensed user count is blocked"
+msgid "ApplicationSettings|Administrator approval not required for new users"
+msgstr ""
+
+msgid "ApplicationSettings|Administrator approval required for new users"
 msgstr ""
 
 msgid "ApplicationSettings|After sign-up text"
@@ -7231,10 +7234,13 @@ msgstr[1] ""
 msgid "ApplicationSettings|By making this change, you will automatically approve all users who are pending approval."
 msgstr ""
 
-msgid "ApplicationSettings|By setting a user cap, any user who is added or requests access in excess of the user cap must be approved by an admin"
+msgid "ApplicationSettings|Change setting and approve pending users?"
 msgstr ""
 
-msgid "ApplicationSettings|Change setting and approve pending users?"
+msgid "ApplicationSettings|Control seat usage"
+msgstr ""
+
+msgid "ApplicationSettings|Controlled"
 msgstr ""
 
 msgid "ApplicationSettings|Denied domains for sign-ups"
@@ -7270,22 +7276,19 @@ msgstr ""
 msgid "ApplicationSettings|Hard"
 msgstr ""
 
-msgid "ApplicationSettings|Invitations do not require administrator approval"
-msgstr ""
-
 msgid "ApplicationSettings|Minimum password length (number of characters)"
 msgstr ""
 
 msgid "ApplicationSettings|New users can sign up without confirming their email address."
 msgstr ""
 
+msgid "ApplicationSettings|New users cannot be added or request access. Restricts the occurrence of seat overages"
+msgstr ""
+
 msgid "ApplicationSettings|Off"
 msgstr ""
 
 msgid "ApplicationSettings|Only users with e-mail addresses that match these domain(s) can sign up. Wildcards allowed. Enter multiple entries on separate lines. Example: domain.com, *.domain.com"
-msgstr ""
-
-msgid "ApplicationSettings|Open access"
 msgstr ""
 
 msgid "ApplicationSettings|Proceed and approve %d user"
@@ -7314,9 +7317,6 @@ msgstr ""
 msgid "ApplicationSettings|Require uppercase letters"
 msgstr ""
 
-msgid "ApplicationSettings|Restricted access"
-msgstr ""
-
 msgid "ApplicationSettings|Restricts sign-ups for email addresses that match the given regex. %{linkStart}What is the supported syntax?%{linkEnd}"
 msgstr ""
 
@@ -7324,9 +7324,6 @@ msgid "ApplicationSettings|Role Promotions"
 msgstr ""
 
 msgid "ApplicationSettings|Save changes"
-msgstr ""
-
-msgid "ApplicationSettings|Seat controls"
 msgstr ""
 
 msgid "ApplicationSettings|See %{linkStart}password policy guidelines%{linkEnd}."
@@ -7338,7 +7335,7 @@ msgstr ""
 msgid "ApplicationSettings|Send a confirmation email during sign up. New users must confirm their email address before they can log in."
 msgstr ""
 
-msgid "ApplicationSettings|Set user cap"
+msgid "ApplicationSettings|Set a user cap for the maximum number of users who can be added without administrator approval"
 msgstr ""
 
 msgid "ApplicationSettings|Setting locked. Resolve all %{linkStart}pending approvals%{linkEnd} to unlock."
@@ -7350,6 +7347,9 @@ msgstr ""
 msgid "ApplicationSettings|Soft"
 msgstr ""
 
+msgid "ApplicationSettings|Strict"
+msgstr ""
+
 msgid "ApplicationSettings|Text shown after a user signs up. Markdown enabled."
 msgstr ""
 
@@ -7357,6 +7357,9 @@ msgid "ApplicationSettings|To enable Registration Features, first enable Service
 msgstr ""
 
 msgid "ApplicationSettings|To enable Registration Features, first enable optional data in Service Ping."
+msgstr ""
+
+msgid "ApplicationSettings|Uncontrolled"
 msgstr ""
 
 msgid "ApplicationSettings|Upload denylist file"
