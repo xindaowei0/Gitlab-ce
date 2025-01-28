@@ -15266,6 +15266,9 @@ msgstr ""
 msgid "Confirm password"
 msgstr ""
 
+msgid "Confirm project name"
+msgstr ""
+
 msgid "Confirm this email address within %{cut_off_days} days, otherwise the email address is removed."
 msgstr ""
 
@@ -30358,6 +30361,9 @@ msgid "Integrations|Add an integration"
 msgstr ""
 
 msgid "Integrations|Add exclusions"
+msgstr ""
+
+msgid "Integrations|Add integration"
 msgstr ""
 
 msgid "Integrations|All details"
@@ -57315,6 +57321,9 @@ msgid "The password for your GitLab account on %{link_to_gitlab} has successfull
 msgstr ""
 
 msgid "The pipeline has been deleted"
+msgstr ""
+
+msgid "The policy is associated with a non-existing Pipeline configuration file."
 msgstr ""
 
 msgid "The policy is disabled"
