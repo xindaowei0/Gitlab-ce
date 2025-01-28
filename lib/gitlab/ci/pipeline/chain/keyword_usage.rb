@@ -29,6 +29,12 @@ module Gitlab
               project: @pipeline.project,
               user: @pipeline.user
             )
+
+            track_internal_event(
+              "use_#{keyword}_keyword_by_unique_users_in_cicd_yaml",
+              project: @pipeline.project,
+              user: @pipeline.user
+            )
           end
         end
       end

@@ -23,6 +23,9 @@ RSpec.describe Gitlab::Ci::Pipeline::Chain::KeywordUsage, feature_category: :pip
         expect(step).to receive(:track_internal_event)
           .with('use_run_keyword_in_cicd_yaml', project: project, user: user)
 
+        expect(step).to receive(:track_internal_event)
+          .with('use_run_keyword_by_unique_users_in_cicd_yaml', project: project, user: user)
+
         perform
       end
     end
