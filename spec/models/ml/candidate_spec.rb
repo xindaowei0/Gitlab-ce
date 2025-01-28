@@ -328,7 +328,7 @@ RSpec.describe Ml::Candidate, factory_default: :keep, feature_category: :mlops d
       let(:name) { non_existing_record_id.to_s }
 
       it 'does not fetch any candidate' do
-        expect(subject).to be_empty
+        expect(subject).to match_array([])
       end
     end
   end

@@ -194,7 +194,7 @@ And optionally:
   - Pipeline, the `include` files are fetched again. If they changed after the last
     pipeline run, the new pipeline uses the changed configuration.
 - You can have up to 150 includes per pipeline by default, including [nested](includes.md#use-nested-includes). Additionally:
-  - In [GitLab 16.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/207270) users on GitLab Self-Managed can
+  - In [GitLab 16.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/207270) self-managed users can
     change the [maximum includes](../../administration/settings/continuous_integration.md#maximum-includes) value.
   - In [GitLab 15.10 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/367150) you can have up to 150 includes.
     In nested includes, the same file can be included multiple times, but duplicated includes
@@ -3072,7 +3072,7 @@ This example creates four paths of execution:
 - The maximum number of jobs that a single job can have in the `needs` array is limited:
   - For GitLab.com, the limit is 50. For more information, see
     [issue 350398](https://gitlab.com/gitlab-org/gitlab/-/issues/350398).
-  - For GitLab Self-Managed, the default limit is 50. This limit [can be changed](../../administration/cicd/index.md#set-the-needs-job-limit).
+  - For self-managed instances, the default limit is 50. This limit [can be changed](../../administration/cicd/index.md#set-the-needs-job-limit).
 - If `needs` refers to a job that uses the [`parallel`](#parallel) keyword,
   it depends on all jobs created in parallel, not just one job. It also downloads
   artifacts from all the parallel jobs by default. If the artifacts have the same
@@ -3464,7 +3464,6 @@ This directory is exported as an artifact and published with GitLab Pages.
 #### `pages:publish`
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415821) in GitLab 16.1.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/500000) to allow variables when passed to `publish` property in GitLab 17.9.
 
 Use `publish` to configure the content directory of a [`pages` job](#pages).
 
@@ -3491,25 +3490,6 @@ pages:
 This example uses [Eleventy](https://www.11ty.dev) to generate a static website and
 output the generated HTML files into a the `dist/` directory. This directory is exported
 as an artifact and published with GitLab Pages.
-
-It is also possible to use variables in the `publish` field. For example:
-
-```yaml
-pages:
-  stage: deploy
-  script:
-    - mkdir -p $CUSTOM_FOLDER/$CUSTOM_PATH
-    - cp -r public $CUSTOM_FOLDER/$CUSTOM_SUBFOLDER
-  artifacts:
-    paths:
-      - $CUSTOM_FOLDER/$CUSTOM_SUBFOLDER
-  publish: $CUSTOM_FOLDER/$CUSTOM_SUBFOLDER
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-  variables:
-    CUSTOM_FOLDER: "custom_folder"
-    CUSTOM_SUBFOLDER: "custom_subfolder"
-```
 
 #### `pages:pages.path_prefix`
 

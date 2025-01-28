@@ -54,7 +54,6 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
   let(:impersonation_token) { create(:personal_access_token, :impersonation, user: user) }
   let(:ci_trigger) { create(:ci_trigger) }
   let(:ci_build) { create(:ci_build, status: :running) }
-  let(:feature_flags_client) { create(:operations_feature_flags_client) }
 
   let(:plaintext) { nil }
   let(:params) { { token: plaintext } }
@@ -74,8 +73,7 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
             [ref(:cluster_agent_token), lazy { cluster_agent_token.token }],
             [ref(:runner_authentication_token), lazy { runner_authentication_token.token }],
             [ref(:impersonation_token), lazy { impersonation_token.token }],
-            [ref(:ci_trigger), lazy { ci_trigger.token }],
-            [ref(:feature_flags_client), lazy { feature_flags_client.token }]
+            [ref(:ci_trigger), lazy { ci_trigger.token }]
           ]
         end
 
@@ -98,6 +96,39 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
 
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response['job']['id']).to eq(ci_build.id)
+        end
+      end
+
+      context 'with _gitlab_session' do
+        let(:session_id) { 'session_id' }
+        let(:plaintext) { "_gitlab_session=#{session_id}" }
+        let(:session_hash) { { 'warden.user.user.key' => [[user.id], user.authenticatable_salt] } }
+
+        context 'with a valid session in ActiveSession' do
+          before do
+            rack_session = Rack::Session::SessionId.new(session_id)
+            allow(ActiveSession).to receive(:sessions_from_ids)
+              .with([rack_session.private_id]).and_return([session_hash])
+          end
+
+          it 'returns info about the token' do
+            post_token
+
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(json_response['id']).to eq(user.id)
+          end
+        end
+
+        context 'with an unknown session' do
+          let(:session_id) { '_gitlab_session=unknown' }
+
+          it_behaves_like 'returning response status', :not_found
+        end
+
+        context 'with an empty session' do
+          let(:plaintext) { "_gitlab_session=" }
+
+          it_behaves_like 'returning response status', :not_found
         end
       end
 

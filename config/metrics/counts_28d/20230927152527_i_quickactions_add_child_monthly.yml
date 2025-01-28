@@ -15,6 +15,9 @@ options:
   events:
     - i_quickactions_add_child
 performance_indicator_type: []
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

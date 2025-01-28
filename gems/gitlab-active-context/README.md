@@ -10,28 +10,6 @@ After checking out the repo, run `bin/setup` to install dependencies. Then, run 
 
 TODO
 
-## How it works
-
-### Async processing
-
-A cron worker triggers a Sidekiq job for every queue in `ActiveContext.raw_queues` every minute. For each of the jobs, it fetches a set amount of references from the queue, processes them and removes them from the queue. The job will re-enqueue itself every second until there are no more references to process in the queue.
-
-Async processing depends on the following configuration values:
-  
-  1. `indexing_enabled`: processing exits early if this is false. Recommended to set to:
-
-      ```ruby
-      config.indexing_enabled = Gitlab::CurrentSettings.elasticsearch_indexing? &&
-        Search::ClusterHealthCheck::Elastic.healthy? &&
-        !Elastic::IndexingControl.non_cached_pause_indexing?
-      ```
-
-  1. `re_enqueue_indexing_workers`: whether or not to re-enqueue workers until there are no more references to process. Increases indexing throughput when set to `true`. Recommended to set to:
-
-      ```ruby
-      config.re_enqueue_indexing_workers = Gitlab::CurrentSettings.elasticsearch_requeue_workers?
-      ```
-
 ## Usage
 
 ### Configuration
@@ -40,8 +18,6 @@ Add an initializer with the following options:
 
 1. `enabled`: `true|false`. Defaults to `false`
 1. `databases`: Hash containing database configuration options
-1. `indexing_enabled`: `true|false`. Defaults to `false`
-1. `re_enqueue_indexing_workers`: `true|false`. Defaults to `false`
 1. `logger`: Logger. Defaults to `Logger.new($stdout)`
 
 For example:
@@ -108,8 +84,7 @@ To view sharded queues:
 
 ```ruby
 ActiveContext.raw_queues
-=> [#<Ai::Context::Queues::MergeRequest:0x0000000177cdf460 @shard=0>,
- #<Ai::Context::Queues::MergeRequest:0x0000000177cdf370 @shard=1>]
+=> ["ai_context_queues:{merge_request}:0", "ai_context_queues:{merge_request}:1"]
 ```
 
 ### Adding a new collection
