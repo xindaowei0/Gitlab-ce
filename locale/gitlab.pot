@@ -19366,6 +19366,9 @@ msgstr ""
 msgid "Dependencies|Projects"
 msgstr ""
 
+msgid "Dependencies|Report export in progress. After the report is generated, an email will be sent with the download link."
+msgstr ""
+
 msgid "Dependencies|Search or filter dependencies..."
 msgstr ""
 
@@ -57321,6 +57324,9 @@ msgid "The password for your GitLab account on %{link_to_gitlab} has successfull
 msgstr ""
 
 msgid "The pipeline has been deleted"
+msgstr ""
+
+msgid "The policy is associated with a non-existing Pipeline configuration file."
 msgstr ""
 
 msgid "The policy is disabled"
