@@ -1021,6 +1021,9 @@ msgstr ""
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
 msgstr ""
 
+msgid "%{labelStart}Report Type:%{labelEnd} %{reportType}"
+msgstr ""
+
 msgid "%{labelStart}Scanner:%{labelEnd} %{scanner}"
 msgstr ""
 
@@ -15264,6 +15267,9 @@ msgid "Confirm new password"
 msgstr ""
 
 msgid "Confirm password"
+msgstr ""
+
+msgid "Confirm project name"
 msgstr ""
 
 msgid "Confirm this email address within %{cut_off_days} days, otherwise the email address is removed."
@@ -30358,6 +30364,9 @@ msgid "Integrations|Add an integration"
 msgstr ""
 
 msgid "Integrations|Add exclusions"
+msgstr ""
+
+msgid "Integrations|Add integration"
 msgstr ""
 
 msgid "Integrations|All details"
@@ -47629,6 +47638,9 @@ msgid "Reports|Metrics reports: %{strong_start}%{numberOfChanges}%{strong_end} %
 msgstr ""
 
 msgid "Reports|New"
+msgstr ""
+
+msgid "Reports|Report Type"
 msgstr ""
 
 msgid "Reports|See test results while the pipeline is running"
