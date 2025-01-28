@@ -70,13 +70,18 @@ module Gitlab
         end
 
         def emitter
+          emitter_options = {
+            protocol: protocol,
+            on_success: method(:increment_successful_events_emissions),
+            on_failure: method(:failure_callback)
+          }
+          # rubocop: disable Gitlab/FeatureFlagWithoutActor -- global feature
+          emitter_options[:method] = 'post' if Feature.enabled?(:snowplow_tracking_post_method, type: :ops)
+          # rubocop: enable Gitlab/FeatureFlagWithoutActor
+
           SnowplowTracker::AsyncEmitter.new(
             endpoint: hostname,
-            options: {
-              protocol: protocol,
-              on_success: method(:increment_successful_events_emissions),
-              on_failure: method(:failure_callback)
-            }
+            options: emitter_options
           )
         end
 

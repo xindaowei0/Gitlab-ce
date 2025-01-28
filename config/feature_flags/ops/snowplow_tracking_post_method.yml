@@ -1,0 +1,8 @@
+---
+name: snowplow_tracking_post_method
+introduced_by_url: TODO
+rollout_issue_url: TODO
+milestone: '17.9'
+group: group::analytics instrumentation
+default_enabled: false
+type: ops
