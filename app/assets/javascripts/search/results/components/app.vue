@@ -3,6 +3,7 @@ import { GlAlert } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters } from 'vuex';
 import { __, s__ } from '~/locale';
+import highlightMixin from '~/repository/mixins/highlight_mixin';
 import getBlobSearchQuery from '~/search/graphql/blob_search_zoekt.query.graphql';
 import { SCOPE_BLOB, SEARCH_TYPE_ZOEKT } from '~/search/sidebar/constants/index';
 import { parseBoolean } from '~/lib/utils/common_utils';
@@ -25,6 +26,7 @@ export default {
     StatusBar,
     GlAlert,
   },
+  mixins: [highlightMixin],
   data() {
     return {
       hasError: false,

@@ -289,6 +289,8 @@ export default {
           this.commandPaletteDropdownOpen = false;
         }
       }
+
+      event.preventDefault();
     },
     handleClosing() {
       this.commandPaletteDropdownOpen = false;
@@ -324,13 +326,13 @@ export default {
     onSearchModalShown() {
       this.$emit('shown');
 
-      window.addEventListener('keydown', this.onKeyComboDown);
+      window.addEventListener('keydown', this.onKeyComboDown, { capture: true });
     },
     onSearchModalHidden({ trigger } = {}) {
       this.searchText = '';
       this.$emit('hidden');
 
-      window.removeEventListener('keydown', this.onKeyComboDown);
+      window.removeEventListener('keydown', this.onKeyComboDown, { capture: true });
 
       switch (trigger) {
         case this.$options.MODAL_CLOSE_ESC:
@@ -443,7 +445,7 @@ export default {
           :aria-describedby="$options.SEARCH_INPUT_DESCRIPTION"
           borderless
           @input="getAutocompleteOptions"
-          @keydown="onKeydown"
+          @keydown.capture="onKeydown"
         />
         <span :id="$options.SEARCH_INPUT_DESCRIPTION" role="region" class="gl-sr-only">
           {{ $options.i18n.SEARCH_DESCRIBED_BY_WITH_RESULTS }}

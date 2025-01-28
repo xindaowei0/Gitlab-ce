@@ -17,3 +17,6 @@ export const CODE_THEME_SOLARIZED_LIGHT = 'solarized-light';
 
 export const BORDER_DARK = 'multimatch-divider-dark';
 export const BORDER_LIGHT = 'multimatch-divider-light';
+
+export const HIGHLIGHT_MARK_START = '󠄀';
+export const HIGHLIGHT_MARK_END = '󠄁';

@@ -3,6 +3,7 @@ import { GlTooltipDirective, GlIcon, GlLink } from '@gitlab/ui';
 import GlSafeHtmlDirective from '~/vue_shared/directives/safe_html';
 import { s__ } from '~/locale';
 import { InternalEvents } from '~/tracking';
+import highlightLinesMixin from '~/search/mixins/highlight_lines_mixin';
 import {
   EVENT_CLICK_BLOB_RESULT_LINE,
   EVENT_CLICK_BLOB_RESULT_BLAME_LINE,
@@ -20,7 +21,7 @@ export default {
     GlTooltip: GlTooltipDirective,
     SafeHtml: GlSafeHtmlDirective,
   },
-  mixins: [trackingMixin],
+  mixins: [trackingMixin, highlightLinesMixin],
   i18n: {
     viewBlame: s__('GlobalSearch|View blame'),
     viewLine: s__('GlobalSearch|View line in repository'),
@@ -28,6 +29,10 @@ export default {
   props: {
     chunk: {
       type: Object,
+      required: true,
+    },
+    language: {
+      type: String,
       required: true,
     },
     blameLink: {
@@ -45,14 +50,45 @@ export default {
       required: true,
     },
   },
+  data() {
+    return {
+      lines: this.chunk.lines.map((line) => ({
+        ...line,
+        richText: null,
+      })),
+    };
+  },
   computed: {
     codeTheme() {
       return gon.user_color_scheme || 'white';
     },
   },
+  mounted() {
+    this.chunk.lines.forEach(async (line, index) => {
+      // console.log('line', line);
+      let { text } = line;
+      const { highlights } = line;
+
+      if (text.length > 0 && highlights) {
+        text = this.highlightTermWitnInvisibleMarks(text, highlights);
+      }
+
+      const cleanLine = text.replace(/\r?\n/, '');
+      this.lines[index].richText = await this.codeHighlighting(cleanLine);
+    });
+  },
   methods: {
-    highlightedRichText(richText) {
-      return richText.replace('<b>', '<b class="hll">');
+    codeHighlighting(lineText) {
+      // we don't have fileType for now, but it should identify files
+      // like package.json and initiate adding links to these special
+      // kind of files
+
+      return this.initLineHighlight({
+        line: lineText,
+        fileUrl: this.fileUrl,
+        fileType: null,
+        language: this.language.toLowerCase(),
+      });
     },
     trackLineClick(lineNumber) {
       this.trackEvent(EVENT_CLICK_BLOB_RESULT_LINE, {
@@ -78,7 +114,7 @@ export default {
   >
     <div class="blob-content">
       <div
-        v-for="line in chunk.lines"
+        v-for="line in lines"
         :key="line.lineNumber"
         class="line_holder code-search-line gl-flex"
         data-testid="search-blob-line"
@@ -109,9 +145,17 @@ export default {
             </span>
           </div>
         </div>
-        <pre class="code highlight gl-grow" data-testid="search-blob-line-code">
+        <pre
+          v-if="line.richText"
+          class="code highlight gl-grow"
+          data-testid="search-blob-line-code"
+        >
+          <code v-safe-html="line.richText || line.text" class="!gl-inline">
+          </code>
+        </pre>
+        <pre v-else class="code highlight gl-grow" data-testid="search-blob-line-code">
           <code class="!gl-inline">
-            <span v-safe-html="highlightedRichText(line.richText)" class="line"></span>
+            <span v-safe-html="line.text" class="line"></span>
           </code>
         </pre>
       </div>

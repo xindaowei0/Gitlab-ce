@@ -1,5 +1,6 @@
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
+import HighlightWorker from '~/vue_shared/components/source_viewer/workers/highlight_worker?worker';
 import { defaultClient } from '~/graphql_shared/issuable_client';
 import GlobalSearchResults from './components/app.vue';
 
@@ -18,6 +19,9 @@ export const initZoektBlobResult = (store) => {
     name: 'GlobalSearchResults',
     store,
     apolloProvider,
+    provide: {
+      highlightWorker: new HighlightWorker(),
+    },
     render(createElement) {
       return createElement(GlobalSearchResults);
     },
