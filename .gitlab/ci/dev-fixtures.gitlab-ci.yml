@@ -33,5 +33,6 @@ run-dev-fixtures-ee:
     - .dev-fixtures:rules:ee-only
     - .use-pg14-es7-ee
   script:
+    - set -x
     - cp ee/db/fixtures/development/* $FIXTURE_PATH
     - *run-dev-fixtures-script
