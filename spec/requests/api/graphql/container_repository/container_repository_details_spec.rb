@@ -729,7 +729,12 @@ RSpec.describe 'container repository details', feature_category: :container_regi
       it 'returns nil' do
         subject
 
-        expect(tag_permissions_response).to be_nil
+        expect(tag_permissions_response).to eq(
+          {
+            'minimumAccessLevelForPush' => nil,
+            'minimumAccessLevelForDelete' => nil
+          }
+        )
       end
     end
   end

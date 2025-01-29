@@ -3,12 +3,9 @@
 require 'spec_helper'
 
 RSpec.describe ContainerRegistry::Tag, feature_category: :container_registry do
-  let(:group) { create(:group, name: 'group') }
-  let(:project) { create(:project, path: 'test', group: group) }
-
-  let(:repository) do
-    create(:container_repository, name: '', project: project)
-  end
+  let_it_be(:group) { create(:group, name: 'group') }
+  let_it_be(:project) { create(:project, path: 'test', group: group) }
+  let_it_be(:repository) { create(:container_repository, name: '', project: project) }
 
   let(:headers) do
     { 'Accept' => ContainerRegistry::Client::ACCEPTED_TYPES.join(', ') }
@@ -27,10 +24,6 @@ RSpec.describe ContainerRegistry::Tag, feature_category: :container_registry do
 
   describe '#path' do
     context 'when tag belongs to zero-level repository' do
-      let(:repository) do
-        create(:container_repository, name: '', tags: %w[rc1], project: project)
-      end
-
       it 'returns path to the image' do
         expect(tag.path).to eq('group/test:tag')
       end
@@ -435,6 +428,56 @@ RSpec.describe ContainerRegistry::Tag, feature_category: :container_registry do
 
       it 'correctly deletes the tag' do
         expect(tag.unsafe_delete).to be_truthy
+      end
+    end
+
+    describe '#protection_rule' do
+      subject { tag.protection_rule }
+
+      before_all do
+        create(
+          :container_registry_protection_tag_rule,
+          project: project,
+          tag_name_pattern: 'tag',
+          minimum_access_level_for_push: Gitlab::Access::MAINTAINER,
+          minimum_access_level_for_delete: Gitlab::Access::OWNER
+        )
+
+        create(
+          :container_registry_protection_tag_rule,
+          project: project,
+          tag_name_pattern: '.*',
+          minimum_access_level_for_push: Gitlab::Access::OWNER,
+          minimum_access_level_for_delete: Gitlab::Access::MAINTAINER
+        )
+
+        create(
+          :container_registry_protection_tag_rule,
+          project: project,
+          tag_name_pattern: 'non-matching-pattern',
+          minimum_access_level_for_push: Gitlab::Access::ADMIN,
+          minimum_access_level_for_delete: Gitlab::Access::ADMIN
+        )
+      end
+
+      it 'returns the highest access level from the matching protection rules' do
+        is_expected.to have_attributes(
+          minimum_access_level_for_push: 'owner',
+          minimum_access_level_for_delete: 'owner'
+        )
+      end
+
+      context 'when the feature container_registry_protected_tags is disabled' do
+        before do
+          stub_feature_flags(container_registry_protected_tags: false)
+        end
+
+        it 'returns nil for push and delete' do
+          is_expected.to have_attributes(
+            minimum_access_level_for_push: nil,
+            minimum_access_level_for_delete: nil
+          )
+        end
       end
     end
   end

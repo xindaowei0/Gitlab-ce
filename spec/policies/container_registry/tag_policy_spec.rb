@@ -1,0 +1,79 @@
+# frozen_string_literal: true
+
+require 'spec_helper'
+
+RSpec.describe ContainerRegistry::TagPolicy, feature_category: :container_registry do
+  let_it_be(:project) { create(:project) }
+  let_it_be(:repository) { create(:container_repository, project: project) }
+  let(:tag) { ContainerRegistry::Tag.new(repository, 'tag') }
+
+  subject { described_class.new(current_user, tag) }
+
+  describe 'destroy_container_image' do
+    context 'for admin', :enable_admin_mode do
+      let(:current_user) { create(:user, :admin) }
+
+      it { expect_allowed(:destroy_container_image) }
+    end
+
+    context 'for owner' do
+      let_it_be(:current_user) { create(:user, owner_of: project) }
+
+      context 'when tag has no protection rule' do
+        it { expect_allowed(:destroy_container_image) }
+      end
+
+      context 'when tag has protection rule' do
+        using RSpec::Parameterized::TableSyntax
+
+        where(:minimum_access_level, :expected_result) do
+          Gitlab::Access::ADMIN      | :be_disallowed
+          Gitlab::Access::OWNER      | :be_allowed
+          Gitlab::Access::MAINTAINER | :be_allowed
+        end
+
+        with_them do
+          let(:protection_rule) do
+            build(:container_registry_protection_tag_rule, minimum_access_level_for_delete: minimum_access_level)
+          end
+
+          before do
+            allow(tag).to receive(:protection_rule).and_return(protection_rule)
+          end
+
+          it { is_expected.to send(expected_result, :destroy_container_image) }
+        end
+      end
+    end
+
+    context 'for maintainer' do
+      let_it_be(:current_user) { create(:user, maintainer_of: project) }
+
+      context 'when tag has no protection rule' do
+        it { expect_allowed(:destroy_container_image) }
+      end
+
+      context 'when tag has protection rule' do
+        using RSpec::Parameterized::TableSyntax
+
+        where(:minimum_access_level, :expected_result) do
+          Gitlab::Access::ADMIN      | :be_disallowed
+          Gitlab::Access::OWNER      | :be_disallowed
+          Gitlab::Access::MAINTAINER | :be_allowed
+        end
+
+        with_them do
+          let(:protection_rule) do
+            build(:container_registry_protection_tag_rule, minimum_access_level_for_delete: minimum_access_level)
+          end
+
+          before do
+            allow(tag).to receive(:protection_rule).and_return(protection_rule)
+          end
+
+          it { is_expected.to send(expected_result, :destroy_container_image) }
+        end
+      end
+    end
+  end
+end

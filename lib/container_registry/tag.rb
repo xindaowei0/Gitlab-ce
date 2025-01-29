@@ -152,6 +152,19 @@ module ContainerRegistry
       client.delete_repository_tag_by_digest(repository.path, digest)
     end
 
+    def protection_rule
+      result = ::ContainerRegistry::Protection::TagRule.new
+      return result if Feature.disabled?(:container_registry_protected_tags, repository.project)
+
+      repository.project.container_registry_protection_tag_rules.each do |rule|
+        next unless name.match?(rule.tag_name_pattern)
+
+        set_highest_protection_rule_access_level(result, rule)
+      end
+
+      result
+    end
+
     private
 
     def from_api?
@@ -162,6 +175,16 @@ module ContainerRegistry
       DateTime.iso8601(string_value)
     rescue ArgumentError
       nil
+    end
+
+    def set_highest_protection_rule_access_level(result, rule)
+      %i[push delete].each do |action|
+        attribute = :"minimum_access_level_for_#{action}"
+        result[attribute] = [
+          result.method(:"#{attribute}_before_type_cast").call.to_i,
+          rule.method(:"#{attribute}_before_type_cast").call
+        ].max
+      end
     end
   end
 end
