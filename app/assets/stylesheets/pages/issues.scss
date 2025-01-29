@@ -65,7 +65,7 @@ ul.related-merge-requests > li gl-emoji {
   }
 
   &.closed {
-    @apply gl-text-danger;
+    color: $red-500;
   }
 
   &.open {
