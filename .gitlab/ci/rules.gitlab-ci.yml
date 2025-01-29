@@ -2448,6 +2448,7 @@
       when: on_failure
 
 .rails:rules:rspec-coverage:
+  when: always
   rules:
     - <<: *if-not-ee
       when: never
@@ -2475,6 +2476,7 @@
       changes: *backend-patterns
 
 .rails:rules:rspec-merge-auto-explain-logs:
+  when: always
   rules:
     - <<: *if-not-ee
       when: never
