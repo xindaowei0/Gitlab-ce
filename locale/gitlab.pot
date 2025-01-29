@@ -15266,9 +15266,6 @@ msgstr ""
 msgid "Confirm password"
 msgstr ""
 
-msgid "Confirm project name"
-msgstr ""
-
 msgid "Confirm this email address within %{cut_off_days} days, otherwise the email address is removed."
 msgstr ""
 
@@ -17037,9 +17034,6 @@ msgid "CreateValueStreamForm|New value stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|Plan stage start"
-msgstr ""
-
-msgid "CreateValueStreamForm|Please select a start event"
 msgstr ""
 
 msgid "CreateValueStreamForm|Please select a start event first"
@@ -30366,9 +30360,6 @@ msgstr ""
 msgid "Integrations|Add exclusions"
 msgstr ""
 
-msgid "Integrations|Add integration"
-msgstr ""
-
 msgid "Integrations|All details"
 msgstr ""
 
@@ -41088,9 +41079,6 @@ msgstr ""
 msgid "Password confirmation"
 msgstr ""
 
-msgid "Password is required."
-msgstr ""
-
 msgid "Password of the Jenkins server."
 msgstr ""
 
@@ -51180,7 +51168,7 @@ msgstr ""
 msgid "SecurityOrchestration|%{pageSize}+ projects which have compliance framework:"
 msgstr ""
 
-msgid "SecurityOrchestration|%{requireStart}Warn users with a bot comment%{requireEnd} and select users as security consultants that developers may contact for support in addressing violations."
+msgid "SecurityOrchestration|%{requireStart}Generates a bot comment%{requireEnd} and selected users as the security consultant that developers can reach out for help."
 msgstr ""
 
 msgid "SecurityOrchestration|%{scanners}"
@@ -57329,9 +57317,6 @@ msgstr ""
 msgid "The pipeline has been deleted"
 msgstr ""
 
-msgid "The policy is associated with a non-existing Pipeline configuration file."
-msgstr ""
-
 msgid "The policy is disabled"
 msgstr ""
 
@@ -62312,9 +62297,6 @@ msgid "Username or email"
 msgstr ""
 
 msgid "Username or primary email"
-msgstr ""
-
-msgid "Username or primary email is required."
 msgstr ""
 
 msgid "Username:"
