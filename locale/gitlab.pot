@@ -61506,13 +61506,13 @@ msgstr ""
 msgid "Use Regular Expression"
 msgstr ""
 
+msgid "Use `authorized_keys` file to authenticate SSH keys"
+msgstr ""
+
 msgid "Use a one-time password authenticator on your mobile device or computer to enable two-factor authentication (2FA)."
 msgstr ""
 
 msgid "Use an existing commit message"
-msgstr ""
-
-msgid "Use authorized_keys file to authenticate SSH keys"
 msgstr ""
 
 msgid "Use banners and notifications to notify your users about scheduled maintenance, recent upgrades, and more."
