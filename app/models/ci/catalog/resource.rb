@@ -90,6 +90,23 @@ module Ci
         full_path
       end
 
+      def topics
+        BatchLoader.for(self).batch do |resources, loader|
+          project_ids = resources.pluck(:project_id)
+          project_topics = ::Projects::ProjectTopic.where(project_id: project_ids)
+          topics = ::Projects::Topic.where(id: project_topics.pluck(:topic_id))
+          grouped_project_topics = project_topics.group_by(&:project_id)
+
+          resources.each do |resource|
+            project_topics_ids_for_resource = grouped_project_topics.fetch(resource.project_id,
+              []).pluck(:topic_id)
+            topics_for_resource = topics.select { |topic| project_topics_ids_for_resource.include?(topic.id) }
+
+            loader.call(resource, topics_for_resource.pluck(:name))
+          end
+        end
+      end
+
       def publish!
         update!(state: :published)
       end
