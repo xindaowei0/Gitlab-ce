@@ -99,7 +99,36 @@ by specifying the necessary tools, languages, runtimes, and other components for
 Use them to automatically configure your development environment with your defined specifications.
 They create consistent and reproducible development environments, regardless of the machine or platform you use.
 
-The default location is `.devfile.yaml`, but you can also use a custom location.
+Workspaces support both GitLab default devfile and user-specified devfile.
+
+### Default devfile
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171230) in GitLab 17.8.
+
+The default devfile eliminates the need for users to manually create one when setting up a workspace. This streamlines the process, making it easier to get started with workspaces.
+
+To use the default devfile, simply select **Use the GitLab default devfile** from the devfile dropdown when creating a new workspace.
+
+Below is the latest GitLab default devfile content:
+
+```yaml
+schemaVersion: 2.2.0
+  components:
+    - name: development-environment
+      attributes:
+        gl/inject-editor: true
+      container:
+        image: "registry.gitlab.com/gitlab-org/gitlab-build-images/workspaces/ubuntu-24.04:20250109224147-golang-1.23@sha256:c3d5527641bc0c6f4fbbea4bb36fe225b8e9f1df69f682c927941327312bc676"
+```
+
+### User-specified devfile
+
+Users can create and manage their own devfiles to customize their workspace environments. As workspace usage scales, certain attributes, such as the image URL and environment variables, may need to be explicitly defined.
+
+Only devfiles located in the following locations are displayed in the workspace creation UI:
+
+- A file named `.devfile.yaml` in the root project directory
+- Any `.yaml` or `.yml` files inside the `.devfile` folder
 
 ### Validation rules
 
