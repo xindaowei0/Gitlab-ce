@@ -1,0 +1,11 @@
+---
+table_name: epic_metrics
+classes: []
+feature_categories:
+  - metrics:
+description: Table used for linking epic metrics
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/3126
+milestone: '10.2'
+gitlab_schema: gitlab_main
+removed_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/179477
+removed_in_milestone: '17.9'
