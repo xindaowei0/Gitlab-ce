@@ -29,8 +29,15 @@ module Gitlab
           return Gitlab::SlashCommands::Presenters::Access.new.not_found
         end
 
-        new_issue = ::Issues::MoveService.new(container: project, current_user: current_user)
-                      .execute(old_issue, target_project)
+        new_issue = if Feature.enabled?(:work_item_move_and_clone, project)
+                      ::WorkItems::DataSync::MoveService.new(
+                        work_item: old_issue, current_user: current_user, target_namespace: target_project.namespace
+                      ).execute
+                    else
+                      ::Issues::MoveService.new(
+                        container: project, current_user: current_user
+                      ).execute(old_issue, target_project)
+                    end
 
         presenter(new_issue).present(old_issue)
       rescue ::Issues::MoveService::MoveError => e
