@@ -1,10 +1,11 @@
 <script>
-import { GlLink, GlIcon } from '@gitlab/ui';
+import { GlLink, GlIcon, GlFormCheckbox } from '@gitlab/ui';
 import { s__, sprintf } from '~/locale';
 import dateFormat from '~/lib/dateformat';
 import { formatDate, getDayDifference, fallsBefore } from '~/lib/utils/datetime_utility';
 import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { INSTRUMENT_TODO_ITEM_FOLLOW, TODO_STATE_DONE } from '../constants';
 import TodoItemTitle from './todo_item_title.vue';
 import TodoItemBody from './todo_item_body.vue';
@@ -21,13 +22,14 @@ export default {
   components: {
     GlLink,
     GlIcon,
+    GlFormCheckbox,
     TodoItemTitle,
     TodoItemBody,
     TodoItemTimestamp,
     TodoItemActions,
     TodoItemTitleHiddenBySaml,
   },
-  mixins: [timeagoMixin],
+  mixins: [timeagoMixin, glFeatureFlagMixin()],
   inject: ['currentTab'],
   props: {
     currentUserId: {
@@ -37,6 +39,11 @@ export default {
     todo: {
       type: Object,
       required: true,
+    },
+    selected: {
+      type: Boolean,
+      required: false,
+      default: false,
     },
   },
   computed: {
@@ -110,6 +117,12 @@ export default {
     :data-testid="`todo-item-${todo.id}`"
     :class="{ 'gl-bg-subtle': isDone }"
   >
+    <gl-form-checkbox
+      v-if="glFeatures.todosBulkActions"
+      class="gl-inline-block"
+      :checked="selected"
+      @change="(checked) => $emit('select-change', todo.id, checked)"
+    />
     <gl-link
       :href="targetUrl"
       :data-track-label="trackingLabel"
@@ -122,7 +135,7 @@ export default {
         <component
           :is="titleComponent"
           :todo="todo"
-          class="gl-flex gl-items-center gl-gap-2 gl-overflow-hidden gl-whitespace-nowrap gl-px-2 gl-pb-3 gl-pt-2 gl-text-sm gl-text-subtle sm:gl-mr-0 sm:gl-pr-4 md:gl-mb-1"
+          class="gl-flex gl-items-center gl-gap-2 gl-overflow-hidden gl-whitespace-nowrap gl-px-2 gl-pb-3 gl-text-sm gl-text-subtle sm:gl-mr-0 sm:gl-pr-4 md:gl-mb-1"
         />
         <todo-item-body
           :todo="todo"

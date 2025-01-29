@@ -479,7 +479,7 @@ table {
 
 .uploading-error-icon,
 .uploading-error-message {
-  @apply gl-text-danger;
+  color: $red-500;
 }
 
 .uploading-error-message {
