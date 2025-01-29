@@ -9,7 +9,7 @@ description: "How to revert commits or merge requests in a GitLab project."
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can revert individual commits or an entire merge request in GitLab.
 
@@ -105,26 +105,14 @@ the command line, see [Revert and undo changes with Git](../../../topics/git/und
 
 > - Introduced in GitLab 17.1 [with a flag](../../../administration/feature_flags.md) named `rewrite_history_ui`. Disabled by default. GitLab team members can view more information in this confidential issue: `https://gitlab.com/gitlab-org/gitlab/-/issues/450701`
 > - Enabled on GitLab.com in confidential issue `https://gitlab.com/gitlab-org/gitlab/-/issues/462999` in GitLab 17.2.
-> - Enabled on GitLab Self-Managed and GitLab Dedicated in confidential issue `https://gitlab.com/gitlab-org/gitlab/-/issues/462999` in GitLab 17.3.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/472018) in GitLab 17.9. Feature flag `rewrite_history_ui` removed.
->
+> - Enabled on self-managed and GitLab Dedicated in confidential issue `https://gitlab.com/gitlab-org/gitlab/-/issues/462999` in GitLab 17.3.
+
 Permanently delete sensitive or confidential information that was accidentally committed, ensuring
 it's no longer accessible in your repository's history.
 Replaces a list of strings with `***REMOVED***`.
 
-WARNING:
-**This action is irreversible.**
-After rewriting history and running housekeeping, the changes are permanent.
-Be aware of the following impacts when redacting text from your repository:
-
-- Open merge requests might fail to merge and require manual rebasing.
-- Existing local clones are incompatible with the updated repository and must be re-cloned.
-- Pipelines referencing old commit SHAs might break and require reconfiguration.
-- Historical tags and branches based on the old commit history might not function correctly.
-- Commit signatures are dropped during the rewrite process.
-
 Alternatively, to completely delete specific files from a repository, see
-[Remove blobs](../../../user/project/repository/repository_size.md#remove-blobs).
+[Remove blobs](../../../user/project/repository/repository_size.md#remove-files).
 
 Prerequisites:
 

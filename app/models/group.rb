@@ -155,7 +155,6 @@ class Group < Namespace
 
   validate :visibility_level_allowed_by_projects
   validate :visibility_level_allowed_by_sub_groups
-  validate :visibility_level_allowed_by_organization, if: :should_validate_visibility_level?
   validate :visibility_level_allowed_by_parent
   validate :two_factor_authentication_allowed
   validates :variables, nested_attributes_duplicates: { scope: :environment_scope }
@@ -171,8 +170,6 @@ class Group < Namespace
     if: :name_changed?
 
   validates :group_feature, presence: true
-
-  validate :top_level_group_name_not_assigned_to_pages_unique_domain, if: :path_changed?
 
   add_authentication_token_field :runners_token,
     encrypted: :required,
@@ -410,7 +407,6 @@ class Group < Namespace
       project_creation_allowed_on_levels = [
         ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS,
         ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS,
-        ::Gitlab::Access::OWNER_PROJECT_ACCESS,
         nil
       ]
 
@@ -503,18 +499,6 @@ class Group < Namespace
     full_name
   end
 
-  def to_human_reference(from = nil)
-    return unless cross_namespace_reference?(from)
-
-    human_name
-  end
-
-  def visibility_level_allowed_by_organization?(level = self.visibility_level)
-    return true unless organization
-
-    level <= organization.visibility_level
-  end
-
   def visibility_level_allowed_by_parent?(level = self.visibility_level)
     return true unless parent_id && parent_id.nonzero?
 
@@ -530,8 +514,7 @@ class Group < Namespace
   end
 
   def visibility_level_allowed?(level = self.visibility_level)
-    visibility_level_allowed_by_organization?(level) &&
-      visibility_level_allowed_by_parent?(level) &&
+    visibility_level_allowed_by_parent?(level) &&
       visibility_level_allowed_by_projects?(level) &&
       visibility_level_allowed_by_sub_groups?(level)
   end
@@ -708,11 +691,6 @@ class Group < Namespace
       self_and_descendants.pluck(:id)
     end
   end
-
-  def self_and_ancestors_asc
-    self_and_ancestors(hierarchy_order: :asc)
-  end
-  strong_memoize_attr :self_and_ancestors_asc
 
   # Only for direct and not requested members with higher access level than MIMIMAL_ACCESS
   # It returns true for non-active users
@@ -1143,16 +1121,6 @@ class Group < Namespace
     system_hook_service.execute_hooks_for(self, :rename)
   end
 
-  def should_validate_visibility_level?
-    new_record? || changes.has_key?(:visibility_level)
-  end
-
-  def visibility_level_allowed_by_organization
-    return if visibility_level_allowed_by_organization?
-
-    errors.add(:visibility_level, "#{visibility} is not allowed since the organization has a #{organization.visibility} visibility.")
-  end
-
   def visibility_level_allowed_by_parent
     return if visibility_level_allowed_by_parent?
 
@@ -1182,15 +1150,6 @@ class Group < Namespace
 
   def runners_token_prefix
     RunnersTokenPrefixable::RUNNERS_TOKEN_PREFIX
-  end
-
-  def top_level_group_name_not_assigned_to_pages_unique_domain
-    return unless parent_id.nil?
-
-    return unless ProjectSetting.unique_domain_exists?(path)
-
-    # We cannot disclose the Pages unique domain, hence returning generic error message
-    errors.add(:path, _('has already been taken'))
   end
 end
 

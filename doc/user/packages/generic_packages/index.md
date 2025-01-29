@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Use the generic packages repository to publish and manage generic files, such as release binaries, in your project's package registry. This feature is particularly useful for storing and distributing artifacts that don't fit into specific package formats like npm or Maven.
 
@@ -292,7 +292,7 @@ curl --user "<username>:<access_token>" \
 With HTTP headers:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <project_access_token>" \
+curl --header "PROJECT-TOKEN: <project_access_token>" \
      --location \
      "https://gitlab.example.com/api/v4/projects/1/packages/generic/my_package/0.0.1/file.txt" \
      --output file.txt
@@ -334,26 +334,24 @@ These examples are for a `.gitlab-ci.yml` file. GitLab CI/CD automatically provi
 With HTTP headers:
 
 ```yaml
-download:
-  stage: test
+publish:
+  stage: deploy
   script:
     - |
-      curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
-           --location \
-           --output file.txt \
+      curl --location --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+           --upload-file path/to/file.txt \
            "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/my_package/${CI_COMMIT_TAG}/file.txt"
 ```
 
 With HTTP Basic authentication:
 
 ```yaml
-download:
-  stage: test
+publish:
+  stage: deploy
   script:
     - |
-      curl --user "gitlab-ci-token:${CI_JOB_TOKEN}" \
-           --location \
-           --output file.txt \
+      curl --location --user "gitlab-ci-token:${CI_JOB_TOKEN}" \
+           --upload-file path/to/file.txt \
            "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/my_package/${CI_COMMIT_TAG}/file.txt"
 ```
 

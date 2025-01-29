@@ -136,7 +136,7 @@ export default {
       params: { id: filename },
       query: $route.query,
     }"
-    class="gl-block gl-rounded-base gl-text-default hover:gl-text-default focus:gl-focus"
+    class="gl-text-default hover:gl-text-default"
   >
     <gl-card
       class="js-design-list-item design-list-item gl-mb-0"
@@ -167,7 +167,12 @@ export default {
           @appear="onAppear"
         >
           <gl-loading-icon v-if="showLoadingSpinner" size="md" />
-          <gl-icon v-else-if="showImageErrorIcon" name="media-broken" :size="32" variant="subtle" />
+          <gl-icon
+            v-else-if="showImageErrorIcon"
+            name="media-broken"
+            class="text-secondary"
+            :size="32"
+          />
           <img
             v-show="showImage"
             :src="imageLink"

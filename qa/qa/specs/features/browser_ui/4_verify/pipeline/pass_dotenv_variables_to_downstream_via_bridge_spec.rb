@@ -11,24 +11,19 @@ module QA
       let!(:runner) { create(:group_runner, group: group, name: executor, tags: [executor]) }
 
       before do
-        upstream_project.change_pipeline_variables_minimum_override_role('developer')
-        downstream_project.change_pipeline_variables_minimum_override_role('developer')
-
+        Flow::Login.sign_in
         add_ci_file(downstream_project, downstream_ci_file)
         add_ci_file(upstream_project, upstream_ci_file)
-
-        Flow::Login.sign_in
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: upstream_project)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: upstream_project, status: 'success')
-
-        upstream_project.visit_latest_pipeline
+        upstream_project.visit!
+        Flow::Pipeline.visit_latest_pipeline(status: 'Passed')
       end
 
       after do
         runner.remove_via_api!
+        [upstream_project, downstream_project].each(&:remove_via_api!)
       end
 
-      it 'runs the pipeline with composed config',
+      it 'runs the pipeline with composed config', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348088' do
         Page::Project::Pipeline::Show.perform do |parent_pipeline|
           Support::Waiter.wait_until { parent_pipeline.has_linked_pipeline? }

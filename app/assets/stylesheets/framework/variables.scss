@@ -79,6 +79,7 @@ $gl-font-size-small: 12px;
 $gl-font-size-large: 16px;
 $gl-font-weight-normal: 400;
 $gl-font-weight-bold: 600;
+$gl-text-color: $gray-900;
 $gl-text-color-tertiary: $gray-400;
 $link-color: var(--gl-text-color-link) !default;
 $link-hover-color: var(--gl-text-color-link) !default;
@@ -97,7 +98,7 @@ $list-text-height: 42px;
  */
 $code-font-size: 90%;
 $code-line-height: 1.6;
-$code-font-size-fixed: 13px;
+$code-color: $gray-950;
 
 /*
  * Tooltips
@@ -144,7 +145,7 @@ $general-hover-transition-curve: linear;
 $performance-bar-height: 2.5rem;
 $system-header-height: 16px;
 $system-footer-height: $system-header-height;
-$mr-sticky-header-height: 4.5rem;
+$mr-sticky-header-height: 72px;
 $mr-review-bar-height: calc(2rem + 16px);
 $top-bar-height: 48px;
 $home-panel-title-row-height: 48px;

@@ -91,6 +91,7 @@
     color: var(--gl-button-default-primary-foreground-color-hover);
     background-color: var(--gl-button-default-primary-background-color-hover);
     border-color: var(--gl-button-default-primary-border-color-hover);
+    box-shadow: inset 0 0 0 1px var(--gl-button-default-primary-border-color-hover);
   }
 
   &:focus {
@@ -121,7 +122,7 @@
   @include gl-dropdown-toggle-button;
 
   &:disabled.read-only {
-    @apply gl-text-default #{!important};
+    color: $gl-text-color !important;
   }
 
   &.large {
@@ -387,7 +388,7 @@
         flex-direction: column;
 
         .reference {
-          @apply gl-text-disabled;
+          color: $gray-300;
           margin-top: $gl-padding-4;
         }
       }
@@ -629,7 +630,7 @@
   padding-bottom: 0;
   padding-left: $gl-spacing-scale-3;
   padding-right: $gl-spacing-scale-3;
-  @apply gl-text-subtle;
+  color: $gray-700;
   line-height: 30px;
   border: 1px solid var(--gl-control-border-color-default);
   border-radius: $gl-border-radius-base;
@@ -641,7 +642,7 @@
 
   &:hover {
     ~ .dropdown-input-clear {
-      @apply gl-text-subtle;
+      color: $gray-700;
     }
   }
 }
@@ -735,7 +736,7 @@
 
 .dropdown-menu-inner-title {
   display: block;
-  @apply gl-text-default;
+  color: $gl-text-color;
   font-weight: $gl-font-weight-bold;
 }
 
@@ -826,7 +827,7 @@
       color: $dropdown-title-btn-color;
 
       &:hover {
-        @apply gl-text-disabled;
+        color: $gray-300;
       }
     }
   }
@@ -839,7 +840,7 @@
 .bulk-update {
   .dropdown-toggle-text {
     &.is-default {
-      @apply gl-text-default;
+      color: $gl-text-color;
     }
   }
 }

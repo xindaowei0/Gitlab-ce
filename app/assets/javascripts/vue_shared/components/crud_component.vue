@@ -129,13 +129,6 @@ export default {
   methods: {
     toggleCollapse() {
       this.isCollapsed = !this.isCollapsed;
-
-      if (this.isCollapsed) {
-        this.$emit('collapsed');
-      } else {
-        this.$emit('expanded');
-      }
-
       if (this.persistCollapsedState) {
         localStorage.setItem(this.getLocalStorageKeyName(), this.isCollapsed);
       }
@@ -171,16 +164,16 @@ export default {
     :class="{ 'gl-mt-5': isCollapsible }"
   >
     <header
-      class="crud-header gl-border-b gl-relative gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-base gl-border-section gl-bg-section gl-px-5 gl-py-4"
+      class="crud-header gl-border-b gl-flex gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-2 gl-rounded-t-base gl-border-section gl-bg-section gl-px-5 gl-py-4"
       :class="[
         headerClass,
         {
-          'gl-rounded-base gl-border-b-transparent': !isContentVisible,
+          'gl-rounded-base gl-border-b-0': !isContentVisible,
           'gl-relative gl-pr-10': isCollapsible,
         },
       ]"
     >
-      <div class="gl-flex gl-grow gl-flex-col gl-self-center">
+      <div class="gl-flex gl-flex-col gl-self-center">
         <h2
           class="gl-m-0 gl-inline-flex gl-items-center gl-gap-3 gl-text-base gl-font-bold gl-leading-normal"
           :class="titleClass"
@@ -201,7 +194,7 @@ export default {
             data-testid="crud-count"
           >
             <template v-if="displayedCount">
-              <gl-icon v-if="icon" :name="icon" variant="subtle" data-testid="crud-icon" />
+              <gl-icon v-if="icon" :name="icon" data-testid="crud-icon" />
               {{ displayedCount }}
             </template>
             <slot v-if="$scopedSlots.count" name="count"></slot>
@@ -216,8 +209,8 @@ export default {
           <template v-else>{{ description }}</template>
         </p>
       </div>
-      <div class="gl-flex gl-items-center gl-gap-3" data-testid="crud-actions">
-        <slot name="actions" :show-form="showForm"></slot>
+      <div class="gl-flex gl-items-baseline gl-gap-3" data-testid="crud-actions">
+        <slot name="actions"></slot>
         <gl-button
           v-if="toggleText && !isFormUsedAndVisible"
           size="small"
@@ -265,7 +258,7 @@ export default {
       <span v-else-if="$scopedSlots.empty" class="gl-text-subtle" data-testid="crud-empty">
         <slot name="empty"></slot>
       </span>
-      <slot v-else :show-form="showForm"></slot>
+      <slot v-else></slot>
 
       <div
         v-if="$scopedSlots.pagination"

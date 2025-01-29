@@ -31,27 +31,27 @@ export const WIDGET_TYPE_DESIGNS = 'DESIGNS';
 export const WIDGET_TYPE_DEVELOPMENT = 'DEVELOPMENT';
 export const WIDGET_TYPE_CRM_CONTACTS = 'CRM_CONTACTS';
 export const WIDGET_TYPE_EMAIL_PARTICIPANTS = 'EMAIL_PARTICIPANTS';
-export const WIDGET_TYPE_CUSTOM_FIELDS = 'CUSTOM_FIELDS';
 
-export const WORK_ITEM_TYPE_ENUM_EPIC = 'EPIC';
 export const WORK_ITEM_TYPE_ENUM_INCIDENT = 'INCIDENT';
 export const WORK_ITEM_TYPE_ENUM_ISSUE = 'ISSUE';
-export const WORK_ITEM_TYPE_ENUM_KEY_RESULT = 'KEY_RESULT';
-export const WORK_ITEM_TYPE_ENUM_OBJECTIVE = 'OBJECTIVE';
-export const WORK_ITEM_TYPE_ENUM_REQUIREMENTS = 'REQUIREMENT';
 export const WORK_ITEM_TYPE_ENUM_TASK = 'TASK';
 export const WORK_ITEM_TYPE_ENUM_TEST_CASE = 'TEST_CASE';
-export const WORK_ITEM_TYPE_ENUM_TICKET = 'TICKET';
+export const WORK_ITEM_TYPE_ENUM_REQUIREMENTS = 'REQUIREMENT';
+export const WORK_ITEM_TYPE_ENUM_OBJECTIVE = 'OBJECTIVE';
+export const WORK_ITEM_TYPE_ENUM_KEY_RESULT = 'KEY_RESULT';
+export const WORK_ITEM_TYPE_ENUM_EPIC = 'EPIC';
 
+export const WORK_ITEM_TYPE_VALUE_WORK_ITEM = 'Work Item';
 export const WORK_ITEM_TYPE_VALUE_EPIC = 'Epic';
 export const WORK_ITEM_TYPE_VALUE_INCIDENT = 'Incident';
 export const WORK_ITEM_TYPE_VALUE_ISSUE = 'Issue';
-export const WORK_ITEM_TYPE_VALUE_KEY_RESULT = 'Key Result';
-export const WORK_ITEM_TYPE_VALUE_OBJECTIVE = 'Objective';
-export const WORK_ITEM_TYPE_VALUE_REQUIREMENTS = 'Requirement';
 export const WORK_ITEM_TYPE_VALUE_TASK = 'Task';
 export const WORK_ITEM_TYPE_VALUE_TEST_CASE = 'Test Case';
-export const WORK_ITEM_TYPE_VALUE_TICKET = 'Ticket';
+export const WORK_ITEM_TYPE_VALUE_REQUIREMENTS = 'Requirement';
+export const WORK_ITEM_TYPE_VALUE_KEY_RESULT = 'Key Result';
+export const WORK_ITEM_TYPE_VALUE_OBJECTIVE = 'Objective';
+
+export const WORK_ITEM_TITLE_MAX_LENGTH = 255;
 
 export const SEARCH_DEBOUNCE = 500;
 
@@ -61,7 +61,6 @@ export const i18n = {
     "WorkItem|This work item is not available. It either doesn't exist or you don't have permission to view it.",
   ),
   updateError: s__('WorkItem|Something went wrong while updating the work item. Please try again.'),
-  addDesignEmptyState: s__('DesignManagement|Drag images here to add designs.'),
 };
 
 export const I18N_WORK_ITEM_ERROR_FETCHING_LABELS = s__(
@@ -144,18 +143,6 @@ export const I18N_MAX_WORK_ITEMS_NOTE_LABEL = sprintf(
   { MAX_WORK_ITEMS },
 );
 
-export const I18N_WORK_ITEM_CHANGE_TYPE_PARENT_ERROR = s__(
-  'WorkItem|Parent item type %{parentWorkItemType} is not supported on %{workItemType}. Remove the parent item to change type.',
-);
-
-export const I18N_WORK_ITEM_CHANGE_TYPE_CHILD_ERROR = s__(
-  'WorkItem|%{workItemType} does not support the %{childItemType} child item types. Remove child items to change type.',
-);
-
-export const I18N_WORK_ITEM_CHANGE_TYPE_MISSING_FIELDS_ERROR = s__(
-  'WorkItem|Some fields are not present in %{workItemType}. If you change type now, this information will be lost.',
-);
-
 export const sprintfWorkItem = (msg, workItemTypeArg, parentWorkItemType = '') => {
   const workItemType = workItemTypeArg || s__('WorkItem|item');
   return capitalizeFirstCharacter(
@@ -221,15 +208,12 @@ export const WORK_ITEMS_TYPE_MAP = {
 };
 
 export const WORK_ITEM_TYPE_VALUE_MAP = {
-  [WORK_ITEM_TYPE_VALUE_EPIC]: WORK_ITEM_TYPE_ENUM_EPIC,
-  [WORK_ITEM_TYPE_VALUE_INCIDENT]: WORK_ITEM_TYPE_ENUM_INCIDENT,
-  [WORK_ITEM_TYPE_VALUE_ISSUE]: WORK_ITEM_TYPE_ENUM_ISSUE,
-  [WORK_ITEM_TYPE_VALUE_KEY_RESULT]: WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   [WORK_ITEM_TYPE_VALUE_OBJECTIVE]: WORK_ITEM_TYPE_ENUM_OBJECTIVE,
-  [WORK_ITEM_TYPE_VALUE_REQUIREMENTS]: WORK_ITEM_TYPE_ENUM_REQUIREMENTS,
+  [WORK_ITEM_TYPE_VALUE_KEY_RESULT]: WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+  [WORK_ITEM_TYPE_VALUE_ISSUE]: WORK_ITEM_TYPE_ENUM_ISSUE,
+  [WORK_ITEM_TYPE_VALUE_EPIC]: WORK_ITEM_TYPE_ENUM_EPIC,
   [WORK_ITEM_TYPE_VALUE_TASK]: WORK_ITEM_TYPE_ENUM_TASK,
-  [WORK_ITEM_TYPE_VALUE_TEST_CASE]: WORK_ITEM_TYPE_ENUM_TEST_CASE,
-  [WORK_ITEM_TYPE_VALUE_TICKET]: WORK_ITEM_TYPE_ENUM_TICKET,
+  [WORK_ITEM_TYPE_VALUE_INCIDENT]: WORK_ITEM_TYPE_ENUM_INCIDENT,
 };
 
 export const WORK_ITEMS_TREE_TEXT = {
@@ -284,7 +268,6 @@ export const TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION = 'confidentiality-toggle-act
 export const TEST_ID_NOTIFICATIONS_TOGGLE_FORM = 'notifications-toggle-form';
 export const TEST_ID_DELETE_ACTION = 'delete-action';
 export const TEST_ID_PROMOTE_ACTION = 'promote-action';
-export const TEST_ID_CHANGE_TYPE_ACTION = 'change-type-action';
 export const TEST_ID_LOCK_ACTION = 'lock-action';
 export const TEST_ID_COPY_REFERENCE_ACTION = 'copy-reference-action';
 export const TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION = 'copy-create-note-email-action';
@@ -337,7 +320,6 @@ export const LINK_ITEM_FORM_HEADER_LABEL = {
 export const LINKED_ITEMS_ANCHOR = 'linkeditems';
 export const CHILD_ITEMS_ANCHOR = 'childitems';
 export const TASKS_ANCHOR = 'tasks';
-export const DEVELOPMENT_ITEMS_ANCHOR = 'developmentitems';
 
 export const ISSUABLE_EPIC = 'issue-type-epic';
 
@@ -362,7 +344,6 @@ export const DEFAULT_EPIC_COLORS = '#1068bf';
 
 export const MAX_FREQUENT_PROJECTS = 3;
 export const CREATE_NEW_WORK_ITEM_MODAL = 'create_new_work_item_modal';
-export const RELATED_ITEM_ID_URL_QUERY_PARAM = 'related_item_id';
 
 export const WORK_ITEM_REFERENCE_CHAR = '#';
 
@@ -400,73 +381,3 @@ export const WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY = 'workItemRelati
 export const INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION = Symbol(
   'injection:prevent-router-navigation',
 );
-
-export const WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_SOURCE = 'source';
-export const WORK_ITEM_CREATE_ENTITY_MODAL_TARGET_BRANCH = 'branch';
-
-export const BASE_ALLOWED_CREATE_TYPES = [
-  WORK_ITEM_TYPE_VALUE_INCIDENT,
-  WORK_ITEM_TYPE_VALUE_ISSUE,
-  WORK_ITEM_TYPE_VALUE_TASK,
-];
-
-export const WORK_ITEM_ALLOWED_CHANGE_TYPE_MAP = [
-  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
-  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
-  WORK_ITEM_TYPE_ENUM_TASK,
-  WORK_ITEM_TYPE_ENUM_ISSUE,
-];
-
-export const WORK_ITEM_TYPE_NAME_MAP = {
-  [WORK_ITEM_TYPE_VALUE_EPIC]: s__('WorkItem|Epic'),
-  [WORK_ITEM_TYPE_VALUE_INCIDENT]: s__('WorkItem|Incident'),
-  [WORK_ITEM_TYPE_VALUE_ISSUE]: s__('WorkItem|Issue'),
-  [WORK_ITEM_TYPE_VALUE_KEY_RESULT]: s__('WorkItem|Key result'),
-  [WORK_ITEM_TYPE_VALUE_OBJECTIVE]: s__('WorkItem|Objective'),
-  [WORK_ITEM_TYPE_VALUE_REQUIREMENTS]: s__('WorkItem|Requirement'),
-  [WORK_ITEM_TYPE_VALUE_TASK]: s__('WorkItem|Task'),
-  [WORK_ITEM_TYPE_VALUE_TEST_CASE]: s__('WorkItem|Test case'),
-  [WORK_ITEM_TYPE_VALUE_TICKET]: s__('WorkItem|Ticket'),
-};
-
-export const WORK_ITEM_TYPE_NAME_LOWERCASE_MAP = {
-  [WORK_ITEM_TYPE_VALUE_EPIC]: s__('WorkItem|epic'),
-  [WORK_ITEM_TYPE_VALUE_INCIDENT]: s__('WorkItem|incident'),
-  [WORK_ITEM_TYPE_VALUE_ISSUE]: s__('WorkItem|issue'),
-  [WORK_ITEM_TYPE_VALUE_KEY_RESULT]: s__('WorkItem|key result'),
-  [WORK_ITEM_TYPE_VALUE_OBJECTIVE]: s__('WorkItem|objective'),
-  [WORK_ITEM_TYPE_VALUE_REQUIREMENTS]: s__('WorkItem|requirement'),
-  [WORK_ITEM_TYPE_VALUE_TASK]: s__('WorkItem|task'),
-  [WORK_ITEM_TYPE_VALUE_TEST_CASE]: s__('WorkItem|test case'),
-  [WORK_ITEM_TYPE_VALUE_TICKET]: s__('WorkItem|ticket'),
-};
-
-export const WORK_ITEM_WIDGETS_NAME_MAP = {
-  [WIDGET_TYPE_ASSIGNEES]: s__('WorkItem|Assignees'),
-  [WIDGET_TYPE_DESCRIPTION]: s__('WorkItem|Description'),
-  [WIDGET_TYPE_AWARD_EMOJI]: s__('WorkItem|Emoji reactions'),
-  [WIDGET_TYPE_NOTIFICATIONS]: s__('WorkItem|Notifications'),
-  [WIDGET_TYPE_CURRENT_USER_TODOS]: s__('WorkItem|To-do item'),
-  [WIDGET_TYPE_LABELS]: s__('WorkItem|Labels'),
-  [WIDGET_TYPE_START_AND_DUE_DATE]: s__('WorkItem|Dates'),
-  [WIDGET_TYPE_TIME_TRACKING]: s__('WorkItem|Time tracking'),
-  [WIDGET_TYPE_WEIGHT]: s__('WorkItem|Weight'),
-  [WIDGET_TYPE_PARTICIPANTS]: s__('WorkItem|Participants'),
-  [WIDGET_TYPE_EMAIL_PARTICIPANTS]: s__('WorkItem|Email participants'),
-  [WIDGET_TYPE_PROGRESS]: s__('WorkItem|Progress'),
-  [WIDGET_TYPE_HIERARCHY]: s__('WorkItem|Child items'),
-  [WIDGET_TYPE_MILESTONE]: s__('WorkItem|Milestone'),
-  [WIDGET_TYPE_ITERATION]: s__('WorkItem|Iteration'),
-  [WIDGET_TYPE_NOTES]: s__('WorkItem|Comments and threads'),
-  [WIDGET_TYPE_HEALTH_STATUS]: s__('WorkItem|Health status'),
-  [WIDGET_TYPE_LINKED_ITEMS]: s__('WorkItem|Linked items'),
-  [WIDGET_TYPE_COLOR]: s__('WorkItem|Color'),
-  [WIDGET_TYPE_DESIGNS]: s__('WorkItem|Designs'),
-  [WIDGET_TYPE_DEVELOPMENT]: s__('WorkItem|Development'),
-  [WIDGET_TYPE_CRM_CONTACTS]: s__('WorkItem|Contacts'),
-};
-
-export const CUSTOM_FIELDS_TYPE_NUMBER = 'NUMBER';
-export const CUSTOM_FIELDS_TYPE_TEXT = 'TEXT';
-export const CUSTOM_FIELDS_TYPE_SINGLE_SELECT = 'SINGLE_SELECT';
-export const CUSTOM_FIELDS_TYPE_MULTI_SELECT = 'MULTI_SELECT';

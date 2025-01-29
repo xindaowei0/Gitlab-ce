@@ -1,4 +1,5 @@
 ---
+- ee/spec/components/namespaces/storage/user_pre_enforcement_alert_component_spec.rb
 - ee/spec/controllers/admin/users_controller_spec.rb
 - ee/spec/controllers/autocomplete_controller_spec.rb
 - ee/spec/controllers/ee/profiles/preferences_controller_spec.rb
@@ -692,6 +693,7 @@
 - spec/lib/gitlab/relative_positioning/mover_spec.rb
 - spec/lib/gitlab/sample_data_template_spec.rb
 - spec/lib/gitlab/themes_spec.rb
+- spec/lib/gitlab/utils/username_and_email_generator_spec.rb
 - spec/mailers/emails/service_desk_spec.rb
 - spec/mailers/notify_spec.rb
 - spec/migrations/20221002234454_finalize_group_member_namespace_id_migration_spec.rb

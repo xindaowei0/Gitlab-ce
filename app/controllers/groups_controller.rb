@@ -43,7 +43,6 @@ class GroupsController < Groups::ApplicationController
     push_frontend_feature_flag(:issues_grid_view)
     push_frontend_feature_flag(:issues_list_drawer, group)
     push_force_frontend_feature_flag(:namespace_level_work_items, group.namespace_work_items_enabled?)
-    push_force_frontend_feature_flag(:custom_fields_feature, group)
   end
 
   before_action only: :merge_requests do
@@ -153,12 +152,6 @@ class GroupsController < Groups::ApplicationController
 
   def edit
     @badge_api_endpoint = expose_path(api_v4_groups_badges_path(id: @group.id))
-  end
-
-  def merge_requests
-    return if ::Feature.enabled?(:vue_merge_request_list, current_user)
-
-    render_merge_requests
   end
 
   def projects
@@ -365,14 +358,17 @@ class GroupsController < Groups::ApplicationController
   end
 
   def successful_creation_hooks
-    update_user_setup_for_company
+    update_user_role_and_setup_for_company
   end
 
-  def update_user_setup_for_company
-    return if @group.setup_for_company.nil? || current_user.setup_for_company.present?
+  def update_user_role_and_setup_for_company
+    user_params = params.fetch(:user, {}).permit(:role)
 
-    Users::UpdateService.new(current_user,
-      { setup_for_company: @group.setup_for_company }.merge(user: current_user)).execute
+    if !@group.setup_for_company.nil? && current_user.setup_for_company.nil?
+      user_params[:setup_for_company] = @group.setup_for_company
+    end
+
+    Users::UpdateService.new(current_user, user_params.merge(user: current_user)).execute if user_params.present?
   end
 
   def groups

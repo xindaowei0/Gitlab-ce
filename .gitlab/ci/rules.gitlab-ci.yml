@@ -30,8 +30,7 @@
           || $CI_COMMIT_REF_NAME =~ /^[\d-]+-stable(-ee)?$/
           || $CI_COMMIT_REF_NAME =~ /^\d+-\d+-auto-deploy-\d+$/
           || $CI_COMMIT_REF_NAME =~ /^security\//
-          || $CI_COMMIT_REF_NAME =~ /^ruby-next$/
-          || $CI_COMMIT_REF_NAME =~ /^rails-next$/
+          || $CI_COMMIT_REF_NAME =~ /^ruby\d+(_\d)*$/
         )
       )
       ||
@@ -182,7 +181,7 @@
   if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "nightly"'
 
 .if-ruby-branch-schedule-nightly: &if-ruby-branch-schedule-nightly
-  if: '$CI_COMMIT_BRANCH == "ruby-next" && $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "nightly"'
+  if: '$CI_COMMIT_BRANCH =~ /^ruby\d+(_\d)*$/ && $CI_PIPELINE_SOURCE == "schedule" && $SCHEDULE_TYPE == "nightly"'
 
 .if-security-schedule: &if-security-schedule
   if: '$CI_PROJECT_NAMESPACE == "gitlab-org/security" && $CI_PIPELINE_SOURCE == "schedule"'
@@ -215,10 +214,7 @@
   if: '$CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE == "merge_train" && $CI_SERVER_HOST == "gitlab.com" && $CI_PROJECT_NAMESPACE =~ /^gitlab-org/'
 
 .if-ruby-branch: &if-ruby-branch
-  if: '$CI_COMMIT_BRANCH == "ruby-next" || (($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby\d+(_\d)*/)'
-
-.if-rails-next-branch: &if-rails-next-branch
-  if: '$CI_COMMIT_BRANCH == "rails-next"'
+  if: '$CI_COMMIT_BRANCH =~ /^ruby\d+(_\d)*$/ || (($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_LABELS =~ /pipeline:run-in-ruby\d+(_\d)*/)'
 
 .if-observability-skip-e2e-jobs: &if-observability-skip-e2e-jobs
   if: '$SKIP_GITLAB_OBSERVABILITY_BACKEND_TRIGGER || $GITLAB_OBSERVABILITY_BACKEND_PIPELINE_TRIGGER_TOKEN == null || $GITLAB_OBSERVABILITY_BACKEND_TOKEN_FOR_CI_SCRIPTS == null'
@@ -401,7 +397,6 @@
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
-  - "doc/api/settings.md"
 
 .search-backend-patterns: &search-backend-patterns
   - "{,jh/}Gemfile.lock"
@@ -508,7 +503,6 @@
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
-  - "doc/api/settings.md"
 
 # .code-patterns + .backstage-patterns
 .code-backstage-patterns: &code-backstage-patterns
@@ -537,7 +531,6 @@
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
-  - "doc/api/settings.md"
   # Backstage changes
   - "Dangerfile"
   - "danger/**/*"
@@ -574,7 +567,6 @@
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
-  - "doc/api/settings.md"
   # QA changes
   - ".dockerignore"
   - "{,jh/}qa/**/*"
@@ -617,7 +609,6 @@
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
-  - "doc/api/settings.md"
 
 # .code-backstage-qa-patterns + .workhorse-patterns
 # NOTE: `setup-test-env-patterns` intentionally does not include docs files, because this would
@@ -649,7 +640,6 @@
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
   - "doc/index.md"
-  - "doc/api/settings.md"
   # Backstage changes
   - "Dangerfile"
   - "danger/**/*"
@@ -676,7 +666,7 @@
   - "lib/gitlab/ci/templates/**/*.gitlab-ci.yml"
 
 .static-analysis-patterns: &static-analysis-patterns
-  - ".{haml-lint,haml-lint_todo}.yml"
+  - ".{codeclimate,haml-lint,haml-lint_todo}.yml"
 
 .rubocop-patterns: &rubocop-patterns
   - ".{rubocop,rubocop_todo}.yml"
@@ -734,12 +724,6 @@
   - "doc/user/custom_roles/abilities.md"
   - "tooling/custom_roles/docs/templates/custom_abilities.md.erb"
   - "ee/{lib/,spec/}tasks/gitlab/custom_roles/*"
-
-.ci-job-token-policies-patterns: &ci-job-token-policies-patterns
-  - "{,ee/}lib/api/*.rb"
-  - "app/validators/json_schemas/ci_job_token_policies.json"
-  - "doc/ci/jobs/fine_grained_permissions.md"
-  - "tooling/ci/job_tokens/docs/templates/fine_grained_permissions.md.erb"
 
 .cng-orchestrator-patterns: &cng-orchestrator-patterns
   - "qa/gems/gitlab-cng/**/*.rb"
@@ -1032,7 +1016,6 @@
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
     - <<: *if-ruby-branch
-    - <<: *if-rails-next-branch
     - <<: *if-force-ci
     - <<: *if-auto-deploy-branches
       variables:
@@ -1050,10 +1033,7 @@
         ARCH: amd64,arm64
     - !reference [".build-images:rules:build-qa-image-merge-requests", rules]
     - !reference [".releases:rules:canonical-dot-com-gitlab-stable-branch-only-setup-test-env", rules]
-    # Always build on stable branches to serve release-environments pipeline
-    # Do not refer directly to .release-environments:rules:start-release-environments-security-pipeline
-    # to avoid the side effect of "never" rules
-    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
+    - !reference [".release-environments:rules:start-release-environments-security-pipeline", rules]
 
 # When new minor release tag is pushed, re-tag gdk image with pattern ignored by registry cleanup
 .build-images:rules:retag-gdk-image:
@@ -1093,7 +1073,6 @@
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
     - <<: *if-ruby-branch
-    - <<: *if-rails-next-branch
     # We include the job under the matching conditions below, but unlike in .qa:rules:e2e:test-on-gdk we don't need to
     # set OMNIBUS_GITLAB_BUILD_ON_ALL_OS when testing against GDK
     - <<: *if-merge-request
@@ -1119,11 +1098,8 @@
       when: never
     - if: '$ENABLE_BUILD_ASSETS_IMAGE == "true"'
     - <<: *if-tag
+    - !reference [".release-environments:rules:start-release-environments-security-pipeline", rules]
     - !reference [".frontend:rules:assets-shared", rules]
-    # Always build on stable branches to serve release-environments pipeline
-    # Do not refer directly to .release-environments:rules:start-release-environments-security-pipeline
-    # to avoid the side effect of "never" rules
-    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
 
 .build-images:rules:build-assets-image-as-if-foss:
   rules:
@@ -1280,16 +1256,6 @@
     - <<: *if-default-refs
       changes: *custom-roles-patterns
 
-#############################
-# CI job token policy rules #
-#############################
-.ci-job-token-policies:rules:ci-job-token-policies-verify:
-  rules:
-    - <<: *if-not-ee
-      when: never
-    - <<: *if-default-refs
-      changes: *ci-job-token-policies-patterns
-
 ##################
 # Frontend rules #
 ##################
@@ -1310,7 +1276,6 @@
   rules:
     - <<: *if-auto-deploy-branches
     - <<: *if-ruby-branch
-    - <<: *if-rails-next-branch
     - <<: *if-force-ci
     - <<: *if-merge-request-labels-run-all-e2e
     - <<: *if-merge-request-labels-run-review-app
@@ -1337,11 +1302,8 @@
       when: never
     - if: '$ENABLE_COMPILE_PRODUCTION_ASSETS == "true"'
     - <<: *if-tag
+    - !reference [".release-environments:rules:start-release-environments-security-pipeline", rules]
     - !reference [".frontend:rules:assets-shared", rules]
-    # Always build on stable branches to serve release-environments pipeline
-    # Do not refer directly to .release-environments:rules:start-release-environments-security-pipeline
-    # to avoid the side effect of "never" rules
-    - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
 
 .frontend:rules:compile-test-assets:
   rules:
@@ -1532,10 +1494,6 @@
       changes: *frontend-build-patterns
       allow_failure: true
     - if: '$DANGER_GITLAB_API_TOKEN && ($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH'
-      changes: *frontend-dependency-patterns
-      allow_failure: true
-    - !reference [".prevent-tier-1", rules]
-    - if: '$DANGER_GITLAB_API_TOKEN && ($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_EVENT_TYPE != "merge_train") && $CI_MERGE_REQUEST_TARGET_BRANCH_NAME == $CI_DEFAULT_BRANCH'
       changes: *frontend-build-patterns
       allow_failure: true
 
@@ -1678,11 +1636,13 @@
       when: never
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - *if-ruby-branch
-    - *if-rails-next-branch
-    - *if-merge-request-labels-run-all-e2e
+    - <<: *if-ruby-branch
+      allow_failure: true
+    - <<: *if-merge-request-labels-run-all-e2e
+      allow_failure: true
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
+      allow_failure: true
     # Run tests automatically for MRs that touch Ruby version files
     - <<: *if-merge-request
       changes: *ruby-version-patterns
@@ -1694,18 +1654,26 @@
       changes: *gdk-component-patterns
     - <<: *if-merge-request
       changes: *code-backstage-qa-patterns
-    - *if-dot-com-gitlab-org-schedule
-    - *if-default-branch-schedule-nightly
+      allow_failure: true
+    - <<: *if-dot-com-gitlab-org-schedule
+      allow_failure: true
+    - <<: *if-default-branch-schedule-nightly
+      allow_failure: true
     # Rules to support e2e test execution
     - <<: *if-merge-request
       changes: *dependency-patterns
+      allow_failure: true
     - <<: *if-merge-request
       changes: *feature-flag-development-config-patterns
+      allow_failure: true
     - <<: *if-merge-request
       changes: *nodejs-patterns
+      allow_failure: true
     - <<: *if-merge-request
       changes: *ci-qa-patterns
-    - *if-force-ci
+      allow_failure: true
+    - <<: *if-force-ci
+      allow_failure: true
 
 .qa:rules:e2e-test-never-run:
   rules:
@@ -1733,7 +1701,6 @@
     - <<: *if-merge-request-targeting-stable-branch
       changes: *setup-test-env-patterns
     - <<: *if-ruby-branch
-    - <<: *if-rails-next-branch
     - <<: *if-force-ci
       when: manual
     - <<: *if-merge-request
@@ -1751,6 +1718,7 @@
     - <<: *if-default-branch-schedule-nightly
       variables:
         <<: *qa-e2e-test-schedule-variables
+        KNAPSACK_GENERATE_REPORT: "true"
         QA_RUN_IN_PARALLEL: "false"
         COVERBAND_ENABLED: "false"
 
@@ -1758,7 +1726,9 @@
   rules:
     - !reference [".qa:rules:e2e-schedule-nightly", rules]
     - <<: *if-dot-com-gitlab-org-schedule
-      variables: *qa-e2e-test-schedule-variables
+      variables:
+        <<: *qa-e2e-test-schedule-variables
+        KNAPSACK_GENERATE_REPORT: "false"
 
 .qa:rules:code-suggestions-eval-base:
   rules:
@@ -1871,6 +1841,7 @@
     - <<: *if-dot-com-gitlab-org-schedule
       variables:
         <<: *qa-e2e-test-schedule-variables
+        KNAPSACK_GENERATE_REPORT: "true"
         COVERBAND_ENABLED: "true"
         QA_RUN_IN_PARALLEL: "false"
 
@@ -1891,6 +1862,7 @@
     - <<: *if-dot-com-gitlab-org-schedule
       variables:
         <<: *qa-e2e-test-schedule-variables
+        KNAPSACK_GENERATE_REPORT: "false"
         QA_RUN_IN_PARALLEL: "true"
 
 .qa:rules:test-on-omnibus-nightly:
@@ -1902,6 +1874,7 @@
       allow_failure: true
       variables:
         <<: *qa-e2e-test-schedule-variables
+        KNAPSACK_GENERATE_REPORT: "true"
         QA_RUN_IN_PARALLEL: "false"
 
 .qa:rules:fulfillment-e2e-quarantine-report:
@@ -2032,7 +2005,7 @@
       when: never
     - <<: *if-merge-request-targeting-stable-branch
       when: never
-    - <<: *if-not-merge-request
+    - <<: *if-default-refs
       when: never
     - !reference [".rails:rules:ee-and-foss-migration", rules]
 
@@ -2662,6 +2635,21 @@
   # a report artifact to compare against.
   rules:
     - !reference [".reports:rules:code_quality", rules]
+    - <<: *if-default-refs
+      changes: *docs-patterns
+
+.reports:rules:code_quality_cache:
+  rules:
+    - <<: *if-default-branch-refs
+      when: never
+    - <<: *if-merge-request-labels-pipeline-expedite
+      when: never
+    - if: '$CODE_QUALITY_DISABLED'
+      when: never
+    - <<: *if-default-refs
+      changes: *code-backstage-qa-patterns
+      when: never
+      # Use the cached report in docs-only pipelines only, never in pipelines for code changes.
     - <<: *if-default-refs
       changes: *docs-patterns
 
@@ -3371,10 +3359,7 @@
       when: never
     - !reference [".releases:rules:canonical-dot-com-security-gitlab-stable-branch-only", rules]
 
-##############################
-# ai-gateway rules #
-##############################
-.ai-gateway:rules:tagging:
+.release-environments:rules:ai-gateway-tagging:
   rules:
     - if: '$AIGW_PIPELINE_TRIGGER_TOKEN == null'
       when: never

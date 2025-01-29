@@ -92,7 +92,7 @@ export default {
     },
     {
       orderBy: LIST_KEY_CREATED_AT,
-      label: s__('MlExperimentTracking|Created'),
+      label: s__('MlExperimentTracking|Created at'),
     },
   ],
   emptyState: {
@@ -110,6 +110,7 @@ export default {
     :error-message="errorMessage"
     :is-loading="isLoading"
     :sortable-fields="$options.sortableFields"
+    can-write-model-registry
     @fetch-page="fetchPage"
   >
     <template #empty-state>

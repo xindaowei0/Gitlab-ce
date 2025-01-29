@@ -125,6 +125,7 @@ export default {
     itemPrefix() {
       return this.isEpicBoard ? '&' : '#';
     },
+
     itemId() {
       if (this.item.iid) {
         return `${this.itemPrefix}${this.item.iid}`;
@@ -181,7 +182,6 @@ export default {
       return !this.disabled && this.list.listType !== ListType.closed;
     },
     workItemDrawerEnabled() {
-      if (gon.current_user_use_work_items_view) return true;
       return this.isEpicBoard ? this.glFeatures.epicsListDrawer : this.glFeatures.issuesListDrawer;
     },
   },
@@ -249,26 +249,23 @@ export default {
           v-if="item.confidential"
           v-gl-tooltip
           name="eye-slash"
-          data-testid="confidential-icon"
           :title="__('Confidential')"
-          class="gl-mr-2 gl-cursor-help"
+          class="confidential-icon gl-mr-2 gl-cursor-help gl-text-orange-500"
           :aria-label="__('Confidential')"
-          variant="warning"
         />
         <gl-icon
           v-if="item.hidden"
           v-gl-tooltip
           name="spam"
           :title="__('This issue is hidden because its author has been banned.')"
-          class="hidden-icon gl-mr-2 gl-cursor-help"
+          class="hidden-icon gl-mr-2 gl-cursor-help gl-text-orange-500"
           data-testid="hidden-icon"
-          variant="warning"
         />
         <a
           :href="item.path || item.webUrl || ''"
           :title="item.title"
           :class="{
-            '!gl-text-disabled': isLoading,
+            '!gl-text-gray-400': isLoading,
             'js-no-trigger': !workItemDrawerEnabled,
             'js-no-trigger-title': workItemDrawerEnabled,
           }"
@@ -369,14 +366,14 @@ export default {
           <span class="js-assignee-tooltip">
             <span class="gl-block gl-font-bold">{{ __('Assignee') }}</span>
             {{ assignee.name }}
-            <span>@{{ assignee.username }}</span>
+            <span class="text-white-50">@{{ assignee.username }}</span>
           </span>
         </user-avatar-link>
         <span
           v-if="shouldRenderCounter"
           v-gl-tooltip
           :title="assigneeCounterTooltip"
-          class="avatar-counter -gl-ml-3 gl-cursor-help gl-border-0 gl-bg-gray-100 gl-font-bold gl-leading-24 gl-text-default"
+          class="avatar-counter -gl-ml-3 gl-cursor-help gl-border-0 gl-bg-gray-100 gl-font-bold gl-leading-24 gl-text-gray-900"
           data-placement="bottom"
           >{{ assigneeCounterLabel }}</span
         >

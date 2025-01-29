@@ -2,9 +2,8 @@
 import {
   GlAlert,
   GlButton,
-  GlCollapsibleListbox,
-  GlIcon,
   GlLink,
+  GlIcon,
   GlLoadingIcon,
   GlSprintf,
   GlTooltipDirective,
@@ -15,18 +14,11 @@ import { __, s__, n__, sprintf } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
-import ConfirmActionModal from '~/vue_shared/components/confirm_action_modal.vue';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import inboundRemoveProjectCIJobTokenScopeMutation from '../graphql/mutations/inbound_remove_project_ci_job_token_scope.mutation.graphql';
 import inboundRemoveGroupCIJobTokenScopeMutation from '../graphql/mutations/inbound_remove_group_ci_job_token_scope.mutation.graphql';
 import inboundUpdateCIJobTokenScopeMutation from '../graphql/mutations/inbound_update_ci_job_token_scope.mutation.graphql';
 import inboundGetCIJobTokenScopeQuery from '../graphql/queries/inbound_get_ci_job_token_scope.query.graphql';
 import inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery from '../graphql/queries/inbound_get_groups_and_projects_with_ci_job_token_scope.query.graphql';
-import getCiJobTokenScopeAllowlistQuery from '../graphql/queries/get_ci_job_token_scope_allowlist.query.graphql';
-import {
-  JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT,
-  JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG,
-} from '../constants';
 import TokenAccessTable from './token_access_table.vue';
 import NamespaceForm from './namespace_form.vue';
 
@@ -43,16 +35,10 @@ export default {
     settingDisabledMessage: s__(
       'CICD|Access unrestricted, so users with sufficient permissions in this project can authenticate with a job token generated in any other project.',
     ),
-    add: __('Add'),
     addGroupOrProject: __('Add group or project'),
     projectsFetchError: __('There was a problem fetching the projects'),
     scopeFetchError: __('There was a problem fetching the job token scope value'),
     saveButtonTitle: __('Save Changes'),
-    removeNamespaceModalTitle: __('Remove %{namespace}'),
-    removeNamespaceModalText: s__(
-      'CICD|Are you sure you want to remove %{namespace} from the job token allowlist?',
-    ),
-    removeNamespaceModalActionText: s__('CICD|Remove group or project'),
   },
   inboundJobTokenScopeOptions: [
     {
@@ -64,34 +50,21 @@ export default {
       text: s__('CICD|Only this project and any groups and projects in the allowlist'),
     },
   ],
-  crudFormActions: [
-    {
-      text: __('Group or project'),
-      value: JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT,
-    },
-    {
-      text: __('All projects in authentication log'),
-      value: JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG,
-    },
-  ],
   components: {
     GlAlert,
     GlButton,
-    GlCollapsibleListbox,
-    GlIcon,
     GlLink,
+    GlIcon,
     GlLoadingIcon,
     GlSprintf,
     CrudComponent,
     TokenAccessTable,
     GlFormRadioGroup,
     NamespaceForm,
-    ConfirmActionModal,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['enforceAllowlist', 'fullPath'],
   apollo: {
     inboundJobTokenScopeEnabled: {
@@ -110,29 +83,13 @@ export default {
       },
     },
     groupsAndProjectsWithAccess: {
-      query() {
-        return this.isJobTokenPoliciesEnabled
-          ? getCiJobTokenScopeAllowlistQuery
-          : inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery;
-      },
+      query: inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery,
       variables() {
         return { fullPath: this.fullPath };
       },
       update({ project }) {
-        let groups;
-        let projects;
-
-        if (this.isJobTokenPoliciesEnabled) {
-          const allowlist = project?.ciJobTokenScopeAllowlist;
-          groups = this.mapAllowlistNodes(allowlist?.groupsAllowlist);
-          projects = this.mapAllowlistNodes(allowlist?.projectsAllowlist);
-          // Add a dummy entry for the current project. The new ciJobTokenScopeAllowlist endpoint doesn't have an entry
-          // for the current project like the old ciJobTokenScope endpoint did, so we have to add it in manually.
-          projects.push({ ...project, defaultPermissions: true, jobTokenPolicies: [] });
-        } else {
-          projects = project?.ciJobTokenScope?.inboundAllowlist?.nodes ?? [];
-          groups = project?.ciJobTokenScope?.groupsAllowlist?.nodes ?? [];
-        }
+        const projects = project?.ciJobTokenScope?.inboundAllowlist?.nodes ?? [];
+        const groups = project?.ciJobTokenScope?.groupsAllowlist?.nodes ?? [];
 
         return { projects, groups };
       },
@@ -147,15 +104,9 @@ export default {
       isUpdating: false,
       groupsAndProjectsWithAccess: { groups: [], projects: [] },
       projectName: '',
-      namespaceToEdit: null,
-      namespaceToRemove: null,
-      selectedAction: null,
     };
   },
   computed: {
-    isJobTokenPoliciesEnabled() {
-      return this.glFeatures.addPoliciesToCiJobToken;
-    },
     ciJobTokenHelpPage() {
       return helpPagePath('ci/jobs/ci_job_token', {
         anchor: 'control-job-token-access-to-your-project',
@@ -164,9 +115,6 @@ export default {
     allowlist() {
       const { groups, projects } = this.groupsAndProjectsWithAccess;
       return [...groups, ...projects];
-    },
-    canAutopopulateAuthLog() {
-      return this.glFeatures.authenticationLogsMigrationForAllowlist;
     },
     groupCount() {
       return this.groupsAndProjectsWithAccess.groups.length;
@@ -183,26 +131,8 @@ export default {
     isAllowlistLoading() {
       return this.$apollo.queries.groupsAndProjectsWithAccess.loading;
     },
-    removeNamespaceModalTitle() {
-      return sprintf(this.$options.i18n.removeNamespaceModalTitle, {
-        namespace: this.namespaceToRemove?.fullPath,
-      });
-    },
   },
   methods: {
-    hideSelectedAction() {
-      this.namespaceToEdit = null;
-      this.selectedAction = null;
-    },
-    mapAllowlistNodes(list) {
-      // The defaultPermissions and jobTokenPolicies are separate fields from the target (the group or project in the
-      // allowlist). Combine them into a single object.
-      return list.nodes.map((node) => ({
-        ...node.target,
-        defaultPermissions: node.defaultPermissions,
-        jobTokenPolicies: node.jobTokenPolicies,
-      }));
-    },
     async updateCIJobTokenScope() {
       this.isUpdating = true;
 
@@ -237,37 +167,30 @@ export default {
         this.isUpdating = false;
       }
     },
-    async removeItem() {
-      const { __typename, fullPath } = this.namespaceToRemove;
-      const mutation =
-        __typename === TYPENAME_GROUP
-          ? inboundRemoveGroupCIJobTokenScopeMutation
-          : inboundRemoveProjectCIJobTokenScopeMutation;
+    async removeItem(item) {
+      try {
+        const mutation =
+          item.__typename === TYPENAME_GROUP // eslint-disable-line no-underscore-dangle
+            ? inboundRemoveGroupCIJobTokenScopeMutation
+            : inboundRemoveProjectCIJobTokenScopeMutation;
 
-      const response = await this.$apollo.mutate({
-        mutation,
-        variables: { projectPath: this.fullPath, targetPath: fullPath },
-      });
+        const response = await this.$apollo.mutate({
+          mutation,
+          variables: { projectPath: this.fullPath, targetPath: item.fullPath },
+        });
 
-      const error = response.data.removeNamespace.errors[0];
-      if (error) {
-        return Promise.reject(error);
+        const error = response.data.removeNamespace.errors[0];
+        if (error) {
+          createAlert({ message: error });
+        } else {
+          this.refetchGroupsAndProjects();
+        }
+      } catch (error) {
+        createAlert({ message: error.message });
       }
-
-      this.refetchGroupsAndProjects();
-      return Promise.resolve();
     },
     refetchGroupsAndProjects() {
       this.$apollo.queries.groupsAndProjectsWithAccess.refetch();
-    },
-    selectAction(action, showFormFn) {
-      // TODO: render autopopulate modal when selected
-      this.selectedAction = action;
-      showFormFn();
-    },
-    showNamespaceForm(namespace, showFormFn) {
-      this.namespaceToEdit = namespace;
-      showFormFn();
     },
   },
 };
@@ -319,20 +242,9 @@ export default {
       <crud-component
         :title="$options.i18n.cardHeaderTitle"
         :description="$options.i18n.cardHeaderDescription"
-        :toggle-text="!canAutopopulateAuthLog ? $options.i18n.addGroupOrProject : undefined"
+        :toggle-text="$options.i18n.addGroupOrProject"
         class="gl-mt-5"
-        @hideForm="hideSelectedAction"
       >
-        <template v-if="canAutopopulateAuthLog" #actions="{ showForm }">
-          <gl-collapsible-listbox
-            v-model="selectedAction"
-            :items="$options.crudFormActions"
-            :toggle-text="$options.i18n.add"
-            data-testid="form-selector"
-            size="small"
-            @select="selectAction($event, showForm)"
-          />
-        </template>
         <template #count>
           <gl-loading-icon v-if="isAllowlistLoading" data-testid="count-loading-icon" />
           <template v-else>
@@ -354,37 +266,14 @@ export default {
         </template>
 
         <template #form="{ hideForm }">
-          <namespace-form
-            :namespace="namespaceToEdit"
-            @saved="refetchGroupsAndProjects"
-            @close="hideForm"
-          />
+          <namespace-form @saved="refetchGroupsAndProjects" @close="hideForm" />
         </template>
 
-        <template #default="{ showForm }">
-          <token-access-table
-            :items="allowlist"
-            :loading="isAllowlistLoading"
-            :show-policies="isJobTokenPoliciesEnabled"
-            @editItem="showNamespaceForm($event, showForm)"
-            @removeItem="namespaceToRemove = $event"
-          />
-
-          <confirm-action-modal
-            v-if="namespaceToRemove"
-            modal-id="inbound-token-access-remove-confirm-modal"
-            :title="removeNamespaceModalTitle"
-            :action-fn="removeItem"
-            :action-text="$options.i18n.removeNamespaceModalActionText"
-            @close="namespaceToRemove = null"
-          >
-            <gl-sprintf :message="$options.i18n.removeNamespaceModalText">
-              <template #namespace>
-                <code>{{ namespaceToRemove.fullPath }}</code>
-              </template>
-            </gl-sprintf>
-          </confirm-action-modal>
-        </template>
+        <token-access-table
+          :items="allowlist"
+          :loading="isAllowlistLoading"
+          @removeItem="removeItem"
+        />
       </crud-component>
     </template>
   </div>

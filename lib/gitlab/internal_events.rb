@@ -12,42 +12,12 @@ module Gitlab
       include Gitlab::UsageDataCounters::RedisCounter
       include Gitlab::UsageDataCounters::RedisSum
 
-      def track_event(event_name, category: nil, additional_properties: {}, **kwargs)
-        unless Gitlab::Tracking::EventDefinition.internal_event_exists?(event_name)
-          Gitlab::AppJsonLogger.warn("InternalEvents.track_event called with undefined event: #{event_name}")
-        end
+      def track_event(
+        event_name, category: nil, send_snowplow_event: true,
+        additional_properties: {}, **kwargs)
 
         Gitlab::Tracking::EventValidator.new(event_name, additional_properties, kwargs).validate!
 
-        event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
-        send_snowplow_event = kwargs.fetch(:send_snowplow_event, true)
-
-        track_analytics_event(event_name, send_snowplow_event, category: category,
-          additional_properties: additional_properties, **kwargs)
-
-        kwargs[:additional_properties] = additional_properties
-        event_definition.extra_tracking_classes.each do |tracking_class|
-          tracking_class.track_event(event_name, **kwargs)
-        end
-
-      rescue StandardError => e
-        extra = {}
-        kwargs.each_key do |k|
-          extra[k] = kwargs[k].is_a?(::ApplicationRecord) ? kwargs[k].try(:id) : kwargs[k]
-        end
-
-        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
-          e,
-          event_name: event_name,
-          additional_properties: additional_properties,
-          kwargs: extra
-        )
-        nil
-      end
-
-      private
-
-      def track_analytics_event(event_name, send_snowplow_event, category: nil, additional_properties: {}, **kwargs)
         extra = custom_additional_properties(additional_properties)
         base_additional_properties = additional_properties.slice(*base_additional_properties_keys)
 
@@ -58,10 +28,24 @@ module Gitlab
         trigger_snowplow_event(event_name, category, base_additional_properties, extra, kwargs) if send_snowplow_event
         send_application_instrumentation_event(event_name, base_additional_properties, kwargs) if send_snowplow_event
 
-        return unless Feature.enabled?(:early_access_program, kwargs[:user], type: :wip)
-
-        create_early_access_program_event(event_name, category, additional_properties[:label], kwargs)
+        if Feature.enabled?(:early_access_program, kwargs[:user], type: :wip)
+          create_early_access_program_event(event_name, category, additional_properties[:label], kwargs)
+        end
+      rescue StandardError => e
+        extra = {}
+        kwargs.each_key do |k|
+          extra[k] = kwargs[k].is_a?(::ApplicationRecord) ? kwargs[k].try(:id) : kwargs[k]
+        end
+        Gitlab::ErrorTracking.track_and_raise_for_dev_exception(
+          e,
+          event_name: event_name,
+          additional_properties: additional_properties,
+          kwargs: extra
+        )
+        nil
       end
+
+      private
 
       def update_redis_values(event_name, additional_properties, kwargs)
         event_definition = Gitlab::Tracking::EventDefinition.find(event_name)

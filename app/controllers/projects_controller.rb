@@ -38,11 +38,11 @@ class ProjectsController < Projects::ApplicationController
   before_action do
     push_frontend_feature_flag(:inline_blame, @project)
     push_frontend_feature_flag(:remove_monitor_metrics, @project)
+    push_frontend_feature_flag(:upgrade_pdfjs, current_user)
     push_frontend_feature_flag(:issue_email_participants, @project)
     push_frontend_feature_flag(:edit_branch_rules, @project)
     # TODO: We need to remove the FF eventually when we rollout page_specific_styles
     push_frontend_feature_flag(:page_specific_styles, current_user)
-    push_frontend_feature_flag(:blob_repository_vue_header_app, @project)
     push_licensed_feature(:file_locks) if @project.present? && @project.licensed_feature_available?(:file_locks)
 
     if @project.present? && @project.licensed_feature_available?(:security_orchestration_policies)
@@ -53,7 +53,6 @@ class ProjectsController < Projects::ApplicationController
     push_force_frontend_feature_flag(:work_items_beta, @project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, @project&.work_items_alpha_feature_flag_enabled?)
     push_frontend_feature_flag(:namespace_level_work_items, @project&.group)
-    push_force_frontend_feature_flag(:custom_fields_feature, @project&.group)
   end
 
   layout :determine_layout

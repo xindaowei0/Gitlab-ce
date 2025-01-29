@@ -273,7 +273,7 @@ RSpec.describe API::Helpers, feature_category: :shared do
       context 'user is authenticated with a job token from another project and fine grained policies are enabled' do
         let_it_be(:runner_project) { create(:project) }
         let_it_be(:job) { create(:ci_build, project: runner_project) }
-        let_it_be(:allowed_job_token_policy) { ::Ci::JobToken::Policies::POLICIES.first }
+        let_it_be(:allowed_job_token_policy) { ::Ci::JobToken::Policies.all_policies.pick(:value) }
         let_it_be(:job_token_policy) { allowed_job_token_policy }
 
         before do
@@ -286,7 +286,7 @@ RSpec.describe API::Helpers, feature_category: :shared do
           )
 
           allow(helper).to receive(:route_authentication_setting).and_return({})
-          allow(helper).to receive(:route_setting).with(:authorization).and_return(job_token_policies: job_token_policy)
+          allow(helper).to receive(:route_setting).with(:authorization).and_return(job_token_policy: job_token_policy)
           allow(user).to receive(:ci_job_token_scope).and_return(user.set_ci_job_token_scope!(job))
         end
 
@@ -301,35 +301,14 @@ RSpec.describe API::Helpers, feature_category: :shared do
             expect(helper)
               .to receive(:forbidden!)
               .with("Insufficient permissions to access this resource in project #{project.path}. " \
-                'The following token permission is required: not_allowed_policy.')
+                "The following token permission is required: #{job_token_policy}.")
 
             find_project!
           end
 
-          context 'when multiple policies are required' do
-            let_it_be(:job_token_policy) { [:policy_1, :policy_2] }
-
-            it 'returns forbidden' do
-              expect(helper)
-                .to receive(:forbidden!)
-                .with("Insufficient permissions to access this resource in project #{project.path}. " \
-                  'The following token permissions are required: policy_1 and policy_2.')
-
-              find_project!
-            end
-          end
-
-          context 'when job token policies are skipped' do
+          context 'when the `enforce_job_token_policies` feature flag is disabled' do
             before do
-              allow(helper).to receive(:route_setting).with(:authorization).and_return(skip_job_token_policies: true)
-            end
-
-            it { is_expected.to eq project }
-          end
-
-          context 'when the `add_policies_to_ci_job_token` feature flag is disabled' do
-            before do
-              stub_feature_flags(add_policies_to_ci_job_token: false)
+              stub_feature_flags(enforce_job_token_policies: false)
             end
 
             it { is_expected.to eq project }
@@ -340,29 +319,17 @@ RSpec.describe API::Helpers, feature_category: :shared do
           let_it_be(:job_token_policy) { nil }
 
           it 'returns forbidden' do
-            expect(helper).to receive(:forbidden!).with('This action is unauthorized for CI/CD job tokens.')
+            expect(helper).to receive(:forbidden!).with('This action is not authorized for CI/CD job tokens.')
 
             find_project!
           end
 
-          context 'when the `add_policies_to_ci_job_token` feature flag is disabled' do
+          context 'when the `enforce_job_token_policies` feature flag is disabled' do
             before do
-              stub_feature_flags(add_policies_to_ci_job_token: false)
+              stub_feature_flags(enforce_job_token_policies: false)
             end
 
             it { is_expected.to eq project }
-          end
-        end
-
-        context "when route settings don't exist" do
-          before do
-            allow(helper).to receive(:respond_to?).with(:route_setting).and_return(false)
-          end
-
-          it 'returns forbidden' do
-            expect(helper).to receive(:forbidden!).with('This action is unauthorized for CI/CD job tokens.')
-
-            find_project!
           end
         end
       end
@@ -625,7 +592,7 @@ RSpec.describe API::Helpers, feature_category: :shared do
     end
 
     context 'when organization is private' do
-      let_it_be(:private_organization) { create(:organization, :private) }
+      let_it_be(:private_organization) { create(:organization) }
 
       context 'when user is authenticated' do
         context 'when user is part of the organization' do
@@ -876,13 +843,6 @@ RSpec.describe API::Helpers, feature_category: :shared do
       let(:non_existing_id) { non_existing_record_id }
 
       it_behaves_like 'namespace finder'
-
-      it 'find the namespace from up-to-date replica or primary DB' do
-        allow(Namespace.sticking).to receive(:find_caught_up_replica).and_call_original
-
-        expect(Namespace.sticking).to receive(:find_caught_up_replica).with(:namespace, existing_id)
-        expect(helper.find_namespace(existing_id)).to eq(namespace)
-      end
     end
 
     context 'when PATH is used as an argument' do

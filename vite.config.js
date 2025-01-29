@@ -13,7 +13,12 @@ import {
   GITLAB_WEB_IDE_PUBLIC_PATH,
   copyFilesPatterns,
 } from './config/webpack.constants';
-import { PDF_JS_WORKER_PUBLIC_PATH, PDF_JS_CMAPS_PUBLIC_PATH } from './config/pdfjs.constants';
+import {
+  PDF_JS_WORKER_V3_PUBLIC_PATH,
+  PDF_JS_WORKER_V4_PUBLIC_PATH,
+  PDF_JS_CMAPS_V3_PUBLIC_PATH,
+  PDF_JS_CMAPS_V4_PUBLIC_PATH,
+} from './config/pdfjs.constants';
 
 import { viteTailwindCompilerPlugin } from './scripts/frontend/tailwindcss.mjs';
 import { CopyPlugin } from './config/helpers/vite_plugin_copy.mjs';
@@ -73,6 +78,10 @@ export default defineConfig({
       ...(IS_JH ? [] : JH_ALIAS_FALLBACK),
       ...(!IS_EE && !IS_JH ? JH_ELSE_EE_ALIAS_FALLBACK : []),
       {
+        find: '~/',
+        replacement: javascriptsPath,
+      },
+      {
         find: '~katex',
         replacement: 'katex',
       },
@@ -128,8 +137,10 @@ export default defineConfig({
         ? `${process.env.VITE_HMR_HTTP_URL}/vite-dev/`
         : `http://${viteGDKConfig.host}:${viteGDKConfig.port}/vite-dev/`,
     ),
-    'process.env.PDF_JS_WORKER_PUBLIC_PATH': JSON.stringify(PDF_JS_WORKER_PUBLIC_PATH),
-    'process.env.PDF_JS_CMAPS_UBLIC_PATH': JSON.stringify(PDF_JS_CMAPS_PUBLIC_PATH),
+    'process.env.PDF_JS_WORKER_V3_PUBLIC_PATH': JSON.stringify(PDF_JS_WORKER_V3_PUBLIC_PATH),
+    'process.env.PDF_JS_WORKER_V4_PUBLIC_PATH': JSON.stringify(PDF_JS_WORKER_V4_PUBLIC_PATH),
+    'process.env.PDF_JS_CMAPS_V3_PUBLIC_PATH': JSON.stringify(PDF_JS_CMAPS_V3_PUBLIC_PATH),
+    'process.env.PDF_JS_CMAPS_V4_PUBLIC_PATH': JSON.stringify(PDF_JS_CMAPS_V4_PUBLIC_PATH),
   },
   server: {
     warmup: {
@@ -160,5 +171,12 @@ export default defineConfig({
   },
   worker: {
     format: 'es',
+  },
+  css: {
+    preprocessorOptions: {
+      sass: {
+        api: 'modern',
+      },
+    },
   },
 });

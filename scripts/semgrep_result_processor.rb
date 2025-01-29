@@ -10,7 +10,6 @@ class SemgrepResultProcessor
   ALLOWED_PROJECT_DIRS = %w[/builds/gitlab-org/gitlab].freeze
   ALLOWED_API_URLS = %w[https://gitlab.com/api/v4].freeze
 
-  UNIQUE_COMMENT_RULES_IDS = %w[builds.sast-custom-rules.appsec-pings.glappsec_ci-job-token builds.sast-custom-rules.secure-coding-guidelines.ruby.glappsec_insecure-regex].freeze
   # Remove this when the feature is fully working
   MESSAGE_FOOTER = <<~FOOTER
 
@@ -37,7 +36,6 @@ class SemgrepResultProcessor
       return
     end
 
-    puts "Found the following unique results: #{unique_results}"
     create_inline_comments(unique_results)
 
   rescue StandardError => e
@@ -79,11 +77,10 @@ class SemgrepResultProcessor
       # Remove version suffix from fingerprint
       fingerprint = result["extra"]["fingerprint"].sub(/_\d+$/, '')
       path = result["path"]
-      check_id = result["check_id"]
       line = result["start"]["line"]
       message = result["extra"]["message"].tr('"\'', '')
 
-      fingerprint_message_dict[fingerprint] = { path: path, line: line, message: message, check_id: check_id }
+      fingerprint_message_dict[fingerprint] = { path: path, line: line, message: message }
     end
 
     # Print the results to console
@@ -102,18 +99,12 @@ class SemgrepResultProcessor
     existing_comments = get_existing_comments || []
 
     existing_headers = existing_comments.filter_map do |comment|
+      next unless comment['author']['id'].to_s == ENV['BOT_USER_ID'].to_s
+
       comment["body"].match(/<!-- (.*?) -->/)&.captures&.first
     end
     existing_fingerprints = existing_headers.map do |message|
       JSON.parse(message)["fingerprint"]
-    end
-    unique_rule_findings = {}
-    fingerprint_messages.each do |fingerprint, finding|
-      next unless UNIQUE_COMMENT_RULES_IDS.include?(finding[:check_id])
-
-      fingerprint_messages.delete(fingerprint) if unique_rule_findings[finding[:check_id]]
-
-      unique_rule_findings[finding[:check_id]] = true
     end
     fingerprint_messages.reject do |fingerprint, _|
       existing_fingerprints.include?(fingerprint)
@@ -125,7 +116,7 @@ class SemgrepResultProcessor
 
     # Create new comments for remaining findings
     path_line_message_dict.each do |fingerprint, finding|
-      header_information = JSON.dump({ 'fingerprint' => fingerprint, 'check_id' => finding[:check_id] })
+      header_information = JSON.dump({ 'fingerprint' => fingerprint })
       message_header = "<!-- #{header_information} -->"
       new_line = finding[:line]
       message = finding[:message]

@@ -152,10 +152,6 @@ module QA
           element 'mr-collapsible-title'
         end
 
-        view 'app/helpers/projects_helper.rb' do
-          element 'author-link'
-        end
-
         def start_review
           has_active_element?('start-review-button', wait: 0.5)
           click_element('start-review-button')
@@ -224,10 +220,6 @@ module QA
           click_element('diffs-tab')
         end
 
-        def has_reports_tab?
-          has_css?('.reports-tab')
-        end
-
         def click_pipeline_link
           click_element('pipeline-id')
         end
@@ -294,12 +286,6 @@ module QA
           has_element?('title-content', text: title)
         end
 
-        def has_author?(author_username)
-          within_element('author-link') do
-            has_text?(author_username)
-          end
-        end
-
         def has_description?(description)
           has_element?('description-content', text: description)
         end
@@ -357,9 +343,7 @@ module QA
           end
 
           match_when_negated do |page|
-            has_css?('.mr-widget-section', text: 'Merge blocked') || # Merge widget indicates merge is blocked
-              page.has_no_element?('merge-button') ||                # No merge button
-              page.find_element('merge-button').disabled? == true    # There is a merge button, but it is disabled
+            page.has_no_element?('merge-button', disabled: false)
           end
         end
 
@@ -385,7 +369,7 @@ module QA
             # If the widget shows "Merge blocked: new changes were just added" we can refresh the page and check again
             next false if has_element?('head-mismatch-content', wait: 1)
 
-            QA::Runtime::Logger.debug("MR widget text: \"#{mr_widget_text}\"")
+            QA::Runtime::Logger.debug("MR widget text: #{mr_widget_text}")
 
             false
           end
@@ -513,8 +497,6 @@ module QA
 
         def mr_widget_text
           find_element('mr-widget-content').text
-        rescue Capybara::ElementNotFound
-          ""
         end
 
         def has_fork_icon?

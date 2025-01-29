@@ -107,6 +107,8 @@ class Todo < ApplicationRecord
     state :done
   end
 
+  after_save :keep_around_commit, if: :commit_id
+
   class << self
     # Returns all todos for the given group ids and their descendants.
     #
@@ -162,13 +164,8 @@ class Todo < ApplicationRecord
     #
     # Returns an `Array` containing the IDs of the updated todos.
     def batch_update(**new_attributes)
-      # We force a `WHERE todo.id IN ()` SQL clause to circumvent issues where resolving todos
-      # associated to a specific group would also resolve other todos due to limitations of the
-      # `update_all` which doesn't handle UNIONs well.
-      ids_to_update = select(:id)
-      todos_to_update = where(id: ids_to_update)
       # Only update those that have different state
-      base = todos_to_update.where.not(state: new_attributes[:state]).except(:order)
+      base = where.not(state: new_attributes[:state]).except(:order)
       ids = base.pluck(:id)
 
       base.update_all(new_attributes.merge(updated_at: Time.current))
@@ -182,8 +179,6 @@ class Todo < ApplicationRecord
     def sort_by_attribute(method)
       sorted =
         case method.to_s
-        when 'snoozed_and_creation_dates_asc' then sort_by_snoozed_and_creation_dates(direction: :asc)
-        when 'snoozed_and_creation_dates_desc' then sort_by_snoozed_and_creation_dates
         when 'priority', 'label_priority', 'label_priority_asc' then order_by_labels_priority(asc: true)
         when 'label_priority_desc' then order_by_labels_priority(asc: false)
         else order_by(method)
@@ -193,24 +188,6 @@ class Todo < ApplicationRecord
 
       # Break ties with the ID column for pagination
       sorted.order(id: :desc)
-    end
-
-    def sort_by_snoozed_and_creation_dates(direction: :desc)
-      coalesced_column = Arel.sql('COALESCE(todos.snoozed_until, todos.created_at)')
-      order_expression = direction == :asc ? coalesced_column.asc : coalesced_column.desc
-
-      order = Gitlab::Pagination::Keyset::Order.build(
-        [
-          Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-            attribute_name: 'id',
-            order_expression: order_expression,
-            nullable: :not_nullable,
-            order_direction: direction
-          )
-        ]
-      )
-
-      order(order)
     end
 
     # Order by priority depending on which issue/merge request the Todo belongs to
@@ -409,11 +386,11 @@ class Todo < ApplicationRecord
     self_added? && (assigned? || review_requested?)
   end
 
+  private
+
   def keep_around_commit
     project.repository.keep_around(self.commit_id, source: self.class.name)
   end
-
-  private
 
   def build_work_item_target_url
     ::Gitlab::UrlBuilder.build(

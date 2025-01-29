@@ -52,22 +52,13 @@
     "manage_project_access_tokens": {
       "type": "boolean"
     },
-    "manage_protected_tags": {
-      "type": "boolean"
-    },
     "manage_security_policy_link": {
-      "type": "boolean"
-    },
-    "read_admin_cicd": {
       "type": "boolean"
     },
     "read_admin_dashboard": {
       "type": "boolean"
     },
     "read_code": {
-      "type": "boolean"
-    },
-    "read_compliance_dashboard": {
       "type": "boolean"
     },
     "read_crm_contact": {

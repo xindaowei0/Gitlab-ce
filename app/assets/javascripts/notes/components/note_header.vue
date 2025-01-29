@@ -172,11 +172,11 @@ export default {
       </a>
       <span
         v-if="!isSystemNote && !emailParticipant"
-        class="text-nowrap author-username -gl-m-2 gl-truncate gl-p-2"
+        class="text-nowrap author-username gl-truncate"
       >
         <a
           ref="authorUsernameLink"
-          class="author-username-link focus:gl-focus"
+          class="author-username-link"
           :href="authorHref"
           @mouseenter="handleUsernameMouseEnter"
           @mouseleave="handleUsernameMouseLeave"

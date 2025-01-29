@@ -79,11 +79,6 @@ export default {
       required: false,
       default: false,
     },
-    canPushToBranch: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     selectedBranch: {
       type: String,
       required: false,
@@ -337,14 +332,13 @@ export default {
       :target-branch="selectedBranch"
       :original-branch="originalBranch"
       :can-push-code="canPushCode"
-      :can-push-to-branch="canPushToBranch"
       :path="uploadPath"
     />
     <new-directory-modal
       v-if="showNewDirectoryModal"
       :can-push-code="canPushCode"
-      :can-push-to-branch="canPushToBranch"
       :modal-id="$options.newDirectoryModalId"
+      :commit-message="__('Add new directory')"
       :target-branch="selectedBranch"
       :original-branch="originalBranch"
       :path="newDirectoryPath"

@@ -9,6 +9,8 @@ class GlobalPolicy < BasePolicy
   with_options scope: :user, score: 0
   condition(:access_locked) { @user&.access_locked? }
 
+  condition(:can_create_fork, scope: :user) { @user && @user.forkable_namespaces.any? { |namespace| @user.can?(:create_projects, namespace) } }
+
   condition(:required_terms_not_accepted, scope: :user, score: 0) do
     @user&.required_terms_not_accepted?
   end
@@ -35,12 +37,6 @@ class GlobalPolicy < BasePolicy
       @user.support_bot? ||
       @user.admin_bot? ||
       @user.service_account?
-  end
-
-  condition(:service_account_generated_email) do
-    @user&.service_account? &&
-      @user.email.start_with?(User::SERVICE_ACCOUNT_PREFIX) &&
-      @user.email.end_with?(User::NOREPLY_EMAIL_DOMAIN)
   end
 
   rule { bot & ~bot_with_quick_actions_permitted }.policy do
@@ -88,9 +84,6 @@ class GlobalPolicy < BasePolicy
 
   rule { project_bot | service_account }.policy do
     prevent :log_in
-  end
-
-  rule { project_bot | service_account_generated_email }.policy do
     prevent :receive_notifications
   end
 
@@ -126,6 +119,10 @@ class GlobalPolicy < BasePolicy
     enable :create_group_with_default_branch_protection
   end
 
+  rule { can_create_fork }.policy do
+    enable :create_fork
+  end
+
   rule { access_locked }.policy do
     prevent :log_in
     prevent :use_slash_commands
@@ -149,9 +146,6 @@ class GlobalPolicy < BasePolicy
     enable :create_instance_runner
     enable :read_web_hook
     enable :admin_web_hook
-
-    # Admin pages
-    enable :read_admin_cicd
   end
 
   # We can't use `read_statistics` because the user may have different permissions for different projects

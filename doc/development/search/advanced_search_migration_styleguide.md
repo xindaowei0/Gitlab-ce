@@ -70,43 +70,13 @@ class MigrationName < Elastic::Migration
 The migration is executed only if the condition is `false`. Skipped migrations will not be shown as part of pending migrations.
 
 Skipped migrations can be marked as obsolete, but the `skip_if` condition must be kept so that these migrations are always skipped.
-Once a skipped migration is obsolete, the only way to apply the change is by [recreating the index from scratch](../../integration/elasticsearch/troubleshooting/indexing.md#last-resort-to-recreate-an-index).
+Once a skipped migration is obsolete, the only way to apply the change is by [recreating the index from scratch](../../integration/advanced_search/elasticsearch_troubleshooting.md#last-resort-to-recreate-an-index).
 
 Update the skipped migration's documentation file with the following attributes:
 
 ```yaml
 skippable: true
 skip_condition: '<description>'
-```
-
-### Migrations for index settings and mappings changes
-
-Changes to index settings and mappings are not immediately available to an existing index but are applied to newly created indices.
-
-To apply setting changes, for example adding an analyzer, either:
-
-- Use a [zero-downtime reindexing migration](#zero-downtime-reindex-migration)
-- Add release notes to the feature issue, alerting users to apply the changes by either using [zero-downtime reindexing](../../integration/advanced_search/elasticsearch.md#zero-downtime-reindexing) or [re-create the index](../../integration/advanced_search/elasticsearch.md#index-the-instance).
-
-To apply mapping changes, either:
-
-- Use a [zero-downtime reindexing migration](#zero-downtime-reindex-migration).
-- Use an [update mapping migration](#elasticmigrationupdatemappingshelper) to change the mapping for the existing index and optionally a follow-up [backfill migration](#elasticmigrationbackfillhelper) to ensure all documents in the index has this field populated.
-
-#### Zero-downtime reindex migration
-
-Creates a new index for the targeted index and copies existing documents over.
-
-```ruby
-class MigrationName < Elastic::Migration
-  def migrate
-    Elastic::ReindexingTask.create!(targets: %w[Issue], options: { skip_pending_migrations_check: true })
-  end
-
-  def completed?
-    true
-  end
-end
 ```
 
 ### Migration helpers

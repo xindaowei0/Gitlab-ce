@@ -12,7 +12,6 @@
 #     project_id; integer
 #     target_id; integer
 #     state: 'pending' (default) or 'done'
-#     is_snoozed: boolean
 #     type: 'Issue' or 'MergeRequest' or ['Issue', 'MergeRequest']
 #
 
@@ -52,7 +51,6 @@ class TodosFinder
     items = by_action(items)
     items = by_author(items)
     items = by_state(items)
-    items = by_snoozed_status(items)
     items = by_target_id(items)
     items = by_types(items)
     items = by_group(items)
@@ -105,10 +103,6 @@ class TodosFinder
     params[:action]
   end
 
-  def snoozed?
-    params[:is_snoozed]
-  end
-
   def author?
     params[:author_id].present?
   end
@@ -148,24 +142,21 @@ class TodosFinder
   end
 
   def sort(items)
-    sort_by = case params[:sort]
-                # For users with a lot of todos, sorting by created_at can be unusably slow.
-                # Given that todos have sequential ids, we can simply sort by them instead
-              when :created_desc, nil
-                use_snooze_custom_sort? ? :snoozed_and_creation_dates_desc : :id_desc
-              when :created_asc
-                use_snooze_custom_sort? ? :snoozed_and_creation_dates_asc : :id_asc
-              else
-                params[:sort]
-              end
-
-    items.sort_by_attribute(sort_by)
-  end
-
-  # We only need to surface snoozed to-dos when querying pending items. The special sort order is
-  # unnecessary in the `Done` and `All` tabs where we can simply sort by ID (= creation date).
-  def use_snooze_custom_sort?
-    Feature.enabled?(:snoozed_todos_sort_order, current_user) && filter_pending_only?
+    if params[:sort]
+      # For users with a lot of todos, sorting by created_at can be unusably slow.
+      # Given that todos have sequential ids, we can simply sort by them instead
+      sort_by = case params[:sort]
+                when :created_desc
+                  :id_desc
+                when :created_asc
+                  :id_asc
+                else
+                  params[:sort]
+                end
+      items.sort_by_attribute(sort_by)
+    else
+      items.order_id_desc
+    end
   end
 
   def by_action(items)
@@ -219,13 +210,6 @@ class TodosFinder
   def by_state(items)
     return items.pending if filter_pending_only?
     return items.done if filter_done_only?
-
-    items
-  end
-
-  def by_snoozed_status(items)
-    return items.snoozed if snoozed?
-    return items.not_snoozed if filter_pending_only?
 
     items
   end

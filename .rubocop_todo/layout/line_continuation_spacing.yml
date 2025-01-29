@@ -2,6 +2,8 @@
 # Cop supports --autocorrect.
 Layout/LineContinuationSpacing:
   Exclude:
+    - 'app/controllers/projects/google_cloud/databases_controller.rb'
+    - 'app/graphql/types/environment_type.rb'
     - 'app/helpers/application_settings_helper.rb'
     - 'app/helpers/projects_helper.rb'
     - 'app/helpers/tags_helper.rb'
@@ -27,6 +29,7 @@ Layout/LineContinuationSpacing:
     - 'ee/app/models/incident_management/oncall_shift.rb'
     - 'ee/app/services/audit_events/protected_branch_audit_event_service.rb'
     - 'ee/app/services/boards/epic_lists/destroy_service.rb'
+    - 'ee/app/services/epics/epic_links/create_service.rb'
     - 'ee/app/services/group_saml/saml_group_links/create_service.rb'
     - 'ee/app/services/phone_verification/telesign_client/base_service.rb'
     - 'ee/app/services/phone_verification/telesign_client/risk_score_service.rb'
@@ -73,6 +76,7 @@ Layout/LineContinuationSpacing:
     - 'ee/spec/requests/api/graphql/mutations/vulnerabilities/destroy_external_issue_link_spec.rb'
     - 'ee/spec/services/boards/epic_lists/destroy_service_spec.rb'
     - 'ee/spec/services/epic_issues/create_service_spec.rb'
+    - 'ee/spec/services/epics/epic_links/create_service_spec.rb'
     - 'ee/spec/services/phone_verification/telesign_client/risk_score_service_spec.rb'
     - 'ee/spec/services/phone_verification/telesign_client/send_verification_code_service_spec.rb'
     - 'ee/spec/workers/ee/issuable_export_csv_worker_spec.rb'
@@ -91,6 +95,7 @@ Layout/LineContinuationSpacing:
     - 'lib/gitlab/database/partitioning_migration_helpers/foreign_key_helpers.rb'
     - 'lib/gitlab/database/shared_model.rb'
     - 'lib/gitlab/i18n/po_linter.rb'
+    - 'qa/qa/specs/features/ee/api/9_data_stores/elasticsearch/nightly_elasticsearch_test_spec.rb'
     - 'qa/qa/tools/test_resources_handler.rb'
     - 'rubocop/cop/graphql/authorize_types.rb'
     - 'rubocop/cop/graphql/descriptions.rb'

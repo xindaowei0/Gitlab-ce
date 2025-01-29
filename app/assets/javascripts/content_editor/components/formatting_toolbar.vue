@@ -39,11 +39,6 @@ export default {
       default: false,
       required: false,
     },
-    newCommentTemplatePathsProp: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     const modifierKey = getModifierKey();
@@ -70,11 +65,6 @@ export default {
     codeSuggestionsEnabled() {
       return this.contentEditor.codeSuggestionsConfig?.canSuggest;
     },
-    commentTemplatePaths() {
-      return this.newCommentTemplatePaths.length > 0
-        ? this.newCommentTemplatePaths
-        : this.newCommentTemplatePathsProp;
-    },
   },
   methods: {
     trackToolbarControlExecution({ contentType, value }) {
@@ -88,7 +78,7 @@ export default {
 </script>
 <template>
   <div
-    class="gl-border-b gl-flex gl-w-full gl-flex-wrap gl-items-center gl-gap-y-2 gl-rounded-t-base gl-border-default gl-px-3 gl-py-3"
+    class="gl-border-b gl-flex gl-w-full gl-flex-wrap gl-items-center gl-gap-y-2 gl-rounded-t-base gl-border-gray-100 gl-px-3 gl-py-3"
     data-testid="formatting-toolbar"
   >
     <div class="gl-flex">
@@ -212,11 +202,11 @@ export default {
         :label="__('Add a quick action')"
         @execute="trackToolbarControlExecution"
       />
-      <header-divider v-if="commentTemplatePaths.length" />
+      <header-divider v-if="newCommentTemplatePaths.length" />
     </div>
     <comment-templates-modal
-      v-if="commentTemplatePaths.length"
-      :new-comment-template-paths="commentTemplatePaths"
+      v-if="newCommentTemplatePaths.length"
+      :new-comment-template-paths="newCommentTemplatePaths"
       @select="insertSavedReply"
     />
     <toolbar-more-dropdown data-testid="more" @execute="trackToolbarControlExecution" />

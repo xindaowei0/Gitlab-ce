@@ -10,7 +10,7 @@ RSpec.describe ::Gitlab::Middleware::PathTraversalCheck, feature_category: :shar
   let(:fake_app) { ->(_) { fake_response } }
 
   describe '#call' do
-    let(:fullpath) { ::ActionDispatch::Request.new(env).filtered_path }
+    let(:fullpath) { ::Rack::Request.new(env).fullpath }
     let(:decoded_fullpath) { CGI.unescape(fullpath) }
 
     let(:graphql_query) do
@@ -41,7 +41,7 @@ RSpec.describe ::Gitlab::Middleware::PathTraversalCheck, feature_category: :shar
           .to receive(:duration=).with(an_instance_of(Float))
         expect(::Gitlab::Metrics::Middleware::PathTraversalCheck)
           .to receive(:increment).with(
-            labels: { request_rejected: false },
+            labels: { path_traversal_attempt_rejected: false },
             duration: an_instance_of(Float)
           )
 
@@ -62,13 +62,13 @@ RSpec.describe ::Gitlab::Middleware::PathTraversalCheck, feature_category: :shar
                   message: described_class::PATH_TRAVERSAL_MESSAGE,
                   fullpath: fullpath,
                   method: method.upcase,
-                  request_rejected: true
+                  path_traversal_attempt_rejected: true
                 )).and_call_original
         expect(::Gitlab::Instrumentation::Middleware::PathTraversalCheck)
           .to receive(:duration=).with(an_instance_of(Float))
         expect(::Gitlab::Metrics::Middleware::PathTraversalCheck)
           .to receive(:increment).with(
-            labels: { request_rejected: true },
+            labels: { path_traversal_attempt_rejected: true },
             duration: an_instance_of(Float)
           )
 
@@ -207,7 +207,7 @@ RSpec.describe ::Gitlab::Middleware::PathTraversalCheck, feature_category: :shar
             .to receive(:duration=).with(an_instance_of(Float))
           expect(::Gitlab::Metrics::Middleware::PathTraversalCheck)
             .to receive(:increment).with(
-              labels: { request_rejected: false },
+              labels: { path_traversal_attempt_rejected: false },
               duration: an_instance_of(Float)
             )
 

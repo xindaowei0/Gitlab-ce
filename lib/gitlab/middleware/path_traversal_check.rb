@@ -34,14 +34,14 @@ module Gitlab
       def call(env)
         return @app.call(env) unless Feature.enabled?(:check_path_traversal_middleware, Feature.current_request)
 
-        request = ::ActionDispatch::Request.new(env.dup)
+        request = ::Rack::Request.new(env.dup)
         log_params = {}
 
         return @app.call(env) unless path_traversal_attempt?(request, log_params)
 
         if Feature.enabled?(:check_path_traversal_middleware_reject_requests, Feature.current_request)
           result = REJECT_RESPONSE
-          log_params[:request_rejected] = true
+          log_params[:path_traversal_attempt_rejected] = true
         else
           result = @app.call(env)
           log_params[:status] = result.first
@@ -56,13 +56,13 @@ module Gitlab
 
       def path_traversal_attempt?(request, log_params)
         with_duration_metric do |metric_labels|
-          original_fullpath = request.filtered_path
+          original_fullpath = request.fullpath
           exclude_query_parameters(request)
 
           decoded_fullpath = CGI.unescape(request.fullpath)
 
           if Gitlab::PathTraversal.path_traversal?(decoded_fullpath, match_new_line: false)
-            metric_labels[:request_rejected] =
+            metric_labels[:path_traversal_attempt_rejected] =
               Feature.enabled?(:check_path_traversal_middleware_reject_requests, Feature.current_request)
 
             log_params[:method] = request.request_method
@@ -71,7 +71,7 @@ module Gitlab
 
             true
           else
-            metric_labels[:request_rejected] = false
+            metric_labels[:path_traversal_attempt_rejected] = false
             false
           end
         end

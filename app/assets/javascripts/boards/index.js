@@ -35,21 +35,10 @@ defaultClient.cache.policies.addTypePolicies({
       };
     },
   },
-  BoardEpicConnection: {
-    merge(existing = { nodes: [] }, incoming, { args }) {
-      if (!args.after) {
-        return incoming;
-      }
-      return {
-        ...incoming,
-        nodes: [...existing.nodes, ...incoming.nodes],
-      };
-    },
-  },
   Board: {
     fields: {
       epics: {
-        keyArgs: ['boardId', 'issueFilters'],
+        keyArgs: ['boardId'],
       },
     },
   },
@@ -139,7 +128,6 @@ function mountBoardApp(el) {
       hasIssuableHealthStatusFeature: parseBoolean(el.dataset.healthStatusFeatureAvailable),
       hasSubepicsFeature: parseBoolean(el.dataset.subEpicsFeatureAvailable),
       hasLinkedItemsEpicsFeature: parseBoolean(el.dataset.hasLinkedItemsEpicsFeature),
-      hasOkrsFeature: parseBoolean(el.dataset.hasOkrsFeature),
     },
     render: (createComponent) => createComponent(BoardApp),
   });

@@ -341,7 +341,7 @@ export default {
   methods: {
     rowClasses(groupTableItem) {
       const DEFAULT_CLASSES = [
-        'gl-border-strong',
+        'gl-border-gray-200',
         'gl-border-0',
         'gl-border-b-1',
         'gl-border-solid',
@@ -664,7 +664,7 @@ export default {
 <template>
   <div>
     <div
-      class="gl-flex gl-items-center gl-border-0 gl-border-b-1 gl-border-solid gl-border-default"
+      class="gl-flex gl-items-center gl-border-0 gl-border-b-1 gl-border-solid gl-border-gray-100"
     >
       <h1 class="gl-my-0 gl-flex gl-items-center gl-gap-3 gl-py-4 gl-text-size-h1">
         <img :src="$options.gitlabLogo" class="gl-h-6 gl-w-6" />
@@ -727,7 +727,7 @@ export default {
         </template>
       </gl-sprintf>
     </gl-alert>
-    <div class="gl-flex gl-border-0 gl-border-b-1 gl-border-solid gl-border-strong gl-py-5">
+    <div class="gl-flex gl-border-0 gl-border-b-1 gl-border-solid gl-border-gray-200 gl-py-5">
       <span v-if="!$apollo.loading && hasGroups">
         <gl-sprintf :message="statusMessage">
           <template #start>
@@ -793,7 +793,7 @@ export default {
       </gl-empty-state>
       <template v-else>
         <div
-          class="import-table-bar gl-sticky gl-z-3 gl-flex gl-flex-col gl-border-0 gl-border-b-1 gl-border-solid gl-border-strong gl-bg-subtle gl-px-4 md:gl-flex-row md:gl-items-center md:gl-justify-between"
+          class="import-table-bar gl-sticky gl-z-3 gl-flex gl-flex-col gl-border-0 gl-border-b-1 gl-border-solid gl-border-gray-200 gl-bg-gray-10 gl-px-4 md:gl-flex-row md:gl-items-center md:gl-justify-between"
         >
           <div class="gl-mb-3 gl-flex gl-items-center gl-pr-6 md:gl-mb-0 md:gl-grow">
             <span data-test-id="selection-count">
@@ -822,8 +822,8 @@ export default {
                 v-gl-tooltip
                 :title="s__('BulkImport|Some groups will be imported without projects.')"
                 name="warning"
+                class="gl-text-orange-500"
                 data-testid="import-projects-warning"
-                variant="warning"
               />
             </span>
             <div class="gl-ml-4 gl-flex">
@@ -868,7 +868,7 @@ export default {
           class="import-table gl-w-full"
           :tbody-tr-class="rowClasses"
           :tbody-tr-attr="qaRowAttributes"
-          thead-class="gl-sticky gl-z-2 gl-bg-subtle"
+          thead-class="gl-sticky gl-z-2 gl-bg-gray-10"
           :items="groupsTableData"
           :fields="$options.fields"
           selectable

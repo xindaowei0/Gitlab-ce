@@ -92,10 +92,6 @@ export default {
       return this.isReference && this.nodeProps.referenceType === 'vulnerability';
     },
 
-    isIteration() {
-      return this.isReference && this.nodeProps.referenceType === 'iteration';
-    },
-
     isMergeRequest() {
       return this.isReference && this.nodeProps.referenceType === 'merge_request';
     },
@@ -157,7 +153,6 @@ export default {
         case 'vulnerability':
           return `[vulnerability:${item.id}]`;
         case 'wiki':
-        case 'iteration':
           return item.title;
         default:
           return '';
@@ -198,12 +193,6 @@ export default {
           isGollumLink: true,
           isWikiPage: true,
           canonicalSrc: item.slug,
-        });
-      }
-
-      if (this.isIteration) {
-        Object.assign(props, {
-          originalText: item.reference,
         });
       }
 
@@ -315,8 +304,7 @@ export default {
                 <span v-if="isIssue || isMergeRequest">
                   <gl-icon
                     v-if="item.icon_name"
-                    class="gl-mr-2"
-                    variant="subtle"
+                    class="gl-mr-2 gl-text-secondary"
                     :name="item.icon_name"
                   />
                   <small
@@ -332,7 +320,7 @@ export default {
                   ></small>
                   <span v-safe-html:[$options.safeHtmlConfig]="highlight(item.title)"></span>
                 </span>
-                <span v-if="isEpic || isIteration">
+                <span v-if="isEpic">
                   <small
                     v-safe-html:[$options.safeHtmlConfig]="highlight(item.reference)"
                     class="gl-text-subtle"

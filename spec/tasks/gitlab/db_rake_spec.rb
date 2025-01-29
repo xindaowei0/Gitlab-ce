@@ -21,20 +21,12 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
     stub_feature_flags(disallow_database_ddl_feature_flags: false)
   end
 
-  describe 'gitlab:db:sos task' do
-    it 'calls Gitlab::Database::Sos.run' do
-      expect(Gitlab::Database::Sos).to receive(:run).and_call_original
-      expect { run_rake_task('gitlab:db:sos') }.not_to raise_error
-    end
-  end
-
   describe 'mark_migration_complete' do
     context 'with a single database' do
       let(:main_model) { ApplicationRecord }
 
       before do
         skip_if_database_exists(:ci)
-        skip_if_database_exists(:sec)
       end
 
       it 'marks the migration complete on the given database' do
@@ -49,12 +41,7 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
     context 'with multiple databases' do
       let(:main_model) { double(:model, connection: double(:connection)) }
       let(:ci_model) { double(:model, connection: double(:connection)) }
-      let(:sec_model) { double(:model, connection: double(:connection)) }
-      let(:base_models) do
-        models = { 'main' => main_model, 'ci' => ci_model }
-        models['sec'] = sec_model if database_exists?('sec')
-        models
-      end
+      let(:base_models) { { 'main' => main_model, 'ci' => ci_model } }
 
       before do
         skip_if_shared_database(:ci)
@@ -71,12 +58,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
         expect(ci_model.connection).to receive(:execute)
           .with("INSERT INTO schema_migrations (version) VALUES ('123')")
 
-        if database_exists?('sec')
-          expect(sec_model.connection).to receive(:quote).with('123').and_return("'123'")
-          expect(sec_model.connection).to receive(:execute)
-            .with("INSERT INTO schema_migrations (version) VALUES ('123')")
-        end
-
         run_rake_task('gitlab:db:mark_migration_complete', '[123]')
       end
 
@@ -88,11 +69,6 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
 
           expect(ci_model.connection).not_to receive(:quote)
           expect(ci_model.connection).not_to receive(:execute)
-
-          if database_exists?('sec')
-            expect(sec_model.connection).not_to receive(:quote)
-            expect(sec_model.connection).not_to receive(:execute)
-          end
 
           run_rake_task('gitlab:db:mark_migration_complete:main', '[123]')
         end
@@ -156,6 +132,7 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
 
     before do
       allow(Settings).to receive(:topology_service_enabled?).and_return(topology_service_enabled)
+      allow(Settings).to receive(:has_configured_cell?).and_return(configured_cell)
       allow(Settings).to receive(:skip_sequence_alteration?).and_return(skip_sequence_alteration)
     end
 
@@ -321,12 +298,7 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
     context 'with multiple databases' do
       let(:main_model) { double(:model, connection: double(:connection)) }
       let(:ci_model) { double(:model, connection: double(:connection)) }
-      let(:sec_model) { double(:model, connection: double(:connection)) }
-      let(:base_models) do
-        models = { 'main' => main_model, 'ci' => ci_model }.with_indifferent_access
-        models['sec'] = sec_model if database_exists?('sec')
-        models
-      end
+      let(:base_models) { { 'main' => main_model, 'ci' => ci_model }.with_indifferent_access }
 
       let(:main_config) { double(:config, name: 'main') }
       let(:ci_config) { double(:config, name: 'ci') }
@@ -728,7 +700,7 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
     let(:output) { StringIO.new }
 
     before do
-      structure_files = %w[structure.sql ci_structure.sql sec_structure.sql]
+      structure_files = %w[structure.sql ci_structure.sql]
 
       allow(File).to receive(:open).and_call_original
 
@@ -1372,7 +1344,7 @@ RSpec.describe 'gitlab:db namespace rake task', :silence_stdout, feature_categor
   end
 
   describe 'gitlab:db:reset_as_non_superuser' do
-    let(:connection_pool) { instance_double(ActiveRecord::ConnectionAdapters::ConnectionPool) }
+    let(:connection_pool) { instance_double(ActiveRecord::ConnectionAdapters::ConnectionPool ) }
     let(:connection) { instance_double(ActiveRecord::ConnectionAdapters::PostgreSQLAdapter) }
     let(:configurations) { double(ActiveRecord::DatabaseConfigurations) }
     let(:configuration) { instance_double(ActiveRecord::DatabaseConfigurations::HashConfig, env_name: 'test', name: 'main') }

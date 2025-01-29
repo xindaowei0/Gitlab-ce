@@ -9,7 +9,7 @@ description: "Documentation for the REST API for moving the storage for reposito
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 Group wiki repositories can be moved between storages. This API can help you, for example,
 [migrate to Gitaly Cluster](../administration/gitaly/index.md#migrate-to-gitaly-cluster)
@@ -17,7 +17,7 @@ or migrate a [group wiki](../user/project/wiki/group.md). This API does not mana
 project repositories in a group. To schedule project moves, use the
 [project repository storage moves API](project_repository_storage_moves.md).
 
-As GitLab processes a group repository storage move, it transitions through different states. Values
+As group repository storage moves are processed, they transition through different states. Values
 of `state` are:
 
 - `initial`: The record has been created, but the background job has not yet been scheduled.
@@ -28,7 +28,7 @@ of `state` are:
 - `finished`: The group has been moved, and the repositories on the source storage have been deleted.
 - `cleanup failed`: The group has been moved, but the repositories on the source storage could not be deleted.
 
-To ensure data integrity, GitLab places groups in a temporary read-only state for the
+To ensure data integrity, groups are put in a temporary read-only state for the
 duration of the move. During this time, users receive this message if they try to
 push new commits:
 
@@ -55,8 +55,7 @@ are [paginated](rest/index.md#pagination).
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/group_repository_storage_moves"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/group_repository_storage_moves"
 ```
 
 Example response:
@@ -98,8 +97,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/repository_storage_moves"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/repository_storage_moves"
 ```
 
 Example response:
@@ -139,8 +137,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/group_repository_storage_moves/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/group_repository_storage_moves/1"
 ```
 
 Example response:
@@ -179,8 +176,7 @@ Supported attributes:
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/groups/1/repository_storage_moves/1"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/groups/1/repository_storage_moves/1"
 ```
 
 Example response:
@@ -224,7 +220,7 @@ Example request:
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
      --header "Content-Type: application/json" \
      --data '{"destination_storage_name":"storage2"}' \
-     --url "https://gitlab.example.com/api/v4/groups/1/repository_storage_moves"
+     "https://gitlab.example.com/api/v4/groups/1/repository_storage_moves"
 ```
 
 Example response:
@@ -267,7 +263,7 @@ Example request:
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" \
      --header "Content-Type: application/json" \
      --data '{"source_storage_name":"default"}' \
-     --url "https://gitlab.example.com/api/v4/group_repository_storage_moves"
+     "https://gitlab.example.com/api/v4/group_repository_storage_moves"
 ```
 
 Example response:

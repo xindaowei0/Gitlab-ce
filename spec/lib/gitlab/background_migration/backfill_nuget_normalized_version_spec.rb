@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::BackgroundMigration::BackfillNugetNormalizedVersion, schema: 20231220225325,
+RSpec.describe Gitlab::BackgroundMigration::BackfillNugetNormalizedVersion, schema: 20230721095222,
   feature_category: :package_registry do
   let(:packages_nuget_metadata) { table(:packages_nuget_metadata) }
   let(:versions) do
@@ -36,14 +36,10 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillNugetNormalizedVersion, sche
   let(:migration) { described_class.new(**migration_attrs) }
   let(:packages) { table(:packages_packages) }
 
-  let(:organization) { table(:organizations).create!(name: 'organization', path: 'organization') }
-  let(:namespace) do
-    table(:namespaces).create!(name: 'project', path: 'project', type: 'Project', organization_id: organization.id)
-  end
-
+  let(:namespace) { table(:namespaces).create!(name: 'project', path: 'project', type: 'Project') }
   let(:project) do
     table(:projects).create!(name: 'project', path: 'project', project_namespace_id: namespace.id,
-      namespace_id: namespace.id, organization_id: organization.id)
+      namespace_id: namespace.id)
   end
 
   let(:package_ids) { [] }

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 The [**Admin** area](index.md) has the instance settings for CI/CD-related features,
 including runners, job artifacts, and the package registry.
@@ -90,7 +90,7 @@ To disable your instance fetching this data:
 
 ### Restrict runner registration by all users in an instance
 
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/368008) in GitLab 15.5.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/368008) in GitLab 15.5.
 
 GitLab administrators can adjust who is allowed to register runners, by showing and hiding areas of the UI.
 This setting does not affect the ability to create a runner from the UI or through an authenticated API call.
@@ -237,13 +237,13 @@ a job artifact served by GitLab Pages. This page warns about the potential for
 malicious user-generated content, as described in
 [issue 352611](https://gitlab.com/gitlab-org/gitlab/-/issues/352611).
 
-GitLab Self-Managed administrators can disable the external redirect warning page,
+Self-managed administrators can disable the external redirect warning page,
 so you can view job artifact pages directly:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
-1. Clear **Enable the external redirect page for job artifacts**.
+1. Deselect **Enable the external redirect page for job artifacts**.
 
 ## Archive jobs
 
@@ -314,8 +314,6 @@ It is also possible to specify a [custom CI/CD configuration file for a specific
 
 > - **Maximum number of active pipelines per project** setting [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/368195) in GitLab 16.0.
 > - **Maximum number of instance-level CI/CD variables** setting [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/456845) in GitLab 17.1.
-> - **Maximum size of a dotenv artifact in bytes** setting [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155791) in GitLab 17.1.
-> - **Maximum number of variables in a dotenv artifact** setting [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155791) in GitLab 17.1.
 > - **Maximum number of jobs in a single pipeline** setting [moved](https://gitlab.com/gitlab-org/gitlab/-/issues/287669) from GitLab Enterprise Edition to GitLab Community Edition in 17.6.
 
 You can configure some [CI/CD limits](../../administration/instance_limits.md#cicd-limits)
@@ -323,20 +321,18 @@ from the **Admin** area:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
-1. Expand **Continuous Integration and Deployment**.
+1. Expand the **Continuous Integration and Deployment** section.
 <!-- vale gitlab_base.CurrentStatus = NO -->
 1. In the **CI/CD limits** section, you can set the following limits:
-   - **Maximum number of instance-level CI/CD variables**
-   - **Maximum size of a dotenv artifact in bytes**
-   - **Maximum number of variables in a dotenv artifact**
    - **Maximum number of jobs in a single pipeline**
    - **Total number of jobs in currently active pipelines**
    - **Maximum number of pipeline subscriptions to and from a project**
    - **Maximum number of pipeline schedules**
    - **Maximum number of needs dependencies that a job can have**
-   - **Maximum number of runners created or active in a group during the past seven days**
-   - **Maximum number of runners created or active in a project during the past seven days**
+   - **Maximum number of runners registered per group**
+   - **Maximum number of runners registered per project**
    - **Maximum number of downstream pipelines in a pipeline's hierarchy tree**
+   - **Maximum number of instance-level CI/CD variables**
 <!-- vale gitlab_base.CurrentStatus = YES -->
 
 ## Job token permissions
@@ -348,7 +344,7 @@ for all projects from the **Admin** area.
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
-1. Expand the **Job token permissions** section.
+1. Expand the **Continuous Integration and Deployment** section.
 1. Enable **Enable and enforce job token allowlist for all projects** setting to
    require all projects to control job token access with the allowlist.
 
@@ -385,7 +381,7 @@ To disable the banner:
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/352316) from GitLab Premium to GitLab Ultimate in 15.0.
 > - [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389467) in GitLab 15.9.
@@ -430,7 +426,7 @@ To select a CI/CD template for the required pipeline configuration:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab administrators can disable the forwarding of Maven requests to [Maven Central](https://search.maven.org/).
 
@@ -446,7 +442,7 @@ To disable forwarding Maven requests:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab administrators can disable the forwarding of npm requests to [npmjs.com](https://www.npmjs.com/).
 
@@ -462,7 +458,7 @@ To disable it:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab administrators can disable the forwarding of PyPI requests to [pypi.org](https://pypi.org/).
 

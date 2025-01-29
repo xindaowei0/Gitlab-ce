@@ -14,12 +14,10 @@ module Layouts
     # @param [Hash] form_options
     # @param [Hash] toggle_options
     # @param [Hash] footer_options
-    # @param [Boolean] is_collapsible
     def initialize(
       title, description: nil, count: nil, icon: nil, icon_class: nil,
       toggle_text: nil, options: {}, count_options: {}, body_options: {},
-      form_options: {}, toggle_options: {}, footer_options: {},
-      is_collapsible: false
+      form_options: {}, toggle_options: {}, footer_options: {}
     )
       @title = title
       @description = description
@@ -33,7 +31,6 @@ module Layouts
       @form_options = form_options
       @toggle_options = toggle_options
       @footer_options = footer_options
-      @is_collapsible = is_collapsible
     end
 
     renders_one :description
@@ -43,31 +40,12 @@ module Layouts
     renders_one :footer
     renders_one :pagination
 
-    def id
-      @title.downcase.strip.gsub(" ", "-").gsub(/[^\w-]/, "") # rubocop:disable Performance/StringReplacement -- Not possible with tr
-    end
-
-    def options_attrs
-      default_classes = [
-        ('js-toggle-container' if @toggle_text),
-        ('js-crud-collapsible-section' if @is_collapsible)
-      ]
-      @options.merge(default_attrs(@options, nil, default_classes))
-    end
-
     def body_options_attrs
       default_testid = 'crud-body'
       default_classes = [
-        ('gl-rounded-b-base' unless footer),
-        ('js-crud-collapsible-content' if @is_collapsible)
+        ('gl-rounded-b-base' unless footer)
       ]
       @body_options.merge(default_attrs(@body_options, default_testid, default_classes))
-    end
-
-    def icon_classes
-      default_classes = ['gl-fill-icon-subtle']
-      default_classes << @icon_class if @icon_class
-      default_classes.join(' ')
     end
 
     def toggle_button_options_attrs
@@ -80,18 +58,14 @@ module Layouts
       default_testid = 'crud-form'
       default_classes = [
         ('js-toggle-content' if @toggle_text),
-        ('gl-hidden' if @toggle_text && !@form_options[:form_errors]),
-        ('js-crud-collapsible-content' if @is_collapsible)
+        ('gl-hidden' if @toggle_text && !@form_options[:form_errors])
       ]
       @form_options.merge(default_attrs(@form_options, default_testid, default_classes))
     end
 
     def footer_options_attrs
       default_testid = 'crud-footer'
-      default_classes = [
-        ('js-crud-collapsible-content' if @is_collapsible)
-      ]
-      @footer_options.merge(default_attrs(@footer_options, default_testid, default_classes))
+      @footer_options.merge(default_attrs(@footer_options, default_testid))
     end
 
     delegate :sprite_icon, to: :helpers

@@ -8,13 +8,13 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can modify settings for every user in your GitLab instance.
 
 ## Prerequisites
 
-- You must be an administrator of GitLab Self-Managed.
+- You must be an administrator of a self-managed GitLab instance.
 
 ## Prevent users from creating top-level groups
 
@@ -26,7 +26,7 @@ To prevent new users from creating top-level groups:
 
 - In GitLab 15.5 and later, use either:
   - The [GitLab UI](../administration/settings/account_and_limit_settings.md#prevent-new-users-from-creating-top-level-groups).
-  - The [Application settings API](../api/settings.md#update-application-settings).
+  - The [Application settings API](../api/settings.md#change-application-settings).
 - In GitLab 15.4 and earlier, modify a configuration file:
 
 ::Tabs

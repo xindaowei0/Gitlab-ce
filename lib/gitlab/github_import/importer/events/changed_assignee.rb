@@ -14,7 +14,7 @@ module Gitlab
 
             return unless mapper.user_mapping_enabled?
 
-            push_with_record(created_note, :author_id, issue_event[:actor]&.id, mapper.user_mapper)
+            push_with_record(created_note, :author_id, issue_event[:actor].id, mapper.user_mapper)
           end
 
           private
@@ -42,13 +42,11 @@ module Gitlab
           end
 
           def parse_body(issue_event)
-            body = if issue_event.event == 'unassigned'
-                     SystemNotes::IssuablesService.issuable_events[:unassigned]
-                   else
-                     SystemNotes::IssuablesService.issuable_events[:assigned]
-                   end
-
-            "#{body} #{backticked_username(issue_event[:assignee])}"
+            if issue_event.event == 'unassigned'
+              "#{SystemNotes::IssuablesService.issuable_events[:unassigned]} `@#{issue_event[:assignee].login}`"
+            else
+              "#{SystemNotes::IssuablesService.issuable_events[:assigned]} `@#{issue_event[:assignee].login}`"
+            end
           end
         end
       end

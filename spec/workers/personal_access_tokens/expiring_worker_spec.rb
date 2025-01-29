@@ -172,6 +172,22 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
         expect(expiring_token.thirty_days_notification_sent_at).to eq(Time.current)
         expect(expiring_token.sixty_days_notification_sent_at).to be_nil
       end
+
+      context 'when expiring_pats_30d_60d_notifications feature flag is disabled' do
+        before do
+          stub_feature_flags(expiring_pats_30d_60d_notifications: false)
+        end
+
+        it 'does not call notification services' do
+          expect(worker).not_to receive(:notification_service)
+
+          worker.perform
+        end
+
+        it 'does not change the notification delivered of the token' do
+          expect { worker.perform }.not_to change { expiring_token.reload.thirty_days_notification_sent_at }
+        end
+      end
     end
 
     context 'when tokens expire within 60 days' do
@@ -201,6 +217,22 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
         expect(expiring_token.seven_days_notification_sent_at).to be_nil
         expect(expiring_token.thirty_days_notification_sent_at).to be_nil
         expect(expiring_token.sixty_days_notification_sent_at).to eq(Time.current)
+      end
+
+      context 'when expiring_pats_30d_60d_notifications feature flag is disabled' do
+        before do
+          stub_feature_flags(expiring_pats_30d_60d_notifications: false)
+        end
+
+        it 'does not call notification services' do
+          expect(worker).not_to receive(:notification_service)
+
+          worker.perform
+        end
+
+        it 'does not change the notification delivered of the token' do
+          expect { worker.perform }.not_to change { expiring_token.reload.sixty_days_notification_sent_at }
+        end
       end
     end
 
@@ -235,7 +267,6 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
     context 'when a token is owned by a project bot' do
       let_it_be(:project_bot) { create(:user, :project_bot) }
       let_it_be(:project) { create(:project) }
-      let_it_be(:namespace_settings) { create(:namespace_settings, namespace: project.namespace) }
       let(:fake_wh_service) { double }
 
       before_all do
@@ -266,48 +297,16 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
           worker.perform
         end
 
-        it 'logs if extra results are returned when loading bot users' do
-          allow(User).to receive(:id_in).and_call_original
-          allow(User).to receive(:id_in).with(an_array_matching([project_bot.id])).and_return(
-            # rubocop: disable RSpec/VerifiedDoubles -- AR scopes have dynamic instance methods
-            double(
-              'ActiveRecord scope',
-              with_personal_access_tokens_and_resources: [project_bot, project_bot]
-            )
-            # rubocop: enable RSpec/VerifiedDoubles
-          )
-          allow(worker).to receive(:extended_log).and_call_original
-          expect(worker).to receive(:extended_log).with(
-            "Bot users mismatch for seven_days",
-            bot_user_ids: an_array_matching([project_bot.id]),
-            returned_bot_ids: an_array_matching([project_bot.id, project_bot.id])
-          )
+        it 'avoids N+1 queries', :use_sql_query_cache do
+          control = ActiveRecord::QueryRecorder.new(skip_cached: false) { worker.perform }
 
-          worker.perform
-        end
+          user1 = create(:user, :project_bot, developer_of: project)
+          create(:personal_access_token, user: user1, expires_at: 5.days.from_now)
 
-        it 'logs if duplicate bot users are brought up within the same run' do
-          erroneous_token = build_stubbed(
-            :personal_access_token,
-            user: project_bot,
-            expires_at: 5.days.from_now
-          )
+          user2 = create(:user, :project_bot, developer_of: project)
+          create(:personal_access_token, user: user2, expires_at: 5.days.from_now)
 
-          allow(worker).to receive(:fetch_bot_tokens).and_call_original
-          allow(worker).to receive(:fetch_bot_tokens).with(
-            :seven_days,
-            expiring_token.expires_at,
-            []
-          ).and_return([erroneous_token], [])
-
-          allow(worker).to receive(:extended_log).and_call_original
-          expect(worker).to receive(:extended_log).with(
-            "Attempted duplicate delivery for seven_days to bot user #{project_bot.id}",
-            bot_user_notified_ids: an_array_matching([project_bot.id]),
-            project_bot_id: project_bot.id
-          )
-
-          worker.perform
+          expect { worker.perform }.not_to exceed_all_query_limit(control)
         end
 
         context 'with multiple batches of tokens' do
@@ -326,20 +325,6 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
             perform
           end
 
-          it 'logs each batch of token ids' do
-            allow(worker).to receive(:extended_log).and_call_original
-
-            expect(worker).to receive(:extended_log).with(
-              "Checking seven_days resource access token expiration email for tokens",
-              a_hash_including(
-                token_ids: instance_of(Array),
-                bot_user_ids: instance_of(Array)
-              )
-            ).at_least(:twice)
-
-            perform
-          end
-
           context 'when iteration runs over time limit' do
             before do
               allow(worker).to receive(:over_time?).and_return(false, false, true)
@@ -347,7 +332,6 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
 
             it 'updates all tokens in accessible batches' do
               expect(described_class).to receive(:perform_in).with(described_class::REQUEUE_DELAY)
-              expect(worker).not_to receive(:log_exception)
 
               perform
 

@@ -22,8 +22,6 @@ module Gitlab
           board_url(object, **options)
         when ::Ci::Build
           instance.project_job_url(object.project, object, **options)
-        when ::Ci::Pipeline
-          instance.project_pipeline_url(object.project, object, **options)
         when Commit
           commit_url(object, **options)
         when Compare
@@ -44,7 +42,7 @@ module Gitlab
           abuse_report_note_url(object, **options)
         when Release
           instance.release_url(object, **options)
-        when ::Organizations::Organization
+        when Organizations::Organization
           instance.organization_url(object, **options)
         when Project
           instance.project_url(object, **options)

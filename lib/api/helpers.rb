@@ -169,7 +169,7 @@ module API
         return handle_job_token_failure!(project)
       end
 
-      authorize_job_token_policies!(project) && return
+      return forbidden!(job_token_policy_unauthorized_message(project)) unless job_token_policy_authorized?(project)
 
       if project_moved?(id, project)
         return not_allowed!('Non GET methods are not allowed for moved projects') unless request.get?
@@ -178,10 +178,6 @@ module API
       end
 
       project
-    end
-
-    def authorize_job_token_policies!(project)
-      forbidden!(job_token_policies_unauthorized_message(project)) unless job_token_policies_authorized?(project)
     end
 
     def read_project_ability
@@ -267,11 +263,6 @@ module API
     # rubocop: disable CodeReuse/ActiveRecord
     def find_namespace(id)
       if INTEGER_ID_REGEX.match?(id.to_s)
-        # We need to stick to an up-to-date replica or primary db here in order to properly observe the namespace
-        # recently created by GitlabSubscriptions::Trials::CreateService#create_group_flow.
-        # See https://gitlab.com/gitlab-org/customers-gitlab-com/-/issues/9808
-        ::Namespace.sticking.find_caught_up_replica(:namespace, id)
-
         Namespace.without_project_namespaces.find_by(id: id)
       else
         find_namespace_by_path(id)
@@ -373,10 +364,6 @@ module API
     def authenticated_as_admin!
       authenticate!
       forbidden! unless current_user.can_admin_all_resources?
-    end
-
-    def authorize_read_application_statistics!
-      authenticated_as_admin!
     end
 
     def authorize!(action, subject = :global, reason = nil)
@@ -850,7 +837,9 @@ module API
     end
 
     def audit_request_with_token_scope(user)
-      token_info = ::Current.token_info
+      return unless Feature.enabled?(:api_audit_requests_with_scope, user)
+
+      token_info = request.env[::Gitlab::Auth::AuthFinders::API_TOKEN_ENV]
       return unless token_info
       return unless TOKEN_SCOPES_TO_AUDIT.intersect?(Array.wrap(token_info[:token_scopes]))
 
@@ -944,14 +933,6 @@ module API
       body ''
     end
 
-    def send_git_diff(repository, diff_refs)
-      header(*Gitlab::Workhorse.send_git_diff(repository, diff_refs))
-
-      headers['Content-Disposition'] = 'inline'
-
-      body ''
-    end
-
     def send_git_archive(repository, **kwargs)
       header(*Gitlab::Workhorse.send_git_archive(repository, **kwargs))
 
@@ -1030,40 +1011,27 @@ module API
       end
     end
 
-    def job_token_policies_authorized?(project)
+    def job_token_policy_authorized?(project)
       return true unless current_user&.from_ci_job_token?
-      return true unless Feature.enabled?(:add_policies_to_ci_job_token, project)
-      return true if skip_job_token_policies?
+      return true unless Feature.enabled?(:enforce_job_token_policies, current_user)
 
-      current_user.ci_job_token_scope.policies_allowed?(project, job_token_policies)
+      current_user.ci_job_token_scope.policy_allowed?(project, job_token_policy)
     end
 
-    def job_token_policies_unauthorized_message(project)
-      policies = job_token_policies
-      case policies.size
-      when 0
-        'This action is unauthorized for CI/CD job tokens.'
-      when 1
+    def job_token_policy_unauthorized_message(project)
+      policy = job_token_policy
+      if policy.present?
         format("Insufficient permissions to access this resource in project %{project}. " \
-          "The following token permission is required: %{policy}.",
-          project: project.path, policy: policies[0])
+          "The following token permission is required: %{permission}.", project: project.path, permission: policy)
       else
-        format("Insufficient permissions to access this resource in project %{project}. " \
-          "The following token permissions are required: %{policies}.",
-          project: project.path, policies: policies.to_sentence)
+        'This action is not authorized for CI/CD job tokens.'
       end
     end
 
-    def job_token_policies
-      return [] unless respond_to?(:route_setting)
+    def job_token_policy
+      return unless respond_to?(:route_setting)
 
-      Array(route_setting(:authorization).try(:fetch, :job_token_policies, nil))
-    end
-
-    def skip_job_token_policies?
-      return false unless respond_to?(:route_setting)
-
-      route_setting(:authorization).try(:fetch, :skip_job_token_policies, false)
+      route_setting(:authorization).try(:fetch, :job_token_policy, nil)
     end
   end
 end

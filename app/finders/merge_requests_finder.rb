@@ -83,7 +83,6 @@ class MergeRequestsFinder < IssuableFinder
     items = by_source_project_id(items)
     items = by_resource_event_state(items)
     items = by_assignee_or_reviewer(items)
-    items = by_blob_path(items)
 
     by_approved(items)
   end
@@ -93,7 +92,6 @@ class MergeRequestsFinder < IssuableFinder
     items = by_negated_reviewer(items)
     items = by_negated_approved_by(items)
     items = by_negated_target_branch(items)
-    items = by_negated_review_states(items)
     by_negated_source_branch(items)
   end
 
@@ -261,12 +259,6 @@ class MergeRequestsFinder < IssuableFinder
     items.review_states(params.review_state)
   end
 
-  def by_negated_review_states(items)
-    return items unless params.not_review_states.present?
-
-    items.no_review_states(params.not_review_states)
-  end
-
   def by_negated_reviewer(items)
     return items unless not_params.reviewer_id? || not_params.reviewer_username?
 
@@ -286,15 +278,6 @@ class MergeRequestsFinder < IssuableFinder
       params.assigned_review_states,
       params.reviewer_review_states
     )
-  end
-
-  def by_blob_path(items)
-    blob_path = params[:blob_path]
-
-    return items unless blob_path
-    return items.none unless params.project
-
-    items.by_blob_path(blob_path)
   end
 
   def parse_datetime(input)

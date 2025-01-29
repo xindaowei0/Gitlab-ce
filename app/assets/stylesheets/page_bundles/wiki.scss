@@ -33,7 +33,7 @@
 
     &:hover,
     &.active {
-      @apply gl-bg-neutral-50 dark:gl-bg-neutral-900;
+      background: var(--gray-50, $gray-50);
     }
 
     &:hover {
@@ -140,10 +140,9 @@ ul.wiki-pages-list.content-list {
   .container-limited.limit-container-width {
     max-width: 100%;
   }
-}
 
-.discussion {
-  .toggle-replies-widget {
-    border: 0;
+  // stylelint-disable-next-line gitlab/no-gl-class
+  .gl-disclosure-dropdown {
+    display: none !important;
   }
 }

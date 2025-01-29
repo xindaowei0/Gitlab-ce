@@ -209,6 +209,7 @@ class ApplicationSettingsAnalysis
       secret_detection_token_revocation_url
       security_policies
       security_policy_global_group_approvers_enabled
+      security_policy_scheduled_scans_max_concurrency
       security_txt_content
       sentry_clientside_dsn
       sentry_clientside_traces_sample_rate
@@ -349,14 +350,14 @@ class ApplicationSettingsAnalysis
 
   DOC_API_SETTINGS_FILE_PATH = File.expand_path('../../doc/api/settings.md', __dir__)
   DOC_API_SETTINGS_TABLE_REGEX = Regexp.new(
-    "## Available settings(?:.*?)(?:--\|\n)+?(?<rows>.+)" \
-      "### Inactive project settings", Regexp::MULTILINE
+    "## List of settings that can be accessed via API calls(?:.*?)(?:--\|\n)+?(?<rows>.+)" \
+      "### Configure inactive project deletion", Regexp::MULTILINE
   )
 
   DOC_PAGE_HEADERS = [
     "---",
-    "stage: Tenant Scale",
-    "group: Cells Infrastructure",
+    "stage: Data Stores",
+    "group: Tenant Scale",
     "info: Analysis of Application Settings for Cells 1.0.",
     "---",
     "# Application Settings analysis\n",

@@ -66,7 +66,7 @@ db:rollback:
     - .db-job-base
     - .rails:rules:db-rollback
   script:
-    - bundle exec rake db:migrate VERSION=20231220225325 # First 16-9-stable-ee migration
+    - bundle exec rake db:migrate VERSION=20230721095222 # First 16-5-stable-ee migration
     - bundle exec rake db:migrate
 
 db:rollback single-db:
@@ -114,7 +114,6 @@ db:check-schema:
     - .rails:rules:db:check-schema
   script:
     - run_timed_command "bundle exec rake db:drop db:create db:migrate"
-    - run_timed_command "scripts/validate_migration_timestamps"
 
 db:check-schema-single-db:
   extends:

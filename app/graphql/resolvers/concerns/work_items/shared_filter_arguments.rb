@@ -39,13 +39,13 @@ module WorkItems
         required: false,
         description: 'List of IIDs of work items. For example, `["1", "2"]`.'
       argument :state,
-        ::Types::IssuableStateEnum,
+        Types::IssuableStateEnum,
         required: false,
         description: 'Current state of the work item.',
         prepare: ->(state, _ctx) {
           return state unless state == 'locked'
 
-          raise Gitlab::Graphql::Errors::ArgumentError, ::Types::IssuableStateEnum::INVALID_LOCKED_MESSAGE
+          raise Gitlab::Graphql::Errors::ArgumentError, Types::IssuableStateEnum::INVALID_LOCKED_MESSAGE
         }
       argument :types,
         [Types::IssueTypeEnum],
@@ -53,17 +53,19 @@ module WorkItems
         description: 'Filter work items by the given work item types.',
         required: false
 
-      argument :subscribed, ::Types::Issuables::SubscriptionStatusEnum,
-        description: 'Work items the current user is subscribed to.',
+      argument :subscribed, Types::Issuables::SubscriptionStatusEnum,
+        description: 'Work items the current user is subscribed to. Is ignored if ' \
+          '`filter_subscriptions` feature flag is disabled.',
+        experiment: { milestone: '17.5' },
         required: false
 
-      argument :not, ::Types::WorkItems::NegatedWorkItemFilterInputType,
+      argument :not, Types::WorkItems::NegatedWorkItemFilterInputType,
         description: 'Negated work item arguments.',
         required: false,
         prepare: ->(value, _ctx) {
           value.to_h
         }
-      argument :or, ::Types::WorkItems::UnionedWorkItemFilterInputType,
+      argument :or, Types::WorkItems::UnionedWorkItemFilterInputType,
         description: 'List of arguments with inclusive `OR`.',
         required: false,
         prepare: ->(value, _ctx) {
@@ -79,6 +81,8 @@ module WorkItems
     override :prepare_finder_params
     def prepare_finder_params(args)
       params = super(args)
+
+      params.delete(:subscribed) if Feature.disabled?(:filter_subscriptions, current_user)
 
       rewrite_param_name(params, :assignee_usernames, :assignee_username)
       rewrite_param_name(params[:or], :assignee_usernames, :assignee_username)

@@ -21,11 +21,12 @@ module InternalEventsCli
           [
             metric.identifier.value,
             conflicting_metric_exists?(metric),
-            metric.filters_expected?
+            metric.filters_expected?,
+            metric.time_frame.value == 'all'
           ]
         end
 
-        options = options.filter_map do |(identifier, defined, filtered), metrics|
+        options = options.filter_map do |(identifier, defined, filtered, _), metrics|
           # Hide the filtered version of an option if unsupported; it just adds noise without value. Still,
           # showing unsupported options is valuable, because it advertises possibilities and explains why
           # those options aren't available.
@@ -202,7 +203,7 @@ module InternalEventsCli
 
         # ex) "Monthly/Weekly"
         def time_frame_phrase
-          phrase = metrics.map { |metric| metric.time_frame.description.capitalize }.join('/')
+          phrase = metrics.map { |metric| metric.time_frame.description }.join('/')
 
           disabled ? phrase : format_info(phrase)
         end

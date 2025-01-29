@@ -138,7 +138,7 @@ export default {
   <div>
     <div class="top-bar-fixed container-fluid" data-testid="top-bar">
       <div
-        class="top-bar-container gl-flex gl-items-center gl-border-b-1 gl-border-b-default gl-border-b-solid"
+        class="top-bar-container gl-flex gl-items-center gl-border-b-1 gl-border-b-gray-100 gl-border-b-solid"
       >
         <super-sidebar-toggle
           v-if="showSuperSidebarToggle"
@@ -152,10 +152,10 @@ export default {
     <template v-if="activePanel">
       <div data-testid="active-panel-template" class="gl-flex gl-items-center gl-py-5">
         <div class="col-auto">
-          <img :alt="''" :src="activePanel.imageSrc" />
+          <img aria-hidden :src="activePanel.imageSrc" />
         </div>
         <div class="col">
-          <h1 class="gl-heading-2-fixed gl-my-3">{{ activePanel.title }}</h1>
+          <h4>{{ activePanel.title }}</h4>
 
           <p v-if="hasTextDetails">{{ details }}</p>
           <component :is="details" v-else v-bind="detailProps" />

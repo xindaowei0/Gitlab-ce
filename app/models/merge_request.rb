@@ -468,18 +468,6 @@ class MergeRequest < ApplicationRecord
     )
   end
 
-  scope :no_review_states, ->(states) do
-    where(
-      reviewers_subquery.exists
-    )
-    .where(
-      reviewers_subquery
-        .where(Arel::Table.new("#{to_ability_name}_reviewers")[:state].in(states))
-        .exists
-        .not
-    )
-  end
-
   scope :assignee_or_reviewer, ->(user, assigned_review_states, reviewer_state) do
     assigned_to_scope = assigned_to(user)
     assigned_to_scope = assigned_to_scope.review_states(assigned_review_states) if assigned_review_states
@@ -502,11 +490,6 @@ class MergeRequest < ApplicationRecord
     joins(:resource_state_events)
     .merge(ResourceStateEvent.merged_with_no_event_source)
   }
-
-  scope :by_blob_path, ->(path) do
-    joins(latest_merge_request_diff: :merge_request_diff_files)
-      .where(merge_request_diff_files: { old_path: path })
-  end
 
   def self.total_time_to_merge
     join_metrics
@@ -1373,36 +1356,27 @@ class MergeRequest < ApplicationRecord
   # skip_requested_changes_check
   # skip_jira_check
   def mergeable_state?(**params)
-    execute_merge_checks(
-      self.class.mergeable_state_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    results = check_mergeability_states(checks: self.class.mergeable_state_checks, **params)
+
+    results.success?
   end
 
   # This runs only git related checks
   def mergeable_git_state?(**params)
-    execute_merge_checks(
-      self.class.mergeable_git_state_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    results = check_mergeability_states(checks: self.class.mergeable_git_state_checks, **params)
+
+    results.success?
   end
 
   # This runs all the checks
   def mergeability_checks_pass?(**params)
-    execute_merge_checks(
-      self.class.all_mergeability_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    results = check_mergeability_states(checks: self.class.all_mergeability_checks, **params)
+
+    results.success?
   end
 
   def all_mergeability_checks_results
-    execute_merge_checks(
-      self.class.all_mergeability_checks,
-      execute_all: true
-    ).payload[:results]
+    check_mergeability_states(checks: self.class.all_mergeability_checks, execute_all: true).payload[:results]
   end
 
   def ff_merge_possible?
@@ -2439,6 +2413,14 @@ class MergeRequest < ApplicationRecord
   end
 
   private
+
+  def check_mergeability_states(checks:, execute_all: false, **params)
+    execute_merge_checks(
+      checks,
+      params: params,
+      execute_all: execute_all
+    )
+  end
 
   def merge_base_pipelines
     return ::Ci::Pipeline.none unless diff_head_pipeline&.target_sha

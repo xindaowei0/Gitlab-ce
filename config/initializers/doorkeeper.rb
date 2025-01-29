@@ -119,7 +119,8 @@ Doorkeeper.configure do
   # Allow Resource Owner Password Credentials Grant without client credentials,
   # this was disabled by default in Doorkeeper 5.5.
   #
-  skip_client_authentication_for_password_grant -> { Gitlab::CurrentSettings.ropc_without_client_credentials }
+  # We might want to disable this in the future, see https://gitlab.com/gitlab-org/gitlab/-/issues/323615
+  skip_client_authentication_for_password_grant true
 
   # 2 hours in seconds
   # This is also the database default value
@@ -135,7 +136,6 @@ Doorkeeper.configure do
 
   custom_access_token_attributes [:organization_id]
 
-  enable_dynamic_scopes
   # Following doorkeeper monkey patches are to identify the organization on best effort basis
   Doorkeeper::Server.class_eval do
     def parameters
@@ -151,14 +151,6 @@ Doorkeeper.configure do
 
       find_or_create_access_token(client, resource_owner, scopes, { organization_id: organization.id }, server)
       super
-    end
-
-    def validate_client
-      if Doorkeeper.config.skip_client_authentication_for_password_grant.call
-        client.present? || (!parameters[:client_id] && credentials.blank?)
-      else
-        client.present?
-      end
     end
   end
 
@@ -183,18 +175,6 @@ Doorkeeper.configure do
         device_grant.scopes,
         { organization_id: device_grant.organization_id },
         server
-      )
-    end
-  end
-
-  Doorkeeper::OpenidConnect::OAuth::Authorization::Code.class_eval do
-    private
-
-    def create_openid_request(access_grant)
-      ::Doorkeeper::OpenidConnect::Request.create!(
-        access_grant: access_grant,
-        nonce: pre_auth.nonce,
-        organization_id: access_grant.organization_id
       )
     end
   end

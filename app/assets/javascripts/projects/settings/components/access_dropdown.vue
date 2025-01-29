@@ -557,7 +557,7 @@ export default {
         @click.capture.native.stop="onItemClick(key)"
       >
         <div class="gl-truncate gl-font-bold">{{ key.title }}</div>
-        <div class="gl-truncate gl-text-subtle">
+        <div class="gl-truncate gl-text-gray-700">
           <gl-sprintf :message="$options.i18n.ownedBy">
             <template #image_tag>
               <gl-avatar :src="key.avatar_url" :size="24" />

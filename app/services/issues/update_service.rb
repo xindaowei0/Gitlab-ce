@@ -112,25 +112,10 @@ module Issues
     attr_reader :perform_spam_check
 
     override :after_update
-    def after_update(issue, old_associations)
+    def after_update(issue, _old_associations)
       super
 
       GraphqlTriggers.work_item_updated(issue)
-      publish_event(issue, old_associations)
-    end
-
-    def publish_event(work_item, old_associations)
-      event = WorkItems::WorkItemUpdatedEvent.new(data: {
-        id: work_item.id,
-        namespace_id: work_item.namespace_id,
-        previous_work_item_parent_id: old_associations[:work_item_parent_id],
-        updated_attributes: work_item.previous_changes&.keys&.map(&:to_s),
-        updated_widgets: @widget_params&.keys&.map(&:to_s)
-      }.tap(&:compact_blank!))
-
-      work_item.run_after_commit_or_now do
-        Gitlab::EventStore.publish(event)
-      end
     end
 
     def handle_date_changes(issue)
@@ -194,15 +179,13 @@ module Issues
     end
 
     def handle_issue_type_change(issue)
-      return unless issue.previous_changes.include?('correct_work_item_type_id')
+      return unless issue.previous_changes.include?('work_item_type_id')
 
       do_handle_issue_type_change(issue)
     end
 
     def do_handle_issue_type_change(issue)
-      old_work_item_type = ::WorkItems::Type.find_by_correct_id(
-        issue.correct_work_item_type_id_before_last_save
-      ).base_type
+      old_work_item_type = ::WorkItems::Type.find(issue.work_item_type_id_before_last_save).base_type
       SystemNoteService.change_issue_type(issue, current_user, old_work_item_type)
 
       ::IncidentManagement::IssuableEscalationStatuses::CreateService.new(issue).execute if issue.supports_escalation?

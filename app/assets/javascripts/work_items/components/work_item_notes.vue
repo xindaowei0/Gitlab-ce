@@ -1,5 +1,6 @@
 <script>
 import { GlModal } from '@gitlab/ui';
+import { uniqueId } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { __ } from '~/locale';
 import {
@@ -25,7 +26,6 @@ import {
   updateCacheAfterDeletingNote,
 } from '~/work_items/graphql/cache_utils';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { scrollToTargetOnResize } from '~/lib/utils/resize_observer';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import { collapseSystemNotes } from '~/work_items/notes/collapse_utils';
 import WorkItemDiscussion from '~/work_items/components/notes/work_item_discussion.vue';
@@ -100,16 +100,6 @@ export default {
       default: false,
       required: false,
     },
-    parentId: {
-      type: String,
-      default: null,
-      required: false,
-    },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -117,6 +107,7 @@ export default {
       sortOrder: ASC,
       noteToDelete: null,
       discussionFilter: WORK_ITEM_NOTES_FILTER_ALL_NOTES,
+      addNoteKey: uniqueId(`work-item-add-note-${this.workItemId}`),
       workItemNamespace: null,
       previewNote: null,
     };
@@ -144,8 +135,8 @@ export default {
       return this.sortOrder === DESC;
     },
     markdownPreviewPath() {
-      const { fullPath, workItemIid: iid } = this;
-      return markdownPreviewPath({ fullPath, iid, isGroup: this.isGroupWorkItem });
+      const { fullPath, isGroup, workItemIid: iid } = this;
+      return markdownPreviewPath({ fullPath, iid, isGroup });
     },
     isGroupWorkItem() {
       return this.workItemNamespace?.id?.includes?.('Group');
@@ -168,11 +159,9 @@ export default {
         sortOrder: this.sortOrder,
         isNewDiscussion: true,
         markdownPreviewPath: this.markdownPreviewPath,
-        newCommentTemplatePaths: this.newCommentTemplatePaths,
         autocompleteDataSources: this.autocompleteDataSources,
         isDiscussionLocked: this.isDiscussionLocked,
         isWorkItemConfidential: this.isWorkItemConfidential,
-        parentId: this.parentId,
       };
     },
     notesArray() {
@@ -199,7 +188,12 @@ export default {
       const modalOpen = urlParams.has('show');
 
       if (this.previewNote && !this.previewNoteLoadedInList && !modalOpen) {
-        visibleNotes = [...visibleNotes, this.previewNote];
+        const preview = {
+          notes: {
+            nodes: [this.previewNote],
+          },
+        };
+        visibleNotes = [...visibleNotes, preview];
       }
 
       if (this.sortOrder === DESC) {
@@ -241,11 +235,6 @@ export default {
       return Boolean(n);
     },
   },
-  mounted() {
-    if (this.targetNoteHash) {
-      this.cleanup = scrollToTargetOnResize();
-    }
-  },
   apollo: {
     previewNote: {
       skip() {
@@ -258,7 +247,7 @@ export default {
         };
       },
       update(data) {
-        return data?.note?.discussion;
+        return data?.note;
       },
       result(result) {
         if (result?.errors?.length > 0) {
@@ -268,8 +257,6 @@ export default {
         // make sure skeleton notes are placed below the preview note
         if (result?.data?.note && this.$apollo.queries.workItemNotes?.loading) {
           this.isLoadingMore = true;
-        } else {
-          this.cleanup?.();
         }
       },
       error(error) {
@@ -362,6 +349,9 @@ export default {
     filterDiscussions(filterValue) {
       this.discussionFilter = filterValue;
     },
+    updateKey() {
+      this.addNoteKey = uniqueId(`work-item-add-note-${this.workItemId}`);
+    },
     reportAbuse(isOpen, reply = {}) {
       this.$emit('openReportAbuse', reply);
     },
@@ -452,8 +442,8 @@ export default {
         <ul class="notes notes-form timeline">
           <work-item-add-note
             v-bind="workItemCommentFormProps"
-            @startEditing="$emit('startEditing')"
-            @stopEditing="$emit('stopEditing')"
+            :key="addNoteKey"
+            @cancelEditing="updateKey"
             @error="$emit('error', $event)"
           />
         </ul>
@@ -477,7 +467,6 @@ export default {
               :is-modal="isModal"
               :autocomplete-data-sources="autocompleteDataSources"
               :markdown-preview-path="markdownPreviewPath"
-              :new-comment-template-paths="newCommentTemplatePaths"
               :assignees="assignees"
               :can-set-work-item-metadata="canSetWorkItemMetadata"
               :is-discussion-locked="isDiscussionLocked"
@@ -486,8 +475,6 @@ export default {
               @deleteNote="showDeleteNoteModal($event, discussion)"
               @reportAbuse="reportAbuse(true, $event)"
               @error="$emit('error', $event)"
-              @startEditing="$emit('startEditing')"
-              @cancelEditing="$emit('stopEditing')"
             />
           </template>
         </template>
@@ -502,8 +489,8 @@ export default {
         <ul class="notes notes-form timeline">
           <work-item-add-note
             v-bind="workItemCommentFormProps"
-            @startEditing="$emit('startEditing')"
-            @stopEditing="$emit('stopEditing')"
+            :key="addNoteKey"
+            @cancelEditing="updateKey"
             @error="$emit('error', $event)"
           />
         </ul>

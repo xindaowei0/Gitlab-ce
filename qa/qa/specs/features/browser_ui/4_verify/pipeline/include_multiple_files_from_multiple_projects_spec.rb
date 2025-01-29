@@ -15,9 +15,10 @@ module QA
         add_included_files_for(main_project)
         add_included_files_for(project1)
         add_included_files_for(project2)
-        add_ci_file_to_main_project
+        add_main_ci_file(main_project)
 
-        main_project.visit_latest_pipeline
+        main_project.visit!
+        Flow::Pipeline.visit_latest_pipeline(status: 'Passed')
       end
 
       after do
@@ -25,7 +26,7 @@ module QA
       end
 
       it(
-        'runs the pipeline with composed config',
+        'runs the pipeline with composed config', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/396374'
       ) do
         Page::Project::Pipeline::Show.perform do |pipeline|
@@ -42,11 +43,7 @@ module QA
       private
 
       def add_included_files_for(project)
-        create(:commit, project: project, commit_message: 'Add files', actions: included_files(project))
-      end
-
-      def included_files(project)
-        [
+        files = [
           {
             action: 'create',
             file_path: 'file1.yml',
@@ -66,12 +63,12 @@ module QA
             YAML
           }
         ]
+
+        create(:commit, project: project, commit_message: 'Add files', actions: files)
       end
 
-      def add_ci_file_to_main_project
-        create(:commit, project: main_project, commit_message: 'Add config file', actions: [main_ci_file])
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: main_project)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: main_project, status: 'success')
+      def add_main_ci_file(project)
+        create(:commit, project: project, commit_message: 'Add config file', actions: [main_ci_file])
       end
 
       def main_ci_file

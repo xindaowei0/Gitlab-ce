@@ -27,7 +27,6 @@ RSpec.describe 'Projects > Files > User replaces files', :js, feature_category: 
   let_it_be(:user) { create(:user) }
 
   before do
-    stub_feature_flags(blob_overflow_menu: false)
     sign_in(user)
   end
 
@@ -51,8 +50,9 @@ RSpec.describe 'Projects > Files > User replaces files', :js, feature_category: 
 
       page.within('#modal-replace-blob') do
         fill_in(:commit_message, with: 'Replacement file commit message')
-        click_button('Commit changes')
       end
+
+      click_button('Replace file')
 
       expect(page).to have_content('Lorem ipsum dolor sit amet')
       expect(page).to have_content('Sed ut perspiciatis unde omnis')
@@ -89,8 +89,9 @@ RSpec.describe 'Projects > Files > User replaces files', :js, feature_category: 
 
       page.within('#modal-replace-blob') do
         fill_in(:commit_message, with: 'Replacement file commit message')
-        click_button('Commit changes')
       end
+
+      click_button('Replace file')
 
       expect(page).to have_content('Replacement file commit message')
 
@@ -123,12 +124,13 @@ RSpec.describe 'Projects > Files > User replaces files', :js, feature_category: 
       click_on('Replace')
 
       epoch = Time.zone.now.strftime('%s%L').last(5)
-      expect(find_field('branch_name').value).to eq "#{user.username}-protected-branch-patch-#{epoch}"
+      expect(find_field(_('Target branch')).value).to eq "#{user.username}-protected-branch-patch-#{epoch}"
       find(".upload-dropzone-card").drop(File.join(Rails.root, 'spec', 'fixtures', 'doc_sample.txt'))
       page.within('#modal-replace-blob') do
         fill_in(:commit_message, with: 'Replacement file commit message')
-        click_button('Commit changes')
       end
+
+      click_button('Replace file')
 
       expect(page).to have_content('Replacement file commit message')
 

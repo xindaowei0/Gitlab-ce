@@ -1,6 +1,6 @@
 ---
-stage: Fulfillment
-group: Provision
+stage: Software Supply Chain Security
+group: Authentication
 description: Create user accounts in GitLab.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 You can direct users to create their own account, create an accounts yourself, or configure authentication integrations.
 

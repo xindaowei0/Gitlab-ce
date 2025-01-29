@@ -1,6 +1,6 @@
 import { shallowMount } from '@vue/test-utils';
 import PipelineStages from '~/ci/pipeline_mini_graph/pipeline_stages.vue';
-import PipelineStageDropdown from '~/ci/pipeline_mini_graph/pipeline_stage_dropdown.vue';
+import PipelineStage from '~/ci/pipeline_mini_graph/pipeline_stage.vue';
 
 import { pipelineStage } from './mock_data';
 
@@ -21,7 +21,7 @@ describe('PipelineStages', () => {
     });
   };
 
-  const findStages = () => wrapper.findAllComponents(PipelineStageDropdown);
+  const findStages = () => wrapper.findAllComponents(PipelineStage);
 
   describe('when mounted', () => {
     beforeEach(() => {

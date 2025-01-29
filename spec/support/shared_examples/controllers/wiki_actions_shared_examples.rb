@@ -204,6 +204,11 @@ RSpec.shared_examples 'wiki controller actions' do
       end
 
       context 'page view tracking' do
+        it_behaves_like 'tracking unique hll events' do
+          let(:target_event) { 'wiki_action' }
+          let(:expected_value) { instance_of(String) }
+        end
+
         it_behaves_like 'internal event tracking' do
           let(:event) { 'view_wiki_page' }
           let(:project) { container if container.is_a?(Project) }
@@ -382,8 +387,7 @@ RSpec.shared_examples 'wiki controller actions' do
             wiki: wiki,
             page_slug: wiki_page.slug,
             repository: wiki.repository,
-            requested_path: wiki_page.path,
-            issuable_reference_expansion_enabled: true
+            requested_path: wiki_page.path
           ),
           postprocess_context: anything)
         .and_call_original

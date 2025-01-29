@@ -26,8 +26,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   it { is_expected.to belong_to(:pipeline_schedule) }
   it { is_expected.to belong_to(:merge_request) }
   it { is_expected.to belong_to(:external_pull_request) }
-  it { is_expected.to belong_to(:ci_ref).class_name('Ci::Ref').inverse_of(:pipelines).with_foreign_key(:ci_ref_id) }
-  it { is_expected.to belong_to(:trigger).class_name('Ci::Trigger').inverse_of(:pipelines) }
 
   it { is_expected.to have_many(:statuses) }
   it { is_expected.to have_many(:trigger_requests).with_foreign_key(:commit_id).inverse_of(:pipeline) }
@@ -486,32 +484,25 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  context 'with created filters' do
+  describe '.created_after' do
     let_it_be(:old_pipeline) { create(:ci_pipeline, created_at: 1.week.ago) }
+    let_it_be(:pipeline) { create(:ci_pipeline) }
+
+    subject { described_class.created_after(1.day.ago) }
+
+    it 'returns the pipeline' do
+      is_expected.to contain_exactly(pipeline)
+    end
+  end
+
+  describe '.created_before_id' do
+    let_it_be(:pipeline) { create(:ci_pipeline) }
     let_it_be(:new_pipeline) { create(:ci_pipeline) }
 
-    describe '.created_after' do
-      subject { described_class.created_after(1.day.ago) }
+    subject { described_class.created_before_id(new_pipeline.id) }
 
-      it 'returns the newer pipeline' do
-        is_expected.to contain_exactly(new_pipeline)
-      end
-    end
-
-    describe '.created_before' do
-      subject { described_class.created_before(1.day.ago) }
-
-      it 'returns the older pipeline' do
-        is_expected.to contain_exactly(old_pipeline)
-      end
-    end
-
-    describe '.created_before_id' do
-      subject { described_class.created_before_id(new_pipeline.id) }
-
-      it 'returns the pipeline' do
-        is_expected.to contain_exactly(old_pipeline)
-      end
+    it 'returns the pipeline' do
+      is_expected.to contain_exactly(pipeline)
     end
   end
 
@@ -1452,55 +1443,89 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
   describe 'pipeline stages' do
     let(:pipeline) { build(:ci_empty_pipeline, :created) }
 
-    before do
-      create(:ci_stage, name: 'test', pipeline: pipeline, position: 1)
-      create(:ci_stage, name: 'build', pipeline: pipeline, position: 0)
-      create(:ci_stage, name: 'deploy', pipeline: pipeline, position: 2)
-    end
-
-    describe '#stages_count' do
-      it 'returns a valid number of stages' do
-        expect(pipeline.stages_count).to eq(3)
-      end
-    end
-
-    describe '#stages_names' do
-      it 'returns a valid names of stages' do
-        expect(pipeline.stages_names).to eq(%w[build test deploy])
-      end
-    end
-  end
-
-  describe '#stages' do
-    let(:pipeline) { build(:ci_empty_pipeline, :created) }
-
-    before do
-      create(:ci_stage, project: project, pipeline: pipeline, position: 4, name: 'deploy')
-      create(:ci_build, project: project, pipeline: pipeline, stage: 'test', stage_idx: 3, name: 'test')
-      create(:ci_build, project: project, pipeline: pipeline, stage: 'build', stage_idx: 2, name: 'build')
-      create(:ci_stage, project: project, pipeline: pipeline, position: 1, name: 'sanity')
-      create(:ci_stage, project: project, pipeline: pipeline, position: 5, name: 'cleanup')
-    end
-
-    subject { pipeline.stages }
-
-    context 'when pipelines is not complete' do
-      it 'returns stages in valid order' do
-        expect(subject).to all(be_a Ci::Stage)
-        expect(subject.map(&:name))
-          .to eq %w[sanity build test deploy cleanup]
-      end
-    end
-
-    context 'when pipeline is complete' do
+    describe 'legacy stages' do
       before do
-        pipeline.succeed!
+        create(
+          :commit_status,
+          pipeline: pipeline,
+          stage: 'build',
+          name: 'linux',
+          stage_idx: 0,
+          status: 'success'
+        )
+
+        create(
+          :commit_status,
+          pipeline: pipeline,
+          stage: 'build',
+          name: 'mac',
+          stage_idx: 0,
+          status: 'failed'
+        )
+
+        create(
+          :commit_status,
+          pipeline: pipeline,
+          stage: 'deploy',
+          name: 'staging',
+          stage_idx: 2,
+          status: 'running'
+        )
+
+        create(
+          :commit_status,
+          pipeline: pipeline,
+          stage: 'test',
+          name: 'rspec',
+          stage_idx: 1,
+          status: 'success'
+        )
       end
 
-      it 'returns stages in valid order' do
-        expect(subject).to all(be_a Ci::Stage)
-        expect(subject.map(&:name))
-          .to eq %w[sanity build test deploy cleanup]
+      describe '#stages_count' do
+        it 'returns a valid number of stages' do
+          expect(pipeline.stages_count).to eq(3)
+        end
+      end
+
+      describe '#stages_names' do
+        it 'returns a valid names of stages' do
+          expect(pipeline.stages_names).to eq(%w[build test deploy])
+        end
+      end
+    end
+
+    describe '#stages' do
+      let(:pipeline) { build(:ci_empty_pipeline, :created) }
+
+      before do
+        create(:ci_stage, project: project, pipeline: pipeline, position: 4, name: 'deploy')
+        create(:ci_build, project: project, pipeline: pipeline, stage: 'test', stage_idx: 3, name: 'test')
+        create(:ci_build, project: project, pipeline: pipeline, stage: 'build', stage_idx: 2, name: 'build')
+        create(:ci_stage, project: project, pipeline: pipeline, position: 1, name: 'sanity')
+        create(:ci_stage, project: project, pipeline: pipeline, position: 5, name: 'cleanup')
+      end
+
+      subject { pipeline.stages }
+
+      context 'when pipelines is not complete' do
+        it 'returns stages in valid order' do
+          expect(subject).to all(be_a Ci::Stage)
+          expect(subject.map(&:name))
+            .to eq %w[sanity build test deploy cleanup]
+        end
+      end
+
+      context 'when pipeline is complete' do
+        before do
+          pipeline.succeed!
+        end
+
+        it 'returns stages in valid order' do
+          expect(subject).to all(be_a Ci::Stage)
+          expect(subject.map(&:name))
+            .to eq %w[sanity build test deploy cleanup]
+        end
       end
     end
   end
@@ -1839,6 +1864,18 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
               expect(AutoMergeProcessWorker).to receive(:perform_async).with({ 'pipeline_id' => pipeline.id })
 
               pipeline.public_send(action)
+            end
+
+            context 'with auto_merge_process_worker_pipeline disabled' do
+              before do
+                stub_feature_flags(auto_merge_process_worker_pipeline: false)
+              end
+
+              it 'performs AutoMergeProcessWorker by passing only the merge request' do
+                expect(AutoMergeProcessWorker).to receive(:perform_async).with(merge_request.id)
+
+                pipeline.succeed!
+              end
             end
           end
         end
@@ -3289,14 +3326,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
 
     %i[failed success skipped canceled].each do |status|
       it_behaves_like 'not containing the pipeline', status
-    end
-
-    context 'external pipelines' do
-      let(:pipeline) { build(:ci_pipeline, source: :external) }
-
-      it 'is not cancelable' do
-        expect(pipeline.cancelable?).to be_falsey
-      end
     end
   end
 

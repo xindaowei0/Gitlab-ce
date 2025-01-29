@@ -42,7 +42,7 @@
 }
 
 .gfm-form .note-textarea, .md .ProseMirror {
-  overflow-y: auto !important;
+  resize: vertical !important;
 }
 
 .note-image-attach {
@@ -479,7 +479,7 @@ table {
 
 .uploading-error-icon,
 .uploading-error-message {
-  @apply gl-text-danger;
+  color: $red-500;
 }
 
 .uploading-error-message {

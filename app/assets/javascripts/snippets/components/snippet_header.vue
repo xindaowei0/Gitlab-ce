@@ -17,7 +17,7 @@ import { fetchPolicies } from '~/lib/graphql';
 import axios from '~/lib/utils/axios_utils';
 import { joinPaths } from '~/lib/utils/url_utility';
 import { __, s__, sprintf } from '~/locale';
-import CloneCodeDropdown from '~/vue_shared/components/code_dropdown/clone_code_dropdown.vue';
+import SnippetCodeDropdown from '~/vue_shared/components/code_dropdown/snippet_code_dropdown.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import { createAlert, VARIANT_DANGER, VARIANT_SUCCESS } from '~/alert';
 import { VISIBILITY_LEVEL_PUBLIC_STRING } from '~/visibility_level/constants';
@@ -38,7 +38,7 @@ export const i18n = {
 
 export default {
   components: {
-    CloneCodeDropdown,
+    SnippetCodeDropdown,
     GlIcon,
     GlSprintf,
     GlModal,
@@ -86,7 +86,6 @@ export default {
       canCreateSnippet: false,
       isDeleteModalVisible: false,
       isDropdownShown: false,
-      embedDropdown: false,
     };
   },
   computed: {
@@ -291,10 +290,10 @@ export default {
           {{ editItem.text }}
         </gl-button>
 
-        <clone-code-dropdown
+        <snippet-code-dropdown
           v-if="canBeClonedOrEmbedded"
-          :ssh-url="snippet.sshUrlToRepo"
-          :http-url="snippet.httpUrlToRepo"
+          :ssh-link="snippet.sshUrlToRepo"
+          :http-link="snippet.httpUrlToRepo"
           :url="snippet.webUrl"
           :embeddable="embeddable"
           data-testid="code-button"

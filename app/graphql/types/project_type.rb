@@ -31,15 +31,6 @@ module Types
         description: 'Ref.'
     end
 
-    field :ci_pipeline_creation_request, Types::Ci::PipelineCreation::RequestType,
-      authorize: :create_pipeline,
-      description: 'Get information about an asynchronous pipeline creation request.',
-      experiment: { milestone: '17.9' } do
-      argument :request_id, GraphQL::Types::String,
-        required: true,
-        description: 'ID of the pipeline creation request.'
-    end
-
     field :full_path, GraphQL::Types::ID,
       null: false,
       description: 'Full path of the project.'
@@ -379,7 +370,7 @@ module Types
 
     field :pipelines,
       null: true,
-      description: 'Pipelines of the project.',
+      description: 'Build pipelines of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelinesResolver
 
@@ -398,14 +389,13 @@ module Types
 
     field :pipeline, Types::Ci::PipelineType,
       null: true,
-      description: 'Pipeline of the project. If no arguments are provided, returns the latest pipeline for the ' \
-        'head commit on the default branch',
+      description: 'Build pipeline of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelineResolver
 
     field :pipeline_counts, Types::Ci::PipelineCountsType,
       null: true,
-      description: 'Pipeline counts of the project.',
+      description: 'Build pipeline counts of the project.',
       resolver: Resolvers::Ci::ProjectPipelineCountsResolver
 
     field :ci_variables, Types::Ci::ProjectVariableType.connection_type,
@@ -532,19 +522,12 @@ module Types
       deprecated: { reason: 'Use `container_tags_expiration_policy`', milestone: '17.5' },
       description: 'Container expiration policy of the project.'
 
-    field :container_protection_repository_rules,
+    field :container_registry_protection_rules,
       Types::ContainerRegistry::Protection::RuleType.connection_type,
       null: true,
       description: 'Container protection rules for the project.',
       experiment: { milestone: '16.10' },
       resolver: Resolvers::ProjectContainerRegistryProtectionRulesResolver
-
-    field :container_protection_tag_rules,
-      Types::ContainerRegistry::Protection::TagRuleType.connection_type,
-      null: true,
-      experiment: { milestone: '17.8' },
-      description: 'Container repository tag protection rules for the project. ' \
-        'Returns an empty array if the `container_registry_protected_tags` feature flag is disabled.'
 
     field :container_repositories, Types::ContainerRegistry::ContainerRepositoryType.connection_type,
       null: true,
@@ -736,11 +719,6 @@ module Types
       description: 'Finds machine learning models',
       resolver: Resolvers::Ml::FindModelsResolver
 
-    field :ml_experiments, ::Types::Ml::ExperimentType.connection_type,
-      null: true,
-      description: 'Find machine learning experiments',
-      resolver: ::Resolvers::Ml::FindExperimentsResolver
-
     field :allows_multiple_merge_request_assignees,
       GraphQL::Types::Boolean,
       method: :allows_multiple_merge_request_assignees?,
@@ -764,8 +742,7 @@ module Types
       description: 'List of unprotected branches, ignoring any wildcard branch rules',
       null: true,
       calls_gitaly: true,
-      experiment: { milestone: '16.9' },
-      authorize: :read_code
+      experiment: { milestone: '16.9' }
 
     field :project_plan_limits, Types::ProjectPlanLimitsType,
       resolver: Resolvers::Projects::PlanLimitsResolver,
@@ -788,38 +765,6 @@ module Types
       resolver: Resolvers::PagesDeploymentsResolver,
       connection: true,
       description: "List of the project's Pages Deployments."
-
-    field :allowed_custom_statuses, Types::WorkItems::Widgets::CustomStatusType.connection_type,
-      null: true, description: 'Allowed custom statuses for the project.',
-      experiment: { milestone: '17.8' }, resolver: Resolvers::WorkItems::Widgets::CustomStatusResolver
-
-    field :pages_force_https, GraphQL::Types::Boolean,
-      null: false,
-      description: "Project's Pages site redirects unsecured connections to HTTPS."
-
-    field :pages_use_unique_domain, GraphQL::Types::Boolean,
-      null: false,
-      description: "Project's Pages site uses a unique subdomain."
-
-    def ci_pipeline_creation_request(request_id:)
-      ::Ci::PipelineCreation::Requests.get_request(object, request_id)
-    end
-
-    def pages_force_https
-      project.pages_https_only?
-    end
-
-    def pages_use_unique_domain
-      lazy_project_settings = BatchLoader::GraphQL.for(object.id).batch do |project_ids, loader|
-        ::ProjectSetting.for_projects(project_ids).each do |project_setting|
-          loader.call(project_setting.project_id, project_setting)
-        end
-      end
-
-      Gitlab::Graphql::Lazy.with_value(lazy_project_settings) do |settings|
-        (settings || object.project_setting).pages_unique_domain_enabled?
-      end
-    end
 
     def protectable_branches
       ProtectableDropdown.new(project, :branches).protectable_ref_names
@@ -943,11 +888,7 @@ module Types
     def service_desk_address
       return unless Ability.allowed?(current_user, :admin_issue, project)
 
-      ::ServiceDesk::Emails.new(object).address
-    end
-
-    def service_desk_enabled
-      ::Gitlab::ServiceDesk.enabled?(project)
+      object.service_desk_address
     end
 
     def languages
@@ -995,12 +936,6 @@ module Types
         id: project.to_param,
         namespace_id: project.namespace.to_param
       )
-    end
-
-    def container_protection_tag_rules
-      return [] unless Feature.enabled?(:container_registry_protected_tags, object)
-
-      object.container_registry_protection_tag_rules
     end
 
     private

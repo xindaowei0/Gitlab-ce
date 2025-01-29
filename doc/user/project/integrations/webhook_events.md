@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This page lists the events that are triggered for [project webhooks](webhooks.md) and [group webhooks](webhooks.md#group-webhooks).
 
@@ -31,7 +31,6 @@ Event type                                   | Trigger
 [Release event](#release-events)             | A release is created, edited, or deleted.
 [Emoji event](#emoji-events)                 | An emoji reaction is added or removed.
 [Project or group access token event](#project-and-group-access-token-events) | A project or group access token will expire in seven days.
-[Vulnerability event](#vulnerability-events) | A vulnerability is created or updated.
 
 **Footnotes:**
 
@@ -56,7 +55,7 @@ Push events are triggered when you push to the repository, except when:
 
 - You push tags.
 - A single push includes changes for more than three branches by default
-  (depending on the [`push_event_hooks_limit` setting](../../../api/settings.md#available-settings)).
+  (depending on the [`push_event_hooks_limit` setting](../../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls)).
 
 If you push more than 20 commits at once, the `commits`
 attribute in the payload contains information about the newest 20 commits only.
@@ -155,7 +154,7 @@ Tag events are triggered when you create or delete tags in the repository.
 
 This hook is not executed if a single push includes changes for more than three
 tags by default (depending on the
-[`push_event_hooks_limit` setting](../../../api/settings.md#available-settings)).
+[`push_event_hooks_limit` setting](../../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls)).
 
 Request header:
 
@@ -1550,7 +1549,7 @@ Payload example:
 ### Number of retries
 
 > - `retries_count` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382046) in GitLab 15.6 [with a flag](../../../administration/feature_flags.md) named `job_webhook_retries_count`. Disabled by default.
-> - `retries_count` [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/382046) in GitLab 16.2.
+> - `retries_count` [enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/382046) in GitLab 16.2.
 
 `retries_count` is an integer that indicates if the job is a retry. `0` means that the job
 has not been retried. `1` means that it's the first retry.
@@ -2223,7 +2222,7 @@ Payload example:
 
 Two access token expiration events are generated:
 
-- Seven days before a [project or group access token](../../../security/tokens/index.md) expires.
+- Seven days before a [project or group access token](../../../security/token_overview.md) expires.
 - One day before the token expires.
 
 The available values for `event_name` in the payload are:
@@ -2233,7 +2232,7 @@ The available values for `event_name` in the payload are:
 Request header:
 
 ```plaintext
-X-Gitlab-Event: Resource Access Token Hook
+X-Gitlab-Event:  Resource Access Token Hook
 ```
 
 Payload example for project:
@@ -2289,85 +2288,5 @@ Payload example for group:
     "expires_at": "2024-01-26"
   },
   "event_name": "expiring_access_token"
-}
-```
-
-## Vulnerability events
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169701) in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `vulnerabilities_as_webhook_events`. Disabled by default.
-> - Creating an event when a vulnerability is created or when an issue is linked to a vulnerability [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176064) in GitLab 17.8.
-
-A vulnerability event is triggered when:
-
-- A vulnerability is created.
-- A vulnerability's [status is changed](../../application_security/vulnerabilities/index.md#vulnerability-status-values).
-- An issue is linked to a vulnerability.
-
-Request header:
-
-```plaintext
-X-Gitlab-Event: Vulnerability Hook
-```
-
-Payload example:
-
-```json
-{
-  "object_kind": "vulnerability",
-  "object_attributes": {
-    "url": "https://example.com/flightjs/Flight/-/security/vulnerabilities/1",
-    "title": "REXML DoS vulnerability",
-    "state": "confirmed",
-    "project_id": 50,
-    "location": {
-      "file": "Gemfile.lock",
-      "dependency": {
-        "package": {
-          "name": "rexml"
-        },
-        "version": "3.3.1"
-      }
-    },
-    "cvss": [
-      {
-        "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
-        "vendor": "NVD"
-      }
-    ],
-    "severity": "high",
-    "severity_overridden": false,
-    "identifiers": [
-      {
-        "name": "Gemnasium-29dce398-220a-4315-8c84-16cd8b6d9b05",
-        "external_id": "29dce398-220a-4315-8c84-16cd8b6d9b05",
-        "external_type": "gemnasium",
-        "url": "https://gitlab.com/gitlab-org/security-products/gemnasium-db/-/blob/master/gem/rexml/CVE-2024-41123.yml"
-      },
-      {
-        "name": "CVE-2024-41123",
-        "external_id": "CVE-2024-41123",
-        "external_type": "cve",
-        "url": "https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2024-41123"
-      }
-    ],
-    "issues": [
-      {
-        "title": "REXML ReDoS vulnerability",
-        "url": "https://example.com/flightjs/Flight/-/issues/1",
-        "created_at": "2025-01-08T00:46:14.429Z",
-        "updated_at": "2025-01-08T00:46:14.429Z"
-      }
-    ],
-    "report_type": "dependency_scanning",
-    "confidence": "unknown",
-    "confidence_overridden": false,
-    "confirmed_at": "2025-01-08T00:46:14.413Z",
-    "confirmed_by_id": 1,
-    "dismissed_at": null,
-    "dismissed_by_id": null,
-    "resolved_on_default_branch": false,
-    "created_at": "2025-01-08T00:46:14.413Z",
-    "updated_at": "2025-01-08T00:46:14.413Z"
-  }
 }
 ```

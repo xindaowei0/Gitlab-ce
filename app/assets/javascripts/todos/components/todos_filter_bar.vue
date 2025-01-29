@@ -59,6 +59,10 @@ export const SORT_OPTIONS = [
 ];
 const LEGAL_SORT_OPTIONS = SORT_OPTIONS.map(({ value }) => value);
 
+/**
+ * The IDs must match the ones defined in the `todo_actions_options` method in
+ * `app/helpers/todos_helper.rb`.
+ */
 export const TARGET_TYPES = [
   {
     // eslint-disable-next-line @gitlab/require-i18n-strings
@@ -67,7 +71,7 @@ export const TARGET_TYPES = [
     title: s__('Todos|Issue'),
   },
   {
-    id: 'WorkItem',
+    id: 'WorkItem', // Note: This ID has no equivalent in `app/helpers/todos_helper.rb`.
     value: TODO_TARGET_TYPE_WORK_ITEM,
     title: s__('Todos|Work item'),
   },
@@ -88,7 +92,7 @@ export const TARGET_TYPES = [
   },
   {
     // eslint-disable-next-line @gitlab/require-i18n-strings
-    id: 'Epic',
+    id: 'Epic', // Note: This ID has no equivalent in `app/helpers/todos_helper.rb`.
     value: TODO_TARGET_TYPE_EPIC,
     title: s__('Todos|Epic'),
   },
@@ -455,7 +459,7 @@ export default {
 </script>
 
 <template>
-  <div class="todos-filters" data-testid="todos-filtered-search-container">
+  <div class="todos-filters">
     <gl-alert
       v-if="showFullTextSearchWarning"
       variant="warning"
@@ -464,7 +468,7 @@ export default {
     >
       {{ $options.i18n.fullTextSearchWarning }}
     </gl-alert>
-    <div class="gl-border-b gl-flex gl-flex-col gl-gap-3 gl-bg-subtle gl-p-5 sm:gl-flex-row">
+    <div class="gl-border-b gl-flex gl-flex-col gl-gap-3 gl-bg-gray-10 gl-p-5 sm:gl-flex-row">
       <gl-filtered-search
         v-model="filterTokens"
         class="gl-min-w-0 gl-flex-grow"
@@ -476,10 +480,6 @@ export default {
         @clear="onFiltersCleared"
       />
       <gl-sorting
-        data-testid="todos-sorting"
-        class="gl-flex"
-        dropdown-class="gl-w-full"
-        block
         :sort-options="$options.SORT_OPTIONS"
         :sort-by="sortBy"
         :is-ascending="isAscending"

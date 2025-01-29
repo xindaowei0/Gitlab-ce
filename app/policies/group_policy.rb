@@ -65,15 +65,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     Gitlab::VisibilityLevel.allowed_levels_for_user(@user, @subject).empty?
   end
 
-  condition(:owner_project_creation_level, scope: :subject) do
-    @subject.project_creation_level == ::Gitlab::Access::OWNER_PROJECT_ACCESS
-  end
-
-  condition(:maintainer_project_creation_level, scope: :subject) do
-    @subject.project_creation_level == ::Gitlab::Access::MAINTAINER_PROJECT_ACCESS
-  end
-
-  condition(:developer_project_creation_level, scope: :subject) do
+  condition(:developer_maintainer_access, scope: :subject) do
     @subject.project_creation_level == ::Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS
   end
 
@@ -126,10 +118,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     @subject.allow_runner_registration_token?
   end
 
-  condition(:allow_guest_plus_roles_to_pull_packages_enabled, scope: :subject) do
-    Feature.enabled?(:allow_guest_plus_roles_to_pull_packages, @subject.root_ancestor)
-  end
-
   rule { can?(:read_group) & design_management_enabled }.policy do
     enable :read_design_activity
   end
@@ -157,7 +145,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_issue_board
     enable :admin_issue_board_list
     enable :admin_issue
-    enable :admin_work_item
     enable :update_issue
     enable :destroy_issue
     enable :read_confidential_issues
@@ -171,7 +158,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   rule { admin }.policy do
     enable :update_max_artifacts_size
-    enable :create_projects
   end
 
   rule { can?(:read_all_resources) }.policy do
@@ -249,7 +235,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_milestone
     enable :admin_issue_board_list
     enable :admin_issue
-    enable :admin_work_item
     enable :update_issue
     enable :read_prometheus
     enable :read_package
@@ -260,6 +245,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   rule { maintainer }.policy do
     enable :destroy_package
+    enable :create_projects
     enable :import_projects
     enable :admin_pipeline
     enable :admin_build
@@ -341,9 +327,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     owner & (~share_with_group_locked | ~has_parent | ~parent_share_with_group_locked | can_change_parent_share_with_group_lock)
   end.enable :change_share_with_group_lock
 
-  rule { owner & owner_project_creation_level }.enable :create_projects
-  rule { maintainer & maintainer_project_creation_level }.enable :create_projects
-  rule { developer & developer_project_creation_level }.enable :create_projects
+  rule { developer & developer_maintainer_access }.enable :create_projects
   rule { create_projects_disabled }.policy do
     prevent :create_projects
     prevent :import_projects
@@ -439,11 +423,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   rule { admin | reporter | planner }.enable :read_internal_note
 
   rule { can?(:remove_group) }.enable :view_edit_page
-
-  # TODO: Remove this rule and move :read_package permission from reporter to guest
-  # with the rollout of the FF allow_guest_plus_roles_to_pull_packages
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/512210
-  rule { guest & allow_guest_plus_roles_to_pull_packages_enabled }.enable :read_package
 
   def access_level(for_any_session: false)
     return GroupMember::NO_ACCESS if @user.nil?

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Experiment
 
 Steps are reusable units of a job that when composed together replace the `script` used in a GitLab CI/CD job.
@@ -16,12 +16,20 @@ While you are not required to use steps, the reusability, composability, testabi
 of steps make it easier to understand and maintain CI/CD pipeline.
 
 To get started, you can try the [Set up steps tutorial](../../tutorials/setup_steps/index.md).
-To start creating your own steps, see [Creating your own step](#create-your-own-step). To understand how pipelines can benefit
-from using both CI/CD Components and CI/CD Steps, see [Combine CI/CD Components and CI/CD Steps](#combine-cicd-components-and-cicd-steps).
+To start creating your own steps, see [Creating your own step](#create-your-own-step).
 
 This experimental feature is still in active development and might have breaking
 changes at any time. Review the [changelog](https://gitlab.com/gitlab-org/step-runner/-/blob/main/CHANGELOG.md)
 for full details on any breaking changes.
+
+CI/CD steps are different than [CI/CD components](../components/index.md). Components
+are reusable single pipeline configuration units. They are included in a pipeline when it is created,
+adding jobs and configuration to the pipeline. Files such as common scripts or programs
+from the component project cannot be referenced from a CI/CD job.
+
+CI/CD Steps are reusable units of a job. When the job runs, the referenced step is downloaded to
+the execution environment or image, bringing along any extra files included with the step.
+Execution of the step replaces the `script` in the job.
 
 ## Step workflow
 
@@ -164,8 +172,8 @@ For example:
 #### Load a step from a Git repository
 
 Load a step from a Git repository by supplying the URL and revision (commit, branch, or tag) of the repository.
-You can also specify the relative directory and filename of the step within the `steps` folder of the repository.
-If the URL is specified without a directory, then `step.yml` is loaded from the `steps` folder.
+You can also specify the relative directory of the step inside the repository.
+If the URL is specified without a directory, then `step.yml` is loaded from the root folder of the repository.
 
 For example:
 
@@ -174,8 +182,8 @@ For example:
   ```yaml
   job:
     run:
-      - name: specifying_a_branch
-        step: gitlab.com/components/echo@main
+      - name: my_echo_step
+        step: gitlab.com/gitlab-org/ci-cd/runner-tools/echo-step@main
   ```
 
 - Specify the step with a tag:
@@ -183,33 +191,21 @@ For example:
   ```yaml
   job:
     run:
-      - name: specifying_a_tag
-        step: gitlab.com/components/echo@v1.0.0
+      - name: my_echo_step
+        step: gitlab.com/gitlab-org/ci-cd/runner-tools/echo-step@v1.0.0
   ```
 
-- Specify the step with a directory, filename, and Git commit in a repository:
+- Specify the step with a Git rev and directory in a repository:
 
   ```yaml
   job:
     run:
-      - name: specifying_a_directory_file_and_commit_within_the_repository
-        step: gitlab.com/components/echo/-/reverse/my-step.yml@3c63f399ace12061db4b8b9a29f522f41a3d7f25
-  ```
-
-To specify a folder or file outside the `steps` folder, use the expanded `step` syntax:
-
-- Specify a directory and filename relative to the repository root.
-
-  ```yaml
-  job:
-    run:
-      - name: specifying_a_directory_outside_steps
+      - name: specifying_a_revision_and_directory_within_the_repository
         step:
           git:
-            url: gitlab.com/components/echo
+            url: gitlab.com/gitlab-org/ci-cd/runner-tools/echo-step
+            dir: reverse
             rev: main
-            dir: my-steps/sub-directory  # optional, defaults to the repository root
-            file: my-step.yml            # optional, defaults to `step.yml`
   ```
 
 Steps can't reference Git repositories using annotated tags. Follow [issue 123](https://gitlab.com/gitlab-org/step-runner/-/issues/123)
@@ -231,16 +227,16 @@ just prior to step execution in the job environment and can be used in:
 
 Expressions can reference the following variables:
 
-| Variable                    | Example                                                       | Description |
-|:----------------------------|:--------------------------------------------------------------|:------------|
-| `env`                       | `${{env.HOME}}`                                               | Access environment variables set in the execution environment or in previous steps. |
-| `export_file`               | `echo '{"name":"NAME","value":"Fred"}' >${{export_file}}`     | The path to the [export file](#export-an-environment-variable). Write to this file to export environment variables for use by subsequent running steps. |
-| `inputs`                    | `${{inputs.message}}`                                         | Access the step's inputs. |
-| `job`                       | `${{job.GITLAB_USER_NAME}}`                                   | Access GitLab CI/CD variables, limited to those starting with `CI_`, `DOCKER_` or `GITLAB_`. |
-| `output_file`               | `echo '{"name":"meaning_life","value":42}' >${{output_file}}` | The path to the [output file](#return-an-output). Write to this file to set output variables from the step. |
-| `step_dir`                  | `work_dir: ${{step_dir}}`                                     | The directory where the step has been downloaded. Use to refer to files in the step, or to set the working directory of an executable step. |
-| `steps.[step_name].outputs` | `${{steps.my_step.outputs.name}}`                             | Access [outputs](#specify-outputs) from previously executed steps. Choose the specific step using the step name. |
-| `work_dir`                  | `${{work_dir}}`                                               | The working directory of an executing step. |
+| Variable                    | Example                            | Description |
+|:----------------------------|:-----------------------------------|:------------|
+| `env`                       | `${{env.HOME}}`                    | Access to environment variables set on the execution environment or in previous steps. |
+| `export_file`               | `echo name=FRED >${{export_file}}` | The path to the export file. Write to this file to export environment variables for use by subsequent running steps. |
+| `inputs`                    | `${{inputs.message}}`              | Access inputs to the step. |
+| `job`                       | `${{job.GITLAB_USER_NAME}}`        | Access GitLab CI/CD job variables, limited to those starting with `CI_`, `DOCKER_` or `GITLAB_`. |
+| `output_file`               | `echo name=Fred >${{output_file}}` | The path to the output file. Write to this file to set output variables from the step. |
+| `step_dir`                  | `work_dir: ${{step_dir}}`          | The folder to where the step has been downloaded. Use to refer to files in the step, or to set the work directory of an executable step. |
+| `steps.[step-name].outputs` | `${{steps.my-step.outputs.name}}`  | Access to outputs from previously executed steps. Choose the specific step using the step name. |
+| `work_dir`                  | `${{work_dir}}`                    | The work directory of an executing step. |
 
 Expressions are different from template interpolation which uses double square-brackets (`$[[ ]]`)
 and are evaluated during job generation.
@@ -385,7 +381,7 @@ For example, the following step returns outputs returned by the `random-generato
 spec:
   outputs: delegate
 ---
-run:
+steps:
   - name: random_generator
     step: ./random-generator
 delegate: random-generator
@@ -424,7 +420,7 @@ spec:
 env:
   FIRST_NAME: Sally
   LAST_NAME: Seashells
-run:
+steps:
   # omitted for brevity
 ```
 
@@ -457,19 +453,11 @@ For example, if a step calls `go`, it should first install it.
 
 ##### Return an output
 
-Executable steps return an output by adding a line to the `${{output_file}}` in JSON Line format.
-Each line is a JSON object with `name` and `value` key pairs. The `name` must be a string,
-and the `value` must be a type that matches the output type in the step specification:
+Executable steps return an output by adding a line to the `${{output_file}}` in the format `name=value`,
+where the value is a JSON representation of the output type. The type of value written by the step
+must match the type of the output in the step specification.
 
-| Step specification type | Expected JSONL value type |
-|:------------------------|:--------------------------|
-| `array`                 | `array`                   |
-| `boolean`               | `boolean`                 |
-| `number`                | `number`                  |
-| `string`                | `string`                  |
-| `struct`                | `object`                  |
-
-For example, to return the output named `car` with `string` value `Range Rover`:
+For example, to return the output named `car` with `string` value `range rover`:
 
 ```yaml
 spec:
@@ -481,13 +469,13 @@ exec:
   command:
     - bash
     - -c
-    - echo '{"name":"car","value":"Range Rover"}' >${{output_file}}
+    - echo car=\"range rover\" >>${{output_file}}
 ```
 
 ##### Export an environment variable
 
-Executable steps export an environment variable by adding a line to the `${{export_file}}` in JSON Line format.
-Each line is a JSON object with `name` and `value` key pairs. Both `name` and `value` must be strings.
+Executable steps export an environment variable by adding a line to the `${{export_file}}`
+in the format `name=value`. Double quotation marks are not required around the value.
 
 For example, to set the variable `GOPATH` to value `/go`:
 
@@ -498,7 +486,7 @@ exec:
   command:
     - bash
     - -c
-    - echo '{"name":"GOPATH","value":"/go"}' >${{export_file}}
+    - echo GOPATH=/go >${{export_file}}
 ```
 
 #### Run a sequence of steps
@@ -514,7 +502,7 @@ have been installed:
 ```yaml
 spec:
 ---
-run:
+steps:
   - name: install_go
     step: ./go-steps/install-go
     inputs:
@@ -539,7 +527,7 @@ spec:
     java_version:
       type: string
 ---
-run:
+steps:
   - name: install_java
     step: ./common/install-java
 outputs:
@@ -553,66 +541,8 @@ For example:
 spec:
   outputs: delegate
 ---
-run:
+steps:
   - name: install_java
     step: ./common/install-java
 delegate: install_java
 ```
-
-## Combine CI/CD Components and CI/CD Steps
-
-[CI/CD components](../components/index.md) are reusable single pipeline configuration units. They are included in a pipeline when it is
-created, adding jobs and configuration to the pipeline. Files such as common scripts or programs
-from the component project cannot be referenced from a CI/CD job.
-
-CI/CD Steps are reusable units of a job. When the job runs, the referenced step is downloaded to
-the execution environment or image, bringing along any extra files included with the step.
-Execution of the step replaces the `script` in the job.
-
-Components and steps work well together to create solutions for CI/CD pipelines. Steps handle the complexity of
-how jobs are composed, and automatically retrieve the files necessary to run the job. Components provide
-a method to import job configuration, but hide the underlying job composition from the user.
-
-Steps and components use different syntax for expressions to help differentiate the expression types.
-Component expressions use square brackets `$[[ ]]` and are evaluated during pipeline creation.
-Step expressions use braces `${{ }}` and are evaluated during job execution, just before executing the step.
-
-For example, a project could use a component that adds a job to format Go code:
-
-- In the project's `.gitlab-ci.yml` file:
-
-  ```yaml
-  include:
-  - component: gitlab.com/my-components/go@main
-    inputs:
-      fmt_packages: "./..."
-  ```
-
-- Internally, the component uses CI/CD steps to compose the job, which installs Go then runs
-  the formatter. In the component's `templates/go.yml` file:
-
-  ```yaml
-  spec:
-    inputs:
-      fmt_packages:
-        description: The Go packages that will be formatted using the Go formatter.
-      go_version:
-        default: "1.22"
-        description: The version of Go to install before running go fmt.
-  ---
-
-  format code:
-    run:
-      - name: install_go
-        step: ./languages/go/install
-        inputs:
-          version: $[[ inputs.go_version ]]                    # version set to the value of the component input go_version
-      - name: format_code
-        step: ./languages/go/go-fmt
-        inputs:
-          go_binary: ${{ steps.install_go.outputs.go_binary }} # go_binary set to the value of the go_binary output from the previous step
-          fmt_packages: $[[ inputs.fmt_packages ]]             # fmt_packages set to the value of the component input fmt_packages
-  ```
-
-In this example, the complexity of the steps the component author used to compose the job are hidden from the user
-in the CI/CD component.

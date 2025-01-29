@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Sidekiq is the background job processor GitLab uses to asynchronously run
 tasks. When things go wrong it can be difficult to troubleshoot. These
@@ -506,20 +506,6 @@ queue.each do |job|
 end
 ```
 
-### Remove Sidekiq jobs for a specific worker (destructive)
-
-```ruby
-queue = Sidekiq::Queue.new("default")
-
-queue.each do |job|
-  if job.klass == "TodosDestroyer::PrivateFeaturesWorker"
-    # Uncomment the line below to actually delete jobs
-    #job.delete
-    puts "Deleted job ID #{job.jid}"
-  end
-end
-```
-
 ## Canceling running jobs (destructive)
 
 This is highly risky operation and use it as last resort.
@@ -647,4 +633,4 @@ This error means that the processes are unable to decrypt encrypted data that is
 
 ## Related topics
 
-- [Elasticsearch workers overload Sidekiq](../../integration/elasticsearch/troubleshooting/migrations.md#elasticsearch-workers-overload-sidekiq).
+- [Elasticsearch workers overload Sidekiq](../../integration/advanced_search/elasticsearch_troubleshooting.md#elasticsearch-workers-overload-sidekiq).

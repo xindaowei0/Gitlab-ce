@@ -5,7 +5,6 @@ import { __ } from '~/locale';
 import axios from '~/lib/utils/axios_utils';
 import { updateDraft, clearDraft, getDraft } from '~/lib/utils/autosave';
 import { setUrlParams, joinPaths } from '~/lib/utils/url_utility';
-import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import {
   EDITING_MODE_KEY,
   EDITING_MODE_MARKDOWN_FIELD,
@@ -35,7 +34,6 @@ export default {
   components: {
     GlAlert,
     MarkdownField,
-    LocalStorageSync,
     ContentEditor: () =>
       import(
         /* webpackChunkName: 'content_editor' */ '~/content_editor/components/content_editor.vue'
@@ -119,47 +117,20 @@ export default {
       required: false,
       default: () => ({}),
     },
-    noteableType: {
-      type: String,
-      required: false,
-      default: '',
-    },
     restrictedToolBarItems: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    restoreFromAutosave: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    newCommentTemplatePaths: {
       type: Array,
       required: false,
       default: () => [],
     },
   },
   data() {
-    let editingMode;
-    switch (window.gon?.text_editor) {
-      case 'rich_text_editor':
-        editingMode = EDITING_MODE_CONTENT_EDITOR;
-        break;
-      case 'plain_text_editor':
-        editingMode = EDITING_MODE_MARKDOWN_FIELD;
-        break;
-      default:
-        editingMode =
-          localStorage.getItem(this.$options.EDITING_MODE_KEY) || EDITING_MODE_MARKDOWN_FIELD;
-    }
-
-    const autosaveValue = this.autosaveKey ? getDraft(this.autosaveKey) : '';
-    const initialValue = this.restoreFromAutosave ? autosaveValue : this.value;
-
+    const editingMode =
+      window.gon?.text_editor === 'rich_text_editor'
+        ? EDITING_MODE_CONTENT_EDITOR
+        : EDITING_MODE_MARKDOWN_FIELD;
     return {
       alert: null,
-      markdown: initialValue || autosaveValue || '',
+      markdown: this.value || (this.autosaveKey ? getDraft(this.autosaveKey) : '') || '',
       editingMode,
       autofocused: false,
     };
@@ -176,9 +147,6 @@ export default {
       const restrictAttachments = this.disableAttachments ? ['attach-file'] : [];
 
       return [...this.restrictedToolBarItems, ...restrictAttachments];
-    },
-    isDefaultEditorEnabled() {
-      return ['plain_text_editor', 'rich_text_editor'].includes(window.gon?.text_editor);
     },
   },
   watch: {
@@ -256,6 +224,7 @@ export default {
       this.$emit('input', target.value);
 
       this.saveDraft();
+      this.autosizeTextarea();
     },
     renderMarkdown(markdown) {
       const url = setUrlParams(
@@ -271,17 +240,6 @@ export default {
     },
     onEditingModeChange(editingMode) {
       this.editingMode = editingMode;
-      this.notifyEditingModeChange(editingMode);
-    },
-    onEditingModeRestored(editingMode) {
-      if (!this.isDefaultEditorEnabled) return;
-      if (editingMode === EDITING_MODE_CONTENT_EDITOR && !this.enableContentEditor) {
-        this.editingMode = EDITING_MODE_MARKDOWN_FIELD;
-        return;
-      }
-
-      this.editingMode = editingMode;
-      this.$emit(editingMode);
       this.notifyEditingModeChange(editingMode);
     },
     async notifyEditingModeChange(editingMode) {
@@ -353,13 +311,6 @@ export default {
 </script>
 <template>
   <div class="md-area-wrapper gl-rounded-lg !gl-px-0">
-    <local-storage-sync
-      v-if="!isDefaultEditorEnabled"
-      :value="editingMode"
-      as-string
-      :storage-key="$options.EDITING_MODE_KEY"
-      @input="onEditingModeRestored"
-    />
     <gl-alert
       v-if="alert"
       class="gl-mb-4"
@@ -378,7 +329,6 @@ export default {
       v-bind="$attrs"
       data-testid="markdown-field"
       :markdown-preview-path="renderMarkdownPath"
-      :new-comment-template-paths="newCommentTemplatePaths"
       :can-attach-file="!disableAttachments"
       :can-suggest="codeSuggestionsConfig.canSuggest"
       :line="codeSuggestionsConfig.line"
@@ -406,8 +356,6 @@ export default {
           :value="markdown"
           class="note-textarea js-gfm-input markdown-area"
           dir="auto"
-          :data-can-suggest="codeSuggestionsConfig.canSuggest"
-          :data-noteable-type="noteableType"
           :data-supports-quick-actions="supportsQuickActions"
           :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
           :disabled="disabled"
@@ -421,7 +369,6 @@ export default {
         ref="contentEditor"
         :render-markdown="renderMarkdown"
         :markdown-docs-path="markdownDocsPath"
-        :new-comment-template-paths="newCommentTemplatePaths"
         :uploads-path="uploadsPath"
         :markdown="markdown"
         :supports-quick-actions="supportsQuickActions"

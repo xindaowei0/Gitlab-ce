@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Publish NuGet packages in your project's package registry. Then, install the
 packages whenever you need to use them as a dependency.
@@ -306,7 +306,7 @@ Prerequisites:
 When publishing packages:
 
 - The package registry on GitLab.com can store up to 5 GB of content.
-  This limit is [configurable for GitLab Self-Managed](../../../administration/instance_limits.md#package-registry-limits).
+  This limit is [configurable for self-managed GitLab instances](../../../administration/instance_limits.md#package-registry-limits).
 - If you publish the same package with the same version multiple times, each
   consecutive upload is saved as a separate file. When installing a package,
   GitLab serves the most recent file.
@@ -448,8 +448,8 @@ In the UI:
 Your changes are automatically saved.
 
 WARNING:
-If the .nuspec file isn't located in the root of the package or the beginning of the archive, the package might
-not be recognized as a duplicate right away. However, it will be rejected later, and an error will be shown in the UI.
+If the .nuspec file isn't located in the root of the package, the package might
+not be recognized as a duplicate.
 
 ## Install packages
 

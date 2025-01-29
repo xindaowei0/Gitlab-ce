@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 ---
 
@@ -8,7 +8,7 @@ info: "To determine the technical writer assigned to the Stage/Group associated 
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You have different options to create a project. You can create a blank project, create a project
 from built-in or custom templates, or [create a project with `git push`](../../topics/git/project.md).
@@ -21,7 +21,7 @@ To create a blank project:
 1. Select **Create blank project**.
 1. Enter the project details:
    1. **Project name**: Enter the name of your project.
-   For more information, see [naming rules](../../user/reserved_names.md#rules-for-usernames-project-and-group-names-and-slugs).
+   See the [limitations on project names](../../user/reserved_names.md#limitations-on-usernames-project-and-group-names-and-slugs).
    1. **Project slug**: Enter the path to your project. GitLab uses the slug as the URL path.
    1. **Project deployment target (optional)**: If you want to deploy your project to specific environment,
    select the relevant deployment target.
@@ -157,5 +157,5 @@ encourage agencies to move away from SHA-1 earlier, if possible.
 
 - [Create a project with `git push`](../../topics/git/project.md)
 - [Reserved project and group names](../../user/reserved_names.md)
-- [Rules for project and group names](../../user/reserved_names.md#rules-for-usernames-project-and-group-names-and-slugs)
+- [Limitations on project and group names](../../user/reserved_names.md#limitations-on-usernames-project-and-group-names-and-slugs)
 - [Manage projects](working_with_projects.md)

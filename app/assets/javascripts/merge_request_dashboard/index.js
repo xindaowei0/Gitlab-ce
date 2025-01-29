@@ -64,9 +64,7 @@ export function initMergeRequestDashboard(el) {
         },
       ),
     }),
-    provide: {
-      mergeRequestsSearchDashboardPath: el.dataset.mergeRequestsSearchDashboardPath,
-    },
+    provide: { mergeRequestsSearchDashboardPath: el.dataset.mergeRequestsSearchDashboardPath },
     render(createElement) {
       return createElement(App, {
         props: {

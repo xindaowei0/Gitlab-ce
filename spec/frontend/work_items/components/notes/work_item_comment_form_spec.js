@@ -1,4 +1,4 @@
-import { GlFormCheckbox } from '@gitlab/ui';
+import { GlFormCheckbox, GlIcon } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -9,7 +9,6 @@ import * as autosave from '~/lib/utils/autosave';
 import { ESC_KEY, ENTER_KEY } from '~/lib/utils/keys';
 import { STATE_OPEN, i18n } from '~/work_items/constants';
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import workItemEmailParticipantsByIidQuery from '~/work_items/graphql/notes/work_item_email_participants_by_iid.query.graphql';
 import * as confirmViaGlModal from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import CommentFieldLayout from '~/notes/components/comment_field_layout.vue';
@@ -57,7 +56,7 @@ describe('Work item comment form component', () => {
   const findCancelButton = () => wrapper.findByTestId('cancel-button');
   const findConfirmButton = () => wrapper.findByTestId('confirm-button');
   const findInternalNoteCheckbox = () => wrapper.findComponent(GlFormCheckbox);
-  const findInternalNoteTooltipIcon = () => wrapper.findComponent(HelpIcon);
+  const findInternalNoteTooltipIcon = () => wrapper.findComponent(GlIcon);
   const findWorkItemToggleStateButton = () => wrapper.findComponent(WorkItemStateToggle);
   const findToggleResolveCheckbox = () => wrapper.findByTestId('toggle-resolve-checkbox');
 
@@ -72,13 +71,10 @@ describe('Work item comment form component', () => {
     isDiscussionResolvable = false,
     hasEmailParticipantsWidget = false,
     canMarkNoteAsInternal = true,
-    canUpdate = true,
     emailParticipantsResponseHandler = emailParticipantsSuccessHandler,
-    parentId = null,
   } = {}) => {
     workItemResponse = workItemByIidResponseFactory({
       canMarkNoteAsInternal,
-      canUpdate,
     });
 
     workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse);
@@ -105,7 +101,6 @@ describe('Work item comment form component', () => {
         isDiscussionResolved,
         hasReplies,
         hasEmailParticipantsWidget,
-        parentId,
       },
       directives: {
         GlTooltip: createMockDirective('gl-tooltip'),
@@ -170,24 +165,6 @@ describe('Work item comment form component', () => {
     createComponent();
 
     expect(findMarkdownEditor().props('value')).toBe('');
-  });
-
-  describe('state toggle button', () => {
-    it('renders state toggle button', async () => {
-      createComponent({ isNewDiscussion: true });
-
-      await waitForPromises();
-
-      expect(findWorkItemToggleStateButton().exists()).toBe(true);
-    });
-
-    it('does not render state toggle button when canUpdate is false', async () => {
-      createComponent({ isNewDiscussion: true, canUpdate: false });
-
-      await waitForPromises();
-
-      expect(findWorkItemToggleStateButton().exists()).toBe(false);
-    });
   });
 
   describe('email participants', () => {
@@ -335,8 +312,6 @@ describe('Work item comment form component', () => {
       createComponent({
         isNewDiscussion: true,
       });
-      await waitForPromises();
-
       findWorkItemToggleStateButton().vm.$emit(
         'error',
         'Something went wrong while updating the task. Please try again.',
@@ -353,7 +328,6 @@ describe('Work item comment form component', () => {
       createComponent({
         isNewDiscussion: true,
       });
-      await waitForPromises();
 
       findWorkItemToggleStateButton().vm.$emit('submit-comment');
 
@@ -461,12 +435,5 @@ describe('Work item comment form component', () => {
 
       expect(wrapper.emitted('toggleResolveDiscussion')).toEqual([[]]);
     });
-  });
-
-  it('passes the `parentId` prop down to the `WorkItemStateToggle` component', async () => {
-    createComponent({ isNewDiscussion: true, parentId: 'example-id' });
-    await waitForPromises();
-
-    expect(findWorkItemToggleStateButton().props('parentId')).toBe('example-id');
   });
 });

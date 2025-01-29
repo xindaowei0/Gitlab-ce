@@ -57,7 +57,7 @@ module QA
           element 'spinner-placeholder'
         end
 
-        view 'app/assets/javascripts/repository/components/header_area.vue' do
+        view 'app/views/projects/tree/_tree_header.html.haml' do
           element 'ref-dropdown-container'
         end
 

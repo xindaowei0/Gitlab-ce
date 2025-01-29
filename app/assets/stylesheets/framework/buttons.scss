@@ -10,6 +10,66 @@
   }
 }
 
+@mixin btn-outline($background, $text, $border, $hover-background, $hover-text, $hover-border, $active-background, $active-border, $active-text) {
+  background-color: $background;
+  color: $text;
+  border-color: $border;
+
+  > .icon {
+    color: $text;
+  }
+
+  &:hover,
+  &:focus {
+    background-color: $hover-background;
+    border-color: $hover-border;
+    color: $hover-text;
+
+    > .icon {
+      color: $hover-text;
+    }
+  }
+
+  &:focus {
+    box-shadow: 0 0 4px 1px $blue-300;
+  }
+
+  &:active {
+    background-color: $active-background;
+    border-color: $active-border;
+    box-shadow: inset 0 2px 4px 0 rgba($black, 0.2);
+    color: $active-text;
+
+    > .icon {
+      color: $active-text;
+    }
+
+    &:focus {
+      box-shadow: inset 0 2px 4px 0 rgba($black, 0.2);
+    }
+  }
+}
+
+@mixin btn-color($light, $border-light, $normal, $border-normal, $dark, $border-dark, $color) {
+  background-color: $light;
+  border-color: $border-light;
+  color: $color;
+
+  &:hover,
+  &:focus {
+    background-color: $normal;
+    border-color: $border-normal;
+    color: $color;
+  }
+
+  &:active,
+  &.active {
+    background-color: $dark;
+    border-color: $border-dark;
+    color: $color;
+  }
+}
+
 @mixin btn-with-margin {
   margin-left: $gl-spacing-scale-3;
   float: left;
@@ -20,11 +80,24 @@
 }
 
 .btn {
-  white-space: nowrap;
   @include btn-default;
+  @include btn-color($white, $gray-200, $gray-50, $gray-200, $gray-100, $gray-300, $gl-text-color);
+
+  color: $gl-text-color;
+  white-space: nowrap;
 
   &:focus:active {
     outline: 0;
+  }
+
+  &.btn-inverted:not(.disabled):not(:disabled) {
+    &.btn-danger {
+      @include btn-outline($white, $red-500, $red-500, $red-100, $red-700, $red-500, $red-200, $red-600, $red-800);
+    }
+  }
+
+  &.btn-danger {
+    @include btn-color($red-500, $red-600, $red-600, $red-700, $red-700, $red-800, $white-contrast);
   }
 
   &.btn-grouped {
@@ -45,50 +118,21 @@
   }
 }
 
-.btn-group {
-  &.btn-grouped {
-    @include btn-with-margin;
+.btn-transparent {
+  color: var(--gl-button-default-primary-foreground-color-default);
+  background-color: transparent;
+  border: 0;
+
+  &:hover,
+  &:active,
+  &:focus {
+    background-color: transparent;
   }
 }
 
-/**
- * Use `gl-button-theme` mixin from GitLab UI to apply same styles to
- * <button class="btn"> and <button class="btn btn-danger"> as GlButton.
- * Use `:not(.gl-button)` selector to avoid overriding GlButton usage.
- * Use `.btn-danger.btn-danger` double selector to increase specificity
- * against Bootstrap default .btn-danger styles for hover/focus states.
- */
-.btn:not(.gl-button) {
-  @include gl-button-theme(
-    $color: var(--gl-button-default-primary-foreground-color-default),
-    $background-color: var(--gl-button-default-primary-background-color-default),
-    $border-color: var(--gl-button-default-primary-border-color-default),
-    $hover-color: var(--gl-button-default-primary-foreground-color-hover),
-    $hover-background-color: var(--gl-button-default-primary-background-color-hover),
-    $hover-border-color: var(--gl-button-default-primary-border-color-hover),
-    $focus-color: var(--gl-button-default-primary-foreground-color-focus),
-    $focus-background-color: var(--gl-button-default-primary-background-color-focus),
-    $focus-border-color: var(--gl-button-default-primary-border-color-focus),
-    $active-color: var(--gl-button-default-primary-foreground-color-active),
-    $active-background-color: var(--gl-button-default-primary-background-color-active),
-    $active-border-color: var(--gl-button-default-primary-border-color-active),
-  );
-
-  &.btn-danger.btn-danger {
-    @include gl-button-theme(
-      $color: var(--gl-button-danger-primary-foreground-color-default),
-      $background-color: var(--gl-button-danger-primary-background-color-default),
-      $border-color: var(--gl-button-danger-primary-border-color-default),
-      $hover-color: var(--gl-button-danger-primary-foreground-color-hover),
-      $hover-background-color: var(--gl-button-danger-primary-background-color-hover),
-      $hover-border-color: var(--gl-button-danger-primary-border-color-hover),
-      $focus-color: var(--gl-button-danger-primary-foreground-color-focus),
-      $focus-background-color: var(--gl-button-danger-primary-background-color-focus),
-      $focus-border-color: var(--gl-button-danger-primary-border-color-focus),
-      $active-color: var(--gl-button-danger-primary-foreground-color-active),
-      $active-background-color: var(--gl-button-danger-primary-background-color-active),
-      $active-border-color: var(--gl-button-danger-primary-border-color-active),
-    );
+.btn-group {
+  &.btn-grouped {
+    @include btn-with-margin;
   }
 }
 

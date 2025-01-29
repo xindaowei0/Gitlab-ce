@@ -10,27 +10,22 @@ module QA
       before do
         Flow::Login.sign_in
         add_ci_files
-        project.visit_latest_pipeline
+        project.visit!
+        Flow::Pipeline.visit_latest_pipeline(status: 'Passed')
       end
 
       after do
         runner.remove_via_api!
       end
 
-      it 'can trigger bridge job',
-        quarantine: {
-          only: { job: 'gdk-instance' },
-          issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/461957',
-          type: :test_environment
-        },
-        testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348086' do
+      it 'can trigger bridge job', testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/348086' do
         Page::Project::Pipeline::Show.perform do |parent_pipeline|
           expect(parent_pipeline).not_to have_child_pipeline
 
           parent_pipeline.click_job_action('trigger')
-          Support::Waiter.wait_until(max_duration: 240) { parent_pipeline.has_child_pipeline? }
-
+          Support::Waiter.wait_until { parent_pipeline.has_child_pipeline? }
           parent_pipeline.expand_child_pipeline
+
           expect(parent_pipeline).to have_build('child_build', status: nil)
         end
       end
@@ -41,8 +36,6 @@ module QA
         create(:commit, project: project, commit_message: 'Add parent and child pipelines CI files.', actions: [
           child_ci_file, parent_ci_file
         ])
-        Flow::Pipeline.wait_for_pipeline_creation_via_api(project: project)
-        Flow::Pipeline.wait_for_latest_pipeline_to_have_status(project: project, status: 'success')
       end
 
       def parent_ci_file

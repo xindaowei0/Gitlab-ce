@@ -45,7 +45,7 @@ function formatTooltipText({ date, count }) {
   if (count > 0) {
     contribText = n__('%d contribution', '%d contributions', count);
   }
-  return `${contribText}<br /><span class="gl-text-neutral-300">${dateDayName} ${dateText}</span>`;
+  return `${contribText}<br /><span class="gl-text-gray-300 dark:gl-text-gray-700">${dateDayName} ${dateText}</span>`;
 }
 
 // Return the contribution level from the number of contributions
@@ -195,8 +195,8 @@ export default class ActivityCalendar {
       .append('rect')
       .attr('x', '0')
       .attr('y', (stamp) => this.dayYPos(stamp.day))
-      .attr('rx', '2')
-      .attr('ry', '2')
+      .attr('rx', '4')
+      .attr('ry', '4')
       .attr('width', this.daySize)
       .attr('height', this.daySize)
       .attr('data-level', (stamp) => getLevelFromContributions(stamp.count))

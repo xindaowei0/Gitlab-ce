@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 When you install a new GitLab instance without a license, only Free features
 are enabled. To enable more features in GitLab Enterprise Edition (EE), activate
@@ -27,7 +27,7 @@ To activate your instance with an activation code:
 1. Copy the activation code, a 24-character alphanumeric string, from either:
    - Your subscription confirmation email.
    - The [Customers Portal](https://customers.gitlab.com/customers/sign_in), on the **Manage Purchases** page.
-1. Sign in to your instance.
+1. Sign in to your GitLab self-managed instance.
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Subscription**.
 1. Paste the activation code in **Activation code**.
@@ -38,7 +38,7 @@ The subscription is activated.
 
 ### Using one activation code for multiple instances
 
-You can use a single activation code or license key for multiple GitLab Self-Managed instances if the users are:
+You can use a single activation code or license key for multiple self-managed instances if the users are:
 
 - Identical to your licensed production instance.
 - A subset of your licensed production instance.
@@ -87,7 +87,7 @@ If you have questions or need assistance,
 
 ## Troubleshooting
 
-When activating your paid subscription features on GitLab Self-Managed instances, you might encounter the following issues.
+When activating your paid subscription features on self-managed instances, you might encounter the following issues.
 
 ### Error: `An error occurred while adding your subscription`
 

@@ -9,16 +9,17 @@ import {
   ALL_METRICS_QUERY_TYPE,
   VALUE_STREAM_METRIC_TILE_METADATA,
 } from '../constants';
-import { rawMetricToMetricTile, extractQueryResponseFromNamespace, toYmd } from '../utils';
-import { BUCKETING_INTERVAL_ALL, FLOW_METRICS_QUERY_FILTERS } from '../graphql/constants';
+import { rawMetricToMetricTile, extractQueryResponseFromNamespace } from '../utils';
+import { BUCKETING_INTERVAL_ALL } from '../graphql/constants';
 import FlowMetricsQuery from '../graphql/flow_metrics.query.graphql';
-import FOSSFlowMetricsQuery from '../graphql/foss.flow_metrics.query.graphql';
 import DoraMetricsQuery from '../graphql/dora_metrics.query.graphql';
-import FlowMetricsCommitsQuery from '../graphql/commits.flow_metrics.query.graphql';
 import ValueStreamsDashboardLink from './value_streams_dashboard_link.vue';
 import MetricTile from './metric_tile.vue';
 
 const extractMetricsGroupData = (keyList = [], data = []) => {
+  const dataKeys = data.map(({ identifier }) => identifier);
+  if (!keyList.length || !dataKeys.some((key) => keyList.includes(key))) return [];
+
   return keyList.reduce((acc, curr) => {
     const metric = data.find((item) => item.identifier === curr);
     return metric ? [...acc, metric] : acc;
@@ -72,46 +73,20 @@ export default {
       required: false,
       default: null,
     },
-    isProjectNamespace: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isLicensed: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      flowMetricsCommits: {},
       flowMetrics: [],
       doraMetrics: [],
     };
   },
   computed: {
-    queryDateRange() {
-      const { startDate, endDate } = this.requestParams;
-      return { startDate: toYmd(startDate), endDate: toYmd(endDate) };
-    },
-    flowMetricsVariables() {
-      const additionalParams = FLOW_METRICS_QUERY_FILTERS.reduce((acc, key) => {
-        if (this.requestParams[key]) {
-          return { ...acc, [key]: this.requestParams[key] };
-        }
-        return acc;
-      }, {});
-      return { fullPath: this.requestPath, ...this.queryDateRange, ...additionalParams };
-    },
     hasGroupedMetrics() {
       return Boolean(this.groupBy.length);
     },
     isLoading() {
       return Boolean(
-        this.$apollo.queries.doraMetrics.loading ||
-          this.$apollo.queries.flowMetrics.loading ||
-          this.$apollo.queries.flowMetricsCommits.loading,
+        this.$apollo.queries.doraMetrics.loading || this.$apollo.queries.flowMetrics.loading,
       );
     },
     groupedMetrics() {
@@ -125,18 +100,12 @@ export default {
     },
     displayableMetrics() {
       // NOTE: workaround while the flowMetrics/doraMetrics dont support including/excluding unwanted metrics from the response
-      // it would be useful to return this to the frontend with relevant permissions checks having occurred on the backend
       return Object.keys(VALUE_STREAM_METRIC_TILE_METADATA);
     },
-    flowMetricsCommitsResponse() {
-      return this.flowMetricsCommits?.identifier ? [this.flowMetricsCommits] : [];
-    },
     metrics() {
-      const combined = [
-        ...this.flowMetrics,
-        ...this.doraMetrics,
-        ...this.flowMetricsCommitsResponse,
-      ].filter(({ identifier }) => this.displayableMetrics.includes(identifier));
+      const combined = [...this.flowMetrics, ...this.doraMetrics].filter(({ identifier }) =>
+        this.displayableMetrics.includes(identifier),
+      );
       const filtered = this.filterFn ? this.filterFn(combined) : combined;
       return filtered.map((metric) => rawMetricToMetricTile(metric));
     },
@@ -147,33 +116,16 @@ export default {
         await Promise.all([
           this.$apollo.queries.doraMetrics.refetch(),
           this.$apollo.queries.flowMetrics.refetch(),
-          this.$apollo.queries.flowMetricsCommits.refetch(),
         ]);
       }
     },
   },
   apollo: {
-    flowMetricsCommits: {
-      query: FlowMetricsCommitsQuery,
-      variables() {
-        return this.flowMetricsVariables;
-      },
-      skip() {
-        return !this.isFlowMetricsQuery || !this.isProjectNamespace;
-      },
-      update(data) {
-        return data?.flowMetricsCommits ? data.flowMetricsCommits : {};
-      },
-    },
     flowMetrics: {
-      query() {
-        // NOTE: we don't have a way to include/exclude fields from the query, the queries
-        //      subsequently fail if we query fields that arent available / applicable
-        //      Related issue created: https://gitlab.com/gitlab-org/gitlab/-/issues/506282
-        return this.isLicensed ? FlowMetricsQuery : FOSSFlowMetricsQuery;
-      },
+      query: FlowMetricsQuery,
       variables() {
-        return this.flowMetricsVariables;
+        const { created_after: startDate, created_before: endDate } = this.requestParams;
+        return { startDate, endDate, fullPath: this.requestPath };
       },
       skip() {
         return !this.isFlowMetricsQuery;
@@ -195,14 +147,16 @@ export default {
     doraMetrics: {
       query: DoraMetricsQuery,
       variables() {
+        const { created_after: startDate, created_before: endDate } = this.requestParams;
         return {
-          ...this.queryDateRange,
           fullPath: this.requestPath,
           interval: BUCKETING_INTERVAL_ALL,
+          startDate,
+          endDate,
         };
       },
       skip() {
-        return !this.isLicensed || !this.isDoraMetricsQuery;
+        return !this.isDoraMetricsQuery;
       },
       update(data) {
         const responseData = extractQueryResponseFromNamespace({

@@ -4,8 +4,6 @@ import { sprintf, s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { findWidget } from '~/issues/list/utils';
-import { getParameterByName } from '~/lib/utils/url_utility';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import {
   FORM_TYPES,
   WORK_ITEMS_TREE_TEXT,
@@ -20,7 +18,6 @@ import {
   WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_HIERARCHY,
   INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
-  DETAIL_VIEW_QUERY_PARAM_NAME,
 } from '../../constants';
 import {
   findHierarchyWidgets,
@@ -33,7 +30,6 @@ import getWorkItemTreeQuery from '../../graphql/work_item_tree.query.graphql';
 import namespaceWorkItemTypesQuery from '../../graphql/namespace_work_item_types.query.graphql';
 import WorkItemChildrenLoadMore from '../shared/work_item_children_load_more.vue';
 import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
-import WorkItemToggleClosedItems from '../shared/work_item_toggle_closed_items.vue';
 import WorkItemActionsSplitButton from './work_item_actions_split_button.vue';
 import WorkItemLinksForm from './work_item_links_form.vue';
 import WorkItemChildrenWrapper from './work_item_children_wrapper.vue';
@@ -55,7 +51,6 @@ export default {
     WorkItemMoreActions,
     WorkItemRolledUpData,
     WorkItemRolledUpCount,
-    WorkItemToggleClosedItems,
   },
   inject: ['hasSubepicsFeature'],
   provide() {
@@ -116,21 +111,6 @@ export default {
       required: false,
       default: false,
     },
-    activeChildItemId: {
-      type: String,
-      required: false,
-      default: null,
-    },
-    parentIteration: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    parentMilestone: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
   },
   data() {
     return {
@@ -176,7 +156,6 @@ export default {
         if (this.hasNextPage && this.children.length === 0) {
           this.fetchNextPage();
         }
-        this.checkDrawerParams();
       },
     },
     workItemTypes: {
@@ -283,28 +262,9 @@ export default {
         return acc;
       }, {});
     },
-    displayableChildrenCount() {
-      const filterClosed = getItems(this.showClosed);
-      return filterClosed(this.children)?.length;
-    },
     hasAllChildItemsHidden() {
-      return this.displayableChildrenCount === 0;
-    },
-    showClosedItemsButton() {
-      return (
-        !this.showClosed &&
-        !this.hasNextPage &&
-        this.children?.length > this.displayableChildrenCount
-      );
-    },
-    closedChildrenCount() {
-      return Math.max(0, this.children.length - this.displayableChildrenCount);
-    },
-    toggleClosedItemsClasses() {
-      return {
-        '!gl-pl-6': this.hasIndirectChildren,
-        '!gl-px-3 gl-pb-3 gl-pt-2': !this.hasAllChildItemsHidden,
-      };
+      const filterClosed = getItems(this.showClosed);
+      return filterClosed(this.children).length === 0;
     },
   },
   mounted() {
@@ -365,21 +325,6 @@ export default {
           });
         } finally {
           this.fetchNextPageInProgress = false;
-        }
-      }
-    },
-    checkDrawerParams() {
-      const queryParam = getParameterByName(DETAIL_VIEW_QUERY_PARAM_NAME);
-
-      if (!queryParam) {
-        return;
-      }
-
-      const params = JSON.parse(atob(queryParam));
-      if (params.id) {
-        const modalWorkItem = this.children.find((i) => getIdFromGraphQLId(i.id) === params.id);
-        if (modalWorkItem) {
-          this.$emit('show-modal', { modalWorkItem });
         }
       }
     },
@@ -455,8 +400,6 @@ export default {
         :children-type="childType"
         :children-ids="childrenIds"
         :parent-confidential="confidential"
-        :parent-iteration="parentIteration"
-        :parent-milestone="parentMilestone"
         @error="error = $event"
         @success="hideAddForm"
         @cancel="hideAddForm"
@@ -489,8 +432,6 @@ export default {
           :has-indirect-children="hasIndirectChildren"
           :allowed-children-by-type="allowedChildrenByType"
           :dragged-item-type="draggedItemType"
-          :active-child-item-id="activeChildItemId"
-          :parent-id="workItemId"
           @drag="draggedItemType = $event"
           @drop="draggedItemType = null"
           @error="error = $event"
@@ -512,16 +453,6 @@ export default {
         data-testid="work-item-no-child-items-open"
       >
         {{ $options.i18n.noChildItemsOpen }}
-      </div>
-
-      <div>
-        <work-item-toggle-closed-items
-          v-if="showClosedItemsButton"
-          :class="toggleClosedItemsClasses"
-          data-testid="work-item-show-closed"
-          :number-of-closed-items="closedChildrenCount"
-          @show-closed="toggleShowClosed"
-        />
       </div>
     </template>
   </crud-component>

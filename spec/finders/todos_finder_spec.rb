@@ -198,13 +198,11 @@ RSpec.describe TodosFinder, feature_category: :notifications do
           let!(:todo2) { create(:todo, user: user, group: group, target: issue, state: :done, author: banned_user) }
           let!(:todo3) { create(:todo, user: user, group: group, target: issue, state: :pending) }
           let!(:todo4) { create(:todo, user: user, group: group, target: issue, state: :pending, author: banned_user) }
-          let!(:todo5) { create(:todo, user: user, group: group, target: issue, state: :pending, snoozed_until: 1.hour.from_now) }
-          let!(:todo6) { create(:todo, user: user, group: group, target: issue, state: :pending, snoozed_until: 1.hour.ago) }
 
           it 'returns the expected items when no state is provided' do
             todos = finder.new(user, {}).execute
 
-            expect(todos).to match_array([todo3, todo6])
+            expect(todos).to match_array([todo3])
           end
 
           it 'returns the expected items when a state is provided' do
@@ -216,19 +214,7 @@ RSpec.describe TodosFinder, feature_category: :notifications do
           it 'returns the expected items when multiple states are provided' do
             todos = finder.new(user, { state: [:pending, :done] }).execute
 
-            expect(todos).to match_array([todo1, todo2, todo3, todo5, todo6])
-          end
-        end
-
-        context 'by snoozed state' do
-          let_it_be(:todo1) { create(:todo, user: user, group: group, target: issue, state: :pending) }
-          let_it_be(:todo2) { create(:todo, user: user, group: group, target: issue, state: :pending, snoozed_until: 1.hour.from_now) }
-          let_it_be(:todo3) { create(:todo, user: user, group: group, target: issue, state: :pending, snoozed_until: 1.hour.ago) }
-
-          it 'returns the snoozed todos only' do
-            todos = finder.new(user, { is_snoozed: true }).execute
-
-            expect(todos).to match_array([todo2])
+            expect(todos).to match_array([todo1, todo2, todo3])
           end
         end
 
@@ -289,51 +275,27 @@ RSpec.describe TodosFinder, feature_category: :notifications do
     describe '#sort' do
       context 'by date' do
         let!(:todo1) { create(:todo, user: user, project: project) }
-        let!(:todo2) { create(:todo, user: user, project: project, created_at: 3.hours.ago) }
-        let!(:todo3) { create(:todo, user: user, project: project, snoozed_until: 1.hour.ago) }
+        let!(:todo2) { create(:todo, user: user, project: project) }
+        # Todos are created sequentially, so id is a reasonable proxy for created_at
+        # We use this fact to optimize the performance of the finder
+        # In this test we are purposefully setting the created_at to be before the todo1
+        # in order to show that we are actually sorting by id
+        let!(:todo3) { create(:todo, user: user, project: project, created_at: 3.hours.ago) }
 
-        context 'when sorting by ascending date' do
-          subject { finder.new(user, { sort: :created_asc }).execute }
+        it 'sorts with oldest created first' do
+          todos = finder.new(user, { sort: :created_asc }).execute
 
-          it { is_expected.to eq([todo2, todo3, todo1]) }
+          expect(todos.first).to eq(todo1)
+          expect(todos.second).to eq(todo2)
+          expect(todos.third).to eq(todo3)
         end
 
-        context 'when sorting by descending date' do
-          subject { finder.new(user, { sort: :created_desc }).execute }
+        it 'sorts with newest created first' do
+          todos = finder.new(user, { sort: :created_desc }).execute
 
-          it { is_expected.to eq([todo1, todo3, todo2]) }
-        end
-
-        context 'when not querying pending to-dos only' do
-          context 'when sorting by ascending date' do
-            subject { finder.new(user, { sort: :created_asc, state: [:done, :pending] }).execute }
-
-            it { is_expected.to eq([todo1, todo2, todo3]) }
-          end
-
-          context 'when sorting by descending date' do
-            subject { finder.new(user, { sort: :created_desc, state: [:done, :pending] }).execute }
-
-            it { is_expected.to eq([todo3, todo2, todo1]) }
-          end
-        end
-
-        context 'when the snoozed_todos_sort_order feature flag is disabled' do
-          before do
-            stub_feature_flags(snoozed_todos_sort_order: false)
-          end
-
-          context 'when sorting by ascending date' do
-            subject { finder.new(user, { sort: :created_asc }).execute }
-
-            it { is_expected.to eq([todo1, todo2, todo3]) }
-          end
-
-          context 'when sorting by descending date' do
-            subject { finder.new(user, { sort: :created_desc }).execute }
-
-            it { is_expected.to eq([todo3, todo2, todo1]) }
-          end
+          expect(todos.first).to eq(todo3)
+          expect(todos.second).to eq(todo2)
+          expect(todos.third).to eq(todo1)
         end
       end
 

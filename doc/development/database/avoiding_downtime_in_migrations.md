@@ -1,6 +1,6 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 ---
 
@@ -24,7 +24,7 @@ The reason we spread this out across three releases is that dropping a column is
 a destructive operation that can't be rolled back easily.
 
 Following this procedure helps us to make sure there are no deployments to GitLab.com
-and upgrade processes for GitLab Self-Managed instances that lump together any of these steps.
+and upgrade processes for self-managed installations that lump together any of these steps.
 
 ### Ignoring the column (release M)
 
@@ -62,11 +62,6 @@ example, this avoids a situation where we deploy a bulk of changes that include 
 to ignore the column and subsequently remove the column ignore (which would result in a downtime).
 
 In this example, the change to ignore the column went into release `12.5`.
-
-NOTE:
-Ignoring and dropping columns should not occur simultaneously in the same release. Dropping a column before proper ignoring it in the model can cause problems with zero-downtime migrations,
-where the running instances can fail trying to look up for the removed column until the Rails schema cache expires. This can be an issue for self-managed customers whom attempt to follow zero-downtime upgrades,
-forcing them to explicit restart all running GitLab instances to re-load the updated schema. To avoid this scenario, first, ignore the column (release M), then, drop it in the next release (release M+1).
 
 ### Dropping the column (release M+1)
 
@@ -493,12 +488,6 @@ class BackfillMergeRequestMetricsForBigintConversion < Gitlab::Database::Migrati
 end
 ```
 
-NOTES:
-
-- With [Issue#438124](https://gitlab.com/gitlab-org/gitlab/-/issues/438124) new instances have all ID columns in bigint.
-  The list of IDs yet to be converted to bigint in old instances (includes `Gitlab.com` SaaS) is maintained in `db/integer_ids_not_yet_initialized_to_bigint.yml`.
-- Since the schema file already has all IDs in `bigint`, don't push any changes to `db/structure.sql`.
-
 ### Monitor the background migration
 
 Check how the migration is performing while it's running. Multiple ways to do this are described below.
@@ -580,32 +569,10 @@ After the background migration is complete and the new `bigint` columns are popu
 swap the columns. Swapping is done with post-deployment migration. The exact process depends on the
 table being converted, but in general it's done in the following steps:
 
-1. Using the provided `ensure_backfill_conversion_of_integer_to_bigint_is_finished` helper, make sure the batched
-   migration has finished.
+1. Using the provided `ensure_batched_background_migration_is_finished` helper, make sure the batched
+   migration has finished ([see an example](https://gitlab.com/gitlab-org/gitlab/-/blob/41fbe34a4725a4e357a83fda66afb382828767b2/db/post_migrate/20210707210916_finalize_ci_stages_bigint_conversion.rb#L13-18)).
    If the migration has not completed, the subsequent steps fail anyway. By checking in advance we
    aim to have more helpful error message.
-
-   ```ruby
-   disable_ddl_transaction!
-
-   restrict_gitlab_migration gitlab_schema: :gitlab_ci
-
-   def up
-     ensure_backfill_conversion_of_integer_to_bigint_is_finished(
-       :ci_builds,
-       %i[
-         project_id
-         runner_id
-         user_id
-       ],
-       # optional. Only needed when there is no primary key e.g. like schema_migrations
-       primary_key: :id
-     )
-   end
-
-   def down; end
-   ```
-
 1. Use the `add_bigint_column_indexes` helper method from `Gitlab::Database::MigrationHelpers::ConvertToBigint` module
    to create indexes with the `bigint` columns that match the existing indexes using the `integer` column.
    - The helper method is expected to create all required `bigint` indexes, but it's advised to recheck to make sure

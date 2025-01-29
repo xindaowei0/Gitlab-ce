@@ -7,9 +7,9 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
 import getDesignQuery from '~/work_items/components/design_management/graphql/design_details.query.graphql';
+import getLocalDesignQuery from '~/work_items/components/design_management/graphql/local_design.query.graphql';
 import archiveDesignMutation from '~/work_items/components/design_management/graphql/archive_design.mutation.graphql';
 import createImageDiffNoteMutation from '~/work_items/components/design_management/graphql/create_image_diff_note.mutation.graphql';
-import repositionImageDiffNoteMutation from '~/work_items/components/design_management/graphql/reposition_image_diff_note.mutation.graphql';
 import DesignReplyForm from '~/work_items/components/design_management/design_notes/design_reply_form.vue';
 import DesignDetails from '~/work_items/components/design_management/design_preview/design_details.vue';
 import DesignPresentation from '~/work_items/components/design_management/design_preview/design_presentation.vue';
@@ -25,15 +25,12 @@ import {
   DESIGN_DETAIL_LAYOUT_CLASSLIST,
   DESIGN_NOT_FOUND_ERROR,
   DESIGN_SINGLE_ARCHIVE_ERROR,
-  UPDATE_IMAGE_DIFF_NOTE_ERROR,
 } from '~/work_items/components/design_management/constants';
 import {
   getDesignResponse,
   mockDesign,
   mockArchiveDesignMutationResponse,
   mockCreateImageNoteDiffResponse,
-  mockRepositionImageNoteDiffResponse,
-  mockAllVersions,
 } from '../mock_data';
 
 jest.mock('~/alert');
@@ -47,7 +44,7 @@ const MOCK_ROUTE = {
   path: '/work_items/1/designs/Screenshot_from_2024-03-28_10-24-43.png',
   query: {},
   params: {
-    id: 'Screenshot_from_2024-03-28_10-24-43.png',
+    id: 'image_name.png',
   },
 };
 
@@ -58,13 +55,8 @@ const mockPageLayoutElement = {
   },
 };
 
-const newCoordinates = { x: 20, y: 20 };
-const discussionId = 'discussion-id';
-const noteId = 'note-id';
-
 describe('DesignDetails', () => {
   let wrapper;
-
   const workItemIid = '1';
   const routerPushMock = jest.fn();
 
@@ -81,9 +73,6 @@ describe('DesignDetails', () => {
   const archiveDesignSuccessMutationHandler = jest
     .fn()
     .mockResolvedValue(mockArchiveDesignMutationResponse);
-  const repositionImageNoteMutationSuccessHandler = jest
-    .fn()
-    .mockResolvedValue(mockRepositionImageNoteDiffResponse);
   const archiveDesignMutationError = jest.fn().mockRejectedValue(new Error('Mutation failed'));
   const error = new Error('ruh roh some error');
   const errorQueryHandler = jest.fn().mockRejectedValue(error);
@@ -91,9 +80,7 @@ describe('DesignDetails', () => {
   function createComponent({
     queryHandler = getDesignQueryHandler,
     archiveDesignMutationHandler = archiveDesignSuccessMutationHandler,
-    repositionImageMutationHandler = repositionImageNoteMutationSuccessHandler,
     routeArg = MOCK_ROUTE,
-    props = {},
     data = {},
   } = {}) {
     wrapper = shallowMountExtended(DesignDetails, {
@@ -101,16 +88,12 @@ describe('DesignDetails', () => {
         [getDesignQuery, queryHandler],
         [archiveDesignMutation, archiveDesignMutationHandler],
         [createImageDiffNoteMutation, createImageDiffNoteMutationSuccessHandler],
-        [repositionImageDiffNoteMutation, repositionImageMutationHandler],
       ]),
       data() {
         return data;
       },
       propsData: {
         iid: workItemIid,
-        allDesigns: [mockDesign],
-        allVersions: mockAllVersions,
-        ...props,
       },
       mocks: {
         $route: routeArg,
@@ -141,7 +124,10 @@ describe('DesignDetails', () => {
 
     it('calls get design query', () => {
       expect(getDesignQueryHandler).toHaveBeenCalledWith({
-        id: 'gid://gitlab/DesignManagement::DesignAtVersion/33.1',
+        fullPath: 'gitlab-org/gitlab-shell',
+        iid: workItemIid,
+        filenames: ['image_name.png'],
+        atVersion: null,
       });
     });
 
@@ -163,30 +149,6 @@ describe('DesignDetails', () => {
       await waitForPromises();
 
       expect(createAlert).toHaveBeenCalledWith({ message: DESIGN_SINGLE_ARCHIVE_ERROR });
-    });
-
-    it('moves note pin', async () => {
-      findDesignPresentation().vm.$emit('moveNote', {
-        noteId,
-        discussionId,
-        position: newCoordinates,
-      });
-      await waitForPromises();
-
-      expect(repositionImageNoteMutationSuccessHandler).toHaveBeenCalled();
-    });
-
-    it('displays error when move note pin fails', async () => {
-      createComponent({ repositionImageMutationHandler: errorQueryHandler });
-
-      findDesignPresentation().vm.$emit('moveNote', {
-        noteId,
-        discussionId,
-        position: newCoordinates,
-      });
-      await waitForPromises();
-
-      expect(createAlert).toHaveBeenCalledWith({ message: UPDATE_IMAGE_DIFF_NOTE_ERROR });
     });
   });
 
@@ -275,8 +237,11 @@ describe('DesignDetails', () => {
         store: expect.anything(),
         todos: [],
         query: {
-          query: getDesignQuery,
-          variables: { id: 'gid://gitlab/DesignManagement::DesignAtVersion/33.1' },
+          query: getLocalDesignQuery,
+          variables: {
+            filenames: [MOCK_ROUTE.params.id],
+            atVersion: null,
+          },
         },
       });
     });
@@ -292,7 +257,10 @@ describe('DesignDetails', () => {
 
     it('updates storeand closes the form when mutation is completed', async () => {
       const mockDesignVariables = {
-        id: 'gid://gitlab/DesignManagement::DesignAtVersion/33.1',
+        fullPath: 'gitlab-org/gitlab-shell',
+        iid: '1',
+        filenames: ['image_name.png'],
+        atVersion: null,
       };
 
       findDesignReplyForm().vm.$emit('note-submit-complete', {
@@ -304,7 +272,7 @@ describe('DesignDetails', () => {
       expect(updateStoreAfterAddImageDiffNote).toHaveBeenCalledWith(
         expect.anything(),
         mockCreateImageNoteDiffResponse.data.createImageDiffNote,
-        getDesignQuery,
+        getLocalDesignQuery,
         mockDesignVariables,
       );
 
