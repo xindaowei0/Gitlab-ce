@@ -14459,6 +14459,9 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Edit framework"
 msgstr ""
 
+msgid "ComplianceFrameworksReport|Failed to export framework"
+msgstr ""
+
 msgid "ComplianceFrameworksReport|Framework ID copied to clipboard."
 msgstr ""
 
@@ -17037,9 +17040,6 @@ msgid "CreateValueStreamForm|New value stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|Plan stage start"
-msgstr ""
-
-msgid "CreateValueStreamForm|Please select a start event"
 msgstr ""
 
 msgid "CreateValueStreamForm|Please select a start event first"
@@ -23697,6 +23697,9 @@ msgid "Export %{requirementsCount} requirements?"
 msgstr ""
 
 msgid "Export as CSV"
+msgstr ""
+
+msgid "Export as a JSON file"
 msgstr ""
 
 msgid "Export group"
@@ -34036,6 +34039,9 @@ msgid "Manage comment templates"
 msgstr ""
 
 msgid "Manage configuration"
+msgstr ""
+
+msgid "Manage frameworks"
 msgstr ""
 
 msgid "Manage git repositories with fine-grained access controls that keep your code secure."
@@ -51180,7 +51186,7 @@ msgstr ""
 msgid "SecurityOrchestration|%{pageSize}+ projects which have compliance framework:"
 msgstr ""
 
-msgid "SecurityOrchestration|%{requireStart}Warn users with a bot comment%{requireEnd} and select users as security consultants that developers may contact for support in addressing violations."
+msgid "SecurityOrchestration|%{requireStart}Generates a bot comment%{requireEnd} and selected users as the security consultant that developers can reach out for help."
 msgstr ""
 
 msgid "SecurityOrchestration|%{scanners}"
