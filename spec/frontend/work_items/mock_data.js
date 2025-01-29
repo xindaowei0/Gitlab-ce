@@ -1,12 +1,6 @@
 import { map } from 'lodash';
 import { EMOJI_THUMBS_UP, EMOJI_THUMBS_DOWN } from '~/emoji/constants';
-import {
-  WIDGET_TYPE_LINKED_ITEMS,
-  NEW_WORK_ITEM_IID,
-  STATE_CLOSED,
-  WIDGET_TYPE_CUSTOM_FIELDS,
-  CUSTOM_FIELDS_TYPE_NUMBER,
-} from '~/work_items/constants';
+import { WIDGET_TYPE_LINKED_ITEMS, NEW_WORK_ITEM_IID, STATE_CLOSED } from '~/work_items/constants';
 
 export const mockAssignees = [
   {
@@ -204,7 +198,6 @@ export const workItemQueryResponse = {
         id: '1',
         fullPath: 'test-project-path',
         name: 'Project name',
-        fullName: 'Group name',
       },
       workItemType: {
         __typename: 'WorkItemType',
@@ -220,7 +213,6 @@ export const workItemQueryResponse = {
         createNote: false,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       widgets: [
@@ -327,7 +319,6 @@ export const updateWorkItemMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -343,7 +334,6 @@ export const updateWorkItemMutationResponse = {
           createNote: false,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
         reference: 'test-project-path#1',
@@ -464,7 +454,6 @@ export const convertWorkItemMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -480,7 +469,6 @@ export const convertWorkItemMutationResponse = {
           createNote: false,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
         reference: 'gitlab-org/gitlab-test#1',
@@ -627,7 +615,6 @@ export const mockBlockingLinkedItem = {
       {
         linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/8',
         linkType: 'blocks',
-        workItemState: 'OPEN',
         workItem: {
           id: 'gid://gitlab/WorkItem/675',
           iid: '83',
@@ -667,7 +654,6 @@ export const mockBlockedByLinkedItem = {
       {
         linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/8',
         linkType: 'is_blocked_by',
-        workItemState: 'OPEN',
         workItem: {
           id: 'gid://gitlab/WorkItem/675',
           iid: '83',
@@ -697,7 +683,6 @@ export const mockBlockedByLinkedItem = {
       {
         linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/8',
         linkType: 'is_blocked_by',
-        workItemState: 'OPEN',
         workItem: {
           id: 'gid://gitlab/WorkItem/676',
           iid: '84',
@@ -744,7 +729,6 @@ export const mockLinkedItems = {
       {
         linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/8',
         linkType: 'relates_to',
-        workItemState: 'OPEN',
         workItem: {
           id: 'gid://gitlab/WorkItem/675',
           iid: '83',
@@ -774,7 +758,6 @@ export const mockLinkedItems = {
       {
         linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/9',
         linkType: 'is_blocked_by',
-        workItemState: 'OPEN',
         workItem: {
           id: 'gid://gitlab/WorkItem/646',
           iid: '55',
@@ -804,7 +787,6 @@ export const mockLinkedItems = {
       {
         linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/10',
         linkType: 'blocks',
-        workItemState: 'OPEN',
         workItem: {
           id: 'gid://gitlab/WorkItem/647',
           iid: '56',
@@ -889,7 +871,6 @@ export const workItemSingleLinkedItemResponse = {
                 {
                   linkId: 'gid://gitlab/WorkItems::RelatedWorkItemLink/8',
                   linkType: 'is_blocked_by',
-                  workItemState: 'OPEN',
                   workItem: {
                     id: 'gid://gitlab/WorkItem/675',
                     iid: '83',
@@ -1338,7 +1319,6 @@ export const workItemResponseFactory = ({
   canDelete = false,
   canCreateNote = false,
   adminParentLink = false,
-  reportSpam = false,
   canAdminWorkItemLink = true,
   canMarkNoteAsInternal = true,
   notificationsWidgetPresent = true,
@@ -1357,7 +1337,6 @@ export const workItemResponseFactory = ({
   healthStatusWidgetPresent = true,
   notesWidgetPresent = true,
   designWidgetPresent = true,
-  customFieldsWidgetPresent = true,
   confidential = false,
   discussionLocked = false,
   canInviteMembers = false,
@@ -1418,7 +1397,6 @@ export const workItemResponseFactory = ({
         id: '1',
         fullPath: 'test-project-path',
         name: 'Project name',
-        fullName: 'Group name',
       },
       workItemType,
       userPermissions: {
@@ -1429,35 +1407,11 @@ export const workItemResponseFactory = ({
         adminWorkItemLink: canAdminWorkItemLink,
         createNote: canCreateNote,
         markNoteAsInternal: canMarkNoteAsInternal,
-        reportSpam,
         __typename: 'WorkItemPermissions',
       },
       reference: 'test-project-path#1',
       createNoteEmail:
         'gitlab-incoming+test-project-path-13fp7g6i9agekcv71s0jx9p58-issue-1@gmail.com',
-      ...(customFieldsWidgetPresent
-        ? {
-            mockWidgets: [
-              {
-                __typename: 'LocalWorkItemCustomFields',
-                type: WIDGET_TYPE_CUSTOM_FIELDS,
-                customFieldValues: [
-                  {
-                    id: 'gid://gitlab/CustomFieldValue/1',
-                    customField: {
-                      id: '1-number',
-                      fieldType: CUSTOM_FIELDS_TYPE_NUMBER,
-                      name: 'Number custom field label',
-                      selectOptions: null,
-                      __typename: 'CustomField',
-                    },
-                    value: 5,
-                  },
-                ],
-              },
-            ],
-          }
-        : {}),
       widgets: [
         {
           __typename: 'WorkItemWidgetDescription',
@@ -1518,11 +1472,14 @@ export const workItemResponseFactory = ({
               __typename: 'WorkItemWidgetIteration',
               type: 'ITERATION',
               iteration: {
+                description: null,
                 id: 'gid://gitlab/Iteration/1215',
+                iid: '182',
                 title: 'Iteration default title',
                 startDate: '2022-09-22',
                 dueDate: '2022-09-30',
                 webUrl: 'http://127.0.0.1:3000/groups/flightjs/-/iterations/23205',
+                updatedAt: '2022-09-30',
                 iterationCadence: {
                   id: 'gid://gitlab/Iterations::Cadence/5852',
                   title: 'A dolores assumenda harum non facilis similique delectus quod.',
@@ -1807,7 +1764,6 @@ export const createWorkItemMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         workItemType: {
           __typename: 'WorkItemType',
@@ -1823,7 +1779,6 @@ export const createWorkItemMutationResponse = {
           createNote: false,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
         reference: 'test-project-path#1',
@@ -1897,7 +1852,6 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
         createNote: false,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       namespace: {
@@ -2333,7 +2287,6 @@ export const workItemHierarchyResponse = {
           createNote: true,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
         author: {
@@ -2389,7 +2342,6 @@ export const workItemObjectiveWithChild = {
     id: '1',
     fullPath: 'test-project-path',
     name: 'Project name',
-    fullName: 'Group name',
   },
   userPermissions: {
     deleteWorkItem: true,
@@ -2399,7 +2351,6 @@ export const workItemObjectiveWithChild = {
     createNote: true,
     adminWorkItemLink: true,
     markNoteAsInternal: true,
-    reportSpam: false,
     __typename: 'WorkItemPermissions',
   },
   author: {
@@ -2480,7 +2431,6 @@ export const workItemObjectiveWithoutChild = {
     id: '1',
     fullPath: 'test-project-path',
     name: 'Project name',
-    fullName: 'Group name',
   },
   userPermissions: {
     deleteWorkItem: true,
@@ -2490,7 +2440,6 @@ export const workItemObjectiveWithoutChild = {
     createNote: true,
     adminWorkItemLink: true,
     markNoteAsInternal: true,
-    reportSpam: false,
     __typename: 'WorkItemPermissions',
   },
   author: {
@@ -2544,7 +2493,6 @@ export const workItemHierarchyTreeEmptyResponse = {
         createNote: true,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       confidential: false,
@@ -2808,7 +2756,6 @@ export const workItemHierarchyTreeResponse = {
         createNote: true,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       confidential: false,
@@ -2853,7 +2800,6 @@ export const workItemHierarchyTreeSingleClosedItemResponse = {
         createNote: true,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       confidential: false,
@@ -2991,7 +2937,6 @@ export const workItemObjectiveWithClosedChild = {
     createNote: true,
     adminWorkItemLink: true,
     markNoteAsInternal: true,
-    reportSpam: false,
     __typename: 'WorkItemPermissions',
   },
   author: {
@@ -3058,7 +3003,6 @@ export const changeWorkItemParentMutationResponse = {
           createNote: true,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
         description: null,
@@ -3084,7 +3028,6 @@ export const changeWorkItemParentMutationResponse = {
           id: '1',
           fullPath: 'test-project-path',
           name: 'Project name',
-          fullName: 'Group name',
         },
         reference: 'test-project-path#2',
         createNoteEmail:
@@ -5509,7 +5452,6 @@ export const createWorkItemQueryResponse = {
           id: 'full-path-epic-id',
           fullPath: 'full-path',
           name: 'Gitlab Org',
-          fullName: 'Group name',
           __typename: 'Namespace',
         },
         author: {
@@ -5536,10 +5478,8 @@ export const createWorkItemQueryResponse = {
           createNote: true,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
-        mockWidgets: [],
         widgets: [
           {
             type: 'ASSIGNEES',
@@ -5827,7 +5767,6 @@ const mockUserPermissions = {
   createNote: true,
   adminWorkItemLink: true,
   markNoteAsInternal: true,
-  reportSpam: false,
   __typename: 'WorkItemPermissions',
 };
 
@@ -5864,16 +5803,12 @@ export const mockUserPreferences = (useWorkItemsView = true) => ({
   },
 });
 
-export const mockProjectPermissionsQueryResponse = ({
-  createDesign = true,
-  moveDesign = true,
-} = {}) => ({
+export const mockProjectPermissionsQueryResponse = ({ createDesign = true } = {}) => ({
   data: {
     workspace: {
       id: 'gid://gitlab/Project/1',
       userPermissions: {
         createDesign,
-        moveDesign,
         __typename: 'ProjectPermissions',
       },
       __typename: 'Project',
@@ -5989,7 +5924,6 @@ export const workItemHierarchyNoChildrenTreeResponse = {
         createNote: true,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       confidential: false,

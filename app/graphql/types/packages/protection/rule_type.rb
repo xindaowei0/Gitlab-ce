@@ -36,8 +36,7 @@ module Types
           experiment: { milestone: '16.5' },
           description:
             'Minimum GitLab access required to push packages to the package registry. ' \
-            'Valid values include `MAINTAINER`, `OWNER`, or `ADMIN`. ' \
-            'If the value is `nil`, the default minimum access level is `DEVELOPER`.'
+            'For example, `MAINTAINER`, `OWNER`, or `ADMIN`.'
       end
     end
   end

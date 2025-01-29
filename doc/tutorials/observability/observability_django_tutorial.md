@@ -19,7 +19,7 @@ In this tutorial, we'll show you how to create, configure, instrument, and monit
 
 To follow along this tutorial, you should have:
 
-- A GitLab Ultimate subscription for GitLab.com or GitLab Self-Managed
+- A GitLab Ultimate subscription for GitLab.com or GitLab self-managed
 - A local installation of Python 3 and Django (You can install it with `python -m pip install Django`.)
 - Basic knowledge of Git and Python
 - Basic knowledge of the core concepts of [OpenTelemetry](https://opentelemetry.io/)
@@ -145,7 +145,7 @@ To create an application:
 
 1. To instrument the application, in the `manage.py` file, add the following code.
    - Replace `{{PROJECT_ACCESS_TOKEN}}` and `{{PROJECT_ID}}` with the values from your project.
-   - If you're using GitLab Self-Managed, replace `gitlab.com` with your GitLab Self-Managed instance hostname.
+   - If you're using GitLab Self-Managed, replace `gitlab.com` with your self-managed instance hostname.
 
    ```python
    resource = Resource(attributes={

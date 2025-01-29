@@ -12,7 +12,7 @@ DETAILS:
 
 NOTE:
 The [next-generation container registry](container_registry_metadata_database.md)
-is now available for upgrade on GitLab Self-Managed instances.
+is now available for upgrade on self-managed instances.
 This upgraded registry supports online garbage collection, and has significant performance
 and reliability improvements.
 
@@ -1001,19 +1001,22 @@ notifications:
 
 ::EndTabs
 
-## Run the cleanup policy
+## Run the Cleanup policy now
 
-Prerequisites:
+WARNING:
+If you're using a distributed architecture and Sidekiq is running on a different node, the cleanup
+policies don't work. To fix this:
 
-- If you use a distributed architecture where the container registry runs on a different node than Sidekiq, follow the steps in [Configure the container registry when using an external Sidekiq](../sidekiq/index.md#configure-the-container-registry-when-using-an-external-sidekiq).
+1. Configure the `gitlab.rb` file on the Sidekiq nodes to
+   point to the correct registry URL.
+1. Copy the `registry.key` file to each Sidekiq node.
 
-After you [create a cleanup policy](../../user/packages/container_registry/reduce_container_registry_storage.md#create-a-cleanup-policy), you can run it immediately to reduce the container registry storage space. You don't have to wait for the scheduled cleanup.
+For more information, see the [Sidekiq configuration](../sidekiq/index.md)
+page.
 
-To reduce the amount of container registry disk space used by a given project, administrators can:
-
-1. [Check disk space usage by project](#registry-disk-space-usage-by-project) to identify projects that need cleanup.
-1. Run the cleanup policy using the GitLab Rails console to remove image tags.
-1. [Run garbage collection](#container-registry-garbage-collection) to remove unreferenced layers and untagged manifests.
+To reduce the amount of [Container Registry disk space used by a given project](#registry-disk-space-usage-by-project),
+administrators can set up cleanup policies
+and [run garbage collection](#container-registry-garbage-collection).
 
 ### Registry Disk Space Usage by Project
 
@@ -1463,7 +1466,7 @@ in GitLab 15.8 and the end of support occurred in GitLab 16.0. See the [deprecat
 The integration is not disabled in GitLab 16.0, but support for debugging and fixing issues
 is no longer provided. Additionally, the integration is no longer being developed or
 enhanced with new features. Third-party registry functionality might be completely removed
-after the new GitLab container registry version is available for GitLab Self-Managed (see epic [5521](https://gitlab.com/groups/gitlab-org/-/epics/5521)). Only the GitLab container registry is planned to be supported.
+after the new GitLab container registry version is available for self-managed (see epic [5521](https://gitlab.com/groups/gitlab-org/-/epics/5521)). Only the GitLab container registry is planned to be supported.
 
 This section has guidance for administrators migrating from third-party registries
 to the GitLab container registry. If the third-party container registry you are using is not listed here,
