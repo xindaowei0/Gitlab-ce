@@ -23,6 +23,8 @@ module Ci
         ApplicationRecord.transaction do
           allowlist.bulk_add_groups!(groups, user: @user, autopopulated: true)
           allowlist.bulk_add_projects!(projects, user: @user, autopopulated: true)
+
+          enable_enforcement!
         end
 
         ServiceResponse.success
@@ -46,6 +48,10 @@ module Ci
 
       def authorized?
         @user.can?(:admin_project, @project)
+      end
+
+      def enable_enforcement!
+        @project.ci_cd_settings.update!(inbound_job_token_scope_enabled: true)
       end
     end
   end
