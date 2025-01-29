@@ -64557,6 +64557,9 @@ msgstr ""
 msgid "WorkItem|Aqua"
 msgstr ""
 
+msgid "WorkItem|Archive custom field"
+msgstr ""
+
 msgid "WorkItem|Are you sure you want to cancel creating this %{workItemType}?"
 msgstr ""
 
@@ -64719,7 +64722,13 @@ msgstr ""
 msgid "WorkItem|Existing task"
 msgstr ""
 
+msgid "WorkItem|Failed to archive custom field."
+msgstr ""
+
 msgid "WorkItem|Failed to create a branch for this %{workItemType}. Please try again."
+msgstr ""
+
+msgid "WorkItem|Failed to load custom fields."
 msgstr ""
 
 msgid "WorkItem|Field"
