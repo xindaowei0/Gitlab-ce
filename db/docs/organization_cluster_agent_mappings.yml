@@ -1,0 +1,15 @@
+---
+table_name: organization_cluster_agent_mappings
+classes:
+  - RemoteDevelopment::OrganizationClusterAgentMapping
+feature_categories:
+  - workspaces
+description: This table records associations between organizations and Cluster Agents
+  as a part of supporting organization-cluster agent association in the context of Remote
+  Development Workspaces
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/179604
+milestone: '17.9'
+gitlab_schema: gitlab_main_cell
+sharding_key:
+  organization_id: organization
+table_size: small
