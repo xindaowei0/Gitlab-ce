@@ -1,0 +1,8 @@
+---
+name: snowplow_buffer_events
+introduced_by_url: TODO
+rollout_issue_url: TODO
+milestone: '17.9'
+group: group::analytics instrumentation
+default_enabled: false
+type: ops

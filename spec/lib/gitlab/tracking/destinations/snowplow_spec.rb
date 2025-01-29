@@ -18,14 +18,17 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
     freeze_time { example.run }
   end
 
-  context 'when snowplow is enabled' do
+  context 'when snowplow is enabled and buffer is enabled' do
     before do
       stub_application_setting(snowplow_enabled: true)
+      stub_feature_flags(snowplow_buffer_events: true)
 
+      allow(Kernel).to receive(:at_exit)
       expect(SnowplowTracker::AsyncEmitter)
         .to receive(:new)
         .with(endpoint: 'gitfoo.com',
           options: { protocol: 'https',
+                     buffer_size: 100,
                      on_success: subject.method(:increment_successful_events_emissions),
                      on_failure: subject.method(:failure_callback) })
         .and_return(emitter)
@@ -37,6 +40,11 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
                 namespace: described_class::SNOWPLOW_NAMESPACE,
                 app_id: '_abc123_')
               .and_return(tracker)
+    end
+
+    it "adds Kernel.at_exit hook" do
+      subject.event('category', 'action', label: 'label', property: 'property', value: 1.5)
+      expect(Kernel).to have_received(:at_exit)
     end
 
     describe '#event' do
@@ -62,6 +70,34 @@ RSpec.describe Gitlab::Tracking::Destinations::Snowplow, :do_not_stub_snowplow_b
 
         subject.event('category', 'action', label: 'label', property: 'property', value: 1.5)
       end
+    end
+  end
+
+  context "when snowplow buffer is disabled" do
+    before do
+      stub_application_setting(snowplow_enabled: true)
+      stub_feature_flags(snowplow_buffer_events: false)
+    end
+
+    it "initializes emitter without specifying the buffer_size" do
+      allow(SnowplowTracker::Tracker).to receive(:new).and_return(tracker)
+      allow(tracker).to receive(:track_struct_event).and_call_original
+
+      expect(SnowplowTracker::AsyncEmitter)
+        .to receive(:new)
+        .with(endpoint: 'gitfoo.com',
+          options: { protocol: 'https',
+                     on_success: subject.method(:increment_successful_events_emissions),
+                     on_failure: subject.method(:failure_callback) })
+        .and_return(emitter)
+
+      subject.event('category', 'action', label: 'label', property: 'property', value: 1.5)
+    end
+
+    it "doesn't add Kernel.at_exit hook" do
+      expect(Kernel).not_to receive(:at_exit)
+
+      subject
     end
   end
 

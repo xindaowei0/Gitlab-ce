@@ -10,6 +10,14 @@ module Gitlab
 
         SNOWPLOW_NAMESPACE = 'gl'
 
+        def initialize
+          # rubocop: disable Gitlab/FeatureFlagWithoutActor -- global feature
+          return unless Feature.enabled?(:snowplow_buffer_events, type: :ops)
+
+          # rubocop: enable Gitlab/FeatureFlagWithoutActor -- global feature
+          Kernel.at_exit { tracker.flush }
+        end
+
         override :event
         def event(category, action, label: nil, property: nil, value: nil, context: nil)
           return unless enabled?
@@ -70,13 +78,18 @@ module Gitlab
         end
 
         def emitter
+          emitter_options = {
+            protocol: protocol,
+            on_success: method(:increment_successful_events_emissions),
+            on_failure: method(:failure_callback)
+          }
+          # rubocop: disable Gitlab/FeatureFlagWithoutActor -- global feature
+          emitter_options[:buffer_size] = 100 if Feature.enabled?(:snowplow_buffer_events, type: :ops)
+          # rubocop: enable Gitlab/FeatureFlagWithoutActor
+
           SnowplowTracker::AsyncEmitter.new(
             endpoint: hostname,
-            options: {
-              protocol: protocol,
-              on_success: method(:increment_successful_events_emissions),
-              on_failure: method(:failure_callback)
-            }
+            options: emitter_options
           )
         end
 
