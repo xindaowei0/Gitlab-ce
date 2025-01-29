@@ -21740,6 +21740,9 @@ msgstr ""
 msgid "Edit wiki page"
 msgstr ""
 
+msgid "Edit work item"
+msgstr ""
+
 msgid "Edit your criteria and try again."
 msgstr ""
 

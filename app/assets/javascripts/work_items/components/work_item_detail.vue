@@ -801,6 +801,9 @@ export default {
       @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
     />
     <section class="work-item-view">
+      <component :is="isModal ? 'h2' : 'h1'" v-if="editMode" class="gl-sr-only">{{
+        __('Edit work item')
+      }}</component>
       <section v-if="updateError" class="flash-container flash-container-page sticky">
         <gl-alert class="gl-mb-3" variant="danger" @dismiss="updateError = undefined">
           {{ updateError }}
@@ -833,6 +836,7 @@ export default {
                 v-if="workItem.title"
                 ref="title"
                 :is-editing="editMode"
+                :is-modal="isModal"
                 :title="workItem.title"
                 @updateWorkItem="updateWorkItem"
                 @updateDraft="updateDraft('title', $event)"
@@ -919,6 +923,7 @@ export default {
               v-if="workItem.title && shouldShowAncestors"
               ref="title"
               :is-editing="editMode"
+              :is-modal="isModal"
               :class="titleClassComponent"
               :title="workItem.title"
               @error="updateError = $event"
