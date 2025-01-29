@@ -53,22 +53,6 @@ RSpec.describe 'Bulk update issues', feature_category: :team_planning do
     end
   end
 
-  context 'when the `bulk_update_issues_mutation` feature flag is disabled' do
-    before do
-      stub_feature_flags(bulk_update_issues_mutation: false)
-    end
-
-    it 'returns a resource not available error' do
-      post_graphql_mutation(mutation, current_user: current_user)
-
-      expect(graphql_errors).to contain_exactly(
-        hash_including(
-          'message' => '`bulk_update_issues_mutation` feature flag is disabled.'
-        )
-      )
-    end
-  end
-
   context 'when user can not update all issues' do
     let_it_be(:forbidden_issue) { create(:issue) }
 

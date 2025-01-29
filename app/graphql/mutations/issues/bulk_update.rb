@@ -9,8 +9,7 @@ module Mutations
 
       MAX_ISSUES = 100
 
-      description 'Allows updating several properties for a set of issues. ' \
-        'Does nothing if the `bulk_update_issues_mutation` feature flag is disabled.'
+      description 'Allows updating several properties for a set of issues. '
 
       argument :parent_id, ::Types::GlobalIDType[::IssueParent],
         required: true,
@@ -53,10 +52,6 @@ module Mutations
         description: 'Number of issues that were successfully updated.'
 
       def ready?(**args)
-        if Feature.disabled?(:bulk_update_issues_mutation)
-          raise Gitlab::Graphql::Errors::ResourceNotAvailable, '`bulk_update_issues_mutation` feature flag is disabled.'
-        end
-
         if args[:ids].size > MAX_ISSUES
           raise Gitlab::Graphql::Errors::ArgumentError,
             format(_('No more than %{max_issues} issues can be updated at the same time'), max_issues: MAX_ISSUES)
