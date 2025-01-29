@@ -182,7 +182,7 @@ export default {
 </script>
 
 <template>
-  <gl-form-group>
+  <gl-form-group label-class="gl-hidden">
     <div
       ref="issuableFormWrapper"
       :class="{ focus: isInputFocused }"
