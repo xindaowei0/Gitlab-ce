@@ -16,6 +16,7 @@ export default class CommitsList {
     this.searchField = $('#commits-search');
     this.lastSearch = this.searchField.val();
     this.initSearch();
+    this.initCommitDetails()
   }
 
   initSearch() {
@@ -23,6 +24,26 @@ export default class CommitsList {
     this.searchField.on('keyup', () => {
       clearTimeout(this.timer);
       this.timer = setTimeout(this.filterResults.bind(this), 500);
+    });
+  }
+
+  initCommitDetails() {
+    this.content.on('click', '.js-toggle-button', ({ currentTarget }) => {
+      const { commitId } = currentTarget.dataset;
+      const contentElement = this.content.find(`.js-toggle-content[data-commit-id="${commitId}"]`);
+      if (!contentElement || contentElement.data('content-loaded')) return;
+      const { projectId } = document.body.dataset;
+      contentElement.text('Loading...');
+
+      axios
+        .get(`${gon.relative_url_root}/api/v4/projects/${projectId}/repository/commits/${commitId}`)
+        .then(({ data }) => {
+          contentElement.attr('data-content-loaded', 'true');
+          contentElement.html(data.message);
+        })
+        .catch((e) => {
+          contentElement.text(`Error: ${e.message}`);
+        });
     });
   }
 

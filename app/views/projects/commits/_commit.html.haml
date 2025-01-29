@@ -49,13 +49,14 @@
           = commit.short_id
         - if commit.description? && collapsible
           = render Pajamas::ButtonComponent.new(icon: 'ellipsis_h',
-            button_options: { class: 'button-ellipsis-horizontal js-toggle-button', data: { toggle: 'tooltip', container: 'body', collapse_title: toggle_commit_message, expand_title: toggle_commit_message }, title: toggle_commit_message, aria: { label: toggle_commit_message }})
+            button_options: { class: 'button-ellipsis-horizontal js-toggle-button', data: { toggle: 'tooltip', container: 'body', collapse_title: toggle_commit_message, expand_title: toggle_commit_message, commit_id: commit.id }, title: toggle_commit_message, aria: { label: toggle_commit_message }})
         = render partial: 'projects/commits/committer', locals: { commit: commit }
         = render_if_exists 'projects/commits/project_namespace', show_project_name: show_project_name, project: project
 
         - if commit.description?
-          %pre{ class: ["commit-row-description gl-whitespace-pre-wrap", (collapsible ? "js-toggle-content" : "!gl-block")] }
-            = preserve(markdown_field(commit, :description))
+          %pre{ class: ["commit-row-description gl-whitespace-pre-wrap", (collapsible ? "js-toggle-content" : "!gl-block")], data: { commit_id: commit.id } }
+            -# TODO: check if on commit page before excluding this from the DOM?
+            -# = preserve(markdown_field(commit, :description))
 
     .commit-actions.gl-flex.gl-items-center.gl-gap-3
       %div{ class: is_blob_page ? "gl-hidden sm:gl-flex gl-items-center gl-gap-3": "gl-flex gl-items-center gl-gap-3" }
