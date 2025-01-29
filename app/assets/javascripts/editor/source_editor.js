@@ -4,6 +4,7 @@ import languages from '~/ide/lib/languages';
 import { registerLanguages } from '~/ide/utils';
 import { joinPaths } from '~/lib/utils/url_utility';
 import { uuids } from '~/lib/utils/uuids';
+import { __, s__, sprintf } from '~/locale';
 import {
   SOURCE_EDITOR_INSTANCE_ERROR_NO_EL,
   URI_PREFIX,
@@ -47,8 +48,19 @@ export default class SourceEditor {
     this.options = {
       extraEditorClassName: 'gl-source-editor',
       ...defaultEditorOptions,
+      accessibilitySupport: 'on',
+      ariaLabel: __('Code Editor'),
       ...options,
     };
+
+    const isMac = navigator.userAgentData.platform.toLowerCase().includes('mac');
+    const keyCombo = isMac ? __('Control + Shift + M') : __('Control + M');
+    this.baseAriaLabel = sprintf(
+      s__(
+        'Editor|Code Editor. Press %{keyCombo} to toggle tab key behavior between indentation and navigation.',
+      ),
+      { keyCombo },
+    );
 
     setupEditorTheme();
 
@@ -122,6 +134,7 @@ export default class SourceEditor {
     const instance = new EditorInstance(
       monacoEditor[createEditorFn].call(this, el, {
         ...this.options,
+        ariaLabel: `${this.baseAriaLabel} ${__('Editing')} ${blobPath}`,
         ...instanceOptions,
       }),
       this.extensionsStore,

@@ -13657,6 +13657,9 @@ msgstr ""
 msgid "Code Coverage|No code coverage data"
 msgstr ""
 
+msgid "Code Editor"
+msgstr ""
+
 msgid "Code Owner"
 msgstr ""
 
@@ -16269,6 +16272,12 @@ msgid "Contributor"
 msgstr ""
 
 msgid "Contributor analytics"
+msgstr ""
+
+msgid "Control + M"
+msgstr ""
+
+msgid "Control + Shift + M"
 msgstr ""
 
 msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
@@ -21765,6 +21774,9 @@ msgid "Edited %{timeago} by %{author}"
 msgstr ""
 
 msgid "Editing"
+msgstr ""
+
+msgid "Editor|Code Editor. Press %{keyCombo} to toggle tab key behavior between indentation and navigation."
 msgstr ""
 
 msgid "Edits"
@@ -51177,7 +51189,7 @@ msgstr ""
 msgid "SecurityOrchestration|%{pageSize}+ projects which have compliance framework:"
 msgstr ""
 
-msgid "SecurityOrchestration|%{requireStart}Generates a bot comment%{requireEnd} and selected users as the security consultant that developers can reach out for help."
+msgid "SecurityOrchestration|%{requireStart}Warn users with a bot comment%{requireEnd} and select users as security consultants that developers may contact for support in addressing violations."
 msgstr ""
 
 msgid "SecurityOrchestration|%{scanners}"
