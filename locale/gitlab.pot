@@ -53571,6 +53571,9 @@ msgstr ""
 msgid "Set weight to %{weight}."
 msgstr ""
 
+msgid "SetStatusModal|%{length}/%{max}"
+msgstr ""
+
 msgid "SetStatusModal|Clear status"
 msgstr ""
 
@@ -53581,6 +53584,9 @@ msgid "SetStatusModal|Displays that you are busy or not able to respond"
 msgstr ""
 
 msgid "SetStatusModal|Edit status"
+msgstr ""
+
+msgid "SetStatusModal|Limit reached. You can only use %{max} characters in this field."
 msgstr ""
 
 msgid "SetStatusModal|Remove status"
@@ -53596,6 +53602,9 @@ msgid "SetStatusModal|Set yourself as busy"
 msgstr ""
 
 msgid "SetStatusModal|Sorry, we weren't able to set your status. Please try again later."
+msgstr ""
+
+msgid "SetStatusModal|Status text (Maximum %{max} characters)"
 msgstr ""
 
 msgid "SetStatusModal|Status updated"
@@ -67667,6 +67676,9 @@ msgid "failed"
 msgstr ""
 
 msgid "failed to assign runner to project"
+msgstr ""
+
+msgid "failed to change severity of security finding: %{message}"
 msgstr ""
 
 msgid "failed to destroy runner project"

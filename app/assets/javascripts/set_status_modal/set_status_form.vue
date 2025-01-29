@@ -13,9 +13,14 @@ import $ from 'jquery';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import GfmAutoComplete from 'ee_else_ce/gfm_auto_complete';
 import * as Emoji from '~/emoji';
-import { s__ } from '~/locale';
+import { s__, sprintf } from '~/locale';
 import { cloneDate, nSecondsAfter, isToday, localeDateFormat } from '~/lib/utils/datetime_utility';
-import { TIME_RANGES_WITH_NEVER, AVAILABILITY_STATUS, NEVER_TIME_RANGE } from './constants';
+import {
+  TIME_RANGES_WITH_NEVER,
+  AVAILABILITY_STATUS,
+  NEVER_TIME_RANGE,
+  STATUS_MAX_LENGTH,
+} from './constants';
 
 export default {
   components: {
@@ -73,6 +78,23 @@ export default {
     },
     isDirty() {
       return Boolean(this.message.length || this.isCustomEmoji);
+    },
+    messageLengthReached() {
+      return this.message.length >= STATUS_MAX_LENGTH;
+    },
+    messageLengthText() {
+      return sprintf(s__('SetStatusModal|%{length}/%{max}'), {
+        length: this.message.length,
+        max: STATUS_MAX_LENGTH,
+      });
+    },
+    statusMessageAccessibleLabelText() {
+      return sprintf(this.$options.i18n.statusMessageAccessibleLabel, { max: STATUS_MAX_LENGTH });
+    },
+    messageLengthWarning() {
+      return sprintf(this.$options.i18n.statusMessageLengthWarning, {
+        max: STATUS_MAX_LENGTH,
+      });
     },
     noEmoji() {
       return this.emojiTag === '';
@@ -153,12 +175,19 @@ export default {
 
       return localeDateFormat.asDateTime.format(date);
     },
+    formatMessageMaxLength(value) {
+      return value.slice(0, STATUS_MAX_LENGTH);
+    },
   },
   TIME_RANGES_WITH_NEVER,
   AVAILABILITY_STATUS,
   safeHtmlConfig: { ADD_TAGS: ['gl-emoji'] },
   i18n: {
     statusMessagePlaceholder: s__(`SetStatusModal|What's your status?`),
+    statusMessageAccessibleLabel: s__('SetStatusModal|Status text (Maximum %{max} characters)'),
+    statusMessageLengthWarning: s__(
+      'SetStatusModal|Limit reached. You can only use %{max} characters in this field.',
+    ),
     clearStatusButtonLabel: s__('SetStatusModal|Clear status'),
     availabilityCheckboxLabel: s__('SetStatusModal|Set yourself as busy'),
     availabilityCheckboxHelpText: s__(
@@ -172,11 +201,13 @@ export default {
 
 <template>
   <div>
-    <gl-form-input-group class="gl-mb-5">
+    <gl-form-input-group>
       <gl-form-input
         ref="statusMessageField"
+        :aria-label="statusMessageAccessibleLabelText"
         :value="message"
         :placeholder="$options.i18n.statusMessagePlaceholder"
+        :formatter="formatMessageMaxLength"
         @keyup="setDefaultEmoji"
         @input="$emit('message-input', $event)"
         @keyup.enter.prevent
@@ -214,6 +245,12 @@ export default {
         />
       </template>
     </gl-form-input-group>
+
+    <div class="gl-mb-5 gl-ml-10 gl-text-sm gl-text-subtle">{{ messageLengthText }}</div>
+
+    <p v-if="messageLengthReached" class="gl-sr-only" aria-live="assertive" role="alert">
+      {{ messageLengthWarning }}
+    </p>
 
     <gl-form-checkbox
       :checked="availability"
