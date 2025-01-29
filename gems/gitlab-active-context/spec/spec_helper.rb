@@ -1,13 +1,12 @@
 # frozen_string_literal: true
 
-require 'active_context'
-require 'active_support/all'
+require "active_context"
 require 'logger'
 require 'elasticsearch'
 require 'opensearch'
 require 'aws-sdk-core'
+require 'active_support/concern'
 require 'redis'
-require 'byebug'
 
 Dir[File.join(__dir__, 'support/**/*.rb')].each { |f| require f }
 

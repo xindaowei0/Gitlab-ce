@@ -979,9 +979,6 @@ msgstr ""
 msgid "%{labelStart}Assert:%{labelEnd} %{assertion}"
 msgstr ""
 
-msgid "%{labelStart}CVSS:%{labelEnd} %{cvss}"
-msgstr ""
-
 msgid "%{labelStart}Class:%{labelEnd} %{class}"
 msgstr ""
 
@@ -997,16 +994,10 @@ msgstr ""
 msgid "%{labelStart}Crash Type:%{labelEnd} %{crash_type}"
 msgstr ""
 
-msgid "%{labelStart}EPSS:%{labelEnd} %{epss}"
-msgstr ""
-
 msgid "%{labelStart}Evidence:%{labelEnd} %{evidence}"
 msgstr ""
 
 msgid "%{labelStart}File:%{labelEnd} %{file}"
-msgstr ""
-
-msgid "%{labelStart}Has Known Exploit (KEV):%{labelEnd} %{kev}"
 msgstr ""
 
 msgid "%{labelStart}Image:%{labelEnd} %{image}"
@@ -15266,9 +15257,6 @@ msgstr ""
 msgid "Confirm password"
 msgstr ""
 
-msgid "Confirm project name"
-msgstr ""
-
 msgid "Confirm this email address within %{cut_off_days} days, otherwise the email address is removed."
 msgstr ""
 
@@ -17037,9 +17025,6 @@ msgid "CreateValueStreamForm|New value stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|Plan stage start"
-msgstr ""
-
-msgid "CreateValueStreamForm|Please select a start event"
 msgstr ""
 
 msgid "CreateValueStreamForm|Please select a start event first"
@@ -19299,9 +19284,6 @@ msgid_plural "Dependencies|%d vulnerabilities detected"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Dependencies|%{link_start}Download the export%{link_end}."
-msgstr ""
-
 msgid "Dependencies|%{locationCount} location"
 msgid_plural "Dependencies|%{locationCount} locations"
 msgstr[0] ""
@@ -19327,9 +19309,6 @@ msgstr ""
 msgid "Dependencies|Component name"
 msgstr ""
 
-msgid "Dependencies|Dependency list export"
-msgstr ""
-
 msgid "Dependencies|Direct dependents"
 msgstr ""
 
@@ -19343,9 +19322,6 @@ msgid "Dependencies|Export as JSON"
 msgstr ""
 
 msgid "Dependencies|Filtering unavailable"
-msgstr ""
-
-msgid "Dependencies|Follow the link below to download the export."
 msgstr ""
 
 msgid "Dependencies|Learn more about direct dependents"
@@ -19378,12 +19354,6 @@ msgstr ""
 msgid "Dependencies|Software Bill of Materials (SBOM) based on the latest successful scan of each project."
 msgstr ""
 
-msgid "Dependencies|The dependency list was succesfully exported."
-msgstr ""
-
-msgid "Dependencies|The dependency list was successfully exported for %{exportable}."
-msgstr ""
-
 msgid "Dependencies|The location includes the lock file. For transitive dependencies a list of its direct dependents is shown."
 msgstr ""
 
@@ -19406,9 +19376,6 @@ msgid "Dependencies|This group exceeds the maximum number of 600 sub-groups. We 
 msgstr ""
 
 msgid "Dependencies|This group exceeds the maximum number of sub-groups of 600. We cannot accurately display a project list at this time. Please access a sub-group dependency list to view this information or see the %{linkStart}dependency list help %{linkEnd} page to learn more."
-msgstr ""
-
-msgid "Dependencies|This link will expire in %{number} days."
 msgstr ""
 
 msgid "Dependencies|Toggle vulnerability list"
@@ -24162,9 +24129,6 @@ msgstr ""
 msgid "Failed to update compliance requirement"
 msgstr ""
 
-msgid "Failed to update compliance requirement control. Error: %{error_message}"
-msgstr ""
-
 msgid "Failed to update environment!"
 msgstr ""
 
@@ -24746,6 +24710,9 @@ msgid "Followed Users' Activity"
 msgstr ""
 
 msgid "Followed users"
+msgstr ""
+
+msgid "Following"
 msgstr ""
 
 msgid "Following tags don't exist"
@@ -30364,9 +30331,6 @@ msgid "Integrations|Add an integration"
 msgstr ""
 
 msgid "Integrations|Add exclusions"
-msgstr ""
-
-msgid "Integrations|Add integration"
 msgstr ""
 
 msgid "Integrations|All details"
@@ -38029,9 +37993,6 @@ msgstr ""
 msgid "Not permitted to update requirement"
 msgstr ""
 
-msgid "Not permitted to update requirement control"
-msgstr ""
-
 msgid "Not ready yet. Try again later."
 msgstr ""
 
@@ -41086,9 +41047,6 @@ msgid "Password authentication is unavailable."
 msgstr ""
 
 msgid "Password confirmation"
-msgstr ""
-
-msgid "Password is required."
 msgstr ""
 
 msgid "Password of the Jenkins server."
@@ -45616,34 +45574,10 @@ msgstr ""
 msgid "Projects|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
 msgstr ""
 
-msgid "Projects|Projects that are archived or pending deletion will appear here."
-msgstr ""
-
-msgid "Projects|Projects where you contribute code, create issues or epics, or participate in discussions will appear here."
-msgstr ""
-
 msgid "Projects|Scheduled for deletion on %{date}"
 msgstr ""
 
-msgid "Projects|Visit a project and select the star icon to save projects you want to find later."
-msgstr ""
-
-msgid "Projects|You aren't a member of any projects yet."
-msgstr ""
-
-msgid "Projects|You don't have any inactive projects."
-msgstr ""
-
-msgid "Projects|You don't have any personal projects yet."
-msgstr ""
-
 msgid "Projects|You don't have any projects yet."
-msgstr ""
-
-msgid "Projects|You haven't contributed to any projects yet."
-msgstr ""
-
-msgid "Projects|You haven't starred any projects yet."
 msgstr ""
 
 msgid "Project|already in use"
@@ -47872,6 +47806,9 @@ msgstr ""
 msgid "Request details"
 msgstr ""
 
+msgid "Request for a Duo Code Review queued."
+msgstr ""
+
 msgid "Request queued for administrator approval."
 msgstr ""
 
@@ -47903,6 +47840,9 @@ msgid "Requested states are invalid"
 msgstr ""
 
 msgid "Requests"
+msgstr ""
+
+msgid "Requests a Duo Code Review"
 msgstr ""
 
 msgid "Requests a review from %{reviewer_users_sentence}."
@@ -51180,7 +51120,7 @@ msgstr ""
 msgid "SecurityOrchestration|%{pageSize}+ projects which have compliance framework:"
 msgstr ""
 
-msgid "SecurityOrchestration|%{requireStart}Warn users with a bot comment%{requireEnd} and select users as security consultants that developers may contact for support in addressing violations."
+msgid "SecurityOrchestration|%{requireStart}Generates a bot comment%{requireEnd} and selected users as the security consultant that developers can reach out for help."
 msgstr ""
 
 msgid "SecurityOrchestration|%{scanners}"
@@ -57329,9 +57269,6 @@ msgstr ""
 msgid "The pipeline has been deleted"
 msgstr ""
 
-msgid "The policy is associated with a non-existing Pipeline configuration file."
-msgstr ""
-
 msgid "The policy is disabled"
 msgstr ""
 
@@ -62314,9 +62251,6 @@ msgstr ""
 msgid "Username or primary email"
 msgstr ""
 
-msgid "Username or primary email is required."
-msgstr ""
-
 msgid "Username:"
 msgstr ""
 
@@ -63264,9 +63198,6 @@ msgstr ""
 msgid "Vulnerability|Bug Bounty"
 msgstr ""
 
-msgid "Vulnerability|CISA (the Cybersecurity & Infrastructure Security Agency, a part of the U.S. Department of Homeland Security) maintains the Known Exploited Vulnerabilities (aka \"KEV\") catalog of vulnerabilities that have been exploited in the wild."
-msgstr ""
-
 msgid "Vulnerability|CVSS v3"
 msgstr ""
 
@@ -63411,12 +63342,6 @@ msgstr ""
 msgid "Vulnerability|Steps"
 msgstr ""
 
-msgid "Vulnerability|The CVSS (Common Vulnerability Scoring System) is a standardized framework for assessing and communicating the severity of security vulnerabilities in software. It provides a numerical score (ranging from 0.0 to 10.0) to indicate the severity risk of the vulnerability."
-msgstr ""
-
-msgid "Vulnerability|The Exploit Prediction Scoring System model produces a probability score between 0 and 1 indicating the likelihood that a vulnerability will be exploited in the next 30 days."
-msgstr ""
-
 msgid "Vulnerability|The scanner determined this vulnerability to be a false positive. Verify the evaluation before changing its status. %{linkStart}Learn more about false positive detection.%{linkEnd}"
 msgstr ""
 
@@ -63451,15 +63376,6 @@ msgid "Vulnerability|Vulnerable class:"
 msgstr ""
 
 msgid "Vulnerability|Vulnerable method:"
-msgstr ""
-
-msgid "Vulnerability|What is 'Has known exploit (KEV)'?"
-msgstr ""
-
-msgid "Vulnerability|What is CVSS?"
-msgstr ""
-
-msgid "Vulnerability|What is EPSS?"
 msgstr ""
 
 msgid "Vulnerability|What is code flow?"
@@ -64506,6 +64422,9 @@ msgstr[1] ""
 msgid "WorkItem|A non-confidential %{workItemType} cannot be assigned to a confidential parent %{parentWorkItemType}."
 msgstr ""
 
+msgid "WorkItem|Active"
+msgstr ""
+
 msgid "WorkItem|Active custom fields"
 msgstr ""
 
@@ -64555,6 +64474,15 @@ msgid "WorkItem|Apricot"
 msgstr ""
 
 msgid "WorkItem|Aqua"
+msgstr ""
+
+msgid "WorkItem|Archive custom field"
+msgstr ""
+
+msgid "WorkItem|Archived"
+msgstr ""
+
+msgid "WorkItem|Archived custom fields"
 msgstr ""
 
 msgid "WorkItem|Are you sure you want to cancel creating this %{workItemType}?"
@@ -64719,7 +64647,16 @@ msgstr ""
 msgid "WorkItem|Existing task"
 msgstr ""
 
+msgid "WorkItem|Failed to archive custom field."
+msgstr ""
+
 msgid "WorkItem|Failed to create a branch for this %{workItemType}. Please try again."
+msgstr ""
+
+msgid "WorkItem|Failed to load custom fields."
+msgstr ""
+
+msgid "WorkItem|Failed to unarchive custom field."
 msgstr ""
 
 msgid "WorkItem|Field"
@@ -65137,6 +65074,9 @@ msgid "WorkItem|Type changed."
 msgstr ""
 
 msgid "WorkItem|Unable to find selected template."
+msgstr ""
+
+msgid "WorkItem|Unarchive custom field"
 msgstr ""
 
 msgid "WorkItem|Undo"

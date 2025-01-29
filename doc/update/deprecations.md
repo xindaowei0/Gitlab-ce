@@ -379,7 +379,7 @@ required, security patches will be backported within the latest 3 minor releases
 Specifically, the following analyzers are being deprecated and will no longer be updated after
 the GitLab 18.0 release:
 
-- GitLab Advanced SAST: version 1
+- Advanced SAST: version 1
 - Container Scanning: version 7
 - Dependency Scanning: version 0
 - Gemnasium: [all versions](https://gitlab.com/gitlab-org/gitlab/-/issues/501308)
@@ -872,7 +872,7 @@ We also plan to make this easier to manage by adding an option to control this f
 
 <div class="deprecation-notes">
 
-- Announced in GitLab <span class="milestone">17.9</span>
+- Announced in GitLab <span class="milestone">17.4</span>
 - Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
 - To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/426659).
 
