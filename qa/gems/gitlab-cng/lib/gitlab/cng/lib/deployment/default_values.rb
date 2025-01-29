@@ -19,13 +19,15 @@ module Gitlab
             {
               global: {
                 hosts: {
-                  domain: domain,
-                  https: false
+                  domain: 'gitlab.test',
+                  https: true
                 },
                 ingress: {
                   configureCertmanager: false,
                   tls: {
-                    enabled: false
+                    enabled: true,
+                    externalCert: true,
+                    secretName: 'gitlab-test-tls'
                   }
                 },
                 appConfig: {
@@ -35,6 +37,15 @@ module Gitlab
                   }
                 }
               },
+
+              # Turn on the GitLab Ingress (if not already enabled) and specify your ingress class
+              ingress: {
+                enabled: true,
+                annotations: {
+                  'kubernetes.io/ingress.class': 'nginx'
+                }
+              },
+
               gitlab: { "gitlab-exporter": { enabled: false } },
               redis: { metrics: { enabled: false } },
               prometheus: { install: false },

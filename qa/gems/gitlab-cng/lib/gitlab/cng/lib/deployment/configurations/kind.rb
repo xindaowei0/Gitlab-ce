@@ -53,6 +53,7 @@ module Gitlab
           # @return [void]
           def run_post_deployment_setup
             patch_registry_svc_port
+            create_tls_certificate_secret
             create_root_token
           end
 
@@ -185,6 +186,48 @@ module Gitlab
               }
             }.to_json
             puts kubeclient.patch('svc', 'gitlab-registry', patch_data)
+          end
+
+          # Creates a Kubernetes Secret of type "kubernetes.io/tls"
+          # containing a self-signed cert and key.
+          #
+          # @return [void]
+          def create_tls_certificate_secret
+            log("Creating TLS certificate secret", :info)
+
+            cert_path = File.join(
+              File.dirname(__FILE__),
+              "..",
+              "..",
+              "certificates",
+              "gitlab-test-tls.crt"
+            )
+
+            key_path = File.join(
+              File.dirname(__FILE__),
+              "..",
+              "..",
+              "certificates",
+              "gitlab-test-tls.key"
+            )
+
+            cert_data = File.read(cert_path)
+            key_data  = File.read(key_path)
+            tls_secret = Kubectl::Resources::Secret.new(
+              "gitlab-test-tls",
+              { "tls.crt" => cert_data, "tls.key" => key_data }
+            )
+
+            result = kubeclient.create_resource(tls_secret)
+            puts mask_secrets(
+              result,
+              [
+                cert_data,
+                Base64.strict_encode64(cert_data),
+                key_data,
+                Base64.strict_encode64(key_data)
+              ]
+            )
           end
         end
       end
