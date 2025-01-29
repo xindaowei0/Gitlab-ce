@@ -1,11 +1,6 @@
 <script>
-import { GlLink } from '@gitlab/ui';
-
 export default {
   name: 'TableOfContentsHeading',
-  components: {
-    GlLink,
-  },
   props: {
     heading: {
       type: Object,
@@ -16,11 +11,9 @@ export default {
 </script>
 <template>
   <li dir="auto">
-    <h6>
-      <gl-link :href="heading.href" class="gl-str-truncated">
-        {{ heading.text }}
-      </gl-link>
-    </h6>
+    <a :href="heading.href" class="gl-str-truncated">
+      {{ heading.text }}
+    </a>
 
     <ul v-if="heading.subHeadings.length" dir="auto" class="!gl-pl-3">
       <table-of-contents-heading

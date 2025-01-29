@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe 'Query.project.pipelineAnalytics', :aggregate_failures, :click_house, feature_category: :fleet_visibility do
   include GraphqlHelpers
 
-  let_it_be_with_reload(:project) { create(:project) } # NOTE: reload is necessary to compute traversal_ids
+  let_it_be(:project) { create(:project).tap(&:reload) } # NOTE: reload is necessary to compute traversal_ids
   let_it_be(:reporter) { create(:user, reporter_of: project) }
   let_it_be(:guest) { create(:user, guest_of: project) }
   let_it_be(:pipelines_data) do
@@ -242,11 +242,11 @@ RSpec.describe 'Query.project.pipelineAnalytics', :aggregate_failures, :click_ho
         context 'with no pipelines in time window', time_travel_to: Time.utc(2024, 1, 1) do
           let(:expected_duration_statistics) do
             {
-              'p50' => 0,
-              'p75' => 0,
-              'p90' => 0,
-              'p95' => 0,
-              'p99' => 0
+              'p50' => nil,
+              'p75' => nil,
+              'p90' => nil,
+              'p95' => nil,
+              'p99' => nil
             }
           end
 

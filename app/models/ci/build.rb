@@ -96,15 +96,16 @@ module Ci
 
     has_many :pages_deployments, foreign_key: :ci_build_id, inverse_of: :ci_build
 
-    has_many :taggings, ->(build) { in_partition(build) },
+    has_many :tag_links,
+      ->(build) { in_partition(build) },
       class_name: 'Ci::BuildTag',
       foreign_key: :build_id,
       partition_foreign_key: :partition_id,
       inverse_of: :build
 
-    has_many :tags,
+    has_many :simple_tags,
       class_name: 'Ci::Tag',
-      through: :taggings,
+      through: :tag_links,
       source: :tag
 
     Ci::JobArtifact.file_types.each_key do |key|
@@ -424,8 +425,16 @@ module Ci
       in_merge_request(merge_request_id).pluck(:id)
     end
 
-    def self.taggings_join_model
+    def self.arel_tag_names_array
       ::Ci::BuildTag
+        .joins(:tag)
+        .where(::Ci::BuildTag.arel_table[:build_id].eq(arel_table[:id]))
+        .where(::Ci::BuildTag.arel_table[:partition_id].eq(arel_table[:partition_id]))
+        .select('COALESCE(array_agg(tags.name ORDER BY name), ARRAY[]::text[])')
+    end
+
+    def tags_ids_relation
+      simple_tags
     end
 
     # A Ci::Bridge may transition to `canceling` as a result of strategy: :depend
@@ -476,16 +485,13 @@ module Ci
       options[:pages] != false && name == 'pages' # Legacy behaviour
     end
 
+    # Overriden on EE
+    # rubocop:disable Gitlab/NoCodeCoverageComment -- Fully tested in EE and tested in Foss through feature specs in spec/models/ci/build_spec.rb
+    # :nocov:
     def pages
-      return {} unless pages_generator? && publish_path_available?
-
-      {}.tap do |result|
-        result[:publish] = ExpandVariables.expand(options[:publish].to_s, -> {
-          pages_base_variables.sort_and_expand_all
-        })
-      end
+      {}
     end
-    strong_memoize_attr :pages
+    # rubocop:enable Gitlab/NoCodeCoverageComment
 
     def runnable?
       true
@@ -664,17 +670,6 @@ module Ci
       end
     end
 
-    # This method can be used for expanding extra variables in both CE and EE `build.pages`.
-    # It includes all variables that can be used as a value in pages_options.
-    def pages_base_variables
-      ::Gitlab::Ci::Variables::Collection.new
-        .concat(persisted_variables)
-        .concat(scoped_variables)
-        .concat(job_variables)
-        .concat(persisted_environment_variables)
-    end
-    strong_memoize_attr :pages_base_variables
-
     def features
       {
         trace_sections: true,
@@ -788,6 +783,14 @@ module Ci
 
     def remove_token!
       update!(token_encrypted: nil)
+    end
+
+    def tag_list
+      if tags.loaded?
+        tags.map(&:name)
+      else
+        super
+      end
     end
 
     def has_tags?
@@ -1000,10 +1003,6 @@ module Ci
 
     def supports_artifacts_exclude?
       options&.dig(:artifacts, :exclude)&.any?
-    end
-
-    def publish_path_available?
-      options&.dig(:publish).present?
     end
 
     def multi_build_steps?
@@ -1368,6 +1367,30 @@ module Ci
 
     def prefix_and_partition_for_token
       TOKEN_PREFIX + partition_id_prefix_in_16_bit_encode
+    end
+
+    override :save_tags
+    def save_tags
+      super do |new_tags, old_tags|
+        if old_tags.present?
+          tag_links
+            .where(tag_id: old_tags)
+            .delete_all
+        end
+
+        ci_builds_tags = new_tags.map do |tag|
+          Ci::BuildTag.new(
+            build_id: id, partition_id: partition_id,
+            tag_id: tag.id, project_id: project_id)
+        end
+
+        ::Ci::BuildTag.bulk_insert!(
+          ci_builds_tags,
+          validate: false,
+          unique_by: [:tag_id, :build_id, :partition_id],
+          returns: :id
+        )
+      end
     end
   end
 end
