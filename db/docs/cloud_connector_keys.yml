@@ -1,0 +1,10 @@
+---
+table_name: cloud_connector_keys
+classes:
+- CloudConnector::Keys
+feature_categories:
+- cloud_connector
+description: TODO
+introduced_by_url: TODO
+milestone: '17.9'
+gitlab_schema: gitlab_main_clusterwide
