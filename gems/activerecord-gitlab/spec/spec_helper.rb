@@ -3,6 +3,8 @@
 ENV["RAILS_ENV"] = "test"
 
 require "active_record/gitlab_patches"
+require "active_record/fixed_items_model/model"
+require "active_record/fixed_items_model/has_one"
 
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure
