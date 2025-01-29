@@ -20,7 +20,7 @@
       .form-group
         = file_field_tag :file, class: ''
   .row
-    .form-actions.col-sm-12
+    .form-actions.col-sm-12.gl-border-t-default
       = render Pajamas::ButtonComponent.new(type: :submit, variant: :confirm, button_options: { class: 'gl-mr-2', data: { testid: 'import-project-button' }}) do
         = _('Import project')
       = render Pajamas::ButtonComponent.new(href: new_project_path) do
