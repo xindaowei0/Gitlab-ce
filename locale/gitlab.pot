@@ -51059,6 +51059,9 @@ msgstr ""
 msgid "SecurityExclusions|Path"
 msgstr ""
 
+msgid "SecurityExclusions|Pipeline secret detection"
+msgstr ""
+
 msgid "SecurityExclusions|Provide context for why the content is being excluded."
 msgstr ""
 
