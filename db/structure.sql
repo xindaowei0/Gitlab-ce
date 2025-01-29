@@ -1025,6 +1025,20 @@ $$;
 
 COMMENT ON FUNCTION table_sync_function_e438f29263() IS 'Partitioning migration: table sync for ci_runner_machines table';
 
+CREATE FUNCTION timestamp_coalesce(t1 timestamp with time zone, t2 anyelement) RETURNS timestamp without time zone
+    LANGUAGE plpgsql IMMUTABLE
+    AS $$
+BEGIN
+    IF pg_typeof(t2)::TEXT = 'timestamp with time zone' THEN
+        RETURN COALESCE(t1, t2::TIMESTAMPTZ AT TIME ZONE 'UTC');
+    ELSIF pg_typeof(t2)::TEXT = 'timestamp without time zone' THEN
+        RETURN COALESCE(t1::TIMESTAMP, t2);
+    ELSE
+        RAISE EXCEPTION 'Unsupported data type: %, expected TIMESTAMP or TIMESTAMPTZ', pg_typeof(t2)::TEXT;
+    END IF;
+END;
+$$;
+
 CREATE FUNCTION trigger_01b3fc052119() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
