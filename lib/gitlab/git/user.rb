@@ -26,7 +26,7 @@ module Gitlab
         @gl_id = gl_id
 
         @timezone = if Feature.enabled?(:add_timezone_to_web_operations)
-                      timezone
+                      convert_timezone(timezone)
                     else
                       Time.zone.tzinfo.name
                     end
@@ -39,6 +39,21 @@ module Gitlab
       def to_gitaly
         Gitaly::User.new(gl_username: username, gl_id: gl_id, name: name.b, email: email.b, timezone: timezone)
       end
+
+      def convert_timezone(timezone)
+
+
+        tz = ActiveSupport::TimeZone[timezone]
+        if tz
+          tz.tzinfo.identifier
+        else
+          matched_zone = ActiveSupport::TimeZone.all.find do |zone|
+            zone.name.split('/').last.downcase == timezone.downcase
+          end
+          matched_zone ? matched_zone.tzinfo.identifier : Time.zone.tzinfo.name
+        end
+      end
+
     end
   end
 end

@@ -2167,6 +2167,15 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       expect(repository.find_branch(branch_name)).to be_nil
     end
+    context 'when user has an invalid timezone' do
+      let(:user) { build(:user, timezone: "Asia/invalid")}
+
+      it "removes the branch from the repo" do
+        repository.rm_branch(branch_name, user: user, target_sha: target_sha)
+
+        expect(repository.find_branch(branch_name)).to be_nil
+      end
+    end
   end
 
   describe '#write_ref' do
@@ -3352,6 +3361,7 @@ RSpec.describe Gitlab::Git::Repository, feature_category: :source_code_managemen
 
       cherry_pick
     end
+
 
     context 'when target_sha does not exist' do
       let(:target_sha) { '0000000000000000000000000000000000000000' }

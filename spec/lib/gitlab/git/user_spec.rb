@@ -65,7 +65,30 @@ RSpec.describe Gitlab::Git::User do
         expect(user.timezone).to eq('Etc/UTC')
       end
     end
-  end
+
+    context 'when add_timezone_to_web_operations is enabled' do
+      before do
+        stub_feature_flags(add_timezone_to_web_operations: true)
+      end
+
+      using RSpec::Parameterized::TableSyntax
+
+      where(:input_timezone, :expected_timezone) do
+        'Belgrade'          | 'Europe/Belgrade'
+        'Europe/Belgrade'   | 'Europe/Belgrade'
+        'pug/pug'          | 'Etc/UTC'
+        'Edinburgh'        | "Europe/London"
+      end
+
+      with_them do
+        let(:timezone) { input_timezone }
+
+        it 'handles timezone appropriately' do
+          expect(user.timezone).to eq(expected_timezone)
+        end
+      end
+    end
+    end
 
   describe '#to_gitaly' do
     subject { user.to_gitaly }
