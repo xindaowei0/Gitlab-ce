@@ -47,7 +47,18 @@ module Gitlab
 
       return smembers if exists
 
-      write(key, yield)
+      block_result = yield
+
+      smembers, exists = with do |redis|
+        redis.multi do |multi|
+          multi.smembers(full_key)
+          multi.exists?(full_key) # rubocop:disable CodeReuse/ActiveRecord
+        end
+      end
+
+      return smembers if exists
+
+      write(key, block_result)
     end
 
     # Searches the cache set using SSCAN with the MATCH option. The MATCH

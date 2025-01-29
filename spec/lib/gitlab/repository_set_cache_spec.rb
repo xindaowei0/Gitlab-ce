@@ -164,6 +164,40 @@ RSpec.describe Gitlab::RepositorySetCache, :clean_gitlab_redis_repository_cache,
       is_expected.to contain_exactly('block value')
       expect(cache.read(:foo)).to contain_exactly('block value')
     end
+
+    it 'is atomic' do
+      key = 'race'
+
+      fiber_1 = Fiber.new do
+        cache.fetch(key) do
+          Fiber.yield
+          ['main']
+        end
+      end
+
+      fiber_2 = Fiber.new do
+        cache.fetch(key) do
+          %w[main new]
+        end
+      end
+
+      # Start fiber_1, which will yield before writing
+      fiber_1.resume
+
+      # Run fiber_2 to completion
+      result_2 = fiber_2.resume
+
+      # Resume fiber_1 to complete its execution
+      result_1 = fiber_1.resume
+
+      # Both fibers should result in the contents of fiber_2, since it was the
+      # first to complete.
+      expect(result_1).to match_array(%w[main new])
+      expect(result_2).to match_array(%w[main new])
+
+      # The cache now contains the result from fiber_2, the first to complete.
+      expect(cache.fetch(key) { ['something'] }).to match_array(result_2)
+    end
   end
 
   describe '#search' do
