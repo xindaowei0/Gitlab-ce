@@ -1,0 +1,16 @@
+subscription currentUserMergeRequestUpdatedSubscription($userId: UserID!) {
+  userMergeRequestUpdated(userId: $userId) {
+    ... on MergeRequest {
+      assignees {
+        nodes {
+          id
+        }
+      }
+      reviewers {
+        nodes {
+          id
+        }
+      }
+    }
+  }
+}

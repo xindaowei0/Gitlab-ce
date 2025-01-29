@@ -1,5 +1,6 @@
 <script>
 import { QUERIES } from '../constants';
+import eventHub from '../event_hub';
 
 const PER_PAGE = 20;
 
@@ -20,6 +21,23 @@ export default {
       },
       error() {
         this.error = true;
+      },
+      result({ data }) {
+        if (this.fromSubscription) {
+          this.newMergeRequestIds = data?.currentUser?.mergeRequests?.nodes.reduce(
+            (acc, mergeRequest) => {
+              if (!this.currentMergeRequestIds.includes(mergeRequest.id)) {
+                acc.push(mergeRequest.id);
+              }
+
+              return acc;
+            },
+            this.isVisible ? [] : this.newMergeRequestIds,
+          );
+          this.fromSubscription = false;
+        } else {
+          this.updateCurrentMergeRequestIds();
+        }
       },
     },
     count: {
@@ -57,12 +75,20 @@ export default {
       required: false,
       default: false,
     },
+    isVisible: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
       mergeRequests: null,
       count: null,
       error: false,
+      currentMergeRequestIds: [],
+      newMergeRequestIds: [],
+      fromSubscription: false,
     };
   },
   computed: {
@@ -73,7 +99,37 @@ export default {
       return this.mergeRequests?.pageInfo?.hasNextPage;
     },
   },
+  watch: {
+    isVisible(newVal) {
+      if (newVal) {
+        this.updateCurrentMergeRequestIds();
+      }
+    },
+  },
+  mounted() {
+    eventHub.$on('refetch.mergeRequests', this.refetchMergeRequests);
+  },
+  beforeDestroy() {
+    eventHub.$off('refetch.mergeRequests', this.refetchMergeRequests);
+  },
   methods: {
+    refetchMergeRequests(type) {
+      if (type !== this.query) return;
+
+      this.fromSubscription = true;
+
+      if (this.isVisible) {
+        this.updateCurrentMergeRequestIds();
+      }
+
+      this.$apollo.queries.mergeRequests.refetch({
+        perPage: Math.min(100, Math.ceil(this.mergeRequests.nodes.length / PER_PAGE) * PER_PAGE),
+      });
+
+      if (!this.hideCount) {
+        this.$apollo.queries.count.refetch();
+      }
+    },
     async loadMore() {
       await this.$apollo.queries.mergeRequests.fetchMore({
         variables: {
@@ -83,10 +139,14 @@ export default {
         },
       });
     },
+    updateCurrentMergeRequestIds() {
+      this.currentMergeRequestIds = this.mergeRequests.nodes.map((mergeRequest) => mergeRequest.id);
+    },
   },
   render() {
     return this.$scopedSlots.default({
       mergeRequests: this.mergeRequests?.nodes || [],
+      newMergeRequestIds: this.newMergeRequestIds || [],
       count: this.count,
       hasNextPage: this.hasNextPage,
       loadMore: this.loadMore,
