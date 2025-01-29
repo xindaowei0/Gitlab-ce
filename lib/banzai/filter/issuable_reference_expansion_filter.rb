@@ -56,6 +56,10 @@ module Banzai
       def expand_reference_with_summary(node, issuable)
         summary = []
 
+        # Attempt to generate the summary using the associated work item for epics if work_item_epics_enabled?, since
+        # the assignees and other relevant info is linked only to the work item record, not the epic
+        issuable = issuable.work_item || issuable if issuable.is_a?(Epic) && group&.work_item_epics_enabled?
+
         summary << assignees_text(issuable) if issuable.supports_assignee?
         summary << milestone_text(issuable.milestone) if issuable.supports_milestone?
         summary << health_status_text(issuable.health_status) if issuable.supports_health_status?
