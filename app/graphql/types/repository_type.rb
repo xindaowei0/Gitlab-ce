@@ -11,6 +11,11 @@ module Types
     field :branch_names, [GraphQL::Types::String], null: true, calls_gitaly: true,
       complexity: 170, description: 'Names of branches available in this repository that match the search pattern.',
       resolver: Resolvers::RepositoryBranchNamesResolver
+    field :commit, Types::Repositories::CommitType, null: true,
+      calls_gitaly: true, description: 'Commit from the repository.' do
+      argument :ref, GraphQL::Types::String, required: false,
+        description: "Commit reference (SHA, branch name, or tag name)."
+    end
     field :disk_path, GraphQL::Types::String,
       description: 'Shows a disk path of the repository.',
       null: true,
@@ -27,6 +32,10 @@ module Types
       description: 'Default branch of the repository.'
     field :tree, Types::Tree::TreeType, null: true, resolver: Resolvers::TreeResolver, calls_gitaly: true,
       description: 'Tree of the repository.'
+
+    def commit(ref: nil)
+      object.commit(ref)
+    end
   end
 end
 
