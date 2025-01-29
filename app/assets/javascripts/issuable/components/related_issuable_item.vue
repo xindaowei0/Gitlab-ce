@@ -80,6 +80,9 @@ export default {
         },
       );
     },
+    iconClasses() {
+      return `${this.iconClass} ic-${this.iconName}`;
+    },
     workItemId() {
       return convertToGraphQLId(TYPENAME_WORK_ITEM, this.idKey);
     },
@@ -136,11 +139,10 @@ export default {
           v-if="hasState"
           :id="`iconElementXL-${itemId}`"
           ref="iconElementXL"
-          class="issue-token-state-icon"
+          :class="iconClasses"
           :name="iconName"
           :title="stateTitle"
           :aria-label="state"
-          :variant="iconVariant"
         />
         <gl-tooltip :target="`iconElementXL-${itemId}`">
           <span v-safe-html="stateTitle"></span>

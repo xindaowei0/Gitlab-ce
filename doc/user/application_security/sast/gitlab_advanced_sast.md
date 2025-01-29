@@ -138,10 +138,6 @@ Pipelines now include a GitLab Advanced SAST job.
 
 ## Vulnerability code flow
 
-> - Introduced in GitLab 17.3 [with several flags](../../../administration/feature_flags.md). Enabled by default.
-> - Enabled on GitLab Self-Managed and GitLab Dedicated in GitLab 17.7.
-> - Generally available in GitLab 17.7. All feature flags removed.
-
 For specific types of vulnerabilities, GitLab Advanced SAST provides code flow information.
 A vulnerability's code flow is the path the data takes from the user input (source) to the vulnerable line of code (sink), through all assignments, manipulation, and sanitization.
 This information helps you understand and evaluate the vulnerability's context, impact, and risk.
@@ -159,40 +155,26 @@ The code flow information is shown the **Code flow** tab and includes:
 
 ![A code flow of a Python application across two files](../vulnerabilities/img/code_flow_view_v17_7.png)
 
+### Code flow feature availability
+
+The code flow view is integrated into each view where vulnerability details are shown.
+On GitLab Self-Managed, you can activate the view by [enabling the required feature flags](../../../administration/feature_flags.md#how-to-enable-and-disable-features-behind-flags) starting in the minimum version shown.
+
+| Location                                                          | Availability on GitLab.com        | Availability on GitLab Self-Managed                                   | Feature flags required                                              |
+|-------------------------------------------------------------------|-----------------------------------|-----------------------------------------------------------------------|---------------------------------------------------------------------|
+| [Vulnerability Report](../vulnerability_report/index.md)          | Enabled by default in GitLab 17.3 | Enabled by default in GitLab 17.6. Available in GitLab 17.3 or later. | `vulnerability_code_flow`                                             |
+| [Merge request widget](index.md#merge-request-widget)             | Enabled by default in GitLab 17.6 | Enabled by default in GitLab 17.6. Available in GitLab 17.5 or later. | Both `vulnerability_code_flow` and `pipeline_vulnerability_code_flow` |
+| [Pipeline security report](../vulnerability_report/pipeline.md)   | Enabled by default in GitLab 17.6 | Enabled by default in GitLab 17.6. Available in GitLab 17.5 or later. | Both `vulnerability_code_flow` and `pipeline_vulnerability_code_flow` |
+| [Merge request changes view](index.md#merge-request-changes-view) | Enabled by default in GitLab 17.7 | Enabled by default in GitLab 17.7. Available in GitLab 17.7 or later. | Both `vulnerability_code_flow` and `mr_vulnerability_code_flow`       |
+
 ## Troubleshooting
 
 If you encounter issues while using GitLab Advanced SAST, refer to the [troubleshooting guide](troubleshooting.md).
-
-### Locate the GitLab Advanced SAST analyzer version
-
-To locate the GitLab Advanced SAST analyzer version:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Build > Jobs**.
-1. Locate the `gitlab-advanced-sast` job.
-1. In the output of the job, search for the string `GitLab GitLab Advanced SAST analyzer`.
-
-You should find the version at the end of line with that string. For example:
-
-```plaintext
-[INFO] [GitLab Advanced SAST] [2025-01-24T15:51:03Z] ▶ GitLab GitLab Advanced SAST analyzer v1.1.1
-```
-
-In this example, the version is `1.1.1`.
 
 ## Customize GitLab Advanced SAST
 
 You can disable GitLab Advanced SAST rules or edit their metadata, just as you can other analyzers.
 For details, see [Customize rulesets](customize_rulesets.md#disable-predefined-gitlab-advanced-sast-rules).
-
-## Request source code of LGPL-licensed components in GitLab Advanced SAST
-
-To request information about the source code of LGPL-licensed components in GitLab Advanced SAST, please
-[contact GitLab Support](https://about.gitlab.com/support/).
-
-To ensure a quick response, include the GitLab Advanced SAST analyzer version in your request.
-
-Because this feature is only available at the Ultimate tier, you must be associated with an organization with that level of support entitlement.
 
 ## Feedback
 
