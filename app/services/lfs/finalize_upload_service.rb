@@ -4,11 +4,12 @@ module Lfs
   class FinalizeUploadService
     InvalidUploadedFile = Class.new(StandardError)
 
-    def initialize(oid:, size:, uploaded_file:, project:)
+    def initialize(oid:, size:, uploaded_file:, project:, repository_type:)
       @oid = oid
       @size = size
       @uploaded_file = uploaded_file
       @project = project
+      @repository_type = repository_type
     end
 
     def execute
@@ -31,7 +32,7 @@ module Lfs
 
     private
 
-    attr_reader :oid, :size, :uploaded_file, :project
+    attr_reader :oid, :size, :uploaded_file, :project, :repository_type
 
     def store_file!
       object = LfsObject.for_oid_and_size(oid, size)
@@ -44,7 +45,7 @@ module Lfs
 
       return unless object
 
-      link_to_project!(object)
+      LfsObjectsProject.link_to_project!(object, project, repository_type)
     end
 
     def create_file!
@@ -59,13 +60,6 @@ module Lfs
       Gitlab::AppJsonLogger.info(message: "LFS file replaced because it did not exist", oid: oid, size: size)
       lfs_object.file = uploaded_file
       lfs_object.save!
-    end
-
-    def link_to_project!(object)
-      LfsObjectsProject.safe_find_or_create_by!( # rubocop:disable Performance/ActiveRecordSubtransactionMethods -- Used in the original controller: https://gitlab.com/gitlab-org/gitlab/-/blob/3841ce47b1d6d4611067ff5b8b86dc9cbf290641/app/controllers/repositories/lfs_storage_controller.rb#L118
-        project: project,
-        lfs_object: object
-      )
     end
 
     def validate_uploaded_file!
