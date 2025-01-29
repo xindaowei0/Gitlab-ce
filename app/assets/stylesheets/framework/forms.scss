@@ -163,7 +163,7 @@ label {
 
 .gl-field-error,
 .invalid-feedback {
-  @apply gl-text-danger;
+  color: $red-500;
   font-size: $gl-font-size;
 }
 
@@ -197,7 +197,7 @@ label {
   }
 
   .gl-field-error-message {
-    @apply gl-text-danger;
+    color: $red-500;
   }
 }
 

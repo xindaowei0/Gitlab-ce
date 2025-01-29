@@ -88,7 +88,7 @@ DETAILS:
 
 Prerequisites:
 
-- You must be an administrator for your GitLab Self-Managed instance.
+- You must be an administrator for your self-managed instance.
 
 1. [Create a service account](../../api/user_service_accounts.md#create-a-service-account-user).
 
@@ -97,7 +97,7 @@ Prerequisites:
 
 1. [List all service account users](../../api/user_service_accounts.md#list-all-service-account-users).
 
-1. [Create a personal access token](../../api/user_tokens.md#create-a-personal-access-token-for-a-user)
+1. [Create a personal access token](../../api/user_tokens.md#create-a-personal-access-token)
    for the service account user.
 
    You define the scopes for the service account by [setting the scopes for the personal access token](personal_access_tokens.md#personal-access-token-scopes).
@@ -154,7 +154,7 @@ For more information on the attributes, see the [API documentation on editing a 
 Prerequisites:
 
 - For service accounts created by top-level group Owners, you must have the Owner role in the top-level group or be an administrator.
-- For service accounts created by administrators, you must be an administrator for your GitLab Self-Managed instance.
+- For service accounts created by administrators, you must be an administrator for your self-managed instance.
 
 Use the groups API to [rotate the personal access token](../../api/group_service_accounts.md#rotate-a-personal-access-token-for-a-service-account-user) for a service account user.
 

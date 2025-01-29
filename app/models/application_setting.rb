@@ -8,7 +8,6 @@ class ApplicationSetting < ApplicationRecord
   include Sanitizable
 
   ignore_columns %i[
-    cloud_connector_keys
     encrypted_openai_api_key
     encrypted_openai_api_key_iv
     encrypted_anthropic_api_key
@@ -41,7 +40,6 @@ class ApplicationSetting < ApplicationRecord
     elasticsearch_indexed_field_length_limit
     elasticsearch_indexed_file_size_limit_kb
     elasticsearch_max_code_indexing_concurrency
-    security_policy_scheduled_scans_max_concurrency
   ], remove_with: '17.11', remove_after: '2025-04-17'
 
   INSTANCE_REVIEW_MIN_USERS = 50
@@ -710,9 +708,8 @@ class ApplicationSetting < ApplicationRecord
   validates :sign_in_restrictions, json_schema: { filename: 'application_setting_sign_in_restrictions' }
 
   jsonb_accessor :search,
-    global_search_issues_enabled: [:boolean, { default: true }],
     global_search_merge_requests_enabled: [:boolean, { default: true }],
-    global_search_snippet_titles_enabled: [:boolean, { default: true }],
+    global_search_work_items_enabled: [:boolean, { default: true }],
     global_search_users_enabled: [:boolean, { default: true }]
 
   validates :search, json_schema: { filename: 'application_setting_search' }

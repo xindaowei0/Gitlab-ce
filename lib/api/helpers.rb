@@ -944,14 +944,6 @@ module API
       body ''
     end
 
-    def send_git_diff(repository, diff_refs)
-      header(*Gitlab::Workhorse.send_git_diff(repository, diff_refs))
-
-      headers['Content-Disposition'] = 'inline'
-
-      body ''
-    end
-
     def send_git_archive(repository, **kwargs)
       header(*Gitlab::Workhorse.send_git_archive(repository, **kwargs))
 
@@ -1032,7 +1024,7 @@ module API
 
     def job_token_policies_authorized?(project)
       return true unless current_user&.from_ci_job_token?
-      return true unless Feature.enabled?(:add_policies_to_ci_job_token, project)
+      return true unless Feature.enabled?(:enforce_job_token_policies, current_user)
       return true if skip_job_token_policies?
 
       current_user.ci_job_token_scope.policies_allowed?(project, job_token_policies)

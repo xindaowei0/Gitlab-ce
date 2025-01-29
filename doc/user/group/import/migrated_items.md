@@ -220,11 +220,7 @@ Some project items are excluded from migration because they:
   - Webhooks
 - Are not supported:
   - Agents
-  - Merge request approval rules
-
-    NOTE:
-    Approval rules related to project settings are imported.
-
+  - Approval rules
   - Container registry
   - Environments
   - Feature flags

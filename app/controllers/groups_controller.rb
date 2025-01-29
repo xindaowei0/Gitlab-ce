@@ -43,7 +43,6 @@ class GroupsController < Groups::ApplicationController
     push_frontend_feature_flag(:issues_grid_view)
     push_frontend_feature_flag(:issues_list_drawer, group)
     push_force_frontend_feature_flag(:namespace_level_work_items, group.namespace_work_items_enabled?)
-    push_force_frontend_feature_flag(:custom_fields_feature, group)
   end
 
   before_action only: :merge_requests do
@@ -153,12 +152,6 @@ class GroupsController < Groups::ApplicationController
 
   def edit
     @badge_api_endpoint = expose_path(api_v4_groups_badges_path(id: @group.id))
-  end
-
-  def merge_requests
-    return if ::Feature.enabled?(:vue_merge_request_list, current_user)
-
-    render_merge_requests
   end
 
   def projects

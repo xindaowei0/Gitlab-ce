@@ -11,7 +11,11 @@ RSpec.describe "Admin::Projects", feature_category: :groups_and_projects do
 
   let_it_be_with_reload(:user) { create :user }
   let_it_be_with_reload(:project) { create(:project, :with_namespace_settings) }
-  let_it_be_with_reload(:current_user) { create(:admin, timezone: 'Asia/Shanghai') }
+  let_it_be_with_reload(:admin) { create(:admin, timezone: 'Asia/Shanghai') }
+  let_it_be(:user_with_custom_role) { create(:user) }
+  let_it_be(:role) { create(:member_role, :admin) }
+  let_it_be(:user_member_role) { create(:user_member_role, member_role: role, user: user_with_custom_role) }
+  let(:current_user) { admin }
 
   before do
     sign_in(current_user)
@@ -41,77 +45,154 @@ RSpec.describe "Admin::Projects", feature_category: :groups_and_projects do
   end
 
   describe "GET /admin/projects" do
-    let!(:archived_project) { create :project, :public, :archived }
+    let_it_be(:archived_project) { create :project, :public, :archived }
 
-    before do
-      expect(project).to be_persisted
-      visit admin_projects_path
-    end
-
-    it "is ok" do
-      expect(page).to have_current_path(admin_projects_path, ignore_query: true)
-    end
-
-    it 'renders projects list without archived project' do
-      expect(page).to have_content(project.name)
-      expect(page).not_to have_content(archived_project.name)
-    end
-
-    it 'renders all projects', :js do
-      find(:css, '#sort-projects-dropdown').click
-      click_link 'Show archived projects'
-
-      expect(page).to have_content(project.name)
-      expect(page).to have_content(archived_project.name)
-      expect(page).to have_xpath("//span[@class='gl-badge badge badge-pill badge-info gl-mr-3']", text: 'Archived')
-    end
-
-    it 'renders only archived projects', :js do
-      find(:css, '#sort-projects-dropdown').click
-      click_link 'Show archived projects only'
-
-      expect(page).to have_content(archived_project.name)
-      expect(page).not_to have_content(project.name)
-    end
-
-    context 'for "jh transition banner" part' do
-      before do
-        allow(::Gitlab).to receive(:com?).and_return(false)
-        allow(::Gitlab).to receive(:jh?).and_return(false)
+    shared_examples 'showing all projects' do
+      it "is ok" do
+        expect(page).to have_current_path(admin_projects_path, ignore_query: true)
       end
 
-      it 'shows the banner class ".js-jh-transition-banner"' do
-        expect(page).to have_selector('.js-jh-transition-banner')
-        expect(page).to have_selector("[data-feature-name='transition_to_jihu_callout']")
-        expect(page).to have_selector("[data-user-preferred-language='en']")
+      it 'renders projects list without archived project' do
+        expect(page).to have_content(project.name)
+        expect(page).not_to have_content(archived_project.name)
+      end
+
+      it 'renders all projects', :js do
+        find(:css, '#sort-projects-dropdown').click
+        click_link 'Show archived projects'
+
+        expect(page).to have_content(project.name)
+        expect(page).to have_content(archived_project.name)
+        expect(page).to have_xpath("//span[@class='gl-badge badge badge-pill badge-info gl-mr-3']", text: 'Archived')
+      end
+
+      it 'renders only archived projects', :js do
+        find(:css, '#sort-projects-dropdown').click
+        click_link 'Show archived projects only'
+
+        expect(page).to have_content(archived_project.name)
+        expect(page).not_to have_content(project.name)
+      end
+    end
+
+    context 'for an admin' do
+      before do
+        expect(project).to be_persisted
+        visit admin_projects_path
+      end
+
+      it_behaves_like 'showing all projects'
+
+      context 'for "jh transition banner" part' do
+        before do
+          allow(::Gitlab).to receive(:com?).and_return(false)
+          allow(::Gitlab).to receive(:jh?).and_return(false)
+        end
+
+        it 'shows the banner class ".js-jh-transition-banner"' do
+          expect(page).to have_selector('.js-jh-transition-banner')
+          expect(page).to have_selector("[data-feature-name='transition_to_jihu_callout']")
+          expect(page).to have_selector("[data-user-preferred-language='en']")
+        end
+      end
+
+      it 'has project edit and delete button' do
+        page.within('.project-row') do
+          expect(page).to have_link 'Edit'
+          expect(page).to have_button 'Delete'
+        end
+      end
+    end
+
+    context 'when using read_admin_dashboard custom permissions' do
+      let(:current_user) { user_with_custom_role }
+
+      before do
+        stub_licensed_features(custom_roles: true)
+        expect(project).to be_persisted
+        visit admin_projects_path
+      end
+
+      it_behaves_like 'showing all projects'
+
+      it 'does not have project edit and delete button' do
+        page.within('.project-row') do
+          expect(page).not_to have_link 'Edit'
+          expect(page).not_to have_button 'Delete'
+        end
       end
     end
   end
 
   describe "GET /admin/projects/:namespace_id/:id" do
-    let!(:access_request) { create(:project_member, :access_request, project: project) }
+    let_it_be(:access_request) { create(:project_member, :access_request, project: project) }
 
-    before do
-      expect(project).to be_persisted
-
-      visit admin_projects_path
-      click_link project.name
+    shared_examples 'showing project details' do
+      it "has project info" do
+        expect(page).to have_current_path admin_project_path(project), ignore_query: true
+        expect(page).to have_content(project.path)
+        expect(page).to have_content(project.name)
+        expect(page).to have_content(project.full_name)
+        expect(page).to have_content(project.creator.name)
+        expect(page).to have_content(project.id)
+      end
     end
 
-    it "has project info" do
-      expect(page).to have_current_path admin_project_path(project), ignore_query: true
-      expect(page).to have_content(project.path)
-      expect(page).to have_content(project.name)
-      expect(page).to have_content(project.full_name)
-      expect(page).to have_content(project.creator.name)
-      expect(page).to have_content(project.id)
-    end
+    context 'for an admin' do
+      before do
+        visit admin_projects_path
+        click_link project.name
+      end
 
-    context 'when project has open access requests' do
+      it_behaves_like 'showing project details'
+
       it 'shows access requests with link to manage access' do
         within_testid('access-requests') do
           expect(page).to have_content access_request.user.name
           expect(page).to have_link 'Manage access', href: project_project_members_path(project, tab: 'access_requests')
+        end
+      end
+
+      it 'shows transfer project and repository check secions' do
+        expect(page).to have_content('Transfer project')
+        expect(page).to have_content('Repository check')
+      end
+
+      it 'has project edit' do
+        page.within('.content') do
+          expect(page).to have_link 'Edit'
+        end
+      end
+    end
+
+    context 'when using read_admin_dashboard custom permissions' do
+      let(:current_user) { user_with_custom_role }
+
+      before do
+        stub_licensed_features(custom_roles: true)
+
+        visit admin_projects_path
+        click_link project.name
+      end
+
+      it_behaves_like 'showing project details'
+
+      it 'shows access requests without link to manage access' do
+        within_testid('access-requests') do
+          expect(page).to have_content access_request.user.name
+          expect(page).not_to have_link 'Manage access',
+            href: project_project_members_path(project, tab: 'access_requests')
+        end
+      end
+
+      it 'does not show transfer project and repository check secions' do
+        expect(page).not_to have_content('Transfer project')
+        expect(page).not_to have_content('Repository check')
+      end
+
+      it 'does not have project edit' do
+        page.within('.content') do
+          expect(page).not_to have_link 'Edit'
         end
       end
     end

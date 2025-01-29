@@ -72,7 +72,7 @@ Prerequisites:
 
 - You must be an administrator for the self-managed instance.
 
-After you create a custom role for your GitLab Self-Managed instance, you can assign that custom role to a user in any group or subgroup in that instance.
+After you create a custom role for your self-managed instance, you can assign that custom role to a user in any group or subgroup in that instance.
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > Roles and permissions**.
@@ -331,7 +331,7 @@ Prerequisites:
 
 You can use the API to [create](../api/graphql/reference/index.md#mutationmemberroleadmincreate) and [assign](../api/graphql/reference/index.md#mutationmemberroletouserassign) custom admin roles. These roles allow you to grant limited access to administrator resources.
 
-For information on available permissions, see [custom permissions](custom_roles/abilities.md).
+For information on available permissions, see [custom permissions](custom_roles/abilities.md#admin).
 
 ## Known issues
 
