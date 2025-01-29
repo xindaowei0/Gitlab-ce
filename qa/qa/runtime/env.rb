@@ -95,7 +95,7 @@ module QA
       end
 
       def coverband_enabled?
-        enabled?(ENV['COVERBAND_ENABLED'], default: false)
+        enabled?(ENV['COVERBAND_ENABLED'], default: true)
       end
 
       def selective_execution_improved_enabled?
