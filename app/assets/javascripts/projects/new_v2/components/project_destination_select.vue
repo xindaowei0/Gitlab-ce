@@ -32,6 +32,7 @@ export default {
       debounce: DEBOUNCE_DELAY,
     },
   },
+  inject: ['userNamespaceId', 'canCreateProject'],
   props: {
     namespaceFullPath: {
       type: String,
@@ -39,11 +40,6 @@ export default {
       default: '',
     },
     namespaceId: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    userNamespaceId: {
       type: String,
       required: false,
       default: '',
@@ -91,7 +87,10 @@ export default {
       );
     },
     items() {
-      return this.namespaceItems.concat(this.groupsItems);
+      if(this.canCreateProject)
+        return this.namespaceItems.concat(this.groupsItems);
+      else
+      return this.groupsItems;
     },
     groupsItems() {
       if (this.hasGroupMatches) {

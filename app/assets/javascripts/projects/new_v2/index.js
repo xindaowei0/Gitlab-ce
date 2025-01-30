@@ -26,6 +26,9 @@ export function initNewProjectForm() {
     namespaceId,
     userNamespaceId,
     trackLabel,
+    canSelectNamespace,
+    canCreateProject,
+    userProjectLimit,
   } = el.dataset;
 
   const props = {
@@ -41,9 +44,15 @@ export function initNewProjectForm() {
     namespaceId,
     userNamespaceId,
     trackLabel,
+    canSelectNamespace: parseBoolean(canSelectNamespace),
+    canCreateProject: parseBoolean(canCreateProject),
+    userProjectLimit: parseInt(userProjectLimit, 10),
   };
+  console.log(props)
 
   const provide = {
+    userNamespaceId,
+    canCreateProject: parseBoolean(canCreateProject),
     projectHelpPath,
     pushToCreateProjectCommand,
   };
