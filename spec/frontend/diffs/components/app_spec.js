@@ -190,8 +190,10 @@ describe('diffs/components/app', () => {
   });
 
   describe('SAST diff', () => {
-    it('does not fetch Sast data on FOSS', () => {
+    it('does not fetch Sast data on FOSS', async () => {
       createComponent({});
+      await waitForPromises();
+
       expect(codeQualityAndSastQueryHandlerSuccess).not.toHaveBeenCalled();
     });
   });

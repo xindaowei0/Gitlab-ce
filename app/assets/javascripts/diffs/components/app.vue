@@ -775,7 +775,9 @@ export default {
 <template>
   <div v-show="shouldShow">
     <findings-drawer :project="activeProject" :drawer="activeDrawer" @close="closeDrawer" />
-    <div v-if="isLoading || !isTreeLoaded" class="loading"><gl-loading-icon size="lg" /></div>
+    <div v-if="isLoading || !isTreeLoaded" class="loading">
+      <gl-loading-icon size="lg" />
+    </div>
     <div v-else id="diffs" :class="{ active: shouldShow }" class="diffs tab-pane">
       <div class="gl-flex gl-flex-wrap">
         <compare-versions :toggle-file-tree-visible="hasChanges" />
