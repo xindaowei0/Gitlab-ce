@@ -19,21 +19,13 @@ import timeagoMixin from '~/vue_shared/mixins/timeago';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import WorkItemTypeIcon from '~/work_items/components/work_item_type_icon.vue';
 import WorkItemPrefetch from '~/work_items/components/work_item_prefetch.vue';
-import {
-  STATE_OPEN,
-  STATE_CLOSED,
-  LINKED_CATEGORIES_MAP,
-  WORK_ITEM_TYPE_VALUE_INCIDENT,
-  WORK_ITEM_TYPE_VALUE_ISSUE,
-  WORK_ITEM_TYPE_ENUM_INCIDENT,
-} from '~/work_items/constants';
+import { STATE_OPEN, STATE_CLOSED, LINKED_CATEGORIES_MAP } from '~/work_items/constants';
 import {
   isAssigneesWidget,
   isLabelsWidget,
   findLinkedItemsWidget,
   canRouterNav,
 } from '~/work_items/utils';
-import { SUPPORT_BOT_USERNAME } from '~/issues/show/utils/issuable_data';
 
 export default {
   components: {
@@ -119,18 +111,6 @@ export default {
         this.issuable.namespace?.fullPath || this.issuable.reference?.split(this.issuableSymbol)[0]
       );
     },
-    isIncident() {
-      return (
-        this.issuable.workItemType?.name === WORK_ITEM_TYPE_VALUE_INCIDENT ||
-        this.issuable.type === WORK_ITEM_TYPE_ENUM_INCIDENT
-      );
-    },
-    isServiceDeskIssue() {
-      return (
-        this.issuable.workItemType?.name === WORK_ITEM_TYPE_VALUE_ISSUE &&
-        this.issuable?.author?.username === SUPPORT_BOT_USERNAME
-      );
-    },
     author() {
       return this.issuable.author || {};
     },
@@ -174,9 +154,7 @@ export default {
     filteredLinkedItems() {
       const linkedItems = findLinkedItemsWidget(this.issuable)?.linkedItems?.nodes || [];
       return linkedItems.filter((item) => {
-        return (
-          item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO && item.workItemState !== STATE_CLOSED
-        );
+        return item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO;
       });
     },
     createdAt() {
@@ -187,9 +165,6 @@ export default {
     },
     isClosed() {
       return [STATUS_CLOSED, STATE_CLOSED].includes(this.issuable.state);
-    },
-    statusTooltip() {
-      return this.issuable.mergedAt ? this.tooltipTitle(this.issuable.mergedAt) : '';
     },
     timestamp() {
       return this.isClosed && this.issuable.closedAt
@@ -263,10 +238,6 @@ export default {
     issueAsWorkItem() {
       return (
         !this.isGroup &&
-        // Use legacy view for unsupported work item types
-        // incidents and Service Desk issues
-        !this.isIncident &&
-        !this.isServiceDeskIssue &&
         this.glFeatures.workItemsViewPreference &&
         gon.current_user_use_work_items_view
       );
@@ -277,10 +248,6 @@ export default {
       }
 
       return __('This issue is hidden because its author has been banned.');
-    },
-    listItemUniqueId() {
-      const availableFullPath = this.workItemFullPath || this.fullPath;
-      return `listItem-${availableFullPath}/${getIdFromGraphQLId(this.issuable.id)}`;
     },
   },
   methods: {
@@ -317,9 +284,7 @@ export default {
         return;
       }
       e.preventDefault();
-      // Unsupported types incidents and Service Desk issues
-      // should not open in drawer
-      if (this.isIncident || this.isServiceDeskIssue || !this.preventRedirect) {
+      if (!this.preventRedirect) {
         this.navigateToIssuable();
         return;
       }
@@ -379,7 +344,6 @@ export default {
   >
     <gl-form-checkbox
       v-if="showCheckbox"
-      class="gl-pr-3 gl-pt-2"
       :checked="checked"
       :data-id="issuableId"
       :data-iid="issuableIid"
@@ -419,7 +383,6 @@ export default {
         >
           <template #default="{ prefetchWorkItem, clearPrefetching }">
             <gl-link
-              :id="listItemUniqueId"
               class="issue-title-text gl-text-base"
               dir="auto"
               :href="issuableLinkHref"
@@ -436,7 +399,6 @@ export default {
         </work-item-prefetch>
         <gl-link
           v-else
-          :id="listItemUniqueId"
           class="issue-title-text gl-text-base"
           dir="auto"
           :href="issuableLinkHref"
@@ -532,16 +494,12 @@ export default {
       <ul v-if="showIssuableMeta" class="controls gl-gap-3">
         <!-- eslint-disable-next-line @gitlab/vue-prefer-dollar-scopedslots -->
         <li v-if="$slots.status" data-testid="issuable-status" class="!gl-mr-0">
-          <gl-badge
-            v-if="!isOpen"
-            v-gl-tooltip.top
-            :variant="statusBadgeVariant"
-            :title="statusTooltip"
-          >
+          <gl-badge v-if="!isOpen" :variant="statusBadgeVariant">
             <slot name="status"></slot>
           </gl-badge>
           <slot v-else name="status"></slot>
         </li>
+        <slot name="approval-status"></slot>
         <slot name="pipeline-status"></slot>
         <li v-if="assignees.length" class="!gl-mr-0">
           <issuable-assignees
@@ -552,23 +510,20 @@ export default {
           />
         </li>
         <slot name="reviewers"></slot>
-        <slot name="approval-status"></slot>
-        <slot name="discussions">
-          <li
-            v-if="showDiscussions && notesCount"
-            class="!gl-mr-0 gl-hidden sm:gl-inline-flex"
-            data-testid="issuable-comments"
+        <li
+          v-if="showDiscussions && notesCount"
+          class="!gl-mr-0 gl-hidden sm:gl-block"
+          data-testid="issuable-comments"
+        >
+          <div
+            v-gl-tooltip.top
+            :title="__('Comments')"
+            class="gl-flex gl-items-center !gl-text-inherit"
           >
-            <div
-              v-gl-tooltip.top
-              :title="__('Comments')"
-              class="gl-flex gl-items-center !gl-text-inherit"
-            >
-              <gl-icon name="comments" class="gl-mr-2" />
-              {{ notesCount }}
-            </div>
-          </li>
-        </slot>
+            <gl-icon name="comments" class="gl-mr-2" />
+            {{ notesCount }}
+          </div>
+        </li>
         <slot name="statistics"></slot>
         <work-item-relationship-icons
           v-if="isOpen && filteredLinkedItems.length > 0"
@@ -580,17 +535,12 @@ export default {
         />
       </ul>
       <div
-        class="gl-hidden sm:gl-flex sm:gl-flex-col sm:gl-items-end md:gl-flex-row md:gl-items-center"
+        v-gl-tooltip.bottom
+        class="gl-hidden gl-text-subtle sm:gl-inline-block"
+        :title="tooltipTitle(timestamp)"
+        data-testid="issuable-timestamp"
       >
-        <slot name="health-status"></slot>
-        <div
-          v-gl-tooltip.bottom
-          class="gl-text-subtle sm:gl-inline-block"
-          :title="tooltipTitle(timestamp)"
-          data-testid="issuable-timestamp"
-        >
-          {{ formattedTimestamp }}
-        </div>
+        {{ formattedTimestamp }}
       </div>
     </div>
   </li>

@@ -273,15 +273,9 @@ export default {
         }
       },
     },
-    diffFileHash: {
-      handler(newHash, oldHash) {
-        if (oldHash) notesEventHub.$off(`loadCollapsedDiff/${oldHash}`, this.requestDiff);
-        notesEventHub.$on(`loadCollapsedDiff/${newHash}`, this.requestDiff);
-      },
-      immediate: true,
-    },
   },
   created() {
+    notesEventHub.$on(`loadCollapsedDiff/${this.file.file_hash}`, this.requestDiff);
     eventHub.$on(EVT_EXPAND_ALL_FILES, this.expandAllListener);
   },
   mounted() {
@@ -298,7 +292,6 @@ export default {
     }
   },
   beforeDestroy() {
-    notesEventHub.$off(`loadCollapsedDiff/${this.diffFileHash}`, this.requestDiff);
     eventHub.$off(EVT_EXPAND_ALL_FILES, this.expandAllListener);
   },
   methods: {
@@ -577,7 +570,6 @@ export default {
                 :file-hash="file.file_hash"
                 :show-pin="false"
                 :position-type="$options.FILE_DIFF_POSITION_TYPE"
-                :autosave-key="autosaveKey"
                 class="diff-file-discussions"
               />
             </template>
@@ -644,7 +636,6 @@ export default {
             :sast-data="sastData"
             :diff-file="file"
             :help-page-path="helpPagePath"
-            :autosave-key="autosaveKey"
             @load-file="requestDiff"
           />
         </template>

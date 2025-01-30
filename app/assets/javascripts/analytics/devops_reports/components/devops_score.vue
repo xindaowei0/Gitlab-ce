@@ -7,8 +7,7 @@ import DevopsScoreCallout from './devops_score_callout.vue';
 
 const defaultHeaderAttrs = {
   thClass: '!gl-bg-white',
-  // eslint-disable-next-line max-params
-  thAttr: (value, key, item, type) => (type === 'head' ? { 'data-testid': 'header' } : {}),
+  thAttr: { 'data-testid': 'header' },
 };
 
 export default {
@@ -46,7 +45,6 @@ export default {
     {
       key: 'title',
       label: '',
-      isRowHeader: true,
       ...defaultHeaderAttrs,
     },
     {
@@ -83,7 +81,7 @@ export default {
       </template>
     </gl-empty-state>
     <div v-else data-testid="devops-score-app">
-      <div class="gl-my-4 gl-text-subtle" data-testid="devops-score-note-text">
+      <div class="gl-my-4 gl-text-gray-400" data-testid="devops-score-note-text">
         {{ titleHelperText }}
       </div>
       <gl-single-stat
@@ -99,12 +97,9 @@ export default {
       <gl-table-lite
         :fields="$options.tableHeaderFields"
         :items="devopsScoreMetrics.cards"
-        thead-class="gl-border-t-0 gl-border-b-solid gl-border-b-1 gl-border-b-default"
+        thead-class="gl-border-t-0 gl-border-b-solid gl-border-b-1 gl-border-b-gray-100"
         stacked="sm"
       >
-        <template #cell(title)="{ item: { title } }">
-          <span class="gl-font-normal">{{ title }}</span>
-        </template>
         <template #cell(usage)="{ item }">
           <div data-testid="usageCol">
             <span>{{ item.usage }}</span>

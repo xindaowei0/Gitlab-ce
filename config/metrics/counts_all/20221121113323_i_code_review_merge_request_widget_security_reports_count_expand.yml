@@ -2,8 +2,6 @@
 key_path: counts.i_code_review_merge_request_widget_security_reports_count_expand
 description: Total number of times the Security Reports widget extension was expanded (in any state)
 product_group: code_review
-product_categories:
-- code_review_workflow
 value_type: number
 status: active
 milestone: "15.7"
@@ -16,6 +14,9 @@ events:
   filter:
     label: security_reports
 performance_indicator_type: []
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

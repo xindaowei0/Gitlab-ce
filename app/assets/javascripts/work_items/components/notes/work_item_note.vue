@@ -6,6 +6,7 @@ import toast from '~/vue_shared/plugins/global_toast';
 import { __ } from '~/locale';
 import Tracking from '~/tracking';
 import { updateDraft, clearDraft } from '~/lib/utils/autosave';
+import { scrollToTargetOnResize } from '~/lib/utils/resize_observer';
 import { renderMarkdown } from '~/notes/utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
@@ -75,11 +76,6 @@ export default {
     markdownPreviewPath: {
       type: String,
       required: true,
-    },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
     },
     autocompleteDataSources: {
       type: Object,
@@ -171,7 +167,10 @@ export default {
       return `note_${getIdFromGraphQLId(this.note.id)}`;
     },
     isTarget() {
-      return getLocationHash() === this.noteAnchorId;
+      return this.targetNoteHash === this.noteAnchorId;
+    },
+    targetNoteHash() {
+      return getLocationHash();
     },
     noteUrl() {
       const routeParamType = this.$route?.params?.type;
@@ -205,7 +204,11 @@ export default {
       return this.note.discussion.resolvedBy;
     },
   },
-
+  mounted() {
+    if (this.isTarget) {
+      scrollToTargetOnResize();
+    }
+  },
   apollo: {
     workItem: {
       query: workItemByIidQuery,
@@ -229,10 +232,8 @@ export default {
   methods: {
     showReplyForm() {
       this.$emit('startReplying');
-      this.$emit('startEditing');
     },
     startEditing() {
-      this.$emit('startEditing');
       this.isEditing = true;
       updateDraft(this.autosaveKey, this.note.body);
     },
@@ -325,10 +326,6 @@ export default {
         Sentry.captureException(error);
       }
     },
-    cancelEditing() {
-      this.isEditing = false;
-      this.$emit('cancelEditing');
-    },
   },
 };
 </script>
@@ -351,7 +348,28 @@ export default {
       </gl-avatar-link>
     </div>
     <div class="timeline-content">
-      <div data-testid="note-wrapper">
+      <work-item-comment-form
+        v-if="isEditing"
+        :work-item-type="workItemType"
+        :aria-label="__('Edit comment')"
+        :autosave-key="autosaveKey"
+        :initial-value="note.body"
+        :comment-button-text="__('Save comment')"
+        :autocomplete-data-sources="autocompleteDataSources"
+        :markdown-preview-path="markdownPreviewPath"
+        :work-item-id="workItemId"
+        :autofocus="isEditing"
+        :is-work-item-confidential="isWorkItemConfidential"
+        :is-discussion-resolved="isDiscussionResolved"
+        :is-discussion-resolvable="isDiscussionResolvable"
+        :has-replies="hasReplies"
+        :full-path="fullPath"
+        class="gl-mt-3 gl-pl-3"
+        @cancelEditing="isEditing = false"
+        @toggleResolveDiscussion="$emit('resolve')"
+        @submitForm="updateNote"
+      />
+      <div v-else data-testid="note-wrapper">
         <div :class="noteHeaderClass">
           <note-header
             :author="author"
@@ -365,7 +383,6 @@ export default {
           </note-header>
           <div class="gl-inline-flex">
             <note-actions
-              v-if="!isEditing"
               :full-path="fullPath"
               :show-award-emoji="hasAwardEmojiPermission"
               :work-item-iid="workItemIid"
@@ -398,50 +415,24 @@ export default {
             />
           </div>
         </div>
-        <div class="note-body">
-          <work-item-comment-form
-            v-if="isEditing"
-            :work-item-type="workItemType"
-            :aria-label="__('Edit comment')"
-            :autosave-key="autosaveKey"
-            :initial-value="note.body"
-            :comment-button-text="__('Save comment')"
-            :autocomplete-data-sources="autocompleteDataSources"
-            :markdown-preview-path="markdownPreviewPath"
-            :new-comment-template-paths="newCommentTemplatePaths"
-            :work-item-id="workItemId"
-            :autofocus="isEditing"
-            :is-work-item-confidential="isWorkItemConfidential"
-            :is-discussion-resolved="isDiscussionResolved"
-            :is-discussion-resolvable="isDiscussionResolvable"
-            :has-replies="hasReplies"
-            :full-path="fullPath"
-            class="gl-mt-3"
-            @cancelEditing="cancelEditing"
-            @toggleResolveDiscussion="$emit('resolve')"
-            @submitForm="updateNote"
-          />
-          <div v-else class="timeline-discussion-body">
-            <note-body ref="noteBody" :note="note" :has-replies="hasReplies" />
-          </div>
-          <edited-at
-            v-if="note.lastEditedBy && !isEditing"
-            :updated-at="note.lastEditedAt"
-            :updated-by-name="lastEditedBy.name"
-            :updated-by-path="lastEditedBy.webPath"
-            class="gl-mt-5"
-            :class="isFirstNote ? '' : 'gl-pl-7'"
-          />
-
-          <div class="note-awards" :class="isFirstNote ? '' : 'gl-pl-7'">
-            <work-item-note-awards-list
-              :full-path="fullPath"
-              :note="note"
-              :work-item-iid="workItemIid"
-              :is-modal="isModal"
-            />
-          </div>
+        <div class="timeline-discussion-body">
+          <note-body ref="noteBody" :note="note" :has-replies="hasReplies" />
         </div>
+        <edited-at
+          v-if="note.lastEditedBy"
+          :updated-at="note.lastEditedAt"
+          :updated-by-name="lastEditedBy.name"
+          :updated-by-path="lastEditedBy.webPath"
+          :class="isFirstNote ? 'gl-pl-3' : 'gl-pl-8'"
+        />
+      </div>
+      <div class="note-awards" :class="isFirstNote ? '' : 'gl-pl-7'">
+        <work-item-note-awards-list
+          :full-path="fullPath"
+          :note="note"
+          :work-item-iid="workItemIid"
+          :is-modal="isModal"
+        />
       </div>
     </div>
   </timeline-entry-item>

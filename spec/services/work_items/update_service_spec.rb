@@ -13,13 +13,6 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
   let(:opts) { {} }
   let(:current_user) { developer }
 
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
-
   describe '#execute' do
     let(:service) do
       described_class.new(
@@ -150,12 +143,11 @@ RSpec.describe WorkItems::UpdateService, feature_category: :team_planning do
         end
       end
 
-      context 'when work item labels, assignees & milestone widgets are disabled' do
+      context 'when work item labels widget is disabled' do
         before do
           widget_definitions = WorkItems::Type.default_by_type(:issue).widget_definitions
           widget_definitions.find_by_widget_type(:labels).update!(disabled: true)
           widget_definitions.find_by_widget_type(:assignees).update!(disabled: true)
-          widget_definitions.find_by_widget_type(:milestone).update!(disabled: true)
         end
 
         it_behaves_like 'issuable record that does not supports quick actions' do

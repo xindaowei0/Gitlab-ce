@@ -9,21 +9,18 @@ description: "Use the GitLab Workflow extension for VS Code to handle common Git
 
 If your GitLab project uses CI/CD pipelines, you can start, watch, and debug CI/CD pipelines from the
 GitLab Workflow extension for VS Code. When you work locally on a Git branch, the bottom status bar
-shows either:
-
-- The status of its most recent pipeline.
-- **No pipeline** if a pipeline hasn't run yet.
+shows the status of its most recent pipeline, or shows **No pipeline** if a pipeline hasn't run yet:
 
 ![The bottom status bar, showing the most recent pipeline has failed.](../img/status_bar_pipeline_v17_6.png)
 
 Possible statuses include:
 
-- Pipeline canceled
-- Pipeline failed
-- Pipeline passed
-- Pipeline pending
-- Pipeline running
-- Pipeline skipped
+- **Pipeline canceled**
+- **Pipeline failed**
+- **Pipeline passed**
+- **Pipeline pending**
+- **Pipeline running**
+- **Pipeline skipped**
 
 ## View pipeline information
 
@@ -94,15 +91,7 @@ VS Code opens a new tab (`.gitlab-ci (Merged).yml`) with full information.
 
 ### CI/CD variable autocompletion
 
-Quickly find the CI/CD variable you are looking for with the CI/CD variable autocompletion.
-
-Prerequisites:
-
-- Your file is named either:
-  - `.gitlab-ci.yml`.
-  - Beginning with `.gitlab-ci` and ending with `.yml` or `.yaml`, like `.gitlab-ci.production.yml`.
-
-To autocomplete a variable:
+Quickly find the CI/CD variable you are looking for with the CI/CD variable autocompletion:
 
 1. In VS Code, open your `.gitlab-ci.yml` file, and ensure the file's tab is in focus.
 1. Begin entering the name of a variable to display auto-complete options.

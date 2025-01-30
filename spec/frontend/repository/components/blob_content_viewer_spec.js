@@ -18,8 +18,6 @@ import { loadViewer } from '~/repository/components/blob_viewers';
 import DownloadViewer from '~/repository/components/blob_viewers/download_viewer.vue';
 import EmptyViewer from '~/repository/components/blob_viewers/empty_viewer.vue';
 import SourceViewer from '~/vue_shared/components/source_viewer/source_viewer.vue';
-import TooLargeViewer from '~/repository/components/blob_viewers/too_large_viewer.vue';
-import LfsViewer from '~/repository/components/blob_viewers/lfs_viewer.vue';
 import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
 import projectInfoQuery from '~/repository/queries/project_info.query.graphql';
 import highlightMixin from '~/repository/mixins/highlight_mixin';
@@ -94,12 +92,22 @@ const createComponent = async (mockData = {}, mountFn = shallowMount, mockRoute 
   };
 
   const projectInfo = {
-    ...projectMock,
+    __typename: 'Project',
+    id: projectMock.id,
     userPermissions: {
       pushCode,
       forkProject,
       downloadCode,
       createMergeRequestIn,
+    },
+    pathLocks: {
+      nodes: [
+        {
+          id: 'test',
+          path: 'locked_file.js',
+          user: { id: '123', username: 'root' },
+        },
+      ],
     },
   };
 
@@ -406,47 +414,29 @@ describe('Blob content viewer component', () => {
     });
 
     it.each`
-      viewer        | fileType      | storedExternally | tooLarge | renderError    | expectedTooLarge | loadViewerReturnValue
-      ${'empty'}    | ${'null'}     | ${false}         | ${false} | ${null}        | ${false}         | ${EmptyViewer}
-      ${'download'} | ${'download'} | ${false}         | ${false} | ${null}        | ${false}         | ${DownloadViewer}
-      ${'text'}     | ${'text'}     | ${false}         | ${false} | ${null}        | ${false}         | ${SourceViewer}
-      ${'unknown'}  | ${'unknown'}  | ${true}          | ${false} | ${null}        | ${false}         | ${LfsViewer}
-      ${'text'}     | ${'text'}     | ${false}         | ${true}  | ${null}        | ${true}          | ${TooLargeViewer}
-      ${'text'}     | ${'text'}     | ${true}          | ${true}  | ${null}        | ${true}          | ${TooLargeViewer}
-      ${'text'}     | ${'text'}     | ${false}         | ${false} | ${'collapsed'} | ${true}          | ${TooLargeViewer}
-    `(
-      'renders viewer component for $viewer files with storedExternally=$storedExternally, tooLarge=$tooLarge, and renderError=$renderError',
-      async ({
-        viewer,
-        fileType,
-        storedExternally,
-        tooLarge,
-        renderError,
-        expectedTooLarge,
-        loadViewerReturnValue,
-      }) => {
-        loadViewer.mockReturnValue(loadViewerReturnValue);
+      viewer        | loadViewerReturnValue
+      ${'empty'}    | ${EmptyViewer}
+      ${'download'} | ${DownloadViewer}
+      ${'text'}     | ${SourceViewer}
+    `('renders viewer component for $viewer files', async ({ viewer, loadViewerReturnValue }) => {
+      loadViewer.mockReturnValue(loadViewerReturnValue);
 
-        await createComponent({
-          blob: {
-            ...simpleViewerMock,
-            fileType,
-            storedExternally,
-            simpleViewer: {
-              ...simpleViewerMock.simpleViewer,
-              fileType: viewer,
-              tooLarge,
-              renderError,
-            },
+      createComponent({
+        blob: {
+          ...simpleViewerMock,
+          fileType: 'null',
+          simpleViewer: {
+            ...simpleViewerMock.simpleViewer,
+            fileType: viewer,
           },
-        });
+        },
+      });
 
-        await waitForPromises();
+      await waitForPromises();
 
-        expect(loadViewer).toHaveBeenCalledWith(viewer, storedExternally, expectedTooLarge);
-        expect(wrapper.findComponent(loadViewerReturnValue).exists()).toBe(true);
-      },
-    );
+      expect(loadViewer).toHaveBeenCalledWith(viewer, false);
+      expect(wrapper.findComponent(loadViewerReturnValue).exists()).toBe(true);
+    });
   });
 
   describe('BlobHeader action slot', () => {
@@ -486,7 +476,7 @@ describe('Blob content viewer component', () => {
       } = projectMock;
 
       it('renders component', async () => {
-        window.gon.current_user_id = 'gid://gitlab/User/1';
+        window.gon.current_user_id = 1;
         window.gon.current_username = 'root';
 
         await createComponent({ pushCode, downloadCode, empty }, mount);

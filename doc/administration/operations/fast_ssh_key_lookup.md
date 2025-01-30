@@ -9,7 +9,7 @@ description: "Configure a faster SSH authorization method for GitLab instances w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 NOTE:
 This document describes a drop-in replacement for the
@@ -34,7 +34,7 @@ lookup of authorized SSH keys.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Unlike [Cloud Native GitLab](https://docs.gitlab.com/charts/), by default Linux package installations
 manage an `authorized_keys` file that is located in the
@@ -157,7 +157,7 @@ This overview is brief. Refer to the above instructions for more context.
    from a Linux package installation.
 1. Reload `sshd`: `sudo service sshd reload`.
 
-## SELinux support
+## SELinux support and limitations
 
 GitLab supports `authorized_keys` database lookups with [SELinux](https://en.wikipedia.org/wiki/Security-Enhanced_Linux).
 

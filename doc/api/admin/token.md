@@ -9,43 +9,34 @@ description: "Documentation for the REST API that exposes token information."
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Experiment
 
-Use this API to retrieve details about arbitrary tokens and to revoke them. Unlike other APIs that expose token information, this API allows you to retrieve details or revoke tokens without knowing the specific type of token.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165157) in GitLab 17.5 [with a flag](../../administration/feature_flags.md) named `admin_agnostic_token_finder`. Disabled by default.
+> - [Feed tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169821) in GitLab 17.6.
 
-## Token prefixes
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
-When making a request, `personal`, `project` or `group access` tokens must begin with `glpat` or the current [custom prefix](../../administration/settings/account_and_limit_settings.md#personal-access-token-prefix). If the token begins with a previous custom prefix, the operation will fail. Interest in support for previous custom prefixes is tracked in [issue 165663](https://gitlab.com/gitlab-org/gitlab/-/issues/165663).
+Administrators can use this API to retrieve information about arbitrary tokens. Unlike other API endpoints that expose token information, such as the
+[Personal access token API](../personal_access_tokens.md#get-single-personal-access-token), this endpoint allows administrators to retrieve token information without knowing the type of
+the token.
 
 Prerequisites:
 
-- You must have administrator access to the instance.
+- You must be an administrator.
 
-## Get information on a token
+## Get Token Information
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165157) in GitLab 17.5 [with a flag](../../administration/feature_flags.md) named `admin_agnostic_token_finder`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/490572) in GitLab 17.8. Feature flag `admin_agnostic_token_finder` removed.
-> - [Feed tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169821) in GitLab 17.6.
-> - [OAuth application secrets added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172985) in GitLab 17.7.
-> - [Cluster agent tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172932) in GitLab 17.7.
-> - [Runner authentication tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173987) in GitLab 17.7.
-> - [Pipeline trigger tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/174030) in GitLab 17.7.
-> - [CI/CD Job Tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175234) in GitLab 17.9.
-> - [Feature flags client tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/177431) in GitLab 17.9.
+Returns information about a token.
 
-Gets information for a given token. This endpoint supports the following tokens:
+Supported tokens:
 
 - [Personal access tokens](../../user/profile/personal_access_tokens.md)
-- [Impersonation tokens](../../api/rest/authentication.md#impersonation-tokens)
 - [Deploy tokens](../../user/project/deploy_tokens/index.md)
 - [Feed tokens](../../security/tokens/index.md#feed-token)
-- [OAuth application secrets](../../integration/oauth_provider.md)
-- [Cluster agent tokens](../../security/tokens/index.md#gitlab-cluster-agent-tokens)
-- [Runner authentication tokens](../../security/tokens/index.md#runner-authentication-tokens)
-- [Pipeline trigger tokens](../../ci/triggers/index.md#create-a-pipeline-trigger-token)
-- [CI/CD Job Tokens](../../security/tokens/index.md#cicd-job-tokens)
-- [Feature flags client tokens](../../operations/feature_flags.md#get-access-credentials)
 
 ```plaintext
 POST /api/v4/admin/token
@@ -53,9 +44,9 @@ POST /api/v4/admin/token
 
 Supported attributes:
 
-| Attribute    | Type    | Required | Description                |
-|--------------|---------|----------|----------------------------|
-| `token`      | string  | Yes      | Existing token to identify. `Personal`, `project` or `group access` tokens must begin with `glpat` or the current [custom prefix](../../administration/settings/account_and_limit_settings.md#personal-access-token-prefix). |
+| Attribute    | Type    | Required | Description                      |
+|--------------|---------|----------|----------------------------------|
+| `token`      | string  | Yes      | Token that should be identified. |
 
 If successful, returns [`200`](../rest/troubleshooting.md#status-codes) and information about the token.
 
@@ -100,53 +91,4 @@ Example response:
  "advanced_scopes": null,
  "organization_id": 1
 }
-```
-
-## Revoke a token
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170421) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `api_admin_token_revoke`. Disabled by default.
-> - [Cluster agent tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178211) in GitLab 17.9.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-Revokes a given token. This endpoint supports the following token types:
-
-- [Personal access tokens](../../user/profile/personal_access_tokens.md)
-- [Project access tokens](../../security/tokens/index.md#project-access-tokens)
-- [Group access tokens](../../security/tokens/index.md#group-access-tokens)
-- [Deploy tokens](../../user/project/deploy_tokens/index.md)
-- [Feed tokens](../../security/tokens/index.md#feed-token)
-- [Cluster agent tokens](../../security/tokens/index.md#gitlab-cluster-agent-tokens)
-
-```plaintext
-DELETE /api/v4/admin/token
-```
-
-Supported attributes:
-
-| Attribute    | Type    | Required | Description              |
-|--------------|---------|----------|--------------------------|
-| `token`      | string  | Yes      | Existing token to revoke. `Personal`, `project` or `group access` tokens must begin with `glpat` or the current [custom prefix](../../administration/settings/account_and_limit_settings.md#personal-access-token-prefix). |
-
-If successful, returns [`204`](../rest/troubleshooting.md#status-codes) without content.
-
-Can return the following status codes:
-
-- `204 No content`: Token has been revoked.
-- `401 Unauthorized`: The user is not authorized.
-- `403 Forbidden`: The user is not an administrator.
-- `404 Not Found`: The token was not found.
-- `422 Unprocessable`: The token type is not supported.
-
-Example request:
-
-```shell
-curl --request DELETE \
-  --url "https://gitlab.example.com/api/v4/admin/token" \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --header 'Content-Type: application/json' \
-  --data '{"token": "glpat-<example-token>"}'
 ```

@@ -8,27 +8,27 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
-Use this API to moderate user accounts. For more information, see [Moderate users](../administration/moderate_users.md).
+You can [approve, activate, ban, and block users](../administration/moderate_users.md) by using the REST API.
 
-## Approve access to a user
+## Approve a user
 
-Approves access to a given user account that is pending approval.
+Approves the specified user.
 
 Prerequisites:
 
-- You must have administrator access to the instance.
+- You must be an administrator.
 
 ```plaintext
 POST /users/:id/approve
 ```
 
-Supported attributes:
+Parameters:
 
-| Attribute  | Type    | Required | Description        |
-|------------|---------|----------|--------------------|
-| `id`       | integer | yes      | ID of user account |
+| Attribute  | Type    | Required | Description          |
+|------------|---------|----------|----------------------|
+| `id`       | integer | yes      | ID of specified user |
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/42/approve"
@@ -55,23 +55,22 @@ Example Responses:
 { "message": "The user you are trying to approve is not pending approval" }
 ```
 
-## Reject access to a user
+## Reject a user
 
-Rejects access to a given user account that is pending approval.
+Reject the specified user that is
+[pending approval](../administration/moderate_users.md#users-pending-approval).
 
 Prerequisites:
 
-- You must have administrator access to the instance.
+- You must be an administrator.
 
 ```plaintext
 POST /users/:id/reject
 ```
 
-Supported attributes:
+Parameters:
 
-| Attribute  | Type    | Required | Description        |
-|------------|---------|----------|--------------------|
-| `id`       | integer | yes      | ID of user account |
+- `id` (required) - ID of specified user
 
 ```shell
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/users/42/reject"
@@ -98,23 +97,47 @@ Example Responses:
 { "message": "User does not have a pending request" }
 ```
 
-## Deactivate a user
+## Activate a user
 
-Deactivates a given user account. For more information on banned users, see [Activate and deactivate users](../administration/moderate_users.md#deactivate-and-reactivate-users).
+Activate the specified user.
 
 Prerequisites:
 
-- You must have administrator access to the instance.
+- You must be an administrator.
+
+```plaintext
+POST /users/:id/activate
+```
+
+Parameters:
+
+| Attribute  | Type    | Required | Description          |
+|------------|---------|----------|----------------------|
+| `id`       | integer | yes      | ID of specified user |
+
+Returns:
+
+- `201 OK` on success.
+- `404 User Not Found` if the user cannot be found.
+- `403 Forbidden` if the user cannot be activated because they are blocked by an administrator or by LDAP synchronization.
+
+## Deactivate a user
+
+Deactivate the specified user.
+
+Prerequisites:
+
+- You must be an administrator.
 
 ```plaintext
 POST /users/:id/deactivate
 ```
 
-Supported attributes:
+Parameters:
 
-| Attribute  | Type    | Required | Description        |
-|------------|---------|----------|--------------------|
-| `id`       | integer | yes      | ID of user account |
+| Attribute  | Type    | Required | Description          |
+|------------|---------|----------|----------------------|
+| `id`       | integer | yes      | ID of specified user |
 
 Returns:
 
@@ -125,47 +148,23 @@ Returns:
   - Not [dormant](../administration/moderate_users.md#automatically-deactivate-dormant-users).
   - Internal.
 
-## Reactivate a user
+## Block a user
 
-Reactivates a given user account that was previously deactivated.
-
-Prerequisites:
-
-- You must have administrator access to the instance.
-
-```plaintext
-POST /users/:id/activate
-```
-
-Supported attributes:
-
-| Attribute  | Type    | Required | Description        |
-|------------|---------|----------|--------------------|
-| `id`       | integer | yes      | ID of user account |
-
-Returns:
-
-- `201 OK` on success.
-- `404 User Not Found` if the user cannot be found.
-- `403 Forbidden` if the user cannot be activated because they are blocked by an administrator or by LDAP synchronization.
-
-## Block access to a user
-
-Blocks a given user account. For more information on banned users, see [Block and unblock users](../administration/moderate_users.md#block-and-unblock-users).
+Block the specified user.
 
 Prerequisites:
 
-- You must have administrator access to the instance.
+- You must be an administrator.
 
 ```plaintext
 POST /users/:id/block
 ```
 
-Supported attributes:
+Parameters:
 
-| Attribute  | Type    | Required | Description        |
-|------------|---------|----------|--------------------|
-| `id`       | integer | yes      | ID of user account |
+| Attribute  | Type    | Required | Description          |
+|------------|---------|----------|----------------------|
+| `id`       | integer | yes      | ID of specified user |
 
 Returns:
 
@@ -175,47 +174,42 @@ Returns:
   - A user that is blocked through LDAP.
   - An internal user.
 
-## Unblock access to a user
+## Unblock a user
 
-Unblocks a given user account that was previously blocked.
+Unblock the specified user.
 
 Prerequisites:
 
-- You must have administrator access to the instance.
+- You must be an administrator.
 
 ```plaintext
 POST /users/:id/unblock
 ```
 
-Supported attributes:
+Parameters:
 
-| Attribute  | Type    | Required | Description        |
-|------------|---------|----------|--------------------|
-| `id`       | integer | yes      | ID of user account |
+| Attribute  | Type    | Required | Description          |
+|------------|---------|----------|----------------------|
+| `id`       | integer | yes      | ID of specified user |
 
-Returns:
-
-- `201 OK` on success.
-- `404 User Not Found` if user cannot be found.
-- `403 Forbidden` when trying to unblock a user blocked by LDAP synchronization.
+Returns `201 OK` on success, `404 User Not Found` is user cannot be found or
+`403 Forbidden` when trying to unblock a user blocked by LDAP synchronization.
 
 ## Ban a user
 
-Bans a given user account. For more information on banned users, see [Ban and unban users](../administration/moderate_users.md#ban-and-unban-users).
+Ban the specified user.
 
 Prerequisites:
 
-- You must have administrator access to the instance.
+- You must be an administrator.
 
 ```plaintext
 POST /users/:id/ban
 ```
 
-Supported attributes:
+Parameters:
 
-| Attribute  | Type    | Required | Description        |
-|------------|---------|----------|--------------------|
-| `id`       | integer | yes      | ID of user account |
+- `id` (required) - ID of specified user
 
 Returns:
 
@@ -225,21 +219,15 @@ Returns:
 
 ## Unban a user
 
-Unbans a given user account that was previously banned.
-
-Prerequisites:
-
-- You must have administrator access to the instance.
+Unban the specified user. Available only for administrator.
 
 ```plaintext
 POST /users/:id/unban
 ```
 
-Supported attributes:
+Parameters:
 
-| Attribute  | Type    | Required | Description        |
-|------------|---------|----------|--------------------|
-| `id`       | integer | yes      | ID of user account |
+- `id` (required) - ID of specified user
 
 Returns:
 

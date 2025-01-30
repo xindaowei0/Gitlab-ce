@@ -8,18 +8,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This page collects instructions for all the things you can do with [epics](index.md) or in relation
 to them.
 
 ## Create an epic
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
 Prerequisites:
 
-- You must have at least the Planner role for the epic's group.
+- You must have at least the Reporter role for the epic's group.
 
 To create an epic in the group you're in:
 
@@ -64,8 +62,6 @@ The parent epic's start date then reflects this change and propagates upwards to
 
 ## Edit an epic
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
 After you create an epic, you can edit the following details:
 
 - Title
@@ -77,7 +73,7 @@ After you create an epic, you can edit the following details:
 
 Prerequisites:
 
-- You must have at least the Planner role for the epic's group.
+- You must have at least the Reporter role for the epic's group.
 
 To edit an epic's title or description:
 
@@ -93,13 +89,12 @@ To edit an epic's start date, due date, or labels:
 ### Reorder list items in the epic description
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/15260) in GitLab 15.1.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 When you view an epic that has a list in the description, you can also reorder the list items.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project, be the author of the epic, or be
+- You must have at least the Reporter role for the project, be the author of the epic, or be
   assigned to the epic.
 - The epic's description must have an [ordered, unordered](../../markdown.md#lists), or
   [task](../../markdown.md#task-lists) list.
@@ -113,15 +108,13 @@ To reorder list items, when viewing an epic:
 
 ### Bulk edit epics
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
-Users with at least the Planner role can manage epics.
+Users with at least the Reporter role can manage epics.
 
 When bulk editing epics in a group, you can edit their labels.
 
 Prerequisites:
 
-- You must have at least the Planner role for the parent epic's group.
+- You must have at least the Reporter role for the parent epic's group.
 
 To update multiple epics at the same time:
 
@@ -134,10 +127,10 @@ To update multiple epics at the same time:
 ### Open epics in a drawer
 
 DETAILS:
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464063) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `issues_list_drawer`. Disabled by default.
-> - Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170066) from `issues_list_drawer` to `epics_list_drawer` in GitLab 17.6.
+> - Feature flag name was [changed] to `epics_list_drawer` in GitLab 17.6.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -160,9 +153,9 @@ To open the epic in full view, either:
 
 DETAILS:
 **Status:** Beta
-**Offering:** GitLab.com, GitLab Self-Managed
+**Offering:** GitLab.com, Self-managed
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4231) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `work_items_beta`. Disabled by default. This feature is in [beta](../../../policy/development_stages_support.md#beta).
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4231) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -178,18 +171,16 @@ The idea is that the assignees are people responsible for the epic.
 If a user is not a member of a group, an epic can only be assigned to them if another group member
 assigns them.
 
-This feature is in [beta](../../../policy/development_stages_support.md).
+This feature is in [beta](../../../policy/experiment-beta-support.md).
 If you find a bug, use the
 [feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/463598) to provide more details.
 
 ### Change assignee on an epic
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
 Prerequisites:
 
 - Your administrator must have [enabled the new look for epics](epic_work_items.md).
-- You must have at least the Planner role for the group.
+- You must have at least the Reporter role for the group.
 
 To change the assignee on an epic:
 
@@ -207,8 +198,13 @@ DETAILS:
 **Tier:** Premium, Ultimate
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/79940) in GitLab 14.9 [with a flag](../../../administration/feature_flags.md) named `epic_color_highlight`. Disabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/365336) in GitLab 16.11. Feature flag `epic_color_highlight` removed.
+> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/365336) on GitLab.com, GitLab Dedicated, and self-managed in GitLab 16.11.
 > - Customizable color [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/394864) in GitLab 17.5.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 You can set a color for an epic to categorize and prioritize tasks visually.
 Use colors to:
@@ -229,11 +225,9 @@ On epic boards, the color shows on the epic's card accent:
 
 ### Change an epic's color
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
 Prerequisites:
 
-- You must have at least the Planner role for the epic's group.
+- You must have at least the Reporter role for the epic's group.
 
 To change an epic's color:
 
@@ -249,11 +243,10 @@ The epic's color is updated.
 ## Delete an epic
 
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/452189) in GitLab 16.11. In GitLab 16.10 and earlier, if you delete an epic, all its child epics and their descendants are deleted as well. If needed, you can [remove child epics](#remove-a-child-epic-from-a-parent-epic) from the parent epic before you delete it.
-> - [Allowed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) Planner role to delete an epic in GitLab 17.7.
 
 Prerequisites:
 
-- You must have the Planner or Owner role for the epic's group.
+- You must have the Owner role for the epic's group.
 
 To delete an epic:
 
@@ -264,11 +257,9 @@ Deleting an epic releases all existing issues from their associated epic in the 
 
 ## Close an epic
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
 Prerequisites:
 
-- You must have at least the Planner role for the epic's group.
+- You must have at least the Reporter role for the epic's group.
 
 To close an epic:
 
@@ -278,13 +269,11 @@ You can also use the `/close` [quick action](../../project/quick_actions.md).
 
 ## Reopen a closed epic
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
 You can reopen an epic that was closed.
 
 Prerequisites:
 
-- You must have at least the Planner role for the epic's group.
+- You must have at least the Reporter role for the epic's group.
 
 To do so, either:
 
@@ -321,14 +310,12 @@ To view epics in a group:
 
 ### Who can view an epic
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
 Whether you can view an epic depends on the [group visibility level](../../public_access.md) and
 the epic's [confidentiality status](#make-an-epic-confidential):
 
 - Public group and a non-confidential epic: Anyone can view the epic.
 - Private group and non-confidential epic: You must have at least the Guest role for the group.
-- Confidential epic (regardless of group visibility): You must have at least the Planner
+- Confidential epic (regardless of group visibility): You must have at least the Reporter
   role for the group.
 
 ### Cached epic count
@@ -363,7 +350,7 @@ To filter:
 ### Filter with the OR operator
 
 > - OR filtering for labels and authors was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382969) in GitLab 15.9 [with a flag](../../../administration/feature_flags.md) named `or_issuable_queries`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104292) in GitLab 15.9.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104292) in GitLab 15.9.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/296031) in GitLab 17.0. Feature flag `or_issuable_queries` removed.
 
 You can use the OR operator (**is one of: `||`**) when you [filter the list of epics](#filter-the-list-of-epics) by:
@@ -401,8 +388,6 @@ or newest items to be shown first.
 
 ## Make an epic confidential
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
 If you're working on items that contain private information, you can make an epic confidential.
 
 NOTE:
@@ -413,7 +398,7 @@ to learn how to create a confidential merge request.
 
 Prerequisites:
 
-- You must have at least the Planner role for the epic's group.
+- You must have at least the Reporter role for the epic's group.
 
 To make an epic confidential:
 
@@ -437,8 +422,7 @@ You can always view the issues assigned to the epic if they are in the group's c
 It's possible because the visibility setting of a project must be the same as or less restrictive than
 of its parent group.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -457,8 +441,7 @@ To see the number of open and closed epics and issues:
 The numbers reflect all child issues and epics associated with the epic, including those you might
 not have permission to view.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -477,8 +460,7 @@ To see the completed and total weight of child issues:
 The weights and progress reflect all issues associated with the epic, including issues you might
 not have permission to view.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -510,12 +492,10 @@ To address risks to timely delivery of your planned work, incorporate a review o
 
 #### Change health status of an epic
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
 Prerequisites:
 
 - Your administrator must have [enabled the new look for epics](epic_work_items.md).
-- You must have at least the Planner role for the group.
+- You must have at least the Reporter role for the group.
 
 To change the health status of an epic:
 
@@ -566,8 +546,7 @@ To add an existing issue to an epic:
    If there are multiple issues to be added, press <kbd>Space</kbd> and repeat this step.
 1. Select **Add**.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -599,8 +578,7 @@ To create an issue from an epic:
 
 The new issue is assigned to the epic.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -640,8 +618,7 @@ To reorder issues assigned to an epic:
 1. Go to the **Child issues and epics** section.
 1. Drag issues into the desired order.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -650,7 +627,7 @@ If your administrator [enabled the new look for epics](epic_work_items.md), this
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Minimum required role for the project [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/382506) from Reporter to Guest in GitLab 15.8.
 
@@ -666,8 +643,7 @@ To move an issue to another epic:
 1. Go to the **Child issues and epics** section.
 1. Drag issues into the desired parent epic in the visible hierarchy.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -685,12 +661,11 @@ For more on epic templates, see [Epic Templates - Repeatable sets of issues](htt
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can add any epic that belongs to a group or subgroup of the parent epic's group.
 New child epics appear at the top of the list of epics in the **Child issues and epics** section.
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
 
@@ -726,7 +701,7 @@ The parent epic is added.
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8502) in GitLab 15.6 [with a flag](../../../administration/feature_flags.md) named `child_epics_from_different_hierarchies`. Disabled by default.
 > - Minimum required role for the group [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/382503) from Reporter to Guest in GitLab 15.7.
-> - Cross-group child epics [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375622) in GitLab 15.9. Enabled by default.
+> - Cross-group child epics [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375622) in GitLab 15.9. Enabled by default.
 > - [Feature flag `child_epics_from_different_hierarchies`](https://gitlab.com/gitlab-org/gitlab/-/issues/382719) removed in GitLab 15.10.
 
 Add a child epic that belongs to a group that is different from the parent epic's group.
@@ -750,8 +725,7 @@ To view child epics from the parent:
 
 - In an epic, in the **Child issues and epics** section, select **Roadmap view**.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -773,8 +747,7 @@ To add a new epic as child epic:
 1. Enter a title for the new epic.
 1. Select **Create epic**.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -791,8 +764,7 @@ To add an existing epic as child epic:
    If there are multiple epics to be added, press <kbd>Space</kbd> and repeat this step.
 1. Select **Add**.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -815,8 +787,7 @@ To move child epics to another epic:
 1. Go to the **Child issues and epics** section.
 1. Drag epics into the desired parent epic.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -837,8 +808,7 @@ To reorder child epics assigned to an epic:
 1. Go to the **Child issues and epics** section.
 1. Drag epics into the desired order.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.

@@ -19,7 +19,7 @@ module Search
     end
 
     def tabs
-      nav = {
+      {
         projects: {
           sort: 1,
           label: _("Projects"),
@@ -74,34 +74,9 @@ module Search
           condition: show_snippets_search_tab?
         }
       }
-
-      return nav unless ::Feature.enabled?(:work_item_scope_frontend, user)
-
-      nav[:issues] = {
-        sort: 4,
-        label: _("Work items"),
-        sub_items: get_sub_items,
-        condition: show_issues_search_tab?
-      }
-
-      nav
     end
 
     private
-
-    def get_sub_items
-      ::WorkItems::Type::TYPE_NAMES.each_with_object({}) do |(key, value, index), hash|
-        next if key.to_s == 'epic'
-
-        hash[key] ||= {}
-        hash[key][:scope] = 'issues'
-        hash[key][:label] = value
-        hash[key][:type] = key
-        hash[key][:sort] = index
-        hash[key][:active] = ''
-        hash[key][:condition] = show_issues_search_tab?
-      end
-    end
 
     attr_reader :user, :project, :group, :options
 
@@ -127,7 +102,7 @@ module Search
       return true if tab_enabled_for_project?(:users)
       return false unless can?(user, :read_users_list)
 
-      project.nil? && (group.present? || Feature.enabled?(:global_search_users_tab, user, type: :ops))
+      project.nil? && feature_flag_tab_enabled?(:global_search_users_tab)
     end
 
     def show_code_search_tab?
@@ -139,19 +114,21 @@ module Search
     end
 
     def show_commits_search_tab?
-      tab_enabled_for_project?(:commits)
+      return true if tab_enabled_for_project?(:commits)
+
+      project.nil? && show_elasticsearch_tabs? && feature_flag_tab_enabled?(:global_search_commits_tab)
     end
 
     def show_issues_search_tab?
       return true if tab_enabled_for_project?(:issues)
 
-      project.nil? && (group.present? || Feature.enabled?(:global_search_issues_tab, user, type: :ops))
+      project.nil? && feature_flag_tab_enabled?(:global_search_issues_tab)
     end
 
     def show_merge_requests_search_tab?
       return true if tab_enabled_for_project?(:merge_requests)
 
-      project.nil? && (group.present? || Feature.enabled?(:global_search_merge_requests_tab, user, type: :ops))
+      project.nil? && feature_flag_tab_enabled?(:global_search_merge_requests_tab)
     end
 
     def show_comments_search_tab?
@@ -161,12 +138,16 @@ module Search
     end
 
     def show_snippets_search_tab?
-      !!options[:show_snippets] && project.nil? &&
-        (group.present? || Feature.enabled?(:global_search_snippet_titles_tab, user, type: :ops))
+      !!options[:show_snippets] && project.nil? && feature_flag_tab_enabled?(:global_search_snippet_titles_tab)
     end
 
     def show_milestones_search_tab?
       project.nil? || tab_enabled_for_project?(:milestones)
+    end
+
+    # deprecated - this method is being refactored and will eventually be removed
+    def feature_flag_tab_enabled?(flag)
+      group.present? || Feature.enabled?(flag, user, type: :ops)
     end
   end
 end

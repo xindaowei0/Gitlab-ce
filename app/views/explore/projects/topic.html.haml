@@ -5,32 +5,27 @@
 
 = render_dashboard_ultimate_trial(current_user)
 
-%div{ class: container_class }
-  = render ::Layouts::PageHeadingComponent.new(_('Topics')) do |c|
-    - c.with_heading do
-      .gl-flex.gl-items-center.gl-gap-3
-        = render Pajamas::AvatarComponent.new(@topic, size: 48, alt: '')
-        - if @topic.title_or_name.length > max_topic_title_length
-          %span.gl-str-truncated.has-tooltip{ title: @topic.title_or_name }
-            = truncate(@topic.title_or_name, length: max_topic_title_length)
-        - else
+.gl-text-center.gl-bg-gray-10.gl-pb-3.gl-pt-6
+  %div{ class: container_class }
+    .gl-pb-5.gl-items-center.gl-justify-center.gl-flex
+      = render Pajamas::AvatarComponent.new(@topic, size: 64, alt: '')
+      - if @topic.title_or_name.length > max_topic_title_length
+        %h1.gl-mt-3.gl-ml-5.gl-str-truncated.has-tooltip{ title: @topic.title_or_name }
+          = truncate(@topic.title_or_name, length: max_topic_title_length)
+      - else
+        %h1.gl-mt-3.gl-ml-5
           = @topic.title_or_name
-
     - if @topic.description.present?
-      - c.with_description do
-        .md= markdown(@topic.description)
-
-    - c.with_actions do
-      = link_button_to nil, topic_explore_projects_path(@topic.name, rss_url_options), title: s_("Topics|Subscribe to the new projects feed"), aria: { label: s_("Topics|Subscribe to the new projects feed") }, class: 'gl-inline-flex has-tooltip', icon: 'rss'
+      .topic-description
+        = markdown(@topic.description)
 
 %div{ class: container_class }
-  .top-area.gl-p-5.gl-justify-between.gl-bg-subtle.gl-border-t
-    .nav-controls.gl-w-full
-      = render 'shared/projects/search_form', topic_view: true
+  .gl-py-5.gl-border-gray-100.gl-border-b-solid.gl-border-b-1
+    %h3.gl-m-0= _('Projects with this topic')
+  .top-area.gl-pt-2.gl-pb-2.gl-justify-between
+    .nav-controls
+      = render 'shared/projects/search_form'
       = render 'filter'
-
-  .gl-flex.gl-flex-wrap.gl-gap-3.gl-justify-between.gl-items-center.gl-py-5.gl-w-full.gl-border-b.gl-border-b-subtle
-    %h2.gl-heading-4.gl-m-0= _('Projects with this topic')
-    = render 'shared/projects/dropdown', topic_view: true
+    = link_button_to nil, topic_explore_projects_path(@topic.name, rss_url_options), title: s_("Topics|Subscribe to the new projects feed"), class: 'gl-hidden sm:gl-inline-flex has-tooltip', icon: 'rss'
 
   = render 'projects', projects: @projects

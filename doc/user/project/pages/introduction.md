@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This document is a user guide to explore the options and settings
 GitLab Pages offers.
@@ -158,8 +158,9 @@ Below is a copy of `.gitlab-ci.yml` where the most significant line is the last
 one, specifying to execute everything in the `pages` branch:
 
 ```yaml
+image: ruby:2.6
+
 deploy-pages:
-  image: ruby:2.6
   script:
     - gem install jekyll
     - jekyll build -d public/
@@ -270,7 +271,7 @@ for both the `/data` and `/data/` URL paths.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/859) in GitLab 16.1 with a Pages flag named `FF_CONFIGURABLE_ROOT_DIR`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1073) in GitLab 16.1.
-> - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
+> - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
 
 By default, the [artifact](../../../ci/jobs/job_artifacts.md) folder
 that contains the static files of your site needs to have the name `public`.
@@ -297,26 +298,6 @@ the directory to be deployed with Pages both as an artifact, and under the
 as artifacts, and GitLab doesn't know which one you want to deploy.
 
 The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
-
-## Regenerate unique domain for GitLab Pages
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/481746) in GitLab 17.7.
-
-You can regenerate the unique domain for your GitLab Pages site.
-
-After the domain is regenerated, the previous URL is no longer active.
-If anyone tries to access the old URL, they'll receive a `404` error.
-
-Prerequisites
-
-- You must have at least the Maintainer role for the project.
-- The **Use unique domain** setting [must be enabled](index.md#unique-domains) in your project's Pages settings.
-
-To regenerate a unique domain for your GitLab Pages site:
-
-1. On the left sidebar, select  **Deploy > Pages**.
-1. Next to **Access pages**, press **Regenerate unique domain**.
-1. GitLab generates a new unique domain for your Pages site.
 
 ## Known issues
 
@@ -372,12 +353,3 @@ deploy-pages:
 The `FF_USE_FASTZIP` variable enables the [feature flag](https://docs.gitlab.com/runner/configuration/feature-flags.html#available-feature-flags) which is needed for [`ARTIFACT_COMPRESSION_LEVEL`](../../../ci/runners/configure_runners.md#artifact-and-cache-settings).
 
 The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
-
-### `401` error when accessing private GitLab Pages sites in multiple browser tabs
-
-When you try to access a private Pages URL in two different tabs simultaneously without prior authentication,
-two different `state` values are returned for each tab.
-However, in the Pages session, only the most recent `state` value is stored for the given client.
-As a result, after submitting credentials, one of the tabs returns a `401 Unauthorized` error.
-
-To resolve the `401` error, refresh the page.

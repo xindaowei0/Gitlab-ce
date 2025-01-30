@@ -24,13 +24,13 @@ module Gitlab
           award_emoji: 'Award emoji',
           linked_items: 'Linked items',
           color: 'Color',
+          rolledup_dates: 'Rolledup dates',
           participants: 'Participants',
           time_tracking: 'Time tracking',
           designs: 'Designs',
           development: 'Development',
           crm_contacts: 'CRM contacts',
-          email_participants: 'Email participants',
-          custom_status: 'Custom status'
+          email_participants: 'Email participants'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -65,14 +65,10 @@ module Gitlab
             :development,
             :email_participants,
             :hierarchy,
-            :iteration,
-            :labels,
             :linked_items,
-            :milestone,
             :notes,
             :notifications,
             :participants,
-            :start_and_due_date,
             :time_tracking
           ],
           test_case: [
@@ -115,8 +111,7 @@ module Gitlab
             :participants,
             :start_and_due_date,
             :time_tracking,
-            [:weight, { editable: true, rollup: false }],
-            :custom_status
+            [:weight, { editable: true, rollup: false }]
           ],
           objective: [
             :assignees,
@@ -162,6 +157,7 @@ module Gitlab
             :notes,
             :notifications,
             :participants,
+            :rolledup_dates,
             :start_and_due_date,
             :status,
             :time_tracking,
@@ -173,8 +169,6 @@ module Gitlab
             :crm_contacts,
             :current_user_todos,
             :description,
-            :designs,
-            :development,
             :email_participants,
             :health_status,
             :hierarchy,

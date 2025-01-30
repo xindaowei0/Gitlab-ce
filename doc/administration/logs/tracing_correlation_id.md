@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab instances log a unique request tracking ID (known as the
 "correlation ID") for most requests. Each individual request to GitLab gets
@@ -44,7 +44,7 @@ To locate a relevant request and view its correlation ID:
 
 See the following example:
 
-![Example correlation ID in Headers section of network request details for HTML document](img/network_monitor_xid_v13_6.png)
+![Firefox browsers' developer tools' Network Monitor section showing a request ID header for a particular request.](img/network_monitor_xid_v13_6.png)
 
 ### Getting the correlation ID from your logs
 

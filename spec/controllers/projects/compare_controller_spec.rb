@@ -175,7 +175,7 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
           show_request
 
           expect(response).to be_successful
-          expect(assigns(:commits).length).to eq 0
+          expect(assigns(:commits).length).to be == 0
           expect(assigns(:diffs).diff_files.size).to be >= 4
         end
       end
@@ -190,8 +190,8 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
           show_request
 
           expect(response).to be_successful
-          expect(assigns(:commits).length).to eq 0
-          expect(assigns(:diffs).diff_files.size).to eq 0
+          expect(assigns(:commits).length).to be == 0
+          expect(assigns(:diffs).diff_files.size).to be == 0
         end
       end
     end
@@ -266,19 +266,6 @@ RSpec.describe Projects::CompareController, feature_category: :source_code_manag
         expect(response).to be_successful
         expect(assigns(:diffs)).to eq([])
         expect(assigns(:commits)).to eq([])
-      end
-    end
-
-    context 'when format is not supported' do
-      let(:from_project_id) { nil }
-      let(:request_params) { super().merge(format: 'json') }
-      let(:from_ref) { 'master' }
-      let(:to_ref) { 'feature' }
-
-      it 'returns a 404 error' do
-        show_request
-
-        expect(response).to have_gitlab_http_status(:not_found)
       end
     end
 

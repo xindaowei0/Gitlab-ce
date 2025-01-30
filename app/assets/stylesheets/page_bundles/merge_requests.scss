@@ -126,9 +126,11 @@
     overflow: visible;
   }
 
-  .diff-file-is-active {
-    outline: 1px solid var(--gl-focus-ring-outer-color);
-    outline-offset: 2px;
+  .diff-file {
+    &.diff-file-is-active,
+    &:has(*:not(textarea):focus-visible) {
+      box-shadow: 0 0 0 2px var(--gl-border-color-strong);
+    }
   }
 }
 
@@ -314,7 +316,7 @@
 
   .coverage {
     font-size: 12px;
-    @apply gl-text-subtle;
+    color: var(--gray-500, $gray-500);
     line-height: initial;
   }
 }
@@ -414,8 +416,7 @@
     @apply gl-mt-5;
   }
 
-  &:empty,
-  &:has(.reports-widgets-container:empty) {
+  &:empty {
     display: none;
   }
 
@@ -576,7 +577,7 @@
     }
 
     .danger {
-      @apply gl-text-danger;
+      color: var(--red-500, $red-500);
     }
 
     .dropdown-menu {
@@ -644,7 +645,8 @@
 }
 
 .mr-widget-extension {
-  @apply gl-bg-subtle gl-border-t gl-border-t-section;
+  border-top: 1px solid var(--gl-border-color-default);
+  background-color: var(--gray-10, $gray-10);
   container-name: mr-widget-extension;
   container-type: inline-size;
   // Adds a fix for the view app dropdown not showing up
@@ -653,7 +655,7 @@
   z-index: 1;
 
   &.clickable:hover {
-    @apply gl-bg-strong;
+    background-color: var(--gray-50, $gray-50);
     cursor: pointer;
   }
 }
@@ -782,7 +784,7 @@
 
 .submit-review-dropdown-form {
   width: calc(100vw - 20px);
-  max-width: 756px;
+  max-width: 680px;
 }
 
 .submit-review-dropdown-animated {
@@ -831,7 +833,7 @@
 }
 
 .merge-request-sticky-header {
-  z-index: calc($top-bar-z-index - 1);
+  z-index: $top-bar-z-index;
   height: $mr-sticky-header-height;
 }
 
@@ -845,6 +847,31 @@
   .gl-toggle-label {
     font-weight: $gl-font-weight-normal;
   }
+}
+
+.mr-widget-status-icon-level-1::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  opacity: 0.3;
+  border-radius: $gl-border-radius-full;
+  border-style: solid;
+  border-width: $gl-border-size-4;
+}
+
+.mr-widget-status-icon-level-1::after {
+  content: '';
+  position: absolute;
+  border-radius: $gl-border-radius-full;
+  border-style: solid;
+  border-width: $gl-border-size-4;
+  left: $gl-spacing-scale-2;
+  right: $gl-spacing-scale-2;
+  top: $gl-spacing-scale-2;
+  bottom: $gl-spacing-scale-2;
 }
 
 .memory-graph-container {

@@ -46,8 +46,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   it { is_expected.to have_many(:job_variables).with_foreign_key(:job_id) }
   it { is_expected.to have_many(:report_results).with_foreign_key(:build_id) }
   it { is_expected.to have_many(:pages_deployments).with_foreign_key(:ci_build_id) }
-  it { is_expected.to have_many(:taggings).with_foreign_key(:build_id).class_name('Ci::BuildTag').inverse_of(:build) }
-  it { is_expected.to have_many(:tags).class_name('Ci::Tag').through(:taggings).source(:tag) }
+  it { is_expected.to have_many(:tag_links).with_foreign_key(:build_id).class_name('Ci::BuildTag').inverse_of(:build) }
+  it { is_expected.to have_many(:simple_tags).class_name('Ci::Tag').through(:tag_links).source(:tag) }
 
   it { is_expected.to have_one(:runner_manager).through(:runner_manager_build) }
   it { is_expected.to have_one(:runner_session).with_foreign_key(:build_id) }
@@ -539,7 +539,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
   describe 'scopes for preloading' do
     let_it_be(:runner) { create(:ci_runner) }
-    let_it_be(:user) { create(:user) }
+    let_it_be(:user) { create(:user).tap { |user| create(:user_detail, user: user) } }
 
     before_all do
       build = create(:ci_build, :trace_artifact, :artifacts, :test_reports, pipeline: pipeline)
@@ -558,7 +558,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       it { expect(eager_load_for_api.last.association(:job_artifacts)).to be_loaded }
       it { expect(eager_load_for_api.last.association(:runner)).to be_loaded }
       it { expect(eager_load_for_api.last.association(:tags)).to be_loaded }
-      it { expect(eager_load_for_api.last.association(:ci_stage)).to be_loaded }
       it { expect(eager_load_for_api.last.association(:pipeline)).to be_loaded }
       it { expect(eager_load_for_api.last.pipeline.association(:project)).to be_loaded }
     end
@@ -1670,26 +1669,18 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     context 'hide build token' do
-      let_it_be(:build) { create(:ci_build, pipeline: pipeline) }
+      let_it_be(:build) { FactoryBot.build(:ci_build, pipeline: pipeline) }
 
-      before do
-        stub_feature_flags(ci_job_token_jwt: token == :jwt)
-      end
+      let(:data) { "new #{build.token} data" }
 
-      where(:token) { [:database, :jwt] }
+      it { is_expected.to match(/^new \[MASKED\]x+ data$/) }
 
-      with_them do
-        let(:data) { "new #{build.token} data" }
+      it 'increments trace mutation metric' do
+        build.hide_secrets(data, metrics)
 
-        it { is_expected.to match(/^new \[MASKED\]x+ data$/) }
-
-        it 'increments trace mutation metric' do
-          build.hide_secrets(data, metrics)
-
-          expect(metrics)
-            .to have_received(:increment_trace_operation)
-            .with(operation: :mutated)
-        end
+        expect(metrics)
+          .to have_received(:increment_trace_operation)
+          .with(operation: :mutated)
       end
     end
 
@@ -1941,8 +1932,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       expect(build.tags.count).to eq(1)
       expect(build.tags.first.name).to eq('tag')
-      expect(build.taggings.count).to eq(1)
-      expect(build.taggings.first.tag.name).to eq('tag')
+      expect(build.tag_links.count).to eq(1)
+      expect(build.tag_links.first.tag.name).to eq('tag')
     end
 
     it 'strips tags' do
@@ -1959,7 +1950,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
         end
 
         expect(build.tags).to be_empty
-        expect(build.taggings).to be_empty
+        expect(build.tag_links).to be_empty
       end
     end
   end
@@ -2399,7 +2390,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when token is set' do
       before do
-        allow(build).to receive(:token).and_return('my-token')
+        build.ensure_token
       end
 
       it { is_expected.to be_a(String) }
@@ -2412,7 +2403,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when token is empty' do
       before do
-        allow(build).to receive(:token).and_return(nil)
+        build.update_columns(token_encrypted: nil)
       end
 
       it { is_expected.to be_nil }
@@ -2538,8 +2529,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     subject { build.variables }
 
     context 'returns variables' do
-      let(:pages_hostname) { "#{project.namespace.path}.example.com" }
-      let(:pages_url) { "http://#{pages_hostname}/#{project.path}" }
       let(:predefined_variables) do
         [
           { key: 'CI_PIPELINE_ID', value: pipeline.id.to_s, public: true, masked: false },
@@ -2589,6 +2578,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_DEFAULT_BRANCH', value: project.default_branch, public: true, masked: false },
           { key: 'CI_CONFIG_PATH', value: project.ci_config_path_or_default, public: true, masked: false },
           { key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host, public: true, masked: false },
+          { key: 'CI_PAGES_URL', value: Gitlab::Pages::UrlBuilder.new(project).pages_url, public: true, masked: false },
           { key: 'CI_DEPENDENCY_PROXY_SERVER', value: Gitlab.host_with_port, public: true, masked: false },
           { key: 'CI_DEPENDENCY_PROXY_GROUP_IMAGE_PREFIX',
             value: "#{Gitlab.host_with_port}/#{project.namespace.root_ancestor.path.downcase}#{DependencyProxy::URL_SUFFIX}",
@@ -2616,16 +2606,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_COMMIT_DESCRIPTION', value: pipeline.git_commit_description, public: true, masked: false },
           { key: 'CI_COMMIT_REF_PROTECTED', value: (!!pipeline.protected_ref?).to_s, public: true, masked: false },
           { key: 'CI_COMMIT_TIMESTAMP', value: pipeline.git_commit_timestamp, public: true, masked: false },
-          { key: 'CI_COMMIT_AUTHOR', value: pipeline.git_author_full_text, public: true, masked: false },
-          { key: 'CI_PAGES_HOSTNAME', value: pages_hostname, public: true, masked: false },
-          { key: 'CI_PAGES_URL', value: pages_url, public: true, masked: false }
+          { key: 'CI_COMMIT_AUTHOR', value: pipeline.git_author_full_text, public: true, masked: false }
         ]
       end
 
       before do
         allow(Gitlab::Ci::Jwt).to receive(:for_build).and_return('ci.job.jwt')
         allow(Gitlab::Ci::JwtV2).to receive(:for_build).and_return('ci.job.jwtv2')
-        allow(build).to receive(:token).and_return('my-token')
+        build.set_token('my-token')
         build.yaml_variables = []
       end
 
@@ -2688,15 +2676,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
                pipeline_pre_var,
                build_yaml_var,
                job_dependency_var,
-               { key: 'secret', value: 'value', public: false, masked: false },
-               { key: "CI_PAGES_HOSTNAME", value: pages_hostname, masked: false, public: true },
-               { key: "CI_PAGES_URL", value: pages_url, masked: false, public: true }])
+               { key: 'secret', value: 'value', public: false, masked: false }])
           end
         end
 
         context 'when build has environment and user-provided variables' do
           let(:expected_variables) do
-            predefined_variables.map { |variable| variable.fetch(:key) }
+            predefined_variables.map { |variable| variable.fetch(:key) } +
+              %w[YAML_VARIABLE CI_ENVIRONMENT_SLUG CI_ENVIRONMENT_URL]
           end
 
           before do
@@ -2713,20 +2700,12 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
                 { key: 'CI_ENVIRONMENT_URL', value: 'https://gitlab.com', public: true, masked: false }
               ],
               after: 'CI_NODE_TOTAL')
-
-            insert_expected_predefined_variables(
-              [
-                { key: 'YAML_VARIABLE', value: 'staging', public: true, masked: false },
-                { key: 'CI_ENVIRONMENT_SLUG', value: 'start', public: true, masked: false },
-                { key: 'CI_ENVIRONMENT_URL', value: 'https://gitlab.com', public: true, masked: false }
-              ],
-              after: 'CI_COMMIT_AUTHOR')
           end
 
           it 'matches explicit variables ordering' do
             received_variables = subject.map { |variable| variable[:key] }
 
-            expect(received_variables).to eq(expected_variables)
+            expect(received_variables).to eq expected_variables
           end
 
           describe 'CI_ENVIRONMENT_ACTION' do
@@ -2895,9 +2874,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
             it_behaves_like 'containing environment variables'
 
             it 'puts $CI_ENVIRONMENT_URL in the last so all other variables are available to be used when runners are trying to expand it' do
-              ci_env_url = subject.to_runner_variables.find { |var| var[:key] == 'CI_ENVIRONMENT_URL' }
-
-              expect(ci_env_url).to eq(expected_environment_variables.last)
+              expect(subject.to_runner_variables.last).to eq(expected_environment_variables.last)
             end
           end
         end
@@ -3128,7 +3105,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       it { is_expected.to include(key: pipeline_schedule_variable.key, value: pipeline_schedule_variable.value, public: false, masked: false) }
-      it { is_expected.to include(key: 'CI_PIPELINE_SCHEDULE_DESCRIPTION', value: pipeline_schedule.description, public: true, masked: false) }
     end
 
     context 'when container registry is enabled' do
@@ -4055,14 +4031,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       build.enqueue
     end
 
-    context 'with a database token' do
-      before do
-        stub_feature_flags(ci_job_token_jwt: false)
-      end
-
-      it 'assigns the token' do
-        expect { build.enqueue }.to change(build, :token).from(nil).to(an_instance_of(String))
-      end
+    it 'assigns the token' do
+      expect { build.enqueue }.to change(build, :token).from(nil).to(an_instance_of(String))
     end
   end
 
@@ -4370,34 +4340,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
-  describe '#pages', feature_category: :pages do
-    where(:pages_generator, :options, :result) do
-      false | {}                    | {}
-      false | { publish: 'public' } | {}
-      true  | nil                   | {}
-      true  | { publish: '' }       | {}
-      true  | {}                    | {}
-      true  | { publish: nil }      | {}
-      true  | { publish: 'public' } | { publish: 'public' }
-      true  | { publish: '$CUSTOM_FOLDER' } | { publish: 'custom_folder' }
-      true  | { publish: '$CUSTOM_FOLDER/$CUSTOM_SUBFOLDER' } | { publish: 'custom_folder/custom_subfolder' }
-    end
-
-    with_them do
-      before do
-        allow(build).to receive_messages(options: options)
-        allow(build).to receive(:pages_generator?).and_return(pages_generator)
-        # Create custom variables to test that they are properly expanded in the `build.pages.publish` property
-        create(:ci_job_variable, key: 'CUSTOM_FOLDER', value: 'custom_folder', job: build)
-        create(:ci_job_variable, key: 'CUSTOM_SUBFOLDER', value: 'custom_subfolder', job: build)
-      end
-
-      subject { build.pages }
-
-      it { is_expected.to include(result) }
-    end
-  end
-
   describe 'pages deployments', feature_category: :pages do
     let_it_be(:build, reload: true) { create(:ci_build, name: 'pages', pipeline: pipeline, user: user) }
 
@@ -4407,28 +4349,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       end
 
       context 'and job succeeds' do
-        let(:expected_hostname) { "#{project.namespace.path}.example.com" }
-        let(:expected_url) { "http://#{expected_hostname}/#{project.path}" }
-
-        it "includes the expected variables" do
-          expect(build.variables.to_runner_variables).to include(
-            { key: 'CI_PAGES_HOSTNAME', value: expected_hostname, public: true, masked: false },
-            { key: 'CI_PAGES_URL', value: expected_url, public: true, masked: false }
-          )
-        end
-
-        context 'and fix_pages_ci_variables FF is disabled' do
-          before do
-            stub_feature_flags(fix_pages_ci_variables: false)
-          end
-
-          it "includes the expected variables" do
-            expect(build.variables.to_runner_variables).to include(
-              { key: 'CI_PAGES_URL', value: Gitlab::Pages::UrlBuilder.new(project).pages_url, public: true, masked: false }
-            )
-          end
-        end
-
         it "calls pages worker" do
           expect(PagesWorker).to receive(:perform_async).with(:deploy, build.id)
 
@@ -5114,95 +5034,20 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       build.clear_memoization(:build_data)
     end
 
-    context 'when ci_async_build_hooks_execution flag is disabled' do
-      before do
-        stub_feature_flags(ci_async_build_hooks_execution: false)
-      end
-
-      context 'with project services' do
-        before do
-          create(:integration, active: true, job_events: true, project: project)
-        end
-
-        it 'executes services' do
-          allow_next_instance_of(Integration) do |integration|
-            expect(integration).to receive(:async_execute)
-          end
-
-          build.execute_hooks
-        end
-      end
-
-      context 'without relevant project services' do
-        before do
-          create(:integration, active: true, job_events: false, project: project)
-        end
-
-        it 'does not execute services' do
-          allow_next_instance_of(Integration) do |integration|
-            expect(integration).not_to receive(:async_execute)
-          end
-
-          build.execute_hooks
-        end
-      end
-
-      context 'with project hooks' do
-        let(:build_data) { double(:BuildData, dup: double(:DupedData)) }
-
-        before do
-          create(:project_hook, project: project, job_events: true)
-        end
-
-        it 'executes hooks' do
-          expect(::Gitlab::DataBuilder::Build)
-            .to receive(:build).with(build).and_return(build_data)
-
-          expect(build.project)
-            .to receive(:execute_hooks).with(build_data.dup, :job_hooks)
-
-          build.execute_hooks
-        end
-
-        context 'with blocked users' do
-          before do
-            allow(build).to receive(:user) { FactoryBot.build(:user, :blocked) }
-          end
-
-          it 'does not execute hooks' do
-            expect(build.project).not_to receive(:execute_hooks)
-
-            build.execute_hooks
-          end
-        end
-      end
-
-      context 'without project hooks' do
-        it 'does not execute hooks' do
-          expect(build.project).not_to receive(:execute_hooks)
-
-          build.execute_hooks
-        end
-      end
-    end
-
-    context 'when ci_async_build_hooks_execution flag is enabled' do
-      let(:build_data) { double(:BuildData) }
+    context 'with project hooks' do
+      let(:build_data) { double(:BuildData, dup: double(:DupedData)) }
 
       before do
         create(:project_hook, project: project, job_events: true)
-        allow(Ci::ExecuteBuildHooksWorker).to receive(:perform_async)
       end
 
-      it 'enqueues ExecuteBuildHooksWorker' do
+      it 'calls project.execute_hooks(build_data, :job_hooks)' do
         expect(::Gitlab::DataBuilder::Build)
-            .to receive(:build).with(build).and_return(build_data)
+          .to receive(:build).with(build).and_return(build_data)
+        expect(build.project)
+          .to receive(:execute_hooks).with(build_data.dup, :job_hooks)
 
         build.execute_hooks
-
-        expect(Ci::ExecuteBuildHooksWorker)
-          .to have_received(:perform_async)
-          .with(project.id, build_data)
       end
 
       context 'with blocked users' do
@@ -5210,11 +5055,47 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           allow(build).to receive(:user) { FactoryBot.build(:user, :blocked) }
         end
 
-        it 'does not enqueue ExecuteBuildHooksWorker' do
-          build.execute_hooks
+        it 'does not call project.execute_hooks' do
+          expect(build.project).not_to receive(:execute_hooks)
 
-          expect(Ci::ExecuteBuildHooksWorker).not_to receive(:perform_async)
+          build.execute_hooks
         end
+      end
+    end
+
+    context 'without project hooks' do
+      it 'does not call project.execute_hooks' do
+        expect(build.project).not_to receive(:execute_hooks)
+
+        build.execute_hooks
+      end
+    end
+
+    context 'with project services' do
+      before do
+        create(:integration, active: true, job_events: true, project: project)
+      end
+
+      it 'executes services' do
+        allow_next_found_instance_of(Integration) do |integration|
+          expect(integration).to receive(:async_execute)
+        end
+
+        build.execute_hooks
+      end
+    end
+
+    context 'without relevant project services' do
+      before do
+        create(:integration, active: true, job_events: false, project: project)
+      end
+
+      it 'does not execute services' do
+        allow_next_found_instance_of(Integration) do |integration|
+          expect(integration).not_to receive(:async_execute)
+        end
+
+        build.execute_hooks
       end
     end
   end
@@ -6025,32 +5906,19 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     let(:new_pipeline) { create(:ci_pipeline, project: project) }
     let(:ci_build) { create(:ci_build, pipeline: new_pipeline) }
 
-    context 'when the token is a JWT' do
-      it 'includes the token prefix' do
-        expect(ci_build.token).to match(/^glcbt-/)
-      end
+    before do
+      stub_current_partition_id(ci_testing_partition_id)
     end
 
-    context 'when the token is a database token' do
-      before do
-        stub_feature_flags(ci_job_token_jwt: false)
-        stub_current_partition_id(ci_testing_partition_id)
-      end
+    it 'includes partition_id in the token prefix' do
+      prefix = ci_build.token.match(/^glcbt-([\h]+)_/)
+      partition_prefix = prefix[1].to_i(16)
 
-      it 'includes partition_id in the token prefix' do
-        prefix = ci_build.token.match(/^glcbt-([\h]+)_/)
-        partition_prefix = prefix[1].to_i(16)
-
-        expect(partition_prefix).to eq(ci_testing_partition_id)
-      end
+      expect(partition_prefix).to eq(ci_testing_partition_id)
     end
   end
 
   describe '#remove_token!' do
-    before do
-      stub_feature_flags(ci_job_token_jwt: false)
-    end
-
     it 'removes the token' do
       expect(build.token).to be_present
 
@@ -6180,10 +6048,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   describe 'TokenAuthenticatable' do
-    before do
-      stub_feature_flags(ci_job_token_jwt: false)
-    end
-
     it_behaves_like 'TokenAuthenticatable' do
       let(:token_field) { :token }
     end
@@ -6238,50 +6102,13 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
-  describe '#token' do
-    subject(:token) { build.token }
-
-    let(:jwt_token) { 'the-jwt-token' }
-    let(:database_token) { 'the-db-token' }
+  describe '#tags_ids_relation' do
+    let(:tag_list) { %w[ruby postgres docker] }
 
     before do
-      allow(::Ci::JobToken::Jwt).to receive(:encode).with(build).and_return(jwt_token)
+      build.update!(tag_list: tag_list)
     end
 
-    it { is_expected.to eq(jwt_token) }
-
-    context 'when ci_job_token_jwt feature flag is disabled' do
-      before do
-        stub_feature_flags(ci_job_token_jwt: false)
-        build.set_token(database_token)
-      end
-
-      it { is_expected.to eq(database_token) }
-
-      context 'when job user requires composite identity' do
-        before do
-          allow(build).to receive_message_chain(:user, :has_composite_identity?).and_return(true)
-        end
-
-        it { is_expected.to eq(jwt_token) }
-      end
-    end
-  end
-
-  describe '#valid_token?' do
-    subject { build.valid_token?(token) }
-
-    let_it_be(:build) { create(:ci_build, :running) }
-    let(:token) { build.token }
-
-    it { is_expected.to be(true) }
-
-    context 'when the token is a database token' do
-      before do
-        stub_feature_flags(ci_job_token_jwt: false)
-      end
-
-      it { is_expected.to be(true) }
-    end
+    it { expect(build.tags_ids_relation.pluck(:name)).to match_array(tag_list) }
   end
 end

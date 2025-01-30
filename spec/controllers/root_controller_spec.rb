@@ -44,32 +44,6 @@ RSpec.describe RootController do
         end
       end
 
-      context 'who has customized their dashboard setting for member projects' do
-        before do
-          user.dashboard = 'member_projects'
-        end
-
-        context 'when feature flag your_work_projects_vue is enabled' do
-          it 'redirects to their member projects list' do
-            get :index
-
-            expect(response).to redirect_to member_dashboard_projects_path
-          end
-        end
-
-        context 'when feature flag your_work_projects_vue is disabled' do
-          before do
-            stub_feature_flags(your_work_projects_vue: false)
-          end
-
-          it 'does not redirect' do
-            get :index
-
-            expect(response).not_to redirect_to member_dashboard_projects_path
-          end
-        end
-      end
-
       context 'who has customized their dashboard setting for their own activities' do
         before do
           user.dashboard = 'your_activity'
@@ -135,10 +109,21 @@ RSpec.describe RootController do
           user.dashboard = 'todos'
         end
 
-        it 'redirects to their todo list' do
-          get :index
+        context 'with the :todos_vue_application feature flag disabled (default)' do
+          it 'redirects to the classic todo list' do
+            stub_feature_flags(todos_vue_application: false)
+            get :index
 
-          expect(response).to redirect_to dashboard_todos_path
+            expect(response).to redirect_to dashboard_todos_path
+          end
+        end
+
+        context 'with the :todos_vue_application feature flag enabled (internal beta)' do
+          it 'redirects to the new todo list' do
+            get :index
+
+            expect(response).to redirect_to vue_dashboard_todos_path
+          end
         end
       end
 

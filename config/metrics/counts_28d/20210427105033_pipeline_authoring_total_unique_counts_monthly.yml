@@ -3,8 +3,6 @@ data_category: optional
 key_path: redis_hll_counters.pipeline_authoring.pipeline_authoring_total_unique_counts_monthly
 description: Unique users doing commits or push MRs which contains CI cifig file
 product_group: pipeline_authoring
-product_categories:
-- pipeline_composition
 value_type: number
 status: active
 milestone: "13.12"
@@ -17,6 +15,9 @@ events:
   unique: user.id
 - name: o_pipeline_authoring_unique_users_pushing_mr_ciconfigfile
   unique: user.id
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

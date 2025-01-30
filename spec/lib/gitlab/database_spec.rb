@@ -173,7 +173,7 @@ RSpec.describe Gitlab::Database, feature_category: :database do
   describe '.check_for_non_superuser' do
     subject { described_class.check_for_non_superuser }
 
-    let(:non_superuser) { Gitlab::Database::PgUser.new(usename: 'foo', usesuper: false) }
+    let(:non_superuser) { Gitlab::Database::PgUser.new(usename: 'foo', usesuper: false ) }
     let(:superuser) { Gitlab::Database::PgUser.new(usename: 'bar', usesuper: true) }
 
     it 'prints user details if not superuser' do
@@ -417,14 +417,6 @@ RSpec.describe Gitlab::Database, feature_category: :database do
       expect(described_class.gitlab_schemas_for_connection(new_connection)).to be_nil
     ensure
       new_connection&.disconnect!
-    end
-
-    it 'returns nil when database model does not exist' do
-      connection = Project.connection
-      db_config = double(name: 'unknown')
-
-      expect(described_class).to receive(:db_config_for_connection).with(connection).and_return(db_config)
-      expect(described_class.gitlab_schemas_for_connection(connection)).to be_nil
     end
   end
 

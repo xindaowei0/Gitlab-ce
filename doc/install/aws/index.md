@@ -9,7 +9,7 @@ description: Read through the GitLab installation methods.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 This page offers a walkthrough of a common configuration for GitLab on AWS using the official Linux package. You should customize it to accommodate your needs.
 
@@ -149,7 +149,7 @@ We now create a VPC, a virtual networking environment that you control:
    `10.0.0.0/16`. If you don't require dedicated hardware, you can leave
    "Tenancy" as default. Select **Create VPC** when ready.
 
-   ![Create a VPC for GitLab cloud infrastructure](img/create_vpc_v17_0.png)
+   ![Create VPC](img/create_vpc_v17_0.png)
 
 1. Select the VPC, select **Actions**, select **Edit VPC Settings** and check **Enable DNS resolution**. Select **Save** when done.
 
@@ -193,7 +193,7 @@ create a new one:
 1. Select it from the table, and then under the **Actions** dropdown list choose
    "Attach to VPC".
 
-   ![Create an internet gateway](img/create_gateway_v17_0.png)
+   ![Create gateway](img/create_gateway_v17_0.png)
 
 1. Choose `gitlab-vpc` from the list and hit **Attach**.
 
@@ -269,9 +269,9 @@ On the EC2 dashboard, look for **Load Balancers** in the left navigation bar:
 
    | Protocol | Port | Target group |
    | ------ | ------ | ------ |
-   | TCP | 22 | `gitlab-loadbalancer-ssh-target` |
-   | TCP | 80 | `gitlab-loadbalancer-http-target` |
-   | TLS | 443 | `gitlab-loadbalancer-http-target` |
+   | TCP | 80 | `gitlab-loadbalancer-ssh-target` |
+   | TCP | 22 | `gitlab-loadbalancer-http-target` |
+   | TLC | 443 | `gitlab-loadbalancer-http-target` |
 
    1. For the TLS listener on port `443`, under **Security Policy** settings:
       1. **Policy name:** Pick a predefined security policy from the dropdown list. You can see a breakdown of [Predefined SSL Security Policies for Network Load Balancers](https://docs.aws.amazon.com/elasticloadbalancing/latest/network/create-tls-listener.html#describe-ssl-policies) in the AWS documentation. Check the GitLab codebase for a list of [supported SSL ciphers and protocols](https://gitlab.com/gitlab-org/gitlab/-/blob/9ee7ad433269b37251e0dd5b5e00a0f00d8126b4/lib/support/nginx/gitlab-ssl#L97-99).
@@ -409,7 +409,7 @@ persistence and is used to store session data, temporary cache information, and 
    Select the VPC we created earlier (`gitlab-vpc`) and ensure the selected subnets table only contains the [private subnets](#subnets).
 1. Select **Create** when ready.
 
-   ![Create a subnet group](img/ec_subnet_v17_0.png)
+   ![ElastiCache subnet](img/ec_subnet_v17_0.png)
 
 ### Create the Redis Cluster
 

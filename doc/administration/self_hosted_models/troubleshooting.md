@@ -9,13 +9,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Beta
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `ai_custom_model`. Disabled by default.
-> - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
+> - [Enabled on self-managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-> - Feature flag `ai_custom_model` removed in GitLab 17.8
 
 When working with GitLab Duo Self-Hosted Models, you might encounter issues.
 
@@ -43,17 +42,14 @@ model configuration.
    [Rake task](../../raketasks/index.md):
 
    ```shell
-   gitlab-rake "gitlab:duo:verify_self_hosted_setup[<username>]"
+   gitlab-rake gitlab:duo:verify_self_hosted_setup
    ```
-
-   Optional: Include a `<username>` that has an assigned seat.
-   If you do not include a username parameter, the Rake task uses the root user.
 
 1. Debug the AI gateway setup. For your AI gateway container, run:
 
    ```shell
    docker exec -it <ai-gateway-container> sh
-   poetry run troubleshoot --model-name "mistral" --model-endpoint
+   poetry run python scripts/troubleshoot_selfhosted_installation.py --model-name "codegemma_7b" --model-endpoint
    "http://localhost:4000"
    ```
 
@@ -117,7 +113,7 @@ This missing configuration might be because of either of the following:
 To check if GitLab Duo was configured correctly:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Self-hosted models**
+1. Select **Settings > General**.
 1. Expand **AI-powered features**.
 1. Under **Features**, check that **Code Suggestions** and **Code generation** are set to **Self-hosted model**.
 
@@ -187,6 +183,7 @@ following in a console on the AI gateway container:
 
 ```shell
 docker exec -it <ai-gateway-container> sh
+echo $AIGW_AUTH__BYPASS_EXTERNAL # must be true
 echo $AIGW_CUSTOM_MODELS__ENABLED # must be true
 ```
 
@@ -273,12 +270,19 @@ If you are experiencing issues accessing Code Suggestions after setup, try the f
 1. Check if the necessary features are enabled and available:
 
    ```shell
+   Feature.enabled?(:self_hosted_models_beta_ended) # Should be false
    ::Ai::FeatureSetting.code_suggestions_self_hosted? # Should be true
+   ```
+
+1. If any feature is enabled and does not need to be, disable it:
+
+   ```ruby
+   Feature.disable(:self_hosted_models_beta_ended)
    ```
 
 ## Verify GitLab setup
 
-To verify your GitLab Self-Managed setup, run the following command:
+To verify your GitLab self-managed setup, run the following command:
 
 ```shell
 gitlab-rake gitlab:duo:verify_self_hosted_setup
@@ -318,93 +322,3 @@ To resolve the SSL certificate error:
 - Set the appropriate certificate bundle path in the Docker container using the following environment variables:
   - `SSL_CERT_FILE=/path/to/ca-bundle.pem`
   - `REQUESTS_CA_BUNDLE=/path/to/ca-bundle.pem`
-
-## Troubleshooting common Duo Chat errors
-
-### Error A1000
-
-You might get an error that states
-`I'm sorry, I couldn't respond in time. Please try again. Error code: A1000`.
-
-This error occurs when there is a timeout during processing. Try your request again.
-
-### Error A1001
-
-You might get an error that states
-`I'm sorry, I can't generate a response. Please try again. Error code: A1001`.
-
-This error means there was a problem connecting to the AI gateway. You might need to check the network settings and ensure that the AI gateway is accessible from the GitLab instance.
-
-Use the [self-hosted debugging script](#use-debugging-scripts) to verify if the AI gateway is accessible from the GitLab instance and is working as expected.
-
-If problem persists, report the issue to the GitLab support team.
-
-### Error A1002
-
-You might get an error that states
-`I'm sorry, I couldn't respond in time. Please try again. Error code: A1002`.
-
-This error occurs when no events are returned from AI gateway or GitLab failed to parse the events. Check the [AI Gateway logs](logging.md) for any errors.
-
-### Error A1003
-
-You might get an error that states
-`I'm sorry, I couldn't respond in time. Please try again. Error code: A1003`.
-
-This error typically occurs due to issues with streaming from the model to the AI gateway. To resolve this issue:
-
-1. In the AI gateway container, run the following command:
-
-   ```shell
-   curl --request 'POST' \
-   'http://localhost:5052/v2/chat/agent' \
-   --header 'accept: application/json' \
-   --header 'Content-Type: application/json' \
-   --header 'x-gitlab-enabled-feature-flags: expanded_ai_logging' \
-   --data '{
-     "messages": [
-       {
-         "role": "user",
-         "content": "Hello",
-         "context": null,
-         "current_file": null,
-         "additional_context": []
-       }
-     ],
-     "model_metadata": {
-       "provider": "custom_openai",
-       "name": "mistral",
-       "endpoint": "<change here>",
-       "api_key": "<change here>",
-       "identifier": "<change here>"
-     },
-     "unavailable_resources": [],
-     "options": {
-       "agent_scratchpad": {
-         "agent_type": "react",
-         "steps": []
-       }
-     }
-   }'
-   ```
-
-   If streaming is working, chunked responses should be displayed. If it is not, it will likely show an empty response.
-
-1. Check the [AI gateway logs](logging.md) for specific error messages, because this is usually a model deployment issue.
-
-1. To validate the connection, disable the streaming by setting the `AIGW_CUSTOM_MODELS__DISABLE_STREAMING` environment variable in your AI gateway container:
-
-   ```shell
-   docker run .... -e AIGW_CUSTOM_MODELS__DISABLE_STREAMING=true ...
-   ```
-
-### Error A9999
-
-You might get an error that states
-`I'm sorry, I can't generate a response. Please try again. Error code: A9999`.
-
-This error occurs when an unknown error occurs in ReAct agent. Try your request again. If the problem persists, report the issue to the GitLab support team.
-
-## Related topics
-
-- [GitLab Duo troubleshooting](../../user/gitlab_duo_chat/troubleshooting.md)

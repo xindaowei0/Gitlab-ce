@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Experiment
 
 Libbehave is an experimental feature that scans your dependencies during merge request pipelines to
@@ -180,12 +180,15 @@ based on Semgrep, with a configured set of checks.
 In the case of Java and C#, an additional step is taken to decompile the binary artifacts prior to
 running static analysis.
 
-### Known issues
+### Limitations
 
-Each language has its own known issues.
+Each language has its own set of limitations. Please review this section to determine if your
+project is impacted.
 
-All package files such as `Gemfile.lock` and `requirements.txt` must provide explicit versions.
-Version ranges are not supported.
+#### General limitations
+
+All package files such as `Gemfile.lock`, `requirements.txt` and so forth must provide explicit
+versions. Version ranges are not supported.
 
 <!-- markdownlint-disable MD003 -->
 <!-- markdownlint-disable MD020 -->

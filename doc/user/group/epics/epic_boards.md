@@ -8,10 +8,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Displaying total weight on the top of lists [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/364503) in GitLab 15.11.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
 Epic boards build on the existing [epic tracking functionality](index.md) and
 [labels](../../project/labels.md). Your epics appear as cards in vertical lists, organized by their assigned
@@ -37,7 +36,7 @@ To view an epic board:
 
 Prerequisites:
 
-- You must have at least the Planner role for a group.
+- You must have at least the Reporter role for a group.
 
 To create a new epic board:
 
@@ -60,7 +59,7 @@ To change these options later, [edit the board](#edit-the-scope-of-an-epic-board
 
 Prerequisites:
 
-- You must have at least the Planner role for a group.
+- You must have at least the Reporter role for a group.
 - A minimum of two boards present in a group.
 
 To delete the active epic board:
@@ -74,7 +73,7 @@ To delete the active epic board:
 - [Create a new list](#create-a-new-list).
 - [Remove an existing list](#remove-a-list).
 - [Filter epics](#filter-epics).
-- Create workflows, like when using [issue boards](../../../tutorials/plan_and_track.md).
+- Create workflows, like when using [issue boards](../../project/issue_board.md#issue-board-workflow-between-teams).
 - [Move epics and lists](#move-epics-and-lists).
 - Change epic labels (by dragging an epic between lists).
 - Close an epic (by dragging it to the **Closed** list).
@@ -86,7 +85,7 @@ To delete the active epic board:
 
 Prerequisites:
 
-- You must have at least the Planner role for a group.
+- You must have at least the Reporter role for a group.
 
 To create a new list:
 
@@ -116,7 +115,7 @@ list view that's removed. You can always create it again later if you need.
 
 Prerequisites:
 
-- You must have at least the Planner role for a group.
+- You must have at least the Reporter role for a group.
 
 To remove a list from an epic board:
 
@@ -129,7 +128,7 @@ To remove a list from an epic board:
 
 Prerequisites:
 
-- You must have at least the Planner role for a group.
+- You must have at least the Reporter role for a group.
 - You must have [created a list](#create-a-new-list) first.
 
 To create an epic from a list in epic board:
@@ -172,7 +171,7 @@ You can move epics and lists by dragging them.
 
 Prerequisites:
 
-- You must have at least the Planner role for a group.
+- You must have at least the Reporter role for a group.
 
 To move an epic, select the epic card and drag it to another position in its current list or
 into another list. Learn about possible effects in [Dragging epics between lists](#dragging-epics-between-lists).
@@ -191,7 +190,7 @@ Your epic is moved to the top of the list even if other epics are hidden by a fi
 
 Prerequisites:
 
-- You must at least have the Planner role for a group.
+- You must at least have the Reporter role for a group.
 
 To move an epic to the start of the list:
 
@@ -209,7 +208,7 @@ Your epic is moved to the bottom of the list even if other epics are hidden by a
 
 Prerequisites:
 
-- You must at least have the Planner role for a group.
+- You must at least have the Reporter role for a group.
 
 To move an epic to the end of the list:
 
@@ -231,7 +230,7 @@ and the target list.
 
 Prerequisites:
 
-- You must have at least the Planner role for a group.
+- You must have at least the Reporter role for a group.
 
 To edit the scope of an epic board:
 

@@ -10,7 +10,6 @@ import initSidebarBundle from '~/sidebar/sidebar_bundle';
 import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import { initMrMoreDropdown } from '~/mr_more_dropdown';
-import { pinia } from '~/pinia/instance';
 import initShow from './init_merge_request_show';
 import getStateQuery from './queries/get_state.query.graphql';
 
@@ -22,7 +21,7 @@ const tabData = Vue.observable({
 
 export function initMrPage() {
   initMrNotes();
-  initShow(store, pinia);
+  initShow(store);
   initMrMoreDropdown();
   startCodeReviewMessaging({ signalBus: diffsEventHub });
 
@@ -34,43 +33,29 @@ export function initMrPage() {
       changesCountBadge.textContent = fileCount;
 
       const DIFF_TAB_INDEX = 3;
-      const diffTab = tabData.tabs ? tabData.tabs[tabData.tabs.length - 1] : [];
-
-      const hasDiffTab = diffTab?.length >= DIFF_TAB_INDEX + 1;
-      if (hasDiffTab) {
-        diffTab[DIFF_TAB_INDEX] = fileCount;
-      }
+      const diffTab = tabData.tabs[tabData.tabs.length - 1];
+      diffTab[DIFF_TAB_INDEX] = fileCount;
     }
   });
 }
 
 requestIdleCallback(() => {
-  initSidebarBundle(store, pinia);
+  initSidebarBundle(store);
 
   const el = document.getElementById('js-merge-sticky-header');
 
   if (el) {
     const { data } = el.dataset;
-
-    let parsedData;
-
-    try {
-      parsedData = JSON.parse(data);
-    } catch {
-      parsedData = {};
-    }
-
     const {
       iid,
       projectPath,
       title,
       tabs,
-      defaultBranchName,
       isFluidLayout,
       sourceProjectPath,
       blocksMerge,
       imported,
-    } = parsedData;
+    } = JSON.parse(data);
 
     tabData.tabs = tabs;
 
@@ -79,12 +64,10 @@ requestIdleCallback(() => {
       el,
       name: 'MergeRequestStickyHeaderRoot',
       store,
-      pinia,
       apolloProvider,
       provide: {
         query: getStateQuery,
         iid,
-        defaultBranchName,
         projectPath,
         title,
         isFluidLayout: parseBoolean(isFluidLayout),

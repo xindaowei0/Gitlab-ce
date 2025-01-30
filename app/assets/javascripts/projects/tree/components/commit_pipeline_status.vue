@@ -99,11 +99,13 @@ export default {
 };
 </script>
 <template>
-  <gl-loading-icon v-if="isLoading" size="sm" :label="__('Loading pipeline status')" />
-  <ci-icon
-    v-else-if="hasCiStatus"
-    :status="ciStatus"
-    :title="statusTitle"
-    :aria-label="statusTitle"
-  />
+  <div class="gl-ml-5">
+    <gl-loading-icon v-if="isLoading" size="sm" :label="__('Loading pipeline status')" />
+    <ci-icon
+      v-else-if="hasCiStatus"
+      :status="ciStatus"
+      :title="statusTitle"
+      :aria-label="statusTitle"
+    />
+  </div>
 </template>

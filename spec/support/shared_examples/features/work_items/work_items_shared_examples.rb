@@ -1,5 +1,15 @@
 # frozen_string_literal: true
 
+RSpec.shared_context 'with work_items_beta' do |flag|
+  before do
+    stub_feature_flags(work_items_beta: flag)
+    stub_feature_flags(notifications_todos_buttons: false)
+
+    page.refresh
+    wait_for_all_requests
+  end
+end
+
 RSpec.shared_examples 'work items title' do
   it 'updates title' do
     click_button 'Edit', match: :first
@@ -170,17 +180,16 @@ RSpec.shared_examples 'work items assignees' do
     click_button 'assign yourself'
 
     expect(page).to have_link(user.name)
-    wait_for_requests
     using_session :other_session do
       expect(page).to have_link(user.name)
     end
   end
 end
 
-RSpec.shared_examples 'work items labels' do |namespace_type|
+RSpec.shared_examples 'work items labels' do
   it 'shows a label with a link pointing to filtered work items list' do
     within_testid 'work-item-labels' do
-      expect(page).to have_link(label.title, href: "#{list_path}?label_name[]=#{label.title}")
+      expect(page).to have_link(label.title, href: "#{project_issues_path(project)}?label_name[]=#{label.title}")
     end
   end
 
@@ -217,7 +226,6 @@ RSpec.shared_examples 'work items labels' do |namespace_type|
     end
 
     expect(page).to have_css '.gl-label', text: label2.title
-    wait_for_requests
     using_session :other_session do
       expect(page).to have_css '.gl-label', text: label2.title
     end
@@ -226,7 +234,7 @@ RSpec.shared_examples 'work items labels' do |namespace_type|
   it 'creates, auto-selects, and adds new label' do
     within_testid 'work-item-labels' do
       click_button 'Edit'
-      click_button "Create #{namespace_type} label"
+      click_button 'Create project label'
       send_keys 'Quintessence'
       click_button 'Create'
       click_button 'Apply'
@@ -243,29 +251,6 @@ RSpec.shared_examples 'work items description' do
 
     page.within('.atwho-container') do
       expect(page).to have_text(user.name)
-    end
-  end
-
-  it 'has expected toolbar buttons' do
-    click_button 'Edit', match: :first
-
-    within_testid('work-item-description-wrapper') do
-      expect(page).to have_button 'Preview'
-      expect(page).to have_button 'Add bold text'
-      expect(page).to have_button 'Add italic text'
-      expect(page).to have_button 'Add strikethrough text'
-      expect(page).to have_button 'Insert a quote'
-      expect(page).to have_button 'Insert code'
-      expect(page).to have_button 'Add a link'
-      expect(page).to have_button 'Add a bullet list'
-      expect(page).to have_button 'Add a numbered list'
-      expect(page).to have_button 'Add a checklist'
-      expect(page).to have_button 'Add a collapsible section'
-      expect(page).to have_button 'Add a table'
-      expect(page).to have_button 'Attach a file or image'
-      expect(page).to have_button 'Add a quick action'
-      expect(page).not_to have_button 'Insert comment template'
-      expect(page).to have_button 'Go full screen'
     end
   end
 
@@ -351,16 +336,16 @@ RSpec.shared_examples 'work items milestone' do
   it 'adds and removes milestone', :aggregate_failures do
     within_testid 'work-item-milestone' do
       click_button 'Edit'
-      send_keys "\"#{milestones[8].title}\""
-      select_listbox_item(milestones[8].title)
+      send_keys "\"#{milestones[11].title}\""
+      select_listbox_item(milestones[11].title)
 
-      expect(page).to have_link(milestones[8].title)
+      expect(page).to have_link(milestones[11].title)
 
       click_button 'Edit'
       click_button 'Clear'
 
       expect(page).to have_text('None')
-      expect(page).not_to have_link(milestones[8].title)
+      expect(page).not_to have_link(milestones[11].title)
     end
   end
 end
@@ -394,18 +379,18 @@ RSpec.shared_examples 'work items notifications' do
   end
 end
 
-RSpec.shared_examples 'work items lock discussion' do |type|
+RSpec.shared_examples 'work items lock discussion' do
   it 'locks and unlocks discussion', :aggregate_failures do
     click_button _('More actions'), match: :first
     click_button 'Lock discussion'
     click_button _('More actions'), match: :first # click again to close the dropdown
 
-    expect(page).to have_text "The discussion in this #{type} is locked. Only project members can comment."
+    expect(page).to have_text 'The discussion in this issue is locked. Only project members can comment.'
 
     click_button _('More actions'), match: :first
     click_button 'Unlock discussion'
 
-    expect(page).not_to have_text "The discussion in this #{type} is locked. Only project members can comment."
+    expect(page).not_to have_text 'The discussion in this issue is locked. Only project members can comment.'
   end
 end
 
@@ -420,14 +405,6 @@ RSpec.shared_examples 'work items confidentiality' do
     click_button 'Turn off confidentiality'
 
     expect(page).not_to have_css('.gl-badge', text: 'Confidential')
-  end
-end
-
-RSpec.shared_examples 'work items submit as spam' do
-  it 'shows link to submit as spam' do
-    click_button _('More actions'), match: :first
-
-    expect(page).to have_link 'Submit as spam'
   end
 end
 
@@ -515,28 +492,6 @@ def find_and_click_clear(selector, button_name = 'Clear')
   end
 end
 
-RSpec.shared_examples 'work items weight' do
-  it 'updates and clears a weight', :aggregate_failures do
-    within_testid 'work-item-weight' do
-      click_button 'Edit'
-      send_keys(3, :enter)
-
-      expect(page).to have_text(3)
-
-      click_button 'Edit'
-      send_keys(:backspace, 0, :enter)
-
-      expect(page).to have_text(0)
-      expect(page).not_to have_text('None')
-
-      click_button 'Edit'
-      send_keys(:backspace, :enter)
-
-      expect(page).to have_text('None')
-    end
-  end
-end
-
 RSpec.shared_examples 'work items iteration' do
   include Features::IterationHelpers
   let(:work_item_iteration_selector) { '[data-testid="work-item-iteration"]' }
@@ -580,17 +535,17 @@ RSpec.shared_examples 'work items iteration' do
     within_testid 'work-item-iteration' do
       click_button 'Edit'
       send_keys(iteration.title)
-      select_listbox_item(iteration_period(iteration, use_thin_space: false))
+      select_listbox_item(iteration.period)
 
       expect(page).to have_text(iteration_cadence.title)
-      expect(page).to have_text(iteration_period(iteration, use_thin_space: false))
+      expect(page).to have_text(iteration_period_display(iteration))
 
       click_button 'Edit'
       click_button 'Clear'
 
       expect(page).to have_content('None')
       expect(page).not_to have_text(iteration_cadence.title)
-      expect(page).not_to have_text(iteration_period(iteration, use_thin_space: false))
+      expect(page).not_to have_text(iteration_period_display(iteration))
     end
   end
 end
@@ -694,344 +649,5 @@ RSpec.shared_examples 'work items crm contacts' do
 
       expect(page).to be_axe_clean.within('[data-testid="work-item-crm-contacts"]')
     end
-  end
-end
-
-RSpec.shared_examples 'work items progress' do
-  let(:progress_wrapper) { '[data-testid="work-item-progress-wrapper"]' }
-  let(:form_selector) { '[data-testid="work-item-progress"]' }
-  let(:input_selector) { '[data-testid="work-item-progress-input"]' }
-
-  it 'successfully sets the progress' do
-    within(progress_wrapper) do
-      click_button 'Edit'
-    end
-
-    find(input_selector).fill_in(with: '30')
-    send_keys(:tab) # Simulate blur
-
-    wait_for_requests
-
-    expect(find(progress_wrapper)).to have_content "30%"
-    expect(work_item.reload.progress.progress).to eq 30
-  end
-
-  it 'prevents typing values outside min and max range', :aggregate_failures do
-    page_body = page.find('body')
-
-    within(progress_wrapper) do
-      click_button 'Edit'
-    end
-
-    page.within(form_selector) do
-      progress_input = find(input_selector)
-      progress_input.native.send_keys('101')
-    end
-
-    page_body.click
-    expect(find(progress_wrapper)).to have_content "0%"
-  end
-
-  it 'prevent typing special characters `+`, `-`, and `e`', :aggregate_failures do
-    page_body = page.find('body')
-
-    within(progress_wrapper) do
-      click_button 'Edit'
-    end
-
-    page.within(form_selector) do
-      find(input_selector).native.send_keys('+')
-    end
-
-    page_body.click
-    expect(find(progress_wrapper)).to have_content "0%"
-
-    within(progress_wrapper) do
-      click_button 'Edit'
-    end
-
-    page.within(form_selector) do
-      find(input_selector).native.send_keys('-')
-    end
-
-    page_body.click
-    expect(find(progress_wrapper)).to have_content "0%"
-
-    within(progress_wrapper) do
-      click_button 'Edit'
-    end
-
-    page.within(form_selector) do
-      find(input_selector).native.send_keys('e')
-    end
-
-    page_body.click
-    expect(find(progress_wrapper)).to have_content "0%"
-  end
-end
-
-RSpec.shared_examples 'work items health status' do
-  it 'updates and clears a health status', :aggregate_failures do
-    within_testid 'work-item-health-status' do
-      click_button 'Edit'
-      select_listbox_item 'On track'
-
-      expect(page).to have_text 'On track'
-
-      click_button 'Edit'
-      select_listbox_item 'Needs attention'
-
-      expect(page).to have_text 'Needs attention'
-
-      click_button 'Edit'
-      select_listbox_item 'At risk'
-
-      expect(page).to have_text 'At risk'
-
-      click_button 'Edit'
-      click_button 'Clear'
-
-      expect(page).to have_text('None')
-    end
-  end
-end
-
-RSpec.shared_examples 'work items color' do
-  it 'updates and clears color', :aggregate_failures do
-    within_testid 'work-item-color' do
-      click_button 'Edit'
-      click_link 'Purple'
-
-      expect(page).to have_text 'Purple'
-
-      click_button 'Edit'
-      send_keys(:backspace, :backspace, :backspace, :backspace, :backspace, :backspace, 112233, :escape)
-
-      expect(page).to have_text 'Custom'
-
-      click_button 'Edit'
-      click_button 'Reset'
-
-      expect(page).to have_text('Blue')
-    end
-  end
-end
-
-RSpec.shared_examples 'work items hierarchy' do |testid, type|
-  it 'shows no child items by default and toggles card', :aggregate_failures do
-    within_testid testid do
-      expect(page).to have_css('h2', text: 'Child items')
-      expect(page).to have_text('No child items are currently assigned.')
-
-      click_button 'Collapse'
-
-      expect(page).not_to have_text('No child items are currently assigned.')
-
-      click_button 'Expand'
-
-      expect(page).to have_text('No child items are currently assigned.')
-    end
-  end
-
-  it 'creates, removes, and reverts removal of child item', :aggregate_failures do
-    # https://gitlab.com/gitlab-org/gitlab/-/issues/467207
-    allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(300)
-
-    within_testid testid do
-      create_child(type, 'Child 1')
-
-      expect(page).to have_link 'Child 1'
-
-      click_button 'Remove'
-
-      expect(page).not_to have_link 'Child 1'
-    end
-
-    within '.gl-toast' do
-      expect(page).to have_content(_('Child removed'))
-
-      find('a', text: 'Undo').click # click_link doesn't work here for some reason
-    end
-
-    within_testid testid do
-      expect(page).to have_link 'Child 1'
-    end
-  end
-
-  it 'adds an existing child item', :aggregate_failures do
-    within_testid testid do
-      click_button 'Add'
-      click_button "Existing #{type}"
-      fill_in 'Search existing items', with: child_item.title
-      click_button child_item.title
-      send_keys :escape
-      click_button "Add #{type}"
-
-      expect(page).to have_link child_item.title
-    end
-  end
-
-  it 'creates and reorders child items', :aggregate_failures do
-    # https://gitlab.com/gitlab-org/gitlab/-/issues/467207
-    allow(Gitlab::QueryLimiting::Transaction).to receive(:threshold).and_return(300)
-
-    within_testid testid do
-      create_child(type, 'Child 1')
-      create_child(type, 'Child 2')
-      create_child(type, 'Child 3')
-
-      expect(page).to have_css('.tree-item:nth-child(1) .item-title', text: 'Child 3')
-      expect(page).to have_css('.tree-item:nth-child(2) .item-title', text: 'Child 2')
-      expect(page).to have_css('.tree-item:nth-child(3) .item-title', text: 'Child 1')
-
-      drag_to(selector: '.sortable-container', from_index: 0, to_index: 2)
-
-      expect(page).to have_css('.tree-item:nth-child(1) .item-title', text: 'Child 2')
-      expect(page).to have_css('.tree-item:nth-child(2) .item-title', text: 'Child 1')
-      expect(page).to have_css('.tree-item:nth-child(3) .item-title', text: 'Child 3')
-    end
-  end
-
-  def create_child(type, title)
-    click_button 'Add'
-    click_button "New #{type}"
-    fill_in 'Add a title', with: title
-    click_button "Create #{type}"
-  end
-end
-
-RSpec.shared_examples 'work items linked items' do |is_group = false|
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
-
-  it 'are not displayed when issue does not have work item links', :aggregate_failures do
-    within_testid('work-item-relationships') do
-      expect(page).to have_selector('[data-testid="link-item-add-button"]')
-      expect(page).not_to have_selector('[data-testid="link-work-item-form"]')
-      expect(page).not_to have_selector('[data-testid="work-item-linked-items-list"]')
-    end
-  end
-
-  it 'toggles widget body and form', :aggregate_failures do
-    within_testid('work-item-relationships') do
-      expect(page).to have_selector('[data-testid="crud-empty"]')
-
-      click_button 'Collapse'
-
-      expect(page).not_to have_selector('[data-testid="crud-empty"]')
-
-      click_button 'Expand'
-
-      expect(page).to have_selector('[data-testid="crud-empty"]')
-
-      expect(page).not_to have_selector('[data-testid="link-work-item-form"]')
-
-      click_button 'Add'
-
-      expect(page).to have_selector('[data-testid="link-work-item-form"]')
-
-      click_button 'Cancel'
-
-      expect(page).not_to have_selector('[data-testid="link-work-item-form"]')
-    end
-  end
-
-  it 'links a new item with work item text', :aggregate_failures do
-    expect_linked_item_added(linked_item.title)
-  end
-
-  it 'links a new item with work item iid', :aggregate_failures do
-    expect_linked_item_added(linked_item.iid)
-  end
-
-  it 'links a new item with work item wildcard iid', :aggregate_failures do
-    expect_linked_item_added("##{linked_item.iid}")
-  end
-
-  it 'links a new item with work item url', :aggregate_failures do
-    url = if is_group
-            "#{Gitlab.config.gitlab.url}/groups/#{linked_item.namespace.full_path}/-/work_items/#{linked_item.iid}"
-          else
-            "#{Gitlab.config.gitlab.url}/#{linked_item.project.full_path}/-/work_items/#{linked_item.iid}"
-          end
-
-    expect_linked_item_added(url)
-  end
-
-  it 'removes a linked item', :aggregate_failures do
-    within_testid('work-item-relationships') do
-      click_button 'Add'
-
-      within_testid('link-work-item-form') do
-        fill_in 'Search existing items', with: linked_item.title
-        click_button linked_item.title
-        click_button 'Add'
-      end
-
-      expect(page).to have_link linked_item.title
-
-      find_link(linked_item.title).hover
-      click_button 'Remove', match: :first
-
-      expect(page).not_to have_link linked_item.title
-    end
-  end
-
-  it 'passes axe automated accessibility testing for linked items', :aggregate_failures do
-    selector = '[data-testid="work-item-relationships"]'
-
-    within_testid('work-item-relationships') do
-      expect(page).to be_axe_clean.within(selector).skipping :'link-in-text-block'
-
-      click_button 'Add'
-      fill_in 'Search existing items', with: linked_item.title
-
-      expect(page).to be_axe_clean.within(selector).skipping :'aria-input-field-name',
-        :'aria-required-children'
-
-      within_testid('link-work-item-form') do
-        click_button linked_item.title
-        click_button 'Add'
-      end
-
-      expect(page).to be_axe_clean.within(selector)
-    end
-  end
-
-  def expect_linked_item_added(input)
-    within_testid('work-item-relationships') do
-      click_button 'Add'
-
-      within_testid('link-work-item-form') do
-        expect(page).to have_button('Add', disabled: true)
-
-        fill_in 'Search existing items', with: input
-        click_button linked_item.title, match: :first
-        click_button 'Add'
-      end
-
-      expect(page).to have_link linked_item.title
-    end
-  end
-end
-
-RSpec.shared_examples 'work items change type' do |selected_type, expected_selector|
-  it 'change work item type to selected type', :aggregate_failures do
-    click_button _('More actions'), match: :first
-    click_button s_('WorkItem|Change type')
-
-    expect(find('#work-item-change-type')).to have_content(s_('WorkItem|Change type'))
-
-    find_by_testid('work-item-change-type-select').select(selected_type)
-
-    click_button s_('WorkItem|Change type')
-
-    wait_for_requests
-
-    expect(page).to have_selector(expected_selector)
   end
 end

@@ -10,27 +10,23 @@ RSpec.describe Gitlab::Usage::Metrics::Instrumentations::TotalCountMetric, :clea
     event_definition = instance_double(
       Gitlab::Tracking::EventDefinition,
       event_selection_rules: [Gitlab::Usage::EventSelectionRule.new(name: 'my_event', time_framed: false)],
-      additional_properties: {}
+      to_h: {}
     )
     allow(Gitlab::Tracking::EventDefinition).to receive(:find).with('my_event').and_return(event_definition)
 
     event_definition1 = instance_double(
       Gitlab::Tracking::EventDefinition,
       event_selection_rules: [Gitlab::Usage::EventSelectionRule.new(name: 'my_event1', time_framed: false)],
-      additional_properties: {}
+      to_h: {}
     )
     allow(Gitlab::Tracking::EventDefinition).to receive(:find).with('my_event1').and_return(event_definition1)
 
     event_definition2 = instance_double(
       Gitlab::Tracking::EventDefinition,
       event_selection_rules: [Gitlab::Usage::EventSelectionRule.new(name: 'my_event2', time_framed: false)],
-      additional_properties: {}
+      to_h: {}
     )
     allow(Gitlab::Tracking::EventDefinition).to receive(:find).with('my_event2').and_return(event_definition2)
-
-    allow(event_definition).to receive(:extra_tracking_classes).and_return([])
-    allow(event_definition1).to receive(:extra_tracking_classes).and_return([])
-    allow(event_definition2).to receive(:extra_tracking_classes).and_return([])
   end
 
   context 'with multiple similar events' do

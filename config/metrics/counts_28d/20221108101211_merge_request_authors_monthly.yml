@@ -2,8 +2,6 @@
 key_path: usage_activity_by_stage_monthly.create.merge_request_authors_monthly
 description: Number of unique merge request authors
 product_group: code_review
-product_categories:
-- code_review_workflow
 value_type: number
 status: removed
 milestone: "15.6"
@@ -14,6 +12,9 @@ time_frame: 28d
 data_source: database
 data_category: optional
 instrumentation_class: CountMergeRequestAuthorsMetric
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

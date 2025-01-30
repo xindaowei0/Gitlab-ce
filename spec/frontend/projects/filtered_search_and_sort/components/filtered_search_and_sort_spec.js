@@ -62,7 +62,7 @@ describe('ProjectsExploreFilteredSearchAndSort', () => {
       filteredSearchTokens: [
         {
           type: 'language',
-          icon: 'code',
+          icon: 'lock',
           title: 'Language',
           token: GlFilteredSearchToken,
           unique: true,

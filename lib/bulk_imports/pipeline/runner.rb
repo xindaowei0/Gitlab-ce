@@ -86,8 +86,7 @@ module BulkImports
 
         log_and_fail(e, step, entry)
       rescue Gitlab::Import::SourceUserMapper::FailedToObtainLockError,
-        Gitlab::Import::SourceUserMapper::DuplicatedUserError => e
-
+        Gitlab::Import::SourceUserMapper::DuplicatedSourceUserError => e
         raise BulkImports::RetryPipelineError.new(e.message), cause: e
       rescue BulkImports::RetryPipelineError
         raise

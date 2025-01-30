@@ -8,10 +8,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Experiment
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8560) in GitLab 15.11.
-> - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/9341) in GitLab 17.8.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8560) in GitLab 15.11 as an [experiment](../../../../policy/experiment-beta-support.md#experiment) release [with a flag](../../../../administration/feature_flags.md) named `ml_experiment_tracking`. Disabled by default.
+
+NOTE:
+Model experiment tracking is an [experiment](../../../../policy/experiment-beta-support.md).
+Provide feedback [for model experiment tracking](https://gitlab.com/gitlab-org/gitlab/-/issues/381660). Provide feedback for [model registry](https://gitlab.com/gitlab-org/gitlab/-/epics/9423).
 
 [MLflow](https://mlflow.org/) is a popular open source tool for Machine Learning experiment tracking.
 GitLab [Model experiment tracking](index.md) and GitLab
@@ -23,7 +27,7 @@ GitLab plays the role of a MLflow server. Running `mlflow server` is not necessa
 
 Prerequisites:
 
-- A [personal](../../../../user/profile/personal_access_tokens.md), [project](../../../../user/project/settings/project_access_tokens.md), or [group](../../../../user/group/settings/group_access_tokens.md) access token with at least the Developer role and the `api` scope.
+- A [personal](../../../../user/profile/personal_access_tokens.md), [project](../../../../user/project/settings/project_access_tokens.md), or [group](../../../../user/group/settings/group_access_tokens.md) access token with at least the Developer role and the `api` permission.
 - The project ID. To find the project ID:
   1. On the left sidebar, select **Search or go to** and find your project.
   1. Select **Settings > General**.
@@ -46,101 +50,19 @@ by selecting the vertical ellipsis (**{ellipsis_v}**).
 ## Model experiments
 
 When running the training code, MLflow client can be used to create experiments, runs,
-models, model versions, log parameters, metrics, metadata, and artifacts on GitLab.
+models, model versions, log parameters, metrics, metadata and artifacts on GitLab.
 
 After experiments are logged, they are listed under `/<your project>/-/ml/experiments`.
 
-Runs are registered and can be explored by selecting an experiment, model, or model version.
+Runs are registered as candidates, which can be explored by selecting an experiment, model, or model version.
 
-### Creating an experiment
-
-```python
-import mlflow
-
-# Create a new experiment
-experiment_id = mlflow.create_experiment(name="<your_experiment>")
-
-# Setting the active experiment also creates a new experiment if it doesn't exist.
-mlflow.set_experiment(experiment_name="<your_experiment>")
-```
-
-### Creating a run
-
-```python
-import mlflow
-
-# Creating a run requires an experiment ID or an active experiment
-mlflow.set_experiment(experiment_name="<your_experiment>")
-
-# Runs can be created with or without a context manager
-with mlflow.start_run() as run:
-    print(run.info.run_id)
-    # Your training code
-
-with mlflow.start_run():
-    # Your training code
-```
-
-### Logging parameters and metrics
-
-```python
-import mlflow
-
-mlflow.set_experiment(experiment_name="<your_experiment>")
-
-with mlflow.start_run():
-    # Parameter keys need to be unique in the scope of the run
-    mlflow.log_param(key="param_1", value=1)
-
-    # Metrics can be updated throughout the run
-    mlflow.log_metric(key="metrics_1", value=1)
-    mlflow.log_metric(key="metrics_1", value=2)
-```
-
-### Logging artifacts
-
-```python
-import mlflow
-
-mlflow.set_experiment(experiment_name="<your_experiment>")
-
-with mlflow.start_run():
-    # Plaintext text files can be logged as artifacts using `log_text`
-    mlflow.log_text('Hello, World!', artifact_file='hello.txt')
-
-    mlflow.log_artifact(
-        local_path='<local/path/to/file.txt>',
-        artifact_path='<optional relative path to log the artifact at>'
-    )
-```
-
-### Logging models
-
-Models can be logged using one of the supported [MLflow Model flavors](https://mlflow.org/docs/latest/models.html#built-in-model-flavors).
-Logging with a model flavor records the metadata, making it easier to manage, load, and deploy models across different tools and environments.
-
-```python
-import mlflow
-from sklearn.ensemble import RandomForestClassifier
-
-mlflow.set_experiment(experiment_name="<your_experiment>")
-
-with mlflow.start_run():
-    # Create and train a simple model
-    model = RandomForestClassifier(n_estimators=10, random_state=42)
-    model.fit(X_train, y_train)
-
-    # Log the model using MLflow sklearn mode flavour
-    mlflow.sklearn.log_model(model, artifact_path="model")
-```
-
-### Associating a run to a CI/CD job
+### Associating a candidate to a CI/CD job
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119454) in GitLab 16.1.
 > - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/9423) to beta in GitLab 17.1.
 
 If your training code is being run from a CI/CD job, GitLab can use that information to enhance
-run metadata. To associate a run to a CI/CD job:
+candidate metadata. To associate a candidate to a CI/CD job:
 
 1. In the [Project CI variables](../../../../ci/variables/index.md), include the following variables:
    - `MLFLOW_TRACKING_URI`: `"<your gitlab endpoint>/api/v4/projects/<your project id>/ml/mlflow"`
@@ -152,7 +74,7 @@ run metadata. To associate a run to a CI/CD job:
    import os
    import mlflow
 
-   with mlflow.start_run(run_name=f"Run {index}"):
+   with mlflow.start_run(run_name=f"Candidate {index}"):
      # Your training code
 
      # Start of snippet to be included
@@ -216,10 +138,10 @@ model_name = '<your_model_name>'
 client.delete_registered_model(model_name)
 ```
 
-### Logging runs to a model
+### Logging candidates to a model
 
 Every model has an associated experiment with the same name prefixed by `[model]`.
-To log a run to the model, use the experiment passing the correct name:
+To log a candidate/run to the model, use the experiment passing the correct name:
 
 ```python
 from mlflow import MlflowClient
@@ -259,14 +181,14 @@ client.create_model_version(model_name, version, description=description, tags=t
 
 **Notes**
 
-- Argument `run_id` is ignored. Every model version behaves as a run. Creating a mode version from a run is not yet supported.
+- Argument `run_id` is ignored. Every model version behaves as a Candidate/Run. Creating a mode version from a run is not yet supported.
 - Argument `source` is ignored. GitLab will create a package location for the model version files.
 - Argument `run_link` is ignored.
 - Argument `await_creation_for` is ignored.
 
 #### Updating a model
 
-```python
+```python\
 from mlflow import MlflowClient
 
 client = MlflowClient()
@@ -322,7 +244,7 @@ model = mlflow.pyfunc.load_model(f"models:/{model_name}/latest")
 
 #### Logging metrics and parameters to a model version
 
-Every model version is also a run, allowing users to log parameters
+Every model version is also a candidate/run, allowing users to log parameters
 and metrics. The run ID can either be found at the Model version page in GitLab,
 or by using the MLflow client:
 
@@ -367,7 +289,7 @@ Artifacts will then be available under `https/<your project>/-/ml/models/<model_
 
 #### Linking a model version to a CI/CD job
 
-Similar to runs, it is also possible to link a model version to a CI/CD job:
+Similar to candidates, it is also possible to link a model version to a CI/CD job:
 
 ```python
 import os
@@ -393,14 +315,13 @@ of the methods below are also supported with the same caveats.
 
 | Method                   | Supported       | Version Added | Comments                                                                                     |
 |--------------------------|-----------------|---------------|----------------------------------------------------------------------------------------------|
-| `create_experiment`      | Yes             | 15.11         |                                                                                              |
 | `get_experiment`         | Yes             | 15.11         |                                                                                              |
 | `get_experiment_by_name` | Yes             | 15.11         |                                                                                              |
 | `delete_experiment`      | Yes             | 17.5          |                                                                                              |
 | `set_experiment`         | Yes             | 15.11         |                                                                                              |
 | `get_run`                | Yes             | 15.11         |                                                                                              |
 | `delete_run`             | Yes             | 17.5          |                                                                                              |
-| `start_run`              | Yes             | 15.11         | (16.3) If a name is not provided, the run receives a random nickname.                        |
+| `start_run`              | Yes             | 15.11         | (16.3) If a name is not provided, the candidate receives a random nickname.                  |
 | `search_runs`            | Yes             | 15.11         | (16.4) `experiment_ids` supports only a single experiment ID with order by column or metric. |
 | `log_artifact`           | Yes with caveat | 15.11         | (15.11) `artifact_path` must be empty. Does not support directories.                         |
 | `log_artifacts`          | Yes with caveat | 15.11         | (15.11) `artifact_path` must be empty. Does not support directories.                         |
@@ -436,7 +357,7 @@ Other MLflowClient methods:
 | `create_registered_model` | Yes              | 16.8          |                                                  |
 | `create_registered_model` | Yes              | 16.8          |                                                  |
 
-## Known issues
+## Limitations
 
 - The API GitLab supports is the one defined at MLflow version 2.7.1.
 - MLflow client methods not listed above are not supported.

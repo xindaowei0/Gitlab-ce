@@ -19,11 +19,6 @@ namespace :gitlab do
       mark_migration_complete(args[:version])
     end
 
-    desc 'Gitlab | DB | Troubleshoot issues with the database'
-    task sos: :environment do
-      Gitlab::Database::Sos.run("tmp/sos")
-    end
-
     namespace :mark_migration_complete do
       each_database(databases) do |database_name|
         desc "Gitlab | DB | Manually insert schema migration version on #{database_name} database"
@@ -149,9 +144,7 @@ namespace :gitlab do
     end
 
     def alter_cell_sequences_range
-      return unless Gitlab.config.topology_service_enabled?
-
-      return puts "Skipping altering cell sequences range" if Gitlab.config.skip_sequence_alteration?
+      return unless Gitlab.config.topology_service_enabled? && Gitlab.config.has_configured_cell?
 
       sequence_range = Gitlab::TopologyServiceClient::CellService.new.cell_sequence_range
 
@@ -419,7 +412,7 @@ namespace :gitlab do
     namespace :migration_testing do
       # Not possible to import Gitlab::Database::DATABASE_NAMES here
       # Specs verify that a task exists for each entry in that array.
-      all_databases = %i[main ci sec]
+      all_databases = %i[main ci main_clusterwide]
 
       task up: :environment do
         Gitlab::Database::Migrations::Runner.up(database: 'main', legacy_mode: true).run
@@ -429,8 +422,6 @@ namespace :gitlab do
         all_databases.each do |db|
           desc "Run migrations on #{db} with instrumentation"
           task db => :environment do
-            next unless Gitlab::Database.has_database?(db)
-
             Gitlab::Database::Migrations::Runner.batched_migrations_last_id(db).store
             Gitlab::Database::Migrations::Runner.up(database: db).run
           end
@@ -441,8 +432,6 @@ namespace :gitlab do
         all_databases.each do |db|
           desc "Run down migrations on #{db} in current branch with instrumentation"
           task db => :environment do
-            next unless Gitlab::Database.has_database?(db)
-
             Gitlab::Database::Migrations::Runner.down(database: db).run
           end
         end
@@ -459,8 +448,6 @@ namespace :gitlab do
         all_databases.each do |db|
           desc "Sample batched background migrations on #{db} with instrumentation"
           task db, [:duration_s] => [:environment] do |_t, args|
-            next unless Gitlab::Database.has_database?(db)
-
             duration = args[:duration_s]&.to_i&.seconds || 30.minutes # Default of 30 minutes
 
             Gitlab::Database::Migrations::Runner.batched_background_migrations(for_database: db)
@@ -600,8 +587,7 @@ namespace :gitlab do
               'feature_categories' => [],
               'description' => nil,
               'introduced_by_url' => nil,
-              'milestone' => milestone,
-              'table_size' => 'small'
+              'milestone' => milestone
             }
 
             if File.exist?(file)

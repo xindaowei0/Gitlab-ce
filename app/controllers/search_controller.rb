@@ -42,10 +42,6 @@ class SearchController < ApplicationController
     update_scope_for_code_search
   end
 
-  before_action only: :show do
-    push_frontend_feature_flag(:work_item_scope_frontend, current_user)
-  end
-
   rescue_from ActiveRecord::QueryCanceled, with: :render_timeout
 
   layout 'search'
@@ -56,10 +52,7 @@ class SearchController < ApplicationController
   def show
     @project = search_service.project
     @group = search_service.group
-    @search_service_presenter = Gitlab::View::Presenter::Factory.new(
-      search_service,
-      current_user: current_user
-    ).fabricate!
+    @search_service_presenter = Gitlab::View::Presenter::Factory.new(search_service, current_user: current_user).fabricate!
 
     return unless search_term_valid? && search_type_valid?
 
@@ -183,9 +176,9 @@ class SearchController < ApplicationController
     return if params[:scope] == 'blobs'
     return unless params[:search].present?
 
-    return unless CODE_SEARCH_LITERALS.any? { |literal| literal.in? params[:search] }
-
-    redirect_to search_path(safe_params.except(:controller, :action).merge(scope: 'blobs'))
+    if CODE_SEARCH_LITERALS.any? { |literal| literal.in? params[:search] }
+      redirect_to search_path(safe_params.except(:controller, :action).merge(scope: 'blobs'))
+    end
   end
 
   # overridden in EE
@@ -232,14 +225,7 @@ class SearchController < ApplicationController
     return false unless commit.present?
 
     link = search_path(safe_params.merge(force_search_results: true))
-    flash[:notice] = ERB::Util.html_escape(
-      _(
-        "You have been redirected to the only result; " \
-          "see the %{a_start}search results%{a_end} instead."
-      )
-    ) % {
-      a_start: "<a href=\"#{link}\"><u>".html_safe, a_end: '</u></a>'.html_safe
-    }
+    flash[:notice] = ERB::Util.html_escape(_("You have been redirected to the only result; see the %{a_start}search results%{a_end} instead.")) % { a_start: "<a href=\"#{link}\"><u>".html_safe, a_end: '</u></a>'.html_safe }
     redirect_to project_commit_path(@project, commit)
 
     true
@@ -260,10 +246,10 @@ class SearchController < ApplicationController
     payload[:metadata] ||= {}
     payload[:metadata].merge!(payload_metadata)
 
-    return unless search_service.abuse_detected?
-
-    payload[:metadata]['abuse.confidence'] = Gitlab::Abuse.confidence(:certain)
-    payload[:metadata]['abuse.messages'] = search_service.abuse_messages
+    if search_service.abuse_detected?
+      payload[:metadata]['abuse.confidence'] = Gitlab::Abuse.confidence(:certain)
+      payload[:metadata]['abuse.messages'] = search_service.abuse_messages
+    end
   end
 
   def payload_metadata

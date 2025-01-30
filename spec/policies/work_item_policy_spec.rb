@@ -14,11 +14,9 @@ RSpec.describe WorkItemPolicy, :aggregate_failures, feature_category: :team_plan
 
   let_it_be(:guest) { create(:user, guest_of: [private_project, public_project]) }
   let_it_be(:guest_author) { create(:user, guest_of: [private_project, public_project]) }
-  let_it_be(:planner) { create(:user, planner_of: [private_project, public_project]) }
   let_it_be(:reporter) { create(:user, reporter_of: [private_project, public_project]) }
 
   let_it_be(:group_guest) { create(:user, guest_of: [private_group, public_group]) }
-  let_it_be(:group_planner) { create(:user, planner_of: [private_group, public_group]) }
   let_it_be(:group_guest_author) { create(:user, guest_of: [private_group, public_group]) }
   let_it_be(:group_reporter) { create(:user, reporter_of: [private_group, public_group]) }
 
@@ -26,14 +24,10 @@ RSpec.describe WorkItemPolicy, :aggregate_failures, feature_category: :team_plan
     described_class.new(user, work_item)
   end
 
-  before do
-    stub_application_setting(akismet_enabled: true)
-  end
-
   context 'with project level work items' do
     context 'with private project' do
-      let(:project_work_item) { create(:work_item, project: private_project, user_agent_detail: create(:user_agent_detail)) }
-      let(:project_confidential_work_item) { create(:work_item, confidential: true, project: private_project, user_agent_detail: create(:user_agent_detail)) }
+      let(:project_work_item) { create(:work_item, project: private_project) }
+      let(:project_confidential_work_item) { create(:work_item, confidential: true, project: private_project) }
       let(:authored_project_work_item) { create(:work_item, project: private_project, author: guest_author) }
       let(:authored_project_confidential_work_item) { create(:work_item, confidential: true, project: private_project, author: guest_author) }
       let(:not_persisted_project_work_item) { build(:work_item, project: private_project) }
@@ -44,28 +38,18 @@ RSpec.describe WorkItemPolicy, :aggregate_failures, feature_category: :team_plan
         # disallowed
         expect(permissions(non_member_user, project_work_item)).to be_disallowed(
           :read_work_item, :read_issue, :read_note, :admin_work_item, :update_work_item, :delete_work_item,
-          :admin_parent_link, :admin_work_item_link, :create_note, :report_spam
+          :admin_parent_link, :admin_work_item_link, :create_note
         )
         expect(permissions(non_member_user, project_confidential_work_item)).to be_disallowed(
           :read_work_item, :read_issue, :read_note, :admin_work_item, :update_work_item, :delete_work_item,
-          :admin_parent_link, :admin_work_item_link, :create_note, :report_spam
+          :admin_parent_link, :admin_work_item_link, :create_note
         )
-      end
-
-      it 'checks non-admin abilities for spam reporting' do
-        expect(permissions(guest, project_work_item)).to be_disallowed(:report_spam)
-        expect(permissions(non_member_user, project_work_item)).to be_disallowed(:report_spam)
-      end
-
-      it 'checks admin abilities for spam reporting' do
-        expect(permissions(admin, project_work_item)).to be_allowed(:report_spam)
-        expect(permissions(admin, project_confidential_work_item)).to be_allowed(:report_spam)
       end
     end
 
     context 'with public project' do
-      let(:project_work_item) { create(:work_item, project: public_project, user_agent_detail: create(:user_agent_detail)) }
-      let(:project_confidential_work_item) { create(:work_item, confidential: true, project: public_project, user_agent_detail: create(:user_agent_detail)) }
+      let(:project_work_item) { create(:work_item, project: public_project) }
+      let(:project_confidential_work_item) { create(:work_item, confidential: true, project: public_project) }
       let(:authored_project_work_item) { create(:work_item, project: private_project, author: guest_author) }
       let(:authored_project_confidential_work_item) { create(:work_item, confidential: true, project: private_project, author: guest_author) }
       let(:not_persisted_project_work_item) { build(:work_item, project: public_project) }
@@ -81,17 +65,12 @@ RSpec.describe WorkItemPolicy, :aggregate_failures, feature_category: :team_plan
         # disallowed
         expect(permissions(non_member_user, project_work_item)).to be_disallowed(
           :admin_work_item, :update_work_item, :delete_work_item,
-          :admin_parent_link, :admin_work_item_link, :report_spam
+          :admin_parent_link, :admin_work_item_link
         )
         expect(permissions(non_member_user, project_confidential_work_item)).to be_disallowed(
           :read_work_item, :read_issue, :read_note, :admin_work_item, :update_work_item, :delete_work_item,
-          :admin_parent_link, :admin_work_item_link, :create_note, :report_spam
+          :admin_parent_link, :admin_work_item_link, :create_note
         )
-      end
-
-      it 'checks admin abilities for spam reporting' do
-        expect(permissions(admin, project_work_item)).to be_allowed(:report_spam)
-        expect(permissions(admin, project_confidential_work_item)).to be_allowed(:report_spam)
       end
     end
   end

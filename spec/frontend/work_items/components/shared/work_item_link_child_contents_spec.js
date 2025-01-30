@@ -1,7 +1,6 @@
 import { GlLabel, GlLink, GlButton, GlAvatarsInline } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 
 import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/work_item_link_child_metadata.vue';
@@ -115,14 +114,6 @@ describe('WorkItemLinkChildContents', () => {
     });
   });
 
-  it('renders link with unique id', () => {
-    createComponent();
-
-    expect(findTitleEl().attributes().id).toBe(
-      `listItem-${workItemTask.namespace.fullPath}/${getIdFromGraphQLId(workItemTask.id)}`,
-    );
-  });
-
   describe('item title', () => {
     beforeEach(() => {
       createComponent();
@@ -146,7 +137,6 @@ describe('WorkItemLinkChildContents', () => {
     it('emits click event with correct parameters on clicking title', () => {
       const eventObj = {
         preventDefault: jest.fn(),
-        stopPropagation: jest.fn(),
       };
       findTitleEl().vm.$emit('click', eventObj);
 
@@ -162,7 +152,7 @@ describe('WorkItemLinkChildContents', () => {
           workItemFullPath: 'gitlab-org/gitlab-test',
         });
 
-        findTitleEl().vm.$emit('click', { preventDefault, stopPropagation: jest.fn() });
+        findTitleEl().vm.$emit('click', { preventDefault });
       });
 
       it('pushes a new router state', () => {
@@ -228,7 +218,7 @@ describe('WorkItemLinkChildContents', () => {
     });
 
     it('removeChild event on menu triggers `click-remove-child` event', () => {
-      findRemoveButton().vm.$emit('click', { stopPropagation: jest.fn() });
+      findRemoveButton().vm.$emit('click');
 
       expect(wrapper.emitted('removeChild')).toEqual([[workItemTask]]);
     });

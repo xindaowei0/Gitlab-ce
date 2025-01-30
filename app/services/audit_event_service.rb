@@ -3,12 +3,8 @@
 class AuditEventService
   include AuditEventSaveType
   include ::Gitlab::Audit::Logging
-  include ::Gitlab::Audit::ScopeValidation
 
   # Instantiates a new service
-  #
-  # @deprecated This service is deprecated. Use Gitlab::Audit::Auditor instead.
-  # More information: https://docs.gitlab.com/ee/development/audit_event_guide/#how-to-instrument-new-audit-events
   #
   # @param [User, token String] author the entity who authors the change
   # @param [User, Project, Group] entity the scope which audit event belongs to
@@ -29,8 +25,6 @@ class AuditEventService
     @ip_address = resolve_ip_address(@author)
     @save_type = save_type
     @created_at = created_at
-
-    validate_scope!(@entity)
   end
 
   # Builds the @details attribute for authentication
@@ -145,9 +139,10 @@ class AuditEventService
   def log_authentication_event_to_database
     return unless Gitlab::Database.read_write? && authentication_event?
 
-    AuthenticationEvent.new(authentication_event_payload).tap do |event|
-      save_or_track event
-    end
+    event = AuthenticationEvent.new(authentication_event_payload)
+    save_or_track event
+
+    event
   end
 
   def save_or_track(event)
@@ -155,8 +150,6 @@ class AuditEventService
     stream_event_to_external_destinations(event) if should_save_stream?(@save_type)
   rescue StandardError => e
     Gitlab::ErrorTracking.track_and_raise_for_dev_exception(e, audit_event_type: event.class.to_s)
-
-    nil
   end
 end
 

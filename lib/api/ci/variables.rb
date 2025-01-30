@@ -6,9 +6,9 @@ module API
       include PaginationParams
 
       before { authenticate! }
-      before { authorize! :admin_cicd_variables, user_project }
+      before { authorize! :admin_build, user_project }
 
-      feature_category :ci_variables
+      feature_category :secrets_management
 
       helpers ::API::Helpers::VariablesHelpers
 

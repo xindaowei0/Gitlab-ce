@@ -1,3 +1,3 @@
-import initTodosApp from '~/todos';
+import Todos from './todos';
 
-initTodosApp();
+new Todos(); // eslint-disable-line no-new

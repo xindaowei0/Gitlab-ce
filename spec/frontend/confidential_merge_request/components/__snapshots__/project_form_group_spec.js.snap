@@ -27,8 +27,15 @@ exports[`Confidential merge request project form group component renders empty s
         href="/help"
         target="_blank"
       >
-        <help-icon-stub
-          aria-label="Read more"
+        <span
+          class="sr-only"
+        >
+          Read more
+        </span>
+        <gl-icon-stub
+          name="question-o"
+          size="16"
+          variant="current"
         />
       </gl-link-stub>
     </p>
@@ -57,8 +64,15 @@ exports[`Confidential merge request project form group component renders fork dr
         href="/help"
         target="_blank"
       >
-        <help-icon-stub
-          aria-label="Read more"
+        <span
+          class="sr-only"
+        >
+          Read more
+        </span>
+        <gl-icon-stub
+          name="question-o"
+          size="16"
+          variant="current"
         />
       </gl-link-stub>
     </p>

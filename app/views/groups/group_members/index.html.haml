@@ -2,7 +2,6 @@
 - page_title _('Group members')
 
 - if can_admin_group_member?(@group)
-  = render_if_exists 'shared/promotions/promote_planner_role'
   = render_if_exists 'groups/group_members/link_to_pending_members'
   = render ::Layouts::PageHeadingComponent.new(_('Group members')) do |c|
     - c.with_description do
@@ -12,6 +11,8 @@
         .gl-w-full.order-md-1
         = brand_member_guidelines
       .js-invite-group-trigger{ data: { classes: 'md:gl-w-auto gl-w-full', display_text: _('Invite a group') } }
+      - if can_admin_service_accounts?(@group)
+        = render_if_exists 'groups/group_members/create_service_account'
       .js-invite-members-trigger{ data: { variant: 'confirm',
         classes: 'md:gl-w-auto gl-w-full',
         trigger_source: 'group_members_page',

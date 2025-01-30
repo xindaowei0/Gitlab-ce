@@ -26,13 +26,10 @@ module API
                 when :workhorse_upload_url
                   workhorse_upload_url(**action_params.slice(:url, :upstream))
                 when :download_file
-                  extra_response_headers = download_file_extra_response_headers(action_params: action_params)
                   present_carrierwave_file!(
                     action_params[:file],
-                    supports_direct_download: extra_response_headers.blank?,
                     content_type: action_params[:content_type],
-                    content_disposition: 'inline',
-                    extra_response_headers: extra_response_headers
+                    content_disposition: 'inline'
                   )
                 when :download_digest
                   content_type 'text/plain'
@@ -45,7 +42,7 @@ module API
                 case service_response.reason
                 when :unauthorized
                   unauthorized!
-                when :file_not_found_on_upstreams, :digest_not_found_in_cache_entries
+                when :file_not_found_on_upstreams, :digest_not_found_in_cached_responses
                   not_found!(service_response.message)
                 else
                   bad_request!(service_response.message)
@@ -73,7 +70,7 @@ module API
               end
 
               def authorized_upload_response
-                ::VirtualRegistries::Cache::EntryUploader.workhorse_authorize(
+                ::VirtualRegistries::CachedResponseUploader.workhorse_authorize(
                   has_length: true,
                   maximum_size: MAX_FILE_SIZE,
                   use_final_store_path: true,

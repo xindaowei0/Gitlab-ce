@@ -14,7 +14,7 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
 
   let(:headers) { {} }
 
-  subject(:request) { get(url, headers: headers) }
+  subject { get(url, headers: headers) }
 
   shared_examples 'accept metadata request' do |status:|
     it 'accepts the metadata request' do
@@ -98,7 +98,7 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
               set_visibility('private', scope)
             end
 
-            it_behaves_like 'accept metadata request', status: :ok
+            it_behaves_like 'reject metadata request', status: :forbidden
           end
         end
 
@@ -129,10 +129,6 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
         end
       end
     end
-  end
-
-  it_behaves_like 'enforcing job token policies', :read_packages do
-    let(:headers) { build_token_auth_header(target_job.token) }
   end
 
   context 'with a group namespace' do
@@ -209,7 +205,7 @@ RSpec.shared_examples 'handling get metadata requests' do |scope: :project|
         true  | :public  | nil       | 'redirect metadata request'            | :redirected
         false | :public  | nil       | 'returning response status with error' | :not_found
         false | :private | nil       | 'reject metadata request'              | :unauthorized
-        false | :private | :guest    | 'returning response status with error' | :not_found
+        false | :private | :guest    | 'reject metadata request'              | :forbidden
         false | :private | :reporter | 'returning response status with error' | :not_found
       end
 
@@ -274,7 +270,7 @@ RSpec.shared_examples 'handling audit request' do |path:, scope: :project|
     { 'HTTP_CONTENT_ENCODING' => 'gzip', 'CONTENT_TYPE' => 'application/json' }
   end
 
-  subject(:request) { post(url, headers: headers.merge(default_headers), params: params) }
+  subject { post(url, headers: headers.merge(default_headers), params: params) }
 
   shared_examples 'accept audit request' do |status:|
     it 'accepts the audit request' do
@@ -343,15 +339,7 @@ RSpec.shared_examples 'handling audit request' do |path:, scope: :project|
               project.add_guest(user)
             end
 
-            it_behaves_like 'accept audit request', status: :ok
-          end
-
-          it_behaves_like 'enforcing job token policies', :read_packages do
-            before_all do
-              project.add_reporter(user)
-            end
-
-            let(:headers) { build_token_auth_header(target_job.token) }
+            it_behaves_like 'reject audit request', status: :forbidden
           end
 
           %i[oauth personal_access_token job_token deploy_token].each do |auth|
@@ -411,7 +399,7 @@ RSpec.shared_examples 'handling get dist tags requests' do |scope: :project|
 
   let(:headers) { {} }
 
-  subject(:request) { get(url, headers: headers) }
+  subject { get(url, headers: headers) }
 
   shared_examples 'reject package tags request' do |status:|
     before do
@@ -463,7 +451,7 @@ RSpec.shared_examples 'handling get dist tags requests' do |scope: :project|
             project.update!(visibility: 'private')
           end
 
-          it_behaves_like 'accept package tags request', status: :ok
+          it_behaves_like 'reject package tags request', status: :forbidden
         end
       end
 
@@ -489,10 +477,6 @@ RSpec.shared_examples 'handling get dist tags requests' do |scope: :project|
         end
       end
     end
-  end
-
-  it_behaves_like 'enforcing job token policies', :read_packages do
-    let(:headers) { build_token_auth_header(target_job.token) }
   end
 
   context 'with a group namespace' do
@@ -540,7 +524,7 @@ RSpec.shared_examples 'handling get dist tags requests' do |scope: :project|
         :internal | nil       | 'reject package tags request'          | :unauthorized
         :public   | :guest    | 'returning response status with error' | :not_found
         :internal | :guest    | 'returning response status with error' | :not_found
-        :private  | :guest    | 'returning response status with error' | :not_found
+        :private  | :guest    | 'reject package tags request'          | :forbidden
         :public   | :reporter | 'returning response status with error' | :not_found
       end
 
@@ -594,7 +578,7 @@ RSpec.shared_examples 'handling create dist tag requests' do |scope: :project|
   end
 
   shared_examples 'handling all conditions' do
-    subject(:request) { put(url, env: env, headers: headers) }
+    subject { put(url, env: env, headers: headers) }
 
     context 'with unauthenticated requests' do
       let(:package_name) { 'unscoped-package' }
@@ -638,7 +622,7 @@ RSpec.shared_examples 'handling delete dist tag requests' do |scope: :project|
   end
 
   shared_examples 'handling all conditions' do
-    subject(:request) { delete(url, headers: headers) }
+    subject { delete(url, headers: headers) }
 
     context 'with unauthenticated requests' do
       let(:package_name) { 'unscoped-package' }
@@ -731,10 +715,6 @@ RSpec.shared_examples 'handles authenticated requests, for tags create or delete
       project.update!(visibility: 'private')
     end
 
-    it_behaves_like 'enforcing job token policies', :admin_packages do
-      let(:headers) { build_token_auth_header(target_job.token) }
-    end
-
     context 'with authentication methods' do
       %i[oauth personal_access_token job_token deploy_token].each do |auth|
         context "with #{auth}" do
@@ -762,7 +742,7 @@ RSpec.shared_examples 'rejects invalid package names' do
 end
 
 RSpec.shared_examples 'handling get metadata requests for packages in multiple projects' do
-  let_it_be(:project2) { create(:project, :private, namespace: namespace) }
+  let_it_be(:project2) { create(:project, namespace: namespace) }
   let_it_be(:package2) do
     create(:npm_package,
       project: project2,
@@ -775,6 +755,8 @@ RSpec.shared_examples 'handling get metadata requests for packages in multiple p
   subject { get(url, headers: headers) }
 
   before_all do
+    project.update!(visibility: 'private')
+
     group.add_guest(user)
     project.add_reporter(user)
     project2.add_reporter(user)
@@ -798,34 +780,27 @@ RSpec.shared_examples 'handling get metadata requests for packages in multiple p
     end
   end
 
-  context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
+  context 'with limited access to the project with the last package version' do
+    before_all do
+      project2.add_guest(user)
+    end
+
+    it 'includes matching package versions from authorized projects in the response' do
+      subject
+
+      expect(json_response['versions'].keys).to contain_exactly(package.version)
+    end
+  end
+
+  context 'with limited access to the project with the first package version' do
     before do
-      stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
+      project.add_guest(user)
     end
 
-    context 'with limited access to the project with the last package version' do
-      before_all do
-        project2.add_guest(user)
-      end
+    it 'includes matching package versions from authorized projects in the response' do
+      subject
 
-      it 'includes matching package versions from authorized projects in the response' do
-        subject
-
-        expect(json_response['versions'].keys).to contain_exactly(package.version)
-      end
-    end
-
-    context 'with limited access to the project with the first package version' do
-      before do
-        project.update!(visibility: 'private')
-        project.add_guest(user)
-      end
-
-      it 'includes matching package versions from authorized projects in the response' do
-        subject
-
-        expect(json_response['versions'].keys).to contain_exactly(package2.version)
-      end
+      expect(json_response['versions'].keys).to contain_exactly(package2.version)
     end
   end
 end

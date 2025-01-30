@@ -12,9 +12,6 @@ If the steps on this page don't solve your problem, check the
 in the JetBrains plugin's project. If an issue matches your problem, update the issue.
 If no issues match your problem, [create a new issue](https://gitlab.com/gitlab-org/editor-extensions/gitlab-jetbrains-plugin/-/issues/new).
 
-For troubleshooting JetBrains IDEs for GitLab Duo Code Suggestions,
-see [Troubleshooting Code Suggestions](../../user/project/repository/code_suggestions/troubleshooting.md#jetbrains-ides-troubleshooting).
-
 ## Enable debug mode
 
 To enable debug logs in JetBrains:
@@ -23,17 +20,6 @@ To enable debug logs in JetBrains:
    search for the action by going to **Help > Find Action > Debug log settings**.
 1. Add this line: `com.gitlab.plugin`
 1. Select **OK** or **Save**.
-
-## Use an HTTP proxy
-
-If you experience [certificate errors](#certificate-errors) or other connection errors, and
-use a HTTP proxy to connect to your GitLab instance, you must
-[configure the Language Server to use a proxy](../language_server/index.md#configure-the-language-server-to-use-a-proxy)
-for the GitLab Language Server.
-
-You can also [enable proxy authentication](../language_server/index.md#enable-proxy-authentication).
-
-## Enable GitLab Language Server debug logs
 
 To enable GitLab Language Server debug logs:
 
@@ -46,13 +32,23 @@ To enable GitLab Language Server debug logs:
 
 The debug logs are available in the `idea.log` log file. To view this file, either:
 
-<!-- vale gitlab_base.SubstitutionWarning = NO -->
-
 - In your IDE, go to **Help > Show Log in Finder**.
 - Go to the directory `/Users/<user>/Library/Logs/JetBrains/IntelliJIdea<build_version>`, replacing
   `<user>` and `<build_version>` with the appropriate values.
 
-<!-- vale gitlab_base.SubstitutionWarning = YES -->
+## Use an HTTP proxy
+
+If you experience [certificate errors](#certificate-errors) or other connection errors, and
+use a HTTP proxy to connect to your GitLab instance, you must
+[configure the Language Server to use a proxy](../language_server/index.md#configure-the-language-server-to-use-a-proxy)
+for the GitLab Language Server.
+
+You can also [enable proxy authentication](../language_server/index.md#enable-proxy-authentication).
+
+## Error: `unable to find valid certification path to requested target`
+
+The GitLab Duo plugin verifies TLS certificate information before connecting to your GitLab instance.
+You can [add a custom SSL certificate](index.md#add-a-custom-certificate-for-code-suggestions).
 
 ## Certificate errors
 
@@ -75,15 +71,7 @@ To do this:
 ### Ignore certificate errors
 
 If GitLab Duo still fails to connect, you might need to
-ignore certificate errors. You might see errors in the GitLab Language Server logs after enabling [debug mode](jetbrains_troubleshooting.md#enable-debug-mode):
-
-```plaintext
-2024-10-31T10:32:54:165 [error]: fetch: request to https://gitlab.com/api/v4/personal_access_tokens/self failed with:
-request to https://gitlab.com/api/v4/personal_access_tokens/self failed, reason: unable to get local issuer certificate
-FetchError: request to https://gitlab.com/api/v4/personal_access_tokens/self failed, reason: unable to get local issuer certificate
-```
-
-By design, this setting represents a security risk:
+ignore certificate errors. By design, this setting represents a security risk:
 these errors alert you to potential security breaches. You should enable this
 setting only if you are absolutely certain the proxy causes the problem.
 
@@ -102,12 +90,14 @@ To do this:
 1. Select **Verify setup**.
 1. Select **OK** or **Save**.
 
-### Authentication fails in PyCharm
+## Error: `Failed to check token`
 
-If you encounter problems during the **Verify setup** phase of GitLab authentication, confirm you
-are running a supported version of PyCharm:
+This error occurs when the provided connection instance URL and authentication token passed through to the
+GitLab Language Server process are invalid. To re-enable Code Suggestions:
 
-1. Go to the [plugin compatibility](https://plugins.jetbrains.com/plugin/22325-gitlab-duo/versions) page.
-1. For **Compatibility**, select `PyCharm Community` or `PyCharm Professional`.
-1. For **Channels**, select your desired stability level for the GitLab plugin.
-1. For your version of PyCharm, select **Download** to download the correct GitLab plugin version, and install it.
+1. In your IDE, on the top bar, select your IDE name, then select **Settings**.
+1. On the left sidebar, select **Tools > GitLab Duo**.
+1. Under **Connection**, select **Verify setup**.
+1. Update your **Connection** details as needed.
+1. Select **Verify setup**, and confirm that authentication succeeds.
+1. Select **OK** or **Save**.

@@ -15,10 +15,7 @@ module Ci
     end
 
     def execute
-      # params[:skip_ordering] needed when using in conjunction with Ci::BuildSourceFinder
-      # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170899
-      builds = params[:skip_ordering] ? init_collection : init_collection.order_id_desc
-
+      builds = init_collection.order_id_desc
       filter_builds(builds)
     rescue Gitlab::Access::AccessDeniedError
       type.none
@@ -33,7 +30,7 @@ module Ci
     end
 
     def all_jobs
-      raise Gitlab::Access::AccessDeniedError unless can?(current_user, :read_admin_cicd)
+      raise Gitlab::Access::AccessDeniedError unless current_user&.can_admin_all_resources?
 
       type.all
     end

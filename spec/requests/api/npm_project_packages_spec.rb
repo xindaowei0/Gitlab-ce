@@ -142,7 +142,7 @@ RSpec.describe API::NpmProjectPackages, feature_category: :package_registry do
     let(:headers) { {} }
     let(:url) { api("/projects/#{project.id}/packages/npm/#{package.name}/-/#{package_file.file_name}") }
 
-    subject(:request) { get(url, headers: headers) }
+    subject { get(url, headers: headers) }
 
     before do
       project.add_developer(user)
@@ -203,27 +203,17 @@ RSpec.describe API::NpmProjectPackages, feature_category: :package_registry do
         project.update!(visibility_level: Gitlab::VisibilityLevel::PRIVATE)
       end
 
-      it_behaves_like 'enforcing job token policies', :read_packages do
-        let(:headers) { build_token_auth_header(target_job.token) }
-      end
-
       it_behaves_like 'a package file that requires auth'
 
-      context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
-        before do
-          stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
-        end
+      context 'with guest' do
+        let(:headers) { build_token_auth_header(token.plaintext_token) }
 
-        context 'with guest' do
-          let(:headers) { build_token_auth_header(token.plaintext_token) }
+        it 'denies download when not enough permissions' do
+          project.add_guest(user)
 
-          it 'denies download when not enough permissions' do
-            project.add_guest(user)
+          subject
 
-            subject
-
-            expect(response).to have_gitlab_http_status(:forbidden)
-          end
+          expect(response).to have_gitlab_http_status(:forbidden)
         end
       end
 
@@ -369,10 +359,6 @@ RSpec.describe API::NpmProjectPackages, feature_category: :package_registry do
 
         context 'with a scoped name' do
           let(:package_name) { "@#{group.path}/my_package_name" }
-
-          it_behaves_like 'enforcing job token policies', :admin_packages do
-            let(:request) { upload_package(package_name, params.merge(job_token: target_job.token)) }
-          end
 
           it_behaves_like 'handling upload with different authentications'
         end
@@ -541,13 +527,13 @@ RSpec.describe API::NpmProjectPackages, feature_category: :package_registry do
 
         subject(:request) { put api("/projects/#{project.id}/packages/npm/#{package_name.sub('/', '%2f')}"), params: params, headers: headers }
 
-        context 'when the user is not authorized to deprecate the package' do
+        context 'when the user is not authorized to destroy the package' do
           before do
             project.add_developer(user)
           end
 
-          it 'does not enqueue the deprecate npm packages worker' do
-            expect(::Packages::Npm::DeprecatePackageWorker).not_to receive(:perform_async)
+          it 'does not call DeprecatePackageService' do
+            expect(::Packages::Npm::DeprecatePackageService).not_to receive(:new)
 
             request
 
@@ -555,39 +541,21 @@ RSpec.describe API::NpmProjectPackages, feature_category: :package_registry do
           end
         end
 
-        context 'when the user is authorized to deprecate the package' do
-          let(:filtered_params) do
-            params.deep_dup.tap { |p| p['versions'].slice!('1.0.1') }
-          end
-
+        context 'when the user is authorized to destroy the package' do
           before do
             project.add_maintainer(user)
           end
 
-          it 'enqueues the deprecate npm packages worker with the correct arguments' do
-            expect(::Packages::Npm::DeprecatePackageWorker).to receive(:perform_async).with(project.id, filtered_params)
+          it 'calls DeprecatePackageService with the correct arguments' do
+            expect(::Packages::Npm::DeprecatePackageService).to receive(:new).with(project, params) do
+              double.tap do |service|
+                expect(service).to receive(:execute).with(async: true)
+              end
+            end
 
             request
 
             expect(response).to have_gitlab_http_status(:ok)
-          end
-
-          context 'when no package versions contain `deprecate` attribute' do
-            let(:params) do
-              super().tap { |p| p['versions'].slice!('1.0.2') }
-            end
-
-            it 'does not enqueue the deprecate npm packages worker' do
-              expect(::Packages::Npm::DeprecatePackageWorker).not_to receive(:perform_async)
-
-              request
-
-              expect(response).to have_gitlab_http_status(:bad_request)
-              expect(response.parsed_body).to eq(
-                'message' => '400 Bad request - "package versions to deprecate" not given',
-                'error' => '"package versions to deprecate" not given'
-              )
-            end
           end
         end
       end

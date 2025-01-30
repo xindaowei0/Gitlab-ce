@@ -3,7 +3,6 @@
 module Users
   class Internal
     class << self
-      include Gitlab::Utils::StrongMemoize
       # rubocop:disable CodeReuse/ActiveRecord
 
       # Return (create if necessary) the ghost user. The ghost user
@@ -65,18 +64,6 @@ module Users
         end
       end
 
-      # Checks against this bot are now included in every issue and work item
-      # detail and list page rendering and in GraphQL queries (especially for determining
-      # the web_url of an issue/work item).
-      # Because the bot never changes once created, we can memoize it for
-      # the lifetime of the application process. It also doesn't matter that
-      # different nodes may have different object instances of the bot.
-      # We only memoize the id because this is the information we check against.
-      def support_bot_id
-        support_bot.id
-      end
-      strong_memoize_attr :support_bot_id
-
       def automation_bot
         email_pattern = "automation%s@#{Settings.gitlab.host}"
 
@@ -102,12 +89,12 @@ module Users
       end
 
       def duo_code_review_bot
-        email_pattern = "gitlab-duo%s@#{Settings.gitlab.host}"
+        email_pattern = "duo-code-review-bot%s@#{Settings.gitlab.host}"
 
-        unique_internal(User.where(user_type: :duo_code_review_bot), 'GitLabDuo', email_pattern) do |u|
-          u.bio = 'GitLab Duo bot for handling AI tasks'
-          u.name = 'GitLab Duo'
-          u.avatar = bot_avatar(image: 'duo-bot.png')
+        unique_internal(User.where(user_type: :duo_code_review_bot), 'GitLab-Duo-Code-Reviewer', email_pattern) do |u|
+          u.bio = 'The reviewer bot for GitLab Duo Code Review'
+          u.name = 'Duo Code Reviewer'
+          u.avatar = bot_avatar(image: 'duo-bot.png') # todo: add an avatar for duo_code_review_bot
           u.confirmed_at = Time.zone.now
           u.private_profile = true
         end
@@ -173,9 +160,7 @@ module Users
           email: email,
           &creation_block
         )
-
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/442780
-        user.assign_personal_namespace(::Organizations::Organization.first)
+        user.assign_personal_namespace(Organizations::Organization.default_organization)
 
         Users::UpdateService.new(user, user: user).execute(validate: false)
         user

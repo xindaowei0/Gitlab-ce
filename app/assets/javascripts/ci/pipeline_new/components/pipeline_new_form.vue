@@ -49,12 +49,11 @@ const i18n = {
   maxWarningsSummary: __('%{total} warnings found: showing first %{warningsDisplayed}'),
   removeVariableLabel: s__('CiVariables|Remove variable'),
   learnMore: __('Learn more'),
-  pipelineAriaLabel: s__('Pipeline|Variable'),
 };
 
 export default {
   i18n,
-  formElementClasses: 'gl-basis-1/4 gl-shrink-0 gl-flex-grow-0',
+  formElementClasses: 'gl-mr-3 gl-mb-3 gl-basis-1/4 gl-shrink-0 gl-flex-grow-0',
   // this height value is used inline on the textarea to match the input field height
   // it's used to prevent the overwrite if 'gl-h-7' or '!gl-h-7' were used
   textAreaStyle: { height: '32px' },
@@ -398,9 +397,6 @@ export default {
         value: option,
       }));
     },
-    getPipelineAriaLabel(index) {
-      return `${this.$options.i18n.pipelineAriaLabel} ${index + 1}`;
-    },
   },
   learnMorePath: helpPagePath('ci/variables/index', {
     anchor: 'cicd-variable-precedence',
@@ -466,22 +462,21 @@ export default {
       />
     </gl-form-group>
 
-    <gl-loading-icon v-if="isLoading" class="gl-mb-5" size="md" />
+    <gl-loading-icon v-if="isLoading" class="gl-mb-5" size="lg" />
 
-    <gl-form-group v-else :label="s__('Pipeline|Variables')">
+    <gl-form-group v-else class="gl-mb-3" :label="s__('Pipeline|Variables')">
       <div
         v-for="(variable, index) in variables"
         :key="variable.uniqueId"
-        class="gl-mb-4"
+        class="gl-mb-3 gl-pb-2"
         data-testid="ci-variable-row-container"
       >
-        <div class="gl-flex gl-flex-col gl-items-stretch gl-gap-4 md:gl-flex-row">
+        <div class="gl-flex gl-flex-col gl-items-stretch md:gl-flex-row">
           <gl-collapsible-listbox
             :items="variableTypeListboxItems"
             :selected="variable.variable_type"
             block
             fluid-width
-            :aria-label="getPipelineAriaLabel(index)"
             :class="$options.formElementClasses"
             data-testid="pipeline-form-ci-variable-type"
             @select="setVariableAttribute(variable.key, 'variable_type', $event)"
@@ -506,6 +501,7 @@ export default {
             v-else
             v-model="variable.value"
             :placeholder="s__('CiVariables|Input variable value')"
+            class="gl-mb-3"
             :style="$options.textAreaStyle"
             :no-resize="false"
             data-testid="pipeline-form-ci-variable-value-field"
@@ -514,25 +510,24 @@ export default {
           <template v-if="variables.length > 1">
             <gl-button
               v-if="canRemove(index)"
-              size="small"
-              class="gl-shrink-0"
+              class="gl-mb-3 md:gl-ml-3"
               data-testid="remove-ci-variable-row"
               :category="removeButtonCategory"
               :aria-label="$options.i18n.removeVariableLabel"
               @click="removeVariable(index)"
             >
               <gl-icon class="!gl-mr-0" name="remove" />
-              <span class="md:gl-hidden">{{ $options.i18n.removeVariableLabel }}</span>
+              <span class="gl-ml-2 md:gl-hidden">{{ $options.i18n.removeVariableLabel }}</span>
             </gl-button>
             <gl-button
               v-else
-              class="gl-invisible gl-hidden gl-shrink-0 md:gl-block"
+              class="gl-invisible gl-mb-3 gl-hidden md:gl-ml-3 md:gl-block"
               icon="remove"
               :aria-label="$options.i18n.removeVariableLabel"
             />
           </template>
         </div>
-        <div v-if="descriptions[variable.key]" class="gl-text-subtle">
+        <div v-if="descriptions[variable.key]" class="gl-mb-3 gl-text-gray-500">
           {{ descriptions[variable.key] }}
         </div>
       </div>
@@ -551,7 +546,7 @@ export default {
         }}</gl-link>
       </template>
     </gl-form-group>
-    <div class="gl-mb-4 gl-text-subtle">
+    <div class="gl-mb-4 gl-text-gray-500">
       <gl-sprintf :message="$options.i18n.overrideNoteText">
         <template #bold="{ content }">
           <strong>
@@ -568,7 +563,7 @@ export default {
         class="js-no-auto-disable gl-mr-3"
         data-testid="run-pipeline-button"
         :disabled="submitted"
-        >{{ s__('Pipeline|New pipeline') }}</gl-button
+        >{{ s__('Pipeline|Run pipeline') }}</gl-button
       >
       <gl-button :href="pipelinesPath">{{ __('Cancel') }}</gl-button>
     </div>

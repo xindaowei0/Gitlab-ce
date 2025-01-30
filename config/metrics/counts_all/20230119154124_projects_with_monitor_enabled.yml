@@ -11,6 +11,9 @@ data_source: database
 data_category: optional
 instrumentation_class: CountProjectsWithMonitorEnabledMetric
 performance_indicator_type: []
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

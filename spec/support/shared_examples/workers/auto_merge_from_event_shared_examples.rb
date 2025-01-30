@@ -6,7 +6,7 @@ RSpec.shared_examples 'process auto merge from event worker' do
   let_it_be(:merge_request) { create(:merge_request, source_project: project, merge_user: user) }
   let(:merge_request_id) { merge_request.id }
 
-  let(:data) { { current_user_id: user.id, merge_request_id: merge_request_id, approved_at: Time.current.iso8601 } }
+  let(:data) { { current_user_id: user.id, merge_request_id: merge_request_id } }
 
   it_behaves_like 'subscribes to event' do
     it 'calls AutoMergeService' do
@@ -31,6 +31,18 @@ RSpec.shared_examples 'process auto merge from event worker' do
 
         expect { consume_event(subscriber: described_class, event: event) }
           .not_to raise_exception
+      end
+    end
+
+    context 'when feature flag "merge_when_checks_pass" is disabled' do
+      before do
+        stub_feature_flags(merge_when_checks_pass: false)
+      end
+
+      it "doesn't call AutoMergeService" do
+        expect(AutoMergeService).not_to receive(:new)
+
+        consume_event(subscriber: described_class, event: event)
       end
     end
   end

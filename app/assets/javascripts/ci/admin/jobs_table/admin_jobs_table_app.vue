@@ -35,7 +35,7 @@ export default {
     cancelableJobsErrorMsg: CANCELABLE_JOBS_ERROR_MSG,
   },
   filterSearchBoxStyles:
-    'gl-my-0 gl-p-5 gl-bg-gray-10 gl-text-default gl-border-b gl-border-default',
+    'gl-my-0 gl-p-5 gl-bg-gray-10 gl-text-gray-900 gl-border-b gl-border-gray-100',
   components: {
     JobsSkeletonLoader,
     JobsTableEmptyState,
@@ -59,10 +59,6 @@ export default {
     emptyStateSvgPath: {
       default: '',
       required: false,
-    },
-    canUpdateAllJobs: {
-      default: false,
-      required: true,
     },
   },
   apollo: {
@@ -244,7 +240,7 @@ export default {
     <jobs-table-tabs
       :all-jobs-count="count"
       :loading="loading"
-      :show-cancel-all-jobs-button="canUpdateAllJobs && isCancelable"
+      :show-cancel-all-jobs-button="isCancelable"
       @fetchJobsByStatus="fetchJobsByStatus"
     />
 

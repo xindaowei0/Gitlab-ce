@@ -6,7 +6,8 @@
     "product_group",
     "introduced_by_url",
     "milestone",
-    "tiers"
+    "tiers",
+    "distributions"
   ],
   "additionalProperties": false,
   "properties": {
@@ -156,6 +157,16 @@
       ],
       "pattern": "^<?[0-9]+\\.[0-9]+$"
     },
+    "distributions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "ee",
+          "ce"
+        ]
+      }
+    },
     "tiers": {
       "type": "array",
       "items": {
@@ -165,12 +176,6 @@
           "premium",
           "ultimate"
         ]
-      }
-    },
-    "extra_tracking_classes": {
-      "type": "array",
-      "items": {
-        "type": "string"
       }
     }
   }

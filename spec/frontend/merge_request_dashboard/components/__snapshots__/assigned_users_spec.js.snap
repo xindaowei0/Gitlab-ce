@@ -2,12 +2,12 @@
 
 exports[`Merge request dashboard assigned users component as reviewer list renders review state icon 1`] = `
 <span
-  class="-gl-bottom-2 -gl-right-2 gl-absolute gl-bg-status-danger gl-flex gl-h-5 gl-items-center gl-justify-center gl-p-1 gl-rounded-full gl-w-5"
+  class="-gl-bottom-2 -gl-right-2 gl-absolute gl-bg-red-100 gl-flex gl-h-5 gl-items-center gl-justify-center gl-p-1 gl-rounded-full gl-text-red-500 gl-w-5"
   data-testid="review-state-icon"
 >
   <svg
     aria-hidden="true"
-    class="gl-block gl-fill-current gl-fill-status-danger gl-icon s12"
+    class="gl-block gl-fill-current gl-icon s12"
     data-testid="error-icon"
     role="img"
   >
@@ -29,10 +29,8 @@ exports[`Merge request dashboard assigned users component renders user avatars 1
       class="gl-avatars-inline-child"
     >
       <a
-        class="gl-avatar-link gl-link gl-relative js-user-link"
-        data-name="Admin"
+        class="gl-avatar-link gl-link gl-relative"
         data-testid="assigned-user"
-        data-user-id="2"
         href="/root"
         target="blank"
       >
@@ -42,12 +40,12 @@ exports[`Merge request dashboard assigned users component renders user avatars 1
           src="/root"
         />
         <span
-          class="-gl-bottom-2 -gl-right-2 gl-absolute gl-bg-status-danger gl-flex gl-h-5 gl-items-center gl-justify-center gl-p-1 gl-rounded-full gl-w-5"
+          class="-gl-bottom-2 -gl-right-2 gl-absolute gl-bg-red-100 gl-flex gl-h-5 gl-items-center gl-justify-center gl-p-1 gl-rounded-full gl-text-red-500 gl-w-5"
           data-testid="review-state-icon"
         >
           <svg
             aria-hidden="true"
-            class="gl-block gl-fill-current gl-fill-status-danger gl-icon s12"
+            class="gl-block gl-fill-current gl-icon s12"
             data-testid="error-icon"
             role="img"
           >
@@ -62,10 +60,8 @@ exports[`Merge request dashboard assigned users component renders user avatars 1
       class="gl-avatars-inline-child"
     >
       <a
-        class="gl-avatar-link gl-link gl-relative js-user-link"
-        data-name="Admin"
+        class="gl-avatar-link gl-link gl-relative"
         data-testid="assigned-user"
-        data-user-id="1"
         href="/root"
         target="blank"
       >
@@ -74,6 +70,21 @@ exports[`Merge request dashboard assigned users component renders user avatars 1
           class="!gl-bg-white gl-avatar gl-avatar-circle gl-avatar-s32"
           src="/root"
         />
+        <span
+          class="-gl-left-2 -gl-top-2 gl-absolute gl-bg-blue-500 gl-flex gl-h-5 gl-items-center gl-justify-center gl-p-1 gl-rounded-full gl-text-white gl-w-5"
+          data-testid="current-user"
+        >
+          <svg
+            aria-hidden="true"
+            class="gl-block gl-fill-current gl-icon s12"
+            data-testid="user-icon"
+            role="img"
+          >
+            <use
+              href="file-mock#user"
+            />
+          </svg>
+        </span>
       </a>
     </div>
   </div>

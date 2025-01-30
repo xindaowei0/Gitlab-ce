@@ -14,6 +14,8 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       product_group: 'platform_insights',
       time_frame: 'none',
       data_source: 'database',
+      distribution: %w[ee ce],
+      tier: %w[free premium ultimate],
       tiers: %w[free premium ultimate],
       data_category: 'standard',
       removed_by_url: 'http://gdk.test'
@@ -64,18 +66,10 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       end
 
       context 'for uniq counter' do
-        let(:attributes) { { key_path: 'metric1', data_source: 'internal_events', events: [{ name: 'a', unique: 'user.id' }] } }
+        let(:attributes) { { key_path: 'metric1', data_source: 'internal_events', events: [{ name: 'a', unique: :id }] } }
 
         it 'returns UniqueCountMetric' do
           expect(definition.instrumentation_class).to eq('UniqueCountMetric')
-        end
-      end
-
-      context 'for sum' do
-        let(:attributes) { { key_path: 'metric1', data_source: 'internal_events', events: [{ name: 'a', operator: 'sum(value)' }] } }
-
-        it 'returns TotalSumMetric' do
-          expect(definition.instrumentation_class).to eq('TotalSumMetric')
         end
       end
     end
@@ -198,7 +192,9 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       :time_frame         | '29d'
       :data_source        | 'other'
       :data_source        | nil
-      :tiers              | %w[test ee]
+      :distribution       | nil
+      :distribution       | 'test'
+      :tier               | %w[test ee]
       :repair_issue_url   | nil
       :removed_by_url     | 1
       :another_attribute  | nil
@@ -257,59 +253,27 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
       end
 
       context 'internal metric' do
-        let(:default_values) do
-          {
-            data_source: 'internal_events',
-            time_frame: '7d',
-            events: [{ name: 'a', unique: 'user.id' }]
-          }
-        end
-
         before do
-          attributes.merge!(default_values)
+          attributes[:data_source] = 'internal_events'
         end
 
-        context 'with instrumentation_class' do
-          where(:instrumentation_class, :options, :events, :is_valid) do
-            'AnotherClass'     | { events: ['a'] } | [{ name: 'a', unique: 'user.id' }] | false
-            'RedisHLLMetric'   | { events: ['a'] } | [{ name: 'a', unique: 'user.id' }] | false
-            'RedisHLLMetric'   | { events: ['a'] } | nil | false
-            nil                | { events: ['a'] } | [{ name: 'a', unique: 'user.id' }] | true
-          end
-
-          with_them do
-            it 'has validation errors when invalid' do
-              attributes[:instrumentation_class] = instrumentation_class if instrumentation_class
-              attributes[:options] = options if options
-              attributes[:events] = events if events
-
-              if is_valid
-                expect_no_validation_errors
-              else
-                expect_validation_errors
-              end
-            end
-          end
+        where(:instrumentation_class, :options, :events, :is_valid) do
+          'AnotherClass'     | { events: ['a'] } | [{ name: 'a', unique: 'user.id' }] | false
+          'RedisHLLMetric'   | { events: ['a'] } | [{ name: 'a', unique: 'user.id' }] | false
+          'RedisHLLMetric'   | { events: ['a'] } | nil | false
+          nil                | { events: ['a'] } | [{ name: 'a', unique: 'user.id' }] | true
         end
 
-        context 'with time_frame' do
-          where(:time_frame, :is_valid) do
-            ['7d']     | true
-            %w[7d 28d] | true
-            '7d'       | true
-            'none'     | false
-            nil        | false
-          end
+        with_them do
+          it 'has validation errors when invalid' do
+            attributes[:instrumentation_class] = instrumentation_class if instrumentation_class
+            attributes[:options] = options if options
+            attributes[:events] = events if events
 
-          with_them do
-            it 'has validation errors when invalid' do
-              attributes[:time_frame] = time_frame
-
-              if is_valid
-                expect_no_validation_errors
-              else
-                expect_validation_errors
-              end
+            if is_valid
+              expect_no_validation_errors
+            else
+              expect_validation_errors
             end
           end
         end
@@ -577,6 +541,8 @@ RSpec.describe Gitlab::Usage::MetricDefinition, feature_category: :service_ping 
         product_group: 'platform_insights',
         time_frame: 'none',
         data_source: 'database',
+        distribution: %w[ee ce],
+        tier: %w[free starter premium ultimate bronze silver gold],
         tiers: %w[free starter premium ultimate bronze silver gold],
         data_category: 'optional'
       }

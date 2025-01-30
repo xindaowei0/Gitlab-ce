@@ -49,6 +49,7 @@ module WikiActions
       end
     end
 
+    track_event :show, name: 'wiki_action'
     track_internal_event :show, name: 'view_wiki_page'
 
     helper_method :view_file_button, :diff_file_html_data
@@ -397,7 +398,7 @@ module WikiActions
   def view_file_button(commit_sha, *args)
     path = wiki_page_path(wiki, page, version_id: page.version.id)
 
-    helpers.link_button_to(path) do
+    helpers.link_to(path, class: 'btn') do
       helpers.raw(_('View page @ ')) + helpers.content_tag(:span, Commit.truncate_sha(commit_sha), class: 'commit-sha')
     end
   end

@@ -93,7 +93,6 @@ export default {
     :aria-label="title"
     :items="actionItems"
     icon="play"
-    size="small"
     text-sr-only
     right
     data-container="body"
@@ -107,7 +106,7 @@ export default {
     >
       <template #list-item>
         <span class="gl-grow">{{ item.text }}</span>
-        <span v-if="item.scheduledAt" class="gl-float-right gl-text-subtle">
+        <span v-if="item.scheduledAt" class="gl-float-right gl-text-gray-500">
           <gl-icon name="clock" />
           {{ remainingTime(item) }}
         </span>

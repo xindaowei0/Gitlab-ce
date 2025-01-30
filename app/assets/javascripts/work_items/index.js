@@ -30,8 +30,8 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     canAdminLabel,
     fullPath,
     groupPath,
-    groupId,
     hasIssueWeightsFeature,
+    iid,
     issuesListPath,
     epicsListPath,
     labelsManagePath,
@@ -57,8 +57,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     groupIssuesPath,
     labelsFetchPath,
     hasLinkedItemsEpicsFeature,
-    canCreateProjects,
-    newProjectPath,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
@@ -104,7 +102,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       canAdminLabel,
       fullPath,
       isGroup,
-      isProject: !isGroup,
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
       hasOkrsFeature: parseBoolean(hasOkrsFeature),
       hasSubepicsFeature: parseBoolean(hasSubepicsFeature),
@@ -115,9 +112,9 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       signInPath,
       hasIterationsFeature: parseBoolean(hasIterationsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
+      newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
       reportAbusePath,
       groupPath,
-      groupId,
       initialSort,
       isSignedIn: parseBoolean(isSignedIn),
       workItemType: listWorkItemType,
@@ -130,9 +127,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       groupIssuesPath,
       labelsFetchPath,
       hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
-      canCreateProjects: parseBoolean(canCreateProjects),
-      newIssuePath: '',
-      newProjectPath,
     },
     mounted() {
       performanceMarkAndMeasure({
@@ -147,7 +141,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     render(createElement) {
       return createElement(App, {
         props: {
-          newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
+          iid: isGroup ? iid : undefined,
         },
       });
     },

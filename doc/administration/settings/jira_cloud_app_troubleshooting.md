@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 When administering the GitLab for Jira Cloud app, you might encounter the following issues.
 
@@ -56,7 +56,7 @@ To resolve this issue, disable the **Jira Connect Proxy URL** setting.
   1. Clear the **Jira Connect Proxy URL** text box.
   1. Select **Save changes**.
 
-If the issue persists, verify that your instance can connect to
+If the issue persists, verify that your self-managed GitLab instance can connect to
 `connect-install-keys.atlassian.com` to get the public key from Atlassian.
 To test connectivity, run the following command:
 
@@ -67,13 +67,13 @@ curl --head "https://connect-install-keys.atlassian.com"
 
 ## Data sync fails with `Invalid JWT`
 
-If the GitLab for Jira Cloud app continuously fails to sync data from your instance,
+If the GitLab for Jira Cloud app continuously fails to sync data from a self-managed GitLab instance,
 a secret token might be outdated. Atlassian can send new secret tokens to GitLab.
 If GitLab fails to process or store these tokens, an `Invalid JWT` error occurs.
 
-To resolve this issue:
+To resolve this issue on your self-managed GitLab instance:
 
-- Confirm the instance is publicly available to:
+- Confirm your self-managed GitLab instance is publicly available to:
   - GitLab.com (if you [installed the app from the official Atlassian Marketplace listing](jira_cloud_app.md#install-the-gitlab-for-jira-cloud-app-from-the-atlassian-marketplace)).
   - Jira Cloud (if you [installed the app manually](jira_cloud_app.md#install-the-gitlab-for-jira-cloud-app-manually)).
 - Ensure the token request sent to the `/-/jira_connect/events/installed` endpoint when you install the app is accessible from Jira.
@@ -83,7 +83,7 @@ To resolve this issue:
   curl --include --request POST "https://gitlab.example.com/-/jira_connect/events/installed"
   ```
 
-- If your instance has [SSL configured](https://docs.gitlab.com/omnibus/settings/ssl/), check your
+- If your self-managed GitLab instance has [SSL configured](https://docs.gitlab.com/omnibus/settings/ssl/), check your
   [certificates are valid and publicly trusted](https://docs.gitlab.com/omnibus/settings/ssl/ssl_troubleshooting.html#useful-openssl-debugging-commands).
 
 Depending on how you installed the app, you might want to check the following:
@@ -109,7 +109,7 @@ Depending on how you installed the app, you might want to check the following:
   Provide your GitLab instance URL and Jira URL. GitLab Support can try to run the following scripts to resolve the issue:
 
   ```ruby
-  # Check if GitLab.com can connect to the GitLab Self-Managed instance
+  # Check if GitLab.com can connect to the self-managed instance
   checker = Gitlab::TcpChecker.new("gitlab.example.com", 443)
 
   # Returns `true` if successful
@@ -120,21 +120,21 @@ Depending on how you installed the app, you might want to check the following:
   ```
 
   ```ruby
-  # Locate the installation record for the GitLab Self-Managed instance
+  # Locate the installation record for the self-managed instance
   installation = JiraConnectInstallation.find_by_instance_url("https://gitlab.example.com")
 
-  # Try to send the token again from GitLab.com to the GitLab Self-Managed instance
+  # Try to send the token again from GitLab.com to the self-managed instance
   ProxyLifecycleEventService.execute(installation, :installed, installation.instance_url)
   ```
 
 - If you [installed the app manually](jira_cloud_app.md#install-the-gitlab-for-jira-cloud-app-manually):
   - Ask [Jira Cloud Support](https://support.atlassian.com/jira-software-cloud/) to verify that Jira can connect to your
-    instance.
+    self-managed GitLab instance.
   - [Reinstall the app](jira_cloud_app.md#install-the-gitlab-for-jira-cloud-app-manually). This method might remove all [synced data](../../integration/jira/connect-app.md#gitlab-data-synced-to-jira) from the [Jira development panel](../../integration/jira/development_panel.md).
 
 ## Error: `Failed to update the GitLab instance`
 
-When you set up the GitLab for Jira Cloud app, you might get a `Failed to update the GitLab instance` error after you enter your GitLab Self-Managed instance URL.
+When you set up the GitLab for Jira Cloud app, you might get a `Failed to update the GitLab instance` error after you enter your self-managed instance URL.
 
 To resolve this issue, ensure all prerequisites for your installation method have been met:
 
@@ -160,18 +160,6 @@ due to a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/388943). To
    Feature.disable(:jira_connect_oauth_self_managed)
    ```
 
-### Error: `Invalid audience`
-
-If you're using a [reverse proxy](jira_cloud_app.md#using-a-reverse-proxy),
-[`exceptions_json.log`](../../administration/logs/index.md#exceptions_jsonlog) might contain a message like:
-
-```plaintext
-Invalid audience. Expected https://proxy.example.com/-/jira_connect, received https://gitlab.example.com/-/jira_connect
-```
-
-To resolve this issue, set the reverse proxy FQDN as an
-[additional JWT audience](jira_cloud_app.md#set-an-additional-jwt-audience).
-
 ### Debugging Jira Connect Proxy issues
 
 If you set **Jira Connect Proxy URL** to `https://gitlab.com` when you
@@ -188,7 +176,7 @@ You can check the response body for the error.
 If you cannot resolve the issue and you're a GitLab customer, contact [GitLab Support](https://about.gitlab.com/support/) for assistance.
 Provide GitLab Support with:
 
-- Your GitLab Self-Managed instance URL.
+- Your self-managed instance URL.
 - Your GitLab.com username.
 - Optional. The `X-Request-Id` response header for the failed `GET`
   request to `https://gitlab.com/-/jira_connect/installations`.
@@ -223,24 +211,24 @@ To locate the relevant log entries in Kibana, either:
 For the first log:
 
 - `json.status` is `422 Unprocessable Entity`.
-- `json.params.value` should match the GitLab Self-Managed URL `[[FILTERED], {"instance_url"=>"https://gitlab.example.com"}]`.
+- `json.params.value` should match the self-managed GitLab URL `[[FILTERED], {"instance_url"=>"https://gitlab.example.com"}]`.
 
 For the second log, you might have one of the following scenarios:
 
 - Scenario 1:
   - `json.message`, `json.jira_status_code`, and `json.jira_body` are present.
   - `json.message` is `Proxy lifecycle event received error response` or similar.
-  - `json.jira_status_code` and `json.jira_body` might contain the response received from the GitLab Self-Managed instance or a proxy in front of the instance.
+  - `json.jira_status_code` and `json.jira_body` might contain the response received from the self-managed instance or a proxy in front of the instance.
   - If `json.jira_status_code` is `401 Unauthorized` and `json.jira_body` is `(empty)`:
     - [**Jira Connect Proxy URL**](jira_cloud_app.md#set-up-your-instance) might not be set to `https://gitlab.com`.
-    - The GitLab Self-Managed instance might be blocking outgoing connections. Ensure that your
-      GitLab Self-Managed instance can connect to both `connect-install-keys.atlassian.com`
+    - The self-managed instance might be blocking outgoing connections. Ensure that your
+      self-managed instance can connect to both `connect-install-keys.atlassian.com`
       and `gitlab.com`.
-    - The GitLab Self-Managed instance is unable to decrypt the JWT token from Jira. [From GitLab 16.11](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147234),
+    - The self-managed instance is unable to decrypt the JWT token from Jira. [From GitLab 16.11](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/147234),
       the [`exceptions_json.log`](../logs/index.md#exceptions_jsonlog) contains more information about the error.
-    - If a [reverse proxy](jira_cloud_app.md#using-a-reverse-proxy) is in front of your GitLab Self-Managed instance,
-      the `Host` header sent to the GitLab Self-Managed instance might not match the reverse proxy FQDN.
-      Check the [Workhorse logs](../logs/index.md#workhorse-logs) on the GitLab Self-Managed instance:
+    - If a [reverse proxy](jira_cloud_app.md#using-a-reverse-proxy) is in front of your self-managed instance,
+      the `Host` header sent to the self-managed instance might not match the reverse proxy FQDN.
+      Check the [Workhorse logs](../logs/index.md#workhorse-logs) on the self-managed instance:
 
       ```shell
       grep /-/jira_connect/events/installed /var/log/gitlab/gitlab-workhorse/current
@@ -259,7 +247,7 @@ For the second log, you might have one of the following scenarios:
 
 - Scenario 2:
   - `json.exception.class` and `json.exception.message` are present.
-  - `json.exception.class` and `json.exception.message` contain whether an issue occurred while contacting the GitLab Self-Managed instance.
+  - `json.exception.class` and `json.exception.message` contain whether an issue occurred while contacting the self-managed instance.
 
 ## Error: `Failed to link group`
 
@@ -294,7 +282,7 @@ This error can be returned for multiple reasons.
 ## Error: `Failed to load Jira Connect Application ID`
 
 When you sign in to the GitLab for Jira Cloud app after you point the app
-to your GitLab Self-Managed instance, you might get the following error:
+to your self-managed instance, you might get the following error:
 
 ```plaintext
 Failed to load Jira Connect Application ID. Please try again.
@@ -320,7 +308,7 @@ To resolve this issue:
 ## Error: `Missing required parameter: client_id`
 
 When you sign in to the GitLab for Jira Cloud app after you point the app
-to your GitLab Self-Managed instance, you might get the following error:
+to your self-managed instance, you might get the following error:
 
 ```plaintext
 Missing required parameter: client_id
@@ -334,7 +322,7 @@ To resolve this issue, ensure all prerequisites for your installation method hav
 ## Error: `Failed to sign in to GitLab`
 
 When you sign in to the GitLab for Jira Cloud app after you point the app
-to your GitLab Self-Managed instance, you might get the following error:
+to your self-managed instance, you might get the following error:
 
 ```plaintext
 Failed to sign in to GitLab

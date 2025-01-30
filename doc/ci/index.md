@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 CI/CD is a continuous method of software development, where you continuously build,
 test, deploy, and monitor iterative code changes.
@@ -52,7 +52,7 @@ runners on GitLab.com if you'd like.
 
 If you don't use GitLab.com, you can:
 
-- Register runners or use runners already registered for your GitLab Self-Managed instance.
+- Register runners or use runners already registered for your self-managed instance.
 - Create a runner on your local machine.
 
 For more information, see:

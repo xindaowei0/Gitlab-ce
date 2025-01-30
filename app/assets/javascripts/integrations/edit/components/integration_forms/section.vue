@@ -4,13 +4,11 @@ import { GlBadge } from '@gitlab/ui';
 import { mapGetters } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { integrationFormSectionComponents, billingPlanNames } from '~/integrations/constants';
-import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 
 export default {
   name: 'IntegrationFormSection',
   components: {
     GlBadge,
-    SettingsSection,
     IntegrationSectionConfiguration: () =>
       import(
         /* webpackChunkName: 'integrationSectionConfiguration' */ '~/integrations/edit/components/sections/configuration.vue'
@@ -78,26 +76,22 @@ export default {
 };
 </script>
 <template>
-  <settings-section
-    heading-classes="gl-inline-flex gl-flex-wrap gl-gap-x-3 gl-gap-y-2 gl-items-center"
-  >
-    <template v-if="section.title" #heading>
-      {{ section.title }}
-      <gl-badge
+  <section>
+    <h4 v-if="section.title" class="gl-mt-0">
+      {{ section.title
+      }}<gl-badge
         v-if="section.plan"
         :href="propsSource.aboutPricingUrl"
         target="_blank"
         rel="noopener noreferrer"
         variant="tier"
         icon="license"
+        class="gl-ml-3"
       >
         {{ $options.billingPlanNames[section.plan] }}
       </gl-badge>
-    </template>
-
-    <template #description>
-      <span v-safe-html="section.description"></span>
-    </template>
+    </h4>
+    <p v-safe-html="section.description"></p>
 
     <component
       :is="$options.integrationFormSectionComponents[section.type]"
@@ -106,5 +100,5 @@ export default {
       @toggle-integration-active="$emit('toggle-integration-active', $event)"
       @request-jira-issue-types="$emit('request-jira-issue-types', $event)"
     />
-  </settings-section>
+  </section>
 </template>
