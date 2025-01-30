@@ -76,7 +76,7 @@ export default {
     <gl-badge
       v-if="pipeline.flags.latest"
       v-gl-tooltip
-      :title="__('Latest pipeline for the most recent commit on this branch')"
+      :title="__('Latest pipeline for the most recent commit on this ref')"
       variant="success"
       data-testid="pipeline-url-latest"
       >{{ __('latest') }}</gl-badge
@@ -149,6 +149,22 @@ export default {
     <gl-badge v-if="pipeline.flags.stuck" variant="warning" data-testid="pipeline-url-stuck">{{
       __('stuck')
     }}</gl-badge>
+    <gl-badge
+      v-if="pipeline.flags.type === 'tag'"
+      v-gl-tooltip
+      :title="s__(`Pipeline|This pipeline ran for a tag.`)"
+      variant="info"
+      data-testid="pipeline-url-tag"
+      >{{ s__('Pipeline|tag') }}</gl-badge
+    >
+    <gl-badge
+      v-if="pipeline.flags.type === 'branch'"
+      v-gl-tooltip
+      :title="s__(`Pipeline|This pipeline ran for a branch.`)"
+      variant="info"
+      data-testid="pipeline-url-branch"
+      >{{ s__('Pipeline|branch') }}</gl-badge
+    >
     <gl-badge
       v-if="pipeline.flags.detached_merge_request_pipeline"
       v-gl-tooltip

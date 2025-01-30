@@ -65,4 +65,28 @@ describe('Header badges', () => {
       expect(findChildPipelineBadge()).toHaveLength(1);
     });
   });
+
+  describe('in a tag pipeline', () => {
+    it('displays tag pipeline type badge', () => {
+      createComponent({
+        ...pipelineHeaderSuccess.data.project.pipeline,
+        type: 'tag',
+      });
+
+      expect(wrapper.findByText('tag').attributes('title')).toBe('This pipeline ran for a tag.');
+    });
+  });
+
+  describe('in a branch pipeline', () => {
+    it('displays branch pipeline type badge', () => {
+      createComponent({
+        ...pipelineHeaderSuccess.data.project.pipeline,
+        type: 'branch',
+      });
+
+      expect(wrapper.findByText('branch').attributes('title')).toBe(
+        'This pipeline ran for a branch.',
+      );
+    });
+  });
 });
