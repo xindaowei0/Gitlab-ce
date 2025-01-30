@@ -12711,6 +12711,7 @@ CREATE TABLE duo_workflows_events (
     event_type smallint NOT NULL,
     event_status smallint NOT NULL,
     message text,
+    correlation_id uuid,
     CONSTRAINT check_d96965e118 CHECK ((char_length(message) <= 255))
 );
 
