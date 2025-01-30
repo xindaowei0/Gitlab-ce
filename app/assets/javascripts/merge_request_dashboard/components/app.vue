@@ -173,8 +173,12 @@ export default {
       </template>
     </gl-tabs>
     <div class="gl-mt-6 gl-text-center">
-      <gl-link href="https://gitlab.com/gitlab-org/gitlab/-/issues/512314">
+      <gl-link href="https://gitlab.com/gitlab-org/gitlab/-/issues/515912">
         {{ __('Leave feedback') }}
+      </gl-link>
+      <span class="gl-mx-2">|</span>
+      <gl-link href="https://docs.gitlab.com/">
+        {{ __('Documentation') }}
       </gl-link>
     </div>
   </div>
