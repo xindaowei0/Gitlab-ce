@@ -1,5 +1,8 @@
 <script>
-import { GlButton, GlAlert, GlTabs, GlTab, GlLink } from '@gitlab/ui';
+import { GlButton, GlAlert, GlTabs, GlTab, GlLink, GlBanner } from '@gitlab/ui';
+import mergeRequestIllustration from '@gitlab/svgs/dist/illustrations/merge-requests-sm.svg';
+import { helpPagePath } from '~/helpers/help_page_helper';
+import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
 import TabTitle from './tab_title.vue';
 import MergeRequestsQuery from './merge_requests_query.vue';
 import CollapsibleSection from './collapsible_section.vue';
@@ -12,6 +15,8 @@ export default {
     GlTabs,
     GlTab,
     GlLink,
+    GlBanner,
+    UserCalloutDismisser,
     TabTitle,
     MergeRequestsQuery,
     CollapsibleSection,
@@ -41,11 +46,30 @@ export default {
         .map((list) => ({ query: list.query, variables: list.variables }));
     },
   },
+  mergeRequestIllustration,
+  docsPath: helpPagePath('/'),
 };
 </script>
 
 <template>
   <div>
+    <user-callout-dismisser feature-name="new_merge_request_dashboard_welcome">
+      <template #default="{ shouldShowCallout, dismiss }">
+        <gl-banner
+          v-if="shouldShowCallout"
+          :title="__('New merge request homepage!')"
+          variant="introduction"
+          :button-text="__('Learn more')"
+          :button-link="$options.docsPath"
+          :svg-path="$options.mergeRequestIllustration"
+          @close="dismiss"
+        >
+          <p>
+            {{ __('Some text about the new merge request dashboard') }}
+          </p>
+        </gl-banner>
+      </template>
+    </user-callout-dismisser>
     <gl-tabs no-key-nav>
       <gl-tab
         v-for="tab in tabs"
