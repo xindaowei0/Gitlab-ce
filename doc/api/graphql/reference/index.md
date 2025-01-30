@@ -40495,6 +40495,7 @@ Enum for the security scanners used with exclusions.
 
 | Value | Description |
 | ----- | ----------- |
+| <a id="exclusionscannerenumpipeline_secret_detection"></a>`PIPELINE_SECRET_DETECTION` | Pipeline Secret Detection. |
 | <a id="exclusionscannerenumsecret_push_protection"></a>`SECRET_PUSH_PROTECTION` | Secret Push Protection. |
 
 ### `ExclusionTypeEnum`
