@@ -204,7 +204,7 @@ class MergeRequestDiff < ApplicationRecord
 
   # All diff information is collected from repository after object is created.
   # It allows you to override variables like head_commit_sha before getting diff.
-  after_create :save_git_content, unless: :importing?
+  after_create_commit :save_git_content, unless: :importing?
   after_create_commit :set_as_latest_diff, unless: :importing?
   after_create_commit :trigger_diff_generated_subscription, unless: :importing?
 
