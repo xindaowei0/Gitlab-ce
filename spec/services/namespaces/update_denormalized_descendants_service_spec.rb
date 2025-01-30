@@ -38,6 +38,39 @@ RSpec.describe Namespaces::UpdateDenormalizedDescendantsService, feature_categor
     )
   end
 
+  context 'when root namespace id is locked' do
+    let(:lock_fiber) do
+      Fiber.new do
+        # Initiating a separate DB connection for the lock
+        conn = ApplicationRecord.connection_pool.checkout
+
+        # Set a new lock every time to allow multiple connections per thread
+        conn.lock_thread = ActiveSupport::Concurrency::ThreadLoadInterlockAwareMonitor.new if ::Gitlab.next_rails?
+
+        conn.transaction do
+          conn.execute("SELECT id FROM namespaces WHERE id = #{group.id} FOR UPDATE")
+
+          Fiber.yield
+        end
+
+        # Releasing the connection we requested
+        ApplicationRecord.connection_pool.checkin(conn)
+      end
+    end
+
+    before do
+      lock_fiber.resume # start the transaction and lock the table
+    end
+
+    after do
+      lock_fiber.resume if lock_fiber.alive?
+    end
+
+    it 'skips processing the record' do
+      expect { run_service(subgroup.id) }.not_to change { cache.reload }
+    end
+  end
+
   context 'when the namespace was removed in the meantime' do
     it 'removes the cache record' do
       namespace_id = non_existing_record_id
