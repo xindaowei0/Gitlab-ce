@@ -67,9 +67,7 @@ module WorkItems
         end
 
         def service_desk_reply_to
-          return unless target_namespace.respond_to?(:project) # only for ProjectNamespace
-
-          ::ServiceDesk::Emails.new(target_namespace.project).alias_address
+          target_namespace.service_desk_alias_address
         end
       end
     end

@@ -56,6 +56,13 @@ module Authn
         token_owner_record[encrypted_field] = Authn::TokenField::EncryptionHelper.encrypt_token(token)
         token_owner_record[token_field] = token if migrating?
         token_owner_record[token_field] = nil if optional?
+
+        if token_owner_record.respond_to?(:encryption_key_id=)
+          encryption_key = EncryptionKey.find_by_fingerprint(Gitlab::CryptoHelper.encryption_key.id)
+
+          token_owner_record.encryption_key_id = encryption_key.id if encryption_key
+        end
+
         token
       end
 
@@ -75,7 +82,7 @@ module Authn
 
       def get_encrypted_token(token_owner_record)
         encrypted_token = token_owner_record.read_attribute(encrypted_field)
-        token = Authn::TokenField::EncryptionHelper.decrypt_token(encrypted_token)
+        token = Authn::TokenField::EncryptionHelper.decrypt_token(encrypted_token, owner_record: token_owner_record)
         token || (insecure_strategy.get_token(token_owner_record) if optional?)
       end
 

@@ -9,6 +9,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
   # the table name to remove this once a decision has been made.
   let(:allowed_to_be_missing_sharding_key) do
     [
+      'compliance_framework_security_policies', # has a desired sharding key instead
       'merge_request_diff_commits_b5377a7a34', # has a desired sharding key instead
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
       'ml_model_metadata', # has a desired sharding key instead.
@@ -58,12 +59,12 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
   #   2. It does not yet have a foreign key as the index is still being backfilled
   let(:allowed_to_be_missing_foreign_key) do
     [
-      'ci_builds_metadata.project_id',
-      'ci_deleted_objects.project_id', # LFK already present on p_ci_builds and cascade delete all ci resources
+      'ci_namespace_monthly_usages.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/321400
       'ci_job_artifacts.project_id',
       'ci_namespace_monthly_usages.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/321400
       'ci_pipeline_chat_data.project_id',
-      'ci_pipeline_messages.project_id',
+      'ci_builds_metadata.project_id',
+      'ci_deleted_objects.project_id', # LFK already present on p_ci_builds and cascade delete all ci resources
       'p_ci_job_annotations.project_id', # LFK already present on p_ci_builds and cascade delete all ci resources
       'p_ci_pipelines_config.project_id', # LFK already present on p_ci_pipelines and cascade delete all ci resources
       'dast_profiles_pipelines.project_id', # LFK already present on dast_profiles and will cascade delete
@@ -206,10 +207,15 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       "uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199"
     }
 
+    # Link to any discussions for tables where an exception to this rule was agreed.
+    exceptions = {
+      "bulk_import_entities" => "https://gitlab.com/gitlab-org/gitlab/-/issues/463854#note_2162355315"
+    }
+
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
 
     organization_id_columns = ApplicationRecord.connection.select_rows(sql)
-    checks = organization_id_columns.reject { |column| work_in_progress[column[0]] }
+    checks = organization_id_columns.reject { |column| work_in_progress[column[0]] || exceptions[column[0]] }
     messages = checks.filter_map do |check|
       table_name, *violations = check
 

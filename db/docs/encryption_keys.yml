@@ -1,0 +1,10 @@
+---
+table_name: encryption_keys
+classes:
+- EncryptionKey
+feature_categories:
+- todo
+description: TODO
+introduced_by_url: TODO
+milestone: '17.9'
+gitlab_schema: gitlab_main

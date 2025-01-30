@@ -10,7 +10,7 @@ RSpec.describe RegenerateCiJobTokenSigningKey, feature_category: :continuous_int
 
       attr_encrypted :ci_job_token_signing_key, {
         mode: :per_attribute_iv,
-        key: Settings.attr_encrypted_db_key_base_32,
+        key: :db_key_base_32,
         algorithm: 'aes-256-gcm',
         encode: false,
         encode_iv: false

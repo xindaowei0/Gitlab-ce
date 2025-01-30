@@ -314,6 +314,11 @@ domains:
     feature_categories:
       - incident_management
 
+  SystemAccess:
+    description:
+    feature_categories:
+      - system_access
+
   Terraform:
     description:
     feature_categories:

@@ -94,7 +94,7 @@ class Snippet < ApplicationRecord
   attr_spammable :description, spam_description: true
 
   attr_encrypted :secret_token,
-    key: Settings.attr_encrypted_db_key_base_truncated,
+    key: :db_key_base_truncated,
     mode: :per_attribute_iv,
     algorithm: 'aes-256-cbc'
 

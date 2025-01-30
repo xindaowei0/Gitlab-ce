@@ -19,11 +19,11 @@ module Packages
 
         attr_encrypted :private_key,
           mode: :per_attribute_iv,
-          key: Settings.attr_encrypted_db_key_base_32,
+          key: :db_key_base_32,
           algorithm: 'aes-256-gcm'
         attr_encrypted :passphrase,
           mode: :per_attribute_iv,
-          key: Settings.attr_encrypted_db_key_base_32,
+          key: :db_key_base_32,
           algorithm: 'aes-256-gcm'
 
         private

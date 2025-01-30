@@ -21,7 +21,7 @@ module Integrations
     class_methods do
       def encryption_options
         {
-          key: Settings.attr_encrypted_db_key_base_32,
+          key: :db_key_base_32,
           encode: true,
           mode: :per_attribute_iv,
           algorithm: 'aes-256-gcm'

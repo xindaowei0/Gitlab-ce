@@ -1,0 +1,8 @@
+---
+migration_job_name: ReencryptEncryptedData
+description: # Please capture what ReencryptEncryptedData does
+feature_category: system_access
+introduced_by_url: # URL of the MR (or issue/commit) that introduced the migration
+milestone: '17.9'
+queued_migration_version: 20250127102831
+finalized_by: # version of the migration that finalized this BBM

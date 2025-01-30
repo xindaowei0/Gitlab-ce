@@ -165,6 +165,19 @@ module AttrEncrypted
 
       define_method("#{attribute}=") do |value|
         send("#{encrypted_attribute_name}=", attr_encrypt(attribute, value))
+
+        if respond_to?(:encryption_key_id=)
+          key_type = attr_encrypted_attributes.dig(attribute.to_sym, :key)
+
+          if key_type.is_a?(Symbol) &&
+            Gitlab::Database::Encryption::KeyProviderService::KEY_PROVIDER_WRAPPERS.keys.include?(key_type)
+            encryption_key = EncryptionKey.find_by_fingerprint(
+              Gitlab::Database::Encryption::KeyProviderService.new(key_type).encryption_key.id
+            )
+            self.encryption_key_id = encryption_key.id if encryption_key
+          end
+        end
+
         instance_variable_set("@#{attribute}", value)
       end
 
@@ -239,19 +252,29 @@ module AttrEncrypted
   #   email = User.attr_decrypt(:email, 'SOME_ENCRYPTED_EMAIL_STRING')
   def attr_decrypt(attribute, encrypted_value, options = {})
     options = attr_encrypted_attributes[attribute.to_sym].merge(options)
-    if options[:if] && !options[:unless] && not_empty?(encrypted_value)
+
+    return encrypted_value unless decrypt_value?(encrypted_value, options)
+
+    keys = Array(options[:key])
+
+    keys.each.with_index do |key, index|
       encrypted_value = encrypted_value.unpack(options[:encode]).first if options[:encode]
-      value = options[:encryptor].send(options[:decrypt_method], options.merge!(value: encrypted_value))
+      value = options[:encryptor].send(options[:decrypt_method], options.merge!(value: encrypted_value, key: key))
       if options[:marshal]
         value = options[:marshaler].send(options[:load_method], value)
       elsif defined?(Encoding)
         encoding = Encoding.default_internal || Encoding.default_external
         value = value.force_encoding(encoding.name)
       end
-      value
-    else
-      encrypted_value
+
+      return value
+    rescue OpenSSL::Cipher::CipherError
+      raise if index == keys.length - 1
     end
+  end
+
+  def decrypt_value?(encrypted_value, options = {})
+    options[:if] && !options[:unless] && not_empty?(encrypted_value)
   end
 
   # Encrypts a value for the attribute specified
@@ -265,7 +288,8 @@ module AttrEncrypted
   #   encrypted_email = User.attr_encrypt(:email, 'test@example.com')
   def attr_encrypt(attribute, value, options = {})
     options = attr_encrypted_attributes[attribute.to_sym].merge(options)
-    if options[:if] && !options[:unless] && (options[:allow_empty_value] || not_empty?(value))
+
+    if encrypt_value?(value, options)
       value = options[:marshal] ? options[:marshaler].send(options[:dump_method], value) : value.to_s
       encrypted_value = options[:encryptor].send(options[:encrypt_method], options.merge!(value: value))
       encrypted_value = [encrypted_value].pack(options[:encode]) if options[:encode]
@@ -273,6 +297,10 @@ module AttrEncrypted
     else
       value
     end
+  end
+
+  def encrypt_value?(value, options = {})
+    options[:if] && !options[:unless] && (options[:allow_empty_value] || not_empty?(value))
   end
 
   def not_empty?(value)
@@ -382,7 +410,7 @@ module AttrEncrypted
         evaluated_options.tap do |options|
           if options[:if] && !options[:unless] && options[:value_present] || options[:allow_empty_value]
             (attributes.keys - evaluated_options.keys).each do |option|
-              options[option] = evaluate_attr_encrypted_option(attributes[option])
+              options[option] = evaluate_attr_encrypted_option(attributes[option], attribute.to_sym)
             end
 
             unless options[:mode] == :single_iv_and_salt
@@ -399,9 +427,17 @@ module AttrEncrypted
       # Evaluates symbol (method reference) or proc (responds to call) options
       #
       # If the option is not a symbol or proc then the original option is returned
-      def evaluate_attr_encrypted_option(option)
+      def evaluate_attr_encrypted_option(option, attribute = nil)
         if option.is_a?(Symbol) && respond_to?(option, true)
-          send(option)
+          method = method(option)
+
+          # Allows a dynamic key method to receive the attribute name as argument
+          if method.arity == 1
+            send(option, attribute)
+          else
+            send(option)
+          end
+
         elsif option.respond_to?(:call)
           option.call(self)
         else
@@ -456,6 +492,30 @@ module AttrEncrypted
       def decode_salt_if_encoded(salt, encoding)
         prefix = '_'
         salt.slice(0).eql?(prefix) ? salt.slice(1..-1).unpack(encoding).first : salt
+      end
+
+      def db_key_base(attribute)
+        dynamic_encryption_key(:db_key_base, attribute)
+      end
+
+      def db_key_base_32(attribute)
+        dynamic_encryption_key(:db_key_base_32, attribute)
+      end
+
+      def db_key_base_truncated(attribute)
+        dynamic_encryption_key(:db_key_base_truncated, attribute)
+      end
+
+      def dynamic_encryption_key(key_type, attribute)
+        dynamic_encryption_key_for_operation(key_type, attr_encrypted_attributes[attribute][:operation])
+      end
+
+      def dynamic_encryption_key_for_operation(key_type, operation)
+        if operation == :encrypting
+          Gitlab::Database::Encryption::KeyProviderService.new(key_type).encryption_key.secret
+        else
+          Gitlab::Database::Encryption::KeyProviderService.new(key_type).decryption_keys(self).map(&:secret)
+        end
       end
   end
 

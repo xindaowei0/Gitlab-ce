@@ -32,6 +32,8 @@ namespace :admin do
     end
   end
 
+  resources :encryption_keys, only: [:index]
+
   resource :session, only: [:new, :create] do
     post 'destroy', action: :destroy, as: :destroy
   end

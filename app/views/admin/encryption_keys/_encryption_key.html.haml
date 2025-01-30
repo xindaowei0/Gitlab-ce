@@ -1,0 +1,19 @@
+%tr{ role: 'row' }
+  %td{ role: 'cell', data: { label: _('ID') } }
+    %code= encryption_key.id
+  %td{ role: 'cell', data: { label: _('Fingerprint') } }
+    %code= encryption_key.fingerprint
+  %td{ role: 'cell', data: { label: _('Type') } }
+    %code= encryption_key.key_type
+  %td{ role: 'cell', data: { label: _('Status') } }
+    %code
+      - if EncryptionKey::STATUSES.key(encryption_key.status) == :removed
+        removed on #{encryption_key.removed_at}
+      - elsif Gitlab::Database::Encryption::KeyProviderService.new(encryption_key.key_type).encryption_key.id == encryption_key.fingerprint
+        active encryption key
+      - else
+        active decryption key
+  %td{ role: 'cell', data: { label: _('Current usage') } }
+  %td{ role: 'cell', data: { label: _('Created') } }
+    %code= encryption_key.created_at
+  %td{ role: 'cell', data: { label: _('Notes') } }

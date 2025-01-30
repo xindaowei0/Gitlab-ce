@@ -984,6 +984,15 @@
   :weight: 1
   :idempotent: false
   :tags: []
+- :name: cronjob:system_access_schedule_encrypted_data_rotation_cron
+  :worker_name: SystemAccess::ScheduleEncryptedDataRotationCronWorker
+  :feature_category: :system_access
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
 - :name: cronjob:trending_projects
   :worker_name: TrendingProjectsWorker
   :feature_category: :source_code_management
@@ -2058,6 +2067,15 @@
 - :name: pipeline_background:ci_pipeline_artifacts_create_quality_report
   :worker_name: Ci::PipelineArtifacts::CreateQualityReportWorker
   :feature_category: :code_quality
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: pipeline_background:ci_pipeline_success_unlock_artifacts
+  :worker_name: Ci::PipelineSuccessUnlockArtifactsWorker
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4230,6 +4248,15 @@
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: system_access_encrypted_data_rotation
+  :worker_name: SystemAccess::EncryptedDataRotationWorker
+  :feature_category: :system_access
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :cpu
   :weight: 1
   :idempotent: true
   :tags: []

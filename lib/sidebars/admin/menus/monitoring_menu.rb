@@ -11,6 +11,7 @@ module Sidebars
           add_item(background_jobs_menu_item)
           add_item(health_check_menu_item)
           add_item(metrics_dashboard_menu_item)
+          add_item(encryption_keys_menu_item)
           true
         end
 
@@ -76,6 +77,15 @@ module Sidebars
             link: Gitlab::CurrentSettings.current_application_settings.grafana_url,
             active_routes: { path: Gitlab::CurrentSettings.current_application_settings.grafana_url },
             item_id: :metrics_dashboard
+          )
+        end
+
+        def encryption_keys_menu_item
+          ::Sidebars::MenuItem.new(
+            title: _('EncryptionKeys|Encryption keys'),
+            link: admin_encryption_keys_path,
+            active_routes: { controller: 'encryption_keys' },
+            item_id: :encryption_keys
           )
         end
       end

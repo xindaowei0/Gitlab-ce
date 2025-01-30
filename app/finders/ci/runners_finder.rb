@@ -61,7 +61,7 @@ module Ci
     end
 
     def all_runners
-      raise Gitlab::Access::AccessDeniedError unless can?(@current_user, :read_admin_cicd)
+      raise Gitlab::Access::AccessDeniedError unless @current_user&.can_admin_all_resources?
 
       Ci::Runner.all
     end

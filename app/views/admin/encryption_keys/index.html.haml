@@ -1,0 +1,28 @@
+- page_title s_('EncryptionKeys|Encryption keys')
+- @breadcrumb_link = admin_encryption_keys_path
+- page_description = html_escape(s_('EncryptionKeys|Encryption keys are used to encrypt data at rest in the database. Rotating keys is automated: all you have to do is to add a new key and activate it.'))
+
+
+= render ::Layouts::PageHeadingComponent.new(s_('EncryptionKeys|Encryption keys'),
+  description: page_description,
+  options: { data: { event_tracking_load: 'true', event_tracking: 'view_admin_encryption_keys_pageload' } })
+
+.tab-content.gl-tab-content.gl-pt-0
+  - if @encryption_keys.any?
+    .tab-pane.active{ role: 'tabpanel' }
+      %table.table.b-table.gl-table.b-table-stacked-md.gl-table-no-top-border.gl-mb-7
+        %thead
+          %tr{ role: 'row' }
+            %th.border-bottom{ role: 'cell' }= _('EncryptionKeys|ID')
+            %th.border-bottom{ role: 'cell' }= _('EncryptionKeys|Fingerprint')
+            %th.border-bottom{ role: 'cell' }= _('EncryptionKeys|Type')
+            %th.border-bottom{ role: 'cell' }= _('EncryptionKeys|Status')
+            %th.border-bottom{ role: 'cell' }= _('EncryptionKeys|Current usage')
+            %th.border-bottom{ role: 'cell' }= _('EncryptionKeys|Created')
+            %th.border-bottom{ role: 'cell' }= _('EncryptionKeys|Notes')
+        %tbody
+          = render partial: 'encryption_key', collection: @encryption_keys
+    = paginate_collection @encryption_keys
+  - else
+    = render Pajamas::EmptyStateComponent.new(svg_path: 'illustrations/empty-state/empty-milestone-md.svg',
+      title: s_('EncryptionKeys|No encryption keys'))

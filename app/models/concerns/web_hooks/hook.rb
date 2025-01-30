@@ -18,16 +18,16 @@ module WebHooks
       attr_encrypted :token,
         mode: :per_attribute_iv,
         algorithm: 'aes-256-gcm',
-        key: Settings.attr_encrypted_db_key_base_32
+        key: :db_key_base_32
 
       attr_encrypted :url,
         mode: :per_attribute_iv,
         algorithm: 'aes-256-gcm',
-        key: Settings.attr_encrypted_db_key_base_32
+        key: :db_key_base_32
 
       attr_encrypted :url_variables,
         mode: :per_attribute_iv,
-        key: Settings.attr_encrypted_db_key_base_32,
+        key: :db_key_base_32,
         algorithm: 'aes-256-gcm',
         marshal: true,
         marshaler: ::Gitlab::Json,
@@ -36,7 +36,7 @@ module WebHooks
 
       attr_encrypted :custom_headers,
         mode: :per_attribute_iv,
-        key: Settings.attr_encrypted_db_key_base_32,
+        key: :db_key_base_32,
         algorithm: 'aes-256-gcm',
         marshal: true,
         marshaler: ::Gitlab::Json,
@@ -166,11 +166,13 @@ module WebHooks
       end
 
       def decrypt_url_was
-        self.class.decrypt_url(encrypted_url_was, iv: Base64.decode64(encrypted_url_iv_was))
+        options = evaluated_attr_encrypted_options_for(:url).merge(iv: Base64.decode64(encrypted_url_iv_was))
+        self.class.attr_decrypt(:url, encrypted_url_was, options)
       end
 
       def url_variables_were
-        self.class.decrypt_url_variables(encrypted_url_variables_was, iv: encrypted_url_variables_iv_was)
+        options = evaluated_attr_encrypted_options_for(:url_variables).merge(iv: encrypted_url_variables_iv_was)
+        self.class.attr_decrypt(:url_variables, encrypted_url_variables_was, options)
       end
 
       def initialize_url_variables

@@ -6,7 +6,7 @@ module Authn
       DYNAMIC_NONCE_IDENTIFIER = "|"
       NONCE_SIZE = 12
 
-      def self.decrypt_token(token)
+      def self.decrypt_token(token, owner_record: nil)
         return unless token
 
         # The pattern of the token is "#{DYNAMIC_NONCE_IDENTIFIER}#{token}#{iv_of_12_characters}"
@@ -14,9 +14,9 @@ module Authn
           token_to_decrypt = token[1...-NONCE_SIZE]
           iv = token[-NONCE_SIZE..]
 
-          Gitlab::CryptoHelper.aes256_gcm_decrypt(token_to_decrypt, nonce: iv)
+          Gitlab::CryptoHelper.aes256_gcm_decrypt(token_to_decrypt, nonce: iv, owner_record: owner_record)
         else
-          Gitlab::CryptoHelper.aes256_gcm_decrypt(token)
+          Gitlab::CryptoHelper.aes256_gcm_decrypt(token, owner_record: owner_record)
         end
       end
 

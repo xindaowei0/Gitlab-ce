@@ -79,7 +79,10 @@ RSpec.describe SecretsInitializer do
   describe '#execute!' do
     include StubENV
 
-    let(:allowed_keys) do
+    let(:hex_key) { /\A\h{128}\z/ }
+    let(:rsa_key) { /\A-----BEGIN RSA PRIVATE KEY-----\n.+\n-----END RSA PRIVATE KEY-----\n\z/m }
+    let(:alphanumeric_key) { /\A[A-Za-z0-9]{32}\z/m }
+    let(:fake_credential_keys) do
       %w[
         secret_key_base
         db_key_base
@@ -91,30 +94,7 @@ RSpec.describe SecretsInitializer do
       ]
     end
 
-    let(:hex_key) { /\A\h{128}\z/ }
-    let(:rsa_key) { /\A-----BEGIN RSA PRIVATE KEY-----\n.+\n-----END RSA PRIVATE KEY-----\n\z/m }
-    let(:alphanumeric_key) { /\A[A-Za-z0-9]{32}\z/m }
-
-    around do |example|
-      # We store Rails.application.credentials as a hash so that we can revert to the original
-      # values after the example has run. Assigning Rails.application.credentials= directly doesn't work.
-      original_credentials = Rails.application.credentials.to_h
-
-      # Ensure we clear any existing `encrypted_settings_key_base` credential
-      allowed_keys.each do |key|
-        Rails.application.credentials.public_send(:"#{key}=", nil)
-      end
-
-      example.run
-
-      original_credentials.each do |key, value|
-        Rails.application.credentials.public_send(:"#{key}=", value)
-      end
-    end
-
-    before do
-      allow(File).to receive(:write).with(fake_secret_file.path, any_args)
-    end
+    include_context 'with fake credentials'
 
     context 'when none of the secrets exist' do
       before do
@@ -148,7 +128,7 @@ RSpec.describe SecretsInitializer do
       end
 
       it 'warns about the secrets to add to secrets.yml' do
-        allowed_keys.each do |key|
+        fake_credential_keys.each do |key|
           expect(initializer).to receive(:warn_missing_secret).with(key.to_sym)
         end
 
@@ -159,7 +139,7 @@ RSpec.describe SecretsInitializer do
         expect(File).to receive(:write).with(fake_secret_file.path, any_args) do |_filename, contents, _options|
           new_secrets = YAML.safe_load(contents)[rails_env_name]
 
-          allowed_keys.each do |key|
+          fake_credential_keys.each do |key|
             expect(new_secrets[key]).to eq(Rails.application.credentials.values_at(key.to_sym).first)
           end
           expect(new_secrets['encrypted_settings_key_base']).to be_nil # encrypted_settings_key_base is optional
@@ -169,7 +149,7 @@ RSpec.describe SecretsInitializer do
       end
 
       context 'when GITLAB_GENERATE_ENCRYPTED_SETTINGS_KEY_BASE is set' do
-        let(:allowed_keys) do
+        let(:fake_credential_keys) do
           super() + ['encrypted_settings_key_base']
         end
 
@@ -195,7 +175,7 @@ RSpec.describe SecretsInitializer do
       it 'sets Rails.application.credentials' do
         initializer.execute!
 
-        expect(Rails.application.credentials.values_at(*allowed_keys.map(&:to_sym))).to eq(allowed_keys)
+        expect(Rails.application.credentials.values_at(*fake_credential_keys.map(&:to_sym))).to eq(fake_credential_keys)
       end
 
       it 'does not issue warnings' do
@@ -212,7 +192,7 @@ RSpec.describe SecretsInitializer do
     end
 
     context 'when secrets exist in secrets.yml' do
-      let(:secrets_hash) { { rails_env_name => Hash[allowed_keys.zip(allowed_keys)] } }
+      let(:secrets_hash) { { rails_env_name => fake_credential_keys.index_by(&:itself) } }
 
       it_behaves_like 'credentials are properly set'
 
@@ -230,11 +210,7 @@ RSpec.describe SecretsInitializer do
     end
 
     context 'when secrets exist in Rails.application.credentials' do
-      before do
-        allowed_keys.each do |key|
-          Rails.application.credentials.public_send(:"#{key}=", key)
-        end
-      end
+      let(:fake_credentials) { fake_credential_keys.index_by(&:itself) }
 
       it_behaves_like 'credentials are properly set'
 
