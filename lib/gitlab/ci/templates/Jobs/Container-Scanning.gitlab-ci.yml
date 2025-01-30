@@ -48,6 +48,22 @@ container_scanning:
   rules:
     - if: $CONTAINER_SCANNING_DISABLED == 'true' || $CONTAINER_SCANNING_DISABLED == '1'
       when: never
+
+    # Add the job to merge request pipelines if MR Pipelines for AST are enabled and there's an open merge request.
+    - if: $ENABLE_MR_PIPELINES_FOR_AST == "true" &&
+          $CI_PIPELINE_SOURCE == "merge_request_event" &&
+          $CI_GITLAB_FIPS_MODE == "true" &&
+          $CS_ANALYZER_IMAGE !~ /-(fips|ubi)\z/
+      variables:
+        CS_IMAGE_SUFFIX: -fips
+    - if: $ENABLE_MR_PIPELINES_FOR_AST == "true" &&
+          $CI_PIPELINE_SOURCE == "merge_request_event"
+
+    # Don't add it to a *branch* pipeline if MR Pipelines for AST are enabled and there's an open merge request.
+    - if: $ENABLE_MR_PIPELINES_FOR_AST == "true" && $CI_OPEN_MERGE_REQUESTS
+      when: never
+
+    # Add the job to branch pipelines.
     - if: $CI_COMMIT_BRANCH &&
           $CI_GITLAB_FIPS_MODE == "true" &&
           $CS_ANALYZER_IMAGE !~ /-(fips|ubi)\z/
