@@ -10,6 +10,7 @@ import {
   MSG_MR_IM_REVIEWER,
   MSG_MR_IVE_CREATED,
   MSG_IN_ALL_GITLAB,
+  MSG_MR_IM_WORKING_ON,
   PROJECTS_CATEGORY,
   GROUPS_CATEGORY,
   SEARCH_RESULTS_ORDER,
@@ -110,20 +111,25 @@ export const defaultSearchOptions = (state, getters) => {
     },
   ];
 
+  const mergeRequestDashboardEnabled = window.gon.features?.mergeRequestDashboard;
   const mergeRequests = [
-    {
+    !mergeRequestDashboardEnabled && {
       text: MSG_MR_ASSIGNED_TO_ME,
       href: `${getters.scopedMRPath}/?assignee_username=${userName}`,
     },
-    {
+    !mergeRequestDashboardEnabled && {
       text: MSG_MR_IM_REVIEWER,
       href: `${getters.scopedMRPath}/?reviewer_username=${userName}`,
     },
-    {
+    !mergeRequestDashboardEnabled && {
       text: MSG_MR_IVE_CREATED,
       href: `${getters.scopedMRPath}/?author_username=${userName}`,
     },
-  ];
+    mergeRequestDashboardEnabled && {
+      text: MSG_MR_IM_WORKING_ON,
+      href: getters.scopedMRPath,
+    },
+  ].filter(Boolean);
   return [...(getters.scopedIssuesPath ? issues : []), ...mergeRequests];
 };
 
