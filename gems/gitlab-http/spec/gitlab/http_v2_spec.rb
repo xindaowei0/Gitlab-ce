@@ -246,6 +246,33 @@ RSpec.describe Gitlab::HTTP_V2, feature_category: :shared do
     end
   end
 
+  describe 'logging response size' do
+    context 'when log_decompressed_response_bytesize is not set' do
+      before do
+        stub_full_request('http://example.org', method: :any).to_return(status: 200, body: 'hello world')
+      end
+
+      it 'does not log response size' do
+        expect(Gitlab::AppJsonLogger).to_not receive(:debug)
+
+        described_class.get('http://example.org')
+      end
+    end
+
+    context 'when log_decompressed_response_bytesize is set' do
+      before do
+        stub_env('GITLAB_LOG_DECOMPRESSED_RESPONSE_BYTESIZE', 5)
+        stub_full_request('http://example.org', method: :any).to_return(status: 200, body: 'hello world')
+      end
+
+      it 'does logs the response size' do
+        expect(::Gitlab::AppJsonLogger).to receive(:debug).with(message: 'net/http: response decompressed', size: 11)
+
+        described_class.get('http://example.org')
+      end
+    end
+  end
+
   describe '.try_get' do
     let(:path) { 'http://example.org' }
     let(:default_timeout_options) { described_class::Client::DEFAULT_TIMEOUT_OPTIONS }

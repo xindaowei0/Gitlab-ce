@@ -72,14 +72,20 @@ module Gitlab
         def async_perform_request(http_method, path, options, options_with_timeouts, log_info, &block)
           start_time = nil
           read_total_timeout = options.fetch(:timeout, DEFAULT_READ_TOTAL_TIMEOUT)
+          byte_size = 0
 
           promise = Concurrent::Promise.new do
             Gitlab::Utils.restrict_within_concurrent_ruby do
               httparty_perform_request(http_method, path, options_with_timeouts) do |fragment|
                 start_time ||= system_monotonic_time
                 elapsed = system_monotonic_time - start_time
+                byte_size += fragment.bytesize if should_log_response_size?
 
                 raise ReadTotalTimeout, "Request timed out after #{elapsed} seconds" if elapsed > read_total_timeout
+
+                if should_log_response_size? && byte_size > expected_max_response_size
+                  Gitlab::AppJsonLogger.debug(message: 'net/http: response decompressed', size: byte_size)
+                end
 
                 yield fragment if block
               end
@@ -92,14 +98,20 @@ module Gitlab
         def sync_perform_request(http_method, path, options, options_with_timeouts, log_info, &block)
           start_time = nil
           read_total_timeout = options.fetch(:timeout, DEFAULT_READ_TOTAL_TIMEOUT)
+          byte_size = 0
 
           httparty_perform_request(http_method, path, options_with_timeouts) do |fragment|
             start_time ||= system_monotonic_time
             elapsed = system_monotonic_time - start_time
+            byte_size += fragment.bytesize if should_log_response_size?
 
             raise ReadTotalTimeout, "Request timed out after #{elapsed} seconds" if elapsed > read_total_timeout
 
             yield fragment if block
+          end
+
+          if should_log_response_size? && byte_size > expected_max_response_size
+            ::Gitlab::AppJsonLogger.debug(message: 'net/http: response decompressed', size: byte_size)
           end
         rescue HTTParty::RedirectionTooDeep
           raise RedirectionTooDeep
@@ -127,6 +139,14 @@ module Gitlab
 
         def system_monotonic_time
           Process.clock_gettime(Process::CLOCK_MONOTONIC, :float_second)
+        end
+
+        def should_log_response_size?
+          @should_log_response_size ||= ENV["GITLAB_LOG_DECOMPRESSED_RESPONSE_BYTESIZE"].to_i > 0
+        end
+
+        def expected_max_response_size
+          ENV["GITLAB_LOG_DECOMPRESSED_RESPONSE_BYTESIZE"].to_i
         end
       end
     end
