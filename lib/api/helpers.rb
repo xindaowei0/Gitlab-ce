@@ -1034,6 +1034,7 @@ module API
       return true unless current_user&.from_ci_job_token?
       return true unless Feature.enabled?(:add_policies_to_ci_job_token, project)
       return true if skip_job_token_policies?
+      return true if public_accessible_feature?(project)
 
       current_user.ci_job_token_scope.policies_allowed?(project, job_token_policies)
     end
@@ -1064,6 +1065,18 @@ module API
       return false unless respond_to?(:route_setting)
 
       route_setting(:authorization).try(:fetch, :skip_job_token_policies, false)
+    end
+
+    def public_accessible_feature?(project)
+      return false unless respond_to?(:route_setting)
+      return false unless project.public? || project.internal?
+      return false unless project&.project_feature
+
+      project_feature = route_setting(:authorization).try(:fetch, :project_feature, nil)
+
+      return false unless ProjectFeature.available_features.include?(project_feature)
+
+      project.project_feature.access_level(project_feature) >= ProjectFeature::ENABLED
     end
   end
 end
