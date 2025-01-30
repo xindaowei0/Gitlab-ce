@@ -958,42 +958,45 @@ class NotificationService
     resource = bot_user.resource_bot_resource
 
     if send_bot_rat_expiry_to_inherited?(resource)
-      inherited_rat_members_relation(resource, bot_user).find_each do |membership|
+      inherited_rat_members_relation(resource, bot_user).each do |membership|
         yield membership.user
       end
     else
-      bot_user.resource_bot_owners_and_maintainers.find_each do |user|
+      bot_user.resource_bot_owners_and_maintainers.each do |user|
         yield user
       end
     end
   end
 
   def inherited_rat_members_relation(resource, bot_user)
-    case resource
-    when Group
-      GroupMembersFinder.new(
-        resource,
-        bot_user,
-        params: {
-          access_levels: [
-            Gitlab::Access::OWNER,
-            Gitlab::Access::ADMIN
-          ],
-          non_invite: true
-        }
-      ).execute(include_relations: [:direct, :inherited]).non_minimal_access
-    when Project
-      MembersFinder
-        .new(
-          resource,
-          bot_user,
-          params: {
-            owners_and_maintainers: true
-          }
-        ).execute(include_relations: [:direct, :inherited])
-    else
-      raise ArgumentError, "#{bot_user} is not connected to a Group or Project"
-    end
+    finder = case resource
+             when Group
+               GroupMembersFinder.new(
+                 resource,
+                 bot_user,
+                 params: {
+                   access_levels: [
+                     Gitlab::Access::OWNER,
+                     Gitlab::Access::ADMIN
+                   ],
+                   non_invite: true
+                 }
+               ).execute(include_relations: [:direct, :inherited])
+             when Project
+               MembersFinder
+                 .new(
+                   resource,
+                   bot_user,
+                   params: {
+                     owners_and_maintainers: true,
+                     active_without_invites_and_requests: true
+                   }
+                 ).execute(include_relations: [:direct, :inherited])
+             else
+               raise ArgumentError, "#{bot_user} is not connected to a Group or Project"
+             end
+
+    finder.distinct(false).reselect('DISTINCT ON (user_id) *') # rubocop:disable CodeReuse/ActiveRecord -- moving this to the finder or model adds a lot of complexity and risk
   end
 
   def send_bot_rat_expiry_to_inherited?(group_or_project)
