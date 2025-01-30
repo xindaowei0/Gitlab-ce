@@ -299,6 +299,11 @@ msgid_plural "%d findings must be resolved"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%d findings"
+msgid_plural "%d findings"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d fork"
 msgid_plural "%d forks"
 msgstr[0] ""
@@ -1019,6 +1024,9 @@ msgid "%{labelStart}Namespace:%{labelEnd} %{namespace}"
 msgstr ""
 
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
+msgstr ""
+
+msgid "%{labelStart}Report Type:%{labelEnd} %{reportType}"
 msgstr ""
 
 msgid "%{labelStart}Scanner:%{labelEnd} %{scanner}"
@@ -47736,6 +47744,9 @@ msgstr ""
 msgid "Reports|New"
 msgstr ""
 
+msgid "Reports|Report Type"
+msgstr ""
+
 msgid "Reports|See test results while the pipeline is running"
 msgstr ""
 
@@ -65814,6 +65825,9 @@ msgid "You can adjust rules on auto-banning %{link_start}here%{link_end}."
 msgstr ""
 
 msgid "You can adjust rules on auto-banning here: %{url}."
+msgstr ""
+
+msgid "You can also create a project from the command line"
 msgstr ""
 
 msgid "You can also create a project from the command line."
