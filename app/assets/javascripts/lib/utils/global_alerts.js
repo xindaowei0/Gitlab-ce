@@ -35,3 +35,11 @@ export const removeGlobalAlertById = (id) => {
     JSON.stringify(existingAlerts.filter((alert) => alert.id !== id)),
   );
 };
+
+/**
+ * Programmatically dismiss global alert by id
+ * @param {String} id
+ */
+export const dismissGlobalAlertById = (id) => {
+  document.querySelector(`#${id} [aria-label="Dismiss"]`)?.click();
+};

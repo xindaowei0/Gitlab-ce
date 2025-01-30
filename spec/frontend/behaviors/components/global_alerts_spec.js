@@ -50,6 +50,7 @@ describe('GlobalAlerts', () => {
 
       const alerts = findAllAlerts();
 
+      expect(alerts.at(0).attributes('id')).toBe('foo');
       expect(alerts.at(0).text()).toBe('Foo');
       expect(alerts.at(0).props()).toMatchObject({
         title: 'Foo title',
@@ -57,6 +58,7 @@ describe('GlobalAlerts', () => {
         dismissible: true,
       });
 
+      expect(alerts.at(1).attributes('id')).toBe('bar');
       expect(alerts.at(1).text()).toBe('Bar');
       expect(alerts.at(1).props()).toMatchObject({
         variant: 'danger',

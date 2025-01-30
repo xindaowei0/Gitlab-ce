@@ -3,7 +3,9 @@ import {
   setGlobalAlerts,
   removeGlobalAlertById,
   GLOBAL_ALERTS_SESSION_STORAGE_KEY,
+  dismissGlobalAlertById,
 } from '~/lib/utils/global_alerts';
+import { setHTMLFixture, resetHTMLFixture } from 'helpers/fixtures';
 
 describe('global alerts utils', () => {
   describe('getGlobalAlerts', () => {
@@ -76,5 +78,31 @@ describe('removeGlobalAlertById', () => {
       GLOBAL_ALERTS_SESSION_STORAGE_KEY,
       '[{"id":"foo","variant":"success","message":"Foo"}]',
     );
+  });
+});
+
+describe('dismissGlobalAlertById', () => {
+  let clickSpy;
+
+  beforeEach(() => {
+    setHTMLFixture(`<div class="gl-alert" id="bar"><button aria-label="Dismiss">❌</button></div>`);
+    clickSpy = jest.spyOn(document.querySelector('#bar [aria-label="Dismiss"]'), 'click');
+  });
+
+  afterEach(() => {
+    resetHTMLFixture();
+    clickSpy.mockRestore();
+  });
+
+  it(`simulates click event on alert's dismiss button`, () => {
+    dismissGlobalAlertById('bar');
+
+    expect(clickSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not simulate click event if alert does not exist', () => {
+    dismissGlobalAlertById('foo');
+
+    expect(clickSpy).not.toHaveBeenCalled();
   });
 });

@@ -39,6 +39,7 @@ export default {
   <div v-if="alerts.length">
     <gl-alert
       v-for="(alert, index) in alerts"
+      :id="alert.id"
       :key="alert.id"
       :variant="alert.variant"
       :title="alert.title"
