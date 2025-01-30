@@ -25164,6 +25164,9 @@ msgstr ""
 msgid "Generate site and private keys at"
 msgstr ""
 
+msgid "Generated QR Code"
+msgstr ""
+
 msgid "Generated files are collapsed by default. To change this behavior, edit the %{tagStart}.gitattributes%{tagEnd} file. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
@@ -37925,6 +37928,9 @@ msgstr ""
 msgid "No runner executable"
 msgstr ""
 
+msgid "No seats left in subscription"
+msgstr ""
+
 msgid "No service accounts"
 msgstr ""
 
@@ -42097,6 +42103,9 @@ msgid "Pipelines|Edit"
 msgstr ""
 
 msgid "Pipelines|Editor"
+msgstr ""
+
+msgid "Pipelines|Expires"
 msgstr ""
 
 msgid "Pipelines|Explore CI components in the CI/CD Catalog to see if they suit your requirements."
@@ -57632,9 +57641,6 @@ msgstr ""
 msgid "There are no matching files"
 msgstr ""
 
-msgid "There are no more seats left in your subscription. New users cannot be added to this instance."
-msgstr ""
-
 msgid "There are no open epics"
 msgstr ""
 
@@ -60391,7 +60397,13 @@ msgstr ""
 msgid "Triggerer"
 msgstr ""
 
+msgid "Trigger|By default, trigger tokens never expire if no expiration date is selected."
+msgstr ""
+
 msgid "Trigger|Description"
+msgstr ""
+
+msgid "Trigger|Expiration Date"
 msgstr ""
 
 msgid "Trigger|Trigger description"
@@ -66213,6 +66225,9 @@ msgid "You have successfully purchased %{product}. You'll receive a receipt by e
 msgstr ""
 
 msgid "You have unsaved changes"
+msgstr ""
+
+msgid "You have used all seats in your subscription, so you cannot add new users."
 msgstr ""
 
 msgid "You left the \"%{membershipable_human_name}\" %{source_type}."
