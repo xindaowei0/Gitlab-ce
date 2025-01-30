@@ -27,14 +27,14 @@ module Ci
           return unless job.persisted?
           return unless key
 
-          scopes = job.scoped_user ? { scoped_user_id: job.scoped_user.id } : {}
+          payload = build_payload(job)
 
           ::Authn::Tokens::Jwt.rsa_encode(
             subject: job,
             signing_key: key,
             expire_time: expire_time(job),
             token_prefix: token_prefix,
-            custom_payload: scopes)
+            custom_payload: payload)
         end
 
         def decode(token)
@@ -46,6 +46,16 @@ module Ci
             subject_type: subject_type,
             token_prefix: token_prefix)
           new(jwt) if jwt
+        end
+
+        def build_payload(job)
+          base_payload = { cell_id: Gitlab.config.cell.id }
+          return base_payload unless job.scoped_user
+
+          base_payload.merge(
+            scoped_user_id: job.scoped_user.id,
+            organization_id: ::Organizations::Organization.with_user(job.scoped_user).pick(:id)
+          ).compact_blank
         end
 
         def token_prefix

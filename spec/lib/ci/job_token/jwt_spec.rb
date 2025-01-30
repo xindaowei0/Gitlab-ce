@@ -163,9 +163,9 @@ RSpec.describe Ci::JobToken::Jwt, feature_category: :secrets_management do
   describe '#scoped_user' do
     let(:encoded_token) { described_class.encode(job) }
     let(:decoded_token) { described_class.decode(encoded_token) }
-    let(:scoped_user) { create(:user) }
+    let_it_be(:scoped_user) { create(:user) }
 
-    context 'when the job doe not have scoped user' do
+    context 'when the job does not have scoped user' do
       it 'does not encode the scoped user in the JWT payload' do
         expect(decoded_token.scoped_user).to be_nil
       end
