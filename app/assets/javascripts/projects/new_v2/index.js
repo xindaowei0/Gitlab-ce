@@ -46,6 +46,12 @@ export function initNewProjectForm() {
   const provide = {
     projectHelpPath,
     pushToCreateProjectCommand,
+    namespaceId,
+    userNamespaceId,
+    rootPath,
+    parentGroupUrl,
+    parentGroupName,
+    projectsUrl,
   };
 
   return new Vue({

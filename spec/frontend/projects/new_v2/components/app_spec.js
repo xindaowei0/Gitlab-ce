@@ -1,5 +1,6 @@
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import App from '~/projects/new_v2/components/app.vue';
+import FormBreadcrumb from '~/projects/new_v2/components/form_breadcrumb.vue';
 import MultiStepFormTemplate from '~/vue_shared/components/multi_step_form_template.vue';
 
 describe('New project creation app', () => {
@@ -10,13 +11,19 @@ describe('New project creation app', () => {
       propsData: {
         rootPath: '/',
         projectsUrl: '/dashboard/projects',
-        userNamespaceId: '1',
         ...props,
       },
     });
   };
 
   const findMultyStepForm = () => wrapper.findComponent(MultiStepFormTemplate);
+  const findBreadcrumbs = () => wrapper.findComponent(FormBreadcrumb);
+
+  it('renders breadcrumbs', () => {
+    createComponent();
+
+    expect(findBreadcrumbs().exists()).toBe(true);
+  });
 
   it('renders a form', () => {
     createComponent();
