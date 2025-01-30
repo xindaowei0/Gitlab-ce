@@ -42,7 +42,11 @@ module Gitlab
             depends_on = var_item.depends_on
             return unless depends_on
 
-            depends_on.filter_map { |var_ref_name| @collection.all(var_ref_name) }.flatten.each(&block)
+            depends_on.filter_map do |var_ref_name|
+              next if var_ref_name == var_item[:key]
+
+              @collection.all(var_ref_name)
+            end.flatten.each(&block)
           end
         end
       end

@@ -54,6 +54,13 @@ RSpec.describe Gitlab::Ci::Variables::Collection::Sort do
               { key: 'variable_a', value: 'value' }
             ],
             expected_errors: nil
+          },
+          "variable referencing itself": {
+            variables: [
+              { key: 'variable', value: '1' },
+              { key: 'variable', value: '$variable' }
+            ],
+            expected_errors: nil
           }
         }
       end
