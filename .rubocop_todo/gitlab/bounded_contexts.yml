@@ -4079,6 +4079,7 @@ Gitlab/BoundedContexts:
     - 'lib/sidebars/your_work/menus/projects_menu.rb'
     - 'lib/sidebars/your_work/menus/snippets_menu.rb'
     - 'lib/sidebars/your_work/menus/todos_menu.rb'
+    - 'lib/sidebars/your_work/menus/import_history_menu.rb'
     - 'lib/sidebars/your_work/panel.rb'
     - 'lib/slack/api.rb'
     - 'lib/slack/block_kit/app_home_opened.rb'
