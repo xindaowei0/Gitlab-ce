@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Database::Partitioning::DetachedPartitionDropper do
+RSpec.describe Gitlab::Database::Partitioning::DetachedPartitionDropper, feature_category: :database do
   include Database::TableSchemaHelpers
 
   subject(:dropper) { described_class.new }
@@ -29,8 +29,8 @@ RSpec.describe Gitlab::Database::Partitioning::DetachedPartitionDropper do
         id bigserial primary key not null
       )
     SQL
-    connection.execute(<<~SQL)
 
+    connection.execute(<<~SQL)
       CREATE TABLE _test_parent_table (
          id bigserial not null,
          referenced_id bigint not null,

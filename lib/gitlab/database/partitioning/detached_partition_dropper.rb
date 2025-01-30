@@ -52,7 +52,10 @@ module Gitlab
 
           # We want to load all of these into memory at once to get a consistent view to loop over,
           # since we'll be deleting from this list as we go
-          fks_to_drop = PostgresForeignKey.by_constrained_table_identifier(partition_identifier).to_a
+          fks_to_drop = PostgresForeignKey
+            .by_constrained_table_identifier(partition_identifier)
+            .or(PostgresForeignKey.by_referenced_table_identifier(partition_identifier)).to_a
+
           fks_to_drop.each do |foreign_key|
             drop_foreign_key_if_present(detached_partition, foreign_key)
           end
@@ -71,7 +74,7 @@ module Gitlab
               next unless try_lock_detached_partition(detached_partition.id)
 
               # Another process may have already dropped this foreign key
-              next unless PostgresForeignKey.by_constrained_table_identifier(partition_identifier).where(name: foreign_key.name).exists?
+              next unless foreign_key_exists?(partition_identifier, foreign_key.name)
 
               connection.execute("ALTER TABLE #{connection.quote_table_name(partition_identifier)} DROP CONSTRAINT #{connection.quote_table_name(foreign_key.name)}")
 
@@ -81,6 +84,13 @@ module Gitlab
                 foreign_key_name: foreign_key.name)
             end
           end
+        end
+
+        def foreign_key_exists?(partition_identifier, foreign_key_name)
+          PostgresForeignKey.by_constrained_table_identifier(partition_identifier)
+            .or(PostgresForeignKey.by_referenced_table_identifier(partition_identifier))
+            .where(name: foreign_key_name)
+            .exists?
         end
 
         def drop_detached_partition(detached_partition)
