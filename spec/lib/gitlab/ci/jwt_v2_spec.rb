@@ -17,6 +17,7 @@ RSpec.describe Gitlab::Ci::JwtV2, feature_category: :secrets_management do
   let(:aud) { nil }
   let(:sub_components) { [:project_path, :ref_type, :ref] }
   let(:target_audience) { nil }
+  let(:possible_direct_groups) { nil }
 
   let(:build) do
     build_stubbed(
@@ -30,7 +31,7 @@ RSpec.describe Gitlab::Ci::JwtV2, feature_category: :secrets_management do
 
   subject(:ci_job_jwt_v2) do
     described_class.new(build, ttl: 30, aud: aud, sub_components: sub_components,
-      target_audience: target_audience)
+      target_audience: target_audience, possible_direct_groups: possible_direct_groups)
   end
 
   it { is_expected.to be_a Gitlab::Ci::Jwt }
@@ -218,6 +219,36 @@ RSpec.describe Gitlab::Ci::JwtV2, feature_category: :secrets_management do
 
           it 'is a string representation of the project visibility_level' do
             expect(payload[:project_visibility]).to eq(visibility_level_string)
+          end
+        end
+      end
+
+      context 'with list_direct_groups' do
+        let_it_be(:group) { create(:group) }
+        let_it_be(:other_group) { create(:group) }
+        let_it_be(:project) { create(:project, namespace: group) }
+        let_it_be(:user) { create(:user) }
+        let_it_be(:pipeline) { create(:ci_pipeline, project: project) }
+
+        let(:possible_direct_groups) { %w[non-existent-group] + [project.group.full_path] }
+
+        before_all do
+          group.add_developer(user)
+        end
+
+        context 'when ci_jwt_list_direct_groups is enabled' do
+          it 'returns a filtered list' do
+            expect(payload[:direct_groups]).to eq([group.full_path])
+          end
+        end
+
+        context 'when ci_jwt_list_direct_groups is disabled' do
+          before do
+            stub_feature_flags(ci_jwt_list_direct_groups: false)
+          end
+
+          it 'returns a filtered list' do
+            expect(payload).not_to include(:direct_groups)
           end
         end
       end

@@ -1283,8 +1283,10 @@ module Ci
         sub_components = project.ci_id_token_sub_claim_components.map(&:to_sym)
 
         id_tokens.each do |var_name, token_data|
+          candidate_groups = token_data[:list_direct_groups]
           token = Gitlab::Ci::JwtV2.for_build(self, aud: expanded_id_token_aud(token_data['aud']),
-            sub_components: sub_components)
+            sub_components: sub_components,
+            possible_direct_groups: candidate_groups)
 
           variables.append(key: var_name, value: token, public: false, masked: true)
         end

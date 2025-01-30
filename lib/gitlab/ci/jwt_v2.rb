@@ -10,23 +10,24 @@ module Gitlab
 
       def self.for_build(
         build, aud:, sub_components: [:project_path, :ref_type,
-          :ref], target_audience: nil)
+          :ref], target_audience: nil, possible_direct_groups: nil)
         new(build, ttl: build.metadata_timeout, aud: aud, sub_components: sub_components,
-          target_audience: target_audience).encoded
+          target_audience: target_audience, possible_direct_groups: possible_direct_groups).encoded
       end
 
-      def initialize(build, ttl:, aud:, sub_components:, target_audience:)
+      def initialize(build, ttl:, aud:, sub_components:, target_audience:, possible_direct_groups:)
         super(build, ttl: ttl)
 
         @aud = aud
         @sub = sub_components.select { |claim_name| custom_claims[claim_name] }
           .flat_map { |claim_name| [claim_name, custom_claims[claim_name]] }.join(':')
         @target_audience = target_audience
+        @possible_direct_groups = Array(possible_direct_groups)
       end
 
       private
 
-      attr_reader :aud, :sub, :target_audience
+      attr_reader :aud, :sub, :target_audience, :possible_direct_groups
 
       def default_payload
         super.merge({
@@ -83,6 +84,19 @@ module Gitlab
         return unless runner
 
         runner.gitlab_hosted? ? GITLAB_HOSTED_RUNNER : SELF_HOSTED_RUNNER
+      end
+
+      def ci_claims
+        base_ci_claims = super
+
+        return base_ci_claims unless user
+        return base_ci_claims unless possible_direct_groups.present?
+        return base_ci_claims unless Feature.enabled?(:ci_jwt_list_direct_groups, project)
+
+        direct_groups = user.groups.with_route.map(&:full_path) & possible_direct_groups
+
+        base_ci_claims[:direct_groups] = direct_groups
+        base_ci_claims
       end
     end
   end
