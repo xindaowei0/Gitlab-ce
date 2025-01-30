@@ -30,7 +30,8 @@ module Gitlab
           development: 'Development',
           crm_contacts: 'CRM contacts',
           email_participants: 'Email participants',
-          custom_status: 'Custom status'
+          custom_status: 'Custom status',
+          error_tracking: 'Error tracking'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -54,6 +55,7 @@ module Gitlab
             :participants,
             :start_and_due_date,
             :time_tracking,
+            :error_tracking,
             [:weight, { editable: true, rollup: false }]
           ],
           incident: [
