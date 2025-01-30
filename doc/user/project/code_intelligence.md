@@ -151,7 +151,7 @@ After the job succeeds, browse your repository to see code intelligence informat
 1. Select **Code > Repository**.
 1. Go to the file in your repository. If you know the filename, either:
    - Enter the `/~` keyboard shortcut to open the file finder, and enter the file's name.
-   - In the upper right, select **Find file**.
+   - In the upper right, from **Action** dropdown list select **Find Files**.
 1. Point to lines of code. Items on that line with information from code intelligence display a dotted line underneath them:
 
    ![Code intelligence](img/code_intelligence_v17_0.png)
@@ -166,7 +166,7 @@ Use code intelligence to see all uses of an object:
 1. Select **Code > Repository**.
 1. Go to the file in your repository. If you know the filename, either:
    - Enter the `/~` keyboard shortcut to open the file finder, and enter the file's name.
-   - In the upper right, select **Find file**.
+   - In the upper right, from **Action** dropdown list select **Find Files**.
 1. Point to the object, then select it.
 1. In the dialog, select:
    - **Definition** to see a definition of this object.

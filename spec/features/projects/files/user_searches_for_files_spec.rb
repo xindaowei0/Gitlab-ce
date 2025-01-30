@@ -31,6 +31,7 @@ RSpec.describe 'Projects > Files > User searches for files', :js, feature_catego
       end
 
       it 'shows "Find file" button' do
+        click_button 'Actions'
         expect(page).to have_button('Find file')
       end
     end
@@ -42,6 +43,7 @@ RSpec.describe 'Projects > Files > User searches for files', :js, feature_catego
     end
 
     it 'shows found files', :js do
+      click_button 'Actions'
       expect(page).to have_button('Find file')
 
       submit_search('coffee')

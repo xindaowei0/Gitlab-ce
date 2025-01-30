@@ -75,7 +75,7 @@ relatively quickly to work, and they take you to another page in the project.
 | <kbd>g</kbd> + <kbd>v</kbd> | Go to the project **Activity** page (**Manage > Activity**). |
 | <kbd>g</kbd> + <kbd>r</kbd> | Go to the project **Releases** page (**Deploy > Releases**). |
 | <kbd>g</kbd> + <kbd>f</kbd> | Go to the [project files](#project-files) (**Code > Repository**). |
-| <kbd>t</kbd>                | Open the project file search dialog. (**Code > Repository**, select **Find Files**). |
+| <kbd>t</kbd>                | Open the project file search dialog. (**Code > Repository**, from **Action** dropdown list select **Find File**). |
 | <kbd>g</kbd> + <kbd>c</kbd> | Go to the project **Commits** page (**Code > Commits**). |
 | <kbd>g</kbd> + <kbd>n</kbd> | Go to the [**Repository graph**](#repository-graph) page (**Code > Repository graph**). |
 | <kbd>g</kbd> + <kbd>d</kbd> | Go to the charts in the **Repository analytics** page (**Analyze > Repository analytics**). |
@@ -134,10 +134,10 @@ These shortcuts are available when browsing the files in a project (go to
 
 | Keyboard shortcut | Description |
 |-------------------|-------------|
-| <kbd>↑</kbd>      | Move selection up (only while searching for files, **Code > Repository**, then select **Find File**). |
-| <kbd>↓</kbd>      | Move selection down (only while searching for files, **Code > Repository**, then select **Find File**). |
-| <kbd>Enter</kbd>  | Open selection (only while searching for files, **Code > Repository**, then select **Find File**). |
-| <kbd>Escape</kbd> | Go back to the **Find File** screen (only while searching for files, **Code > Repository**, then select **Find File**). |
+| <kbd>↑</kbd>      | Move selection up (only while searching for files, **Code > Repository**, then from **Action** dropdown list select **Find Files**). |
+| <kbd>↓</kbd>      | Move selection down (only while searching for files, **Code > Repository**, then from **Action** dropdown list select **Find Files**). |
+| <kbd>Enter</kbd>  | Open selection (only while searching for files, **Code > Repository**, then from **Action** dropdown list select **Find Files**). |
+| <kbd>Escape</kbd> | Go back to the **Find File** screen (only while searching for files, **Code > Repository**, then from **Action** dropdown list select **Find Files**). |
 | <kbd>y</kbd>      | Go to file permalink (only while viewing a file). |
 | <kbd>.</kbd>      | Open the [Web IDE](project/web_ide/index.md). |
 

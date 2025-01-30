@@ -8,8 +8,6 @@ import SourceCodeDownloadDropdown from '~/vue_shared/components/download_dropdow
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import CloneCodeDropdown from '~/vue_shared/components/code_dropdown/clone_code_dropdown.vue';
 import BlobControls from '~/repository/components/header_area/blob_controls.vue';
-import Shortcuts from '~/behaviors/shortcuts/shortcuts';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import { headerAppInjected } from 'ee_else_ce_jest/repository/mock_data';
 
 const defaultMockRoute = {
@@ -29,16 +27,12 @@ describe('HeaderArea', () => {
 
   const findBreadcrumbs = () => wrapper.findComponent(Breadcrumbs);
   const findRefSelector = () => wrapper.findComponent(RefSelector);
-  const findFindFileButton = () => wrapper.findByTestId('tree-find-file-control');
-  const findCompareButton = () => wrapper.findByTestId('tree-compare-control');
   const findWebIdeButton = () => wrapper.findByTestId('js-tree-web-ide-link');
   const findCodeDropdown = () => wrapper.findComponent(CodeDropdown);
   const findSourceCodeDownloadDropdown = () => wrapper.findComponent(SourceCodeDownloadDropdown);
   const findCloneCodeDropdown = () => wrapper.findComponent(CloneCodeDropdown);
   const findPageHeading = () => wrapper.findByTestId('repository-heading');
   const findFileIcon = () => wrapper.findComponent(FileIcon);
-
-  const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
   const createComponent = (props = {}, route = { name: 'blobPathDecoded' }, provided = {}) => {
     return shallowMountExtended(HeaderArea, {
@@ -97,39 +91,6 @@ describe('HeaderArea', () => {
         expect(findFileIcon().props('fileName')).toBe('folder-open');
         expect(findFileIcon().props('folder')).toBe(true);
         expect(findFileIcon().classes('gl-text-gray-700')).toBe(true);
-      });
-    });
-
-    describe('Find file button', () => {
-      it('renders Find file button', () => {
-        expect(findFindFileButton().exists()).toBe(true);
-      });
-
-      it('triggers a `focusSearchFile` shortcut when the findFile button is clicked', () => {
-        jest.spyOn(Shortcuts, 'focusSearchFile').mockResolvedValue();
-        findFindFileButton().vm.$emit('click');
-
-        expect(Shortcuts.focusSearchFile).toHaveBeenCalled();
-      });
-
-      it('emits a tracking event when the Find file button is clicked', () => {
-        const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-        jest.spyOn(Shortcuts, 'focusSearchFile').mockResolvedValue();
-
-        findFindFileButton().vm.$emit('click');
-
-        expect(trackEventSpy).toHaveBeenCalledWith('click_find_file_button_on_repository_pages');
-      });
-    });
-
-    describe('Compare button', () => {
-      it('does not render Compare button for root ref', () => {
-        expect(findCompareButton().exists()).not.toBe(true);
-      });
-
-      it('renders Compare button for non-root ref', () => {
-        wrapper = createComponent({}, 'treePathDecoded', { comparePath: 'test/project/compare' });
-        expect(findCompareButton().exists()).toBe(true);
       });
     });
 

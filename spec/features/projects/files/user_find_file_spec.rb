@@ -32,12 +32,14 @@ RSpec.describe 'User find project file', feature_category: :source_code_manageme
   end
 
   it 'activates the global search modal when find file button is clicked', :js do
+    click_button 'Actions'
     click_button 'Find file'
 
     expect(page).to have_selector(global_search_modal_selector, count: 1)
   end
 
   it 'searches CHANGELOG file', :js do
+    click_button 'Actions'
     click_button 'Find file'
 
     find_file 'change'
@@ -50,6 +52,7 @@ RSpec.describe 'User find project file', feature_category: :source_code_manageme
   end
 
   it 'does not find file when search not exist file', :js do
+    click_button 'Actions'
     click_button 'Find file'
 
     find_file 'asdfghjklqwertyuizxcvbnm'
@@ -62,6 +65,7 @@ RSpec.describe 'User find project file', feature_category: :source_code_manageme
   end
 
   it 'searches file by partially matches', :js do
+    click_button 'Actions'
     click_button 'Find file'
 
     find_file 'git'
