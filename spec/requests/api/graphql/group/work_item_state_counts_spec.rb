@@ -11,7 +11,7 @@ RSpec.describe 'getting Work Item counts by state', feature_category: :portfolio
   let_it_be(:work_item_opened1) { create(:work_item, namespace: group) }
   let_it_be(:work_item_opened2) { create(:work_item, namespace: group, author: current_user) }
   let_it_be(:work_item_closed1) { create(:work_item, :closed, namespace: group) }
-  let_it_be(:work_item_closed2) { create(:work_item, :closed, namespace: group) }
+  let_it_be(:work_item_closed2) { create(:work_item, :closed, namespace: group, assignees: [current_user]) }
 
   let(:params) { {} }
 
@@ -52,6 +52,20 @@ RSpec.describe 'getting Work Item counts by state', feature_category: :portfolio
               'all' => 1,
               'opened' => 1,
               'closed' => 0
+            )
+          end
+        end
+
+        context 'when filtering by assignee usernames' do
+          let(:params) { { 'assigneeUsernames' => [current_user.username] } }
+
+          it 'returns the correct counts for each state' do
+            query_counts
+
+            expect(work_item_counts).to eq(
+              'all' => 1,
+              'opened' => 0,
+              'closed' => 1
             )
           end
         end
