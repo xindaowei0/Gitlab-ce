@@ -128,6 +128,7 @@ Gitlab/FeatureFlagWithoutActor:
     - 'ee/spec/lib/gitlab/product_analytics/developments/setup_spec.rb'
     - 'ee/spec/models/gitlab_subscriptions/features_spec.rb'
     - 'lib/api/helpers/packages/dependency_proxy_helpers.rb'
+    - 'lib/api/integrations/integratable_operations.rb'
     - 'lib/api/internal/base.rb'
     - 'lib/api/markdown.rb'
     - 'lib/api/pagination_params.rb'

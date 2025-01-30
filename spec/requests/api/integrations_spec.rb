@@ -7,7 +7,9 @@ RSpec.describe API::Integrations, feature_category: :integrations do
 
   let_it_be(:user) { create(:user) }
   let_it_be(:user2) { create(:user) }
-  let_it_be(:project, reload: true) { create(:project, creator_id: user.id, namespace: user.namespace) }
+  let_it_be(:project, reload: true) { create(:project, creator_id: user.id, namespace: user.namespace, owners: [user]) }
+  let_it_be(:user3) { create(:user) }
+  let_it_be(:user4) { create(:user) }
 
   let_it_be(:available_integration_names) do
     excluded_integrations = [Integrations::GitlabSlackApplication.to_param, Integrations::Zentao.to_param]
@@ -22,6 +24,16 @@ RSpec.describe API::Integrations, feature_category: :integrations do
   end
 
   let_it_be(:project2) { create(:project, creator_id: user.id, namespace: user.namespace) }
+
+  let_it_be(:group, reload: true) do
+    create(:group, owners: user)
+  end
+
+  let_it_be(:group_integrations_map) do
+    available_integration_names.index_with do |name|
+      create(integration_factory(name), :group, :inactive, group: group)
+    end
+  end
 
   %w[integrations services].each do |endpoint|
     describe "GET /projects/:id/#{endpoint}" do
@@ -38,17 +50,15 @@ RSpec.describe API::Integrations, feature_category: :integrations do
         expect(response).to have_gitlab_http_status(:forbidden)
       end
 
-      context 'with integrations' do
-        it "returns a list of all active integrations" do
-          get api("/projects/#{project.id}/#{endpoint}", user)
+      it "returns a list of all active integrations" do
+        get api("/projects/#{project.id}/#{endpoint}", user)
 
-          aggregate_failures 'expect successful response with all active integrations' do
-            expect(response).to have_gitlab_http_status(:ok)
-            expect(json_response).to be_an Array
-            expect(json_response.count).to eq(1)
-            expect(json_response.first['slug']).to eq('prometheus')
-            expect(response).to match_response_schema('public_api/v4/integrations')
-          end
+        aggregate_failures 'expect successful response with all active integrations' do
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(json_response).to be_an Array
+          expect(json_response.count).to eq(1)
+          expect(json_response.first['slug']).to eq('prometheus')
+          expect(response).to match_response_schema('public_api/v4/integrations')
         end
       end
     end
@@ -71,15 +81,24 @@ RSpec.describe API::Integrations, feature_category: :integrations do
       integration = params[:integration]
 
       describe "PUT /projects/:id/#{endpoint}/#{integration.dasherize}" do
-        it_behaves_like 'set up an integration', endpoint: endpoint, integration: integration
+        it_behaves_like 'set up an integration', endpoint: endpoint, integration: integration, parent_resource_name: 'project' do
+          let(:parent_resource) { project }
+          let(:integrations_map) { project_integrations_map }
+        end
       end
 
       describe "DELETE /projects/:id/#{endpoint}/#{integration.dasherize}" do
-        it_behaves_like 'disable an integration', endpoint: endpoint, integration: integration
+        it_behaves_like 'disable an integration', endpoint: endpoint, integration: integration, parent_resource_name: 'project' do
+          let(:parent_resource) { project }
+          let(:integrations_map) { project_integrations_map }
+        end
       end
 
       describe "GET /projects/:id/#{endpoint}/#{integration.dasherize}" do
-        it_behaves_like 'get an integration settings', endpoint: endpoint, integration: integration
+        it_behaves_like 'get an integration settings', endpoint: endpoint, integration: integration, parent_resource_name: 'project' do
+          let(:parent_resource) { project }
+          let(:integrations_map) { project_integrations_map }
+        end
       end
     end
 
@@ -436,6 +455,72 @@ RSpec.describe API::Integrations, feature_category: :integrations do
 
     def assert_secret_fields_filtered(response_keys, integration)
       expect(response_keys).not_to include(*integration.secret_fields) unless integration.secret_fields.empty?
+    end
+  end
+
+  'integrations'.tap do |endpoint|
+    describe "GET /groups/:id/#{endpoint}" do
+      it 'returns authentication error when unauthenticated' do
+        get api("/groups/#{group.id}/#{endpoint}")
+
+        expect(response).to have_gitlab_http_status(:unauthorized)
+      end
+
+      it "returns error when authenticated but user is not a group owner" do
+        group.add_developer(user4)
+        get api("/groups/#{group.id}/#{endpoint}", user4)
+
+        expect(response).to have_gitlab_http_status(:forbidden)
+      end
+
+      it "returns a list of all active integrations" do
+        get api("/groups/#{group.id}/#{endpoint}", user)
+
+        aggregate_failures 'expect successful response with all active integrations' do
+          expect(response).to have_gitlab_http_status(:ok)
+          expect(json_response).to be_an Array
+          expect(json_response.count).to eq(1)
+          expect(json_response.first['slug']).to eq('prometheus')
+          expect(response).to match_response_schema('public_api/v4/integrations')
+        end
+      end
+    end
+
+    where(:integration) do
+      # You cannot create a GitLab for Slack app. You must install the app from the GitLab UI.
+      unavailable_integration_names = [
+        Integrations::GitlabSlackApplication.to_param,
+        Integrations::Zentao.to_param,
+        Integrations::Prometheus.to_param
+      ]
+
+      names = Integration.available_integration_names(include_instance_specific: false, include_project_specific: false)
+      names.reject { |name| name.in?(unavailable_integration_names) }
+    end
+
+    with_them do
+      integration = params[:integration]
+
+      describe "PUT /groups/:id/#{endpoint}/#{integration.dasherize}" do
+        it_behaves_like 'set up an integration', endpoint: endpoint, integration: integration, parent_resource_name: 'group' do
+          let(:parent_resource) { group }
+          let(:integrations_map) { group_integrations_map }
+        end
+      end
+
+      describe "DELETE /groups/:id/#{endpoint}/#{integration.dasherize}" do
+        it_behaves_like 'disable an integration', endpoint: endpoint, integration: integration, parent_resource_name: 'group' do
+          let(:parent_resource) { group }
+          let(:integrations_map) { group_integrations_map }
+        end
+      end
+
+      describe "GET /groups/:id/#{endpoint}/#{integration.dasherize}" do
+        it_behaves_like 'get an integration settings', endpoint: endpoint, integration: integration, parent_resource_name: 'group' do
+          let(:parent_resource) { group }
+          let(:integrations_map) { group_integrations_map }
+        end
+      end
     end
   end
 
