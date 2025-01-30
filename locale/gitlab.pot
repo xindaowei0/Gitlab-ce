@@ -661,6 +661,9 @@ msgstr ""
 msgid "%{codeStart}$%{codeEnd} will be treated as the start of a reference to another variable."
 msgstr ""
 
+msgid "%{comments}, %{fileAdditions}, %{fileDeletions}"
+msgstr ""
+
 msgid "%{commit_author_link} authored %{commit_authored_timeago}"
 msgstr ""
 
@@ -979,9 +982,6 @@ msgstr ""
 msgid "%{labelStart}Assert:%{labelEnd} %{assertion}"
 msgstr ""
 
-msgid "%{labelStart}CVSS:%{labelEnd} %{cvss}"
-msgstr ""
-
 msgid "%{labelStart}Class:%{labelEnd} %{class}"
 msgstr ""
 
@@ -997,16 +997,10 @@ msgstr ""
 msgid "%{labelStart}Crash Type:%{labelEnd} %{crash_type}"
 msgstr ""
 
-msgid "%{labelStart}EPSS:%{labelEnd} %{epss}"
-msgstr ""
-
 msgid "%{labelStart}Evidence:%{labelEnd} %{evidence}"
 msgstr ""
 
 msgid "%{labelStart}File:%{labelEnd} %{file}"
-msgstr ""
-
-msgid "%{labelStart}Has Known Exploit (KEV):%{labelEnd} %{kev}"
 msgstr ""
 
 msgid "%{labelStart}Image:%{labelEnd} %{image}"
@@ -1105,9 +1099,6 @@ msgstr ""
 msgid "%{name} (Busy)"
 msgstr ""
 
-msgid "%{name} checked"
-msgstr ""
-
 msgid "%{name} is already being used for another emoji"
 msgstr ""
 
@@ -1115,9 +1106,6 @@ msgid "%{name} is reserved for %{type} report type"
 msgstr ""
 
 msgid "%{name} is scheduled for %{action}"
-msgstr ""
-
-msgid "%{name} not checked"
 msgstr ""
 
 msgid "%{name}'s avatar"
@@ -1204,6 +1192,9 @@ msgid "%{redirect_link_start} Click here to redirect to %{redirect_uri_val} %{re
 msgstr ""
 
 msgid "%{reference} %{author} %{stats} %{milestone}"
+msgstr ""
+
+msgid "%{reference} %{divider} created %{createdAt} by %{author} %{milestone}"
 msgstr ""
 
 msgid "%{ref} cannot be added: %{error}"
@@ -1484,9 +1475,6 @@ msgid "%{title} username."
 msgstr ""
 
 msgid "%{title} webhook (for example, `%{example}`)."
-msgstr ""
-
-msgid "%{tooltipText} image"
 msgstr ""
 
 msgid "%{totalCpu} (%{freeSpacePercentage}%{percentSymbol} free)"
@@ -3112,9 +3100,6 @@ msgid "Action not allowed."
 msgstr ""
 
 msgid "Action required: %{project_name} is read-only"
-msgstr ""
-
-msgid "Action required: Unusually high storage usage on %{project_name}"
 msgstr ""
 
 msgid "Action to take when receiving an alert. %{docsLink}"
@@ -9579,21 +9564,6 @@ msgstr ""
 msgid "Blame for binary files is not supported."
 msgstr ""
 
-msgid "Blame|Blame preferences"
-msgstr ""
-
-msgid "Blame|Ignore specific revisions"
-msgstr ""
-
-msgid "Blame|Learn to ignore specific revisions"
-msgstr ""
-
-msgid "Blame|Newer"
-msgstr ""
-
-msgid "Blame|Older"
-msgstr ""
-
 msgid "BlobViewer|If you delete the file, it will be removed from the branch %{branch}."
 msgstr ""
 
@@ -11447,15 +11417,6 @@ msgstr ""
 msgid "Cannot make the epic confidential if it contains non-confidential issues"
 msgstr ""
 
-msgid "Cannot mark the %{work_item_type} as duplicate of itself."
-msgstr ""
-
-msgid "Cannot mark this %{work_item_type} as a duplicate because referenced item was not found."
-msgstr ""
-
-msgid "Cannot mark this %{work_item_type} as duplicate due to insufficient permissions."
-msgstr ""
-
 msgid "Cannot merge"
 msgstr ""
 
@@ -12653,7 +12614,7 @@ msgstr ""
 msgid "Closed this %{quick_action_target}."
 msgstr ""
 
-msgid "Closed this %{work_item_type}. Marked as related to, and a duplicate of, %{duplicate_param}."
+msgid "Closed this issue. Marked as related to, and a duplicate of, %{duplicate_param}."
 msgstr ""
 
 msgid "Closed: %{closed}"
@@ -12662,7 +12623,7 @@ msgstr ""
 msgid "Closes this %{quick_action_target}."
 msgstr ""
 
-msgid "Closes this %{work_item_type}. Marks as related to, and a duplicate of, %{duplicate_param}."
+msgid "Closes this issue. Marks as related to, and a duplicate of, %{duplicate_reference}."
 msgstr ""
 
 msgid "Closing %{issuableType}..."
@@ -15278,9 +15239,6 @@ msgstr ""
 msgid "Confirm password"
 msgstr ""
 
-msgid "Confirm project name"
-msgstr ""
-
 msgid "Confirm this email address within %{cut_off_days} days, otherwise the email address is removed."
 msgstr ""
 
@@ -16418,7 +16376,7 @@ msgstr ""
 msgid "Copy labels and milestone from %{source_issuable_reference}."
 msgstr ""
 
-msgid "Copy labels and milestone from other work item or merge request in the same namespace"
+msgid "Copy labels and milestone from other issue or merge request in this project"
 msgstr ""
 
 msgid "Copy link"
@@ -16625,7 +16583,7 @@ msgstr ""
 msgid "Could not revoke impersonation token %{token_name}."
 msgstr ""
 
-msgid "Could not revoke personal access token \"%{personal_access_token_name}\"."
+msgid "Could not revoke personal access token %{personal_access_token_name}."
 msgstr ""
 
 msgid "Could not save configuration. Please refresh the page, or try again later."
@@ -17051,9 +17009,6 @@ msgstr ""
 msgid "CreateValueStreamForm|Plan stage start"
 msgstr ""
 
-msgid "CreateValueStreamForm|Please select a start event"
-msgstr ""
-
 msgid "CreateValueStreamForm|Please select a start event first"
 msgstr ""
 
@@ -17217,9 +17172,6 @@ msgid "CredentialsInventory|Active"
 msgstr ""
 
 msgid "CredentialsInventory|Created date"
-msgstr ""
-
-msgid "CredentialsInventory|Deleted user"
 msgstr ""
 
 msgid "CredentialsInventory|Expiration date"
@@ -19311,9 +19263,6 @@ msgid_plural "Dependencies|%d vulnerabilities detected"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Dependencies|%{link_start}Download the export%{link_end}."
-msgstr ""
-
 msgid "Dependencies|%{locationCount} location"
 msgid_plural "Dependencies|%{locationCount} locations"
 msgstr[0] ""
@@ -19339,9 +19288,6 @@ msgstr ""
 msgid "Dependencies|Component name"
 msgstr ""
 
-msgid "Dependencies|Dependency list export"
-msgstr ""
-
 msgid "Dependencies|Direct dependents"
 msgstr ""
 
@@ -19355,9 +19301,6 @@ msgid "Dependencies|Export as JSON"
 msgstr ""
 
 msgid "Dependencies|Filtering unavailable"
-msgstr ""
-
-msgid "Dependencies|Follow the link below to download the export."
 msgstr ""
 
 msgid "Dependencies|Learn more about direct dependents"
@@ -19390,12 +19333,6 @@ msgstr ""
 msgid "Dependencies|Software Bill of Materials (SBOM) based on the latest successful scan of each project."
 msgstr ""
 
-msgid "Dependencies|The dependency list was succesfully exported."
-msgstr ""
-
-msgid "Dependencies|The dependency list was successfully exported for %{exportable}."
-msgstr ""
-
 msgid "Dependencies|The location includes the lock file. For transitive dependencies a list of its direct dependents is shown."
 msgstr ""
 
@@ -19418,9 +19355,6 @@ msgid "Dependencies|This group exceeds the maximum number of 600 sub-groups. We 
 msgstr ""
 
 msgid "Dependencies|This group exceeds the maximum number of sub-groups of 600. We cannot accurately display a project list at this time. Please access a sub-group dependency list to view this information or see the %{linkStart}dependency list help %{linkEnd} page to learn more."
-msgstr ""
-
-msgid "Dependencies|This link will expire in %{number} days."
 msgstr ""
 
 msgid "Dependencies|Toggle vulnerability list"
@@ -23997,10 +23931,10 @@ msgstr ""
 msgid "Failed to find import label for Jira import."
 msgstr ""
 
-msgid "Failed to find users for %{missing}"
+msgid "Failed to find issue or merge request"
 msgstr ""
 
-msgid "Failed to find work item or merge request"
+msgid "Failed to find users for %{missing}"
 msgstr ""
 
 msgid "Failed to format markdown."
@@ -24075,13 +24009,7 @@ msgstr ""
 msgid "Failed to make repository read-only: %{reason}"
 msgstr ""
 
-msgid "Failed to mark the %{work_item_type} as duplicate of itself."
-msgstr ""
-
-msgid "Failed to mark this %{work_item_type} as a duplicate because referenced item was not found."
-msgstr ""
-
-msgid "Failed to mark this %{work_item_type} as duplicate due to insufficient permissions."
+msgid "Failed to mark this issue as a duplicate because referenced issue was not found."
 msgstr ""
 
 msgid "Failed to measure the comment temperature. Please try again."
@@ -24178,9 +24106,6 @@ msgid "Failed to update branch!"
 msgstr ""
 
 msgid "Failed to update compliance requirement"
-msgstr ""
-
-msgid "Failed to update compliance requirement control. Error: %{error_message}"
 msgstr ""
 
 msgid "Failed to update environment!"
@@ -24764,6 +24689,9 @@ msgid "Followed Users' Activity"
 msgstr ""
 
 msgid "Followed users"
+msgstr ""
+
+msgid "Following"
 msgstr ""
 
 msgid "Following tags don't exist"
@@ -27963,7 +27891,7 @@ msgstr ""
 msgid "GroupSettings|The Auto DevOps pipeline runs if no alternative CI configuration file is found."
 msgstr ""
 
-msgid "GroupSettings|The group from which to source contacts for issues in this group and its subgroups."
+msgid "GroupSettings|The group from which to source contacts for issues in this group and it's subgroups."
 msgstr ""
 
 msgid "GroupSettings|There was a problem updating Auto DevOps pipeline: %{error_messages}."
@@ -30384,9 +30312,6 @@ msgstr ""
 msgid "Integrations|Add exclusions"
 msgstr ""
 
-msgid "Integrations|Add integration"
-msgstr ""
-
 msgid "Integrations|All details"
 msgstr ""
 
@@ -32668,12 +32593,6 @@ msgstr ""
 msgid "KeyboardKey|Alt"
 msgstr ""
 
-msgid "KeyboardKey|Backslash"
-msgstr ""
-
-msgid "KeyboardKey|Closing square bracket"
-msgstr ""
-
 msgid "KeyboardKey|Ctrl"
 msgstr ""
 
@@ -32684,18 +32603,6 @@ msgid "KeyboardKey|Enter"
 msgstr ""
 
 msgid "KeyboardKey|Esc"
-msgstr ""
-
-msgid "KeyboardKey|Forward slash"
-msgstr ""
-
-msgid "KeyboardKey|Opening square bracket"
-msgstr ""
-
-msgid "KeyboardKey|Question mark"
-msgstr ""
-
-msgid "KeyboardKey|Semicolon"
 msgstr ""
 
 msgid "KeyboardKey|Shift"
@@ -34413,9 +34320,6 @@ msgstr ""
 msgid "Maximum authenticated API requests per rate limit period per user"
 msgstr ""
 
-msgid "Maximum authenticated requests to %{open}project/:id/jobs%{close} per minute"
-msgstr ""
-
 msgid "Maximum authenticated web requests per rate limit period per user"
 msgstr ""
 
@@ -34521,9 +34425,6 @@ msgstr ""
 msgid "Maximum number of projects."
 msgstr ""
 
-msgid "Maximum number of protection rules have been reached."
-msgstr ""
-
 msgid "Maximum number of requests per minute"
 msgstr ""
 
@@ -34582,9 +34483,6 @@ msgid "Maximum requests per minute"
 msgstr ""
 
 msgid "Maximum requests per minute per group / project"
-msgstr ""
-
-msgid "Maximum requests per period per user"
 msgstr ""
 
 msgid "Maximum requests to the %{api_name} API per %{timeframe} per IP address for unauthenticated requests"
@@ -34666,9 +34564,6 @@ msgid "Medium vulnerabilities present"
 msgstr ""
 
 msgid "Member"
-msgstr ""
-
-msgid "Member Projects"
 msgstr ""
 
 msgid "Member guidelines"
@@ -34899,7 +34794,7 @@ msgstr ""
 msgid "MemberRole|The None role is assigned to the invited group users of a shared project when project sharing is disabled in group setting."
 msgstr ""
 
-msgid "MemberRole|The Owner role is typically assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners."
+msgid "MemberRole|The Owner role is normally assigned to the individual or team responsible for managing and maintaining the group or creating the project. This role has the highest level of administrative control, and can manage all aspects of the group or project, including managing other Owners."
 msgstr ""
 
 msgid "MemberRole|The Planner role is a hybrid of the existing Guest and Reporter roles but designed for users who need access to planning workflows."
@@ -38068,9 +37963,6 @@ msgstr ""
 msgid "Not permitted to update requirement"
 msgstr ""
 
-msgid "Not permitted to update requirement control"
-msgstr ""
-
 msgid "Not ready yet. Try again later."
 msgstr ""
 
@@ -41127,9 +41019,6 @@ msgstr ""
 msgid "Password confirmation"
 msgstr ""
 
-msgid "Password is required."
-msgstr ""
-
 msgid "Password of the Jenkins server."
 msgstr ""
 
@@ -41518,6 +41407,9 @@ msgid "Pipeline ran in fork of project"
 msgstr ""
 
 msgid "Pipeline schedules"
+msgstr ""
+
+msgid "Pipeline status"
 msgstr ""
 
 msgid "Pipeline status emails"
@@ -42096,9 +41988,6 @@ msgstr ""
 msgid "Pipelines|Explore CI/CD Catalog"
 msgstr ""
 
-msgid "Pipelines|Failed jobs"
-msgstr ""
-
 msgid "Pipelines|Failed to update. Please reload page to update the list of artifacts."
 msgstr ""
 
@@ -42256,9 +42145,6 @@ msgid "Pipelines|There are no merge trains for the %{branch} target branch in %{
 msgstr ""
 
 msgid "Pipelines|There was a problem fetching the pipeline iid."
-msgstr ""
-
-msgid "Pipelines|There was a problem fetching the pipeline stage jobs."
 msgstr ""
 
 msgid "Pipelines|There was a problem with loading the pipeline data."
@@ -45661,34 +45547,10 @@ msgstr ""
 msgid "Projects|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
 msgstr ""
 
-msgid "Projects|Projects that are archived or pending deletion will appear here."
-msgstr ""
-
-msgid "Projects|Projects where you contribute code, create issues or epics, or participate in discussions will appear here."
-msgstr ""
-
 msgid "Projects|Scheduled for deletion on %{date}"
 msgstr ""
 
-msgid "Projects|Visit a project and select the star icon to save projects you want to find later."
-msgstr ""
-
-msgid "Projects|You aren't a member of any projects yet."
-msgstr ""
-
-msgid "Projects|You don't have any inactive projects."
-msgstr ""
-
-msgid "Projects|You don't have any personal projects yet."
-msgstr ""
-
 msgid "Projects|You don't have any projects yet."
-msgstr ""
-
-msgid "Projects|You haven't contributed to any projects yet."
-msgstr ""
-
-msgid "Projects|You haven't starred any projects yet."
 msgstr ""
 
 msgid "Project|already in use"
@@ -46695,9 +46557,6 @@ msgid "Rate limit"
 msgstr ""
 
 msgid "Rate limit access to specified paths."
-msgstr ""
-
-msgid "Rate limit period (in seconds)"
 msgstr ""
 
 msgid "Rate limits can help reduce request volume (like from crawlers or abusive bots)."
@@ -47917,6 +47776,9 @@ msgstr ""
 msgid "Request details"
 msgstr ""
 
+msgid "Request for a Duo Code Review queued."
+msgstr ""
+
 msgid "Request queued for administrator approval."
 msgstr ""
 
@@ -47948,6 +47810,9 @@ msgid "Requested states are invalid"
 msgstr ""
 
 msgid "Requests"
+msgstr ""
+
+msgid "Requests a Duo Code Review"
 msgstr ""
 
 msgid "Requests a review from %{reviewer_users_sentence}."
@@ -48285,6 +48150,9 @@ msgstr ""
 msgid "Reviewing (merge request !%{mergeRequestId})"
 msgstr ""
 
+msgid "Reviews requested"
+msgstr ""
+
 msgid "Revoke"
 msgstr ""
 
@@ -48300,10 +48168,7 @@ msgstr ""
 msgid "Revoked impersonation token %{token_name}!"
 msgstr ""
 
-msgid "Revoked personal access token \"%{personal_access_token_name}\"."
-msgstr ""
-
-msgid "Rich text editor"
+msgid "Revoked personal access token %{personal_access_token_name}!"
 msgstr ""
 
 msgid "RightSidebar|Copy email address"
@@ -49741,9 +49606,6 @@ msgid "Save Changes"
 msgstr ""
 
 msgid "Save application"
-msgstr ""
-
-msgid "Save change"
 msgstr ""
 
 msgid "Save changes"
@@ -51228,7 +51090,7 @@ msgstr ""
 msgid "SecurityOrchestration|%{pageSize}+ projects which have compliance framework:"
 msgstr ""
 
-msgid "SecurityOrchestration|%{requireStart}Warn users with a bot comment%{requireEnd} and select users as security consultants that developers may contact for support in addressing violations."
+msgid "SecurityOrchestration|%{requireStart}Generates a bot comment%{requireEnd} and selected users as the security consultant that developers can reach out for help."
 msgstr ""
 
 msgid "SecurityOrchestration|%{scanners}"
@@ -51977,9 +51839,6 @@ msgid "SecurityOrchestration|The current YAML syntax is invalid so you cannot ed
 msgstr ""
 
 msgid "SecurityOrchestration|The current YAML syntax is invalid so you cannot edit the conditions in rule mode. To resolve the issue, switch to YAML mode and fix the syntax."
-msgstr ""
-
-msgid "SecurityOrchestration|The current YAML syntax is invalid so you cannot edit the rules in rule mode. To resolve the issue, switch to YAML mode and fix the syntax."
 msgstr ""
 
 msgid "SecurityOrchestration|The following branches do not exist on this development project: %{branches}. Please review all protected branches to ensure the values are accurate before updating this policy."
@@ -52860,7 +52719,7 @@ msgstr ""
 msgid "Select all"
 msgstr ""
 
-msgid "Select all vulnerabilities on current page"
+msgid "Select all vulnerabilities"
 msgstr ""
 
 msgid "Select an assignee"
@@ -55066,9 +54925,6 @@ msgstr ""
 msgid "Stage"
 msgstr ""
 
-msgid "Stage: %{stageName}"
-msgstr ""
-
 msgid "Standard"
 msgstr ""
 
@@ -55411,9 +55267,6 @@ msgid "StatusPage|configuration documentation"
 msgstr ""
 
 msgid "StatusPage|your status page frontend."
-msgstr ""
-
-msgid "Step"
 msgstr ""
 
 msgid "Step %{currentStep}"
@@ -57383,9 +57236,6 @@ msgstr ""
 msgid "The pipeline has been deleted"
 msgstr ""
 
-msgid "The policy is associated with a non-existing Pipeline configuration file."
-msgstr ""
-
 msgid "The policy is disabled"
 msgstr ""
 
@@ -57765,6 +57615,9 @@ msgid "There was a problem fetching the job token scope value"
 msgstr ""
 
 msgid "There was a problem fetching the keep latest artifacts setting."
+msgstr ""
+
+msgid "There was a problem fetching the pipeline stage jobs."
 msgstr ""
 
 msgid "There was a problem fetching the pipeline summary."
@@ -59233,12 +59086,6 @@ msgstr ""
 msgid "To manage seats for all members associated with this group and its subgroups and projects, visit the %{link_start}usage quotas page%{link_end}."
 msgstr ""
 
-msgid "To manage your usage and prevent your project from being placed in a read-only state, %{support_link_start}contact support%{link_end} immediately."
-msgstr ""
-
-msgid "To manage your usage and prevent your project from being placed in a read-only state, contact support immediately: %{support_link}."
-msgstr ""
-
 msgid "To merge, either the title or description must reference a Jira issue."
 msgstr ""
 
@@ -59356,6 +59203,9 @@ msgstr ""
 msgid "Todos|(removed)"
 msgstr ""
 
+msgid "Todos|Added"
+msgstr ""
+
 msgid "Todos|Added approver"
 msgstr ""
 
@@ -59363,6 +59213,12 @@ msgid "Todos|Alert"
 msgstr ""
 
 msgid "Todos|All"
+msgstr ""
+
+msgid "Todos|Any Action"
+msgstr ""
+
+msgid "Todos|Any Type"
 msgstr ""
 
 msgid "Todos|Approval required"
@@ -59472,6 +59328,9 @@ msgstr[1] ""
 msgid "Todos|Member access request"
 msgstr ""
 
+msgid "Todos|Member access requested"
+msgstr ""
+
 msgid "Todos|Mentioned"
 msgstr ""
 
@@ -59488,6 +59347,9 @@ msgid "Todos|Nothing left to do. High five!"
 msgstr ""
 
 msgid "Todos|OKR checkin requested"
+msgstr ""
+
+msgid "Todos|Pipelines"
 msgstr ""
 
 msgid "Todos|Raw text search is not currently supported"
@@ -62371,9 +62233,6 @@ msgstr ""
 msgid "Username or primary email"
 msgstr ""
 
-msgid "Username or primary email is required."
-msgstr ""
-
 msgid "Username:"
 msgstr ""
 
@@ -63000,9 +62859,6 @@ msgstr ""
 msgid "VisibilityLevel|This visibility level is not allowed because a child of %{group_name} has a less restrictive visibility level. %{learn_more_link_start}Learn more%{learn_more_link_end}."
 msgstr ""
 
-msgid "VisibilityLevel|This visibility level is not allowed because the organization has a more restrictive visibility level."
-msgstr ""
-
 msgid "VisibilityLevel|This visibility level is not allowed because the parent group has a more restrictive visibility level."
 msgstr ""
 
@@ -63156,22 +63012,10 @@ msgstr ""
 msgid "VulnerabilityManagement|A verified true-positive vulnerability"
 msgstr ""
 
-msgid "VulnerabilityManagement|Add reason for severity change (Required)"
-msgstr ""
-
 msgid "VulnerabilityManagement|Add vulnerability finding"
 msgstr ""
 
 msgid "VulnerabilityManagement|An unverified non-confirmed finding"
-msgstr ""
-
-msgid "VulnerabilityManagement|Change severity"
-msgstr ""
-
-msgid "VulnerabilityManagement|Change the severity of this vulnerability. Only this vulnerability will be affected."
-msgstr ""
-
-msgid "VulnerabilityManagement|Comment is required."
 msgstr ""
 
 msgid "VulnerabilityManagement|Could not process %{issueReference}: %{errorMessage}."
@@ -63222,22 +63066,13 @@ msgstr ""
 msgid "VulnerabilityManagement|Select a method"
 msgstr ""
 
-msgid "VulnerabilityManagement|Select a severity"
-msgstr ""
-
 msgid "VulnerabilityManagement|Select a severity level"
 msgstr ""
 
 msgid "VulnerabilityManagement|Select a status"
 msgstr ""
 
-msgid "VulnerabilityManagement|Severity"
-msgstr ""
-
 msgid "VulnerabilityManagement|Severity is a required field"
-msgstr ""
-
-msgid "VulnerabilityManagement|Severity is required."
 msgstr ""
 
 msgid "VulnerabilityManagement|Something went wrong while creating vulnerability"
@@ -63340,9 +63175,6 @@ msgid "Vulnerability|Assert:"
 msgstr ""
 
 msgid "Vulnerability|Bug Bounty"
-msgstr ""
-
-msgid "Vulnerability|CISA (the Cybersecurity & Infrastructure Security Agency, a part of the U.S. Department of Homeland Security) maintains the Known Exploited Vulnerabilities (aka \"KEV\") catalog of vulnerabilities that have been exploited in the wild."
 msgstr ""
 
 msgid "Vulnerability|CVSS v3"
@@ -63489,12 +63321,6 @@ msgstr ""
 msgid "Vulnerability|Steps"
 msgstr ""
 
-msgid "Vulnerability|The CVSS (Common Vulnerability Scoring System) is a standardized framework for assessing and communicating the severity of security vulnerabilities in software. It provides a numerical score (ranging from 0.0 to 10.0) to indicate the severity risk of the vulnerability."
-msgstr ""
-
-msgid "Vulnerability|The Exploit Prediction Scoring System model produces a probability score between 0 and 1 indicating the likelihood that a vulnerability will be exploited in the next 30 days."
-msgstr ""
-
 msgid "Vulnerability|The scanner determined this vulnerability to be a false positive. Verify the evaluation before changing its status. %{linkStart}Learn more about false positive detection.%{linkEnd}"
 msgstr ""
 
@@ -63531,15 +63357,6 @@ msgstr ""
 msgid "Vulnerability|Vulnerable method:"
 msgstr ""
 
-msgid "Vulnerability|What is 'Has known exploit (KEV)'?"
-msgstr ""
-
-msgid "Vulnerability|What is CVSS?"
-msgstr ""
-
-msgid "Vulnerability|What is EPSS?"
-msgstr ""
-
 msgid "Vulnerability|What is code flow?"
 msgstr ""
 
@@ -63565,6 +63382,9 @@ msgid "Waiting for assignee"
 msgstr ""
 
 msgid "Waiting for merge (open and assigned)"
+msgstr ""
+
+msgid "Waiting for others"
 msgstr ""
 
 msgid "Want to see the data? Please ask an administrator for access."
@@ -63661,12 +63481,6 @@ msgid "We've detected some unusual activity"
 msgstr ""
 
 msgid "We've detected unusual activity"
-msgstr ""
-
-msgid "We've noticed an unusually high storage usage on %{project_name}"
-msgstr ""
-
-msgid "We've noticed an unusually high storage usage on %{strong_start}%{project_name}%{strong_end}"
 msgstr ""
 
 msgid "Web IDE"
@@ -64617,6 +64431,9 @@ msgstr ""
 msgid "WorkItem|Add up to %{MAX_WORK_ITEMS} items at a time."
 msgstr ""
 
+msgid "WorkItem|Adds this %{workItemType} as related to the %{relatedWorkItemType} it was created from"
+msgstr ""
+
 msgid "WorkItem|All activity"
 msgstr ""
 
@@ -64875,9 +64692,6 @@ msgstr ""
 msgid "WorkItem|Mark as done"
 msgstr ""
 
-msgid "WorkItem|Mark this item as related to: %{workItemType} %{workItemReference}"
-msgstr ""
-
 msgid "WorkItem|Merged"
 msgstr ""
 
@@ -64995,6 +64809,9 @@ msgstr ""
 msgid "WorkItem|Related to"
 msgstr ""
 
+msgid "WorkItem|Relates to %{workItemType} %{workItemReference}"
+msgstr ""
+
 msgid "WorkItem|Remove"
 msgstr ""
 
@@ -65002,9 +64819,6 @@ msgid "WorkItem|Reopen %{workItemType}"
 msgstr ""
 
 msgid "WorkItem|Reopening %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|Requirement"
 msgstr ""
 
 msgid "WorkItem|Requirements"
@@ -65181,7 +64995,7 @@ msgstr ""
 msgid "WorkItem|This %{workItemType} is confidential and should only be visible to team members with at least the Planner role"
 msgstr ""
 
-msgid "WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role"
+msgid "WorkItem|This %{workItemType} is confidential and should only be visible to users having at least the Planner role."
 msgstr ""
 
 msgid "WorkItem|This %{workItemType} is currently blocked by the following items:"
@@ -65194,9 +65008,6 @@ msgid "WorkItem|This %{workItemType} will be closed when the following is merged
 msgstr ""
 
 msgid "WorkItem|This work item is not available. It either doesn't exist or you don't have permission to view it."
-msgstr ""
-
-msgid "WorkItem|Ticket"
 msgstr ""
 
 msgid "WorkItem|Time tracking"
@@ -65274,16 +65085,7 @@ msgstr ""
 msgid "WorkItem|blocks"
 msgstr ""
 
-msgid "WorkItem|epic"
-msgstr ""
-
-msgid "WorkItem|incident"
-msgstr ""
-
 msgid "WorkItem|is blocked by"
-msgstr ""
-
-msgid "WorkItem|issue"
 msgstr ""
 
 msgid "WorkItem|issue weight completed"
@@ -65295,16 +65097,10 @@ msgstr ""
 msgid "WorkItem|items"
 msgstr ""
 
-msgid "WorkItem|key result"
-msgstr ""
-
 msgid "WorkItem|need"
 msgstr ""
 
 msgid "WorkItem|needs"
-msgstr ""
-
-msgid "WorkItem|objective"
 msgstr ""
 
 msgid "WorkItem|on track"
@@ -65313,19 +65109,7 @@ msgstr ""
 msgid "WorkItem|relates to"
 msgstr ""
 
-msgid "WorkItem|requirement"
-msgstr ""
-
-msgid "WorkItem|task"
-msgstr ""
-
-msgid "WorkItem|test case"
-msgstr ""
-
 msgid "WorkItem|the following items"
-msgstr ""
-
-msgid "WorkItem|ticket"
 msgstr ""
 
 msgid "Workspaces"
@@ -67751,9 +67535,6 @@ msgid "failed"
 msgstr ""
 
 msgid "failed to assign runner to project"
-msgstr ""
-
-msgid "failed to change severity of security finding: %{message}"
 msgstr ""
 
 msgid "failed to destroy runner project"

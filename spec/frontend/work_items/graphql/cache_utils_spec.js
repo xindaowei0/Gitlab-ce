@@ -446,13 +446,7 @@ describe('work items graphql cache utils', () => {
 
       expect(mockWriteQuery).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({
-            workspace: expect.objectContaining({
-              workItem: expect.objectContaining({
-                title: draftData.workspace.workItem.title,
-              }),
-            }),
-          }),
+          data: draftData,
         }),
       );
     });

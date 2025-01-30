@@ -201,10 +201,6 @@ ci_variables:
   - table: projects
     column: project_id
     on_delete: async_delete
-clusters_managed_resources:
-  - table: ci_builds
-    column: build_id
-    on_delete: async_delete
 country_access_logs:
   - table: users
     column: user_id
@@ -496,6 +492,10 @@ pages_deployments:
   - table: p_ci_builds
     column: ci_build_id
     on_delete: async_nullify
+pool_repositories:
+  - table: organizations
+    column: organization_id
+    on_delete: async_delete
 project_authorizations:
   - table: users
     column: user_id

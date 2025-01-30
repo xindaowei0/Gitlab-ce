@@ -328,9 +328,7 @@ To use Docker-in-Docker with TLS enabled in Kubernetes:
    default:
      image: docker:24.0.5
      services:
-       - name: docker:24.0.5-dind
-         variables:
-           HEALTHCHECK_TCP_PORT: "2376"
+       - docker:24.0.5-dind
      before_script:
        - docker info
 
@@ -396,9 +394,7 @@ For example:
    default:
      image: docker:24.0.5
      services:
-       - name: docker:24.0.5-dind
-         variables:
-           HEALTHCHECK_TCP_PORT: "2375"
+       - docker:24.0.5-dind
      before_script:
        - docker info
 

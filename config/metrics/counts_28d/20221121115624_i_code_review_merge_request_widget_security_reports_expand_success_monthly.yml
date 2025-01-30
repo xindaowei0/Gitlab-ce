@@ -18,6 +18,9 @@ events:
     filter:
       label: security_reports
       property: success
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium
