@@ -540,6 +540,10 @@ module ApplicationSettingImplementation
     Settings.gitlab.usage_ping_enabled
   end
 
+  def product_usage_data_enabled?
+    true
+  end
+
   def usage_ping_features_enabled
     return false unless usage_ping_enabled? && super
 

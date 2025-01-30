@@ -4385,10 +4385,16 @@ msgstr ""
 msgid "AdminSettings|Only enable search after installing the plugin, enabling indexing, and recreating the index."
 msgstr ""
 
+msgid "AdminSettings|Opt-in product usage tracking"
+msgstr ""
+
 msgid "AdminSettings|Package registry metadata to sync"
 msgstr ""
 
 msgid "AdminSettings|Pause Elasticsearch indexing"
+msgstr ""
+
+msgid "AdminSettings|Placeholder subtitle text."
 msgstr ""
 
 msgid "AdminSettings|Prevent non-administrators from using the selected visibility levels for groups, projects and snippets."
@@ -22086,6 +22092,9 @@ msgid "Enable only for confidential applications exclusively used by a trusted b
 msgstr ""
 
 msgid "Enable or disable keyboard shortcuts in your %{linkStart}user preferences%{linkEnd}."
+msgstr ""
+
+msgid "Enable or disable product usage data tracking."
 msgstr ""
 
 msgid "Enable or disable version check and Service Ping."
@@ -43362,6 +43371,9 @@ msgid "Product Analytics"
 msgstr ""
 
 msgid "Product analytics"
+msgstr ""
+
+msgid "Product usage data tracking"
 msgstr ""
 
 msgid "ProductAnalytics|1. Add the NPM package to your package.json using your preferred package manager"
