@@ -44,35 +44,21 @@ module Ci
     private
 
     # rubocop: disable CodeReuse/ActiveRecord
-    def pipeline_for_ref_subquery(items)
-      where_query = Arel.sql("#{Ci::Pipeline.table_name}.ref = refs.ref")
+    def ids_for_ref(items, refs)
+      unfiltered_items =
+        if Feature.enabled?(:exclude_child_pipelines_from_tag_branch_query, project)
+          items
+        else
+          pipelines
+        end
 
-      items
-        .where(where_query)
-        .order(id: :desc)
-        .limit(1) # Limit to 1 because we only want the latest pipeline per ref
+      unfiltered_items.where(ref: refs).group(:ref).select('max(id)')
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
-    def refs_values(refs)
-      # Create list of form `[['main'], ['branch1']]`
-      list = refs.map { |ref| Array(ref) }
-
-      # Create values list of form `(VALUES ('main'), ('branch1'))`
-      values_list = Arel::Nodes::Grouping.new(Arel::Nodes::ValuesList.new(list))
-
-      # (VALUES ('main'), ('branch1')) AS refs(ref)
-      Arel::Nodes::As.new(values_list, Arel.sql('refs(ref)'))
-    end
-
     # rubocop: disable CodeReuse/ActiveRecord
-    def from_derived_table(derived_pipelines_table, refs_values_table)
-      pipelines
-        .unscoped
-        .from([
-          refs_values_table,
-          derived_pipelines_table.arel.lateral.as(Ci::Pipeline.table_name)
-        ])
+    def from_ids(ids)
+      pipelines.unscoped.where(project_id: project.id, id: ids)
     end
     # rubocop: enable CodeReuse/ActiveRecord
 
@@ -116,19 +102,11 @@ module Ci
       when ALLOWED_SCOPES[:FINISHED]
         items.finished
       when ALLOWED_SCOPES[:BRANCHES]
-        pipelines_for_refs(items, branches)
+        from_ids(ids_for_ref(items, branches))
       when ALLOWED_SCOPES[:TAGS]
-        pipelines_for_refs(items, tags)
+        from_ids(ids_for_ref(items, tags))
       else
         items
-      end
-    end
-
-    def pipelines_for_refs(items, refs)
-      if refs.empty?
-        Ci::Pipeline.none
-      else
-        from_derived_table(pipeline_for_ref_subquery(items), refs_values(refs))
       end
     end
 

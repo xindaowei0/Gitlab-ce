@@ -1,6 +1,6 @@
 ---
-stage: GitLab Dedicated
-group: Environment Automation
+stage: SaaS Platforms
+group: GitLab Dedicated
 description: Data residency, isolation, availability, and scalability.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -40,8 +40,6 @@ The following regions are verified for use:
 - US West (N. California)
 - US West (Oregon)
 - Middle East (Bahrain)
-
-For more information about selecting low emission regions, see [Choose Region based on both business requirements and sustainability goals](https://docs.aws.amazon.com/wellarchitected/latest/sustainability-pillar/sus_sus_region_a2.html).
 
 If you're interested in a region not listed here, contact your account representative or [GitLab Support](https://about.gitlab.com/support/) to inquire about availability.
 

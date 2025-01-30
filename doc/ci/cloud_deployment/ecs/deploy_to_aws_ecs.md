@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This step-by-step guide helps you deploy a project hosted on GitLab.com to
 the Amazon [Elastic Container Service (ECS)](https://aws.amazon.com/ecs/).
@@ -16,7 +16,7 @@ the Amazon [Elastic Container Service (ECS)](https://aws.amazon.com/ecs/).
 In this guide, you begin by creating an ECS cluster manually using the AWS console. You create and
 deploy a simple application that you create from a GitLab template.
 
-These instructions work for both GitLab.com and GitLab Self-Managed instances.
+These instructions work for both SaaS and self-managed GitLab instances.
 Ensure your own [runners are configured](../../runners/index.md).
 
 ## Prerequisites
@@ -74,6 +74,8 @@ and [Container Registry](../../../user/packages/container_registry/index.md).
 
 1. Select **Commit Changes**. It automatically triggers a new pipeline. In this pipeline, the `build`
    job containerizes the application and pushes the image to [GitLab container registry](../../../user/packages/container_registry/index.md).
+
+   ![A build pipeline running.](img/initial-pipeline_v13_10.png)
 
 1. Visit **Deploy > Container Registry**. Make sure the application image has been
    pushed.

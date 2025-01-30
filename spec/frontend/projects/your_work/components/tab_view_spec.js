@@ -8,9 +8,9 @@ import membershipProjectsGraphQlResponse from 'test_fixtures/graphql/projects/yo
 import contributedProjectsGraphQlResponse from 'test_fixtures/graphql/projects/your_work/contributed_projects.query.graphql.json';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import TabView from '~/projects/your_work/components/tab_view.vue';
-import { formatProjects } from '~/projects/your_work/utils';
 import ProjectsList from '~/vue_shared/components/projects_list/projects_list.vue';
 import ProjectsListEmptyState from '~/vue_shared/components/projects_list/projects_list_empty_state.vue';
+import { formatGraphQLProjects } from '~/vue_shared/components/projects_list/formatter';
 import { DEFAULT_PER_PAGE } from '~/api';
 import { createAlert } from '~/alert';
 import {
@@ -24,7 +24,6 @@ import {
 } from '~/projects/your_work/constants';
 import { FILTERED_SEARCH_TERM_KEY } from '~/projects/filtered_search_and_sort/constants';
 import { ACCESS_LEVEL_OWNER_INTEGER, ACCESS_LEVEL_OWNER_STRING } from '~/access_level/constants';
-import { TIMESTAMP_TYPE_CREATED_AT } from '~/vue_shared/components/resource_lists/constants';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { pageInfoMultiplePages, programmingLanguages } from './mock_data';
@@ -36,7 +35,6 @@ Vue.use(VueApollo);
 describe('TabView', () => {
   let wrapper;
   let mockApollo;
-  let apolloClient;
 
   const defaultPropsData = {
     sort: 'name_desc',
@@ -45,7 +43,6 @@ describe('TabView', () => {
       [FILTERED_SEARCH_TOKEN_LANGUAGE]: '8',
       [FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL]: ACCESS_LEVEL_OWNER_INTEGER,
     },
-    timestampType: TIMESTAMP_TYPE_CREATED_AT,
   };
 
   const createComponent = ({ handler, propsData = {} } = {}) => {
@@ -56,9 +53,6 @@ describe('TabView', () => {
       propsData: { ...defaultPropsData, ...propsData },
       provide: { programmingLanguages },
     });
-
-    apolloClient = mockApollo.defaultClient;
-    jest.spyOn(apolloClient, 'resetStore');
   };
 
   const findProjectsList = () => wrapper.findComponent(ProjectsList);
@@ -67,7 +61,6 @@ describe('TabView', () => {
 
   afterEach(() => {
     mockApollo = null;
-    apolloClient = null;
   });
 
   describe.each`
@@ -112,11 +105,9 @@ describe('TabView', () => {
         });
 
         it('passes projects to `ProjectsList` component', () => {
-          expect(findProjectsList().props('projects')).toEqual(formatProjects(expectedProjects));
-        });
-
-        it('passes `timestampType` prop to `ProjectsList` component', () => {
-          expect(findProjectsList().props('timestampType')).toBe(TIMESTAMP_TYPE_CREATED_AT);
+          expect(findProjectsList().props('projects')).toEqual(
+            formatGraphQLProjects(expectedProjects),
+          );
         });
 
         describe('when list emits refetch', () => {
@@ -124,8 +115,7 @@ describe('TabView', () => {
             findProjectsList().vm.$emit('refetch');
           });
 
-          it('resets store and refetches list', () => {
-            expect(apolloClient.resetStore).toHaveBeenCalled();
+          it('refetches list', () => {
             expect(handler[1]).toHaveBeenCalledTimes(2);
           });
         });
@@ -283,15 +273,14 @@ describe('TabView', () => {
     describe('when there are no results', () => {
       beforeEach(async () => {
         createComponent({
-          handler: [CONTRIBUTED_TAB.query, jest.fn().mockResolvedValue({ nodes: [] })],
-          propsData: { tab: CONTRIBUTED_TAB },
+          handler: [PERSONAL_TAB.query, jest.fn().mockResolvedValue({ nodes: [] })],
+          propsData: { tab: PERSONAL_TAB },
         });
         await waitForPromises();
       });
 
-      it('renders an empty state and passes title and description prop', () => {
-        expect(findEmptyState().props('title')).toBe(CONTRIBUTED_TAB.emptyState.title);
-        expect(findEmptyState().props('description')).toBe(CONTRIBUTED_TAB.emptyState.description);
+      it('renders an empty state', () => {
+        expect(findEmptyState().exists()).toBe(true);
       });
     });
 

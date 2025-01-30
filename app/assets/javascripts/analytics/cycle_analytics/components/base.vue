@@ -5,11 +5,7 @@ import { mapActions, mapState, mapGetters } from 'vuex';
 import { getCookie, setCookie } from '~/lib/utils/common_utils';
 import ValueStreamMetrics from '~/analytics/shared/components/value_stream_metrics.vue';
 import { VSA_METRICS_GROUPS, FLOW_METRICS_QUERY_TYPE } from '~/analytics/shared/constants';
-import {
-  toYmd,
-  generateValueStreamsDashboardLink,
-  overviewMetricsRequestParams,
-} from '~/analytics/shared/utils';
+import { toYmd, generateValueStreamsDashboardLink } from '~/analytics/shared/utils';
 import PathNavigation from '~/analytics/cycle_analytics/components/path_navigation.vue';
 import StageTable from '~/analytics/cycle_analytics/components/stage_table.vue';
 import ValueStreamFilters from '~/analytics/cycle_analytics/components/value_stream_filters.vue';
@@ -109,7 +105,7 @@ export default {
     },
     dashboardsPath() {
       return this.showLinkToDashboard
-        ? generateValueStreamsDashboardLink(this.namespace.restApiRequestPath, true)
+        ? generateValueStreamsDashboardLink(this.namespace.fullPath)
         : null;
     },
     query() {
@@ -123,10 +119,7 @@ export default {
       };
     },
     filterBarNamespacePath() {
-      return this.groupPath || this.namespace.restApiRequestPath;
-    },
-    overviewRequestParams() {
-      return overviewMetricsRequestParams(this.filterParams);
+      return this.groupPath || this.namespace.fullPath;
     },
   },
   methods: {
@@ -190,8 +183,8 @@ export default {
       />
     </div>
     <value-stream-metrics
-      :request-path="namespace.path"
-      :request-params="overviewRequestParams"
+      :request-path="namespace.fullPath"
+      :request-params="filterParams"
       :group-by="$options.VSA_METRICS_GROUPS"
       :dashboards-path="dashboardsPath"
       :query-type="$options.FLOW_METRICS_QUERY_TYPE"

@@ -1,5 +1,4 @@
 import Vue from 'vue';
-import { GlEmptyState, GlButton } from '@gitlab/ui';
 import VueApollo from 'vue-apollo';
 import { mount } from '@vue/test-utils';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
@@ -23,7 +22,6 @@ describe('ml/model_registry/components/candidate_list.vue', () => {
   let apolloProvider;
 
   const findSearchableTable = () => wrapper.findComponent(SearchableTable);
-  const findEmptyState = () => wrapper.findComponent(GlEmptyState);
 
   const mountComponent = ({
     props = {},
@@ -56,13 +54,7 @@ describe('ml/model_registry/components/candidate_list.vue', () => {
     });
 
     it('shows empty state', () => {
-      expect(findEmptyState().props('description')).toBe(
-        'Use runs to track performance, parameters, and metadata',
-      );
-      expect(findEmptyState().props('title')).toBe('No runs associated with this model');
-      expect(findEmptyState().findComponent(GlButton).attributes('href')).toBe(
-        '/help/user/project/ml/experiment_tracking/mlflow_client.md#logging-runs-to-a-model',
-      );
+      expect(wrapper.text()).toContain('This model has no candidates');
     });
   });
 
@@ -76,7 +68,7 @@ describe('ml/model_registry/components/candidate_list.vue', () => {
 
     it('is displayed', () => {
       expect(findSearchableTable().props('errorMessage')).toBe(
-        'Failed to load model runs with error: Failure!',
+        'Failed to load model candidates with error: Failure!',
       );
     });
 
@@ -89,10 +81,6 @@ describe('ml/model_registry/components/candidate_list.vue', () => {
     beforeEach(async () => {
       mountComponent();
       await waitForPromises();
-    });
-
-    it('does not show emptystate', () => {
-      expect(findEmptyState().exists()).toBe(false);
     });
 
     it('Passes items to list', () => {

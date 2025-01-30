@@ -8,10 +8,10 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - HTTP proxying for secondary sites with separate URLs [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/346112) in GitLab 14.5 [with a flag](../../../administration/feature_flags.md) named `geo_secondary_proxy_separate_urls`. Disabled by default.
-> - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/346112) in GitLab 15.1.
+> - [Enabled on GitLab.com, self-managed and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/346112) in GitLab 15.1.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -89,7 +89,7 @@ routing configurations. To create a traffic policy:
    1. Select **Connect to**, then select **New endpoint**.
    1. Choose **Type** `value` and fill it in with `<your **secondary** IP address>`.
 
-   ![Route53 traffic policy editor showing a geolocation rule with two locations - Default and Europe - each connected to endpoints with different IP addresses](img/single_url_add_traffic_policy_endpoints_v14_5.png)
+   ![Add traffic policy endpoints](img/single_url_add_traffic_policy_endpoints_v14_5.png)
 
 1. Select **Create traffic policy**.
 1. Fill in **Policy record DNS name** with `gitlab`.
@@ -233,10 +233,6 @@ Secondary site HTTP proxying is enabled by default on a secondary site when it u
 
 HTTP proxying is enabled by default in GitLab 15.1 on a secondary site even without a unified URL. If proxying needs to be disabled on all secondary sites, it is easiest to disable the feature flag:
 
-::Tabs
-
-:::TabTitle Linux package (Omnibus)
-
 1. SSH into a node which is running Puma or Sidekiq on your primary Geo site and run:
 
    ```shell
@@ -249,55 +245,9 @@ HTTP proxying is enabled by default in GitLab 15.1 on a secondary site even with
    sudo gitlab-ctl restart puma
    ```
 
-:::TabTitle Helm chart (Kubernetes)
-
-1. On your primary Geo site, run this command in the Toolbox pod:
-
-   ```shell
-   kubectl exec -it <toolbox-pod-name> -- gitlab-rails runner "Feature.disable(:geo_secondary_proxy_separate_urls)"
-   ```
-
-1. Restart the Webservice pods on your secondary Geo site:
-
-   ```shell
-   kubectl rollout restart deployment -l app=webservice
-   ```
-
-::EndTabs
-
-To revert the changes so secondary site proxying is enabled again:
-
-::Tabs
-
-:::TabTitle Linux package (Omnibus)
-
-1. SSH into a node which is running Puma or Sidekiq on your primary Geo site and run:
-
-   ```shell
-   sudo gitlab-rails runner "Feature.enable(:geo_secondary_proxy_separate_urls)"
-   ```
-
-1. Restart Puma on all nodes which are running it on your secondary Geo site:
-
-   ```shell
-   sudo gitlab-ctl restart puma
-   ```
-
-:::TabTitle Helm chart (Kubernetes)
-
-1. On your primary Geo site, run this command in the Toolbox pod:
-
-   ```shell
-   kubectl exec -it <toolbox-pod-name> -- gitlab-rails runner "Feature.enable(:geo_secondary_proxy_separate_urls)"
-   ```
-
-1. Restart the Webservice pods on your secondary Geo site:
-
-   ```shell
-   kubectl rollout restart deployment -l app=webservice
-   ```
-
-::EndTabs
+In Kubernetes, you can run the same command in the toolbox pod. Refer to the
+[Kubernetes cheat sheet](https://docs.gitlab.com/charts/troubleshooting/kubernetes_cheat_sheet.html#gitlab-specific-kubernetes-information)
+for details.
 
 ### Disable secondary site HTTP proxying per site
 

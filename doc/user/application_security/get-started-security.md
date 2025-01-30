@@ -33,8 +33,8 @@ This process is part of a larger workflow:
 Secret Detection scans your repository to help prevent your secrets from being exposed.
 It works with all programming languages.
 
-Dependency Scanning analyzes your application's dependencies for known vulnerabilities.
-It works with certain languages and package managers.
+Dependency Scanning analyzes your application's dependencies for known vulnerabilities. All
+dependencies are scanned, including transitive dependencies, also known as nested dependencies.
 
 For more information, see:
 
@@ -91,7 +91,7 @@ and preventing the introduction of new ones.
 For more information, see:
 
 - [View the vulnerability report](vulnerability_report/index.md)
-- [View security findings in merge requests](detect/security_scan_results.md#merge-request)
+- [View security findings in merge requests](index.md#view-security-scan-information)
 - [View the Security Dashboard](security_dashboard/index.md)
 - [Labels](../project/labels.md)
 - [Issue boards](../project/issue_board.md)

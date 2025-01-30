@@ -18,19 +18,15 @@ module Mutations
           required: true,
           description: 'Description of the pipeline trigger token.'
 
-        argument :expires_at, Types::TimeType,
-          required: false,
-          description: 'Timestamp of when the pipeline trigger token expires.'
-
         field :pipeline_trigger, Types::Ci::PipelineTriggerType,
           null: true,
           description: 'Mutated pipeline trigger token.'
 
-        def resolve(project_path:, description:, expires_at: nil)
+        def resolve(project_path:, description:)
           project = authorized_find!(project_path)
 
           response = ::Ci::PipelineTriggers::CreateService.new(project: project, user: current_user,
-            description: description, expires_at: expires_at).execute
+            description: description).execute
 
           trigger = response.payload[:trigger]
 

@@ -270,7 +270,7 @@ module Gitlab
 
           if try(:namespace_inheritable, :authentication)
             access_token_from_namespace_inheritable
-          else
+          elsif Feature.enabled?(:auth_finder_no_token_length_detection, :current_request)
             # The token can be a PAT or an OAuth (doorkeeper) token
             begin
               find_oauth_access_token
@@ -279,6 +279,12 @@ module Gitlab
               # (e.g. NPM client registry auth). In that case, we rescue UnauthorizedError
               # and try to find a personal access token.
             end || find_personal_access_token
+          else
+            # The token can be a PAT or an OAuth (doorkeeper) token
+            # It is also possible that a PAT is encapsulated in a `Bearer` OAuth token
+            # (e.g. NPM client registry auth), this case will be properly handled
+            # by find_personal_access_token
+            find_oauth_access_token || find_personal_access_token
           end
         end
       end
@@ -297,6 +303,10 @@ module Gitlab
       def find_oauth_access_token
         token = parsed_oauth_token
         return unless token
+
+        # PATs with OAuth headers are not handled by OauthAccessToken
+        return if Feature.disabled?(:auth_finder_no_token_length_detection, :current_request) &&
+          matches_personal_access_token_length?(token)
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
         oauth_token = OauthAccessToken.by_token(token)
@@ -381,6 +391,10 @@ module Gitlab
 
       def parsed_oauth_token
         Doorkeeper::OAuth::Token.from_request(current_request, *Doorkeeper.configuration.access_token_methods)
+      end
+
+      def matches_personal_access_token_length?(token)
+        PersonalAccessToken::TOKEN_LENGTH_RANGE.include?(token.length)
       end
 
       # Check if the request is GET/HEAD, or if CSRF token is valid.
@@ -480,7 +494,8 @@ module Gitlab
       end
 
       def access_token_rotation_request?
-        current_request.path.match(%r{access_tokens/(\d+|self)/rotate$})
+        current_request.path.match(%r{access_tokens/\d+/rotate$}) ||
+          current_request.path.match(%r{/personal_access_tokens/self/rotate$})
       end
 
       # To prevent Rack Attack from incorrectly rate limiting

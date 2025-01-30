@@ -8,7 +8,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   let_it_be(:organization, freeze: true) { create_default(:organization) }
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, group: group) }
-  let_it_be(:other_project) { create(:project, group: group) }
+  let_it_be(:other_project) { create(:project) }
 
   describe 'associations' do
     it { is_expected.to belong_to(:creator).class_name('User').optional }
@@ -25,8 +25,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     it { is_expected.to have_many(:groups).through(:runner_namespaces) }
     it { is_expected.to have_one(:owner_runner_namespace).class_name('Ci::RunnerNamespace') }
 
-    it { is_expected.to have_many(:taggings).class_name('Ci::RunnerTagging').inverse_of(:runner) }
-    it { is_expected.to have_many(:tags).class_name('Ci::Tag') }
+    it { is_expected.to have_many(:tag_links).class_name('Ci::RunnerTagging').inverse_of(:runner) }
   end
 
   it_behaves_like 'having unique enum values'
@@ -113,6 +112,41 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
           runner.save!
 
           expect(described_class.tagged_with(tag_name)).to include(runner)
+        end
+      end
+
+      context 'when runner is not yet synced to partitioned table' do
+        let(:connection) { Ci::ApplicationRecord.connection }
+
+        before do
+          # Simulate legacy runners not present in sharded table (created when FK was not present)
+          runner
+
+          connection.execute(<<~SQL)
+            DELETE FROM ci_runners_e59bb2812d;
+          SQL
+        end
+
+        context 'tag does not exist' do
+          before do
+            runner.tag_list = [tag_name]
+          end
+
+          it 'creates a tag and syncs runner to partitioned table' do
+            expect { runner.save! }
+              .to change(Ci::Tag, :count).by(1)
+              .and change { partitioned_runner_exists?(runner) }.from(false).to(true)
+          end
+        end
+
+        private
+
+        def partitioned_runner_exists?(runner)
+          result = connection.execute(<<~SQL)
+            SELECT COUNT(*) FROM ci_runners_e59bb2812d WHERE id = #{runner.id};
+          SQL
+
+          result.first['count'].positive?
         end
       end
     end
@@ -544,10 +578,8 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         expect(runner.runner_projects.pluck(:project_id)).to contain_exactly(project.id, other_project.id)
       end
 
-      it 'does not change sharding_key_id or owner' do
-        expect { assign_to }
-          .to not_change { runner.sharding_key_id }.from(other_project.id)
-          .and not_change { runner.owner }.from(other_project)
+      it 'does not change sharding_key_id' do
+        expect { assign_to }.not_to change { runner.sharding_key_id }.from(other_project.id)
       end
     end
   end
@@ -601,8 +633,8 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   end
 
   describe '.with_creator_id' do
-    let_it_be(:admin) { create(:admin) }
-    let_it_be(:user2) { create(:user) }
+    let_it_be(:admin) { create(:admin, username: 'root') }
+    let_it_be(:user2) { create(:user, username: 'user2') }
 
     let_it_be(:user_runner1) { create(:ci_runner, creator: user2) }
     let_it_be(:admin_runner1) { create(:ci_runner, creator: admin) }
@@ -612,18 +644,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     subject { described_class.with_creator_id(admin.id.to_s) }
 
     it { is_expected.to contain_exactly(admin_runner1, admin_runner2) }
-  end
-
-  describe '.created_by_admins' do
-    let_it_be(:admin) { create(:admin) }
-    let_it_be(:user2) { create(:user) }
-    let_it_be(:admin_runner) { create(:ci_runner, creator: admin) }
-    let_it_be(:other_runner) { create(:ci_runner, creator: user2) }
-    let_it_be(:project_runner) { create(:ci_runner, :project, :without_projects, creator: admin) }
-
-    subject { described_class.created_by_admins }
-
-    it { is_expected.to contain_exactly(admin_runner, project_runner) }
   end
 
   describe '.with_version_prefix' do
@@ -1184,66 +1204,34 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   end
 
   describe 'Project-related queries' do
-    let_it_be(:projects) { create_list(:project, 2, group: group) }
+    let_it_be(:project1) { create(:project) }
+    let_it_be(:project2) { create(:project) }
 
     describe '#owner' do
-      let(:project_runner) { create(:ci_runner, :project, projects: associated_projects) }
-
       subject(:owner) { project_runner.owner }
 
       context 'with project1 as first project associated with runner' do
-        let(:associated_projects) { projects }
+        let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project1, project2]) }
 
-        it { is_expected.to eq projects.first }
+        it { is_expected.to eq project1 }
       end
 
       context 'with project2 as first project associated with runner' do
-        let(:associated_projects) { projects.reverse }
+        let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project2, project1]) }
 
-        it { is_expected.to eq projects.last }
-      end
-
-      context 'when owner project is to be deleted' do
-        let_it_be_with_refind(:owner_project) { create(:project, group: group) }
-
-        let(:associated_projects) { [owner_project, other_project, projects.last] }
-
-        specify 'projects are associated in the expected order' do
-          expect(
-            project_runner.runner_projects.order(id: :asc).pluck(:project_id)
-          ).to eq associated_projects.map(&:id)
-        end
-
-        it { is_expected.to eq owner_project }
-
-        context 'and owner project is deleted' do
-          before do
-            owner_project.destroy!
-          end
-
-          it { is_expected.to eq other_project }
-          it { is_expected.not_to eq projects.last }
-
-          context 'and projects are associated in different order' do
-            let(:associated_projects) { [owner_project, projects.last, other_project] }
-
-            it 'is not sensitive to project ID order' do
-              is_expected.to eq projects.last
-            end
-          end
-        end
+        it { is_expected.to eq project2 }
       end
     end
 
     describe '#belongs_to_one_project?' do
       it "returns false if there are two projects runner is assigned to" do
-        runner = create(:ci_runner, :project, projects: projects)
+        runner = create(:ci_runner, :project, projects: [project1, project2])
 
         expect(runner.belongs_to_one_project?).to be_falsey
       end
 
       it 'returns true if there is only one project runner is assigned to' do
-        runner = create(:ci_runner, :project, projects: projects.take(1))
+        runner = create(:ci_runner, :project, projects: [project1])
 
         expect(runner.belongs_to_one_project?).to be_truthy
       end
@@ -1252,7 +1240,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     describe '#belongs_to_more_than_one_project?' do
       context 'project runner' do
         context 'two projects assigned to runner' do
-          let(:runner) { create(:ci_runner, :project, projects: projects) }
+          let(:runner) { create(:ci_runner, :project, projects: [project1, project2]) }
 
           it 'returns true' do
             expect(runner.belongs_to_more_than_one_project?).to be_truthy
@@ -1260,7 +1248,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
         end
 
         context 'one project assigned to runner' do
-          let(:runner) { create(:ci_runner, :project, projects: projects.take(1)) }
+          let(:runner) { create(:ci_runner, :project, projects: [project1]) }
 
           it 'returns false' do
             expect(runner.belongs_to_more_than_one_project?).to be_falsey
@@ -1294,7 +1282,7 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
       expect(runner.tags.count).to eq(1)
       expect(runner.tags.first.name).to eq('tag')
-      expect(runner.taggings.count).to eq(1)
+      expect(runner.tag_links.count).to eq(1)
     end
 
     it 'strips tags' do
@@ -1324,6 +1312,20 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
           expect(runner.tags).to be_empty
         end
+      end
+    end
+
+    context 'with write_to_ci_runner_taggings disabled' do
+      before do
+        stub_feature_flags(write_to_ci_runner_taggings: false)
+      end
+
+      it 'does not save tag_links' do
+        runner.save!
+
+        expect(runner.tags.count).to eq(1)
+        expect(runner.tags.first.name).to eq('tag')
+        expect(runner.tag_links).to be_empty
       end
     end
   end
@@ -1736,16 +1738,16 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
     describe '#owner' do
       subject(:owner) { runner.owner }
 
-      let_it_be_with_refind(:runner) { create(:ci_runner, :group, groups: [group]) }
+      context 'with runner assigned to child_group' do
+        let(:runner) { child_group_runner }
 
-      it { is_expected.to eq group }
+        it { is_expected.to eq child_group }
+      end
 
-      context 'when sharding_key_id points to non-existing group' do
-        before do
-          runner.update_columns(sharding_key_id: non_existing_record_id)
-        end
+      context 'with runner assigned to top_level_group_runner' do
+        let(:runner) { top_level_group_runner }
 
-        it { is_expected.to be_nil }
+        it { is_expected.to eq top_level_group }
       end
     end
   end
@@ -2240,45 +2242,6 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       let(:runner_type) { 'invalid runner type' }
 
       it { is_expected.to contain_exactly(instance_runner, group_runner, project_runner) }
-    end
-  end
-
-  describe '.with_sharding_key' do
-    subject(:scope) { described_class.with_runner_type(runner_type).with_sharding_key(sharding_key_id) }
-
-    let_it_be(:group_runner) { create(:ci_runner, :group, groups: [group]) }
-    let_it_be(:project_runner) { create(:ci_runner, :project, projects: [project, other_project]) }
-
-    context 'with group_type' do
-      let(:runner_type) { 'group_type' }
-
-      context 'when sharding_key_id exists' do
-        let(:sharding_key_id) { group.id }
-
-        it { is_expected.to contain_exactly(group_runner) }
-      end
-
-      context 'when sharding_key_id does not exist' do
-        let(:sharding_key_id) { non_existing_record_id }
-
-        it { is_expected.to eq [] }
-      end
-    end
-
-    context 'with project_type' do
-      let(:runner_type) { 'project_type' }
-
-      context 'when sharding_key_id exists' do
-        let(:sharding_key_id) { project.id }
-
-        it { is_expected.to contain_exactly(project_runner) }
-      end
-
-      context 'when sharding_key_id does not exist' do
-        let(:sharding_key_id) { non_existing_record_id }
-
-        it { is_expected.to eq [] }
-      end
     end
   end
 end

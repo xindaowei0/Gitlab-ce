@@ -16,15 +16,13 @@ module Packages
       end
 
       def execute
-        return ServiceResponse.error(message: 'invalid file url') if remote_url.blank?
+        raise ExtractionError, 'invalid file url' if remote_url.blank?
 
         if nuspec_file_content.blank? || !nuspec_file_content.instance_of?(String)
-          return ServiceResponse.error(message: 'nuspec file not found', reason: :nuspec_extraction_failed)
+          raise ExtractionError, 'nuspec file not found'
         end
 
         ServiceResponse.success(payload: nuspec_file_content)
-      rescue ExtractionError => e
-        ServiceResponse.error(message: e.message)
       end
 
       private

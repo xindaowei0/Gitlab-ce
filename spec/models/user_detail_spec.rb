@@ -16,11 +16,9 @@ RSpec.describe UserDetail, feature_category: :system_access do
       let(:step_url) { '_some_string_' }
       let(:email_opt_in) { true }
       let(:registration_type) { 'free' }
-      let(:registration_objective) { 0 }
       let(:glm_source) { 'glm_source' }
       let(:glm_content) { 'glm_content' }
       let(:joining_project) { true }
-      let(:setup_for_company) { true }
       let(:role) { 0 }
       let(:onboarding_status) do
         {
@@ -28,11 +26,9 @@ RSpec.describe UserDetail, feature_category: :system_access do
           email_opt_in: email_opt_in,
           initial_registration_type: registration_type,
           registration_type: registration_type,
-          registration_objective: registration_objective,
           glm_source: glm_source,
           glm_content: glm_content,
           joining_project: joining_project,
-          setup_for_company: setup_for_company,
           role: role
         }
       end
@@ -103,34 +99,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
         end
       end
 
-      context 'for registration_objective' do
-        let(:onboarding_status) do
-          {
-            registration_objective: registration_objective
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'registration_objective' is invalid" do
-          let(:registration_objective) { [] }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-
-        context "when 'registration_objective' is invalid integer" do
-          let(:registration_objective) { 10 }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-
-        context "when 'registration_objective' is invalid string" do
-          let(:registration_objective) { 'long-string-not-listed' }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
       context 'for glm_content' do
         let(:onboarding_status) do
           {
@@ -174,22 +142,6 @@ RSpec.describe UserDetail, feature_category: :system_access do
 
         context "when 'joining_project' is invalid" do
           let(:joining_project) { 'true' }
-
-          it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
-        end
-      end
-
-      context 'for setup_for_company' do
-        let(:onboarding_status) do
-          {
-            setup_for_company: setup_for_company
-          }
-        end
-
-        it { is_expected.to allow_value(onboarding_status).for(:onboarding_status) }
-
-        context "when 'setup_for_company' is invalid" do
-          let(:setup_for_company) { 'true' }
 
           it { is_expected.not_to allow_value(onboarding_status).for(:onboarding_status) }
         end

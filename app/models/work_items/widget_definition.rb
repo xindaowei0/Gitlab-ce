@@ -7,7 +7,7 @@ module WorkItems
     belongs_to :work_item_type, class_name: 'WorkItems::Type', inverse_of: :widget_definitions
 
     validates :name, presence: true
-    validates :name, custom_uniqueness: { unique_sql: 'TRIM(BOTH FROM lower(?))', scope: :work_item_type_id }
+    validates :name, uniqueness: { case_sensitive: false, scope: :work_item_type_id }
     validates :name, length: { maximum: 255 }
 
     validates :widget_options, if: :weight?,
@@ -41,9 +41,7 @@ module WorkItems
       designs: 22,
       development: 23,
       crm_contacts: 24,
-      email_participants: 25,
-      custom_status: 26,
-      linked_resources: 27
+      email_participants: 25
     }
 
     attribute :widget_options, ::Gitlab::Database::Type::IndifferentJsonb.new

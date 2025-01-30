@@ -52,8 +52,6 @@ module Gitlab
     MODE_SINGLE_DATABASE_CI_CONNECTION = "single-database-ci-connection"
     MODE_MULTIPLE_DATABASES = "multiple-databases"
 
-    MAX_INDEXES_ALLOWED_PER_TABLE = 15
-
     def self.all_database_connection_files
       Dir.glob(Rails.root.join("db/database_connections/*.yaml"))
     end
@@ -279,10 +277,7 @@ module Gitlab
       return unless db_config
 
       db_config_name = db_config.name.delete_suffix(LoadBalancing::LoadBalancer::REPLICA_SUFFIX)
-
-      primary_model = self.database_base_models[db_config_name.to_sym]
-
-      return unless primary_model
+      primary_model = self.database_base_models.fetch(db_config_name.to_sym)
 
       self.schemas_to_base_models.select do |_, child_models|
         child_models.any? do |child_model|

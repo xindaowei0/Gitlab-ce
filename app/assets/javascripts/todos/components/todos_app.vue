@@ -13,14 +13,15 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import { s__ } from '~/locale';
 import Tracking from '~/tracking';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   DEFAULT_PAGE_SIZE,
   INSTRUMENT_TAB_LABELS,
   INSTRUMENT_TODO_FILTER_CHANGE,
   STATUS_BY_TAB,
+  TAB_PENDING,
   TODO_WAIT_BEFORE_RELOAD,
-  TABS_INDICES,
+  TAB_DONE,
+  TAB_ALL,
 } from '~/todos/constants';
 import getTodosQuery from './queries/get_todos.query.graphql';
 import getPendingTodosCount from './queries/get_pending_todos_count.query.graphql';
@@ -47,16 +48,15 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
+  mixins: [Tracking.mixin()],
   provide() {
     return {
       currentTab: computed(() => this.currentTab),
-      currentTime: computed(() => this.currentTime),
     };
   },
   data() {
     return {
-      updateTimeoutId: null,
+      updatePid: null,
       needsRefresh: false,
       cursor: {
         first: DEFAULT_PAGE_SIZE,
@@ -67,7 +67,7 @@ export default {
       currentUserId: null,
       pageInfo: {},
       todos: [],
-      currentTab: TABS_INDICES.pending,
+      currentTab: TAB_PENDING,
       pendingTodosCount: '-',
       queryFilterValues: {
         groupId: [],
@@ -79,8 +79,6 @@ export default {
       },
       alert: null,
       showSpinnerWhileLoading: true,
-      currentTime: new Date(),
-      currentTimeInterval: null,
     };
   },
   apollo: {
@@ -88,10 +86,8 @@ export default {
       query: getTodosQuery,
       fetchPolicy: 'cache-and-network',
       variables() {
-        const state = this.isOnSnoozedTab ? ['pending'] : this.statusByTab;
         return {
-          state,
-          ...(this.isOnSnoozedTab ? { isSnoozed: true } : {}),
+          state: this.statusByTab,
           ...this.queryFilterValues,
           ...this.cursor,
         };
@@ -132,30 +128,22 @@ export default {
       const { sort: _, ...filters } = this.queryFilterValues;
       return Object.values(filters).some((value) => value.length > 0);
     },
-    isOnSnoozedTab() {
-      return this.currentTab === TABS_INDICES.snoozed;
-    },
     showEmptyState() {
       return !this.isLoading && this.todos.length === 0;
     },
     showMarkAllAsDone() {
-      if (this.glFeatures.todosBulkActions) return false;
-
-      return this.currentTab === TABS_INDICES.pending && !this.showEmptyState;
+      return this.currentTab === TAB_PENDING && !this.showEmptyState;
     },
   },
   created() {
     const searchParams = new URLSearchParams(window.location.search);
     const stateFromUrl = searchParams.get('state');
     switch (stateFromUrl) {
-      case 'snoozed':
-        this.currentTab = TABS_INDICES.snoozed;
-        break;
       case 'done':
-        this.currentTab = TABS_INDICES.done;
+        this.currentTab = TAB_DONE;
         break;
       case 'all':
-        this.currentTab = TABS_INDICES.all;
+        this.currentTab = TAB_ALL;
         break;
       default:
         break;
@@ -163,13 +151,9 @@ export default {
   },
   mounted() {
     document.addEventListener('visibilitychange', this.handleVisibilityChanged);
-    this.currentTimeInterval = setInterval(() => {
-      this.currentTime = new Date();
-    }, 60 * 1000);
   },
   beforeDestroy() {
     document.removeEventListener('visibilitychange', this.handleVisibilityChanged);
-    clearInterval(this.currentTimeInterval);
   },
   methods: {
     updateCursor(cursor) {
@@ -196,12 +180,11 @@ export default {
     },
     syncActiveTabToUrl() {
       const tabIndexToUrlStateParam = {
-        [TABS_INDICES.snoozed]: 'snoozed',
-        [TABS_INDICES.done]: 'done',
-        [TABS_INDICES.all]: 'all',
+        [TAB_DONE]: 'done',
+        [TAB_ALL]: 'all',
       };
       const searchParams = new URLSearchParams(window.location.search);
-      if (this.currentTab === TABS_INDICES.pending) {
+      if (this.currentTab === TAB_PENDING) {
         searchParams.delete('state');
       } else {
         searchParams.set('state', tabIndexToUrlStateParam[this.currentTab]);
@@ -234,19 +217,19 @@ export default {
 
       this.showSpinnerWhileLoading = true;
     },
-    startedInteracting() {
-      clearTimeout(this.updateTimeoutId);
+    markInteracting() {
+      clearTimeout(this.updatePid);
     },
     stoppedInteracting() {
       if (!this.needsRefresh) {
         return;
       }
 
-      if (this.updateTimeoutId) {
-        clearTimeout(this.updateTimeoutId);
+      if (this.updatePid) {
+        clearTimeout(this.updatePid);
       }
 
-      this.updateTimeoutId = setTimeout(() => {
+      this.updatePid = setTimeout(() => {
         /*
          We double-check needsRefresh or
          whether a query is already running
@@ -254,7 +237,7 @@ export default {
         if (this.needsRefresh && !this.$apollo.queries.todos.loading) {
           this.updateAllQueries(false);
         }
-        this.updateTimeoutId = null;
+        this.updatePid = null;
       }, TODO_WAIT_BEFORE_RELOAD);
     },
   },
@@ -262,7 +245,7 @@ export default {
 </script>
 
 <template>
-  <div data-testid="todos-list-container">
+  <div>
     <div
       class="gl-flex gl-flex-wrap-reverse gl-justify-between gl-border-b-1 gl-border-default gl-border-b-solid"
     >
@@ -278,11 +261,6 @@ export default {
             <gl-badge pill size="sm" class="gl-tab-counter-badge" data-testid="pending-todos-count">
               {{ pendingTodosCount }}
             </gl-badge>
-          </template>
-        </gl-tab>
-        <gl-tab>
-          <template #title>
-            <span>{{ s__('Todos|Snoozed') }}</span>
           </template>
         </gl-tab>
         <gl-tab>
@@ -326,7 +304,7 @@ export default {
           v-else
           data-testid="todo-item-list-container"
           class="gl-m-0 gl-border-collapse gl-list-none gl-p-0"
-          @mouseenter="startedInteracting"
+          @mouseenter="markInteracting"
           @mouseleave="stoppedInteracting"
         >
           <transition-group name="todos">

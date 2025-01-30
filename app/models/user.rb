@@ -77,9 +77,6 @@ class User < ApplicationRecord
 
   FIRST_GROUP_PATHS_LIMIT = 200
 
-  SERVICE_ACCOUNT_PREFIX = 'service_account'
-  NOREPLY_EMAIL_DOMAIN = "noreply.#{Gitlab.config.gitlab.host}".freeze
-
   # lib/tasks/tokens.rake needs to be updated when changing mail and feed tokens
   add_authentication_token_field :incoming_email_token, token_generator: -> { self.generate_incoming_mail_token } # rubocop:disable Gitlab/TokenWithoutPrefix -- wontfix: the prefix is in the generator
   add_authentication_token_field :feed_token, format_with_prefix: :prefix_for_feed_token
@@ -186,9 +183,6 @@ class User < ApplicationRecord
   has_one :user_synced_attributes_metadata, autosave: true
   has_one :aws_role, class_name: 'Aws::Role'
 
-  # Ghost User Migration
-  has_one :ghost_user_migration, class_name: 'Users::GhostUserMigration'
-
   # Followers
   has_many :followed_users, foreign_key: :follower_id, class_name: 'Users::UserFollowUser'
   has_many :followees, -> { active }, through: :followed_users
@@ -263,8 +257,8 @@ class User < ApplicationRecord
   has_many :todos,                    dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :authored_todos, class_name: 'Todo', dependent: :destroy, foreign_key: :author_id # rubocop:disable Cop/ActiveRecordDependent
   has_many :notification_settings
-  has_many :award_emoji, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
-  has_many :triggers, -> { Feature.enabled?(:trigger_token_expiration) ? not_expired : self }, class_name: 'Ci::Trigger', foreign_key: :owner_id
+  has_many :award_emoji,              dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
+  has_many :triggers,                 class_name: 'Ci::Trigger', foreign_key: :owner_id
   has_many :audit_events, foreign_key: :author_id, inverse_of: :user
   has_many :uploaded_uploads, class_name: 'Upload', foreign_key: :uploaded_by_user_id
 
@@ -413,20 +407,7 @@ class User < ApplicationRecord
   enum layout: { fixed: 0, fluid: 1 }
 
   # User's Dashboard preference
-  enum dashboard: {
-    projects: 0,
-    stars: 1,
-    member_projects: 11,
-    your_activity: 10,
-    project_activity: 2,
-    starred_project_activity: 3,
-    groups: 4,
-    todos: 5,
-    issues: 6,
-    merge_requests: 7,
-    operations: 8,
-    followed_user_activity: 9
-  }
+  enum dashboard: { projects: 0, stars: 1, your_activity: 10, project_activity: 2, starred_project_activity: 3, groups: 4, todos: 5, issues: 6, merge_requests: 7, operations: 8, followed_user_activity: 9 }
 
   # User's Project preference
   enum project_view: { readme: 0, activity: 1, files: 2, wiki: 3 }
@@ -2576,22 +2557,6 @@ class User < ApplicationRecord
 
   def add_admin_note(new_note)
     self.note = "#{new_note}\n#{self.note}"
-  end
-
-  # rubocop: disable CodeReuse/ServiceClass
-  def support_pin_data
-    strong_memoize(:support_pin_data) do
-      Users::SupportPin::RetrieveService.new(self).execute
-    end
-  end
-  # rubocop: enable CodeReuse/ServiceClass
-
-  def support_pin
-    support_pin_data&.fetch(:pin, nil)
-  end
-
-  def support_pin_expires_at
-    support_pin_data&.fetch(:expires_at, nil)
   end
 
   protected

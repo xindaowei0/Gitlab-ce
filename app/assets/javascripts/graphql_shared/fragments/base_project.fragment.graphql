@@ -1,5 +1,3 @@
-#import "~/graphql_shared/fragments/ci_icon.fragment.graphql"
-
 fragment BaseProject on Project {
   id
   fullPath
@@ -17,7 +15,6 @@ fragment BaseProject on Project {
   descriptionHtml
   createdAt
   updatedAt
-  lastActivityAt
   mergeRequestsAccessLevel {
     stringValue
   }
@@ -36,9 +33,4 @@ fragment BaseProject on Project {
   }
   isCatalogResource
   exploreCatalogPath
-  pipeline {
-    detailedStatus {
-      ...CiIcon
-    }
-  }
 }

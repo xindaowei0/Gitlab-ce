@@ -101,33 +101,6 @@ module API
         end
       end
 
-      desc 'Get support PIN for a user. Available only for admins.' do
-        detail 'This feature allows administrators to retrieve the support PIN for a specified user'
-        success Entities::UserSupportPin
-        is_array false
-      end
-      params do
-        requires :id, type: Integer, desc: 'The ID of the user'
-      end
-      get ":id/support_pin", feature_category: :user_management do
-        authenticated_as_admin!
-
-        user = User.find_by_id(params[:id])
-        not_found!('User') unless user
-
-        begin
-          result = ::Users::SupportPin::RetrieveService.new(user).execute
-        rescue StandardError
-          error!("Error retrieving Support PIN for user.", :unprocessable_entity)
-        end
-
-        if result
-          present result, with: Entities::UserSupportPin
-        else
-          not_found!('Support PIN not found or expired')
-        end
-      end
-
       desc 'Get the list of users' do
         success Entities::UserBasic
       end
@@ -232,7 +205,10 @@ module API
       end
       get ":user_id/status", requirements: API::USER_REQUIREMENTS, feature_category: :user_profile, urgency: :default do
         if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-          check_rate_limit_by_user_or_ip!(:user_status)
+          check_rate_limit!(
+            :user_status,
+            scope: request.ip
+          )
         end
 
         user = find_user(params[:user_id])
@@ -297,7 +273,10 @@ module API
 
         unless current_user.can_read_all_resources?
           if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-            check_rate_limit_by_user_or_ip!(:user_following)
+            check_rate_limit!(
+              :user_following,
+              scope: request.ip
+            )
           end
         end
 
@@ -319,7 +298,10 @@ module API
 
         unless current_user.can_read_all_resources?
           if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-            check_rate_limit_by_user_or_ip!(:user_followers)
+            check_rate_limit!(
+              :user_followers,
+              scope: request.ip
+            )
           end
         end
 
@@ -533,7 +515,10 @@ module API
       end
       get ':user_id/keys', requirements: API::USER_REQUIREMENTS, feature_category: :system_access do
         if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-          check_rate_limit_by_user_or_ip!(:user_keys)
+          check_rate_limit!(
+            :user_keys,
+            scope: request.ip
+          )
         end
 
         user = find_user(params[:user_id])
@@ -552,7 +537,10 @@ module API
       end
       get ':id/keys/:key_id', requirements: API::USER_REQUIREMENTS, feature_category: :system_access do
         if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-          check_rate_limit_by_user_or_ip!(:user_specific_key)
+          check_rate_limit!(
+            :user_specific_key,
+            scope: request.ip
+          )
         end
 
         user = find_user(params[:id])
@@ -624,7 +612,10 @@ module API
       # rubocop: disable CodeReuse/ActiveRecord
       get ':id/gpg_keys', feature_category: :system_access do
         if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-          check_rate_limit_by_user_or_ip!(:user_gpg_keys)
+          check_rate_limit!(
+            :user_gpg_keys,
+            scope: request.ip
+          )
         end
 
         user = User.find_by(id: params[:id])
@@ -645,7 +636,10 @@ module API
       # rubocop: disable CodeReuse/ActiveRecord
       get ':id/gpg_keys/:key_id', feature_category: :system_access do
         if Feature.enabled?(:rate_limiting_user_endpoints, ::Feature.current_request)
-          check_rate_limit_by_user_or_ip!(:user_specific_gpg_key)
+          check_rate_limit!(
+            :user_specific_gpg_key,
+            scope: request.ip
+          )
         end
 
         user = User.find_by(id: params[:id])
@@ -1336,41 +1330,6 @@ module API
           render_api_error!(service.message, 400)
         else
           bad_request!
-        end
-      end
-
-      desc 'Create a new Support PIN for the authenticated user' do
-        detail 'This feature creates a temporary Support PIN for the authenticated user'
-        success Entities::UserSupportPin
-      end
-      post "support_pin", feature_category: :user_profile do
-        authenticate!
-
-        result = ::Users::SupportPin::UpdateService.new(current_user).execute
-
-        if result[:status] == :success
-          present({ pin: result[:pin], expires_at: result[:expires_at] }, with: Entities::UserSupportPin)
-        else
-          error!(result[:message], :unprocessable_entity)
-        end
-      end
-
-      desc 'Get the current Support PIN for the authenticated user' do
-        detail 'This feature retrieves the temporary Support PIN for the authenticated user'
-        success Entities::UserSupportPin
-      end
-      get "support_pin", feature_category: :user_profile do
-        authenticate!
-
-        result = ::Users::SupportPin::RetrieveService.new(current_user).execute
-
-        if result
-          # Convert the Time object to ISO 8601 format
-          expires_at = result[:expires_at].iso8601
-
-          present({ pin: result[:pin], expires_at: expires_at }, with: Entities::UserSupportPin)
-        else
-          not_found!('Support PIN not found or expired')
         end
       end
 

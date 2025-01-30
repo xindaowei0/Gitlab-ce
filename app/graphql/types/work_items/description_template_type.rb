@@ -2,17 +2,15 @@
 
 module Types
   module WorkItems
-    # rubocop: disable Graphql/AuthorizeTypes -- Authorization is done in the parent type
     class DescriptionTemplateType < BaseObject
       graphql_name 'WorkItemDescriptionTemplate'
 
-      field :category, GraphQL::Types::String,
-        description: 'Category of description template.', null: true, calls_gitaly: true
+      authorize :read_work_item
+
       field :content, GraphQL::Types::String,
-        description: 'Content of Description Template.', null: false, calls_gitaly: true
+        description: 'Content of Description Template.', null: false
       field :name, GraphQL::Types::String,
-        description: 'Name of Description Template.', null: false, calls_gitaly: true
+        description: 'Name of Description Template.', null: false
     end
-    # rubocop: enable Graphql/AuthorizeTypes
   end
 end

@@ -30,7 +30,7 @@ You can follow this tutorial to familiarize yourself with the contribution proce
    members and the wider community are ready and waiting to answer your questions and offer support
    for making contributions.
 1. Once your community forks access request is approved you can start using [GitLab Duo](../../../user/gitlab_duo/index.md),
-   our AI-powered features including Code Suggestions, Chat, Root Cause Analysis, and more.
+   our AI-powered features including Code Suggestions, Chat, Root Cause Analysis and more.
 
 ## Choose how you want to contribute
 
@@ -51,7 +51,7 @@ To get started, select the development option that works best for you:
 
 - GitLab Development Kit (GDK) and GDK-in-a-box - Fully local development.
 
-  GDK is a local development environment that includes an installation of GitLab Self-Managed,
+  GDK is a local development environment that includes an installation of self-managed GitLab,
   sample projects, and administrator access with which you can test functionality.
   These options rely on local hardware and may be resource intensive.
 

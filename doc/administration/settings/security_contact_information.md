@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/433210) in GitLab 16.7.
 
@@ -17,7 +17,7 @@ providing public contact information. GitLab supports using a
 [`security.txt`](https://securitytxt.org/) file for this purpose.
 
 Administrators can add a `security.txt` file using the GitLab UI or the
-[REST API](../../api/settings.md#update-application-settings).
+[REST API](../../api/settings.md#change-application-settings).
 Any content added is made available at
 `https://gitlab.example.com/.well-known/security.txt`. Authentication is not
 required to view this file.

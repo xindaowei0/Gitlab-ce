@@ -1125,7 +1125,7 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
 
     context 'with service desk enabled' do
       before do
-        allow(::ServiceDesk).to receive(:enabled?).with(project).and_return(true)
+        allow(project).to receive(:service_desk_enabled?).and_return(true)
       end
 
       it { expect_allowed(:reporter_access, :create_note, :read_issue, :read_work_item) }
@@ -1698,8 +1698,6 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   end
 
   describe 'read_package' do
-    using RSpec::Parameterized::TableSyntax
-
     context 'with admin' do
       let(:current_user) { admin }
 
@@ -1708,39 +1706,11 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
       it_behaves_like 'package access with repository disabled'
     end
 
-    where(:project, :role, :allowed) do
-      ref(:public_project)  | :anonymous  | true
-      ref(:public_project)  | :non_member | true
-      ref(:public_project)  | :guest      | true
+    %w[anonymous non_member guest planner reporter developer maintainer owner].each do |role|
+      context "with #{role}" do
+        let(:current_user) { send(role) }
 
-      ref(:private_project) | :anonymous  | false
-      ref(:private_project) | :non_member | false
-      ref(:private_project) | :guest      | true
-    end
-
-    with_them do
-      let(:current_user) { send(role) }
-
-      it do
-        expect(subject.can?(:read_package)).to be(allowed)
-      end
-    end
-
-    context 'with private project' do
-      let(:project) { private_project }
-
-      context 'when allow_guest_plus_roles_to_pull_packages is disabled' do
-        before do
-          stub_feature_flags(allow_guest_plus_roles_to_pull_packages: false)
-        end
-
-        %w[guest planner].each do |role|
-          context "with #{role}" do
-            let(:current_user) { send(role) }
-
-            it { is_expected.to be_disallowed(:read_package) }
-          end
-        end
+        it { is_expected.to be_allowed(:read_package) }
       end
     end
   end
@@ -3939,34 +3909,36 @@ RSpec.describe ProjectPolicy, feature_category: :system_access do
   describe ':write_model_experiments' do
     using RSpec::Parameterized::TableSyntax
 
-    where(:current_user, :access_level, :allowed) do
-      ref(:anonymous)  | Featurable::ENABLED  | false
-      ref(:anonymous)  | Featurable::PRIVATE  | false
-      ref(:anonymous)  | Featurable::DISABLED | false
-      ref(:non_member) | Featurable::ENABLED  | false
-      ref(:non_member) | Featurable::PRIVATE  | false
-      ref(:non_member) | Featurable::DISABLED | false
-      ref(:guest)      | Featurable::ENABLED  | false
-      ref(:guest)      | Featurable::PRIVATE  | false
-      ref(:guest)      | Featurable::DISABLED | false
-      ref(:planner)    | Featurable::ENABLED  | false
-      ref(:planner)    | Featurable::PRIVATE  | false
-      ref(:planner)    | Featurable::DISABLED | false
-      ref(:reporter)   | Featurable::ENABLED  | false
-      ref(:reporter)   | Featurable::PRIVATE  | false
-      ref(:reporter)   | Featurable::DISABLED | false
-      ref(:developer)  | Featurable::ENABLED  | true
-      ref(:developer)  | Featurable::PRIVATE  | true
-      ref(:developer)  | Featurable::DISABLED | false
-      ref(:maintainer) | Featurable::ENABLED  | true
-      ref(:maintainer) | Featurable::PRIVATE  | true
-      ref(:maintainer) | Featurable::DISABLED | false
-      ref(:owner)      | Featurable::ENABLED  | true
-      ref(:owner)      | Featurable::PRIVATE  | true
-      ref(:owner)      | Featurable::DISABLED | false
+    where(:ff_ml_experiment_tracking, :current_user, :access_level, :allowed) do
+      false | ref(:owner)      | Featurable::ENABLED  | false
+      true  | ref(:anonymous)  | Featurable::ENABLED  | false
+      true  | ref(:anonymous)  | Featurable::PRIVATE  | false
+      true  | ref(:anonymous)  | Featurable::DISABLED | false
+      true  | ref(:non_member) | Featurable::ENABLED  | false
+      true  | ref(:non_member) | Featurable::PRIVATE  | false
+      true  | ref(:non_member) | Featurable::DISABLED | false
+      true  | ref(:guest)      | Featurable::ENABLED  | false
+      true  | ref(:guest)      | Featurable::PRIVATE  | false
+      true  | ref(:guest)      | Featurable::DISABLED | false
+      true  | ref(:planner)    | Featurable::ENABLED  | false
+      true  | ref(:planner)    | Featurable::PRIVATE  | false
+      true  | ref(:planner)    | Featurable::DISABLED | false
+      true  | ref(:reporter)   | Featurable::ENABLED  | false
+      true  | ref(:reporter)   | Featurable::PRIVATE  | false
+      true  | ref(:reporter)   | Featurable::DISABLED | false
+      true  | ref(:developer)  | Featurable::ENABLED  | true
+      true  | ref(:developer)  | Featurable::PRIVATE  | true
+      true  | ref(:developer)  | Featurable::DISABLED | false
+      true  | ref(:maintainer) | Featurable::ENABLED  | true
+      true  | ref(:maintainer) | Featurable::PRIVATE  | true
+      true  | ref(:maintainer) | Featurable::DISABLED | false
+      true  | ref(:owner)      | Featurable::ENABLED  | true
+      true  | ref(:owner)      | Featurable::PRIVATE  | true
+      true  | ref(:owner)      | Featurable::DISABLED | false
     end
     with_them do
       before do
+        stub_feature_flags(ml_experiment_tracking: ff_ml_experiment_tracking)
         project.project_feature.update!(model_experiments_access_level: access_level)
       end
 
