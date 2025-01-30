@@ -21,7 +21,6 @@ RSpec.describe Dashboard::ProjectsController, :aggregate_failures, feature_categ
       end
 
       before do
-        stub_feature_flags(your_work_projects_vue: false)
         sign_in(user)
       end
 
@@ -142,16 +141,22 @@ RSpec.describe Dashboard::ProjectsController, :aggregate_failures, feature_categ
           end
         end
 
-        it 'does not redirect ?personal=true to /personal' do
-          get :index, params: { personal: true }
+        context 'when feature flag your_work_projects_vue is false' do
+          before do
+            stub_feature_flags(your_work_projects_vue: false)
+          end
 
-          expect(response).not_to redirect_to(personal_dashboard_projects_path)
-        end
+          it 'does not redirect ?personal=true to /personal' do
+            get :index, params: { personal: true }
 
-        it 'does not ?archived=only to /inactive' do
-          get :index, params: { archived: 'only' }
+            expect(response).not_to redirect_to(personal_dashboard_projects_path)
+          end
 
-          expect(response).not_to redirect_to(inactive_dashboard_projects_path)
+          it 'does not ?archived=only to /inactive' do
+            get :index, params: { archived: 'only' }
+
+            expect(response).not_to redirect_to(inactive_dashboard_projects_path)
+          end
         end
       end
     end
@@ -161,7 +166,6 @@ RSpec.describe Dashboard::ProjectsController, :aggregate_failures, feature_categ
     render_views
 
     before do
-      stub_feature_flags(your_work_projects_vue: false)
       sign_in(user)
     end
 
@@ -219,7 +223,6 @@ RSpec.describe Dashboard::ProjectsController, :aggregate_failures, feature_categ
 
   context 'atom requests' do
     before do
-      stub_feature_flags(your_work_projects_vue: false)
       sign_in(user)
     end
 
