@@ -18379,7 +18379,8 @@ CREATE TABLE pool_repositories (
     shard_id bigint NOT NULL,
     disk_path character varying,
     state character varying,
-    source_project_id bigint
+    source_project_id bigint,
+    organization_id bigint DEFAULT 1 NOT NULL
 );
 
 CREATE SEQUENCE pool_repositories_id_seq
@@ -33546,6 +33547,8 @@ CREATE INDEX index_pm_package_version_licenses_on_pm_license_id ON pm_package_ve
 CREATE INDEX index_pm_package_version_licenses_on_pm_package_version_id ON pm_package_version_licenses USING btree (pm_package_version_id);
 
 CREATE INDEX index_pm_package_versions_on_pm_package_id ON pm_package_versions USING btree (pm_package_id);
+
+CREATE INDEX index_pool_repositories_on_organization_id ON pool_repositories USING btree (organization_id);
 
 CREATE INDEX index_pool_repositories_on_shard_id ON pool_repositories USING btree (shard_id);
 

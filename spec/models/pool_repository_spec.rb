@@ -4,9 +4,19 @@ require 'spec_helper'
 
 RSpec.describe PoolRepository, feature_category: :source_code_management do
   describe 'associations' do
+    it { is_expected.to belong_to(:organization) }
     it { is_expected.to belong_to(:shard) }
     it { is_expected.to belong_to(:source_project) }
     it { is_expected.to have_many(:member_projects) }
+  end
+
+  describe 'with loose foreign keys' do
+    context 'on organization_id' do
+      it_behaves_like 'cleanup by a loose foreign key' do
+        let_it_be(:parent) { create(:organization) }
+        let_it_be(:model) { create(:pool_repository, organization: parent) }
+      end
+    end
   end
 
   describe 'validations' do

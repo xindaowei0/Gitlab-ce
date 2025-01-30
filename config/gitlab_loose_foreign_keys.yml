@@ -496,6 +496,10 @@ pages_deployments:
   - table: p_ci_builds
     column: ci_build_id
     on_delete: async_nullify
+pool_repositories:
+  - table: organizations
+    column: organization_id
+    on_delete: async_delete
 project_authorizations:
   - table: users
     column: user_id
