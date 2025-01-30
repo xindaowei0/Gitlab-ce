@@ -2,6 +2,8 @@
 
 module Lfs
   class FinalizeUploadService
+    InvalidUploadedFile = Class.new(StandardError)
+
     def initialize(oid:, size:, uploaded_file:, project:)
       @oid = oid
       @size = size
@@ -10,28 +12,26 @@ module Lfs
     end
 
     def execute
-      return service_response_error(:unprocessable_entity, 'Unprocessable entity') unless uploaded_file
-      return service_response_error(:invalid_path, 'Invalid path') unless uploaded_file.is_a?(UploadedFile)
+      validate_uploaded_file!
 
-      if size != uploaded_file.size || oid != uploaded_file.sha256
-        return service_response_error(:invalid_uploaded_file, 'SHA256 or size mismatch')
+      if store_file!
+        ServiceResponse.success
+      else
+        ServiceResponse.error(reason: :unprocessable_entity, message: 'Unprocessable entity')
       end
-
-      ServiceResponse.success if store_file!
-
     rescue ActiveRecord::RecordInvalid
-      service_response_error(:invalid_record, 'Invalid record')
+      ServiceResponse.error(reason: :invalid_record, message: 'Invalid record')
+    rescue UploadedFile::InvalidPathError
+      ServiceResponse.error(reason: :invalid_path, message: 'Invalid path')
     rescue ObjectStorage::RemoteStoreError
-      service_response_error(:remote_store_error, 'Remote store error')
+      ServiceResponse.error(reason: :remote_store_error, message: 'Remote store error')
+    rescue InvalidUploadedFile
+      ServiceResponse.error(reason: :invalid_uploaded_file, message: 'SHA256 or size mismatch')
     end
 
     private
 
     attr_reader :oid, :size, :uploaded_file, :project
-
-    def service_response_error(reason, message)
-      ServiceResponse.error(reason: reason, message: message)
-    end
 
     def store_file!
       object = LfsObject.for_oid_and_size(oid, size)
@@ -42,14 +42,20 @@ module Lfs
         object = create_file!
       end
 
+      return unless object
+
       link_to_project!(object)
     end
 
     def create_file!
+      return unless uploaded_file.is_a?(UploadedFile)
+
       LfsObject.create!(oid: oid, size: size, file: uploaded_file)
     end
 
     def replace_file!(lfs_object)
+      raise UploadedFile::InvalidPathError unless uploaded_file.is_a?(UploadedFile)
+
       Gitlab::AppJsonLogger.info(message: "LFS file replaced because it did not exist", oid: oid, size: size)
       lfs_object.file = uploaded_file
       lfs_object.save!
@@ -60,6 +66,14 @@ module Lfs
         project: project,
         lfs_object: object
       )
+    end
+
+    def validate_uploaded_file!
+      return unless uploaded_file
+
+      return unless size != uploaded_file.size || oid != uploaded_file.sha256
+
+      raise InvalidUploadedFile
     end
   end
 end

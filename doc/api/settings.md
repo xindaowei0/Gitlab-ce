@@ -180,7 +180,7 @@ these parameters:
 - `duo_features_enabled`
 - `lock_duo_features_enabled`
 - `use_clickhouse_for_analytics`
-- `pre_receive_secret_detection_enabled`
+- `secret_push_protection_available`
 
 ```json
 {

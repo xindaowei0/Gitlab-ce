@@ -33,7 +33,6 @@ Prerequisites:
 > - [Pipeline trigger tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/174030) in GitLab 17.7.
 > - [CI/CD Job Tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175234) in GitLab 17.9.
 > - [Feature flags client tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/177431) in GitLab 17.9.
-> - [GitLab session cookies added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178022) in GitLab 17.9.
 
 Gets information for a given token. This endpoint supports the following tokens:
 
@@ -47,7 +46,6 @@ Gets information for a given token. This endpoint supports the following tokens:
 - [Pipeline trigger tokens](../../ci/triggers/index.md#create-a-pipeline-trigger-token)
 - [CI/CD Job Tokens](../../security/tokens/index.md#cicd-job-tokens)
 - [Feature flags client tokens](../../operations/feature_flags.md#get-access-credentials)
-- [GitLab session cookies](../../user/profile/active_sessions.md)
 
 ```plaintext
 POST /api/v4/admin/token
@@ -107,7 +105,6 @@ Example response:
 ## Revoke a token
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170421) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `api_admin_token_revoke`. Disabled by default.
-> - [Cluster agent tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178211) in GitLab 17.9.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -121,7 +118,6 @@ Revokes a given token. This endpoint supports the following token types:
 - [Group access tokens](../../security/tokens/index.md#group-access-tokens)
 - [Deploy tokens](../../user/project/deploy_tokens/index.md)
 - [Feed tokens](../../security/tokens/index.md#feed-token)
-- [Cluster agent tokens](../../security/tokens/index.md#gitlab-cluster-agent-tokens)
 
 ```plaintext
 DELETE /api/v4/admin/token
