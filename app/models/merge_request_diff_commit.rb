@@ -26,6 +26,7 @@ class MergeRequestDiffCommit < ApplicationRecord
   # - https://gitlab.com/gitlab-org/gitlab/-/merge_requests/63669
   belongs_to :commit_author, class_name: 'MergeRequest::DiffCommitUser'
   belongs_to :committer, class_name: 'MergeRequest::DiffCommitUser'
+  belongs_to :commit, class_name: 'MergeRequestCommit'
 
   sha_attribute :sha
 

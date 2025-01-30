@@ -23,6 +23,7 @@ module Gitlab
         def find
           return if group_relation_without_group?
           return find_diff_commit_user if diff_commit_user?
+          return find_merge_request_commit if merge_request_commit?
           return find_diff_commit if diff_commit?
           return find_work_item_type if work_item_type?
           return find_pipeline if pipeline?
@@ -84,8 +85,13 @@ module Gitlab
           find_or_create_diff_commit_user(@attributes['name'], @attributes['email'])
         end
 
+        def find_merge_request_commit
+          find_or_create_merge_request_commit(@attributes)
+        end
+
         def find_diff_commit
           row = @attributes.dup
+          commit_metadata = row.slice('authored_date', 'committed_date', 'sha', 'message', 'trailers')
 
           # Diff commits come in two formats:
           #
@@ -100,12 +106,19 @@ module Gitlab
           cmail = row.delete('committer_email')
           author = row.delete('commit_author')
           committer = row.delete('committer')
+          commit = row.delete('commit')
 
           row['commit_author'] = author ||
             find_or_create_diff_commit_user(aname, amail)
 
           row['committer'] = committer ||
             find_or_create_diff_commit_user(cname, cmail)
+
+          commit_metadata['commit_author'] = row['commit_author']
+          commit_metadata['committer'] = row['committer']
+          # commit_metadata['project_id'] = project.id
+
+          row['commit'] = commit || find_or_create_merge_request_commit(commit_metadata)
 
           MergeRequestDiffCommit.new(row)
         end
@@ -114,6 +127,10 @@ module Gitlab
           find_with_cache([MergeRequest::DiffCommitUser, name, email]) do
             MergeRequest::DiffCommitUser.find_or_create(name, email)
           end
+        end
+
+        def find_or_create_merge_request_commit(metadata = {})
+          MergeRequestCommit.find_or_create(metadata)
         end
 
         def label?
@@ -138,6 +155,10 @@ module Gitlab
 
         def diff_commit_user?
           klass == MergeRequest::DiffCommitUser
+        end
+
+        def merge_request_commit?
+          klass == MergeRequestCommit
         end
 
         def diff_commit?

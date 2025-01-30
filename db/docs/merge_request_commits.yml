@@ -1,0 +1,11 @@
+---
+table_name: merge_request_commits
+classes:
+- MergeRequestCommit
+feature_categories:
+- code_review_workflow
+description: Store commit related information within a merge request
+introduced_by_url:
+milestone: '17.9'
+gitlab_schema: gitlab_main_cell
+table_size: unknown

@@ -40,6 +40,7 @@ module Gitlab
                       links: 'Releases::Link',
                       commit_author: 'MergeRequest::DiffCommitUser',
                       committer: 'MergeRequest::DiffCommitUser',
+                      commit: 'MergeRequestCommit',
                       merge_request_diff_commits: 'MergeRequestDiffCommit',
                       work_item_type: 'WorkItems::Type',
                       user_contributions: 'User' }.freeze
@@ -68,6 +69,7 @@ module Gitlab
           DesignManagement::Design
           MergeRequest::DiffCommitUser
           MergeRequestDiffCommit
+          MergeRequestCommit
           WorkItems::Type
         ].freeze
 
