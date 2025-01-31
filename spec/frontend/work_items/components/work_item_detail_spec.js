@@ -3,6 +3,7 @@ import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { isLoggedIn } from '~/lib/utils/common_utils';
+import { initPopovers } from '~/behaviors/markdown/render_gfm';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import setWindowLocation from 'helpers/set_window_location_helper';
@@ -52,6 +53,7 @@ import {
 
 jest.mock('~/lib/utils/common_utils');
 jest.mock('~/work_items/components/design_management/cache_updates');
+jest.mock('~/behaviors/markdown/render_gfm');
 
 describe('WorkItemDetail component', () => {
   let wrapper;
@@ -249,6 +251,10 @@ describe('WorkItemDetail component', () => {
     it('does not render skeleton', () => {
       expect(findWorkItemLoading().exists()).toBe(false);
       expect(findWorkItemTitle().exists()).toBe(true);
+    });
+
+    it('initializes sidebar attributes popovers', () => {
+      expect(initPopovers).toHaveBeenCalled();
     });
 
     it('updates the document title', () => {

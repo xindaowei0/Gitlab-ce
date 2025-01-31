@@ -6,7 +6,7 @@ import renderSandboxedMermaid from './render_sandboxed_mermaid';
 import { renderGlql } from './render_glql';
 import { renderJSONTable } from './render_json_table';
 
-function initPopovers(elements) {
+export function initPopovers(elements) {
   if (!elements.length) return;
   import(/* webpackChunkName: 'IssuablePopoverBundle' */ 'ee_else_ce/issuable/popover')
     .then(({ default: initIssuablePopovers }) => {

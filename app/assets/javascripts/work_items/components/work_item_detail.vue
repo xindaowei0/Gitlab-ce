@@ -16,6 +16,7 @@ import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
+import { initPopovers } from '~/behaviors/markdown/render_gfm';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import {
   i18n,
@@ -495,6 +496,11 @@ export default {
     hasChildren() {
       return this.workItemHierarchy?.hasChildren;
     },
+  },
+  updated() {
+    this.$nextTick(() => {
+      initPopovers(this.$el.querySelectorAll('.work-item-attributes-wrapper .has-popover'));
+    });
   },
   methods: {
     handleWorkItemCreated() {
