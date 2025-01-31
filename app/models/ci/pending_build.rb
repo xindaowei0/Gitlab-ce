@@ -28,6 +28,17 @@ module Ci
       end
     end
 
+    scope :for_tag_names, ->(names) do
+      if names.present?
+        values = type_for_attribute(:tag_list).serialize(Array.wrap(names))
+        values = Arel::Nodes.build_quoted(values)
+
+        where(Arel::Nodes::InfixOperation.new('<@', arel_table[:tag_list], values))
+      else
+        where("ci_pending_builds.tag_list = '{}'")
+      end
+    end
+
     class << self
       def upsert_from_build!(build)
         entry = self.new(args_from_build(build))
@@ -55,6 +66,7 @@ module Ci
           protected: build.protected?,
           namespace: project.namespace,
           tag_ids: build.tags_ids,
+          tag_list: build.tag_list,
           instance_runners_enabled: shared_runners_enabled?(project)
         }
 

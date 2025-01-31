@@ -28,6 +28,10 @@ module Ci
         relation.for_tags(runner.tags_ids)
       end
 
+      def builds_matching_tag_names(relation, names)
+        relation.for_tag_names(runner.tag_list)
+      end
+
       def builds_with_any_tags(relation)
         relation.where('cardinality(tag_ids) > 0')
       end

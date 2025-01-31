@@ -134,7 +134,9 @@ module Ci
       end
 
       # pick builds that does not have other tags than runner's one
-      builds = queue.builds_matching_tag_ids(builds, runner.tags.ids)
+      # builds = queue.builds_matching_tag_ids(builds, runner.tags.ids)
+
+      builds = queue.builds_matching_tag_names(builds, runner.tag_list)
 
       # pick builds that have at least one tag
       unless runner.run_untagged?

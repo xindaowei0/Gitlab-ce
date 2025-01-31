@@ -10228,7 +10228,8 @@ CREATE TABLE ci_pending_builds (
     tag_ids bigint[] DEFAULT '{}'::bigint[],
     namespace_traversal_ids bigint[] DEFAULT '{}'::bigint[],
     partition_id bigint NOT NULL,
-    plan_id bigint
+    plan_id bigint,
+    tag_list text[] DEFAULT '{}'::text[]
 );
 
 CREATE SEQUENCE ci_pending_builds_id_seq

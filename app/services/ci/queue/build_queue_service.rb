@@ -42,6 +42,10 @@ module Ci
         strategy.builds_matching_tag_ids(relation, ids)
       end
 
+      def builds_matching_tag_names(relation, names)
+        strategy.builds_matching_tag_names(relation, names)
+      end
+
       def builds_with_any_tags(relation)
         strategy.builds_with_any_tags(relation)
       end
