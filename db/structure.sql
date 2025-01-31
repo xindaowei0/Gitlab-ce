@@ -140,6 +140,100 @@ RETURN NEW;
 END
 $$;
 
+CREATE FUNCTION copy_system_hooks_to_web_hooks() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+      BEGIN
+        IF TG_OP = 'INSERT' AND NEW.web_hook_id IS NULL THEN
+          INSERT INTO web_hooks (
+             system_hook_id, created_at, updated_at, disabled_until, recent_failures, backoff_count,
+             branch_filter_strategy, push_events, merge_requests_events, tag_push_events, enable_ssl_verification,
+             repository_update_events, push_events_branch_filter, name, description, custom_webhook_template,
+             encrypted_token, encrypted_token_iv, encrypted_url, encrypted_url_iv, encrypted_url_variables,
+             encrypted_url_variables_iv, encrypted_custom_headers, encrypted_custom_headers_iv, type
+          )
+          VALUES (
+             NEW.id, NEW.created_at, NEW.updated_at, NEW.disabled_until, NEW.recent_failures, NEW.backoff_count,
+             NEW.branch_filter_strategy, NEW.push_events, NEW.merge_requests_events, NEW.tag_push_events, NEW.enable_ssl_verification,
+             NEW.repository_update_events, NEW.push_events_branch_filter, NEW.name, NEW.description, NEW.custom_webhook_template,
+             encode(NEW.encrypted_token, 'base64'), encode(NEW.encrypted_token_iv, 'base64'),
+             encode(NEW.encrypted_url, 'base64'), encode(NEW.encrypted_url_iv, 'base64'),
+             NEW.encrypted_url_variables, NEW.encrypted_url_variables_iv, NEW.encrypted_custom_headers,
+             NEW.encrypted_custom_headers_iv, 'SystemHook'
+          );
+        ELSIF TG_OP = 'UPDATE' AND OLD.* IS DISTINCT FROM NEW.* THEN
+          UPDATE web_hooks
+          SET
+             created_at = NEW.created_at, updated_at = NEW.updated_at, disabled_until = NEW.disabled_until,
+             recent_failures = NEW.recent_failures, backoff_count = NEW.backoff_count,
+             branch_filter_strategy = NEW.branch_filter_strategy, push_events = NEW.push_events,
+             merge_requests_events = NEW.merge_requests_events, tag_push_events = NEW.tag_push_events,
+             enable_ssl_verification = NEW.enable_ssl_verification, repository_update_events = NEW.repository_update_events,
+             push_events_branch_filter = NEW.push_events_branch_filter, name = NEW.name,
+             description = NEW.description, custom_webhook_template = NEW.custom_webhook_template,
+             encrypted_token = encode(NEW.encrypted_token, 'base64'),
+             encrypted_token_iv = encode(NEW.encrypted_token_iv, 'base64'),
+             encrypted_url = encode(NEW.encrypted_url, 'base64'),
+             encrypted_url_iv = encode(NEW.encrypted_url_iv, 'base64'),
+             encrypted_url_variables = NEW.encrypted_url_variables,
+             encrypted_url_variables_iv = NEW.encrypted_url_variables_iv,
+             encrypted_custom_headers = NEW.encrypted_custom_headers,
+             encrypted_custom_headers_iv = NEW.encrypted_custom_headers_iv
+           WHERE web_hooks.system_hook_id = NEW.id OR NEW.web_hook_id = web_hooks.id;
+        ELSIF TG_OP = 'DELETE' THEN
+          DELETE FROM web_hooks WHERE web_hooks.system_hook_id = OLD.id OR OLD.web_hook_id = web_hooks.id;
+       END IF;
+       RETURN NEW;
+      END;
+      $$;
+
+CREATE FUNCTION copy_web_hooks_to_system_hooks() RETURNS trigger
+    LANGUAGE plpgsql
+    AS $$
+      BEGIN
+        IF TG_OP = 'INSERT' AND NEW.type = 'SystemHook' AND NEW.system_hook_id IS NULL THEN
+          INSERT INTO system_hooks (
+             web_hook_id, created_at, updated_at, disabled_until, recent_failures, backoff_count,
+             branch_filter_strategy, push_events, merge_requests_events, tag_push_events, enable_ssl_verification,
+             repository_update_events, push_events_branch_filter, name, description, custom_webhook_template,
+             encrypted_token, encrypted_token_iv, encrypted_url, encrypted_url_iv, encrypted_url_variables,
+             encrypted_url_variables_iv, encrypted_custom_headers, encrypted_custom_headers_iv
+          )
+          VALUES (
+             NEW.id, NEW.created_at, NEW.updated_at, NEW.disabled_until, NEW.recent_failures, NEW.backoff_count,
+             NEW.branch_filter_strategy, NEW.push_events, NEW.merge_requests_events, NEW.tag_push_events, NEW.enable_ssl_verification,
+             NEW.repository_update_events, NEW.push_events_branch_filter, NEW.name, NEW.description, NEW.custom_webhook_template,
+             decode(NEW.encrypted_token, 'base64'), decode(NEW.encrypted_token_iv, 'base64'),
+             decode(NEW.encrypted_url, 'base64'), decode(NEW.encrypted_url_iv, 'base64'),
+             NEW.encrypted_url_variables, NEW.encrypted_url_variables_iv, NEW.encrypted_custom_headers,
+             NEW.encrypted_custom_headers_iv
+          );
+        ELSIF TG_OP = 'UPDATE' AND NEW.type = 'SystemHook' AND OLD.* IS DISTINCT FROM NEW.* THEN
+          UPDATE system_hooks
+          SET
+             created_at = NEW.created_at, updated_at = NEW.updated_at, disabled_until = NEW.disabled_until,
+             recent_failures = NEW.recent_failures, backoff_count = NEW.backoff_count,
+             branch_filter_strategy = NEW.branch_filter_strategy, push_events = NEW.push_events,
+             merge_requests_events = NEW.merge_requests_events, tag_push_events = NEW.tag_push_events,
+             enable_ssl_verification = NEW.enable_ssl_verification, repository_update_events = NEW.repository_update_events,
+             push_events_branch_filter = NEW.push_events_branch_filter, name = NEW.name,
+             description = NEW.description, custom_webhook_template = NEW.custom_webhook_template,
+             encrypted_token = decode(NEW.encrypted_token, 'base64'),
+             encrypted_token_iv = decode(NEW.encrypted_token_iv, 'base64'),
+             encrypted_url = decode(NEW.encrypted_url, 'base64'),
+             encrypted_url_iv = decode(NEW.encrypted_url_iv, 'base64'),
+             encrypted_url_variables = NEW.encrypted_url_variables,
+             encrypted_url_variables_iv = NEW.encrypted_url_variables_iv,
+             encrypted_custom_headers = NEW.encrypted_custom_headers,
+             encrypted_custom_headers_iv = NEW.encrypted_custom_headers_iv
+           WHERE system_hooks.web_hook_id = NEW.id OR NEW.system_hook_id = system_hooks.id;
+        ELSIF TG_OP = 'DELETE' THEN
+          DELETE FROM system_hooks WHERE system_hooks.web_hook_id = OLD.id OR OLD.system_hook_id = system_hooks.id;
+       END IF;
+       RETURN NEW;
+      END;
+      $$;
+
 CREATE FUNCTION delete_associated_project_namespace() RETURNS trigger
     LANGUAGE plpgsql
     AS $$
@@ -21616,6 +21710,7 @@ CREATE TABLE system_hooks (
     encrypted_url_variables_iv bytea,
     encrypted_custom_headers bytea,
     encrypted_custom_headers_iv bytea,
+    web_hook_id bigint,
     CONSTRAINT check_32d89afab7 CHECK ((char_length(push_events_branch_filter) <= 5000)),
     CONSTRAINT check_6439bc2682 CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_6e64a69bc5 CHECK ((char_length(custom_webhook_template) <= 4096)),
@@ -23192,6 +23287,7 @@ CREATE TABLE web_hooks (
     encrypted_custom_headers_iv bytea,
     project_events boolean DEFAULT false NOT NULL,
     vulnerability_events boolean DEFAULT false NOT NULL,
+    system_hook_id bigint,
     CONSTRAINT check_1e4d5cbdc5 CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_23a96ad211 CHECK ((char_length(description) <= 2048)),
     CONSTRAINT check_69ef76ee0c CHECK ((char_length(custom_webhook_template) <= 4096))
@@ -34366,6 +34462,8 @@ CREATE INDEX index_system_access_group_microsoft_applications_on_group_id ON sys
 
 CREATE UNIQUE INDEX index_system_access_microsoft_applications_on_namespace_id ON system_access_microsoft_applications USING btree (namespace_id);
 
+CREATE UNIQUE INDEX index_system_hooks_on_web_hook_id ON system_hooks USING btree (web_hook_id);
+
 CREATE UNIQUE INDEX index_system_note_metadata_on_description_version_id ON system_note_metadata USING btree (description_version_id) WHERE (description_version_id IS NOT NULL);
 
 CREATE UNIQUE INDEX index_system_note_metadata_on_note_id ON system_note_metadata USING btree (note_id);
@@ -34869,6 +34967,8 @@ CREATE INDEX index_web_hooks_on_integration_id ON web_hooks USING btree (integra
 CREATE INDEX index_web_hooks_on_project_id_and_id ON web_hooks USING btree (project_id, id) WHERE ((type)::text = 'ProjectHook'::text);
 
 CREATE INDEX index_web_hooks_on_project_id_recent_failures ON web_hooks USING btree (project_id, recent_failures);
+
+CREATE UNIQUE INDEX index_web_hooks_on_system_hook_id ON web_hooks USING btree (system_hook_id);
 
 CREATE INDEX index_web_hooks_on_type ON web_hooks USING btree (type);
 
@@ -37642,6 +37742,10 @@ CREATE TRIGGER trigger_cd50823537a3 BEFORE INSERT OR UPDATE ON issuable_slas FOR
 
 CREATE TRIGGER trigger_cf646a118cbb BEFORE INSERT OR UPDATE ON milestone_releases FOR EACH ROW EXECUTE FUNCTION trigger_cf646a118cbb();
 
+CREATE TRIGGER trigger_copy_system_hooks_to_web_hooks AFTER INSERT OR DELETE OR UPDATE ON system_hooks FOR EACH ROW EXECUTE FUNCTION copy_system_hooks_to_web_hooks();
+
+CREATE TRIGGER trigger_copy_web_hooks_to_system_hooks AFTER INSERT OR DELETE OR UPDATE ON web_hooks FOR EACH ROW EXECUTE FUNCTION copy_web_hooks_to_system_hooks();
+
 CREATE TRIGGER trigger_d4487a75bd44 BEFORE INSERT OR UPDATE ON terraform_state_versions FOR EACH ROW EXECUTE FUNCTION trigger_d4487a75bd44();
 
 CREATE TRIGGER trigger_d5c895007948 BEFORE INSERT OR UPDATE ON protected_environment_approval_rules FOR EACH ROW EXECUTE FUNCTION trigger_d5c895007948();
@@ -38702,6 +38806,9 @@ ALTER TABLE ONLY pages_deployment_states
 ALTER TABLE ONLY ci_build_pending_states
     ADD CONSTRAINT fk_861cd17da3_p FOREIGN KEY (partition_id, build_id) REFERENCES p_ci_builds(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
 
+ALTER TABLE ONLY system_hooks
+    ADD CONSTRAINT fk_86be7a5e50 FOREIGN KEY (web_hook_id) REFERENCES web_hooks(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY observability_logs_issues_connections
     ADD CONSTRAINT fk_86c5fb94cc FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
@@ -39271,6 +39378,9 @@ ALTER TABLE ONLY wiki_page_meta
 
 ALTER TABLE ONLY bulk_import_entities
     ADD CONSTRAINT fk_d06d023c30 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY web_hooks
+    ADD CONSTRAINT fk_d0f9952957 FOREIGN KEY (system_hook_id) REFERENCES system_hooks(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY subscription_user_add_on_assignments
     ADD CONSTRAINT fk_d1074a6e16 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
