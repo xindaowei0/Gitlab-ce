@@ -14,8 +14,7 @@ import {
   WIDGET_TYPE_CUSTOM_FIELDS,
   CUSTOM_FIELDS_TYPE_NUMBER,
   CUSTOM_FIELDS_TYPE_TEXT,
-  CUSTOM_FIELDS_TYPE_SINGLE_SELECT,
-  CUSTOM_FIELDS_TYPE_MULTI_SELECT,
+  WIDGET_TYPE_LINKED_ITEMS,
 } from '~/work_items/constants';
 
 import isExpandedHierarchyTreeChildQuery from '~/work_items/graphql/client/is_expanded_hierarchy_tree_child.query.graphql';
@@ -136,9 +135,6 @@ export const config = {
           },
         },
       },
-      LinkedWorkItemType: {
-        keyFields: ['linkId'],
-      },
       WorkItem: {
         fields: {
           // @todo: Mocking CUSTOM_FIELDS widget while not suported by backend
@@ -236,182 +232,6 @@ export const config = {
                       value: '',
                       __typename: 'LocalWorkItemTextFieldValue',
                     },
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/8',
-                      customField: {
-                        id: '1-select',
-                        fieldType: CUSTOM_FIELDS_TYPE_SINGLE_SELECT,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'Single select custom field label',
-                        selectOptions: [
-                          {
-                            id: 'select-1',
-                            value:
-                              // eslint-disable-next-line @gitlab/require-i18n-strings
-                              'Option 1 is longlonglongonglonglonglonglonglong',
-                          },
-                          {
-                            id: 'select-2',
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            value: 'Option 2',
-                          },
-                          {
-                            id: 'select-3',
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            value: 'Option 3',
-                          },
-                        ],
-                        __typename: 'LocalWorkItemCustomFieldSelect',
-                      },
-                      selectedOptions: [
-                        {
-                          id: 'select-1',
-                          value:
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            'Option 1 is longlonglongonglonglonglonglonglong',
-                        },
-                      ],
-                      __typename: 'LocalWorkItemSelectFieldValue',
-                    },
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/9',
-                      customField: {
-                        id: '2-select',
-                        fieldType: CUSTOM_FIELDS_TYPE_SINGLE_SELECT,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'Null Single select custom field label',
-                        selectOptions: [
-                          {
-                            id: 'select-1',
-                            value:
-                              // eslint-disable-next-line @gitlab/require-i18n-strings
-                              'Option 1 is long long lo ng long long long long long long',
-                          },
-                          {
-                            id: 'select-2',
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            value: 'Option 2',
-                          },
-                          {
-                            id: 'select-3',
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            value: 'Option 3',
-                          },
-                        ],
-                        __typename: 'LocalWorkItemCustomFieldSelect',
-                      },
-                      selectedOptions: null,
-                      __typename: 'LocalWorkItemSelectFieldValue',
-                    },
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/10',
-                      customField: {
-                        id: '1-multi-select',
-                        fieldType: CUSTOM_FIELDS_TYPE_MULTI_SELECT,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'Multi select custom field label',
-                        selectOptions: [
-                          {
-                            id: 'select-1',
-                            value:
-                              // eslint-disable-next-line @gitlab/require-i18n-strings
-                              'Option 1 is long long lo ng long long long long long long',
-                          },
-                          {
-                            id: 'select-2',
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            value: 'Option 2',
-                          },
-                          {
-                            id: 'select-3',
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            value: 'Option 3',
-                          },
-                        ],
-                        __typename: 'LocalWorkItemCustomFieldSelect',
-                      },
-                      selectedOptions: [
-                        {
-                          id: 'select-1',
-                          value:
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            'Option 1 is long long lo ng long long long long long long',
-                        },
-                        {
-                          id: 'select-2',
-                          // eslint-disable-next-line @gitlab/require-i18n-strings
-                          value: 'Option 2',
-                        },
-                      ],
-                      __typename: 'LocalWorkItemSelectFieldValue',
-                    },
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/11',
-                      customField: {
-                        id: '2-multi-select',
-                        fieldType: CUSTOM_FIELDS_TYPE_MULTI_SELECT,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'Null Multi select custom field label',
-                        selectOptions: [
-                          {
-                            id: 'select-1',
-                            value:
-                              // eslint-disable-next-line @gitlab/require-i18n-strings
-                              'Option 1 is long long lo ng long long long long long long',
-                          },
-                          {
-                            id: 'select-2',
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            value: 'Option 2',
-                          },
-                          {
-                            id: 'select-3',
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            value: 'Option 3',
-                          },
-                        ],
-                        __typename: 'LocalWorkItemCustomFieldSelect',
-                      },
-                      selectedOptions: null,
-                      __typename: 'LocalWorkItemSelectFieldValue',
-                    },
-                    {
-                      id: 'gid://gitlab/CustomFieldValue/12',
-                      customField: {
-                        id: '3-multi-select',
-                        fieldType: CUSTOM_FIELDS_TYPE_MULTI_SELECT,
-                        // eslint-disable-next-line @gitlab/require-i18n-strings
-                        name: 'One selected Multi select custom field label',
-                        selectOptions: [
-                          {
-                            id: 'select-1',
-                            value:
-                              // eslint-disable-next-line @gitlab/require-i18n-strings
-                              'Option 1 is long long lo ng long long long long long long',
-                          },
-                          {
-                            id: 'select-2',
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            value: 'Option 2',
-                          },
-                          {
-                            id: 'select-3',
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            value: 'Option 3',
-                          },
-                        ],
-                        __typename: 'LocalWorkItemCustomFieldSelect',
-                      },
-                      selectedOptions: [
-                        {
-                          id: 'select-1',
-                          value:
-                            // eslint-disable-next-line @gitlab/require-i18n-strings
-                            'Option 1 is long long lo ng long long long long long long',
-                        },
-                      ],
-                      __typename: 'LocalWorkItemSelectFieldValue',
-                    },
                   ],
                 },
               ];
@@ -470,6 +290,29 @@ export const config = {
                     children: {
                       ...incomingWidget.children,
                       nodes: [...existingWidget.children.nodes, ...incomingWidget.children.nodes],
+                    },
+                  };
+                }
+
+                // this ensures that we don't override linkedItems.workItem when updating parent
+                if (incomingWidget?.type === WIDGET_TYPE_LINKED_ITEMS) {
+                  const incomindNodes = incomingWidget.linkedItems?.nodes || [];
+                  const existingNodes = existingWidget.linkedItems?.nodes || [];
+                  if (existingNodes.length === 0) {
+                    return incomingWidget;
+                  }
+                  const resultNodes = incomindNodes.map((incomingNode) => {
+                    const existingNode = existingNodes.find(
+                      (n) => n.linkId === incomingNode.linkId,
+                    );
+                    return { ...existingNode, ...incomingNode };
+                  });
+
+                  return {
+                    ...existingWidget,
+                    linkedItems: {
+                      ...incomingWidget.linkedItems,
+                      nodes: resultNodes,
                     },
                   };
                 }
