@@ -34,11 +34,20 @@ module Gitlab
         @sha = sha || project&.repository&.commit&.sha
       end
 
+      # Legacy method, to be removed in X
       def validate(content, dry_run: false, ref: project&.default_branch)
         if dry_run
           simulate_pipeline_creation(content, ref)
         else
           static_validation(content)
+        end
+      end
+
+      def validate_new(content, dry_run:, ref:)
+        if dry_run
+          simulate_pipeline_creation(content, ref)
+        else
+          lint_pipeline_creation(content, ref)
         end
       end
 
@@ -50,6 +59,21 @@ module Gitlab
         pipeline = ::Ci::CreatePipelineService
           .new(@project, @current_user, ref: ref)
           .execute(:push, dry_run: true, content: content)
+          .payload
+
+        Result.new(
+          jobs: dry_run_convert_to_jobs(pipeline.stages),
+          merged_yaml: pipeline.config_metadata.try(:[], :merged_yaml),
+          errors: pipeline.error_messages.map(&:content),
+          warnings: pipeline.warning_messages(limit: ::Gitlab::Ci::Warnings::MAX_LIMIT).map(&:content),
+          includes: pipeline.config_metadata.try(:[], :includes)
+        )
+      end
+
+      def lint_pipeline_creation(content, ref)
+        pipeline = ::Ci::CreatePipelineService
+          .new(@project, @current_user, ref: ref)
+          .execute(:push, linting: true, content: content)
           .payload
 
         Result.new(
