@@ -6,10 +6,6 @@ FactoryBot.define do
     project
     user { project&.creator }
 
-    after(:stub) do |record|
-      record.iid ||= generate(:iid)
-    end
-
     trait :with_metadata do
       after(:create) do |e|
         e.metadata = FactoryBot.create_list(:ml_experiment_metadata, 2, experiment: e) # rubocop:disable StrategyInCallback

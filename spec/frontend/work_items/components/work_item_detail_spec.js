@@ -148,6 +148,7 @@ describe('WorkItemDetail component', () => {
     mutationHandler,
     error = undefined,
     workItemsAlphaEnabled = false,
+    namespaceLevelWorkItems = true,
     hasSubepicsFeature = true,
     router = true,
     modalIsGroup = null,
@@ -183,6 +184,7 @@ describe('WorkItemDetail component', () => {
       provide: {
         glFeatures: {
           workItemsAlpha: workItemsAlphaEnabled,
+          namespaceLevelWorkItems,
         },
         hasSubepicsFeature,
         fullPath: 'group/project',
@@ -427,6 +429,17 @@ describe('WorkItemDetail component', () => {
       expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
     });
 
+    describe('`namespace_level_work_items` is disabled', () => {
+      it('does not show ancestors widget and shows title in the header', async () => {
+        createComponent({ namespaceLevelWorkItems: false });
+
+        await waitForPromises();
+
+        expect(findAncestors().exists()).toBe(false);
+        expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
+      });
+    });
+
     describe('`subepics` is unavailable', () => {
       it('does not show ancestors widget and shows title in the header', async () => {
         const epicWorkItem = workItemByIidResponseFactory({
@@ -596,13 +609,6 @@ describe('WorkItemDetail component', () => {
         confidential: true,
       });
       const objectiveHandler = jest.fn().mockResolvedValue(objectiveWorkItem);
-      const objectiveNoChildrenHandler = jest.fn().mockResolvedValue(
-        workItemByIidResponseFactory({
-          workItemType: objectiveType,
-          confidential: true,
-          hasChildren: false,
-        }),
-      );
 
       const epicWorkItem = workItemByIidResponseFactory({
         workItemType: epicType,
@@ -620,17 +626,15 @@ describe('WorkItemDetail component', () => {
         expect(findHierarchyTree().exists()).toBe(true);
       });
 
-      it.each`
-        context             | handler                       | result
-        ${'no child items'} | ${objectiveNoChildrenHandler} | ${false}
-        ${'child items'}    | ${objectiveHandler}           | ${true}
-      `(
-        'sets the prop `hasChildren` to $result for WorkItemActions when there are $context',
-        async ({ handler, result }) => {
-          createComponent({ handler });
+      it.each([true, false])(
+        'passes hasChildren %s to WorkItemActions when `WorkItemTree` emits `childrenLoaded` %s',
+        async (hasChildren) => {
+          createComponent({ handler: objectiveHandler });
           await waitForPromises();
 
-          expect(findWorkItemActions().props('hasChildren')).toBe(result);
+          await findHierarchyTree().vm.$emit('childrenLoaded', hasChildren);
+
+          expect(findWorkItemActions().props('hasChildren')).toBe(hasChildren);
         },
       );
 

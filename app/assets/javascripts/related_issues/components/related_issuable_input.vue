@@ -13,6 +13,7 @@ import IssueToken from './issue_token.vue';
 const SPACE_FACTOR = 1;
 
 export default {
+  TYPE_ISSUE,
   name: 'RelatedIssuableInput',
   components: {
     GlFormGroup,
@@ -63,11 +64,6 @@ export default {
       required: false,
       default: false,
     },
-    inline: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -87,9 +83,6 @@ export default {
     },
     allowAutoComplete() {
       return Object.keys(this.autoCompleteSources).length > 0;
-    },
-    showDescription() {
-      return !this.inline && this.issuableType === TYPE_ISSUE;
     },
   },
   mounted() {
@@ -189,7 +182,7 @@ export default {
 </script>
 
 <template>
-  <gl-form-group :label-class="inline ? 'gl-hidden' : ''">
+  <gl-form-group>
     <div
       ref="issuableFormWrapper"
       :class="{ focus: isInputFocused }"
@@ -236,7 +229,7 @@ export default {
         </li>
       </ul>
     </div>
-    <template v-if="showDescription" #description>
+    <template v-if="issuableType === $options.TYPE_ISSUE" #description>
       <span :id="`${inputId}-description`">
         {{
           __(

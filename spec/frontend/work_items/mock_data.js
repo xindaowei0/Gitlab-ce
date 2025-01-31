@@ -220,7 +220,6 @@ export const workItemQueryResponse = {
         createNote: false,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       widgets: [
@@ -343,7 +342,6 @@ export const updateWorkItemMutationResponse = {
           createNote: false,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
         reference: 'test-project-path#1',
@@ -480,7 +478,6 @@ export const convertWorkItemMutationResponse = {
           createNote: false,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
         reference: 'gitlab-org/gitlab-test#1',
@@ -1338,7 +1335,6 @@ export const workItemResponseFactory = ({
   canDelete = false,
   canCreateNote = false,
   adminParentLink = false,
-  reportSpam = false,
   canAdminWorkItemLink = true,
   canMarkNoteAsInternal = true,
   notificationsWidgetPresent = true,
@@ -1359,7 +1355,6 @@ export const workItemResponseFactory = ({
   designWidgetPresent = true,
   customFieldsWidgetPresent = true,
   confidential = false,
-  hasChildren = true,
   discussionLocked = false,
   canInviteMembers = false,
   labelsWidgetPresent = true,
@@ -1430,7 +1425,6 @@ export const workItemResponseFactory = ({
         adminWorkItemLink: canAdminWorkItemLink,
         createNote: canCreateNote,
         markNoteAsInternal: canMarkNoteAsInternal,
-        reportSpam,
         __typename: 'WorkItemPermissions',
       },
       reference: 'test-project-path#1',
@@ -1630,7 +1624,7 @@ export const workItemResponseFactory = ({
           ? {
               __typename: 'WorkItemWidgetHierarchy',
               type: 'HIERARCHY',
-              hasChildren,
+              hasChildren: true,
               rolledUpCountsByType: mockRolledUpCountsByType,
               hasParent,
               children: {
@@ -1824,7 +1818,6 @@ export const createWorkItemMutationResponse = {
           createNote: false,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
         reference: 'test-project-path#1',
@@ -1898,7 +1891,6 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
         createNote: false,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       namespace: {
@@ -2064,6 +2056,12 @@ export const workItemChangeTypeWidgets = {
     },
     totalTimeSpent: 10800,
     __typename: 'WorkItemWidgetTimeTracking',
+  },
+  PROGRESS: {
+    type: 'PROGRESS',
+    progress: 33,
+    updatedAt: '2024-12-05T16:24:56Z',
+    __typename: 'WorkItemWidgetProgress',
   },
 };
 
@@ -2328,7 +2326,6 @@ export const workItemHierarchyResponse = {
           createNote: true,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
         author: {
@@ -2394,7 +2391,6 @@ export const workItemObjectiveWithChild = {
     createNote: true,
     adminWorkItemLink: true,
     markNoteAsInternal: true,
-    reportSpam: false,
     __typename: 'WorkItemPermissions',
   },
   author: {
@@ -2485,7 +2481,6 @@ export const workItemObjectiveWithoutChild = {
     createNote: true,
     adminWorkItemLink: true,
     markNoteAsInternal: true,
-    reportSpam: false,
     __typename: 'WorkItemPermissions',
   },
   author: {
@@ -2539,7 +2534,6 @@ export const workItemHierarchyTreeEmptyResponse = {
         createNote: true,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       confidential: false,
@@ -2803,7 +2797,6 @@ export const workItemHierarchyTreeResponse = {
         createNote: true,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       confidential: false,
@@ -2848,7 +2841,6 @@ export const workItemHierarchyTreeSingleClosedItemResponse = {
         createNote: true,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       confidential: false,
@@ -2986,7 +2978,6 @@ export const workItemObjectiveWithClosedChild = {
     createNote: true,
     adminWorkItemLink: true,
     markNoteAsInternal: true,
-    reportSpam: false,
     __typename: 'WorkItemPermissions',
   },
   author: {
@@ -3053,7 +3044,6 @@ export const changeWorkItemParentMutationResponse = {
           createNote: true,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
         description: null,
@@ -5531,7 +5521,6 @@ export const createWorkItemQueryResponse = {
           createNote: true,
           adminWorkItemLink: true,
           markNoteAsInternal: true,
-          reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
         mockWidgets: [],
@@ -5822,7 +5811,6 @@ const mockUserPermissions = {
   createNote: true,
   adminWorkItemLink: true,
   markNoteAsInternal: true,
-  reportSpam: false,
   __typename: 'WorkItemPermissions',
 };
 
@@ -5984,7 +5972,6 @@ export const workItemHierarchyNoChildrenTreeResponse = {
         createNote: true,
         adminWorkItemLink: true,
         markNoteAsInternal: true,
-        reportSpam: false,
         __typename: 'WorkItemPermissions',
       },
       confidential: false,

@@ -31,6 +31,7 @@ import {
   WIDGET_TYPE_DESIGNS,
   LINKED_ITEMS_ANCHOR,
   WORK_ITEM_REFERENCE_CHAR,
+  WORK_ITEM_TYPE_VALUE_TASK,
   WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_DEVELOPMENT,
@@ -161,11 +162,6 @@ export default {
       required: false,
       default: false,
     },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -181,6 +177,7 @@ export default {
       isStickyHeaderShowing: false,
       editMode: false,
       draftData: {},
+      hasChildren: false,
       filesToBeSaved: [],
       allowedChildTypes: [],
       designUploadError: null,
@@ -312,9 +309,6 @@ export default {
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
     },
-    canReportSpam() {
-      return this.workItem.userPermissions?.reportSpam;
-    },
     canSetWorkItemMetadata() {
       return this.workItem.userPermissions?.setWorkItemMetadata;
     },
@@ -349,6 +343,15 @@ export default {
       return Boolean(parentWorkItem);
     },
     shouldShowAncestors() {
+      // TODO: This is a temporary check till the issue work item migration is completed
+      // Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/468114
+      if (
+        this.workItemType === WORK_ITEM_TYPE_VALUE_TASK &&
+        !this.glFeatures.namespaceLevelWorkItems
+      ) {
+        return false;
+      }
+
       // Checks whether current work item has parent
       // or it is in hierarchy but there is no permission to view the parent
       return this.hasParent || this.workItemHierarchy?.hasParent;
@@ -491,9 +494,6 @@ export default {
     },
     contextualViewEnabled() {
       return gon.current_user_use_work_items_view || this.workItemsAlphaEnabled;
-    },
-    hasChildren() {
-      return this.workItemHierarchy?.hasChildren;
     },
   },
   methods: {
@@ -780,7 +780,6 @@ export default {
       :allowed-child-types="allowedChildTypes"
       :parent-id="parentWorkItemId"
       :namespace-full-name="namespaceFullName"
-      :has-children="hasChildren"
       @hideStickyHeader="hideStickyHeader"
       @showStickyHeader="showStickyHeader"
       @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
@@ -868,7 +867,6 @@ export default {
                 :work-item-type-id="workItemTypeId"
                 :work-item-iid="iid"
                 :can-delete="canDelete"
-                :can-report-spam="canReportSpam"
                 :can-update="canUpdate"
                 :is-confidential="workItem.confidential"
                 :is-discussion-locked="isDiscussionLocked"
@@ -1040,6 +1038,7 @@ export default {
               :is-drawer="isDrawer"
               @show-modal="openContextualView"
               @addChild="$emit('addChild')"
+              @childrenLoaded="hasChildren = $event"
             />
             <work-item-relationships
               v-if="workItemLinkedItems"
@@ -1072,7 +1071,6 @@ export default {
               :report-abuse-path="reportAbusePath"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"
-              :new-comment-template-paths="newCommentTemplatePaths"
               class="gl-pt-5"
               :use-h2="!isModal"
               :parent-id="parentWorkItemId"

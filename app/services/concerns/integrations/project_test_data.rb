@@ -197,7 +197,7 @@ module Integrations
 
       issue_link = Vulnerabilities::IssueLink.new(
         project_id: project.id,
-        vulnerability_id: vulnerability.id,
+        vulnerability: vulnerability,
         issue: issue
       )
 

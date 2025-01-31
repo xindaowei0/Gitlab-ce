@@ -353,11 +353,6 @@ Dangerfile
 [Merge Requests backend] @code-review-be/engineers
 /app/controllers/projects/merge_requests_controller.rb
 /app/controllers/projects/merge_requests/
-/app/models/concerns/diff_positionable_note.rb
-/app/models/concerns/note_on_diff.rb
-/app/models/diff_note.rb
-/app/models/draft_note.rb
-/app/models/legacy_diff_note.rb
 /app/models/merge_request.rb
 /app/services/merge_requests/
 /app/workers/merge_requests/
@@ -1551,7 +1546,6 @@ app/services/auth/container_registry_authentication_service.rb
 /app/workers/stuck_ci_jobs_worker.rb
 /app/workers/update_external_pull_requests_worker.rb
 /lib/api/commit_statuses.rb
-/app/assets/javascripts/editor/schema/ci.json
 /ee/app/finders/merge_trains_finder.rb
 /ee/app/services/auto_merge/add_to_merge_train_when_pipeline_succeeds_service.rb
 /ee/app/services/auto_merge/merge_train_service.rb
