@@ -51,7 +51,7 @@ module Gitlab
       # If the object has no author ID we'll use the ID of the GitLab ghost
       # user.
       # object - An instance of `Hash` or a `Github::Representer`
-      def author_id_for(object, author_key: :author)
+      def author_id_for(object, author_key: :author, ghost: true)
         user_info = case author_key
                     when :actor
                       object[:actor]
@@ -67,7 +67,7 @@ module Gitlab
 
         # TODO when improved user mapping is released we can refactor everything below to just
         # user_id_for(user_info)
-        id = user_info ? user_id_for(user_info) : GithubImport.ghost_user_id
+        id = user_id_for(user_info, ghost: ghost)
 
         if id
           [id, true]
@@ -77,15 +77,21 @@ module Gitlab
       end
 
       # Returns the GitLab user ID of an issuable's assignee.
-      def assignee_id_for(issuable)
-        user_id_for(issuable[:assignee]) if issuable[:assignee]
+      def assignee_id_for(issuable, ghost: false)
+        user_id_for(issuable[:assignee], ghost: ghost) if issuable[:assignee]
       end
 
-      # Returns the GitLab user ID for a GitHub user.
+      # Returns the GitLab user ID for a GitHub user. Can return nil if `ghost` is `false`.
       #
-      # user - An instance of `Gitlab::GithubImport::Representation::User` or `Hash`.
-      def user_id_for(user)
-        return unless user.present?
+      # @param user [Gitlab::GithubImport::Representation::User, Hash]
+      # @param ghost [Boolean] Determines what to do if user is nil or is the GitHub ghost.
+      #   If `true`, ID of the GitLab ghost is returned.
+      #   If `false`, nil is returned.
+      # @return [Integer, NilClass]
+      def user_id_for(user, ghost: true)
+        if user.nil? || user[:login].nil? || user[:login] == 'ghost'
+          return ghost ? GithubImport.ghost_user_id : nil
+        end
 
         if mapper.user_mapping_enabled?
           source_user(user).mapped_user_id

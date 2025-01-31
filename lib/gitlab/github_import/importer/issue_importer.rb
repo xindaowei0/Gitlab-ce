@@ -43,7 +43,7 @@ module Gitlab
         # that can be used for both importing and pushing user references.
         def issue_assignee_map
           @map ||= issue.assignees.each_with_object({}) do |assignee, map|
-            map[user_finder.user_id_for(assignee)] = assignee[:id]
+            map[user_finder.user_id_for(assignee, ghost: false)] = assignee[:id]
           end
         end
 
@@ -84,6 +84,8 @@ module Gitlab
 
           new_issue.issue_assignees.each do |issue_assignee|
             github_user_id = issue_assignee_map[issue_assignee.user_id]
+            next unless github_user_id
+
             push_with_composite_key(
               issue_assignee,
               :user_id,

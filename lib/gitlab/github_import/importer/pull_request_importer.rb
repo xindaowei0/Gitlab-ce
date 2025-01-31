@@ -83,7 +83,7 @@ module Gitlab
         end
 
         def set_merge_request_assignees(merge_request)
-          merge_request.assignee_ids = [user_finder.assignee_id_for(pull_request)]
+          merge_request.assignee_ids = [user_finder.assignee_id_for(pull_request, ghost: false)]
         end
 
         def insert_git_data(merge_request, already_exists)
