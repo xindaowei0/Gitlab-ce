@@ -5,7 +5,6 @@ import {
   GlDisclosureDropdownGroup,
   GlDisclosureDropdown,
   GlIcon,
-  GlTooltipDirective,
 } from '@gitlab/ui';
 import { __, s__, sprintf } from '~/locale';
 import { WORKSPACE_GROUP, WORKSPACE_PROJECT } from '~/issues/constants';
@@ -17,9 +16,6 @@ export default {
     GlDisclosureDropdownGroup,
     GlDisclosureDropdown,
     GlIcon,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   inject: [
     'isGroup',
@@ -118,9 +114,6 @@ export default {
         },
       };
     },
-    showDropdownTooltip() {
-      return !this.isDropdownVisible ? this.$options.i18n.actionsLabel : '';
-    },
   },
   methods: {
     showDropdown() {
@@ -148,7 +141,6 @@ export default {
 
 <template>
   <gl-disclosure-dropdown
-    v-gl-tooltip="showDropdownTooltip"
     category="tertiary"
     icon="ellipsis_v"
     no-caret
