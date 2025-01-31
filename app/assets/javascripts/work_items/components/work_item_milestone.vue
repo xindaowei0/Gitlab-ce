@@ -5,6 +5,7 @@ import Tracking from '~/tracking';
 import { newWorkItemId } from '~/work_items/utils';
 import { s__, __ } from '~/locale';
 import { MILESTONE_STATE } from '~/sidebar/constants';
+import MilestonePopover from '~/issuable/popover/components/milestone_popover.vue';
 import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
 import projectMilestonesQuery from '~/sidebar/queries/project_milestones.query.graphql';
 import groupMilestonesQuery from '~/sidebar/queries/group_milestones.query.graphql';
@@ -29,6 +30,7 @@ export default {
   components: {
     WorkItemSidebarDropdownWidget,
     GlLink,
+    MilestonePopover,
   },
   mixins: [Tracking.mixin()],
   props: {
@@ -241,9 +243,16 @@ export default {
       <div v-if="item.title">{{ item.title }}</div>
     </template>
     <template #readonly>
-      <gl-link class="!gl-text-default" :href="localMilestone.webPath">
+      <gl-link ref="milestoneLink" class="!gl-text-default" :href="localMilestone.webPath">
         {{ localMilestone.title }}{{ expired }}
       </gl-link>
+      <milestone-popover
+        :target="() => $refs.milestoneLink"
+        :milestone-id="localMilestone.id"
+        :cached-title="localMilestone.title"
+        :show="false"
+        placement="left"
+      />
     </template>
   </work-item-sidebar-dropdown-widget>
 </template>

@@ -35,7 +35,7 @@ export default {
   },
   props: {
     target: {
-      type: HTMLAnchorElement,
+      type: [Function, HTMLAnchorElement],
       required: true,
     },
     milestoneId: {
@@ -46,6 +46,16 @@ export default {
       type: String,
       required: true,
     },
+    show: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
+    placement: {
+      type: String,
+      required: false,
+      default: 'top',
+    },
   },
   data() {
     return {
@@ -53,6 +63,12 @@ export default {
     };
   },
   computed: {
+    getTarget() {
+      if (typeof this.target === 'function') {
+        return this.target();
+      }
+      return this.target;
+    },
     loading() {
       return this.$apollo.queries.milestone.loading;
     },
@@ -156,11 +172,11 @@ export default {
 
 <template>
   <gl-popover
-    :target="target"
+    :target="getTarget"
     boundary="viewport"
-    placement="top"
+    :placement="placement"
     :css-classes="['gl-min-w-fit']"
-    show
+    :show="show"
   >
     <div class="gl-flex gl-items-center gl-gap-2">
       <gl-badge v-if="!loading && showDetails" :variant="status.variant">{{
