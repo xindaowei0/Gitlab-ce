@@ -50715,7 +50715,7 @@ msgstr ""
 msgid "Searching by both author and message is currently not supported."
 msgstr ""
 
-msgid "Seat controls"
+msgid "Seat control"
 msgstr ""
 
 msgid "Seats"
@@ -52459,6 +52459,9 @@ msgid "SecurityReports|All statuses"
 msgstr ""
 
 msgid "SecurityReports|All tools"
+msgstr ""
+
+msgid "SecurityReports|Attach to existing issue"
 msgstr ""
 
 msgid "SecurityReports|CVSS v%{version}:"
