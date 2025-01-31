@@ -334,9 +334,9 @@ class MergeRequestDiff < ApplicationRecord
     end
   end
 
-  def commits(limit: nil, load_from_gitaly: false, page: nil)
+  def commits(limit: nil, load_from_gitaly: false, page: nil, preload_commit: false)
     strong_memoize(:"commits_#{limit || 'all'}_#{load_from_gitaly}_page_#{page}") do
-      load_commits(limit: limit, load_from_gitaly: load_from_gitaly, page: page)
+      load_commits(limit: limit, load_from_gitaly: load_from_gitaly, page: page, preload_commit: preload_commit)
     end
   end
 
@@ -797,8 +797,9 @@ class MergeRequestDiff < ApplicationRecord
     end
   end
 
-  def load_commits(limit: nil, load_from_gitaly: false, page: nil)
+  def load_commits(limit: nil, load_from_gitaly: false, page: nil, preload_commit: false)
     diff_commits = merge_request_diff_commits
+    diff_commits = merge_request_diff_commits.preload(:commit) if preload_commit
     diff_commits = diff_commits.page(page).per(limit) if page.present?
     diff_commits = diff_commits.limit(limit) if limit.present?
 
@@ -847,7 +848,7 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def save_commits
-    MergeRequestDiffCommit.create_bulk(self.id, compare.commits.reverse)
+    MergeRequestDiffCommit.create_bulk(self.id, self.project_id, compare.commits.reverse)
     self.class.uncached { merge_request_diff_commits.reset }
   end
 

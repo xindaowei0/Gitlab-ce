@@ -127,7 +127,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
       MergeRequestDiff::COMMITS_SAFE_SIZE
     ].min
     recent_commits = @merge_request
-      .recent_commits(load_from_gitaly: true, limit: per_page, page: params[:page])
+      .recent_commits(load_from_gitaly: true, limit: per_page, page: params[:page], preload_commit: true)
       .with_latest_pipeline(@merge_request.source_branch)
       .with_markdown_cache
     @next_page = recent_commits.next_page

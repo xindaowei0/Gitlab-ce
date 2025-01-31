@@ -26,6 +26,7 @@ class MergeRequestDiffCommit < ApplicationRecord
   # - https://gitlab.com/gitlab-org/gitlab/-/merge_requests/63669
   belongs_to :commit_author, class_name: 'MergeRequest::DiffCommitUser'
   belongs_to :committer, class_name: 'MergeRequest::DiffCommitUser'
+  belongs_to :commit, class_name: 'MergeRequestCommit'
 
   sha_attribute :sha
 
@@ -39,12 +40,14 @@ class MergeRequestDiffCommit < ApplicationRecord
 
   # Deprecated; use `bulk_insert!` from `BulkInsertSafe` mixin instead.
   # cf. https://gitlab.com/gitlab-org/gitlab/issues/207989 for progress
-  def self.create_bulk(merge_request_diff_id, commits)
+  def self.create_bulk(merge_request_diff_id, project_id, commits)
     commit_hashes, user_tuples = prepare_commits_for_bulk_insert(commits)
     users = MergeRequest::DiffCommitUser.bulk_find_or_create(user_tuples)
+    commit_indexes = {}
 
-    rows = commit_hashes.map.with_index do |commit_hash, index|
+    commit_objects = commit_hashes.map.with_index do |commit_hash, index|
       sha = commit_hash.delete(:id)
+      commit_indexes[sha] = index
       author = users[[commit_hash[:author_name], commit_hash[:author_email]]]
       committer =
         users[[commit_hash[:committer_name], commit_hash[:committer_email]]]
@@ -59,16 +62,36 @@ class MergeRequestDiffCommit < ApplicationRecord
       commit_hash = commit_hash
         .except(:author_name, :author_email, :committer_name, :committer_email, :extended_trailers)
 
-      commit_hash.merge(
-        commit_author_id: author.id,
-        committer_id: committer.id,
-        merge_request_diff_id: merge_request_diff_id,
-        relative_order: index,
-        sha: Gitlab::Database::ShaAttribute.serialize(sha),
-        authored_date: Gitlab::Database.sanitize_timestamp(commit_hash[:authored_date]),
-        committed_date: Gitlab::Database.sanitize_timestamp(commit_hash[:committed_date]),
-        trailers: Gitlab::Json.dump(commit_hash.fetch(:trailers, {}))
+      MergeRequestCommit.new(
+        commit_hash.merge(
+          commit_author_id: author.id,
+          committer_id: committer.id,
+          sha: sha,
+          authored_date: commit_hash[:authored_date],
+          committed_date: commit_hash[:committed_date],
+          trailers: commit_hash.fetch(:trailers, {}),
+          project_id: project_id
+        )
       )
+    end
+
+    commit_ids = MergeRequestCommit.bulk_upsert!(commit_objects, returns: :ids, unique_by: :index_merge_request_commits_on_project_id_and_sha)
+
+    rows = []
+    
+    MergeRequestCommit.where(id: commit_ids).find_each do |commit|
+      rows << {
+        commit_author_id: commit.commit_author_id,
+        committer_id: commit.committer_id,
+        merge_request_diff_id: merge_request_diff_id,
+        relative_order: commit_indexes[commit.sha],
+        sha: Gitlab::Database::ShaAttribute.serialize(commit.sha),
+        message: commit.message,
+        authored_date: Gitlab::Database.sanitize_timestamp(commit.authored_date),
+        committed_date: Gitlab::Database.sanitize_timestamp(commit.committed_date),
+        trailers: Gitlab::Json.dump(commit.trailers),
+        commit_id: commit.id
+      }
     end
 
     ApplicationRecord.legacy_bulk_insert(self.table_name, rows) # rubocop:disable Gitlab/BulkInsert
@@ -129,5 +152,33 @@ class MergeRequestDiffCommit < ApplicationRecord
 
   def to_hash
     super.merge({ 'id' => sha })
+  end
+
+  def authored_date
+    commit_id.present? ? commit.authored_date : super
+  end
+
+  def committed_date
+    commit_id.present? ? commit.committed_date : super
+  end
+
+  def sha
+    commit_id.present? ? commit.sha : super
+  end
+
+  def message
+    commit_id.present? ? commit.message : super
+  end
+
+  def trailers
+    commit_id.present? ? commit.trailers : super
+  end
+
+  def commit_author
+    commit_id.present? ? commit.commit_author : super
+  end
+
+  def committer
+    commit_id.present? ? commit.committer : super
   end
 end
