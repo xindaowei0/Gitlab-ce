@@ -24150,6 +24150,9 @@ msgstr ""
 msgid "Failed to publish issue on status page."
 msgstr ""
 
+msgid "Failed to rebase. Please try again."
+msgstr ""
+
 msgid "Failed to regenerate unique domain"
 msgstr ""
 
@@ -44597,7 +44600,16 @@ msgstr ""
 msgid "ProjectMaintenance|You will receive an email notification when the process is complete. To remove old versions from the repository, run housekeeping."
 msgstr ""
 
+msgid "ProjectNew|Push project from command line"
+msgstr ""
+
 msgid "ProjectNew|What do you want to create?"
+msgstr ""
+
+msgid "ProjectNew|What does this command do?"
+msgstr ""
+
+msgid "ProjectNew|You can also create a project from the command line"
 msgstr ""
 
 msgid "ProjectOverview|Create new fork"
@@ -68550,6 +68562,9 @@ msgid "mrWidget|Revert this merge request in a new merge request"
 msgstr ""
 
 msgid "mrWidget|Revoke approval"
+msgstr ""
+
+msgid "mrWidget|Scheduled a rebase of branch %{branch}."
 msgstr ""
 
 msgid "mrWidget|Set by %{merge_author} to be added to the merge train when all merge checks pass"

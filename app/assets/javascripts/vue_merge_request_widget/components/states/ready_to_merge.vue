@@ -11,6 +11,7 @@ import {
   GlSkeletonLoader,
 } from '@gitlab/ui';
 import { isEmpty, isNil } from 'lodash';
+import axios from '~/lib/utils/axios_utils';
 import readyToMergeMixin from 'ee_else_ce/vue_merge_request_widget/mixins/ready_to_merge';
 import readyToMergeQuery from 'ee_else_ce/vue_merge_request_widget/queries/states/ready_to_merge.query.graphql';
 import { createAlert } from '~/alert';
@@ -19,7 +20,7 @@ import { TYPENAME_MERGE_REQUEST } from '~/graphql_shared/constants';
 import { STATUS_CLOSED, STATUS_MERGED } from '~/issues/constants';
 import { secondsToMilliseconds } from '~/lib/utils/datetime_utility';
 import simplePoll from '~/lib/utils/simple_poll';
-import { __, s__, n__ } from '~/locale';
+import { __, s__, n__, sprintf } from '~/locale';
 import SmartInterval from '~/smart_interval';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
@@ -198,6 +199,7 @@ export default {
       skipMergeTrain: false,
       mergeTrainsSkipAllowed: this.mr.mergeTrainsSkipAllowed,
       editCommitMessage: false,
+      isRebaseInProgress: false,
     };
   },
   computed: {
@@ -354,6 +356,9 @@ export default {
     },
     displaySkipMergeTrainOptions() {
       return this.shouldDisplayMergeImmediatelyDropdownOptions && this.isSkipMergeTrainAvailable;
+    },
+    canRebase() {
+      return this.sourceHasDivergedFromTarget && this.shouldShowMergeControls;
     },
   },
   watch: {
@@ -539,6 +544,32 @@ export default {
       this.removeSourceBranch = checked;
       this.mr.setRemoveSourceBranch(checked);
     },
+    async handleRebaseClick() {
+      if (this.isRebaseDisabled) return;
+
+      try {
+        this.isRebaseInProgress = true;
+
+        const rebasePath = `/${this.mr.targetProjectFullPath}/-/merge_requests/${this.mr.iid}/rebase`;
+        await axios.post(rebasePath);
+
+        createAlert({
+          message: sprintf(this.$options.i18n.scheduledRebase, {
+            branch: this.mr.sourceBranch,
+          }),
+          type: 'success',
+        });
+
+        this.updateGraphqlState();
+      } catch (error) {
+        createAlert({
+          message: error.response?.data?.message || __('Failed to rebase. Please try again.'),
+          type: 'error',
+        });
+      } finally {
+        this.isRebaseInProgress = false;
+      }
+    },
   },
   i18n: {
     mergeCommitTemplateHintText: s__(
@@ -552,6 +583,7 @@ export default {
     ),
     sourceDivergedFromTargetText: s__('mrWidget|The source branch is %{link} the target branch.'),
     divergedCommits: (count) => n__('%d commit behind', '%d commits behind', count),
+    scheduledRebase: s__('mrWidget|Scheduled a rebase of branch %{branch}.'),
   },
   MT_SKIP_TRAIN,
   MT_RESTART_TRAIN,
@@ -675,6 +707,17 @@ export default {
                       }}</gl-link>
                     </template>
                   </gl-sprintf>
+                  <gl-button
+                    v-if="canRebase"
+                    size="small"
+                    variant="link"
+                    class="gl-mx-2"
+                    data-testid="rebase-button"
+                    :loading="isRebaseInProgress"
+                    @click="handleRebaseClick"
+                  >
+                    {{ __('Rebase source branch') }}
+                  </gl-button>
                   &middot;
                 </template>
                 <added-commit-message
@@ -684,7 +727,6 @@ export default {
                   :target-branch="state.targetBranch"
                 />
                 <template v-if="mr.relatedLinks">
-                  &middot;
                   <related-links
                     :state="mr.state"
                     :related-links="mr.relatedLinks"
