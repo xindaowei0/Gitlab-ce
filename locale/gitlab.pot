@@ -369,6 +369,16 @@ msgid_plural "%d layers"
 msgstr[0] ""
 msgstr[1] ""
 
+msgid "%d line added"
+msgid_plural "%d lines added"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d line removed"
+msgid_plural "%d lines removed"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "%d matching branch"
 msgid_plural "%d matching branches"
 msgstr[0] ""
@@ -11051,6 +11061,9 @@ msgid "CICD|Add a %{kubernetes_cluster_link_start}Kubernetes cluster integration
 msgstr ""
 
 msgid "CICD|Add an existing project to the scope"
+msgstr ""
+
+msgid "CICD|Added from log."
 msgstr ""
 
 msgid "CICD|Additional permissions"

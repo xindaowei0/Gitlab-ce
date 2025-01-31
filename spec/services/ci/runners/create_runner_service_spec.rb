@@ -43,6 +43,18 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
       end
     end
 
+    it_behaves_like 'internal event tracking' do
+      let(:event) { 'create_ci_runner' }
+      let(:category) { described_class.name }
+      let(:user) { current_user }
+      let(:additional_properties) do
+        {
+          label: expected_type,
+          property: 'authenticated_user'
+        }
+      end
+    end
+
     context 'with non-default params provided' do
       let(:args) do
         {
@@ -132,6 +144,10 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
     end
 
     it { is_expected.to be_error }
+
+    it 'does not track runner creation' do
+      expect { execute }.not_to trigger_internal_events('create_ci_runner')
+    end
   end
 
   shared_examples 'it can return an error' do
@@ -228,7 +244,9 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
     context 'when group owner' do
       let(:current_user) { group_owner }
 
-      it_behaves_like 'it can create a runner'
+      it_behaves_like 'it can create a runner' do
+        let(:namespace) { group }
+      end
 
       it 'populates sharding_key_id correctly' do
         expect(runner.sharding_key_id).to eq(group.id)
@@ -261,6 +279,8 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
       it_behaves_like 'it cannot create a runner'
 
       context 'when admin mode is enabled', :enable_admin_mode do
+        let(:namespace) { group }
+
         it_behaves_like 'it can create a runner'
         it_behaves_like 'it can return an error'
       end
@@ -280,7 +300,9 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
     context 'when group owner' do
       let(:current_user) { group_owner }
 
-      it_behaves_like 'it can create a runner'
+      it_behaves_like 'it can create a runner' do
+        let(:namespace) { project.namespace }
+      end
 
       it 'populates sharding_key_id correctly' do
         expect(runner.sharding_key_id).to eq(project.id)
@@ -313,7 +335,9 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
           project.add_maintainer(current_user)
         end
 
-        it_behaves_like 'it can create a runner'
+        it_behaves_like 'it can create a runner' do
+          let(:namespace) { project.namespace }
+        end
       end
     end
 
@@ -323,6 +347,8 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
       it_behaves_like 'it cannot create a runner'
 
       context 'when admin mode is enabled', :enable_admin_mode do
+        let(:namespace) { project.namespace }
+
         it_behaves_like 'it can create a runner'
         it_behaves_like 'it can return an error'
       end

@@ -23,6 +23,10 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, f
       expect(execute.message).to eq 'runner registration disallowed'
       expect(execute.reason).to eq :runner_registration_disallowed
     end
+
+    it 'does not track runner creation' do
+      expect { execute }.not_to trigger_internal_events('create_ci_runner')
+    end
   end
 
   context 'when no token is provided' do
@@ -33,6 +37,10 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, f
       expect(execute.message).to eq 'invalid token supplied'
       expect(execute.http_status).to eq :forbidden
     end
+
+    it 'does not track runner creation' do
+      expect { execute }.not_to trigger_internal_events('create_ci_runner')
+    end
   end
 
   context 'when invalid token is provided' do
@@ -42,6 +50,10 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, f
       expect(execute).to be_error
       expect(execute.message).to eq 'invalid token supplied'
       expect(execute.http_status).to eq :forbidden
+    end
+
+    it 'does not track runner creation' do
+      expect { execute }.not_to trigger_internal_events('create_ci_runner')
     end
   end
 
@@ -59,6 +71,17 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, f
         expect(runner.token).not_to eq(registration_token)
         expect(runner.token).not_to start_with(::Ci::Runner::CREATED_RUNNER_TOKEN_PREFIX)
         expect(runner).to be_instance_type
+      end
+
+      it_behaves_like 'internal event tracking' do
+        let(:event) { 'create_ci_runner' }
+        let(:category) { described_class.name }
+        let(:additional_properties) do
+          {
+            label: 'instance_type',
+            property: 'registration_token'
+          }
+        end
       end
 
       context 'when registering instance runners is disallowed' do
@@ -160,6 +183,19 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, f
         expect { execute }.not_to trigger_internal_events('set_runner_maintenance_note')
       end
 
+      it_behaves_like 'internal event tracking' do
+        let(:event) { 'create_ci_runner' }
+        let(:category) { described_class.name }
+        let(:user) { nil }
+        let(:namespace) { project.namespace }
+        let(:additional_properties) do
+          {
+            label: 'project_type',
+            property: 'registration_token'
+          }
+        end
+      end
+
       context 'when maintenance note is specified' do
         let(:args) { { maintenance_note: 'a note' } }
 
@@ -257,6 +293,17 @@ RSpec.describe ::Ci::Runners::RegisterRunnerService, '#execute', :freeze_time, f
 
       it 'does not track runner creation with maintenance note' do
         expect { execute }.not_to trigger_internal_events('set_runner_maintenance_note')
+      end
+
+      it_behaves_like 'internal event tracking' do
+        let(:event) { 'create_ci_runner' }
+        let(:category) { described_class.name }
+        let(:additional_properties) do
+          {
+            label: 'group_type',
+            property: 'registration_token'
+          }
+        end
       end
 
       context 'when maintenance note is specified' do
