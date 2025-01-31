@@ -299,11 +299,6 @@ msgid_plural "%d findings must be resolved"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d findings"
-msgid_plural "%d findings"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d fork"
 msgid_plural "%d forks"
 msgstr[0] ""
@@ -1024,9 +1019,6 @@ msgid "%{labelStart}Namespace:%{labelEnd} %{namespace}"
 msgstr ""
 
 msgid "%{labelStart}Project:%{labelEnd} %{project}"
-msgstr ""
-
-msgid "%{labelStart}Report Type:%{labelEnd} %{reportType}"
 msgstr ""
 
 msgid "%{labelStart}Scanner:%{labelEnd} %{scanner}"
@@ -6140,12 +6132,6 @@ msgstr ""
 msgid "AmazonQ|IAM role's ARN"
 msgstr ""
 
-msgid "AmazonQ|IAM role's ARN is not valid"
-msgstr ""
-
-msgid "AmazonQ|IAM role's ARN is valid"
-msgstr ""
-
 msgid "AmazonQ|If this is what you want, remove the IAM role's ARN. To completely remove GitLab Duo with Amazon Q, update the following in AWS:"
 msgstr ""
 
@@ -6189,9 +6175,6 @@ msgid "AmazonQ|Sorry, I'm not able to complete the request at this moment. Pleas
 msgstr ""
 
 msgid "AmazonQ|Status"
-msgstr ""
-
-msgid "AmazonQ|This field is required"
 msgstr ""
 
 msgid "AmazonQ|To completely remove GitLab Duo with Amazon Q, update the following in AWS:"
@@ -15605,9 +15588,6 @@ msgstr ""
 msgid "ContainerRegistry|Edit cleanup rules"
 msgstr ""
 
-msgid "ContainerRegistry|Edit protection rule"
-msgstr ""
-
 msgid "ContainerRegistry|Enable cleanup policy"
 msgstr ""
 
@@ -15684,12 +15664,6 @@ msgid "ContainerRegistry|Minimum role allowed to delete"
 msgstr ""
 
 msgid "ContainerRegistry|Minimum role allowed to push"
-msgstr ""
-
-msgid "ContainerRegistry|Minimum role to delete: "
-msgstr ""
-
-msgid "ContainerRegistry|Minimum role to push: "
 msgstr ""
 
 msgid "ContainerRegistry|Missing or insufficient permission, delete button disabled"
@@ -15905,9 +15879,6 @@ msgid "ContainerRegistry|This image repository will be deleted. %{linkStart}Lear
 msgstr ""
 
 msgid "ContainerRegistry|This project's cleanup policy for tags is not enabled."
-msgstr ""
-
-msgid "ContainerRegistry|This tag is protected"
 msgstr ""
 
 msgid "ContainerRegistry|To widen your search, change or remove the filters above."
@@ -16886,9 +16857,6 @@ msgid "Create new file or directory"
 msgstr ""
 
 msgid "Create new label"
-msgstr ""
-
-msgid "Create new project"
 msgstr ""
 
 msgid "Create new..."
@@ -25187,9 +25155,6 @@ msgstr ""
 msgid "Generate site and private keys at"
 msgstr ""
 
-msgid "Generated QR Code"
-msgstr ""
-
 msgid "Generated files are collapsed by default. To change this behavior, edit the %{tagStart}.gitattributes%{tagEnd} file. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
@@ -25885,9 +25850,6 @@ msgid "GitLab Enterprise Edition"
 msgstr ""
 
 msgid "GitLab Error Tracking"
-msgstr ""
-
-msgid "GitLab Flavored Markdown"
 msgstr ""
 
 msgid "GitLab Import"
@@ -28969,9 +28931,6 @@ msgid "IP addresses per user"
 msgstr ""
 
 msgid "IP subnet restriction only allowed for top-level groups"
-msgstr ""
-
-msgid "Icon"
 msgstr ""
 
 msgid "Icon will be removed. Are you sure?"
@@ -33983,9 +33942,6 @@ msgstr ""
 msgid "Login with smartcard"
 msgstr ""
 
-msgid "Logo"
-msgstr ""
-
 msgid "Logo was successfully removed."
 msgstr ""
 
@@ -37495,9 +37451,6 @@ msgstr ""
 msgid "New project"
 msgstr ""
 
-msgid "New project guidelines"
-msgstr ""
-
 msgid "New project page"
 msgstr ""
 
@@ -37963,9 +37916,6 @@ msgstr ""
 msgid "No runner executable"
 msgstr ""
 
-msgid "No seats left in subscription"
-msgstr ""
-
 msgid "No service accounts"
 msgstr ""
 
@@ -38218,9 +38168,6 @@ msgid "Notification events"
 msgstr ""
 
 msgid "Notification setting - %{notification_title}"
-msgstr ""
-
-msgid "Notification setting - Custom"
 msgstr ""
 
 msgid "Notification settings saved"
@@ -41477,9 +41424,6 @@ msgstr ""
 msgid "Personal access tokens"
 msgstr ""
 
-msgid "Personal namespaces"
-msgstr ""
-
 msgid "Personal projects"
 msgstr ""
 
@@ -42144,9 +42088,6 @@ msgid "Pipelines|Edit"
 msgstr ""
 
 msgid "Pipelines|Editor"
-msgstr ""
-
-msgid "Pipelines|Expires"
 msgstr ""
 
 msgid "Pipelines|Explore CI components in the CI/CD Catalog to see if they suit your requirements."
@@ -44578,9 +44519,6 @@ msgstr ""
 msgid "ProjectMaintenance|You will receive an email notification when the process is complete. To remove old versions from the repository, run housekeeping."
 msgstr ""
 
-msgid "ProjectNew|What do you want to create?"
-msgstr ""
-
 msgid "ProjectOverview|Create new fork"
 msgstr ""
 
@@ -45588,12 +45526,6 @@ msgstr[1] ""
 msgid "ProjectsNew|(optional)"
 msgstr ""
 
-msgid "ProjectsNew|A personal project"
-msgstr ""
-
-msgid "ProjectsNew|A project within a group"
-msgstr ""
-
 msgid "ProjectsNew|Allows you to immediately clone this project’s repository. Skip this if you plan to push up an existing repository."
 msgstr ""
 
@@ -45603,16 +45535,7 @@ msgstr ""
 msgid "ProjectsNew|Analyze your source code for known security vulnerabilities."
 msgstr ""
 
-msgid "ProjectsNew|Available only for projects within groups"
-msgstr ""
-
-msgid "ProjectsNew|Choose a group"
-msgstr ""
-
 msgid "ProjectsNew|Connect your external repository to GitLab CI/CD."
-msgstr ""
-
-msgid "ProjectsNew|Contact an administrator to enable options for importing your project"
 msgstr ""
 
 msgid "ProjectsNew|Contact an administrator to enable options for importing your project."
@@ -45637,9 +45560,6 @@ msgid "ProjectsNew|Create new project"
 msgstr ""
 
 msgid "ProjectsNew|Description format"
-msgstr ""
-
-msgid "ProjectsNew|Direct transfer projects with a top-level Group"
 msgstr ""
 
 msgid "ProjectsNew|Enable Static Application Security Testing (SAST)"
@@ -45670,9 +45590,6 @@ msgid "ProjectsNew|Might break existing functionality with other repositories or
 msgstr ""
 
 msgid "ProjectsNew|Migrate your data from an external source like GitHub, Bitbucket, or another instance of GitLab."
-msgstr ""
-
-msgid "ProjectsNew|Migrate your data from another GitLab instance."
 msgstr ""
 
 msgid "ProjectsNew|More templates are available after sign-up."
@@ -47769,9 +47686,6 @@ msgid "Reports|Metrics reports: %{strong_start}%{numberOfChanges}%{strong_end} %
 msgstr ""
 
 msgid "Reports|New"
-msgstr ""
-
-msgid "Reports|Report Type"
 msgstr ""
 
 msgid "Reports|See test results while the pipeline is running"
@@ -50998,7 +50912,7 @@ msgstr ""
 msgid "SecurityApprovals|Learn more about Coverage-Check"
 msgstr ""
 
-msgid "SecurityApprovals|Requires approval for decreases in test coverage."
+msgid "SecurityApprovals|Requires approval for decreases in test coverage. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
 msgid "SecurityConfiguration|%{featureName} merge request creation mutation failed"
@@ -52459,9 +52373,6 @@ msgid "SecurityReports|All statuses"
 msgstr ""
 
 msgid "SecurityReports|All tools"
-msgstr ""
-
-msgid "SecurityReports|Attach to existing issue"
 msgstr ""
 
 msgid "SecurityReports|CVSS v%{version}:"
@@ -57712,6 +57623,9 @@ msgstr ""
 msgid "There are no matching files"
 msgstr ""
 
+msgid "There are no more seats left in your subscription. New users cannot be added to this instance."
+msgstr ""
+
 msgid "There are no open epics"
 msgstr ""
 
@@ -60444,7 +60358,7 @@ msgstr ""
 msgid "Trigger pipelines for mirror updates"
 msgstr ""
 
-msgid "Trigger pipelines when branches or tags are updated in the upstream repository. Ensure your CI runners can handle the additional load from the remote repository activity. %{strong_start}Triggered pipelines use the credentials from pull mirroring and run unreviewed code. Only enable this feature for your own projects or those with trusted maintainers. %{strong_end} %{link_start}Learn more.%{link_end}"
+msgid "Trigger pipelines when branches or tags are updated in the upstream repository. Depending on the activity of the upstream repository, this may greatly increase the load on your CI runners. Only enable this if you know they can handle the load. %{strong_start}CI will run using the credentials assigned above.%{strong_end} %{link_start}Learn more.%{link_end}"
 msgstr ""
 
 msgid "Trigger repository check"
@@ -60468,13 +60382,7 @@ msgstr ""
 msgid "Triggerer"
 msgstr ""
 
-msgid "Trigger|By default, trigger tokens never expire if no expiration date is selected."
-msgstr ""
-
 msgid "Trigger|Description"
-msgstr ""
-
-msgid "Trigger|Expiration Date"
 msgstr ""
 
 msgid "Trigger|Trigger description"
@@ -66298,9 +66206,6 @@ msgstr ""
 msgid "You have unsaved changes"
 msgstr ""
 
-msgid "You have used all seats in your subscription, so you cannot add new users."
-msgstr ""
-
 msgid "You left the \"%{membershipable_human_name}\" %{source_type}."
 msgstr ""
 
@@ -67183,9 +67088,6 @@ msgid "can't be nil"
 msgstr ""
 
 msgid "can't be solely blank"
-msgstr ""
-
-msgid "can't be specified if a project was already provided"
 msgstr ""
 
 msgid "can't be the same as the source project"

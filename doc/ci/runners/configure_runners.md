@@ -218,8 +218,6 @@ To reset the runner configuration authentication token:
    - [Create a project runner](runners_scope.md#create-a-project-runner-with-a-runner-authentication-token).
 1. Optional. To verify that the previous runner authentication token has been revoked, use the [Runners API](../../api/runners.md#verify-authentication-for-a-registered-runner).
 
-To reset runner configuration authentication tokens, you can also use the [Runners API](../../api/runners.md).
-
 ### Automatically rotate runner authentication tokens
 
 You can specify an interval to rotate runner authentication tokens.
@@ -966,7 +964,7 @@ job1:
 
 The metadata renders in a plain text `.json` file stored with the artifact. The
 filename is `{ARTIFACT_NAME}-metadata.json`. `ARTIFACT_NAME` is the
-[name for the artifact](../jobs/job_artifacts.md#with-an-explicitly-defined-artifact-name)
+[name for the artifact](../jobs/job_artifacts.md#with-a-dynamically-defined-name)
 defined in the `.gitlab-ci.yml` file. If the name is not defined, the default filename is
 `artifacts-metadata.json`.
 
