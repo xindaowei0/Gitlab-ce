@@ -1,0 +1,27 @@
+---
+table_name: merge_requests_approval_rules_security_policy_links
+classes:
+  - MergeRequests::ApprovalRulesSecurityPolicyLink
+feature_categories:
+  - code_review_workflow
+description: Stores relationship between approval rules v2 and security policies
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/179257
+milestone: '17.9'
+gitlab_schema: gitlab_main_cell
+desired_sharding_key:
+  project_id:
+    references: projects
+    backfill_via:
+      parent:
+        foreign_key: approval_rule_id
+        table: merge_requests_approval_rules
+        sharding_key: project_id
+        belongs_to: approval_rule
+  namespace_id:
+    references: namespaces
+    backfill_via:
+      parent:
+        foreign_key: approval_rule_id
+        table: merge_requests_approval_rules
+        sharding_key: group_id
+        belongs_to: approval_rule

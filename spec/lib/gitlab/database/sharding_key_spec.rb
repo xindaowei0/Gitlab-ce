@@ -14,7 +14,12 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       'ml_model_metadata', # has a desired sharding key instead.
       'p_ci_pipeline_variables', # has a desired sharding key instead
       'sbom_occurrences_vulnerabilities', # has desired sharding key instead
-      'web_hook_logs_daily' # temporary copy of web_hook_logs
+      'web_hook_logs_daily', # temporary copy of web_hook_logs
+      'merge_requests_approval_rules_merge_requests', # has desired sharding key instead
+      'merge_requests_approval_rules_protected_branches', # has desired sharding key instead
+      'merge_requests_approval_rules_security_policy_links', # has desired sharding key instead
+      'merge_requests_approval_rules_user_groups', # has desired sharding key instead
+      'merge_requests_approval_rules_users' # has desired sharding key instead
     ]
   end
 
