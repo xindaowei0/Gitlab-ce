@@ -376,6 +376,27 @@ RSpec.describe NotificationService, :mailer, feature_category: :team_planning do
       end
     end
 
+    describe '#access_token_rotated' do
+      let_it_be(:user) { create(:user) }
+      let_it_be(:pat) { create(:personal_access_token, user: user) }
+
+      subject(:notification_service) { notification.access_token_rotated(user, pat.name) }
+
+      it 'sends email to the token owner' do
+        expect { notification_service }.to have_enqueued_email(user, pat.name, mail: "access_token_rotated_email")
+      end
+
+      context 'when user is not allowed to receive notifications' do
+        before do
+          user.block!
+        end
+
+        it 'does not send email to the token owner' do
+          expect { notification_service }.not_to have_enqueued_email(user, pat.name, mail: "access_token_rotated_email")
+        end
+      end
+    end
+
     describe '#resource_access_token_about_to_expire' do
       let_it_be(:project_bot) { create(:user, :project_bot, username: 'project_bot') }
       let_it_be(:expiring_token) { "Expiring Token" }

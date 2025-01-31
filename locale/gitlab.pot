@@ -2153,10 +2153,19 @@ msgstr ""
 msgid "A parent must be provided when bulk updating issuables"
 msgstr ""
 
+msgid "A personal access token has been rotated"
+msgstr ""
+
 msgid "A personal access token, named %{code_start}%{token_name}%{code_end}, has been revoked."
 msgstr ""
 
+msgid "A personal access token, named %{code_start}%{token_name}%{code_end}, has been rotated."
+msgstr ""
+
 msgid "A personal access token, named %{token_name}, has been revoked."
+msgstr ""
+
+msgid "A personal access token, named %{token_name}, has been rotated."
 msgstr ""
 
 msgid "A plain HTML site that uses Netlify for CI/CD instead of GitLab, but still with all the other great GitLab features"

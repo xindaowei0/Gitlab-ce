@@ -78,6 +78,10 @@ class NotifyPreview < ActionMailer::Preview
     Notify.access_token_created_email(user, 'token_name').message
   end
 
+  def access_token_rotated_email
+    Notify.access_token_rotated_email(user, 'token_name').message
+  end
+
   def access_token_expired_email
     token_names = []
     Notify.access_token_expired_email(user, token_names).message

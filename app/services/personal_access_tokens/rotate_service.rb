@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module PersonalAccessTokens
-  class RotateService
+  class RotateService < BaseService
     EXPIRATION_PERIOD = 1.week
 
     def initialize(current_user, token, resource = nil, params = {})
@@ -27,6 +27,8 @@ module PersonalAccessTokens
 
         raise ActiveRecord::Rollback unless response.success?
       end
+
+      notification_service.access_token_rotated(target_user, token.name)
 
       response
     end

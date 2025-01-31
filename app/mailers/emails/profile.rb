@@ -100,6 +100,19 @@ module Emails
       )
     end
 
+    def access_token_rotated_email(user, token_name)
+      return unless user&.active?
+
+      @user = user
+      @target_url = user_settings_personal_access_tokens_url
+      @token_name = token_name
+
+      email_with_layout(
+        to: @user.notification_email_or_default,
+        subject: subject(_("A personal access token has been rotated"))
+      )
+    end
+
     def access_token_about_to_expire_email(user, token_names, params = {})
       return unless user
 
