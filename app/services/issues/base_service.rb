@@ -79,6 +79,7 @@ module Issues
       end
 
       issue.system_note_timestamp = params[:created_at] || params[:updated_at]
+      issue.fixed_dates = true
     end
 
     override :handle_move_between_ids

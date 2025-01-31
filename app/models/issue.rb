@@ -126,6 +126,11 @@ class Issue < ApplicationRecord
   has_many :incident_management_timeline_events, class_name: 'IncidentManagement::TimelineEvent', foreign_key: :issue_id, inverse_of: :incident
   has_many :assignment_events, class_name: 'ResourceEvents::IssueAssignmentEvent', inverse_of: :issue
 
+  has_one :dates_source,
+    class_name: 'WorkItems::DatesSource',
+    inverse_of: :work_item,
+    autosave: true
+
   alias_attribute :escalation_status, :incident_management_issuable_escalation_status
 
   accepts_nested_attributes_for :issuable_severity, update_only: true
@@ -276,6 +281,7 @@ class Issue < ApplicationRecord
 
   before_validation :ensure_namespace_id, :ensure_work_item_type
 
+  after_initialize :ensure_dates_source
   after_save :ensure_metrics!, unless: :skip_metrics?
   after_commit :expire_etag_cache, unless: :importing?
   after_create_commit :record_create_action, unless: :importing?
@@ -351,6 +357,31 @@ class Issue < ApplicationRecord
 
   def self.participant_includes
     [:assignees] + super
+  end
+
+  def due_date
+    dates_source&.due_date || read_attribute(:due_date)
+  end
+
+  def due_date=(value)
+    dates_source&.due_date = value
+
+    super
+  end
+
+  def start_date
+    dates_source&.start_date || read_attribute(:start_date)
+  end
+
+  def start_date=(value)
+    dates_source&.due_date = value
+
+    super
+  end
+
+  def fixed_dates=(value)
+    dates_source&.start_date_is_fixed = value
+    dates_source&.due_date_is_fixed = value
   end
 
   # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
@@ -927,6 +958,17 @@ class Issue < ApplicationRecord
       correct_work_item_type_id_change&.last.present?
 
     self.work_item_type = WorkItems::Type.default_by_type(DEFAULT_ISSUE_TYPE)
+  end
+
+  def ensure_dates_source
+    return if dates_source.present?
+
+    build_dates_source(
+      due_date: due_date,
+      due_date_fixed: due_date,
+      start_date: start_date,
+      start_date_fixed: start_date
+    )
   end
 
   def allowed_work_item_type_change
