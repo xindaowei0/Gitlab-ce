@@ -42,14 +42,18 @@ module Namespaces
       UnboundedSearch = Class.new(StandardError)
 
       included do
-        before_update :lock_both_roots, if: -> { parent_id_changed? }
-        after_update :sync_traversal_ids, if: -> { saved_change_to_parent_id? }
+        # Lock the hierarchy
+        # before_update :lock_both_roots, if: -> { parent_id_changed? }
+        before_save :lock_ancestors, if: -> { parent_id_changed? }
+        # after_update :sync_traversal_ids, if: -> { saved_change_to_parent_id? }
+        after_create :save_traversal_ids
+        after_save :save_traversal_ids, if: :saved_change_to_parent_id?
         # This uses rails internal before_commit API to sync traversal_ids on namespace create, right before transaction is committed.
         # This helps reduce the time during which the root namespace record is locked to ensure updated traversal_ids are valid
-        before_commit :sync_traversal_ids, on: [:create]
-        after_commit :set_traversal_ids,
-          if: -> { traversal_ids.empty? || saved_change_to_parent_id? },
-          on: [:create, :update]
+        # before_commit :sync_traversal_ids, on: [:create]
+        # after_commit :set_traversal_ids,
+        #   if: -> { traversal_ids.empty? || saved_change_to_parent_id? },
+        #   on: [:create, :update]
 
         define_model_callbacks :sync_traversal_ids
       end
@@ -226,6 +230,20 @@ module Namespaces
         end
       end
 
+      def save_traversal_ids
+        run_callbacks :sync_traversal_ids do
+          # Clear any previously memoized root_ancestor as our ancestors have changed.
+          clear_memoization(:root_ancestor)
+
+          # Synchronize traversal_ids for us and our descendants.
+          Namespace::TraversalHierarchy.for_namespace(self).sync_traversal_ids_branch!(self, 'FOR SHARE')
+
+          # Update our traversal_ids state to match the database.
+          self.traversal_ids = self.class.where(id: self).pick(:traversal_ids)
+          clear_traversal_ids_change
+        end
+      end
+
       def set_traversal_ids
         return if id.blank?
 
@@ -263,6 +281,20 @@ module Namespaces
           .top_level
 
         Namespace.lock.select(:id).where(id: roots).order(id: :asc).load
+      end
+
+      def lock_ancestors
+        parent_ids = [
+          parent_id_was || self.id,
+          parent_id || self.id
+        ].compact
+
+        roots = Gitlab::ObjectHierarchy
+          .new(Namespace.where(id: parent_ids))
+          .base_and_ancestors
+          .reorder(nil)
+
+        Namespace.lock('FOR SHARE').select(:id).where(id: roots).order(id: :asc).load
       end
 
       # Search this namespace's lineage. Bound inclusively by top node.

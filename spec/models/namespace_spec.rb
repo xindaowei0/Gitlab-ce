@@ -817,17 +817,6 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
         expect(namespace.root_ancestor).to eq new_root
       end
     end
-
-    context 'within a transaction' do
-      # We would like traversal_ids to be defined within a transaction, but it's not possible yet.
-      # This spec exists to assert that the behavior is known.
-      it 'is not defined yet' do
-        Namespace.transaction do
-          group = create(:group)
-          expect(group.traversal_ids).to be_empty
-        end
-      end
-    end
   end
 
   context 'traversal scopes' do
@@ -867,14 +856,22 @@ RSpec.describe Namespace, feature_category: :groups_and_projects do
   end
 
   context 'traversal_ids on update' do
-    let(:namespace1) { create(:group, organization: organization) }
-    let(:namespace2) { create(:group, organization: organization) }
+    let!(:namespace1) { create(:group, organization: organization) }
+    let!(:namespace2) { create(:group, organization: organization) }
 
     context 'when parent_id is changed' do
       subject { namespace1.update!(parent: namespace2) }
 
       it 'sets the traversal_ids attribute' do
         expect { subject }.to change { namespace1.traversal_ids }.from([namespace1.id]).to([namespace2.id, namespace1.id])
+      end
+
+      context 'and there are children' do
+        let!(:child) { create(:group, parent: namespace1) }
+
+        it 'updates the descendant traversal_ids' do
+          expect { subject }.to change { child.reload.traversal_ids }.from([namespace1.id, child.id]).to([namespace2.id, namespace1.id, child.id])
+        end
       end
     end
 

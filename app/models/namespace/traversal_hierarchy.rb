@@ -29,9 +29,9 @@ class Namespace
       @root = root
     end
 
-    # Update all traversal_ids in the current namespace hierarchy.
+    # Update all traversal_ids in the provided node and its descendants.
     # rubocop:disable Database/RescueQueryCanceled -- Measuring specific query timeouts
-    def sync_traversal_ids!
+    def sync_traversal_ids_branch!(node, lock_type)
       # An issue in Rails since 2013 prevents this kind of join based update in
       # ActiveRecord. https://github.com/rails/rails/issues/13496
       # Ideally it would be:
@@ -39,7 +39,7 @@ class Namespace
       sql = <<-SQL
         UPDATE namespaces
         SET traversal_ids = cte.traversal_ids
-        FROM (#{recursive_traversal_ids}) as cte
+        FROM (#{recursive_traversal_ids(node)}) as cte
         WHERE namespaces.id = cte.id
           AND namespaces.traversal_ids::bigint[] <> cte.traversal_ids
       SQL
@@ -52,7 +52,8 @@ class Namespace
       ) do
         Namespace.transaction do
           Gitlab::Database::Transaction::Settings.with('LOCK_TIMEOUT', LOCK_TIMEOUT) do
-            @root.lock!('FOR NO KEY UPDATE')
+            # The `becomes` works around a Namespace STI issue.
+            node.becomes(Namespace).lock!(lock_type)
           end
 
           Namespace.connection.exec_query(sql)
@@ -67,6 +68,11 @@ class Namespace
     rescue ActiveRecord::Deadlocked
       db_deadlock_counter.increment(source: 'Namespace#sync_traversal_ids!')
       raise
+    end
+
+    # Update all traversal_ids in the current namespace hierarchy.
+    def sync_traversal_ids!(node, lock_type)
+      sync_traversal_ids_branch!(root, 'FOR NO KEY UPDATE')
     end
 
     # Identify all incorrect traversal_ids in the current namespace hierarchy.
@@ -84,12 +90,13 @@ class Namespace
     #
     # Note that the traversal_ids represent a calculated traversal path for the
     # namespace and not the value stored within the traversal_ids attribute.
-    def recursive_traversal_ids
-      root_id = Integer(@root.id)
+    def recursive_traversal_ids(node = @root)
+      root_id = Integer(node.id)
+      root_traversal_ids = node.parent_id ? "ARRAY[#{node.recursive_self_and_ancestor_ids.reverse.join(',')}]" : "ARRAY[#{root_id}]"
 
       <<~SQL
       WITH RECURSIVE cte(id, traversal_ids, cycle) AS (
-        VALUES(#{root_id}::bigint, ARRAY[#{root_id}]::bigint[], false)
+        VALUES(#{root_id}::bigint, #{root_traversal_ids}::bigint[], false)
       UNION ALL
         SELECT n.id, cte.traversal_ids || n.id::bigint, n.id = ANY(cte.traversal_ids)
         FROM namespaces n, cte
