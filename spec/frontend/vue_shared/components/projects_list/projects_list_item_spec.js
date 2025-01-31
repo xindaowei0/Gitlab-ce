@@ -51,6 +51,7 @@ describe('ProjectsListItem', () => {
 
   const project = {
     ...mockProject,
+    fullPath: mockProject.pathWithNamespace,
     accessLevel: {
       integerValue: permissions.projectAccess.accessLevel,
     },
@@ -394,7 +395,8 @@ describe('ProjectsListItem', () => {
       it('displays confirmation modal with correct props', () => {
         expect(wrapper.findComponent(DeleteModal).props()).toMatchObject({
           visible: true,
-          confirmPhrase: project.name,
+          confirmPhrase: project.fullPath,
+          nameWithNamespace: project.nameWithNamespace,
           isFork: true,
           issuesCount: '0',
           forksCount: '0',
