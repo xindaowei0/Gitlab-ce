@@ -69,4 +69,18 @@ Rails.application.configure do
     config.logger = ActiveSupport::TaggedLogging.new(Logger.new(nil))
     config.log_level = :fatal
   end
+
+  require "simplecov"
+  FileUtils.mkdir_p(".nyc_output")
+  Dir.glob("./.nyc_output/*").each { |f| FileUtils.rm(f) }
+end
+
+def dump_js_coverage
+  page_coverage = page.evaluate_script("JSON.stringify(window.__coverage__);")
+  return if page_coverage.blank?
+
+  # we will store one `js-....json` file for each system test, and we save all of them in the .nyc_output dir
+  File.open(Rails.root.join(".nyc_output", "js-#{Random.rand(10000000000)}.json"), "w") do |report|
+    report.puts page_coverage
+  end
 end

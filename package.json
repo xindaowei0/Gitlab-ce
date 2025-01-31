@@ -3,6 +3,7 @@
   "scripts": {
     "check-dependencies": "scripts/frontend/check_dependencies.sh",
     "clean": "rm -rf public/assets tmp/cache/*-loader",
+    "coverage": "nyc merge .nyc_output .nyc_output/out.json & nyc report --reporter=html",
     "dev-server": "NODE_OPTIONS=\"${NODE_OPTIONS:=--max-old-space-size=5120}\" node scripts/frontend/webpack_dev_server.js",
     "file-coverage": "scripts/frontend/file_test_coverage.js",
     "lint-docs": "scripts/lint-doc.sh",
@@ -268,6 +269,7 @@
     "chalk": "^2.4.1",
     "chokidar": "^3.5.3",
     "commander": "^2.20.3",
+    "coverage-istanbul-loader": "^3.0.5",
     "crypto": "^1.0.1",
     "custom-jquery-matchers": "^2.1.0",
     "eslint": "9.19.0",
@@ -295,6 +297,7 @@
     "miragejs": "^0.1.40",
     "mock-apollo-client": "1.2.0",
     "nodemon": "^2.0.19",
+    "nyc": "^17.1.0",
     "postcss-loader": "^8.1.1",
     "prettier-plugin-tailwindcss": "^0.6.5",
     "prosemirror-test-builder": "^1.1.1",

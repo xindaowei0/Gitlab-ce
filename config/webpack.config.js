@@ -310,6 +310,16 @@ module.exports = {
     strictExportPresence: true,
     rules: [
       {
+        test: /\.(js)$/,
+        exclude: /node_modules/,
+        use: {
+          loader: '@jsdevtools/coverage-istanbul-loader',
+          options: {
+            compact: true,
+          },
+        },
+      },
+      {
         type: 'javascript/auto',
         exclude: /pdfjs-dist-v[34]/,
         test: /\.mjs$/,
