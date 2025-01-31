@@ -117,7 +117,7 @@ This missing configuration might be because of either of the following:
 To check if GitLab Duo was configured correctly:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Self-hosted models**
+1. Select **Settings > General**.
 1. Expand **AI-powered features**.
 1. Under **Features**, check that **Code Suggestions** and **Code generation** are set to **Self-hosted model**.
 
@@ -187,6 +187,7 @@ following in a console on the AI gateway container:
 
 ```shell
 docker exec -it <ai-gateway-container> sh
+echo $AIGW_AUTH__BYPASS_EXTERNAL # must be true
 echo $AIGW_CUSTOM_MODELS__ENABLED # must be true
 ```
 
