@@ -67,6 +67,12 @@ query getProjectMergeRequests(
       }
       nodes {
         ...MergeRequestFragment
+        approved @client
+        approvedBy @client {
+          nodes {
+            id
+          }
+        }
       }
     }
   }

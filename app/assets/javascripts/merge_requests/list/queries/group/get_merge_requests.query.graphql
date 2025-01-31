@@ -69,6 +69,12 @@ query getGroupMergeRequests(
       nodes {
         ...MergeRequestFragment
         reference(full: true)
+        approved @client
+        approvedBy @client {
+          nodes {
+            id
+          }
+        }
       }
     }
   }
