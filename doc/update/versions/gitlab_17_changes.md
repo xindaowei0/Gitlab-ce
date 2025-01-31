@@ -58,8 +58,6 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
   ```
 
 - Migration failures when upgrading from GitLab 16.x directly to GitLab 17.1.0 or 17.1.1.
-  This bug has been fixed with GitLab 17.1.2.
-  Upgrading from GitLab 16.x directly to 17.1.2 does not cause these issues.
 
   Due to a bug in GitLab 17.1.0 and 17.1.1 where a background job completion did not get enforced correctly, there
   can be failures when upgrading directly to GitLab 17.1.0 and 17.1.1.
@@ -76,6 +74,7 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
   STDERR:
   ```
 
+  This issue occurs because the background migration that got introduced in GitLab 17.0 didn't complete.
   To upgrade, either:
 
   - Upgrade to GitLab 17.0 and wait until all background migrations are completed.
@@ -87,7 +86,8 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
     ```
 
   Now you should be able to complete the migrations in GitLab 17.1 and finish
-  the upgrade.
+  the upgrade. This bug has been fixed with GitLab 17.1.2 and upgrading from GitLab 16.x directly to 17.1.2 will not
+  cause these issues.
 
 - A [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/476542) in the Git versions shipped with 
   GitLab 17.0.x and GitLab 17.1.x causes a noticeable increase in CPU usage when under load. The primary cause of 
@@ -224,13 +224,6 @@ For more information, see [issue 480328](https://gitlab.com/gitlab-org/gitlab/-/
   ```
 
   Multiple node installations should use the settings described in the [documentation](../../administration/clusters/kas.md).
-
-- S3 object storage uploads in Workhorse now only use [AWS SDK v2 for Go](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164597).
-The `workhorse_use_aws_sdk_v2` feature flag has been removed. The AWS SDK v2
-[sets `Accept-Encoding: identity` and includes it as a signed header](https://github.com/aws/aws-sdk-go-v2/issues/2848).
-However, some proxy services, such as Cloudflare, [alter this header, causing a signature mismatch error](https://gitlab.com/gitlab-org/gitlab/-/issues/492973#note_2312726631).
-If you see [SignatureDoesNotMatch errors](https://repost.aws/knowledge-center/s3-presigned-url-signature-mismatch)
-ensure that your proxy server does not alter or remove signed HTTP headers.
 
 ## 17.7.0
 

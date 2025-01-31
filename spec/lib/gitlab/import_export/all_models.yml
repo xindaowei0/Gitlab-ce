@@ -564,8 +564,6 @@ container_repositories:
 - project
 - name
 project:
-- instance_runner_monthly_usages
-- hosted_runner_monthly_usages
 - catalog_resource
 - catalog_resource_sync_events
 - catalog_resource_versions
@@ -912,7 +910,6 @@ project:
 - security_statistics
 - vulnerability_management_policies
 - project_control_compliance_statuses
-- approval_policies
 award_emoji:
 - awardable
 - user

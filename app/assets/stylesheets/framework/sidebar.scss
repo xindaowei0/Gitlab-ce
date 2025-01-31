@@ -808,7 +808,7 @@
     &.over_estimate {
       .time-remaining,
       .compare-value.spent {
-        @apply gl-text-danger;
+        color: $red-500;
       }
     }
   }

@@ -117,6 +117,8 @@ When you turn on restricted access, the following known issues might occur and r
   - You change from using the user cap to restricted access, and have users pending approval
     from before you changed to restricted access. In this case, those users remain in a pending state. If
     pending users are approved while using restricted access, you might exceed the number of seats in your subscription.
+  - You have no seats left in the subscription, and non-billable members are promoted to a [billable](../../subscriptions/self_managed/index.md#billable-users)
+    role through group or project member management. As a result, the number of seats in the subscription is exceeded.
 - If you renew your subscription through the GitLab Sales Team for fewer users than your current
   subscription, you will incur an overage fee. To avoid this fee, remove additional users before your
   renewal starts. For example, if you have 20 users and renew your subscription for 15 users,
@@ -131,12 +133,12 @@ by an administrator. Users can use their account only after they have been appro
 
 If an administrator increases or removes the user cap, users pending approval are automatically approved.
 
-You can also set up [user caps for individual groups](../../user/group/manage.md#user-cap-for-groups).
+[View how to set up a user cap for groups](../../user/group/manage.md#user-cap-for-groups).
 
 NOTE:
 For instances that use LDAP or OmniAuth, when [administrator approval for new sign-ups](#require-administrator-approval-for-new-sign-ups)
 is enabled or disabled, downtime might occur due to changes in the Rails configuration.
-You can set a user cap to enforce approvals for new users.
+You can set a user cap to enforce approvals for new users. To ensure the user cap applies immediately, set the cap to a value below the current number of billable users (for example, `1`).
 
 ### Set a user cap
 
@@ -144,7 +146,8 @@ Set a user cap to restrict the number of users who can sign up without administr
 
 The number of [billable users](../../subscriptions/self_managed/index.md#billable-users) is updated once a day.
 The user cap might apply only retrospectively after the cap has already been exceeded.
-If the cap is set to a value below the current number of billable users (for example, `1`), the cap is enabled immediately.
+To ensure the cap is enabled immediately, set the cap to a value below the current number of
+billable users (for example, `1`).
 
 Prerequisites:
 
@@ -155,7 +158,7 @@ To set a user cap:
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
 1. Expand **Sign-up restrictions**.
-1. In the **User cap** field, enter a number or leave blank for unlimited.
+1. Enter a number in **User cap**.
 1. Select **Save changes**.
 
 ### Remove the user cap
@@ -271,7 +274,7 @@ that are [pending administrator approval](../moderate_users.md#view-users-pendin
 
 - If a user who isn't an administrator adds a user to a group or project:
   - If the user does not have any billable role in any group or project, and is added or promoted to a billable role,
-  their request remains [pending until administrator approval](../moderate_users.md#view-users-pending-role-promotion).
+  their request remains [pending until administrator approval(../moderate_users.md#view-users-pending-role-promotion).
   - If the user already has a billable role, administrator approval is not required.
 
 Prerequisites:

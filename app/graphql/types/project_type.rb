@@ -31,15 +31,6 @@ module Types
         description: 'Ref.'
     end
 
-    field :ci_pipeline_creation_request, Types::Ci::PipelineCreation::RequestType,
-      authorize: :create_pipeline,
-      description: 'Get information about an asynchronous pipeline creation request.',
-      experiment: { milestone: '17.9' } do
-      argument :request_id, GraphQL::Types::String,
-        required: true,
-        description: 'ID of the pipeline creation request.'
-    end
-
     field :full_path, GraphQL::Types::ID,
       null: false,
       description: 'Full path of the project.'
@@ -801,10 +792,6 @@ module Types
       null: false,
       description: "Project's Pages site uses a unique subdomain."
 
-    def ci_pipeline_creation_request(request_id:)
-      ::Ci::PipelineCreation::Requests.get_request(object, request_id)
-    end
-
     def pages_force_https
       project.pages_https_only?
     end
@@ -943,11 +930,7 @@ module Types
     def service_desk_address
       return unless Ability.allowed?(current_user, :admin_issue, project)
 
-      ::ServiceDesk::Emails.new(object).address
-    end
-
-    def service_desk_enabled
-      ::ServiceDesk.enabled?(project)
+      object.service_desk_address
     end
 
     def languages

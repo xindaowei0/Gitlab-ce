@@ -8,7 +8,6 @@ import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { getBaseURL } from '~/lib/utils/url_utility';
 import { convertEachWordToTitleCase } from '~/lib/utils/text_utility';
 import { getDraft, clearDraft } from '~/lib/utils/autosave';
-import { findWidget } from '~/issues/list/utils';
 import {
   findHierarchyWidgets,
   findHierarchyWidgetChildren,
@@ -210,7 +209,6 @@ export const addHierarchyChildren = ({ cache, id, workItem, childrenIds }) => {
   cache.writeQuery({
     ...queryArgs,
     data: produce(sourceData, (draftState) => {
-      const widget = findHierarchyWidgets(draftState?.workItem.widgets);
       const newChildren = findHierarchyWidgetChildren(workItem);
 
       const existingChildren = findHierarchyWidgetChildren(draftState?.workItem);
@@ -226,8 +224,6 @@ export const addHierarchyChildren = ({ cache, id, workItem, childrenIds }) => {
           existingChildren.unshift(item);
         }
       }
-      widget.hasChildren = childrenToAdd?.length > 0;
-      widget.count += childrenToAdd.length;
     }),
   });
 };
@@ -337,18 +333,9 @@ export const setNewWorkItemCache = async (
 
   const widgets = [];
 
-  const autosaveKey = getNewWorkItemAutoSaveKey(fullPath, workItemType);
-  const getStorageDraftString = getDraft(autosaveKey);
-  const draftData = JSON.parse(getDraft(autosaveKey));
-
-  const draftTitle = draftData?.workspace?.workItem?.title || '';
-  const draftDescriptionWidget =
-    findWidget(WIDGET_TYPE_DESCRIPTION, draftData?.workspace?.workItem) || {};
-  const draftDescription = draftDescriptionWidget?.description || null;
-
   widgets.push({
     type: WIDGET_TYPE_DESCRIPTION,
-    description: draftDescription,
+    description: null,
     descriptionHtml: '',
     lastEditedAt: null,
     lastEditedBy: null,
@@ -523,6 +510,12 @@ export const setNewWorkItemCache = async (
 
   const newWorkItemPath = newWorkItemFullPath(fullPath, workItemType);
 
+  const autosaveKey = getNewWorkItemAutoSaveKey(fullPath, workItemType);
+
+  const getStorageDraftString = getDraft(autosaveKey);
+
+  const draftData = JSON.parse(getDraft(autosaveKey));
+
   // get the widgets stored in draft data
   const draftDataWidgetTypes = map(draftData?.workspace?.workItem?.widgets, 'type') || [];
   const freshWidgetTypes = map(widgets, 'type') || [];
@@ -551,63 +544,64 @@ export const setNewWorkItemCache = async (
       fullPath: newWorkItemPath,
       iid: NEW_WORK_ITEM_IID,
     },
-    data: {
-      workspace: {
-        id: newWorkItemPath,
-        workItem: {
-          id: newWorkItemId(workItemType),
-          iid: NEW_WORK_ITEM_IID,
-          archived: false,
-          title: draftTitle,
-          state: 'OPEN',
-          description: null,
-          confidential: false,
-          createdAt: null,
-          updatedAt: null,
-          closedAt: null,
-          webUrl: `${baseURL}/groups/gitlab-org/-/work_items/new`,
-          reference: '',
-          createNoteEmail: null,
-          project: null,
-          namespace: {
+    data: isValidDraftData
+      ? { ...draftData }
+      : {
+          workspace: {
             id: newWorkItemPath,
-            fullPath,
-            name: newWorkItemPath,
-            fullName: newWorkItemPath,
+            workItem: {
+              id: newWorkItemId(workItemType),
+              iid: NEW_WORK_ITEM_IID,
+              archived: false,
+              title: '',
+              state: 'OPEN',
+              description: null,
+              confidential: false,
+              createdAt: null,
+              updatedAt: null,
+              closedAt: null,
+              webUrl: `${baseURL}/groups/gitlab-org/-/work_items/new`,
+              reference: '',
+              createNoteEmail: null,
+              project: null,
+              namespace: {
+                id: newWorkItemPath,
+                fullPath,
+                name: newWorkItemPath,
+                fullName: newWorkItemPath,
+                __typename: 'Namespace',
+              },
+              author: {
+                id: currentUserId,
+                avatarUrl: gon?.current_user_avatar_url,
+                username: gon?.current_username,
+                name: gon?.current_user_fullname,
+                webUrl: `${baseURL}/${gon?.current_username}`,
+                webPath: `/${gon?.current_username}`,
+                __typename: 'UserCore',
+              },
+              workItemType: {
+                id: workItemTypeId || 'mock-work-item-type-id',
+                name: workItemTitleCase,
+                iconName: workItemTypeIconName,
+                __typename: 'WorkItemType',
+              },
+              userPermissions: {
+                deleteWorkItem: true,
+                updateWorkItem: true,
+                adminParentLink: true,
+                setWorkItemMetadata: true,
+                createNote: true,
+                adminWorkItemLink: true,
+                markNoteAsInternal: true,
+                __typename: 'WorkItemPermissions',
+              },
+              widgets,
+              __typename: 'WorkItem',
+            },
             __typename: 'Namespace',
           },
-          author: {
-            id: currentUserId,
-            avatarUrl: gon?.current_user_avatar_url,
-            username: gon?.current_username,
-            name: gon?.current_user_fullname,
-            webUrl: `${baseURL}/${gon?.current_username}`,
-            webPath: `/${gon?.current_username}`,
-            __typename: 'UserCore',
-          },
-          workItemType: {
-            id: workItemTypeId || 'mock-work-item-type-id',
-            name: workItemTitleCase,
-            iconName: workItemTypeIconName,
-            __typename: 'WorkItemType',
-          },
-          userPermissions: {
-            deleteWorkItem: true,
-            updateWorkItem: true,
-            adminParentLink: true,
-            setWorkItemMetadata: true,
-            createNote: true,
-            adminWorkItemLink: true,
-            markNoteAsInternal: true,
-            reportSpam: true,
-            __typename: 'WorkItemPermissions',
-          },
-          widgets,
-          __typename: 'WorkItem',
         },
-        __typename: 'Namespace',
-      },
-    },
   });
 };
 
@@ -619,7 +613,6 @@ export const optimisticUserPermissions = {
   createNote: false,
   adminWorkItemLink: false,
   markNoteAsInternal: false,
-  reportSpam: false,
   __typename: 'WorkItemPermissions',
 };
 
