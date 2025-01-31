@@ -337,6 +337,15 @@ module.exports = {
         ],
       },
       {
+        test: /\.js$/,
+        exclude: [/node_modules/, /test/],
+        use: {
+          loader: 'istanbul-instrumenter-loader',
+          options: { esModules: true },
+        },
+        enforce: 'post',
+      },
+      {
         test: /(@gitlab\/web-ide).*\.js?$/,
         include: /node_modules/,
         loader: 'babel-loader',

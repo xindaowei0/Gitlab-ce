@@ -308,6 +308,7 @@
     "vue-test-utils-compat": "0.0.14",
     "vuex-mock-store": "^0.1.0",
     "webpack-dev-server": "4.15.2",
+    "webpack-plugin-istanbul": "^1.0.3",
     "xhr-mock": "^2.5.1",
     "yarn-check-webpack-plugin": "^1.2.0",
     "yarn-deduplicate": "^6.0.2"

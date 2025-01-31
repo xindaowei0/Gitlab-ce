@@ -280,11 +280,10 @@ The following references are read-only:
 To mirror-push branches and tags only, and avoid attempting to mirror-push protected refs, run:
 
 ```shell
-git push --force-with-lease origin 'refs/heads/*:refs/heads/*' 'refs/tags/*:refs/tags/*'
+git push origin +refs/heads/*:refs/heads/* +refs/tags/*:refs/tags/*
 ```
 
-Any other namespaces that the administrator wants to push can be included there as well via
-additional [refspecs](https://git-scm.com/docs/git-push#_options).
+Any other namespaces that the administrator wants to push can be included there as well via additional patterns.
 
 ## Command-line tools cannot connect to Gitaly
 
