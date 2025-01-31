@@ -28,6 +28,8 @@ tags:
   description: Operations about invitations
 - name: members
   description: Operations about members
+- name: personal_access_tokens
+  description: Operations about personal_access_tokens
 - name: group_access_tokens
   description: Operations about group_access_tokens
 - name: wikis
@@ -88,8 +90,6 @@ tags:
   description: Operations about namespaces
 - name: organizations
   description: Operations about organizations
-- name: personal_access_tokens
-  description: Operations about personal_access_tokens
 - name: project_repository_storage_moves
   description: Operations about project_repository_storage_moves
 - name: snippets
@@ -724,6 +724,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -910,6 +911,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -1000,6 +1002,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -1146,6 +1149,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -1273,6 +1277,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -1387,6 +1392,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -1517,6 +1523,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -3729,6 +3736,7 @@ paths:
         - processing
         - error
         - pending_destruction
+        - deprecated
         required: false
       responses:
         '200':
@@ -5811,6 +5819,41 @@ paths:
       tags:
       - releases
       operationId: getApiV4GroupsIdReleases
+  "/api/v4/groups/{id}/access_tokens/self/rotate":
+    post:
+      summary: Rotate a resource access token
+      description: Rotates a resource access token by passing it to the API in a header
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The group ID
+        type: string
+        required: true
+      - name: postApiV4GroupsIdAccessTokensSelfRotate
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4GroupsIdAccessTokensSelfRotate"
+      responses:
+        '200':
+          description: Rotate a resource access token
+          schema:
+            "$ref": "#/definitions/API_Entities_ResourceAccessTokenWithToken"
+        '400':
+          description: Bad Request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '405':
+          description: Method not allowed
+      tags:
+      - personal_access_tokens
+      operationId: postApiV4GroupsIdAccessTokensSelfRotate
   "/api/v4/groups/{id}/access_tokens":
     get:
       summary: Get list of all access tokens for the specified resource
@@ -8113,6 +8156,7 @@ paths:
         - security_orchestration_policy
         - container_registry_push
         - duo_workflow
+        - pipeline_execution_policy_schedule
         required: false
         example: push
       - in: query
@@ -10049,7 +10093,7 @@ paths:
         required: true
       - in: path
         name: sha
-        description: A commit sha, or the name of a branch or tag to be cherry picked
+        description: A commit sha, or the name of a branch or tag to be cherry-picked
         type: string
         required: true
       - name: postApiV4ProjectsIdRepositoryCommitsShaCherryPick
@@ -10239,38 +10283,65 @@ paths:
       parameters:
       - in: path
         name: id
-        description: The ID or URL-encoded path of the project
+        description: ID or URL-encoded path of the project.
         type: string
         required: true
       - in: path
         name: sha
-        description: The commit hash
+        description: Hash of the commit.
         type: string
         required: true
         example: 18f3e63d05582537db6d183d9d557be09e1f90c8
       - in: query
         name: ref
-        description: The ref
+        description: Name of the branch or tag. Default is the default branch.
         type: string
         required: false
         example: develop
       - in: query
         name: stage
-        description: The stage
+        description: Filter statuses by build stage.
         type: string
         required: false
         example: test
       - in: query
         name: name
-        description: The name
+        description: Filter statuses by job name.
         type: string
         required: false
         example: bundler:audit
       - in: query
+        name: pipeline_id
+        description: Filter statuses by pipeline ID.
+        type: integer
+        format: int32
+        required: false
+        example: 1234
+      - in: query
         name: all
-        description: Show all statuses
+        description: Include all statuses instead of latest only. Default is `false`.
         type: boolean
         default: false
+        required: false
+      - in: query
+        name: order_by
+        description: Values for sorting statuses. Valid values are `id` and `pipeline_id`.
+          Default is `id`.
+        type: string
+        default: id
+        enum:
+        - id
+        - pipeline_id
+        required: false
+      - in: query
+        name: sort
+        description: Sort statuses in ascending or descending order. Valid values
+          are `asc` and `desc`. Default is `asc`.
+        type: string
+        default: asc
+        enum:
+        - asc
+        - desc
         required: false
       - in: query
         name: page
@@ -10314,7 +10385,7 @@ paths:
       parameters:
       - in: path
         name: id
-        description: The ID or URL-encoded path of the project
+        description: ID or URL-encoded path of the project.
         type: string
         required: true
       - in: path
@@ -10413,74 +10484,6 @@ paths:
       tags:
       - composer_packages
       operationId: getApiV4ProjectsIdPackagesComposerArchives*packageName
-  "/api/v4/projects/{id}/packages/conan/v1/ping":
-    get:
-      summary: Ping the Conan API
-      description: This feature was introduced in GitLab 12.2
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Ping the Conan API
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV1Ping
-  "/api/v4/projects/{id}/packages/conan/v1/conans/search":
-    get:
-      summary: Search for packages
-      description: This feature was introduced in GitLab 12.4
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - in: query
-        name: q
-        description: Search query
-        type: string
-        required: true
-        example: Hello*
-      responses:
-        '200':
-          description: Search for packages
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV1ConansSearch
-  "/api/v4/projects/{id}/packages/conan/v1/users/authenticate":
-    get:
-      summary: Authenticate user against conan CLI
-      description: This feature was introduced in GitLab 12.2
-      produces:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      responses:
-        '200':
-          description: Authenticate user against conan CLI
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4ProjectsIdPackagesConanV1UsersAuthenticate
   "/api/v4/projects/{id}/packages/conan/v1/users/check_credentials":
     get:
       summary: Check for valid user credentials per conan CLI
@@ -10503,6 +10506,76 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4ProjectsIdPackagesConanV1UsersCheckCredentials
+  "/api/v4/projects/{id}/packages/conan/v1/conans/search":
+    get:
+      summary: Search for packages
+      description: This feature was introduced in GitLab 12.4
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      - in: query
+        name: q
+        description: Search query
+        type: string
+        required: true
+        example: Hello*
+      responses:
+        '200':
+          description: Search for packages
+        '400':
+          description: Bad Request
+        '404':
+          description: Not Found
+      tags:
+      - conan_packages
+      operationId: getApiV4ProjectsIdPackagesConanV1ConansSearch
+  "/api/v4/projects/{id}/packages/conan/v1/ping":
+    get:
+      summary: Ping the Conan API
+      description: This feature was introduced in GitLab 12.2
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      responses:
+        '200':
+          description: Ping the Conan API
+        '404':
+          description: Not Found
+      tags:
+      - conan_packages
+      operationId: getApiV4ProjectsIdPackagesConanV1Ping
+  "/api/v4/projects/{id}/packages/conan/v1/users/authenticate":
+    get:
+      summary: Authenticate user against conan CLI
+      description: This feature was introduced in GitLab 12.2
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      responses:
+        '200':
+          description: Authenticate user against conan CLI
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not Found
+      tags:
+      - conan_packages
+      operationId: getApiV4ProjectsIdPackagesConanV1UsersAuthenticate
   ? "/api/v4/projects/{id}/packages/conan/v1/conans/{package_name}/{package_version}/{package_username}/{package_channel}/packages/{conan_package_reference}"
   : get:
       summary: Package Snapshot
@@ -11438,6 +11511,56 @@ paths:
       tags:
       - conan_packages
       operationId: putApiV4ProjectsIdPackagesConanV1FilesPackageNamePackageVersionPackageUsernamePackageChannelRecipeRevisionPackageConanPackageReferencePackageRevisionFileNameAuthorize
+  "/api/v4/projects/{id}/packages/conan/v2/users/check_credentials":
+    get:
+      summary: Check for valid user credentials per conan CLI
+      description: This feature was introduced in GitLab 12.4
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      responses:
+        '200':
+          description: Check for valid user credentials per conan CLI
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not Found
+      tags:
+      - conan_packages
+      operationId: getApiV4ProjectsIdPackagesConanV2UsersCheckCredentials
+  "/api/v4/projects/{id}/packages/conan/v2/conans/search":
+    get:
+      summary: Search for packages
+      description: This feature was introduced in GitLab 12.4
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      - in: query
+        name: q
+        description: Search query
+        type: string
+        required: true
+        example: Hello*
+      responses:
+        '200':
+          description: Search for packages
+        '400':
+          description: Bad Request
+        '404':
+          description: Not Found
+      tags:
+      - conan_packages
+      operationId: getApiV4ProjectsIdPackagesConanV2ConansSearch
   "/api/v4/projects/{id}/packages/debian/dists/*distribution/Release.gpg":
     get:
       summary: The Release file signature
@@ -13248,8 +13371,8 @@ paths:
         type: string
         enum:
         - stopped
-        - available
         - stopping
+        - available
         required: false
       responses:
         '200':
@@ -15962,41 +16085,6 @@ paths:
       tags:
       - integrations
       operationId: putApiV4ProjectsIdServicesPivotaltracker
-  "/api/v4/projects/{id}/services/prometheus":
-    put:
-      summary: Create/Edit Prometheus integration
-      description: Set Prometheus integration for a project.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - name: putApiV4ProjectsIdServicesPrometheus
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/putApiV4ProjectsIdServicesPrometheus"
-      responses:
-        '200':
-          description: Create/Edit Prometheus integration
-          schema:
-            "$ref": "#/definitions/API_Entities_ProjectIntegrationBasic"
-        '400':
-          description: Bad request
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-        '422':
-          description: Unprocessable entity
-      tags:
-      - integrations
-      operationId: putApiV4ProjectsIdServicesPrometheus
   "/api/v4/projects/{id}/services/pumble":
     put:
       summary: Create/Edit Pumble integration
@@ -16782,7 +16870,6 @@ paths:
         - phorge
         - pipelines-email
         - pivotaltracker
-        - prometheus
         - pumble
         - pushover
         - redmine
@@ -16863,7 +16950,6 @@ paths:
         - phorge
         - pipelines-email
         - pivotaltracker
-        - prometheus
         - pumble
         - pushover
         - redmine
@@ -18034,41 +18120,6 @@ paths:
       tags:
       - integrations
       operationId: putApiV4ProjectsIdIntegrationsPivotaltracker
-  "/api/v4/projects/{id}/integrations/prometheus":
-    put:
-      summary: Create/Edit Prometheus integration
-      description: Set Prometheus integration for a project.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - in: path
-        name: id
-        description: The ID or URL-encoded path of the project
-        type: string
-        required: true
-      - name: putApiV4ProjectsIdIntegrationsPrometheus
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/putApiV4ProjectsIdIntegrationsPrometheus"
-      responses:
-        '200':
-          description: Create/Edit Prometheus integration
-          schema:
-            "$ref": "#/definitions/API_Entities_ProjectIntegrationBasic"
-        '400':
-          description: Bad request
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-        '422':
-          description: Unprocessable entity
-      tags:
-      - integrations
-      operationId: putApiV4ProjectsIdIntegrationsPrometheus
   "/api/v4/projects/{id}/integrations/pumble":
     put:
       summary: Create/Edit Pumble integration
@@ -18854,7 +18905,6 @@ paths:
         - phorge
         - pipelines-email
         - pivotaltracker
-        - prometheus
         - pumble
         - pushover
         - redmine
@@ -18935,7 +18985,6 @@ paths:
         - phorge
         - pipelines-email
         - pivotaltracker
-        - prometheus
         - pumble
         - pushover
         - redmine
@@ -21176,6 +21225,33 @@ paths:
       tags:
       - merge_requests
       operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidDiffs
+  "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/raw_diffs":
+    get:
+      summary: Get the merge request raw diffs
+      description: Get the raw diffs of a merge request that can used programmatically.
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project.
+        type: string
+        required: true
+      - in: path
+        name: merge_request_iid
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Get the merge request raw diffs
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      tags:
+      - merge_requests
+      operationId: getApiV4ProjectsIdMergeRequestsMergeRequestIidRawDiffs
   "/api/v4/projects/{id}/merge_requests/{merge_request_iid}/pipelines":
     get:
       summary: Get single merge request pipelines
@@ -22853,6 +22929,33 @@ paths:
       tags:
       - projects
       operationId: deleteApiV4ProjectsIdPagesDomainsDomain
+  "/api/v4/projects/{id}/pages/domains/{domain}/verify":
+    put:
+      description: Verify a pages domain
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project owned by the authenticated
+          user
+        type: string
+        required: true
+      - in: path
+        name: domain
+        description: The domain to verify
+        type: string
+        required: true
+      responses:
+        '200':
+          description: Verify a pages domain
+          schema:
+            "$ref": "#/definitions/API_Entities_PagesDomain"
+      tags:
+      - projects
+      operationId: putApiV4ProjectsIdPagesDomainsDomainVerify
   "/api/v4/projects/{id}/avatar":
     get:
       summary: Download a project avatar
@@ -23305,6 +23408,140 @@ paths:
       tags:
       - container_registry
       operationId: deleteApiV4ProjectsIdRegistryRepositoriesRepositoryIdTagsTagName
+  "/api/v4/projects/{id}/registry/protection/repository/rules":
+    get:
+      description: Get list of container registry protection rules for a project
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      responses:
+        '200':
+          description: Get list of container registry protection rules for a project
+          schema:
+            type: array
+            items:
+              "$ref": "#/definitions/API_Entities_Projects_ContainerRegistry_Protection_Rule"
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      tags:
+      - projects
+      operationId: getApiV4ProjectsIdRegistryProtectionRepositoryRules
+    post:
+      description: Create a container protection rule for a project
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      - name: postApiV4ProjectsIdRegistryProtectionRepositoryRules
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4ProjectsIdRegistryProtectionRepositoryRules"
+      responses:
+        '201':
+          description: Create a container protection rule for a project
+          schema:
+            "$ref": "#/definitions/API_Entities_Projects_ContainerRegistry_Protection_Rule"
+        '400':
+          description: Bad Request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+        '422':
+          description: Unprocessable Entity
+      tags:
+      - projects
+      operationId: postApiV4ProjectsIdRegistryProtectionRepositoryRules
+  "/api/v4/projects/{id}/registry/protection/repository/rules/{protection_rule_id}":
+    patch:
+      description: Update a container protection rule for a project
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      - in: path
+        name: protection_rule_id
+        description: The ID of the container protection rule
+        type: integer
+        format: int32
+        required: true
+      - name: patchApiV4ProjectsIdRegistryProtectionRepositoryRulesProtectionRuleId
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/patchApiV4ProjectsIdRegistryProtectionRepositoryRulesProtectionRuleId"
+      responses:
+        '200':
+          description: Update a container protection rule for a project
+          schema:
+            "$ref": "#/definitions/API_Entities_Projects_ContainerRegistry_Protection_Rule"
+        '400':
+          description: Bad Request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+        '422':
+          description: Unprocessable Entity
+      tags:
+      - projects
+      operationId: patchApiV4ProjectsIdRegistryProtectionRepositoryRulesProtectionRuleId
+    delete:
+      description: Delete container protection rule
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID or URL-encoded path of the project
+        type: string
+        required: true
+      - in: path
+        name: protection_rule_id
+        description: The ID of the container protection rule
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '204':
+          description: 204 No Content
+        '400':
+          description: Bad Request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not Found
+      tags:
+      - projects
+      operationId: deleteApiV4ProjectsIdRegistryProtectionRepositoryRulesProtectionRuleId
   "/api/v4/projects/{id}/debian_distributions":
     post:
       summary: Create a Debian Distribution
@@ -24354,6 +24591,7 @@ paths:
         - resource_access_token_events
         - tag_push_events
         - wiki_page_events
+        - vulnerability_events
         required: true
       - in: path
         name: id
@@ -26733,6 +26971,7 @@ paths:
         - processing
         - error
         - pending_destruction
+        - deprecated
         required: false
       responses:
         '200':
@@ -27704,6 +27943,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -28186,6 +28426,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -28724,6 +28965,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -28792,6 +29034,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -30636,6 +30879,41 @@ paths:
       tags:
       - projects
       operationId: postApiV4ProjectsIdRepositoryChangelog
+  "/api/v4/projects/{id}/access_tokens/self/rotate":
+    post:
+      summary: Rotate a resource access token
+      description: Rotates a resource access token by passing it to the API in a header
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The project ID
+        type: string
+        required: true
+      - name: postApiV4ProjectsIdAccessTokensSelfRotate
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4ProjectsIdAccessTokensSelfRotate"
+      responses:
+        '200':
+          description: Rotate a resource access token
+          schema:
+            "$ref": "#/definitions/API_Entities_ResourceAccessTokenWithToken"
+        '400':
+          description: Bad Request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
+        '405':
+          description: Method not allowed
+      tags:
+      - personal_access_tokens
+      operationId: postApiV4ProjectsIdAccessTokensSelfRotate
   "/api/v4/projects/{id}/access_tokens":
     get:
       summary: Get list of all access tokens for the specified resource
@@ -33359,6 +33637,8 @@ paths:
           description: Credentials are valid
         '403':
           description: Forbidden
+        '422':
+          description: Runner is orphaned
       tags:
       - runners
       operationId: postApiV4RunnersVerify
@@ -33754,6 +34034,8 @@ paths:
           description: Forbidden
         '409':
           description: Conflict
+        '422':
+          description: Runner is orphaned
       tags:
       - jobs
       operationId: postApiV4JobsRequest
@@ -34027,57 +34309,6 @@ paths:
       tags:
       - composer_packages
       operationId: getApiV4GroupIdPackagesComposer*packageName
-  "/api/v4/packages/conan/v1/ping":
-    get:
-      summary: Ping the Conan API
-      description: This feature was introduced in GitLab 12.2
-      produces:
-      - application/json
-      responses:
-        '200':
-          description: Ping the Conan API
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4PackagesConanV1Ping
-  "/api/v4/packages/conan/v1/conans/search":
-    get:
-      summary: Search for packages
-      description: This feature was introduced in GitLab 12.4
-      produces:
-      - application/json
-      parameters:
-      - in: query
-        name: q
-        description: Search query
-        type: string
-        required: true
-        example: Hello*
-      responses:
-        '200':
-          description: Search for packages
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4PackagesConanV1ConansSearch
-  "/api/v4/packages/conan/v1/users/authenticate":
-    get:
-      summary: Authenticate user against conan CLI
-      description: This feature was introduced in GitLab 12.2
-      produces:
-      - application/json
-      responses:
-        '200':
-          description: Authenticate user against conan CLI
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not Found
-      tags:
-      - conan_packages
-      operationId: getApiV4PackagesConanV1UsersAuthenticate
   "/api/v4/packages/conan/v1/users/check_credentials":
     get:
       summary: Check for valid user credentials per conan CLI
@@ -34094,6 +34325,59 @@ paths:
       tags:
       - conan_packages
       operationId: getApiV4PackagesConanV1UsersCheckCredentials
+  "/api/v4/packages/conan/v1/conans/search":
+    get:
+      summary: Search for packages
+      description: This feature was introduced in GitLab 12.4
+      produces:
+      - application/json
+      parameters:
+      - in: query
+        name: q
+        description: Search query
+        type: string
+        required: true
+        example: Hello*
+      responses:
+        '200':
+          description: Search for packages
+        '400':
+          description: Bad Request
+        '404':
+          description: Not Found
+      tags:
+      - conan_packages
+      operationId: getApiV4PackagesConanV1ConansSearch
+  "/api/v4/packages/conan/v1/ping":
+    get:
+      summary: Ping the Conan API
+      description: This feature was introduced in GitLab 12.2
+      produces:
+      - application/json
+      responses:
+        '200':
+          description: Ping the Conan API
+        '404':
+          description: Not Found
+      tags:
+      - conan_packages
+      operationId: getApiV4PackagesConanV1Ping
+  "/api/v4/packages/conan/v1/users/authenticate":
+    get:
+      summary: Authenticate user against conan CLI
+      description: This feature was introduced in GitLab 12.2
+      produces:
+      - application/json
+      responses:
+        '200':
+          description: Authenticate user against conan CLI
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not Found
+      tags:
+      - conan_packages
+      operationId: getApiV4PackagesConanV1UsersAuthenticate
   ? "/api/v4/packages/conan/v1/conans/{package_name}/{package_version}/{package_username}/{package_channel}/packages/{conan_package_reference}"
   : get:
       summary: Package Snapshot
@@ -35697,6 +35981,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -36027,6 +36312,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -36255,6 +36541,28 @@ paths:
       tags:
       - users
       operationId: deleteApiV4UsersIdCustomAttributesKey
+  "/api/v4/users/{id}/support_pin":
+    get:
+      summary: Get support PIN for a user. Available only for admins.
+      description: This feature allows administrators to retrieve the support PIN
+        for a specified user
+      produces:
+      - application/json
+      parameters:
+      - in: path
+        name: id
+        description: The ID of the user
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Get support PIN for a user. Available only for admins.
+          schema:
+            "$ref": "#/definitions/API_Entities_UserSupportPin"
+      tags:
+      - users
+      operationId: getApiV4UsersIdSupportPin
   "/api/v4/users":
     get:
       description: Get the list of users
@@ -37536,6 +37844,10 @@ paths:
             "$ref": "#/definitions/API_Entities_Feature"
         '400':
           description: Bad request
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden
       tags:
       - features
       operationId: postApiV4FeaturesName
@@ -38664,6 +38976,7 @@ paths:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -38835,7 +39148,7 @@ paths:
         '200':
           description: Get single personal access token
           schema:
-            "$ref": "#/definitions/API_Entities_PersonalAccessToken"
+            "$ref": "#/definitions/API_Entities_PersonalAccessTokenWithLastUsedIps"
         '401':
           description: Unauthorized
         '404':
@@ -39887,25 +40200,6 @@ paths:
       tags:
       - feature_flags
       operationId: postApiV4FeatureFlagsUnleashProjectIdClientMetrics
-  "/api/v4/usage_data/service_ping":
-    get:
-      summary: Get the latest ServicePing payload
-      description: Introduces in Gitlab 16.9. Requires personal access token with
-        read_service_ping scope.
-      produces:
-      - application/json
-      responses:
-        '200':
-          description: Get the latest ServicePing payload
-        '401':
-          description: 401 Unauthorized
-        '403':
-          description: Forbidden
-        '404':
-          description: Not found
-      tags:
-      - usage_data
-      operationId: getApiV4UsageDataServicePing
   "/api/v4/usage_data/increment_counter":
     post:
       summary: Track usage data event
@@ -39953,30 +40247,6 @@ paths:
       tags:
       - usage_data
       operationId: postApiV4UsageDataIncrementUniqueUsers
-  "/api/v4/usage_data/track_event":
-    post:
-      summary: Track gitlab internal events
-      description: This feature was introduced in GitLab 16.2.
-      produces:
-      - application/json
-      consumes:
-      - application/json
-      parameters:
-      - name: postApiV4UsageDataTrackEvent
-        in: body
-        required: true
-        schema:
-          "$ref": "#/definitions/postApiV4UsageDataTrackEvent"
-      responses:
-        '200':
-          description: Track gitlab internal events
-        '401':
-          description: Unauthorized
-        '404':
-          description: Not found
-      tags:
-      - usage_data
-      operationId: postApiV4UsageDataTrackEvent
   "/api/v4/usage_data/track_events":
     post:
       summary: Track multiple gitlab internal events
@@ -40026,6 +40296,49 @@ paths:
       - usage_data
       - metrics
       operationId: getApiV4UsageDataMetricDefinitions
+  "/api/v4/usage_data/service_ping":
+    get:
+      summary: Get the latest ServicePing payload
+      description: Introduces in Gitlab 16.9. Requires personal access token with
+        read_service_ping scope.
+      produces:
+      - application/json
+      responses:
+        '200':
+          description: Get the latest ServicePing payload
+        '401':
+          description: 401 Unauthorized
+        '403':
+          description: Forbidden
+        '404':
+          description: Not found
+      tags:
+      - usage_data
+      operationId: getApiV4UsageDataServicePing
+  "/api/v4/usage_data/track_event":
+    post:
+      summary: Track gitlab internal events
+      description: This feature was introduced in GitLab 16.2.
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      parameters:
+      - name: postApiV4UsageDataTrackEvent
+        in: body
+        required: true
+        schema:
+          "$ref": "#/definitions/postApiV4UsageDataTrackEvent"
+      responses:
+        '200':
+          description: Track gitlab internal events
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not found
+      tags:
+      - usage_data
+      operationId: postApiV4UsageDataTrackEvent
   "/api/v4/usage_data/non_sql_metrics":
     get:
       summary: Get Non SQL usage ping metrics
@@ -40352,6 +40665,37 @@ paths:
       tags:
       - user
       operationId: putApiV4UserUserIdCreditCardValidation
+  "/api/v4/user/support_pin":
+    post:
+      summary: Create a new Support PIN for the authenticated user
+      description: This feature creates a temporary Support PIN for the authenticated
+        user
+      produces:
+      - application/json
+      consumes:
+      - application/json
+      responses:
+        '201':
+          description: Create a new Support PIN for the authenticated user
+          schema:
+            "$ref": "#/definitions/API_Entities_UserSupportPin"
+      tags:
+      - user
+      operationId: postApiV4UserSupportPin
+    get:
+      summary: Get the current Support PIN for the authenticated user
+      description: This feature retrieves the temporary Support PIN for the authenticated
+        user
+      produces:
+      - application/json
+      responses:
+        '200':
+          description: Get the current Support PIN for the authenticated user
+          schema:
+            "$ref": "#/definitions/API_Entities_UserSupportPin"
+      tags:
+      - user
+      operationId: getApiV4UserSupportPin
   "/api/v4/user/preferences":
     put:
       summary: Update the current user's preferences
@@ -40437,7 +40781,7 @@ paths:
         description: Date string in the format YEAR-MONTH-DAY
         type: string
         format: date-time
-        default: '2024-05-22T14:26:34.528Z'
+        default: '2024-07-31T17:39:53.847Z'
         required: false
       - in: query
         name: page
@@ -40793,6 +41137,30 @@ paths:
       tags:
       - application
       operationId: getApiV4ApplicationStatistics
+  "/api/v4/discover-cert-based-clusters":
+    get:
+      summary: Discover all descendant certificate-based clusters in a group
+      description: This feature was introduced in GitLab 17.9. It will be removed
+        in 18.0.
+      produces:
+      - application/json
+      parameters:
+      - in: query
+        name: group_id
+        description: The group ID to find all certificate-based clusters in the hierarchy
+        type: integer
+        format: int32
+        required: true
+      responses:
+        '200':
+          description: Discover all descendant certificate-based clusters in a group
+          schema:
+            "$ref": "#/definitions/API_Entities_DiscoveredClusters"
+        '403':
+          description: Forbidden
+      tags:
+      - clusters
+      operationId: getApiV4DiscoverCertBasedClusters
   "/api/v4/deploy_keys":
     get:
       summary: List all deploy keys
@@ -41479,6 +41847,9 @@ definitions:
         type: string
       shared_runners_setting:
         type: string
+      max_artifacts_size:
+        type: integer
+        format: int32
       custom_attributes:
         "$ref": "#/definitions/API_Entities_CustomAttribute"
       statistics:
@@ -41656,6 +42027,7 @@ definitions:
         description: Determine if developers can create projects in the group
         enum:
         - noone
+        - owner
         - maintainer
         - developer
         - administrator
@@ -41839,6 +42211,7 @@ definitions:
         description: Determine if developers can create projects in the group
         enum:
         - noone
+        - owner
         - maintainer
         - developer
         - administrator
@@ -41992,6 +42365,10 @@ definitions:
       math_rendering_limits_enabled:
         type: boolean
         description: Indicates if math rendering limits are used for this group.
+      max_artifacts_size:
+        type: integer
+        format: int32
+        description: Set the maximum file size for each job's artifacts
       file_template_project_id:
         type: integer
         format: int32
@@ -42103,6 +42480,9 @@ definitions:
         type: string
       shared_runners_setting:
         type: string
+      max_artifacts_size:
+        type: integer
+        format: int32
       custom_attributes:
         "$ref": "#/definitions/API_Entities_CustomAttribute"
       statistics:
@@ -42426,6 +42806,10 @@ definitions:
         type: integer
         format: int32
         example: 20
+      ci_delete_pipelines_in_seconds:
+        type: integer
+        format: int32
+        example: 86400
       ci_forward_deployment_enabled:
         type: boolean
       ci_forward_deployment_rollback_allowed:
@@ -42519,6 +42903,9 @@ definitions:
         type: boolean
       autoclose_referenced_issues:
         type: boolean
+      max_artifacts_size:
+        type: integer
+        format: int32
       approvals_before_merge:
         type: string
       mirror:
@@ -42788,6 +43175,7 @@ definitions:
         description: The group access level
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -43094,6 +43482,7 @@ definitions:
           - read_package_registry
           - write_package_registry
           - read_virtual_registry
+          - write_virtual_registry
       expires_at:
         type: string
         format: date-time
@@ -43839,6 +44228,7 @@ definitions:
         description: 'A valid access level (defaults: `30`, developer access level)'
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -43897,6 +44287,7 @@ definitions:
         description: 'A valid access level (defaults: `30`, developer access level)'
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -44011,10 +44402,10 @@ definitions:
         format: int32
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
-        - 50
         - 5
         example: 40
       admin_cicd_variables:
@@ -44033,11 +44424,11 @@ definitions:
         type: boolean
       admin_runners:
         type: boolean
+      admin_security_testing:
+        type: boolean
       admin_terraform_state:
         type: boolean
       admin_vulnerability:
-        type: boolean
-      admin_security_testing:
         type: boolean
       admin_web_hook:
         type: boolean
@@ -44051,11 +44442,21 @@ definitions:
         type: boolean
       manage_project_access_tokens:
         type: boolean
+      manage_protected_tags:
+        type: boolean
       manage_security_policy_link:
+        type: boolean
+      read_admin_cicd:
         type: boolean
       read_admin_dashboard:
         type: boolean
+      read_admin_monitoring:
+        type: boolean
+      read_admin_subscription:
+        type: boolean
       read_code:
+        type: boolean
+      read_compliance_dashboard:
         type: boolean
       read_crm_contact:
         type: boolean
@@ -44075,7 +44476,7 @@ definitions:
       access_level:
         type: integer
         format: int32
-        description: 'A valid access level (defaults: `30`, developer access level)'
+        description: A valid access level.
       user_id:
         type: integer
         format: int32
@@ -44774,6 +45175,64 @@ definitions:
         type: string
         format: date-time
         example: '2019-01-03T01:56:19.539Z'
+  postApiV4GroupsIdAccessTokensSelfRotate:
+    type: object
+    properties:
+      expires_at:
+        type: string
+        format: date
+        description: The expiration date of the token
+        example: '2021-01-31'
+    description: Rotate a resource access token
+  API_Entities_ResourceAccessTokenWithToken:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 2
+      name:
+        type: string
+        example: John Doe
+      revoked:
+        type: boolean
+      created_at:
+        type: string
+        format: date-time
+      description:
+        type: string
+        example: Token to manage api
+      scopes:
+        type: array
+        example:
+        - api
+      user_id:
+        type: integer
+        format: int32
+        example: 3
+      last_used_at:
+        type: string
+        format: date-time
+        example: '2020-08-31T15:53:00.073Z'
+      active:
+        type: boolean
+      expires_at:
+        type: string
+        format: date-time
+        example: '2020-08-31T15:53:00.073Z'
+      access_level:
+        type: integer
+        format: int32
+        enum:
+        - 10
+        - 20
+        - 30
+        - 40
+        - 50
+        example: 40
+      token:
+        type: string
+    description: API_Entities_ResourceAccessTokenWithToken model
   API_Entities_ResourceAccessToken:
     type: object
     properties:
@@ -44789,6 +45248,9 @@ definitions:
       created_at:
         type: string
         format: date-time
+      description:
+        type: string
+        example: Token to manage api
       scopes:
         type: array
         example:
@@ -44839,6 +45301,7 @@ definitions:
           - create_runner
           - manage_runner
           - k8s_proxy
+          - self_rotate
           - read_repository
           - write_repository
           - read_observability
@@ -44848,14 +45311,19 @@ definitions:
         type: string
         format: date
         description: The expiration date of the token
-        default: '2025-11-22T14:26:34.482Z'
+        default: '2026-01-31T17:39:53.789Z'
         example: "\"2021-01-31"
+      description:
+        type: string
+        description: Resource access token description
+        example: test description
       access_level:
         type: integer
         format: int32
         description: The access level of the token in the group
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -44867,52 +45335,6 @@ definitions:
     - scopes
     - expires_at
     description: Create a resource access token
-  API_Entities_ResourceAccessTokenWithToken:
-    type: object
-    properties:
-      id:
-        type: integer
-        format: int32
-        example: 2
-      name:
-        type: string
-        example: John Doe
-      revoked:
-        type: boolean
-      created_at:
-        type: string
-        format: date-time
-      scopes:
-        type: array
-        example:
-        - api
-      user_id:
-        type: integer
-        format: int32
-        example: 3
-      last_used_at:
-        type: string
-        format: date-time
-        example: '2020-08-31T15:53:00.073Z'
-      active:
-        type: boolean
-      expires_at:
-        type: string
-        format: date-time
-        example: '2020-08-31T15:53:00.073Z'
-      access_level:
-        type: integer
-        format: int32
-        enum:
-        - 10
-        - 20
-        - 30
-        - 40
-        - 50
-        example: 40
-      token:
-        type: string
-    description: API_Entities_ResourceAccessTokenWithToken model
   postApiV4GroupsIdAccessTokensTokenIdRotate:
     type: object
     properties:
@@ -46366,6 +46788,10 @@ definitions:
         type: string
         format: date-time
         example: '2015-12-24T17:54:31.198Z'
+      expires_at:
+        type: string
+        format: date-time
+        example: '2015-12-24T17:54:31.198Z'
       owner:
         "$ref": "#/definitions/API_Entities_UserBasic"
     description: API_Entities_Trigger model
@@ -46376,6 +46802,11 @@ definitions:
         type: string
         description: The trigger token description
         example: my trigger token description
+      expires_at:
+        type: string
+        format: date-time
+        description: Timestamp of when the pipeline trigger token expires.
+        example: '2024-07-01'
     required:
     - description
     description: Create a trigger token
@@ -47178,7 +47609,8 @@ definitions:
       scopes:
         type: array
         description: Indicates the deploy token scopes. Must be at least one of `read_repository`,
-          `read_registry`, `write_registry`, `read_package_registry`, or `write_package_registry`.
+          `read_registry`, `write_registry`, `read_package_registry`, `write_package_registry`,
+          `read_virtual_registry`, or `write_virtual_registry`.
         items:
           type: string
           enum:
@@ -47188,6 +47620,7 @@ definitions:
           - read_package_registry
           - write_package_registry
           - read_virtual_registry
+          - write_virtual_registry
       expires_at:
         type: string
         format: date-time
@@ -47712,6 +48145,9 @@ definitions:
       description:
         type: string
         example: description
+      auto_stop_setting:
+        type: string
+        example: always
     description: API_Entities_Environment model
   postApiV4ProjectsIdEnvironments:
     type: object
@@ -47745,6 +48181,14 @@ definitions:
       description:
         type: string
         description: The description of the environment
+      auto_stop_setting:
+        type: string
+        description: The auto stop setting for the environment. Allowed values are
+          `always` and `with_action`
+        enum:
+        - always
+        - with_action
+        default: always
     required:
     - name
     description: Create a new environment
@@ -47777,6 +48221,13 @@ definitions:
       description:
         type: string
         description: The description of the environment
+      auto_stop_setting:
+        type: string
+        description: The auto stop setting for the environment. Allowed values are
+          `always` and `with_action`
+        enum:
+        - always
+        - with_action
     description: Update an existing environment
   postApiV4ProjectsIdEnvironmentsEnvironmentIdStop:
     type: object
@@ -48579,27 +49030,27 @@ definitions:
     properties:
       datadog_site:
         type: string
-        description: Datadog site to send data to. To send data to the EU site, use
-          <code>datadoghq.eu</code>.
+        description: Datadog site to send data to. Learn more about Datadog sites
+          in the <a target="_blank" rel="noopener noreferrer" href="https://docs.datadoghq.com/getting_started/site/">documentation</a>.
       api_url:
         type: string
-        description: Full URL of your Datadog site.
+        description: Full URL of your Datadog site. Only required if you do not use
+          a standard Datadog site.
       api_key:
         type: string
         description: <a target="_blank" rel="noopener noreferrer" href="https://docs.datadoghq.com/account_management/api-app-keys/">API
           key</a> used for authentication with Datadog.
+      datadog_ci_visibility:
+        type: boolean
+        description: Enable CI Visibility
       archive_trace_events:
         type: boolean
         description: When enabled, job logs are collected by Datadog and displayed
           along with pipeline execution traces.
-      datadog_ci_visibility:
-        type: boolean
-        description: Whether to collect Pipeline and Job events in Datadog, to
-          display pipeline execution traces.
       datadog_service:
         type: string
-        description: GitLab instance to tag all data from in Datadog. Can be used
-          when managing several self-managed deployments.
+        description: Tag all pipeline data from this GitLab instance in Datadog. Can
+          be used when managing several self-managed deployments.
       datadog_env:
         type: string
         description: For self-managed deployments, `env` tag for all the data sent
@@ -48614,13 +49065,28 @@ definitions:
       build_events:
         type: boolean
         description: Trigger event when a build is created.
+      push_events:
+        type: boolean
+        description: Trigger event for pushes to the repository.
+      merge_requests_events:
+        type: boolean
+        description: Trigger event when a merge request is created, updated, or merged.
+      note_events:
+        type: boolean
+        description: Trigger event for new comments.
+      tag_push_events:
+        type: boolean
+        description: Trigger event for new tags pushed to the repository.
+      subgroup_events:
+        type: boolean
+      project_events:
+        type: boolean
       use_inherited_settings:
         type: boolean
         description: Indicates whether to inherit the default settings. Defaults to
           `false`.
     required:
     - api_key
-    - datadog_ci_visibility
     description: Create/Edit Datadog integration
   putApiV4ProjectsIdServicesDiffblueCover:
     type: object
@@ -48651,7 +49117,7 @@ definitions:
         description: Discord webhook (for example, `https://discord.com/api/webhooks/…`).
       notify_only_broken_pipelines:
         type: boolean
-        description: Send notifications for broken pipelines
+        description: Send notifications for broken pipelines.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -49016,19 +49482,19 @@ definitions:
   putApiV4ProjectsIdServicesIrker:
     type: object
     properties:
-      recipients:
-        type: string
-        description: Recipients/channels separated by whitespaces
-      default_irc_uri:
-        type: string
-        description: 'Default: irc://irc.network.net:6697'
       server_host:
         type: string
-        description: Server host. Default localhost
+        description: irker daemon hostname. The default value is `localhost`.
       server_port:
         type: integer
         format: int32
-        description: Server port. Default 6659
+        description: irker daemon port. The default value is `6659`.
+      default_irc_uri:
+        type: string
+        description: URI to add before each recipient. The default value is `irc://irc.network.net:6697/`.
+      recipients:
+        type: string
+        description: Comma-separated list of channels or email addresses.
       colorize_messages:
         type: boolean
         description: Colorize messages
@@ -49082,53 +49548,49 @@ definitions:
     properties:
       url:
         type: string
-        description: The base URL to the Jira instance web interface which is being
-          linked to this GitLab project. E.g., https://jira.example.com
+        description: The URL to the Jira project which is being linked to this GitLab
+          project (for example, `https://jira.example.com`).
       api_url:
         type: string
-        description: The base URL to the Jira instance API. Web URL value will be
-          used if not set. E.g., https://jira-api.example.com
+        description: The base URL to the Jira instance API. Web URL value is used
+          if not set (for example, `https://jira-api.example.com`).
       jira_auth_type:
         type: integer
         format: int32
-        description: The authentication method to be used with Jira. `0` means Basic
-          Authentication. `1` means Jira personal access token. Defaults to `0`
+        description: The authentication method to use with Jira. Use `0` for Basic
+          Authentication, and `1` for Jira personal access token. Defaults to `0`.
       username:
         type: string
-        description: The email or username to be used with Jira. For Jira Cloud use
-          an email, for Jira Data Center and Jira Server use a username. Required
-          when using Basic authentication (`jira_auth_type` is `0`)
+        description: The email or username to use with Jira. Use an email for Jira
+          Cloud, and a username for Jira Data Center and Jira Server. Required when
+          using Basic Authentication (`jira_auth_type` is `0`).
       password:
         type: string
-        description: The Jira API token, password, or personal access token to be
-          used with Jira. When your authentication method is Basic (`jira_auth_type`
-          is `0`) use an API token for Jira Cloud, or a password for Jira Data Center
-          or Jira Server. When your authentication method is Jira personal access
-          token (`jira_auth_type` is `1`) use a personal access token
-      jira_issue_transition_automatic:
-        type: boolean
-        description: Enable automatic issue transitions
-      jira_issue_transition_id:
-        type: string
-        description: The ID of one or more transitions for custom issue transitions
-      jira_issue_prefix:
-        type: string
-        description: Prefix to match Jira issue keys
+        description: The Jira API token, password, or personal access token to use
+          with Jira. When using Basic Authentication (`jira_auth_type` is `0`), use
+          an API token for Jira Cloud, and a password for Jira Data Center or Jira
+          Server. For a Jira personal access token (`jira_auth_type` is `1`), use
+          the personal access token.
       jira_issue_regex:
         type: string
-        description: Regular expression to match Jira issue keys
+        description: Regular expression to match Jira issue keys.
+      jira_issue_prefix:
+        type: string
+        description: Prefix to match Jira issue keys.
+      jira_issue_transition_id:
+        type: string
+        description: The ID of one or more transitions for [custom issue transitions](../integration/jira/issues.md#custom-issue-transitions).Ignored
+          when `jira_issue_transition_automatic` is enabled. Defaults to a blank string,which
+          disables custom transitions.
       issues_enabled:
-        type: boolean
-        description: Enable viewing Jira issues in GitLab
+        type: string
+        description: Enable viewing Jira issues in GitLab.
       project_keys:
         type: array
-        description: Keys of Jira projects to view issues from in GitLab
+        description: Keys of Jira projects. When `issues_enabled` is `true`, this
+          setting specifies which Jira projects to view issues from in GitLab.
         items:
           type: string
-      comment_on_event_enabled:
-        type: boolean
-        description: Enable comments inside Jira issues on each GitLab event (commit
-          / merge request)
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -49243,7 +49705,7 @@ definitions:
     properties:
       token:
         type: string
-        description: The Slack token
+        description: The Slack token.
       use_inherited_settings:
         type: boolean
         description: Indicates whether to inherit the default settings. Defaults to
@@ -49256,13 +49718,13 @@ definitions:
     properties:
       username:
         type: string
-        description: The username
+        description: Username of a Packagist account.
       token:
         type: string
-        description: The Packagist API token
+        description: API token of the Packagist server.
       server:
         type: string
-        description: The server
+        description: URL of the Packagist server. The default value is `https://packagist.org`.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -49305,16 +49767,18 @@ definitions:
     properties:
       recipients:
         type: string
-        description: Comma-separated list of recipient email addresses
+        description: Comma-separated list of recipient email addresses.
       notify_only_broken_pipelines:
         type: boolean
-        description: Notify only broken pipelines
+        description: Send notifications for broken pipelines.
       notify_only_default_branch:
         type: boolean
-        description: Send notifications only for the default branch
+        description: Send notifications for the default branch.
       branches_to_be_notified:
         type: string
-        description: Branches for which notifications are to be sent
+        description: Branches to send notifications for. Valid options are `all`,
+          `default`, `protected`, and `default_and_protected`. The default value is
+          `default`.
       pipeline_events:
         type: boolean
         description: Trigger event when a pipeline status changes.
@@ -49330,11 +49794,11 @@ definitions:
     properties:
       token:
         type: string
-        description: The Pivotaltracker token
+        description: The Pivotal Tracker token.
       restrict_to_branch:
         type: string
-        description: Comma-separated list of branches which will be automatically
-          inspected. Leave blank to include all branches.
+        description: Comma-separated list of branches to automatically inspect. Leave
+          blank to include all branches.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -49345,38 +49809,20 @@ definitions:
     required:
     - token
     description: Create/Edit Pivotaltracker integration
-  putApiV4ProjectsIdServicesPrometheus:
-    type: object
-    properties:
-      manual_configuration:
-        type: boolean
-        description: When enabled, the default settings will be overridden with your
-          custom configuration
-      api_url:
-        type: string
-        description: Prometheus API Base URL, like http://prometheus.example.com/
-      google_iap_audience_client_id:
-        type: string
-        description: Client ID of the IAP-secured resource (looks like IAP_CLIENT_ID.apps.googleusercontent.com)
-      google_iap_service_account_json:
-        type: string
-        description: 'Contents of the credentials.json file of your service account,
-          like: { "type": "service_account", "project_id": ... }'
-      use_inherited_settings:
-        type: boolean
-        description: Indicates whether to inherit the default settings. Defaults to
-          `false`.
-    required:
-    - api_url
-    - google_iap_audience_client_id
-    - google_iap_service_account_json
-    description: Create/Edit Prometheus integration
   putApiV4ProjectsIdServicesPumble:
     type: object
     properties:
       webhook:
         type: string
-        description: The Pumble chat webhook. For example, https://api.pumble.com/workspaces/x/...
+        description: The Pumble webhook (for example, `https://api.pumble.com/workspaces/x/...`).
+      notify_only_broken_pipelines:
+        type: boolean
+        description: Send notifications for broken pipelines.
+      branches_to_be_notified:
+        type: string
+        description: Branches to send notifications for. Valid options are `all`,
+          `default`, `protected`, and `default_and_protected`. The default value is
+          `default`.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -49417,19 +49863,19 @@ definitions:
     properties:
       api_key:
         type: string
-        description: The application key
+        description: The application key.
       user_key:
         type: string
-        description: The user key
-      priority:
-        type: string
-        description: The priority
+        description: The user key.
       device:
         type: string
-        description: Leave blank for all active devices
+        description: Leave blank for all active devices.
+      priority:
+        type: string
+        description: The priority.
       sound:
         type: string
-        description: The sound of the notification
+        description: The sound of the notification.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -49441,8 +49887,6 @@ definitions:
     - api_key
     - user_key
     - priority
-    - device
-    - sound
     description: Create/Edit Pushover integration
   putApiV4ProjectsIdServicesRedmine:
     type: object
@@ -49651,13 +50095,15 @@ definitions:
     properties:
       webhook:
         type: string
-        description: The Microsoft Teams webhook. e.g. https://outlook.office.com/webhook/…
-      branches_to_be_notified:
-        type: string
-        description: Branches for which notifications are to be sent
+        description: The Microsoft Teams webhook (for example, `https://outlook.office.com/webhook/...`).
       notify_only_broken_pipelines:
         type: boolean
-        description: Send notifications for broken pipelines
+        description: Send notifications for broken pipelines.
+      branches_to_be_notified:
+        type: string
+        description: Branches to send notifications for. Valid options are `all`,
+          `default`, `protected`, and `default_and_protected`. The default value is
+          `default`.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -49807,21 +50253,21 @@ definitions:
   putApiV4ProjectsIdServicesTeamcity:
     type: object
     properties:
-      teamcity_url:
-        type: string
-        description: TeamCity root URL like https://teamcity.example.com
       enable_ssl_verification:
         type: boolean
-        description: Enable SSL verification
+        description: Enable SSL verification. Defaults to `true` (enabled).
+      teamcity_url:
+        type: string
+        description: TeamCity root URL (for example, `https://teamcity.example.com`).
       build_type:
         type: string
-        description: Build configuration ID
+        description: The build configuration ID of the TeamCity project.
       username:
         type: string
-        description: A user with permissions to trigger a manual build
+        description: A user with permissions to trigger a manual build.
       password:
         type: string
-        description: The password of the user
+        description: The password of the user.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -50007,18 +50453,14 @@ definitions:
     properties:
       url:
         type: string
-        description: The base URL to the ZenTao instance web interface which is being
-          linked to this GitLab project. For example, https://www.zentao.net
+        description: Base URL of the ZenTao instance.
       api_url:
         type: string
-        description: The base URL to the ZenTao instance API. Web URL value will be
-          used if not set. For example, https://www.zentao.net
+        description: If different from Web URL.
       api_token:
         type: string
-        description: The API token created from ZenTao dashboard
       zentao_product_xid:
         type: string
-        description: The product ID of ZenTao project
       use_inherited_settings:
         type: boolean
         description: Indicates whether to inherit the default settings. Defaults to
@@ -50462,27 +50904,27 @@ definitions:
     properties:
       datadog_site:
         type: string
-        description: Datadog site to send data to. To send data to the EU site, use
-          <code>datadoghq.eu</code>.
+        description: Datadog site to send data to. Learn more about Datadog sites
+          in the <a target="_blank" rel="noopener noreferrer" href="https://docs.datadoghq.com/getting_started/site/">documentation</a>.
       api_url:
         type: string
-        description: Full URL of your Datadog site.
+        description: Full URL of your Datadog site. Only required if you do not use
+          a standard Datadog site.
       api_key:
         type: string
         description: <a target="_blank" rel="noopener noreferrer" href="https://docs.datadoghq.com/account_management/api-app-keys/">API
           key</a> used for authentication with Datadog.
+      datadog_ci_visibility:
+        type: boolean
+        description: Enable CI Visibility
       archive_trace_events:
         type: boolean
         description: When enabled, job logs are collected by Datadog and displayed
           along with pipeline execution traces.
-      datadog_ci_visibility:
-        type: boolean
-        description: Whether to collect Pipeline and Job events in Datadog, to
-          display pipeline execution traces.
       datadog_service:
         type: string
-        description: GitLab instance to tag all data from in Datadog. Can be used
-          when managing several self-managed deployments.
+        description: Tag all pipeline data from this GitLab instance in Datadog. Can
+          be used when managing several self-managed deployments.
       datadog_env:
         type: string
         description: For self-managed deployments, `env` tag for all the data sent
@@ -50497,13 +50939,28 @@ definitions:
       build_events:
         type: boolean
         description: Trigger event when a build is created.
+      push_events:
+        type: boolean
+        description: Trigger event for pushes to the repository.
+      merge_requests_events:
+        type: boolean
+        description: Trigger event when a merge request is created, updated, or merged.
+      note_events:
+        type: boolean
+        description: Trigger event for new comments.
+      tag_push_events:
+        type: boolean
+        description: Trigger event for new tags pushed to the repository.
+      subgroup_events:
+        type: boolean
+      project_events:
+        type: boolean
       use_inherited_settings:
         type: boolean
         description: Indicates whether to inherit the default settings. Defaults to
           `false`.
     required:
     - api_key
-    - datadog_ci_visibility
     description: Create/Edit Datadog integration
   putApiV4ProjectsIdIntegrationsDiffblueCover:
     type: object
@@ -50534,7 +50991,7 @@ definitions:
         description: Discord webhook (for example, `https://discord.com/api/webhooks/…`).
       notify_only_broken_pipelines:
         type: boolean
-        description: Send notifications for broken pipelines
+        description: Send notifications for broken pipelines.
       branches_to_be_notified:
         type: string
         description: Branches to send notifications for. Valid options are `all`,
@@ -50899,19 +51356,19 @@ definitions:
   putApiV4ProjectsIdIntegrationsIrker:
     type: object
     properties:
-      recipients:
-        type: string
-        description: Recipients/channels separated by whitespaces
-      default_irc_uri:
-        type: string
-        description: 'Default: irc://irc.network.net:6697'
       server_host:
         type: string
-        description: Server host. Default localhost
+        description: irker daemon hostname. The default value is `localhost`.
       server_port:
         type: integer
         format: int32
-        description: Server port. Default 6659
+        description: irker daemon port. The default value is `6659`.
+      default_irc_uri:
+        type: string
+        description: URI to add before each recipient. The default value is `irc://irc.network.net:6697/`.
+      recipients:
+        type: string
+        description: Comma-separated list of channels or email addresses.
       colorize_messages:
         type: boolean
         description: Colorize messages
@@ -50965,53 +51422,49 @@ definitions:
     properties:
       url:
         type: string
-        description: The base URL to the Jira instance web interface which is being
-          linked to this GitLab project. E.g., https://jira.example.com
+        description: The URL to the Jira project which is being linked to this GitLab
+          project (for example, `https://jira.example.com`).
       api_url:
         type: string
-        description: The base URL to the Jira instance API. Web URL value will be
-          used if not set. E.g., https://jira-api.example.com
+        description: The base URL to the Jira instance API. Web URL value is used
+          if not set (for example, `https://jira-api.example.com`).
       jira_auth_type:
         type: integer
         format: int32
-        description: The authentication method to be used with Jira. `0` means Basic
-          Authentication. `1` means Jira personal access token. Defaults to `0`
+        description: The authentication method to use with Jira. Use `0` for Basic
+          Authentication, and `1` for Jira personal access token. Defaults to `0`.
       username:
         type: string
-        description: The email or username to be used with Jira. For Jira Cloud use
-          an email, for Jira Data Center and Jira Server use a username. Required
-          when using Basic authentication (`jira_auth_type` is `0`)
+        description: The email or username to use with Jira. Use an email for Jira
+          Cloud, and a username for Jira Data Center and Jira Server. Required when
+          using Basic Authentication (`jira_auth_type` is `0`).
       password:
         type: string
-        description: The Jira API token, password, or personal access token to be
-          used with Jira. When your authentication method is Basic (`jira_auth_type`
-          is `0`) use an API token for Jira Cloud, or a password for Jira Data Center
-          or Jira Server. When your authentication method is Jira personal access
-          token (`jira_auth_type` is `1`) use a personal access token
-      jira_issue_transition_automatic:
-        type: boolean
-        description: Enable automatic issue transitions
-      jira_issue_transition_id:
-        type: string
-        description: The ID of one or more transitions for custom issue transitions
-      jira_issue_prefix:
-        type: string
-        description: Prefix to match Jira issue keys
+        description: The Jira API token, password, or personal access token to use
+          with Jira. When using Basic Authentication (`jira_auth_type` is `0`), use
+          an API token for Jira Cloud, and a password for Jira Data Center or Jira
+          Server. For a Jira personal access token (`jira_auth_type` is `1`), use
+          the personal access token.
       jira_issue_regex:
         type: string
-        description: Regular expression to match Jira issue keys
+        description: Regular expression to match Jira issue keys.
+      jira_issue_prefix:
+        type: string
+        description: Prefix to match Jira issue keys.
+      jira_issue_transition_id:
+        type: string
+        description: The ID of one or more transitions for [custom issue transitions](../integration/jira/issues.md#custom-issue-transitions).Ignored
+          when `jira_issue_transition_automatic` is enabled. Defaults to a blank string,which
+          disables custom transitions.
       issues_enabled:
-        type: boolean
-        description: Enable viewing Jira issues in GitLab
+        type: string
+        description: Enable viewing Jira issues in GitLab.
       project_keys:
         type: array
-        description: Keys of Jira projects to view issues from in GitLab
+        description: Keys of Jira projects. When `issues_enabled` is `true`, this
+          setting specifies which Jira projects to view issues from in GitLab.
         items:
           type: string
-      comment_on_event_enabled:
-        type: boolean
-        description: Enable comments inside Jira issues on each GitLab event (commit
-          / merge request)
       commit_events:
         type: boolean
         description: Trigger event when a commit is created or updated.
@@ -51126,7 +51579,7 @@ definitions:
     properties:
       token:
         type: string
-        description: The Slack token
+        description: The Slack token.
       use_inherited_settings:
         type: boolean
         description: Indicates whether to inherit the default settings. Defaults to
@@ -51139,13 +51592,13 @@ definitions:
     properties:
       username:
         type: string
-        description: The username
+        description: Username of a Packagist account.
       token:
         type: string
-        description: The Packagist API token
+        description: API token of the Packagist server.
       server:
         type: string
-        description: The server
+        description: URL of the Packagist server. The default value is `https://packagist.org`.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -51188,16 +51641,18 @@ definitions:
     properties:
       recipients:
         type: string
-        description: Comma-separated list of recipient email addresses
+        description: Comma-separated list of recipient email addresses.
       notify_only_broken_pipelines:
         type: boolean
-        description: Notify only broken pipelines
+        description: Send notifications for broken pipelines.
       notify_only_default_branch:
         type: boolean
-        description: Send notifications only for the default branch
+        description: Send notifications for the default branch.
       branches_to_be_notified:
         type: string
-        description: Branches for which notifications are to be sent
+        description: Branches to send notifications for. Valid options are `all`,
+          `default`, `protected`, and `default_and_protected`. The default value is
+          `default`.
       pipeline_events:
         type: boolean
         description: Trigger event when a pipeline status changes.
@@ -51213,11 +51668,11 @@ definitions:
     properties:
       token:
         type: string
-        description: The Pivotaltracker token
+        description: The Pivotal Tracker token.
       restrict_to_branch:
         type: string
-        description: Comma-separated list of branches which will be automatically
-          inspected. Leave blank to include all branches.
+        description: Comma-separated list of branches to automatically inspect. Leave
+          blank to include all branches.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -51228,38 +51683,20 @@ definitions:
     required:
     - token
     description: Create/Edit Pivotaltracker integration
-  putApiV4ProjectsIdIntegrationsPrometheus:
-    type: object
-    properties:
-      manual_configuration:
-        type: boolean
-        description: When enabled, the default settings will be overridden with your
-          custom configuration
-      api_url:
-        type: string
-        description: Prometheus API Base URL, like http://prometheus.example.com/
-      google_iap_audience_client_id:
-        type: string
-        description: Client ID of the IAP-secured resource (looks like IAP_CLIENT_ID.apps.googleusercontent.com)
-      google_iap_service_account_json:
-        type: string
-        description: 'Contents of the credentials.json file of your service account,
-          like: { "type": "service_account", "project_id": ... }'
-      use_inherited_settings:
-        type: boolean
-        description: Indicates whether to inherit the default settings. Defaults to
-          `false`.
-    required:
-    - api_url
-    - google_iap_audience_client_id
-    - google_iap_service_account_json
-    description: Create/Edit Prometheus integration
   putApiV4ProjectsIdIntegrationsPumble:
     type: object
     properties:
       webhook:
         type: string
-        description: The Pumble chat webhook. For example, https://api.pumble.com/workspaces/x/...
+        description: The Pumble webhook (for example, `https://api.pumble.com/workspaces/x/...`).
+      notify_only_broken_pipelines:
+        type: boolean
+        description: Send notifications for broken pipelines.
+      branches_to_be_notified:
+        type: string
+        description: Branches to send notifications for. Valid options are `all`,
+          `default`, `protected`, and `default_and_protected`. The default value is
+          `default`.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -51300,19 +51737,19 @@ definitions:
     properties:
       api_key:
         type: string
-        description: The application key
+        description: The application key.
       user_key:
         type: string
-        description: The user key
-      priority:
-        type: string
-        description: The priority
+        description: The user key.
       device:
         type: string
-        description: Leave blank for all active devices
+        description: Leave blank for all active devices.
+      priority:
+        type: string
+        description: The priority.
       sound:
         type: string
-        description: The sound of the notification
+        description: The sound of the notification.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -51324,8 +51761,6 @@ definitions:
     - api_key
     - user_key
     - priority
-    - device
-    - sound
     description: Create/Edit Pushover integration
   putApiV4ProjectsIdIntegrationsRedmine:
     type: object
@@ -51534,13 +51969,15 @@ definitions:
     properties:
       webhook:
         type: string
-        description: The Microsoft Teams webhook. e.g. https://outlook.office.com/webhook/…
-      branches_to_be_notified:
-        type: string
-        description: Branches for which notifications are to be sent
+        description: The Microsoft Teams webhook (for example, `https://outlook.office.com/webhook/...`).
       notify_only_broken_pipelines:
         type: boolean
-        description: Send notifications for broken pipelines
+        description: Send notifications for broken pipelines.
+      branches_to_be_notified:
+        type: string
+        description: Branches to send notifications for. Valid options are `all`,
+          `default`, `protected`, and `default_and_protected`. The default value is
+          `default`.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -51690,21 +52127,21 @@ definitions:
   putApiV4ProjectsIdIntegrationsTeamcity:
     type: object
     properties:
-      teamcity_url:
-        type: string
-        description: TeamCity root URL like https://teamcity.example.com
       enable_ssl_verification:
         type: boolean
-        description: Enable SSL verification
+        description: Enable SSL verification. Defaults to `true` (enabled).
+      teamcity_url:
+        type: string
+        description: TeamCity root URL (for example, `https://teamcity.example.com`).
       build_type:
         type: string
-        description: Build configuration ID
+        description: The build configuration ID of the TeamCity project.
       username:
         type: string
-        description: A user with permissions to trigger a manual build
+        description: A user with permissions to trigger a manual build.
       password:
         type: string
-        description: The password of the user
+        description: The password of the user.
       push_events:
         type: boolean
         description: Trigger event for pushes to the repository.
@@ -51890,18 +52327,14 @@ definitions:
     properties:
       url:
         type: string
-        description: The base URL to the ZenTao instance web interface which is being
-          linked to this GitLab project. For example, https://www.zentao.net
+        description: Base URL of the ZenTao instance.
       api_url:
         type: string
-        description: The base URL to the ZenTao instance API. Web URL value will be
-          used if not set. For example, https://www.zentao.net
+        description: If different from Web URL.
       api_token:
         type: string
-        description: The API token created from ZenTao dashboard
       zentao_product_xid:
         type: string
-        description: The product ID of ZenTao project
       use_inherited_settings:
         type: boolean
         description: Indicates whether to inherit the default settings. Defaults to
@@ -52072,6 +52505,7 @@ definitions:
         description: 'A valid access level (defaults: `30`, developer access level)'
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -52112,6 +52546,7 @@ definitions:
         description: 'A valid access level (defaults: `30`, developer access level)'
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -52177,7 +52612,8 @@ definitions:
       type:
         type: string
         example: ISSUE
-        description: One of ["ISSUE", "INCIDENT", "TEST_CASE", "REQUIREMENT", "TASK"]
+        description: One of ["ISSUE", "INCIDENT", "TEST_CASE", "REQUIREMENT", "TASK",
+          "TICKET"]
       assignee:
         "$ref": "#/definitions/API_Entities_UserBasic"
       user_notes_count:
@@ -52387,7 +52823,8 @@ definitions:
       type:
         type: string
         example: ISSUE
-        description: One of ["ISSUE", "INCIDENT", "TEST_CASE", "REQUIREMENT", "TASK"]
+        description: One of ["ISSUE", "INCIDENT", "TEST_CASE", "REQUIREMENT", "TASK",
+          "TICKET"]
       assignee:
         "$ref": "#/definitions/API_Entities_UserBasic"
       user_notes_count:
@@ -52552,7 +52989,7 @@ definitions:
       access_level:
         type: integer
         format: int32
-        description: 'A valid access level (defaults: `30`, developer access level)'
+        description: A valid access level.
       user_id:
         type: integer
         format: int32
@@ -52878,6 +53315,9 @@ definitions:
       squash:
         type: boolean
         description: Squash commits into a single commit when merging.
+      merge_after:
+        type: string
+        description: Date after which the merge request can be merged.
       approvals_before_merge:
         type: integer
         format: int32
@@ -53321,6 +53761,9 @@ definitions:
       squash:
         type: boolean
         description: Squash commits into a single commit when merging.
+      merge_after:
+        type: string
+        description: Date after which the merge request can be merged.
       approvals_before_merge:
         type: integer
         format: int32
@@ -53544,6 +53987,9 @@ definitions:
       pages_https_only:
         type: boolean
         description: Whether to force HTTPS
+      pages_primary_domain:
+        type: string
+        description: Set pages primary domain
     description: Update pages settings
   API_Entities_PagesDomain:
     type: object
@@ -53785,6 +54231,85 @@ definitions:
         format: int32
         example: 3
     description: API_Entities_ContainerRegistry_TagDetails model
+  API_Entities_Projects_ContainerRegistry_Protection_Rule:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 1
+      project_id:
+        type: integer
+        format: int32
+        example: 1
+      repository_path_pattern:
+        type: string
+        example: flightjs/flight0
+      minimum_access_level_for_push:
+        type: string
+        example: maintainer
+      minimum_access_level_for_delete:
+        type: string
+        example: maintainer
+    description: API_Entities_Projects_ContainerRegistry_Protection_Rule model
+  postApiV4ProjectsIdRegistryProtectionRepositoryRules:
+    type: object
+    properties:
+      repository_path_pattern:
+        type: string
+        description: |-
+          Container repository path pattern protected by the protection rule.
+                      For example `flight/flight-*`. Wildcard character `*` allowed.
+      minimum_access_level_for_push:
+        type: string
+        description: |-
+          Minimum GitLab access level to allow to push container images to the container registry.
+                      For example maintainer, owner or admin.
+        enum:
+        - maintainer
+        - owner
+        - admin
+      minimum_access_level_for_delete:
+        type: string
+        description: |-
+          Minimum GitLab access level to allow to delete container images in the container registry.
+                      For example maintainer, owner or admin.
+        enum:
+        - maintainer
+        - owner
+        - admin
+    required:
+    - repository_path_pattern
+    description: Create a container protection rule for a project
+  patchApiV4ProjectsIdRegistryProtectionRepositoryRulesProtectionRuleId:
+    type: object
+    properties:
+      repository_path_pattern:
+        type: string
+        description: |-
+          Container repository path pattern protected by the protection rule.
+                        For example `flight/flight-*`. Wildcard character `*` allowed.
+      minimum_access_level_for_push:
+        type: string
+        description: |-
+          Minimum GitLab access level to allow to push container images to the container registry.
+                        For example maintainer, owner or admin. To unset the value, use an empty string `""`.
+        enum:
+        - maintainer
+        - owner
+        - admin
+        - ''
+      minimum_access_level_for_delete:
+        type: string
+        description: |-
+          Minimum GitLab access level to allow to delete container images in the container registry.
+                        For example maintainer, owner or admin. To unset the value, use an empty string `""`.
+        enum:
+        - maintainer
+        - owner
+        - admin
+        - ''
+    description: Update a container protection rule for a project
   postApiV4ProjectsIdDebianDistributions:
     type: object
     properties:
@@ -54180,6 +54705,8 @@ definitions:
         type: boolean
       resource_access_token_events:
         type: boolean
+      vulnerability_events:
+        type: boolean
     description: API_Entities_ProjectHook model
   putApiV4ProjectsIdHooksHookId:
     type: object
@@ -54259,6 +54786,9 @@ definitions:
         - wildcard
         - regex
         - all_branches
+      vulnerability_events:
+        type: boolean
+        description: Trigger hook on vulnerability events
       url_variables:
         type: array
         description: URL variables for interpolation
@@ -54373,6 +54903,9 @@ definitions:
         - wildcard
         - regex
         - all_branches
+      vulnerability_events:
+        type: boolean
+        description: Trigger hook on vulnerability events
       url_variables:
         type: array
         description: URL variables for interpolation
@@ -55952,6 +56485,10 @@ definitions:
         type: integer
         format: int32
         example: 20
+      ci_delete_pipelines_in_seconds:
+        type: integer
+        format: int32
+        example: 86400
       ci_forward_deployment_enabled:
         type: boolean
       ci_forward_deployment_rollback_allowed:
@@ -56045,6 +56582,9 @@ definitions:
         type: boolean
       autoclose_referenced_issues:
         type: boolean
+      max_artifacts_size:
+        type: integer
+        format: int32
       approvals_before_merge:
         type: string
       mirror:
@@ -56572,6 +57112,14 @@ definitions:
           - project_path
           - ref_type
           - ref
+      ci_delete_pipelines_in_seconds:
+        type: integer
+        format: int32
+        description: Pipelines older than the configured time are deleted
+      max_artifacts_size:
+        type: integer
+        format: int32
+        description: Set the maximum file size for each job's artifacts
       allow_pipeline_trigger_approve_deployment:
         type: boolean
         description: Allow pipeline triggerer to approve deployments
@@ -56632,6 +57180,7 @@ definitions:
         description: The group access level
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -56640,6 +57189,10 @@ definitions:
         type: string
         format: date
         description: Share expiration date
+      member_role_id:
+        type: integer
+        format: int32
+        description: The ID of the Member Role to be assigned to the group
     required:
     - group_id
     - group_access
@@ -56667,6 +57220,10 @@ definitions:
         type: string
         format: date
         example: '2016-09-26'
+      member_role_id:
+        type: integer
+        format: int32
+        example: 12
     description: API_Entities_ProjectGroupLink model
   API_Entities_PublicGroupDetails:
     type: object
@@ -57489,6 +58046,15 @@ definitions:
     - version
     description: Generates a changelog section for a release and commits it in a changelog
       file
+  postApiV4ProjectsIdAccessTokensSelfRotate:
+    type: object
+    properties:
+      expires_at:
+        type: string
+        format: date
+        description: The expiration date of the token
+        example: '2021-01-31'
+    description: Rotate a resource access token
   postApiV4ProjectsIdAccessTokens:
     type: object
     properties:
@@ -57510,6 +58076,7 @@ definitions:
           - create_runner
           - manage_runner
           - k8s_proxy
+          - self_rotate
           - read_repository
           - write_repository
           - read_observability
@@ -57519,14 +58086,19 @@ definitions:
         type: string
         format: date
         description: The expiration date of the token
-        default: '2025-11-22T14:26:34.481Z'
+        default: '2026-01-31T17:39:53.788Z'
         example: "\"2021-01-31"
+      description:
+        type: string
+        description: Resource access token description
+        example: test description
       access_level:
         type: integer
         format: int32
         description: The access level of the token in the project
         enum:
         - 10
+        - 15
         - 20
         - 30
         - 40
@@ -58079,6 +58651,7 @@ definitions:
           format: int32
           enum:
           - 10
+          - 15
           - 20
           - 30
           - 40
@@ -58141,6 +58714,7 @@ definitions:
           format: int32
           enum:
           - 10
+          - 15
           - 20
           - 30
           - 40
@@ -58925,6 +59499,17 @@ definitions:
     required:
     - value
     description: Set a custom attribute on a user
+  API_Entities_UserSupportPin:
+    type: object
+    properties:
+      pin:
+        type: string
+        description: The security PIN
+      expires_at:
+        type: string
+        format: date-time
+        description: The expiration time of the PIN
+    description: API_Entities_UserSupportPin model
   postApiV4Users:
     type: object
     properties:
@@ -59411,6 +59996,9 @@ definitions:
       created_at:
         type: string
         format: date-time
+      description:
+        type: string
+        example: Token to manage api
       scopes:
         type: array
         example:
@@ -59438,6 +60026,9 @@ definitions:
       name:
         type: string
         description: The name of the impersonation token
+      description:
+        type: string
+        description: The description of the personal access token
       expires_at:
         type: string
         format: date
@@ -59466,6 +60057,9 @@ definitions:
       created_at:
         type: string
         format: date-time
+      description:
+        type: string
+        example: Token to manage api
       scopes:
         type: array
         example:
@@ -59507,6 +60101,7 @@ definitions:
           - create_runner
           - manage_runner
           - k8s_proxy
+          - self_rotate
           - read_repository
           - write_repository
           - read_observability
@@ -59515,6 +60110,9 @@ definitions:
           - sudo
           - admin_mode
           - read_service_ping
+      description:
+        type: string
+        description: The description of the personal access token
       expires_at:
         type: string
         format: date
@@ -59539,6 +60137,9 @@ definitions:
       created_at:
         type: string
         format: date-time
+      description:
+        type: string
+        example: Token to manage api
       scopes:
         type: array
         example:
@@ -61222,6 +61823,9 @@ definitions:
       created_at:
         type: string
         format: date-time
+      description:
+        type: string
+        example: Token to manage api
       scopes:
         type: array
         example:
@@ -61250,6 +61854,49 @@ definitions:
         description: The expiration date of the token
         example: '2021-01-31'
     description: Rotate a personal access token
+  API_Entities_PersonalAccessTokenWithLastUsedIps:
+    type: object
+    properties:
+      id:
+        type: integer
+        format: int32
+        example: 2
+      name:
+        type: string
+        example: John Doe
+      revoked:
+        type: boolean
+      created_at:
+        type: string
+        format: date-time
+      description:
+        type: string
+        example: Token to manage api
+      scopes:
+        type: array
+        example:
+        - api
+      user_id:
+        type: integer
+        format: int32
+        example: 3
+      last_used_at:
+        type: string
+        format: date-time
+        example: '2020-08-31T15:53:00.073Z'
+      active:
+        type: boolean
+      expires_at:
+        type: string
+        format: date-time
+        example: '2020-08-31T15:53:00.073Z'
+      last_used_ips:
+        type: array
+        example:
+        - 127.0.0.1
+        - 127.0.0.2
+        - 127.0.0.3
+    description: API_Entities_PersonalAccessTokenWithLastUsedIps model
   postApiV4PersonalAccessTokensIdRotate:
     type: object
     properties:
@@ -61889,37 +62536,6 @@ definitions:
     required:
     - event
     description: Track usage data event for the current user
-  postApiV4UsageDataTrackEvent:
-    type: object
-    properties:
-      event:
-        type: string
-        description: The event name that should be tracked
-        example: i_quickactions_page
-      namespace_id:
-        type: integer
-        format: int32
-        description: Namespace ID
-        example: 1234
-      project_id:
-        type: integer
-        format: int32
-        description: Project ID
-        example: 1234
-      additional_properties:
-        type: object
-        description: Additional properties to be tracked
-        example:
-          label: login_button
-          value: 1
-      send_to_snowplow:
-        type: boolean
-        description: Send the tracked event to Snowplow
-        default: false
-        example: true
-    required:
-    - event
-    description: Track gitlab internal events
   postApiV4UsageDataTrackEvents:
     type: object
     properties:
@@ -61959,6 +62575,37 @@ definitions:
     required:
     - events
     description: Track multiple gitlab internal events
+  postApiV4UsageDataTrackEvent:
+    type: object
+    properties:
+      event:
+        type: string
+        description: The event name that should be tracked
+        example: i_quickactions_page
+      namespace_id:
+        type: integer
+        format: int32
+        description: Namespace ID
+        example: 1234
+      project_id:
+        type: integer
+        format: int32
+        description: Project ID
+        example: 1234
+      additional_properties:
+        type: object
+        description: Additional properties to be tracked
+        example:
+          label: login_button
+          value: 1
+      send_to_snowplow:
+        type: boolean
+        description: Send the tracked event to Snowplow
+        default: false
+        example: true
+    required:
+    - event
+    description: Track gitlab internal events
   postApiV4UserKeys:
     type: object
     properties:
@@ -62168,6 +62815,9 @@ definitions:
           type: string
           enum:
           - k8s_proxy
+      description:
+        type: string
+        description: The description of the personal access token
       expires_at:
         type: string
         format: date
@@ -62404,11 +63054,13 @@ definitions:
       ci_registered_group_runners:
         type: integer
         format: int32
-        description: Maximum number of runners registered per group
+        description: Maximum number of runners created or active in a group during
+          the past seven days
       ci_registered_project_runners:
         type: integer
         format: int32
-        description: Maximum number of runners registered per project
+        description: Maximum number of runners created or active in a project during
+          the past seven days
       conan_max_file_size:
         type: integer
         format: int32
@@ -62567,6 +63219,14 @@ definitions:
         example: 21
         description: Number of active users
     description: API_Entities_ApplicationStatistics model
+  API_Entities_DiscoveredClusters:
+    type: object
+    properties:
+      groups:
+        type: string
+      projects:
+        type: string
+    description: API_Entities_DiscoveredClusters model
   postApiV4DeployKeys:
     type: object
     properties:
@@ -62742,6 +63402,10 @@ definitions:
         enum:
         - optimistic
         - pessimistic
+      pagination_limit:
+        type: integer
+        format: int32
+        description: Pagination limit
     required:
     - personal_access_token
     - repo_id
