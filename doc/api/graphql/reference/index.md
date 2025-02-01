@@ -105,6 +105,20 @@ Returns [`[AddOnPurchase!]`](#addonpurchase).
 | ---- | ---- | ----------- |
 | <a id="queryaddonpurchasesnamespaceid"></a>`namespaceId` | [`NamespaceID`](#namespaceid) | ID of namespace that the add-ons were purchased for. |
 
+### `Query.adminCustomRolePermissions`
+
+List of all admin custom role permissions.
+
+DETAILS:
+**Introduced** in GitLab 17.10.
+**Status**: Experiment.
+
+Returns [`CustomizableAdminPermissionConnection`](#customizableadminpermissionconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
 ### `Query.aiConversationThreads`
 
 List conversation threads of AI features.
