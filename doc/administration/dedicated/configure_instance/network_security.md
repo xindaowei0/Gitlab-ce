@@ -1,6 +1,6 @@
 ---
-stage: GitLab Dedicated
-group: Switchboard
+stage: SaaS Platforms
+group: GitLab Dedicated
 description: Configure network access and security settings for GitLab Dedicated.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -252,7 +252,7 @@ IP addresses that have been added to your IP allowlist can be viewed on the Conf
 1. Expand **Allowed Source List Config / IP allowlist**.
 1. Turn on the **Enable** toggle.
 1. Select **Add Item**.
-1. Enter the IPv4 **Address** and **Description**. To add another IPv4 address, repeat steps 5 and 6. IPv6 addresses are not supported.
+1. Enter the IP address and description. To add another IP address, repeat steps 5 and 6.
 1. Select **Save**.
 1. Scroll up to the top of the page and select whether to apply the changes immediately or during the next maintenance window. After the changes are applied, the IP addresses are added to the IP allowlist for your instance.
 

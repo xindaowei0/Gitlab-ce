@@ -75,10 +75,6 @@ module WorkItems
     has_many :allowed_parent_types_by_name, -> { order_by_name_asc },
       through: :parent_restrictions, class_name: 'WorkItems::Type',
       foreign_key: :parent_type_id, source: :parent_type
-    has_many :user_preferences,
-      class_name: 'WorkItems::Types::UserPreference',
-      primary_key: :correct_id,
-      inverse_of: :work_item_type
 
     before_validation :strip_whitespace
     after_save :clear_reactive_cache!
@@ -86,7 +82,7 @@ module WorkItems
     # TODO: review validation rules
     # https://gitlab.com/gitlab-org/gitlab/-/issues/336919
     validates :name, presence: true
-    validates :name, custom_uniqueness: { unique_sql: 'TRIM(BOTH FROM lower(?))' }
+    validates :name, uniqueness: { case_sensitive: false }
     validates :name, length: { maximum: 255 }
     validates :icon_name, length: { maximum: 255 }
 

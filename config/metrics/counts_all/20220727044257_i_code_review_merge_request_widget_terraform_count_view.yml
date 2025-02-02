@@ -15,6 +15,9 @@ events:
   filter:
     label: terraform
 data_category: optional
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

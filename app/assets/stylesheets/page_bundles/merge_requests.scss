@@ -414,8 +414,7 @@
     @apply gl-mt-5;
   }
 
-  &:empty,
-  &:has(.reports-widgets-container:empty) {
+  &:empty {
     display: none;
   }
 
@@ -576,7 +575,7 @@
     }
 
     .danger {
-      @apply gl-text-danger;
+      color: var(--red-500, $red-500);
     }
 
     .dropdown-menu {

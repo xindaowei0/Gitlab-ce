@@ -36,7 +36,7 @@ or consider using a separate GitLab instance with no shared points of failure.
 For GitLab Self-Managed, before you can use GitLab for your OpenTofu state files:
 
 - An administrator must [set up Terraform/OpenTofu state storage](../../../administration/terraform_state.md).
-- You must turn on the **Infrastructure** menu for your project:
+- You must turn on the **Infrastructure** menu for your project: 
   1. Go to **Settings > General**.
   1. Expand **Visibility, project features, permissions**.
   1. Under **Infrastructure**, turn on the toggle.
@@ -252,7 +252,7 @@ You can use a GitLab-managed OpenTofu state backend as an
    example_access_token = "<GitLab personal access token>"
    ```
 
-1. In a `.tf` file, define the data source by using [OpenTofu input variables](https://opentofu.org/docs/language/values/variables/):
+1. In a `.tf` file, define the data source by using [OpenTofu input variables](https://opentofu.org/docs/language/values/variables/s):
 
    ```hcl
    data "terraform_remote_state" "example" {

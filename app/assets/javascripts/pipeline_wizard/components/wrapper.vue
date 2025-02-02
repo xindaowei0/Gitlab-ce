@@ -171,9 +171,9 @@ export default {
   <div class="row gl-mt-8">
     <main class="col-md-6 gl-pr-8">
       <header class="gl-mb-5">
-        <h2 class="gl-mt-0" data-testid="step-count">
+        <h3 class="gl-mt-0 gl-text-subtle" data-testid="step-count">
           {{ sprintf($options.i18n.stepNofN, { currentStep, stepCount }) }}
-        </h2>
+        </h3>
         <gl-progress-bar :value="progress" />
       </header>
       <section class="gl-mb-4">
@@ -221,16 +221,16 @@ export default {
           />
           <div
             v-if="showPlaceholder"
-            class="gl-absolute gl-bottom-0 gl-left-0 gl-right-0 gl-top-0 gl-backdrop-blur-sm"
+            class="gl-filter-blur-1 gl-absolute gl-bottom-0 gl-left-0 gl-right-0 gl-top-0"
             data-testid="placeholder-overlay"
           >
             <div
-              class="gl-absolute gl-bottom-0 gl-left-0 gl-right-0 gl-top-0 gl-z-2 gl-bg-overlay"
+              class="gl-absolute gl-bottom-0 gl-left-0 gl-right-0 gl-top-0 gl-z-2 gl-bg-white gl-opacity-5"
             ></div>
             <div class="gl-relative gl-z-3 gl-flex gl-h-full gl-items-center gl-justify-center">
-              <div class="gl-max-w-34 gl-rounded-base gl-bg-overlap gl-p-6">
-                <h4 data-testid="filename" class="gl-heading-4">{{ filename }}</h4>
-                <p data-testid="description" class="gl-mb-0 gl-text-subtle">
+              <div class="gl-max-w-34">
+                <h4 data-testid="filename">{{ filename }}</h4>
+                <p data-testid="description">
                   {{ $options.i18n.overlayMessage }}
                 </p>
               </div>

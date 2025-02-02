@@ -16,11 +16,11 @@ import Tracking from '~/tracking';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   DEFAULT_PAGE_SIZE,
-  INSTRUMENT_TAB_LABELS,
+  getInstrumentTabLabels,
   INSTRUMENT_TODO_FILTER_CHANGE,
-  STATUS_BY_TAB,
+  getStatusByTab,
   TODO_WAIT_BEFORE_RELOAD,
-  TABS_INDICES,
+  getTabsIndices,
 } from '~/todos/constants';
 import getTodosQuery from './queries/get_todos.query.graphql';
 import getPendingTodosCount from './queries/get_pending_todos_count.query.graphql';
@@ -67,7 +67,7 @@ export default {
       currentUserId: null,
       pageInfo: {},
       todos: [],
-      currentTab: TABS_INDICES.pending,
+      currentTab: getTabsIndices().pending,
       pendingTodosCount: '-',
       queryFilterValues: {
         groupId: [],
@@ -122,7 +122,7 @@ export default {
   },
   computed: {
     statusByTab() {
-      return STATUS_BY_TAB[this.currentTab];
+      return getStatusByTab()[this.currentTab];
     },
     isLoading() {
       return this.$apollo.queries.todos.loading;
@@ -133,15 +133,13 @@ export default {
       return Object.values(filters).some((value) => value.length > 0);
     },
     isOnSnoozedTab() {
-      return this.currentTab === TABS_INDICES.snoozed;
+      return this.glFeatures.todosSnoozing && this.currentTab === getTabsIndices().snoozed;
     },
     showEmptyState() {
       return !this.isLoading && this.todos.length === 0;
     },
     showMarkAllAsDone() {
-      if (this.glFeatures.todosBulkActions) return false;
-
-      return this.currentTab === TABS_INDICES.pending && !this.showEmptyState;
+      return this.currentTab === getTabsIndices().pending && !this.showEmptyState;
     },
   },
   created() {
@@ -149,13 +147,13 @@ export default {
     const stateFromUrl = searchParams.get('state');
     switch (stateFromUrl) {
       case 'snoozed':
-        this.currentTab = TABS_INDICES.snoozed;
+        this.currentTab = getTabsIndices().snoozed;
         break;
       case 'done':
-        this.currentTab = TABS_INDICES.done;
+        this.currentTab = getTabsIndices().done;
         break;
       case 'all':
-        this.currentTab = TABS_INDICES.all;
+        this.currentTab = getTabsIndices().all;
         break;
       default:
         break;
@@ -181,7 +179,7 @@ export default {
       }
 
       this.track(INSTRUMENT_TODO_FILTER_CHANGE, {
-        label: INSTRUMENT_TAB_LABELS[tabIndex],
+        label: getInstrumentTabLabels()[tabIndex],
       });
       this.currentTab = tabIndex;
 
@@ -196,12 +194,14 @@ export default {
     },
     syncActiveTabToUrl() {
       const tabIndexToUrlStateParam = {
-        [TABS_INDICES.snoozed]: 'snoozed',
-        [TABS_INDICES.done]: 'done',
-        [TABS_INDICES.all]: 'all',
+        [getTabsIndices().done]: 'done',
+        [getTabsIndices().all]: 'all',
       };
+      if (this.glFeatures.todosSnoozing) {
+        tabIndexToUrlStateParam[getTabsIndices().snoozed] = 'snoozed';
+      }
       const searchParams = new URLSearchParams(window.location.search);
-      if (this.currentTab === TABS_INDICES.pending) {
+      if (this.currentTab === getTabsIndices().pending) {
         searchParams.delete('state');
       } else {
         searchParams.set('state', tabIndexToUrlStateParam[this.currentTab]);
@@ -280,7 +280,7 @@ export default {
             </gl-badge>
           </template>
         </gl-tab>
-        <gl-tab>
+        <gl-tab v-if="glFeatures.todosSnoozing">
           <template #title>
             <span>{{ s__('Todos|Snoozed') }}</span>
           </template>
@@ -322,18 +322,14 @@ export default {
     <div>
       <div class="gl-flex gl-flex-col">
         <gl-loading-icon v-if="isLoading && showSpinnerWhileLoading" size="lg" class="gl-mt-5" />
-        <div
+        <ul
           v-else
           data-testid="todo-item-list-container"
+          class="gl-m-0 gl-border-collapse gl-list-none gl-p-0"
           @mouseenter="startedInteracting"
           @mouseleave="stoppedInteracting"
         >
-          <transition-group
-            name="todos"
-            tag="ol"
-            data-testid="todo-item-list"
-            class="gl-m-0 gl-border-collapse gl-list-none gl-p-0"
-          >
+          <transition-group name="todos">
             <todo-item
               v-for="todo in todos"
               :key="todo.id"
@@ -342,7 +338,7 @@ export default {
               @change="handleItemChanged"
             />
           </transition-group>
-        </div>
+        </ul>
 
         <todos-empty-state v-if="showEmptyState" :is-filtered="isFiltered" />
 

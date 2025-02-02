@@ -37,8 +37,8 @@ module QA
         # @param pipeline_path [String]
         # @param logger [Logger]
         # @return [void]
-        def self.create_noop(pipeline_path: "tmp", logger: Runtime::Logger.logger, reason: nil)
-          new([], pipeline_path: pipeline_path, logger: logger).create_noop(reason: reason)
+        def self.create_noop(pipeline_path: "tmp", logger: Runtime::Logger.logger)
+          new([], pipeline_path: pipeline_path, logger: logger).create_noop
         end
 
         # @param tests [Array] specific tests to run
@@ -55,14 +55,9 @@ module QA
 
         # Generate E2E test pipelines yaml files
         #
-        # @param pipeline_types [Array] pipeline types to generate
         # @return [void]
-        def create(pipeline_types = SUPPORTED_PIPELINES)
-          unless (pipeline_types - SUPPORTED_PIPELINES).empty?
-            raise(ArgumentError, "Unsupported pipeline type filter set!")
-          end
-
-          updated_pipeline_definitions(pipeline_types).each do |type, yaml|
+        def create
+          updated_pipeline_definitions.each do |type, yaml|
             file_name = generated_yml_file_name(type)
             File.write(file_name, "#{yaml}\n#{variables_section}\n")
             logger.info("Pipeline definition file created: '#{file_name}'")
@@ -72,15 +67,8 @@ module QA
         # Create noop pipeline definitions for each supported pipeline type
         #
         # @return [void]
-        def create_noop(reason: nil)
-          noop_yml = <<~YML
-            variables:
-              SKIP_MESSAGE: "#{reason || 'no-op run, nothing will be executed!'}"
-
-            #{File.read(noop_pipeline)}
-          YML
-
-          SUPPORTED_PIPELINES.each { |type| File.write(generated_yml_file_name(type), noop_yml) }
+        def create_noop
+          SUPPORTED_PIPELINES.each { |type| FileUtils.cp(noop_pipeline, generated_yml_file_name(type)) }
           logger.info("Created noop pipeline definitions for all E2E test pipelines")
         end
 
@@ -167,7 +155,7 @@ module QA
               "FEATURE_FLAGS" => env["QA_FEATURE_FLAGS"],
               # QA_SUITES is only used by test-on-omnibus due to pipeline being reusable in external projects
               "QA_SUITES" => executable_qa_suites,
-              "QA_TESTS" => tests&.join(" ")
+              "QA_TESTS" => tests.any? ? tests.join(" ") : nil
             }.filter_map { |k, v| "  #{k}: \"#{v}\"" unless v.blank? }.join("\n")
 
             "#{variables}#{vars}"
@@ -223,12 +211,9 @@ module QA
 
         # Updated pipeline yml files
         #
-        # @param pipeline_types [Array<Symbol>]
         # @return [Hash<Symbol, String>]
-        def updated_pipeline_definitions(pipeline_types)
+        def updated_pipeline_definitions
           pipeline_job_runtimes.each_with_object({}) do |(pipeline_type, jobs), definitions|
-            next unless pipeline_types.include?(pipeline_type)
-
             logger.info("Processing pipeline '#{pipeline_type}'")
             definitions[pipeline_type] = jobs.reduce(pipeline_definitions[pipeline_type]) do |pipeline_yml, job|
               runtime_min = (job[:runtime] / 60).ceil

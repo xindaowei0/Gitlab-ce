@@ -243,9 +243,6 @@ you need the following information:
   [Microsoft Quickstart Register an Application](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) documentation
   to obtain the tenant ID, client ID, and client secret for your app.
 
-NOTE:
-All accounts provisioned by Azure must have an email address defined. If an email address is not defined, Azure assigns a randomly generated address. If you've configured [domain sign-up restrictions](../../administration/settings/sign_up_restrictions.md#allow-or-deny-sign-ups-using-specific-email-domains), this random address might prevent the account from being created.
-
 Example configuration block for Linux package installations:
 
 ```ruby
@@ -823,6 +820,9 @@ You should do this in either of the following scenarios:
 - [Migrating to the OpenID Connect protocol](#migrate-to-generic-openid-connect-configuration).
 - Offering different levels of authentication.
 
+NOTE:
+This is not compatible with [configuring users based on OIDC group membership](#configure-users-based-on-oidc-group-membership). For more information, see [issue 408248](https://gitlab.com/gitlab-org/gitlab/-/issues/408248).
+
 The following example configurations show how to offer different levels of authentication, one option with 2FA and one without 2FA.
 
 For Linux package installations:
@@ -1300,45 +1300,6 @@ response to assign users as administrator based on group membership, configure G
            }
          }
        }
-   ```
-
-1. Save the file and [reconfigure GitLab](../restart_gitlab.md#self-compiled-installations)
-   for the changes to take effect.
-
-::EndTabs
-
-### Configure a custom duration for ID Tokens
-
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/377654) in GitLab 17.8.
-
-By default, GitLab ID tokens expire after 120 seconds.
-
-To configure a custom duration for your ID tokens:
-
-::Tabs
-
-:::TabTitle Linux package (Omnibus)
-
-1. Edit `/etc/gitlab/gitlab.rb`:
-
-   ```ruby
-   gitlab_rails['oidc_provider_openid_id_token_expire_in_seconds'] = 3600
-   ```
-
-1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
-
-:::TabTitle Self-compiled (source)
-
-1. Edit `/home/git/gitlab/config/gitlab.yml`:
-
-   ```yaml
-   production: &base
-     oidc_provider:
-      openid_id_token_expire_in_seconds: 3600
    ```
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#self-compiled-installations)

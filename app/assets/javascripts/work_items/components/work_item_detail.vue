@@ -31,12 +31,11 @@ import {
   WIDGET_TYPE_DESIGNS,
   LINKED_ITEMS_ANCHOR,
   WORK_ITEM_REFERENCE_CHAR,
+  WORK_ITEM_TYPE_VALUE_TASK,
   WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_DEVELOPMENT,
   STATE_OPEN,
-  WIDGET_TYPE_ITERATION,
-  WIDGET_TYPE_MILESTONE,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
@@ -84,7 +83,6 @@ import WorkItemCreateBranchMergeRequestSplitButton from './work_item_development
 
 const defaultWorkspacePermissions = {
   createDesign: false,
-  moveDesign: false,
 };
 
 export default {
@@ -161,11 +159,6 @@ export default {
       required: false,
       default: false,
     },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -181,6 +174,7 @@ export default {
       isStickyHeaderShowing: false,
       editMode: false,
       draftData: {},
+      hasChildren: false,
       filesToBeSaved: [],
       allowedChildTypes: [],
       designUploadError: null,
@@ -312,9 +306,6 @@ export default {
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
     },
-    canReportSpam() {
-      return this.workItem.userPermissions?.reportSpam;
-    },
     canSetWorkItemMetadata() {
       return this.workItem.userPermissions?.setWorkItemMetadata;
     },
@@ -334,7 +325,7 @@ export default {
       return this.glFeatures.notificationsTodosButtons;
     },
     parentWorkItem() {
-      return this.findWidget(WIDGET_TYPE_HIERARCHY)?.parent;
+      return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
     },
     parentWorkItemId() {
       return this.parentWorkItem?.id;
@@ -349,6 +340,15 @@ export default {
       return Boolean(parentWorkItem);
     },
     shouldShowAncestors() {
+      // TODO: This is a temporary check till the issue work item migration is completed
+      // Issue: https://gitlab.com/gitlab-org/gitlab/-/issues/468114
+      if (
+        this.workItemType === WORK_ITEM_TYPE_VALUE_TASK &&
+        !this.glFeatures.namespaceLevelWorkItems
+      ) {
+        return false;
+      }
+
       // Checks whether current work item has parent
       // or it is in hierarchy but there is no permission to view the parent
       return this.hasParent || this.workItemHierarchy?.hasParent;
@@ -363,22 +363,19 @@ export default {
       return this.workItem.workItemType?.iconName;
     },
     hasDescriptionWidget() {
-      return this.findWidget(WIDGET_TYPE_DESCRIPTION);
+      return this.isWidgetPresent(WIDGET_TYPE_DESCRIPTION);
     },
     hasDesignWidget() {
-      return this.findWidget(WIDGET_TYPE_DESIGNS) && this.$router;
+      return this.isWidgetPresent(WIDGET_TYPE_DESIGNS) && this.$router;
     },
     showUploadDesign() {
       return this.hasDesignWidget && this.workspacePermissions.createDesign;
     },
-    canReorderDesign() {
-      return this.hasDesignWidget && this.workspacePermissions.moveDesign;
-    },
     workItemNotificationsSubscribed() {
-      return Boolean(this.findWidget(WIDGET_TYPE_NOTIFICATIONS)?.subscribed);
+      return Boolean(this.isWidgetPresent(WIDGET_TYPE_NOTIFICATIONS)?.subscribed);
     },
     workItemCurrentUserTodos() {
-      return this.findWidget(WIDGET_TYPE_CURRENT_USER_TODOS);
+      return this.isWidgetPresent(WIDGET_TYPE_CURRENT_USER_TODOS);
     },
     showWorkItemCurrentUserTodos() {
       return Boolean(this.$options.isLoggedIn && this.workItemCurrentUserTodos);
@@ -387,28 +384,22 @@ export default {
       return this.workItemCurrentUserTodos?.currentUserTodos?.nodes;
     },
     workItemAssignees() {
-      return this.findWidget(WIDGET_TYPE_ASSIGNEES);
+      return this.isWidgetPresent(WIDGET_TYPE_ASSIGNEES);
     },
     workItemAwardEmoji() {
-      return this.findWidget(WIDGET_TYPE_AWARD_EMOJI);
+      return this.isWidgetPresent(WIDGET_TYPE_AWARD_EMOJI);
     },
     workItemHierarchy() {
-      return this.findWidget(WIDGET_TYPE_HIERARCHY);
+      return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY);
     },
     workItemNotes() {
-      return this.findWidget(WIDGET_TYPE_NOTES);
+      return this.isWidgetPresent(WIDGET_TYPE_NOTES);
     },
     workItemWeight() {
-      return this.findWidget(WIDGET_TYPE_WEIGHT);
+      return this.isWidgetPresent(WIDGET_TYPE_WEIGHT);
     },
     workItemDevelopment() {
-      return this.findWidget(WIDGET_TYPE_DEVELOPMENT);
-    },
-    workItemIteration() {
-      return this.findWidget(WIDGET_TYPE_ITERATION)?.iteration;
-    },
-    workItemMilestone() {
-      return this.findWidget(WIDGET_TYPE_MILESTONE)?.milestone;
+      return this.isWidgetPresent(WIDGET_TYPE_DEVELOPMENT);
     },
     workItemBodyClass() {
       return {
@@ -420,11 +411,11 @@ export default {
     },
     workItemLinkedItems() {
       return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
-        ? this.findWidget(WIDGET_TYPE_LINKED_ITEMS) && this.hasLinkedItemsEpicsFeature
-        : this.findWidget(WIDGET_TYPE_LINKED_ITEMS);
+        ? this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS) && this.hasLinkedItemsEpicsFeature
+        : this.isWidgetPresent(WIDGET_TYPE_LINKED_ITEMS);
     },
     showWorkItemTree() {
-      return this.findWidget(WIDGET_TYPE_HIERARCHY) && this.allowedChildTypes?.length > 0;
+      return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY) && this.allowedChildTypes?.length > 0;
     },
     titleClassHeader() {
       return {
@@ -486,15 +477,6 @@ export default {
     showCreateBranchMergeRequestSplitButton() {
       return this.workItemDevelopment && this.workItemIsOpen;
     },
-    namespaceFullName() {
-      return this.workItem?.namespace?.fullName || '';
-    },
-    contextualViewEnabled() {
-      return gon.current_user_use_work_items_view || this.workItemsAlphaEnabled;
-    },
-    hasChildren() {
-      return this.workItemHierarchy?.hasChildren;
-    },
   },
   methods: {
     handleWorkItemCreated() {
@@ -503,7 +485,7 @@ export default {
     enableEditMode() {
       this.editMode = true;
     },
-    findWidget(type) {
+    isWidgetPresent(type) {
       return this.widgets?.find((widget) => widget.type === type);
     },
     toggleConfidentiality(confidentialStatus) {
@@ -546,9 +528,10 @@ export default {
       document.title = s__('404|Not found');
     },
     openContextualView({ event, modalWorkItem, context }) {
-      if (!this.contextualViewEnabled || context === LINKED_ITEMS_ANCHOR || this.isDrawer) {
+      if (!this.workItemsAlphaEnabled || context === LINKED_ITEMS_ANCHOR || this.isDrawer) {
         return;
       }
+
       if (event) {
         event.preventDefault();
       }
@@ -779,8 +762,6 @@ export default {
       :is-group="isGroupWorkItem"
       :allowed-child-types="allowedChildTypes"
       :parent-id="parentWorkItemId"
-      :namespace-full-name="namespaceFullName"
-      :has-children="hasChildren"
       @hideStickyHeader="hideStickyHeader"
       @showStickyHeader="showStickyHeader"
       @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
@@ -868,13 +849,11 @@ export default {
                 :work-item-type-id="workItemTypeId"
                 :work-item-iid="iid"
                 :can-delete="canDelete"
-                :can-report-spam="canReportSpam"
                 :can-update="canUpdate"
                 :is-confidential="workItem.confidential"
                 :is-discussion-locked="isDiscussionLocked"
                 :is-parent-confidential="parentWorkItemConfidentiality"
                 :work-item-reference="workItem.reference"
-                :work-item-web-url="workItem.webUrl"
                 :work-item-create-note-email="workItem.createNoteEmail"
                 :is-modal="isModal"
                 :work-item-state="workItem.state"
@@ -886,7 +865,6 @@ export default {
                 :is-group="isGroupWorkItem"
                 :widgets="widgets"
                 :allowed-child-types="allowedChildTypes"
-                :namespace-full-name="namespaceFullName"
                 @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
                 @toggleWorkItemConfidentiality="toggleConfidentiality"
                 @error="updateError = $event"
@@ -1000,7 +978,6 @@ export default {
               :upload-error="designUploadError"
               :upload-error-variant="designUploadErrorVariant"
               :is-saving="isSaving"
-              :can-reorder-design="canReorderDesign"
               @upload="onUploadDesign"
               @dismissError="designUploadError = null"
             >
@@ -1030,8 +1007,6 @@ export default {
               :parent-work-item-type="workItem.workItemType.name"
               :work-item-id="workItem.id"
               :work-item-iid="iid"
-              :parent-iteration="workItemIteration"
-              :parent-milestone="workItemMilestone"
               :active-child-item-id="activeChildItemId"
               :can-update="canUpdate"
               :can-update-children="canUpdateChildren"
@@ -1040,6 +1015,7 @@ export default {
               :is-drawer="isDrawer"
               @show-modal="openContextualView"
               @addChild="$emit('addChild')"
+              @childrenLoaded="hasChildren = $event"
             />
             <work-item-relationships
               v-if="workItemLinkedItems"
@@ -1072,7 +1048,6 @@ export default {
               :report-abuse-path="reportAbusePath"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"
-              :new-comment-template-paths="newCommentTemplatePaths"
               class="gl-pt-5"
               :use-h2="!isModal"
               :parent-id="parentWorkItemId"
@@ -1086,7 +1061,7 @@ export default {
       </section>
     </section>
     <work-item-drawer
-      v-if="contextualViewEnabled && !isDrawer"
+      v-if="workItemsAlphaEnabled && !isDrawer"
       :active-item="activeChildItem"
       :open="isItemSelected"
       :issuable-type="activeChildItemType"

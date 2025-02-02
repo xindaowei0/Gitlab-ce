@@ -20,9 +20,6 @@ module Ci
           pipelines = Ci::Pipeline.for_project(project.id).created_before(timestamp).limit(LIMIT).to_a
 
           Ci::DestroyPipelineService.new(project, nil).unsafe_execute(pipelines)
-
-          log_extra_metadata_on_done(:removed_count, pipelines.size)
-          log_extra_metadata_on_done(:project, project.full_path)
         end
       end
     end

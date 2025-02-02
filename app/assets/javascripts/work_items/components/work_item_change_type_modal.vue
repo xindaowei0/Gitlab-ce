@@ -2,15 +2,17 @@
 import { GlModal, GlFormGroup, GlFormSelect, GlAlert } from '@gitlab/ui';
 import { differenceBy } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __, s__, sprintf } from '~/locale';
 import { findDesignWidget } from '~/work_items/utils';
 import { capitalizeFirstCharacter } from '~/lib/utils/text_utility';
 
 import {
   WIDGET_TYPE_HIERARCHY,
-  ALLOWED_CONVERSION_TYPES,
-  WORK_ITEM_TYPE_ENUM_EPIC,
-  WORK_ITEM_TYPE_VALUE_EPIC,
+  WORK_ITEMS_TYPE_MAP,
+  WORK_ITEM_ALLOWED_CHANGE_TYPE_MAP,
+  WORK_ITEM_TYPE_ENUM_OBJECTIVE,
+  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   sprintfWorkItem,
   I18N_WORK_ITEM_CHANGE_TYPE_PARENT_ERROR,
   I18N_WORK_ITEM_CHANGE_TYPE_CHILD_ERROR,
@@ -33,15 +35,12 @@ export default {
   actionCancel: {
     text: __('Cancel'),
   },
+  mixins: [glFeatureFlagMixin()],
+  inject: ['hasOkrsFeature'],
   props: {
     workItemId: {
       type: String,
       required: true,
-    },
-    workItemIid: {
-      type: String,
-      required: false,
-      default: '',
     },
     workItemType: {
       type: String,
@@ -72,35 +71,15 @@ export default {
       required: false,
       default: () => [],
     },
-    namespaceFullName: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    allowedWorkItemTypesEE: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    epicFieldNote: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    getEpicWidgetDefinitions: {
-      type: Function,
-      required: false,
-      default: () => {},
-    },
   },
   data() {
     return {
       selectedWorkItemType: null,
       workItemTypes: [],
       warningMessage: '',
+      errorMessage: '',
       changeTypeDisabled: true,
       hasDesigns: false,
-      typeFieldNote: '',
     };
   },
   apollo: {
@@ -112,10 +91,10 @@ export default {
         };
       },
       update(data) {
-        return data.workspace?.workItemTypes?.nodes || [];
+        return data.workspace?.workItemTypes?.nodes;
       },
       error(e) {
-        this.throwError(e);
+        this.showErrorMessage(e);
       },
     },
     hasDesigns: {
@@ -129,43 +108,45 @@ export default {
       update(data) {
         return findDesignWidget(data.workItem.widgets)?.designCollection?.designs.nodes?.length > 0;
       },
+      skip() {
+        return !this.workItemId;
+      },
       error(e) {
-        this.throwError(e);
+        this.showErrorMessage(e);
       },
     },
   },
   computed: {
-    supportedConversionTypes() {
-      return (
-        this.workItemTypes
-          ?.find((type) => type.name === this.workItemType)
-          ?.supportedConversionTypes?.filter((item) => {
-            // API is returning Incident, Requirement, Test Case, and Ticket in addition to required work items
-            // As these types are not migrated, they are filtered out on the frontend
-            // They will be added to the list as they are migrated
-            // Discussion: https://gitlab.com/gitlab-org/gitlab/-/issues/498656#note_2263177119
-            return ALLOWED_CONVERSION_TYPES.includes(item.name);
-          })
-          ?.map((item) => ({
-            text: item.name,
-            value: item.id,
-          })) || []
-      );
-    },
     allowedConversionWorkItemTypes() {
+      // The logic will be simplified once we implement
+      // https://gitlab.com/gitlab-org/gitlab/-/issues/498656
       return [
-        {
-          text: __('Select type'),
-          value: null,
-        },
-        ...this.supportedConversionTypes,
-        ...this.allowedWorkItemTypesEE,
+        { text: __('Select type'), value: null },
+        ...Object.entries(WORK_ITEMS_TYPE_MAP)
+          .map(([key, value]) => ({
+            text: value.value,
+            value: key,
+          }))
+          .filter((item) => {
+            if (item.text === this.workItemType) {
+              return false;
+            }
+            // Keeping this separate for readability
+            if (
+              item.value === WORK_ITEM_TYPE_ENUM_OBJECTIVE ||
+              item.value === WORK_ITEM_TYPE_ENUM_KEY_RESULT
+            ) {
+              return this.isOkrsEnabled;
+            }
+            return WORK_ITEM_ALLOWED_CHANGE_TYPE_MAP.includes(item.value);
+          }),
       ];
     },
+    isOkrsEnabled() {
+      return this.hasOkrsFeature && this.glFeatures.okrsMvc;
+    },
     selectedWorkItemTypeWidgetDefinitions() {
-      return this.selectedWorkItemType?.value === WORK_ITEM_TYPE_ENUM_EPIC
-        ? this.getEpicWidgetDefinitions({ workItemTypes: this.workItemTypes })
-        : this.getWidgetDefinitions(this.selectedWorkItemType?.text);
+      return this.getWidgetDefinitions(this.selectedWorkItemType?.text);
     },
     currentWorkItemTypeWidgetDefinitions() {
       return this.getWidgetDefinitions(this.workItemType);
@@ -219,9 +200,6 @@ export default {
       }));
     },
     hasWidgetDifference() {
-      if (this.hasParent || this.hasChildren) {
-        return false;
-      }
       return this.widgetsWithExistingData.length > 0;
     },
     parentWorkItem() {
@@ -231,7 +209,7 @@ export default {
       return this.parentWorkItem?.workItemType?.name;
     },
     workItemTypeId() {
-      return this.workItemTypes.find((type) => type.name === this.selectedWorkItemType?.text).id;
+      return this.workItemTypes.find((type) => type.name === this.selectedWorkItemType.text).id;
     },
     selectedWorkItemTypeValue() {
       return this.selectedWorkItemType?.value || null;
@@ -245,19 +223,9 @@ export default {
         },
       };
     },
-    isWorkItemTypesQueryLoading() {
-      return this.$apollo.queries.workItemTypes.loading;
-    },
   },
   methods: {
-    changeType() {
-      if (this.selectedWorkItemType.value === WORK_ITEM_TYPE_ENUM_EPIC) {
-        this.$emit('promoteToEpic');
-      } else {
-        this.convertType();
-      }
-    },
-    async convertType() {
+    async changeType() {
       try {
         const {
           data: {
@@ -272,15 +240,15 @@ export default {
             },
           },
         });
-        if (errors?.length > 0) {
-          this.throwError(errors[0]);
+        if (errors.length > 0) {
+          this.showErrorMessage(errors[0]);
           return;
         }
         this.$toast.show(s__('WorkItem|Type changed.'));
         this.$emit('workItemTypeChanged');
         this.hide();
       } catch (error) {
-        this.throwError(error.message);
+        this.showErrorMessage(error);
         Sentry.captureException(error);
       }
     },
@@ -290,9 +258,9 @@ export default {
       }
       return this.workItemTypes.find((widget) => widget.name === type)?.widgetDefinitions;
     },
-    updateWorkItemType(value) {
-      this.typeFieldNote = '';
-
+    validateWorkItemType(value) {
+      this.changeTypeDisabled = false;
+      this.warningMessage = '';
       if (!value) {
         this.resetModal();
         return;
@@ -302,38 +270,27 @@ export default {
         (item) => item.value === value,
       );
 
-      if (value === WORK_ITEM_TYPE_ENUM_EPIC) {
-        this.typeFieldNote = this.epicFieldNote;
-      }
-      this.validateWorkItemType();
-    },
-    validateWorkItemType() {
-      this.changeTypeDisabled = false;
-      this.warningMessage = '';
-
       if (this.hasParent) {
-        this.warningMessage = sprintfWorkItem(
-          I18N_WORK_ITEM_CHANGE_TYPE_PARENT_ERROR,
-          this.selectedWorkItemType.value === WORK_ITEM_TYPE_ENUM_EPIC
-            ? WORK_ITEM_TYPE_VALUE_EPIC
-            : this.selectedWorkItemType.text,
-          this.parentWorkItemType,
+        this.showWarningMessage(
+          sprintfWorkItem(
+            I18N_WORK_ITEM_CHANGE_TYPE_PARENT_ERROR,
+            this.selectedWorkItemType.text,
+            this.parentWorkItemType,
+          ),
         );
-
         this.changeTypeDisabled = true;
         return;
       }
 
       if (this.hasChildren) {
-        this.warningMessage = sprintf(I18N_WORK_ITEM_CHANGE_TYPE_CHILD_ERROR, {
+        const msg = sprintf(I18N_WORK_ITEM_CHANGE_TYPE_CHILD_ERROR, {
           workItemType: capitalizeFirstCharacter(
-            this.selectedWorkItemType.value === WORK_ITEM_TYPE_ENUM_EPIC
-              ? WORK_ITEM_TYPE_VALUE_EPIC.toLocaleLowerCase()
-              : this.selectedWorkItemType.text.toLocaleLowerCase(),
+            this.selectedWorkItemType.text.toLocaleLowerCase(),
           ),
           childItemType: this.allowedChildTypes?.[0]?.name?.toLocaleLowerCase(),
         });
 
+        this.showWarningMessage(msg);
         this.changeTypeDisabled = true;
         return;
       }
@@ -342,17 +299,19 @@ export default {
       if (this.hasWidgetDifference) {
         this.warningMessage = sprintfWorkItem(
           I18N_WORK_ITEM_CHANGE_TYPE_MISSING_FIELDS_ERROR,
-          this.selectedWorkItemType.value === WORK_ITEM_TYPE_ENUM_EPIC
-            ? WORK_ITEM_TYPE_VALUE_EPIC
-            : this.selectedWorkItemType.text,
+          this.selectedWorkItemType.text,
         );
       }
     },
-    throwError(message) {
-      this.$emit('error', message);
+    showWarningMessage(message) {
+      this.warningMessage = message;
+    },
+    showErrorMessage(message) {
+      this.errorMessage = message;
     },
     show() {
       this.resetModal();
+      this.changeTypeDisabled = true;
       this.$refs.modal.show();
     },
     hide() {
@@ -361,9 +320,10 @@ export default {
     },
     resetModal() {
       this.warningMessage = '';
+      this.errorMessage = '';
+      this.showDifferenceMessage = false;
       this.selectedWorkItemType = null;
-      this.changeTypeDisabled = true;
-      this.typeFieldNote = '';
+      this.changeTypeDisabled = false;
     },
   },
 };
@@ -381,23 +341,30 @@ export default {
     @primary="changeType"
     @canceled="hide"
   >
+    <gl-alert
+      v-if="errorMessage"
+      data-testid="change-type-error-message"
+      class="gl-mb-3"
+      variant="danger"
+      @dismiss="errorMessage = undefined"
+    >
+      {{ errorMessage }}
+    </gl-alert>
     <div class="gl-mb-4">
       {{ s__('WorkItem|Select which type you would like to change this item to.') }}
     </div>
     <gl-form-group :label="__('Type')" label-for="work-item-type-select">
       <gl-form-select
         id="work-item-type-select"
-        class="gl-mb-2"
         data-testid="work-item-change-type-select"
         :value="selectedWorkItemTypeValue"
         width="md"
         :options="allowedConversionWorkItemTypes"
-        @change="updateWorkItemType"
+        @change="validateWorkItemType"
       />
-      <p v-if="typeFieldNote" class="gl-text-subtle">{{ typeFieldNote }}</p>
     </gl-form-group>
     <gl-alert
-      v-if="warningMessage && !isWorkItemTypesQueryLoading"
+      v-if="warningMessage"
       data-testid="change-type-warning-message"
       variant="warning"
       :dismissible="false"

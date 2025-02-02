@@ -85,16 +85,6 @@ export default {
       required: false,
       default: () => [],
     },
-    namespaceFullName: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    hasChildren: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     canUpdate() {
@@ -102,9 +92,6 @@ export default {
     },
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
-    },
-    canReportSpam() {
-      return this.workItem.userPermissions?.reportSpam;
     },
     isDiscussionLocked() {
       return this.workItem.widgets?.find(isNotesWidget)?.discussionLocked;
@@ -196,7 +183,6 @@ export default {
             :work-item-type="workItemType"
             :work-item-type-id="workItemTypeId"
             :can-delete="canDelete"
-            :can-report-spam="canReportSpam"
             :can-update="canUpdate"
             :is-confidential="workItem.confidential"
             :is-discussion-locked="isDiscussionLocked"
@@ -204,15 +190,12 @@ export default {
             :work-item-reference="workItem.reference"
             :work-item-create-note-email="workItem.createNoteEmail"
             :work-item-state="workItem.state"
-            :work-item-web-url="workItem.webUrl"
             :is-modal="isModal"
             :work-item-author-id="workItemAuthorId"
             :is-group="isGroup"
             :widgets="widgets"
             :allowed-child-types="allowedChildTypes"
             :parent-id="parentId"
-            :namespace-full-name="namespaceFullName"
-            :has-children="hasChildren"
             @deleteWorkItem="$emit('deleteWorkItem')"
             @toggleWorkItemConfidentiality="
               $emit('toggleWorkItemConfidentiality', !workItem.confidential)

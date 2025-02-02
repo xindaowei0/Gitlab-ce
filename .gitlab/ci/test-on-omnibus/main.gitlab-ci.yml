@@ -253,7 +253,6 @@ elasticsearch:
   extends: .qa
   variables:
     QA_SCENARIO: "Test::Integration::Elasticsearch"
-    ELASTIC_URL: "http://elastic68:9200"
   before_script:
     - !reference [.qa, before_script]
   rules:
@@ -268,15 +267,6 @@ importers:
     QA_MOCK_GITHUB: "true"
   rules:
     - if: $QA_SUITES =~ /Test::Integration::Import/
-
-import-with-smtp:
-  extends:
-    - .qa
-    - .failure-videos
-  variables:
-    QA_SCENARIO: Test::Integration::ImportWithSMTP
-  rules:
-    - if: $QA_SUITES =~ /Test::Integration::ImportWithSMTP/
 
 # ========== ai-gateway ===========
 ai-gateway:

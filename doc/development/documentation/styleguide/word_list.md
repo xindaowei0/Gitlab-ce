@@ -439,10 +439,6 @@ Use **check out** as a verb. For the Git command, use `checkout`.
 - Use `git checkout` to check out a branch locally.
 - Check out the files you want to edit.
 
-## cherry-pick, cherry pick
-
-Use the hyphenated version of **cherry-pick**. Do not use **cherry pick**.
-
 ## CI, CD
 
 When talking about GitLab features, use **CI/CD**. Do not use **CI** or **CD** alone.
@@ -536,24 +532,6 @@ Examples:
 
 - Use code generation to create code based on your comments.
 - Adjust your code generation results by adding code comments to your file.
-
-## Code Owner, code owner, `CODEOWNER`
-
-Use **Code Owners** to refer to the feature name or concept. For example:
-
-- Use the Code Owners approval rules to protect your code.
-
-Use **code owner** or **code owners**, lowercase, to refer to a person or group with code ownership responsibilities.
-For example:
-
-- Assign a code owner to the project.
-- Contact the code owner for a review.
-
-Do not use **codeowner**, **CodeOwner**, or **code-owner**.
-
-Use `CODEOWNERS`, uppercase and in backticks, to refer to the filename. For example:
-
-- Edit the `CODEOWNERS` file to define the code ownership rules.
 
 ## Code Review Summary
 
@@ -821,7 +799,7 @@ Use **drawer** to describe a [drawer UI component](../drawers.md) that:
 
 To see examples of drawers:
 
-- Go to the [Technical Writing Pipeline Editor](https://gitlab.com/gitlab-org/technical-writing/team-tasks/-/ci/editor?branch_name=main) and select **Help** (**{information-o}**).
+- Go to the [Technical Writing Pipeline Editor](https://gitlab.com/gitlab-org/technical-writing/-/ci/editor?branch_name=main) and select **Help** (**{information-o}**).
 - Open GitLab Duo Chat.
 
 Before using this term, confirm whether **drawer** or [**dialog**](#dialog) is
@@ -1971,10 +1949,6 @@ Use **press** when talking about keyboard keys. For example:
 
 Do not use profanity. Doing so may negatively affect other users and contributors, which is contrary to the GitLab value of [Diversity, Inclusion, and Belonging](https://handbook.gitlab.com/handbook/values/#diversity-inclusion).
 
-## project
-
-See [repository, project](#repository-project).
-
 ## project access token
 
 Use sentence case for **project access token**.
@@ -2042,12 +2016,6 @@ When writing about the Reporter role:
 Do not use bold.
 
 Do not use **Reporter permissions**. A user who is assigned the Reporter role has a set of associated permissions.
-
-## repository, project
-
-A GitLab project contains, among other things, a Git repository. Use **repository** when referring to the
-Git repository. Use **project** to refer to the GitLab user interface for managing and configuring the
-Git repository, wiki, and other features.
 
 ## Repository Mirroring
 
@@ -2484,14 +2452,6 @@ Do not use **root group**.
 ## TFA, two-factor authentication
 
 Use [**2FA** and **two-factor authentication**](#2fa-two-factor-authentication) instead.
-
-## turn on, turn off
-
-Use **turn on** and **turn off** instead of **enable** or **disable**.
-
-For details, see [the Microsoft style guide](https://learn.microsoft.com/en-us/style-guide/a-z-word-list-term-collections/t/turn-on-turn-off).
-
-See also [enable](#enable) and [disable](#disable).
 
 ## type
 

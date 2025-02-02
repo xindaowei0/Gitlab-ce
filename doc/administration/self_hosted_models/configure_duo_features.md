@@ -13,7 +13,7 @@ DETAILS:
 **Status:** Beta
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `ai_custom_model`. Disabled by default.
-> - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
+> - [Enabled on self-managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 > - Feature flag `ai_custom_model` removed in GitLab 17.8
 
@@ -84,16 +84,11 @@ To configure your GitLab instance to access the AI gateway:
 Prerequisites:
 
 - You must be an administrator.
-- You must have a Duo Enterprise license add-on.
 
 To configure a self-hosted model:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. In the **GitLab Duo** section, select **Change configuration**.
-1. Under **Self-hosted AI models**, select **Turn on self-hosted models**.
-1. Select **Save changes**.
-1. On the left sidebar, select **Self-hosted models**.
+1. Select **Self-hosted models**.
    - If the **Self-hosted models** menu item is not available, synchronize your
      subscription after purchase:
      1. On the left sidebar, select **Subscription**.
@@ -105,7 +100,7 @@ To configure a self-hosted model:
    - **Model family**: Select the model family the deployment belongs to. Only GitLab-approved models
      are in this list.
    - **Endpoint**: Enter the URL where the model is hosted.
-     - For models hosted through vLLM, you must suffix the URL with `/v1`. The default port is `8000`, so the default endpoint URL is `https://<hostname>:8000/v1`.
+     - For models hosted through vLLM, it is essential to suffix the URL with `/v1`.
    - **API key**: Optional. Add an API key if you need one to access the model.
    - **Model identifier (optional)**: Optional. The model identifier is based on your deployment method:
 
@@ -113,7 +108,7 @@ To configure a self-hosted model:
      |-------------|---------|---------|
      | vLLM | `custom_openai/<name of the model served through vLLM>` | `custom_openai/Mixtral-8x7B-Instruct-v0.1` |
      | Bedrock | `bedrock/<model ID of the model>` | `bedrock/mistral.mixtral-8x7b-instruct-v0:1` |
-     | Azure OpenAI | `azure/<model ID of the model>` | `azure/gpt-35-turbo` |
+     | Azure | `azure/<model ID of the model>` | `azure/gpt-35-turbo` |
      | Others | The field is optional |  |
 
 1. Select **Create self-hosted model**.
@@ -123,7 +118,6 @@ To configure a self-hosted model:
 Prerequisites:
 
 - You must be an administrator.
-- You must have a Duo Enterprise license add-on.
 
 ### View configured features
 

@@ -205,7 +205,7 @@ class ProjectPolicy < BasePolicy
   end
 
   with_scope :subject
-  condition(:service_desk_enabled) { ::ServiceDesk.enabled?(@subject) }
+  condition(:service_desk_enabled) { @subject.service_desk_enabled? }
 
   with_scope :subject
   condition(:model_experiments_enabled) do
@@ -318,10 +318,6 @@ class ProjectPolicy < BasePolicy
   desc "User has either planner or reporter access"
   condition(:planner_or_reporter_access) do
     can?(:reporter_access) || can?(:planner_access)
-  end
-
-  condition(:allow_guest_plus_roles_to_pull_packages_enabled, scope: :subject) do
-    Feature.enabled?(:allow_guest_plus_roles_to_pull_packages, @subject.root_ancestor)
   end
 
   # `:read_project` may be prevented in EE, but `:read_project_for_iids` should
@@ -661,7 +657,6 @@ class ProjectPolicy < BasePolicy
     enable :admin_runner
     enable :manage_deploy_tokens
     enable :manage_merge_request_settings
-    enable :manage_protected_tags
     enable :change_restrict_user_defined_variables
     enable :create_protected_branch
     enable :admin_protected_branch
@@ -1100,12 +1095,6 @@ class ProjectPolicy < BasePolicy
   rule { can?(:create_pipeline_schedule) }.policy do
     enable :read_ci_pipeline_schedules_plan_limit
   end
-
-  # TODO: Remove this rule and move :read_package permission from
-  # can?(:reporter_access) to can?(:guest_access)
-  # with the rollout of the FF allow_guest_plus_roles_to_pull_packages
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/512210
-  rule { can?(:guest_access) & allow_guest_plus_roles_to_pull_packages_enabled }.enable :read_package
 
   private
 

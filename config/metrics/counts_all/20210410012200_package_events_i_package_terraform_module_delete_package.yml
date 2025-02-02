@@ -15,6 +15,9 @@ events:
   - name: delete_package_from_registry
     filter:
       label: terraform_module
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

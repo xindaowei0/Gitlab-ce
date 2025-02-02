@@ -22,31 +22,17 @@ module QA
     let(:generated_cng_yaml) { YAML.load_file(cng_pipeline_file) }
 
     describe "#create_noop" do
+      let(:noop_pipeline) { "noop pipeline template" }
       let(:scenario_examples) { {} }
-      let(:noop_reason) { "no-op run, pipeline:skip-e2e label detected" }
-      let(:skip_pipeline) { File.read(File.join(project_root, ".gitlab/ci/_skip.yml")) }
-
-      let(:noop_pipeline) do
-        <<~YML
-          variables:
-            SKIP_MESSAGE: "#{noop_reason}"
-
-          #{skip_pipeline}
-        YML
-      end
 
       before do
-        allow(File).to receive(:write).with(/test-on-(gdk|cng|omnibus|omnibus-nightly)-pipeline.yml/, noop_pipeline)
+        allow(FileUtils).to receive(:cp)
       end
 
-      it "creates a noop pipeline with skip message" do
-        described_class.create_noop(
-          logger: instance_double(Logger, info: nil, debug: nil),
-          pipeline_path: tmp_dir,
-          reason: noop_reason
-        )
+      it "creates a noop pipeline" do
+        described_class.create_noop(logger: instance_double(Logger, info: nil, debug: nil), pipeline_path: tmp_dir)
 
-        expect(File).to have_received(:write).with(cng_pipeline_file, noop_pipeline)
+        expect(FileUtils).to have_received(:cp).with(File.join(project_root, ".gitlab/ci/_skip.yml"), cng_pipeline_file)
       end
     end
 
@@ -143,16 +129,6 @@ module QA
           pipeline_creator.create
 
           expect(generated_cng_yaml).to include("some-other-job" => cng_pipeline_definition["some-other-job"])
-        end
-
-        it "only creates specifically selected pipelines" do
-          pipeline_creator.create([:test_on_omnibus])
-
-          expect(File.exist?(cng_pipeline_file)).to be(false)
-        end
-
-        it "raises error on incorrect pipeline type in argument" do
-          expect { pipeline_creator.create([:test_on_dot_com]) }.to raise_error(ArgumentError)
         end
 
         context "with specific test files" do

@@ -29,11 +29,11 @@ pre-configured features and integrations.
 
 ### Offerings
 
-Atlassian offers Bamboo in its Cloud (SaaS) or Data center (self-hosted) options.
+Atlassian offers Bamboo in its Cloud (SaaS) or Data center (Self-managed) options.
 A third Server option is scheduled for [EOL on February 15, 2024](https://about.gitlab.com/blog/2023/09/26/atlassian-server-ending-move-to-a-single-devsecops-platform/).
 
-These options are similar to [GitLab.com](../../subscriptions/gitlab_com/index.md)
-and [GitLab Self-Managed](../../subscriptions/self_managed/index.md). GitLab also offers
+These options are similar to GitLab [SaaS](../../subscriptions/gitlab_com/index.md)
+and [Self-Managed](../../subscriptions/self_managed/index.md). GitLab also offers
 [GitLab Dedicated](../../subscriptions/gitlab_dedicated/index.md), a fully isolated
 single-tenant SaaS service.
 
@@ -46,7 +46,7 @@ remote agents running external to the server.
 GitLab uses a similar concept to agents called [runners](https://docs.gitlab.com/runner/)
 which use [executors](https://docs.gitlab.com/runner/executors/) to run builds.
 
-Examples of executors are shell, Docker, or Kubernetes. You can choose to use [GitLab.com runners](../runners/index.md)
+Examples of executors are shell, Docker, or Kubernetes. You can choose to use GitLab [SaaS runners](../runners/index.md)
 or deploy your own [self-managed runners](https://docs.gitlab.com/runner/install/index.html).
 
 ### Workflow
@@ -581,7 +581,7 @@ In this example:
 
 - The name of the artifact is specific explicitly, but you can make it dynamic by using a CI/CD variable.
 - The `untracked` keyword sets the artifact to also include Git untracked files,
-  along with those specified explicitly with `paths`.
+  along with those specified explictly with `paths`.
 
 #### Caching
 

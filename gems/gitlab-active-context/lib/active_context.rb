@@ -20,16 +20,4 @@ module ActiveContext
   def self.adapter
     ActiveContext::Adapter.current
   end
-
-  def self.queues
-    ActiveContext::Queues.queues
-  end
-
-  def self.raw_queues
-    ActiveContext::Queues.raw_queues
-  end
-
-  def self.track!(*objects, collection: nil, queue: nil)
-    ActiveContext::Tracker.track!(*objects, collection: collection, queue: queue)
-  end
 end
