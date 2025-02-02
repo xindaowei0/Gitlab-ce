@@ -2,11 +2,12 @@
 
 module Lfs
   class FinalizeUploadService
-    def initialize(oid:, size:, uploaded_file:, project:)
+    def initialize(oid:, size:, uploaded_file:, project:, repository_type:)
       @oid = oid
       @size = size
       @uploaded_file = uploaded_file
       @project = project
+      @repository_type = repository_type
     end
 
     def execute
@@ -27,7 +28,7 @@ module Lfs
 
     private
 
-    attr_reader :oid, :size, :uploaded_file, :project
+    attr_reader :oid, :size, :uploaded_file, :project, :repository_type
 
     def service_response_error(reason, message)
       ServiceResponse.error(reason: reason, message: message)
@@ -42,7 +43,7 @@ module Lfs
         object = create_file!
       end
 
-      link_to_project!(object)
+      LfsObjectsProject.link_to_project!(object, project, repository_type)
     end
 
     def create_file!
