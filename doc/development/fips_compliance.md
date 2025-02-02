@@ -2,9 +2,8 @@
 stage: Create
 group: Source Code
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
+title: FIPS compliance
 ---
-
-# FIPS compliance
 
 FIPS is short for "Federal Information Processing Standard", a document which
 defines certain security practices for a "cryptographic module" (CM). It aims

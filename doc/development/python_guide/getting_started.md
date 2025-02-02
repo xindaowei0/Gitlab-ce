@@ -2,9 +2,8 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
+title: https://gitlab.com/gitlab-org/gitlab/-/blob/eread/rename-index-and-move-titles-to-frontmatter-development-docs/doc/development/python_guide/getting_started.md
 ---
-
-# Getting Started with Python in GitLab
 
 ## Onboarding Guide
 
