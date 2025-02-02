@@ -205,6 +205,35 @@ RSpec.describe Admin::ClustersController, feature_category: :deployment_manageme
     end
   end
 
+  describe 'POST migrate' do
+    let_it_be(:cluster) { create(:cluster, :instance) }
+    let_it_be(:configuration_project) { create(:project) }
+
+    def go
+      post :migrate,
+        params: {
+          configuration_project_id: configuration_project.id,
+          id: cluster
+        }
+    end
+
+    include_examples ':certificate_based_clusters feature flag controller responses' do
+      let(:subject) { go }
+    end
+
+    it 'calls the cluster migration service to create a new agent and token' do
+      expect { go }.to change { Clusters::Agent.count }.and change { Clusters::AgentToken.count }
+
+      expect(response).to redirect_to(admin_cluster_path(cluster))
+    end
+
+    describe 'security' do
+      it { expect { go }.to be_allowed_for(:admin) }
+      it { expect { go }.to be_denied_for(:user) }
+      it { expect { go }.to be_denied_for(:external) }
+    end
+  end
+
   describe 'GET #cluster_status' do
     let(:cluster) { create(:cluster, :providing_by_gcp, :instance) }
 

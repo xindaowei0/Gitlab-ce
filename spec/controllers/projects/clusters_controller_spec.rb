@@ -272,6 +272,42 @@ RSpec.describe Projects::ClustersController, feature_category: :deployment_manag
     end
   end
 
+  describe 'POST migrate' do
+    let_it_be(:cluster) { create(:cluster, :project, projects: [project]) }
+
+    def go
+      post :migrate,
+        params: {
+          namespace_id: project.namespace,
+          project_id: project,
+          configuration_project_id: project.id,
+          id: cluster
+        }
+    end
+
+    include_examples ':certificate_based_clusters feature flag controller responses' do
+      let(:subject) { go }
+    end
+
+    it 'calls the cluster migration service to create a new agent and token' do
+      expect { go }.to change { Clusters::Agent.count }.and change { Clusters::AgentToken.count }
+
+      expect(response).to redirect_to(project_cluster_path(project, cluster))
+    end
+
+    describe 'security' do
+      it('is allowed for admin when admin mode is enabled', :enable_admin_mode) { expect { go }.to be_allowed_for(:admin) }
+      it('is denied for admin when admin mode is disabled') { expect { go }.to be_denied_for(:admin) }
+      it { expect { go }.to be_allowed_for(:owner).of(project) }
+      it { expect { go }.to be_allowed_for(:maintainer).of(project) }
+      it { expect { go }.to be_denied_for(:developer).of(project) }
+      it { expect { go }.to be_denied_for(:reporter).of(project) }
+      it { expect { go }.to be_denied_for(:guest).of(project) }
+      it { expect { go }.to be_denied_for(:user) }
+      it { expect { go }.to be_denied_for(:external) }
+    end
+  end
+
   describe 'GET cluster_status' do
     let(:cluster) { create(:cluster, :providing_by_gcp, projects: [project]) }
 
