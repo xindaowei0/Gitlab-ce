@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 A job log displays the full execution history of a [CI/CD job](index.md).
 
@@ -43,7 +43,7 @@ In the following example:
 - Three sections have been collapsed and can be expanded.
 - Three sections are expanded and can be collapsed.
 
-![A job log with expandable and collapsible sections](img/collapsible_log_v13_10.png)
+![Collapsible sections](img/collapsible_log_v13_10.png)
 
 ### Custom collapsible sections
 
@@ -91,7 +91,7 @@ this line should be hidden when collapsed
 
 Sample job console log:
 
-![A job log showing a collapsed section with hidden content](img/collapsible_job_v16_10.png)
+![Custom collapsible sections](img/collapsible_job_v16_10.png)
 
 #### Use a script to improve display of collapsible sections
 
@@ -164,7 +164,7 @@ For more details, see [Delete job logs](../../user/storage_management_automation
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455582) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `parse_ci_job_timestamps`. Disabled by default.
 > - Feature flag `parse_ci_job_timestamps` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/464785) in GitLab 17.2.
@@ -195,7 +195,7 @@ job:
 
 Here's an example log output with `FF_TIMESTAMPS` enabled:
 
-![A job log showing timestamps in UTC for each line](img/ci_log_timestamp_v17_6.png)
+![Timestamps for each log line](img/ci_log_timestamp_v17_6.png)
 
 To provide feedback on this feature, leave a comment on [issue 463391](https://gitlab.com/gitlab-org/gitlab/-/issues/463391).
 

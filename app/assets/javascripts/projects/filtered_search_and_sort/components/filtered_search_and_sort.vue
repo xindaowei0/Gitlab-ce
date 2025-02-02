@@ -41,7 +41,7 @@ export default {
       return [
         {
           type: 'language',
-          icon: 'code',
+          icon: 'lock',
           title: __('Language'),
           token: GlFilteredSearchToken,
           unique: true,
@@ -162,7 +162,7 @@ export default {
 
 <template>
   <filtered-search-and-sort
-    class="gl-border-b gl-w-full"
+    class="gl-w-full"
     :filtered-search-namespace="$options.filteredSearch.namespace"
     :filtered-search-tokens="filteredSearchTokens"
     :filtered-search-term-key="$options.filteredSearch.searchTermKey"

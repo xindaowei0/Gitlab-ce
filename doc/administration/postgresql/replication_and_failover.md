@@ -1,6 +1,6 @@
 ---
-stage: Data Access
-group: Database Operations
+stage: Data Stores
+group: Database
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -8,9 +8,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
-If you're a Free user of GitLab Self-Managed, consider using a cloud-hosted solution.
+If you're a Free user of GitLab self-managed, consider using a cloud-hosted solution.
 This document doesn't cover self-compiled installations.
 
 If a setup with replication and failover isn't what you were looking for, see
@@ -586,15 +586,15 @@ associated internal load balancer), three PostgreSQL servers, and one
 application node.
 
 In this setup, all servers share the same `10.6.0.0/16` private network range.
-The servers communicate freely over these addresses.
+The servers communicate freely over these addresses. 
 
 While you can use a different networking setup, it's recommended to ensure that it allows
 for synchronous replication to occur across the cluster.
 As a general rule, a latency of less than 2 ms ensures replication operations to be performant.
 
-GitLab [reference architectures](../reference_architectures/index.md) are sized to
-assume that application database queries are shared by all three nodes.
-Communication latency higher than 2 ms can lead to database locks and
+GitLab [reference architectures](../reference_architectures/index.md) are sized to 
+assume that application database queries are shared by all three nodes. 
+Communication latency higher than 2 ms can lead to database locks and 
 impact the replica's ability to serve read-only queries in a timely fashion.
 
 - `10.6.0.22`: PgBouncer 2

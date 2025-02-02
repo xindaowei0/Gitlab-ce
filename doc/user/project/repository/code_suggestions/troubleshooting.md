@@ -9,7 +9,7 @@ description: "Troubleshooting tips for common problems in Code Suggestions."
 
 DETAILS:
 **Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
@@ -67,7 +67,7 @@ For non-Code Suggestions troubleshooting for VS Code, see [Troubleshooting the G
 
 ### Suggestions not displayed in VS Code or GitLab Web IDE
 
-If you are on GitLab Self-Managed, ensure that Code Suggestions for the [GitLab Web IDE](../../../project/web_ide/index.md) is enabled. The same settings apply to VS Code as local IDE.
+If you are a self-managed user, ensure that Code Suggestions for the [GitLab Web IDE](../../../project/web_ide/index.md) is enabled. The same settings apply to VS Code as local IDE.
 
 1. On the left sidebar, select **Extensions > GitLab Workflow**.
 1. Select **Settings** (**{settings}**), and then select **Extension Settings**.
@@ -169,38 +169,7 @@ GitLab Language Server process are invalid. To re-enable Code Suggestions:
 The following documentation is for Code Suggestions-specific troubleshooting for
 Microsoft Visual Studio.
 
-For non-Code Suggestions troubleshooting for Microsoft Visual Studio, see
-[Visual Studio troubleshooting](../../../../editor_extensions/visual_studio/visual_studio_troubleshooting.md).
-
-### IntelliCode is missing
-
-Code Suggestions requires the **IntelliCode** component of Visual Studio. If the component
-is missing, you might see an error like this when you start Visual Studio:
-
-```plaintext
-SetSite failed for package [VisualStudioPackage]Source: 'Microsoft.VisualStudio.Composition'
-Description: Expected 1 export(s) with contract name "Microsoft.VisualStudio.Language.Suggestions.SuggestionServiceBase"
-but found 0 after applying applicable constraints.
-
-Microsoft.VisualStudio.Composition.CompositionFailedException:
-Expected 1 export(s) with contract name "Microsoft.VisualStudio.Language.Suggestions.SuggestionServiceBase"
-but found 0 after applying applicable constraints.
-
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExports(ImportDefinition importDefinition)
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExports[T,TMetadataView](String contractName, ImportCardinality cardinality)
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExport[T,TMetadataView](String contractName)
-  at Microsoft.VisualStudio.Composition.ExportProvider.GetExportedValue[T]()
-  at Microsoft.VisualStudio.ComponentModelHost.ComponentModel.GetService[T]()
-[...]
-```
-
-To fix this problem, install the **IntelliCode** component:
-
-1. In the Windows start menu, search for the **Visual Studio Installer** and open it.
-1. Select your Visual Studio instance, then select **Modify**.
-1. In the **Individual components** tab, search for **IntelliCode**.
-1. Select the component's checkbox, then on the bottom right, select **Modify**.
-1. Wait for the Visual Studio Installer to finish the installation.
+For non-Code Suggestions troubleshooting for Microsoft Visual Studio, see [Visual Studio troubleshooting](../../../../editor_extensions/visual_studio/visual_studio_troubleshooting.md).
 
 ### Suggestions not displayed in Microsoft Visual Studio
 

@@ -2008,11 +2008,10 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
 
     with_them do
       let(:request) { instance_double(ActionDispatch::Request, path: helper.send(request_path)) }
-      let(:collection) { Project.where(id: authorized_projects) }
 
       before do
         allow(helper).to receive(:request).and_return(request)
-        allow(user).to receive(:authorized_projects).and_return(collection)
+        allow(user).to receive(:authorized_projects).and_return(authorized_projects)
       end
 
       it 'returns the correct boolean response' do
@@ -2025,13 +2024,15 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
     subject { helper.delete_immediately_message(project) }
 
     it 'returns correct message' do
-      expect(subject).to eq "This action will permanently delete this project, including all its resources."
+      expect(subject).to eq "This action deletes <code>#{project.path_with_namespace}</code> and everything this project contains. <strong>There is no going back.</strong>"
     end
   end
 
   describe '#project_delete_immediately_button_data' do
-    let(:base_button_data) do
-      {
+    subject { helper.project_delete_immediately_button_data(project) }
+
+    it 'returns expected hash' do
+      expect(subject).to match({
         form_path: project_path(project, permanently_delete: true),
         confirm_phrase: project.path_with_namespace,
         is_fork: 'false',
@@ -2039,56 +2040,7 @@ RSpec.describe ProjectsHelper, feature_category: :source_code_management do
         merge_requests_count: '0',
         forks_count: '0',
         stars_count: '0'
-      }
-    end
-
-    describe 'with default button text' do
-      subject { helper.project_delete_immediately_button_data(project) }
-
-      it 'returns expected hash' do
-        expect(subject).to match(base_button_data.merge(button_text: 'Delete project'))
-      end
-    end
-
-    describe 'with custom button text' do
-      subject { helper.project_delete_immediately_button_data(project, 'Delete project immediately') }
-
-      it 'returns expected hash' do
-        expect(subject).to match(base_button_data.merge(button_text: 'Delete project immediately'))
-      end
-    end
-  end
-
-  describe '#project_pages_domain_choices' do
-    subject { helper.project_pages_domain_choices }
-
-    let(:pages_url) { "http://pages.example.com" }
-    let(:blank_option) { [['Don’t enforce a primary domain', '']] }
-    let(:gitlab_default_option) { [[pages_url, pages_url]] }
-
-    before do
-      allow(helper).to receive(:build_pages_url).with(project).and_return(pages_url)
-    end
-
-    context 'when the project has no pages domains' do
-      it 'returns only the default options' do
-        expect(subject).to eq(options_for_select(blank_option + gitlab_default_option))
-      end
-    end
-
-    context 'when the project has pages domains' do
-      let!(:pages_domains) do
-        [
-          create(:pages_domain, project: project, domain: 'custom1.com'),
-          create(:pages_domain, project: project, domain: 'custom2.com')
-        ]
-      end
-
-      it 'returns default options and additional domain options' do
-        domain_options = pages_domains.map { |domain| [domain.url, domain.url] }
-
-        expect(subject).to eq(options_for_select(blank_option + domain_options + gitlab_default_option))
-      end
+      })
     end
   end
 end

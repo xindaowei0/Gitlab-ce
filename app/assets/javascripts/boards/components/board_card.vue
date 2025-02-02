@@ -1,8 +1,5 @@
 <script>
 import Tracking from '~/tracking';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { visitUrl } from '~/lib/utils/url_utility';
-import { WORK_ITEM_TYPE_ENUM_INCIDENT } from '~/work_items/constants';
 import setSelectedBoardItemsMutation from '~/boards/graphql/client/set_selected_board_items.mutation.graphql';
 import unsetSelectedBoardItemsMutation from '~/boards/graphql/client/unset_selected_board_items.mutation.graphql';
 import selectedBoardItemsQuery from '~/boards/graphql/client/selected_board_items.query.graphql';
@@ -16,7 +13,7 @@ export default {
     BoardCardInner,
   },
   mixins: [Tracking.mixin()],
-  inject: ['disabled', 'isIssueBoard', 'isEpicBoard'],
+  inject: ['disabled', 'isIssueBoard'],
   props: {
     list: {
       type: Object,
@@ -101,16 +98,6 @@ export default {
     showFocusBackground() {
       return !this.isActive && !this.multiSelectVisible;
     },
-    itemPrefix() {
-      return this.isEpicBoard ? '&' : '#';
-    },
-    itemReferencePath() {
-      const { referencePath } = this.item;
-      return referencePath.split(this.itemPrefix)[0];
-    },
-    boardItemUniqueId() {
-      return `listItem-${this.itemReferencePath}/${getIdFromGraphQLId(this.item.id)}`;
-    },
   },
   methods: {
     toggleIssue(e) {
@@ -118,13 +105,6 @@ export default {
       if (e.target.closest('.js-no-trigger')) return;
 
       if (e.target.closest('.js-no-trigger-title') && (e.ctrlKey || e.metaKey || e.button === 1)) {
-        return;
-      }
-
-      // we redirect to incident page instead of opening the drawer
-      // should be removed when we introduce incident WI type
-      if (this.item.type === WORK_ITEM_TYPE_ENUM_INCIDENT) {
-        visitUrl(this.item.webUrl);
         return;
       }
       e.preventDefault();
@@ -242,7 +222,6 @@ export default {
     class="board-card gl-border gl-relative gl-mb-3 gl-rounded-base gl-border-section gl-bg-section gl-leading-normal hover:gl-bg-subtle dark:hover:gl-bg-gray-200"
   >
     <button
-      :id="boardItemUniqueId"
       :class="[
         {
           'focus:gl-bg-subtle dark:focus:gl-bg-gray-200': showFocusBackground,
@@ -254,7 +233,7 @@ export default {
       :data-row-index="rowIndex"
       :style="cardStyle"
       data-testid="board-card-button"
-      class="board-card-button gl-block gl-h-full gl-w-full gl-rounded-base gl-border-0 gl-bg-transparent gl-p-4 gl-text-left gl-outline-none focus:gl-focus"
+      class="board-card-button btn-transparent gl-block gl-h-full gl-w-full gl-rounded-base gl-p-4 gl-text-left gl-outline-none focus:gl-focus"
       @click="toggleIssue"
       @keydown.left.exact.prevent="focusLeft"
       @keydown.right.exact.prevent="focusRight"

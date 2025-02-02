@@ -27,7 +27,6 @@ module Ci
       Gitlab::Ci::Pipeline::Chain::Limit::ActiveJobs,
       Gitlab::Ci::Pipeline::Chain::Limit::Deployments,
       Gitlab::Ci::Pipeline::Chain::Validate::External,
-      Gitlab::Ci::Pipeline::Chain::SetBuildSources,
       Gitlab::Ci::Pipeline::Chain::Populate,
       Gitlab::Ci::Pipeline::Chain::PopulateMetadata,
       Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::ApplyPolicies,
@@ -127,18 +126,6 @@ module Ci
       @command_logger.commit(pipeline: pipeline, command: command) if command
     end
     # rubocop: enable Metrics/ParameterLists, Metrics/AbcSize
-
-    def execute_async(source, options)
-      pipeline_creation_request = ::Ci::PipelineCreation::Requests.start_for_project(project)
-      creation_params = params.merge(pipeline_creation_request: pipeline_creation_request)
-
-      ::CreatePipelineWorker.perform_async(
-        project.id, current_user.id, params[:ref], source.to_s,
-        options.stringify_keys, creation_params.except(:ref).stringify_keys
-      )
-
-      ServiceResponse.success(payload: pipeline_creation_request['id'])
-    end
 
     private
 

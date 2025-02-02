@@ -87,13 +87,10 @@
   }
 
   table.tree-table {
-    @apply dark:gl-bg-neutral-900 gl-mb-0;
+    margin-bottom: 0;
+    @apply dark:gl-bg-gray-50;
 
-    thead tr th {
-      @apply gl-border-t-0;
-    }
-
-    tbody tr {
+    tr {
       @apply gl-border-b gl-border-b-section;
 
       td,
@@ -101,64 +98,64 @@
         line-height: 21px;
       }
 
-      th[scope="col"] {
-        @apply gl-bg-subtle dark:gl-bg-neutral-800 gl-border-0;
+      th {
+        @apply gl-bg-subtle dark:gl-bg-gray-100;
+        border: 0;
       }
 
-      td, th {
+      td {
         @apply gl-border-section;
       }
 
       &:hover:not(.tree-truncated-warning) {
-        td, th {
-          @apply gl-bg-blue-50 dark:gl-bg-neutral-800 gl-bg-clip-padding;
+        td {
+          @apply gl-bg-blue-50 dark:gl-bg-gray-100;
+          background-clip: padding-box;
           border-top: 1px solid var(--gl-action-selected-border-color-default);
           border-bottom: 1px solid var(--gl-action-selected-border-color-default);
+          cursor: pointer;
 
-          &:first-child {
+          &:first-of-type {
             box-shadow: inset 1px 0 0 0 var(--gl-action-selected-border-color-default);
           }
 
-          &:last-child {
+          &:last-of-type {
             box-shadow: inset -1px 0 0 0 var(--gl-action-selected-border-color-default);
           }
 
-          &:first-child:last-child {
+          &:first-of-type:last-of-type {
             box-shadow: inset 1px 0 0 0 var(--gl-action-selected-border-color-default),
               inset -1px 0 0 0 var(--gl-action-selected-border-color-default);
           }
         }
 
-        &:last-child {
-          td, th {
-            @apply gl-border-b-0;
-            box-shadow: inset 0 -1px 0 0 var(--gl-action-selected-border-color-default);
-  
-            &:first-child {
-              box-shadow: inset 1px 0 0 0 var(--gl-action-selected-border-color-default),
-                inset 0 -1px 0 0 var(--gl-action-selected-border-color-default);
-              border-bottom-left-radius: calc(#{$gl-border-radius-base} - 1px);
-            }
-  
-            &:last-child {
-              box-shadow: inset -1px 0 0 0 var(--gl-action-selected-border-color-default),
-                inset 0 -1px 0 0 var(--gl-action-selected-border-color-default);
-              border-bottom-right-radius: calc(#{$gl-border-radius-base} - 1px);
-            }
+        &:last-of-type td {
+          box-shadow: inset 0 -1px 0 0 var(--gl-action-selected-border-color-default);
+
+          &:first-of-type {
+            box-shadow: inset 1px 0 0 0 var(--gl-action-selected-border-color-default),
+              inset 0 -1px 0 0 var(--gl-action-selected-border-color-default);
+            border-bottom-left-radius: calc(#{$gl-border-radius-base} - 1px);
           }
-        } 
+
+          &:last-of-type {
+            box-shadow: inset -1px 0 0 0 var(--gl-action-selected-border-color-default),
+              inset 0 -1px 0 0 var(--gl-action-selected-border-color-default);
+            border-bottom-right-radius: calc(#{$gl-border-radius-base} - 1px);
+          }
+        }
       }
 
       &.selected {
         td {
-          @apply gl-bg-strong dark:gl-bg-neutral-800 gl-border-t gl-border-b;
+          @apply gl-bg-strong dark:gl-bg-gray-100 gl-border-t gl-border-b;
         }
       }
 
       &:last-of-type,
       &:last-of-type td,
       &:last-of-type:hover td {
-        @apply gl-border-b-0;
+        border-bottom: 0;
       }
     }
   }

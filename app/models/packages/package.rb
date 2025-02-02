@@ -9,9 +9,8 @@ class Packages::Package < ApplicationRecord
   include Packages::Downloadable
   include EnumInheritance
 
-  DISPLAYABLE_STATUSES = [:default, :error, :deprecated].freeze
-  INSTALLABLE_STATUSES = [:default, :hidden, :deprecated].freeze
-  DETAILED_INFO_STATUSES = [:default, :deprecated].freeze
+  DISPLAYABLE_STATUSES = [:default, :error].freeze
+  INSTALLABLE_STATUSES = [:default, :hidden].freeze
   STATUS_MESSAGE_MAX_LENGTH = 255
 
   enum package_type: {
@@ -31,7 +30,7 @@ class Packages::Package < ApplicationRecord
     ml_model: 14
   }
 
-  enum status: { default: 0, hidden: 1, processing: 2, error: 3, pending_destruction: 4, deprecated: 5 }
+  enum status: { default: 0, hidden: 1, processing: 2, error: 3, pending_destruction: 4 }
 
   belongs_to :project
   belongs_to :creator, class_name: 'User'
@@ -81,7 +80,6 @@ class Packages::Package < ApplicationRecord
 
   scope :search_by_name, ->(query) { fuzzy_search(query, [:name], use_minimum_char_limit: false) }
   scope :with_version, ->(version) { where(version: version) }
-  scope :with_version_like, ->(version) { where(arel_table[:version].matches(version)) }
   scope :without_version_like, ->(version) { where.not(arel_table[:version].matches(version)) }
   scope :with_package_type, ->(package_type) { where(package_type: package_type) }
   scope :without_package_type, ->(package_type) { where.not(package_type: package_type) }
@@ -271,10 +269,6 @@ class Packages::Package < ApplicationRecord
         package_type: package_type
       })
     )
-  end
-
-  def detailed_info?
-    DETAILED_INFO_STATUSES.include?(status.to_sym)
   end
 
   private

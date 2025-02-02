@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 The agent server is a component installed together with GitLab. It is required to
 manage the [GitLab agent for Kubernetes](https://gitlab.com/gitlab-org/cluster-integration/gitlab-agent).
@@ -16,7 +16,7 @@ manage the [GitLab agent for Kubernetes](https://gitlab.com/gitlab-org/cluster-i
 The KAS acronym refers to the former name, `Kubernetes agent server`.
 
 The agent server for Kubernetes is installed and available on GitLab.com at `wss://kas.gitlab.com`.
-If you use GitLab Self-Managed, by default the agent server is installed and available.
+If you use self-managed GitLab, by default the agent server is installed and available.
 
 ## Installation options
 
@@ -61,7 +61,6 @@ To configure KAS to listen on a UNIX socket:
    gitlab_kas['internal_api_listen_address'] = '/var/opt/gitlab/gitlab-kas/sockets/internal-api.socket'
    gitlab_kas['private_api_listen_network'] = 'unix'
    gitlab_kas['private_api_listen_address'] = '/var/opt/gitlab/gitlab-kas/sockets/private-api.socket'
-   gitlab_kas['client_timeout_seconds'] = '5'
    gitlab_kas['env'] = {
      'SSL_CERT_DIR' => "/opt/gitlab/embedded/ssl/certs/",
      'OWN_PRIVATE_API_URL' => 'unix:///var/opt/gitlab/gitlab-kas/sockets/private-api.socket'
@@ -85,7 +84,6 @@ To enable the agent server on multiple nodes:
    gitlab_kas['api_secret_key'] = '<32_bytes_long_base64_encoded_value>'
    gitlab_kas['private_api_secret_key'] = '<32_bytes_long_base64_encoded_value>'
    gitlab_kas['private_api_listen_address'] = '0.0.0.0:8155'
-   gitlab_kas['client_timeout_seconds'] = '5'
    gitlab_kas['env'] = {
      'SSL_CERT_DIR' => "/opt/gitlab/embedded/ssl/certs/",
      'OWN_PRIVATE_API_URL' => 'grpc://<ip_or_hostname_of_this_host>:8155' # use grpcs:// when using TLS on the private API endpoint
@@ -113,7 +111,6 @@ To enable the agent server on multiple nodes:
      the IP addresses the host is assigned, and uses the address that matches the specified CIDR as its own private IP address.
    - By default, kas uses the port from the `private_api_listen_address` parameter. Configure `OWN_PRIVATE_API_PORT` to use a different port.
    - Optional. By default, kas uses the `grpc` scheme. If you use TLS on the private API endpoint, configure `OWN_PRIVATE_API_SCHEME=grpcs`.
-   - Optional. By default, the `client_timeout_seconds` parameter is configured to wait for the kas response for 5 seconds.
 
 1. [Reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation).
 1. Optional. If you use a multi-server environment with separate GitLab Rails and Sidekiq nodes, enable the agent server on the Sidekiq nodes.
@@ -127,7 +124,6 @@ To enable the agent server on multiple nodes:
 | `gitlab_kas['private_api_secret_key']` | The shared secret used for authentication between different KAS instances. The value must be Base64-encoded and exactly 32 bytes long. |
 | `OWN_PRIVATE_API_URL` | The environment variable used by KAS for service discovery. Set to the hostname or IP address of the node you're configuring. The node must be reachable by other nodes in the cluster. |
 | `OWN_PRIVATE_API_HOST` | Optional value used to verify the TLS certificate host name. <sup>1</sup> A client compares this value to the host name in the server's TLS certificate file.|
-| `gitlab_kas['client_timeout_seconds']` | The timeout for the client to connect to the agent server. |
 | `gitlab_kas_external_url` | The user-facing URL for the in-cluster `agentk`. Can be a fully qualified domain or subdomain, <sup>2</sup> or a GitLab external URL. <sup>3</sup> If blank, defaults to a GitLab external URL. |
 | `gitlab_rails['gitlab_kas_external_url']` | The user-facing URL for the in-cluster `agentk`. If blank, defaults to the `gitlab_kas_external_url`. |
 | `gitlab_rails['gitlab_kas_external_k8s_proxy_url']` | The user-facing URL for Kubernetes API proxying. If blank, defaults to a URL based on `gitlab_kas_external_url`. |
@@ -164,7 +160,7 @@ to authenticate and authorize the user.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12180) in GitLab 17.4.
 
@@ -208,7 +204,7 @@ To fix this issue, ensure that the paths are correct.
 
 ### `dial tcp <GITLAB_INTERNAL_IP>:443: connect: connection refused`
 
-If you are running GitLab Self-Managed and:
+If you are running self-managed GitLab and:
 
 - The instance isn't running behind an SSL-terminating proxy.
 - The instance doesn't have HTTPS configured on the GitLab instance itself.
@@ -226,59 +222,3 @@ set the following parameter in `/etc/gitlab/gitlab.rb`. Replace `gitlab.example.
 ```ruby
 gitlab_kas['gitlab_address'] = 'http://gitlab.example.com'
 ```
-
-### Error: `x509: certificate signed by unknown authority`
-
-If you encounter this error when trying to reach the GitLab URL, it means it doesn't trust the GitLab certificate.
-
-You might see a similar error in the Kubernetes Agent Server (KAS) logs of your GitLab application server:
-
-```json
-{"level":"error","time":"2023-03-07T20:19:48.151Z","msg":"AgentInfo()","grpc_service":"gitlab.agent.agent_configuration.rpc.AgentConfiguration","grpc_method":"GetConfiguration","error":"Get \"https://gitlab.example.com/api/v4/internal/kubernetes/agent_info\": x509: certificate signed by unknown authority"}
-```
-
-To fix this error, install the public certificate of your internal CA in the `/etc/gitlab/trusted-certs` directory.
-
-Alternatively, you can configure your KAS to read the certificate from a custom directory. To do this, add to `/etc/gitlab/gitlab.rb` the following configuration:
-
-```ruby
-gitlab_kas['env'] = {
-   'SSL_CERT_DIR' => "/opt/gitlab/embedded/ssl/certs/"
- }
-```
-
-To apply the changes:
-
-1. Reconfigure GitLab:
-
-```shell
-sudo gitlab-ctl reconfigure
-```
-
-1. Restart GitLab KAS:
-
-```shell
-gitlab-ctl restart gitlab-kas
-```
-
-### GRPC::DeadlineExceeded in Clusters::Agents::NotifyGitPushWorker
-
-This error likely occurs when the client does not receive a response within the default timeout period (5 seconds). To resolve the issue, you can increase the client timeout by modifying the `/etc/gitlab/gitlab.rb` configuration file.
-
-#### Steps to Resolve
-
-1. Add or update the following configuration to increase the timeout value:
-
-```ruby
-gitlab_kas['client_timeout_seconds'] = "10"
-```
-
-1. Apply the changes by reconfiguring GitLab:
-
-```shell
-gitlab-ctl reconfigure
-```
-
-#### Note
-
-You can adjust the timeout value to suit your specific needs. Testing is recommended to ensure the issue is resolved without impacting system performance.

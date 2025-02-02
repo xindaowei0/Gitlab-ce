@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::GroupVariables, feature_category: :ci_variables do
+RSpec.describe API::GroupVariables, feature_category: :secrets_management do
   let_it_be(:group) { create(:group) }
   let_it_be(:user) { create(:user) }
 
@@ -278,7 +278,7 @@ RSpec.describe API::GroupVariables, feature_category: :ci_variables do
 
           expect(response).to have_gitlab_http_status(:bad_request)
 
-          expected_error_message = 'The visibility setting cannot be changed for masked and hidden variables.'
+          expected_error_message = 'Updating masked attribute is not allowed on updates for hidden variables.'
 
           expect(json_response['message']['base']).to contain_exactly(expected_error_message)
           expect(updated_variable).to be_masked

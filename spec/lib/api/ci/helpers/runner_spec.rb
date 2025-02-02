@@ -107,20 +107,14 @@ RSpec.describe API::Ci::Helpers::Runner, feature_category: :runner do
         expect(current_runner_manager.contacted_at).to eq 1.hour.ago
       end
 
-      # TODO Remove when https://gitlab.com/gitlab-org/gitlab/-/issues/503749 is merged
-      context 'with nil sharding_key_id' do
-        let!(:existing_runner_manager) do
+      context 'when a runner manager with nil sharding_key_id already exists' do
+        before do
           Ci::ApplicationRecord.connection.execute <<~SQL
-            ALTER TABLE ci_runner_machines DISABLE TRIGGER ALL;
-
-            INSERT INTO ci_runner_machines
-               (created_at, updated_at, contacted_at, runner_id, runner_type, system_xid, sharding_key_id)
-              VALUES(NOW(), NOW(), '#{1.hour.ago}', #{runner.id}, 2, 'bar', NULL);
-
-            ALTER TABLE ci_runner_machines ENABLE TRIGGER ALL;
+            ALTER TABLE group_type_ci_runner_machines_687967fa8a
+              DROP CONSTRAINT IF EXISTS check_sharding_key_id_nullness
           SQL
 
-          Ci::RunnerManager.for_runner(runner).with_system_xid('bar').first
+          existing_runner_manager.update_columns(sharding_key_id: nil)
         end
 
         it 'reuses existing runner manager', :aggregate_failures do

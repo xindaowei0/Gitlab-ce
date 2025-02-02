@@ -203,13 +203,6 @@ module Types
       experiment: { milestone: '15.1' },
       description: 'Find a work item.'
 
-    field :work_item_description_template_content, WorkItems::DescriptionTemplateType,
-      null: true,
-      resolver: Resolvers::WorkItems::DescriptionTemplateContentResolver,
-      experiment: { milestone: '17.9' },
-      description: 'Find a work item description template.',
-      calls_gitaly: true
-
     field :audit_event_definitions,
       Types::AuditEvents::DefinitionType.connection_type,
       null: false,
@@ -234,11 +227,6 @@ module Types
       description: 'Find machine learning models.',
       resolver: Resolvers::Ml::ModelDetailResolver
 
-    field :ml_experiment, ::Types::Ml::ExperimentType,
-      null: true,
-      description: 'Find a machine learning experiment.',
-      resolver: Resolvers::Ml::ExperimentDetailResolver
-
     field :integration_exclusions, Types::Integrations::ExclusionType.connection_type,
       null: true,
       experiment: { milestone: '17.0' },
@@ -256,6 +244,10 @@ module Types
       deprecated: { reason: 'Replaced with metadata.featureFlags', milestone: '17.4' },
       description: 'Check if a feature flag is enabled',
       resolver: Resolvers::FeatureFlagResolver
+
+    field :job_token_policies_by_category, [::Types::Ci::JobTokenScope::JobTokenPolicyCategoryType],
+      description: 'List of job token policies for use with fine-grained permissions on CI/CD job allowlist.',
+      experiment: { milestone: '17.7' }
 
     def design_management
       DesignManagementObject.new(nil)
@@ -304,13 +296,15 @@ module Types
 
     def ci_pipeline_stage(id:)
       stage = ::Gitlab::Graphql::Lazy.force(GitlabSchema.find_by_gid(id))
-      return unless stage
-
       authorized = Ability.allowed?(current_user, :read_build, stage.project)
 
       return unless authorized
 
       stage
+    end
+
+    def job_token_policies_by_category
+      ::Ci::JobToken::Policies::POLICIES_BY_CATEGORY
     end
   end
 end

@@ -34,21 +34,14 @@ import {
 import { OPERATORS_IS } from '~/vue_shared/components/filtered_search_bar/constants';
 import FilteredSearchAndSort from '~/groups_projects/components/filtered_search_and_sort.vue';
 import projectCountsQuery from '~/projects/your_work/graphql/queries/project_counts.query.graphql';
-import userPreferencesUpdateMutation from '~/projects/your_work/graphql/mutations/user_preferences_update.mutation.graphql';
 import { createAlert } from '~/alert';
 import { ACCESS_LEVEL_OWNER_INTEGER } from '~/access_level/constants';
 import { QUERY_PARAM_END_CURSOR, QUERY_PARAM_START_CURSOR } from '~/graphql_shared/constants';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import {
-  TIMESTAMP_TYPE_CREATED_AT,
-  TIMESTAMP_TYPE_LAST_ACTIVITY_AT,
-} from '~/vue_shared/components/resource_lists/constants';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { programmingLanguages } from './mock_data';
 
 jest.mock('~/alert');
-jest.mock('~/sentry/sentry_browser_wrapper');
 
 Vue.use(VueRouter);
 Vue.use(VueApollo);
@@ -72,25 +65,9 @@ describe('YourWorkProjectsApp', () => {
   let mockApollo;
 
   const successHandler = jest.fn().mockResolvedValue(projectCountsGraphQlResponse);
-  const userPreferencesUpdateSuccessHandler = jest.fn().mockResolvedValue({
-    data: {
-      userPreferencesUpdate: {
-        userPreferences: {
-          projectsSort: 'NAME_DESC',
-        },
-      },
-    },
-  });
 
-  const createComponent = ({
-    projectsCountHandler = successHandler,
-    userPreferencesUpdateHandler = userPreferencesUpdateSuccessHandler,
-    route = defaultRoute,
-  } = {}) => {
-    mockApollo = createMockApollo([
-      [projectCountsQuery, projectsCountHandler],
-      [userPreferencesUpdateMutation, userPreferencesUpdateHandler],
-    ]);
+  const createComponent = ({ handler = successHandler, route = defaultRoute } = {}) => {
+    mockApollo = createMockApollo([[projectCountsQuery, handler]]);
     router = createRouter();
     router.push(route);
 
@@ -148,7 +125,7 @@ describe('YourWorkProjectsApp', () => {
       const error = new Error();
 
       beforeEach(async () => {
-        createComponent({ projectsCountHandler: jest.fn().mockRejectedValue(error) });
+        createComponent({ handler: jest.fn().mockRejectedValue(error) });
         await waitForPromises();
       });
 
@@ -176,7 +153,7 @@ describe('YourWorkProjectsApp', () => {
         filteredSearchTokens: [
           {
             type: FILTERED_SEARCH_TOKEN_LANGUAGE,
-            icon: 'code',
+            icon: 'lock',
             title: 'Language',
             token: GlFilteredSearchToken,
             unique: true,
@@ -224,7 +201,7 @@ describe('YourWorkProjectsApp', () => {
     });
 
     describe('when sort is changed', () => {
-      beforeEach(async () => {
+      beforeEach(() => {
         createComponent({
           route: {
             ...defaultRoute,
@@ -236,7 +213,6 @@ describe('YourWorkProjectsApp', () => {
         });
 
         findFilteredSearchAndSort().vm.$emit('sort-by-change', SORT_OPTION_UPDATED.value);
-        await waitForPromises();
       });
 
       it('updates query string', () => {
@@ -245,20 +221,10 @@ describe('YourWorkProjectsApp', () => {
           sort: `${SORT_OPTION_UPDATED.value}_${SORT_DIRECTION_DESC}`,
         });
       });
-
-      it('calls `userPreferencesUpdate` mutation with correct variables', () => {
-        expect(userPreferencesUpdateSuccessHandler).toHaveBeenCalledWith({
-          input: { projectsSort: 'LATEST_ACTIVITY_DESC' },
-        });
-      });
-
-      it('does not call Sentry.captureException', () => {
-        expect(Sentry.captureException).not.toHaveBeenCalled();
-      });
     });
 
     describe('when sort direction is changed', () => {
-      beforeEach(async () => {
+      beforeEach(() => {
         createComponent({
           route: {
             ...defaultRoute,
@@ -270,7 +236,6 @@ describe('YourWorkProjectsApp', () => {
         });
 
         findFilteredSearchAndSort().vm.$emit('sort-direction-change', true);
-        await waitForPromises();
       });
 
       it('updates query string', () => {
@@ -279,31 +244,6 @@ describe('YourWorkProjectsApp', () => {
           sort: `${SORT_OPTION_CREATED.value}_${SORT_DIRECTION_ASC}`,
         });
       });
-
-      it('calls `userPreferencesUpdate` mutation with correct variables', () => {
-        expect(userPreferencesUpdateSuccessHandler).toHaveBeenCalledWith({
-          input: { projectsSort: 'CREATED_ASC' },
-        });
-      });
-
-      it('does not call Sentry.captureException', () => {
-        expect(Sentry.captureException).not.toHaveBeenCalled();
-      });
-    });
-  });
-
-  describe('when `userPreferencesUpdate` mutation fails', () => {
-    const error = new Error();
-
-    beforeEach(async () => {
-      createComponent({ userPreferencesUpdateHandler: jest.fn().mockRejectedValue(error) });
-
-      findFilteredSearchAndSort().vm.$emit('sort-by-change', SORT_OPTION_UPDATED.value);
-      await waitForPromises();
-    });
-
-    it('captures error in Sentry', () => {
-      expect(Sentry.captureException).toHaveBeenCalledWith(error);
     });
   });
 
@@ -468,33 +408,6 @@ describe('YourWorkProjectsApp', () => {
           start_cursor: mockStartCursor,
         });
       });
-    });
-  });
-
-  describe.each`
-    sort                      | expectedTimestampType
-    ${'name_asc'}             | ${TIMESTAMP_TYPE_CREATED_AT}
-    ${'name_desc'}            | ${TIMESTAMP_TYPE_CREATED_AT}
-    ${'created_asc'}          | ${TIMESTAMP_TYPE_CREATED_AT}
-    ${'created_desc'}         | ${TIMESTAMP_TYPE_CREATED_AT}
-    ${'latest_activity_asc'}  | ${TIMESTAMP_TYPE_LAST_ACTIVITY_AT}
-    ${'latest_activity_desc'} | ${TIMESTAMP_TYPE_LAST_ACTIVITY_AT}
-    ${'stars_asc'}            | ${TIMESTAMP_TYPE_CREATED_AT}
-    ${'stars_desc'}           | ${TIMESTAMP_TYPE_CREATED_AT}
-  `('when sort is $sort', ({ sort, expectedTimestampType }) => {
-    beforeEach(() => {
-      createComponent({
-        route: {
-          ...defaultRoute,
-          query: {
-            sort,
-          },
-        },
-      });
-    });
-
-    it('correctly passes timestampType prop to TabView component', () => {
-      expect(findTabView().props('timestampType')).toBe(expectedTimestampType);
     });
   });
 });

@@ -106,7 +106,7 @@ It is possible to utilize other models or technologies, however they will need t
 The following models have been approved for use:
 
 - Google's [Vertex AI](https://cloud.google.com/vertex-ai) and [model garden](https://cloud.google.com/model-garden)
-- [Anthropic models](https://docs.anthropic.com/en/docs/about-claude/models)
+- [Anthropic models](https://docs.anthropic.com/claude/docs/models-overview)
 - [Suggested reviewer](https://gitlab.com/gitlab-org/modelops/applied-ml/applied-ml-updates/-/issues/10)
 
 ### Embeddings
@@ -122,7 +122,7 @@ The following table documents functionality that Code Suggestions offers today, 
 | Topic              | Details                                                                                                                                                                       | Where this happens today                                                                                                                                              | Where this will happen going forward                         |
 |--------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------|
 | Request processing |                                                                                                                                                                               |                                                                                                                                                                       |                                                              |
-|                    | Receives requests from IDEs (VS Code, GitLab Web IDE, MS Visual Studio 2022 for Windows, IntelliJ, JetBrains, VIM, Emacs, Sublime), including code before and after the cursor | GitLab Rails                                                                                                                                                          | GitLab Rails                                                 |
+|                    | Receives requests from IDEs (VS Code, GitLab WebIDE, MS Visual Studio 2022 for Windows, IntelliJ, JetBrains, VIM, Emacs, Sublime), including code before and after the cursor | GitLab Rails                                                                                                                                                          | GitLab Rails                                                 |
 |                    | Authenticates the current user, verifies they are authorized to use Code Suggestions for this project                                                                         | GitLab Rails + AI gateway                                                                                                                                             | GitLab Rails + AI gateway                                    |
 |                    | Preprocesses the request to add context, such as including imports via TreeSitter                                                                                             | AI gateway                                                                                                                                                            | Undecided                                                    |
 |                    | Routes the request to the AI Provider                                                                                                                                         | AI gateway                                                                                                                                                            | AI gateway                                                   |
@@ -142,7 +142,7 @@ The following table documents functionality that Code Suggestions offers today, 
 
 ### Self-managed support
 
-Code Suggestions for GitLab Self-Managed was introduced as part of the [Cloud Connector MVC](https://gitlab.com/groups/gitlab-org/-/epics/10516).
+Code Suggestions for self-managed users was introduced as part of the [Cloud Connector MVC](https://gitlab.com/groups/gitlab-org/-/epics/10516).
 
 For more information on the technical solution for this project see the [Cloud Connector architecture documentation](cloud_connector/architecture.md).
 

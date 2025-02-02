@@ -87,8 +87,7 @@ module Ci
     has_many :projects, through: :runner_projects, disable_joins: true
     has_many :runner_namespaces, inverse_of: :runner, autosave: true
     has_many :groups, through: :runner_namespaces, disable_joins: true
-    has_many :taggings, class_name: 'Ci::RunnerTagging', inverse_of: :runner
-    has_many :tags, class_name: 'Ci::Tag', through: :taggings, source: :tag
+    has_many :tag_links, class_name: 'Ci::RunnerTagging', inverse_of: :runner
 
     # currently we have only 1 namespace assigned, but order is here for consistency
     has_one :owner_runner_namespace, -> { order(:id) }, class_name: 'Ci::RunnerNamespace'
@@ -110,8 +109,11 @@ module Ci
     scope :stale, -> do
       stale_timestamp = stale_deadline
 
-      where(created_at: ..stale_timestamp)
-        .and(never_contacted.or(where(contacted_at: ..stale_timestamp)))
+      created_before_stale_deadline = arel_table[:created_at].lteq(stale_timestamp)
+      contacted_before_stale_deadline = arel_table[:contacted_at].lteq(stale_timestamp)
+      never_contacted = arel_table[:contacted_at].eq(nil)
+
+      where(created_before_stale_deadline).where(never_contacted.or(contacted_before_stale_deadline))
     end
     scope :ordered, -> { order(id: :desc) }
 
@@ -135,10 +137,7 @@ module Ci
       joins(:runner_namespaces).where(ci_runner_namespaces: { namespace_id: group_id })
     }
 
-    scope :created_by_admins, -> { with_creator_id(User.admins.ids) }
-
     scope :with_creator_id, ->(value) { where(creator_id: value) }
-    scope :with_sharding_key, ->(value) { where(sharding_key_id: value) }
 
     scope :belonging_to_group_or_project_descendants, ->(group_id) {
       group_ids = Ci::NamespaceMirror.by_group_and_descendants(group_id).select(:namespace_id)
@@ -331,8 +330,12 @@ module Ci
       end
     end
 
-    def self.taggings_join_model
-      ::Ci::RunnerTagging
+    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/504277 is closed.
+    def self.sharded_table_proxy_model
+      @sharded_table_proxy_class ||= Class.new(self) do
+        self.table_name = :ci_runners_e59bb2812d
+        self.primary_key = :id
+      end
     end
 
     def runner_matcher
@@ -399,14 +402,7 @@ module Ci
       when 'group_type'
         ::Group.find_by_id(sharding_key_id)
       when 'project_type'
-        # NOTE: when a project is deleted, the respective ci_runner_projects records are not immediately
-        # deleted by the LFK, so we might find join records that point to a non-existing project
-        project = ::Project.find_by_id(sharding_key_id)
-        return project if project
-
-        project_ids = runner_projects.order(:id).pluck(:project_id)
-        projects_added_to_runner_asc = Arel.sql("array_position(ARRAY[#{project_ids.join(',')}]::bigint[], id)")
-        Project.order(projects_added_to_runner_asc).find_by_id(project_ids)
+        ::Project.find_by_id(sharding_key_id)
       end
     end
     strong_memoize_attr :owner
@@ -438,15 +434,61 @@ module Ci
       token[start_index..start_index + RUNNER_SHORT_SHA_LENGTH - 1]
     end
 
+    def tag_list
+      if tags.loaded?
+        tags.map(&:name)
+      else
+        super
+      end
+    end
+
     def has_tags?
       tag_list.any?
+    end
+
+    override :save_tags
+    def save_tags
+      super do |new_tags, old_tags|
+        next if ::Feature.disabled?(:write_to_ci_runner_taggings, owner)
+
+        if old_tags.present?
+          tag_links
+            .where(tag_id: old_tags)
+            .delete_all
+        end
+
+        # Avoid inserting partitioned taggings that refer to a missing ci_runners partitioned record, since
+        # the backfill is not yet finalized.
+        ensure_partitioned_runner_record_exists if new_tags.any?
+
+        ci_runner_taggings = new_tags.map do |tag|
+          Ci::RunnerTagging.new(
+            runner_id: id, runner_type: runner_type,
+            tag_id: tag.id, sharding_key_id: sharding_key_id)
+        end
+
+        ::Ci::RunnerTagging.bulk_insert!(
+          ci_runner_taggings,
+          validate: false,
+          unique_by: [:tag_id, :runner_id, :runner_type],
+          returns: :id
+        )
+      end
+    end
+
+    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/504277 is closed.
+    def ensure_partitioned_runner_record_exists
+      self.class.sharded_table_proxy_model.insert_all(
+        [attributes.except('tag_list')], unique_by: [:id, :runner_type],
+        returning: false, record_timestamps: false
+      )
     end
 
     def predefined_variables
       Gitlab::Ci::Variables::Collection.new
         .append(key: 'CI_RUNNER_ID', value: id.to_s)
         .append(key: 'CI_RUNNER_DESCRIPTION', value: description)
-        .append(key: 'CI_RUNNER_TAGS', value: tag_list.to_a.to_s)
+        .append(key: 'CI_RUNNER_TAGS', value: tag_list.to_s)
     end
 
     def tick_runner_queue
@@ -528,6 +570,10 @@ module Ci
     def ensure_manager(system_xid)
       # rubocop: disable Performance/ActiveRecordSubtransactionMethods -- This is used only in API endpoints outside of transactions
       RunnerManager.safe_find_or_create_by!(runner_id: id, system_xid: system_xid.to_s) do |m|
+        # Avoid inserting partitioned runner managers that refer to a missing ci_runners partitioned record, since
+        # the backfill is not yet finalized.
+        ensure_partitioned_runner_record_exists
+
         m.runner_type = runner_type
         m.sharding_key_id = sharding_key_id
       end

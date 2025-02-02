@@ -62,12 +62,6 @@ RSpec.describe Ci::ScheduleOldPipelinesRemovalCronWorker,
 
         worker.perform
       end
-
-      it 'performs successfully multiple times' do
-        2.times do
-          expect { worker.perform }.not_to raise_error
-        end
-      end
     end
 
     context 'when the worker finishes processing before running out of batches' do
@@ -92,6 +86,26 @@ RSpec.describe Ci::ScheduleOldPipelinesRemovalCronWorker,
 
         Gitlab::Redis::SharedState.with do |redis|
           expect(redis.lpop(described_class::QUEUE_KEY).to_i).to eq(project.id)
+        end
+      end
+    end
+
+    context 'when the feature flag is disabled' do
+      before do
+        stub_feature_flags(ci_delete_old_pipelines: false)
+      end
+
+      it 'does not enqueue DestroyOldPipelinesWorker jobs' do
+        expect(Ci::DestroyOldPipelinesWorker).not_to receive(:perform_with_capacity)
+
+        worker.perform
+      end
+
+      it 'does not enqueue projects to be processed' do
+        worker.perform
+
+        Gitlab::Redis::SharedState.with do |redis|
+          expect(redis.lpop(described_class::QUEUE_KEY)).to be_nil
         end
       end
     end

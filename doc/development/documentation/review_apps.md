@@ -33,7 +33,7 @@ Merge requests with documentation changes have the following jobs available:
 - `review-docs-deploy`, which uses Nanoc static-site generation using
   [`gitlab-docs`](https://gitlab.com/gitlab-org/gitlab-docs).
 - `review-docs-hugo-deploy`: Optional. This review app is only for testing the Hugo static site generation from
-  [`gitlab-docs-hugo`](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com),
+  [`gitlab-docs-hugo`](https://gitlab.com/gitlab-org/technical-writing-group/gitlab-docs-hugo),
   which is still in development.
 
 To deploy a review app and preview changes:
@@ -57,36 +57,13 @@ Documentation review apps follow this process:
    either:
 
    - The `docs deploy` flag, which triggers a pipeline in the `gitlab-org/gitlab-docs` project.
-   - The `docs-hugo deploy` flag, which triggers a pipeline in the `gitlab-org/technical-writing/docs-gitlab-com`
+   - The `docs-hugo deploy` flag, which triggers a pipeline in the `gitlab-org/technical-writing-group/gitlab-docs-hugo`
      project.
 
    The `DOCS_BRANCH` environment variable determines which branch of either the `gitlab-org/gitlab-docs` project or the
-   `gitlab-org/technical-writing/docs-gitlab-com` project are used. If not set, the `main` branch is used.
+   `gitlab-org/technical-writing-group/gitlab-docs-hugo` project are used. If not set, the `main` branch is used.
 1. After the documentation preview site is built:
    - For `nanoc` builds, the HTML files are uploaded as [artifacts](../../ci/yaml/index.md#artifacts) to a GCP bucket.
      For implementation details, see
      [issue `gitlab-com/gl-infra/reliability#11021`](https://gitlab.com/gitlab-com/gl-infra/reliability/-/issues/11021).
    - For `hugo` builds, a [parallel deployment](../../user/project/pages/index.md#parallel-deployments) is deployed.
-
-## Troubleshooting
-
-When working with review apps, you might encounter the following issues.
-
-### Error: `401 Unauthorized` in documentation review app deployment jobs
-
-You might get an error in a review app deployment job that states:
-
-```plaintext
-Server responded with code 401, message: 401 Unauthorized.
-```
-
-This issue occurs when the `DOCS_PROJECT_API_TOKEN` (or `DOCS_HUGO_PROJECT_API_TOKEN`) has either:
-
-- Expired or been revoked and must be regenerated.
-- Been recreated, but the CI/CD variable in the projects that use it wasn't updated.
-
-These conditions result in the deployment job for the documentation review app being unable to query the downstream project for
-the status of the downstream pipeline.
-
-To resolve this issue, contact the [Technical Writing team](https://handbook.gitlab.com/handbook/product/ux/technical-writing/#contact-us). For more information on documentation review app tokens,
-see [GitLab docs site maintenance](https://gitlab.com/gitlab-org/gitlab-docs/-/blob/main/doc/maintenance.md).

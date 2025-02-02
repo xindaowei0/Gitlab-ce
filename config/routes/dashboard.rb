@@ -7,7 +7,6 @@ resource :dashboard, controller: 'dashboard', only: [] do
   get :activity
   get 'merge_requests/following', to: 'dashboard#merge_requests'
   get 'merge_requests/search', to: 'dashboard#search_merge_requests'
-  get 'merge_requests/merged', to: 'dashboard#merge_requests'
 
   scope module: :dashboard do
     resources :milestones, only: [:index]
@@ -16,7 +15,16 @@ resource :dashboard, controller: 'dashboard', only: [] do
     resources :groups, only: [:index]
     resources :snippets, only: [:index]
 
-    resources :todos, only: [:index, :destroy]
+    resources :todos, only: [:index, :destroy] do
+      collection do
+        get :vue
+        delete :destroy_all
+        patch :bulk_restore
+      end
+      member do
+        patch :restore
+      end
+    end
 
     resources :projects, only: [:index] do
       collection do

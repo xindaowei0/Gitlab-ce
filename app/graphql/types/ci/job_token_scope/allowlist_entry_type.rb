@@ -25,11 +25,6 @@ module Types
           null: true,
           description: 'Direction of access. Defaults to INBOUND.'
 
-        field :default_permissions,
-          GraphQL::Types::Boolean,
-          description: 'Indicates whether default permissions are enabled (true) or fine-grained permissions are ' \
-            'enabled (false).'
-
         field :job_token_policies,
           [Types::Ci::JobTokenScope::PoliciesEnum],
           null: true,
@@ -45,11 +40,6 @@ module Types
           Types::TimeType,
           null: false,
           description: 'When the entry was created.'
-
-        field :autopopulated,
-          GraphQL::Types::Boolean,
-          null: true,
-          description: 'Indicates whether the entry is created by the autopopulation process.'
 
         def source_project
           Gitlab::Graphql::Loaders::BatchModelLoader.new(Project, object.source_project_id).find
@@ -73,14 +63,10 @@ module Types
           end
         end
 
-        def default_permissions
-          Feature.enabled?(:add_policies_to_ci_job_token, object.source_project) ? object.default_permissions : true
-        end
-
         def job_token_policies
           return unless Feature.enabled?(:add_policies_to_ci_job_token, object.source_project)
 
-          object.job_token_policies
+          object.job_token_policies&.map(&:to_sym)
         end
       end
       # rubocop: enable Graphql/AuthorizeTypes

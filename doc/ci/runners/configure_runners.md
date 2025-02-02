@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This document describes how to configure runners in the GitLab UI.
 
@@ -29,7 +29,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-You can override the job timeout for instance runners on GitLab Self-Managed.
+You can override the job timeout for instance runners on self-managed GitLab installations only.
 
 On GitLab.com, you cannot override the job timeout for GitLab hosted instance runners and must use the [project defined timeout](../pipelines/settings.md#set-a-limit-for-how-long-jobs-can-run) instead.
 
@@ -217,8 +217,6 @@ To reset the runner configuration authentication token:
    - [Create a group runner](runners_scope.md#create-a-group-runner-with-a-runner-authentication-token).
    - [Create a project runner](runners_scope.md#create-a-project-runner-with-a-runner-authentication-token).
 1. Optional. To verify that the previous runner authentication token has been revoked, use the [Runners API](../../api/runners.md#verify-authentication-for-a-registered-runner).
-
-To reset runner configuration authentication tokens, you can also use the [Runners API](../../api/runners.md).
 
 ### Automatically rotate runner authentication tokens
 
@@ -556,7 +554,7 @@ For this feature to work correctly, the submodules must be configured
 
 - the HTTP(S) URL of a publicly-accessible repository, or
 - a relative path to another repository on the same GitLab server. See the
-  [Git submodules](git_submodules.md) documentation.
+  [Git submodules](../git_submodules.md) documentation.
 
 You can provide additional flags to control advanced behavior using [`GIT_SUBMODULE_UPDATE_FLAGS`](#git-submodule-update-flags).
 
@@ -966,7 +964,7 @@ job1:
 
 The metadata renders in a plain text `.json` file stored with the artifact. The
 filename is `{ARTIFACT_NAME}-metadata.json`. `ARTIFACT_NAME` is the
-[name for the artifact](../jobs/job_artifacts.md#with-an-explicitly-defined-artifact-name)
+[name for the artifact](../jobs/job_artifacts.md#with-a-dynamically-defined-name)
 defined in the `.gitlab-ci.yml` file. If the name is not defined, the default filename is
 `artifacts-metadata.json`.
 

@@ -7,25 +7,13 @@ RSpec.describe ::Search::EmptySearchResults, feature_category: :global_search do
 
   describe '#objects' do
     it 'returns an empty array' do
-      expect(results.objects).to be_empty
+      expect(results.objects).to match_array([])
     end
   end
 
   describe '#formatted_count' do
     it 'returns a zero' do
       expect(results.formatted_count).to eq('0')
-    end
-  end
-
-  describe '#blobs_count' do
-    it 'returns a zero' do
-      expect(results.blobs_count).to eq(0)
-    end
-  end
-
-  describe '#file_count' do
-    it 'returns a zero' do
-      expect(results.file_count).to eq(0)
     end
   end
 
@@ -37,7 +25,7 @@ RSpec.describe ::Search::EmptySearchResults, feature_category: :global_search do
 
   describe '#aggregations' do
     it 'returns an empty array' do
-      expect(results.aggregations).to be_empty
+      expect(results.aggregations).to match_array([])
     end
   end
 

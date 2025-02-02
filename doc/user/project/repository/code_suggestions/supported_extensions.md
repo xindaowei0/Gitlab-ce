@@ -9,7 +9,7 @@ description: "Code Suggestions supports multiple editors and languages."
 
 DETAILS:
 **Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
@@ -51,7 +51,7 @@ Code Suggestions provides enhanced support for the following core languages:
 - PHP
 - TypeScript
 
-When working with these languages, Code Suggestions leverages [files open in tabs as context](index.md#use-files-open-in-tabs-as-context) and [Repository X-Ray](repository_xray.md) to deliver more accurate, context-aware code suggestions.
+When working with these languages, Code Suggestions leverages [Advanced Context](index.md#open-tabs-as-context) and [Repository X-Ray](repository_xray.md) to deliver more accurate, context-aware code suggestions.
 
 The following table provides more information on the languages Code Suggestions supports by default, and the IDEs.
 

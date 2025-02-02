@@ -29,9 +29,7 @@ module Gitlab
           designs: 'Designs',
           development: 'Development',
           crm_contacts: 'CRM contacts',
-          email_participants: 'Email participants',
-          custom_status: 'Custom status',
-          custom_fields: 'Custom fields'
+          email_participants: 'Email participants'
         }.freeze
 
         WIDGETS_FOR_TYPE = {
@@ -40,7 +38,6 @@ module Gitlab
             :award_emoji,
             :crm_contacts,
             :current_user_todos,
-            :custom_fields,
             :description,
             :designs,
             :development,
@@ -63,25 +60,19 @@ module Gitlab
             :award_emoji,
             :crm_contacts,
             :current_user_todos,
-            :custom_fields,
             :description,
             :development,
             :email_participants,
             :hierarchy,
-            :iteration,
-            :labels,
             :linked_items,
-            :milestone,
             :notes,
             :notifications,
             :participants,
-            :start_and_due_date,
             :time_tracking
           ],
           test_case: [
             :award_emoji,
             :current_user_todos,
-            :custom_fields,
             :description,
             :linked_items,
             :notes,
@@ -92,7 +83,6 @@ module Gitlab
           requirement: [
             :award_emoji,
             :current_user_todos,
-            :custom_fields,
             :description,
             :linked_items,
             :notes,
@@ -108,7 +98,6 @@ module Gitlab
             :award_emoji,
             :crm_contacts,
             :current_user_todos,
-            :custom_fields,
             :description,
             :development,
             :hierarchy,
@@ -121,14 +110,12 @@ module Gitlab
             :participants,
             :start_and_due_date,
             :time_tracking,
-            [:weight, { editable: true, rollup: false }],
-            :custom_status
+            [:weight, { editable: true, rollup: false }]
           ],
           objective: [
             :assignees,
             :award_emoji,
             :current_user_todos,
-            :custom_fields,
             :description,
             :health_status,
             :hierarchy,
@@ -144,7 +131,6 @@ module Gitlab
             :assignees,
             :award_emoji,
             :current_user_todos,
-            :custom_fields,
             :description,
             :health_status,
             :hierarchy,
@@ -162,7 +148,6 @@ module Gitlab
             :color,
             :crm_contacts,
             :current_user_todos,
-            :custom_fields,
             :description,
             :health_status,
             :hierarchy,
@@ -181,7 +166,6 @@ module Gitlab
             :award_emoji,
             :crm_contacts,
             :current_user_todos,
-            :custom_fields,
             :description,
             :designs,
             :development,

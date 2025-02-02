@@ -17,8 +17,13 @@ export function addAgentConfigToStore(
     });
 
     const data = produce(sourceData, (draftData) => {
+      const configuration = {
+        agentName: clusterAgent.name,
+        __typename: 'AgentConfiguration',
+      };
+
       draftData.project.clusterAgents.nodes.push(clusterAgent);
-      draftData.project.clusterAgents.count += 1;
+      draftData.project.agentConfigurations.nodes.push(configuration);
     });
 
     store.writeQuery({
@@ -41,7 +46,14 @@ export function removeAgentFromStore(store, deleteClusterAgent, query, variables
       draftData.project.clusterAgents.nodes = draftData.project.clusterAgents.nodes.filter(
         ({ id }) => id !== deleteClusterAgent.id,
       );
-      draftData.project.clusterAgents.count -= 1;
+      draftData.project.ciAccessAuthorizedAgents.nodes =
+        draftData.project.ciAccessAuthorizedAgents.nodes.filter(
+          ({ agent }) => agent.id !== deleteClusterAgent.id,
+        );
+      draftData.project.userAccessAuthorizedAgents.nodes =
+        draftData.project.userAccessAuthorizedAgents.nodes.filter(
+          ({ agent }) => agent.id !== deleteClusterAgent.id,
+        );
     });
 
     store.writeQuery({

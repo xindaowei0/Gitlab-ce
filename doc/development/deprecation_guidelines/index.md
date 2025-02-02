@@ -13,42 +13,31 @@ For details about the terms used on this page, see [the terminology](../../updat
 
 ## Minimize the impact of breaking changes
 
-Minimizing the impact to our customers ahead of a breaking change will ensure that disruptions will be as small as possible. Product and Engineering teams should work closely together to understand 1) who would be most impacted and how and 2) what tooling may help our users to migrate.
+Minimizing the impact to our customers ahead of a breaking change will ensure that disruptions will be minimized as much as possible. Product and Engineering teams should work closely together to understand 1) who would be most impacted and 2) whether tooling may help our users to migrate.
 
-## Planning
+It is **strongly recommended** that teams create an issue to track the work for each of the following:
 
-If a deprecation or breaking change is unavoidable, then take the following steps:
+1. Measure product usage of the feature impacted by the breaking change.
+1. Assess how many customers will be impacted by the breaking change.
+1. Create tooling for users to manually migrate their own data or workflows.
+1. Allow them to manually enable the breaking change so that they can control when it takes effect.
+1. Automate the migration process **as much as possible** for users who do not take any manual steps to migrate.
+1. (Optional) Create UI controls for instance admins to disable the breaking change, providing flexibility to Self-Managed / Dedicated customers to plan for their migration path. Optional as this depends on the breaking change.
 
-1. Review the [deprecation guidelines in our documentation](#minimize-the-impact-of-breaking-changes)
-1. Review the [breaking changes best practices](https://docs.google.com/document/d/1ByVZEhGJfjb6XTwiDeaSDRVwUiF6dsEQI01TW4BJA0k/edit?tab=t.0#heading=h.vxhro51h5zxn) (internal link)
-1. Review the [release post process for announcing breaking changes](https://handbook.gitlab.com/handbook/marketing/blog/release-posts/#deprecations-removals-and-breaking-changes)
-1. **(Required)** Create a [deprecation issue ticket](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/issue_templates/Deprecations.md) and begin following the steps documented there
+### Planning
 
-The [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/issue_templates/Deprecations.md) includes checklist that ensure each breaking change has sufficiently planned for:
+Each breaking change should have a:
 
-- Customer impact **(DRI: Engineering or Product, depending on change)**
-  - Measure product usage of the feature impacted by the breaking change
-  - Assess how many customers will be impacted and how, by the breaking change
 - Rollout plan **(DRI: Engineering)**
   - Is there a % roll out on GitLab.com?
   - During that major milestone, when should the roll out begin?
-  - And similar questions related to roll out preparedness
 - Migration plan **(DRI: Engineering)**
   - Are we instrumenting usage? If so, how are we using that data to inform what users will be impacted?
-  - How do we quickly and safely migrate them, preferably before the rollout?
-  - Can we create tooling for users to manually migrate their own data or workflows?
-  - Can we allow users to manually enable the breaking change so that they can control when it takes effect?
-  - Have we automated the migration process **as much as possible** for users who do not take any manual steps to migrate.
-  - Have we (optionally) created UI controls for instance admins to disable the breaking change, providing flexibility to Self-Managed / Dedicated customers to plan for their migration path?
-  - And similar questions related to migration options available to customers
+  - How do we quickly and safely migrate them?
 - Communication plan **(DRI: Product)**
   - Are customers aware of the upcoming changes?
   - Do they know when the changes will go into effect?
-  - Do they know what actions to take and when?
-  - Are internal stakeholders supporting affected customers aware of the upcoming changes?
-  - Have we gone beyond a public announcement to ensure that customers have received and acted upon the information?
-  - Have we engaged with customer-supporting teams (CS, Support, AEs, etc) to ensure that they have received and acted upon the information?
-  - And similar questions related to clear and proactive communication
+  - Do they know what actions to take?
 
 ## When can a feature be deprecated?
 
@@ -82,7 +71,7 @@ For versioning and upgrade details, see our [Release and Maintenance policy](../
 
 ## Requesting a breaking change in a minor release
 
-GitLab Self-Managed packages are semantically versioned and follow our [maintenance policy](../../policy/maintenance.md). This process applies to features and APIs that are generally available, not beta or experimental.
+GitLab self-managed packages are semantically versioned and follow our [maintenance policy](../../policy/maintenance.md). This process applies to features and APIs that are generally available, not beta or experimental.
 
 This maintenance policy is in place to allow our customers to prepare for disruptive changes by establishing a clear and predictable pattern that is widely used in the software industry. For many of our customers, GitLab is a business-critical application and surprising changes can cause damages and erode trust.
 
@@ -98,7 +87,7 @@ Introducing a breaking change in a minor release requires a PM and EM to follow 
 1. Title should follow the format `Breaking change exception: Description`
 1. Provide an impact assessment for the breaking change
    1. How many customers are impacted?
-   1. Can we get the same outcome without a breaking-change? (that is, no removal)
+   1. Can we get the same outcome without a breaking-change? (i.e. no removal)
    1. Can the breaking-change wait till the next major release, or the next scheduled upgrade stop, for example [Database scenarios](../database/required_stops.md))?
    1. What is the alternative for customers to do the same job the change will break?
    1. How difficult is it for customers to migrate to the alternative? Is there a migration plan?

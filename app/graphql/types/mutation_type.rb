@@ -39,10 +39,8 @@ module Types
     mount_mutation Mutations::Boards::Lists::Create
     mount_mutation Mutations::Boards::Lists::Update
     mount_mutation Mutations::Boards::Lists::Destroy
-    mount_mutation Mutations::Repositories::Branches::Create, calls_gitaly: true
-    mount_mutation Mutations::Repositories::Branches::Delete, calls_gitaly: true
-    mount_mutation Mutations::Repositories::Tags::Create, calls_gitaly: true
-    mount_mutation Mutations::Repositories::Tags::Delete, calls_gitaly: true
+    mount_mutation Mutations::Branches::Create, calls_gitaly: true
+    mount_mutation Mutations::Branches::Delete, calls_gitaly: true
     mount_mutation Mutations::Clusters::Agents::Create
     mount_mutation Mutations::Clusters::Agents::Delete
     mount_mutation Mutations::Clusters::AgentTokens::Create
@@ -145,7 +143,6 @@ module Types
     mount_mutation Mutations::Todos::MarkDone
     mount_mutation Mutations::Todos::Restore
     mount_mutation Mutations::Todos::MarkAllDone
-    mount_mutation Mutations::Todos::ResolveMany, experiment: { milestone: '17.9' }
     mount_mutation Mutations::Todos::RestoreMany
     mount_mutation Mutations::Todos::Snooze, experiment: { milestone: '17.4' }
     mount_mutation Mutations::Todos::UnSnooze, experiment: { milestone: '17.4' }
@@ -160,12 +157,9 @@ module Types
     mount_mutation Mutations::DesignManagement::Move
     mount_mutation Mutations::DesignManagement::Update
     mount_mutation Mutations::ContainerExpirationPolicies::Update
-    mount_mutation Mutations::ContainerRegistry::Protection::Rule::Create
-    mount_mutation Mutations::ContainerRegistry::Protection::Rule::Delete
-    mount_mutation Mutations::ContainerRegistry::Protection::Rule::Update
-    mount_mutation Mutations::ContainerRegistry::Protection::TagRule::Create, experiment: { milestone: '17.8' }
-    mount_mutation Mutations::ContainerRegistry::Protection::TagRule::Delete, experiment: { milestone: '17.8' }
-    mount_mutation Mutations::ContainerRegistry::Protection::TagRule::Update, experiment: { milestone: '17.8' }
+    mount_mutation Mutations::ContainerRegistry::Protection::Rule::Create, experiment: { milestone: '16.6' }
+    mount_mutation Mutations::ContainerRegistry::Protection::Rule::Delete, experiment: { milestone: '16.7' }
+    mount_mutation Mutations::ContainerRegistry::Protection::Rule::Update, experiment: { milestone: '16.7' }
     mount_mutation Mutations::ContainerRepositories::Destroy
     mount_mutation Mutations::ContainerRepositories::DestroyTags
     mount_mutation Mutations::Ci::Catalog::Resources::Create, experiment: { milestone: '15.11' }
@@ -182,9 +176,6 @@ module Types
     mount_mutation Mutations::Ci::JobTokenScope::RemoveGroup
     mount_mutation Mutations::Ci::JobTokenScope::RemoveProject
     mount_mutation Mutations::Ci::JobTokenScope::UpdateJobTokenPolicies, experiment: { milestone: '17.6' }
-    mount_mutation Mutations::Ci::JobTokenScope::AutopopulateAllowlist, experiment: { milestone: '17.9' }
-    mount_mutation Mutations::Ci::JobTokenScope::ClearAllowlistAutopopulations, experiment: { milestone: '17.9' }
-    mount_mutation Mutations::Ci::NamespaceSettingsUpdate, experiment: { milestone: '17.9' }
     mount_mutation Mutations::Ci::Pipeline::Cancel
     mount_mutation Mutations::Ci::Pipeline::Create
     mount_mutation Mutations::Ci::Pipeline::Destroy

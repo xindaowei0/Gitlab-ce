@@ -184,7 +184,6 @@ include:
       fi
       section_end "knapsack-report-issues"
     - tooling/bin/push_job_metrics || true
-    - scripts/compress-simplecov.rb
 
 .base-artifacts:
   artifacts:
@@ -210,10 +209,6 @@ include:
     - !reference [.rspec-base, after_script]
 
 .rspec-base-pg14:
-  needs:
-    - !reference [.rspec-base, needs]
-    - job: "db:setup pg14"
-      optional: true
   extends:
     - .rspec-base
     - .use-pg14

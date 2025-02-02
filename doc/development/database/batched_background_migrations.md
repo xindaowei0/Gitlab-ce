@@ -1,6 +1,6 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: "See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines"
 ---
 
@@ -271,8 +271,7 @@ turn can be handled by defining foreign keys with cascading deletes.
 ### Finalize a batched background migration
 
 Finalizing a batched background migration is done by calling
-`ensure_batched_background_migration_is_finished`, after at-least, one required stop from queuing it.
-This ensures a smooth upgrade process for self-managed instances.
+`ensure_batched_background_migration_is_finished`.
 
 It is important to finalize all batched background migrations when it is safe
 to do so. Leaving around old batched background migration is a form of
@@ -284,7 +283,7 @@ We recommend that batched background migrations are finalized after all of the
 following conditions are met:
 
 - The batched background migration is completed on GitLab.com
-- The batched background migration was added in or before the last [required stop](required_stops.md). For example if 17.8 is a required stop and the migration was added in 17.7, the finalizing migration can be added in 17.9.
+- The batched background migration was added in or before the last [required stop](required_stops.md)
 
 The `ensure_batched_background_migration_is_finished` call must exactly match
 the migration that was used to enqueue it. Pay careful attention to:
@@ -305,11 +304,6 @@ to future schema changes.
 
 See the below [Examples](#examples) for specific details on what the actual
 migration code should be.
-
-NOTE:
-If the migration is being finalized before one required stop since it was enqueued, an early finalization
-error will be raised. If the migration requires to be finalized before one required stop,
-use `skip_early_finalization_validation: true` option to skip this check.
 
 ### Deleting batched background migration code
 
@@ -967,10 +961,8 @@ Definitions of the batched background migration states:
   - Running batched jobs.
 - **Finalizing:** Running batched jobs.
 - **Failed:** Failed batched background migration.
-- **Finished:** All jobs were executed successfully and the batched background migration is complete.
+- **Finished:** Completed batched background migration.
 - **Paused:** Not visible to the runner.
-- **Finalized:** Batched migration was verified with
-  [`ensure_batched_background_migration_is_finished`](#finalize-a-batched-background-migration) and is complete.
 
 ### Pause a batched background migration
 

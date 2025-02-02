@@ -450,7 +450,7 @@ Gitlab/EventStoreSubscriber:
     - 'spec/**/*'
     - 'ee/spec/**/*'
 
-Gitlab/DocumentationLinks/HardcodedUrl:
+Gitlab/DocUrl:
   Enabled: true
   Exclude:
     - danger/**/*
@@ -1251,7 +1251,3 @@ Tailwind/StringInterpolation:
   - '{,ee/,jh/}app/helpers/**/*.rb'
   - '{,ee/,jh/}app/components/**/*.{haml,rb}'
   - '{,ee/,jh/}app/views/**/*.haml'
-
-Cop/ActiveRecordDependent:
-  Include:
-    - ee/app/models/**/*.rb

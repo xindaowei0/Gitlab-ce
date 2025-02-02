@@ -1,4 +1,4 @@
-query getProjectMergeRequestsCount(
+query getMergeRequestsCount(
   $fullPath: ID!
   $search: String
   $approvedBy: [String!]
