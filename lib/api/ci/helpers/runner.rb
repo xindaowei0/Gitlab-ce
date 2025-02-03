@@ -76,7 +76,8 @@ module API
         # HTTP status codes to terminate the job on GitLab Runner:
         # - 403
         def authenticate_job!(heartbeat_runner: false)
-          job = current_job
+          # Ensure we go through the Ci::AuthJobFinder as part of this authentication
+          job = job_from_token
 
           # 404 is not returned here because we want to terminate the job if it's
           # running. A 404 can be returned from anywhere in the networking stack which is why
@@ -84,14 +85,13 @@ module API
           # https://gitlab.com/gitlab-org/gitlab/-/issues/327703
           forbidden! unless job
 
-          forbidden! unless job.valid_token?(job_token)
-
           # Make sure that composite identity is propagated to `PipelineProcessWorker`
           # when the build's status change.
           # TODO: Once https://gitlab.com/gitlab-org/gitlab/-/issues/490992 is done we should
           # remove this because it will be embedded in `Ci::AuthJobFinder`.
           ::Gitlab::Auth::Identity.link_from_job(job)
 
+          # Build the rescue and handling for these into #job
           forbidden!('Project has been deleted!') if job.project.nil? || job.project.pending_delete?
           forbidden!('Job has been erased!') if job.erased?
           job_forbidden!(job, 'Job is not processing on runner') unless processing_on_runner?(job)
@@ -122,6 +122,7 @@ module API
           forbidden! unless can?(current_user, :read_build, current_job)
         end
 
+        # current_job is queried by URL :id param with no authentication
         def current_job
           id = params[:id]
 
@@ -140,6 +141,17 @@ module API
         def job_token
           @job_token ||= (params[JOB_TOKEN_PARAM] || env[JOB_TOKEN_HEADER]).to_s
         end
+
+        def job_from_token
+          # Uses the Ci::AuthJobFinder, which we want to use
+          # as the sole centralized job token authentication service.
+          #
+          # If the token does not link to the URL-specified job,
+          # return a generic auth error with no build details.
+
+          current_job && current_job == Ci::AuthJobFinder.new(token: job_token).execute!
+        end
+        strong_memoize_attr :job_from_token
 
         def job_forbidden!(job, reason)
           header 'Job-Status', job.status
