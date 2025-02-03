@@ -111,17 +111,7 @@ RSpec.describe API::ErrorTracking::ProjectSettings, feature_category: :observabi
     end
 
     context 'when authenticated as maintainer' do
-      context 'with integrated_error_tracking feature enabled' do
-        it_behaves_like 'returns project settings'
-      end
-
-      context 'with integrated_error_tracking feature disabled' do
-        before do
-          stub_feature_flags(integrated_error_tracking: false)
-        end
-
-        it_behaves_like 'returns project settings with false for integrated'
-      end
+      it_behaves_like 'returns project settings'
 
       it 'updates enabled flag' do
         expect(setting).to be_enabled
@@ -159,19 +149,13 @@ RSpec.describe API::ErrorTracking::ProjectSettings, feature_category: :observabi
       context 'with integrated param' do
         let(:params) { { active: true, integrated: true } }
 
-        context 'when integrated_error_tracking feature enabled' do
-          before do
-            stub_feature_flags(integrated_error_tracking: true)
-          end
+        it 'updates the integrated flag' do
+          expect(setting.integrated).to be_falsey
 
-          it 'updates the integrated flag' do
-            expect(setting.integrated).to be_falsey
+          make_request
 
-            make_request
-
-            expect(json_response).to include('integrated' => true)
-            expect(setting.reload.integrated).to be_truthy
-          end
+          expect(json_response).to include('integrated' => true)
+          expect(setting.reload.integrated).to be_truthy
         end
       end
 
@@ -228,14 +212,6 @@ RSpec.describe API::ErrorTracking::ProjectSettings, feature_category: :observabi
 
     context 'when authenticated as maintainer' do
       it_behaves_like 'returns project settings'
-
-      context 'when integrated_error_tracking feature disabled' do
-        before do
-          stub_feature_flags(integrated_error_tracking: false)
-        end
-
-        it_behaves_like 'returns project settings with false for integrated'
-      end
     end
 
     context 'without a project setting' do
@@ -317,14 +293,6 @@ RSpec.describe API::ErrorTracking::ProjectSettings, feature_category: :observabi
 
             it_behaves_like 'returns error from UpdateService'
           end
-        end
-
-        context "when integrated_error_tracking feature disabled" do
-          before do
-            stub_feature_flags(integrated_error_tracking: false)
-          end
-
-          it_behaves_like 'returns 404'
         end
 
         context "when integrated param is invalid" do

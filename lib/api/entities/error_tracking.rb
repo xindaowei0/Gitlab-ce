@@ -11,8 +11,6 @@ module API
         expose :integrated, documentation: { type: 'boolean' }
 
         def integrated
-          return false unless ::Feature.enabled?(:integrated_error_tracking, object.project)
-
           object.integrated_client?
         end
       end

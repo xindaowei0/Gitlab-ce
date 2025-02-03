@@ -71,21 +71,16 @@ RSpec.describe Projects::ErrorTrackingHelper do
       context 'with integrated error tracking feature' do
         using RSpec::Parameterized::TableSyntax
 
-        where(:feature_flag, :enabled, :settings_integrated, :show_alert, :integrated_enabled) do
-          false | true  | true  | true | false
-          false | true  | false | false | false
-          false | false | true  | false | false
-          false | false | false | false | false
-          true  | true  | true  | false | true
-          true  | true  | false | false | false
-          true  | false | true  | false | false
-          true  | false | false | false | false
+        where(:enabled, :settings_integrated, :show_alert, :integrated_enabled) do
+          true  | true  | true  | false
+          true  | true  | false | true
+          true  | false | false | false
+          false | true  | false | false
+          false | false | false | false
         end
 
         with_them do
           before do
-            stub_feature_flags(integrated_error_tracking: feature_flag)
-
             project.error_tracking_setting.attributes = {
               enabled: enabled,
               integrated: settings_integrated
@@ -143,20 +138,16 @@ RSpec.describe Projects::ErrorTrackingHelper do
     context 'with integrated error tracking feature' do
       using RSpec::Parameterized::TableSyntax
 
-      where(:feature_flag, :enabled, :settings_integrated, :integrated_enabled) do
-        false | true  | true   | false
-        false | true  | false  | false
-        false | false | true   | false
-        false | false | false  | false
-        true  | true  | true   | true
-        true  | true  | false  | false
-        true  | false | true   | false
-        true  | false | false  | false
+      where(:enabled, :settings_integrated, :integrated_enabled) do
+        true  | true   | false
+        true  | false  | false
+        false | true   | false
+        false | false  | false
+        true  | true   | true
       end
 
       with_them do
         before do
-          stub_feature_flags(integrated_error_tracking: feature_flag)
 
           project.error_tracking_setting.attributes = {
             enabled: enabled,

@@ -32,15 +32,8 @@ module Projects::ErrorTrackingHelper
 
   private
 
-  # Should show the alert if the FF was turned off after the integrated client has been configured.
-  def show_integrated_tracking_disabled_alert?(project)
-    return false if ::Feature.enabled?(:integrated_error_tracking, project)
-
-    integrated_client_enabled?(project)
-  end
-
   def integrated_tracking_enabled?(project)
-    ::Feature.enabled?(:integrated_error_tracking, project) && integrated_client_enabled?(project)
+    integrated_client_enabled?(project)
   end
 
   def integrated_client_enabled?(project)

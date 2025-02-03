@@ -97,7 +97,6 @@ module API
       end
 
       put ':id/error_tracking/settings' do
-        not_found! unless Feature.enabled?(:integrated_error_tracking, user_project)
         update_params = {
           error_tracking_setting_attributes: { enabled: params[:active] }
         }
