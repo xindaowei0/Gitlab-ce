@@ -2,6 +2,7 @@
 stage: Software Supply Chain Security
 group: Compliance
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+title: Audit event types
 ---
 
 <!--
@@ -13,8 +14,6 @@ info: "To determine the technical writer assigned to the Stage/Group associated 
   To make changes to the output of the Rake task,
   edit `tooling/audit_events/docs/templates/audit_event_types.md.erb`.
 -->
-
-# Audit event types
 
 DETAILS:
 **Tier:** Premium, Ultimate
