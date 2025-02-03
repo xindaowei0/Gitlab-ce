@@ -10749,6 +10749,9 @@ msgstr ""
 msgid "BulkImport|Import without projects"
 msgstr ""
 
+msgid "BulkImport|Importing projects is a %{docsLinkStart}Beta%{docsLinkEnd} feature."
+msgstr ""
+
 msgid "BulkImport|Importing the group failed."
 msgstr ""
 
@@ -10809,9 +10812,6 @@ msgstr ""
 msgid "BulkImport|Placeholder reassignments completed with errors"
 msgstr ""
 
-msgid "BulkImport|Please note: importing projects is a %{docsLinkStart}beta%{docsLinkEnd} feature."
-msgstr ""
-
 msgid "BulkImport|Please select a parent group."
 msgstr ""
 
@@ -10825,9 +10825,6 @@ msgid "BulkImport|Review results"
 msgstr ""
 
 msgid "BulkImport|Select parent group"
-msgstr ""
-
-msgid "BulkImport|Select the groups and projects you want to import."
 msgstr ""
 
 msgid "BulkImport|Select whether user memberships in groups and projects are imported."
@@ -11742,9 +11739,6 @@ msgid "Changes will not affect existing token expiration dates. %{link_start}How
 msgstr ""
 
 msgid "Changes:"
-msgstr ""
-
-msgid "Channel identifier"
 msgstr ""
 
 msgid "Characters left"
@@ -17505,9 +17499,6 @@ msgid "Custom emoji will be available to use in every project in the group."
 msgstr ""
 
 msgid "Custom hostname (for private commit emails)"
-msgstr ""
-
-msgid "Custom hostname of the Telegram API. The default value is `https://api.telegram.org`."
 msgstr ""
 
 msgid "Custom notification events"
@@ -29277,9 +29268,6 @@ msgstr ""
 msgid "If enabled, only protected branches will be mirrored."
 msgstr ""
 
-msgid "If selected, successful pipelines do not trigger a notification event."
-msgstr ""
-
 msgid "If the email address is incorrect, you can %{registration_link_start}register again with a different email%{registration_link_end}."
 msgstr ""
 
@@ -35724,9 +35712,6 @@ msgstr ""
 msgid "Message"
 msgstr ""
 
-msgid "Message thread ID"
-msgstr ""
-
 msgid "Messages"
 msgstr ""
 
@@ -38439,9 +38424,6 @@ msgstr ""
 msgid "Notifications turned on."
 msgstr ""
 
-msgid "Notify only broken pipelines"
-msgstr ""
-
 msgid "Notify users by email when sign-in location is not recognized."
 msgstr ""
 
@@ -39713,9 +39695,6 @@ msgid "Only reCAPTCHA v2 is supported:"
 msgstr ""
 
 msgid "Only required if not using role instance credentials."
-msgstr ""
-
-msgid "Only track method calls that take longer to complete than the given duration."
 msgstr ""
 
 msgid "Only use lowercase letters, numbers, and underscores."
@@ -52519,9 +52498,6 @@ msgstr ""
 msgid "SecurityReports|CVSS v%{version}:"
 msgstr ""
 
-msgid "SecurityReports|Change severity"
-msgstr ""
-
 msgid "SecurityReports|Change status"
 msgstr ""
 
@@ -52607,9 +52583,6 @@ msgid "SecurityReports|EPSS:"
 msgstr ""
 
 msgid "SecurityReports|Edit dismissal"
-msgstr ""
-
-msgid "SecurityReports|Edit vulnerability"
 msgstr ""
 
 msgid "SecurityReports|Either you don't have permission to view this dashboard or the dashboard has not been setup. Please check your permission settings with your administrator or check your dashboard configurations to proceed."
@@ -56951,9 +56924,6 @@ msgstr ""
 msgid "TestHooks|Ensure the project has releases."
 msgstr ""
 
-msgid "TestHooks|Ensure the project has vulnerabilities."
-msgstr ""
-
 msgid "TestHooks|Ensure the wiki is enabled and has pages."
 msgstr ""
 
@@ -60946,9 +60916,6 @@ msgstr ""
 msgid "Unique identifier for the target chat or the username of the target channel (in the format `@channelusername`)."
 msgstr ""
 
-msgid "Unique identifier for the target message thread (topic in a forum supergroup)."
-msgstr ""
-
 msgid "Unique identifier for the target room (in the format `!qPKKM111FFKKsfoCVy:matrix.org`)."
 msgstr ""
 
@@ -64903,12 +64870,6 @@ msgid "WorkItem|Create field"
 msgstr ""
 
 msgid "WorkItem|Created %{timeago}"
-msgstr ""
-
-msgid "WorkItem|Creating this %{workItemType} will resolve all threads in"
-msgstr ""
-
-msgid "WorkItem|Creating this %{workItemType} will resolve the thread in"
 msgstr ""
 
 msgid "WorkItem|Custom fields"

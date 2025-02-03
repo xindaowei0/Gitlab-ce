@@ -1413,6 +1413,7 @@
   integrity sha512-DoMUIN3DqjEn7wvcxBg/b7Ite5fTdF5EmuOZoBRo2j0UBGweDXmNBi+9HrTZs4cBU660dOxcf1hATFcG3npbPg==
 
 "@gitlab/noop@^1.0.0", jackspeak@^3.1.2, "jackspeak@npm:@gitlab/noop@1.0.0":
+  name jackspeak
   version "1.0.0"
   resolved "https://registry.yarnpkg.com/@gitlab/noop/-/noop-1.0.0.tgz#b1ecb8ae6b2abf9b2e28927e4fbb05b7a1b2704b"
   integrity sha512-nOltttik5o2BjBo8LnyeTFzHoLpMY/XcCVOC+lm9ZwU+ivEam8wafacMF0KTbRn1KVrIoHYdo70QnqS+vJiOVw==
@@ -1462,10 +1463,9 @@
   resolved "https://registry.yarnpkg.com/vuex/-/vuex-4.0.0.tgz#ac877aa76a9c45368c979471e461b520d38e6cf5"
   integrity sha512-56VPujlHscP5q/e7Jlpqc40sja4vOhC4uJD1llBCWolVI8ND4+VzisDVkUMl+z5y0MpIImW6HjhNc+ZvuizgOw==
 
-"@gitlab/web-ide@^0.0.1-dev-20250128095641":
-  version "0.0.1-dev-20250128095641"
-  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20250128095641.tgz#06279d78773d65c72e046ba95168f0506bd7798b"
-  integrity sha512-cHEya9pENuypJ1LXW5oWk2Jivx/WEsybylIT4l/kPSFPJ25/mjHeUSTRGUragrnlH+ElgYEyvxElBaSMDMAG9g==
+"@gitlab/web-ide@https://gitlab.com/gitlab-org/gitlab-web-ide/-/jobs/9023884462/artifacts/raw/tmp/packages/gitlab-web-ide-0.0.1-dev-20250203113523.tgz":
+  version "0.0.1-dev-20250203113523"
+  resolved "https://gitlab.com/gitlab-org/gitlab-web-ide/-/jobs/9023884462/artifacts/raw/tmp/packages/gitlab-web-ide-0.0.1-dev-20250203113523.tgz#5a8dc0f10449c141dd73802445ff78ea328ed385"
 
 "@gleam-lang/highlight.js-gleam@^1.5.0":
   version "1.5.0"
