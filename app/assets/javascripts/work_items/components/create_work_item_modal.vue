@@ -119,6 +119,11 @@ export default {
         convertTypeEnumToName(this.selectedWorkItemTypeName)
       ];
     },
+    newWorkItemButtonText() {
+      return this.alwaysShowWorkItemTypeSelect && this.workItemTypeName
+        ? sprintfWorkItem(I18N_NEW_WORK_ITEM_BUTTON_LABEL, '')
+        : this.newWorkItemText;
+    },
     newWorkItemText() {
       return sprintfWorkItem(I18N_NEW_WORK_ITEM_BUTTON_LABEL, this.selectedWorkItemTypeLowercase);
     },
@@ -248,7 +253,7 @@ export default {
         data-testid="new-epic-button"
         :href="newWorkItemPath"
         @click="showCreateModal"
-        >{{ newWorkItemText }}
+        >{{ newWorkItemButtonText }}
       </gl-button>
     </template>
     <gl-modal
