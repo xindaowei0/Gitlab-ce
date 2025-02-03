@@ -1,0 +1,14 @@
+#import "~/graphql_shared/fragments/ci_icon.fragment.graphql"
+
+query pipelineCiStatus($fullPath: ID!, $iid: ID!) {
+  project(fullPath: $fullPath) {
+    id
+    pipeline(iid: $iid) {
+      id
+      detailedStatus {
+        label
+        ...CiIcon
+      }
+    }
+  }
+}

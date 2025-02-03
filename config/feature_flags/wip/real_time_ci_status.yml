@@ -1,0 +1,9 @@
+---
+name: real_time_ci_status
+feature_issue_url: https://gitlab.com/groups/gitlab-org/-/epics/16394
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.10'
+group: group::pipeline execution
+type: wip
+default_enabled: false
