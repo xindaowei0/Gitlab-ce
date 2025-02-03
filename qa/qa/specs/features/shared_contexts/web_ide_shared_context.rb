@@ -3,7 +3,7 @@
 module QA
   include Support::API
 
-  RSpec.shared_context 'Web IDE test prep' do
+  RSpec.shared_context 'Web IDE test prep', feature_flag: { name: :web_ide_extensions_marketplace, scope: :user } do
     let(:user) { Runtime::User::Store.test_user }
 
     before do
@@ -27,6 +27,7 @@ module QA
     private
 
     def enable_extensions_marketplace
+      Runtime::Feature.enable(:web_ide_extensions_marketplace, user: user)
       Page::Main::Menu.perform(&:click_user_preferences_link)
       Page::Profile::Preferences::Show.perform do |preferences|
         preferences.enable_extensions_marketplace
