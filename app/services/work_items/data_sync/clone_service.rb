@@ -28,7 +28,7 @@ module WorkItems
           return error(error_message, :unprocessable_entity)
         end
 
-        unless work_item.supports_move_and_clone?
+        unless current_user && current_user.can?(:clone_work_item)
           error_message = format(s_('CloneWorkItem|Cannot clone work items of \'%{work_item_type}\' type.'),
             { work_item_type: work_item.work_item_type.name })
 

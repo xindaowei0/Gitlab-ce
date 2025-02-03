@@ -25,7 +25,7 @@ module Issues
     attr_reader :with_notes
 
     def verify_can_clone_issue!(issue, target_project)
-      unless issue.supports_move_and_clone?
+      unless current_user && current_user.can?(:clone_issue)
         raise CloneError, s_('CloneIssue|Cannot clone issues of \'%{issue_type}\' type.') % { issue_type: issue.issue_type }
       end
 

@@ -54,7 +54,7 @@ module Issues
     end
 
     def verify_can_move_issue!(issue, target_project)
-      unless issue.supports_move_and_clone? || move_any_issue_type
+      unless (current_user && current_user.can?(:move_issue)) || move_any_issue_type
         raise MoveError, s_('MoveIssue|Cannot move issues of \'%{issue_type}\' type.') % { issue_type: issue.issue_type }
       end
 
