@@ -52195,6 +52195,9 @@ msgstr ""
 msgid "SecurityOrchestration|Unlinking a security project removes all policies stored in the linked security project. Save to confirm this action."
 msgstr ""
 
+msgid "SecurityOrchestration|Unresolved"
+msgstr ""
+
 msgid "SecurityOrchestration|Update scan policies"
 msgstr ""
 
