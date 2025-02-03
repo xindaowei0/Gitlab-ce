@@ -251,6 +251,26 @@ and included in `rules` definitions via [YAML anchors](../../ci/yaml/yaml_optimi
 | `code-backstage-qa-patterns` | Combination of `code-patterns`, `backstage-patterns`, and `qa-patterns`. |
 | `static-analysis-patterns`   | Only create jobs for Static Analytics configuration-related changes.     |
 
+## Custom exit code
+
+GitLab CI uses custom exit codes to categorize different types of job failures. This helps with automated failure tracking and retry logic. The table below lists current exit codes and their meanings:
+
+| exit code |                         Description   | auto retried?|
+|-----------|---------------------------------------|--------------|
+|110        | network connection error              | yes          |
+|111        | low disk space                        | yes          |
+|112        | known flaky test failure              |   no         |
+|160        | failed to upload/download job artifact|  yes         |
+|161        | 5XX server error                      |  no          |
+|162        | Gitaly spawn failure                  | yes          |
+|163        | RSpec job timeout                     |   no         |
+|164        | Redis cluster error                   | yes          |
+|165        | segmentation fault                   | yes          |
+|166        | EEXIST: file already exists           | yes          |
+|167        | `gitlab.com` overloaded               | no           |
+
+This list can be expanded as new failure patterns emerge. To avoid conflicts with standard Bash exit codes, new custom codes must be 160 or higher.
+
 ## Best Practices
 
 ### When to use `extends:`, `<<: *xyz` (YAML anchors), or `!reference`
