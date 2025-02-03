@@ -89,9 +89,9 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
   Now you should be able to complete the migrations in GitLab 17.1 and finish
   the upgrade.
 
-- A [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/476542) in the Git versions shipped with
-  GitLab 17.0.x and GitLab 17.1.x causes a noticeable increase in CPU usage when under load. The primary cause of
-  this regression was resolved in the Git versions shipped with GitLab 17.2 so, for systems that see heavy peak loads,
+- A [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/476542) in the Git versions shipped with 
+  GitLab 17.0.x and GitLab 17.1.x causes a noticeable increase in CPU usage when under load. The primary cause of 
+  this regression was resolved in the Git versions shipped with GitLab 17.2 so, for systems that see heavy peak loads, 
   you should upgrade to GitLab 17.2.
 
 ### Linux package installations
@@ -237,7 +237,7 @@ ensure that your proxy server does not alter or remove signed HTTP headers.
 - Git 2.47.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 - FIPS Linux packages now use the system Libgcrypt, except FIPS Linux packages for AmazonLinux 2. Previous versions of the FIPS Linux packages used the
   same Libgcrypt used by the regular Linux packages, which was a bug. For more information, see
-  [the FIPS documentation](../../development/fips_gitlab.md#system-libgcrypt).
+  [the FIPS documentation](../../development/fips_compliance.md#system-libgcrypt).
 - Linux `gitlab-runner` packages have broken out `gitlab-runner-helper-images` as a new required dependency. If you manually install `gitlab-runner` packages for upgrades,
   be sure to also [download the helper images manually](https://docs.gitlab.com/runner/install/linux-manually/#download).
 

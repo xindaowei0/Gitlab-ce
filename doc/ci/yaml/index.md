@@ -1139,7 +1139,6 @@ If a job times out, the `after_script` commands do not execute.
   to make job logs easier to review.
 - [Create custom collapsible sections](../jobs/job_logs.md#custom-collapsible-sections)
   to simplify job log output.
-- You can [ignore errors in `after_script`](../runners/configure_runners.md#ignore-errors-in-after_script).
 
 ### `allow_failure`
 
@@ -1460,7 +1459,7 @@ job:
 
 **Related topics**:
 
-- [Use CI/CD variables to define the artifacts configuration](../jobs/job_artifacts.md#with-variable-expansion)
+- [Use CI/CD variables to define the artifacts name](../jobs/job_artifacts.md#with-a-dynamically-defined-name).
 
 #### `artifacts:public`
 

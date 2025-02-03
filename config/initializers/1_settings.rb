@@ -984,6 +984,15 @@ Gitlab.ee do
   Settings.cron_jobs['delete_expired_dependency_exports_worker'] ||= {}
   Settings.cron_jobs['delete_expired_dependency_exports_worker']['cron'] ||= '0 4 * * *'
   Settings.cron_jobs['delete_expired_dependency_exports_worker']['job_class'] = 'Sbom::DeleteExpiredExportsWorker'
+  Settings.cron_jobs['migrate_aws_destinations_worker'] ||= {}
+  Settings.cron_jobs['migrate_aws_destinations_worker']['cron'] ||= '0 0 * * 0'
+  Settings.cron_jobs['migrate_aws_destinations_worker']['job_class'] = 'AuditEvents::MigrateAwsDestinationsWorker'
+  Settings.cron_jobs['migrate_gcp_destinations_worker'] ||= {}
+  Settings.cron_jobs['migrate_gcp_destinations_worker']['cron'] ||= '0 0 * * 0'
+  Settings.cron_jobs['migrate_gcp_destinations_worker']['job_class'] = 'AuditEvents::MigrateGcpDestinationsWorker'
+  Settings.cron_jobs['migrate_http_destinations_worker'] ||= {}
+  Settings.cron_jobs['migrate_http_destinations_worker']['cron'] ||= '0 0 * * 0'
+  Settings.cron_jobs['migrate_http_destinations_worker']['job_class'] = 'AuditEvents::MigrateHttpDestinationsWorker'
 
   Gitlab.com do
     Settings.cron_jobs['disable_legacy_open_source_license_for_inactive_projects'] ||= {}

@@ -225,6 +225,14 @@
   - 1
 - - cluster_agent
   - 1
+- - clusters_agents_auto_flow_work_items_closed_event
+  - 1
+- - clusters_agents_auto_flow_work_items_created_event
+  - 1
+- - clusters_agents_auto_flow_work_items_reopened_event
+  - 1
+- - clusters_agents_auto_flow_work_items_updated_event
+  - 1
 - - compliance_management_chain_of_custody_report
   - 1
 - - compliance_management_framework_export_mailer
@@ -761,8 +769,6 @@
   - 1
 - - requirements_management_process_requirements_reports
   - 1
-- - sbom_create_occurrences_vulnerabilities
-  - 1
 - - sbom_process_transfer_events
   - 1
 - - sbom_process_vulnerabilities
@@ -882,8 +888,6 @@
 - - security_scans_purge_by_job_id
   - 1
 - - security_sync_policy
-  - 1
-- - security_sync_policy_event
   - 1
 - - security_sync_policy_violation_comment
   - 1

@@ -4,6 +4,7 @@ import { GlAlert, GlButton, GlBadge } from '@gitlab/ui';
 import { cloneDeep } from 'lodash';
 
 import { s__, n__, sprintf } from '~/locale';
+import { fetchPolicies } from '~/lib/graphql';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 
 import workItemLinkedItemsQuery from '../../graphql/work_item_linked_items.query.graphql';
@@ -20,7 +21,6 @@ import {
   WORKITEM_RELATIONSHIPS_SHOWLABELS_LOCALSTORAGEKEY,
   WORKITEM_RELATIONSHIPS_SHOWCLOSED_LOCALSTORAGEKEY,
   sprintfWorkItem,
-  INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION,
 } from '../../constants';
 
 import WorkItemMoreActions from '../shared/work_item_more_actions.vue';
@@ -39,11 +39,6 @@ export default {
     WorkItemAddRelationshipForm,
     WorkItemMoreActions,
     WorkItemToggleClosedItems,
-  },
-  provide() {
-    return {
-      [INJECTION_LINK_CHILD_PREVENT_ROUTER_NAVIGATION]: true,
-    };
   },
   props: {
     isGroup: {
@@ -73,15 +68,12 @@ export default {
       required: false,
       default: null,
     },
-    activeChildItemId: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   apollo: {
     linkedWorkItems: {
       query: workItemLinkedItemsQuery,
+      fetchPolicy: fetchPolicies.NETWORK_ONLY,
+      nextFetchPolicy: fetchPolicies.CACHE_FIRST,
       variables() {
         return {
           fullPath: this.workItemFullPath,
@@ -395,7 +387,6 @@ export default {
         :can-update="canAdminWorkItemLink"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
-        :active-child-item-id="activeChildItemId"
         @showModal="
           $emit('showModal', {
             event: $event.event,
@@ -416,7 +407,6 @@ export default {
         :can-update="canAdminWorkItemLink"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
-        :active-child-item-id="activeChildItemId"
         @showModal="
           $emit('showModal', {
             event: $event.event,
@@ -437,7 +427,6 @@ export default {
         :can-update="canAdminWorkItemLink"
         :show-labels="showLabels"
         :work-item-full-path="workItemFullPath"
-        :active-child-item-id="activeChildItemId"
         @showModal="
           $emit('showModal', {
             event: $event.event,
