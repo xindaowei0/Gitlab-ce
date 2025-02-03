@@ -71,6 +71,8 @@ export function scrollToTargetOnResize({
     const anchorEl = document.getElementById(targetId);
     if (!anchorEl) return;
 
+    if (document.activeElement !== document.body) return;
+
     scrollContainer = ScrollParent(document.getElementById(targetId)) || document.documentElement;
     scrollContainerIsDocument = scrollContainer === document.documentElement;
 
