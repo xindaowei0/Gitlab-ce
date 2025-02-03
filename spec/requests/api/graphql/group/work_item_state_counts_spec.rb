@@ -8,7 +8,7 @@ RSpec.describe 'getting Work Item counts by state', feature_category: :portfolio
 
   let_it_be(:current_user) { create(:user) }
   let_it_be(:group) { create(:group, :private) }
-  let_it_be(:work_item_opened1) { create(:work_item, namespace: group) }
+  let_it_be(:work_item_opened1) { create(:work_item, namespace: group, title: 'Work item state counts') }
   let_it_be(:work_item_opened2) { create(:work_item, namespace: group, author: current_user) }
   let_it_be(:work_item_closed1) { create(:work_item, :closed, namespace: group) }
   let_it_be(:work_item_closed2) { create(:work_item, :closed, namespace: group) }
@@ -57,13 +57,15 @@ RSpec.describe 'getting Work Item counts by state', feature_category: :portfolio
         end
 
         context 'when filtering by search' do
-          let(:params) { { search: 'foo', in: [:TITLE] } }
+          let(:params) { { search: work_item_opened1.title, in: [:TITLE] } }
 
-          it 'returns an error for filters that are not supported' do
+          it 'returns the correct counts for each status' do
             query_counts
 
-            expect(graphql_errors).to contain_exactly(
-              hash_including('message' => 'Searching is not available for work items at the namespace level yet')
+            expect(work_item_counts).to eq(
+              'all' => 1,
+              'opened' => 1,
+              'closed' => 0
             )
           end
         end
