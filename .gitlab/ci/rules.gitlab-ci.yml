@@ -745,6 +745,10 @@
   - "qa/gems/gitlab-cng/**/*.rb"
   - "qa/gems/gitlab-cng/{Gemfile,Gemfile.lock}"
 
+.omnibus-orchestrator-patterns: &omnibus-orchestrator-patterns
+  - "qa/gems/gitlab-omnibus/**/*.rb"
+  - "qa/gems/gitlab-omnibus/{Gemfile,Gemfile.lock}"
+
 .observability-code-patterns: &observability-code-patterns
   # backend
   - "ee/app/helpers/observability/**/*"
@@ -1641,6 +1645,15 @@
       changes: *rubocop-patterns
     - <<: *if-default-refs
       changes: *cng-orchestrator-patterns
+
+.qa:rules:gitlab-omnibus:
+  rules:
+    - <<: *if-merge-request
+      changes: *omnibus-orchestrator-patterns
+    - <<: *if-merge-request
+      changes: *rubocop-patterns
+    - <<: *if-default-refs
+      changes: *omnibus-orchestrator-patterns
 
 .qa:rules:code-merge-request:
   rules:
