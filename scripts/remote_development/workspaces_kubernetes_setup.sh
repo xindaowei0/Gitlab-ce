@@ -131,6 +131,9 @@ helm repo update
 
 helm --namespace gitlab-workspaces uninstall gitlab-workspaces-proxy --ignore-not-found --timeout=600s --wait
 
+# NOTE: We had to change default sshService.port from 22 to 30022 because of port 22 stopped working
+#       sometime around Jan 2025. Perhaps a MacOS update or Rancher change caused it, we don't know yet.
+#       This means you need to pass `-p 30022` to `ssh` command to connect to the workspace.
 helm upgrade --install gitlab-workspaces-proxy \
   gitlab-workspaces-proxy/gitlab-workspaces-proxy \
   --version=0.1.16 \
@@ -147,6 +150,7 @@ helm upgrade --install gitlab-workspaces-proxy \
   --set="ingress.tls[1].hosts[0]=${GITLAB_WORKSPACES_WILDCARD_DOMAIN}" \
   --set="ingress.tls[1].secretName=gitlab-workspace-proxy-wildcard-tls" \
   --set="ingress.className=nginx" \
+  --set="sshService.port=30022" \
   --timeout=600s --wait --wait-for-jobs
 
 kubectl wait pod \
