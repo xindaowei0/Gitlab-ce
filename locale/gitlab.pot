@@ -57791,6 +57791,9 @@ msgstr ""
 msgid "There are no secure files yet."
 msgstr ""
 
+msgid "There are no source users awaiting reassignment."
+msgstr ""
+
 msgid "There are no spam logs"
 msgstr ""
 
