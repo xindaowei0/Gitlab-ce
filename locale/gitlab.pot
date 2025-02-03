@@ -3974,6 +3974,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|Add self-hosted model"
 msgstr ""
 
+msgid "AdminSelfHostedModels|AdminSelfHostedModels|More models are available in beta. You can %{linkStart}turn on self-hosted model beta features%{linkEnd}."
+msgstr ""
+
 msgid "AdminSelfHostedModels|Amazon Bedrock"
 msgstr ""
 
