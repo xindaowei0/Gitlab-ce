@@ -12,8 +12,11 @@ module Autocomplete
   class GroupUsersFinder
     include Gitlab::Utils::StrongMemoize
 
-    def initialize(group:)
+    attr_accessor :group, :current_user
+
+    def initialize(group:, current_user:)
       @group = group
+      @current_user = current_user
     end
 
     def execute
@@ -85,3 +88,5 @@ module Autocomplete
     end
   end
 end
+
+Autocomplete::GroupUsersFinder.prepend_mod_with('Autocomplete::GroupUsersFinder')
