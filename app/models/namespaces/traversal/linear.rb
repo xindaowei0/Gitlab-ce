@@ -47,8 +47,8 @@ module Namespaces
         # This uses rails internal before_commit API to sync traversal_ids on namespace create, right before transaction is committed.
         # This helps reduce the time during which the root namespace record is locked to ensure updated traversal_ids are valid
         before_commit :sync_traversal_ids, on: [:create]
+        # if: -> { traversal_ids.empty? || saved_change_to_parent_id? },
         after_commit :set_traversal_ids,
-          if: -> { traversal_ids.empty? || saved_change_to_parent_id? },
           on: [:create, :update]
 
         define_model_callbacks :sync_traversal_ids
@@ -77,15 +77,6 @@ module Namespaces
 
           prefixes
         end
-      end
-
-      def traversal_ids=(ids)
-        super(ids)
-        self.transient_traversal_ids = nil
-      end
-
-      def traversal_ids
-        read_attribute(:traversal_ids).presence || transient_traversal_ids || []
       end
 
       def traversal_path
@@ -212,8 +203,6 @@ module Namespaces
 
       private
 
-      attr_accessor :transient_traversal_ids
-
       # Update the traversal_ids for the full hierarchy.
       #
       # NOTE: self.traversal_ids will be stale. Reload for a fresh record.
@@ -222,7 +211,7 @@ module Namespaces
           # Clear any previously memoized root_ancestor as our ancestors have changed.
           clear_memoization(:root_ancestor)
 
-          Namespace::TraversalHierarchy.for_namespace(self).sync_traversal_ids!
+          Namespace::TraversalHierarchy.sync_traversal_ids!(self)
         end
       end
 
@@ -232,17 +221,11 @@ module Namespaces
         # This is a temporary guard and will be removed.
         return if is_a?(Namespaces::ProjectNamespace)
 
-        self.transient_traversal_ids = if parent_id
-                                         # remove safe navigation and `.to_a` with https://gitlab.com/gitlab-org/gitlab/-/issues/508611
-                                         parent&.traversal_ids.to_a + [id]
-                                       else
-                                         [id]
-                                       end
+        # Update our traversal_ids state to match the database.
+        self.traversal_ids = self.class.where(id: self).pick(:traversal_ids)
+        clear_traversal_ids_change
 
-        # Clear root_ancestor memo if changed.
-        if read_attribute(:traversal_ids)&.first != transient_traversal_ids.first
-          clear_memoization(:root_ancestor)
-        end
+        clear_memoization(:root_ancestor)
 
         # Update traversal_ids for any associated child objects.
         children.each(&:reload) if children.loaded?
