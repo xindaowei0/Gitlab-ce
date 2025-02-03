@@ -369,16 +369,6 @@ msgid_plural "%d layers"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d line added"
-msgid_plural "%d lines added"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "%d line removed"
-msgid_plural "%d lines removed"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d matching branch"
 msgid_plural "%d matching branches"
 msgstr[0] ""
@@ -3968,6 +3958,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|API token"
 msgstr ""
 
+msgid "AdminSelfHostedModels|Accept GitLab Testing Agreement"
+msgstr ""
+
 msgid "AdminSelfHostedModels|Add a new AI model that can be used for GitLab Duo features."
 msgstr ""
 
@@ -3989,6 +3982,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|An error occurred while updating the self-hosted model, please try again."
 msgstr ""
 
+msgid "AdminSelfHostedModels|Configure GitLab Duo by adding and managing your own %{self_hosted_models_link_start}self-hosted models%{self_hosted_models_link_end}. To get started, you must first accept the %{gitlab_testing_agreement_link_start}GitLab Testing Agreement%{gitlab_testing_agreement_link_end}."
+msgstr ""
+
 msgid "AdminSelfHostedModels|Create self-hosted model"
 msgstr ""
 
@@ -4005,6 +4001,9 @@ msgid "AdminSelfHostedModels|Edit the AI model that can be used for GitLab Duo f
 msgstr ""
 
 msgid "AdminSelfHostedModels|Endpoint"
+msgstr ""
+
+msgid "AdminSelfHostedModels|Get started with self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|If required, provide the API token that grants access to your self-hosted model deployment."
@@ -5288,7 +5287,7 @@ msgstr ""
 msgid "AiPowered|Assign seats"
 msgstr ""
 
-msgid "AiPowered|Beta self-hosted models"
+msgid "AiPowered|By turning on self-hosted AI models, you agree to the %{linkStart}GitLab Testing Agreement%{linkEnd}. This action cannot be reversed."
 msgstr ""
 
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
@@ -5310,9 +5309,6 @@ msgid "AiPowered|Direct connections"
 msgstr ""
 
 msgid "AiPowered|Early Access Program banner dismissed. You will not see it again for 7 days."
-msgstr ""
-
-msgid "AiPowered|Enabling this feature is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
 msgid "AiPowered|End date: %{endDate}"
@@ -5372,6 +5368,9 @@ msgstr ""
 msgid "AiPowered|Self-hosted AI models"
 msgstr ""
 
+msgid "AiPowered|Self-hosted models"
+msgstr ""
+
 msgid "AiPowered|Setting unavailable"
 msgstr ""
 
@@ -5387,7 +5386,7 @@ msgstr ""
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
-msgid "AiPowered|Use beta self-hosted models features"
+msgid "AiPowered|Turn on self-hosted models"
 msgstr ""
 
 msgid "AiPowered|View GitLab Duo settings"
@@ -5400,6 +5399,9 @@ msgid "AiPowered|When you save, GitLab Duo will be turned for all groups, subgro
 msgstr ""
 
 msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
+msgstr ""
+
+msgid "AiPowered|You have turned on self-hosted AI models and agreed to the %{linkStart}GitLab Testing Agreement%{linkEnd}. This action cannot be reversed."
 msgstr ""
 
 msgid "Akismet"
@@ -6875,9 +6877,6 @@ msgstr ""
 msgid "Analytics|Dates and times are displayed in the UTC timezone"
 msgstr ""
 
-msgid "Analytics|Default date range '%{defaultOption}' is not included in the list of dateRange options"
-msgstr ""
-
 msgid "Analytics|Edit"
 msgstr ""
 
@@ -7356,7 +7355,7 @@ msgstr ""
 msgid "ApplicationSettings|Save changes"
 msgstr ""
 
-msgid "ApplicationSettings|Seat control"
+msgid "ApplicationSettings|Seat controls"
 msgstr ""
 
 msgid "ApplicationSettings|See %{linkStart}password policy guidelines%{linkEnd}."
@@ -10749,6 +10748,9 @@ msgstr ""
 msgid "BulkImport|Import without projects"
 msgstr ""
 
+msgid "BulkImport|Importing projects is a %{docsLinkStart}Beta%{docsLinkEnd} feature."
+msgstr ""
+
 msgid "BulkImport|Importing the group failed."
 msgstr ""
 
@@ -10809,9 +10811,6 @@ msgstr ""
 msgid "BulkImport|Placeholder reassignments completed with errors"
 msgstr ""
 
-msgid "BulkImport|Please note: importing projects is a %{docsLinkStart}beta%{docsLinkEnd} feature."
-msgstr ""
-
 msgid "BulkImport|Please select a parent group."
 msgstr ""
 
@@ -10825,9 +10824,6 @@ msgid "BulkImport|Review results"
 msgstr ""
 
 msgid "BulkImport|Select parent group"
-msgstr ""
-
-msgid "BulkImport|Select the groups and projects you want to import."
 msgstr ""
 
 msgid "BulkImport|Select whether user memberships in groups and projects are imported."
@@ -11055,9 +11051,6 @@ msgid "CICD|Add a %{kubernetes_cluster_link_start}Kubernetes cluster integration
 msgstr ""
 
 msgid "CICD|Add an existing project to the scope"
-msgstr ""
-
-msgid "CICD|Added from log."
 msgstr ""
 
 msgid "CICD|Additional permissions"
@@ -18855,9 +18848,6 @@ msgstr ""
 msgid "Date range"
 msgstr ""
 
-msgid "Date range filter validation"
-msgstr ""
-
 msgid "Date range limited to %d day"
 msgid_plural "Date range limited to %d days"
 msgstr[0] ""
@@ -19421,9 +19411,6 @@ msgid "Dependencies|Project list unavailable"
 msgstr ""
 
 msgid "Dependencies|Projects"
-msgstr ""
-
-msgid "Dependencies|Report export in progress. After the report is generated, an email will be sent with the download link."
 msgstr ""
 
 msgid "Dependencies|Search or filter dependencies..."
@@ -30816,9 +30803,6 @@ msgstr ""
 msgid "Invalidated"
 msgstr ""
 
-msgid "Investigate vulnerabilities"
-msgstr ""
-
 msgid "Investigate vulnerability: %{title}"
 msgstr ""
 
@@ -32485,9 +32469,6 @@ msgstr ""
 msgid "Job|Download"
 msgstr ""
 
-msgid "Job|Download SAST report"
-msgstr ""
-
 msgid "Job|Duration"
 msgstr ""
 
@@ -32606,9 +32587,6 @@ msgid "Job|There was a problem retrying the failed job."
 msgstr ""
 
 msgid "Job|These artifacts are the latest. They will not be deleted (even if expired) until newer artifacts are available."
-msgstr ""
-
-msgid "Job|This artifact contains SAST scan results in JSON format."
 msgstr ""
 
 msgid "Job|This job failed because the necessary resources were not successfully created."
@@ -39700,9 +39678,6 @@ msgstr ""
 msgid "Only required if not using role instance credentials."
 msgstr ""
 
-msgid "Only track method calls that take longer to complete than the given duration."
-msgstr ""
-
 msgid "Only use lowercase letters, numbers, and underscores."
 msgstr ""
 
@@ -44603,16 +44578,7 @@ msgstr ""
 msgid "ProjectMaintenance|You will receive an email notification when the process is complete. To remove old versions from the repository, run housekeeping."
 msgstr ""
 
-msgid "ProjectNew|Push project from command line"
-msgstr ""
-
 msgid "ProjectNew|What do you want to create?"
-msgstr ""
-
-msgid "ProjectNew|What does this command do?"
-msgstr ""
-
-msgid "ProjectNew|You can also create a project from the command line"
 msgstr ""
 
 msgid "ProjectOverview|Create new fork"
@@ -50749,7 +50715,7 @@ msgstr ""
 msgid "Searching by both author and message is currently not supported."
 msgstr ""
 
-msgid "Seat control"
+msgid "Seat controls"
 msgstr ""
 
 msgid "Seats"
@@ -51853,9 +51819,6 @@ msgid_plural "SecurityOrchestration|On runners with the tags:"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "SecurityOrchestration|Only custom roles with the permission to approve merge requests are shown"
-msgstr ""
-
 msgid "SecurityOrchestration|Only overriding settings and bot message will take effect"
 msgstr ""
 
@@ -52498,13 +52461,7 @@ msgstr ""
 msgid "SecurityReports|All tools"
 msgstr ""
 
-msgid "SecurityReports|Attach to existing issue"
-msgstr ""
-
 msgid "SecurityReports|CVSS v%{version}:"
-msgstr ""
-
-msgid "SecurityReports|Change severity"
 msgstr ""
 
 msgid "SecurityReports|Change status"
@@ -52592,9 +52549,6 @@ msgid "SecurityReports|EPSS:"
 msgstr ""
 
 msgid "SecurityReports|Edit dismissal"
-msgstr ""
-
-msgid "SecurityReports|Edit vulnerability"
 msgstr ""
 
 msgid "SecurityReports|Either you don't have permission to view this dashboard or the dashboard has not been setup. Please check your permission settings with your administrator or check your dashboard configurations to proceed."
@@ -55930,6 +55884,9 @@ msgid "Succeeded"
 msgstr ""
 
 msgid "Success"
+msgstr ""
+
+msgid "Successfully accepted GitLab Testing Terms"
 msgstr ""
 
 msgid "Successfully activated"
@@ -64884,12 +64841,6 @@ msgstr ""
 msgid "WorkItem|Created %{timeago}"
 msgstr ""
 
-msgid "WorkItem|Creating this %{workItemType} will resolve all threads in"
-msgstr ""
-
-msgid "WorkItem|Creating this %{workItemType} will resolve the thread in"
-msgstr ""
-
 msgid "WorkItem|Custom fields"
 msgstr ""
 
@@ -68332,6 +68283,9 @@ msgid "mrWidgetNothingToMerge|Use merge requests to propose changes to your proj
 msgstr ""
 
 msgid "mrWidget|%{boldHeaderStart}Looks like there's no pipeline here.%{boldHeaderEnd}"
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} a Jira issue key must be mentioned in the title or description."
 msgstr ""
 
 msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} denied licenses must be removed."
