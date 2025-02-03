@@ -59605,6 +59605,12 @@ msgstr ""
 msgid "Todos|Mark as done failed. Try again later."
 msgstr ""
 
+msgid "Todos|Mark selected items as done"
+msgstr ""
+
+msgid "Todos|Mark selected items as pending"
+msgstr ""
+
 msgid "Todos|Marked"
 msgstr ""
 
@@ -59669,10 +59675,16 @@ msgstr ""
 msgid "Todos|SSH key expiring soon"
 msgstr ""
 
+msgid "Todos|Select all"
+msgstr ""
+
 msgid "Todos|Select this item to sign in with SAML and view it."
 msgstr ""
 
 msgid "Todos|Snooze"
+msgstr ""
+
+msgid "Todos|Snooze selected items"
 msgstr ""
 
 msgid "Todos|Snooze..."
@@ -59718,6 +59730,12 @@ msgid "Todos|Undo"
 msgstr ""
 
 msgid "Todos|Unmergeable"
+msgstr ""
+
+msgid "Todos|Unselect all"
+msgstr ""
+
+msgid "Todos|Unsnooze selected items"
 msgstr ""
 
 msgid "Todos|Until later today"
@@ -69126,6 +69144,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "security policy bot users cannot be added to other projects"
+msgstr ""
+
+msgid "selected"
 msgstr ""
 
 msgid "selective_code_owner_removals can only be enabled when retain_approvals_on_push is enabled"
