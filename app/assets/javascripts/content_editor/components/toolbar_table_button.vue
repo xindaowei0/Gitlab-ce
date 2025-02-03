@@ -113,7 +113,7 @@ export default {
           </div>
         </div>
       </div>
-      <div class="gl-border-t gl-px-4 gl-pb-2 gl-pt-3">
+      <div class="gl-border-t gl-px-4 gl-pb-2 gl-pt-3 gl-text-default">
         {{ getButtonLabel(rows, cols) }}
       </div>
     </gl-disclosure-dropdown>
