@@ -21,6 +21,7 @@ module Projects
         push_frontend_feature_flag(:authentication_logs_migration_for_allowlist, @project)
 
         push_frontend_ability(ability: :admin_project, resource: @project, user: current_user)
+        push_frontend_ability(ability: :admin_protected_environments, resource: @project, user: current_user)
       end
 
       helper_method :highlight_badge
@@ -113,6 +114,7 @@ module Projects
       def authorize_show_cicd_settings!
         return if can_any?(current_user, [
           :admin_cicd_variables,
+          :admin_protected_environments,
           :admin_runner
         ], project)
 
