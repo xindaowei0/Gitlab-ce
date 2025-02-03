@@ -300,10 +300,6 @@ RSpec.configure do |config|
       stub_feature_flags(ci_queueing_disaster_recovery_disable_quota: false)
       stub_feature_flags(ci_queuing_disaster_recovery_disable_allowed_plans: false)
 
-      # It's disabled in specs because we don't support certain features which
-      # cause spec failures.
-      stub_feature_flags(gitlab_error_tracking: false)
-
       # Disable this to avoid the Web IDE modals popping up in tests:
       # https://gitlab.com/gitlab-org/gitlab/-/issues/385453
       stub_feature_flags(vscode_web_ide: false)

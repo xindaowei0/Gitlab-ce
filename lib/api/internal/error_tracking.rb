@@ -43,7 +43,6 @@ module API
 
             project = Project.find(project_id)
             enabled = error_tracking_enabled? &&
-              Feature.enabled?(:gitlab_error_tracking, project) &&
               ::ErrorTracking::ClientKey.enabled_key_for(project_id, public_key).exists?
 
             status 200

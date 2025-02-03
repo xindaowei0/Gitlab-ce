@@ -17,11 +17,6 @@ RSpec.describe API::Internal::ErrorTracking, feature_category: :observability do
       post api('/internal/error_tracking/allowed'), params: params, headers: headers
     end
 
-    before do
-      # Because the feature flag is disabled in specs we have to enable it explicitly.
-      stub_feature_flags(gitlab_error_tracking: true)
-    end
-
     context 'when the secret header is missing' do
       let(:headers) { {} }
 
@@ -87,19 +82,6 @@ RSpec.describe API::Internal::ErrorTracking, feature_category: :observability do
 
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response).to eq('enabled' => true)
-      end
-
-      context 'when feature flags gitlab_error_tracking are disabled' do
-        before do
-          stub_feature_flags(gitlab_error_tracking: false)
-        end
-
-        it 'returns enabled: false' do
-          send_request
-
-          expect(response).to have_gitlab_http_status(:ok)
-          expect(json_response).to eq('enabled' => false)
-        end
       end
     end
   end
