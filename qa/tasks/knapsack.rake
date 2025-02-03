@@ -29,4 +29,8 @@ namespace :knapsack do
   task :update_fallback_report do
     QA::Tools::KnapsackReportUpdater.run
   end
+
+  task :create_merged_report do
+    QA::Support::KnapsackReport.new.create_merged_runtime_report
+  end
 end
