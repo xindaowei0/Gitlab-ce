@@ -24,6 +24,56 @@ module QA
 
           group[:id]
         end
+
+        def get_graphql_group(group)
+          query = <<~GRAPHQL
+            query {
+              group(fullPath: "#{group[:full_path]}") {
+                securityPolicyProject {
+                  id
+                }
+              }
+            }
+          GRAPHQL
+
+          graphql_request(query)
+        end
+
+        def get_graphql_subgroups(group)
+          query = <<~GRAPHQL
+            query {
+              group(fullPath: "#{group[:full_path]}") {
+                descendantGroups {
+                  nodes {
+                    id
+                    name
+                    fullPath
+                    securityPolicyProject {
+                      id
+                      name
+                      fullPath
+                    }
+                  }
+                }
+              }
+            }
+          GRAPHQL
+
+          graphql_request(query)
+        end
+
+        def group_has_security_policy_project?(group)
+          response = get_graphql_group(group)
+          response&.dig(:data, :group, :securityPolicyProject).present?
+        end
+
+        def subgroups_with_security_policy_projects(group)
+          response = get_graphql_subgroups(group)
+          subgroups = response&.dig(:data, :group, :descendantGroups, :nodes)
+          subgroups.select do |subgroup|
+            subgroup&.dig(:securityPolicyProject).present?
+          end
+        end
       end
     end
   end

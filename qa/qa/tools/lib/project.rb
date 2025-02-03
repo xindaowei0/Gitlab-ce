@@ -27,6 +27,37 @@ module QA
             end
           end
         end
+
+        def get_graphql_group_projects(group)
+          query = <<~GRAPHQL
+            query {
+              group(fullPath: "#{group[:full_path]}") {
+                projects(includeSubgroups: true) {
+                  nodes {
+                    id
+                    name
+                    fullPath
+                    securityPolicyProject {
+                      id
+                      name
+                      fullPath
+                    }
+                  }
+                }
+              }
+            }
+          GRAPHQL
+
+          graphql_request(query)
+        end
+
+        def projects_with_security_policy_projects(group)
+          response = get_graphql_group_projects(group)
+          projects = response&.dig(:data, :group, :projects, :nodes)
+          projects.select do |project|
+            project&.dig(:securityPolicyProject).present?
+          end
+        end
       end
     end
   end

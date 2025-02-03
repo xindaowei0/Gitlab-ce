@@ -91,7 +91,9 @@ module QA
       # @param [Boolean] wait until the end of the script to verify deletion
       # @param [Hash] API call options
       # @return [Array<String, Hash>] results
-      def delete_resource(resource, delayed_verification = false, **options)
+      def delete_resource(resource, delayed_verification = false, retry_count = 0, **options)
+        max_retries = 5
+
         # If delayed deletion is not enabled, resource will be permanently deleted
         response = delete(resource_request(resource, **options))
 
@@ -107,6 +109,13 @@ module QA
           @permanently_delete ? delete_permanently(resource) : log_marked_for_deletion(resource)
         elsif response&.code == HTTP_STATUS_NOT_FOUND
           log_permanent_deletion(resource)
+        elsif response&.code == HTTP_STATUS_BAD_REQUEST && response&.include?("Security Policy Project")
+          if retry_count < max_retries
+            find_and_unassign_security_policy_project(resource)
+            delete_resource(resource, delayed_verification, retry_count + 1, **options)
+          else
+            log_failure(resource, response)
+          end
         else
           log_failure(resource, response)
         end
@@ -349,6 +358,39 @@ module QA
             deleted || (success?(response&.code) && marked_for_deletion?(parse_body(response)))
           end
         end
+      end
+
+      def find_and_unassign_security_policy_project(resource)
+        if group_has_security_policy_project?(resource)
+          unassign_security_policy_project(resource[:full_path])
+        elsif projects_with_security_policy_projects(resource).present?
+          projects_with_security_policy_projects(resource).each do |project|
+            unassign_security_policy_project(project[:fullPath])
+          end
+        elsif subgroups_with_security_policy_projects(resource).present?
+          subgroups_with_security_policy_projects(resource).each do |subgroup|
+            unassign_security_policy_project(subgroup[:fullPath])
+          end
+        end
+      end
+
+      def unassign_security_policy_project(path)
+        logger.info("Unassigning security policy project for #{path}")
+
+        mutation = <<~GQL
+          mutation {
+            securityPolicyProjectUnassign(input: { fullPath: "#{path}" }) {
+              errors
+            }
+          }
+        GQL
+
+        graphql_request(mutation)
+      end
+
+      def graphql_request(query)
+        response = post(Runtime::API::Request.new(@api_client, '/graphql').url, { query: query })
+        parse_body(response)
       end
     end
   end
