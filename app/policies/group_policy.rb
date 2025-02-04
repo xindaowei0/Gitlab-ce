@@ -310,6 +310,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
     enable :remove_group
     enable :manage_merge_request_settings
+    enable :read_repository_settings
   end
 
   rule { can?(:read_nested_project_resources) }.policy do

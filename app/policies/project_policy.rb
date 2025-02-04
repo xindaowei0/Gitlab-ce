@@ -665,6 +665,7 @@ class ProjectPolicy < BasePolicy
     enable :change_restrict_user_defined_variables
     enable :create_protected_branch
     enable :admin_protected_branch
+    enable :read_repository_settings
   end
 
   rule { can?(:admin_build) }.enable :manage_trigger

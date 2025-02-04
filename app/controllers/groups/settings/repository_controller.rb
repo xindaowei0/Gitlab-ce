@@ -6,7 +6,7 @@ module Groups
       layout 'group_settings'
       skip_cross_project_access_check :show
       before_action :authorize_create_deploy_token!, only: :create_deploy_token
-      before_action :authorize_access!, only: :show
+      before_action :authorize_read_repository_settings!, only: :show
       before_action :define_deploy_token_variables, if: -> { can?(current_user, :create_deploy_token, @group) }
 
       before_action do
@@ -45,10 +45,6 @@ module Groups
       end
 
       private
-
-      def authorize_access!
-        authorize_admin_group!
-      end
 
       def define_deploy_token_variables
         @deploy_tokens = @group.deploy_tokens.active
