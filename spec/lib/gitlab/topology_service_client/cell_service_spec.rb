@@ -33,7 +33,7 @@ RSpec.describe Gitlab::TopologyServiceClient::CellService, feature_category: :ce
       it 'returns the cell information' do
         expect_next_instance_of(service_class) do |instance|
           expect(instance).to receive(:get_cell).with(
-            Gitlab::Cells::TopologyService::GetCellRequest.new(cell_name: "cell-1")
+            Gitlab::Cells::TopologyService::GetCellRequest.new(cell_id: 1)
           ).and_return(Gitlab::Cells::TopologyService::GetCellResponse.new(cell_info: cell_info))
         end
 
@@ -43,7 +43,7 @@ RSpec.describe Gitlab::TopologyServiceClient::CellService, feature_category: :ce
       it 'returns nil if the cell is not found' do
         expect_next_instance_of(service_class) do |instance|
           expect(instance).to receive(:get_cell).with(
-            Gitlab::Cells::TopologyService::GetCellRequest.new(cell_name: "cell-1")
+            Gitlab::Cells::TopologyService::GetCellRequest.new(cell_id: 1)
           ).and_raise(GRPC::NotFound)
         end
 
