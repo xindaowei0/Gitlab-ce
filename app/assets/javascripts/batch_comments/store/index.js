@@ -11,7 +11,6 @@ export const useBatchComments = defineStore('batchComments', {
   },
   state() {
     return {
-      withBatchComments: true,
       isDraftsFetched: false,
       drafts: [],
       isPublishing: false,
