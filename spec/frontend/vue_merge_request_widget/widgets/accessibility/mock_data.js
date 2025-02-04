@@ -83,11 +83,44 @@ export const accessibilityReportResponseErrors = {
       runner: 'htmlcs',
       runner_extras: {},
     },
+    {
+      code: 'WCAG2AA.Principle1.Guideline1_1.1_1_1.H37',
+      type: 'error',
+      type_code: 1,
+      message:
+        'Img element missing an alt attribute. Use the alt attribute to specify a short text alternative.',
+      context: '<img src="/images/icons/slp-caret-down.svg">',
+      selector: '#navigation-mobile > div:nth-child(2) > div:nth-child(2) > button > div > img',
+      runner: 'htmlcs',
+      runner_extras: {},
+    },
+    {
+      code: 'WCAG2AA.Principle1.Guideline1_1.1_1_1.H37',
+      type: 'error',
+      type_code: 1,
+      message:
+        'Img element missing an alt attribute. Use the alt attribute to specify a short text alternative.',
+      context: '<img src="/images/icons/slp-caret-down.svg">',
+      selector: '#navigation-mobile > div:nth-child(2) > div:nth-child(3) > button > div > img',
+      runner: 'htmlcs',
+      runner_extras: {},
+    },
+    {
+      code: 'WCAG2AA.Principle1.Guideline1_1.1_1_1.H37',
+      type: 'error',
+      type_code: 1,
+      message:
+        'Img element missing an alt attribute. Use the alt attribute to specify a short text alternative.',
+      context: '<img src="/images/icons/slp-caret-down.svg">',
+      selector: '#navigation-mobile > div:nth-child(2) > div:nth-child(4) > button > div > img',
+      runner: 'htmlcs',
+      runner_extras: {},
+    },
   ],
   summary: {
-    total: 7,
+    total: 8,
     resolved: 2,
-    errored: 5,
+    errored: 8,
   },
 };
 

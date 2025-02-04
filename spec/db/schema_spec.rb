@@ -63,7 +63,6 @@ RSpec.describe 'Database schema',
       abuse_reports: %w[reporter_id user_id],
       abuse_report_notes: %w[discussion_id],
       ai_code_suggestion_events: %w[user_id],
-      ai_duo_chat_events: %w[user_id],
       application_settings: %w[performance_bar_allowed_group_id slack_app_id snowplow_app_id eks_account_id
         eks_access_key_id],
       approvals: %w[user_id project_id],
@@ -101,7 +100,6 @@ RSpec.describe 'Database schema',
       ci_builds_runner_session: %w[project_id],
       ci_daily_build_group_report_results: %w[partition_id],
       ci_deleted_objects: %w[project_id],
-      ci_gitlab_hosted_runner_monthly_usages: %w[root_namespace_id project_id runner_id],
       ci_job_artifacts: %w[partition_id project_id job_id],
       ci_namespace_monthly_usages: %w[namespace_id],
       ci_pipeline_artifacts: %w[partition_id],
@@ -257,8 +255,7 @@ RSpec.describe 'Database schema',
       group_scim_auth_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
       system_access_group_microsoft_graph_access_tokens: %w[temp_source_id], # temporary column that is not a foreign key
       system_access_group_microsoft_applications: %w[temp_source_id], # temporary column that is not a foreign key
-      subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id], # Managed by paper_trail gem, no need for FK on the historical data
-      virtual_registries_packages_maven_cache_entries: %w[group_id] # We can't use a foreign key due to object storage references
+      subscription_user_add_on_assignment_versions: %w[item_id user_id purchase_id] # Managed by paper_trail gem, no need for FK on the historical data
     }.with_indifferent_access.freeze
   end
 
@@ -423,8 +420,7 @@ RSpec.describe 'Database schema',
         'ProjectAutoDevops' => %w[deploy_strategy],
         'ResourceLabelEvent' => %w[action],
         'User' => %w[layout dashboard project_view],
-        'Users::Callout' => %w[feature_name],
-        'Vulnerability' => %w[confidence] # this enum is in the process of being deprecated
+        'Users::Callout' => %w[feature_name]
       }.freeze
     end
 
@@ -461,7 +457,6 @@ RSpec.describe 'Database schema',
         "Packages::Composer::Metadatum" => %w[composer_json],
         "RawUsageData" => %w[payload], # Usage data payload changes often, we cannot use one schema
         "ServicePing::NonSqlServicePing" => %w[payload], # Usage data payload changes often, we cannot use one schema
-        "ServicePing::QueriesServicePing" => %w[payload], # Usage data payload changes often, we cannot use one schema
         "Releases::Evidence" => %w[summary],
         "Vulnerabilities::Finding::Evidence" => %w[data], # Validation work in progress
         "Ai::DuoWorkflows::Checkpoint" => %w[checkpoint metadata], # https://gitlab.com/gitlab-org/gitlab/-/issues/468632

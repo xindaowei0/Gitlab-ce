@@ -5,7 +5,7 @@ class WorkItem < Issue
 
   COMMON_QUICK_ACTIONS_COMMANDS = [
     :title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
-    :subscribe, :unsubscribe, :confidential, :award, :react, :move, :clone, :copy_metadata, :duplicate
+    :subscribe, :unsubscribe, :confidential, :award, :react, :move, :clone
   ].freeze
 
   self.table_name = 'issues'
@@ -116,16 +116,6 @@ class WorkItem < Issue
     override :related_link_class
     def related_link_class
       WorkItems::RelatedWorkItemLink
-    end
-
-    def sync_callback_class(association_name)
-      ::WorkItems::DataSync::NonWidgets.const_get(association_name.to_s.camelcase, false)
-    rescue NameError
-      nil
-    end
-
-    def non_widgets
-      [:related_vulnerabilities, :pending_escalations]
     end
   end
 

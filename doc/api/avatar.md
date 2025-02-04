@@ -12,13 +12,18 @@ DETAILS:
 
 Use this API to interact with user avatars.
 
-## Get details on an account avatar
+## Get a single avatar URL
 
-Gets the URL of an account [avatar](../user/profile/index.md#access-your-user-settings) associated with a given public email address. This endpoint does not require authentication.
+Get a single [avatar](../user/profile/index.md#access-your-user-settings) URL for a user with the given email address.
 
-- If successful, returns the URL of the avatar.
-- If no account is associated with the given email address, returns results from external avatar services.
-- If the public visibility is restricted and the request isn't authenticated, returns `403 Forbidden`.
+If:
+
+- No user with the given public email address is found, results from external avatar services are
+  returned.
+- Public visibility is restricted, response is `403 Forbidden` when unauthenticated.
+
+NOTE:
+This endpoint can be accessed without authentication.
 
 ```plaintext
 GET /avatar?email=admin@example.com
@@ -26,16 +31,15 @@ GET /avatar?email=admin@example.com
 
 Parameters:
 
-| Attribute | Type    | Required | Description |
-| --------- | ------- | -------- | ----------- |
-| `email`   | string  | yes      | Public email address of the account. |
-| `size`    | integer | no       | Single pixel dimension. Only used for avatar lookups at `Gravatar` or a configured `Libravatar` server. |
+| Attribute | Type    | Required | Description                                                                                                                             |
+|:----------|:--------|:---------|:----------------------------------------------------------------------------------------------------------------------------------------|
+| `email`   | string  | yes      | Public email address of the user.                                                                                                       |
+| `size`    | integer | no       | Single pixel dimension (because images are squares). Only used for avatar lookups at `Gravatar` or at the configured `Libravatar` server. |
 
 Example request:
 
 ```shell
-curl --request GET \
-  --url "https://gitlab.example.com/api/v4/avatar?email=admin@example.com&size=32"
+curl "https://gitlab.example.com/api/v4/avatar?email=admin@example.com&size=32"
 ```
 
 Example response:

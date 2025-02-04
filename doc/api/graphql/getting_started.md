@@ -106,7 +106,7 @@ In the GitLab GraphQL API, `id` refers to a
 which is an object identifier in the format of `"gid://gitlab/Issue/123"`.
 For more information, see [Global IDs](index.md#global-ids).
 
-[GitLab GraphQL Schema](reference/_index.md) outlines which objects and fields are
+[GitLab GraphQL Schema](reference/index.md) outlines which objects and fields are
 available for clients to query and their corresponding data types.
 
 Example: Get only the names of all the projects the currently authenticated user can
@@ -446,15 +446,3 @@ query {
 
 More about pagination and cursors:
 [GraphQL documentation](https://graphql.org/learn/pagination/)
-
-## Changing the query URL
-
-Sometimes, it is necessary to send GraphQL requests to a different URL. An example are the `GeoNode` queries, which only work against a secondary Geo site URL.
-
-To change the URL of a GraphQL request in the GraphiQL explorer, set a custom header in the Header area of GraphiQL (bottom left area, right where Variables are):
-
-```JSON
-{
-  "REQUEST_PATH": "<the URL to make the graphQL request against>"
-}
-```

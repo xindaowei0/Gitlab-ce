@@ -12,7 +12,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/11439) in GitLab 16.7 as an [experiment](../../../../policy/development_stages_support.md) for GitLab Dedicated customers.
 > - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/12729) to Beta and made available on GitLab.com in GitLab 17.1.
-> - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/156907) in GitLab 17.2 [with flags](../../../../administration/feature_flags.md) named `pre_receive_secret_detection_beta_release` and `pre_receive_secret_detection_push_check`.
+> - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/156907) in GitLab 17.2 [with flags](../../../../administration/feature_flags.md) named `pre_receive_secret_detection_beta_release` and `pre_receive_secret_detection_push_check`.
 > - Feature flag `pre_receive_secret_detection_beta_release` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/472418) in GitLab 17.4.
 > - [Generally available](https://gitlab.com/groups/gitlab-org/-/epics/13107) in GitLab 17.5.
 > - Feature flag `pre_receive_secret_detection_push_check` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/472419) in GitLab 17.7.
@@ -95,8 +95,6 @@ To enable secret push protection in a project:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. On the left sidebar, select **Secure > Security configuration**.
 1. Turn on the **Secret push protection** toggle.
-
-You can also enable secret push protection for all projects in a group [with the API](../../../../api/group_security_settings.md#update-secret_push_protection_enabled-setting).
 
 ## Coverage
 
@@ -189,8 +187,6 @@ secret push protection is skipped. Audit event details include:
 - GitLab account name.
 - Date and time at which secret push protection was skipped.
 - Name of project that the secret was pushed to.
-- Target branch. (Introduced in GitLab 17.4)
-- Commits that skipped secret push protection. (Introduced in GitLab 17.9)
 
 If [pipeline secret detection](../pipeline/index.md) is enabled, the content of all commits are
 scanned after they are pushed to the repository.

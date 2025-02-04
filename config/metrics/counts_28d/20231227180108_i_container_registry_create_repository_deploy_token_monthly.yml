@@ -14,6 +14,9 @@ options:
   events:
   - i_container_registry_create_repository_deploy_token
 performance_indicator_type: []
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

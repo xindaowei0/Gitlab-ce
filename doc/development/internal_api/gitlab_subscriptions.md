@@ -2,8 +2,9 @@
 stage: Fulfillment
 group: Provision
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: GitLab Subscriptions Internal API
 ---
+
+# GitLab Subscriptions Internal API
 
 The GitLab Subscriptions internal API is used by the CustomersDot application,
 it cannot be used by other consumers. This documentation is intended for people
@@ -500,7 +501,7 @@ curl --request POST \
 "https://gitlab.com/api/v4/internal/gitlab_subscriptions/namespaces/1234/subscription_add_on_purchases"
 ```
 
-The dates should reflect the day prior to the request (that is, yesterday).
+The dates should reflect the day prior to the request, i.e., yesterday.
 
 Example response:
 

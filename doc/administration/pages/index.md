@@ -359,9 +359,9 @@ are accessible only as single-domain sites.
 Prerequisites:
 
 - [Wildcard DNS setup](#dns-configuration)
-- [TLS-terminating load balancer](../../install/aws/_index.md#load-balancer)
+- [TLS-terminating load balancer](../../install/aws/index.md#load-balancer)
 
-This setup is primarily intended to be used when [installing a GitLab POC on Amazon Web Services](../../install/aws/_index.md). This includes a TLS-terminating [classic load balancer](../../install/aws/_index.md#load-balancer) that listens for HTTPS connections, manages TLS certificates, and forwards HTTP traffic to the instance.
+This setup is primarily intended to be used when [installing a GitLab POC on Amazon Web Services](../../install/aws/index.md). This includes a TLS-terminating [classic load balancer](../../install/aws/index.md#load-balancer) that listens for HTTPS connections, manages TLS certificates, and forwards HTTP traffic to the instance.
 
 1. In `/etc/gitlab/gitlab.rb` specify the following configuration:
 
@@ -408,12 +408,12 @@ control over how the Pages daemon runs and serves content in your environment.
 | `server_shutdown_timeout`               | GitLab Pages server shutdown timeout in seconds (default: `30s`).                                                                                                                                                                                                                                          |
 | `gitlab_client_http_timeout`            | GitLab API HTTP client connection timeout in seconds (default: `10s`).                                                                                                                                                                                                                                     |
 | `gitlab_client_jwt_expiry`              | JWT Token expiry time in seconds (default: `30s`).                                                                                                                                                                                                                                                         |
-| `gitlab_cache_expiry`                   | The maximum time a domain's configuration is stored in the cache (default: `600s`). For details, see [GitLab API cache configuration](#gitlab-api-cache-configuration). |
-| `gitlab_cache_refresh`                  | The interval at which a domain's configuration is set to be due to refresh (default: `60s`). For details, see [GitLab API cache configuration](#gitlab-api-cache-configuration). |
-| `gitlab_cache_cleanup`                  | The interval at which expired items are removed from the cache (default: `60s`). For details, see [GitLab API cache configuration](#gitlab-api-cache-configuration). |
-| `gitlab_retrieval_timeout`              | The maximum time to wait for a response from the GitLab API per request (default: `30s`). For details, see [GitLab API cache configuration](#gitlab-api-cache-configuration). |
-| `gitlab_retrieval_interval`             | The interval to wait before retrying to resolve a domain's configuration via the GitLab API (default: `1s`). For details, see [GitLab API cache configuration](#gitlab-api-cache-configuration). |
-| `gitlab_retrieval_retries`              | The maximum number of times to retry to resolve a domain's configuration via the API (default: 3). For details, see [GitLab API cache configuration](#gitlab-api-cache-configuration). |
+| `gitlab_cache_expiry`                   | The maximum time a domain's configuration is stored in the cache (default: `600s`).                                                                                                                                                                                                                        |
+| `gitlab_cache_refresh`                  | The interval at which a domain's configuration is set to be due to refresh (default: `60s`).                                                                                                                                                                                                               |
+| `gitlab_cache_cleanup`                  | The interval at which expired items are removed from the cache (default: `60s`).                                                                                                                                                                                                                           |
+| `gitlab_retrieval_timeout`              | The maximum time to wait for a response from the GitLab API per request (default: `30s`).                                                                                                                                                                                                                  |
+| `gitlab_retrieval_interval`             | The interval to wait before retrying to resolve a domain's configuration via the GitLab API (default: `1s`).                                                                                                                                                                                               |
+| `gitlab_retrieval_retries`              | The maximum number of times to retry to resolve a domain's configuration via the API (default: 3).                                                                                                                                                                                                         |
 | `domain_config_source`                  | This parameter was removed in 14.0, on earlier versions it can be used to enable and test API domain configuration source                                                                                                                                                                                  |
 | `gitlab_id`                             | The OAuth application public ID. Leave blank to automatically fill when Pages authenticates with GitLab.                                                                                                                                                                                                   |
 | `gitlab_secret`                         | The OAuth application secret. Leave blank to automatically fill when Pages authenticates with GitLab.                                                                                                                                                                                                      |
@@ -967,7 +967,7 @@ are deleted:
 
 The total number of file entries (including directories and symlinks) is limited to `200,000` per GitLab Pages website.
 
-You can update the limit in your GitLab Self-Managed instance using the
+You can update the limit in your self-managed instance using the
 [GitLab Rails console](../operations/rails_console.md#starting-a-rails-console-session).
 
 For more information, see [GitLab application limits](../instance_limits.md#number-of-files-per-gitlab-pages-website).

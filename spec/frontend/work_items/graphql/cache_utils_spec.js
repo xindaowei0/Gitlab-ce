@@ -25,8 +25,6 @@ describe('work items graphql cache utils', () => {
       widgets: [
         {
           type: WIDGET_TYPE_HIERARCHY,
-          hasChildren: true,
-          count: 1,
           children: {
             nodes: [
               {
@@ -123,8 +121,6 @@ describe('work items graphql cache utils', () => {
             widgets: [
               {
                 type: WIDGET_TYPE_HIERARCHY,
-                hasChildren: true,
-                count: 3,
                 children: {
                   nodes: [
                     childrenWorkItems[0],
@@ -450,13 +446,7 @@ describe('work items graphql cache utils', () => {
 
       expect(mockWriteQuery).toHaveBeenCalledWith(
         expect.objectContaining({
-          data: expect.objectContaining({
-            workspace: expect.objectContaining({
-              workItem: expect.objectContaining({
-                title: draftData.workspace.workItem.title,
-              }),
-            }),
-          }),
+          data: draftData,
         }),
       );
     });

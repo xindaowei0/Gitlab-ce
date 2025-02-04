@@ -184,7 +184,7 @@ If a single push includes changes to more than three branches or tags, integrati
 supported by `push_hooks` and `tag_push_hooks` events are not executed.
 
 To change the number of supported branches or tags, configure the
-[`push_event_hooks_limit` setting](../../../api/settings.md#available-settings).
+[`push_event_hooks_limit` setting](../../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls).
 
 ## SSL verification
 
@@ -198,5 +198,5 @@ You can disable SSL verification when you configure
 ## Related topics
 
 - [Integrations API](../../../api/integrations.md)
-- [Integration development guidelines](../../../development/integrations/_index.md)
+- [Integration development guidelines](../../../development/integrations/index.md)
 - [GitLab Developer Portal](https://developer.gitlab.com)

@@ -195,13 +195,9 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
 
   describe 'validation' do
     describe 'name uniqueness' do
-      it 'validates uniqueness with a custom validator' do
-        create(:work_item_type, :non_default, name: 'Test Type')
+      subject { create(:work_item_type) }
 
-        new_type = build(:work_item_type, :non_default, name: ' TesT Type ')
-        expect(new_type).to be_invalid
-        expect(new_type.errors.full_messages).to include('Name has already been taken')
-      end
+      it { is_expected.to validate_uniqueness_of(:name).case_insensitive }
     end
 
     it { is_expected.not_to allow_value('s' * 256).for(:icon_name) }

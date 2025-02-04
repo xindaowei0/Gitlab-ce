@@ -15,11 +15,6 @@ export default {
       type: String,
       required: true,
     },
-    disabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     formPath: {
       type: String,
       required: true,
@@ -44,11 +39,6 @@ export default {
       type: Number,
       required: true,
     },
-    buttonText: {
-      type: String,
-      required: false,
-      default: __('Delete project'),
-    },
   },
   data() {
     return {
@@ -67,6 +57,9 @@ export default {
     onButtonClick() {
       this.isModalVisible = true;
     },
+  },
+  i18n: {
+    deleteProject: __('Delete project'),
   },
 };
 </script>
@@ -95,9 +88,8 @@ export default {
       category="primary"
       variant="danger"
       data-testid="delete-button"
-      :disabled="disabled"
       @click="onButtonClick"
-      >{{ buttonText }}</gl-button
+      >{{ $options.i18n.deleteProject }}</gl-button
     >
   </gl-form>
 </template>

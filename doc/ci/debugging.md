@@ -28,7 +28,7 @@ for that feature:
 - [Environments](environments/index.md#troubleshooting).
 - [GitLab Runner](https://docs.gitlab.com/runner/faq/).
 - [ID tokens](secrets/id_token_authentication.md#troubleshooting).
-- [Jobs](jobs/job_troubleshooting.md).
+- [Jobs](jobs/index.md#troubleshooting).
 - [Job artifacts](jobs/job_artifacts_troubleshooting.md).
 - [Merge request pipelines](pipelines/mr_pipeline_troubleshooting.md),
   [merged results pipelines](pipelines/merged_results_pipelines.md#troubleshooting),
@@ -427,7 +427,7 @@ To reduce the configuration size, you can:
 - Use [parent and child pipelines](pipelines/downstream_pipelines.md#parent-child-pipelines) to move some
   work to jobs in an independent child pipeline.
 
-On GitLab Self-Managed, you can [increase the size limits](../administration/instance_limits.md#maximum-size-and-depth-of-cicd-configuration-yaml-files).
+On a self-managed instance, you can [increase the size limits](../administration/instance_limits.md#maximum-size-and-depth-of-cicd-configuration-yaml-files).
 
 ### `500` error when editing the `.gitlab-ci.yml` file
 
@@ -472,7 +472,7 @@ registry to the target project's [job token allowlist](jobs/ci_job_token.md#add-
 
 These errors might also happen when trying to use a [project access token](../user/project/settings/project_access_tokens.md)
 to access images in another project. Project access tokens are scoped to one project,
-and therefore cannot access images in other projects. You must use [a different token type](../security/tokens/_index.md)
+and therefore cannot access images in other projects. You must use [a different token type](../security/tokens/index.md)
 with wider scope.
 
 ### `Something went wrong on our end` message or `500` error when running a pipeline
