@@ -23,14 +23,6 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
   let(:list_path) { project_issues_path(project) }
   let(:work_items_path) { project_work_item_path(project, work_item.iid) }
 
-  shared_examples 'change type action is not displayed' do
-    it 'change type action is not displayed' do
-      click_button _('More actions'), match: :first
-
-      expect(find_by_testid('work-item-actions-dropdown')).not_to have_button(s_('WorkItem|Change type'))
-    end
-  end
-
   context 'for signed in user' do
     let(:linked_item) { task }
 
@@ -87,26 +79,6 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     it_behaves_like 'work items change type', 'Issue', '[data-testid="issue-type-issue-icon"]'
   end
 
-  context 'for signed in admin' do
-    let_it_be(:admin) { create(:admin) }
-
-    context 'with akismet integration' do
-      let_it_be(:user_agent_detail) { create(:user_agent_detail, subject: work_item) }
-
-      before_all do
-        project.add_maintainer(admin)
-      end
-
-      before do
-        stub_application_setting(akismet_enabled: true)
-        sign_in(admin)
-        visit work_items_path
-      end
-
-      it_behaves_like 'work items submit as spam'
-    end
-  end
-
   context 'for signed in owner' do
     before_all do
       project.add_owner(user)
@@ -128,11 +100,9 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
     before do
       sign_in(user)
       visit work_items_path
-      wait_for_all_requests
     end
 
     it_behaves_like 'work items comment actions for guest users'
-    it_behaves_like 'change type action is not displayed'
   end
 
   context 'for user not signed in' do
@@ -156,6 +126,10 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
       expect(page).to have_content(note.note)
     end
 
-    it_behaves_like 'change type action is not displayed'
+    it 'change type action is not displayed' do
+      click_button _('More actions'), match: :first
+
+      expect(find_by_testid('work-item-actions-dropdown')).not_to have_button(s_('WorkItem|Change type'))
+    end
   end
 end

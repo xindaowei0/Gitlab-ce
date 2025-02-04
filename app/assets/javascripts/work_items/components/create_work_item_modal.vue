@@ -10,7 +10,6 @@ import {
   sprintfWorkItem,
   ROUTES,
   RELATED_ITEM_ID_URL_QUERY_PARAM,
-  WORK_ITEM_TYPE_NAME_LOWERCASE_MAP,
 } from '../constants';
 import CreateWorkItem from './create_work_item.vue';
 import CreateWorkItemCancelConfirmationModal from './create_work_item_cancel_confirmation_modal.vue';
@@ -115,9 +114,7 @@ export default {
       });
     },
     selectedWorkItemTypeLowercase() {
-      return WORK_ITEM_TYPE_NAME_LOWERCASE_MAP[
-        convertTypeEnumToName(this.selectedWorkItemTypeName)
-      ];
+      return convertTypeEnumToName(this.selectedWorkItemTypeName)?.toLocaleLowerCase();
     },
     newWorkItemText() {
       return sprintfWorkItem(I18N_NEW_WORK_ITEM_BUTTON_LABEL, this.selectedWorkItemTypeLowercase);
@@ -188,7 +185,7 @@ export default {
     /*
      End of the methods for the confirmation modal when enabled
     */
-    handleCreated({ workItem }) {
+    handleCreated(workItem) {
       this.$toast.show(this.workItemCreatedText, {
         autoHideDelay: 10000,
         action: {
@@ -254,8 +251,6 @@ export default {
     <gl-modal
       modal-id="create-work-item-modal"
       modal-class="create-work-item-modal"
-      :aria-label="newWorkItemText"
-      :title="newWorkItemText"
       body-class="!gl-pb-0"
       :visible="isCreateModalVisible"
       scrollable

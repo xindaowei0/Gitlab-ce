@@ -209,7 +209,7 @@ export default {
 
 <template>
   <tr class="tree-item">
-    <th class="tree-item-file-name gl-relative gl-cursor-default gl-font-normal" scope="row">
+    <td class="tree-item-file-name gl-relative gl-cursor-default">
       <component
         :is="linkComponent"
         ref="link"
@@ -251,7 +251,7 @@ export default {
         name="lock"
         :size="12"
       />
-    </th>
+    </td>
     <td class="tree-commit cursor-default gl-hidden sm:gl-table-cell">
       <gl-link
         v-if="commitData"

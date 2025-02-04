@@ -2,8 +2,9 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Alerts
 ---
+
+# Alerts
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -40,7 +41,7 @@ The alert list displays the following information:
 
 Each level of alert contains a uniquely shaped and color-coded icon to help you identify the severity of a particular alert. These severity icons help you immediately identify which alerts you should prioritize investigating:
 
-![Alert severity icons showing different colors and shapes for critical, high, medium, low, info, and unknown levels](img/alert_management_severity_v13_0.png)
+![Alert Management Severity System](img/alert_management_severity_v13_0.png)
 
 Alerts contain one of the following icons:
 
@@ -78,7 +79,7 @@ To do so, either:
 
 When you upload an image, you can add text to the image and link it to the original graph.
 
-![An incident metrics tab with an option to add a text link](img/incident_metrics_tab_text_link_modal_v14_9.png)
+![Text link modal](img/incident_metrics_tab_text_link_modal_v14_9.png)
 
 If you add a link, it is shown above the uploaded image.
 

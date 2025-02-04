@@ -581,7 +581,7 @@ In this example:
 
 - The name of the artifact is specific explicitly, but you can make it dynamic by using a CI/CD variable.
 - The `untracked` keyword sets the artifact to also include Git untracked files,
-  along with those specified explicitly with `paths`.
+  along with those specified explictly with `paths`.
 
 #### Caching
 
@@ -707,9 +707,8 @@ For secrets management in GitLab, you can use one of the supported integrations
 for an external service. These services securely store secrets outside of your GitLab project,
 though you must have a subscription for the service:
 
-- [HashiCorp Vault](../secrets/hashicorp_vault.md)
-- [Azure Key Vault](../secrets/azure_key_vault.md)
-- [Google Cloud Secret Manager](../secrets/gcp_secret_manager.md)
+- [HashiCorp Vault](../secrets/id_token_authentication.md#automatic-id-token-authentication-with-hashicorp-vault)
+- [Azure Key Vault](../secrets/azure_key_vault.md).
 
 GitLab also supports [OIDC authentication](../secrets/id_token_authentication.md)
 for other third party services that support OIDC.

@@ -53,9 +53,13 @@ describe('WorkItemDescription', () => {
 
   const successfulTemplateHandler = jest.fn().mockResolvedValue({
     data: {
-      workItemDescriptionTemplateContent: {
-        content: 'A template',
-        __typename: 'WorkItemDescriptionTemplate',
+      namespace: {
+        id: 'gid://gitlab/Namespaces::ProjectNamespace/34',
+        workItemDescriptionTemplates: {
+          __typename: 'WorkItemDescriptionTemplateConnection',
+          nodes: [{ name: 'example', content: 'A template' }],
+        },
+        __typename: 'Namespace',
       },
     },
   });
@@ -99,7 +103,7 @@ describe('WorkItemDescription', () => {
       provide: {
         isGroup,
         glFeatures: {
-          workItemDescriptionTemplates: true,
+          workItemsAlpha: true,
         },
       },
       mocks: {
@@ -318,11 +322,7 @@ describe('WorkItemDescription', () => {
             isEditing: true,
             workItemId: newWorkItemId(workItemQueryResponse.data.workItem.workItemType.name),
           });
-          findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-            name: 'example',
-            projectId: 1,
-            catagory: 'catagory',
-          });
+          findDescriptionTemplateListbox().vm.$emit('selectTemplate', 'example');
           await nextTick();
           await waitForPromises();
         });
@@ -330,7 +330,7 @@ describe('WorkItemDescription', () => {
         it('queries for the template content when a template is selected', () => {
           expect(successfulTemplateHandler).toHaveBeenCalledWith({
             name: 'example',
-            projectId: 1,
+            fullPath: 'test-project-path',
           });
         });
 
@@ -395,11 +395,7 @@ describe('WorkItemDescription', () => {
             isEditing: true,
             descriptionTemplateHandler: jest.fn().mockRejectedValue(new Error()),
           });
-          findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-            name: 'example',
-            projectId: 1,
-            category: 'category',
-          });
+          findDescriptionTemplateListbox().vm.$emit('selectTemplate', 'example');
           await nextTick();
           await waitForPromises();
         });
@@ -421,19 +417,11 @@ describe('WorkItemDescription', () => {
             });
 
             it('sets selected template from URL on mount', () => {
-              expect(findDescriptionTemplateListbox().props().template).toMatchObject({
-                name: 'bug',
-                category: null,
-                projectId: null,
-              });
+              expect(findDescriptionTemplateListbox().props().template).toBe('bug');
             });
 
             it('updates URL when applying template', async () => {
-              findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-                name: 'example-template',
-                projectId: 1,
-                category: 'category',
-              });
+              findDescriptionTemplateListbox().vm.$emit('selectTemplate', 'example-template');
               await nextTick();
               await waitForPromises();
 
@@ -448,11 +436,7 @@ describe('WorkItemDescription', () => {
             });
 
             it('removes template param (and not other params) from URL when canceling template', async () => {
-              findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-                name: 'example-template',
-                projectId: 1,
-                category: 'category',
-              });
+              findDescriptionTemplateListbox().vm.$emit('selectTemplate', 'example-template');
               await nextTick();
               await waitForPromises();
 
@@ -476,19 +460,11 @@ describe('WorkItemDescription', () => {
             });
 
             it('sets selected template from old template param', () => {
-              expect(findDescriptionTemplateListbox().props().template).toMatchObject({
-                name: 'my issue template',
-                category: null,
-                projectId: null,
-              });
+              expect(findDescriptionTemplateListbox().props().template).toBe('my issue template');
             });
 
             it('removes old template param on apply', async () => {
-              findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-                name: 'example-template',
-                projectId: 1,
-                category: 'category',
-              });
+              findDescriptionTemplateListbox().vm.$emit('selectTemplate', 'example-template');
               await nextTick();
               await waitForPromises();
 
@@ -509,11 +485,7 @@ describe('WorkItemDescription', () => {
                 isEditing: true,
               });
 
-              findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-                name: 'example-template',
-                projectId: 1,
-                category: 'category',
-              });
+              findDescriptionTemplateListbox().vm.$emit('selectTemplate', 'example-template');
               await nextTick();
               await waitForPromises();
 
@@ -538,15 +510,11 @@ describe('WorkItemDescription', () => {
           });
 
           it('does not set selected template from URL on mount', () => {
-            expect(findDescriptionTemplateListbox().props().template).toBe(null);
+            expect(findDescriptionTemplateListbox().props().template).toBe('');
           });
 
           it('does not update URL when applying template', async () => {
-            findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-              name: 'example-template',
-              projectId: 1,
-              category: 'category',
-            });
+            findDescriptionTemplateListbox().vm.$emit('selectTemplate', 'example-template');
             await nextTick();
             await waitForPromises();
 
@@ -556,11 +524,7 @@ describe('WorkItemDescription', () => {
           });
 
           it('does not update URL when canceling template', async () => {
-            findDescriptionTemplateListbox().vm.$emit('selectTemplate', {
-              name: 'example-template',
-              projectId: 1,
-              category: 'category',
-            });
+            findDescriptionTemplateListbox().vm.$emit('selectTemplate', 'example-template');
             await nextTick();
             await waitForPromises();
 

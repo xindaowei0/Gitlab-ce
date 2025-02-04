@@ -38,7 +38,7 @@ The subscription is activated.
 
 ### Using one activation code for multiple instances
 
-You can use a single activation code or license key for multiple GitLab Self-Managed instances if the users are:
+You can use a single activation code or license key for multiple self-managed instances if the users are:
 
 - Identical to your licensed production instance.
 - A subset of your licensed production instance.
@@ -80,14 +80,14 @@ To verify the edition, sign in to GitLab and select
 at the top of the page.
 
 If you are running GitLab Community Edition (CE), you can upgrade your installation to GitLab
-EE. For more details, see [Upgrading between editions](../update/_index.md#upgrading-between-editions).
+EE. For more details, see [Upgrading between editions](../update/index.md#upgrading-between-editions).
 
 If you have questions or need assistance,
 [contact GitLab Support](https://about.gitlab.com/support/#contact-support).
 
 ## Troubleshooting
 
-When activating your paid subscription features on GitLab Self-Managed instances, you might encounter the following issues.
+When activating your paid subscription features on self-managed instances, you might encounter the following issues.
 
 ### Error: `An error occurred while adding your subscription`
 

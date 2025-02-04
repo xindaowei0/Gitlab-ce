@@ -1,5 +1,4 @@
-<% active_custom_abilities = MemberRole.all_customizable_permissions.filter { |p| !::Feature::Definition.get("custom_ability_#{p}") } %>
-<% custom_abilities_by_feature_category = active_custom_abilities.group_by { |_k, definition| definition[:feature_category] } %>
+<% custom_abilities_by_feature_category = MemberRole.all_customizable_permissions.group_by { |_k, definition| definition[:feature_category] } %>
 <% def humanize(feature_category) %>
 <%   case feature_category %>
 <%   when 'mlops' %>
@@ -21,7 +20,7 @@
 <% end %>
 <% def scope(ability) %>
 <%   scopes = [] %>
-<%   scopes << 'Instance' unless ability[:group_ability] || ability[:project_ability]%>
+<%   scopes << 'Instance' if ability[:admin_ability]%>
 <%   scopes << 'Group' if ability[:group_ability]%>
 <%   scopes << 'Project' if ability[:project_ability]%>
 <%   return scopes.join(',<br> ') %>

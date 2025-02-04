@@ -1139,7 +1139,6 @@ If a job times out, the `after_script` commands do not execute.
   to make job logs easier to review.
 - [Create custom collapsible sections](../jobs/job_logs.md#custom-collapsible-sections)
   to simplify job log output.
-- You can [ignore errors in `after_script`](../runners/configure_runners.md#ignore-errors-in-after_script).
 
 ### `allow_failure`
 
@@ -1460,7 +1459,7 @@ job:
 
 **Related topics**:
 
-- [Use CI/CD variables to define the artifacts configuration](../jobs/job_artifacts.md#with-variable-expansion)
+- [Use CI/CD variables to define the artifacts name](../jobs/job_artifacts.md#with-a-dynamically-defined-name).
 
 #### `artifacts:public`
 
@@ -2750,8 +2749,7 @@ test-job:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/27919) in GitLab 16.7. Requires GitLab Runner 16.7 or later.
 > - `user` input option [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137907) in GitLab 16.8.
 
-Use `image:docker` to pass options to the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html)
-runner. This keyword does not work with other executor types.
+Use `image:docker` to pass options to the Docker executor of a GitLab Runner.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -5292,13 +5290,8 @@ In this example, only runners with *both* the `ruby` and `postgres` tags can run
 
 **Related topics**:
 
-- [Use tags to control which jobs a runner can run](../runners/configure_runners.md#control-jobs-that-a-runner-can-run)
-- [Select different runner tags for each parallel matrix job](../jobs/job_control.md#select-different-runner-tags-for-each-parallel-matrix-job)
-- Runner tags for hosted runners:
-  - [Hosted runners on Linux](../../ci/runners/hosted_runners/linux.md)
-  - [GPU-enabled hosted runners](../../ci/runners/hosted_runners/gpu_enabled.md)
-  - [Hosted runners on macOS](../../ci/runners/hosted_runners/macos.md)
-  - [Hosted runners on Windows](../../ci/runners/hosted_runners/windows.md)
+- [Use tags to control which jobs a runner can run](../runners/configure_runners.md#control-jobs-that-a-runner-can-run).
+- [Select different runner tags for each parallel matrix job](../jobs/job_control.md#select-different-runner-tags-for-each-parallel-matrix-job).
 
 ### `timeout`
 

@@ -2,8 +2,9 @@
 stage: AI-powered
 group: Duo Chat
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: GitLab Duo Chat
 ---
+
+# GitLab Duo Chat
 
 GitLab Duo Chat aims to assist users with AI in ideation and creation tasks as
 well as in learning tasks across the entire Software Development Lifecycle
@@ -55,7 +56,7 @@ That said, it does not mean that Chat can't write commit messages, nor that it w
 ## Set up GitLab Duo Chat
 
 To set up Duo Chat locally, go through the
-[general setup instructions for AI features](_index.md).
+[general setup instructions for AI features](index.md).
 
 ## Working with GitLab Duo Chat
 
@@ -78,7 +79,7 @@ you find a solution.
 | Problem                                                               | Solution                                                                                                                                                                                                                                                                              |
 |-----------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | There is no Chat button in the GitLab UI.                             | Make sure your user is a part of a group with Premium or Ultimate license and enabled Chat.                                                                                                                                                                                              |
-| Chat replies with "Forbidden by auth provider" error.                 | Backend can't access LLMs. Make sure your [AI gateway](_index.md#required-install-ai-gateway) is set up correctly.                                                                                                                                                                                      |
+| Chat replies with "Forbidden by auth provider" error.                 | Backend can't access LLMs. Make sure your [AI gateway](index.md#required-install-ai-gateway) is set up correctly.                                                                                                                                                                                      |
 | Requests take too long to appear in UI                               | Consider restarting Sidekiq by running `gdk restart rails-background-jobs`. If that doesn't work, try `gdk kill` and then `gdk start`. Alternatively, you can bypass Sidekiq entirely. To do that temporary alter `Llm::CompletionWorker.perform_async` statements with `Llm::CompletionWorker.perform_inline` |
 | There is no Chat button in GitLab UI when GDK is running on non-SaaS mode | You do not have cloud connector access token record or seat assigned. To create cloud connector access record, in rails console put following code: `CloudConnector::Access.new(data: { available_services: [{ name: "duo_chat", serviceStartTime: ":date_in_the_future" }] }).save`. |
 
@@ -88,7 +89,7 @@ that Chat sends to assist troubleshooting.
 ## Contributing to GitLab Duo Chat
 
 From the code perspective, Chat is implemented in the similar fashion as other
-AI features. Read more about GitLab [AI Abstraction layer](_index.md#feature-development-abstraction-layer).
+AI features. Read more about GitLab [AI Abstraction layer](index.md#feature-development-abstraction-layer).
 
 The Chat feature uses a [zero-shot agent](https://gitlab.com/gitlab-org/gitlab/blob/master/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb)
 that includes a system prompt explaining how the large language model should
@@ -248,8 +249,7 @@ NOTE:
 Tracing is available in Development and Testing environment only.
 It's not available in Production environment.
 
-1. Access [LangSmith](https://smith.langchain.com/) and create an account
-   1. Optional: [Create an Access Request](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/new?issuable_template=Individual_Bulk_Access_Request) to be added to the GitLab organization in LangSmith.
+1. Access to [LangSmith](https://smith.langchain.com/) site and create an account (You can also be added to GitLab organization).
 1. Create [an API key](https://docs.smith.langchain.com/#create-an-api-key) (be careful where you create API key - they can be created in personal namespace or in GL namespace).
 1. Set the following environment variables in GDK. You can define it in `env.runit` or directly `export` in the terminal.
 
@@ -505,7 +505,7 @@ Please, see the video ([internal link](https://drive.google.com/file/d/1X6CARf0g
 ### (Deprecated) Issue and epic experiments
 
 NOTE:
-This section is deprecated in favor of the [development seed file](model_migration.md#seed-project-and-group-resources-for-testing-and-evaluation).
+This section is deprecated in favor of the [development seed file](index.md#seed-project-and-group-resources-for-testing-and-evaluation).
 
 If you would like to use the evaluation framework (as described [here](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/how-to/run_duo_chat_eval.md?ref_type=heads#evaluation-on-issueepic))
 you can import the required groups and projects using this Rake task:
@@ -523,7 +523,7 @@ desired.
 #### (Deprecated) Epic and issue fixtures
 
 NOTE:
-This section is deprecated in favor of the [development seed file](model_migration.md#seed-project-and-group-resources-for-testing-and-evaluation).
+This section is deprecated in favor of the [development seed file](index.md#seed-project-and-group-resources-for-testing-and-evaluation).
 
 The fixtures are the replicas of the _public_ issues and epics from projects and groups _owned by_ GitLab.
 The internal notes were excluded when they were sampled. The fixtures have been committed into the canonical `gitlab` repository.

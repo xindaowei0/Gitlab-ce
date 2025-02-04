@@ -1,11 +1,11 @@
 ---
 stage: AI-Powered
 group: Custom Models
-description: Troubleshooting tips for deploying GitLab Duo Self-Hosted
+description: Troubleshooting tips for deploying self-hosted models
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Troubleshooting GitLab Duo Self-Hosted
+# Troubleshooting GitLab Duo Self-Hosted Models
 
 DETAILS:
 **Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
@@ -17,7 +17,7 @@ DETAILS:
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 > - Feature flag `ai_custom_model` removed in GitLab 17.8
 
-When working with GitLab Duo Self-Hosted, you might encounter issues.
+When working with GitLab Duo Self-Hosted Models, you might encounter issues.
 
 Before you begin troubleshooting, you should:
 
@@ -40,7 +40,7 @@ We provide two debugging scripts to help administrators verify their self-hosted
 model configuration.
 
 1. Debug the GitLab to AI gateway connection. From your GitLab instance, run the
-   [Rake task](../../raketasks/_index.md):
+   [Rake task](../../raketasks/index.md):
 
    ```shell
    gitlab-rake "gitlab:duo:verify_self_hosted_setup[<username>]"
@@ -49,57 +49,13 @@ model configuration.
    Optional: Include a `<username>` that has an assigned seat.
    If you do not include a username parameter, the Rake task uses the root user.
 
-1. Debug the AI gateway setup. For your AI gateway container:
+1. Debug the AI gateway setup. For your AI gateway container, run:
 
-   - Restart the AI gateway container with authentication disabled by setting:
-
-     ```shell
-     -e AIGW_AUTH__BYPASS_EXTERNAL=true
-     ```
-
-     This setting is required for the troubleshooting command to run the **System Exchange test**. You must remove this setting after troubleshooting is complete.
-
-   - From your AI gateway container, run:
-
-     ```shell
-     docker exec -it <ai-gateway-container> sh
-     poetry run troubleshoot [options]
-     ```
-
-      The `troubleshoot` command supports the following options:
-
-      | Option | Description | Default | Example |
-      |--------|-------------|---------|---------|
-      | `--endpoint` | AI Gateway endpoint | `localhost:5052` | `--endpoint=localhost:5052` |
-      | `--model-family` | Model family to test. Possible values are `mistral`, `mixtral`, `gpt`, or `claude_3` | - | `--model-family=mistral` |
-      | `--model-endpoint` | Model endpoint. For models hosted on vLLM, add the `/v1` suffix. | - | `--model-endpoint=http://localhost:4000/v1` |
-      | `--model-identifier` | Model identifier. | - | `--model-identifier=custom_openai/Mixtral-8x7B-Instruct-v0.1` |
-      | `--api-key` | Model API key. | - | `--api-key=your-api-key` |
-
-     **Examples:**
-
-     For a `claude_3` model running on AWS Bedrock:
-
-     ```shell
-     poetry run troubleshoot \
-       --model-family=claude_3 \
-       --model-identifier=bedrock/anthropic.claude-3-5-sonnet-20240620-v1:0
-     ```
-
-     For a `mixtral` model running on vLLM:
-   
-     ```shell
-     poetry run troubleshoot \
-       --model-family=mixtral \
-       --model-identifier=custom_openai/Mixtral-8x7B-Instruct-v0.1 \
-       --api-key=your-api-key \
-       --model-endpoint=http://<your-model-endpoint>/v1
-     ```
-
-After troubleshooting is complete, stop and restart the AI gateway container **without** `AIGW_AUTH__BYPASS_EXTERNAL=true`.
-
-WARNING:
-You must not bypass authentication in production.
+   ```shell
+   docker exec -it <ai-gateway-container> sh
+   poetry run troubleshoot --model-name "mistral" --model-endpoint
+   "http://localhost:4000"
+   ```
 
 Verify the output of the commands, and fix accordingly.
 
@@ -161,7 +117,7 @@ This missing configuration might be because of either of the following:
 To check if GitLab Duo was configured correctly:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Self-hosted models**
+1. Select **Settings > General**.
 1. Expand **AI-powered features**.
 1. Under **Features**, check that **Code Suggestions** and **Code generation** are set to **Self-hosted model**.
 
@@ -231,6 +187,7 @@ following in a console on the AI gateway container:
 
 ```shell
 docker exec -it <ai-gateway-container> sh
+echo $AIGW_AUTH__BYPASS_EXTERNAL # must be true
 echo $AIGW_CUSTOM_MODELS__ENABLED # must be true
 ```
 
@@ -251,7 +208,7 @@ To resolve this, contact your network administrator.
 ## The image's platform does not match the host
 
 When [finding the AI gateway release](../../install/install_ai_gateway.md#find-the-ai-gateway-release),
-you might get an error that states `The requested image's platform (linux/amd64) does not match the detected host`.
+you might get an error that states `The requested image’s platform (linux/amd64) does not match the detected host`.
 
 To work around this error, add `--platform linux/amd64` to the `docker run` command:
 

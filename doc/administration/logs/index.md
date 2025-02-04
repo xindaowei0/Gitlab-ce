@@ -713,7 +713,7 @@ This file is located at:
 - `/var/log/gitlab/gitlab-rails/features_json.log` on Linux package installations.
 - `/home/git/gitlab/log/features_json.log` on self-compiled installations.
 
-The modification events from [Feature flags in development of GitLab](../../development/feature_flags/_index.md)
+The modification events from [Feature flags in development of GitLab](../../development/feature_flags/index.md)
 are recorded in this file. For example:
 
 ```json
@@ -1044,7 +1044,7 @@ LLM prompt input and response output can be logged by enabling the `expanded_ai_
 This flag is disabled by default and can only be enabled:
 
 - For GitLab.com, when you provide consent through a GitLab [Support Ticket](https://about.gitlab.com/support/portal/).
-- For GitLab Self-Managed, when you enable this feature flag.
+- For self-managed, when you enable this feature flag.
 
 By default, the log does not contain LLM prompt input and response output to support [data retention policies](../../user/gitlab_duo/data_usage.md#data-retention) of AI feature data.
 

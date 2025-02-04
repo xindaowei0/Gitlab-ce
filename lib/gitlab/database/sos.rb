@@ -5,8 +5,7 @@ module Gitlab
   module Database
     module Sos
       TASKS = [
-        Sos::ShowAllSettings,
-        Sos::PgConstraints
+        Sos::ShowAllSettings
       ].freeze
 
       def self.run(output_file)

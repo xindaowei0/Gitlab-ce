@@ -121,16 +121,6 @@ export default {
       required: false,
       default: null,
     },
-    parentIteration: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
-    parentMilestone: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
   },
   data() {
     return {
@@ -165,6 +155,7 @@ export default {
       },
       update({ workItem = {} }) {
         const { children } = findHierarchyWidgets(workItem.widgets);
+        this.$emit('childrenLoaded', Boolean(children?.count));
         this.workItem = workItem;
         return children || {};
       },
@@ -290,9 +281,11 @@ export default {
       return this.displayableChildrenCount === 0;
     },
     showClosedItemsButton() {
-      if (this.hasNextPage) return false;
-
-      return !this.showClosed && this.children?.length > this.displayableChildrenCount;
+      return (
+        !this.showClosed &&
+        !this.hasNextPage &&
+        this.children?.length > this.displayableChildrenCount
+      );
     },
     closedChildrenCount() {
       return Math.max(0, this.children.length - this.displayableChildrenCount);
@@ -452,8 +445,6 @@ export default {
         :children-type="childType"
         :children-ids="childrenIds"
         :parent-confidential="confidential"
-        :parent-iteration="parentIteration"
-        :parent-milestone="parentMilestone"
         @error="error = $event"
         @success="hideAddForm"
         @cancel="hideAddForm"

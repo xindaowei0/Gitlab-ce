@@ -42,6 +42,7 @@
   .file-blame-legend {
     text-align: right;
     padding: 8px $gl-padding;
+    @apply gl-bg-subtle gl-border-b gl-border-b-section;
 
     @include media-breakpoint-down(xs) {
       text-align: left;
@@ -178,7 +179,7 @@ span.idiff {
 
   .deleted-file {
     a {
-      @apply gl-text-danger;
+      color: $red-500;
     }
   }
 
@@ -202,7 +203,7 @@ span.idiff {
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    @apply gl-bg-subtle gl-border-b;
+    @apply gl-bg-subtle gl-border-b gl-border-b-section;
     padding: $gl-padding-8 $gl-padding;
     margin: 0;
     min-height: px-to-rem($file-header-height);

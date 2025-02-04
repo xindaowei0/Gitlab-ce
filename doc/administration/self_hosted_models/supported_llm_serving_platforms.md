@@ -5,7 +5,7 @@ description: Supported LLM Serving Platforms.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# GitLab Duo Self-Hosted supported platforms
+# Self-hosted models supported platforms
 
 DETAILS:
 **Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
@@ -21,64 +21,24 @@ There are multiple platforms available to host your self-hosted Large Language M
 
 ## For self-hosted model deployments
 
-### vLLM
+1. [vLLM](https://docs.vllm.ai/en/latest/index.html).
+   A high-performance inference server optimized for serving LLMs with memory efficiency. It supports model parallelism and integrates easily with existing workflows.
+   - [vLLM Installation Guide](https://docs.vllm.ai/en/latest/getting_started/installation.html). We recommend installing version [v0.6.4.post1](https://github.com/vllm-project/vllm/releases/tag/v0.6.4.post1) or later.
+   - [vLLM Supported Models](https://docs.vllm.ai/en/latest/models/supported_models.html)
 
-[vLLM](https://docs.vllm.ai/en/latest/index.html) is a high-performance inference server optimized for serving LLMs with memory efficiency. It supports model parallelism and integrates easily with existing workflows.
+   For information on available options when using vLLM to run a model, see the [vLLM documentation on engine arguments](https://docs.vllm.ai/en/stable/usage/engine_args.html).
 
-To install vLLM, see the [vLLM Installation Guide](https://docs.vllm.ai/en/latest/getting_started/installation.html). You should install [version v0.6.4.post1](https://github.com/vllm-project/vllm/releases/tag/v0.6.4.post1) or later.
-
-For more information on:
-
-- vLLM supported models, see the [vLLM Supported Models documentation](https://docs.vllm.ai/en/latest/models/supported_models.html).
-- Available options when using vLLM to run a model, see the [vLLM documentation on engine arguments](https://docs.vllm.ai/en/stable/usage/engine_args.html).
-- The hardware needed for the models, see the [Supported models and Hardware requirements documentation](supported_llm_serving_platforms.md).
-
-Examples:
-
-#### Mistral-7B-Instruct-v0.2
-
-1. Download the model from HuggingFace:
+   For example, to set up and run the Mistral model, run the following command:
 
    ```shell
-   git clone https://<your-hugging-face-username>:<your-hugging-face-token>@huggingface.co/mistralai/Mistral-7B-Instruct-v0.3
-   ```
-
-1. Run the server:
-
-   ```shell
-   vllm serve <path-to-model>/Mistral-7B-Instruct-v0.3 \
-      --served_model_name <choose-a-name-for-the-model>  \
+   HF_TOKEN=HUGGING_FACE_TOKEN python -m vllm.entrypoints.openai.api_server \
+      --model mistralai/Mistral-7B-Instruct-v0.3 \
+      --served-model-name Mistral-7B-Instruct-v0.3 \
+      --tensor-parallel-size 8 \
       --tokenizer_mode mistral \
-      --tensor_parallel_size <number-of-gpus> \
       --load_format mistral \
       --config_format mistral \
-      --tokenizer <path-to-model>/Mistral-7B-Instruct-v0.3
-   ```
-
-#### Mixtral-8x7B-Instruct-v0.1
-
-1. Download the model from HuggingFace:
-
-   ```shell
-   git clone https://<your-hugging-face-username>:<your-hugging-face-token>@huggingface.co/mistralai/Mixtral-8x7B-Instruct-v0.1
-   ```
-
-1. Rename the token config:
-
-   ```shell
-   cd <path-to-model>/Mixtral-8x7B-Instruct-v0.1
-   cp tokenizer.model tokenizer.model.v3
-   ```
-
-1. Run the model:
-
-   ```shell
-   vllm serve <path-to-model>/Mixtral-8x7B-Instruct-v0.1 \
-     --tensor_parallel_size 4 \
-     --served_model_name <choose-a-name-for-the-model> \
-     --tokenizer_mode mistral \
-     --load_format safetensors \
-     --tokenizer <path-to-model>/Mixtral-8x7B-Instruct-v0.1/
+      --tokenizer mistralai/Mistral-7B-Instruct-v0.3
    ```
 
 ## For cloud-hosted model deployments
@@ -86,7 +46,7 @@ Examples:
 1. [AWS Bedrock](https://aws.amazon.com/bedrock/).
    A fully managed service that allows developers to build and scale generative AI applications using pre-trained models from leading AI companies. It seamlessly integrates with other AWS services and offers a pay-as-you-go pricing model.
 
-   You must configure the GitLab instance with your appropriate AWS IAM permissions before accessing Bedrock models. You cannot do this in the GitLab Duo Self-Hosted UI. For example, you can authenticate the AI Gateway instance by defining the [`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_REGION_NAME`](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) when starting the Docker image. For more information, see the [AWS Identity and Access Management (IAM) Guide](https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html).
+   You must configure the GitLab instance with your appropriate AWS IAM permissions before accessing Bedrock models. You cannot do this in the self-hosted models UI. For example, you can authenticate the AI Gateway instance by defining the [`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_REGION_NAME`](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_credentials_access-keys.html) when starting the Docker image. For more information, see the [AWS Identity and Access Management (IAM) Guide](https://docs.aws.amazon.com/bedrock/latest/userguide/security-iam.html).
 
    - [Supported foundation models in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/models-supported.html)
 

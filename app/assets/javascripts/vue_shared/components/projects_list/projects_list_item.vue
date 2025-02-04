@@ -16,8 +16,8 @@ import { numberToMetricPrefix } from '~/lib/utils/number_utils';
 import { ACTION_DELETE } from '~/vue_shared/components/list_actions/constants';
 import DeleteModal from '~/projects/components/shared/delete_modal.vue';
 import {
-  TIMESTAMP_TYPES,
   TIMESTAMP_TYPE_CREATED_AT,
+  TIMESTAMP_TYPE_UPDATED_AT,
 } from '~/vue_shared/components/resource_lists/constants';
 import { deleteProject } from '~/rest_api';
 import { createAlert } from '~/alert';
@@ -100,7 +100,7 @@ export default {
       required: false,
       default: TIMESTAMP_TYPE_CREATED_AT,
       validator(value) {
-        return TIMESTAMP_TYPES.includes(value);
+        return [TIMESTAMP_TYPE_CREATED_AT, TIMESTAMP_TYPE_UPDATED_AT].includes(value);
       },
     },
   },
@@ -227,7 +227,6 @@ export default {
     icon-name="project"
     :timestamp-type="timestampType"
     :data-testid="dataTestid"
-    content-testid="project-content"
   >
     <template #avatar-meta>
       <gl-icon
@@ -244,7 +243,7 @@ export default {
         :href="project.exploreCatalogPath"
         >{{ $options.i18n.ciCatalogBadge }}</gl-badge
       >
-      <gl-badge v-if="shouldShowAccessLevel" class="gl-block" data-testid="user-access-role">{{
+      <gl-badge v-if="shouldShowAccessLevel" class="gl-block" data-testid="access-level-badge">{{
         accessLevelLabel
       }}</gl-badge>
     </template>

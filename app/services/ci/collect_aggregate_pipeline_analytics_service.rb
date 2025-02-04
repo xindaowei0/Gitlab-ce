@@ -20,8 +20,6 @@ module Ci
       calculate_aggregate_duration_percentiles(query, result)
 
       ServiceResponse.success(payload: { aggregate: result })
-    rescue ::ClickHouse::Client::DatabaseError => e
-      ServiceResponse.error(message: e.message)
     end
 
     def calculate_aggregate_count(query, result)
@@ -36,7 +34,7 @@ module Ci
 
       query = query
         .select(:status, query.count_pipelines_function.as('count'))
-        .by_status(selected_statuses)
+        .by_status(status_groups.flat_map(&STATUS_GROUP_TO_STATUSES).compact)
         .group_by_status
 
       result_by_status = ::ClickHouse::Client.select(query.to_sql, :main).map(&:values).to_h
@@ -44,13 +42,17 @@ module Ci
     end
 
     def calculate_aggregate_duration_percentiles(query, result)
-      return if duration_percentiles.empty?
+      return if allowed_duration_percentiles.empty?
 
-      duration_query = query.select(*duration_percentiles.map { |p| query.duration_quantile_function(p) })
+      duration_query = query.select(*allowed_duration_percentiles.map { |p| query.duration_quantile_function(p) })
       duration_result = ::ClickHouse::Client.select(duration_query.to_sql, :main)
       result[:duration_statistics] = duration_result.first.symbolize_keys.transform_values do |interval|
-        interval.to_f.round(3).seconds
+        interval ? interval.to_f.round(3).seconds : 0.0
       end
+    end
+
+    def allowed_duration_percentiles
+      @duration_percentiles & ALLOWED_PERCENTILES
     end
   end
 end

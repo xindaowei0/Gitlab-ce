@@ -1,11 +1,11 @@
 ---
 stage: AI-Powered
 group: Custom Models
-description: Configure your GitLab instance to use GitLab Duo Self-Hosted.
+description: Configure your GitLab instance to use self-hosted models.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Configure GitLab to access GitLab Duo Self-Hosted
+# Configure GitLab to access self-hosted models
 
 DETAILS:
 **Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
@@ -19,7 +19,7 @@ DETAILS:
 
 To configure your GitLab instance to access the available self-hosted models in your infrastructure:
 
-1. [Confirm that a fully self-hosted configuration is appropriate for your use case](index.md#decide-on-your-configuration-type).
+1. [Confirm that a fully self-hosted model configuration is appropriate for your use case](index.md#decide-on-your-configuration-type).
 1. Configure your GitLab instance.
 1. Configure the self-hosted model.
 1. Configure the GitLab Duo features to use your self-hosted model.
@@ -28,7 +28,7 @@ To configure your GitLab instance to access the available self-hosted models in 
 
 Prerequisites:
 
-- [Upgrade to the latest version of GitLab](../../update/_index.md).
+- [Upgrade to the latest version of GitLab](../../update/index.md).
 
 To configure your GitLab instance to access the AI gateway:
 
@@ -89,6 +89,7 @@ Prerequisites:
 To configure a self-hosted model:
 
 1. On the left sidebar, at the bottom, select **Admin**.
+1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **GitLab Duo**.
 1. In the **GitLab Duo** section, select **Change configuration**.
 1. Under **Self-hosted AI models**, select **Turn on self-hosted models**.
@@ -107,7 +108,7 @@ To configure a self-hosted model:
    - **Endpoint**: Enter the URL where the model is hosted.
      - For models hosted through vLLM, you must suffix the URL with `/v1`. The default port is `8000`, so the default endpoint URL is `https://<hostname>:8000/v1`.
    - **API key**: Optional. Add an API key if you need one to access the model.
-   - **Model identifier**: This is a required field if your deployment method is vLLM, Bedrock or Azure. The value of this field is based on your deployment method, and should match the following structure:
+   - **Model identifier (optional)**: Optional. The model identifier is based on your deployment method:
 
      | Deployment method | Format | Example |
      |-------------|---------|---------|
@@ -123,7 +124,6 @@ To configure a self-hosted model:
 Prerequisites:
 
 - You must be an administrator.
-- You must have a Duo Enterprise license add-on.
 
 ### View configured features
 

@@ -93,14 +93,14 @@ This table shows some example queries for exact match and regular expression mod
 | `"class foo"`        | `"class foo"`                                           | `class foo` |
 | `class foo`          | `class foo`                                             | `class` and `foo` |
 | `foo or bar`         | `foo or bar`                                            | `foo` or `bar` |
-| `class Foo`          | `class Foo` (case sensitive)                            | `class` (case insensitive) and `Foo` (case sensitive) |
+| `class Foo`          | `class Foo` (case insensitive)                          | `class` (case insensitive) and `Foo` (case sensitive) |
 | `class Foo case:yes` | `class Foo` (case sensitive)                            | `class` and `Foo` (both case sensitive) |
 | `foo -bar`           | `foo -bar`                                              | `foo` but not `bar` |
 | `foo file:js`        | `foo` in files with names that contain `js`             | `foo` in files with names that contain `js` |
 | `foo -file:test`     | `foo` in files with names that do not contain `test`    | `foo` in files with names that do not contain `test` |
 | `foo lang:ruby`      | `foo` in Ruby source code                               | `foo` in Ruby source code |
 | `foo file:\.js$`     | `foo` in files with names that end with `.js`           | `foo` in files with names that end with `.js` |
-| `foo.*bar`           | `foo.*bar` (literal)                                    | `foo.*bar` (regular expression) |
+| `foo.*bar`           | None                                                    | `foo.*bar` (regular expression) |
 | `sym:foo`            | `foo` in symbols like class, method, and variable names | `foo` in symbols like class, method, and variable names |
 
 ## Known issues
@@ -111,6 +111,3 @@ This table shows some example queries for exact match and regular expression mod
   For more information, see [issue 403307](https://gitlab.com/gitlab-org/gitlab/-/issues/403307).
 - Multiple matches on a single line are counted as one result.
   For more information, see [issue 514526](https://gitlab.com/gitlab-org/gitlab/-/issues/514526).
-- If you encounter results where newlines are not displayed correctly,
-  you must update `gitlab-zoekt` to version 1.5.0 or later.
-  For more information, see [issue 516937](https://gitlab.com/gitlab-org/gitlab/-/issues/516937).

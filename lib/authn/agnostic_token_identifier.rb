@@ -12,9 +12,7 @@ module Authn
       ::Authn::Tokens::ClusterAgentToken,
       ::Authn::Tokens::RunnerAuthenticationToken,
       ::Authn::Tokens::CiTriggerToken,
-      ::Authn::Tokens::CiJobToken,
-      ::Authn::Tokens::FeatureFlagsClientToken,
-      ::Authn::Tokens::GitlabSession
+      ::Authn::Tokens::CiJobToken
     ].freeze
 
     def self.token_for(plaintext, source)

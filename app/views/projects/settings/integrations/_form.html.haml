@@ -7,8 +7,7 @@
   -# For example, we can get the link to each tracker with scoped_edit_integration_path(tracker, tracker.project)
   = render Pajamas::AlertComponent.new(title: s_('ExternalIssueIntegration|Another issue tracker is already in use'),
     variant: :warning,
-    dismissible: false,
-    alert_options: { class: 'gl-mb-5' }) do |c|
+    dismissible: false) do |c|
     - c.with_body do
       = s_('ExternalIssueIntegration|Only one issue tracker integration can be active at a time. Please disable the active tracker first and try again.')
 
@@ -18,7 +17,7 @@
 = render ::Layouts::PageHeadingComponent.new(@integration.title) do |c|
   - c.with_heading do
     .gl-flex.gl-items-center.gl-gap-4
-      = render Pajamas::AvatarComponent.new(integration, size: 48, alt: integration.title, class: 'integration-logo')
+      = render Pajamas::AvatarComponent.new(integration, size: 48, alt: '')
       = integration.title
       - if integration.operating?
         = render Pajamas::BadgeComponent.new(_('Active'), variant: 'success', icon: 'status-success', class: 'gl-pl-2')

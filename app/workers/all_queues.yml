@@ -1074,15 +1074,6 @@
   :weight: 1
   :idempotent: true
   :tags: []
-- :name: dependency_proxy_blob:virtual_registries_packages_cache_destroy_orphan_entries
-  :worker_name: VirtualRegistries::Packages::Cache::DestroyOrphanEntriesWorker
-  :feature_category: :virtual_registry
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
 - :name: dependency_proxy_blob:virtual_registries_packages_destroy_orphan_cached_responses
   :worker_name: VirtualRegistries::Packages::DestroyOrphanCachedResponsesWorker
   :feature_category: :virtual_registry
@@ -2058,6 +2049,15 @@
 - :name: pipeline_background:ci_pipeline_artifacts_create_quality_report
   :worker_name: Ci::PipelineArtifacts::CreateQualityReportWorker
   :feature_category: :code_quality
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+- :name: pipeline_background:ci_pipeline_success_unlock_artifacts
+  :worker_name: Ci::PipelineSuccessUnlockArtifactsWorker
+  :feature_category: :continuous_integration
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown

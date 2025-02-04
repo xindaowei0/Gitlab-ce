@@ -2,8 +2,9 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Metrics
 ---
+
+# Metrics
 
 DETAILS:
 **Tier:** Ultimate
@@ -56,7 +57,7 @@ You must have at least the Maintainer role for the project.
 
    Use the following values:
 
-   - `gitlab.example.com` - The hostname for your GitLab Self-Managed instance, or `gitlab.com`
+   - `gitlab.example.com` - The hostname for your self-managed instance, or `gitlab.com`
    - `gitlab-project-id` - The project ID
    - `gitlab-access-token` - The access token you created
 

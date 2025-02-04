@@ -18,11 +18,10 @@ module Authn
         ::API::Entities::Ci::Runner
       end
 
-      def revoke!(current_user)
+      def revoke!(_current_user)
         raise ::Authn::AgnosticTokenIdentifier::NotFoundError, 'Not Found' if revocable.blank?
 
-        service = ::Ci::Runners::ResetAuthenticationTokenService.new(runner: revocable, current_user: current_user)
-        service.execute
+        raise ::Authn::AgnosticTokenIdentifier::UnsupportedTokenError, 'Unsupported token type'
       end
     end
   end

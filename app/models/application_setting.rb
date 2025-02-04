@@ -8,7 +8,6 @@ class ApplicationSetting < ApplicationRecord
   include Sanitizable
 
   ignore_columns %i[
-    cloud_connector_keys
     encrypted_openai_api_key
     encrypted_openai_api_key_iv
     encrypted_anthropic_api_key
@@ -41,7 +40,6 @@ class ApplicationSetting < ApplicationRecord
     elasticsearch_indexed_field_length_limit
     elasticsearch_indexed_file_size_limit_kb
     elasticsearch_max_code_indexing_concurrency
-    security_policy_scheduled_scans_max_concurrency
   ], remove_with: '17.11', remove_after: '2025-04-17'
 
   INSTANCE_REVIEW_MIN_USERS = 50
