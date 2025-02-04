@@ -14,6 +14,20 @@ RSpec.describe 'cross-database foreign keys' do
   # foreign keys.
   let!(:allowed_cross_database_foreign_keys) do
     [
+      'snippet_repositories.shard_id',                           # Remove after https://gitlab.com/gitlab-org/gitlab/-/issues/515383 is resolved
+      'project_repositories.shard_id',                           # Remove after https://gitlab.com/gitlab-org/gitlab/-/issues/515383 is resolved
+      'group_wiki_repositories.shard_id',                        # Remove after https://gitlab.com/gitlab-org/gitlab/-/issues/515383 is resolved
+      'pool_repositories.shard_id',                              # Remove after https://gitlab.com/gitlab-org/gitlab/-/issues/515383 is resolved
+      'geo_node_namespace_links.namespace_id',
+      'zoekt_indices.zoekt_enabled_namespace_id',
+      'zoekt_repositories.project_id',
+      'zoekt_replicas.zoekt_enabled_namespace_id',
+      'zoekt_replicas.namespace_id',
+      'system_access_microsoft_applications.namespace_id',
+      'ci_cost_settings.runner_id',
+      'ci_runner_taggings.tag_id',
+      'ci_runner_taggings_instance_type.tag_id',
+      'ci_runner_taggings_instance_type.runner_id',
       'gitlab_subscriptions.hosted_plan_id',                     # https://gitlab.com/gitlab-org/gitlab/-/issues/422012
       'group_import_states.user_id',                             # https://gitlab.com/gitlab-org/gitlab/-/issues/421210
       'identities.saml_provider_id',                             # https://gitlab.com/gitlab-org/gitlab/-/issues/422010

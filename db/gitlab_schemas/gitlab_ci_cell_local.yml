@@ -1,0 +1,8 @@
+name: gitlab_ci_cell_local
+description: Schema for all Cell-local CI tables, ex. ci_cost_settings, etc.
+allow_cross_joins:
+  - gitlab_shared
+allow_cross_transactions:
+  - gitlab_internal
+  - gitlab_shared
+require_sharding_key: false
