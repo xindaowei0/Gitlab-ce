@@ -57142,9 +57142,6 @@ msgstr ""
 msgid "The CSV export will be created in the background. Once finished, it will be sent to %{email} in an attachment."
 msgstr ""
 
-msgid "The Gemnasium analyzer has been replaced with a new Dependency Scanning analyzer. %{learn_more_link_start}Learn more%{link_end}."
-msgstr ""
-
 msgid "The GitLab subscription service (customers.gitlab.com) is currently experiencing an outage. You can monitor the status and get updates at %{linkStart}status.gitlab.com%{linkEnd}."
 msgstr ""
 
@@ -59593,6 +59590,9 @@ msgstr ""
 msgid "Todos|Assigned"
 msgstr ""
 
+msgid "Todos|At"
+msgstr ""
+
 msgid "Todos|Build failed"
 msgstr ""
 
@@ -59753,6 +59753,12 @@ msgstr ""
 msgid "Todos|Snooze"
 msgstr ""
 
+msgid "Todos|Snooze date can't be in the past."
+msgstr ""
+
+msgid "Todos|Snooze until"
+msgstr ""
+
 msgid "Todos|Snooze..."
 msgstr ""
 
@@ -59780,7 +59786,16 @@ msgstr ""
 msgid "Todos|Sorry, your filter produced no results"
 msgstr ""
 
+msgid "Todos|The date is required."
+msgstr ""
+
 msgid "Todos|The pipeline failed"
+msgstr ""
+
+msgid "Todos|The selected date and time cannot be in the past."
+msgstr ""
+
+msgid "Todos|The time is required."
 msgstr ""
 
 msgid "Todos|There are no done to-do items yet."
@@ -59796,6 +59811,9 @@ msgid "Todos|Undo"
 msgstr ""
 
 msgid "Todos|Unmergeable"
+msgstr ""
+
+msgid "Todos|Until a specific time and date"
 msgstr ""
 
 msgid "Todos|Until later today"
@@ -65985,9 +66003,6 @@ msgid "You are receiving this message because you are a GitLab administrator for
 msgstr ""
 
 msgid "You are trying to upload something other than an image. Please upload a .png, .jpg, .jpeg, .gif, .bmp, .tiff or .ico."
-msgstr ""
-
-msgid "You are using a deprecated Dependency Scanning analyzer"
 msgstr ""
 
 msgid "You are using a trial license. When you use a paid subscription, you'll be charged for %{trueUpLinkStart}users over license%{trueUpLinkEnd}."
