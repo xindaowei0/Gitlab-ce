@@ -1051,7 +1051,7 @@ This syntax also works in AsciiDoc wikis and files using `:stem: latexmath`. For
 the [Asciidoctor user manual](https://asciidoctor.org/docs/user-manual/#activating-stem-support).
 
 To prevent malicious activity, GitLab renders only the first 50 inline math instances.
-You can disable this limit [for a group](../api/graphql/reference/_index.md#mutationgroupupdate)
+You can disable this limit [for a group](../api/graphql/reference/index.md#mutationgroupupdate)
 or for the entire [self-managed instance](../administration/instance_limits.md#math-rendering-limits).
 
 The number of math blocks is also limited based on render time. If the limit is exceeded,
@@ -1218,7 +1218,6 @@ entry and paste the spreadsheet:
 ### JSON
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86353) in GitLab 15.3.
-> - Ability to use Markdown [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/375177) in GitLab 17.9.
 
 To render tables with JSON code blocks, use the following syntax:
 
@@ -1340,26 +1339,6 @@ You can use the `filter` attribute to render a table with content filtered dynam
       {"a": "211", "b": "222", "c": "233"}
     ],
     "filter" : true
-}
-```
-````
-
-You can use the `markdown` attribute to allow for GLFM Markdown in the items and caption,
-including GitLab references. Fields do not support Markdown.
-
-````markdown
-```json:table
-{
-    "fields" : [
-        {"key": "a", "label": "AA"},
-        {"key": "b", "label": "BB"},
-        {"key": "c", "label": "CC"}
-    ],
-    "items" : [
-      {"a": "11", "b": "**22**", "c": "33"},
-      {"a": "#1", "b": "222", "c": "233"}
-    ],
-    "markdown" : true
 }
 ```
 ````

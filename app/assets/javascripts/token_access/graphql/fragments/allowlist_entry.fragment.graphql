@@ -10,7 +10,7 @@ fragment AllowlistEntry on CiJobTokenScopeAllowlistEntry {
       avatarUrl
       webUrl
     }
-    ... on CiJobTokenAccessibleProject {
+    ... on Project {
       id
       name
       fullPath

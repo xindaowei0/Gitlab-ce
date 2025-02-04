@@ -1630,9 +1630,6 @@ msgstr ""
 msgid "'%{value}' days of inactivity must be greater than or equal to 90"
 msgstr ""
 
-msgid "'ConfluenceService|Your GitLab wiki is still available at %{link_start}%{wiki_url}%{link_end}. To re-enable the link to the GitLab wiki, disable this integration."
-msgstr ""
-
 msgid "'allow: %{allow}' must be a string"
 msgstr ""
 
@@ -3971,6 +3968,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|API token"
 msgstr ""
 
+msgid "AdminSelfHostedModels|Accept GitLab Testing Agreement"
+msgstr ""
+
 msgid "AdminSelfHostedModels|Add a new AI model that can be used for GitLab Duo features."
 msgstr ""
 
@@ -3992,6 +3992,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|An error occurred while updating the self-hosted model, please try again."
 msgstr ""
 
+msgid "AdminSelfHostedModels|Configure GitLab Duo by adding and managing your own %{self_hosted_models_link_start}self-hosted models%{self_hosted_models_link_end}. To get started, you must first accept the %{gitlab_testing_agreement_link_start}GitLab Testing Agreement%{gitlab_testing_agreement_link_end}."
+msgstr ""
+
 msgid "AdminSelfHostedModels|Create self-hosted model"
 msgstr ""
 
@@ -4008,6 +4011,9 @@ msgid "AdminSelfHostedModels|Edit the AI model that can be used for GitLab Duo f
 msgstr ""
 
 msgid "AdminSelfHostedModels|Endpoint"
+msgstr ""
+
+msgid "AdminSelfHostedModels|Get started with self-hosted models"
 msgstr ""
 
 msgid "AdminSelfHostedModels|If required, provide the API token that grants access to your self-hosted model deployment."
@@ -5291,7 +5297,7 @@ msgstr ""
 msgid "AiPowered|Assign seats"
 msgstr ""
 
-msgid "AiPowered|Beta self-hosted models"
+msgid "AiPowered|By turning on self-hosted AI models, you agree to the %{linkStart}GitLab Testing Agreement%{linkEnd}. This action cannot be reversed."
 msgstr ""
 
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
@@ -5313,9 +5319,6 @@ msgid "AiPowered|Direct connections"
 msgstr ""
 
 msgid "AiPowered|Early Access Program banner dismissed. You will not see it again for 7 days."
-msgstr ""
-
-msgid "AiPowered|Enabling this feature is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
 msgid "AiPowered|End date: %{endDate}"
@@ -5375,6 +5378,9 @@ msgstr ""
 msgid "AiPowered|Self-hosted AI models"
 msgstr ""
 
+msgid "AiPowered|Self-hosted models"
+msgstr ""
+
 msgid "AiPowered|Setting unavailable"
 msgstr ""
 
@@ -5390,7 +5396,7 @@ msgstr ""
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
-msgid "AiPowered|Use beta self-hosted models features"
+msgid "AiPowered|Turn on self-hosted models"
 msgstr ""
 
 msgid "AiPowered|View GitLab Duo settings"
@@ -5403,6 +5409,9 @@ msgid "AiPowered|When you save, GitLab Duo will be turned for all groups, subgro
 msgstr ""
 
 msgid "AiPowered|When you save, GitLab Duo will be turned off for all groups, subgroups, and projects."
+msgstr ""
+
+msgid "AiPowered|You have turned on self-hosted AI models and agreed to the %{linkStart}GitLab Testing Agreement%{linkEnd}. This action cannot be reversed."
 msgstr ""
 
 msgid "Akismet"
@@ -6876,9 +6885,6 @@ msgid "Analytics|Data table"
 msgstr ""
 
 msgid "Analytics|Dates and times are displayed in the UTC timezone"
-msgstr ""
-
-msgid "Analytics|Default date range '%{defaultOption}' is not included in the list of dateRange options"
 msgstr ""
 
 msgid "Analytics|Edit"
@@ -10752,6 +10758,9 @@ msgstr ""
 msgid "BulkImport|Import without projects"
 msgstr ""
 
+msgid "BulkImport|Importing projects is a %{docsLinkStart}Beta%{docsLinkEnd} feature."
+msgstr ""
+
 msgid "BulkImport|Importing the group failed."
 msgstr ""
 
@@ -10812,9 +10821,6 @@ msgstr ""
 msgid "BulkImport|Placeholder reassignments completed with errors"
 msgstr ""
 
-msgid "BulkImport|Please note: importing projects is a %{docsLinkStart}beta%{docsLinkEnd} feature."
-msgstr ""
-
 msgid "BulkImport|Please select a parent group."
 msgstr ""
 
@@ -10828,9 +10834,6 @@ msgid "BulkImport|Review results"
 msgstr ""
 
 msgid "BulkImport|Select parent group"
-msgstr ""
-
-msgid "BulkImport|Select the groups and projects you want to import."
 msgstr ""
 
 msgid "BulkImport|Select whether user memberships in groups and projects are imported."
@@ -11745,9 +11748,6 @@ msgid "Changes will not affect existing token expiration dates. %{link_start}How
 msgstr ""
 
 msgid "Changes:"
-msgstr ""
-
-msgid "Channel identifier"
 msgstr ""
 
 msgid "Characters left"
@@ -17510,9 +17510,6 @@ msgstr ""
 msgid "Custom hostname (for private commit emails)"
 msgstr ""
 
-msgid "Custom hostname of the Telegram API. The default value is `https://api.telegram.org`."
-msgstr ""
-
 msgid "Custom notification events"
 msgstr ""
 
@@ -18864,9 +18861,6 @@ msgstr ""
 msgid "Date range"
 msgstr ""
 
-msgid "Date range filter validation"
-msgstr ""
-
 msgid "Date range limited to %d day"
 msgid_plural "Date range limited to %d days"
 msgstr[0] ""
@@ -19432,9 +19426,6 @@ msgstr ""
 msgid "Dependencies|Projects"
 msgstr ""
 
-msgid "Dependencies|Report export in progress. After the report is generated, an email will be sent with the download link."
-msgstr ""
-
 msgid "Dependencies|Search or filter dependencies..."
 msgstr ""
 
@@ -19499,18 +19490,6 @@ msgid "Dependency Scanning"
 msgstr ""
 
 msgid "Dependency list"
-msgstr ""
-
-msgid "DependencyListExport|Location"
-msgstr ""
-
-msgid "DependencyListExport|Name"
-msgstr ""
-
-msgid "DependencyListExport|Packager"
-msgstr ""
-
-msgid "DependencyListExport|Version"
 msgstr ""
 
 msgid "DependencyProxy|%{docLinkStart}See the documentation%{docLinkEnd} for other ways to store Docker images in Dependency Proxy cache."
@@ -29292,9 +29271,6 @@ msgstr ""
 msgid "If enabled, only protected branches will be mirrored."
 msgstr ""
 
-msgid "If selected, successful pipelines do not trigger a notification event."
-msgstr ""
-
 msgid "If the email address is incorrect, you can %{registration_link_start}register again with a different email%{registration_link_end}."
 msgstr ""
 
@@ -30838,9 +30814,6 @@ msgid "Invalid two-factor code."
 msgstr ""
 
 msgid "Invalidated"
-msgstr ""
-
-msgid "Investigate vulnerabilities"
 msgstr ""
 
 msgid "Investigate vulnerability: %{title}"
@@ -35739,9 +35712,6 @@ msgstr ""
 msgid "Message"
 msgstr ""
 
-msgid "Message thread ID"
-msgstr ""
-
 msgid "Messages"
 msgstr ""
 
@@ -38454,9 +38424,6 @@ msgstr ""
 msgid "Notifications turned on."
 msgstr ""
 
-msgid "Notify only broken pipelines"
-msgstr ""
-
 msgid "Notify users by email when sign-in location is not recognized."
 msgstr ""
 
@@ -39728,9 +39695,6 @@ msgid "Only reCAPTCHA v2 is supported:"
 msgstr ""
 
 msgid "Only required if not using role instance credentials."
-msgstr ""
-
-msgid "Only track method calls that take longer to complete than the given duration."
 msgstr ""
 
 msgid "Only use lowercase letters, numbers, and underscores."
@@ -44633,16 +44597,7 @@ msgstr ""
 msgid "ProjectMaintenance|You will receive an email notification when the process is complete. To remove old versions from the repository, run housekeeping."
 msgstr ""
 
-msgid "ProjectNew|Push project from command line"
-msgstr ""
-
 msgid "ProjectNew|What do you want to create?"
-msgstr ""
-
-msgid "ProjectNew|What does this command do?"
-msgstr ""
-
-msgid "ProjectNew|You can also create a project from the command line"
 msgstr ""
 
 msgid "ProjectOverview|Create new fork"
@@ -45794,12 +45749,6 @@ msgid "ProjectsNew|Visibility Level"
 msgstr ""
 
 msgid "ProjectsNew|You can always change your URL later"
-msgstr ""
-
-msgid "ProjectsNew|You cannot create projects in your personal namespace. Contact your GitLab administrator."
-msgstr ""
-
-msgid "ProjectsNew|You've reached your limit of %{limit} projects created. Contact your GitLab administrator."
 msgstr ""
 
 msgid "ProjectsNew|Your project will be created at:"
@@ -51889,9 +51838,6 @@ msgid_plural "SecurityOrchestration|On runners with the tags:"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "SecurityOrchestration|Only custom roles with the permission to approve merge requests are shown"
-msgstr ""
-
 msgid "SecurityOrchestration|Only overriding settings and bot message will take effect"
 msgstr ""
 
@@ -52540,9 +52486,6 @@ msgstr ""
 msgid "SecurityReports|CVSS v%{version}:"
 msgstr ""
 
-msgid "SecurityReports|Change severity"
-msgstr ""
-
 msgid "SecurityReports|Change status"
 msgstr ""
 
@@ -52628,9 +52571,6 @@ msgid "SecurityReports|EPSS:"
 msgstr ""
 
 msgid "SecurityReports|Edit dismissal"
-msgstr ""
-
-msgid "SecurityReports|Edit vulnerability"
 msgstr ""
 
 msgid "SecurityReports|Either you don't have permission to view this dashboard or the dashboard has not been setup. Please check your permission settings with your administrator or check your dashboard configurations to proceed."
@@ -55968,6 +55908,9 @@ msgstr ""
 msgid "Success"
 msgstr ""
 
+msgid "Successfully accepted GitLab Testing Terms"
+msgstr ""
+
 msgid "Successfully activated"
 msgstr ""
 
@@ -56972,9 +56915,6 @@ msgstr ""
 msgid "TestHooks|Ensure the project has releases."
 msgstr ""
 
-msgid "TestHooks|Ensure the project has vulnerabilities."
-msgstr ""
-
 msgid "TestHooks|Ensure the wiki is enabled and has pages."
 msgstr ""
 
@@ -57092,9 +57032,6 @@ msgid "The Bugzilla logo is a trademark of the Mozilla Foundation in the U.S. an
 msgstr ""
 
 msgid "The CSV export will be created in the background. Once finished, it will be sent to %{email} in an attachment."
-msgstr ""
-
-msgid "The Gemnasium analyzer has been replaced with a new Dependency Scanning analyzer. %{learn_more_link_start}Learn more%{link_end}."
 msgstr ""
 
 msgid "The GitLab subscription service (customers.gitlab.com) is currently experiencing an outage. You can monitor the status and get updates at %{linkStart}status.gitlab.com%{linkEnd}."
@@ -57442,9 +57379,6 @@ msgid "The latest artifacts created by jobs in the most recent successful pipeli
 msgstr ""
 
 msgid "The latest pipeline for this merge request has failed."
-msgstr ""
-
-msgid "The legacy Vue-based GitLab Web IDE will be removed in GitLab 18.0."
 msgstr ""
 
 msgid "The license key is invalid."
@@ -59425,9 +59359,6 @@ msgstr ""
 msgid "To personalize your GitLab experience, we'd like to know a bit more about you. We won't share this information with anyone."
 msgstr ""
 
-msgid "To prepare for this removal, see %{linkStart}deprecations and removals%{linkEnd}."
-msgstr ""
-
 msgid "To protect this issue's confidentiality, %{linkStart}fork this project%{linkEnd} and set the fork's visibility to private."
 msgstr ""
 
@@ -60974,9 +60905,6 @@ msgid "Unhelpful or irrelevant"
 msgstr ""
 
 msgid "Unique identifier for the target chat or the username of the target channel (in the format `@channelusername`)."
-msgstr ""
-
-msgid "Unique identifier for the target message thread (topic in a forum supergroup)."
 msgstr ""
 
 msgid "Unique identifier for the target room (in the format `!qPKKM111FFKKsfoCVy:matrix.org`)."
@@ -64935,12 +64863,6 @@ msgstr ""
 msgid "WorkItem|Created %{timeago}"
 msgstr ""
 
-msgid "WorkItem|Creating this %{workItemType} will resolve all threads in"
-msgstr ""
-
-msgid "WorkItem|Creating this %{workItemType} will resolve the thread in"
-msgstr ""
-
 msgid "WorkItem|Custom fields"
 msgstr ""
 
@@ -65937,9 +65859,6 @@ msgid "You are receiving this message because you are a GitLab administrator for
 msgstr ""
 
 msgid "You are trying to upload something other than an image. Please upload a .png, .jpg, .jpeg, .gif, .bmp, .tiff or .ico."
-msgstr ""
-
-msgid "You are using a deprecated Dependency Scanning analyzer"
 msgstr ""
 
 msgid "You are using a trial license. When you use a paid subscription, you'll be charged for %{trueUpLinkStart}users over license%{trueUpLinkEnd}."
@@ -68386,6 +68305,9 @@ msgid "mrWidgetNothingToMerge|Use merge requests to propose changes to your proj
 msgstr ""
 
 msgid "mrWidget|%{boldHeaderStart}Looks like there's no pipeline here.%{boldHeaderEnd}"
+msgstr ""
+
+msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} a Jira issue key must be mentioned in the title or description."
 msgstr ""
 
 msgid "mrWidget|%{boldStart}Merge blocked:%{boldEnd} denied licenses must be removed."

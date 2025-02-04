@@ -1,5 +1,5 @@
 <script>
-import { GlDisclosureDropdownItem, GlDisclosureDropdownGroup } from '@gitlab/ui';
+import { GlDisclosureDropdownItem } from '@gitlab/ui';
 import { sprintf, s__, __ } from '~/locale';
 import { setUrlParams, relativePathToAbsolute, getBaseURL } from '~/lib/utils/url_utility';
 
@@ -13,7 +13,6 @@ export default {
   i18n,
   components: {
     GlDisclosureDropdownItem,
-    GlDisclosureDropdownGroup,
   },
   inject: {
     blobHash: {
@@ -142,7 +141,7 @@ export default {
 </script>
 
 <template>
-  <gl-disclosure-dropdown-group bordered>
+  <div>
     <gl-disclosure-dropdown-item
       v-if="showCopyButton"
       data-testid="copy-item"
@@ -161,5 +160,5 @@ export default {
       data-testid="environment-item"
       :item="environmentItem"
     />
-  </gl-disclosure-dropdown-group>
+  </div>
 </template>

@@ -244,6 +244,7 @@ module API
           optional :state, type: String, desc: "Job's status: success, failed"
           optional :checksum, type: String, desc: "Job's trace CRC32 checksum"
           optional :failure_reason, type: String, desc: "Job's failure_reason"
+          optional :duration_seconds, type: Float, desc: "Dedicated hosted runner duration for usage viz"
           optional :output, type: Hash, desc: 'Build log state' do
             optional :checksum, type: String, desc: "Job's trace CRC32 checksum"
             optional :bytesize, type: Integer, desc: "Job's trace size in bytes"
@@ -259,6 +260,7 @@ module API
             .new(job, declared_params(include_missing: false))
 
           service.execute.then do |result|
+            update_dedicated_runner_usage!(job, params[:duration_seconds])
             track_ci_minutes_usage!(job)
 
             header 'Job-Status', job.status

@@ -1,16 +1,8 @@
 <script>
 import { GlTable, GlFormInput } from '@gitlab/ui';
-import { memoize } from 'lodash';
 import { __ } from '~/locale';
-import { sanitize } from '~/lib/dompurify';
-import SafeHtml from '~/vue_shared/directives/safe_html';
-
-const domParser = new DOMParser();
 
 export default {
-  directives: {
-    SafeHtml,
-  },
   components: {
     GlTable,
     GlFormInput,
@@ -34,11 +26,6 @@ export default {
       required: false,
       default: __('Generated with JSON data'),
     },
-    isHtmlSafe: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -55,23 +42,9 @@ export default {
           key: field.key,
           label: field.label,
           sortable: field.sortable || false,
-          sortByFormatted: field.sortable && this.isHtmlSafe ? this.getSortableFieldValue : false,
           class: field.class || [],
-          markdown: field.markdown || false,
         };
       });
-    },
-  },
-  created() {
-    this.getSortableFieldValue = memoize((value) => {
-      const document = domParser.parseFromString(sanitize(value), 'text/html');
-
-      return document.documentElement.innerText.trim();
-    });
-  },
-  methods: {
-    cellSlot(field) {
-      return `cell(${field.key})`;
     },
   },
 };
@@ -91,13 +64,8 @@ export default {
       show-empty
       class="!gl-mt-0"
     >
-      <template v-if="isHtmlSafe" #cell()="data">
-        <div v-safe-html="data.value"></div>
-      </template>
-      <template v-else #cell()="data">{{ data.value }}</template>
       <template v-if="caption" #table-caption>
-        <small v-if="isHtmlSafe" v-safe-html="caption"></small>
-        <small v-else>{{ caption }}</small>
+        <small>{{ caption }}</small>
       </template>
     </gl-table>
   </div>
