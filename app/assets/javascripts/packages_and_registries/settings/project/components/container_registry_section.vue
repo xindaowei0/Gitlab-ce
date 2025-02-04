@@ -17,7 +17,6 @@ export default {
     SettingsBlock,
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['isContainerRegistryMetadataDatabaseEnabled'],
   props: {
     expanded: {
       type: Boolean,
@@ -27,10 +26,7 @@ export default {
   },
   computed: {
     showContainerProtectedTagsSettings() {
-      return (
-        this.glFeatures.containerRegistryProtectedTags &&
-        this.isContainerRegistryMetadataDatabaseEnabled
-      );
+      return this.glFeatures.containerRegistryProtectedTags;
     },
   },
   containerRegistryHelpPath: helpPagePath('user/packages/container_registry/index.md'),

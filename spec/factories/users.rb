@@ -23,9 +23,7 @@ FactoryBot.define do
 
       if assign_ns
         org = user&.namespace&.organization ||
-          Organizations::Organization
-            .where(visibility_level: Gitlab::VisibilityLevel::PUBLIC)
-            .order(:created_at).first ||
+          Organizations::Organization.order(:created_at).first ||
           # We create an organization next even though we are building here. We need to ensure
           # that an organization exists so other entities can belong to the same organization
           create(:organization)
@@ -121,7 +119,6 @@ FactoryBot.define do
       name { 'Service account user' }
       user_type { :service_account }
       skip_confirmation { true }
-      email { "#{User::SERVICE_ACCOUNT_PREFIX}_#{generate(:username)}@#{User::NOREPLY_EMAIL_DOMAIN}" }
     end
 
     trait :migration_bot do

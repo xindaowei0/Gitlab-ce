@@ -1,7 +1,6 @@
 fragment AllowlistEntry on CiJobTokenScopeAllowlistEntry {
   defaultPermissions
   jobTokenPolicies
-  autopopulated
   target {
     ... on Group {
       id
@@ -10,7 +9,7 @@ fragment AllowlistEntry on CiJobTokenScopeAllowlistEntry {
       avatarUrl
       webUrl
     }
-    ... on CiJobTokenAccessibleProject {
+    ... on Project {
       id
       name
       fullPath

@@ -35,12 +35,12 @@ GitLab Duo Chat retains chat history to help you return quickly to previously di
 
 ## Training data
 
-GitLab does not train generative AI models.
+GitLab does not train generative AI models based on private (non-public) data. The vendors we work with also do not train models based on private data.
 
 For more information on our AI [sub-processors](https://about.gitlab.com/privacy/subprocessors/#third-party-sub-processors), see:
 
 - Google Vertex AI models API [data governance](https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance), [responsible AI](https://cloud.google.com/vertex-ai/generative-ai/docs/learn/responsible-ai), [details about foundation model training](https://cloud.google.com/vertex-ai/generative-ai/docs/data-governance#foundation_model_training), Google [Secure AI Framework (SAIF)](https://safety.google/cybersecurity-advancements/saif/), and [release notes](https://cloud.google.com/vertex-ai/docs/release-notes).
-- Anthropic Claude's [constitution](https://www.anthropic.com/news/claudes-constitution), training data [FAQ](https://support.anthropic.com/en/articles/7996885-how-do-you-use-personal-data-in-model-training), [models overview](https://docs.anthropic.com/en/docs/about-claude/models), and [data recency article](https://support.anthropic.com/en/articles/8114494-how-up-to-date-is-claude-s-training-data).
+- Anthropic Claude's [constitution](https://www.anthropic.com/news/claudes-constitution), training data [FAQ](https://support.anthropic.com/en/articles/7996885-how-do-you-use-personal-data-in-model-training), [models overview](https://docs.anthropic.com/claude/docs/models-overview), and [data recency article](https://support.anthropic.com/en/articles/8114494-how-up-to-date-is-claude-s-training-data).
 
 ## Telemetry
 
@@ -71,17 +71,3 @@ Generative AI may produce unexpected results that may be:
 - Out of date information
 
 GitLab is actively iterating on all our AI-assisted capabilities to improve the quality of the generated content. We improve the quality through prompt engineering, evaluating new AI/ML models to power these features, and through novel heuristics built into these features directly.
-
-## Secret detection and redaction
-
-> - [Introduced](https://gitlab.com/gitlab-org/editor-extensions/gitlab-lsp/-/issues/632) in GitLab 17.9.
-
-GitLab Duo includes secret detection and redaction, powered by Gitleaks. It automatically
-detects and removes sensitive information like API keys, credentials, and tokens from your
-code before processing it with large language models. This security feature is particularly
-important for compliance with data protection regulations, like GDPR.
-
-Your code goes through a pre-scan security workflow when using GitLab Duo:
-
-1. Your code is scanned for sensitive information using Gitleaks.
-1. Any detected secrets are automatically removed from the request.

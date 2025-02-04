@@ -1457,7 +1457,6 @@ settings with access control options can be one of:
 - `disabled`: Disable the feature.
 - `private`: Enable and set the feature to **Only project members**.
 - `enabled`: Enable and set the feature to **Everyone with access**.
-- `public`: Enable and set the feature to **Everyone**. Only available for `pages_access_level`.
 
 | Attribute                              | Type   | Required | Description |
 |:---------------------------------------|:-------|:---------|:------------|
@@ -1472,7 +1471,7 @@ settings with access control options can be one of:
 | `merge_requests_access_level`          | string | No       | Set visibility of [merge requests](../user/project/merge_requests/index.md). |
 | `model_experiments_access_level`       | string | No       | Set visibility of [machine learning model experiments](../user/project/ml/experiment_tracking/index.md). |
 | `model_registry_access_level`          | string | No       | Set visibility of [machine learning model registry](../user/project/ml/model_registry/index.md#access-the-model-registry). |
-| `monitor_access_level`                 | string | No       | Set visibility of [application performance monitoring](../operations/_index.md). |
+| `monitor_access_level`                 | string | No       | Set visibility of [application performance monitoring](../operations/index.md). |
 | `pages_access_level`                   | string | No       | Set visibility of [GitLab Pages](../user/project/pages/pages_access_control.md). |
 | `releases_access_level`                | string | No       | Set visibility of [releases](../user/project/releases/index.md). |
 | `repository_access_level`              | string | No       | Set visibility of [repository](../user/project/repository/index.md). |
@@ -1580,7 +1579,6 @@ settings with access control options can be one of:
 - `disabled`: Disable the feature.
 - `private`: Enable and set the feature to **Only project members**.
 - `enabled`: Enable and set the feature to **Everyone with access**.
-- `public`: Enable and set the feature to **Everyone**. Only available for `pages_access_level`.
 
 | Attribute                              | Type   | Required | Description |
 |:---------------------------------------|:-------|:---------|:------------|
@@ -1595,7 +1593,7 @@ settings with access control options can be one of:
 | `merge_requests_access_level`          | string | No       | Set visibility of [merge requests](../user/project/merge_requests/index.md). |
 | `model_experiments_access_level`       | string | No       | Set visibility of [machine learning model experiments](../user/project/ml/experiment_tracking/index.md). |
 | `model_registry_access_level`          | string | No       | Set visibility of [machine learning model registry](../user/project/ml/model_registry/index.md#access-the-model-registry). |
-| `monitor_access_level`                 | string | No       | Set visibility of [application performance monitoring](../operations/_index.md). |
+| `monitor_access_level`                 | string | No       | Set visibility of [application performance monitoring](../operations/index.md). |
 | `pages_access_level`                   | string | No       | Set visibility of [GitLab Pages](../user/project/pages/pages_access_control.md). |
 | `releases_access_level`                | string | No       | Set visibility of [releases](../user/project/releases/index.md). |
 | `repository_access_level`              | string | No       | Set visibility of [repository](../user/project/repository/index.md). |
@@ -1660,7 +1658,6 @@ Supported general project attributes:
 | `jobs_enabled`                                     | boolean           | No       | _(Deprecated)_ Enable jobs for this project. Use `builds_access_level` instead. |
 | `keep_latest_artifact`                             | boolean           | No       | Disable or enable the ability to keep the latest artifact for this project. |
 | `lfs_enabled`                                      | boolean           | No       | Enable LFS. |
-| `max_artifacts_size`                               | integer           | No       | The maximum file size in megabytes for individual job artifacts. |
 | `merge_commit_template`                            | string            | No       | [Template](../user/project/merge_requests/commit_templates.md) used to create merge commit message in merge requests. |
 | `merge_method`                                     | string            | No       | Set the project's [merge method](../user/project/merge_requests/methods/index.md). Can be `merge` (merge commit), `rebase_merge` (merge commit with semi-linear history), or `ff` (fast-forward merge). |
 | `merge_pipelines_enabled`                          | boolean           | No       | Enable or disable merged results pipelines. |
@@ -1716,7 +1713,6 @@ settings with access control options can be one of:
 - `disabled`: Disable the feature.
 - `private`: Enable and set the feature to **Only project members**.
 - `enabled`: Enable and set the feature to **Everyone with access**.
-- `public`: Enable and set the feature to **Everyone**. Only available for `pages_access_level`.
 
 Supported project visibility attributes:
 
@@ -1733,7 +1729,7 @@ Supported project visibility attributes:
 | `merge_requests_access_level`          | string | No       | Set visibility of [merge requests](../user/project/merge_requests/index.md). |
 | `model_experiments_access_level`       | string | No       | Set visibility of [machine learning model experiments](../user/project/ml/experiment_tracking/index.md). |
 | `model_registry_access_level`          | string | No       | Set visibility of [machine learning model registry](../user/project/ml/model_registry/index.md#access-the-model-registry). |
-| `monitor_access_level`                 | string | No       | Set visibility of [application performance monitoring](../operations/_index.md). |
+| `monitor_access_level`                 | string | No       | Set visibility of [application performance monitoring](../operations/index.md). |
 | `pages_access_level`                   | string | No       | Set visibility of [GitLab Pages](../user/project/pages/pages_access_control.md). |
 | `releases_access_level`                | string | No       | Set visibility of [releases](../user/project/releases/index.md). |
 | `repository_access_level`              | string | No       | Set visibility of [repository](../user/project/repository/index.md). |

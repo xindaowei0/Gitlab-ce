@@ -18,7 +18,7 @@ RSpec.describe 'User deletes feature flag', :js, feature_category: :feature_flag
 
     visit(project_feature_flags_path(project))
 
-    click_button('Delete')
+    find('.js-feature-flag-delete-button').click
     click_button('Delete feature flag')
     expect(page).to have_current_path(project_feature_flags_path(project))
   end
