@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Rake tasks for developers
 ---
+
+# Rake tasks for developers
 
 Rake tasks are available for developers and others contributing to GitLab.
 
@@ -75,7 +76,7 @@ You can seed groups with subgroups that contain milestones/projects/issues
 with the `gitlab:seed:group_seed` task:
 
 ```shell
-bin/rake "gitlab:seed:group_seed[subgroup_depth, username, organization_path]"
+bin/rake "gitlab:seed:group_seed[subgroup_depth, username]"
 ```
 
 Group are additionally seeded with epics if GitLab instance has epics feature available.
@@ -400,7 +401,7 @@ See [How to update Emojis](fe_guide/emojis.md) for detailed instructions.
 
 ## Update project templates
 
-See [contributing to project templates for GitLab team members](project_templates/add_new_template.md#for-gitlab-team-members).
+See [contributing to project templates for GitLab team members](project_templates.md#for-gitlab-team-members).
 
 ## Generate route lists
 
@@ -485,7 +486,7 @@ bundle exec rake gitlab:graphql:compile_docs
 In its current state, the Rake task:
 
 - Generates output for GraphQL objects.
-- Places the output at `doc/api/graphql/reference/_index.md`.
+- Places the output at `doc/api/graphql/reference/index.md`.
 
 This uses some features from `graphql-docs` gem like its schema parser and helper methods.
 The docs generator code comes from our side giving us more flexibility, like using Haml templates and generating Markdown files.
@@ -523,7 +524,7 @@ bundle exec rake gitlab:graphql:update_all
 ## Update audit event types documentation
 
 For information on updating audit event types documentation, see
-[Generate documentation](audit_event_guide/_index.md#generate-documentation).
+[Generate documentation](audit_event_guide/index.md#generate-documentation).
 
 ## Update OpenAPI client for Error Tracking feature
 

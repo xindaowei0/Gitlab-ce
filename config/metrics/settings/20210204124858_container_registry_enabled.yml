@@ -13,6 +13,9 @@ instrumentation_class: GitlabConfigMetric
 options:
   config:
     registry: enabled
+distribution:
+- ee
+- ce
 tiers:
 - free
 - premium

@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 If you are assigned the Owner role for a group, you can [approve](manage.md#user-cap-for-groups), ban, or automatically remove dormant members.
 
 NOTE:
-This topic is specifically related to user moderation in groups. For information related to GitLab Self-Managed, see the [administration documentation](../../administration/moderate_users.md).
+This topic is specifically related to user moderation in groups. For information related to a GitLab self-managed instance, see the [administration documentation](../../administration/moderate_users.md).
 
 ## Ban and unban users
 
@@ -47,7 +47,7 @@ To manually ban a user:
 
 ### Unban a user
 
-To unban a user with the GraphQL API, see [`Mutation.namespaceBanDestroy`](../../api/graphql/reference/_index.md#mutationnamespacebandestroy).
+To unban a user with the GraphQL API, see [`Mutation.namespaceBanDestroy`](../../api/graphql/reference/index.md#mutationnamespacebandestroy).
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For a demo on unbanning a user at the group level, see [Namespace level ban - Unbanning a user](https://www.youtube.com/watch?v=mTQVbP3MQrs).
@@ -68,10 +68,8 @@ To unban a user:
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com
-**Status:** Beta
 
 > [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461339) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `group_remove_dormant_members`. Disabled by default.
-> [Released](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178851) as a [beta](../../policy/development_stages_support.md#beta) feature in GitLab 17.9.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.

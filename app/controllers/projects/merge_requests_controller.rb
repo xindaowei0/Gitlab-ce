@@ -42,6 +42,7 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
     push_frontend_feature_flag(:mr_experience_survey, project)
     push_frontend_feature_flag(:mr_pipelines_graphql, project)
     push_frontend_feature_flag(:notifications_todos_buttons, current_user)
+    push_frontend_feature_flag(:mr_vulnerability_code_flow, project)
     push_frontend_feature_flag(:mr_show_reports_immediately, project)
   end
 
@@ -388,12 +389,6 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
   end
 
   private
-
-  def set_issuables_index
-    return if ::Feature.enabled?(:vue_merge_request_list, current_user) && request.format.html?
-
-    super
-  end
 
   def show_merge_request
     close_merge_request_if_no_source_project

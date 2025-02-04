@@ -451,20 +451,18 @@ RSpec.describe 'Environments page', :js, feature_category: :continuous_delivery 
         create(:environment, :will_auto_stop, project: project, name: 'staging/review-2', state: :available)
       end
 
-      it 'shows folder name linked to the folder page' do
+      it 'users unfurls an environment folder' do
         visit_environments(project)
-        wait_for_requests
 
         expect(page).not_to have_content 'review-1'
         expect(page).not_to have_content 'review-2'
         expect(page).to have_content 'staging 2'
 
-        expect(page).to have_link('staging')
+        page.click_button _('Expand')
 
-        click_link 'staging'
-
-        expect(page).to have_current_path(folder_project_environments_path(project, 'staging'))
-        expect(page).to have_content 'Environments / staging'
+        expect(page).to have_content 'review-1'
+        expect(page).to have_content 'review-2'
+        expect(page).to have_content 'Auto stop in'
       end
     end
 
@@ -474,20 +472,17 @@ RSpec.describe 'Environments page', :js, feature_category: :continuous_delivery 
         create(:environment, :will_auto_stop, project: project, name: 'staging/review-2', state: :stopped)
       end
 
-      it 'shows folder name linked to the folder page' do
+      it 'users unfurls an environment folder' do
         visit_environments(project, scope: 'stopped')
-        wait_for_requests
 
         expect(page).not_to have_content 'review-1'
         expect(page).not_to have_content 'review-2'
         expect(page).to have_content 'staging 2'
 
-        expect(page).to have_link('staging')
+        page.click_button _('Expand')
 
-        click_link 'staging'
-
-        expect(page).to have_current_path(folder_project_environments_path(project, 'staging'))
-        expect(page).to have_content 'Environments / staging'
+        expect(page).to have_content 'review-1'
+        expect(page).to have_content 'review-2'
       end
     end
   end

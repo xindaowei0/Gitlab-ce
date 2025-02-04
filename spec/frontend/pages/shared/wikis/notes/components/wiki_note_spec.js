@@ -22,6 +22,7 @@ describe('WikiNote', () => {
   const createWrapper = (props) => {
     return shallowMountExtended(WikiNote, {
       propsData: {
+        note,
         noteableId,
         ...props,
       },
@@ -46,7 +47,7 @@ describe('WikiNote', () => {
   };
 
   beforeEach(() => {
-    wrapper = createWrapper({ note });
+    wrapper = createWrapper();
   });
 
   describe('renders correctly by default', () => {
@@ -94,7 +95,7 @@ describe('WikiNote', () => {
       expect(noteActions.props()).toMatchObject({
         authorId: '1',
         noteUrl: note.url,
-        showReply: true,
+        showReply: false,
         showEdit: false,
         canReportAsAbuse: true,
       });
@@ -113,7 +114,7 @@ describe('WikiNote', () => {
 
   describe('when user is signed in', () => {
     beforeEach(() => {
-      wrapper = createWrapper({ note });
+      wrapper = createWrapper();
     });
 
     it('should emit reply when reply event is fired from note actions', () => {
@@ -124,7 +125,11 @@ describe('WikiNote', () => {
     });
 
     it('should pass prop "showReply" as true to note actions when user can reply', () => {
-      wrapper = createWrapper({ note });
+      wrapper = createWrapper({
+        userPermissions: {
+          createNote: true,
+        },
+      });
 
       const noteActions = wrapper.findComponent(NoteActions);
       expect(noteActions.props().showReply).toBe(true);
@@ -132,12 +137,8 @@ describe('WikiNote', () => {
 
     it('should pass prop "showReply" as false to note actions when user cannot reply', () => {
       wrapper = createWrapper({
-        note: {
-          ...note,
-          userPermissions: {
-            ...note.userPermissions,
-            createNote: false,
-          },
+        userPermissions: {
+          createNote: false,
         },
       });
 
@@ -175,9 +176,9 @@ describe('WikiNote', () => {
         wrapper = createWrapper({
           note: {
             ...note,
-            userPermissions: {
-              ...note.userPermissions,
-              adminNote: true,
+            author: {
+              ...note.author,
+              id: 'gid://gitlab/User/70',
             },
           },
         });

@@ -53,7 +53,7 @@
       .syntax-theme.row
         - Gitlab::ColorSchemes.each do |scheme|
           %label.col-6.col-sm-4.col-md-3.col-lg-auto.gl-mb-5
-            .preview= image_tag "#{scheme.css_class}-scheme-preview.png", alt: "#{scheme.css_class}-scheme-preview.png"
+            .preview= image_tag "#{scheme.css_class}-scheme-preview.png"
             = f.gitlab_ui_radio_component :color_scheme_id, scheme.id,
               scheme.name,
               radio_options: { checked: user_color_schema_id == scheme.id }
@@ -103,7 +103,7 @@
       - if Feature.enabled?(:ui_for_organizations, current_user)
         #js-home-organization-setting{ data: { app_data: home_organization_setting_app_data } }
 
-      .js-listbox-input{ data: { label: s_('Preferences|Homepage'), description: s_('Preferences|Choose what content you want to see by default on your homepage.'), name: 'user[dashboard]', items: dashboard_choices.to_json, value: dashboard_value, block: true.to_s, toggle_class: 'gl-form-input-xl' } }
+      .js-listbox-input{ data: { label: s_('Preferences|Homepage'), description: s_('Preferences|Choose what content you want to see by default on your homepage.'), name: 'user[dashboard]', items: dashboard_choices.to_json, value: current_user.dashboard, block: true.to_s, toggle_class: 'gl-form-input-xl' } }
 
       = render_if_exists 'profiles/preferences/group_overview_selector', f: f # EE-specific
 

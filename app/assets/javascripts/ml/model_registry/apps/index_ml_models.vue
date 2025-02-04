@@ -39,7 +39,6 @@ export default {
       projectPath: this.projectPath,
       maxAllowedFileSize: this.maxAllowedFileSize,
       markdownPreviewPath: this.markdownPreviewPath,
-      canWriteModelRegistry: this.canWriteModelRegistry,
     };
   },
   props: {
@@ -201,6 +200,7 @@ export default {
       :error-message="errorMessage"
       :is-loading="isLoading"
       :sortable-fields="$options.sortableFields"
+      can-write-model-registry
       @fetch-page="fetchPage"
     >
       <template #empty-state>

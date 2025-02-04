@@ -289,12 +289,6 @@ build:
     - docker run my-docker-image /script/to/run/tests
 ```
 
-##### Docker-in-Docker with proxy enabled in the Docker executor
-
-You might need to configure proxy settings to use the `docker push` command.
-
-For more information, see [Proxy settings when using dind service](https://docs.gitlab.com/runner/configuration/proxy.html#proxy-settings-when-using-dind-service).
-
 #### Use the Kubernetes executor with Docker-in-Docker
 
 You can use the [Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/index.html) to run jobs in a Docker container.
@@ -328,9 +322,7 @@ To use Docker-in-Docker with TLS enabled in Kubernetes:
    default:
      image: docker:24.0.5
      services:
-       - name: docker:24.0.5-dind
-         variables:
-           HEALTHCHECK_TCP_PORT: "2376"
+       - docker:24.0.5-dind
      before_script:
        - docker info
 
@@ -396,9 +388,7 @@ For example:
    default:
      image: docker:24.0.5
      services:
-       - name: docker:24.0.5-dind
-         variables:
-           HEALTHCHECK_TCP_PORT: "2375"
+       - docker:24.0.5-dind
      before_script:
        - docker info
 

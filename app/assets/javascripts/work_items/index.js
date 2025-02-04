@@ -32,6 +32,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     groupPath,
     groupId,
     hasIssueWeightsFeature,
+    iid,
     issuesListPath,
     epicsListPath,
     labelsManagePath,
@@ -115,6 +116,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       signInPath,
       hasIterationsFeature: parseBoolean(hasIterationsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
+      newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
       reportAbusePath,
       groupPath,
       groupId,
@@ -147,7 +149,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     render(createElement) {
       return createElement(App, {
         props: {
-          newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
+          iid: isGroup ? iid : undefined,
         },
       });
     },

@@ -18,15 +18,16 @@ describe('PerformanceGraph', () => {
     });
   };
 
-  const findLineChart = () => wrapper.findComponent(GlLineChart);
+  const findGraph = () => wrapper.findComponent(PerformanceGraph);
+  const findLineChart = () => findGraph().findComponent(GlLineChart);
   const findEmptyState = () => wrapper.findComponent(GlEmptyState);
 
   describe('rendering', () => {
     it('renders the component', () => {
       createWrapper();
 
-      expect(wrapper.props('candidates')).toEqual(MOCK_CANDIDATES);
-      expect(wrapper.props('metricNames')).toEqual(MOCK_METRICS);
+      expect(findGraph().props('candidates')).toEqual(MOCK_CANDIDATES);
+      expect(findGraph().props('metricNames')).toEqual(MOCK_METRICS);
       expect(findEmptyState().exists()).toBe(false);
     });
 

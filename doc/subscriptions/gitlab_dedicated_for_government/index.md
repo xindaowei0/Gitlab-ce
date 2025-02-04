@@ -1,5 +1,5 @@
 ---
-stage: GitLab Dedicated
+stage: SaaS Platforms
 group: US Public Sector Services
 description: Available features and benefits.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments

@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting GitLab tokens
 ---
+
+# Troubleshooting GitLab tokens
 
 When working with GitLab tokens, you might encounter the following issues.
 
@@ -70,10 +71,10 @@ To replace the token:
      to list tokens that have expired recently. For example, go to `https://gitlab.com/api/v4/personal_access_tokens`,
      and locate tokens with a specific `expires_at` date.
    - For project access tokens, use the
-     [project access tokens API](../../api/project_access_tokens.md#list-all-project-access-tokens)
+     [project access tokens API](../../api/project_access_tokens.md#list-project-access-tokens)
      to list recently expired tokens.
    - For group access tokens, use the
-     [group access tokens API](../../api/group_access_tokens.md#list-all-group-access-tokens)
+     [group access tokens API](../../api/group_access_tokens.md#list-group-access-tokens)
      to list recently expired tokens.
 1. Create a new access token:
    - For personal access tokens, [use the UI](../../user/profile/personal_access_tokens.md#create-a-personal-access-token)
