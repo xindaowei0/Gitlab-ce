@@ -184,6 +184,21 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
   end
 
+  describe 'artifacts path' do
+    context 'when transitioning to any state from created' do
+      it 'appends pages_publish to artifacts path for pages job' do
+        %w[success drop cancel].each do |event|
+          build = create(:ci_build, :created, :with_runner_session, pipeline: pipeline, options: { pages: true })
+          allow(build).to receive(:pages_generator?).and_return(true)
+
+          build.fire_events!(event)
+
+          expect(build.options[:artifacts][:paths]).to include('public')
+        end
+      end
+    end
+  end
+
   it_behaves_like 'has ID tokens', :ci_build
 
   it_behaves_like 'a retryable job'

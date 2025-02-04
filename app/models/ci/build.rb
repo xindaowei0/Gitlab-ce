@@ -300,6 +300,19 @@ module Ci
         transition scheduled: :manual
       end
 
+      before_transition created: any do |build|
+        next unless build.pages_generator?
+
+        build.options[:artifacts] ||= {}
+        build.options[:artifacts][:paths] ||= []
+
+        publish_path = build.pages[:publish]
+
+        unless build.options[:artifacts][:paths].include?(publish_path)
+          build.options[:artifacts][:paths] << publish_path
+        end
+      end
+
       before_transition on: :enqueue_scheduled do |build|
         build.scheduled_at.nil? || build.scheduled_at.past? # If false is returned, it stops the transition
       end
@@ -993,10 +1006,11 @@ module Ci
     end
 
     def publish_path
-      return unless options.present?
-      return options[:publish] unless options[:pages].is_a?(Hash)
+      publish_path = 'public'
 
-      options.dig(:pages, :publish) || options[:publish]
+      return options[:publish] || publish_path unless options[:pages].is_a?(Hash)
+
+      options.dig(:pages, :publish) || options[:publish] || publish_path
     end
 
     def publish_path_available?
