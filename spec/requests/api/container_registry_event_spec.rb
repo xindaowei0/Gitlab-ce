@@ -5,69 +5,110 @@ require 'spec_helper'
 RSpec.describe API::ContainerRegistryEvent, feature_category: :container_registry do
   let(:secret_token) { 'secret_token' }
   let(:events) { [{ action: 'push' }, { action: 'pull' }, { action: 'mount' }] }
-  let(:registry_headers) { { 'Content-Type' => ::API::ContainerRegistryEvent::DOCKER_DISTRIBUTION_EVENTS_V1_JSON } }
+  let(:registry_headers) do
+    { 'Content-Type' => ::API::ContainerRegistryEvent::DOCKER_DISTRIBUTION_EVENTS_V1_JSON }
+  end
 
   describe 'POST /container_registry_event/events' do
     before do
       allow(Gitlab.config.registry).to receive(:notification_secret) { secret_token }
     end
 
-    subject(:post_events) do
-      post api('/container_registry_event/events'),
-        params: { events: events }.to_json,
-        headers: registry_headers.merge('Authorization' => secret_token)
+    shared_context 'with authorization header' do |token|
+      let(:headers) { registry_headers.merge('Authorization' => token) }
     end
 
-    it 'returns 200 status and events are passed to event handler' do
-      allow_next_instance_of(::ContainerRegistry::Event) do |event|
-        if event.supported?
+    def make_post_request(custom_events = events, custom_headers = headers)
+      post api('/container_registry_event/events'),
+        params: { events: custom_events }.to_json,
+        headers: custom_headers
+    end
+
+    context 'with valid token' do
+      include_context 'with authorization header', 'secret_token'
+
+      it 'processes events successfully' do
+        allow_next_instance_of(::ContainerRegistry::Event) do |event|
+          next unless event.supported?
+
           expect(event).to receive(:handle!).once
           expect(event).to receive(:track!).once
         end
+
+        make_post_request
+
+        expect(response).to have_gitlab_http_status(:ok)
       end
-
-      post_events
-
-      expect(response).to have_gitlab_http_status(:ok)
     end
 
-    it 'returns 401 error status when token is invalid' do
-      post api('/container_registry_event/events'),
-        params: { events: events }.to_json,
-        headers: registry_headers.merge('Authorization' => 'invalid_token')
+    context 'with invalid token' do
+      include_context 'with authorization header', 'invalid_token'
 
-      expect(response).to have_gitlab_http_status(:unauthorized)
+      it 'returns unauthorized status' do
+        make_post_request
+
+        expect(response).to have_gitlab_http_status(:unauthorized)
+      end
     end
 
-    context 'when the event should update project statistics' do
+    context 'with project statistics update events' do
       let_it_be(:project) { create(:project) }
 
-      let(:events) do
+      let(:project_events) do
         [
-          {
-            action: 'push',
-            target: {
-              tag: 'latest',
-              repository: project.full_path
-            }
-          },
-          {
-            action: 'delete',
-            target: {
-              tag: 'latest',
-              repository: project.full_path
-            }
-          }
+          build_event('push', project),
+          build_event('delete', project)
         ]
       end
 
-      it 'enqueues a project statistics update twice' do
+      def build_event(action, project)
+        {
+          action: action,
+          target: {
+            tag: 'latest',
+            repository: project.full_path
+          }
+        }
+      end
+
+      include_context 'with authorization header', 'secret_token'
+
+      it 'enqueues project statistics updates' do
         expect(ProjectCacheWorker)
           .to receive(:perform_async)
-          .with(project.id, [], %w[container_registry_size])
-          .twice.and_call_original
+                .with(project.id, [], %w[container_registry_size])
+                .twice.and_call_original
 
-        expect { post_events }.to change { ProjectCacheWorker.jobs.size }.from(0).to(1)
+        expect { make_post_request(project_events) }
+          .to change { ProjectCacheWorker.jobs.size }.from(0).to(1)
+      end
+    end
+
+    context 'with invalid repository path' do
+      let(:invalid_event) do
+        {
+          action: 'push',
+          target: {
+            repository: 'invalid-path',
+            url: 'http://example.com',
+            tag: 'latest'
+          }
+        }
+      end
+
+      include_context 'with authorization header', 'secret_token'
+
+      before do
+        allow(ContainerRegistry::Path)
+          .to receive(:new)
+                .and_raise(ContainerRegistry::Path::InvalidRegistryPathError.new('Invalid registry path'))
+      end
+
+      it 'returns bad request status with error message' do
+        make_post_request([invalid_event])
+
+        expect(response).to have_gitlab_http_status(:bad_request)
+        expect(json_response['message']).to eq('Invalid repository path')
       end
     end
   end
