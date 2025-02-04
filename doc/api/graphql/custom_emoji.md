@@ -12,7 +12,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/37911) in GitLab 13.6 [with a flag](../../administration/feature_flags.md) named `custom_emoji`. Disabled by default.
 > - Enabled on GitLab.com in GitLab 14.0.
-> - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138969) in GitLab 16.7.
+> - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138969) in GitLab 16.7.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/) in GitLab 16.9. Feature flag `custom_emoji` removed.
 
 To use [custom emoji](../../user/emoji_reactions.md) in comments and descriptions,
@@ -72,5 +72,5 @@ You can use GraphiQL to query the emoji for a group.
 
 ## Related topics
 
-- [GraphQL API reference](reference/_index.md)
+- [GraphQL API reference](reference/index.md)
 - [GraphQL-specific entities, like fragments and interfaces](https://graphql.org/learn/)

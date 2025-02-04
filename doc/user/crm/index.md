@@ -12,14 +12,9 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/2256) in GitLab 14.6 [with a flag](../../administration/feature_flags.md) named `customer_relations`. Disabled by default.
 > - In GitLab 14.8 and later, you can [create contacts and organizations only in top-level groups](https://gitlab.com/gitlab-org/gitlab/-/issues/350634).
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/346082) in GitLab 15.0.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/346082) in GitLab 15.0.
 > - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/346082) in GitLab 15.1.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
-NOTE:
-This feature is not under active development, but
-[community contributions](https://about.gitlab.com/community/contribute/) are welcome.
-To determine if the feature meets your needs, see the open issues in the [Managing and billing Clients Epic](https://gitlab.com/groups/gitlab-org/-/epics/5323).
 
 With customer relations management (CRM) you can create a record of contacts
 (individuals) and organizations (companies) and relate them to issues.
@@ -102,7 +97,7 @@ To create a contact:
 1. Complete all required fields.
 1. Select **Create new contact**.
 
-You can also [create](../../api/graphql/reference/_index.md#mutationcustomerrelationscontactcreate)
+You can also [create](../../api/graphql/reference/index.md#mutationcustomerrelationscontactcreate)
 contacts using the GraphQL API.
 
 ### Edit a contact
@@ -119,7 +114,7 @@ To edit an existing contact:
 1. Edit the required fields.
 1. Select **Save changes**.
 
-You can also [edit](../../api/graphql/reference/_index.md#mutationcustomerrelationscontactupdate)
+You can also [edit](../../api/graphql/reference/index.md#mutationcustomerrelationscontactupdate)
 contacts using the GraphQL API.
 
 #### Change the state of a contact
@@ -168,7 +163,7 @@ To create an organization:
 1. Complete all required fields.
 1. Select **Create new organization**.
 
-You can also [create](../../api/graphql/reference/_index.md#mutationcustomerrelationsorganizationcreate)
+You can also [create](../../api/graphql/reference/index.md#mutationcustomerrelationsorganizationcreate)
 organizations using the GraphQL API.
 
 ### Edit an organization
@@ -186,7 +181,7 @@ To edit an existing organization:
 1. Edit the required fields.
 1. Select **Save changes**.
 
-You can also [edit](../../api/graphql/reference/_index.md#mutationcustomerrelationsorganizationupdate)
+You can also [edit](../../api/graphql/reference/index.md#mutationcustomerrelationsorganizationupdate)
 organizations using the GraphQL API.
 
 ## Issues
@@ -232,7 +227,7 @@ To view a contact's details, hover over the contact's name.
 ![Issue contacts](issue_crm_contacts_v14_6.png)
 
 You can also view issue contacts using the
-[GraphQL](../../api/graphql/reference/_index.md#mutationcustomerrelationsorganizationcreate)
+[GraphQL](../../api/graphql/reference/index.md#mutationcustomerrelationsorganizationcreate)
 API.
 
 ### Add contacts to an issue
@@ -245,7 +240,7 @@ To add [active](#change-the-state-of-a-contact) contacts to an issue use the `/a
 [quick action](../project/quick_actions.md).
 
 You can also add, remove, or replace issue contacts using the
-[GraphQL](../../api/graphql/reference/_index.md#mutationissuesetcrmcontacts)
+[GraphQL](../../api/graphql/reference/index.md#mutationissuesetcrmcontacts)
 API.
 
 ### Remove contacts from an issue
@@ -258,13 +253,13 @@ To remove contacts from an issue use the `/remove_contacts [contact:address@exam
 [quick action](../project/quick_actions.md).
 
 You can also add, remove, or replace issue contacts using the
-[GraphQL](../../api/graphql/reference/_index.md#mutationissuesetcrmcontacts)
+[GraphQL](../../api/graphql/reference/index.md#mutationissuesetcrmcontacts)
 API.
 
 ## Autocomplete contacts
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/2256) in GitLab 14.8 [with a flag](../../administration/feature_flags.md) named `contacts_autocomplete`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) in GitLab 15.0.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) in GitLab 15.0.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) in GitLab 15.2. [Feature flag `contacts_autocomplete`](https://gitlab.com/gitlab-org/gitlab/-/issues/352123) removed.
 
 When you use the `/add_contacts` quick action, follow it with `[contact:` and an autocomplete list with the [active](#change-the-state-of-a-contact) contacts appears:

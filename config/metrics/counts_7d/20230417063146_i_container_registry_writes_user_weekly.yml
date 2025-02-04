@@ -22,6 +22,9 @@ events:
 - name: i_container_registry_push_repository_user
   unique: user.id
 performance_indicator_type: []
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

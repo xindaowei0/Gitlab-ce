@@ -15,13 +15,13 @@ user.
 
 A service account:
 
-- Does not use a licensed seat, but is not available on [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com?&glm_content=free-user-limit-faq/ee/user/free_user_limit.html) on GitLab.com. It is available on trial versions on GitLab Self-Managed.
+- Does not use a licensed seat, but is not available on [trial versions](https://gitlab.com/-/trial_registrations/new?glm_source=docs.gitlab.com?&glm_content=free-user-limit-faq/ee/user/free_user_limit.html) on GitLab.com. It is available on trial versions on GitLab self-managed.
 - Is not a:
   - Billable user.
   - Bot user.
 - Is listed in group membership as a service account.
 - Cannot sign in to GitLab through the UI.
-- Does not receive notification emails because it is a non-human account with an invalid email unless the email address is set to a valid address.
+- Does not receive notification emails because it is a non-human account with an invalid email.
 
 You should use service accounts in pipelines or integrations where credentials must be
 set up and maintained without being impacted by changes in human user membership.
@@ -50,7 +50,7 @@ accounts allowed under your license:
 How you create an account differs depending on whether you are a:
 
 - Top-level group Owner.
-- In GitLab Self-Managed, an administrator.
+- In GitLab self-managed, an administrator.
 
 ### Top-level group Owners
 
@@ -61,7 +61,7 @@ How you create an account differs depending on whether you are a:
 Prerequisites:
 
 - You must have the Owner role in a top-level group.
-- For GitLab Self-Managed or GitLab Dedicated, top-level group Owners must be [allowed to create service accounts](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts).
+- For GitLab self-managed or GitLab Dedicated, top-level group Owners must be [allowed to create service accounts](../../administration/settings/account_and_limit_settings.md#allow-top-level-group-owners-to-create-service-accounts).
 
 1. [Create a service account](../../api/group_service_accounts.md#create-a-service-account-user).
 
@@ -81,14 +81,14 @@ Prerequisites:
 1. Make this service account a group or project member by [manually adding the service account user to the group or project](#add-a-service-account-to-subgroup-or-project).
 1. Use the returned personal access token value to authenticate as the service account user.
 
-### Administrators in GitLab Self-Managed
+### Administrators in GitLab self-managed
 
 DETAILS:
 **Offering:** GitLab Self-Managed
 
 Prerequisites:
 
-- You must be an administrator for your GitLab Self-Managed instance.
+- You must be an administrator for your self-managed instance.
 
 1. [Create a service account](../../api/user_service_accounts.md#create-a-service-account-user).
 
@@ -97,7 +97,7 @@ Prerequisites:
 
 1. [List all service account users](../../api/user_service_accounts.md#list-all-service-account-users).
 
-1. [Create a personal access token](../../api/user_tokens.md#create-a-personal-access-token-for-a-user)
+1. [Create a personal access token](../../api/user_tokens.md#create-a-personal-access-token)
    for the service account user.
 
    You define the scopes for the service account by [setting the scopes for the personal access token](personal_access_tokens.md#personal-access-token-scopes).
@@ -154,7 +154,7 @@ For more information on the attributes, see the [API documentation on editing a 
 Prerequisites:
 
 - For service accounts created by top-level group Owners, you must have the Owner role in the top-level group or be an administrator.
-- For service accounts created by administrators, you must be an administrator for your GitLab Self-Managed instance.
+- For service accounts created by administrators, you must be an administrator for your self-managed instance.
 
 Use the groups API to [rotate the personal access token](../../api/group_service_accounts.md#rotate-a-personal-access-token-for-a-service-account-user) for a service account user.
 
@@ -179,10 +179,7 @@ Prerequisites:
 
 To delete a service account, [use the service accounts API to delete the service account user](../../api/group_service_accounts.md#delete-a-service-account-user).
 
-#### Administrators in GitLab Self-Managed
-
-DETAILS:
-**Offering:** GitLab Self-Managed
+#### Administrators in GitLab self-managed
 
 Prerequisites:
 

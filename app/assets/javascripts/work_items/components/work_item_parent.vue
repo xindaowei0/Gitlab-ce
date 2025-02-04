@@ -215,12 +215,10 @@ export default {
             variables: {
               input: {
                 fullPath: this.fullPath,
-                parent: this.localSelectedItem
-                  ? {
-                      ...this.availableWorkItems?.find(({ id }) => id === this.localSelectedItem),
-                      webUrl: this.parentWebUrl ?? null,
-                    }
-                  : null,
+                parent: {
+                  ...this.availableWorkItems?.find(({ id }) => id === this.localSelectedItem),
+                  webUrl: this.parentWebUrl ?? null,
+                },
                 workItemType: this.workItemType,
               },
             },

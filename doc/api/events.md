@@ -1,6 +1,6 @@
 ---
-stage: none
-group: unassigned
+stage: Software Supply Chain Security
+group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -47,10 +47,7 @@ YYYY-MM-DD
 
 ### Event Time Period Limit
 
-For information about activity retention limits, see:
-
-- [User activity time period limit](../user/profile/contributions_calendar.md#event-time-period-limit)
-- [Project activity time period limit](../user/project/working_with_projects.md#event-time-period-limit)
+GitLab removes events older than 3 years from the events table for performance reasons.
 
 ## List currently authenticated user's events
 
