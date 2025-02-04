@@ -61,7 +61,7 @@ module Gitlab
           feature_enabled_by_namespace_ids: feature_enabled_by_namespace_ids,
           realm: realm,
           instance_id: instance_id,
-          host_name: Gitlab::Environment.hostname,
+          host_name: Gitlab.config.gitlab.host,
           instance_version: Gitlab.version_info.to_s,
           context_generated_at: Time.current
         }
