@@ -9,6 +9,10 @@ import SingleChoiceSelectorItem from '~/vue_shared/components/single_choice_sele
 import NewProjectDestinationSelect from './project_destination_select.vue';
 import Breadcrumb from './form_breadcrumb.vue';
 import CommandLine from './command_line.vue';
+import BlankProjectForm from './blank_project_form.vue';
+import TemplateProjectForm from './template_project_form.vue';
+import CiCdProjectForm from './ci_cd_project_form.vue';
+import ImportProjectForm from './import_project_form.vue';
 
 const OPTIONS = {
   blank: {
@@ -44,6 +48,7 @@ const OPTIONS = {
     description: s__(
       'ProjectsNew|Migrate your data from an external source like GitHub, Bitbucket, or another instance of GitLab.',
     ),
+    icons: ['tanuki', 'github', 'bitbucket', 'gitea'],
     disabledMessage: s__(
       'ProjectsNew|Contact an administrator to enable options for importing your project',
     ),
@@ -54,11 +59,13 @@ const OPTIONS = {
     selector: '#transfer-project-pane',
     title: s__('ProjectsNew|Direct transfer projects with a top-level Group'),
     description: s__('ProjectsNew|Migrate your data from another GitLab instance.'),
+    disabled: true,
     disabledMessage: s__('ProjectsNew|Available only for projects within groups'),
   },
 };
 
 export default {
+  OPTIONS,
   components: {
     GlButton,
     GlButtonGroup,
@@ -71,6 +78,10 @@ export default {
     NewProjectDestinationSelect,
     Breadcrumb,
     CommandLine,
+    BlankProjectForm,
+    TemplateProjectForm,
+    CiCdProjectForm,
+    ImportProjectForm,
   },
   directives: {
     SafeHtml,
@@ -152,8 +163,10 @@ export default {
       selectedNamespace:
         this.namespaceId && this.canSelectNamespace ? this.namespaceId : this.userNamespaceId,
       rootUrl: this.rootPath,
+      choosenProjectTypeName: null,
     };
   },
+
   computed: {
     isPersonalProject() {
       return this.selectedNamespace === this.userNamespaceId;
@@ -177,6 +190,29 @@ export default {
         },
       );
     },
+    choosenProjectType() {
+      return this.availableProjectTypes.find((p) => p.value === this.choosenProjectTypeName);
+    },
+    availableProjectTypes() {
+      const types = [OPTIONS.blank, OPTIONS.template];
+
+      if (this.canImportProjects && this.importSourcesEnabled) types.push(OPTIONS.import);
+
+      if (this.isCiCdAvailable) types.push(OPTIONS.ci);
+
+      // this option should be the last in a row
+      types.push(OPTIONS.transfer);
+
+      return types;
+    },
+  },
+
+  created() {
+    this.handleLocationHashChange();
+
+    window.addEventListener('hashchange', () => {
+      this.handleLocationHashChange();
+    });
   },
   methods: {
     choosePersonalNamespace() {
@@ -185,16 +221,38 @@ export default {
     chooseGroupNamespace() {
       this.selectedNamespace = null;
     },
+    handleLocationHashChange() {
+      this.choosenProjectTypeName = window.location.hash.substring(1) || null;
+    },
+    showSecondStepForm(type) {
+      return this.choosenProjectTypeName && this.choosenProjectType.value === type;
+    },
+    goToFirstStep() {
+      this.choosenProjectTypeName = null;
+      window.location.hash = '';
+    },
+    goToSecondStep() {
+      const formElement = this.$refs.projectTypeSelector.$el;
+      const projectType = formElement.querySelector('input:checked').value;
+
+      if (projectType && this.availableProjectTypes.find((p) => p.value === projectType)) {
+        this.choosenProjectTypeName = projectType;
+        window.location.hash = `#${projectType}`;
+      }
+    },
   },
-  OPTIONS,
 };
 </script>
 
 <template>
   <div>
-    <breadcrumb />
+    <breadcrumb :choosen-project-type="choosenProjectType" />
 
-    <multi-step-form-template :title="__('Create new project')" :current-step="1">
+    <multi-step-form-template
+      v-if="!choosenProjectType"
+      :title="__('Create new project')"
+      :current-step="1"
+    >
       <template #form>
         <gl-form-group
           v-if="canSelectNamespace"
@@ -237,32 +295,52 @@ export default {
           />
         </gl-form-group>
 
-        <single-choice-selector v-if="canChooseOption" checked="blank_project">
-          <single-choice-selector-item v-bind="$options.OPTIONS.blank" />
-          <single-choice-selector-item v-bind="$options.OPTIONS.template" />
+        <single-choice-selector
+          v-if="canChooseOption"
+          ref="projectTypeSelector"
+          checked="blank_project"
+        >
           <single-choice-selector-item
-            v-if="canImportProjects && importSourcesEnabled"
-            v-bind="$options.OPTIONS.ci"
-          />
-          <single-choice-selector-item v-if="isCiCdAvailable" v-bind="$options.OPTIONS.import">
-            {{ $options.OPTIONS.import.title }}
-            <div class="gl-flex gl-gap-2">
-              <gl-icon name="tanuki" />
-              <gl-icon name="github" />
-              <gl-icon name="bitbucket" />
-              <gl-icon name="gitea" />
+            v-for="type in availableProjectTypes"
+            v-bind="type"
+            :key="type.key"
+          >
+            {{ type.title }}
+            <div v-if="type.icons" class="gl-flex gl-gap-2">
+              <gl-icon v-for="icon in type.icons" :key="icon" :name="icon" />
             </div>
           </single-choice-selector-item>
-          <single-choice-selector-item v-bind="$options.OPTIONS.transfer" :disabled="true" />
         </single-choice-selector>
         <gl-alert v-else variant="danger" :dismissible="false">
           {{ errorMessage }}
         </gl-alert>
+      </template>
+      <template #next>
+        <gl-button category="primary" variant="confirm" size="medium" @click="goToSecondStep()">
+          {{ __('Next step') }}
+        </gl-button>
       </template>
       <template #footer>
         <div v-if="newProjectGuidelines" v-safe-html="newProjectGuidelines" class="gl-mb-6"></div>
         <command-line v-if="isPersonalProject" />
       </template>
     </multi-step-form-template>
+
+    <blank-project-form
+      v-else-if="showSecondStepForm('blank_project')"
+      :title="$options.OPTIONS.blank.title"
+    />
+    <template-project-form
+      v-else-if="showSecondStepForm('create_from_template')"
+      :title="$options.OPTIONS.template.title"
+    />
+    <ci-cd-project-form
+      v-else-if="showSecondStepForm('cicd_for_external_repo')"
+      :title="$options.OPTIONS.ci.title"
+    />
+    <import-project-form
+      v-else-if="showSecondStepForm('import_project')"
+      :title="$options.OPTIONS.import.title"
+    />
   </div>
 </template>
