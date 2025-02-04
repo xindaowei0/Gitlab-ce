@@ -260,11 +260,21 @@ export default {
         this.$emit('replied');
         clearDraft(this.autosaveKey);
         this.cancelEditing();
+        this.reloadPageIfIncident(commentText);
       } catch (error) {
         this.$emit('error', error.message);
         Sentry.captureException(error);
       } finally {
         this.isSubmitting = false;
+      }
+    },
+    // Until incidents are fully migrated to work items
+    // we need to reload the detail page so the legacy
+    // detail view is rendered.
+    reloadPageIfIncident(commentText) {
+      const reloadQuickActions = ['/promote_to_incident', '/type Incident', '/promote_to Incident'];
+      if (reloadQuickActions.some((term) => commentText.includes(term))) {
+        window.location.reload();
       }
     },
     cancelEditing() {

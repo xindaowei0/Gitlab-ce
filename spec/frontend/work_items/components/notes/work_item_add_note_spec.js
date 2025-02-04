@@ -285,6 +285,39 @@ describe('Work item add note', () => {
         expect(findCommentForm().props('isWorkItemConfidential')).toBe(true);
       });
     });
+
+    describe('when the work item type is changed to incident', () => {
+      it.each(['/promote_to_incident', '/type Incident', '/promote_to Incident'])(
+        'reloads page after note was added with command: %s',
+        async (command) => {
+          const originalLocation = window.location;
+          delete window.location;
+          window.location = { ...originalLocation };
+          const locationSpy = jest.spyOn(window.location, 'reload');
+          locationSpy.mockImplementation(() => {});
+
+          await createComponent({
+            isEditing: true,
+            mutationHandler: jest.fn().mockResolvedValue(
+              createWorkItemNoteResponse({
+                messages: ['Message does not matter because its locallized'],
+              }),
+            ),
+          });
+
+          findCommentForm().vm.$emit('submitForm', {
+            commentText: command,
+          });
+
+          await waitForPromises();
+
+          expect(locationSpy).toHaveBeenCalled();
+
+          locationSpy.mockRestore();
+          window.location = originalLocation;
+        },
+      );
+    });
   });
 
   it('calls the work item query', async () => {
