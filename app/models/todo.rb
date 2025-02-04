@@ -196,7 +196,7 @@ class Todo < ApplicationRecord
     end
 
     def sort_by_snoozed_and_creation_dates(direction: :desc)
-      coalesced_column = Arel.sql('COALESCE(todos.snoozed_until, todos.created_at)')
+      coalesced_column = Arel.sql('timestamp_coalesce(todos.snoozed_until, todos.created_at)')
       order_expression = direction == :asc ? coalesced_column.asc : coalesced_column.desc
 
       order = Gitlab::Pagination::Keyset::Order.build(
