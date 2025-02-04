@@ -4829,6 +4829,9 @@ msgstr ""
 msgid "AdminUsers|Private profile"
 msgstr ""
 
+msgid "AdminUsers|Projects limit"
+msgstr ""
+
 msgid "AdminUsers|Projects, issues, merge requests, and comments of this user are hidden from other users."
 msgstr ""
 
@@ -63445,6 +63448,9 @@ msgid "VulnerabilityManagement|Something went wrong while trying to unlink the i
 msgstr ""
 
 msgid "VulnerabilityManagement|Something went wrong, could not get user."
+msgstr ""
+
+msgid "VulnerabilityManagement|Something went wrong, could not update vulnerability severity."
 msgstr ""
 
 msgid "VulnerabilityManagement|Something went wrong, could not update vulnerability state."
