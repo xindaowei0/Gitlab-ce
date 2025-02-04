@@ -56,8 +56,7 @@ module Gitlab
       def username_and_email_generator
         Gitlab::Utils::UsernameAndEmailGenerator.new(
           username_prefix: username_prefix,
-          email_domain: "noreply.#{Gitlab.config.gitlab.host}",
-          random_segment: random_segment
+          email_domain: "noreply.#{Gitlab.config.gitlab.host}"
         )
       end
       strong_memoize_attr :username_and_email_generator
@@ -75,11 +74,7 @@ module Gitlab
       end
 
       def username_prefix
-        "import_user_#{root_ancestor.path}"
-      end
-
-      def random_segment
-        SecureRandom.alphanumeric(4)
+        "import_user_namespace_#{root_ancestor.id}"
       end
 
       def import_user_in_cache

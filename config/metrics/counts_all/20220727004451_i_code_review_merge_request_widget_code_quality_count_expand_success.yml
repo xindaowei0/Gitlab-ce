@@ -16,6 +16,9 @@ events:
   filter:
     label: code_quality
     property: success
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

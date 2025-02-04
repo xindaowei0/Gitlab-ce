@@ -2,14 +2,15 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Manage incidents
 ---
+
+# Manage incidents
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-> - Ability to add an [incident](_index.md) to an iteration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347153) in GitLab 17.0.
+> - Ability to add an [incident](index.md) to an iteration [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347153) in GitLab 17.0.
 
 This page collects instructions for all the things you can do with [incidents](incidents.md) or in relation to them.
 
@@ -127,14 +128,12 @@ To view an incident's [details page](incidents.md#incident-details), select it f
 
 ### Who can view an incident
 
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
-
 Whether you can view an incident depends on the [project visibility level](../../user/public_access.md) and
 the incident's confidentiality status:
 
 - Public project and a non-confidential incident: Anyone can view the incident.
 - Private project and non-confidential incident: You must have at least the Guest role for the project.
-- Confidential incident (regardless of project visibility): You must have at least the Planner role for the project.
+- Confidential incident (regardless of project visibility): You must have at least the Reporter role for the project.
 
 ## Assign to a user
 
@@ -168,7 +167,7 @@ You can also change the severity using the `/severity` [quick action](../../user
 ## Change status
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/5716) in GitLab 14.9 [with a flag](../../administration/feature_flags.md) named `incident_escalations`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/345769) in GitLab 14.10.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/345769) in GitLab 14.10.
 > - [Feature flag `incident_escalations`](https://gitlab.com/gitlab-org/gitlab/-/issues/345769) removed in GitLab 15.1.
 
 Prerequisites:

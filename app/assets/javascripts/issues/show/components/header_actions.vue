@@ -180,7 +180,7 @@ export default {
       });
     },
     showLockIssueOption() {
-      return this.issueType === TYPE_ISSUE && this.isUserSignedIn && this.canUpdateIssue;
+      return this.issueType === TYPE_ISSUE && this.isUserSignedIn;
     },
     showMovedSidebarOptions() {
       return this.isUserSignedIn;

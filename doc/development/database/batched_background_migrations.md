@@ -2,8 +2,9 @@
 stage: Data Access
 group: Database Frameworks
 info: "See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines"
-title: Batched background migrations
 ---
+
+# Batched background migrations
 
 Batched background migrations should be used to perform data migrations whenever a
 migration exceeds [the time limits](../migration_style_guide.md#how-long-a-migration-should-take)
@@ -966,10 +967,8 @@ Definitions of the batched background migration states:
   - Running batched jobs.
 - **Finalizing:** Running batched jobs.
 - **Failed:** Failed batched background migration.
-- **Finished:** All jobs were executed successfully and the batched background migration is complete.
+- **Finished:** Completed batched background migration.
 - **Paused:** Not visible to the runner.
-- **Finalized:** Batched migration was verified with
-  [`ensure_batched_background_migration_is_finished`](#finalize-a-batched-background-migration) and is complete.
 
 ### Pause a batched background migration
 

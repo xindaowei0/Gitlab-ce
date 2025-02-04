@@ -2,8 +2,9 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Incident management for Slack
 ---
+
+# Incident management for Slack
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -26,7 +27,7 @@ Use the GitLab for Slack app to:
 
 Incident management for Slack is only available for GitLab.com. Some of the functionality
 described might be available for
-[the GitLab Self-Managed Slack app](../../user/project/integrations/slack_slash_commands.md).
+[the self-managed Slack app](../../user/project/integrations/slack_slash_commands.md).
 
 To stay up to date, follow [epic 1211](https://gitlab.com/groups/gitlab-org/-/epics/1211).
 

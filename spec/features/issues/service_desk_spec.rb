@@ -9,7 +9,7 @@ RSpec.describe 'Service Desk Issue Tracker', :js, feature_category: :service_des
   let_it_be(:support_bot) { Users::Internal.support_bot }
 
   before do
-    # The following two conditions equate to ServiceDesk.supported == true
+    # The following two conditions equate to Gitlab::ServiceDesk.supported == true
     allow(Gitlab::Email::IncomingEmail).to receive(:enabled?).and_return(true)
     allow(Gitlab::Email::IncomingEmail).to receive(:supports_wildcard?).and_return(true)
 
@@ -57,7 +57,7 @@ RSpec.describe 'Service Desk Issue Tracker', :js, feature_category: :service_des
               expect(page).to have_text('Use Service Desk to connect with your users')
               expect(page).to have_link('Learn more about Service Desk', href: help_page_path('user/project/service_desk/index.md'))
               expect(page).not_to have_link('Enable Service Desk')
-              expect(page).to have_content(::ServiceDesk::Emails.new(project).address)
+              expect(page).to have_content(project.service_desk_address)
             end
           end
 
@@ -76,7 +76,7 @@ RSpec.describe 'Service Desk Issue Tracker', :js, feature_category: :service_des
                 expect(page).to have_text('Use Service Desk to connect with your users')
                 expect(page).to have_link('Learn more about Service Desk', href: help_page_path('user/project/service_desk/index.md'))
                 expect(page).not_to have_link('Enable Service Desk')
-                expect(page).not_to have_content(::ServiceDesk::Emails.new(project).address)
+                expect(page).not_to have_content(project.service_desk_address)
               end
             end
           end
@@ -98,7 +98,7 @@ RSpec.describe 'Service Desk Issue Tracker', :js, feature_category: :service_des
             aggregate_failures do
               expect(page).to have_link('Learn more about Service Desk', href: help_page_path('user/project/service_desk/index.md'))
               expect(page).not_to have_link('Enable Service Desk')
-              expect(page).to have_content(::ServiceDesk::Emails.new(project).address)
+              expect(page).to have_content(project.service_desk_address)
             end
           end
         end

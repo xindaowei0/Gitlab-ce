@@ -39,7 +39,9 @@ RSpec.describe 'Creating a todo for the alert', feature_category: :incident_mana
 
   context 'todo already exists' do
     before do
-      post_graphql_mutation(mutation, current_user: user)
+      stub_feature_flags(multiple_todos: false)
+
+      create(:todo, :pending, project: project, user: user, target: alert)
     end
 
     it 'surfaces an error' do
