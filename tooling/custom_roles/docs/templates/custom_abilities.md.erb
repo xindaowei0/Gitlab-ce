@@ -1,5 +1,4 @@
-<% active_custom_abilities = MemberRole.all_customizable_permissions.filter { |p| !::Feature::Definition.get("custom_ability_#{p}") } %>
-<% custom_abilities_by_feature_category = active_custom_abilities.group_by { |_k, definition| definition[:feature_category] } %>
+<% custom_abilities_by_feature_category = MemberRole.all_customizable_permissions.group_by { |_k, definition| definition[:feature_category] } %>
 <% def humanize(feature_category) %>
 <%   case feature_category %>
 <%   when 'mlops' %>
@@ -10,14 +9,9 @@
 <%     "#{feature_category.humanize}" %>
 <%   end %>
 <% end %>
-<% def enabled_link(ability) %>
-<%   return unless ability[:feature_flag_enabled_milestone] || ability[:feature_flag_enabled_mr] %>
-<%   return "GitLab #{ability[:feature_flag_enabled_milestone]}" unless ability[:feature_flag_enabled_mr] %>
-<%   "GitLab [#{ability[:feature_flag_enabled_milestone]}](#{ability[:feature_flag_enabled_mr]})" %>
-<% end %>
 <% def feature_flag(ability) %>
-<%   return unless ability[:feature_flag] %>
-<%   "`#{ability[:feature_flag]}`" %>
+<%  ff_name = "custom_ability_#{ability[:name]}" %>
+<%  ::Feature::Definition.get(ff_name) ? "`#{ff_name}`" : '' %>
 <% end %>
 <% def scope(ability) %>
 <%   scopes = [] %>
@@ -50,13 +44,15 @@ NOTE:
 Some permissions depend on other permissions.
 For example, the `admin_vulnerability` permission requires you to also include the `read_vulnerability` permission.
 Any dependencies are noted in the `Description` column for each permission.
+
+Permissions associated with a feature flag are under active development and may not be fully functional.
 <% custom_abilities_by_feature_category.sort.each do |category, abilities| %>
 
 ## <%= "#{humanize(category)}" %>
 
-| Permission | Description | API Attribute | Scope | Introduced |
-|:-----------|:------------|:--------------|:------|:-----------|
+| Permission | Description | API Attribute | Scope | Introduced | Feature Flag |
+|:-----------|:------------|:--------------|:------|:-----------|:-------------|
 <% abilities.each do |name, ability| %>
-| <%= ability[:title] %> | <%= ability[:description] %> | <%= "[`#{name}`](#{ability[:introduced_by_mr]})" %> | <%= scope(ability) %> | GitLab <%= "[#{ability[:milestone]}](#{ability[:introduced_by_issue]})" %> |
+| <%= ability[:title] %> | <%= ability[:description] %> | <%= "[`#{name}`](#{ability[:introduced_by_mr]})" %> | <%= scope(ability) %> | GitLab <%= "[#{ability[:milestone]}](#{ability[:introduced_by_issue]})" %> | <%= feature_flag(ability) %> |
 <% end %>
 <% end %>
