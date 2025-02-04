@@ -43,6 +43,8 @@ export default {
         return {
           name: metric,
           data: this.candidates
+            .slice()
+            .sort((a, b) => new Date(a.created_at) - new Date(b.created_at))
             .filter((candidate) => candidate[metric] !== undefined && candidate[metric] !== null)
             .map((candidate, index) => ({
               value: [index + 1, parseFloat(candidate[metric])],
