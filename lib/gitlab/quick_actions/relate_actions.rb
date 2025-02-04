@@ -61,10 +61,9 @@ module Gitlab
         end
 
         def create_links(references, type: 'relates_to')
-          create_service_instance = IssueLinks::CreateService.new(
-            quick_action_target,
-            current_user, { issuable_references: references, link_type: type }
-          )
+          create_service_instance = ::WorkItems::RelatedWorkItemLinks::CreateService.new(
+            ::WorkItem.find(quick_action_target.id),
+            current_user, { issuable_references: references, link_type: type })
 
           call_link_service(create_service_instance)
         end
