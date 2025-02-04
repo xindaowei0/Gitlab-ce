@@ -28,12 +28,12 @@
 
   - else
     - if pipeline_has_deprecated_dependency_scanning_enabled
-      = render Pajamas::AlertComponent.new(title: _('You are using a deprecated Dependency Scanning analyzer'),
+      = render Pajamas::AlertComponent.new(title: _('The analyzer you are using for dependency scanning is deprecated'),
         variant: :warning,
         dismissible: true) do |c|
         - c.with_body do
           - help_page_link = help_page_url('user/application_security/dependency_scanning/dependency_scanning_sbom/index.md')
           - learn_more_link = '<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe % { url: help_page_link }
-          = html_escape(s_('The Gemnasium analyzer has been replaced with a new Dependency Scanning analyzer. %{learn_more_link_start}Learn more%{link_end}.')) % { learn_more_link_start: learn_more_link, link_end: '</a>'.html_safe }
+          = html_escape(s_('The Gemnasium analyzer has been replaced. %{learn_more_link_start}Learn more%{link_end} about the new Dependency Scanning Analyzer.')) % { learn_more_link_start: learn_more_link, link_end: '</a>'.html_safe }
 
     #js-pipeline-tabs{ data: js_pipeline_tabs_data(@project, @pipeline, @current_user) }
