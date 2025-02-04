@@ -270,12 +270,14 @@ module Projects
 
       deleted_count = ::CommitStatus.for_project(project).delete_all
 
-      Gitlab::AppLogger.info(
-        class: self.class.name,
-        project_id: project.id,
-        message: 'leftover commit statuses',
-        orphaned_commit_status_count: deleted_count
-      )
+      if deleted_count > 0
+        Gitlab::AppLogger.info(
+          class: self.class.name,
+          project_id: project.id,
+          message: 'leftover commit statuses',
+          orphaned_commit_status_count: deleted_count
+        )
+      end
     end
 
     def destroy_deployments!
