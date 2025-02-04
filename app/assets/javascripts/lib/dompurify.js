@@ -90,6 +90,23 @@ addHook('beforeSanitizeAttributes', (node) => {
   if (node.tagName === 'A' && node.hasAttribute('target')) {
     node.setAttribute(TEMPORARY_ATTRIBUTE, node.getAttribute('target'));
   }
+
+  // Preserve background-color on GlLabel.
+  if (
+    node.tagName === 'SPAN' &&
+    node.hasAttribute('style') &&
+    node.classList?.contains('gl-label-text')
+  ) {
+    const { style } = node;
+    const { backgroundColor } = style;
+
+    // Store the background color temporarily
+    if (backgroundColor) {
+      // eslint-disable-next-line no-param-reassign
+      node.dataset.tempBg = backgroundColor;
+    }
+    node.removeAttribute('style');
+  }
 });
 
 addHook('afterSanitizeAttributes', (node) => {
@@ -100,6 +117,14 @@ addHook('afterSanitizeAttributes', (node) => {
       const rel = node.getAttribute('rel');
       node.setAttribute('rel', appendSecureRelValue(rel));
     }
+  }
+
+  // Restore background-color on GlLabel.
+  if (Object.hasOwn(node.dataset, 'tempBg') && node.classList?.contains('gl-label-text')) {
+    // eslint-disable-next-line no-param-reassign
+    node.style.backgroundColor = node.dataset.tempBg;
+    // eslint-disable-next-line no-param-reassign
+    delete node.dataset.tempBg;
   }
 });
 
