@@ -73,7 +73,7 @@ module MergeRequests
 
     def can_update_source_branch_in_target_project?(merge_request)
       ::Gitlab::UserAccess.new(current_user, container: merge_request.target_project)
-        .can_update_branch?(merge_request.source_branch_ref)
+        .can_update_branch?(merge_request.source_branch)
     end
 
     def cannot_create_pipeline_error

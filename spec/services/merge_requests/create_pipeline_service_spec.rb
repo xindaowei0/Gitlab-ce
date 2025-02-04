@@ -106,7 +106,7 @@ RSpec.describe MergeRequests::CreatePipelineService, :clean_gitlab_redis_cache, 
 
         context 'when source branch is protected' do
           context 'when actor does not have permission to update the protected branch in target project' do
-            let!(:protected_branch) { create(:protected_branch, name: '*', project: project) }
+            let!(:protected_branch) { create(:protected_branch, name: merge_request.source_branch, project: merge_request.target_project) }
 
             it 'creates a pipeline in the source project' do
               expect(response.payload.project).to eq(source_project)
