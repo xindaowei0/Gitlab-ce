@@ -164,7 +164,11 @@ export default {
     <td>
       <gl-link :href="repo.importSource.providerLink" target="_blank" data-testid="provider-link"
         >{{ repo.importSource.fullName }}
-        <gl-icon v-if="repo.importSource.providerLink" name="external-link" />
+        <gl-icon
+          v-if="repo.importSource.providerLink"
+          name="external-link"
+          class="gl-fill-icon-link"
+        />
       </gl-link>
       <div v-if="isFinished" class="gl-mt-2 gl-text-sm">
         <gl-sprintf :message="s__('BulkImport|Last imported to %{link}')">
