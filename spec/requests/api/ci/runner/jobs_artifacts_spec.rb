@@ -24,20 +24,7 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
     allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
   end
 
-  describe '/api/v4/jobs' do
-    let(:job) do
-      create(
-        :ci_build,
-        :artifacts,
-        :extended_options,
-        pipeline: pipeline,
-        name: 'spinach',
-        stage: 'test',
-        stage_idx: 0
-      )
-    end
-
-    describe 'artifacts' do
+  context 'job artifact endpoints' do
       let(:job) { create(:ci_build, :pending, user: user, project: project, pipeline: pipeline, runner_id: runner.id) }
       let(:jwt) { JWT.encode({ 'iss' => 'gitlab-workhorse' }, Gitlab::Workhorse.secret, 'HS256') }
       let(:headers) { { 'GitLab-Workhorse' => '1.0', Gitlab::Workhorse::INTERNAL_API_REQUEST_HEADER => jwt } }
@@ -1118,6 +1105,5 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           get api("/jobs/#{job.id}/artifacts"), params: params, headers: request_headers
         end
       end
-    end
   end
 end
