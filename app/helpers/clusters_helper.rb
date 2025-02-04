@@ -59,6 +59,8 @@ module ClustersHelper
       render 'applications'
     when 'settings'
       render 'advanced_settings_container'
+    when 'migrate'
+      render 'migrate'
     else
       render('details', expanded: expanded)
     end
@@ -97,6 +99,24 @@ module ClustersHelper
 
   def can_admin_cluster?(user, cluster)
     can?(user, :admin_cluster, cluster)
+  end
+
+  def migration_alert_config(migration)
+    return unless migration
+
+    alert_configs = {
+      'in_progress' => { variant: :info, message: s_('ClusterIntegration|Installing agent in progress.') },
+      'success' => { variant: :success, message: s_('ClusterIntegration|The agent connection is set up.') },
+      'error' => {
+        variant: :warning,
+        title: s_('ClusterIntegration|Agent setup failed'),
+        message: s_('ClusterIntegration|The agent was not installed in the cluster.'),
+        details: migration&.agent_install_message,
+        show_help: true
+      }
+    }
+
+    alert_configs[migration.agent_install_status]
   end
 
   private

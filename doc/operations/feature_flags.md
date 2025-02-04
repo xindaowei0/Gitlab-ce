@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Feature flags
 ---
+
+# Feature flags
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -23,7 +24,7 @@ For a click-through demo, see [Feature Flags](https://go.gitlab.com/YKuzLt).
 
 NOTE:
 To contribute to the development of the GitLab product, view
-[this feature flag content](../development/feature_flags/_index.md) instead.
+[this feature flag content](../development/feature_flags/index.md) instead.
 
 ## How it works
 
