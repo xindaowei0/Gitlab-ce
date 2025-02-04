@@ -270,15 +270,15 @@ RSpec.describe SearchController, feature_category: :global_search do
         context 'for tab feature flags' do
           subject(:show) { get :show, params: { scope: scope, search: 'term' }, format: :html }
 
-          where(:admin_setting, :scope) do
-            :global_search_issues_enabled         | 'issues'
-            :global_search_merge_requests_enabled | 'merge_requests'
-            :global_search_users_enabled          | 'users'
+          where(:feature_flag, :scope) do
+            :global_search_issues_tab         | 'issues'
+            :global_search_merge_requests_tab | 'merge_requests'
+            :global_search_users_tab          | 'users'
           end
 
           with_them do
             it 'returns 200 if flag is enabled' do
-              stub_application_setting(admin_setting => true)
+              stub_feature_flags(feature_flag => true)
 
               show
 
@@ -286,7 +286,7 @@ RSpec.describe SearchController, feature_category: :global_search do
             end
 
             it 'redirects with alert if flag is disabled' do
-              stub_application_setting(admin_setting => false)
+              stub_feature_flags(feature_flag => false)
 
               show
 

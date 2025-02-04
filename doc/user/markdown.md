@@ -1218,7 +1218,6 @@ entry and paste the spreadsheet:
 ### JSON
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86353) in GitLab 15.3.
-> - Ability to use Markdown [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/375177) in GitLab 17.9.
 
 To render tables with JSON code blocks, use the following syntax:
 
@@ -1340,26 +1339,6 @@ You can use the `filter` attribute to render a table with content filtered dynam
       {"a": "211", "b": "222", "c": "233"}
     ],
     "filter" : true
-}
-```
-````
-
-You can use the `markdown` attribute to allow for GLFM Markdown in the items and caption,
-including GitLab references. Fields do not support Markdown.
-
-````markdown
-```json:table
-{
-    "fields" : [
-        {"key": "a", "label": "AA"},
-        {"key": "b", "label": "BB"},
-        {"key": "c", "label": "CC"}
-    ],
-    "items" : [
-      {"a": "11", "b": "**22**", "c": "33"},
-      {"a": "#1", "b": "222", "c": "233"}
-    ],
-    "markdown" : true
 }
 ```
 ````
@@ -2232,7 +2211,7 @@ To embed an Observability dashboard URL:
 
 ## References
 
-- The [GitLab Flavored Markdown (GLFM) development guidelines](../development/gitlab_flavored_markdown/_index.md) is a developer-facing document that describes in detail the various goals, tools, implementations, and terms related to the GLFM specification.
+- The [GitLab Flavored Markdown (GLFM) development guidelines](../development/gitlab_flavored_markdown/index.md) is a developer-facing document that describes in detail the various goals, tools, implementations, and terms related to the GLFM specification.
 - This document leveraged heavily from the [Markdown-Cheatsheet](https://github.com/adam-p/markdown-here/wiki/Markdown-Cheatsheet).
 - The original [Markdown Syntax Guide](https://daringfireball.net/projects/markdown/syntax)
   at Daring Fireball is an excellent resource for a detailed explanation of standard Markdown.
