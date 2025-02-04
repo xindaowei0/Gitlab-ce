@@ -66,6 +66,10 @@
   minor: 4
 
 - major: 15
+  minor: 8
+  comments: "See [GitLab Issue #406885](https://gitlab.com/gitlab-org/gitlab/-/issues/406885#note_1429709057)"
+
+- major: 15
   minor: 11
 
 - major: 16
