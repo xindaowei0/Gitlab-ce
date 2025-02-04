@@ -1,0 +1,12 @@
+---
+api_type: boolean
+attr: root_redirect
+clusterwide: false
+column: root_redirect
+db_type: boolean
+default: 'false'
+description: When enabled, it will send updated status response and cache-control header.
+encrypted: false
+gitlab_com_different_than_default: false
+jihu: false
+not_null: true
