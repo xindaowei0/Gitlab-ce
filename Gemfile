@@ -673,7 +673,7 @@ gem 'grape_logging', '~> 1.8', '>= 1.8.4', feature_category: :api
 gem 'gitlab-net-dns', '~> 0.10.0', feature_category: :shared
 
 # Countries list
-gem 'countries', '~> 4.0.0', feature_category: :shared
+gem 'countries', '~> 4.2.0', feature_category: :shared
 
 gem 'retriable', '~> 3.1.2', feature_category: :shared
 
