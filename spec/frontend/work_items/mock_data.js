@@ -1359,7 +1359,6 @@ export const workItemResponseFactory = ({
   designWidgetPresent = true,
   customFieldsWidgetPresent = true,
   confidential = false,
-  hasChildren = true,
   discussionLocked = false,
   canInviteMembers = false,
   labelsWidgetPresent = true,
@@ -1630,7 +1629,7 @@ export const workItemResponseFactory = ({
           ? {
               __typename: 'WorkItemWidgetHierarchy',
               type: 'HIERARCHY',
-              hasChildren,
+              hasChildren: true,
               rolledUpCountsByType: mockRolledUpCountsByType,
               hasParent,
               children: {
@@ -1915,7 +1914,6 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
-          hasParent: false,
           depthLimitReachedByType: [],
           rolledUpCountsByType: [],
           children: {
@@ -2065,6 +2063,12 @@ export const workItemChangeTypeWidgets = {
     },
     totalTimeSpent: 10800,
     __typename: 'WorkItemWidgetTimeTracking',
+  },
+  PROGRESS: {
+    type: 'PROGRESS',
+    progress: 33,
+    updatedAt: '2024-12-05T16:24:56Z',
+    __typename: 'WorkItemWidgetProgress',
   },
 };
 
@@ -2355,7 +2359,6 @@ export const workItemHierarchyResponse = {
             type: 'HIERARCHY',
             parent: null,
             hasChildren: true,
-            hasParent: false,
             rolledUpCountsByType: [],
             children: {
               nodes: childrenWorkItems,
@@ -2562,7 +2565,6 @@ export const workItemHierarchyTreeEmptyResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
-          hasParent: false,
           depthLimitReachedByType: [],
           rolledUpCountsByType: [],
           children: {
@@ -2636,7 +2638,6 @@ export const mockHierarchyWidget = {
   type: 'HIERARCHY',
   parent: null,
   hasChildren: true,
-  hasParent: false,
   depthLimitReachedByType: mockDepthLimitReachedByType,
   rolledUpCountsByType: mockRolledUpCountsByType,
   children: {
@@ -2873,7 +2874,6 @@ export const workItemHierarchyTreeSingleClosedItemResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
-          hasParent: false,
           depthLimitReachedByType: mockDepthLimitReachedByType,
           rolledUpCountsByType: mockRolledUpCountsByType,
           children: {

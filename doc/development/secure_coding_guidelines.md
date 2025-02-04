@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Secure coding development guidelines
 ---
+
+# Secure coding development guidelines
 
 This document contains descriptions and guidelines for addressing security
 vulnerabilities commonly identified in the GitLab codebase. They are intended
@@ -105,7 +106,7 @@ Some example of well implemented access controls and tests:
 
 When developing features that interact with or trigger pipelines, it's essential to consider the broader implications these actions have on the system's security and operational integrity.
 
-The [CI/CD development guidelines](cicd/_index.md) are essential reading material. No SAST or RuboCop rules enforce these guidelines.
+The [CI/CD development guidelines](../development/cicd/index.md) are essential reading material. No SAST or RuboCop rules enforce these guidelines.
 
 ## Regular Expressions guidelines
 
@@ -1581,7 +1582,7 @@ Add the new prefix to:
 - The [GitLab Secret Detection gem](https://gitlab.com/gitlab-org/gitlab/-/tree/master/gems/gitlab-secret_detection)
 - GitLab [secrets SAST analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/secrets)
 - [Tokinator](https://gitlab.com/gitlab-com/gl-security/appsec/tokinator/-/blob/main/CONTRIBUTING.md?ref_type=heads) (internal tool / team members only)
-- [Token Overview](../security/tokens/_index.md) documentation
+- [Token Overview](../security/tokens/index.md) documentation
 
 ### Examples
 
@@ -1614,7 +1615,7 @@ class WebHookLog < ApplicationRecord
 end
 ```
 
-Using [the `TokenAuthenticatable` concern](token_authenticatable.md) to create a prefixed token:
+Using the `TokenAuthenticatable` class helper to create a prefixed token.
 
 ```ruby
 class User
@@ -1816,7 +1817,7 @@ Logging helps track events for debugging. Logging also allows the application to
 ### Related topics
 
 - [Log system in GitLab](../administration/logs/index.md)
-- [Audit event development guidelines](../development/audit_event_guide/_index.md))
+- [Audit event development guidelines](../development/audit_event_guide/index.md))
 - [Security logging overview](https://handbook.gitlab.com/handbook/security/security-operations/security-logging/)
 - [OWASP logging cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 

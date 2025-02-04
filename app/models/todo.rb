@@ -57,7 +57,7 @@ class Todo < ApplicationRecord
     else
       self
     end
-  }, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
+  }, polymorphic: true, touch: true # rubocop:disable Cop/PolymorphicAssociations
 
   belongs_to :user
   belongs_to :issue, -> { where("target_type = 'Issue'") }, foreign_key: :target_id
@@ -398,8 +398,6 @@ class Todo < ApplicationRecord
       build_group_target_url
     when Key
       build_ssh_key_target_url
-    when WikiPage::Meta
-      build_wiki_page_target_url
     end
   end
 
@@ -491,13 +489,6 @@ class Todo < ApplicationRecord
 
   def build_ssh_key_target_url
     ::Gitlab::Routing.url_helpers.user_settings_ssh_key_url(target)
-  end
-
-  def build_wiki_page_target_url
-    ::Gitlab::UrlBuilder.build(
-      target,
-      anchor: note.present? ? ActionView::RecordIdentifier.dom_id(note) : nil
-    )
   end
 end
 

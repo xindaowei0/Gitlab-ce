@@ -382,9 +382,7 @@ RSpec.describe TodosFinder, feature_category: :notifications do
 
   describe '.todo_types' do
     it 'returns the expected types' do
-      shared_types = %w[Commit Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace
-        Project Key WikiPage::Meta]
-
+      shared_types = %w[Commit Issue WorkItem MergeRequest DesignManagement::Design AlertManagement::Alert Namespace Project Key]
       expected_result =
         if Gitlab.ee?
           %w[Epic Vulnerability] + shared_types

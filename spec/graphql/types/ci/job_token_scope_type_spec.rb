@@ -7,8 +7,7 @@ RSpec.describe GitlabSchema.types['CiJobTokenScopeType'], feature_category: :con
 
   it 'has the correct fields' do
     expected_fields = [:projects, :inboundAllowlist, :outboundAllowlist,
-      :groupsAllowlist, :inboundAllowlistCount, :groupsAllowlistCount,
-      :groupAllowlistAutopopulatedIds, :inboundAllowlistAutopopulatedIds]
+      :groupsAllowlist, :inboundAllowlistCount, :groupsAllowlistCount]
 
     expect(described_class).to have_graphql_fields(*expected_fields)
   end
@@ -118,11 +117,7 @@ RSpec.describe GitlabSchema.types['CiJobTokenScopeType'], feature_category: :con
           it 'returns readable projects in scope' do
             expect(returned_project_paths).to contain_exactly(project.path)
             expect(returned_outbound_paths).to contain_exactly(project.path)
-          end
-
-          it 'returns even non readable projects in inbound allowlist' do
-            expect(returned_inbound_paths).to match_array([project.path, inbound_allowlist_project.path,
-              both_allowlists_project.path])
+            expect(returned_inbound_paths).to contain_exactly(project.path)
           end
         end
 
@@ -138,11 +133,7 @@ RSpec.describe GitlabSchema.types['CiJobTokenScopeType'], feature_category: :con
           it 'returns readable projects in scope' do
             expect(returned_project_paths).to contain_exactly(project.path)
             expect(returned_outbound_paths).to contain_exactly(project.path)
-          end
-
-          it 'returns even non readable projects in inbound allowlist' do
-            expect(returned_inbound_paths).to match_array([project.path, inbound_allowlist_project.path,
-              both_allowlists_project.path])
+            expect(returned_inbound_paths).to contain_exactly(project.path)
           end
         end
       end

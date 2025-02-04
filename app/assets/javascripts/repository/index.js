@@ -9,7 +9,6 @@ import createStore from '~/code_navigation/store';
 import RefSelector from '~/ref/components/ref_selector.vue';
 import HighlightWorker from '~/vue_shared/components/source_viewer/workers/highlight_worker?worker';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
-import CompactCodeDropdown from '~/repository/components/code_dropdown/compact_code_dropdown.vue';
 import App from './components/app.vue';
 import Breadcrumbs from './components/header_area/breadcrumbs.vue';
 import ForkInfo from './components/fork_info.vue';
@@ -188,16 +187,11 @@ export default function setupVueRepositoryList() {
     const { sshUrl, httpUrl, kerberosUrl, xcodeUrl, directoryDownloadLinks } =
       codeDropdownEl.dataset;
 
-    const CodeDropdownComponent =
-      gon.features.directoryCodeDropdownUpdates && gon.features.blobRepositoryVueHeaderApp
-        ? CompactCodeDropdown
-        : CodeDropdown;
-
     return new Vue({
       el: codeDropdownEl,
       router,
       render(createElement) {
-        return createElement(CodeDropdownComponent, {
+        return createElement(CodeDropdown, {
           props: {
             sshUrl,
             httpUrl,

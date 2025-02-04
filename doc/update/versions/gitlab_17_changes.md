@@ -2,8 +2,9 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab 17 changes
 ---
+
+# GitLab 17 changes
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -57,8 +58,6 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
   ```
 
 - Migration failures when upgrading from GitLab 16.x directly to GitLab 17.1.0 or 17.1.1.
-  This bug has been fixed with GitLab 17.1.2.
-  Upgrading from GitLab 16.x directly to 17.1.2 does not cause these issues.
 
   Due to a bug in GitLab 17.1.0 and 17.1.1 where a background job completion did not get enforced correctly, there
   can be failures when upgrading directly to GitLab 17.1.0 and 17.1.1.
@@ -75,6 +74,7 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
   STDERR:
   ```
 
+  This issue occurs because the background migration that got introduced in GitLab 17.0 didn't complete.
   To upgrade, either:
 
   - Upgrade to GitLab 17.0 and wait until all background migrations are completed.
@@ -86,11 +86,12 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
     ```
 
   Now you should be able to complete the migrations in GitLab 17.1 and finish
-  the upgrade.
+  the upgrade. This bug has been fixed with GitLab 17.1.2 and upgrading from GitLab 16.x directly to 17.1.2 will not
+  cause these issues.
 
-- A [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/476542) in the Git versions shipped with
-  GitLab 17.0.x and GitLab 17.1.x causes a noticeable increase in CPU usage when under load. The primary cause of
-  this regression was resolved in the Git versions shipped with GitLab 17.2 so, for systems that see heavy peak loads,
+- A [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/476542) in the Git versions shipped with 
+  GitLab 17.0.x and GitLab 17.1.x causes a noticeable increase in CPU usage when under load. The primary cause of 
+  this regression was resolved in the Git versions shipped with GitLab 17.2 so, for systems that see heavy peak loads, 
   you should upgrade to GitLab 17.2.
 
 ### Linux package installations
@@ -236,7 +237,7 @@ ensure that your proxy server does not alter or remove signed HTTP headers.
 - Git 2.47.0 and later is required by Gitaly. For installations from source, you should use the [Git version provided by Gitaly](../../install/installation.md#git).
 - FIPS Linux packages now use the system Libgcrypt, except FIPS Linux packages for AmazonLinux 2. Previous versions of the FIPS Linux packages used the
   same Libgcrypt used by the regular Linux packages, which was a bug. For more information, see
-  [the FIPS documentation](../../development/fips_gitlab.md#system-libgcrypt).
+  [the FIPS documentation](../../development/fips_compliance.md#system-libgcrypt).
 - Linux `gitlab-runner` packages have broken out `gitlab-runner-helper-images` as a new required dependency. If you manually install `gitlab-runner` packages for upgrades,
   be sure to also [download the helper images manually](https://docs.gitlab.com/runner/install/linux-manually/#download).
 
@@ -280,7 +281,7 @@ security requirements for TLS, not SSH. [OpenSSH](https://www.openssh.com/) and
 [`gitlab-sshd`](../../administration/operations/gitlab_sshd.md) have their
 own configuration settings for the allowed cryptographic algorithms.
 
-Check the [GitLab documentation on securing your installation](../../security/_index.md)
+Check the [GitLab documentation on securing your installation](../../security/index.md)
 for more details.
 
 ## 17.5.0

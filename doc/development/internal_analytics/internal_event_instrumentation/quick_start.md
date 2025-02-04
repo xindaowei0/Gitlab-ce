@@ -2,8 +2,9 @@
 stage: Monitor
 group: Analytics Instrumentation
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Quick start for Internal Event Tracking
 ---
+
+# Quick start for Internal Event Tracking
 
 In an effort to provide a more efficient, scalable, and unified tracking API, GitLab is deprecating existing RedisHLL and Snowplow tracking. Instead, we're implementing a new `track_event` (Backend) and `trackEvent`(Frontend) method.
 With this approach, we can update both RedisHLL counters and send Snowplow events without worrying about the underlying implementation.
@@ -196,7 +197,6 @@ you can use the `internal_event_tracking` shared example.
 ```ruby
 it_behaves_like 'internal event tracking' do
   let(:event) { 'update_issue_severity' }
-  let(:category) { described_class.name }
   let(:project) { issue.project }
   let(:user) { issue.author }
   let(:additional_properties) { { label: issue.issueable_severity } }

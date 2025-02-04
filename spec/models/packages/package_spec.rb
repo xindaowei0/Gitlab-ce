@@ -96,7 +96,7 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
   end
 
   describe 'validations' do
-    subject { build(:maven_package) }
+    subject { build(:package) }
 
     it { is_expected.to validate_presence_of(:project) }
     it { is_expected.to validate_uniqueness_of(:name).scoped_to(:project_id, :version, :package_type) }
@@ -244,16 +244,6 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
       subject { described_class.with_version('1.0.1') }
 
       it 'includes only packages with specified version' do
-        is_expected.to match_array([package2, package3])
-      end
-    end
-
-    describe '.with_version_like' do
-      let(:version_pattern) { '%.0.1%' }
-
-      subject { described_class.with_version_like(version_pattern) }
-
-      it 'includes packages with the version pattern' do
         is_expected.to match_array([package2, package3])
       end
     end

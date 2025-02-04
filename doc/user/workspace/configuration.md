@@ -5,7 +5,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 description: "Configure your GitLab workspaces to manage your GitLab development environments."
 ---
 
-# Configure workspaces
+# Workspace configuration
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -32,12 +32,11 @@ To set up infrastructure for workspaces:
       is defined so that volumes can be dynamically provisioned for each workspace.
    1. Install an Ingress controller of your choice (for example, `ingress-nginx`).
    1. [Install](../clusters/agent/install/index.md) and [configure](gitlab_agent_configuration.md) the GitLab agent.
-   1. Point [`dns_zone`](settings.md#dns_zone) and `*.<dns_zone>`
+   1. Point [`dns_zone`](gitlab_agent_configuration.md#dns_zone) and `*.<dns_zone>`
       to the load balancer exposed by the Ingress controller.
       This load balancer must support WebSockets.
    1. [Set up the GitLab workspaces proxy](set_up_gitlab_agent_and_proxies.md).
 1. Optional. [Configure sudo access for a workspace](#configure-sudo-access-for-a-workspace).
-1. Optional. [Build and run containers in a workspace](#build-and-run-containers-in-a-workspace).
 1. Optional. [Configure support for private container registries](#configure-support-for-private-container-registries).
 
 ## Create a workspace
@@ -84,7 +83,7 @@ To use images from private container registries:
 1. Create an [image pull secret in Kubernetes](https://kubernetes.io/docs/tasks/configure-pod-container/pull-image-private-registry/).
 1. Add the `name` and `namespace` of this secret to the [GitLab agent configuration](gitlab_agent_configuration.md).
 
-For more information, see [`image_pull_secrets`](settings.md#image_pull_secrets).
+For more information, see [`image_pull_secrets`](gitlab_agent_configuration.md#image_pull_secrets).
 
 ## Configure sudo access for a workspace
 
@@ -113,9 +112,9 @@ To configure sudo access for a workspace with Sysbox:
 
 1. In the Kubernetes cluster, [install Sysbox](https://github.com/nestybox/sysbox#installation).
 1. In the GitLab agent for workspaces:
-   - Set [`default_runtime_class`](settings.md#default_runtime_class) to the runtime class
+   - Set [`default_runtime_class`](gitlab_agent_configuration.md#default_runtime_class) to the runtime class
      of Sysbox (for example, `sysbox-runc`).
-   - Set [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
+   - Set [`allow_privilege_escalation`](gitlab_agent_configuration.md#allow_privilege_escalation) to `true`.
 
 ### With Kata Containers
 
@@ -126,9 +125,9 @@ To configure sudo access for a workspace with Kata Containers:
 
 1. In the Kubernetes cluster, [install Kata Containers](https://github.com/kata-containers/kata-containers/tree/main/docs/install).
 1. In the GitLab agent for workspaces:
-   - Set [`default_runtime_class`](settings.md#default_runtime_class) to one of the runtime classes
+   - Set [`default_runtime_class`](gitlab_agent_configuration.md#default_runtime_class) to one of the runtime classes
      of Kata Containers (for example, `kata-qemu`).
-   - Set [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
+   - Set [`allow_privilege_escalation`](gitlab_agent_configuration.md#allow_privilege_escalation) to `true`.
 
 ### With user namespaces
 
@@ -138,16 +137,8 @@ running inside the container from the user on the host.
 To configure sudo access for a workspace with user namespaces:
 
 1. In the Kubernetes cluster, [configure user namespaces](https://kubernetes.io/blog/2024/04/22/userns-beta/).
-1. In the GitLab agent for workspaces, set [`use_kubernetes_user_namespaces`](settings.md#use_kubernetes_user_namespaces)
-   and [`allow_privilege_escalation`](settings.md#allow_privilege_escalation) to `true`.
-
-## Build and run containers in a workspace
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13983) in GitLab 17.4.
-
-Development environments often require building and running containers to manage and use dependencies
-during runtime.
-To build and run containers in a workspace, see [configure sudo access for a workspace with Sysbox](#with-sysbox).
+1. In the GitLab agent for workspaces, set [`use_kubernetes_user_namespaces`](gitlab_agent_configuration.md#use_kubernetes_user_namespaces)
+   and [`allow_privilege_escalation`](gitlab_agent_configuration.md#allow_privilege_escalation) to `true`.
 
 ## Connect to a workspace with SSH
 
@@ -230,9 +221,38 @@ USER gitlab-workspaces
 
 ## Related topics
 
-- [Tutorial: Set up GitLab agent and proxies](set_up_gitlab_agent_and_proxies.md)
-- [Workspace settings](settings.md)
-- [Workspace configuration](configuration.md)
-- [Troubleshooting Workspaces](workspaces_troubleshooting.md)
 - [Quickstart guide for GitLab remote development workspaces](https://go.gitlab.com/AVKFvy)
 - [Set up your infrastructure for on-demand, cloud-based development environments in GitLab](https://go.gitlab.com/dp75xo)
+
+## Troubleshooting
+
+When working with workspaces, you might encounter the following issues.
+
+### Error: `Failed to renew lease`
+
+Creating a workspace can fail due to a known issue in the GitLab agent for Kubernetes.
+The following error message might appear in the agent's log:
+
+```plaintext
+{"level":"info","time":"2023-01-01T00:00:00.000Z","msg":"failed to renew lease gitlab-agent-remote-dev-dev/agent-123XX-lock: timed out waiting for the condition\n","agent_id":XXXX}
+```
+
+This issue occurs when an agent instance cannot renew its leadership lease, which results
+in the shutdown of leader-only modules including the `remote_development` module.
+To resolve this issue, restart the agent instance.
+
+### Error: `No agents available to create workspaces`
+
+When you create a workspace in a project, you might get the following error:
+
+```plaintext
+No agents available to create workspaces. Please consult Workspaces documentation for troubleshooting.
+```
+
+To resolve this issue:
+
+- If you do not have at least the Developer role for the workspace and agent projects, contact your administrator.
+- If the ancestor groups of the project do not have an allowed agent,
+  [allow an agent](gitlab_agent_configuration.md#allow-a-cluster-agent-for-workspaces-in-a-group) for any of these groups.
+- If the `remote_development` module is disabled for the GitLab agent,
+  set [`enabled`](gitlab_agent_configuration.md#enabled) to `true`.

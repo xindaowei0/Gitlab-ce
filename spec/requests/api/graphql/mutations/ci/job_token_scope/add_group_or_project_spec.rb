@@ -42,7 +42,7 @@ RSpec.describe 'CiJobTokenScopeAddGroupOrProject', feature_category: :continuous
             fullPath
           }
           target {
-            ... on CiJobTokenAccessibleProject {
+            ... on Project {
               fullPath
             }
             ... on Group {

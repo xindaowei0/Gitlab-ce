@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Backend GraphQL API guide
 ---
+
+# Backend GraphQL API guide
 
 This document contains style and technical guidance for engineers implementing the backend of the [GitLab GraphQL API](../api/graphql/index.md).
 
@@ -21,7 +22,7 @@ Backend engineers who wish to learn GraphQL at GitLab should read this guide in 
 [guides for the GraphQL Ruby gem](https://graphql-ruby.org/guides).
 Those guides teach you the features of the gem, and the information in it is generally not reproduced here.
 
-To learn about the design and features of GraphQL itself read [the guide on `graphql.org`](https://graphql.org/learn/)
+To learn about the design and features of GraphQL itself read [the guide on `graphql.org`](https://graphql.org/learn)
 which is an accessible but shortened version of information in the [GraphQL spec](https://spec.graphql.org).
 
 ### Deep Dive
@@ -644,7 +645,7 @@ end
 
 ## Feature flags
 
-You can implement [feature flags](../development/feature_flags/_index.md) in GraphQL to toggle:
+You can implement [feature flags](../development/feature_flags/index.md) in GraphQL to toggle:
 
 - The return value of a field.
 - The behavior of an argument or mutation.
@@ -1072,7 +1073,7 @@ field :closed_at, Types::TimeType, description: 'Timestamp of when the issue was
 You can view descriptions of fields and arguments in:
 
 - The [GraphiQL explorer](#graphiql).
-- The [static GraphQL API reference](../api/graphql/reference/_index.md).
+- The [static GraphQL API reference](../api/graphql/reference/index.md).
 
 ### Description style guide
 
@@ -2553,7 +2554,7 @@ More about complexity:
 ## Documentation and schema
 
 Our schema is located at `app/graphql/gitlab_schema.rb`.
-See the [schema reference](../api/graphql/reference/_index.md) for details.
+See the [schema reference](../api/graphql/reference/index.md) for details.
 
 This generated GraphQL documentation needs to be updated when the schema changes.
 For information on generating GraphQL documentation and schema files, see

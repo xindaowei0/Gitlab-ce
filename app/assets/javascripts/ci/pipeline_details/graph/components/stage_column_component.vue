@@ -129,7 +129,7 @@ export default {
       return this.highlightedJobs.length > 1 && !this.highlightedJobs.includes(jobName);
     },
     isParallel(group) {
-      return group.jobs[0].name !== group.name;
+      return group.size > 1 && group.jobs.length > 1;
     },
     singleJobExists(group) {
       const firstJobDefined = Boolean(group.jobs?.[0]);
@@ -207,16 +207,8 @@ export default {
         @mouseenter="$emit('jobHover', group.name)"
         @mouseleave="$emit('jobHover', '')"
       >
-        <div v-if="isParallel(group)" :class="{ 'gl-opacity-3': isFadedOut(group.name) }">
-          <job-group-dropdown
-            :group="group"
-            :stage-name="showStageName ? group.stageName : ''"
-            :pipeline-id="pipelineId"
-            :css-class-job-name="$options.jobClasses"
-          />
-        </div>
         <job-item
-          v-else-if="singleJobExists(group)"
+          v-if="singleJobExists(group)"
           :job="group.jobs[0]"
           :job-hovered="jobHovered"
           :skip-retry-modal="skipRetryModal"
@@ -229,6 +221,14 @@ export default {
           @pipelineActionRequestComplete="$emit('refreshPipelineGraph')"
           @setSkipRetryModal="$emit('setSkipRetryModal')"
         />
+        <div v-else-if="isParallel(group)" :class="{ 'gl-opacity-3': isFadedOut(group.name) }">
+          <job-group-dropdown
+            :group="group"
+            :stage-name="showStageName ? group.stageName : ''"
+            :pipeline-id="pipelineId"
+            :css-class-job-name="$options.jobClasses"
+          />
+        </div>
       </div>
     </template>
   </root-graph-layout>

@@ -2,8 +2,9 @@
 stage: Foundations
 group: Global Search
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Advanced search development guidelines
 ---
+
+# Advanced search development guidelines
 
 This page includes information about developing and working with Elasticsearch.
 
@@ -88,7 +89,7 @@ The `__elasticsearch__` methods would return a proxy object, for example:
 
 These proxy objects would talk to Elasticsearch server directly (see top half of the diagram).
 
-![Diagram showing how GitLab integrates with Elasticsearch across multiple indices](img/elasticsearch_architecture_v12_3.svg)
+![Elasticsearch Architecture](img/elasticsearch_architecture_v12_3.svg)
 
 In the planned new design, each model would have a pair of corresponding sub-classed proxy objects, in which
 model-specific logic is located. For example, `Snippet` would have `SnippetClassProxy` being a subclass
