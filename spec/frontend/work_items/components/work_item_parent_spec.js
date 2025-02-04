@@ -13,7 +13,7 @@ import groupWorkItemsQuery from '~/work_items/graphql/group_work_items.query.gra
 import projectWorkItemsQuery from '~/work_items/graphql/project_work_items.query.graphql';
 import workItemsByReferencesQuery from '~/work_items/graphql/work_items_by_references.query.graphql';
 import getAllowedWorkItemParentTypes from '~/work_items/graphql/work_item_allowed_parent_types.query.graphql';
-import { WORK_ITEM_TYPE_ENUM_OBJECTIVE } from '~/work_items/constants';
+import { WORK_ITEM_TYPE_ENUM_EPIC } from '~/work_items/constants';
 
 import {
   availableObjectivesResponse,
@@ -24,6 +24,7 @@ import {
   updateWorkItemMutationErrorResponse,
   mockworkItemReferenceQueryResponse,
   allowedParentTypesResponse,
+  allowedParentTypesEmptyResponse,
 } from '../mock_data';
 
 jest.mock('~/sentry/sentry_browser_wrapper');
@@ -43,7 +44,10 @@ describe('WorkItemParent component', () => {
   const groupWorkItemsSuccessHandler = jest.fn().mockResolvedValue(availableObjectivesResponse);
   const availableWorkItemsSuccessHandler = jest.fn().mockResolvedValue(availableObjectivesResponse);
   const failedQueryHandler = jest.fn().mockRejectedValue(new Error());
-  const allowedParentTypesHandler = jest.fn().mockResolvedValue(allowedParentTypesResponse);
+  const allowedParentTypesSuccessHandler = jest.fn().mockResolvedValue(allowedParentTypesResponse);
+  const allowedParentTypesEmptyHandler = jest
+    .fn()
+    .mockResolvedValue(allowedParentTypesEmptyResponse);
 
   const workItemReferencesSuccessHandler = jest
     .fn()
@@ -66,6 +70,7 @@ describe('WorkItemParent component', () => {
     parent = null,
     searchQueryHandler = availableWorkItemsSuccessHandler,
     mutationHandler = successUpdateWorkItemMutationHandler,
+    allowedParentTypesHandler = allowedParentTypesSuccessHandler,
     hasParent = true,
   } = {}) => {
     wrapper = mountExtended(WorkItemParent, {
@@ -89,8 +94,9 @@ describe('WorkItemParent component', () => {
     });
   };
 
-  beforeEach(() => {
+  beforeEach(async () => {
     createComponent();
+    await waitForPromises();
   });
 
   describe('when loaded', () => {
@@ -98,33 +104,41 @@ describe('WorkItemParent component', () => {
       createComponent();
       await waitForPromises();
 
-      expect(allowedParentTypesHandler).toHaveBeenCalled();
+      expect(allowedParentTypesSuccessHandler).toHaveBeenCalled();
+    });
+
+    it('does not render component if parent widget is not supported by the license', async () => {
+      createComponent({ allowedParentTypesHandler: allowedParentTypesEmptyHandler });
+      await waitForPromises();
+
+      expect(findSidebarDropdownWidget().exists()).toBe(false);
     });
   });
 
   describe('label', () => {
     it('shows widget label', () => {
-      createComponent();
-
       expect(findSidebarDropdownWidget().props('dropdownLabel')).toBe('Parent');
     });
   });
 
   describe('edit button', () => {
-    it('is not shown if user cannot edit', () => {
+    it('is not shown if user cannot edit', async () => {
       createComponent({ canUpdate: false });
+      await waitForPromises();
 
       expect(findSidebarDropdownWidget().props('canUpdate')).toBe(false);
     });
 
-    it('is shown if user can edit', () => {
+    it('is shown if user can edit', async () => {
       createComponent({ canUpdate: true });
+      await waitForPromises();
 
       expect(findSidebarDropdownWidget().props('canUpdate')).toBe(true);
     });
 
     it('fetches the  work items on edit click', async () => {
       createComponent();
+      await waitForPromises();
 
       showDropdown();
 
@@ -143,6 +157,8 @@ describe('WorkItemParent component', () => {
 
     it('shows loading icon while update is in progress', async () => {
       createComponent();
+      await waitForPromises();
+
       showDropdown();
 
       await waitForPromises();
@@ -159,6 +175,8 @@ describe('WorkItemParent component', () => {
 
     it('shows loading icon when unassign is clicked', async () => {
       createComponent({ parent: mockEmptyAncestorWidgetResponse });
+      await waitForPromises();
+
       showDropdown();
 
       await waitForPromises();
@@ -175,12 +193,14 @@ describe('WorkItemParent component', () => {
   });
 
   describe('value', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       createComponent({ parent: mockParentWidgetResponse });
+      await waitForPromises();
     });
 
-    it('shows None when no parent is set', () => {
+    it('shows None when no parent is set', async () => {
       createComponent({ hasParent: false });
+      await waitForPromises();
 
       expect(wrapper.text()).toContain('None');
     });
@@ -200,9 +220,12 @@ describe('WorkItemParent component', () => {
   });
 
   describe('Parent dropdown', () => {
-    it('renders the sidebar dropdwon widget with required props by default', () => {
+    beforeEach(async () => {
       createComponent();
+      await waitForPromises();
+    });
 
+    it('renders the sidebar dropdwon widget with required props by default', () => {
       expect(findSidebarDropdownWidget().exists()).toBe(true);
       expect(findSidebarDropdownWidget().props()).toMatchObject({
         listItems: [],
@@ -215,8 +238,6 @@ describe('WorkItemParent component', () => {
     });
 
     it('shows loading while searching', async () => {
-      createComponent();
-
       showDropdown();
 
       await nextTick();
@@ -231,6 +252,8 @@ describe('WorkItemParent component', () => {
 
     it('loads work items in the listbox', async () => {
       createComponent();
+      await waitForPromises();
+
       showDropdown();
 
       await waitForPromises();
@@ -248,6 +271,7 @@ describe('WorkItemParent component', () => {
       createComponent({
         searchQueryHandler: failedQueryHandler,
       });
+      await waitForPromises();
 
       showDropdown();
 
@@ -272,6 +296,7 @@ describe('WorkItemParent component', () => {
       createComponent({
         searchQueryHandler: searchedItemQueryHandler,
       });
+      await waitForPromises();
 
       showDropdown();
 
@@ -280,7 +305,7 @@ describe('WorkItemParent component', () => {
       expect(searchedItemQueryHandler).toHaveBeenCalledWith({
         fullPath: 'full-path',
         searchTerm: '',
-        types: [WORK_ITEM_TYPE_ENUM_OBJECTIVE],
+        types: [WORK_ITEM_TYPE_ENUM_EPIC],
         in: undefined,
         iid: null,
         isNumber: false,
@@ -296,7 +321,7 @@ describe('WorkItemParent component', () => {
       expect(searchedItemQueryHandler).toHaveBeenCalledWith({
         fullPath: 'full-path',
         searchTerm: mockText,
-        types: [WORK_ITEM_TYPE_ENUM_OBJECTIVE],
+        types: [WORK_ITEM_TYPE_ENUM_EPIC],
         in: 'TITLE',
         iid: null,
         isNumber: false,
@@ -319,6 +344,7 @@ describe('WorkItemParent component', () => {
       ${'reference'} | ${mockReference} | ${[mockReference]}
     `('lists work item when valid $inputType is pasted', async ({ input, refs }) => {
       createComponent();
+      await waitForPromises();
 
       showDropdown();
 
@@ -327,7 +353,7 @@ describe('WorkItemParent component', () => {
       expect(availableWorkItemsSuccessHandler).toHaveBeenCalledWith({
         fullPath: mockFullPath,
         searchTerm: '',
-        types: [WORK_ITEM_TYPE_ENUM_OBJECTIVE],
+        types: [WORK_ITEM_TYPE_ENUM_EPIC],
         in: undefined,
         iid: null,
         isNumber: false,
@@ -360,6 +386,7 @@ describe('WorkItemParent component', () => {
 
     it('calls mutation when item is selected', async () => {
       createComponent();
+      await waitForPromises();
 
       showDropdown();
       await waitForPromises();
@@ -395,6 +422,7 @@ describe('WorkItemParent component', () => {
         },
         mutationHandler: unAssignParentWorkItemMutationHandler,
       });
+      await waitForPromises();
 
       showDropdown();
       await waitForPromises();
@@ -423,6 +451,7 @@ describe('WorkItemParent component', () => {
       createComponent({
         mutationHandler: jest.fn().mockResolvedValue(updateWorkItemMutationErrorResponse),
       });
+      await waitForPromises();
 
       showDropdown();
       await waitForPromises();
@@ -439,6 +468,7 @@ describe('WorkItemParent component', () => {
       createComponent({
         mutationHandler: jest.fn().mockRejectedValue(error),
       });
+      await waitForPromises();
 
       showDropdown();
       await waitForPromises();
@@ -455,8 +485,9 @@ describe('WorkItemParent component', () => {
   });
 
   describe('with inaccessible parent', () => {
-    beforeEach(() => {
+    beforeEach(async () => {
       createComponent({ hasParent: true });
+      await waitForPromises();
     });
 
     it('shows ancestor not available message', () => {

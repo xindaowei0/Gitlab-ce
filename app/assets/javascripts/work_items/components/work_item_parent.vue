@@ -297,6 +297,7 @@ export default {
 
 <template>
   <work-item-sidebar-dropdown-widget
+    v-if="allowedParentTypes.length"
     :dropdown-label="__('Parent')"
     :can-update="canUpdate"
     dropdown-name="parent"
