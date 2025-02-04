@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# test comment
+
 require "fog/google"
 
 module QA
