@@ -35535,10 +35535,10 @@ msgstr ""
 msgid "MergeRequest|There are no changes yet"
 msgstr ""
 
-msgid "MergeRequest|This description was generated for revision %{revision} using AI"
+msgid "MergeRequest|This description was generated for revision %{revision} using [GitLab Duo](https://about.gitlab.com/gitlab-duo/)"
 msgstr ""
 
-msgid "MergeRequest|This description was generated using AI"
+msgid "MergeRequest|This description was generated using [GitLab Duo](https://about.gitlab.com/gitlab-duo/)"
 msgstr ""
 
 msgid "MergeTopics|%{sourceTopic} will be removed"

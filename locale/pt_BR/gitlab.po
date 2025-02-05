@@ -34985,10 +34985,10 @@ msgstr "Pesquisar (por exemplo, *.vue) (%{MODIFIER_KEY}P)"
 msgid "MergeRequest|There are no changes yet"
 msgstr ""
 
-msgid "MergeRequest|This description was generated for revision %{revision} using AI"
+msgid "MergeRequest|This description was generated for revision %{revision} using [GitLab Duo](https://about.gitlab.com/gitlab-duo/)"
 msgstr "Esta descrição foi gerada para revisão %{revision} usando IA"
 
-msgid "MergeRequest|This description was generated using AI"
+msgid "MergeRequest|This description was generated using [GitLab Duo](https://about.gitlab.com/gitlab-duo/)"
 msgstr "Esta descrição foi gerada usando IA"
 
 msgid "MergeTopics|%{sourceTopic} will be removed"
