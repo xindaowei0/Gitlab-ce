@@ -38,6 +38,19 @@ describe('WikiNotesApp', () => {
       },
     });
 
+  const mockFetchApolloQuery = async () => {
+    const mockData = {
+      wikiPage: {
+        id: 'gid://gitlab/WikiPage/1',
+        discussions: {
+          nodes: [{ id: 1, notes: { nodes: [{ body: 'Discussion 1' }] } }],
+        },
+      },
+    };
+    wrapper.vm.$options.apollo.wikiPage.result.call(wrapper.vm, { data: mockData });
+    await nextTick();
+  };
+
   beforeEach(() => {
     wrapper = createWrapper();
   });
@@ -69,12 +82,13 @@ describe('WikiNotesApp', () => {
     expect(skeletonNotes.length).toBe(5);
   });
 
-  it('should render Comment Form correctly', () => {
+  it('should render Comment Form correctly', async () => {
+    await mockFetchApolloQuery();
     const commentForm = wrapper.findComponent(WikiCommentForm);
 
     expect(commentForm.props()).toMatchObject({
-      noteableId: '',
-      noteId: noteableId,
+      noteableId: 'gid://gitlab/WikiPage/1',
+      noteId: 'gid://gitlab/WikiPage/1',
     });
   });
 
@@ -244,6 +258,8 @@ describe('WikiNotesApp', () => {
   });
 
   describe('wiki comment form', () => {
+    beforeEach(mockFetchApolloQuery);
+
     it('should setPlaceHolder correctly when "creating-note:start" is called', async () => {
       const commentForm = wrapper.findComponent(WikiCommentForm);
 
@@ -264,17 +280,6 @@ describe('WikiNotesApp', () => {
     });
 
     it('shouldupdateDiscussions when "creating-note:success" is called', async () => {
-      const mockData = {
-        wikiPage: {
-          id: 'gid://gitlab/WikiPage/1',
-          discussions: {
-            nodes: [{ id: 1, notes: { nodes: [{ body: 'Discussion 1' }] } }],
-          },
-        },
-      };
-      wrapper.vm.$options.apollo.wikiPage.result.call(wrapper.vm, { data: mockData });
-      await nextTick();
-
       const newDiscussion = {
         id: '2',
         notes: {

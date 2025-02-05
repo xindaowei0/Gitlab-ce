@@ -45,6 +45,7 @@ export default {
       result({ data }) {
         this.noteableId = data?.wikiPage?.id || '';
         this.discussions = cloneDeep(data?.wikiPage?.discussions?.nodes) || [];
+        this.isLoading = false;
       },
     },
   },
@@ -59,6 +60,7 @@ export default {
         id: index,
         isSkeletonNote: true,
       })),
+      isLoading: true,
       isEditingPage: false,
     };
   },
@@ -126,8 +128,9 @@ export default {
     <ordered-layout :slot-keys="slotKeys">
       <template #form>
         <wiki-comment-form
+          v-if="!isLoading"
           :noteable-id="noteableId"
-          :note-id="containerId"
+          :note-id="noteableId"
           @creating-note:start="setPlaceHolderNote"
           @creating-note:done="removePlaceholder"
           @creating-note:success="updateDiscussions"
