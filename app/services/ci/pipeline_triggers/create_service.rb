@@ -41,9 +41,7 @@ module Ci
       private
 
       def create_params
-        data = { description: description, owner: current_user }
-        data[:expires_at] = expires_at if Feature.enabled?(:trigger_token_expiration, project)
-        data
+        { description: description, owner: current_user, expires_at: expires_at }
       end
     end
   end
