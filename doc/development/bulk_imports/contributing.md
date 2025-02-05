@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Add new relations to the direct transfer importer
 ---
+
+# Add new relations to the direct transfer importer
 
 At a high level, to add a new relation to the direct transfer importer, you must:
 
@@ -12,9 +13,6 @@ At a high level, to add a new relation to the direct transfer importer, you must
 1. Add newly-created pipeline to the list of importing stages.
 1. Add a label for the newly created relation to display in the UI.
 1. Ensure sufficient test coverage.
-
-NOTE:
-To mitigate the risk of introducing bugs and performance issues, newly added relations should be put behind a feature flag.
 
 ## Export from source
 

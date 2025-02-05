@@ -261,7 +261,7 @@ To turn on restricted access:
 
 1. On the left sidebar, select **Settings > General**.
 1. Expand **Permissions and group features**.
-1. Under **Seat control**, select **Restricted access**.
+1. Under **Seat controls**, select **Restricted access**.
 
 ### Known issues
 
@@ -278,11 +278,6 @@ When you turn on restricted access, the following known issues might occur and r
 subscription, you will incur an overage fee. To avoid this fee, remove additional users before your
 renewal starts. For example, if you have 20 users and renew your subscription for 15 users,
 you will be charged overages for the five additional users.
-
-Additionally, restricted access might block the standard non-overage flows:
-
-- Service bots that are updated or added to a billable role are incorrectly blocked.
-- Inviting or updating existing billable users through email is blocked unexpectedly.
 
 ## User cap for groups
 
@@ -308,7 +303,7 @@ To specify a user cap:
    You can set a cap on the top-level group only.
 1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
-1. From **Seat control**, select the **Set user cap** checkbox and enter the number of users in the field.
+1. From **Seat controls**, select the **Set user cap** checkbox and enter the number of users in the field.
 1. Select **Save changes**.
 
 If you already have more users in the group than the user cap value, users
@@ -329,7 +324,7 @@ To remove the user cap:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
-1. From **Seat control**, select **Open access**.
+1. From **Seat controls**, select **Open access**.
 1. Select **Save changes**.
 
 Decreasing the user cap does not approve pending members.
