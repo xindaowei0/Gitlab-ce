@@ -21200,6 +21200,9 @@ msgstr ""
 msgid "Download codes"
 msgstr ""
 
+msgid "Download directory"
+msgstr ""
+
 msgid "Download export"
 msgstr ""
 
@@ -21222,6 +21225,9 @@ msgid "Downloads"
 msgstr ""
 
 msgid "Downstream"
+msgstr ""
+
+msgid "Downstream pipeline"
 msgstr ""
 
 msgid "Downvotes"
@@ -39873,6 +39879,9 @@ msgstr ""
 msgid "Open raw"
 msgstr ""
 
+msgid "Open with"
+msgstr ""
+
 msgid "Open: %{open}"
 msgstr ""
 
@@ -42457,6 +42466,9 @@ msgid "Pipelines|There are currently no pipelines."
 msgstr ""
 
 msgid "Pipelines|There are no merge trains for the %{branch} target branch in %{projectName}. Merge requests added to a merge train are displayed on this page. Go to a merge request to %{linkStart}start a merge train.%{linkEnd}"
+msgstr ""
+
+msgid "Pipelines|There was a problem fetching the downstream pipeline jobs."
 msgstr ""
 
 msgid "Pipelines|There was a problem fetching the pipeline iid."
@@ -63047,6 +63059,9 @@ msgstr ""
 msgid "View File Metadata"
 msgstr ""
 
+msgid "View Pipeline: %{title}"
+msgstr ""
+
 msgid "View Stage: %{title}"
 msgstr ""
 
@@ -69492,6 +69507,9 @@ msgid "unicode domains should use IDNA encoding"
 msgstr ""
 
 msgid "units"
+msgstr ""
+
+msgid "unknown"
 msgstr ""
 
 msgid "unsubscribed %{emails}"

@@ -17,9 +17,10 @@ export const normalizeDownstreamPipelines = (pipelines) => {
       return p;
     }
 
-    const { id, details, path, project } = p;
+    const { id, iid, details, path, project } = p;
     return {
       id: convertToGraphQLId(TYPENAME_CI_PIPELINE, id),
+      iid,
       detailedStatus: details?.status,
       path,
       project: {
@@ -53,3 +54,16 @@ export const normalizeStages = (stages) => {
     };
   });
 };
+
+/**
+ * sorts jobs by status
+ * failed > manual > everything else > success
+ *
+ * @param {Array} jobs - The jobs to sort
+ * @returns {Array} - The sorted jobs
+ */
+export const sortJobsByStatus = (jobs) =>
+  [...jobs].sort((a, b) => {
+    const order = { failed: -3, manual: -2, success: 1 };
+    return (order[a.detailedStatus.group] || 0) - (order[b.detailedStatus.group] || 0);
+  });
