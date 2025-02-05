@@ -198,6 +198,7 @@ export default {
     'rssPath',
     'showNewIssueLink',
     'groupId',
+    'newCommentTemplatePaths',
   ],
   props: {
     eeSearchTokens: {
@@ -946,6 +947,7 @@ export default {
       :open="isIssuableSelected"
       :active-item="activeIssuable"
       :issuable-type="$options.issuableType"
+      :new-comment-template-paths="newCommentTemplatePaths"
       click-outside-exclude-selector=".issuable-list"
       @close="activeIssuable = null"
       @work-item-updated="updateIssuablesCache"
