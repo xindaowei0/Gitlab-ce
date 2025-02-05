@@ -19,6 +19,8 @@ module API
           documentation: { example: 'i_quickactions_page' }
         optional :namespace_id, type: Integer, desc: 'Namespace ID',
           documentation: { example: 1234 }
+        optional :namespace_path, type: String, desc: 'Namespace path',
+          documentation: { example: 'new_path/gitlab' }
         optional :project_id, type: Integer, desc: 'Project ID',
           documentation: { example: 1234 }
         optional :additional_properties, type: Hash, desc: 'Additional properties to be tracked',
@@ -30,12 +32,14 @@ module API
       def process_event(params)
         event_name = params[:event]
         namespace_id = params[:namespace_id]
+        namespace_path = params[:namespace_path]
         project_id = params[:project_id]
         additional_properties = params.fetch(:additional_properties, {}).symbolize_keys
         send_snowplow_event = !!params[:send_to_snowplow]
 
         if Gitlab::Tracking::AiTracking::EVENTS_MIGRATED_TO_INSTRUMENTATION_LAYER.exclude?(event_name)
-          Gitlab::Tracking::AiTracking.track_event(event_name, **additional_properties.merge(user: current_user))
+          Gitlab::Tracking::AiTracking.track_event(event_name,
+**additional_properties.merge(user: current_user, namespace_path: namespace_path))
         end
 
         track_event(
