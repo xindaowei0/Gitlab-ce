@@ -161,8 +161,6 @@ To disable the enterprise users' personal access tokens:
 1. Under **Personal access tokens**, select **Disable personal access tokens**.
 1. Select **Save changes**.
 
-When you delete or block an enterprise user account, their personal access tokens are automatically revoked.
-
 ## View the time at and IPs where a token was last used
 
 > - In GitLab 16.0 and earlier, token usage information is updated every 24 hours.
@@ -171,7 +169,7 @@ When you delete or block an enterprise user account, their personal access token
 
 Token usage information is updated every 10 minutes. GitLab considers a token used when the token is used to:
 
-- Authenticate with the [REST](../../api/rest/_index.md) or [GraphQL](../../api/graphql/_index.md) APIs.
+- Authenticate with the [REST](../../api/rest/index.md) or [GraphQL](../../api/graphql/index.md) APIs.
 - Perform a Git operation.
 
 To view the last time a token was used, and the IP addresses from where the token was used:
