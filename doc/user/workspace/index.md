@@ -88,8 +88,8 @@ In deployments that contain multiple agents, you might want to identify an agent
 To identify an agent associated with a running workspace, use one of the following GraphQL endpoints:
 
 - `agent-id` to return the project the agent belongs to.
-- [`Query.workspaces`](../../api/graphql/reference/_index.md#queryworkspaces) to return:
-  - The [cluster agent](../../api/graphql/reference/_index.md#clusteragent) associated with the workspace.
+- [`Query.workspaces`](../../api/graphql/reference/index.md#queryworkspaces) to return:
+  - The [cluster agent](../../api/graphql/reference/index.md#clusteragent) associated with the workspace.
   - The project the agent belongs to.
 
 ## Devfile
@@ -271,7 +271,3 @@ see [Create a custom workspace image that supports arbitrary user IDs](../worksp
 
 For more information, see the
 [OpenShift documentation](https://docs.openshift.com/container-platform/4.12/openshift_images/create-images.html#use-uid_create-images).
-
-## Related topics
-
-- [Troubleshooting Workspaces](workspaces_troubleshooting.md)

@@ -1,5 +1,5 @@
 <script>
-import { GlButton, GlDisclosureDropdown, GlDisclosureDropdownGroup, GlTooltip } from '@gitlab/ui';
+import { GlButton, GlDisclosureDropdown, GlTooltip } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
 import dateFormat from '~/lib/dateformat';
 import { s__, sprintf } from '~/locale';
@@ -8,17 +8,14 @@ import { reportToSentry } from '~/ci/utils';
 import { localeDateFormat } from '~/lib/utils/datetime/locale_dateformat';
 import Tracking from '~/tracking';
 import { INSTRUMENT_TODO_ITEM_CLICK } from '~/todos/constants';
-import { snoozeTodo } from '../utils';
+import snoozeTodoMutation from './mutations/snooze_todo.mutation.graphql';
 import unSnoozeTodoMutation from './mutations/un_snooze_todo.mutation.graphql';
-import SnoozeTodoModal from './snooze_todo_modal.vue';
 
 export default {
   components: {
     GlButton,
     GlDisclosureDropdown,
-    GlDisclosureDropdownGroup,
     GlTooltip,
-    SnoozeTodoModal,
   },
   mixins: [Tracking.mixin()],
   inject: ['currentTime'],
@@ -104,23 +101,29 @@ export default {
             },
           ],
         },
-        {
-          items: [
-            {
-              text: s__('Todos|Until a specific time and date'),
-              action: () => {
-                this.$refs['custom-snooze-time-modal'].show();
-              },
-            },
-          ],
-        },
       ];
     },
   },
   methods: {
     async snooze(until) {
       try {
-        const { data } = await snoozeTodo(this.$apollo, this.todo, until);
+        const { data } = await this.$apollo.mutate({
+          mutation: snoozeTodoMutation,
+          variables: {
+            todoId: this.todo.id,
+            snoozeUntil: until,
+          },
+          optimisticResponse: {
+            todoSnooze: {
+              todo: {
+                id: this.todo.id,
+                snoozedUntil: until,
+                __typename: 'Todo',
+              },
+              errors: [],
+            },
+          },
+        });
 
         if (data.errors?.length) {
           throw new Error(data.errors.join(', '));
@@ -204,21 +207,17 @@ export default {
       @shown="isOpen = true"
       @hidden="isOpen = false"
     >
-      <gl-disclosure-dropdown-group :group="dropdownOptions[0]">
-        <template #list-item="{ item }">
-          <div class="gl-flex gl-justify-between gl-gap-5 gl-whitespace-nowrap">
-            <div>
-              {{ item.text }}
-            </div>
-            <div class="gl-text-right gl-text-secondary">{{ item.formattedDate }}</div>
+      <template #list-item="{ item }">
+        <div class="gl-flex gl-justify-between gl-gap-5 gl-whitespace-nowrap">
+          <div>
+            {{ item.text }}
           </div>
-        </template>
-      </gl-disclosure-dropdown-group>
-      <gl-disclosure-dropdown-group bordered border-position="top" :group="dropdownOptions[1]" />
+          <div class="gl-text-right gl-text-secondary">{{ item.formattedDate }}</div>
+        </div>
+      </template>
     </gl-disclosure-dropdown>
     <gl-tooltip v-if="!isOpen" :target="toggleId">
       {{ $options.i18n.snooze }}
     </gl-tooltip>
-    <snooze-todo-modal ref="custom-snooze-time-modal" :todo="todo" />
   </span>
 </template>

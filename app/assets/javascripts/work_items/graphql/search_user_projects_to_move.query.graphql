@@ -1,0 +1,16 @@
+query searchUserProjectsToMove($search: String, $ids: [ID!]) {
+  projects(
+    search: $search
+    ids: $ids
+    minAccessLevel: PLANNER
+    withIssuesEnabled: true
+    sort: "latest_activity_desc"
+  ) {
+    nodes {
+      id
+      name
+      nameWithNamespace
+      fullPath
+    }
+  }
+}

@@ -17,6 +17,7 @@ import WorkItemAbuseModal from '~/work_items/components/work_item_abuse_modal.vu
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
 import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
 import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_change_type_modal.vue';
+import MoveWorkItemModal from '~/work_items/components/move_work_item_modal.vue';
 import {
   STATE_OPEN,
   TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION,
@@ -35,6 +36,7 @@ import {
   WORK_ITEM_TYPE_VALUE_KEY_RESULT,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORK_ITEM_TYPE_VALUE_TASK,
+  TEST_ID_MOVE_ACTION,
 } from '~/work_items/constants';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '~/work_items/graphql/update_work_item_notifications.mutation.graphql';
@@ -91,6 +93,8 @@ describe('WorkItemActions component', () => {
       };
     });
   const findNotificationsToggle = () => wrapper.findComponent(GlToggle);
+  const findMoveButton = () => wrapper.findByTestId(TEST_ID_MOVE_ACTION);
+  const findMoveModal = () => wrapper.findComponent(MoveWorkItemModal);
 
   const modalShowSpy = jest.fn();
   const $toast = {
@@ -121,6 +125,7 @@ describe('WorkItemActions component', () => {
   const createComponent = ({
     canUpdate = true,
     canDelete = true,
+    canMove = true,
     canReportSpam = true,
     hasOkrsFeature = true,
     isConfidential = false,
@@ -161,6 +166,7 @@ describe('WorkItemActions component', () => {
         isGroup,
         canUpdate,
         canDelete,
+        canMove,
         canReportSpam,
         isConfidential,
         isDiscussionLocked,
@@ -173,6 +179,7 @@ describe('WorkItemActions component', () => {
         hasChildren,
         canCreateRelatedItem,
         parentId,
+        projectId: 'gid://gitlab/Project/1',
       },
       mocks: {
         $toast,
@@ -216,7 +223,7 @@ describe('WorkItemActions component', () => {
   });
 
   it('renders dropdown actions', () => {
-    createComponent();
+    createComponent({ workItemType: 'Issue' });
 
     expect(findDropdownItemsActual()).toEqual([
       {
@@ -234,9 +241,14 @@ describe('WorkItemActions component', () => {
         testId: TEST_ID_NEW_RELATED_WORK_ITEM,
         text: 'New related item',
       },
+
       {
         testId: TEST_ID_CHANGE_TYPE_ACTION,
         text: 'Change type',
+      },
+      {
+        testId: TEST_ID_MOVE_ACTION,
+        text: 'Move issue',
       },
       {
         testId: TEST_ID_LOCK_ACTION,
@@ -252,7 +264,7 @@ describe('WorkItemActions component', () => {
       },
       {
         testId: TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION,
-        text: 'Copy task email address',
+        text: 'Copy issue email address',
       },
       {
         divider: true,
@@ -267,7 +279,7 @@ describe('WorkItemActions component', () => {
       },
       {
         testId: TEST_ID_DELETE_ACTION,
-        text: 'Delete task',
+        text: 'Delete issue',
       },
     ]);
   });
@@ -714,5 +726,90 @@ describe('WorkItemActions component', () => {
     createComponent({ parentId: 'example-id' });
 
     expect(findWorkItemToggleOption().props('parentId')).toBe('example-id');
+  });
+
+  describe('move issue button', () => {
+    it('shows move button when workItemType is issue and canMove is true', () => {
+      createComponent({
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
+        canMove: true,
+      });
+
+      expect(findMoveButton().exists()).toBe(true);
+    });
+
+    it('hides move button when workItemType is not issue', () => {
+      createComponent({
+        workItemType: WORK_ITEM_TYPE_VALUE_TASK,
+        canMove: true,
+      });
+
+      expect(findMoveButton().exists()).toBe(false);
+    });
+
+    it('hides move button when canMove is false', () => {
+      createComponent({
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
+        canMove: false,
+      });
+
+      expect(findMoveButton().exists()).toBe(false);
+    });
+
+    it('renders with text "Move issue"', () => {
+      createComponent({
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
+        canMove: true,
+      });
+
+      expect(findMoveButton().text()).toBe('Move issue');
+    });
+  });
+
+  describe('move modal', () => {
+    it('renders move modal when move button is clicked', async () => {
+      createComponent({
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
+        canMove: true,
+      });
+
+      findMoveButton().vm.$emit('action');
+      await nextTick();
+
+      expect(findMoveModal().exists()).toBe(true);
+      expect(findMoveModal().props('visible')).toBe(true);
+    });
+
+    it('passes correct props to move modal', async () => {
+      createComponent({
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
+        canMove: true,
+      });
+
+      findMoveButton().vm.$emit('action');
+      await nextTick();
+
+      expect(findMoveModal().props()).toMatchObject({
+        visible: true,
+        workItemIid: '1',
+        fullPath: 'gitlab-org/gitlab-test',
+        projectId: 'gid://gitlab/Project/1',
+      });
+    });
+
+    it('closes modal when hideModal event is emitted', async () => {
+      createComponent({
+        workItemType: WORK_ITEM_TYPE_VALUE_ISSUE,
+        canMove: true,
+      });
+
+      findMoveButton().vm.$emit('action');
+      await nextTick();
+
+      findMoveModal().vm.$emit('hideModal');
+      await nextTick();
+
+      expect(findMoveModal().props('visible')).toBe(false);
+    });
   });
 });

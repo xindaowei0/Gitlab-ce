@@ -1630,9 +1630,6 @@ msgstr ""
 msgid "'%{value}' days of inactivity must be greater than or equal to 90"
 msgstr ""
 
-msgid "'ConfluenceService|Your GitLab wiki is still available at %{link_start}%{wiki_url}%{link_end}. To re-enable the link to the GitLab wiki, disable this integration."
-msgstr ""
-
 msgid "'allow: %{allow}' must be a string"
 msgstr ""
 
@@ -4034,9 +4031,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|Model uses an API token"
 msgstr ""
 
-msgid "AdminSelfHostedModels|More models are available in beta. You can %{linkStart}turn on self-hosted model beta features%{linkEnd}."
-msgstr ""
-
 msgid "AdminSelfHostedModels|Name"
 msgstr ""
 
@@ -4830,9 +4824,6 @@ msgid "AdminUsers|Personal projects, group and user history will be left intact"
 msgstr ""
 
 msgid "AdminUsers|Private profile"
-msgstr ""
-
-msgid "AdminUsers|Projects limit"
 msgstr ""
 
 msgid "AdminUsers|Projects, issues, merge requests, and comments of this user are hidden from other users."
@@ -5796,6 +5787,9 @@ msgid "All changes are committed"
 msgstr ""
 
 msgid "All child items must be confidential in order to turn on confidentiality."
+msgstr ""
+
+msgid "All child items will also be moved to the selected location."
 msgstr ""
 
 msgid "All environments"
@@ -7235,10 +7229,7 @@ msgstr ""
 msgid "ApplicationSettings|Add a link to Grafana"
 msgstr ""
 
-msgid "ApplicationSettings|Administrator approval not required for new users."
-msgstr ""
-
-msgid "ApplicationSettings|Administrator approval required for new users. Set a user cap for the maximum number of users who can be added without administrator approval."
+msgid "ApplicationSettings|Adding billable users above licensed user count is blocked"
 msgstr ""
 
 msgid "ApplicationSettings|After sign-up text"
@@ -7273,10 +7264,10 @@ msgstr[1] ""
 msgid "ApplicationSettings|By making this change, you will automatically approve all users who are pending approval."
 msgstr ""
 
-msgid "ApplicationSettings|Change setting and approve pending users?"
+msgid "ApplicationSettings|By setting a user cap, any user who is added or requests access in excess of the user cap must be approved by an admin"
 msgstr ""
 
-msgid "ApplicationSettings|Controlled access"
+msgid "ApplicationSettings|Change setting and approve pending users?"
 msgstr ""
 
 msgid "ApplicationSettings|Denied domains for sign-ups"
@@ -7312,13 +7303,13 @@ msgstr ""
 msgid "ApplicationSettings|Hard"
 msgstr ""
 
+msgid "ApplicationSettings|Invitations do not require administrator approval"
+msgstr ""
+
 msgid "ApplicationSettings|Minimum password length (number of characters)"
 msgstr ""
 
 msgid "ApplicationSettings|New users can sign up without confirming their email address."
-msgstr ""
-
-msgid "ApplicationSettings|New users cannot be added or request access. Restricts the occurrence of seat overages."
 msgstr ""
 
 msgid "ApplicationSettings|Off"
@@ -7378,6 +7369,9 @@ msgid "ApplicationSettings|Send a confirmation email during sign up. New users c
 msgstr ""
 
 msgid "ApplicationSettings|Send a confirmation email during sign up. New users must confirm their email address before they can log in."
+msgstr ""
+
+msgid "ApplicationSettings|Set user cap"
 msgstr ""
 
 msgid "ApplicationSettings|Setting locked. Resolve all %{linkStart}pending approvals%{linkEnd} to unlock."
@@ -11753,9 +11747,6 @@ msgstr ""
 msgid "Changes:"
 msgstr ""
 
-msgid "Channel identifier"
-msgstr ""
-
 msgid "Characters left"
 msgstr ""
 
@@ -15248,9 +15239,6 @@ msgstr ""
 msgid "Configure settings for exact code search."
 msgstr ""
 
-msgid "Configure settings for global search."
-msgstr ""
-
 msgid "Configure specific limits for Files API requests that supersede the general user and IP rate limits."
 msgstr ""
 
@@ -17519,9 +17507,6 @@ msgstr ""
 msgid "Custom hostname (for private commit emails)"
 msgstr ""
 
-msgid "Custom hostname of the Telegram API. The default value is `https://api.telegram.org`."
-msgstr ""
-
 msgid "Custom notification events"
 msgstr ""
 
@@ -19508,18 +19493,6 @@ msgid "Dependency Scanning"
 msgstr ""
 
 msgid "Dependency list"
-msgstr ""
-
-msgid "DependencyListExport|Location"
-msgstr ""
-
-msgid "DependencyListExport|Name"
-msgstr ""
-
-msgid "DependencyListExport|Packager"
-msgstr ""
-
-msgid "DependencyListExport|Version"
 msgstr ""
 
 msgid "DependencyProxy|%{docLinkStart}See the documentation%{docLinkEnd} for other ways to store Docker images in Dependency Proxy cache."
@@ -21857,13 +21830,7 @@ msgstr ""
 msgid "Editing"
 msgstr ""
 
-msgid "Editor toolbar"
-msgstr ""
-
 msgid "Edits"
-msgstr ""
-
-msgid "Either the `publish` or `pages.publish` option may be present in `.gitlab-ci.yml`, but not both."
 msgstr ""
 
 msgid "Either the title or description must reference a Jira issue."
@@ -22118,19 +22085,10 @@ msgstr ""
 msgid "Enable cleanup policy caching."
 msgstr ""
 
-msgid "Enable code tab in global search results"
-msgstr ""
-
-msgid "Enable commits tab in global search results"
-msgstr ""
-
 msgid "Enable diagrams.net"
 msgstr ""
 
 msgid "Enable email notification"
-msgstr ""
-
-msgid "Enable epics tab in global search results"
 msgstr ""
 
 msgid "Enable exact code search"
@@ -22166,13 +22124,7 @@ msgstr ""
 msgid "Enable integration"
 msgstr ""
 
-msgid "Enable issues tab in global search results"
-msgstr ""
-
 msgid "Enable maintenance mode"
-msgstr ""
-
-msgid "Enable merge requests tab in global search results"
 msgstr ""
 
 msgid "Enable multipart emails"
@@ -22202,9 +22154,6 @@ msgstr ""
 msgid "Enable security training"
 msgstr ""
 
-msgid "Enable snippet tab in global search results"
-msgstr ""
-
 msgid "Enable two-factor authentication"
 msgstr ""
 
@@ -22220,13 +22169,7 @@ msgstr ""
 msgid "Enable user deactivation emails"
 msgstr ""
 
-msgid "Enable users tab in global search results"
-msgstr ""
-
 msgid "Enable version check"
-msgstr ""
-
-msgid "Enable wiki tab in global search results"
 msgstr ""
 
 msgid "EnableReviewApp|Add a job in your CI/CD configuration that:"
@@ -24090,9 +24033,6 @@ msgstr ""
 msgid "Failed to enqueue the rebase operation, possibly due to a long-lived transaction. Try again later."
 msgstr ""
 
-msgid "Failed to export framework"
-msgstr ""
-
 msgid "Failed to fetch Namespace: %{fullPath}"
 msgstr ""
 
@@ -24626,9 +24566,6 @@ msgid "File name"
 msgstr ""
 
 msgid "File name of the Google Play service account key."
-msgstr ""
-
-msgid "File path"
 msgstr ""
 
 msgid "File permissions"
@@ -25294,6 +25231,9 @@ msgid "GenericReport|Diff"
 msgstr ""
 
 msgid "Geo"
+msgstr ""
+
+msgid "Geo Replication"
 msgstr ""
 
 msgid "Geo Replication - %{node_name}"
@@ -26437,9 +26377,6 @@ msgstr ""
 msgid "Global SAML group membership lock"
 msgstr ""
 
-msgid "Global Search"
-msgstr ""
-
 msgid "Global Search is disabled for this scope"
 msgstr ""
 
@@ -27574,6 +27511,9 @@ msgid "Group work item bulk edit is a licensed feature not available for this gr
 msgstr ""
 
 msgid "Group-level wiki is disabled."
+msgstr ""
+
+msgid "Group/Project"
 msgstr ""
 
 msgid "Group: %{group_name}"
@@ -29335,9 +29275,6 @@ msgid "If enabled, all branches will be mirrored."
 msgstr ""
 
 msgid "If enabled, only protected branches will be mirrored."
-msgstr ""
-
-msgid "If selected, successful pipelines do not trigger a notification event."
 msgstr ""
 
 msgid "If the email address is incorrect, you can %{registration_link_start}register again with a different email%{registration_link_end}."
@@ -35007,9 +34944,6 @@ msgstr ""
 msgid "MemberRole|Save role"
 msgstr ""
 
-msgid "MemberRole|Security policy dependency"
-msgstr ""
-
 msgid "MemberRole|Select a %{linkStart} default role%{linkEnd} to predefine a set of permissions."
 msgstr ""
 
@@ -35061,6 +34995,9 @@ msgstr ""
 msgid "MemberRole|This role is available by default and cannot be changed."
 msgstr ""
 
+msgid "MemberRole|To delete custom role, remove role from all group members."
+msgstr ""
+
 msgid "MemberRole|To delete custom role, remove role from all users."
 msgstr ""
 
@@ -35074,12 +35011,6 @@ msgid "MemberRole|Use LDAP sync role"
 msgstr ""
 
 msgid "MemberRole|View permissions"
-msgstr ""
-
-msgid "MemberRole|You can't delete this custom role until you remove it from all group members."
-msgstr ""
-
-msgid "MemberRole|You can't delete this custom role until you remove it from all security policies:"
 msgstr ""
 
 msgid "MemberRole|You must fill out all required fields."
@@ -35529,9 +35460,6 @@ msgstr ""
 msgid "MergeConflict|Committing..."
 msgstr ""
 
-msgid "MergeConflict|Edit inline"
-msgstr ""
-
 msgid "MergeConflict|Use ours"
 msgstr ""
 
@@ -35791,9 +35719,6 @@ msgid "Mermaid diagram"
 msgstr ""
 
 msgid "Message"
-msgstr ""
-
-msgid "Message thread ID"
 msgstr ""
 
 msgid "Messages"
@@ -38021,6 +37946,9 @@ msgstr ""
 msgid "No prioritized labels yet!"
 msgstr ""
 
+msgid "No project found"
+msgstr ""
+
 msgid "No project selected"
 msgstr ""
 
@@ -38506,9 +38434,6 @@ msgid "Notifications turned off."
 msgstr ""
 
 msgid "Notifications turned on."
-msgstr ""
-
-msgid "Notify only broken pipelines"
 msgstr ""
 
 msgid "Notify users by email when sign-in location is not recognized."
@@ -43223,9 +43148,6 @@ msgstr ""
 msgid "Preferences|Choose the navigation theme."
 msgstr ""
 
-msgid "Preferences|Choose the syntax highlighting theme used when viewing or editing code in GitLab."
-msgstr ""
-
 msgid "Preferences|Choose what content you want to see by default on your homepage."
 msgstr ""
 
@@ -43251,6 +43173,9 @@ msgid "Preferences|Content will span %{percentage} of the page width."
 msgstr ""
 
 msgid "Preferences|Customize integrations with third party services."
+msgstr ""
+
+msgid "Preferences|Customize the appearance of the syntax."
 msgstr ""
 
 msgid "Preferences|Customize the behavior of the system layout and default views."
@@ -45850,12 +45775,6 @@ msgstr ""
 msgid "ProjectsNew|You can always change your URL later"
 msgstr ""
 
-msgid "ProjectsNew|You cannot create projects in your personal namespace. Contact your GitLab administrator."
-msgstr ""
-
-msgid "ProjectsNew|You've reached your limit of %{limit} projects created. Contact your GitLab administrator."
-msgstr ""
-
 msgid "ProjectsNew|Your project will be created at:"
 msgstr ""
 
@@ -48307,10 +48226,10 @@ msgstr ""
 msgid "Resolve conflicts"
 msgstr ""
 
-msgid "Resolve locally"
+msgid "Resolve conflicts on source branch"
 msgstr ""
 
-msgid "Resolve source branch %{source_branch_name} conflicts using interactive mode to select %{use_ours} or %{use_theirs}, or manually using %{edit_inline}."
+msgid "Resolve locally"
 msgstr ""
 
 msgid "Resolve thread"
@@ -57026,9 +56945,6 @@ msgstr ""
 msgid "TestHooks|Ensure the project has releases."
 msgstr ""
 
-msgid "TestHooks|Ensure the project has vulnerabilities."
-msgstr ""
-
 msgid "TestHooks|Ensure the wiki is enabled and has pages."
 msgstr ""
 
@@ -57493,9 +57409,6 @@ msgid "The latest artifacts created by jobs in the most recent successful pipeli
 msgstr ""
 
 msgid "The latest pipeline for this merge request has failed."
-msgstr ""
-
-msgid "The legacy Vue-based GitLab Web IDE will be removed in GitLab 18.0."
 msgstr ""
 
 msgid "The license key is invalid."
@@ -59476,9 +59389,6 @@ msgstr ""
 msgid "To personalize your GitLab experience, we'd like to know a bit more about you. We won't share this information with anyone."
 msgstr ""
 
-msgid "To prepare for this removal, see %{linkStart}deprecations and removals%{linkEnd}."
-msgstr ""
-
 msgid "To protect this issue's confidentiality, %{linkStart}fork this project%{linkEnd} and set the fork's visibility to private."
 msgstr ""
 
@@ -59498,6 +59408,9 @@ msgid "To remove the %{link_start}read-only%{link_end} state and regain write ac
 msgstr ""
 
 msgid "To remove the read-only state, reduce git repository and git LFS storage."
+msgstr ""
+
+msgid "To resolve the conflicts, either use interactive mode to select %{use_ours} or %{use_theirs}, or edit the files inline. Commit these changes into %{branch_name}."
 msgstr ""
 
 msgid "To resolve the problem, refine your search criteria. Select a group or project or use double quotes for multiple keywords (for example, %{code_open}\"your search\"%{code_close})."
@@ -59591,9 +59504,6 @@ msgid "Todos|Approval required"
 msgstr ""
 
 msgid "Todos|Assigned"
-msgstr ""
-
-msgid "Todos|At"
 msgstr ""
 
 msgid "Todos|Build failed"
@@ -59756,12 +59666,6 @@ msgstr ""
 msgid "Todos|Snooze"
 msgstr ""
 
-msgid "Todos|Snooze date can't be in the past."
-msgstr ""
-
-msgid "Todos|Snooze until"
-msgstr ""
-
 msgid "Todos|Snooze..."
 msgstr ""
 
@@ -59789,16 +59693,7 @@ msgstr ""
 msgid "Todos|Sorry, your filter produced no results"
 msgstr ""
 
-msgid "Todos|The date is required."
-msgstr ""
-
 msgid "Todos|The pipeline failed"
-msgstr ""
-
-msgid "Todos|The selected date and time cannot be in the past."
-msgstr ""
-
-msgid "Todos|The time is required."
 msgstr ""
 
 msgid "Todos|There are no done to-do items yet."
@@ -59814,9 +59709,6 @@ msgid "Todos|Undo"
 msgstr ""
 
 msgid "Todos|Unmergeable"
-msgstr ""
-
-msgid "Todos|Until a specific time and date"
 msgstr ""
 
 msgid "Todos|Until later today"
@@ -61043,9 +60935,6 @@ msgid "Unhelpful or irrelevant"
 msgstr ""
 
 msgid "Unique identifier for the target chat or the username of the target channel (in the format `@channelusername`)."
-msgstr ""
-
-msgid "Unique identifier for the target message thread (topic in a forum supergroup)."
 msgstr ""
 
 msgid "Unique identifier for the target room (in the format `!qPKKM111FFKKsfoCVy:matrix.org`)."
@@ -64684,7 +64573,7 @@ msgstr ""
 msgid "Wiki|The sidebar failed to load. You can reload the page to try again."
 msgstr ""
 
-msgid "Wiki|There are no pages in this wiki yet."
+msgid "Wiki|There are no pages in this wiki yet"
 msgstr ""
 
 msgid "Wiki|Use the sidebar to find a different page."
@@ -64771,10 +64660,16 @@ msgstr ""
 msgid "WorkItemCustomField|At least one option is required."
 msgstr ""
 
+msgid "WorkItemCustomField|Edit custom field"
+msgstr ""
+
 msgid "WorkItemCustomField|Name"
 msgstr ""
 
 msgid "WorkItemCustomField|Name is required."
+msgstr ""
+
+msgid "WorkItemCustomField|New custom field"
 msgstr ""
 
 msgid "WorkItemCustomField|Options"
@@ -64885,9 +64780,6 @@ msgid "WorkItem|Apricot"
 msgstr ""
 
 msgid "WorkItem|Aqua"
-msgstr ""
-
-msgid "WorkItem|Archive %{itemName}"
 msgstr ""
 
 msgid "WorkItem|Are you sure you want to cancel creating this %{workItemType}?"
@@ -65040,12 +64932,6 @@ msgstr ""
 msgid "WorkItem|Due"
 msgstr ""
 
-msgid "WorkItem|Edit %{fieldName}"
-msgstr ""
-
-msgid "WorkItem|Edit custom field %{fieldName}"
-msgstr ""
-
 msgid "WorkItem|Email participants"
 msgstr ""
 
@@ -65064,13 +64950,7 @@ msgstr ""
 msgid "WorkItem|Existing task"
 msgstr ""
 
-msgid "WorkItem|Failed to archive custom field."
-msgstr ""
-
 msgid "WorkItem|Failed to create a branch for this %{workItemType}. Please try again."
-msgstr ""
-
-msgid "WorkItem|Failed to load custom fields."
 msgstr ""
 
 msgid "WorkItem|Field"
@@ -65157,6 +65037,9 @@ msgstr ""
 msgid "WorkItem|More actions"
 msgstr ""
 
+msgid "WorkItem|Move issue"
+msgstr ""
+
 msgid "WorkItem|Multi select"
 msgstr ""
 
@@ -65170,9 +65053,6 @@ msgid "WorkItem|New %{workItemName}"
 msgstr ""
 
 msgid "WorkItem|New %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|New custom field"
 msgstr ""
 
 msgid "WorkItem|New related %{workItemType}"

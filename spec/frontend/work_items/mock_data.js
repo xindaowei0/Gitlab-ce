@@ -215,6 +215,7 @@ export const workItemQueryResponse = {
       userPermissions: {
         deleteWorkItem: false,
         updateWorkItem: false,
+        moveWorkItem: false,
         setWorkItemMetadata: false,
         adminParentLink: false,
         createNote: false,
@@ -338,6 +339,7 @@ export const updateWorkItemMutationResponse = {
         userPermissions: {
           deleteWorkItem: false,
           updateWorkItem: false,
+          moveWorkItem: false,
           setWorkItemMetadata: false,
           adminParentLink: false,
           createNote: false,
@@ -475,6 +477,7 @@ export const convertWorkItemMutationResponse = {
         userPermissions: {
           deleteWorkItem: false,
           updateWorkItem: false,
+          moveWorkItem: false,
           setWorkItemMetadata: false,
           adminParentLink: false,
           createNote: false,
@@ -1336,6 +1339,7 @@ export const workItemResponseFactory = ({
   id = 'gid://gitlab/WorkItem/1',
   canUpdate = false,
   canDelete = false,
+  canMove = false,
   canCreateNote = false,
   adminParentLink = false,
   reportSpam = false,
@@ -1425,6 +1429,7 @@ export const workItemResponseFactory = ({
       userPermissions: {
         deleteWorkItem: canDelete,
         updateWorkItem: canUpdate,
+        moveWorkItem: canMove,
         setWorkItemMetadata: canUpdate,
         adminParentLink,
         adminWorkItemLink: canAdminWorkItemLink,
@@ -1819,6 +1824,7 @@ export const createWorkItemMutationResponse = {
         userPermissions: {
           deleteWorkItem: false,
           updateWorkItem: false,
+          moveWorkItem: false,
           setWorkItemMetadata: false,
           adminParentLink: false,
           createNote: false,
@@ -1915,7 +1921,6 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
-          hasParent: false,
           depthLimitReachedByType: [],
           rolledUpCountsByType: [],
           children: {
@@ -2355,7 +2360,6 @@ export const workItemHierarchyResponse = {
             type: 'HIERARCHY',
             parent: null,
             hasChildren: true,
-            hasParent: false,
             rolledUpCountsByType: [],
             children: {
               nodes: childrenWorkItems,
@@ -2562,7 +2566,6 @@ export const workItemHierarchyTreeEmptyResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
-          hasParent: false,
           depthLimitReachedByType: [],
           rolledUpCountsByType: [],
           children: {
@@ -2636,7 +2639,6 @@ export const mockHierarchyWidget = {
   type: 'HIERARCHY',
   parent: null,
   hasChildren: true,
-  hasParent: false,
   depthLimitReachedByType: mockDepthLimitReachedByType,
   rolledUpCountsByType: mockRolledUpCountsByType,
   children: {
@@ -2873,7 +2875,6 @@ export const workItemHierarchyTreeSingleClosedItemResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
-          hasParent: false,
           depthLimitReachedByType: mockDepthLimitReachedByType,
           rolledUpCountsByType: mockRolledUpCountsByType,
           children: {

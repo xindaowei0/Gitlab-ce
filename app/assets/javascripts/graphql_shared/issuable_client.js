@@ -50,12 +50,32 @@ export const config = {
             toReference({ __typename: 'LocalWorkItemChildIsExpanded', id: variables.id }),
         },
       },
-      MergeRequestConnection: {
-        merge: true,
-      },
       DesignManagement: {
         merge(existing = {}, incoming) {
           return { ...existing, ...incoming };
+        },
+      },
+      WorkItemDescriptionTemplateConnection: {
+        fields: {
+          nodes: {
+            read(_, { variables }) {
+              const templates = [
+                /* eslint-disable @gitlab/require-i18n-strings */
+                { name: 'template 1', content: 'A template' },
+                { name: 'template 2', content: 'Another template' },
+                { name: 'template 3', content: 'Secret template omg wow' },
+                { name: 'template 4', content: 'Another another template' },
+                /* eslint-enable @gitlab/require-i18n-strings */
+              ];
+              if (variables.search) {
+                return templates.filter(({ name }) => name.includes(variables.search));
+              }
+              if (variables.name) {
+                return templates.filter(({ name }) => name === variables.name);
+              }
+              return templates;
+            },
+          },
         },
       },
       Project: {
