@@ -58,7 +58,7 @@ multiple machines.
 
 NOTE:
 When configured to run on their own servers, Gitaly servers must be
-[upgraded](../../update/package/_index.md) before Gitaly clients in your cluster.
+[upgraded](../../update/package/index.md) before Gitaly clients in your cluster.
 
 NOTE:
 [Disk requirements](index.md#disk-requirements) apply to Gitaly nodes.
@@ -960,7 +960,7 @@ should be:
   fetches, and probably the entire server, slows down.
 
 WARNING:
-All existing data in the specified directory will be removed.
+All existing data in the specified directory will be removed. 
 Take care not to use a directory with existing data.
 
 By default, the cache storage directory is set to a subdirectory of the first Gitaly storage

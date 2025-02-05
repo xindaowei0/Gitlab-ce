@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Application settings development
 ---
+
+# Application settings development
 
 This document provides a development guide for contributors to add application
 settings to GitLab.
@@ -87,5 +88,5 @@ This a required multi-milestone process that involves:
 1. Ignoring the column.
 1. Dropping the column.
 1. Removing the ignore rule.
-
+ 
 Dropping the original column before ignoring it in the model can cause problems with zero-downtime migrations.

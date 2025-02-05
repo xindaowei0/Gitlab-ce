@@ -5,18 +5,17 @@ import { apolloProvider } from '~/graphql_shared/issuable_client';
 import { issuesListClient } from '~/issues/list';
 import { TYPENAME_USER } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
-import { getBaseURL, getParameterByName } from '~/lib/utils/url_utility';
+import { getBaseURL } from '~/lib/utils/url_utility';
 import { convertEachWordToTitleCase } from '~/lib/utils/text_utility';
 import { getDraft, clearDraft } from '~/lib/utils/autosave';
 import { findWidget } from '~/issues/list/utils';
 import {
   findHierarchyWidgets,
   findHierarchyWidgetChildren,
-  findNotesWidget,
-  getNewWorkItemAutoSaveKey,
   isNotesWidget,
   newWorkItemFullPath,
   newWorkItemId,
+  getNewWorkItemAutoSaveKey,
 } from '../utils';
 import {
   WIDGET_TYPE_ASSIGNEES,
@@ -42,7 +41,8 @@ import workItemByIidQuery from './work_item_by_iid.query.graphql';
 import workItemByIdQuery from './work_item_by_id.query.graphql';
 import getWorkItemTreeQuery from './work_item_tree.query.graphql';
 
-const getNotesWidgetFromSourceData = (draftData) => findNotesWidget(draftData?.workspace?.workItem);
+const getNotesWidgetFromSourceData = (draftData) =>
+  draftData?.workspace?.workItem?.widgets.find(isNotesWidget);
 
 const updateNotesWidgetDataInDraftData = (draftData, notesWidget) => {
   const noteWidgetIndex = draftData.workspace.workItem.widgets.findIndex(isNotesWidget);
@@ -53,12 +53,13 @@ const updateNotesWidgetDataInDraftData = (draftData, notesWidget) => {
  * Work Item note create subscription update query callback
  *
  * @param currentNotes
- * @param newNote
+ * @param subscriptionData
  */
-export const updateCacheAfterCreatingNote = (currentNotes, newNote) => {
-  if (!newNote) {
+export const updateCacheAfterCreatingNote = (currentNotes, subscriptionData) => {
+  if (!subscriptionData.data?.workItemNoteCreated) {
     return currentNotes;
   }
+  const newNote = subscriptionData.data.workItemNoteCreated;
 
   return produce(currentNotes, (draftData) => {
     const notesWidget = getNotesWidgetFromSourceData(draftData);
@@ -306,8 +307,6 @@ export const setNewWorkItemCache = async (
   workItemType,
   workItemTypeId,
   workItemTypeIconName,
-  workItemTitle = '',
-  workItemDescription = '',
   // eslint-disable-next-line max-params
 ) => {
   const workItemAttributesWrapperOrder = [
@@ -346,13 +345,10 @@ export const setNewWorkItemCache = async (
   const draftDescriptionWidget =
     findWidget(WIDGET_TYPE_DESCRIPTION, draftData?.workspace?.workItem) || {};
   const draftDescription = draftDescriptionWidget?.description || null;
-  const isWorkItemToResolveDiscussion = getParameterByName(
-    'merge_request_to_resolve_discussions_of',
-  );
 
   widgets.push({
     type: WIDGET_TYPE_DESCRIPTION,
-    description: isWorkItemToResolveDiscussion ? workItemDescription : draftDescription,
+    description: draftDescription,
     descriptionHtml: '',
     lastEditedAt: null,
     lastEditedBy: null,
@@ -562,7 +558,7 @@ export const setNewWorkItemCache = async (
           id: newWorkItemId(workItemType),
           iid: NEW_WORK_ITEM_IID,
           archived: false,
-          title: isWorkItemToResolveDiscussion ? workItemTitle : draftTitle,
+          title: draftTitle,
           state: 'OPEN',
           description: null,
           confidential: false,

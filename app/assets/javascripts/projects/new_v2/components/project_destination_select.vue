@@ -32,7 +32,6 @@ export default {
       debounce: DEBOUNCE_DELAY,
     },
   },
-  inject: ['userNamespaceId', 'canCreateProject'],
   props: {
     namespaceFullPath: {
       type: String,
@@ -44,15 +43,15 @@ export default {
       required: false,
       default: '',
     },
-    trackLabel: {
+    userNamespaceId: {
       type: String,
       required: false,
       default: '',
     },
-    groupsOnly: {
-      type: Boolean,
+    trackLabel: {
+      type: String,
       required: false,
-      default: false,
+      default: '',
     },
   },
   data() {
@@ -92,9 +91,7 @@ export default {
       );
     },
     items() {
-      if (this.groupsOnly) return this.groupsItems;
-      if (this.canCreateProject) return this.namespaceItems.concat(this.groupsItems);
-      return this.groupsItems;
+      return this.namespaceItems.concat(this.groupsItems);
     },
     groupsItems() {
       if (this.hasGroupMatches) {
