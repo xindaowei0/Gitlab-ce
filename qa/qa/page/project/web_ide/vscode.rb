@@ -291,6 +291,18 @@ module QA
             end
           end
 
+          def add_text_to_a_file(file_name, file_text)
+            within_vscode_editor do
+              within_element('.monaco-scrollable-element > .tabs-container') do
+                within_element("div[data-resource-name='#{file_name}'][aria-selected='true']") do
+                  file_text.each_char do |c|
+                    send_keys(c)
+                  end
+                end
+              end
+            end
+          end
+
           def wait_for_code_suggestion
             within_vscode_editor do
               within_file_editor do
