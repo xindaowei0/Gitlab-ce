@@ -2351,7 +2351,8 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
 
   describe 'DELETE /projects/:id/runners/:runner_id' do
     let(:runner_id) { runner.id }
-    let(:path) { "/projects/#{project.id}/runners/#{runner_id}" }
+    let(:project_to_delete_from) { project2 }
+    let(:path) { "/projects/#{project_to_delete_from.id}/runners/#{runner_id}" }
 
     subject(:perform_request) { delete api(path, current_user) }
 
@@ -2361,8 +2362,8 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
       context 'when runner have more than one associated projects' do
         let(:runner) { two_projects_runner }
 
-        it "disables project's runner" do
-          expect { perform_request }.to change { project.runners.count }.by(-1)
+        it "disables project's runner", :aggregate_failures do
+          expect { perform_request }.to change { project_to_delete_from.runners.count }.by(-1)
 
           expect(response).to have_gitlab_http_status(:no_content)
         end
@@ -2380,9 +2381,10 @@ RSpec.describe API::Ci::Runners, :aggregate_failures, factory_default: :keep, fe
 
       context 'when runner have one associated projects' do
         let(:runner) { project_runner }
+        let(:project_to_delete_from) { project }
 
         it "does not disable project's runner" do
-          expect { perform_request }.not_to change { project.runners.count }
+          expect { perform_request }.not_to change { project_to_delete_from.runners.count }
 
           expect(response).to have_gitlab_http_status(:forbidden)
         end
