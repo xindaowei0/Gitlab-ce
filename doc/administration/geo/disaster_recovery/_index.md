@@ -11,7 +11,7 @@ DETAILS:
 **Offering:** GitLab Self-Managed
 
 Geo replicates your database, your Git repositories, and other assets.
-Some [known issues](../index.md#known-issues) exist.
+Some [known issues](../_index.md#known-issues) exist.
 
 WARNING:
 Multi-secondary configurations require the complete re-synchronization and re-configuration of all non-promoted secondaries and

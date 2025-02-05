@@ -235,7 +235,7 @@ inaccessible.
 
 # Example 3
 - doc/administration/dedicated/configure_instance.md
-- doc/administration/dedicated/configure_instance/index.md
+- doc/administration/dedicated/configure_instance/_index.md
 # Resulting URL for both: /administration/dedicated/configure_instance/
 ```
 

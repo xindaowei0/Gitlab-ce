@@ -140,7 +140,7 @@ You can control access to your Pages website with:
 GitLab Pages for Dedicated:
 
 - Is enabled by default.
-- Only works in the primary site if [Geo](../../administration/geo/index.md) is enabled.
+- Only works in the primary site if [Geo](../../administration/geo/_index.md) is enabled.
 - Is not included as part of instance migrations to GitLab Dedicated.
 
 The following GitLab Pages features are not available for GitLab Dedicated:
@@ -224,7 +224,7 @@ Access to the underlying infrastructure is only available to GitLab team members
 The following operational features are not available:
 
 - Multiple Geo secondaries (Geo replicas) beyond the secondary site included by default
-- [Geo proxying](../../administration/geo/secondary_proxy/index.md) and using a unified URL
+- [Geo proxying](../../administration/geo/secondary_proxy/_index.md) and using a unified URL
 - Self-serve purchasing and configuration
 - Support for deploying to non-AWS cloud providers, such as GCP or Azure
 - Observability dashboard in Switchboard

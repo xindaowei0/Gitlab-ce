@@ -58,7 +58,7 @@ by providing a fake email and using the same password in the final confirmation.
 
 Users are:
 
-- Automatically created upon first sign in with the [LDAP integration](../../../administration/auth/ldap/index.md).
+- Automatically created upon first sign in with the [LDAP integration](../../../administration/auth/ldap/_index.md).
 - Created when first signing in using an [OmniAuth provider](../../../integration/omniauth.md) if
   the `allow_single_sign_on` setting is present.
 - Created when first signing with [Group SAML](../../group/saml_sso/index.md).

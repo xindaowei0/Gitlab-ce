@@ -99,10 +99,10 @@ While this isn't an exhaustive list, following these steps gives you a solid sta
 After you've established your basic setup, you're ready to review the GitLab monitoring services. Prometheus is our core performance monitoring tool.
 Unlike other monitoring solutions (for example, Zabbix or New Relic), Prometheus is tightly integrated with GitLab and has extensive community support.
 
-- [Prometheus](../administration/monitoring/prometheus/index.md) captures
+- [Prometheus](../administration/monitoring/prometheus/_index.md) captures
   [these GitLab metrics](../administration/monitoring/prometheus/gitlab_metrics.md#metrics-available).
-- Learn more about GitLab [bundled software metrics](../administration/monitoring/prometheus/index.md#bundled-software-metrics).
-- Prometheus and its exporters are on by default. However, you need to [configure the service](../administration/monitoring/prometheus/index.md#configuring-prometheus).
+- Learn more about GitLab [bundled software metrics](../administration/monitoring/prometheus/_index.md#bundled-software-metrics).
+- Prometheus and its exporters are on by default. However, you need to [configure the service](../administration/monitoring/prometheus/_index.md#configuring-prometheus).
 - Learn more about [GitLab architecture](../development/architecture.md).
 - Find out why [application performance metrics](https://about.gitlab.com/blog/2020/05/07/working-with-performance-metrics/) matter.
 - Integrate Grafana to [build visual dashboards](https://youtu.be/f4R7s0An1qE) based on performance metrics.
@@ -135,7 +135,7 @@ The routine differs, depending on whether you deployed with the Linux package or
 
 When backing up (single node) GitLab server installed using the Linux package, you can use a single Rake task.
 
-Learn about [backing up Linux package or Helm variations](../administration/backup_restore/index.md).
+Learn about [backing up Linux package or Helm variations](../administration/backup_restore/_index.md).
 This process backs up your entire instance, but does not back up the configuration files. Ensure those are backed up separately.
 Keep your configuration files and backup archives in a separate location to ensure the encryption keys are not kept with the encrypted data.
 
@@ -174,7 +174,7 @@ For more information about GitLab SaaS backups, see our [Backup FAQ page](https:
 ### Alternative backup strategies
 
 In some situations the Rake task for backups may not be the most optimal solution. Here are some
-[alternatives](../administration/backup_restore/index.md) to consider if the Rake task does not work for you.
+[alternatives](../administration/backup_restore/_index.md) to consider if the Rake task does not work for you.
 
 #### Option 1: File system snapshot
 
@@ -200,7 +200,7 @@ DETAILS:
 Geo provides local, read-only instances of your GitLab instances.
 
 While GitLab Geo helps remote teams work more efficiently by using a local GitLab node, it can also be used as a disaster recovery solution.
-Learn more about using [Geo as a disaster recovery solution](../administration/geo/disaster_recovery/index.md).
+Learn more about using [Geo as a disaster recovery solution](../administration/geo/disaster_recovery/_index.md).
 
 Geo replicates your database, your Git repositories, and a few other assets.
 Learn more about the [data types Geo replicates](../administration/geo/replication/datatypes.md#replicated-data-types).
@@ -232,7 +232,7 @@ If you use GitLab SaaS, you have several channels with which to get support and 
 
 To get assistance for GitLab SaaS:
 
-- Access [GitLab Docs](../index.md) for self-service support.
+- Access [GitLab Docs](../_index.md) for self-service support.
 - Join the [GitLab Forum](https://forum.gitlab.com/) for community support.
 - Gather [your subscription information](https://about.gitlab.com/support/#for-self-managed-users) before submitting a ticket.
 - Submit a support ticket for:

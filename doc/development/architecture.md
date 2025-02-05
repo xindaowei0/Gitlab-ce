@@ -495,7 +495,7 @@ Elasticsearch is a distributed RESTful search engine built for the cloud.
 
 - [Project page](https://gitlab.com/gitlab-org/gitaly/blob/master/README.md)
 - Configuration:
-  - [Omnibus](../administration/gitaly/index.md)
+  - [Omnibus](../administration/gitaly/_index.md)
   - [Charts](https://docs.gitlab.com/charts/charts/gitlab/gitaly/)
   - [Source](../install/installation.md#install-gitaly)
 - Layer: Core Service (Data)
@@ -507,7 +507,7 @@ Gitaly is a service designed by GitLab to remove our need for NFS for Git storag
 
 - [Project page](https://gitlab.com/gitlab-org/gitaly/blob/master/README.md)
 - Configuration:
-  - [Omnibus](../administration/gitaly/index.md)
+  - [Omnibus](../administration/gitaly/_index.md)
   - [Source](../install/installation.md#install-gitaly)
 - Layer: Core Service (Data)
 - Process: `praefect`
@@ -518,7 +518,7 @@ repository updates to secondary nodes.
 #### GitLab Geo
 
 - Configuration:
-  - [Omnibus](../administration/geo/setup/index.md)
+  - [Omnibus](../administration/geo/setup/_index.md)
   - [Charts](https://docs.gitlab.com/charts/advanced/geo/)
   - [GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/blob/main/doc/howto/geo.md)
 - Layer: Core Service (Processor)
@@ -553,7 +553,7 @@ You can use it to sync deployments onto your Kubernetes cluster.
 #### GitLab Pages
 
 - Configuration:
-  - [Omnibus](../administration/pages/index.md)
+  - [Omnibus](../administration/pages/_index.md)
   - [Charts](https://gitlab.com/gitlab-org/charts/gitlab/-/issues/37)
   - [Source](../install/installation.md#install-gitlab-pages)
   - [GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/blob/main/doc/howto/pages.md)
@@ -749,7 +749,7 @@ GitLab packages the popular Database to provide storage for Application meta dat
 
 - [Project page](https://github.com/prometheus/prometheus/blob/master/README.md)
 - Configuration:
-  - [Omnibus](../administration/monitoring/prometheus/index.md)
+  - [Omnibus](../administration/monitoring/prometheus/_index.md)
   - [Charts](https://docs.gitlab.com/charts/installation/deployment.html#prometheus)
 - Layer: Monitoring
 - Process: `prometheus`
@@ -859,7 +859,7 @@ Starting with GitLab 13.0, Puma is the default web server.
 #### LDAP Authentication
 
 - Configuration:
-  - [Omnibus](../administration/auth/ldap/index.md)
+  - [Omnibus](../administration/auth/ldap/_index.md)
   - [Charts](https://docs.gitlab.com/charts/charts/globals.html#ldap)
   - [Source](https://gitlab.com/gitlab-org/gitlab/-/blob/master/config/gitlab.yml.example)
   - [GDK](https://gitlab.com/gitlab-org/gitlab-development-kit/blob/main/doc/howto/ldap.md)

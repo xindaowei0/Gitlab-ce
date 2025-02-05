@@ -39,7 +39,7 @@ GitLab team members with edit access can update the [source](https://lucid.app/l
 
 ### Gitaly setup
 
-GitLab Dedicated deploys Gitaly [in a sharded setup](../../administration/gitaly/index.md#before-deploying-gitaly-cluster), not a Gitaly Cluster. In this setup:
+GitLab Dedicated deploys Gitaly [in a sharded setup](../../administration/gitaly/_index.md#before-deploying-gitaly-cluster), not a Gitaly Cluster. In this setup:
 
 - Customer repositories are spread across multiple virtual machines.
 - GitLab manages [storage weights](../../administration/repository_storage_paths.md#configure-where-new-repositories-are-stored) on behalf of the customer.
@@ -48,7 +48,7 @@ GitLab Dedicated deploys Gitaly [in a sharded setup](../../administration/gitaly
 
 GitLab Dedicated leverages GitLab Geo for [disaster recovery](../../subscriptions/gitlab_dedicated/data_residency_and_high_availability.md#disaster-recovery).
 
-Geo does not use an active-active failover configuration. For more information, see [Geo](../../administration/geo/index.md).
+Geo does not use an active-active failover configuration. For more information, see [Geo](../../administration/geo/_index.md).
 
 ### AWS PrivateLink connection (optional)
 

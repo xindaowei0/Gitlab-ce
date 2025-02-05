@@ -16,7 +16,7 @@ Before attempting to enable GitLab Pages, first make sure you have
 
 This document explains how to configure GitLab Pages for self-compiled GitLab installations.
 
-For more information about configuring GitLab Pages for Linux Package installations (recommended), see the [Linux package documentation](index.md).
+For more information about configuring GitLab Pages for Linux Package installations (recommended), see the [Linux package documentation](_index.md).
 
 The advantage of using the Linux package installation is that it contains the latest supported version of GitLab Pages.
 
@@ -489,7 +489,7 @@ To change this value:
 
 ## Backup
 
-Pages are part of the [regular backup](../../administration/backup_restore/index.md) so there is nothing to configure.
+Pages are part of the [regular backup](../../administration/backup_restore/_index.md) so there is nothing to configure.
 
 ## Security
 

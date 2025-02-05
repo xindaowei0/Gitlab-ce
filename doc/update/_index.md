@@ -36,7 +36,7 @@ To upgrade GitLab:
    You must spread out upgrades between major and minor releases to allow time for background migrations to finish.
 1. Test your upgrade in a test environment first, and have a [rollback plan](plan_your_upgrade.md#rollback-plan)
    to reduce the risk of unplanned outages and extended downtime.
-1. If available in your starting version, consider [turning on maintenance mode](../administration/maintenance_mode/index.md)
+1. If available in your starting version, consider [turning on maintenance mode](../administration/maintenance_mode/_index.md)
    during the upgrade.
 1. Consult changes for different versions of GitLab to ensure compatibility before upgrading:
    - [GitLab 17 changes](versions/gitlab_17_changes.md)
@@ -53,7 +53,7 @@ To upgrade GitLab:
 1. If your GitLab instance has any runners associated with it, upgrade them to match the current GitLab version.
    This step ensures [compatibility with GitLab versions](https://docs.gitlab.com/runner/#gitlab-runner-versions).
 1. If you encounter problems with the upgrade, [get support](#getting-support).
-1. [Disable maintenance mode](../administration/maintenance_mode/index.md#disable-maintenance-mode) if you had enabled
+1. [Disable maintenance mode](../administration/maintenance_mode/_index.md#disable-maintenance-mode) if you had enabled
    it.
 1. Unpause [running CI/CD pipelines and jobs](#cicd-pipelines-and-jobs-during-upgrades).
 1. Perform [post-upgrade checks](#pre-upgrade-and-post-upgrade-checks).
@@ -73,7 +73,7 @@ to upgrade a Linux package instance.
 :::TabTitle Helm chart (Kubernetes)
 
 GitLab can be deployed into a Kubernetes cluster using Helm. For production deployments,
-the setup follows the [Cloud Native Hybrid](../administration/reference_architectures/index.md#cloud-native-hybrid)
+the setup follows the [Cloud Native Hybrid](../administration/reference_architectures/_index.md#cloud-native-hybrid)
 guidance where stateless components of cloud-native GitLab run in Kubernetes with
 the GitLab Helm chart, and stateful components are deployed in compute VMs with the
 Linux package.
@@ -83,7 +83,7 @@ from the chart version to GitLab version to determine the [upgrade path](upgrade
 
 Follow [Multi-node upgrades with downtime](with_downtime.md) to perform the upgrade in a Cloud Native Hybrid setup.
 
-A full cloud-native deployment is [not supported](../administration/reference_architectures/index.md#stateful-components-in-kubernetes)
+A full cloud-native deployment is [not supported](../administration/reference_architectures/_index.md#stateful-components-in-kubernetes)
 for production. However, instructions on how to upgrade such an environment are in
 [a separate document](https://docs.gitlab.com/charts/installation/upgrade.html).
 

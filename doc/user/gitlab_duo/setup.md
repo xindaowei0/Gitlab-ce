@@ -14,7 +14,7 @@ GitLab Duo is powered by large language models (LLMs), with data sent through an
 To use GitLab Duo on a self-managed instance, you can:
 
 1. Use the LLMs and the cloud-based AI gateway that's hosted by GitLab. This option is the default.
-1. [Use LLMs from the supported list and self-host the AI gateway and LLMs](../../administration/self_hosted_models/index.md).
+1. [Use LLMs from the supported list and self-host the AI gateway and LLMs](../../administration/self_hosted_models/_index.md).
    This option provides full control over your data and security.
 
 This page focuses on how to configure a self-managed instance if you're using the default, GitLab-hosted option.
@@ -24,7 +24,7 @@ This page focuses on how to configure a self-managed instance if you're using th
 - You must ensure both [outbound](#allow-outbound-connections-from-the-gitlab-instance)
   and [inbound](#allow-inbound-connections-from-clients-to-the-gitlab-instance) connectivity exists.
   Network firewalls can cause lag or delay.
-- [Silent Mode](../../administration/silent_mode/index.md) must not be turned on.
+- [Silent Mode](../../administration/silent_mode/_index.md) must not be turned on.
 - You must [activate your instance with an activation code](../../administration/license.md#activate-gitlab-ee).
 - GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, however the experience may be degraded.
 

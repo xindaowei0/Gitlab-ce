@@ -102,7 +102,7 @@ This setting limits the request rate on the Packages API per user or IP. For mor
 
 This setting limits the request rate on the [Git LFS](../topics/git/lfs/index.md)
 requests per user. For more information, read
-[GitLab Git Large File Storage (LFS) Administration](../administration/lfs/index.md).
+[GitLab Git Large File Storage (LFS) Administration](../administration/lfs/_index.md).
 
 - **Default rate limit**: Disabled by default.
 

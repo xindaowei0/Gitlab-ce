@@ -91,7 +91,7 @@ Logging in the `application.json`, `production_json.log`, and `production.log` f
 
 ### The `llm.log` file
 
-When the `:expanded_ai_logging` feature flag is enabled, the [`llm.log` file](../../administration/logs/index.md#llmlog) in your GitLab instance captures code generation and Chat events that occur through your instance. The log file does not capture anything when the feature flag is not enabled. Code completion logs are captured directly in the AI gateway.
+When the `:expanded_ai_logging` feature flag is enabled, the [`llm.log` file](../../administration/logs/_index.md#llmlog) in your GitLab instance captures code generation and Chat events that occur through your instance. The log file does not capture anything when the feature flag is not enabled. Code completion logs are captured directly in the AI gateway.
 
 For more information on:
 

@@ -163,7 +163,7 @@ due to a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/388943). To
 ### Error: `Invalid audience`
 
 If you're using a [reverse proxy](jira_cloud_app.md#using-a-reverse-proxy),
-[`exceptions_json.log`](../../administration/logs/index.md#exceptions_jsonlog) might contain a message like:
+[`exceptions_json.log`](../../administration/logs/_index.md#exceptions_jsonlog) might contain a message like:
 
 ```plaintext
 Invalid audience. Expected https://proxy.example.com/-/jira_connect, received https://gitlab.example.com/-/jira_connect

@@ -93,11 +93,11 @@ GitLab Self-Managed.
 GitLab provides resources for configuring various
 identity providers and protocols, including
 
-- [LDAP](../administration/auth/ldap/index.md)
+- [LDAP](../administration/auth/ldap/_index.md)
 
 - [SAML](../integration/saml.md)
 
-- More information on identity providers can be found in [GitLab Docs](../administration/auth/index.md).
+- More information on identity providers can be found in [GitLab Docs](../administration/auth/_index.md).
 
 #### Native GitLab User Authentication Configurations
 
@@ -273,7 +273,7 @@ Information and Event Management (SIEM) solution.
 
 #### Event Types
 
-GitLab outlines the [configurable audit event log types](../administration/audit_event_streaming/index.md),
+GitLab outlines the [configurable audit event log types](../administration/audit_event_streaming/_index.md),
 which can be streamed and/or saved to a database. Administrators are
 able to configure the events that they'd like captured for their GitLab
 instance.
@@ -281,7 +281,7 @@ instance.
 **Log System**
 
 GitLab includes an advanced log system where everything can be logged.
-GitLab offers [guidance on log system](../administration/logs/index.md#importerlog)
+GitLab offers [guidance on log system](../administration/logs/_index.md#importerlog)
 log types, which include a wide range of outputs. Review the linked
 guidance for further details.
 
@@ -335,7 +335,7 @@ additional organizational requirements when enabling events in GitLab.
 
 Outside of security events, administrators may also want visibility into
 the performance of their application to support uptime. GitLab provides
-a [robust set of documentation around metrics](../administration/monitoring/index.md)
+a [robust set of documentation around metrics](../administration/monitoring/_index.md)
 that are supported in a GitLab instance.
 
 **Storage**
@@ -465,7 +465,7 @@ providers:
 
 - [Amazon Web Services](../install/aws/_index.md)
 
-GitLab provides a [decision tree for assisting customers with selecting reference architectures and availability models](../administration/reference_architectures/index.md#decision-tree).
+GitLab provides a [decision tree for assisting customers with selecting reference architectures and availability models](../administration/reference_architectures/_index.md#decision-tree).
 Most cloud service providers provide resiliency in a region for
 managed services. When selecting an architecture, it is important to
 consider the organization's tolerance for downtime and the criticality
@@ -502,7 +502,7 @@ including:
 GitLab Geo
 
 GitLab Geo is likely to be a critical component of any implementation
-pursuing compliance with NIST 800-53. It is important to review [the available documentation](../administration/geo/index.md)
+pursuing compliance with NIST 800-53. It is important to review [the available documentation](../administration/geo/_index.md)
 to ensure that Geo is configured appropriately for each use case.
 
 Implementing Geo provides the following benefits:
@@ -546,13 +546,13 @@ Geo provides the following core features:
 
 Additional Geo Resources:
 
-- [Setting up Geo](../administration/geo/setup/index.md)
+- [Setting up Geo](../administration/geo/setup/_index.md)
 
-- [Requirements for running Geo](../administration/geo/index.md#requirements-for-running-geo)
+- [Requirements for running Geo](../administration/geo/_index.md#requirements-for-running-geo)
 
-- [Geo Limitations](../administration/geo/index.md)
+- [Geo Limitations](../administration/geo/_index.md)
 
-- [Geo Disaster Recovery Steps](../administration/geo/disaster_recovery/index.md)
+- [Geo Disaster Recovery Steps](../administration/geo/disaster_recovery/_index.md)
 
 **PostgreSQL**
 
