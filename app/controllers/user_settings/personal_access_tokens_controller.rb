@@ -92,6 +92,12 @@ module UserSettings
 
     def set_index_vars
       @scopes = Gitlab::Auth.available_scopes_for(current_user)
+
+      unless Feature.enabled?(:virtual_registry_maven, current_user) ||
+          Feature.enabled?(:dependency_proxy_read_write_scopes, current_user)
+        @scopes -= Gitlab::Auth.virtual_registry_scopes
+      end
+
       @active_access_tokens, @active_access_tokens_size = active_access_tokens
     end
 
