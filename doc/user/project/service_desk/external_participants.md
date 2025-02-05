@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed
+**Offering:** GitLab.com, Self-managed
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/3758) in GitLab 17.0.
 
@@ -70,9 +70,6 @@ you can use the `%{UNSUBSCRIBE_URL}` placeholder to add the unsubscribe link to 
 
 Your GitLab instance must be reachable (for example, from the public internet) for the external participant to successfully unsubscribe.
 If that's not the case, consider removing the unsubscribe link from your template.
-
-Emails from GitLab also contain special headers that allow supported email clients and other software
-to [unsubscribe external participants automatically](../../profile/notifications.md#using-an-email-client-or-other-software).
 
 ## As a GitLab user
 

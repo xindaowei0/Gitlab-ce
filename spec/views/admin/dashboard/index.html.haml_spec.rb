@@ -6,8 +6,6 @@ RSpec.describe 'admin/dashboard/index.html.haml' do
   include Devise::Test::ControllerHelpers
   include StubVersion
 
-  let(:kas_enabled) { false }
-
   before do
     counts = Admin::DashboardController::COUNTED_ITEMS.index_with { 100 }
 
@@ -16,7 +14,6 @@ RSpec.describe 'admin/dashboard/index.html.haml' do
     assign(:users, create_list(:user, 1))
     assign(:groups, create_list(:group, 1))
 
-    allow(Gitlab::Kas).to receive(:enabled?).and_return(kas_enabled)
     allow(view).to receive(:admin?).and_return(true)
     allow(view).to receive(:current_application_settings).and_return(Gitlab::CurrentSettings.current_application_settings)
   end
@@ -76,42 +73,24 @@ RSpec.describe 'admin/dashboard/index.html.haml' do
   end
 
   describe 'GitLab KAS', feature_category: :deployment_management do
-    context 'when KAS is enabled' do
-      let(:retrieved_server_info?) { true }
+    before do
+      allow(Gitlab::Kas).to receive(:enabled?).and_return(enabled)
+    end
 
-      before do
-        server_info = instance_double(
-          Gitlab::Kas::ServerInfo,
-          retrieved_server_info?: retrieved_server_info?,
-          version: '17.4.0-rc1'
-        )
-        presenter = Gitlab::Kas::ServerInfoPresenter.new(server_info)
-        allow(presenter).to receive(:git_ref_for_display).and_return('6a0281c6896')
-        allow(presenter).to receive(:git_ref_url).and_return('some/url')
-        assign(:kas_server_info, presenter)
-      end
+    context 'KAS enabled' do
+      let(:enabled) { true }
+      let(:expected_kas_version) { Gitlab::Kas.display_version_info }
 
-      context 'when successfully fetched KAS version' do
-        it 'includes KAS version' do
-          render
+      it 'includes KAS version' do
+        render
 
-          expect(rendered).to have_content("GitLab KAS 17.4.0-rc1 6a0281c6896")
-          expect(rendered).to have_link('6a0281c6896', href: 'some/url')
-        end
-      end
-
-      context 'when failed to fetch KAS version' do
-        let(:retrieved_server_info?) { false }
-
-        it 'includes error message' do
-          render
-
-          expect(rendered).to have_content("GitLab KAS Unknown")
-        end
+        expect(rendered).to have_content("GitLab KAS #{expected_kas_version}")
       end
     end
 
-    context 'when KAS is disabled' do
+    context 'KAS disabled' do
+      let(:enabled) { false }
+
       it 'does not include KAS version' do
         render
 

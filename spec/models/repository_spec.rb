@@ -1274,14 +1274,14 @@ RSpec.describe Repository, feature_category: :source_code_management do
     it 'properly handles when query is not present' do
       results = repository.search_files_by_content('', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     it 'properly handles query when repo is empty' do
       repository = create(:project, :empty_repo).repository
       results = repository.search_files_by_content('test', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     describe 'when storage is broken', :broken_storage do
@@ -1316,13 +1316,13 @@ RSpec.describe Repository, feature_category: :source_code_management do
     it 'properly handles when query is only slashes' do
       results = repository.search_files_by_name('//', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     it 'properly handles when query is not present' do
       results = repository.search_files_by_name('', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     it 'properly handles query when repo is empty' do
@@ -1330,7 +1330,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
       results = repository.search_files_by_name('test', 'master')
 
-      expect(results).to be_empty
+      expect(results).to match_array([])
     end
 
     describe 'when storage is broken', :broken_storage do
@@ -2027,7 +2027,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
       end
 
       it 'returns empty array' do
-        expect(repository.blobs_at([%w[master foobar]])).to be_empty
+        expect(repository.blobs_at([%w[master foobar]])).to match_array([])
       end
     end
   end
@@ -4023,7 +4023,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
     let(:project) { create(:project, :repository) }
 
     it 'returns patch_id of given revisions' do
-      expect(repository.get_patch_id('HEAD~', 'HEAD')).to eq('67cc1b19744f71ee68e5aa6aa0dbadf03a6ba912')
+      expect(repository.get_patch_id('HEAD~', 'HEAD')).to eq('45435e5d7b339dd76d939508c7687701d0c17fff')
     end
 
     context 'when one of the param is invalid' do
@@ -4369,6 +4369,24 @@ RSpec.describe Repository, feature_category: :source_code_management do
       end
 
       subject
+    end
+
+    context 'when validate_target_sha_in_user_commit_files feature flag is disabled' do
+      let_it_be(:project) { create(:project, :repository) }
+      let(:target_sha) { nil }
+
+      before do
+        stub_feature_flags(validate_target_sha_in_user_commit_files: false)
+      end
+
+      it 'does not find or pass the branches target_sha' do
+        expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|
+          expect(client).to receive(:user_commit_files).with(*expected_params)
+        end
+        expect(repository).not_to receive(:commit)
+
+        subject
+      end
     end
 
     context 'with an empty branch' do

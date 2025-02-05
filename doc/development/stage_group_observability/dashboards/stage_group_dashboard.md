@@ -2,8 +2,9 @@
 stage: Platforms
 group: Scalability
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Stage group dashboard
 ---
+
+# Stage group dashboard
 
 The stage group dashboard is generated dashboard that contains metrics
 for common components used by most stage groups. The dashboard is
@@ -16,17 +17,17 @@ contents, and how they can be customized.
 
 ### Error budget panels
 
-![A panel showing metrics for a 28-day error budget including availability, budget remaining, and budget spent](img/stage_group_dashboards_28d_budget_v14_10.png)
+![28 day budget](img/stage_group_dashboards_28d_budget.png)
 
-The top panels display the [error budget](../_index.md#error-budget).
+The top panels display the [error budget](../index.md#error-budget).
 These panels always show the 28 days before the end time selected in the
-[time range controls](_index.md#time-range-controls). This data doesn't
+[time range controls](index.md#time-range-controls). This data doesn't
 follow the selected range. It does respect the filters for environment
 and stage.
 
 ### Metrics panels
 
-![A time series graph displaying worker metrics for jobs-per-second completion rates](img/stage_group_dashboards_metrics_v14_10.png)
+![Metrics panels](img/stage_group_dashboards_metrics.png)
 
 Although most of the metrics displayed in the panels are self-explanatory in their title and nearby
 description, note the following:
@@ -73,16 +74,16 @@ Example debugging workflow:
    [Code Review group's dashboard](https://dashboards.gitlab.net/d/stage-groups-code_review/stage-groups-group-dashboard-create-code-review?orgId=1).
 1. Sidekiq Error Rate panel shows an elevated error rate, specifically `UpdateMergeRequestsWorker`.
 
-  ![A histogram showing error rate metrics from different worker events](img/stage_group_dashboards_debug_1_v14_10.png)
+  ![Debug 1](img/stage_group_dashboards_debug_1.png)
 
 1. If you select **Kibana: Kibana Sidekiq failed request logs** in the **Extra links** section, you can filter for `UpdateMergeRequestsWorker` and read through the logs.
 
-  ![Debug 2](img/stage_group_dashboards_debug_2_v14_10.png)
+  ![Debug 2](img/stage_group_dashboards_debug_2.png)
 
 1. With [Sentry](https://sentry.gitlab.net/gitlab/gitlabcom/) you can find the exception where you
    can filter by transaction type and `correlation_id` from Kibana's result item.
 
-  ![Debug 3](img/stage_group_dashboards_debug_3_v14_10.png)
+  ![Debug 3](img/stage_group_dashboards_debug_3.png)
 
 1. A precise exception, including a stack trace, job arguments, and other information should now appear.
 
@@ -161,7 +162,7 @@ stageGroupDashboards.dashboard('source_code')
 .stageGroupDashboardTrailer()
 ```
 
-![Stage Group Dashboard Customization](img/stage_group_dashboards_time_customization_v14_10.png)
+![Stage Group Dashboard Customization](img/stage_group_dashboards_time_customization.png)
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 If you want to see the workflow in action, we've recorded a pairing session on customizing a dashboard,

@@ -17,6 +17,7 @@ export default {
     GlDisclosureDropdown,
     GlTooltip,
   },
+  inject: ['tiptapEditor'],
   data() {
     return {
       toggleId: uniqueId('dropdown-toggle-btn-'),
@@ -43,9 +44,19 @@ export default {
       this.maxCols = MIN_COLS;
     },
     insertTable() {
-      this.$emit('insert-table', { rows: this.rows, cols: this.cols });
+      this.tiptapEditor
+        .chain()
+        .focus()
+        .insertTable({
+          rows: this.rows,
+          cols: this.cols,
+          withHeaderRow: true,
+        })
+        .run();
+
       this.resetState();
       this.$refs.dropdown.close();
+
       this.$emit('execute', { contentType: 'table' });
     },
     getButtonLabel(rows, cols) {
@@ -104,7 +115,7 @@ export default {
               :ref="`table-${r}-${c}`"
               :class="{ 'active !gl-bg-blue-50': r <= rows && c <= cols }"
               :aria-label="getButtonLabel(r, c)"
-              class="table-creator-grid-item gl-m-2 !gl-rounded-none !gl-p-0"
+              class="table-creator-grid-item gl-inline !gl-h-6 !gl-w-6 !gl-rounded-none !gl-p-0"
               @mouseover="setRowsAndCols(r, c)"
               @focus="setRowsAndCols(r, c)"
               @click="insertTable()"

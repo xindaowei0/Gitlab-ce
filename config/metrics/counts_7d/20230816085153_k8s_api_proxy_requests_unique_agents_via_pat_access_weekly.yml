@@ -14,7 +14,10 @@ options:
   events:
     - k8s_api_proxy_requests_unique_agents_via_pat_access
 performance_indicator_type: []
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

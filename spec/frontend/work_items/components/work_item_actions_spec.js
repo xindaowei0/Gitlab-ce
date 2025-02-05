@@ -15,8 +15,6 @@ import toast from '~/vue_shared/plugins/global_toast';
 import WorkItemActions from '~/work_items/components/work_item_actions.vue';
 import WorkItemAbuseModal from '~/work_items/components/work_item_abuse_modal.vue';
 import WorkItemStateToggle from '~/work_items/components/work_item_state_toggle.vue';
-import CreateWorkItemModal from '~/work_items/components/create_work_item_modal.vue';
-import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_change_type_modal.vue';
 import {
   STATE_OPEN,
   TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION,
@@ -26,15 +24,8 @@ import {
   TEST_ID_LOCK_ACTION,
   TEST_ID_NOTIFICATIONS_TOGGLE_FORM,
   TEST_ID_PROMOTE_ACTION,
-  TEST_ID_CHANGE_TYPE_ACTION,
   TEST_ID_TOGGLE_ACTION,
   TEST_ID_REPORT_ABUSE,
-  TEST_ID_NEW_RELATED_WORK_ITEM,
-  WORK_ITEM_TYPE_VALUE_INCIDENT,
-  WORK_ITEM_TYPE_VALUE_ISSUE,
-  WORK_ITEM_TYPE_VALUE_KEY_RESULT,
-  WORK_ITEM_TYPE_VALUE_OBJECTIVE,
-  WORK_ITEM_TYPE_VALUE_TASK,
 } from '~/work_items/constants';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
 import updateWorkItemNotificationsMutation from '~/work_items/graphql/update_work_item_notifications.mutation.graphql';
@@ -70,12 +61,7 @@ describe('WorkItemActions component', () => {
   const findCopyCreateNoteEmailButton = () =>
     wrapper.findByTestId(TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION);
   const findReportAbuseButton = () => wrapper.findByTestId(TEST_ID_REPORT_ABUSE);
-  const findSubmitAsSpamItem = () => wrapper.findByTestId('submit-as-spam-item');
-  const findNewRelatedItemButton = () => wrapper.findByTestId(TEST_ID_NEW_RELATED_WORK_ITEM);
-  const findChangeTypeButton = () => wrapper.findByTestId(TEST_ID_CHANGE_TYPE_ACTION);
   const findReportAbuseModal = () => wrapper.findComponent(WorkItemAbuseModal);
-  const findCreateWorkItemModal = () => wrapper.findComponent(CreateWorkItemModal);
-  const findWorkItemChangeTypeModal = () => wrapper.findComponent(WorkItemChangeTypeModal);
   const findMoreDropdown = () => wrapper.findByTestId('work-item-actions-dropdown');
   const findMoreDropdownTooltip = () => getBinding(findMoreDropdown().element, 'gl-tooltip');
   const findDropdownItems = () => wrapper.findAll('[data-testid="work-item-actions-dropdown"] > *');
@@ -121,14 +107,10 @@ describe('WorkItemActions component', () => {
   const createComponent = ({
     canUpdate = true,
     canDelete = true,
-    canReportSpam = true,
-    hasOkrsFeature = true,
     isConfidential = false,
     isDiscussionLocked = false,
-    isGroup = false,
-    isParentConfidential = false,
-    okrsMvc = false,
     subscribed = false,
+    isParentConfidential = false,
     convertWorkItemMutationHandler = convertWorkItemMutationSuccessHandler,
     notificationsMutationHandler,
     lockDiscussionMutationHandler = lockDiscussionMutationResolver,
@@ -137,9 +119,6 @@ describe('WorkItemActions component', () => {
     workItemCreateNoteEmail = mockWorkItemCreateNoteEmail,
     hideSubscribe = undefined,
     hasChildren = false,
-    canCreateRelatedItem = true,
-    workItemsBeta = true,
-    parentId = null,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemActions, {
       isLoggedIn: isLoggedIn(),
@@ -157,11 +136,8 @@ describe('WorkItemActions component', () => {
         fullPath: 'gitlab-org/gitlab-test',
         workItemId: 'gid://gitlab/WorkItem/1',
         workItemIid: '1',
-        workItemWebUrl: 'gitlab-org/gitlab-test/-/work_items/1',
-        isGroup,
         canUpdate,
         canDelete,
-        canReportSpam,
         isConfidential,
         isDiscussionLocked,
         subscribed,
@@ -171,18 +147,9 @@ describe('WorkItemActions component', () => {
         workItemCreateNoteEmail,
         hideSubscribe,
         hasChildren,
-        canCreateRelatedItem,
-        parentId,
       },
       mocks: {
         $toast,
-      },
-      provide: {
-        glFeatures: {
-          okrsMvc,
-          workItemsBeta,
-        },
-        hasOkrsFeature,
       },
       stubs: {
         GlModal: stubComponent(GlModal, {
@@ -194,11 +161,6 @@ describe('WorkItemActions component', () => {
         GlDisclosureDropdown: stubComponent(GlDisclosureDropdown, {
           methods: {
             close: modalShowSpy,
-          },
-        }),
-        WorkItemChangeTypeModal: stubComponent(WorkItemChangeTypeModal, {
-          methods: {
-            show: jest.fn(),
           },
         }),
       },
@@ -231,14 +193,6 @@ describe('WorkItemActions component', () => {
         text: '',
       },
       {
-        testId: TEST_ID_NEW_RELATED_WORK_ITEM,
-        text: 'New related item',
-      },
-      {
-        testId: TEST_ID_CHANGE_TYPE_ACTION,
-        text: 'Change type',
-      },
-      {
         testId: TEST_ID_LOCK_ACTION,
         text: 'Lock discussion',
       },
@@ -262,27 +216,10 @@ describe('WorkItemActions component', () => {
         text: 'Report abuse',
       },
       {
-        testId: 'submit-as-spam-item',
-        text: 'Submit as spam',
-      },
-      {
         testId: TEST_ID_DELETE_ACTION,
         text: 'Delete task',
       },
     ]);
-  });
-
-  it('renders "New related epic" instead of the default "New related item" when type is Epic', () => {
-    createComponent({ workItemType: 'Epic' });
-
-    expect(findDropdownItemsActual()).toEqual(
-      expect.arrayContaining([
-        {
-          testId: TEST_ID_NEW_RELATED_WORK_ITEM,
-          text: 'New related epic',
-        },
-      ]),
-    );
   });
 
   describe('lock discussion action', () => {
@@ -360,19 +297,16 @@ describe('WorkItemActions component', () => {
       findConfidentialityToggleButton().vm.$emit('action');
 
       expect(wrapper.emitted('toggleWorkItemConfidentiality')[0]).toEqual([true]);
-      expect(toast).toHaveBeenCalledWith('Confidentiality turned on.');
     });
 
-    it('does not render when canUpdate is false', () => {
-      createComponent({ canUpdate: false });
+    it.each`
+      props                             | propName                  | value
+      ${{ isParentConfidential: true }} | ${'isParentConfidential'} | ${true}
+      ${{ canUpdate: false }}           | ${'canUpdate'}            | ${false}
+    `('does not render when $propName is $value', ({ props }) => {
+      createComponent(props);
+
       expect(findConfidentialityToggleButton().exists()).toBe(false);
-    });
-
-    it('is disabled when item has confidential parent', () => {
-      createComponent({ isParentConfidential: true });
-      expect(findConfidentialityToggleButton().props('item')).toMatchObject({
-        extraAttrs: { disabled: true },
-      });
     });
   });
 
@@ -552,6 +486,8 @@ describe('WorkItemActions component', () => {
   });
 
   describe('More actions menu', () => {
+    createComponent();
+
     it('renders the dropdown button', () => {
       createComponent();
 
@@ -581,138 +517,5 @@ describe('WorkItemActions component', () => {
 
       expect(wrapper.emitted('toggleReportAbuseModal')).toEqual([[true]]);
     });
-  });
-
-  describe('allowed work item types for modal', () => {
-    describe('when group', () => {
-      it('passes empty array', () => {
-        createComponent({ isGroup: true });
-
-        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([]);
-      });
-    });
-
-    describe('when okrs feature is not available', () => {
-      it('passes default of incident, issue, and task', () => {
-        createComponent({ hasOkrsFeature: false, okrsMvc: false });
-
-        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
-          WORK_ITEM_TYPE_VALUE_INCIDENT,
-          WORK_ITEM_TYPE_VALUE_ISSUE,
-          WORK_ITEM_TYPE_VALUE_TASK,
-        ]);
-      });
-    });
-
-    describe('when okrs feature is available', () => {
-      it('passes default of incident, issue, and task', () => {
-        createComponent({ hasOkrsFeature: true, okrsMvc: true });
-
-        expect(findCreateWorkItemModal().props('allowedWorkItemTypes')).toEqual([
-          WORK_ITEM_TYPE_VALUE_INCIDENT,
-          WORK_ITEM_TYPE_VALUE_ISSUE,
-          WORK_ITEM_TYPE_VALUE_TASK,
-          WORK_ITEM_TYPE_VALUE_KEY_RESULT,
-          WORK_ITEM_TYPE_VALUE_OBJECTIVE,
-        ]);
-      });
-    });
-  });
-
-  describe('submit as spam item', () => {
-    it('renders the "Submit as spam" action', () => {
-      createComponent();
-
-      expect(findSubmitAsSpamItem().props('item')).toEqual({
-        href: 'gitlab-org/gitlab-test/-/issues/1/mark_as_spam',
-        text: 'Submit as spam',
-      });
-    });
-
-    it('does not render the "Submit as spam" action when not allowed', () => {
-      createComponent({ canReportSpam: false });
-
-      expect(findSubmitAsSpamItem().exists()).toBe(false);
-    });
-  });
-
-  describe('new related item', () => {
-    it('passes related item data to create work item modal', () => {
-      createComponent();
-
-      expect(findCreateWorkItemModal().props('relatedItem')).toEqual({
-        id: 'gid://gitlab/WorkItem/1',
-        reference: 'gitlab-org/gitlab-test#1',
-        type: 'Task',
-        webUrl: 'gitlab-org/gitlab-test/-/work_items/1',
-      });
-    });
-
-    it('opens the create work item modal', async () => {
-      createComponent({ workItemType: 'Task' });
-
-      findNewRelatedItemButton().vm.$emit('action');
-      await nextTick();
-
-      expect(findCreateWorkItemModal().props('visible')).toBe(true);
-    });
-
-    it.each`
-      isProjectSelectorVisible | workItemType
-      ${false}                 | ${'Epic'}
-      ${true}                  | ${'Issue'}
-      ${true}                  | ${'Task'}
-    `(
-      'when workItemType is $workItemType, sets `CreateWorkItemModal` `showProjectSelector` prop to $isProjectSelectorVisible',
-      ({ isProjectSelectorVisible, workItemType }) => {
-        createComponent({ workItemType });
-
-        expect(findCreateWorkItemModal().props('showProjectSelector')).toBe(
-          isProjectSelectorVisible,
-        );
-      },
-    );
-
-    it('emits `workItemCreated` when `CreateWorkItemModal` emits `workItemCreated`', () => {
-      createComponent();
-
-      findCreateWorkItemModal().vm.$emit('workItemCreated');
-
-      expect(wrapper.emitted('workItemCreated')).toHaveLength(1);
-    });
-  });
-
-  describe('change type action', () => {
-    it('opens the change type modal', () => {
-      createComponent({ workItemType: 'Task' });
-
-      findChangeTypeButton().vm.$emit('action');
-
-      expect(findWorkItemChangeTypeModal().exists()).toBe(true);
-    });
-
-    it('hides the action in case of `workItemBeta` is disabled', () => {
-      createComponent({ workItemType: 'Task', workItemsBeta: false });
-
-      expect(findChangeTypeButton().exists()).toBe(false);
-    });
-
-    it('hides the action in case of Epic type', () => {
-      createComponent({ workItemType: 'Epic' });
-
-      expect(findChangeTypeButton().exists()).toBe(false);
-    });
-
-    it('hides the action when there is no permission', () => {
-      createComponent({ canUpdate: false });
-
-      expect(findChangeTypeButton().exists()).toBe(false);
-    });
-  });
-
-  it('passes the `parentId` prop down to the `WorkItemStateToggle` component', () => {
-    createComponent({ parentId: 'example-id' });
-
-    expect(findWorkItemToggleOption().props('parentId')).toBe('example-id');
   });
 });

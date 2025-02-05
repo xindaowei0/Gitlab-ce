@@ -2,15 +2,16 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Redis development guidelines
 ---
+
+# Redis development guidelines
 
 ## Redis instances
 
 GitLab uses [Redis](https://redis.io) for the following distinct purposes:
 
 - Caching (mostly via `Rails.cache`).
-- As a job processing queue with [Sidekiq](sidekiq/_index.md).
+- As a job processing queue with [Sidekiq](sidekiq/index.md).
 - To manage the shared application state.
 - To store CI trace chunks.
 - As a Pub/Sub queue backend for ActionCable.
@@ -29,7 +30,7 @@ can be used for inter-process communication in cases where [PostgreSQL](sql.md)
 is less appropriate. For example, transient state or data that is written much
 more often than it is read.
 
-If [Geo](geo.md) is enabled, each Geo site gets its own, independent Redis
+If [Geo](geo.md) is enabled, each Geo node gets its own, independent Redis
 database.
 
 We have [development documentation on adding a new Redis instance](redis/new_redis_instance.md).

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This migration guide looks at how you can migrate from Atlassian Bamboo to GitLab CI/CD.
 The focus is on [Bamboo Specs YAML](https://docs.atlassian.com/bamboo-specs-docs/8.1.12/specs.html?yaml)
@@ -29,11 +29,11 @@ pre-configured features and integrations.
 
 ### Offerings
 
-Atlassian offers Bamboo in its Cloud (SaaS) or Data center (self-hosted) options.
+Atlassian offers Bamboo in its Cloud (SaaS) or Data center (Self-managed) options.
 A third Server option is scheduled for [EOL on February 15, 2024](https://about.gitlab.com/blog/2023/09/26/atlassian-server-ending-move-to-a-single-devsecops-platform/).
 
-These options are similar to [GitLab.com](../../subscriptions/gitlab_com/index.md)
-and [GitLab Self-Managed](../../subscriptions/self_managed/index.md). GitLab also offers
+These options are similar to GitLab [SaaS](../../subscriptions/gitlab_com/index.md)
+and [Self-Managed](../../subscriptions/self_managed/index.md). GitLab also offers
 [GitLab Dedicated](../../subscriptions/gitlab_dedicated/index.md), a fully isolated
 single-tenant SaaS service.
 
@@ -46,7 +46,7 @@ remote agents running external to the server.
 GitLab uses a similar concept to agents called [runners](https://docs.gitlab.com/runner/)
 which use [executors](https://docs.gitlab.com/runner/executors/) to run builds.
 
-Examples of executors are shell, Docker, or Kubernetes. You can choose to use [GitLab.com runners](../runners/index.md)
+Examples of executors are shell, Docker, or Kubernetes. You can choose to use GitLab [SaaS runners](../runners/index.md)
 or deploy your own [self-managed runners](https://docs.gitlab.com/runner/install/index.html).
 
 ### Workflow
@@ -342,13 +342,13 @@ You can access variables in Bamboo using the format `${system.variableName}` for
 and `${bamboo.variableName}` for other types of variables. When using a variable in a script task,
 the full stops, are converted to underscores, `${bamboo.variableName}` becomes `$bamboo_variableName`.
 
-In GitLab, you can define [CI/CD variables](../variables/index.md) at these levels:
+In GitLab, [CI/CD variables](../variables/index.md) can be defined at these levels:
 
-- Instance
-- Group
-- Project
-- In the `.gitlab-ci.yml` file as default variables for all jobs
-- In the `.gitlab-ci.yml` file in individual jobs
+- Instance.
+- Group.
+- Project.
+- At the global level in the CI/CD configuration.
+- At the job level in the CI/CD configuration.
 
 Like Bamboo's System and Global variables, GitLab has [predefined CI/CD variables](../variables/predefined_variables.md)
 that are available to every job.
@@ -373,13 +373,13 @@ The equivalent GitLab CI/CD `.gitlab-ci.yml` file would be:
 
 ```yaml
 variables:
-  DEFAULT_VAR: "A default variable"
+  GLOBAL_VAR: "A global variable"
 
 job1:
   variables:
     JOB_VAR: "A job variable"
   script:
-    - echo "Variables are '$DEFAULT_VAR' and '$JOB_VAR'"
+    - echo "Variables are '$GLOBAL_VAR' and '$JOB_VAR'"
 ```
 
 In GitLab CI/CD, variables are accessed like regular Shell script variables. For example, `$VARIABLE_NAME`.
@@ -533,7 +533,9 @@ version: 2
       shared: true
 ```
 
-In this example, artifacts are defined with a name, location, and pattern. You can also share the artifacts with other jobs and plans or define jobs that subscribe to the artifact.
+In this example, artifacts are defined with a name, location, pattern, and the optional
+ability to share the artifacts with other jobs or plans. You canalso define jobs that
+subscribe to the artifact.
 
 `artifact-subscriptions` is used to access artifacts from another job in the same plan,
 for example:
@@ -581,7 +583,7 @@ In this example:
 
 - The name of the artifact is specific explicitly, but you can make it dynamic by using a CI/CD variable.
 - The `untracked` keyword sets the artifact to also include Git untracked files,
-  along with those specified explicitly with `paths`.
+  along with those specified explictly with `paths`.
 
 #### Caching
 
@@ -707,9 +709,8 @@ For secrets management in GitLab, you can use one of the supported integrations
 for an external service. These services securely store secrets outside of your GitLab project,
 though you must have a subscription for the service:
 
-- [HashiCorp Vault](../secrets/hashicorp_vault.md)
-- [Azure Key Vault](../secrets/azure_key_vault.md)
-- [Google Cloud Secret Manager](../secrets/gcp_secret_manager.md)
+- [HashiCorp Vault](../secrets/id_token_authentication.md#automatic-id-token-authentication-with-hashicorp-vault)
+- [Azure Key Vault](../secrets/azure_key_vault.md).
 
 GitLab also supports [OIDC authentication](../secrets/id_token_authentication.md)
 for other third party services that support OIDC.

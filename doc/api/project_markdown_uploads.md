@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Markdown uploads are [files uploaded to a project](../security/user_file_uploads.md) that can be referenced in Markdown
 text in an issue, merge request, snippet, or wiki page.
@@ -30,7 +30,7 @@ Supported attributes:
 | Attribute | Type              | Required | Description |
 |:----------|:------------------|:---------|:------------|
 | `file`    | string            | Yes      | File to be uploaded. |
-| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
+| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 
 To upload a file from your file system, use the `--form` argument. This causes cURL to post data using the
 `Content-Type: multipart/form-data` header. The `file=` parameter must point to a file on your file system and be
@@ -78,7 +78,7 @@ Supported attributes:
 
 | Attribute | Type              | Required | Description |
 |:----------|:------------------|:---------|:------------|
-| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
+| `id`      | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 
 Example request:
 
@@ -129,10 +129,10 @@ Supported attributes:
 
 | Attribute   | Type              | Required | Description |
 |:------------|:------------------|:---------|:------------|
-| `id`        | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
+| `id`        | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `upload_id` | integer           | Yes      | ID of the upload. |
 
-If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the uploaded file in the response body.
+If successful, returns [`200`](rest/index.md#status-codes) and the uploaded file in the response body.
 
 Example request:
 
@@ -158,11 +158,11 @@ Supported attributes:
 
 | Attribute  | Type              | Required | Description |
 |:-----------|:------------------|:---------|:------------|
-| `id`       | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
+| `id`       | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `secret`   | string            | Yes      | 32-character secret of the upload. |
 | `filename` | string            | Yes      | Filename of the upload. |
 
-If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the uploaded file in the response body.
+If successful, returns [`200`](rest/index.md#status-codes) and the uploaded file in the response body.
 
 Example request:
 
@@ -188,10 +188,10 @@ Supported attributes:
 
 | Attribute   | Type              | Required | Description |
 |:------------|:------------------|:---------|:------------|
-| `id`        | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
+| `id`        | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `upload_id` | integer           | Yes      | ID of the upload. |
 
-If successful, returns [`204`](rest/troubleshooting.md#status-codes) status code without any response body.
+If successful, returns [`204`](rest/index.md#status-codes) status code without any response body.
 
 Example request:
 
@@ -217,11 +217,11 @@ Supported attributes:
 
 | Attribute  | Type              | Required | Description |
 |:-----------|:------------------|:---------|:------------|
-| `id`       | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-paths). |
+| `id`       | integer or string | Yes      | ID or [URL-encoded path of the project](rest/index.md#namespaced-path-encoding). |
 | `secret`   | string            | Yes      | 32-character secret of the upload. |
 | `filename` | string            | Yes      | Filename of the upload. |
 
-If successful, returns [`204`](rest/troubleshooting.md#status-codes) status code without any response body.
+If successful, returns [`204`](rest/index.md#status-codes) status code without any response body.
 
 Example request:
 

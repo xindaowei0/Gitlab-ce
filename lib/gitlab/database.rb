@@ -12,9 +12,7 @@ module Gitlab
     # TABLES_TO_BE_RENAMED = {
     #   'old_name' => 'new_name'
     # }.freeze
-    TABLES_TO_BE_RENAMED = {
-      'remote_development_namespace_cluster_agent_mappings' => 'namespace_cluster_agent_mappings'
-    }.freeze
+    TABLES_TO_BE_RENAMED = {}.freeze
 
     # Minimum PostgreSQL version requirement per documentation:
     # https://docs.gitlab.com/ee/install/requirements.html#postgresql-requirements
@@ -23,7 +21,6 @@ module Gitlab
     # https://www.postgresql.org/docs/9.2/static/datatype-numeric.html
     MAX_INT_VALUE = 2147483647
     MIN_INT_VALUE = -2147483648
-    MAX_SMALLINT_VALUE = 32767
 
     # The max value between MySQL's TIMESTAMP and PostgreSQL's timestampz:
     # https://www.postgresql.org/docs/9.1/static/datatype-datetime.html
@@ -53,8 +50,6 @@ module Gitlab
     MODE_SINGLE_DATABASE = "single-database"
     MODE_SINGLE_DATABASE_CI_CONNECTION = "single-database-ci-connection"
     MODE_MULTIPLE_DATABASES = "multiple-databases"
-
-    MAX_INDEXES_ALLOWED_PER_TABLE = 15
 
     def self.all_database_connection_files
       Dir.glob(Rails.root.join("db/database_connections/*.yaml"))
@@ -116,16 +111,6 @@ module Gitlab
           .select { |_, db| db.uses_load_balancing? }
           .transform_values(&:connection_class)
           .compact.with_indifferent_access.freeze
-    end
-
-    # Returns the application record that created the given connection.
-    # In single database mode, this always returns ApplicationRecord.
-    def self.application_record_for_connection(connection)
-      @gitlab_base_models ||=
-        database_base_models
-          .transform_values { |v| v == ActiveRecord::Base ? ApplicationRecord : v }
-
-      @gitlab_base_models[db_config_name(connection)]
     end
 
     # This returns a list of base models with connection associated for a given gitlab_schema
@@ -229,10 +214,10 @@ module Gitlab
       # Calls to #uncached only disable caching for the current connection. Since the load balancer
       # can potentially upgrade from read to read-write mode (using a different connection), we specify
       # up-front that we'll explicitly use the primary for the duration of the operation.
-      base_models = database_base_models_using_load_balancing.values
-      base_models.reduce(block) do |blk, model|
-        -> { Gitlab::Database::LoadBalancing::SessionMap.current(model.load_balancer).use_primary { model.uncached(&blk) } }
-      end.call
+      Gitlab::Database::LoadBalancing::Session.current.use_primary do
+        base_models = database_base_models_using_load_balancing.values
+        base_models.reduce(block) { |blk, model| -> { model.uncached(&blk) } }.call
+      end
     end
 
     def self.allow_cross_joins_across_databases(url:)
@@ -281,10 +266,7 @@ module Gitlab
       return unless db_config
 
       db_config_name = db_config.name.delete_suffix(LoadBalancing::LoadBalancer::REPLICA_SUFFIX)
-
-      primary_model = self.database_base_models[db_config_name.to_sym]
-
-      return unless primary_model
+      primary_model = self.database_base_models.fetch(db_config_name.to_sym)
 
       self.schemas_to_base_models.select do |_, child_models|
         child_models.any? do |child_model|
@@ -329,11 +311,6 @@ module Gitlab
     def self.db_config_name(connection)
       db_config = db_config_for_connection(connection)
       db_config&.name || 'unknown'
-    end
-
-    def self.db_config_database(connection)
-      db_config = db_config_for_connection(connection)
-      db_config&.database || 'unknown'
     end
 
     # If the `database_tasks: false` is being used,

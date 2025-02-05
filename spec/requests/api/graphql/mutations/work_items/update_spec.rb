@@ -29,13 +29,6 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
 
   let(:mutation_response) { graphql_mutation_response(:work_item_update) }
 
-  before_all do
-    # Ensure support bot user is created so creation doesn't count towards query limit
-    # and we don't try to obtain an exclusive lease within a transaction.
-    # See https://gitlab.com/gitlab-org/gitlab/-/issues/509629
-    Users::Internal.support_bot_id
-  end
-
   shared_examples 'request with error' do |message|
     it 'ignores update and returns an error' do
       post_graphql_mutation(mutation, current_user: current_user)
@@ -44,6 +37,10 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
       expect(mutation_response['workItem']).to be_nil
       expect(mutation_response['errors'].first).to include(message)
     end
+  end
+
+  before do
+    stub_feature_flags(enforce_check_group_level_work_items_license: true)
   end
 
   context 'the user is not allowed to update a work item' do
@@ -1518,7 +1515,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
                 'upvotes' => 1,
                 'downvotes' => 0,
                 'awardEmoji' => { 'nodes' => [
-                  { 'name' => AwardEmoji::THUMBS_UP, 'user' => { 'id' => current_user.to_gid.to_s } },
+                  { 'name' => 'thumbsup', 'user' => { 'id' => current_user.to_gid.to_s } },
                   { 'name' => award_name, 'user' => { 'id' => current_user.to_gid.to_s } }
                 ] },
                 'type' => 'AWARD_EMOJI'
@@ -1541,7 +1538,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           let(:award_action) { 'REMOVE' }
 
           context 'when emoji was awarded by current user' do
-            let(:award_name) { AwardEmoji::THUMBS_UP }
+            let(:award_name) { 'thumbsup' }
 
             it_behaves_like 'request that removes emoji'
           end
@@ -1554,7 +1551,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
             end
 
             it_behaves_like 'request with error',
-              "User has not awarded emoji of type #{AwardEmoji::THUMBS_DOWN} on the awardable"
+              'User has not awarded emoji of type thumbsdown on the awardable'
           end
         end
 
@@ -1562,7 +1559,7 @@ RSpec.describe 'Update a work item', feature_category: :team_planning do
           let(:award_action) { 'TOGGLE' }
 
           context 'when emoji award is present' do
-            let(:award_name) { AwardEmoji::THUMBS_UP }
+            let(:award_name) { 'thumbsup' }
 
             it_behaves_like 'request that removes emoji'
           end

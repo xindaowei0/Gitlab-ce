@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442533) in GitLab 17.4.
 
@@ -22,7 +22,7 @@ Get the GitLab public key for signing web commits.
 GET /web_commits/public_key
 ```
 
-If successful, returns [`200`](rest/troubleshooting.md#status-codes) and the following
+If successful, returns [`200`](rest/index.md#status-codes) and the following
 response attribute:
 
 | Attribute    | Type   | Description                                 |

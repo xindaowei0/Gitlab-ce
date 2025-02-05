@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 On this document, learn how to name your project for GitLab Pages
 according to your intended website's URL.
@@ -27,7 +27,7 @@ subdomain of `namespace.example.io`.
 The [`namespace`](../../namespace/index.md)
 is defined by your username on GitLab.com,
 or the group name you created this project under.
-For GitLab Self-Managed, replace `example.io`
+For GitLab self-managed instances, replace `example.io`
 with your instance's Pages domain. For GitLab.com,
 Pages domains are `*.gitlab.io`.
 
@@ -39,9 +39,8 @@ Pages domains are `*.gitlab.io`.
 | Project pages owned by a group | `acmecorp/webshop` | `http(s)://acmecorp.example.io/webshop`|
 | Project pages owned by a subgroup | `acmecorp/documentation/product-manual` | `http(s)://acmecorp.example.io/documentation/product-manual`|
 
-When the **Use unique domain** setting is enabled, Pages builds a unique domain name from
-the flattened project name and a six-character unique ID. Users receive a `308 Permanent Redirect` status
-redirecting the browser to these unique domain URLs. Browsers might cache this redirect:
+When **Use unique domain** setting is enabled, all URLs
+are flattened with the following structure:
 
 | Type of GitLab Pages              | Example path of a project in GitLab     | Website URL |
 | --------------------------------- | --------------------------------------- | ----------- |

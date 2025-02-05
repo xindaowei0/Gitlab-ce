@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Rake tasks for developers
 ---
+
+# Rake tasks for developers
 
 Rake tasks are available for developers and others contributing to GitLab.
 
@@ -51,7 +52,7 @@ project.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can seed issues specifically for working with the
 [Insights charts](../user/project/insights/index.md) with the
@@ -75,7 +76,7 @@ You can seed groups with subgroups that contain milestones/projects/issues
 with the `gitlab:seed:group_seed` task:
 
 ```shell
-bin/rake "gitlab:seed:group_seed[subgroup_depth, username, organization_path]"
+bin/rake "gitlab:seed:group_seed[subgroup_depth, username]"
 ```
 
 Group are additionally seeded with epics if GitLab instance has epics feature available.
@@ -92,8 +93,8 @@ By default, the Rake task uses the `root` username to create 40 runners and 400 
 
 ```mermaid
 graph TD
-    G1[Top-level group 1] --> G11
-    G2[Top-level group 2] --> G21
+    G1[Top level group 1] --> G11
+    G2[Top level group 2] --> G21
     G11[Group 1.1] --> G111
     G11[Group 1.1] --> G112
     G111[Group 1.1.1] --> P1111
@@ -377,18 +378,15 @@ following:
 bundle exec rake tanuki_emoji:aliases
 ```
 
-To import the fallback Emoji images, run the following:
-
-```shell
-bundle exec rake tanuki_emoji:import
-```
-
-To update the Emoji digests file (used for Emoji autocomplete) based on the currently
-available Emoji, run the following:
+To update the Emoji digests file (used for Emoji autocomplete), run the
+following:
 
 ```shell
 bundle exec rake tanuki_emoji:digests
 ```
+
+This updates the file `fixtures/emojis/digests.json` based on the currently
+available Emoji.
 
 To generate a sprite file containing all the Emoji, run:
 
@@ -396,11 +394,14 @@ To generate a sprite file containing all the Emoji, run:
 bundle exec rake tanuki_emoji:sprite
 ```
 
-See [How to update Emojis](fe_guide/emojis.md) for detailed instructions.
+If new emoji are added, the sprite sheet may change size. To compensate for
+such changes, first generate the `emoji.png` sprite sheet with the above Rake
+task, then check the dimensions of the new sprite sheet and update the
+`SPRITESHEET_WIDTH` and `SPRITESHEET_HEIGHT` constants accordingly.
 
 ## Update project templates
 
-See [contributing to project templates for GitLab team members](project_templates/add_new_template.md#for-gitlab-team-members).
+See [contributing to project templates for GitLab team members](project_templates.md#for-gitlab-team-members).
 
 ## Generate route lists
 
@@ -485,7 +486,7 @@ bundle exec rake gitlab:graphql:compile_docs
 In its current state, the Rake task:
 
 - Generates output for GraphQL objects.
-- Places the output at `doc/api/graphql/reference/_index.md`.
+- Places the output at `doc/api/graphql/reference/index.md`.
 
 This uses some features from `graphql-docs` gem like its schema parser and helper methods.
 The docs generator code comes from our side giving us more flexibility, like using Haml templates and generating Markdown files.
@@ -499,7 +500,7 @@ To edit the content, you may need to edit the following:
   which is then used by the `rake` task described earlier.
 
 `@parsed_schema` is an instance variable that the `graphql-docs` gem expects to have available.
-`Gitlab::Graphql::Docs::Helper` defines the `object` method we use. This is also where you
+`Gitlab::Graphql::Docs::Helper` defines the `object` method we currently use. This is also where you
 should implement any new methods for new types you'd like to display.
 
 ### Update machine-readable schema files
@@ -523,7 +524,7 @@ bundle exec rake gitlab:graphql:update_all
 ## Update audit event types documentation
 
 For information on updating audit event types documentation, see
-[Generate documentation](audit_event_guide/_index.md#generate-documentation).
+[Generate documentation](audit_event_guide/index.md#generate-documentation).
 
 ## Update OpenAPI client for Error Tracking feature
 

@@ -2,8 +2,9 @@
 stage: none
 group: Engineering Productivity
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Software design guides
 ---
+
+# Software design guides
 
 ## Use ubiquitous language instead of CRUD terminology
 
@@ -409,7 +410,7 @@ use cases:
 
 These 2 different use cases support different sets of parameters. It's not likely or expected that
 an instance administrator updates `shared_runners_minutes_limit` and also the group description. Similarly, it's not expected
-for a user to change branch protection rules and instance runners settings at the same time.
+for a user to change branch protection rules and shared runners settings at the same time.
 These represent different use cases, coming from different domains.
 
 ### Solution

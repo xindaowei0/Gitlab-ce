@@ -1,10 +1,11 @@
 <script>
 import { GlLink, GlTooltipDirective, GlIcon } from '@gitlab/ui';
-import { getTimeago, localeDateFormat, newDate } from '~/lib/utils/datetime_utility';
+import dateFormat from '~/lib/dateformat';
+import { getTimeago } from '~/lib/utils/datetime_utility';
 import { truncateSha } from '~/lib/utils/text_utility';
 import { __, sprintf } from '~/locale';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import ExpandButton from './expand_button.vue';
+import ExpandButton from '~/vue_shared/components/expand_button.vue';
 
 export default {
   name: 'EvidenceBlock',
@@ -43,15 +44,14 @@ export default {
       return truncateSha(this.release.evidences[index].sha);
     },
     collectedAt(index) {
-      return localeDateFormat.asDateTimeFull.format(
-        newDate(this.release.evidences[index].collectedAt),
-      );
+      return dateFormat(this.release.evidences[index].collectedAt, 'mmmm dS, yyyy, h:MM TT');
     },
     timeSummary(index) {
       const { format } = getTimeago();
-      return sprintf(__(' Collected %{time}'), {
-        time: format(newDate(this.release.evidences[index].collectedAt)),
+      const summary = sprintf(__(' Collected %{time}'), {
+        time: format(this.release.evidences[index].collectedAt),
       });
+      return summary;
     },
   },
 };
@@ -76,7 +76,7 @@ export default {
 
         <expand-button class="gl-ml-4 gl-flex gl-items-center gl-gap-2">
           <template #short>
-            <span class="js-short gl-text-subtle gl-font-monospace">{{ shortSha(index) }}</span>
+            <span class="js-short gl-text-secondary gl-font-monospace">{{ shortSha(index) }}</span>
           </template>
           <template #expanded>
             <span class="js-expanded gl-pl-2 gl-font-monospace">{{ sha(index) }}</span>
@@ -85,7 +85,7 @@ export default {
         <clipboard-button :title="__('Copy evidence SHA')" :text="sha(index)" category="tertiary" />
       </div>
 
-      <div class="gl-flex gl-items-center gl-text-subtle">
+      <div class="gl-flex gl-items-center gl-text-secondary">
         <gl-icon
           v-gl-tooltip
           name="clock"

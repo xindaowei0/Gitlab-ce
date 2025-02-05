@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Use the CI Lint tool to check the validity of GitLab CI/CD configuration.
 You can validate the syntax from a `.gitlab-ci.yml` file or any other sample CI/CD configuration.
@@ -19,7 +19,7 @@ If you use the [pipeline editor](../pipeline_editor/index.md), it verifies confi
 syntax automatically.
 
 If you use VS Code, you can validate your CI/CD configuration with the
-[GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/_index.md).
+[GitLab Workflow VS Code extension](../../editor_extensions/visual_studio_code/index.md).
 
 ## Check CI/CD syntax
 

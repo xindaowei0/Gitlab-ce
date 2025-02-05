@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 When rolling out changes to your application, it is possible to release production changes
 to only a portion of your Kubernetes pods as a risk mitigation strategy. By releasing
@@ -68,7 +68,7 @@ rollout 10%:
 
 After the jobs are built, select **Run** (**{play}**) next to the job's name
 to release each stage of pods. You can also rollback by running a lower percentage job. Once 100%
-is reached, you cannot roll back using this method. To roll back a deployment, see [retry or roll back a deployment](../../ci/environments/deployments.md#retry-or-roll-back-a-deployment).
+is reached, you cannot roll back using this method. To roll back a deployment, see [retry or roll back a deployment](../../ci/environments/index.md#retry-or-roll-back-a-deployment).
 
 A [deployable application](https://gitlab.com/gl-release/incremental-rollout-example) is
 available, demonstrating manually triggered incremental rollouts.
@@ -78,7 +78,7 @@ available, demonstrating manually triggered incremental rollouts.
 Timed rollouts behave in the same way as manual rollouts, except that each job is defined with a
 delay in minutes before it deploys. Selecting the job reveals the countdown.
 
-![A timed rollout in progress.](img/timed_rollout_v17_9.png)
+![A timed rollout in progress.](img/timed_rollout_v12_7.png)
 
 It is possible to combine this functionality with manual incremental rollouts so that the job
 counts down and then deploys.
@@ -124,7 +124,7 @@ minimize the impact of a deployment causing an issue.
 With this technique there are two deployments ("blue" and "green", but any naming can be used).
 Only one of these deployments is live at any given time, except during an incremental rollout.
 
-For example, your blue deployment can be active on production, while the
+For example, your blue deployment can be currently active on production, while the
 green deployment is "live" for testing, but not deployed to production. If issues
 are found, the green deployment can be updated without affecting the production
 deployment (currently blue). If testing finds no issues, you switch production to the green

@@ -95,10 +95,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
     describe 'user belongs to the home organization' do
       let_it_be(:organization) { create(:organization) }
 
-      before do
-        user_preference.home_organization = organization
-      end
-
       context 'when user is an organization user' do
         before do
           create(:organization_user, organization: organization, user: user)
@@ -317,56 +313,6 @@ RSpec.describe UserPreference, feature_category: :user_profile do
 
       it 'returns assigned value' do
         expect(pref.dpop_enabled).to eq(true)
-      end
-    end
-  end
-
-  describe '#text_editor' do
-    let(:pref) { described_class.new(text_editor_type: text_editor_type) }
-    let(:text_editor_type) { :not_set }
-
-    context 'when text_editor_type is not_set' do
-      it 'returns not_set' do
-        expect(pref.text_editor).to eq "not_set"
-      end
-
-      it 'returns false for default_text_editor_enabled' do
-        expect(pref.default_text_editor_enabled).to be false
-      end
-    end
-
-    context 'when text_editor_type is set' do
-      where(:text_editor_type) { %w[plain_text_editor rich_text_editor] }
-
-      with_them do
-        it 'returns assigned text_editor_type' do
-          expect(pref.text_editor).to eq(text_editor_type)
-        end
-
-        it 'returns true for default_text_editor_enabled' do
-          expect(pref.default_text_editor_enabled).to be true
-        end
-      end
-    end
-  end
-
-  describe '#default_text_editor_enabled' do
-    let(:pref) { described_class.new(default_text_editor_enabled: default_text_editor_enabled) }
-
-    where(:default_text_editor_enabled, :text_editor_type) do
-      [
-        [true, "rich_text_editor"],
-        [false, "not_set"]
-      ]
-    end
-
-    with_them do
-      it 'assigns correctly' do
-        expect(pref.default_text_editor_enabled).to eq(default_text_editor_enabled)
-      end
-
-      it 'returns correct value for text_editor' do
-        expect(pref.text_editor).to eq(text_editor_type)
       end
     end
   end

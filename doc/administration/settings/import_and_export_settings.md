@@ -8,7 +8,7 @@ info: "To determine the technical writer assigned to the Stage/Group associated 
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Settings for import- and export-related features.
 
@@ -48,7 +48,7 @@ WARNING:
 In GitLab 16.1 and earlier, you should **not** use direct transfer with [scheduled scan execution policies](../../user/application_security/policies/scan_execution_policies.md). If using direct transfer, first upgrade to GitLab 16.2 and ensure security policy bots are enabled in the projects you are enforcing.
 
 WARNING:
-This feature is in [beta](../../policy/development_stages_support.md#beta) and subject to change without notice.
+This feature is in [beta](../../policy/experiment-beta-support.md#beta) and subject to change without notice.
 This feature is not ready for production use.
 
 Migration of groups and projects by direct transfer is disabled by default.
@@ -63,7 +63,7 @@ To enable migration of groups and projects by direct transfer:
 1. Select **Save changes**.
 
 The same setting
-[is available](../../api/settings.md#available-settings) in the API as the
+[is available](../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls) in the API as the
 `bulk_import_enabled` attribute.
 
 ## Enable silent admin exports
@@ -81,20 +81,6 @@ To enable silent admin project and group file exports:
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**, then expand **Import and export settings**.
 1. Scroll to **Silent exports by admins**.
-1. Select the **Enabled** checkbox.
-
-## Allow contribution mapping to administrators
-
-> - Introduced in GitLab 17.5 [with a flag](../../administration/feature_flags.md) named `importer_user_mapping`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175371) in GitLab 17.7.
-
-Allow mapping of imported user contributions to administrators.
-
-To allow mapping of imported user contributions to administrators:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Settings > General**, then expand **Import and export settings**.
-1. Scroll to **Allow contribution mapping to administrators**.
 1. Select the **Enabled** checkbox.
 
 ## Max export size
@@ -204,7 +190,7 @@ The default job limit is:
 
 - For the GitHub importer, 1000.
 - For the Bitbucket Cloud and Bitbucket Server importer, 100. The Bitbucket importers have a low default limit because
-  we haven't yet determined a good default limit. Instance administrators should experiment with
+  we haven't yet determined a good default limit. Administrators of self-managed GitLab instances should experiment with
   a higher limit.
 
 To modify this setting:
@@ -213,24 +199,6 @@ To modify this setting:
 1. Select **Settings > General**.
 1. Expand **Import and export settings**.
 1. Set another value for **Maximum number of simultaneous import jobs** for the desired importer.
-
-## Maximum number of simultaneous batch export jobs
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169122) in GitLab 17.6.
-
-Direct transfer exports can consume a significant amount of resources.
-To prevent using up the database or Sidekiq processes,
-administrators can configure the `concurrent_relation_batch_export_limit` setting.
-
-The default value is `8` jobs, which corresponds to a
-[reference architecture for up to 40 RPS or 2,000 users](../../administration/reference_architectures/2k_users.md).
-If you encounter `PG::QueryCanceled: ERROR: canceling statement due to statement timeout` errors
-or jobs getting interrupted due to Sidekiq memory limits, you might want to reduce this number.
-If you have enough resources, you can increase this number to process more concurrent export jobs.
-
-To modify this setting, send an API request to `/api/v4/application/settings`
-with `concurrent_relation_batch_export_limit`.
-For more information, see [application settings API](../../api/settings.md).
 
 ## Troubleshooting
 

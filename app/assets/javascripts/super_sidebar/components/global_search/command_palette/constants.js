@@ -1,14 +1,10 @@
-import { s__ } from '~/locale';
+import { s__, sprintf } from '~/locale';
 
 export const COMMAND_HANDLE = '>';
 export const USER_HANDLE = '@';
 export const PROJECT_HANDLE = ':';
 export const ISSUE_HANDLE = '#';
 export const PATH_HANDLE = '~';
-
-export const COMMANDS_TOGGLE_KEYBINDING = 'mod+k';
-export const COMMANDS_SKIP_NEXT_KEYBINDING = ['ctrl+n', 'command+n', 'alt+mod+n'];
-export const COMMANDS_SKIP_PREV_KEYBINDING = ['ctrl+p', 'command+p', 'alt+mod+p'];
 
 export const TRACKING_ACTIVATE_COMMAND_PALETTE = 'activate_command_palette';
 export const TRACKING_CLICK_COMMAND_PALETTE_ITEM = 'click_command_palette_item';
@@ -21,6 +17,19 @@ export const TRACKING_HANDLE_LABEL_MAP = {
 };
 
 export const COMMON_HANDLES = [COMMAND_HANDLE, USER_HANDLE, PROJECT_HANDLE, PATH_HANDLE];
+export const SEARCH_OR_COMMAND_MODE_PLACEHOLDER = sprintf(
+  s__(
+    'CommandPalette|Type %{commandHandle} for command, %{userHandle} for user, %{projectHandle} for project, %{pathHandle} for project file, or perform generic search...',
+  ),
+  {
+    commandHandle: COMMAND_HANDLE,
+    userHandle: USER_HANDLE,
+    issueHandle: ISSUE_HANDLE,
+    projectHandle: PROJECT_HANDLE,
+    pathHandle: PATH_HANDLE,
+  },
+  false,
+);
 
 export const SEARCH_SCOPE_PLACEHOLDER = {
   [COMMAND_HANDLE]: s__('CommandPalette|command'),

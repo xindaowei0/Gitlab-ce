@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Experiment
 
 WARNING:
@@ -17,7 +17,7 @@ limited functionality. This [epic](https://gitlab.com/groups/gitlab-org/-/epics/
 work and timelines to make it production ready.
 
 NOTE:
-The Conan registry is not FIPS compliant and is disabled when [FIPS mode](../../../development/fips_gitlab.md) is enabled.
+The Conan registry is not FIPS compliant and is disabled when [FIPS mode](../../../development/fips_compliance.md) is enabled.
 
 Publish Conan packages in your project's package registry. Then install the
 packages whenever you need to use them as a dependency.
@@ -202,8 +202,9 @@ You can provide the `CONAN_LOGIN_USERNAME` and `CONAN_PASSWORD` with each Conan
 command in your `.gitlab-ci.yml` file. For example:
 
 ```yaml
+image: conanio/gcc7
+
 create_package:
-  image: conanio/gcc7
   stage: deploy
   script:
     - conan remote add gitlab ${CI_API_V4_URL}/projects/$CI_PROJECT_ID/packages/conan

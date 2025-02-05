@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Authoring
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Development guide for GitLab CI/CD templates (Deprecated)
 ---
+
+# Development guide for GitLab CI/CD templates (Deprecated)
 
 NOTE:
 With the introduction of the [CI/CD Catalog](../../ci/components/index.md#cicd-catalog),
@@ -26,7 +27,7 @@ Before submitting a merge request with a new or updated CI/CD template, you must
 - Follow the [CI/CD template authoring guidelines](#template-authoring-guidelines).
 - Name the template following the `*.gitlab-ci.yml` format.
 - Use valid [`.gitlab-ci.yml` syntax](../../ci/yaml/index.md). Verify it's valid
-  with the [CI/CD lint tool](../../ci/yaml/lint.md).
+  with the [CI/CD lint tool](../../ci/lint.md).
 - [Add template metrics](#add-metrics).
 - Include [a changelog](../changelog.md) if the merge request introduces a user-facing change.
 - Follow the [template review process](#contribute-cicd-template-merge-requests).
@@ -116,7 +117,7 @@ with a consistent format.
 
 The `before_script`, `script`, and `after_script` keywords of every job are linted
 using [ShellCheck](https://www.shellcheck.net/) and should follow the
-[Shell scripting standards and style guidelines](../shell_scripting_guide/_index.md)
+[Shell scripting standards and style guidelines](../shell_scripting_guide/index.md)
 as much as possible.
 
 ShellCheck assumes that the script is designed to run using [Bash](https://www.gnu.org/software/bash/).
@@ -130,11 +131,19 @@ Use [`$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH`](../../ci/variables/predefined_va
 instead of a hardcoded `main` branch, and never use `master`:
 
 ```yaml
-job:
+job1:
   rules:
     if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
-    echo "example job"
+    echo "example job 1"
+
+job2:
+  only:
+    variables:
+      - $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  script:
+    echo "example job 2"
+
 ```
 
 #### Use `rules` instead of `only` or `except`

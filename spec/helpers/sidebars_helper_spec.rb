@@ -5,12 +5,6 @@ require 'spec_helper'
 RSpec.describe SidebarsHelper, feature_category: :navigation do
   include Devise::Test::ControllerHelpers
 
-  let_it_be(:current_organization) { build_stubbed(:organization, name: "Current Organization") }
-
-  before do
-    Current.organization = current_organization
-  end
-
   describe '#sidebar_tracking_attributes_by_object' do
     subject(:tracking_attrs) { helper.sidebar_tracking_attributes_by_object(object) }
 
@@ -479,7 +473,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
               avatarUrl: project.avatar_url,
               name: project.name,
               namespace: project.full_name,
-              fullPath: project.full_path,
               webUrl: project_path(project)
             }
           })
@@ -503,7 +496,6 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
               avatarUrl: group.avatar_url,
               name: group.name,
               namespace: group.full_name,
-              fullPath: group.full_path,
               webUrl: group_path(group)
             }
           })
@@ -686,9 +678,9 @@ RSpec.describe SidebarsHelper, feature_category: :navigation do
       end
 
       describe 'admin user' do
-        let(:user) { build(:admin) }
+        it 'returns Admin Panel for admin nav', :aggregate_failures do
+          allow(user).to receive(:can_admin_all_resources?).and_return(true)
 
-        it 'returns Admin Panel for admin nav', :enable_admin_mode do
           expect(helper.super_sidebar_nav_panel(nav: 'admin', user: user)).to be_a(Sidebars::Admin::Panel)
         end
       end

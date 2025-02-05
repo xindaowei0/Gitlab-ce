@@ -56,23 +56,6 @@ class SyncFkReferencingPCiPipelines < Gitlab::Database::Migration[2.2]
 
   P_FOREIGN_KEYS = [
     {
-      source_table: :p_ci_pipelines,
-      name: :fk_262d4c2d19_p_tmp,
-      column: [:auto_canceled_by_partition_id, :auto_canceled_by_id],
-      on_delete: :nullify
-    },
-    {
-      source_table: :p_ci_builds,
-      name: :fk_87f4cefcda_p_tmp,
-      column: [:upstream_pipeline_partition_id, :upstream_pipeline_id]
-    },
-    {
-      source_table: :p_ci_builds,
-      name: :fk_a2141b1522_p_tmp,
-      column: [:auto_canceled_by_partition_id, :auto_canceled_by_id],
-      on_delete: :nullify
-    },
-    {
       source_table: :p_ci_builds,
       name: :fk_d3130c9a7f_p_tmp,
       column: [:partition_id, :commit_id]
@@ -98,12 +81,12 @@ class SyncFkReferencingPCiPipelines < Gitlab::Database::Migration[2.2]
   NEW_REFERENCING_TABLE = :p_ci_pipelines
 
   def up
-    FOREIGN_KEYS.each do |options|
-      with_lock_retries do
-        validate_foreign_key(options[:source_table], options[:column], name: options[:name])
-      end
-      replace_foreign_key_for_new_referencing_table(options)
-    end
+    #FOREIGN_KEYS.each do |options|
+    #  with_lock_retries do
+    #    validate_foreign_key(options[:source_table], options[:column], name: options[:name]) # rubocop:disable Migration/WithLockRetriesDisallowedMethod -- this method should be added to the allowlist
+    #  end
+    #  replace_foreign_key_for_new_referencing_table(options)
+    #end
 
     P_FOREIGN_KEYS.each do |options|
       add_concurrent_partitioned_foreign_key(
@@ -115,14 +98,14 @@ class SyncFkReferencingPCiPipelines < Gitlab::Database::Migration[2.2]
   end
 
   def down
-    FOREIGN_KEYS.each do |options|
-      restore_foreign_key_for_old_source_table(options)
+    #FOREIGN_KEYS.each do |options|
+    #  restore_foreign_key_for_old_source_table(options)
 
-      add_concurrent_foreign_key(
-        options[:source_table], NEW_REFERENCING_TABLE,
-        **with_defaults(options, validate: false)
-      )
-    end
+    #  add_concurrent_foreign_key(
+    #    options[:source_table], NEW_REFERENCING_TABLE,
+    #    **with_defaults(options, validate: false)
+    #  )
+    #end
 
     P_FOREIGN_KEYS.each do |options|
       restore_foreign_key_for_old_source_table(options, partitioned: true)

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can integrate Microsoft Teams notifications with GitLab and display notifications about GitLab projects
 in Microsoft Teams. To integrate the services, you must:
@@ -29,7 +29,7 @@ To configure Microsoft Teams to listen for notifications from GitLab:
 
 1. In Microsoft Teams, find and select the workflow template "Post to a channel when a webhook request is received".
 
-   ![Selecting a workflow webhook in Microsoft Teams](img/microsoft_teams_select_webhook_workflow_v17_4.png)
+   ![Selecting a workflow webhook in Microsoft Teams](img/microsoft_teams_select_webhook_workflow.png)
 
 1. Enter a name for the webhook. The name is displayed next to every message that
    comes in through the webhook. Select **Next**.

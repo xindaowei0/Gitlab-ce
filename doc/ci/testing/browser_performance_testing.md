@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 If your application offers a web interface and you're using
 [GitLab CI/CD](../index.md), you can quickly determine the rendering performance
@@ -56,7 +56,7 @@ once on the target branch (`main`, for example), before it displays in a
 merge request targeting that branch. Additionally, the widget only displays if the
 job ran in the latest pipeline for the Merge request.
 
-![Browser Performance Widget](img/browser_performance_testing_v13_4.png)
+![Browser Performance Widget](img/browser_performance_testing.png)
 
 ## Configuring Browser Performance Testing
 

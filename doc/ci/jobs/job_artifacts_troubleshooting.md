@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 When working with [job artifacts](job_artifacts.md), you might encounter the following issues.
 
@@ -27,7 +27,7 @@ the keyword reference for information on how to fetch artifacts with these keywo
 ## Job artifacts use too much disk space
 
 If job artifacts are using too much disk space, see the
-[job artifacts administration documentation](../../administration/cicd/job_artifacts_troubleshooting.md#job-artifacts-using-too-much-disk-space).
+[job artifacts administration documentation](../../administration/job_artifacts_troubleshooting.md#job-artifacts-using-too-much-disk-space).
 
 ## Error message `No files to upload`
 
@@ -177,7 +177,7 @@ On GitLab SaaS:
   /chatops run feature set ci_unlock_pipelines_extra_low true
   ```
 
-On GitLab Self-Managed:
+On GitLab self-managed:
 
 - [Enable the feature flag](../../administration/feature_flags.md) named `ci_unlock_pipelines_extra_low`.
 

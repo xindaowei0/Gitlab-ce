@@ -4,8 +4,8 @@ textarea {
 
 input {
   border-radius: $border-radius-base;
-  @apply gl-text-default;
-  background-color: var(--gl-control-background-color-default);
+  color: $gl-text-color;
+  background-color: $input-bg;
 }
 
 input[type='text'].danger {
@@ -33,7 +33,11 @@ input[type='search'] {
 /* stylelint-enable property-no-vendor-prefix */
 
 .form-actions {
-  @apply gl-mt-0 -gl-mb-5 gl-p-5 gl-bg-subtle gl-border-t;
+  margin-top: 0;
+  margin-bottom: -$gl-padding;
+  padding: $gl-padding;
+  background-color: $gray-10;
+  border-top: 1px solid $border-color;
 }
 
 label {
@@ -82,6 +86,7 @@ label {
   margin-right: 0;
 
   .form-control {
+    background: $white;
     font-family: $monospace-font;
   }
 
@@ -96,8 +101,6 @@ label {
 
 .form-control {
   @include box-shadow(none);
-  background: var(--gl-control-background-color-default);
-  @apply gl-text-default;
   border-radius: $gl-border-radius-base;
   padding: $gl-vert-padding $gl-input-padding;
 
@@ -113,10 +116,8 @@ label {
 .form-control,
 [contenteditable=true] {
   &:focus {
-    background: var(--gl-control-background-color-default);
-    border-color: var(--gl-control-border-color-default);
-    @apply gl-text-default;
-    @apply gl-focus;
+    border-color: $gray-400;
+    @include gl-focus;
   }
 }
 
@@ -136,10 +137,15 @@ label {
 }
 
 .form-control::placeholder {
-  color: var(--gl-control-placeholder-color);
+  color: $gl-text-color-tertiary;
 }
 
 .input-group {
+  .input-group-prepend,
+  .input-group-append {
+    background-color: $input-group-addon-bg;
+  }
+
   .input-group-prepend:not(:first-child):not(:last-child),
   .input-group-append:not(:first-child):not(:last-child) {
     border-left: 0;
@@ -147,7 +153,7 @@ label {
   }
 }
 
-.form-text {
+.form-text.text-muted {
   margin-bottom: 0;
   margin-top: #{$grid-size / 2};
   font-size: $gl-font-size;
@@ -159,7 +165,7 @@ label {
 
 .gl-field-error,
 .invalid-feedback {
-  @apply gl-text-danger;
+  color: $red-500;
   font-size: $gl-font-size;
 }
 
@@ -189,11 +195,15 @@ label {
   }
 
   .gl-field-success-message {
-    @apply gl-text-success;
+    color: $green-600;
   }
 
   .gl-field-error-message {
-    @apply gl-text-danger;
+    color: $red-500;
+  }
+
+  .gl-field-hint {
+    color: $gl-text-color;
   }
 }
 
@@ -213,8 +223,22 @@ label {
   }
 }
 
+.input-icon-wrapper,
 .select-wrapper {
   position: relative;
+}
+
+.input-icon-wrapper > .input-icon-right {
+  position: absolute;
+  right: 0.8em;
+  top: 50%;
+  transform: translateY(-50%);
+  color: $gray-400;
+}
+
+.input-md {
+  max-width: $input-md-width;
+  width: 100%;
 }
 
 .input-lg {
@@ -242,5 +266,5 @@ label {
 
 .add-issuable-form-input-wrapper.focus,
 .issue-token-remove-button:focus {
-  @apply gl-focus;
+  @include gl-focus;
 }

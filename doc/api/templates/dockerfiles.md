@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab provides an API endpoint for instance-level Dockerfile templates.
 Default templates are defined at
@@ -21,7 +21,7 @@ Users with the Guest role can't access the Dockerfiles templates. For more infor
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 In [GitLab Premium and Ultimate](https://about.gitlab.com/pricing/) tiers, GitLab instance
 administrators can override templates in the
@@ -34,8 +34,6 @@ Get all Dockerfile templates.
 ```plaintext
 GET /templates/dockerfiles
 ```
-
-Example request:
 
 ```shell
 curl "https://gitlab.example.com/api/v4/templates/dockerfiles"
@@ -128,11 +126,9 @@ Get a single Dockerfile template.
 GET /templates/dockerfiles/:key
 ```
 
-| Attribute | Type   | Required | Description |
-|-----------|--------|----------|-------------|
-| `key`     | string | yes      | The key of the Dockerfile template |
-
-Example request:
+| Attribute  | Type   | Required | Description |
+| ---------- | ------ | -------- | ----------- |
+| `key`      | string | yes      | The key of the Dockerfile template |
 
 ```shell
 curl "https://gitlab.example.com/api/v4/templates/dockerfiles/Binary"

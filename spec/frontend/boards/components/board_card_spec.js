@@ -1,8 +1,7 @@
 import { GlLabel } from '@gitlab/ui';
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { visitUrl } from '~/lib/utils/url_utility';
+
 import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
@@ -13,12 +12,8 @@ import activeBoardItemQuery from '~/boards/graphql/client/active_board_item.quer
 import isShowingLabelsQuery from '~/graphql_shared/client/is_showing_labels.query.graphql';
 import { mockLabelList, mockIssue, DEFAULT_COLOR } from '../mock_data';
 
-jest.mock('~/lib/utils/url_utility');
-
 describe('Board card', () => {
   let wrapper;
-
-  const findBoardCardButton = () => wrapper.find('button.board-card-button');
 
   Vue.use(VueApollo);
 
@@ -39,7 +34,6 @@ describe('Board card', () => {
     item = mockIssue,
     selectedBoardItems = [],
     activeBoardItem = {},
-    mountOptions = {},
   } = {}) => {
     mockApollo.clients.defaultClient.cache.writeQuery({
       query: isShowingLabelsQuery,
@@ -84,17 +78,16 @@ describe('Board card', () => {
         allowSubEpics: false,
         ...provide,
       },
-      ...mountOptions,
     });
   };
 
   const selectCard = async () => {
-    findBoardCardButton().trigger('click');
+    wrapper.trigger('click');
     await nextTick();
   };
 
   const multiSelectCard = async () => {
-    findBoardCardButton().trigger('click', { ctrlKey: true });
+    wrapper.trigger('click', { ctrlKey: true });
     await nextTick();
   };
 
@@ -103,24 +96,12 @@ describe('Board card', () => {
   });
 
   describe('when GlLabel is clicked in BoardCardInner', () => {
-    it("doesn't call setSelectedBoardItemsMutation", async () => {
+    it("doesn't call setSelectedBoardItemsMutation", () => {
       mountComponent();
 
-      await wrapper.findComponent(GlLabel).trigger('mouseup');
+      wrapper.findComponent(GlLabel).trigger('mouseup');
 
       expect(mockSetSelectedBoardItemsResolver).toHaveBeenCalledTimes(0);
-    });
-  });
-
-  describe('when issuable title is clicked in BoardCardInner and issuesListDrawer feature is enabled', () => {
-    it('calls mockSetSelectedBoardItemsResolver', async () => {
-      mountComponent({ provide: { glFeatures: { issuesListDrawer: true } } });
-
-      await wrapper.findByTestId('board-card-title-link').trigger('click');
-
-      await waitForPromises();
-
-      expect(mockSetActiveBoardItemResolver).toHaveBeenCalledTimes(1);
     });
   });
 
@@ -146,17 +127,9 @@ describe('Board card', () => {
     expect(wrapper.classes()).not.toContain('is-active');
   });
 
-  it('render card with unique id', () => {
-    mountComponent();
-
-    expect(findBoardCardButton().attributes().id).toBe(
-      `listItem-${mockIssue.referencePath.split('#')[0]}/${getIdFromGraphQLId(mockIssue.id)}`,
-    );
-  });
-
   describe('when mouseup event is called on the card', () => {
     beforeEach(() => {
-      mountComponent({ mountOptions: { attachTo: document.body } });
+      mountComponent();
     });
 
     describe('when not using multi-select', () => {
@@ -173,8 +146,6 @@ describe('Board card', () => {
           expect.anything(),
           expect.anything(),
         );
-
-        expect(document.activeElement).toEqual(findBoardCardButton().element);
       });
     });
 
@@ -226,12 +197,10 @@ describe('Board card', () => {
         },
       });
 
-      expect(findBoardCardButton().classes()).toEqual(
+      expect(wrapper.classes()).toEqual(
         expect.arrayContaining(['gl-pl-4', 'gl-border-l-solid', 'gl-border-l-4']),
       );
-      expect(findBoardCardButton().attributes('style')).toContain(
-        `border-left-color: ${DEFAULT_COLOR}`,
-      );
+      expect(wrapper.attributes('style')).toContain(`border-left-color: ${DEFAULT_COLOR}`);
     });
 
     it('does not render border if color is not present', () => {
@@ -247,18 +216,5 @@ describe('Board card', () => {
       );
       expect(wrapper.attributes('style')).toBe(undefined);
     });
-  });
-
-  it('should redirect to the incident page on card click when item is incident', async () => {
-    mountComponent({
-      item: {
-        ...mockIssue,
-        type: 'INCIDENT',
-      },
-    });
-
-    await selectCard();
-
-    expect(visitUrl).toHaveBeenCalledWith(mockIssue.webUrl);
   });
 });

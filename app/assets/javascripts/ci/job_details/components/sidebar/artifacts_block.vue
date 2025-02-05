@@ -1,17 +1,9 @@
 <script>
-import {
-  GlBadge,
-  GlButton,
-  GlButtonGroup,
-  GlLink,
-  GlPopover,
-  GlTooltipDirective,
-} from '@gitlab/ui';
+import { GlButton, GlButtonGroup, GlIcon, GlLink, GlPopover } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import TimeagoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 
 export default {
   i18n: {
@@ -27,20 +19,15 @@ export default {
     keepText: s__('Job|Keep'),
     downloadText: s__('Job|Download'),
     browseText: s__('Job|Browse'),
-    sastTooltipText: s__('Job|This artifact contains SAST scan results in JSON format.'),
   },
   artifactsHelpPath: helpPagePath('ci/jobs/job_artifacts'),
   components: {
-    GlBadge,
     GlButton,
     GlButtonGroup,
+    GlIcon,
     GlLink,
     GlPopover,
     TimeagoTooltip,
-    HelpIcon,
-  },
-  directives: {
-    GlTooltip: GlTooltipDirective,
   },
   mixins: [timeagoMixin],
   props: {
@@ -50,10 +37,6 @@ export default {
     },
     helpUrl: {
       type: String,
-      required: true,
-    },
-    reports: {
-      type: Array,
       required: true,
     },
   },
@@ -68,50 +51,24 @@ export default {
     willExpire() {
       return this.artifact?.expired === false && !this.isLocked;
     },
-    sastReport() {
-      return this.reports.find((report) => report.file_type === 'sast');
-    },
-    dastReport() {
-      return this.reports.find((report) => report.file_type === 'dast');
-    },
-    hasArtifactPaths() {
-      return (
-        Boolean(this.artifact.keepPath) ||
-        Boolean(this.artifact.downloadPath) ||
-        Boolean(this.artifact.browsePath)
-      );
-    },
   },
 };
 </script>
 <template>
   <div>
-    <div class="gl-flex gl-items-center">
-      <div class="title gl-font-bold">
-        <span class="gl-mr-2">{{ $options.i18n.jobArtifacts }}</span>
-        <gl-link :href="$options.artifactsHelpPath" data-testid="artifacts-help-link">
-          <help-icon id="artifacts-help" />
-        </gl-link>
-        <gl-popover
-          target="artifacts-help"
-          :title="$options.i18n.jobArtifacts"
-          triggers="hover focus"
-        >
-          {{ $options.i18n.artifactsHelpText }}
-        </gl-popover>
-      </div>
-      <span v-if="sastReport" class="gl-ml-3">
-        <gl-badge v-gl-tooltip :title="$options.i18n.sastTooltipText">
-          {{ sastReport.file_type }}
-        </gl-badge>
-      </span>
-      <span v-if="dastReport" class="gl-ml-3">
-        <gl-badge>
-          {{ dastReport.file_type }}
-        </gl-badge>
-      </span>
+    <div class="title gl-font-bold">
+      <span class="gl-mr-2">{{ $options.i18n.jobArtifacts }}</span>
+      <gl-link :href="$options.artifactsHelpPath" data-testid="artifacts-help-link">
+        <gl-icon id="artifacts-help" name="question-o" />
+      </gl-link>
+      <gl-popover
+        target="artifacts-help"
+        :title="$options.i18n.jobArtifacts"
+        triggers="hover focus"
+      >
+        {{ $options.i18n.artifactsHelpText }}
+      </gl-popover>
     </div>
-
     <p
       v-if="isExpired || willExpire"
       class="build-detail-row"
@@ -128,7 +85,7 @@ export default {
         rel="noopener noreferrer nofollow"
         data-testid="artifact-expired-help-link"
       >
-        <help-icon />
+        <gl-icon name="question-o" />
       </gl-link>
     </p>
     <p v-else-if="isLocked" class="build-detail-row">
@@ -136,11 +93,7 @@ export default {
         {{ $options.i18n.lockedText }}
       </span>
     </p>
-    <gl-button-group
-      v-if="hasArtifactPaths"
-      class="gl-mt-3 gl-flex"
-      :class="{ 'gl-mb-3': sastReport }"
-    >
+    <gl-button-group class="gl-mt-3 gl-flex">
       <gl-button
         v-if="artifact.keepPath"
         :href="artifact.keepPath"
@@ -163,15 +116,5 @@ export default {
         >{{ $options.i18n.browseText }}</gl-button
       >
     </gl-button-group>
-    <div class="gl-mt-2">
-      <gl-link
-        v-if="sastReport"
-        :href="sastReport.download_path"
-        class="!gl-text-link gl-underline"
-        data-testid="download-sast-report-link"
-      >
-        {{ s__('Job|Download SAST report') }}
-      </gl-link>
-    </div>
   </div>
 </template>

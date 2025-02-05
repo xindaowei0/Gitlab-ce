@@ -84,8 +84,8 @@ These are not recommendations.
      # Run two high-urgency processes
      'high-urgency',
      'high-urgency',
-     # Run one process for throttled, network-intensive
-     'throttled,network-intensive',
+     # Run one process for throttled, network-intensive, import
+     'throttled,network-intensive,import',
      # Run one 'catchall' process on the default and mailers queues
      'default,mailers'
    ]
@@ -108,7 +108,7 @@ employed by routing rules. A query includes two components:
 ### Available attributes
 
 Queue matching query works upon the worker attributes, described in
-[Sidekiq style guide](../../development/sidekiq/_index.md). We support querying
+[Sidekiq style guide](../../development/sidekiq/index.md). We support querying
 based on a subset of worker attributes:
 
 - `feature_category` - the

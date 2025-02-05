@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Projects and groups in GitLab can be private, internal, or public.
 
@@ -39,9 +39,9 @@ However, the name and path of the private group are masked, and the users' membe
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
-For internal projects, any authenticated user, including users with the Guest role, can:
+For internal projects, **any authenticated user**, including users with the Guest role, can:
 
 - Clone the project.
 - View the public access directory (`/public`).
@@ -54,7 +54,7 @@ Internal groups can have internal or private subgroups and projects.
 
 ## Public projects and groups
 
-For public projects, any user, including unauthenticated users, can:
+For public projects, **unauthenticated users**, including users with the Guest role, can:
 
 - Clone the project.
 - View the public access directory (`/public`).
@@ -119,7 +119,7 @@ Prerequisites:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 Administrators can restrict which visibility levels users can choose when they create a project or a snippet.
 This setting can help prevent users from publicly exposing their repositories by accident.

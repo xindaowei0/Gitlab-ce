@@ -5,21 +5,18 @@ require 'spec_helper'
 RSpec.describe API::Ci::Triggers, feature_category: :pipeline_composition do
   let_it_be(:user) { create(:user) }
   let_it_be(:user2) { create(:user) }
-  let_it_be_with_reload(:project) { create(:project, :repository, creator: user) }
-  let_it_be_with_reload(:project2) { create(:project, :repository) }
-  let_it_be(:trigger_token) { 'secure_token' }
-  let_it_be(:trigger_token_2) { 'secure_token_2' }
-  let_it_be(:maintainer) { create(:project_member, :maintainer, user: user, project: project) }
-  let_it_be(:developer) { create(:project_member, :developer, user: user2, project: project) }
-  let_it_be(:trigger) { create(:ci_trigger, project: project, token: trigger_token, owner: user) }
-  let_it_be(:trigger2) { create(:ci_trigger, project: project, token: trigger_token_2, owner: user2) }
-  let_it_be(:trigger_request) { create(:ci_trigger_request, trigger: trigger, created_at: '2015-01-01 12:13:14') }
 
-  before do
-    project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
-  end
+  let!(:trigger_token) { 'secure_token' }
+  let!(:trigger_token_2) { 'secure_token_2' }
+  let!(:project) { create(:project, :repository, creator: user) }
+  let!(:maintainer) { create(:project_member, :maintainer, user: user, project: project) }
+  let!(:developer) { create(:project_member, :developer, user: user2, project: project) }
+  let!(:trigger) { create(:ci_trigger, project: project, token: trigger_token, owner: user) }
+  let!(:trigger2) { create(:ci_trigger, project: project, token: trigger_token_2, owner: user2) }
+  let!(:trigger_request) { create(:ci_trigger_request, trigger: trigger, created_at: '2015-01-01 12:13:14') }
 
   describe 'POST /projects/:project_id/trigger/pipeline' do
+    let!(:project2) { create(:project, :repository) }
     let(:options) do
       {
         token: trigger_token
@@ -124,16 +121,6 @@ RSpec.describe API::Ci::Triggers, feature_category: :pipeline_composition do
 
           expect(response).to have_gitlab_http_status(:created)
         end
-      end
-    end
-
-    it_behaves_like 'logs inbound authorizations via job token', :created, :not_found do
-      let(:accessed_project) { project }
-      let(:origin_project) { project2 }
-
-      let(:perform_request) do
-        post api("/projects/#{accessed_project.id}/ref/master/trigger/pipeline?token=#{job_token}"),
-          params: { ref: 'master' }
       end
     end
 
@@ -269,67 +256,6 @@ RSpec.describe API::Ci::Triggers, feature_category: :pipeline_composition do
           end.not_to change { project.triggers.count }
 
           expect(response).to have_gitlab_http_status(:bad_request)
-        end
-      end
-
-      context 'with optional parameters' do
-        it 'creates trigger with expiration' do
-          date = DateTime.now + 20.days
-
-          expect do
-            post api("/projects/#{project.id}/triggers", user),
-              params: { description: 'trigger', expires_at: date.iso8601(3) }
-          end.to change { project.triggers.count }.by(1)
-
-          expect(response).to have_gitlab_http_status(:created)
-          expect(json_response).to include('description' => 'trigger')
-          expect(json_response).to include('expires_at' => date.utc.iso8601(3))
-        end
-      end
-
-      context 'when trigger expiration past limit' do
-        it 'does not create trigger' do
-          date = DateTime.now + 20.years
-
-          expect do
-            post api("/projects/#{project.id}/triggers", user),
-              params: { description: 'trigger', expires_at: date.iso8601(3) }
-          end.not_to change { project.triggers.count }
-
-          expect(response).to have_gitlab_http_status(:bad_request)
-        end
-
-        it 'creates trigger when feature flag turned off' do
-          stub_feature_flags(trigger_token_expiration: false)
-
-          date = DateTime.now + 20.years
-
-          expect do
-            post api("/projects/#{project.id}/triggers", user),
-              params: { description: 'trigger', expires_at: date.iso8601(3) }
-          end.to change { project.triggers.count }.by(1)
-
-          expect(response).to have_gitlab_http_status(:created)
-          expect(json_response).to include('description' => 'trigger')
-          expect(json_response).to include('expires_at' => nil)
-        end
-      end
-
-      context 'when expiration is invalid date string' do
-        [
-          'abc',
-          '01/01/2050',
-          '25/26/27',
-          '2308'
-        ].each do |param|
-          it "rejects #{param}" do
-            expect do
-              post api("/projects/#{project.id}/triggers", user),
-                params: { description: 'trigger', expires_at: param }
-            end.not_to change { project.triggers.count }
-
-            expect(response).to have_gitlab_http_status(:bad_request)
-          end
         end
       end
 

@@ -1,13 +1,14 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Responding to security incidents
 ---
+
+# Responding to security incidents
 
 When a security incident occurs, you should primarily follow the processes defined by your organization. The GitLab Security Operations team created this guide:
 
-- For administrators and maintainers of GitLab Self-Managed instances and groups on GitLab.com.
+- For administrators and maintainers of self-managed GitLab instances and groups on GitLab.com.
 - To provide additional information and best practices on how to respond to various security incidents related to GitLab services.
 - As a supplement to the processes defined by your organization to handle security incidents. It is **not a replacement**.
 
@@ -31,7 +32,7 @@ This scenario refers to security events where sensitive authentication or author
 
 This scenario might also include the exposure of sensitive information about third-party credentials through GitLab services. The exposure could occur through, for example, accidental commits to public GitLab projects, or misconfiguration of CI/CD settings. For more information, see:
 
-- [Overview of GitLab tokens](../security/tokens/_index.md)
+- [Overview of GitLab tokens](../security/tokens/index.md)
 - [GitLab CI/CD variable security](../ci/variables/index.md#cicd-variable-security)
 
 #### Response
@@ -57,7 +58,7 @@ Security incidents related to credentials exposure can vary in severity from low
 - Review the available [audit events](../administration/audit_event_reports.md) for your group or namespace.
 - Adversaries may attempt to create tokens, SSH keys, or user accounts to maintain persistence. Look for [audit events](../user/compliance/audit_event_types.md) related to these activities.
 - Focus on CI-related [audit events](../user/compliance/audit_event_types.md#continuous-integration) to identify any modifications to CI/CD variables.
-- Review [job logs](../administration/cicd/job_logs.md) for any pipelines ran by an adversary
+- Review [job logs](../administration/job_logs.md) for any pipelines ran by an adversary
 
 ### Suspected compromised user account
 
@@ -66,8 +67,8 @@ Security incidents related to credentials exposure can vary in severity from low
 If you suspect that a user account or bot account has been compromised, you should:
 
 - [Block the user](../administration/moderate_users.md#block-a-user) to mitigate any current risk.
-- Reset any credentials the user might have had access to. For example, users with at least the Maintainer role can view protected [CI/CD variables](../ci/variables/index.md) and [runner registration tokens](../security/tokens/_index.md#runner-registration-tokens-deprecated).
-- [Reset user passwords](../security/reset_user_password.md).
+- Reset any credentials the user might have had access to. For example, users with at least the Maintainer role can view protected [CI/CD variables](../ci/variables/index.md) and [runner registration tokens](../security/tokens/index.md#runner-registration-tokens-deprecated).
+- [Reset the user's password](../security/reset_user_password.md).
 - Get the user to [enable two factor authentication](../user/profile/account/two_factor_authentication.md) (2FA), and consider [enforcing 2FA for an instance or group](../security/two_factor_authentication.md).
 - After completing an investigation and mitigating impacts, unblock the user.
 
@@ -128,7 +129,7 @@ When secrets stored as CI variables are not [masked](../ci/variables/index.md#ma
 
 ### Suspected compromised instance
 
-GitLab Self-Managed customers and administrators are responsible for:
+Self-managed GitLab customers and administrators are responsible for:
 
 - The security of their underlying infrastructure.
 - Keeping their GitLab installation up to date.
@@ -185,13 +186,13 @@ If you suspect unauthorized modifications to project settings, consider taking t
 
 Before you ask GitLab for help, search the [GitLab documentation](https://docs.gitlab.com/). You should engage support once you have performed the preliminary investigation on your end and have additional questions or need of assistance. Eligibility for assistance from GitLab Support is [determined by your license](https://about.gitlab.com/support/#gitlab-support-service-levels).
 
-### Security best practices
+### Security Best Practices
 
-Review the [GitLab Security documentation](../security/_index.md) for what suggestions will work best for your environment and needs. For GitLab Self-Managed, consider reviewing our [diagram of GitLab components](../development/architecture.md#simplified-component-overview) to familiarize yourself with the various parts of a GitLab installation.
+Review the [GitLab Security documentation](../security/index.md) for what suggestions will work best for your environment and needs. If you are running a self-managed GitLab instance, consider reviewing our [diagram of GitLab components](../development/architecture.md#simplified-component-overview) to familiarise yourself with the various parts of a GitLab installation.
 
 #### Hardening Recommendations
 
-For more information about improving the security posture of your GitLab environment, see the [hardening recommendations](../security/hardening.md).
+Consider reviewing the [GitLab Hardening Recommendations](../security/hardening.md) for recommendations on improving the security posture of your GitLab environment.
 
 You can also consider implementing abuse rate limiting as detailed in [Git abuse rate limit](../user/group/reporting/git_abuse_rate_limit.md). Setting abuse rate limits may be helpful to automatically mitigate certain types of security incidents.
 

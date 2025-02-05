@@ -12,7 +12,10 @@ data_source: database
 data_category: operational
 instrumentation_class: InstallationCreationDateMetric
 performance_indicator_type: []
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

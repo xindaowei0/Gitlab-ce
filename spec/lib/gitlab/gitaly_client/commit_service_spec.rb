@@ -351,6 +351,54 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
       include_examples 'uses requests format'
     end
 
+    context 'when feature flag "merge_commit_diff_modes" is disabled' do
+      let(:mapped_merge_commit_diff_mode) { nil }
+
+      before do
+        stub_feature_flags(merge_commit_diff_modes: false)
+      end
+
+      context 'when merge_commit_diff_mode is nil' do
+        let(:merge_commit_diff_mode) { nil }
+
+        include_examples 'includes paths different in any parent'
+
+        include_examples 'uses requests format'
+      end
+
+      context 'when merge_commit_diff_mode is :unspecified' do
+        let(:merge_commit_diff_mode) { :unspecified }
+
+        include_examples 'includes paths different in any parent'
+
+        include_examples 'uses requests format'
+      end
+
+      context 'when merge_commit_diff_mode is :include_merges' do
+        let(:merge_commit_diff_mode) { :include_merges }
+
+        include_examples 'includes paths different in any parent'
+
+        include_examples 'uses requests format'
+      end
+
+      context 'when merge_commit_diff_mode is invalid' do
+        let(:merge_commit_diff_mode) { 'invalid' }
+
+        include_examples 'includes paths different in any parent'
+
+        include_examples 'uses requests format'
+      end
+
+      context 'when merge_commit_diff_mode is :all_parents' do
+        let(:merge_commit_diff_mode) { :all_parents }
+
+        include_examples 'includes paths different in any parent'
+
+        include_examples 'uses requests format'
+      end
+    end
+
     context 'when renamed file exists' do
       let(:branch) { 'gitaly-rename-test' }
       let(:treeish_objects) { [repository.commit(branch)] }
@@ -738,7 +786,6 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
     let(:before) { nil }
     let(:after) { nil }
     let(:pagination_params) { nil }
-    let(:skip) { '100' }
 
     shared_examples 'a ListCommits request' do
       before do
@@ -756,8 +803,7 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
             before: before,
             after: after,
             pagination_params: pagination_params,
-            order: order,
-            skip: 100
+            order: order
           )
 
           expect(service).to receive(:list_commits).with(expected_request, kind_of(Hash)).and_return([])
@@ -1146,70 +1192,6 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
       end
     end
 
-    context 'with ignore_revisions_blob' do
-      let(:ignore_revisions_blob) { "refs/heads/#{branch_name}:#{file_name}" }
-      let(:branch_name) { generate :branch }
-
-      subject(:blame) do
-        client.raw_blame(revision, path, range: range, ignore_revisions_blob: ignore_revisions_blob).split("\n")
-      end
-
-      shared_examples 'raises error with message' do |error_class, message|
-        it "raises #{error_class} with correct message" do
-          expect { blame }.to raise_error(error_class) do |error|
-            expect(error.details).to eq(message)
-          end
-        end
-      end
-
-      context 'when ignore file exists' do
-        before do
-          project.repository.create_file(
-            project.owner,
-            file_name,
-            file_content,
-            message: "add file",
-            branch_name: branch_name
-          )
-        end
-
-        context "with valid ignore file content" do
-          let(:file_name) { '.git-ignore-revs-file' }
-          let(:file_content) { '3685515c40444faf92774e72835e1f9c0e809672' }
-
-          it 'excludes the specified revision from blame' do
-            expect(blame).to include(*blame_headers[0..2], blame_headers[4])
-            expect(blame).not_to include(file_content)
-          end
-        end
-
-        context 'with invalid ignore file content' do
-          let(:file_name) { '.git-ignore-revs-invalid' }
-          let(:file_content) { 'invalid_content' }
-
-          include_examples 'raises error with message',
-            GRPC::NotFound,
-            'invalid object name'
-        end
-      end
-
-      context 'with invalid ignore revision' do
-        let(:ignore_revisions_blob) { "refs/heads/invalid" }
-
-        include_examples 'raises error with message',
-          GRPC::NotFound,
-          'cannot resolve ignore-revs blob'
-      end
-
-      context 'when ignore_revision_blob is a directory' do
-        let(:ignore_revisions_blob) { "refs/heads/#{revision}:files" }
-
-        include_examples 'raises error with message',
-          GRPC::InvalidArgument,
-          'ignore revision is not a blob'
-      end
-    end
-
     context 'with a range' do
       let(:range) { '3,4' }
 
@@ -1267,14 +1249,12 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
       [large_signed_text, *signed_by_user].each do |commit_id|
         expect(signatures[commit_id][:signature]).to be_present
         expect(signatures[commit_id][:signer]).to eq(:SIGNER_USER)
-        expect(signatures[commit_id][:author_email]).to be_present
       end
 
       signed_by_user.each do |commit_id|
         commit = project.commit(commit_id)
         expect(signatures[commit_id][:signed_text]).to include(commit.message)
         expect(signatures[commit_id][:signed_text]).to include(commit.description)
-        expect(signatures[commit_id][:author_email]).to eq(commit.author_email)
       end
 
       expect(signatures[large_signed_text][:signed_text].size).to eq(4971878)
@@ -1283,7 +1263,7 @@ RSpec.describe Gitlab::GitalyClient::CommitService, feature_category: :gitaly do
 
   describe '#get_patch_id' do
     it 'returns patch_id of given revisions' do
-      expect(client.get_patch_id('HEAD~', 'HEAD')).to eq('67cc1b19744f71ee68e5aa6aa0dbadf03a6ba912')
+      expect(client.get_patch_id('HEAD~', 'HEAD')).to eq('45435e5d7b339dd76d939508c7687701d0c17fff')
     end
 
     context 'when one of the param is invalid' do

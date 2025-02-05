@@ -1,6 +1,6 @@
 ---
-stage: Software Supply Chain Security
-group: Authorization
+stage: Govern
+group: Anti-Abuse
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab uses [Akismet](https://akismet.com/) to prevent the creation of
 spam issues on public projects. Issues created through the web UI or the API can be submitted to
@@ -23,14 +23,14 @@ Privacy note: GitLab submits the user's IP and user agent to Akismet.
 NOTE:
 GitLab submits all issues to Akismet.
 
-Akismet configuration is available to users on GitLab Self-Managed. Akismet is already enabled on
+Akismet configuration is available to users on self-managed GitLab. Akismet is already enabled on
 GitLab SaaS (GitLab.com), where its configuration and management are handled by GitLab Inc.
 
 ## Configure Akismet
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 To use Akismet:
 
@@ -45,13 +45,13 @@ To use Akismet:
 1. Fill in the API key from step 3.
 1. Save the configuration.
 
-![Screenshot of Akismet settings](img/akismet_settings_v8_5.png)
+![Screenshot of Akismet settings](img/akismet_settings.png)
 
 ## Train the Akismet filter
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 To better differentiate between spam and ham, you can train the Akismet
 filter whenever there is a false positive or false negative.
@@ -61,12 +61,12 @@ From here you can review if entries are really spam. If one of them is not reall
 spam, you can use the **Submit as ham** button to tell Akismet that it falsely
 recognized an entry as spam.
 
-![Screenshot of spam logs](img/spam_log_v8_11.png)
+![Screenshot of spam logs](img/spam_log.png)
 
 If an entry that is actually spam was not recognized as such, you can also submit
 this information to Akismet. The **Submit as spam** button is only displayed
 to administrator users.
 
-![Screenshot of Issue](img/submit_issue_v8_11.png)
+![Screenshot of Issue](img/submit_issue.png)
 
 Training Akismet helps it to recognize spam more accurately in the future.

@@ -34,7 +34,7 @@ module Gitlab
         SQL
       end
 
-      def trigger_exists?(table_name, name, schema = nil)
+      def trigger_exists?(table_name, name)
         result = connection.select_value(<<~SQL.squish)
           SELECT true
           FROM pg_catalog.pg_trigger trgr
@@ -42,7 +42,7 @@ module Gitlab
               ON trgr.tgrelid = rel.oid
             INNER JOIN pg_catalog.pg_namespace nsp
               ON nsp.oid = rel.relnamespace
-          WHERE nsp.nspname = #{connection.quote(schema || connection.current_schema)}
+          WHERE nsp.nspname = #{connection.quote(current_schema)}
             AND rel.relname = #{connection.quote(table_name)}
             AND trgr.tgname = #{connection.quote(name)}
         SQL
@@ -115,21 +115,10 @@ module Gitlab
         "#{Gitlab::Database::DYNAMIC_PARTITIONS_SCHEMA}.#{partition_name}"
       end
 
-      def table_for_list_partition(partition_name)
-        "#{current_schema}.#{partition_name}"
-      end
-
       def create_range_partition(partition_name, table_name, lower_bound, upper_bound)
         execute(<<~SQL)
           CREATE TABLE #{table_for_range_partition(partition_name)} PARTITION OF #{table_name}
           FOR VALUES FROM (#{lower_bound}) TO (#{upper_bound})
-        SQL
-      end
-
-      def create_list_partition(partition_name, table_name, partition_values)
-        execute(<<~SQL)
-          CREATE TABLE #{table_for_list_partition(partition_name)} PARTITION OF #{table_name}
-          FOR VALUES IN (#{Array.wrap(partition_values).join(', ')})
         SQL
       end
 

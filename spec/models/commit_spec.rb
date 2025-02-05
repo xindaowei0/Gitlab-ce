@@ -242,15 +242,6 @@ RSpec.describe Commit, feature_category: :source_code_management do
         expect(recorder.count).to be_zero
       end
     end
-
-    context 'when author_email is nil' do
-      let(:git_commit) { RepoHelpers.sample_commit.tap { |c| c.author_email = nil } }
-      let(:commit) { described_class.new(git_commit, build(:project)) }
-
-      it 'returns nil' do
-        expect(commit.author).to be_nil
-      end
-    end
   end
 
   describe '#committer' do
@@ -556,7 +547,7 @@ EOS
     context 'of a regular commit' do
       let(:commit) { project.commit('video') }
 
-      it { expect(commit.cherry_pick_message(user)).to include("\n\n(cherry-picked from commit 88790590ed1337ab189bccaa355f068481c90bec)") }
+      it { expect(commit.cherry_pick_message(user)).to include("\n\n(cherry picked from commit 88790590ed1337ab189bccaa355f068481c90bec)") }
     end
 
     context 'of a merge commit' do
@@ -592,7 +583,7 @@ EOS
         it do
           expected_appended_text = <<~STR.rstrip
 
-            (cherry-picked from commit #{merge_commit.sha})
+            (cherry picked from commit #{merge_commit.sha})
 
             467dc98f Add new 'videos' directory
             88790590 Upload new video file
@@ -604,7 +595,7 @@ EOS
 
       context "that is existing but not found" do
         it 'does not include details of the merged commits' do
-          expect(merge_commit.cherry_pick_message(user)).to end_with("(cherry-picked from commit #{merge_commit.sha})")
+          expect(merge_commit.cherry_pick_message(user)).to end_with("(cherry picked from commit #{merge_commit.sha})")
         end
       end
     end
@@ -1056,53 +1047,6 @@ EOS
       it 'returns false' do
         expect(commit.has_encoded_file_paths?).to eq(false)
       end
-    end
-  end
-
-  describe '#valid_full_sha' do
-    before do
-      allow(commit).to receive(:id).and_return(value)
-    end
-
-    let(:sha) { '5716ca5987cbf97d6bb54920bea6adde242d87e6' }
-
-    context 'when commit id does not match the full sha pattern' do
-      let(:value) { sha[0, Gitlab::Git::Commit::SHA1_LENGTH - 1] } # doesn't match Gitlab::Git::Commit::FULL_SHA_PATTERN because length is less than 40
-
-      it 'returns nil' do
-        expect(commit.valid_full_sha).to be_empty
-      end
-    end
-
-    context 'when commit id matches the full sha pattern' do
-      let(:value) { sha }
-
-      it 'returns the sha as a string' do
-        expect(commit.valid_full_sha).to eq(sha)
-      end
-    end
-  end
-
-  describe '#first_diffs_slice' do
-    let_it_be(:sha) { "913c66a37b4a45b9769037c55c2d238bd0942d2e" }
-    let_it_be(:commit) { project.commit_by(oid: sha) }
-    let_it_be(:limit) { 5 }
-
-    subject(:first_diffs_slice) { commit.first_diffs_slice(limit) }
-
-    it 'returns limited diffs' do
-      expect(first_diffs_slice.count).to eq(limit)
-    end
-  end
-
-  describe '#diffs_for_streaming' do
-    it 'returns a diff file collection commit' do
-      expect(commit.diffs_for_streaming).to be_a_kind_of(Gitlab::Diff::FileCollection::Commit)
-    end
-
-    it_behaves_like 'diffs for streaming' do
-      let(:repository) { commit.repository }
-      let(:resource) { commit }
     end
   end
 end

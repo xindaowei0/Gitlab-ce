@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can display the performance bar to see statistics for the performance of a GitLab UI page.
 For example:
@@ -97,7 +97,7 @@ Requests that exceed predefined limits display a warning **{warning}** icon and
 explanation next to the metric. In this example, the Gitaly call duration
 exceeded the threshold.
 
-![Gitaly call duration exceeded threshold](img/performance_bar_gitaly_threshold_v12_4.png)
+![Gitaly call duration exceeded threshold](img/performance_bar_gitaly_threshold.png)
 
 ## Enable the performance bar for non-administrators
 

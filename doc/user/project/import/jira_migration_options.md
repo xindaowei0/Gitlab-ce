@@ -6,10 +6,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 # Jira migration options
 
-DETAILS:
-**Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
 You have several options to migrate your Jira projects to GitLab. Before you decide on a migration strategy,
 first decide if you even need to move your Jira issues to GitLab. In many cases, the Jira issue data is no longer
 relevant or actionable. By starting fresh in GitLab, you can focus on setting up your processes and workflows to
@@ -28,7 +24,7 @@ If you opt to migrate your Jira issues, you can choose from several migration op
 
 GitLab has a built-in tool to import your Jira issue data. To use the GitLab Jira importer:
 
-1. [Configure the GitLab Jira issues integration in your target project](../../../integration/jira/configure.md#configure-the-integration)
+1. [Configure the GitLab Jira integration in your target project](../../../integration/jira/configure.md#configure-the-integration)
 1. [Import your Jira project issues to GitLab](../import/jira.md)
 
 Alternatively, you can watch a complete demo of the process: <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Import Jira project issues to GitLab](https://www.youtube.com/watch?v=OTJdJWmODFA)
@@ -77,21 +73,10 @@ To establish a one-way or two-way data synchronization between Jira and GitLab, 
 
 You can use one of the available open-source migration scripts to help you migrate your Jira issues to GitLab.
 
-Many of our customers have had success using [`jira2gitlab`](https://github.com/swingbit/jira2gitlab).
+Many of our customers have had success using [jira2gitlab](https://github.com/swingbit/jira2gitlab).
 
 View a complete demo of the process: <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Migrating from Jira to GitLab with Jira2GitLab](https://www.youtube.com/watch?v=aJfnTZrS4t4)
 <!-- Video published on 2024-01-09 -->
-
-## Use a first-party script
-
-[GitLab Professional Services](https://about.gitlab.com/services/) has built their fork of the previously-mentioned `jira2gitlab` script, `Jira2Lab`:
-
-- Blog post: [Seamlessly migrate from Jira to GitLab with Jira2Lab at scale](https://about.gitlab.com/blog/2024/10/10/seamlessly-migrate-from-jira-to-gitlab-with-jira2lab-at-scale/)
-- [Repository](https://gitlab.com/gitlab-org/professional-services-automation/tools/migration/jira2lab)
-
-As stated in the `Jira2Lab` README:
-
-> We encourage users to compare both tools to best meet their migration needs.
 
 ## Write your own script
 

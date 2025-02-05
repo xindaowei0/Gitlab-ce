@@ -17,7 +17,7 @@ import {
 } from '~/work_items/constants';
 import AjaxCache from './lib/utils/ajax_cache';
 import { spriteIcon } from './lib/utils/common_utils';
-import { newDate } from './lib/utils/datetime_utility';
+import { parsePikadayDate } from './lib/utils/datetime_utility';
 import { unicodeLetters } from './lib/utils/regexp';
 import { renderVueComponentForLegacyJS } from './render_vue_component_for_legacy_js';
 
@@ -138,30 +138,6 @@ export const highlighter = (li, query) => {
   const regexp = new RegExp(`>\\s*([^<]*?)(${escapedQuery})([^<]*)\\s*<`, 'ig');
   // eslint-disable-next-line max-params
   return li.replace(regexp, (str, $1, $2, $3) => `> ${$1}<strong>${$2}</strong>${$3} <`);
-};
-
-/**
- * Sets up subommands for quickaction for the given
- * input with the provided command and the subcommand descriptions.
- *
- * @param {Object} $input input element
- * @param {string} cmd command that triggers subcommand selection
- * @param {Record<string, { header: string, description: string }>} data object containing names of commands as keys with description and header as values
- *
- */
-export const setupSubcommands = ($input, cmd, data) => {
-  $input.filter('[data-supports-quick-actions="true"]').atwho({
-    // Always keep the trailing space otherwise the command won't display correctly
-    at: `/${cmd} `,
-    alias: cmd,
-    data: Object.keys(data),
-    maxLen: 100,
-    displayTpl({ name }) {
-      const { header, description } = data[name];
-
-      return `<li><span class="name gl-font-bold">${lodashEscape(header)}</span><small class="description"><em>${lodashEscape(description)}</em></small></li>`;
-    },
-  });
 };
 
 export const defaultAutocompleteConfig = {
@@ -342,7 +318,18 @@ class GfmAutoComplete {
       },
     };
 
-    setupSubcommands($input, 'submit_review', REVIEW_STATES);
+    $input.filter('[data-supports-quick-actions="true"]').atwho({
+      // Always keep the trailing space otherwise the command won't display correctly
+      at: '/submit_review ',
+      alias: 'submit_review',
+      data: Object.keys(REVIEW_STATES),
+      maxLen: 100,
+      displayTpl({ name }) {
+        const reviewState = REVIEW_STATES[name];
+
+        return `<li><span class="name gl-font-bold">${reviewState.header}</span><small class="description"><em>${reviewState.description}</em></small></li>`;
+      },
+    });
   }
 
   setupEmoji($input) {
@@ -405,7 +392,6 @@ class GfmAutoComplete {
       UNASSIGN_REVIEWER: '/unassign_reviewer',
       REASSIGN: '/reassign',
       CC: '/cc',
-      REQUEST_REVIEW: '/request_review',
     };
     let assignees = [];
     let reviewers = [];
@@ -512,7 +498,6 @@ class GfmAutoComplete {
       alias: ISSUES_ALIAS,
       searchKey: 'search',
       maxLen: 100,
-      delay: DEFAULT_DEBOUNCE_AND_THROTTLE_MS,
       displayTpl(value) {
         let tmpl = GfmAutoComplete.Loading.template;
         if (value.title != null) {
@@ -568,7 +553,7 @@ class GfmAutoComplete {
               return m;
             }
 
-            const dueDate = m.due_date ? newDate(m.due_date) : null;
+            const dueDate = m.due_date ? parsePikadayDate(m.due_date) : null;
             const expired = dueDate ? Date.now() > dueDate.getTime() : false;
 
             return {
@@ -990,7 +975,9 @@ class GfmAutoComplete {
     } else if (dataSource) {
       AjaxCache.retrieve(dataSource, true)
         .then((data) => {
-          this.loadSubcommands($input, data);
+          if (data.some((c) => c.name === 'submit_review')) {
+            this.setSubmitReviewStates($input);
+          }
           this.loadData($input, at, data);
         })
         .catch(() => {
@@ -998,12 +985,6 @@ class GfmAutoComplete {
         });
     } else {
       this.isLoadingData[at] = false;
-    }
-  }
-
-  loadSubcommands($input, data) {
-    if (data.some((c) => c.name === 'submit_review')) {
-      this.setSubmitReviewStates($input);
     }
   }
 
@@ -1108,7 +1089,7 @@ GfmAutoComplete.atTypeMap = {
   '[[': 'wikis',
 };
 
-GfmAutoComplete.typesWithBackendFiltering = ['vulnerabilities', 'members', 'issues'];
+GfmAutoComplete.typesWithBackendFiltering = ['vulnerabilities', 'members'];
 
 GfmAutoComplete.isTypeWithBackendFiltering = (type) =>
   GfmAutoComplete.typesWithBackendFiltering.includes(GfmAutoComplete.atTypeMap[type]);
@@ -1190,9 +1171,7 @@ GfmAutoComplete.Issues = {
   templateFunction({ id, title, reference, iconName }) {
     const mappedIconName =
       iconName === ISSUABLE_EPIC ? WORK_ITEMS_TYPE_MAP[WORK_ITEM_TYPE_ENUM_EPIC].icon : iconName;
-    const icon = mappedIconName
-      ? spriteIcon(mappedIconName, 'gl-fill-icon-subtle s16 gl-mr-2')
-      : '';
+    const icon = mappedIconName ? spriteIcon(mappedIconName, 'gl-text-secondary s16 gl-mr-2') : '';
     return `<li>${icon}<small>${escape(reference || id)}</small> ${escape(title)}</li>`;
   },
 };

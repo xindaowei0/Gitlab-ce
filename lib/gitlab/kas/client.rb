@@ -3,6 +3,7 @@
 module Gitlab
   module Kas
     class Client
+      TIMEOUT = 2.seconds.freeze
       JWT_AUDIENCE = 'gitlab-kas'
 
       STUB_CLASSES = {
@@ -12,8 +13,6 @@ module Gitlab
         autoflow: Gitlab::Agent::AutoFlow::Rpc::AutoFlow::Stub,
         notifications: Gitlab::Agent::Notifications::Rpc::Notifications::Stub
       }.freeze
-
-      AUTOFLOW_CI_VARIABLE_ENV_SCOPE = 'autoflow/internal-use'
 
       ConfigurationError = Class.new(StandardError)
 
@@ -73,9 +72,6 @@ module Gitlab
         # We only want to send events if AutoFlow is enabled and no-op otherwise
         return unless Feature.enabled?(:autoflow_enabled, project)
 
-        # retrieve all AutoFlow-relevant variables
-        variables = project.variables.by_environment_scope(AUTOFLOW_CI_VARIABLE_ENV_SCOPE)
-
         project_proto = Gitlab::Agent::Event::Project.new(
           id: project.id,
           full_path: project.full_path
@@ -93,8 +89,7 @@ module Gitlab
             },
             text_data: data.to_json
           ),
-          flow_project: project_proto,
-          variables: variables.to_h { |v| [v.key, v.value] }
+          flow_project: project_proto
         )
 
         stub_for(:autoflow)
@@ -105,7 +100,7 @@ module Gitlab
 
       def stub_for(service)
         @stubs ||= {}
-        @stubs[service] ||= STUB_CLASSES.fetch(service).new(kas_endpoint_url, credentials, timeout: timeout)
+        @stubs[service] ||= STUB_CLASSES.fetch(service).new(kas_endpoint_url, credentials, timeout: TIMEOUT)
       end
 
       def repository(project)
@@ -143,10 +138,6 @@ module Gitlab
           token.issuer = Settings.gitlab.host
           token.audience = JWT_AUDIENCE
         end.encoded
-      end
-
-      def timeout
-        Gitlab::Kas.client_timeout_seconds.seconds
       end
     end
   end

@@ -9,15 +9,10 @@ fragment WorkItemLinkedItemsFragment on WorkItem {
         nodes {
           linkId
           linkType
-          workItemState
           workItem {
             id
             iid
             confidential
-            namespace {
-              id
-              fullPath
-            }
             workItemType {
               id
               name

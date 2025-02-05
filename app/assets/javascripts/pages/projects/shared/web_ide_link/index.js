@@ -18,7 +18,7 @@ export default ({ el, router }) => {
   const { projectPath, ref, isBlob, webIdeUrl, ...options } = convertObjectPropsToCamelCase(
     JSON.parse(el.dataset.options),
   );
-  const { cssClasses, defaultBranch } = el.dataset;
+  const { webIdePromoPopoverImg, cssClasses } = el.dataset;
 
   // eslint-disable-next-line no-new
   new Vue({
@@ -33,18 +33,11 @@ export default ({ el, router }) => {
       return h(WebIdeButton, {
         props: {
           isBlob,
+          webIdePromoPopoverImg,
           webIdeUrl: isBlob
             ? webIdeUrl
             : webIDEUrl(
-                joinPaths(
-                  '/',
-                  projectPath,
-                  'edit',
-                  ref || defaultBranch,
-                  '-',
-                  this.$route?.params.path || '',
-                  '/',
-                ),
+                joinPaths('/', projectPath, 'edit', ref, '-', this.$route?.params.path || '', '/'),
               ),
           projectPath,
           cssClasses,

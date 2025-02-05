@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed
+**Offering:** GitLab.com, Self-managed
 
 You can use Service Desk to [create an issue](#as-an-end-user-issue-creator) or [respond to one](#as-a-responder-to-the-issue).
 In these issues, you can also see our friendly neighborhood [Support Bot](configure.md#support-bot-user).
@@ -28,16 +28,16 @@ To create a Service Desk issue, an end user does not need to know anything about
 the GitLab instance. They just send an email to the address they are given, and
 receive an email back confirming receipt:
 
-![Service Desk enabled](img/service_desk_confirmation_email_v9_1.png)
+![Service Desk enabled](img/service_desk_confirmation_email.png)
 
 This also gives the end user an option to unsubscribe.
 
 If they don't choose to unsubscribe, then any new comments added to the issue
 are sent as emails:
 
-![Service Desk reply email](img/service_desk_reply_v9_1.png)
+![Service Desk reply email](img/service_desk_reply.png)
 
-Any responses they send by email are displayed in the issue itself.
+Any responses they send via email are displayed in the issue itself.
 
 For additional information see [External participants](external_participants.md) and the
 [headers used for treating email](../../../administration/incoming_email.md#accepted-headers).
@@ -56,7 +56,7 @@ To create a Service Desk ticket from the UI:
 1. Optional. Add a comment on the ticket to send an initial Service Desk email to the external participant.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
-For a walkthrough, see [Create Service Desk tickets in the UI and API (GitLab 16.10)](https://www.youtube.com/watch?v=ibUGNc2wifQ).
+For a walkthrough, see [Create Service Desk tickets via the UI and API (GitLab 16.10)](https://youtu.be/ibUGNc2wifQ).
 <!-- Video published on 2024-03-05 -->
 
 ## As a responder to the issue
@@ -65,13 +65,13 @@ For responders to the issue, everything works just like other GitLab issues.
 GitLab displays a familiar-looking issue tracker where responders can see
 issues created through customer support requests, and filter or interact with them.
 
-![Service Desk Issue tracker](img/service_desk_issue_tracker_v16_10.png)
+![Service Desk Issue tracker](img/service_desk_issue_tracker.png)
 
 Messages from the end user are shown as coming from the special
 [Support Bot user](../../../subscriptions/self_managed/index.md#billable-users).
 You can read and write comments as you usually do in GitLab:
 
-![Service Desk issue thread](img/service_desk_thread_v9_1.png)
+![Service Desk issue thread](img/service_desk_thread.png)
 
 - The project's visibility (private, internal, public) does not affect Service Desk.
 - The path to the project, including its group or namespace, is shown in emails.
@@ -152,7 +152,7 @@ HTML emails show HTML formatting, such as:
 ### Files attached to comments
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/11733) in GitLab 15.8 [with a flag](../../../administration/feature_flags.md) named `service_desk_new_note_email_native_attachments`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/386860) in GitLab 15.10.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/386860) in GitLab 15.10.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/11733) in GitLab 16.6. Feature flag `service_desk_new_note_email_native_attachments` removed.
 
 If a comment contains any attachments and their total size is less than or equal to 10 MB, these

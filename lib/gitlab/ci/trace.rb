@@ -277,33 +277,31 @@ module Gitlab
       end
 
       def destroy_stream(build)
-        ::Ci::Build
-          .sticking
-          .stick(LOAD_BALANCING_STICKING_NAMESPACE, build.id)
+        if consistent_archived_trace?(build)
+          ::Ci::Build
+            .sticking
+            .stick(LOAD_BALANCING_STICKING_NAMESPACE, build.id)
+        end
 
         yield
       end
 
       def read_trace_artifact(build)
-        ::Ci::Build
-          .sticking
-          .find_caught_up_replica(LOAD_BALANCING_STICKING_NAMESPACE, build.id)
+        if consistent_archived_trace?(build)
+          ::Ci::Build
+            .sticking
+            .find_caught_up_replica(LOAD_BALANCING_STICKING_NAMESPACE, build.id)
+        end
 
         yield
       end
 
-      def being_watched_cache_key
-        "gitlab:ci:trace:#{job.id}:watched"
+      def consistent_archived_trace?(build)
+        ::Feature.enabled?(:gitlab_ci_archived_trace_consistent_reads, build.project)
       end
 
-      # Like `set` it writes the whole trace but doesn't hide secrets!
-      # This is solely used in spec factories to avoid calling unstubbed
-      # ApplicationSetting(ci_job_token_signing_key) attribute outside
-      # spec examples (like in `let_it_be`).
-      def unsafe_set(data)
-        write('w+b') do |stream|
-          stream.set(data.dup)
-        end
+      def being_watched_cache_key
+        "gitlab:ci:trace:#{job.id}:watched"
       end
     end
   end

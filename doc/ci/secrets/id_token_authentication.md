@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Verify
 group: Pipeline Security
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356986) in GitLab 15.7.
 
@@ -95,7 +95,7 @@ The token also includes custom claims provided by GitLab:
   "user_email": "sample-user@example.com",
   "user_identities": [
       {"provider": "github", "extern_uid": "2435223452345"},
-      {"provider": "bitbucket", "extern_uid": "john.smith"}
+      {"provider": "bitbucket", "extern_uid": "john.smith"},
   ],
   "pipeline_id": "574",
   "pipeline_source": "push",
@@ -128,20 +128,79 @@ The token also includes custom claims provided by GitLab:
 The ID token is encoded by using RS256 and signed with a dedicated private key. The expiry time for the token is set to
 the job's timeout if specified, or 5 minutes if no timeout is specified.
 
-## ID Token authentication with third party services
+## Manual ID Token authentication
 
 You can use ID tokens for OIDC authentication with a third party service. For example:
 
-- [HashiCorp Vault](hashicorp_vault.md)
-- [Google Cloud Secret Manager](gcp_secret_manager.md#configure-gitlab-cicd-to-use-gcp-secret-manager-secrets)
-- [Azure Key Vault](azure_key_vault.md#use-azure-key-vault-secrets-in-a-cicd-job)
+```yaml
+manual_authentication:
+  variables:
+    VAULT_ADDR: http://vault.example.com:8200
+  image: vault:latest
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: http://vault.example.com
+  script:
+    - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=myproject-example jwt=$VAULT_ID_TOKEN)"
+    - export PASSWORD="$(vault kv get -field=password secret/myproject/example/db)"
+    - my-authentication-script.sh $VAULT_TOKEN $PASSWORD
+```
+
+## Automatic ID Token authentication with HashiCorp Vault
+
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+
+You can use ID tokens to automatically fetch secrets from HashiCorp Vault with the
+[`secrets`](../yaml/index.md#secrets) keyword.
+
+If you previously used `CI_JOB_JWT` to fetch secrets from Vault, learn how to switch
+to ID tokens with the [Update HashiCorp Vault configuration to use ID Tokens](convert-to-id-tokens.md) tutorial.
+
+### Configure automatic ID Token authentication
+
+If one ID token is defined, the `secrets` keyword automatically uses it to authenticate with Vault. For example:
+
+```yaml
+job_with_secrets:
+  id_tokens:
+    VAULT_ID_TOKEN:
+      aud: https://vault.example.com
+  secrets:
+    PROD_DB_PASSWORD:
+      vault: example/db/password # authenticates using $VAULT_ID_TOKEN
+  script:
+    - access-prod-db.sh --token $PROD_DB_PASSWORD
+```
+
+If more than one ID token is defined, use the `token` keyword to specify which token should be used. For example:
+
+```yaml
+job_with_secrets:
+  id_tokens:
+    FIRST_ID_TOKEN:
+      aud: https://first.service.com
+    SECOND_ID_TOKEN:
+      aud: https://second.service.com
+  secrets:
+    FIRST_DB_PASSWORD:
+      vault: first/db/password
+      token: $FIRST_ID_TOKEN
+    SECOND_DB_PASSWORD:
+      vault: second/db/password
+      token: $SECOND_ID_TOKEN
+  script:
+    - access-first-db.sh --token $FIRST_DB_PASSWORD
+    - access-second-db.sh --token $SECOND_DB_PASSWORD
+```
 
 ## Troubleshooting
 
 ### `400: missing token` status code
 
 This error indicates that one or more basic components necessary for ID tokens are
-either missing or not configured as expected.
+either missing or not configured as expect.
 
 To find the problem, an administrator can look for more details in the instance's
 `exceptions_json.log` for the specific method that failed.

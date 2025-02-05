@@ -14,6 +14,9 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   inject: {
+    targetProjectFullPath: {
+      default: '',
+    },
     pipelineSchedulesPath: {
       default: '',
     },
@@ -31,8 +34,17 @@ export default {
     isTriggered() {
       return this.pipeline.source === TRIGGER_ORIGIN;
     },
-    isForked() {
-      return this.pipeline?.project?.forked;
+    isPipelineFromSource() {
+      if (!this.targetProjectFullPath) return true;
+
+      const fullPath = this.pipeline?.project?.full_path;
+      // We may or may not have a trailing slash in `targetProjectFullPath` value, so we account for both cases
+      return (
+        fullPath === `/${this.targetProjectFullPath}` || fullPath === this.targetProjectFullPath
+      );
+    },
+    isInFork() {
+      return !this.isPipelineFromSource;
     },
     showMergedResultsBadge() {
       // A merge train pipeline is technically also a merged results pipeline,
@@ -54,7 +66,7 @@ export default {
 };
 </script>
 <template>
-  <div class="label-container gl-mt-1 gl-flex gl-flex-wrap gl-gap-2">
+  <div class="label-container gl-mt-1">
     <gl-badge
       v-if="isScheduled"
       v-gl-tooltip
@@ -174,7 +186,7 @@ export default {
       >{{ s__('Pipeline|merged results') }}</gl-badge
     >
     <gl-badge
-      v-if="isForked"
+      v-if="isInFork"
       v-gl-tooltip
       :title="__('Pipeline ran in fork of project')"
       variant="info"

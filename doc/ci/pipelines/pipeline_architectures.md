@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Pipelines are the fundamental building blocks for CI/CD in GitLab. This page documents
 some of the important concepts related to them.
@@ -119,7 +119,7 @@ deploy_b:
 ## Pipelines with the `needs` keyword
 
 If efficiency is important and you want everything to run as quickly as possible,
-you can use the [`needs` keyword](../yaml/needs.md) to define dependencies
+you can use the [`needs` keyword](../directed_acyclic_graph/index.md) to define dependencies
 between your jobs. When GitLab knows the dependencies between your jobs,
 jobs can run as fast as possible, even starting earlier than other jobs in the same stage.
 
@@ -204,6 +204,8 @@ As pipelines grow more complex, a few related problems start to emerge:
 Additionally, sometimes the behavior of a pipeline needs to be more dynamic. The ability
 to choose to start sub-pipelines (or not) is a powerful ability, especially if the
 YAML is dynamically generated.
+
+![Parent pipeline graph expanded](img/parent_pipeline_graph_expanded_v14_3.png)
 
 In the [basic pipeline](#basic-pipelines) and [`needs` pipeline](#pipelines-with-the-needs-keyword)
 examples above, there are two packages that could be built independently.

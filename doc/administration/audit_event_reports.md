@@ -1,19 +1,19 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
 # Audit events administration
 
-In addition to [audit events](../user/compliance/audit_events.md), as an administrator, you can access additional
+In addition to [audit events](../user/compliance/audit_events.md), self-managed administrators can access additional
 features.
 
 ## Instance audit events
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can view audit events from user actions across an entire GitLab instance.
 To view instance audit events:
@@ -32,7 +32,7 @@ Instance audit events can also be accessed using the [instance audit events API]
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - Entity type `Gitlab::Audit::InstanceScope` for instance audit events [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/418185) in GitLab 16.2.
 
@@ -79,7 +79,7 @@ All items are sorted by `created_at` in ascending order.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 When a user is [impersonated](../administration/admin_area.md#user-impersonation), their actions are logged as audit events with the following additional details:
 

@@ -1,6 +1,6 @@
 import Vue from 'vue';
 
-import { convertObjectPropsToCamelCase, parseBoolean } from '~/lib/utils/common_utils';
+import { convertObjectPropsToCamelCase } from '~/lib/utils/common_utils';
 import { parseRailsFormFields } from '~/lib/utils/forms';
 import { __, sprintf } from '~/locale';
 import Translate from '~/vue_shared/translate';
@@ -23,7 +23,6 @@ export const initAccessTokenTableApp = () => {
   const {
     accessTokenType,
     accessTokenTypePlural,
-    backendPagination,
     initialActiveAccessTokens: initialActiveAccessTokensJson,
     noActiveTokensMessage: noTokensMessage,
   } = el.dataset;
@@ -42,7 +41,6 @@ export const initAccessTokenTableApp = () => {
     provide: {
       accessTokenType,
       accessTokenTypePlural,
-      backendPagination: parseBoolean(backendPagination),
       initialActiveAccessTokens,
       noActiveTokensMessage,
       showRole,
@@ -60,14 +58,30 @@ export const initInactiveAccessTokenTableApp = () => {
     return null;
   }
 
-  const { noInactiveTokensMessage, paginationUrl } = el.dataset;
+  const {
+    accessTokenType,
+    accessTokenTypePlural,
+    initialInactiveAccessTokens: initialInactiveAccessTokensJson,
+    noInactiveTokensMessage: noTokensMessage,
+  } = el.dataset;
+
+  // Default values
+  const noInactiveTokensMessage =
+    noTokensMessage ||
+    sprintf(__('This resource has no inactive %{accessTokenTypePlural}.'), {
+      accessTokenTypePlural,
+    });
+
+  const initialInactiveAccessTokens = JSON.parse(initialInactiveAccessTokensJson);
 
   return new Vue({
     el,
     name: 'InactiveAccessTokenTableRoot',
     provide: {
+      accessTokenType,
+      accessTokenTypePlural,
+      initialInactiveAccessTokens,
       noInactiveTokensMessage,
-      paginationUrl,
     },
     render(h) {
       return h(InactiveAccessTokenTableApp);

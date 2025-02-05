@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Adjust the wiki settings of your GitLab instance.
 
@@ -63,13 +63,13 @@ To retrieve the current value, start the Rails console and run:
 #### Through the API
 
 To set the wiki page size limit through the Application Settings API, use a command,
-as you would to [update any other setting](../../api/settings.md#update-application-settings):
+as you would to [update any other setting](../../api/settings.md#change-application-settings):
 
 ```shell
 curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/application/settings?wiki_page_max_content_bytes=52428800"
 ```
 
-You can also use the API to [retrieve the current value](../../api/settings.md#get-details-on-current-application-settings):
+You can also use the API to [retrieve the current value](../../api/settings.md#get-current-application-settings):
 
 ```shell
 curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/application/settings"
@@ -81,7 +81,7 @@ The wiki counts as part of the [namespace storage size](../settings/account_and_
 so you should keep your wiki repositories as compact as possible.
 
 For more information about tools to compact repositories,
-read the documentation on [reducing repository size](../../user/project/repository/repository_size.md#methods-to-reduce-repository-size).
+read the documentation on [reducing repository size](../../user/project/repository/reducing_the_repo_size_using_git.md).
 
 ## Allow URI includes for AsciiDoc
 
@@ -120,7 +120,7 @@ To check if includes are enabled, start the Rails console and run:
 ### Through the API
 
 To set the wiki to allow URI includes for AsciiDoc through the
-[Application Settings API](../../api/settings.md#update-application-settings),
+[Application Settings API](../../api/settings.md#change-application-settings),
 use a `curl` command:
 
 ```shell

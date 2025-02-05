@@ -1,6 +1,5 @@
 <script>
 import { omit } from 'lodash';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { historyPushState, parseBoolean } from '~/lib/utils/common_utils';
 import {
@@ -30,7 +29,6 @@ export default {
     BoardSettingsSidebar,
     BoardTopBar,
   },
-  mixins: [glFeatureFlagsMixin()],
   inject: [
     'fullPath',
     'initialBoardId',
@@ -49,7 +47,6 @@ export default {
       addColumnFormVisible: false,
       isShowingEpicsSwimlanes: false,
       error: null,
-      isWorkItemDrawerOpened: false,
     };
   },
   apollo: {
@@ -92,12 +89,6 @@ export default {
   },
 
   computed: {
-    issuesDrawerEnabled() {
-      if (gon.current_user_use_work_items_view) return true;
-      return Boolean(
-        this.isIssueBoard ? this.glFeatures.issuesListDrawer : this.glFeatures.epicsListDrawer,
-      );
-    },
     listQueryVariables() {
       return {
         ...(this.isIssueBoard && {
@@ -143,7 +134,6 @@ export default {
     },
     setActiveId(id) {
       this.activeListId = id;
-      if (!id) this.isWorkItemDrawerOpened = false;
     },
     switchBoard(id) {
       this.boardId = id;
@@ -211,10 +201,7 @@ export default {
 </script>
 
 <template>
-  <div
-    class="boards-app gl-relative"
-    :class="{ 'is-compact': isAnySidebarOpen && !issuesDrawerEnabled }"
-  >
+  <div class="boards-app gl-relative" :class="{ 'is-compact': isAnySidebarOpen }">
     <board-top-bar
       :board-id="boardId"
       :is-swimlanes-on="isSwimlanesOn"
@@ -226,10 +213,6 @@ export default {
       @updateBoard="refetchLists"
     />
     <board-content
-      :class="{
-        'lg:gl-w-[calc(100%-480px)] xl:gl-w-[calc(100%-768px)] min-[1440px]:gl-w-[calc(100%-912px)]':
-          isAnySidebarOpen && issuesDrawerEnabled && isWorkItemDrawerOpened,
-      }"
       :board-id="boardId"
       :add-column-form-visible="addColumnFormVisible"
       :is-swimlanes-on="isSwimlanesOn"
@@ -237,12 +220,9 @@ export default {
       :board-lists="boardLists"
       :error="error"
       :list-query-variables="listQueryVariables"
-      :use-work-item-drawer="issuesDrawerEnabled"
       @setActiveList="setActiveId"
       @setAddColumnFormVisibility="addColumnFormVisible = $event"
       @setFilters="setFilters"
-      @drawer-closed="isWorkItemDrawerOpened = false"
-      @drawer-opened="isWorkItemDrawerOpened = true"
     />
     <board-settings-sidebar
       v-if="activeList"

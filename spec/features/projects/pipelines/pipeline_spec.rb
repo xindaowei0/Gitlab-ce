@@ -1220,6 +1220,25 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
     end
   end
 
+  describe 'GET /:project/-/pipelines/:id/dag' do
+    include_context 'pipeline builds'
+
+    let_it_be(:project) { create(:project, :repository) }
+
+    let(:pipeline) { create(:ci_pipeline, project: project, ref: 'master', sha: project.commit.id) }
+
+    before do
+      visit dag_project_pipeline_path(project, pipeline)
+    end
+
+    context 'page tabs' do
+      it 'shows Pipeline and Jobs tabs with link' do
+        expect(page).to have_link('Pipeline')
+        expect(page).to have_link('Jobs')
+      end
+    end
+  end
+
   context 'when user sees pipeline flags in a pipeline detail page' do
     let_it_be(:project) { create(:project, :repository) }
 
@@ -1251,7 +1270,7 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       let(:pipeline) do
         create(
           :ci_pipeline,
-          :invalid_config_error,
+          :invalid,
           project: project,
           ref: 'master',
           sha: project.commit.id,
@@ -1260,8 +1279,6 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       before do
-        pipeline.add_error_message('invalid YAML')
-        pipeline.save!
         visit project_pipeline_path(project, pipeline)
       end
 
@@ -1272,11 +1289,11 @@ RSpec.describe 'Pipeline', :js, feature_category: :continuous_integration do
       end
 
       it 'contains badge with tooltip which contains error' do
-        expect(pipeline.error_messages).not_to be_empty
+        expect(pipeline).to have_yaml_errors
 
         within_testid('pipeline-header') do
           expect(page).to have_selector(
-            %(span[title="#{pipeline.error_messages.first.content}"]))
+            %(span[title="#{pipeline.yaml_errors}"]))
         end
       end
 

@@ -9,7 +9,7 @@ description: "Create bidirectional mirrors to push and pull changes between two 
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Moved to GitLab Premium in 13.9.
 
@@ -52,7 +52,7 @@ To create the webhook in the downstream instance:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Webhooks**.
 1. Add the webhook **URL**, which (in this case) uses the
-   [Pull Mirror API](../../../../api/project_pull_mirroring.md#start-the-pull-mirroring-process-for-a-project)
+   [Pull Mirror API](../../../../api/projects.md#start-the-pull-mirroring-process-for-a-project)
    request to trigger an immediate pull after a repository update:
 
    ```plaintext
@@ -147,7 +147,7 @@ This sample has a few limitations:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Moved to GitLab Premium in 13.9.
 

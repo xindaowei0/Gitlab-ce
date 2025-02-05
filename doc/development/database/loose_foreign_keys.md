@@ -1,9 +1,10 @@
 ---
-stage: Tenant Scale
-group: Cells Infrastructure
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Loose foreign keys
 ---
+
+# Loose foreign keys
 
 ## Problem statement
 
@@ -376,7 +377,7 @@ end
 ```
 
 This endpoint still works when the parent `Project` model is deleted. This can be considered a
-data leak which should not happen under typical circumstances:
+a data leak which should not happen under typical circumstances:
 
 ```ruby
 def show

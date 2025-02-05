@@ -8,7 +8,10 @@ status: active
 time_frame: 28d
 instrumentation_class: CountProjectSnippetsMetric
 data_source: database
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

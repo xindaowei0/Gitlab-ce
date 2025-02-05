@@ -34,7 +34,7 @@ exports[`NpmInstallation renders all the messages 1`] = `
     trackinglabel="code_instruction"
   />
   <span
-    class="gl-text-subtle"
+    class="gl-text-secondary"
   >
     You may also need to setup authentication using an auth token.
     <gl-link-stub

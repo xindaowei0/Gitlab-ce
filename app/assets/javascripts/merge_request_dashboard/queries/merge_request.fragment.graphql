@@ -6,10 +6,8 @@
 fragment MergeRequestDashboardFragment on MergeRequest {
   id
   reference(full: true)
-  title
+  titleHtml
   webUrl
-  draft
-  state
   author {
     ...User
   }
@@ -41,13 +39,6 @@ fragment MergeRequestDashboardFragment on MergeRequest {
     }
   }
   userNotesCount
-  resolvedDiscussionsCount
-  resolvableDiscussionsCount
-  commitCount
-  sourceBranchExists
-  targetBranchExists
-  conflicts
-  mergedAt
   createdAt
   updatedAt
   ...MergeRequestApprovalFragment

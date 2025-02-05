@@ -1,10 +1,8 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
-
-# Dependency Scanning
 
 <style>
 table.ds-table tr:nth-child(even) {
@@ -43,9 +41,11 @@ table.no-vertical-table-lines tr {
 }
 </style>
 
+# Dependency Scanning
+
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Dependency Scanning analyzes your application's dependencies for known vulnerabilities. All
 dependencies are scanned, including transitive dependencies, also known as nested dependencies.
@@ -55,7 +55,7 @@ aspects of inspecting the items your code uses. These items typically include ap
 dependencies that are almost always imported from external sources, rather than sourced from items
 you wrote yourself.
 
-Dependency Scanning can run in the development phase of your application's lifecycle. Every time a
+Dependency Scanning can run in the development phase of your application's life cycle. Every time a
 pipeline runs, vulnerabilities are identified and compared between the source and target branches.
 Vulnerabilities and their severity are listed in the merge request, enabling you to proactively
 address the risk to your application, before the code change is committed.
@@ -178,8 +178,8 @@ The following languages and dependency managers are supported by Dependency Scan
       <td>Y</td>
     </tr>
     <tr>
-      <td rowspan="5">Python</td>
-      <td rowspan="5">3.11<sup><b><a href="#notes-regarding-supported-languages-and-package-managers-7">7</a></b></sup></td>
+      <td rowspan="4">Python</td>
+      <td rowspan="4">3.11<sup><b><a href="#notes-regarding-supported-languages-and-package-managers-7">7</a></b></sup></td>
       <td><a href="https://setuptools.readthedocs.io/en/latest/">setuptools</a><sup><b><a href="#notes-regarding-supported-languages-and-package-managers-8">8</a></b></sup></td>
       <td><code>setup.py</code></td>
       <td>N</td>
@@ -209,11 +209,6 @@ The following languages and dependency managers are supported by Dependency Scan
       <td><a href="https://python-poetry.org/">Poetry</a><sup><b><a href="#notes-regarding-supported-languages-and-package-managers-4">4</a></b></sup></td>
       <td><code>poetry.lock</code></td>
       <td>N</td>
-    </tr>
-    <tr>
-      <td><a href="https://docs.astral.sh/uv/">uv</a></td>
-      <td><code>uv.lock</code></td>
-      <td>Y</td>
     </tr>
     <tr>
       <td>Ruby</td>
@@ -320,15 +315,19 @@ analyzers. We recommend not specifying the analyzers so you automatically use th
 best coverage, avoiding the need to make adjustments when there are deprecations or removals.
 However, you can override the selection using the variable `DS_EXCLUDED_ANALYZERS`.
 
-The language detection relies on CI job [`rules`](../../../ci/yaml/index.md#rules) to detect
-[supported dependency file](#how-analyzers-are-triggered)
+The language detection relies on CI job [`rules`](../../../ci/yaml/index.md#rules) and searches a
+maximum of two directory levels from the repository's root. For example, the
+`gemnasium-dependency_scanning` job is enabled if a repository contains either `Gemfile`,
+`api/Gemfile`, or `api/client/Gemfile`, but not if the only supported dependency file is
+`api/v1/client/Gemfile`.
 
 For Java and Python, when a supported dependency file is detected, Dependency Scanning attempts to
 build the project and execute some Java or Python commands to get the list of dependencies. For all
 other projects, the lock file is parsed to obtain the list of dependencies without needing to build
 the project first.
 
-All direct and transitive dependencies are analyzed, without a limit to the depth of transitive dependencies.
+When a supported dependency file is detected, all dependencies, including transitive dependencies
+are analyzed. There is no limit to the depth of nested or transitive dependencies that are analyzed.
 
 ### Analyzers
 
@@ -435,13 +434,6 @@ The following package managers use lockfiles that GitLab analyzers are capable o
       <td>v1</td>
       <td>
         <a href="https://gitlab.com/gitlab-org/security-products/analyzers/gemnasium/-/blob/master/qa/fixtures/python-poetry/default/poetry.lock">1.x</a>
-      </td>
-    </tr>
-    <tr>
-      <td>uv</td>
-      <td>v0.x</td>
-      <td>
-        <a href="https://gitlab.com/gitlab-org/security-products/analyzers/gemnasium/-/blob/master/scanner/parser/uv/fixtures/simple/uv.lock">0.x</a>
       </td>
     </tr>
   </tbody>
@@ -631,10 +623,11 @@ To support the following package managers, the GitLab analyzers proceed in two s
 
 GitLab relies on [`rules:exists`](../../../ci/yaml/index.md#rulesexists) to start the relevant analyzers for the languages detected by the presence of the
 `Supported files` in the repository as shown in the [table above](#supported-languages-and-package-managers).
-A maximum of two directory levels from the repository's root is searched. For example, the
-`gemnasium-dependency_scanning` job is enabled if a repository contains either `Gemfile`,
-`api/Gemfile`, or `api/client/Gemfile`, but not if the only supported dependency file is
-`api/v1/client/Gemfile`.
+
+The current detection logic limits the maximum search depth to two levels. For example, the `gemnasium-dependency_scanning` job is enabled if
+a repository contains either a `Gemfile.lock`, `api/Gemfile.lock`, or `api/client/Gemfile.lock`, but not if the only supported dependency file is `api/v1/client/Gemfile.lock`.
+
+When a supported dependency file is detected, all dependencies, including transitive dependencies are analyzed. There is no limit to the depth of nested or transitive dependencies that are analyzed.
 
 ### How multiple files are processed
 
@@ -664,7 +657,6 @@ that is detected. Build files are searched for in the following order:
 1. `build.sbt` for single or [multi-project](https://www.scala-sbt.org/1.x/docs/Multi-Project.html) sbt builds.
 
 The search begins with the root directory and then continues with subdirectories if no builds are found in the root directory. Consequently an sbt build file in the root directory would be detected before a Gradle build file in a subdirectory.
-For [multi-module](https://maven.apache.org/pom.html#Aggregation) Maven projects, and multi-project [Gradle](https://docs.gradle.org/current/userguide/intro_multi_project_builds.html) and [sbt](https://www.scala-sbt.org/1.x/docs/Multi-Project.html) builds, sub-module and sub-project files are analyzed if they are declared in the parent build file.
 
 #### JavaScript
 
@@ -685,7 +677,7 @@ The `gemnasium` analyzer scans supports JavaScript projects for vendored librari
 #### Go
 
 Multiple files are supported. When a `go.mod` file is detected, the analyzer attempts to generate a [build list](https://go.dev/ref/mod#glos-build-list) using
-[Minimal Version Selection](https://go.dev/ref/mod#glos-minimal-version-selection). If this fails, the analyzer instead attempts to parse the dependencies within the `go.mod` file.
+[Minimal Version Selection](https://go.dev/ref/mod#glos-minimal-version-selection).
 
 As a requirement, the `go.mod` file should be cleaned up using the command `go mod tidy` to ensure proper management of dependencies. The process is repeated for every detected `go.mod` file.
 
@@ -779,7 +771,7 @@ Pipelines now include a Dependency Scanning job.
 
 #### Use CI/CD components
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454143) in GitLab 17.0. This feature is an [experiment](../../../policy/development_stages_support.md).
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454143) in GitLab 17.0. This feature is an [experiment](../../../policy/experiment-beta-support.md).
 > - The dependency scanning CI/CD component only supports Android projects.
 
 Use [CI/CD components](../../../ci/components/index.md) to perform Dependency Scanning of your
@@ -791,7 +783,7 @@ See <https://gitlab.com/explore/catalog/components/dependency-scanning>
 
 ### Running jobs in merge request pipelines
 
-See [Use security scanning tools with merge request pipelines](../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines)
+See [Use security scanning tools with merge request pipelines](../index.md#use-security-scanning-tools-with-merge-request-pipelines)
 
 ### Customizing analyzer behavior
 
@@ -864,10 +856,9 @@ The following variables configure the behavior of specific dependency scanning a
 | `GOFLAGS`                            | `gemnasium`        |                              | The flags passed to the `go build` tool. |
 | `GOPRIVATE`                          | `gemnasium`        |                              | A list of glob patterns and prefixes to be fetched from source. For more information, see the Go private modules [documentation](https://go.dev/ref/mod#private-modules). |
 | `DS_JAVA_VERSION`                    | `gemnasium-maven`  | `17`                         | Version of Java. Available versions: `8`, `11`, `17`, `21`. |
-| `MAVEN_CLI_OPTS`                     | `gemnasium-maven`  | `"-DskipTests --batch-mode"` | List of command line arguments that are passed to `maven` by the analyzer. See an example for [using private repositories](#authenticate-with-a-private-maven-repository). |
+| `MAVEN_CLI_OPTS`                     | `gemnasium-maven`  | `"-DskipTests --batch-mode"` | List of command line arguments that are passed to `maven` by the analyzer. See an example for [using private repositories](../index.md#using-private-maven-repositories). |
 | `GRADLE_CLI_OPTS`                    | `gemnasium-maven`  |                              | List of command line arguments that are passed to `gradle` by the analyzer. |
 | `GRADLE_PLUGIN_INIT_PATH`            | `gemnasium-maven`  | `"gemnasium-init.gradle"`    | Specifies the path to the Gradle initialization script. The init script must include `allprojects { apply plugin: 'project-report' }` to ensure compatibility. |
-| `DS_GRADLE_RESOLUTION_POLICY`        | `gemnasium-maven`  | `"failed"`                   | Controls Gradle dependency resolution strictness. Accepts `"none"` to allow partial results, or `"failed"` to fail the scan when any dependencies fail to resolve. |
 | `SBT_CLI_OPTS`                       | `gemnasium-maven`  |                              | List of command-line arguments that the analyzer passes to `sbt`. |
 | `PIP_INDEX_URL`                      | `gemnasium-python` | `https://pypi.org/simple`    | Base URL of Python Package Index. |
 | `PIP_EXTRA_INDEX_URL`                | `gemnasium-python` |                              | Array of [extra URLs](https://pip.pypa.io/en/stable/reference/pip_install/#cmdoption-extra-index-url) of package indexes to use in addition to `PIP_INDEX_URL`. Comma-separated. **Warning:** Read [the following security consideration](#python-projects) when using this environment variable. |
@@ -903,7 +894,7 @@ dependency_scanning:
 As we have not tested all variables you may find some do work and others do not.
 If one does not work and you need it we suggest
 [submitting a feature request](https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Feature%20proposal%20-%20detailed&issue[title]=Docs%20feedback%20-%20feature%20proposal:%20Write%20your%20title)
-or [contributing to the code](../../../development/_index.md) to enable it to be used.
+or [contributing to the code](../../../development/index.md) to enable it to be used.
 
 ### Custom TLS certificate authority
 
@@ -936,42 +927,12 @@ variables:
       -----END CERTIFICATE-----
 ```
 
-### Authenticate with a private Maven repository
+### Using private Maven repositories
 
-To use a private Maven repository that requires authentication, you should store your credentials in
-a CI/CD variable and reference them in your Maven settings file. Do not add the credentials to your
-`.gitlab-ci.yml` file.
+If your private Maven repository requires login credentials,
+you can use the `MAVEN_CLI_OPTS` CI/CD variable.
 
-To authenticate with a private Maven repository:
-
-1. Add the `MAVEN_CLI_OPTS` CI/CD variable to your
-   [project's settings](../../../ci/variables/index.md#for-a-project), setting the value to include
-   your credentials.
-
-   For example, if your username is `myuser` and the password is `verysecret`:
-
-   | Type     | Key              | Value |
-   |----------|------------------|-------|
-   | Variable | `MAVEN_CLI_OPTS` | `--settings mysettings.xml -Drepository.password=verysecret -Drepository.user=myuser` |
-
-1. Create a Maven settings file with your server configuration.
-
-   For example, add the following to the settings file `mysettings.xml`. This file is referenced in
-   the `MAVEN_CLI_OPTS` CI/CD variable.
-
-   ```xml
-   <!-- mysettings.xml -->
-   <settings>
-       ...
-       <servers>
-           <server>
-               <id>private_server</id>
-               <username>${repository.user}</username>
-               <password>${repository.password}</password>
-           </server>
-       </servers>
-   </settings>
-   ```
+Read more on [how to use private Maven repositories](../index.md#using-private-maven-repositories).
 
 ### FIPS-enabled images
 
@@ -983,10 +944,6 @@ scanning jobs automatically use the FIPS-enabled images. To manually switch to F
 set the variable `DS_IMAGE_SUFFIX` to `"-fips"`.
 
 Dependency scanning for Gradle projects and auto-remediation for Yarn projects are not supported in FIPS mode.
-
-FIPS-enabled images are based on RedHat's UBI micro.
-They don't have package managers such as `dnf` or `microdnf`
-so it's not possible to install system packages at runtime.
 
 ## Output
 
@@ -1092,11 +1049,7 @@ You can also [submit new vulnerabilities](https://gitlab.com/gitlab-org/security
 
 ## Offline environment
 
-DETAILS:
-**Tier:** Ultimate
-**Offering:** GitLab Self-Managed
-
-For instances in an environment with limited, restricted, or intermittent access
+For self-managed GitLab instances in an environment with limited, restricted, or intermittent access
 to external resources through the internet, some adjustments are required for dependency scanning
 jobs to run successfully. For more information, see [Offline environments](../offline_deployments/index.md).
 
@@ -1137,7 +1090,7 @@ To use dependency scanning with all [supported languages and frameworks](#suppor
 
    ```yaml
    include:
-     - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+     - template: Security/Dependency-Scanning.gitlab-ci.yml
 
    variables:
      SECURE_ANALYZERS_PREFIX: "docker-registry.example.com/analyzers"
@@ -1290,44 +1243,6 @@ We recommend that you use the most recent version of all containers, and the mos
 ### Gradle projects
 
 Do not override the `reports.html.destination` or `reports.html.outputLocation` properties when generating an HTML dependency report for Gradle projects. Doing so prevents Dependency Scanning from functioning correctly.
-
-### Maven Projects
-
-In isolated networks, if the central repository is a private registry (explicitly set with the `<mirror>` directive), Maven builds may fail to find the `gemnasium-maven-plugin` dependency. This issue occurs because Maven doesn't search the local repository (`/root/.m2`) by default and attempts to fetch from the central repository. The result is an error about the missing dependency.
-
-#### Workaround
-
-To resolve this issue, add a `<pluginRepositories>` section to your `settings.xml` file. This allows Maven to find plugins in the local repository.
-
-Before you begin, consider the following:
-
-- This workaround is only for environments where the default Maven central repository is mirrored to a private registry.
-- After applying this workaround, Maven searches the local repository for plugins, which may have security implications in some environments. Make sure this aligns with your organization's security policies.
-
-Follow these steps to modify the `settings.xml` file:
-
-1. Locate your Maven `settings.xml` file. This file is typically found in one of these locations:
-
-   - `/root/.m2/settings.xml` for the root user.
-   - `~/.m2/settings.xml` for a regular user.
-   - `${maven.home}/conf/settings.xml` global settings.
-
-1. Check if there's an existing `<pluginRepositories>` section in the file.
-
-1. If a `<pluginRepositories>` section already exists, add only the following `<pluginRepository>` element inside it.
-Otherwise, add the entire `<pluginRepositories>` section:
-
-      ```xml
-        <pluginRepositories>
-          <pluginRepository>
-              <id>local2</id>
-              <name>local repository</name>
-              <url>file:///root/.m2/repository/</url>
-          </pluginRepository>
-        </pluginRepositories>
-      ```
-
-1. Run your Maven build or dependency scanning process again.
 
 ### Python projects
 

@@ -13,6 +13,9 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
     - users_updating_work_item_iteration
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - premium
 - ultimate

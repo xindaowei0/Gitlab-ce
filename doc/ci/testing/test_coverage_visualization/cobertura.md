@@ -8,17 +8,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 For the coverage analysis to work, you have to provide a properly formatted
 [Cobertura XML](https://cobertura.github.io/cobertura/) report to
 [`artifacts:reports:coverage_report`](../../yaml/artifacts_reports.md#artifactsreportscoverage_report).
 This format was originally developed for Java, but most coverage analysis frameworks
-for other languages and platforms have plugins to add support for it, like:
+for other languages have plugins to add support for it, like:
 
 - [simplecov-cobertura](https://rubygems.org/gems/simplecov-cobertura) (Ruby)
 - [gocover-cobertura](https://github.com/boumenot/gocover-cobertura) (Go)
-- [cobertura](https://www.npmjs.com/package/cobertura) (Node.js)
 
 Other coverage analysis frameworks support the format out of the box, for example:
 
@@ -38,8 +37,8 @@ of times the line was checked by tests.
 
 Uploading a test coverage report does not enable:
 
-- [Test coverage results in merge requests](../code_coverage.md#code-coverage-results-in-merge-requests).
-- [Code coverage history](../code_coverage.md#view-code-coverage-history).
+- [Test coverage results in merge requests](../code_coverage.md#view-code-coverage-results-in-the-merge-request).
+- [Code coverage history](../code_coverage.md#view-history-of-project-code-coverage).
 
 You must configure these separately.
 

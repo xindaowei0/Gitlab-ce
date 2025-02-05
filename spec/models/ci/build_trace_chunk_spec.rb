@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::BuildTraceChunk, :clean_gitlab_redis_shared_state, :clean_gitlab_redis_trace_chunks, feature_category: :pipeline_execution do
+RSpec.describe Ci::BuildTraceChunk, :clean_gitlab_redis_shared_state, :clean_gitlab_redis_trace_chunks do
   include ExclusiveLeaseHelpers
 
   let_it_be(:build) { create(:ci_build, :running) }
@@ -142,28 +142,17 @@ RSpec.describe Ci::BuildTraceChunk, :clean_gitlab_redis_shared_state, :clean_git
       it { is_expected.to eq('Sample data in database') }
     end
 
-    context 'when data_store is fog', :request_store do
+    context 'when data_store is fog' do
       let(:data_store) { :fog }
-      let(:sample_data) { +'Sample data in fog' }
 
       before do
-        build_trace_chunk.send(:unsafe_set_data!, sample_data)
+        build_trace_chunk.send(:unsafe_set_data!, +'Sample data in fog')
       end
 
-      it { is_expected.to eq(sample_data) }
+      it { is_expected.to eq('Sample data in fog') }
 
       it 'returns a new Fog store' do
         expect(described_class.get_store_class(data_store)).to be_a(Ci::BuildTraceChunks::Fog)
-      end
-
-      it 'only initializes Fog::Storage once' do
-        RequestStore.clear!
-
-        expect(Fog::Storage).to receive(:new).and_call_original
-
-        2.times do
-          expect(build_trace_chunk.reload.build.trace_chunks.first.data).to eq(sample_data)
-        end
       end
     end
   end
@@ -903,7 +892,7 @@ RSpec.describe Ci::BuildTraceChunk, :clean_gitlab_redis_shared_state, :clean_git
         let(:chunk) { create(:ci_build_trace_chunk) }
 
         it 'indicates the these are equal' do
-          expect(chunk <=> chunk).to be_zero
+          expect(chunk <=> chunk).to be_zero # rubocop:disable Lint/UselessComparison
         end
       end
     end
@@ -997,21 +986,6 @@ RSpec.describe Ci::BuildTraceChunk, :clean_gitlab_redis_shared_state, :clean_git
       it 'does not change the partition_id value' do
         expect { build_trace_chunk.valid? }.not_to change { build_trace_chunk.partition_id }
       end
-    end
-  end
-
-  describe '#set_project_id' do
-    it 'sets the project_id before validation' do
-      build_trace_chunk = create(:ci_build_trace_chunk)
-
-      expect(build_trace_chunk.project_id).to eq(build_trace_chunk.build.project_id)
-    end
-
-    it 'does not override the project_id if set' do
-      existing_project = create(:project)
-      build_trace_chunk = create(:ci_build_trace_chunk, project_id: existing_project.id)
-
-      expect(build_trace_chunk.project_id).to eq(existing_project.id)
     end
   end
 end

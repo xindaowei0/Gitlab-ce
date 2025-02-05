@@ -4,11 +4,6 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
   include Gitlab::GonHelper
   include InitializesCurrentUserMode
   include Gitlab::Utils::StrongMemoize
-  include RequestPayloadLogger
-
-  alias_method :auth_user, :current_user
-
-  prepend_before_action :set_current_organization
 
   before_action :add_gon_variables
   before_action :verify_confirmed_email!, :verify_admin_allowed!
@@ -55,8 +50,6 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
     # Cannot be achieved with a before_action hook, due to the execution order.
     downgrade_scopes! if action_name == 'new'
 
-    params[:organization_id] = ::Current.organization_id
-
     super
   end
 
@@ -89,9 +82,8 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
   end
 
   def doorkeeper_application
-    ::Doorkeeper::OAuth::Client.find(params['client_id'].to_s)&.application
+    strong_memoize(:doorkeeper_application) { ::Doorkeeper::OAuth::Client.find(params['client_id'].to_s)&.application }
   end
-  strong_memoize_attr :doorkeeper_application
 
   def application_has_read_user_scope?
     doorkeeper_application&.includes_scope?(Gitlab::Auth::READ_USER_SCOPE)
@@ -124,10 +116,4 @@ class Oauth::AuthorizationsController < Doorkeeper::AuthorizationsController
       *::Gitlab::Auth::REGISTRY_SCOPES
     ) && !doorkeeper_application&.trusted?
   end
-
-  def set_current_organization
-    ::Current.organization = Gitlab::Current::Organization.new(user: current_user).organization
-  end
 end
-
-Oauth::AuthorizationsController.prepend_mod

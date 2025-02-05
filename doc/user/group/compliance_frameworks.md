@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -8,22 +8,19 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can create a compliance framework that is a label to identify that your project has certain compliance
 requirements or needs additional oversight.
 
-In the Ultimate tier, the compliance framework can optionally enforce
-[compliance pipeline configuration](compliance_pipelines.md) and
-[security policies](../application_security/policies/index.md#scope) to the projects on which it is applied.
+In the Ultimate tier, the compliance framework can optionally enforce [compliance pipeline configuration](compliance_pipelines.md)
+and [security policies](../application_security/policies/scan_execution_policies.md#scope-security-policies)
+to the projects on which it is applied.
 
 Compliance frameworks are created on top-level groups. If a project is moved outside of its existing top-level group,
 its frameworks are removed.
 
-You can apply up to 20 compliance frameworks to each project.
-
-For a click-through demo, see [Compliance frameworks](https://gitlab.navattic.com/compliance).
-<!-- Demo published on 2025-01-27 -->
+You can apply multiple compliance frameworks to a project.
 
 ## Prerequisites
 
@@ -60,7 +57,7 @@ You can apply multiple compliance frameworks to a project but cannot apply compl
 To apply a compliance framework to a project, apply the compliance framework through the
 [Compliance projects report](../compliance/compliance_center/compliance_projects_report.md#apply-a-compliance-framework-to-projects-in-a-group).
 
-You can use the [GraphQL API](../../api/graphql/reference/_index.md#mutationprojectsetcomplianceframework) to apply a
+You can use the [GraphQL API](../../api/graphql/reference/index.md#mutationprojectsetcomplianceframework) to apply a
 compliance framework to a project.
 
 If you create compliance frameworks on subgroups with GraphQL, the framework is created on the root ancestor if the user

@@ -1,18 +1,19 @@
 import Vue, { nextTick } from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlAlert } from '@gitlab/ui';
+import { GlAlert, GlModal } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { visitUrl, visitUrlWithAlerts } from '~/lib/utils/url_utility';
+import { visitUrl } from '~/lib/utils/url_utility';
 import ModelVersionCreate from '~/ml/model_registry/components/model_version_create.vue';
 import ImportArtifactZone from '~/ml/model_registry/components/import_artifact_zone.vue';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import UploadDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import { uploadModel } from '~/ml/model_registry/services/upload_model';
 import createModelVersionMutation from '~/ml/model_registry/graphql/mutations/create_model_version.mutation.graphql';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 
+import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
+import { MODEL_VERSION_CREATION_MODAL_ID } from '~/ml/model_registry/constants';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
 import { createModelVersionResponses } from '../graphql_mock_data';
 
@@ -21,7 +22,6 @@ Vue.use(VueApollo);
 jest.mock('~/lib/utils/url_utility', () => ({
   ...jest.requireActual('~/lib/utils/url_utility'),
   visitUrl: jest.fn(),
-  visitUrlWithAlerts: jest.fn(),
 }));
 
 jest.mock('~/ml/model_registry/services/upload_model', () => ({
@@ -52,35 +52,35 @@ describe('ModelVersionCreate', () => {
     apolloProvider = createMockApollo(requestHandlers);
 
     wrapper = shallowMountExtended(ModelVersionCreate, {
-      propsData: {
-        modelPath: 'some/project/model/path',
-        projectPath: 'some/project',
-        markdownPreviewPath: '/markdown-preview',
-      },
       provide: {
+        projectPath: 'some/project',
         maxAllowedFileSize: 99999,
         latestVersion: null,
-        modelGid: 'gid://gitlab/Ml::Model/1',
+        markdownPreviewPath: '/markdown-preview',
         ...provide,
+      },
+      directives: {
+        GlModal: createMockDirective('gl-modal'),
+      },
+      propsData: {
+        modelGid: 'gid://gitlab/Ml::Model/1',
       },
       apolloProvider,
       stubs: {
-        PageHeading,
         UploadDropzone,
       },
     });
   };
 
-  const findDescription = () => wrapper.findByTestId('page-heading-description');
-  const findPrimaryButton = () => wrapper.findByTestId('primary-button');
-  const findSecondaryButton = () => wrapper.findByTestId('secondary-button');
+  const findModalButton = () => wrapper.findByText('Create model version');
   const findVersionInput = () => wrapper.findByTestId('versionId');
   const findDescriptionInput = () => wrapper.findByTestId('descriptionId');
   const findImportArtifactZone = () => wrapper.findComponent(ImportArtifactZone);
   const zone = () => wrapper.findComponent(UploadDropzone);
+  const findGlModal = () => wrapper.findComponent(GlModal);
   const findGlAlert = () => wrapper.findComponent(GlAlert);
   const submitForm = async () => {
-    findPrimaryButton().vm.$emit('click');
+    findGlModal().vm.$emit('primary', new Event('primary'));
     await waitForPromises();
   };
   const artifactZoneLabel = () => wrapper.findByTestId('uploadArtifactsHeader');
@@ -91,24 +91,26 @@ describe('ModelVersionCreate', () => {
       createWrapper();
     });
 
-    describe('Form', () => {
-      it('renders the title', () => {
-        expect(wrapper.findByRole('heading').text()).toBe('New version');
-      });
+    it('renders the modal button', () => {
+      expect(findModalButton().text()).toBe('Create model version');
+      expect(findModalButton().attributes('variant')).toBe('confirm');
+      expect(findModalButton().attributes('category')).toBe('primary');
+      expect(getBinding(findModalButton().element, 'gl-modal').value).toBe(
+        MODEL_VERSION_CREATION_MODAL_ID,
+      );
+      expect(findModalButton().attributes('disabled')).toBeUndefined();
+      expect(findModalButton().attributes('category')).toBe('primary');
+      expect(findModalButton().attributes('variant')).toBe('confirm');
+    });
 
-      it('renders the description', () => {
-        expect(findDescription().text()).toBe(
-          'Models have different versions. You can deploy and test versions. Complete the following fields to create a new version of the model.',
-        );
-      });
-
+    describe('Modal open', () => {
       it('renders the version input', () => {
         expect(findVersionInput().exists()).toBe(true);
       });
 
       it('renders the version input label for initial state', () => {
         expect(wrapper.findByTestId('versionDescriptionId').attributes().description).toBe(
-          'Must be a semantic version.',
+          'Enter a semantic version.',
         );
         expect(wrapper.findByTestId('versionDescriptionId').attributes('invalid-feedback')).toBe(
           '',
@@ -127,24 +129,25 @@ describe('ModelVersionCreate', () => {
         });
       });
 
-      it('renders the create button', () => {
-        expect(findPrimaryButton().props()).toMatchObject({
-          variant: 'confirm',
-          disabled: true,
-        });
-      });
-
-      it('renders the cancel button', () => {
-        expect(findSecondaryButton().props()).toMatchObject({
-          variant: 'default',
-          disabled: false,
+      it('renders the import modal', () => {
+        expect(findGlModal().props()).toMatchObject({
+          modalId: 'create-model-version-modal',
+          title: 'Create model version & import artifacts',
+          size: 'lg',
         });
       });
 
       it('disables the create button in the modal when semver is incorrect', () => {
-        expect(findPrimaryButton().props()).toMatchObject({
-          variant: 'confirm',
-          disabled: true,
+        expect(findGlModal().props('actionPrimary')).toEqual({
+          attributes: { variant: 'confirm', disabled: true },
+          text: 'Create & import',
+        });
+      });
+
+      it('renders the cancel button in the modal', () => {
+        expect(findGlModal().props('actionSecondary')).toEqual({
+          text: 'Cancel',
+          attributes: { variant: 'default' },
         });
       });
 
@@ -184,9 +187,9 @@ describe('ModelVersionCreate', () => {
     });
     it('renders the version input label for initial state', () => {
       expect(wrapper.findByTestId('versionDescriptionId').attributes('invalid-feedback')).toBe('');
-      expect(findPrimaryButton().props()).toMatchObject({
-        variant: 'confirm',
-        disabled: true,
+      expect(findGlModal().props('actionPrimary')).toEqual({
+        attributes: { variant: 'confirm', disabled: true },
+        text: 'Create & import',
       });
     });
     it.each(['1.0', '1', 'abc', '1.abc', '1.0.0.0'])(
@@ -197,9 +200,9 @@ describe('ModelVersionCreate', () => {
         expect(wrapper.findByTestId('versionDescriptionId').attributes('invalid-feedback')).toBe(
           'Version is not a valid semantic version.',
         );
-        expect(findPrimaryButton().props()).toMatchObject({
-          variant: 'confirm',
-          disabled: true,
+        expect(findGlModal().props('actionPrimary')).toEqual({
+          attributes: { variant: 'confirm', disabled: true },
+          text: 'Create & import',
         });
       },
     );
@@ -211,9 +214,9 @@ describe('ModelVersionCreate', () => {
         expect(wrapper.findByTestId('versionDescriptionId').attributes('valid-feedback')).toBe(
           'Version is valid semantic version.',
         );
-        expect(findPrimaryButton().props()).toMatchObject({
-          variant: 'confirm',
-          disabled: false,
+        expect(findGlModal().props('actionPrimary')).toEqual({
+          attributes: { variant: 'confirm', disabled: false },
+          text: 'Create & import',
         });
       },
     );
@@ -226,7 +229,7 @@ describe('ModelVersionCreate', () => {
 
     it('renders the version input label', () => {
       expect(wrapper.findByTestId('versionDescriptionId').attributes().description).toBe(
-        'Must be a semantic version. Latest version is 1.2.3',
+        'Enter a semantic version. Latest version is 1.2.3',
       );
     });
   });
@@ -272,21 +275,17 @@ describe('ModelVersionCreate', () => {
 
       await submitForm();
 
-      expect(visitUrlWithAlerts).toHaveBeenCalledWith('/some/project/-/ml/models/1/versions/1', [
-        {
-          id: 'import-artifact-alert',
-          message: 'Artifacts uploaded successfully.',
-          variant: 'info',
-        },
-      ]);
+      expect(visitUrl).toHaveBeenCalledWith('/some/project/-/ml/models/1/versions/1');
     });
 
     it('clicking on secondary button clears the form', async () => {
       createWrapper();
 
-      await findSecondaryButton().vm.$emit('click');
+      await findVersionInput().vm.$emit('input', '1.0.0');
 
-      expect(visitUrl).toHaveBeenCalledWith('some/project/model/path');
+      await findGlModal().vm.$emit('secondary');
+
+      expect(findVersionInput().attributes('value')).toBe(undefined);
     });
   });
 
@@ -294,8 +293,6 @@ describe('ModelVersionCreate', () => {
     it('Displays an alert upon failed create mutation', async () => {
       const failedCreateResolver = jest.fn().mockResolvedValue(createModelVersionResponses.failure);
       createWrapper(failedCreateResolver);
-
-      findVersionInput().vm.$emit('input', '1.0.0');
 
       await submitForm();
 
@@ -316,13 +313,7 @@ describe('ModelVersionCreate', () => {
       it('Visits the model versions page upon successful create mutation', async () => {
         await submitForm();
 
-        expect(visitUrlWithAlerts).toHaveBeenCalledWith('/some/project/-/ml/models/1/versions/1', [
-          {
-            id: 'import-artifact-alert',
-            message: 'Artifact uploads completed with errors. file.txt: Artifact import error.',
-            variant: 'danger',
-          },
-        ]);
+        expect(visitUrl).toHaveBeenCalledWith('/some/project/-/ml/models/1/versions/1');
       });
 
       it('Uploads the model upon retry', async () => {

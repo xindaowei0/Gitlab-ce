@@ -7,7 +7,7 @@ RSpec.describe Integrations::Matrix, feature_category: :integrations do
     let(:payload) do
       {
         body: be_present,
-        msgtype: 'm.notice',
+        msgtype: 'm.text',
         format: 'org.matrix.custom.html',
         formatted_body: be_present
       }
@@ -41,7 +41,7 @@ RSpec.describe Integrations::Matrix, feature_category: :integrations do
 
     it 'sets webhook value' do
       expect(integration).to be_valid
-      expect(integration.webhook).to start_with("https://matrix-client.matrix.org/_matrix/client/v3/rooms/#{subject.room}")
+      expect(integration.webhook).to start_with('https://matrix.org/_matrix/client/v3/rooms/!qPKKM111FFKKsfoCVy:matrix')
     end
 
     context 'with custom hostname' do
@@ -58,18 +58,12 @@ RSpec.describe Integrations::Matrix, feature_category: :integrations do
 
   describe '#notify' do
     let(:message) { instance_double(Integrations::ChatMessage::PushMessage, summary: '_Test message') }
-    let(:header) do
-      {
-        'Content-Type' => 'application/json',
-        'Authorization' => "Bearer #{subject.token}"
-      }
-    end
-
+    let(:header) { { 'Content-Type' => 'application/json' } }
     let(:response) { instance_double(HTTParty::Response, success?: true) }
     let(:body) do
       {
         body: '_Test message',
-        msgtype: 'm.notice',
+        msgtype: 'm.text',
         format: 'org.matrix.custom.html',
         formatted_body: Banzai.render_and_post_process('_Test message', context)
       }.compact_blank
@@ -81,7 +75,7 @@ RSpec.describe Integrations::Matrix, feature_category: :integrations do
 
     context 'with project-level integration' do
       let(:subject) { create(:matrix_integration) }
-      let(:context) { { project: subject.project, no_sourcepos: true } }
+      let(:context) { { project: subject.project } }
 
       it 'sends PUT request with `project` context' do
         expect(Gitlab::HTTP).to receive(:put).with(anything, headers: header, body: Gitlab::Json.dump(body))
@@ -92,7 +86,7 @@ RSpec.describe Integrations::Matrix, feature_category: :integrations do
 
     context 'without project-level integration' do
       let(:subject) { create(:matrix_integration, :instance) }
-      let(:context) { { skip_project_check: true, no_sourcepos: true } }
+      let(:context) { { skip_project_check: true } }
 
       it 'sends PUT request with `skip_project_check` context' do
         expect(Gitlab::HTTP).to receive(:put).with(anything, headers: header, body: Gitlab::Json.dump(body))

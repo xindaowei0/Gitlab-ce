@@ -4,12 +4,12 @@ import {
   GlDisclosureDropdownGroup,
   GlDisclosureDropdownItem,
 } from '@gitlab/ui';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
+import { shallowMount } from '@vue/test-utils';
 import { stubComponent } from 'helpers/stub_component';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
 import CodeDropdownItem from '~/vue_shared/components/code_dropdown/code_dropdown_item.vue';
 
-describe('Code Dropdown component', () => {
+describe('Clone Dropdown Button', () => {
   let wrapper;
   const sshUrl = 'ssh://foo.bar';
   const httpUrl = 'http://foo.bar';
@@ -40,7 +40,7 @@ describe('Code Dropdown component', () => {
   const closeDropdown = jest.fn();
 
   const createComponent = (propsData = defaultPropsData) => {
-    wrapper = shallowMountExtended(CodeDropdown, {
+    wrapper = shallowMount(CodeDropdown, {
       propsData,
       stubs: {
         GlFormInputGroup,

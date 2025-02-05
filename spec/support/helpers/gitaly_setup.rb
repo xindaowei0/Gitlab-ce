@@ -364,8 +364,6 @@ module GitalySetup
       # running until `make test` cleans it up.
       next if ENV['GITALY_PID_FILE']
 
-      ::Gitlab::GitalyClient.clear_stubs!
-
       pids.each { |pid| stop(pid) }
 
       [storage_path, second_storage_path].each { |storage_dir| FileUtils.rm_rf(storage_dir) }
@@ -394,7 +392,7 @@ module GitalySetup
   end
 
   def read_log_file(logs_path)
-    return '' unless File.exist?(logs_path)
+    return unless File.exist?(logs_path)
 
     <<~LOGS
       \n#{logs_path}:\n

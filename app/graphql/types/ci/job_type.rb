@@ -93,7 +93,7 @@ module Types
       field :previous_stage_jobs_or_needs, Types::Ci::JobNeedUnion.connection_type,
         null: true,
         description: 'Jobs that must complete before the job runs. Returns `BuildNeed`, ' \
-          'which is the needed jobs if the job uses the `needs` keyword, or the previous stage jobs otherwise.',
+                     'which is the needed jobs if the job uses the `needs` keyword, or the previous stage jobs otherwise.',
         deprecated: { reason: 'Replaced by previousStageJobs and needs fields', milestone: '16.4' }
       field :ref_name, GraphQL::Types::String, null: true,
         description: 'Ref name of the job.'
@@ -131,9 +131,6 @@ module Types
 
       field :source, GraphQL::Types::String, null: true,
         description: 'Policy or action that initiated the job. If not set, the value is inherited from the pipeline.'
-
-      field :exit_code, GraphQL::Types::Int, null: true,
-        description: 'Exit code of the job. Available for jobs that started after upgrading to GitLab 16.10 and failed with an exit code.'
 
       def can_play_job?
         object.playable? && Ability.allowed?(current_user, :play_job, object)
@@ -277,10 +274,6 @@ module Types
         else
           []
         end
-      end
-
-      def exit_code
-        object.exit_code if object.build.respond_to?(:exit_code)
       end
     end
   end

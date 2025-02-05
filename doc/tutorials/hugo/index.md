@@ -109,10 +109,9 @@ test:  # builds and tests your site
   rules:
     - if: $CI_COMMIT_BRANCH != $CI_DEFAULT_BRANCH
 
-deploy-pages:  # a user-defined job that builds your pages and saves them to the specified path.
+pages:  # a predefined job that builds your pages and saves them to the specified path.
   script:
     - hugo
-  pages: true  # specifies that this is a Pages job
   artifacts:
     paths:
       - public
@@ -124,13 +123,12 @@ deploy-pages:  # a user-defined job that builds your pages and saves them to the
 - `image` specifies an image from the GitLab Registry that contains Hugo. This image is used to create the environment where your site is built.
 - The `GIT_SUBMODULE_STRATEGY` variable ensures GitLab also looks at your Git submodules, which are sometimes used for Hugo themes.
 - `test` is a job where you can run tests on your Hugo site before it's deployed. The test job runs in all cases, *except* if you're committing a change to your default branch. You place any commands under `script`. The command in this job - `hugo`- builds your site so it can be tested.
-- `deploy-pages` is a user-defined job for creating pages from Static Site Generators. Again, this job uses
-  [user-defined job names](../../user/project/pages/index.md#user-defined-job-names) and runs the `hugo` command to
-  build your site. Then `pages: true` specifies that this is a Pages job and `artifacts` specifies that those resulting pages are added to a directory called `public`. With
+- `pages` is a predefined job for creating pages from Static Site Generators. Again, this job runs the `hugo` command to
+  build your site. Then `artifacts` specifies that those resulting pages are added to a directory called `public`. With
   `rules`, you're checking that this commit was made on the default branch. Typically, you wouldn't want to build and
   deploy the live site from another branch.
 
-You don't need to add anything else to this file. When you're ready, select **Commit changes** at the top of the page.
+You don't need to add anything else to this file. When you're ready, select **Commit changes** at the bottom of the page.
 
 You've just triggered a pipeline to build your Hugo site!
 
@@ -140,9 +138,9 @@ If you're quick, you can see GitLab build and deploy your site.
 
 From the left-hand navigation, select **Build > Pipelines**.
 
-You'll see that GitLab has run your `test` and `deploy-pages` jobs.
+You'll see that GitLab has run your `test` and `pages` jobs.
 
-To view your site, on the left-hand navigation, select **Deploy > Pages**
+To view your site, on the left-hand navigation, select **Settings > Pages**
 
 The `pages` job in your pipeline has deployed the contents of your `public` directory to GitLab Pages. Under **Access pages**, you should see the link in the format: `https://<your-namespace>.gitlab.io/<project-path>`.
 
@@ -152,7 +150,7 @@ Select the displayed link to view your site.
 
 When you first view your Hugo site, the stylesheet won't work. Don't worry, you need to make a small change in your Hugo configuration file. Hugo needs to know the URL of your GitLab Pages site so it can build relative links to stylesheets and other assets:
 
-1. In your local Hugo site, pull the latest changes, and open your `config.yaml` or `config.toml` file.
+1. In your local Hugo site, open your `config.yaml` or `config.toml` file.
 1. Change the value of the `BaseURL` parameter to match the URL that appears in your GitLab Pages settings.
 1. Push your changed file to GitLab, and your pipeline is triggered again.
 

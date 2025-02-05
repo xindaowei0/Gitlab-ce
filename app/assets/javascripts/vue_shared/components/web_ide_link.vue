@@ -84,11 +84,6 @@ export default {
       required: false,
       default: '',
     },
-    buttonVariant: {
-      type: String,
-      required: false,
-      default: null,
-    },
     pipelineEditorUrl: {
       type: String,
       required: false,
@@ -129,6 +124,11 @@ export default {
       required: false,
       default: '',
     },
+    webIdePromoPopoverImg: {
+      type: String,
+      required: false,
+      default: '',
+    },
     cssClasses: {
       type: String,
       required: false,
@@ -151,12 +151,6 @@ export default {
     },
     hasActions() {
       return this.actions.length > 0;
-    },
-    editButtonVariant() {
-      if (this.buttonVariant) {
-        return this.buttonVariant;
-      }
-      return this.isBlob ? 'confirm' : 'default';
     },
     editAction() {
       if (!this.showEditButton) return null;
@@ -244,7 +238,7 @@ export default {
       return this.gitpodText || __('Gitpod');
     },
     computedShowGitpodButton() {
-      return this.showGitpodButton && this.gitpodEnabled && this.gitpodUrl;
+      return this.showGitpodButton && this.gitpodEnabled;
     },
     pipelineEditorAction() {
       if (!this.showPipelineEditorButton) {
@@ -306,7 +300,7 @@ export default {
 <template>
   <div v-if="hasActions" :class="cssClasses">
     <gl-disclosure-dropdown
-      :variant="editButtonVariant"
+      :variant="isBlob ? 'confirm' : 'default'"
       :category="isBlob ? 'primary' : 'secondary'"
       :toggle-text="$options.i18n.toggleText"
       data-testid="action-dropdown"
@@ -334,7 +328,7 @@ export default {
                   action.shortcut
                 }}</kbd>
               </span>
-              <span data-testid="action-secondary-text" class="gl-text-sm gl-text-subtle">
+              <span data-testid="action-secondary-text" class="gl-text-sm gl-text-secondary">
                 {{ action.secondaryText }}
               </span>
             </div>

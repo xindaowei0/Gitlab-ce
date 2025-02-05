@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Users can be deleted from a GitLab instance, either by:
 
@@ -23,16 +23,12 @@ Deleting a user deletes all projects in that user namespace.
 > - Delay between a user deleting their own account and deletion of the user record introduced in GitLab 16.0 [with a flag](../../../administration/feature_flags.md) named `delay_delete_own_user`. Enabled by default on GitLab.com.
 
 FLAG:
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `delay_delete_own_user`. On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
+On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../../../administration/feature_flags.md) named `delay_delete_own_user`. On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
 
 On GitLab.com, it takes seven days from when you delete your own account to when your account is deleted. During this time:
 
 - That user is [blocked](../../../administration/moderate_users.md#block-a-user).
 - You cannot create a new account with the same username.
-
-  NOTE:
-  After the seven day time period is finished, any user can create a user account with that previously used username. Therefore, you should not assume that you will be able to create a new account with that username after the seven days, because it might be taken.
-
   You can [create a new account with the same email address](#create-a-new-account-with-the-same-email-address)
   if you remove that email address from your account first.
 
@@ -62,7 +58,7 @@ To create a new account with the same email address, before you delete your acco
    to your account.
 1. [Change your primary email](../index.md#change-your-primary-email) to this
    new secondary email address.
-1. [Remove the now-secondary email address](../index.md#delete-email-addresses-from-your-user-profile)
+1. [Remove the now-secondary email address](../index.md#delete-emails-from-your-user-profile)
    from your account.
 1. [Delete your own account](#delete-your-own-account).
 
@@ -73,7 +69,7 @@ primary email address.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 As an administrator, to delete a user account:
 
@@ -121,7 +117,7 @@ An alternative to deleting is [blocking a user](../../../administration/moderate
 When a user is deleted from an [abuse report](../../../administration/review_abuse_reports.md) or spam log, these associated
 records are always removed.
 
-The deleting associated records option can be requested in the [API](../../../api/users.md#delete-a-user) as well as
+The deleting associated records option can be requested in the [API](../../../api/users.md#user-deletion) as well as
 the **Admin** area.
 
 WARNING:
@@ -130,7 +126,7 @@ User approvals are associated with a user ID. Other user contributions do not ha
 ## Delete the root account on a self-managed instance
 
 DETAILS:
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 WARNING:
 The root account is the most privileged account on the system. Deleting the root account might result in losing access to the instance [**Admin** area](../../../administration/admin_area.md) if there is no other administrator available on the instance.
@@ -140,7 +136,7 @@ You can delete the root account using either the UI or the [GitLab Rails console
 Before you delete the root account:
 
 1. If you have created any [project](../../project/settings/project_access_tokens.md) or [personal access tokens](../../profile/personal_access_tokens.md) for the root account and use them in your workflow, transfer any necessary permissions or ownership from the root account to the new administrator.
-1. [Back up your GitLab Self-Managed instance](../../../administration/backup_restore/backup_gitlab.md).
+1. [Back up your self-managed instance](../../../administration/backup_restore/backup_gitlab.md).
 1. Consider [deactivating](../../../administration/moderate_users.md#deactivate-a-user) or [blocking](../../../administration/moderate_users.md#block-and-unblock-users) the root account instead.
 
 ### Use the UI

@@ -6,11 +6,9 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
   include GraphqlHelpers
 
   let(:user) { create(:user) }
-  let(:fallback_organization) { create(:organization) }
   let(:credentials) { { url: 'http://gitlab.example', access_token: 'token' } }
   let(:destination_group) { create(:group, path: 'destination1') }
   let(:migrate_projects) { true }
-  let(:migrate_memberships) { true }
   let_it_be(:parent_group) { create(:group, path: 'parent-group') }
   # note: destination_name and destination_slug are currently interchangable so we need to test for both possibilities
   let(:params) do
@@ -20,24 +18,21 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
         source_full_path: 'full/path/to/group1',
         destination_slug: 'destination-group-1',
         destination_namespace: 'parent-group',
-        migrate_projects: migrate_projects,
-        migrate_memberships: migrate_memberships
+        migrate_projects: migrate_projects
       },
       {
         source_type: 'group_entity',
         source_full_path: 'full/path/to/group2',
         destination_name: 'destination-group-2',
         destination_namespace: 'parent-group',
-        migrate_projects: migrate_projects,
-        migrate_memberships: migrate_memberships
+        migrate_projects: migrate_projects
       },
       {
         source_type: 'project_entity',
         source_full_path: 'full/path/to/project1',
         destination_slug: 'destination-project-1',
         destination_namespace: 'parent-group',
-        migrate_projects: migrate_projects,
-        migrate_memberships: migrate_memberships
+        migrate_projects: migrate_projects
       }
     ]
   end
@@ -45,7 +40,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
   let(:source_entity_identifier) { ERB::Util.url_encode(params[0][:source_full_path]) }
   let(:source_entity_type) { BulkImports::CreateService::ENTITY_TYPES_MAPPING.fetch(params[0][:source_type]) }
 
-  subject { described_class.new(user, params, credentials, fallback_organization:) }
+  subject { described_class.new(user, params, credentials) }
 
   describe '#execute' do
     context 'when gitlab version is 15.5 or higher' do
@@ -112,7 +107,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
              .to receive(:execute)
              .and_return(instance_double(GraphQL::Client::Response, original_hash: {
                'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
-             }))
+             } ))
 
             allow(client).to receive(:parse)
           end
@@ -142,7 +137,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
              .to receive(:execute)
              .and_return(instance_double(GraphQL::Client::Response, original_hash: {
                'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
-             }))
+             } ))
 
             allow(client).to receive(:parse)
           end
@@ -174,7 +169,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
              .to receive(:execute)
              .and_return(instance_double(GraphQL::Client::Response, original_hash: {
                'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
-             }))
+             } ))
 
             allow(client).to receive(:parse)
           end
@@ -248,44 +243,6 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
           )
         end
 
-        context 'when a destination_namespace is provided' do
-          it 'uses the organization of the provided namespace for the bulk import entites' do
-            expect { subject.execute }.to change { BulkImports::Entity.count }
-
-            last_bulk_import = BulkImports::Entity.last
-
-            expect(last_bulk_import.organization).to eq(parent_group.organization)
-          end
-        end
-
-        context 'when no destination_namespace is provided' do
-          let(:params) do
-            [
-              {
-                source_type: 'group_entity',
-                source_full_path: 'full/path/to/group1',
-                destination_slug: 'destination-group-1',
-                destination_namespace: '',
-                migrate_projects: migrate_projects
-              }
-            ]
-          end
-
-          it 'uses the fallback_organization for the bulk import entites' do
-            expect { subject.execute }.to change { BulkImports::Entity.count }
-
-            last_bulk_import = BulkImports::Entity.last
-
-            expect(last_bulk_import.organization).to eq(fallback_organization)
-          end
-
-          it 'does not look up the empty namespace' do
-            expect(Group).not_to receive(:find_by_full_path).with('')
-
-            subject.execute
-          end
-        end
-
         context 'on the same instance' do
           before do
             allow(Settings.gitlab).to receive(:base_url).and_return('http://gitlab.example')
@@ -336,40 +293,6 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
             end
           end
         end
-
-        describe 'memberships migration flag' do
-          let(:import) { BulkImport.last }
-
-          context 'when false' do
-            let(:migrate_memberships) { false }
-
-            it 'sets false' do
-              subject.execute
-
-              expect(import.entities.pluck(:migrate_memberships)).to contain_exactly(false, false, false)
-            end
-          end
-
-          context 'when true' do
-            let(:migrate_memberships) { true }
-
-            it 'sets true' do
-              subject.execute
-
-              expect(import.entities.pluck(:migrate_memberships)).to contain_exactly(true, true, true)
-            end
-          end
-
-          context 'when nil' do
-            let(:migrate_memberships) { nil }
-
-            it 'sets true' do
-              subject.execute
-
-              expect(import.entities.pluck(:migrate_memberships)).to contain_exactly(true, true, true)
-            end
-          end
-        end
       end
     end
 
@@ -391,7 +314,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
              .to receive(:execute)
              .and_return(instance_double(GraphQL::Client::Response, original_hash: {
                'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
-             }))
+             } ))
 
             allow(client).to receive(:parse)
           end
@@ -407,7 +330,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
             .to receive(:execute)
             .and_return(instance_double(GraphQL::Client::Response, original_hash: {
               'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
-            }))
+            } ))
 
           allow(client).to receive(:parse)
         end
@@ -542,7 +465,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
 
       describe '#user-role' do
         context 'when there is a parent_namespace and the user is a member' do
-          let(:group2) { create(:group, path: 'destination200', source_id: parent_group.id) }
+          let(:group2) { create(:group, path: 'destination200', source_id: parent_group.id ) }
           let(:params) do
             [
               {
@@ -747,8 +670,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                 source_full_path: 'full/path/to/source',
                 destination_slug: 'destination-slug',
                 destination_namespace: 'destination-namespace',
-                migrate_projects: migrate_projects,
-                migrate_memberships: migrate_memberships
+                migrate_projects: migrate_projects
               }
             ]
           end
@@ -772,8 +694,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                 source_full_path: 'full/path/to/source',
                 destination_slug: 'destination-slug',
                 destination_namespace: parent_group.path,
-                migrate_projects: migrate_projects,
-                migrate_memberships: migrate_memberships
+                migrate_projects: migrate_projects
               }
             ]
           end
@@ -799,8 +720,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                 source_full_path: 'full/path/to/source',
                 destination_slug: 'destination-slug',
                 destination_namespace: parent_group.path,
-                migrate_projects: migrate_projects,
-                migrate_memberships: migrate_memberships
+                migrate_projects: migrate_projects
               }
             ]
           end
@@ -828,8 +748,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                 source_full_path: 'full/path/to/source',
                 destination_slug: 'destin-*-ation-slug',
                 destination_namespace: parent_group.path,
-                migrate_projects: migrate_projects,
-                migrate_memberships: migrate_memberships
+                migrate_projects: migrate_projects
               }
             ]
           end
@@ -843,7 +762,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
               .to eq(
                 "Import failed. Destination URL " \
                 "can only include non-accented letters, digits, '_', '-' and '.'. " \
-                "It must not start with '-', '_', or '.', nor end with '-', '_', '.', '.git', or '.atom'."
+                "It must not start with '-', end in '.', '.git', or '.atom'."
               )
           end
         end
@@ -856,8 +775,8 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
 
         context 'when the source_type is a group' do
           context 'when the provided destination_slug already exists in the destination_namespace' do
-            let_it_be(:existing_subgroup) { create(:group, path: 'existing-subgroup', parent_id: parent_group.id) }
-            let_it_be(:existing_subgroup_2) { create(:group, path: 'existing-subgroup_2', parent_id: parent_group.id) }
+            let_it_be(:existing_subgroup) { create(:group, path: 'existing-subgroup', parent_id: parent_group.id ) }
+            let_it_be(:existing_subgroup_2) { create(:group, path: 'existing-subgroup_2', parent_id: parent_group.id ) }
             let(:params) do
               [
                 {
@@ -865,8 +784,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                   source_full_path: 'full/path/to/source',
                   destination_slug: existing_subgroup.path,
                   destination_namespace: parent_group.path,
-                  migrate_projects: migrate_projects,
-                  migrate_memberships: migrate_memberships
+                  migrate_projects: migrate_projects
                 }
               ]
             end
@@ -893,8 +811,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                   source_full_path: 'full/path/to/source',
                   destination_slug: existing_top_level_group.path,
                   destination_namespace: '',
-                  migrate_projects: migrate_projects,
-                  migrate_memberships: migrate_memberships
+                  migrate_projects: migrate_projects
                 }
               ]
             end
@@ -920,8 +837,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                   source_full_path: 'full/path/to/source',
                   destination_slug: 'new-group',
                   destination_namespace: parent_group.path,
-                  migrate_projects: migrate_projects,
-                  migrate_memberships: migrate_memberships
+                  migrate_projects: migrate_projects
                 }
               ]
             end
@@ -937,8 +853,8 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
 
         context 'when the source_type is a project' do
           context 'when the provided destination_slug already exists in the destination_namespace' do
-            let_it_be(:existing_group) { create(:group, path: 'existing-group') }
-            let_it_be(:existing_project) { create(:project, path: 'existing-project', parent_id: existing_group.id) }
+            let_it_be(:existing_group) { create(:group, path: 'existing-group' ) }
+            let_it_be(:existing_project) { create(:project, path: 'existing-project', parent_id: existing_group.id ) }
             let(:params) do
               [
                 {
@@ -946,8 +862,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                   source_full_path: 'full/path/to/source',
                   destination_slug: existing_project.path,
                   destination_namespace: existing_group.path,
-                  migrate_projects: migrate_projects,
-                  migrate_memberships: migrate_memberships
+                  migrate_projects: migrate_projects
                 }
               ]
             end
@@ -968,7 +883,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
           end
 
           context 'when the destination_slug does not conflict with an existing project' do
-            let_it_be(:existing_group) { create(:group, path: 'existing-group') }
+            let_it_be(:existing_group) { create(:group, path: 'existing-group' ) }
             let(:params) do
               [
                 {
@@ -976,8 +891,7 @@ RSpec.describe BulkImports::CreateService, :clean_gitlab_redis_shared_state, fea
                   source_full_path: 'full/path/to/source',
                   destination_slug: 'new-project',
                   destination_namespace: 'existing-group',
-                  migrate_projects: migrate_projects,
-                  migrate_memberships: migrate_memberships
+                  migrate_projects: migrate_projects
                 }
               ]
             end

@@ -23,9 +23,7 @@ class Todo < ApplicationRecord
   MEMBER_ACCESS_REQUESTED = 10
   REVIEW_SUBMITTED = 11 # This is an EE-only feature
   OKR_CHECKIN_REQUESTED = 12 # This is an EE-only feature
-  ADDED_APPROVER = 13 # This is an EE-only feature,
-  SSH_KEY_EXPIRED = 14
-  SSH_KEY_EXPIRING_SOON = 15
+  ADDED_APPROVER = 13 # This is an EE-only feature
 
   ACTION_NAMES = {
     ASSIGNED => :assigned,
@@ -40,9 +38,7 @@ class Todo < ApplicationRecord
     MEMBER_ACCESS_REQUESTED => :member_access_requested,
     REVIEW_SUBMITTED => :review_submitted,
     OKR_CHECKIN_REQUESTED => :okr_checkin_requested,
-    ADDED_APPROVER => :added_approver,
-    SSH_KEY_EXPIRED => :ssh_key_expired,
-    SSH_KEY_EXPIRING_SOON => :ssh_key_expiring_soon
+    ADDED_APPROVER => :added_approver
   }.freeze
 
   ACTIONS_MULTIPLE_ALLOWED = [Todo::MENTIONED, Todo::DIRECTLY_ADDRESSED, Todo::MEMBER_ACCESS_REQUESTED].freeze
@@ -57,7 +53,7 @@ class Todo < ApplicationRecord
     else
       self
     end
-  }, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
+  }, polymorphic: true, touch: true # rubocop:disable Cop/PolymorphicAssociations
 
   belongs_to :user
   belongs_to :issue, -> { where("target_type = 'Issue'") }, foreign_key: :target_id
@@ -68,8 +64,8 @@ class Todo < ApplicationRecord
   validates :author, presence: true
   validates :target_id, presence: true, unless: :for_commit?
   validates :commit_id, presence: true, if: :for_commit?
-  validates :project, presence: true, unless: -> { group_id || for_ssh_key? }
-  validates :group, presence: true, unless: -> { project_id || for_ssh_key? }
+  validates :project, presence: true, unless: :group_id
+  validates :group, presence: true, unless: :project_id
 
   scope :pending, -> { with_state(:pending) }
   scope :snoozed, -> { where(arel_table[:snoozed_until].gt(Time.current)) }
@@ -107,6 +103,8 @@ class Todo < ApplicationRecord
     state :done
   end
 
+  after_save :keep_around_commit, if: :commit_id
+
   class << self
     # Returns all todos for the given group ids and their descendants.
     #
@@ -126,15 +124,6 @@ class Todo < ApplicationRecord
           for_project(Project.for_group(groups_and_descendants)),
           for_group(groups_and_descendants)
         ], remove_duplicates: false)
-    end
-
-    def pending_for_expiring_ssh_keys(ssh_key_ids)
-      where(
-        target_type: Key,
-        target_id: ssh_key_ids,
-        action: ::Todo::SSH_KEY_EXPIRING_SOON,
-        state: :pending
-      )
     end
 
     # Returns `true` if the current user has any todos for the given target with the optional given state.
@@ -162,13 +151,8 @@ class Todo < ApplicationRecord
     #
     # Returns an `Array` containing the IDs of the updated todos.
     def batch_update(**new_attributes)
-      # We force a `WHERE todo.id IN ()` SQL clause to circumvent issues where resolving todos
-      # associated to a specific group would also resolve other todos due to limitations of the
-      # `update_all` which doesn't handle UNIONs well.
-      ids_to_update = select(:id)
-      todos_to_update = where(id: ids_to_update)
       # Only update those that have different state
-      base = todos_to_update.where.not(state: new_attributes[:state]).except(:order)
+      base = where.not(state: new_attributes[:state]).except(:order)
       ids = base.pluck(:id)
 
       base.update_all(new_attributes.merge(updated_at: Time.current))
@@ -182,8 +166,6 @@ class Todo < ApplicationRecord
     def sort_by_attribute(method)
       sorted =
         case method.to_s
-        when 'snoozed_and_creation_dates_asc' then sort_by_snoozed_and_creation_dates(direction: :asc)
-        when 'snoozed_and_creation_dates_desc' then sort_by_snoozed_and_creation_dates
         when 'priority', 'label_priority', 'label_priority_asc' then order_by_labels_priority(asc: true)
         when 'label_priority_desc' then order_by_labels_priority(asc: false)
         else order_by(method)
@@ -193,24 +175,6 @@ class Todo < ApplicationRecord
 
       # Break ties with the ID column for pagination
       sorted.order(id: :desc)
-    end
-
-    def sort_by_snoozed_and_creation_dates(direction: :desc)
-      coalesced_column = Arel.sql('COALESCE(todos.snoozed_until, todos.created_at)')
-      order_expression = direction == :asc ? coalesced_column.asc : coalesced_column.desc
-
-      order = Gitlab::Pagination::Keyset::Order.build(
-        [
-          Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-            attribute_name: 'id',
-            order_expression: order_expression,
-            nullable: :not_nullable,
-            order_direction: direction
-          )
-        ]
-      )
-
-      order(order)
     end
 
     # Order by priority depending on which issue/merge request the Todo belongs to
@@ -349,10 +313,6 @@ class Todo < ApplicationRecord
     [Issue.name, WorkItem.name].any?(target_type)
   end
 
-  def for_ssh_key?
-    target_type == Key.name
-  end
-
   # override to return commits, which are not active record
   def target
     if for_commit?
@@ -396,10 +356,6 @@ class Todo < ApplicationRecord
       build_project_target_url
     when Group
       build_group_target_url
-    when Key
-      build_ssh_key_target_url
-    when WikiPage::Meta
-      build_wiki_page_target_url
     end
   end
 
@@ -411,11 +367,11 @@ class Todo < ApplicationRecord
     self_added? && (assigned? || review_requested?)
   end
 
+  private
+
   def keep_around_commit
     project.repository.keep_around(self.commit_id, source: self.class.name)
   end
-
-  private
 
   def build_work_item_target_url
     ::Gitlab::UrlBuilder.build(
@@ -486,17 +442,6 @@ class Todo < ApplicationRecord
     ::Gitlab::Routing.url_helpers.group_group_members_url(
       target,
       tab: 'access_requests'
-    )
-  end
-
-  def build_ssh_key_target_url
-    ::Gitlab::Routing.url_helpers.user_settings_ssh_key_url(target)
-  end
-
-  def build_wiki_page_target_url
-    ::Gitlab::UrlBuilder.build(
-      target,
-      anchor: note.present? ? ActionView::RecordIdentifier.dom_id(note) : nil
     )
   end
 end

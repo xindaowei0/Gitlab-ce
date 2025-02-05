@@ -13,7 +13,13 @@ module Gitlab
 
         def find(timeout: nil)
           if ignore_alternate_directories?
-            oversized_blobs(timeout: timeout)
+            blobs = repository.list_all_blobs(bytes_limit: 0, dynamic_timeout: timeout,
+              ignore_alternate_object_directories: true).to_a
+
+            blobs.select! do |blob|
+              ::Gitlab::Utils.bytes_to_megabytes(blob.size) > file_size_limit_megabytes
+            end
+            filter_existing(blobs)
           else
             any_oversize_blobs.find(timeout: timeout)
           end
@@ -22,12 +28,6 @@ module Gitlab
         private
 
         attr_reader :project, :repository, :changes, :file_size_limit_megabytes
-
-        def oversized_blobs(timeout: nil)
-          oversized_blobs = repository.list_oversized_blobs(bytes_limit: 0, dynamic_timeout: timeout,
-            ignore_alternate_object_directories: true, file_size_limit_megabytes: file_size_limit_megabytes).to_a
-          filter_existing(oversized_blobs)
-        end
 
         def filter_existing(blobs)
           gitaly_repo = repository.gitaly_repository.dup.tap { |repo| repo.git_object_directory = "" }
@@ -39,6 +39,8 @@ module Gitlab
         end
 
         def ignore_alternate_directories?
+          return false if Feature.enabled?(:dont_ignore_alternate_directories, project)
+
           git_env = ::Gitlab::Git::HookEnv.all(repository.gl_repository)
 
           git_env['GIT_OBJECT_DIRECTORY_RELATIVE'].present?

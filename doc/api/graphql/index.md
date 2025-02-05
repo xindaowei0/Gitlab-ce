@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 [GraphQL](https://graphql.org/) is a query language for APIs. You can use it to
 request the exact data you need, and therefore limit the number of requests you need.
@@ -24,7 +24,7 @@ The GraphQL API is [versionless](https://graphql.org/learn/best-practices/#versi
 
 If you're new to the GitLab GraphQL API, see [Get started with GitLab GraphQL API](getting_started.md).
 
-You can view the available resources in the [GraphQL API reference](reference/_index.md).
+You can view the available resources in the [GraphQL API reference](reference/index.md).
 
 The GitLab GraphQL API endpoint is located at `/api/graphql`.
 
@@ -33,7 +33,7 @@ The GitLab GraphQL API endpoint is located at `/api/graphql`.
 Explore the GraphQL API using the interactive GraphQL explorer, either:
 
 - [On GitLab.com](https://gitlab.com/-/graphql-explorer).
-- On GitLab Self-Managed on `https://<your-gitlab-site.com>/-/graphql-explorer`.
+- On your self-managed GitLab instance on `https://<your-gitlab-site.com>/-/graphql-explorer`.
 
 For more information, see [GraphiQL](getting_started.md#graphiql).
 
@@ -65,6 +65,9 @@ If the authentication information is not valid, GitLab returns an error message 
 ```
 
 #### Token authentication
+
+> - Authentication method restrictions [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150407) in GitLab 17.0 [with a flag](../../administration/feature_flags.md) named `graphql_minimal_auth_methods` and backported to GitLab 17.0.3 and GitLab 16.11.5. Disabled by default in 17.0.
+> - Flag enabled by default in 17.0.3 and 16.11.5, therefore restrictions are enforced in these versions and later.
 
 Use any of the following tokens to authenticate with the GraphQL API:
 
@@ -187,7 +190,7 @@ You should not expect that a cached Global ID will be valid beyond the time of a
 
 ## Available top-level queries
 
-The top-level entry points for all queries are defined in the [`Query` type](reference/_index.md#query-type) in the
+The top-level entry points for all queries are defined in the [`Query` type](reference/index.md#query-type) in the
 GraphQL reference.
 
 ### Multiplex queries
@@ -209,13 +212,11 @@ To avoid having a breaking change affect your integrations, you should:
 - Familiarize yourself with the [deprecation and removal process](#deprecation-and-removal-process).
 - Frequently [verify your API calls against the future breaking-change schema](#verify-against-the-future-breaking-change-schema).
 
-For more information, see [Deprecating GitLab features](../../development/deprecation_guidelines/_index.md).
-
-For GitLab Self-Managed, [downgrading](../../downgrade_ee_to_ce/_index.md) from an EE instance to CE causes breaking changes.
+For more information, see [Deprecating GitLab features](../../development/deprecation_guidelines/index.md).
 
 ### Breaking change exemptions
 
-Schema items labeled as experiments in the [GraphQL API reference](reference/_index.md)
+Schema items labeled as experiments in the [GraphQL API reference](reference/index.md)
 are exempt from the deprecation process. These items can be removed or changed at any
 time without notice.
 
@@ -242,6 +243,9 @@ To make these calls, add a
 
 ### Deprecation and removal process
 
+The deprecation and removal process for the GitLab GraphQL API aligns with the wider GitLab
+[deprecation process](https://handbook.gitlab.com/handbook/product/gitlab-the-product/#deprecations-removals-and-breaking-changes).
+
 Parts of the schema marked for removal from the GitLab GraphQL API are first
 deprecated but still available for at least six releases. They are then
 removed entirely during the next `XX.0` major release.
@@ -249,7 +253,7 @@ removed entirely during the next `XX.0` major release.
 Items are marked as deprecated in:
 
 - The [schema](https://spec.graphql.org/October2021/#sec--deprecated).
-- The [GraphQL API reference](reference/_index.md).
+- The [GraphQL API reference](reference/index.md).
 - The [deprecation feature removal schedule](../../update/deprecations.md), which is linked from release posts.
 - Introspection queries of the GraphQL API.
 

@@ -36,11 +36,6 @@ export default {
       type: Array,
       required: true,
     },
-    asyncCount: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
   },
   data() {
     return {
@@ -124,7 +119,7 @@ export default {
     this.$options.cleanupFunction = autoUpdate(target, flyout, updatePosition);
   },
   beforeUnmount() {
-    this.$options.cleanupFunction?.();
+    this.$options.cleanupFunction();
     clearTimeout(this.hoverTimeoutId);
   },
   beforeDestroy() {
@@ -158,7 +153,7 @@ export default {
     @mouseleave="$emit('mouseleave')"
   >
     <ul
-      class="gl-min-w-20 gl-max-w-34 gl-list-none gl-rounded-base gl-border-1 gl-border-solid gl-border-default gl-bg-overlap gl-p-2 gl-pb-1 gl-shadow-md"
+      class="gl-min-w-20 gl-max-w-34 gl-list-none gl-rounded-base gl-border-1 gl-border-solid gl-border-gray-100 gl-bg-white gl-p-2 gl-pb-1 gl-shadow-md"
       @mouseenter="showSVG = false"
     >
       <nav-item
@@ -166,7 +161,6 @@ export default {
         :key="item.id"
         :item="item"
         :is-flyout="true"
-        :async-count="asyncCount"
         @pin-add="(itemId, itemTitle) => $emit('pin-add', itemId, itemTitle)"
         @pin-remove="(itemId, itemTitle) => $emit('pin-remove', itemId, itemTitle)"
         @nav-link-click="$emit('nav-link-click')"

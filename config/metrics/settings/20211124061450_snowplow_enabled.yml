@@ -12,7 +12,10 @@ data_source: system
 instrumentation_class: SnowplowEnabledMetric
 data_category: optional
 performance_indicator_type: []
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

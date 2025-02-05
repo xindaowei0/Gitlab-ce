@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Repository analytics is part of [GitLab Community Edition](https://gitlab.com/gitlab-org/gitlab-foss)
 and is available to users with permission to clone the repository.
@@ -37,5 +37,3 @@ To view repository analytics for a project:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Analyze > Repository analytics**.
-1. To view details about a category, hover over a bar in the chart.
-1. To view statistics of code coverage and commits in a specific branch, from the dropdown list next to **Commit statistics**, select a branch.

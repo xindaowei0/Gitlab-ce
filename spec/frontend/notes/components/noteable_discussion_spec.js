@@ -87,23 +87,16 @@ describe('noteable_discussion component', () => {
     expect(wrapper.find('.discussion-header').exists()).toBe(true);
   });
 
-  describe('when diff discussion does not have a diff_file', () => {
-    it.each`
-      positionType
-      ${'file'}
-      ${'image'}
-    `('should show reply actions when position_type is $positionType', async ({ positionType }) => {
-      const discussion = { ...discussionMock, original_position: { position_type: positionType } };
-      discussion.diff_file = { ...getDiffFileMock(), diff_refs: null };
-      discussion.diff_discussion = true;
+  it('should hide actions when diff refs do not exists', async () => {
+    const discussion = { ...discussionMock };
+    discussion.diff_file = { ...getDiffFileMock(), diff_refs: null };
+    discussion.diff_discussion = true;
+    discussion.expanded = false;
 
-      wrapper.setProps({ discussion });
-      await nextTick();
+    wrapper.setProps({ discussion });
+    await nextTick();
 
-      const replyWrapper = wrapper.find('[data-testid="reply-wrapper"]');
-
-      expect(replyWrapper.exists()).toBe(true);
-    });
+    expect(wrapper.vm.canShowReplyActions).toBe(false);
   });
 
   describe('drafts', () => {

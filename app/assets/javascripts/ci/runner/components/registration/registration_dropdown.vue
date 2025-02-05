@@ -9,7 +9,8 @@ import {
   GlSprintf,
 } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import RunnerInstructionsModal from '~/ci/runner/components/registration/runner_instructions/runner_instructions_modal.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import RunnerInstructionsModal from '~/vue_shared/components/runner_instructions/runner_instructions_modal.vue';
 import {
   INSTANCE_TYPE,
   GROUP_TYPE,
@@ -39,6 +40,7 @@ export default {
     RunnerInstructionsModal,
     RegistrationTokenResetDropdownItem,
   },
+  mixins: [glFeatureFlagMixin()],
   props: {
     allowRegistrationToken: {
       type: Boolean,
@@ -130,7 +132,7 @@ export default {
     no-caret
   >
     <div v-if="state == $options.REGISTRATION_TOKEN_DISABLED" class="gl-px-4 gl-py-2">
-      <gl-icon name="error" variant="danger" />
+      <gl-icon name="error" class="gl-text-red-500" />
       <gl-sprintf
         :message="
           s__(
@@ -149,8 +151,8 @@ export default {
       <gl-dropdown-form class="!gl-p-4">
         <registration-token input-id="token-value" :value="currentRegistrationToken" @copy="onCopy">
           <template #label-description>
-            <gl-icon name="warning" variant="warning" />
-            <span class="gl-text-subtle">
+            <gl-icon name="warning" class="gl-text-orange-500" />
+            <span class="gl-text-secondary">
               {{ s__('Runners|Support for registration tokens is deprecated') }}
             </span>
           </template>

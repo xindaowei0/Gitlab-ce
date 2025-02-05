@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe 'project routing', feature_category: :groups_and_projects do
+RSpec.describe 'project routing' do
   let(:base_params) { { namespace_id: 'gitlab', project_id: 'gitlabhq' } }
 
   before do
@@ -75,7 +75,6 @@ RSpec.describe 'project routing', feature_category: :groups_and_projects do
   describe Projects::RedirectController, 'routing' do
     it 'to #redirect_from_id' do
       expect(get('/projects/1')).to route_to('projects/redirect#redirect_from_id', id: '1')
-      expect(get('/-/p/1')).to route_to('projects/redirect#redirect_from_id', id: '1')
     end
   end
 
@@ -947,6 +946,12 @@ RSpec.describe 'project routing', feature_category: :groups_and_projects do
   describe Projects::DeployTokensController, 'routing' do
     it 'routes to deploy_tokens#revoke' do
       expect(put("/gitlab/gitlabhq/-/deploy_tokens/1/revoke")).to route_to("projects/deploy_tokens#revoke", namespace_id: 'gitlab', project_id: 'gitlabhq', id: '1')
+    end
+  end
+
+  describe Projects::ServicePingController, 'routing' do
+    it 'routes to service_ping#web_ide_pipelines_count' do
+      expect(post('/gitlab/gitlabhq/service_ping/web_ide_pipelines_count')).to route_to('projects/service_ping#web_ide_pipelines_count', namespace_id: 'gitlab', project_id: 'gitlabhq')
     end
   end
 

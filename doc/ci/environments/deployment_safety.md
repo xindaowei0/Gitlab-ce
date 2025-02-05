@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 [Deployment jobs](../jobs/index.md#deployment-jobs) are a specific kind of CI/CD
 job. They can be more sensitive than other jobs in a pipeline,
@@ -102,7 +102,7 @@ can be prevented in some circumstances.
 > - Job retries for rollback deployments checkbox [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/410427) in GitLab 16.3.
 
 You might need to quickly roll back to a stable, outdated deployment.
-By default, pipeline job retries for [deployment rollback](deployments.md#deployment-rollback) are enabled.
+By default, pipeline job retries for [deployment rollback](index.md#environment-rollback) are enabled.
 
 To disable pipeline retries, clear the **Allow job retries for rollback deployments** checkbox. You should disable pipeline retries in sensitive projects.
 

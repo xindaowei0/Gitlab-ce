@@ -1,9 +1,10 @@
 ---
-stage: GitLab Dedicated
-group: Environment Automation
+stage: SaaS Platforms
+group: GitLab Dedicated
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Enabling features for GitLab Dedicated
 ---
+
+# Enabling features for GitLab Dedicated
 
 ## Versioning
 
@@ -11,7 +12,7 @@ GitLab Dedicated is running the n-1 GitLab version to provide sufficient run-up 
 
 GitLab Dedicated instances are automatically upgraded during scheduled maintenance windows throughout the week.
 
-The [release rollout schedule](../administration/dedicated/maintenance.md#release-rollout-schedule) for GitLab Dedicated outlines when instances are expected to be upgraded to a new release.
+The [release rollout schedule](../administration/dedicated/create_instance.md#gitlab-release-rollout-schedule) for GitLab Dedicated outlines when instances are expected to be upgraded to a new release.
 
 ## Feature flags
 
@@ -23,7 +24,7 @@ Instead, all per-instance configurations must be made using the application (UI 
 
 ## Enabling features
 
-All features need to be Generally Available before they can be deployed to GitLab Dedicated. In most cases, this means any feature flags are defaulted to on, and the feature is being used on GitLab.com and by users on GitLab Self-Managed.
+All features need to be Generally Available before they can be deployed to GitLab Dedicated. In most cases, this means any feature flags are defaulted to on, and the feature is being used on GitLab.com and by Self-Managed users.
 
 New versions of GitLab and any other changes, are deployed using automation during scheduled maintenance windows. Because of the required automation and the timing of deployments, features must be safe for auto-rollout. This means that new features don't require any immediate manual adjustment from operators or customers.
 

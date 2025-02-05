@@ -3,13 +3,14 @@ data_category: optional
 key_path: database.version
 description: The version of the PostgreSQL database.
 product_group: distribution_deploy
-product_categories:
-- build
 value_type: string
 status: active
 time_frame: none
 data_source: system
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

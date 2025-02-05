@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Pagination guidelines
 ---
+
+# Pagination guidelines
 
 This document gives an overview of the current capabilities and provides best practices for paginating over data in GitLab, and in particular for PostgreSQL.
 
@@ -149,7 +150,7 @@ By making the `id` column part of the index, the previous query reads maximum 20
 NOTE:
 Here we're leveraging the ordered property of the b-tree database index. Values in the index are sorted so reading 20 rows does not require further sorting.
 
-#### Known issues
+#### Limitations
 
 ##### `COUNT(*)` on a large dataset
 
@@ -261,7 +262,7 @@ Looking at the query execution plan, we can see that this query read only 5 rows
 (5 rows)
 ```
 
-#### Known issues
+#### Limitations
 
 ##### No page numbers
 

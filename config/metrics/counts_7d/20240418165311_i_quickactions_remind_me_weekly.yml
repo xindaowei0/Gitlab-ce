@@ -14,7 +14,10 @@ performance_indicator_type: []
 options:
   events:
   - i_quickactions_remind_me
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

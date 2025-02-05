@@ -8,9 +8,6 @@ module UserSettings
     feature_category :system_access
 
     before_action :check_personal_access_tokens_enabled
-    before_action do
-      push_frontend_feature_flag(:pat_ip, current_user)
-    end
     prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:ics) }
 
     def index
@@ -18,7 +15,6 @@ module UserSettings
       scopes = params[:scopes].split(',').map(&:squish).select(&:present?).map(&:to_sym) unless params[:scopes].nil?
       @personal_access_token = finder.build(
         name: params[:name],
-        description: params[:description],
         scopes: scopes
       )
 
@@ -50,9 +46,8 @@ module UserSettings
       @personal_access_token = result.payload[:personal_access_token]
 
       if result.success?
-        tokens, size = active_access_tokens
         render json: { new_token: @personal_access_token.token,
-                       active_access_tokens: tokens, total: size }, status: :ok
+                       active_access_tokens: active_access_tokens }, status: :ok
       else
         render json: { errors: result.errors }, status: :unprocessable_entity
       end
@@ -66,20 +61,6 @@ module UserSettings
       redirect_to user_settings_personal_access_tokens_path
     end
 
-    def rotate
-      token = finder.find(params[:id])
-      result = PersonalAccessTokens::RotateService.new(current_user, token, nil, keep_token_lifetime: true).execute
-
-      @personal_access_token = result.payload[:personal_access_token]
-      if result.success?
-        tokens, size = active_access_tokens
-        render json: { new_token: @personal_access_token.token,
-                       active_access_tokens: tokens, total: size }, status: :ok
-      else
-        render json: { message: result.message }, status: :unprocessable_entity
-      end
-    end
-
     private
 
     def finder(options = {})
@@ -87,12 +68,12 @@ module UserSettings
     end
 
     def personal_access_token_params
-      params.require(:personal_access_token).permit(:name, :expires_at, :description, scopes: [])
+      params.require(:personal_access_token).permit(:name, :expires_at, scopes: [])
     end
 
     def set_index_vars
       @scopes = Gitlab::Auth.available_scopes_for(current_user)
-      @active_access_tokens, @active_access_tokens_size = active_access_tokens
+      @active_access_tokens = active_access_tokens
     end
 
     def represent(tokens)

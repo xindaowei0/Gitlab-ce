@@ -8,7 +8,7 @@ info: This page is maintained by Developer Relations, author @dnsmichi, see http
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 [CI/CD Pipelines](index.md) are the fundamental building blocks for [GitLab CI/CD](../index.md).
 Making pipelines more efficient helps you save developer time, which:
@@ -114,7 +114,7 @@ be embedded into incidents making problem resolving easier. Additionally, it can
 
 If you use the GitLab CI Pipelines Exporter, you should start with the [example configuration](https://github.com/mvisonneau/gitlab-ci-pipelines-exporter/blob/main/docs/configuration_syntax.md).
 
-![Grafana Dashboard for GitLab CI Pipelines Prometheus Exporter](img/ci_efficiency_pipeline_health_grafana_dashboard_v13_7.png)
+![Grafana Dashboard for GitLab CI Pipelines Prometheus Exporter](img/ci_efficiency_pipeline_health_grafana_dashboard.png)
 
 Alternatively, you can use a monitoring tool that can execute scripts, like
 [`check_gitlab`](https://gitlab.com/6uellerBpanda/check_gitlab) for example.
@@ -141,7 +141,7 @@ with cloud providers, and define offline times to reduce costs.
 Use your existing monitoring tools and dashboards to integrate CI/CD pipeline monitoring,
 or build them from scratch. Ensure that the runtime data is actionable and useful
 in teams, and operations/SREs are able to identify problems early enough.
-[Incident management](../../operations/incident_management/_index.md) can help here too,
+[Incident management](../../operations/incident_management/index.md) can help here too,
 with embedded metric charts and all valuable details to analyze the problem.
 
 ### Storage usage
@@ -188,7 +188,7 @@ shouldn't run, saving pipeline resources.
 
 In a basic configuration, jobs always wait for all other jobs in earlier stages to complete
 before running. This is the simplest configuration, but it's also the slowest in most
-cases. [Pipelines with the `needs` keyword](../yaml/needs.md) and
+cases. [Pipelines with the `needs` keyword](../directed_acyclic_graph/index.md) and
 [parent/child pipelines](downstream_pipelines.md#parent-child-pipelines) are more flexible and can
 be more efficient, but can also make pipelines harder to understand and analyze.
 

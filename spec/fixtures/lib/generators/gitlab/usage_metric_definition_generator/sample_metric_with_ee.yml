@@ -11,6 +11,8 @@ data_source:
 data_category: optional
 instrumentation_class: Count
 performance_indicator_type: []
+distribution:
+- ee
 tier:
 #- premium
 - ultimate

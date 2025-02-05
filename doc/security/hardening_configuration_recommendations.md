@@ -1,9 +1,10 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Hardening - Configuration Recommendations
 ---
+
+# Hardening - Configuration Recommendations
 
 General hardening guidelines are outlined in the [main hardening documentation](hardening.md).
 
@@ -110,7 +111,7 @@ under [Configuring Git Protocol](../administration/git_protocol.md).
 
 ## Incoming Email
 
-You can configure GitLab Self-Managed to allow for incoming email to be
+You can configure a GitLab self-managed instance to allow for incoming email to be
 used for commenting or creating issues and merge requests by registered users on
 the GitLab instance. In a hardened environment you should not configure
 this feature as it involves outside communications sending in information.

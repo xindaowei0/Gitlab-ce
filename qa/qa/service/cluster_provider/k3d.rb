@@ -6,6 +6,7 @@ module QA
       class K3d < Base
         def validate_dependencies
           find_executable('k3d') || raise("You must first install `k3d` executable to run these tests.")
+          Runtime::Env.require_admin_access_token!
           Runtime::ApplicationSettings.set_application_settings(allow_local_requests_from_web_hooks_and_services: true)
         end
 
@@ -52,7 +53,7 @@ module QA
         def fetch_kubeconfig
           retry_until do
             config = `k3d get-kubeconfig --name #{cluster_name}`.chomp
-            config if /kubeconfig.yaml/.match?(config)
+            config if config =~ /kubeconfig.yaml/
           end
         end
 

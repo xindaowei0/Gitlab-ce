@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: RuboCop rule development guidelines
 ---
+
+# RuboCop rule development guidelines
 
 Our codebase style is defined and enforced by [RuboCop](https://github.com/rubocop-hq/rubocop).
 
@@ -27,7 +28,7 @@ discussions, nitpicking, or back-and-forth in reviews. The
 list of styles that commonly come up in reviews and are not enforced.
 
 Additionally, we have dedicated
-[test-specific style guides and best practices](testing_guide/_index.md).
+[test-specific style guides and best practices](testing_guide/index.md).
 
 ## Disabling rules inline
 
@@ -113,7 +114,7 @@ If you want to make a proposal to enforce a new cop or change existing cop confi
 or the
 [`gitlab` merge request template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/merge_request_templates/New%20Static%20Analysis%20Check.md)
 depending on where you want to add this rule. Using this template encourages
-all maintainers to provide feedback on our preferred style and provides
+all maintainers to provide feedback on our preferred style as well as providing
 a structured way of communicating the consequences of the new rule.
 
 ## Enabling a new cop

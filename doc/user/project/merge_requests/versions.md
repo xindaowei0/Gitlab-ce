@@ -9,7 +9,7 @@ description: "Use diff versions to compare pushes contained in a single merge re
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 When you create a merge request, you select two branches to compare. The differences
 between the two branches are shown as a **diff** in the merge request. Each time
@@ -61,7 +61,7 @@ For more information, see how to [show or filter system notes on a merge request
 
 ## Related topics
 
-- [Merge request diffs for developers](../../../development/merge_request_concepts/diffs/_index.md)
+- [Merge request diffs for developers](../../../development/merge_request_concepts/diffs/index.md)
 - [Merge request diff storage for administrators](../../../administration/merge_request_diffs.md)
 
 <!-- ## Troubleshooting

@@ -93,9 +93,10 @@ describe('Abuse Report Note', () => {
   });
 
   describe('Editing', () => {
-    it('should show edit button', () => {
+    // this should be changed: https://gitlab.com/gitlab-org/gitlab/-/issues/481897
+    it('should not show edit button', () => {
       expect(findNoteActions().props()).toMatchObject({
-        showEditButton: true,
+        showEditButton: false,
       });
     });
 
@@ -125,20 +126,6 @@ describe('Abuse Report Note', () => {
       expect(findNoteHeader().exists()).toBe(true);
       expect(findNoteBody().exists()).toBe(true);
     });
-
-    it('should update note body when `updateNote` event is emitted', async () => {
-      const updatedNote = {
-        ...mockNote,
-        body: 'Updated body',
-      };
-
-      await findNoteActions().vm.$emit('startEditing');
-      await findEditNote().vm.$emit('updateNote', updatedNote);
-
-      expect(findNoteBody().props()).toMatchObject({
-        note: updatedNote,
-      });
-    });
   });
 
   describe('Edited At', () => {
@@ -164,7 +151,7 @@ describe('Abuse Report Note', () => {
       });
 
       expect(findEditedAt().classes()).toEqual(
-        expect.arrayContaining(['gl-text-subtle', 'gl-pl-3']),
+        expect.arrayContaining(['gl-text-secondary', 'gl-pl-3']),
       );
     });
 
@@ -179,7 +166,7 @@ describe('Abuse Report Note', () => {
       });
 
       expect(findEditedAt().classes()).toEqual(
-        expect.arrayContaining(['gl-text-subtle', 'gl-pl-8']),
+        expect.arrayContaining(['gl-text-secondary', 'gl-pl-8']),
       );
     });
   });

@@ -1,14 +1,12 @@
 <script>
 import { GlAlert, GlButton, GlForm, GlFormGroup, GlFormTextarea } from '@gitlab/ui';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { getDraft, clearDraft, updateDraft } from '~/lib/utils/autosave';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { __, s__ } from '~/locale';
 import EditedAt from '~/issues/show/components/edited.vue';
 import Tracking from '~/tracking';
 import MarkdownEditor from '~/vue_shared/components/markdown/markdown_editor.vue';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   newWorkItemId,
   newWorkItemFullPath,
@@ -16,19 +14,13 @@ import {
   markdownPreviewPath,
 } from '~/work_items/utils';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
-import workItemDescriptionTemplateQuery from '../graphql/work_item_description_template.query.graphql';
 import {
   i18n,
   NEW_WORK_ITEM_IID,
   TRACKING_CATEGORY_SHOW,
   WIDGET_TYPE_DESCRIPTION,
-  ROUTES,
 } from '../constants';
 import WorkItemDescriptionRendered from './work_item_description_rendered.vue';
-import WorkItemDescriptionTemplateListbox from './work_item_description_template_listbox.vue';
-
-const paramName = 'description_template';
-const oldParamNameFromPreWorkItems = 'issuable_template';
 
 export default {
   components: {
@@ -40,9 +32,8 @@ export default {
     GlFormTextarea,
     MarkdownEditor,
     WorkItemDescriptionRendered,
-    WorkItemDescriptionTemplateListbox,
   },
-  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
+  mixins: [Tracking.mixin()],
   inject: ['isGroup'],
   props: {
     description: {
@@ -89,11 +80,6 @@ export default {
       required: false,
       default: '',
     },
-    withoutHeadingAnchors: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
@@ -112,11 +98,32 @@ export default {
         id: 'work-item-description',
         name: 'work-item-description',
       },
-      selectedTemplate: null,
-      descriptionTemplate: null,
-      appliedTemplate: '',
-      showTemplateApplyWarning: false,
     };
+  },
+  apollo: {
+    workItem: {
+      query: workItemByIidQuery,
+      skip() {
+        return !this.workItemIid;
+      },
+      variables() {
+        return {
+          fullPath: this.workItemFullPath,
+          iid: this.workItemIid,
+        };
+      },
+      update(data) {
+        return data?.workspace?.workItem || {};
+      },
+      result() {
+        if (this.isEditing && !this.createFlow) {
+          this.checkForConflicts();
+        }
+      },
+      error() {
+        this.$emit('error', i18n.fetchError);
+      },
+    },
   },
   computed: {
     createFlow() {
@@ -195,25 +202,11 @@ export default {
     },
     formGroupClass() {
       return {
-        'common-note-form': true,
+        'gl-mb-5 common-note-form': true,
       };
     },
     showEditedAt() {
       return (this.taskCompletionStatus || this.lastEditedAt) && !this.editMode;
-    },
-    canShowDescriptionTemplateSelector() {
-      return this.glFeatures.workItemDescriptionTemplates;
-    },
-    descriptionTemplateContent() {
-      return this.descriptionTemplate || '';
-    },
-    canResetTemplate() {
-      const hasAppliedTemplate = this.appliedTemplate !== '';
-      const hasEditedTemplate = this.descriptionText !== this.appliedTemplate;
-      return hasAppliedTemplate && hasEditedTemplate;
-    },
-    isNewWorkItemRoute() {
-      return this.$route?.name === ROUTES.new;
     },
   },
   watch: {
@@ -222,83 +215,14 @@ export default {
     },
     editMode(newValue) {
       this.isEditing = newValue;
-      this.selectedTemplate = null;
-      this.appliedTemplate = '';
-      this.showTemplateApplyWarning = false;
       if (newValue) {
         this.startEditing();
       }
     },
   },
-  mounted() {
-    if (this.isNewWorkItemRoute) {
-      this.selectedTemplate = {
-        name: this.$route.query[paramName] || this.$route.query[oldParamNameFromPreWorkItems],
-        projectId: null,
-        category: null,
-      };
-    }
-  },
-  apollo: {
-    workItem: {
-      query: workItemByIidQuery,
-      skip() {
-        return !this.workItemIid;
-      },
-      variables() {
-        return {
-          fullPath: this.workItemFullPath,
-          iid: this.workItemIid,
-        };
-      },
-      update(data) {
-        return data?.workspace?.workItem || {};
-      },
-      result() {
-        if (this.isEditing && !this.createFlow) {
-          this.checkForConflicts();
-        }
-        if (this.isEditing && this.createFlow) {
-          this.startEditing();
-        }
-      },
-      error() {
-        this.$emit('error', i18n.fetchError);
-      },
-    },
-    descriptionTemplate: {
-      query: workItemDescriptionTemplateQuery,
-      skip() {
-        return !this.selectedTemplate?.projectId;
-      },
-      variables() {
-        return {
-          name: this.selectedTemplate.name,
-          projectId: this.selectedTemplate.projectId,
-        };
-      },
-      update(data) {
-        return data.workItemDescriptionTemplateContent.content;
-      },
-      result() {
-        const isDirty = this.descriptionText !== this.workItemDescription?.description;
-        const isUnchangedTemplate = this.descriptionText === this.appliedTemplate;
-        const hasContent = this.descriptionText !== '';
-        if (!isUnchangedTemplate && (isDirty || hasContent)) {
-          this.showTemplateApplyWarning = true;
-        } else {
-          this.applyTemplate();
-        }
-      },
-      error(e) {
-        Sentry.captureException(e);
-        this.$emit('error', s__('WorkItem|Unable to find selected template.'));
-      },
-    },
-  },
   methods: {
     checkForConflicts() {
-      if (this.initialDescriptionText.trim() !== this.workItemDescription?.description.trim()) {
+      if (this.initialDescriptionText.trim() !== this.workItemDescription?.description) {
         this.conflictedDescription = this.workItemDescription?.description;
       }
     },
@@ -306,9 +230,7 @@ export default {
       this.isEditing = true;
       this.disableTruncation = true;
 
-      this.descriptionText = this.createFlow
-        ? this.workItemDescription?.description
-        : getDraft(this.autosaveKey) || this.workItemDescription?.description;
+      this.descriptionText = getDraft(this.autosaveKey) || this.workItemDescription?.description;
       this.initialDescriptionText = this.descriptionText;
 
       await this.$nextTick();
@@ -351,7 +273,7 @@ export default {
         this.isSubmittingWithKeydown = true;
       }
 
-      this.$emit('updateWorkItem', { clearDraft: () => clearDraft(this.autosaveKey) });
+      this.$emit('updateWorkItem');
 
       this.conflictedDescription = '';
       this.initialDescriptionText = this.descriptionText;
@@ -367,101 +289,21 @@ export default {
       this.$emit('updateDraft', this.descriptionText);
       this.updateWorkItem();
     },
-    handleSelectTemplate(templateData) {
-      this.selectedTemplate = templateData;
-    },
-    resetQueryParams() {
-      if (!this.isNewWorkItemRoute) {
-        return;
-      }
-
-      const params = new URLSearchParams(this.$route.query);
-      params.delete(paramName);
-      params.delete(oldParamNameFromPreWorkItems);
-      if (this.selectedTemplate) {
-        params.set(paramName, this.selectedTemplate.name);
-      }
-
-      this.$router.replace({
-        query: Object.fromEntries(params),
-      });
-    },
-    applyTemplate() {
-      this.appliedTemplate = this.descriptionTemplateContent;
-      this.setDescriptionText(this.descriptionTemplateContent);
-      this.onInput();
-      this.showTemplateApplyWarning = false;
-      this.resetQueryParams();
-    },
-    cancelApplyTemplate() {
-      this.selectedTemplate = null;
-      this.descriptionTemplate = null;
-      this.showTemplateApplyWarning = false;
-      this.resetQueryParams();
-    },
-    handleClearTemplate() {
-      if (this.appliedTemplate) {
-        this.setDescriptionText('');
-        this.selectedTemplate = null;
-        this.descriptionTemplate = null;
-        this.appliedTemplate = '';
-      }
-    },
-    handleResetTemplate() {
-      if (this.canResetTemplate) {
-        this.setDescriptionText(this.appliedTemplate);
-        this.onInput();
-      }
-    },
   },
 };
 </script>
 
 <template>
-  <div data-testid="work-item-description-wrapper">
+  <div>
     <gl-form v-if="isEditing" @submit.prevent="updateWorkItem" @reset.prevent="cancelEditing">
       <gl-form-group
         :class="formGroupClass"
         :label="__('Description')"
+        label-sr-only
         label-for="work-item-description"
-        :label-sr-only="!canShowDescriptionTemplateSelector"
       >
-        <work-item-description-template-listbox
-          v-if="canShowDescriptionTemplateSelector"
-          :full-path="fullPath"
-          :template="selectedTemplate"
-          @selectTemplate="handleSelectTemplate"
-          @clear="handleClearTemplate"
-          @reset="handleResetTemplate"
-        />
-        <gl-alert
-          v-if="showTemplateApplyWarning"
-          :dismissible="false"
-          variant="warning"
-          class="gl-mt-2"
-          data-testid="description-template-warning"
-        >
-          <p>
-            {{
-              s__(
-                'WorkItem|Applying a template will replace the existing description. Any changes you have made will be lost.',
-              )
-            }}
-          </p>
-          <template #actions>
-            <gl-button variant="confirm" data-testid="template-apply" @click="applyTemplate"
-              >{{ s__('WorkItem|Apply template') }}
-            </gl-button>
-            <gl-button
-              category="secondary"
-              class="gl-ml-3"
-              data-testid="template-cancel"
-              @click="cancelApplyTemplate"
-              >{{ s__('WorkItem|Cancel') }}
-            </gl-button>
-          </template>
-        </gl-alert>
         <markdown-editor
+          class="gl-mb-5"
           :value="descriptionText"
           :render-markdown-path="markdownPreviewPath"
           :markdown-docs-path="$options.markdownDocsPath"
@@ -471,18 +313,12 @@ export default {
           enable-autocomplete
           supports-quick-actions
           :autofocus="autofocus"
-          :class="{ 'gl-mt-3': canShowDescriptionTemplateSelector }"
           @input="setDescriptionText"
           @keydown.meta.enter="updateWorkItem"
           @keydown.ctrl.enter="updateWorkItem"
         />
         <div class="gl-flex">
-          <gl-alert
-            v-if="hasConflicts"
-            :dismissible="false"
-            variant="danger"
-            class="gl-mt-5 gl-w-full"
-          >
+          <gl-alert v-if="hasConflicts" :dismissible="false" variant="danger" class="gl-w-full">
             <p>
               {{
                 s__(
@@ -491,7 +327,7 @@ export default {
               }}
             </p>
             <details class="gl-mb-5">
-              <summary class="gl-text-link">{{ s__('WorkItem|View current version') }}</summary>
+              <summary class="gl-text-blue-500">{{ s__('WorkItem|View current version') }}</summary>
               <gl-form-textarea
                 class="js-gfm-input js-autosize markdown-area !gl-font-monospace"
                 data-testid="conflicted-description"
@@ -518,7 +354,7 @@ export default {
               </gl-button>
             </template>
           </gl-alert>
-          <div v-else-if="showButtonsBelowField" class="gl-mt-5 gl-flex gl-gap-3">
+          <template v-else-if="showButtonsBelowField">
             <gl-button
               category="primary"
               variant="confirm"
@@ -527,10 +363,10 @@ export default {
               type="submit"
               >{{ saveButtonText }}
             </gl-button>
-            <gl-button category="secondary" data-testid="cancel" type="reset"
+            <gl-button category="secondary" class="gl-ml-3" data-testid="cancel" type="reset"
               >{{ __('Cancel') }}
             </gl-button>
-          </div>
+          </template>
         </div>
       </gl-form-group>
     </gl-form>
@@ -543,7 +379,6 @@ export default {
       :disable-truncation="disableTruncation"
       :is-group="isGroup"
       :is-updating="isSubmitting"
-      :without-heading-anchors="withoutHeadingAnchors"
       @startEditing="startEditing"
       @descriptionUpdated="handleDescriptionTextUpdated"
     />

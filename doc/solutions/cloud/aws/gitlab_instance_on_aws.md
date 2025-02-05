@@ -2,8 +2,11 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-title: Provision GitLab Instances on AWS
 ---
+
+{::options parse_block_html="true" /}
+
+# Provision GitLab Instances on AWS
 
 ## Available Infrastructure as Code for GitLab Instance Installation on AWS
 

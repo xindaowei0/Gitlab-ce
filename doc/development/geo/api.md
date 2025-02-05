@@ -2,12 +2,13 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Geo API
 ---
+
+# Geo API
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Beta
 
 The Geo API is used internally by GitLab components to assist in coordinating Geo actions. It is inaccessible to admins or users.
@@ -28,7 +29,7 @@ Supported attributes:
 |--------------------------|----------|----------|-----------------------|
 | `gl_repository`          | string   | Yes      | The `gl_repository` ID of the repository to query |
 
-If successful, returns [`200`](../../api/rest/troubleshooting.md#status-codes) and the following
+If successful, returns [`200`](../../api/rest/index.md#status-codes) and the following
 response attributes:
 
 | Attribute                | Type     | Description           |

@@ -110,7 +110,7 @@ module API
           tags %w[members]
         end
         params do
-          requires :access_level, type: Integer, desc: 'A valid access level.'
+          requires :access_level, type: Integer, desc: 'A valid access level (defaults: `30`, developer access level)'
           optional :user_id, types: [Integer, String], desc: 'The user ID of the new member or multiple IDs separated by commas.'
           optional :username, type: String, desc: 'The username of the new member or multiple usernames separated by commas.'
           optional :expires_at, type: DateTime, desc: 'Date string in the format YEAR-MONTH-DAY'
@@ -149,10 +149,16 @@ module API
           authorize_update_source_member!(source_type, member)
 
           result = ::Members::UpdateService
-            .new(current_user, declared_params(include_missing: false).merge({ source: source }))
+            .new(current_user, declared_params(include_missing: false))
             .execute(member)
 
-          present_put_membership_response(result)
+          updated_member = result[:members].first
+
+          if result[:status] == :success
+            present_members updated_member
+          else
+            render_validation_error!(updated_member)
+          end
         end
         # rubocop: enable CodeReuse/ActiveRecord
 

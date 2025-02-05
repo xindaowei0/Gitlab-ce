@@ -20,9 +20,7 @@ class BulkImports::Configuration < ApplicationRecord
     mode: :per_attribute_iv,
     algorithm: 'aes-256-gcm'
 
-  def safe_url
-    return '' if url.blank?
-
-    Gitlab::UrlSanitizer.sanitize(url)
+  def source_hostname
+    URI.parse(url).host
   end
 end

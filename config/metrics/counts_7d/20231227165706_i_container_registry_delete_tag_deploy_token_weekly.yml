@@ -14,7 +14,10 @@ options:
   events:
   - i_container_registry_delete_tag_deploy_token
 performance_indicator_type: []
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

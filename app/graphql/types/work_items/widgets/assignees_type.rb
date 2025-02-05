@@ -10,11 +10,10 @@ module Types
         graphql_name 'WorkItemWidgetAssignees'
         description 'Represents an assignees widget'
 
-        implements ::Types::WorkItems::WidgetInterface
+        implements Types::WorkItems::WidgetInterface
 
-        field :assignees, ::Types::UserType.connection_type,
+        field :assignees, Types::UserType.connection_type,
           null: true,
-          method: :assignees_by_name_and_id,
           description: 'Assignees of the work item.'
 
         field :allows_multiple_assignees, GraphQL::Types::Boolean,

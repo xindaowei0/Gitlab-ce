@@ -9,7 +9,7 @@ description: "Search for files in your GitLab repository directly from the GitLa
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 The GitLab UI extends the history and tracking capabilities of Git with user-friendly
 features in your browser. You can:
@@ -120,7 +120,7 @@ This feature uses the [`fuzzaldrin-plus`](https://github.com/jeancroy/fuzz-aldri
 ## Change how Git handles a file
 
 To change the default handling of a file or file type, create a
-[`.gitattributes` file](git_attributes.md). Use `.gitattributes` files to:
+[`.gitattributes` file](../../git_attributes.md). Use `.gitattributes` files to:
 
 - Configure file display in diffs, such as [syntax highlighting](highlighting.md)
   or [collapsing generated files](../../merge_requests/changes.md#collapse-generated-files).
@@ -130,7 +130,6 @@ To change the default handling of a file or file type, create a
 ## Related topics
 
 - [Repository files API](../../../../api/repository_files.md)
-- [File management with Git](../../../../topics/git/file_management.md)
 
 ## Troubleshooting
 

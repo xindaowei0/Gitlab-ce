@@ -5,11 +5,11 @@ description: Backup and restore, move repos, maintenance tasks.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Maintain GitLab
+# Maintain your GitLab installation
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Keep your GitLab instance up and running.
 
@@ -21,7 +21,7 @@ Keep your GitLab instance up and running.
 - [Rails console](../../administration/operations/rails_console.md)
 - [Use SSH certificates](../../administration/operations/ssh_certificates.md)
 - [Enable encrypted configuration](../../administration/encrypted_configuration.md)
-- [Rake tasks](../../raketasks/_index.md)
+- [Rake tasks](../../raketasks/index.md)
 - [Backup and restore](../../administration/backup_restore/index.md)
 - [Inactive project deletion](../../administration/inactive_project_deletion.md)
 - [Move repositories](../../administration/operations/moving_repositories.md)

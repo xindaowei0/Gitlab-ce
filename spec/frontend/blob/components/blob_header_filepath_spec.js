@@ -22,9 +22,15 @@ describe('Blob Header Filepath', () => {
     });
   }
 
+  const getById = (id) => wrapper.findByTestId(id);
   const findBadge = () => wrapper.findComponent(GlBadge);
 
   describe('rendering', () => {
+    it('matches the snapshot', () => {
+      createComponent();
+      expect(wrapper.element).toMatchSnapshot();
+    });
+
     it('renders regular name', () => {
       createComponent();
       expect(wrapper.find('.js-blob-header-filepath').text().trim()).toBe(MockBlob.path);
@@ -52,6 +58,13 @@ describe('Blob Header Filepath', () => {
     it('should not show blob size', () => {
       createComponent({}, {}, { showBlobSize: false });
       expect(wrapper.find('small').exists()).toBe(false);
+    });
+
+    it('should have classes', () => {
+      createComponent();
+      expect(getById('file-title-content').attributes('class')).toEqual(
+        'file-title-name mr-1 js-blob-header-filepath gl-break-all !gl-no-underline',
+      );
     });
 
     it('renders LFS badge if LFS if enabled', () => {

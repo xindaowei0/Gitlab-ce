@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Backwards compatibility across updates
 ---
+
+# Backwards compatibility across updates
 
 GitLab deployments can be broken down into many components. Updating GitLab is not atomic. Therefore, **many components must be backwards-compatible**.
 
@@ -51,7 +52,7 @@ Is it ok that some nodes have the new Rails version, but some nodes have the old
 Backward compatibility problems during updates are often very subtle. This is why it is worth
 familiarizing yourself with:
 
-- [Update instructions](../update/_index.md)
+- [Update instructions](../update/index.md)
 - [Reference architectures](../administration/reference_architectures/index.md)
 - [GitLab.com's architecture](https://handbook.gitlab.com/handbook/engineering/infrastructure/production/architecture/)
 - [GitLab.com's upgrade pipeline](https://gitlab.com/gitlab-org/release/docs/blob/master/general/deploy/gitlab-com-deployer.md#upgrade-pipeline-default)
@@ -76,7 +77,7 @@ This example is not exhaustive. GitLab can be deployed in many different ways. E
 
 ## How long must code be backwards-compatible?
 
-For users following [zero-downtime update instructions](../update/zero_downtime.md), the answer is one monthly release. For example:
+For users following [zero-downtime update instructions](../update/index.md#upgrading-without-downtime), the answer is one monthly release. For example:
 
 - 13.11 => 13.12
 - 13.12 => 14.0
@@ -84,7 +85,7 @@ For users following [zero-downtime update instructions](../update/zero_downtime.
 
 For GitLab.com, there can be multiple tiny version updates per day, so GitLab.com doesn't constrain how far changes must be backwards-compatible.
 
-Many users skip some monthly releases, for example:
+Many users [skip some monthly releases](../update/index.md#upgrading-to-a-new-major-version), for example:
 
 - 13.0 => 13.12
 
@@ -109,7 +110,7 @@ During an update, there will be [two different versions of GitLab running in dif
 
 ## Doesn't the order of update steps matter?
 
-Yes! We have specific instructions for [zero-downtime updates](../update/zero_downtime.md) because it allows us to ignore some permutations of compatibility. This is why we don't worry about Rails code making DB calls to an old PostgreSQL database schema.
+Yes! We have specific instructions for [zero-downtime updates](../update/index.md#upgrading-without-downtime) because it allows us to ignore some permutations of compatibility. This is why we don't worry about Rails code making DB calls to an old PostgreSQL database schema.
 
 ## You've identified a potential backwards compatibility problem, what can you do about it?
 
@@ -122,7 +123,7 @@ For major or minor version updates of Rails or Puma:
 
 ### Feature flags
 
-[Feature flags](feature_flags/_index.md) are a tool, not a strategy, for handling backward compatibility problems.
+[Feature flags](feature_flags/index.md) are a tool, not a strategy, for handling backward compatibility problems.
 
 For example, it is safe to add a new feature with frontend and API changes, if both
 frontend and API changes are disabled by default. This can be done with multiple

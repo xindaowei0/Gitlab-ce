@@ -9,7 +9,6 @@ RSpec.describe Ci::PipelineTriggerService, feature_category: :continuous_integra
 
   before do
     stub_ci_pipeline_to_return_yaml_file
-    project.update!(ci_pipeline_variables_minimum_override_role: :developer)
   end
 
   describe '#execute' do
@@ -71,15 +70,12 @@ RSpec.describe Ci::PipelineTriggerService, feature_category: :continuous_integra
           let(:params) { { token: trigger.token, ref: 'master', variables: nil } }
 
           it 'triggers a pipeline' do
-            expect { result }
-              .to change { Ci::Pipeline.count }.by(1)
-              .and change { Ci::TriggerRequest.count }.by(1)
+            expect { result }.to change { Ci::Pipeline.count }.by(1)
             expect(result[:pipeline].ref).to eq('master')
             expect(result[:pipeline].project).to eq(project)
             expect(result[:pipeline].user).to eq(trigger.owner)
             expect(result[:pipeline].trigger_requests.to_a)
               .to eq(result[:pipeline].builds.map(&:trigger_request).uniq)
-            expect(result[:pipeline].trigger).to eq(trigger)
             expect(result[:status]).to eq(:success)
           end
 

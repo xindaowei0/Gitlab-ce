@@ -9,15 +9,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 In accordance with [the GitLab Subscription Agreement](https://about.gitlab.com/terms/),
 GitLab reviews your seat usage and sends you an invoice for any overages.
 This review occurs either quarterly (quarterly reconciliation process) or annually (annual true-up process).
-
-To prevent overages, you can turn on restricted access for [your group](../user/group/manage.md#turn-on-restricted-access)
-or [your instance](../administration/settings/sign_up_restrictions.md#turn-on-restricted-access).
-This setting restricts groups from adding new billable users when there are no seats left in the subscription.
 
 ## Quarterly reconciliation versus annual true-ups
 
@@ -37,7 +33,7 @@ Throughout the year, the number of users fluctuated between 95 and 120.
 
 The following chart illustrates the number of users during the year, per month and quarter.
 
-![Bar chart with number of users per month and quarter](img/quarterly_reconciliation_v14_7.png)
+![Bar chart with number of users per month and quarter](img/quarterly_reconciliation.png)
 
 If you are billed annually:
 
@@ -65,7 +61,7 @@ The date you're notified about the overage is not the same as the date you are b
 and expected invoice amount is sent:
 
    - On GitLab.com: On the reconciliation date, to group owners.
-   - On GitLab Self-Managed: Six days after the reconciliation date, to administrators.
+   - On GitLab self-managed: Six days after the reconciliation date, to administrators.
 
 1. Seven days after the email notification, the subscription is updated to include the additional seats,
 and an invoice is generated for a prorated amount.
@@ -86,10 +82,10 @@ You are excluded from quarterly reconciliation if you:
 - Purchased your subscription with a purchasing order.
 - Are a public sector customer.
 - Have an offline environment and used a license file to activate your subscription.
-- Are enrolled in a program that provides a Free tier such as the GitLab for Education,
+- Are enrolled in a program that provides a free tier such as the GitLab for Education,
 GitLab for Open Source Program, or GitLab for Startups.
 
-If you are excluded from quarterly reconciliation and not on a Free tier, your true-ups are reconciled annually.
+If you are excluded from quarterly reconciliation and not on a free tier, your true-ups are reconciled annually.
 
 ## Troubleshooting
 

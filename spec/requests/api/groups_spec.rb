@@ -2,17 +2,17 @@
 
 require 'spec_helper'
 
-RSpec.describe API::Groups, :with_current_organization, feature_category: :groups_and_projects do
+RSpec.describe API::Groups, feature_category: :groups_and_projects do
   include GroupAPIHelpers
   include UploadHelpers
   include WorkhorseHelpers
 
-  let_it_be(:user1) { create(:user, can_create_group: false, organizations: [current_organization]) }
-  let_it_be(:user2) { create(:user, organizations: [current_organization]) }
-  let_it_be(:user3) { create(:user, organizations: [current_organization]) }
-  let_it_be(:admin) { create(:admin, organizations: [current_organization]) }
-  let_it_be(:group1) { create(:group, path: 'some_path', avatar: File.open(uploaded_image_temp_path), owners: user1, organization: current_organization) }
-  let_it_be(:group2) { create(:group, :private, owners: user2, organization: current_organization) }
+  let_it_be(:user1) { create(:user, can_create_group: false) }
+  let_it_be(:user2) { create(:user) }
+  let_it_be(:user3) { create(:user) }
+  let_it_be(:admin) { create(:admin) }
+  let_it_be(:group1) { create(:group, path: 'some_path', avatar: File.open(uploaded_image_temp_path), owners: user1) }
+  let_it_be(:group2) { create(:group, :private, owners: user2) }
   let_it_be(:project1) { create(:project, namespace: group1) }
   let_it_be(:project2) { create(:project, namespace: group2, name: 'testing') }
   let_it_be(:project3) { create(:project, namespace: group1, path: 'test', visibility_level: Gitlab::VisibilityLevel::PRIVATE) }
@@ -80,23 +80,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       expect(json_response).to be_an Array
       expect(json_response.length).to eq(1)
       expect(json_response.first['id']).to eq(subgroup.id)
-    end
-  end
-
-  shared_examples 'includes statistics when all_available is false' do
-    let(:params) { { all_available: false, statistics: true } }
-
-    before do
-      group1.add_developer(admin)
-      create(:group, parent: group1)
-    end
-
-    it 'returns the statistics', :aggregate_failures do
-      get api(api_endpoint, admin, admin_mode: true), params: params
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(json_response).to be_an Array
-      expect(json_response.first).to include('statistics')
     end
   end
 
@@ -367,10 +350,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(json_response).to be_an Array
 
         expect(json_response[0]["statistics"].keys).to match_array(stat_keys)
-      end
-
-      it_behaves_like 'includes statistics when all_available is false' do
-        let(:api_endpoint) { "/groups" }
       end
     end
 
@@ -1028,24 +1007,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       expect(group1.reload.name).to eq("#{new_group_name}_2")
     end
 
-    it 'updates the max_artifacts_size for admin users' do
-      expect(group1.max_artifacts_size).to be_nil
-
-      put api("/groups/#{group1.id}", admin, admin_mode: true), params: { max_artifacts_size: 1 }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(group1.reload.max_artifacts_size).to eq(1)
-      expect(json_response['max_artifacts_size']).to eq(1)
-    end
-
-    it 'does not update the max_artifacts_size for non admin users' do
-      put api("/groups/#{group1.id}", user1), params: { max_artifacts_size: 1 }
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(group1.reload.max_artifacts_size).not_to eq(1)
-      expect(json_response['max_artifacts_size']).not_to eq(1)
-    end
-
     context 'a name is not passed in' do
       it 'does not mark name update throttling' do
         expect(::Gitlab::ApplicationRateLimiter).not_to receive(:throttled?)
@@ -1419,7 +1380,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
           it 'returns no projects' do
             get api("/groups/#{group.id}/projects", project1_guest), params: { owned: true }
             project_ids = json_response.map { |proj| proj['id'] }
-            expect(project_ids).to be_empty
+            expect(project_ids).to match_array([])
           end
         end
 
@@ -1427,7 +1388,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
           it 'returns no projects' do
             get api("/groups/#{group.id}/projects", project1_maintainer), params: { owned: true }
             project_ids = json_response.map { |proj| proj['id'] }
-            expect(project_ids).to be_empty
+            expect(project_ids).to match_array([])
           end
         end
 
@@ -2565,10 +2526,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(json_response).to be_an Array
         expect(json_response.first).to include('statistics')
       end
-
-      it_behaves_like 'includes statistics when all_available is false' do
-        let(:api_endpoint) { "/groups/#{group1.id}/subgroups" }
-      end
     end
 
     it_behaves_like 'skips searching in full path' do
@@ -2708,10 +2665,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         expect(json_response).to be_an Array
         expect(json_response.first).to include('statistics')
       end
-
-      it_behaves_like 'includes statistics when all_available is false' do
-        let(:api_endpoint) { "/groups/#{group1.id}/descendant_groups" }
-      end
     end
 
     it_behaves_like 'skips searching in full path' do
@@ -2779,12 +2732,25 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         end
 
         context 'and organization_id is not passed' do
-          context 'and current_organization is set' do
+          context 'and current_organization is set', :with_current_organization do
+            before_all do
+              create(:organization_user, user: user3, organization: current_organization)
+            end
+
             it 'uses current_organization' do
               post api('/groups', user3), params: attributes_for_group_api
 
               expect(response).to have_gitlab_http_status(:created)
               expect(json_response['organization_id']).to eq(current_organization.id)
+            end
+          end
+
+          context 'and current organization is not set' do
+            it 'uses database default value' do
+              post api('/groups', user3), params: attributes_for_group_api
+
+              expect(response).to have_gitlab_http_status(:created)
+              expect(json_response['organization_id']).to eq(Organizations::Organization::DEFAULT_ORGANIZATION_ID)
             end
           end
         end
@@ -2830,8 +2796,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
         end
 
         context 'when organization is private' do
-          let_it_be(:organization) { create(:organization, :private) }
-
           it 'does not create the group' do
             post api('/groups', user3), params: attributes_for_group_api(organization_id: organization.id)
 
@@ -2865,7 +2829,7 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
       end
 
       it "creates a nested group", :aggregate_failures do
-        parent = create(:group, organization: current_organization)
+        parent = create(:group)
         parent.add_owner(user3)
         group = attributes_for_group_api parent_id: parent.id
 
@@ -2928,30 +2892,6 @@ RSpec.describe API::Groups, :with_current_organization, feature_category: :group
 
           expect(response).to have_gitlab_http_status(:created)
           expect(json_response['default_branch']).to eq('main')
-        end
-      end
-
-      context 'when creating a nested group with `default_branch_protection_defaults` attribute' do
-        let_it_be(:parent) { create(:group, organization: current_organization) }
-        let_it_be(:params) do
-          attributes_for_group_api(
-            default_branch_protection_defaults: {
-              "allowed_to_push" => [{ "access_level" => Gitlab::Access::DEVELOPER }]
-            },
-            parent_id: parent.id
-          )
-        end
-
-        subject { post api("/groups", user3), params: params }
-
-        before do
-          parent.add_owner(user3)
-        end
-
-        it 'creates group' do
-          subject
-
-          expect(response).to have_gitlab_http_status(:created)
         end
       end
 

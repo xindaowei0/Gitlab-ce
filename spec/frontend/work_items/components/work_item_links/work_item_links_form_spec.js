@@ -9,7 +9,6 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import WorkItemLinksForm from '~/work_items/components/work_item_links/work_item_links_form.vue';
 import WorkItemTokenInput from '~/work_items/components/shared/work_item_token_input.vue';
-import WorkItemGroupsListbox from '~/work_items/components/work_item_links/work_item_groups_listbox.vue';
 import WorkItemProjectsListbox from '~/work_items/components/work_item_links/work_item_projects_listbox.vue';
 import {
   FORM_TYPES,
@@ -133,7 +132,6 @@ describe('WorkItemLinksForm', () => {
   const findValidationElement = () => wrapper.findByTestId('work-items-invalid');
   const findWorkItemLimitValidationMessage = () => wrapper.findByTestId('work-items-limit-error');
   const findErrorMessageElement = () => wrapper.findByTestId('work-items-error');
-  const findGroupsSelector = () => wrapper.findComponent(WorkItemGroupsListbox);
   const findProjectSelector = () => wrapper.findComponent(WorkItemProjectsListbox);
 
   beforeEach(() => {
@@ -200,7 +198,7 @@ describe('WorkItemLinksForm', () => {
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
       });
 
-      it('creates child task in non confidential parent', async () => {
+      it('creates child task in non confidential parent and closes the form', async () => {
         submitForm({ title: 'Create task test' });
 
         expect(wrapper.emitted('update-in-progress')).toEqual([[true]]);
@@ -219,6 +217,7 @@ describe('WorkItemLinksForm', () => {
           },
         });
         expect(wrapper.emitted('addChild')).toEqual([[]]);
+        expect(wrapper.emitted('cancel')).toEqual([[]]);
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
       });
 
@@ -264,7 +263,7 @@ describe('WorkItemLinksForm', () => {
         expect(findWorkItemTokenInput().exists()).toBe(false);
       });
 
-      it('creates child issue in non confidential parent', async () => {
+      it('creates child issue in non confidential parent and closes the form', async () => {
         submitForm({ title: 'Create issue test', fullPath: projectData[0].fullPath });
 
         expect(wrapper.emitted('update-in-progress')).toEqual([[true]]);
@@ -284,6 +283,7 @@ describe('WorkItemLinksForm', () => {
         });
         expect(wrapper.emitted('addChild')).toEqual([[]]);
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
+        expect(wrapper.emitted('cancel')).toEqual([[]]);
       });
 
       it('creates child issue in confidential parent', async () => {
@@ -312,26 +312,6 @@ describe('WorkItemLinksForm', () => {
           },
         });
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
-      });
-    });
-
-    describe('for epic work item', () => {
-      beforeEach(async () => {
-        await createComponent({
-          isGroup: true,
-          parentWorkItemType: WORK_ITEM_TYPE_VALUE_EPIC,
-          childrenType: WORK_ITEM_TYPE_ENUM_EPIC,
-        });
-      });
-
-      it('renders create form with group selection', () => {
-        expect(findInput().exists()).toBe(true);
-        expect(findGroupsSelector().props()).toMatchObject({
-          fullPath: 'group-a',
-          isGroup: true,
-          selectedGroupFullPath: 'group-a',
-        });
-        expect(findAddChildButton().text()).toBe('Create epic');
       });
     });
 
@@ -396,7 +376,7 @@ describe('WorkItemLinksForm', () => {
       expect(createMutationResolver).toHaveBeenCalledWith({
         input: {
           title: 'Actually adding an epic',
-          namespacePath: 'group-a',
+          projectPath: 'group-a',
           workItemTypeId: workItemTypeIdForEpic,
           hierarchyWidget: {
             parentId: 'gid://gitlab/WorkItem/1',
@@ -457,7 +437,7 @@ describe('WorkItemLinksForm', () => {
       });
     });
 
-    it('selects and adds children', async () => {
+    it('selects, adds children and closes the form', async () => {
       await selectAvailableWorkItemTokens();
 
       expect(findAddChildButton().text()).toBe('Add tasks');
@@ -471,6 +451,7 @@ describe('WorkItemLinksForm', () => {
       await waitForPromises();
 
       expect(updateMutationResolver).toHaveBeenCalled();
+      expect(wrapper.emitted('cancel')).toEqual([[]]);
     });
 
     it('shows validation error when non-confidential child items are being added to confidential parent', async () => {

@@ -1,6 +1,6 @@
 <script>
 import { GlDisclosureDropdown, GlAvatar, GlIcon, GlLoadingIcon, GlLink } from '@gitlab/ui';
-import getCurrentUserOrganizations from '~/organizations/shared/graphql/queries/current_user_organizations.query.graphql';
+import getCurrentUserOrganizations from '~/organizations/shared/graphql/queries/organizations.query.graphql';
 import { AVATAR_SHAPE_OPTION_RECT } from '~/vue_shared/constants';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { s__, __ } from '~/locale';
@@ -16,7 +16,7 @@ export default {
   ITEM_EMPTY: {
     id: 'empty',
     text: s__('Organization|No organizations available to switch to.'),
-    extraAttrs: { disabled: true, class: '!gl-shadow-none gl-text-subtle' },
+    extraAttrs: { disabled: true, class: '!gl-shadow-none gl-text-secondary' },
   },
   i18n: {
     currentOrganization: s__('Organization|Current organization'),
@@ -163,12 +163,12 @@ export default {
     </template>
 
     <template v-if="!organizationSwitchingEnabled" #footer>
-      <div class="gl-border-t gl-mt-2 gl-border-t-dropdown gl-px-4 gl-pt-3">
+      <div class="gl-border-t gl-mt-2 gl-border-t-gray-200 gl-px-4 gl-pt-3">
         <div class="gl-text-sm gl-font-bold">
           {{ $options.i18n.switchOrganizations }}
         </div>
         <div class="gl-py-3">
-          <p class="gl-m-0 gl-text-sm gl-text-subtle">
+          <p class="gl-m-0 gl-text-sm gl-text-secondary">
             {{ $options.i18n.switchingNotSupportedMessage }}
             <gl-link class="gl-text-sm" :href="$options.switchingOrganizationsDocsPath">{{
               $options.i18n.learnMore

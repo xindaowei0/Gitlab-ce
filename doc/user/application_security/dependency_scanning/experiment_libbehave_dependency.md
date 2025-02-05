@@ -1,5 +1,5 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Experiment
 
 Libbehave is an experimental feature that scans your dependencies during merge request pipelines to
@@ -161,7 +161,7 @@ The following flags are available, but are untested and should be left at their 
 As we have not tested all variables you may find some will work and others will not.
 If one does not work and you need it, we suggest
 [submitting a feature request](https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Feature%20proposal%20-%20detailed&issue[title]=Docs%20feedback%20-%20feature%20proposal:%20Write%20your%20title)
-or [contributing to the code](../../../development/_index.md) to enable it to be used.
+or [contributing to the code](../../../development/index.md) to enable it to be used.
 
 ## Dependency detection and analysis
 
@@ -180,12 +180,15 @@ based on Semgrep, with a configured set of checks.
 In the case of Java and C#, an additional step is taken to decompile the binary artifacts prior to
 running static analysis.
 
-### Known issues
+### Limitations
 
-Each language has its own known issues.
+Each language has its own set of limitations. Please review this section to determine if your
+project is impacted.
 
-All package files such as `Gemfile.lock` and `requirements.txt` must provide explicit versions.
-Version ranges are not supported.
+#### General limitations
+
+All package files such as `Gemfile.lock`, `requirements.txt` and so forth must provide explicit
+versions. Version ranges are not supported.
 
 <!-- markdownlint-disable MD003 -->
 <!-- markdownlint-disable MD020 -->

@@ -56,22 +56,26 @@ module NamespacesHelper
   def project_cascading_namespace_settings_tooltip_data(attribute, project, settings_path_helper)
     return unless attribute && project && settings_path_helper
 
-    data = cascading_namespace_settings_tooltip_raw_data(attribute, project.parent, settings_path_helper)
-    return data if data[:locked_by_ancestor]
+    data = cascading_namespace_settings_tooltip_raw_data(attribute, project.group, settings_path_helper)
+    return {} if data.nil?
 
-    data[:locked_by_application_setting] = check_project_lock(project, "#{attribute}_locked_by_application_setting?")
-    locked_by_ancestor = check_project_lock(project, "#{attribute}_locked_by_ancestor?")
-    locked_by_project = check_project_lock(project, "#{attribute}_locked?")
+    update_project_data_with_lock_info(data, "#{attribute}_locked?", project)
 
-    return data unless locked_by_ancestor || locked_by_project
+    Gitlab::Json.dump(data)
+    data.to_json
+  end
 
-    data[:locked_by_ancestor] = true
+  def update_project_data_with_lock_info(data, attribute, project)
+    return if data["locked_by_ancestor"]
+
+    locked_by_group = check_project_lock(project, attribute)
+    return unless locked_by_group
+
+    data[:locked_by_ancestor] = locked_by_group
     data[:ancestor_namespace] = {
-      full_name: project.parent.name,
-      path: Gitlab::UrlBuilder.build(project.parent, only_path: true)
+      full_name: project.group.name,
+      path: edit_group_path(project.group)
     }
-
-    data
   end
 
   def cascading_namespace_setting_locked?(attribute, group, **args)
@@ -86,6 +90,7 @@ module NamespacesHelper
   def pipeline_usage_app_data(namespace)
     {
       namespace_actual_plan_name: namespace.actual_plan_name,
+      namespace_path: namespace.full_path,
       namespace_id: namespace.id,
       user_namespace: namespace.user_namespace?.to_s,
       page_size: page_size
@@ -99,10 +104,6 @@ module NamespacesHelper
       user_namespace: namespace.user_namespace?.to_s,
       default_per_page: page_size
     }
-  end
-
-  def group_usage_quotas_url(group, *args)
-    Rails.application.routes.url_helpers.group_usage_quotas_url(group.root_ancestor, *args)
   end
 end
 

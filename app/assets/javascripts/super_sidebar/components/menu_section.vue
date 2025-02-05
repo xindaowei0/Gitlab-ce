@@ -38,11 +38,6 @@ export default {
       required: false,
       default: false,
     },
-    asyncCount: {
-      type: Object,
-      required: false,
-      default: () => ({}),
-    },
   },
   data() {
     return {
@@ -141,12 +136,12 @@ export default {
         </slot>
       </span>
 
-      <span class="gl-truncate-end gl-grow gl-text-default">
+      <span class="gl-truncate-end gl-grow gl-text-gray-900">
         {{ item.title }}
       </span>
 
-      <span class="gl-text-right">
-        <gl-icon class="super-sidebar-mix-blend-mode" :name="collapseIcon" variant="subtle" />
+      <span class="gl-text-right gl-text-gray-400">
+        <gl-icon class="super-sidebar-mix-blend-mode" :name="collapseIcon" />
       </span>
     </button>
 
@@ -154,7 +149,6 @@ export default {
       v-if="hasFlyout && isMouseOver && !isExpanded && !keepFlyoutClosed && item.items.length > 0"
       :target-id="`menu-section-button-${itemId}`"
       :items="item.items"
-      :async-count="asyncCount"
       @mouseover="isMouseOverFlyout = true"
       @mouseleave="isMouseOverFlyout = false"
       @pin-add="(itemId, itemTitle) => $emit('pin-add', itemId, itemTitle)"
@@ -175,7 +169,6 @@ export default {
             v-for="subItem of item.items"
             :key="`${item.title}-${subItem.title}`"
             :item="subItem"
-            :async-count="asyncCount"
             @pin-add="(itemId, itemTitle) => $emit('pin-add', itemId, itemTitle)"
             @pin-remove="(itemId, itemTitle) => $emit('pin-remove', itemId, itemTitle)"
           />

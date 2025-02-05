@@ -11,7 +11,10 @@ time_frame: 28d
 data_source: database
 data_category: optional
 instrumentation_class: UniqueActiveUsersMetric
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

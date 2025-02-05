@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Contribute code with Gitpod
 ---
+
+# Contribute code with Gitpod
 
 Now for the fun part. Let's edit some code.
 
@@ -11,7 +12,7 @@ In this example, I found some UI text I'd like to change.
 In the upper-right corner in GitLab, I selected my avatar and then **Preferences**.
 I want to change `Customize the color of GitLab` to `Customize the color theme of the GitLab UI`:
 
-![The UI text in GitLab before making the change.](../img/ui_color_theme_before_v16_9.png)
+![UI text](../img/ui_color_theme_before.png)
 
 1. Create a new branch for your changes:
 

@@ -9,7 +9,6 @@ module Integrations
     field :token,
       type: :password,
       help: -> { s_('PivotalTrackerService|Pivotal Tracker API token. User must have access to the story. All comments are attributed to this user.') },
-      description: -> { _('The Pivotal Tracker token.') },
       non_empty_password_title: -> { s_('ProjectService|Enter new token') },
       non_empty_password_help: -> { s_('ProjectService|Leave blank to use your current token.') },
       required: true
@@ -31,7 +30,7 @@ module Integrations
 
     def self.help
       build_help_page_url(
-        'user/project/integrations/pivotal_tracker.md', s_("Add commit messages as comments to Pivotal Tracker stories.")
+        'user/project/integrations/pivotal_tracker', s_("Add commit messages as comments to Pivotal Tracker stories.")
       )
     end
 

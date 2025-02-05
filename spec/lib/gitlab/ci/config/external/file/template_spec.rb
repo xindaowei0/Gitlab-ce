@@ -63,7 +63,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Template, feature_category: :
 
       it 'returns false' do
         expect(valid?).to be_falsy
-        expect(template_file.error_message).to include('`[MASKED]xxxxxx.yml` is not a valid location!')
+        expect(template_file.error_message).to include('`xxxxxxxxxxxxxx.yml` is not a valid location!')
       end
     end
 
@@ -118,7 +118,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Template, feature_category: :
   describe '#metadata' do
     subject(:metadata) { template_file.metadata }
 
-    it do
+    it {
       is_expected.to eq(
         context_project: project.full_path,
         context_sha: '12345',
@@ -128,7 +128,7 @@ RSpec.describe Gitlab::Ci::Config::External::File::Template, feature_category: :
         blob: nil,
         extra: {}
       )
-    end
+    }
   end
 
   describe '#to_hash' do

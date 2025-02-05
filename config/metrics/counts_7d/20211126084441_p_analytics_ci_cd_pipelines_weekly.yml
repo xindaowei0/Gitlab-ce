@@ -13,7 +13,10 @@ performance_indicator_type: []
 events:
   - name: p_analytics_ci_cd_pipelines
     unique: user.id
-tiers:
+distribution:
+  - ce
+  - ee
+tier:
   - free
   - premium
   - ultimate

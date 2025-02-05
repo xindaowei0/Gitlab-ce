@@ -1,12 +1,13 @@
 #!/usr/bin/env node
-import { relative, resolve } from 'node:path';
+import { relative, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import Runtime from 'jest-runtime';
 import { readConfig } from 'jest-config';
 
 import createJestConfig from '../../jest.config.base.js';
 
-const ROOT = resolve(import.meta.dirname, '../../');
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../');
 
 function resolveDependenciesRecursively(context, target, seen) {
   const dependencies = context.hasteFS.getDependencies(target);

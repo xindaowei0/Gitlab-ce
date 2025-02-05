@@ -1,16 +1,24 @@
 <script>
-import { GlAlert, GlButton, GlLoadingIcon } from '@gitlab/ui';
-import { getPreferredLocales, sprintf, s__, __ } from '~/locale';
+import { GlAlert, GlButton, GlLink, GlLoadingIcon } from '@gitlab/ui';
+import { getPreferredLocales, sprintf } from '~/locale';
 import { updateRepositorySize } from '~/api/projects_api';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import SectionedPercentageBar from '~/usage_quotas/components/sectioned_percentage_bar.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import getProjectStorageStatistics from 'ee_else_ce/usage_quotas/storage/project/queries/project_storage.query.graphql';
 import getCostFactoredProjectStorageStatistics from 'ee_else_ce/usage_quotas/storage/project/queries/cost_factored_project_storage.query.graphql';
-import HelpPageLink from '~/vue_shared/components/help_page_link/help_page_link.vue';
 import {
+  ERROR_MESSAGE,
+  LEARN_MORE_LABEL,
+  USAGE_QUOTAS_LABEL,
+  TOTAL_USAGE_TITLE,
+  TOTAL_USAGE_SUBTITLE,
+  TOTAL_USAGE_DEFAULT_TEXT,
+  HELP_LINK_ARIA_LABEL,
+  RECALCULATE_REPOSITORY_LABEL,
   PROJECT_STORAGE_TYPES,
   NAMESPACE_STORAGE_TYPES,
+  usageQuotasHelpPaths,
   storageTypeHelpPaths,
 } from '../../constants';
 import { getStorageTypesFromProjectStatistics, descendingStorageUsageSort } from '../utils';
@@ -21,7 +29,7 @@ export default {
   components: {
     GlAlert,
     GlButton,
-    HelpPageLink,
+    GlLink,
     GlLoadingIcon,
     ProjectStorageDetail,
     SectionedPercentageBar,
@@ -41,9 +49,7 @@ export default {
         };
       },
       error() {
-        this.error = s__(
-          'UsageQuota|Something went wrong while fetching project storage statistics',
-        );
+        this.error = ERROR_MESSAGE;
       },
     },
   },
@@ -63,7 +69,7 @@ export default {
         return numberToHumanSize(this.project?.statistics?.storageSize, 1, getPreferredLocales());
       }
 
-      return __('Not applicable.');
+      return TOTAL_USAGE_DEFAULT_TEXT;
     },
     projectStorageTypes() {
       if (this.isStatisticsEmpty) {
@@ -156,7 +162,7 @@ export default {
       this.error = '';
     },
     helpLinkAriaLabel(linkTitle) {
-      return sprintf(s__('UsageQuota|%{linkTitle} help link'), {
+      return sprintf(HELP_LINK_ARIA_LABEL, {
         linkTitle,
       });
     },
@@ -171,6 +177,12 @@ export default {
       alertEl?.classList.remove('gl-hidden');
     },
   },
+  usageQuotasHelpPaths,
+  LEARN_MORE_LABEL,
+  USAGE_QUOTAS_LABEL,
+  TOTAL_USAGE_TITLE,
+  TOTAL_USAGE_SUBTITLE,
+  RECALCULATE_REPOSITORY_LABEL,
 };
 </script>
 <template>
@@ -182,18 +194,21 @@ export default {
     <div class="gl-pt-5">
       <div class="gl-flex gl-justify-between">
         <div>
-          <h2 class="gl-heading-2 gl-mb-3">{{ s__('UsageQuota|Usage breakdown') }}</h2>
-          <p class="gl-text-subtle">
-            {{ s__('UsageQuota|Includes artifacts, repositories, wiki, and other items.') }}
-            <help-page-link
-              href="user/storage_usage_quotas"
+          <h4 class="gl-mb-3 gl-mt-0 gl-text-lg">{{ $options.TOTAL_USAGE_TITLE }}</h4>
+          <p>
+            {{ $options.TOTAL_USAGE_SUBTITLE }}
+            <gl-link
+              :href="$options.usageQuotasHelpPaths.usageQuotas"
               target="_blank"
-              :aria-label="helpLinkAriaLabel(s__('UsageQuota|Usage Quotas'))"
-              >{{ __('Learn more.') }}</help-page-link
+              :aria-label="helpLinkAriaLabel($options.USAGE_QUOTAS_LABEL)"
+              >{{ $options.LEARN_MORE_LABEL }}</gl-link
             >
           </p>
         </div>
-        <p class="gl-heading-2 gl-m-0 gl-whitespace-nowrap" data-testid="total-usage">
+        <p
+          class="gl-m-0 gl-whitespace-nowrap gl-text-size-h-display gl-font-bold"
+          data-testid="total-usage"
+        >
           {{ totalUsage }}
         </p>
       </div>
@@ -207,15 +222,15 @@ export default {
         category="secondary"
         @click="postRecalculateSize"
       >
-        {{ s__('UsageQuota|Recalculate repository usage') }}
+        {{ $options.RECALCULATE_REPOSITORY_LABEL }}
       </gl-button>
     </div>
     <project-storage-detail
       :storage-types="projectStorageTypes"
       data-testid="usage-quotas-project-usage-details"
     />
-    <div class="gl-mt-7">
-      <h2 class="gl-heading-2">
+    <div>
+      <h2 class="gl-mb-2 gl-mt-5 gl-text-lg gl-font-bold">
         {{ s__('UsageQuota|Namespace entities') }}
       </h2>
 

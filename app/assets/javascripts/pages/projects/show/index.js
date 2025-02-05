@@ -11,9 +11,6 @@ import initAmbiguousRefModal from '~/ref/init_ambiguous_ref_modal';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
 import initSourceCodeDropdowns from '~/vue_shared/components/download_dropdown/init_download_dropdowns';
 import EmptyProject from '~/pages/projects/show/empty_project';
-import initHeaderApp from '~/repository/init_header_app';
-import initWebIdeLink from '~/pages/projects/shared/web_ide_link';
-import CompactCodeDropdown from '~/repository/components/code_dropdown/compact_code_dropdown.vue';
 import { initHomePanel } from '../home_panel';
 
 // Project show page loads different overview content based on user preferences
@@ -29,7 +26,6 @@ if (document.querySelector('.blob-viewer')) {
   import(/* webpackChunkName: 'blobViewer' */ '~/blob/viewer')
     .then(({ BlobViewer }) => {
       new BlobViewer(); // eslint-disable-line no-new
-      initHeaderApp({ isReadmeView: true });
     })
     .catch(() => {});
 }
@@ -72,15 +68,10 @@ const initCodeDropdown = () => {
 
   const { sshUrl, httpUrl, kerberosUrl } = codeDropdownEl.dataset;
 
-  const CodeDropdownComponent =
-    gon.features.directoryCodeDropdownUpdates && gon.features.blobRepositoryVueHeaderApp
-      ? CompactCodeDropdown
-      : CodeDropdown;
-
   return new Vue({
     el: codeDropdownEl,
     render(createElement) {
-      return createElement(CodeDropdownComponent, {
+      return createElement(CodeDropdown, {
         props: {
           sshUrl,
           httpUrl,
@@ -103,4 +94,3 @@ initCodeDropdown();
 initSourceCodeDropdowns();
 initFindFileShortcut();
 initEmptyProjectTabs();
-initWebIdeLink({ el: document.getElementById('js-tree-web-ide-link') });

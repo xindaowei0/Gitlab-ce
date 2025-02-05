@@ -1,13 +1,14 @@
 ---
-stage: Tenant Scale
+stage: Data Stores
 group: Database
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Managing PostgreSQL extensions
 ---
+
+# Managing PostgreSQL extensions
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 This guide documents how to manage PostgreSQL extensions for installations with an external
 PostgreSQL database.

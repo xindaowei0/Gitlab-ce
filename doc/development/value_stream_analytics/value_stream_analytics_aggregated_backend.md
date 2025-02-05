@@ -2,8 +2,9 @@
 stage: Plan
 group: Optimize
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Aggregated Value Stream Analytics
 ---
+
+# Aggregated Value Stream Analytics
 
 DISCLAIMER:
 This page contains information related to upcoming products, features, and functionality.
@@ -50,7 +51,7 @@ Benefits of the aggregated VSA backend:
 
 ### Example configuration
 
-![VSA object hierarchy example](img/object_hierarchy_v14_10.png)
+![VSA object hierarchy example](img/object_hierarchy_example_V14_10.png)
 
 In this example, two independent value streams are set up for two teams that are using
 different development workflows within the `Test Group` (top-level namespace).

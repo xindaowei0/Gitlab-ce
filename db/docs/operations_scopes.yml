@@ -8,6 +8,8 @@ description: https://docs.gitlab.com/ee/operations/feature_flags.html#feature-fl
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/24819
 milestone: '12.8'
 gitlab_schema: gitlab_main_cell
+allow_cross_foreign_keys:
+- gitlab_main_clusterwide
 desired_sharding_key:
   project_id:
     references: projects
@@ -17,4 +19,4 @@ desired_sharding_key:
         table: operations_strategies
         sharding_key: project_id
         belongs_to: strategy
-table_size: small
+    awaiting_backfill_on_parent: true

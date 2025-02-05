@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Understanding EXPLAIN plans
 ---
+
+# Understanding EXPLAIN plans
 
 PostgreSQL allows you to obtain query plans using the `EXPLAIN` command. This
 command can be invaluable when trying to determine how a query performs.
@@ -259,7 +260,7 @@ states the following on bitmap scans:
 
 > Bitmap Index Scan delivers a bitmap of potential tuple locations; it does not
 > access the heap itself. The bitmap is used by an ancestor Bitmap Heap Scan
-> node, possibly after passing through intermediate Bitmap Or and/or Bitmap And
+> node, possibly after passing through intermediate Bitmap And and/or Bitmap Or
 > nodes to combine it with the results of other Bitmap Index Scans.
 
 ### Limit

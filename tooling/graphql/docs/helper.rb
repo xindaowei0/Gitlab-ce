@@ -58,7 +58,6 @@ module Tooling
             stage: Foundations
             group: Import and Integrate
             info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-            title: GraphQL API resources
             ---
 
             <!--
@@ -329,7 +328,7 @@ module Tooling
                     "**Deprecated:** #{object[:deprecation_reason]}"
                   end
 
-          buff << original_description if context == :inline && deprecation&.experiment?
+          buff << original_description if context == :inline && deprecation&.alpha?
 
           join(context, buff)
         end

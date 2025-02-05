@@ -19,13 +19,6 @@ Commands:
   cng version               # Print cng orchestrator version
 ```
 
-### Environment variables
-
-It is possible to configure certain options via environment variables. Following environment variables are supported:
-
-* `CNG_FORCE_COLOR` - force color output in case support is not detected properly (useful for CI executions)
-* `CNG_HELM_REPOSITORY_CACHE` - custom helm repository cache folder. Equivalent to global `--repository-cache` flag of `helm` command
-
 ## Add new deployments
 
 The main feature `cng` is to programmatically manage different deployment type configurations and setup. To implement new deployment configuration:
@@ -62,10 +55,4 @@ function cng() {
 
 ## Troubleshooting
 
-### Helm deployment
-
 Because `cng` tool essentially wraps `helm upgrade --install` command, official [Troubleshooting the GitLab chart](https://docs.gitlab.com/charts/troubleshooting/index.html) guide can be used for troubleshooting deployment failures.
-
-### CI setup
-
-Documentation on where to find environment logs and other useful information for troubleshooting failures on CI can be found in [test pipelines](../../../doc/development/testing_guide/end_to_end/test_pipelines.md#e2etest-on-cng) documentation section.

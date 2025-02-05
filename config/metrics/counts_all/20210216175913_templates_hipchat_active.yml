@@ -3,14 +3,15 @@ data_category: optional
 key_path: counts.templates_hipchat_active
 description: Count of active service templates for HipChat
 product_group: import_and_integrate
-product_categories:
-- integrations
 value_type: number
 status: removed
 milestone_removed: '13.11'
 time_frame: all
 data_source: database
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

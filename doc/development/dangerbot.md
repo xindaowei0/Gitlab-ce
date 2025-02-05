@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Danger bot
 ---
+
+# Danger bot
 
 The GitLab CI/CD pipeline includes a `danger-review` job that uses [Danger](https://github.com/danger/danger)
 to perform a variety of automated checks on the code under test.
@@ -176,9 +177,9 @@ at GitLab so far:
 - [Reviewer roulette](code_review.md#reviewer-roulette)
 - Single codebase effort
 
-## Known issues
+## Limitations
 
-When you work on a personal fork, Danger is run but its output is not added to a
+If working on a personal fork, Danger is run but it's output is not added to a
 merge request comment and labels are not applied.
 This happens because the secret variable from the canonical project is not shared
 to forks.

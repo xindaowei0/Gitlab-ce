@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Manage', product_group: :import_and_integrate do
-    describe 'Gitlab migration', :import, :orchestrated, requires_admin: 'creates a user via API' do
+  RSpec.describe 'Manage' do
+    describe 'Gitlab migration', product_group: :import_and_integrate do
       include_context 'with gitlab project migration'
 
       let!(:source_member) { create(:user, :set_public_email, api_client: source_admin_api_client) }
@@ -26,10 +26,6 @@ module QA
 
         it(
           'member retains indirect membership in imported project',
-          quarantine: {
-            issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/508994',
-            type: :stale
-          },
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/354416'
         ) do
           expect_project_import_finished_successfully
@@ -48,10 +44,6 @@ module QA
 
         it(
           'member retains direct membership in imported project',
-          quarantine: {
-            issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/508993',
-            type: :stale
-          },
           testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/354417'
         ) do
           expect_project_import_finished_successfully

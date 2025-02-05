@@ -1,5 +1,5 @@
 ---
-stage: Security Risk Management
+stage: Govern
 group: Security Policies
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
@@ -8,10 +8,13 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13266) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `pipeline_execution_policy_type`. Enabled by default.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/454278) in GitLab 17.3. Feature flag `pipeline_execution_policy_type` removed.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13266) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `pipeline_execution_policy_type`. Enabled by default. [Feature flag removed in GitLab 17.3](https://gitlab.com/gitlab-org/gitlab/-/issues/454278).
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
 Use Pipeline execution policies to enforce CI/CD jobs for all applicable projects.
 
@@ -19,12 +22,11 @@ Use Pipeline execution policies to enforce CI/CD jobs for all applicable project
 
 ## Pipeline execution policies schema
 
-> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159858) the `suffix` field in GitLab 17.4.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/165096) pipeline execution so later stages wait for the `.pipeline-policy-pre` stage to complete in GitLab 17.7. [with a flag](../../../administration/feature_flags.md) named `ensure_pipeline_policy_pre_stage_complete`. Disabled by default.
+> - The `suffix` field was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159858) in GitLab 17.4.
 
 The YAML file with pipeline execution policies consists of an array of objects matching pipeline execution
 policy schema nested under the `pipeline_execution_policy` key. You can configure a maximum of five
-policies under the `pipeline_execution_policy` key per security policy project. Any other policies configured after
+policies under the `pipeline_execution_policy` key. Any other policies configured after
 the first five are not applied.
 
 When you save a new policy, GitLab validates its contents against [this JSON schema](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/validators/json_schemas/security_orchestration_policy.json).
@@ -44,9 +46,8 @@ the following sections and tables provide an alternative.
 | `enabled` | `boolean` | true | Flag to enable (`true`) or disable (`false`) the policy. |
 | `content` | `object` of [`content`](#content-type) | true | Reference to the CI/CD configuration to inject into project pipelines. |
 | `pipeline_config_strategy` | `string` | false | Can either be `inject_ci` or `override_project_ci`. See [Pipeline strategies](#pipeline-strategies) for more information. |
-| `policy_scope` | `object` of [`policy_scope`](index.md#scope) | false | Scopes the policy based on projects, groups, or compliance framework labels you specify. |
 | `suffix` | `string` | false | Can either be `on_conflict` (default), or `never`. Defines the behavior for handling job naming conflicts. `on_conflict` applies a unique suffix to the job names for jobs that would break the uniqueness. `never` causes the pipeline to fail if the job names across the project and all applicable policies are not unique. |
-| `skip_ci` | `object` of [`skip_ci`](pipeline_execution_policies.md#skip_ci-type) | false | Defines whether users can apply the `skip-ci` directive. By default, the use of `skip-ci` is ignored and as a result, pipelines with pipeline execution policies cannot be skipped. |
+| `policy_scope` | `object` of [`policy_scope`](#policy_scope-scope-type) | false | Scopes the policy based on compliance framework labels or projects you define. |
 
 Note the following:
 
@@ -57,12 +58,10 @@ Note the following:
   - `.pipeline-policy-post` at the very end of the pipeline, after the `.post` stage.
 - Injecting jobs in any of the reserved stages is guaranteed to always work. Execution policy jobs can also be assigned to any standard (build, test, deploy) or user-declared stages. However, in this case, the jobs may be ignored depending on the project pipeline configuration.
 - It is not possible to assign jobs to reserved stages outside of a pipeline execution policy.
-- Regardless of the `needs` keyword, all jobs in a pipeline must wait until the `.pipeline-policy-pre` stage is complete before they start processing.
-- Choose unique job names for pipeline execution policies. Some CI/CD configurations are based on job names, which can lead to unwanted results if a job name exists multiple times in the same pipeline. For example, the `needs` keyword makes one job dependent on another. If the are multiple jobs with the name `example`, a job that `needs` the `example` job name depend on only one of the `example` job instance at random.
+- You should choose unique job names for pipeline execution policies. Some CI/CD configurations are based on job names and it can lead to unwanted results if a job exists multiple times in the same pipeline. The `needs` keyword, for example makes one job dependent on another. In case of multiple jobs with the same name, it will randomly depend on one of them.
 - Pipeline execution policies remain in effect even if the project lacks a CI/CD configuration file.
 - The order of the policies matters for the applied suffix.
 - If any policy applied to a given project has `suffix: never`, the pipeline fails if another job with the same name is already present in the pipeline.
-- Pipeline execution policies are enforced on all branches and pipeline sources. You can use [workflow rules](../../../ci/yaml/workflow.md) to control when pipeline execution policies are enforced.
 
 ### Job naming best practice
 
@@ -121,26 +120,6 @@ When enforcing pipeline execution policies over projects whose CI/CD configurati
 control, you should define jobs in the `.pipeline-policy-pre` and `.pipeline-policy-post` stages.
 These stages are always available, regardless of any project's CI/CD configuration.
 
-When you use the `override_project_ci` [pipeline strategy](#pipeline-strategies) with multiple
-pipeline execution policies and with custom stages, the stages must be defined in the same relative order
-to be compatible with each other:
-
-Valid configuration example:
-
-```yaml
-  - `override-policy-1` stages: `[build, test, policy-test, deploy]`
-  - `override-policy-2` stages: `[test, deploy]`
-```
-
-Invalid configuration example:
-
-```yaml
-  - `override-policy-1` stages: `[build, test, policy-test, deploy]`
-  - `override-policy-2` stages: `[deploy, test]`
-```
-
-The pipeline fails if one or more `override_project_ci` policies has an invalid `stages` configuration.
-
 ### `content` type
 
 | Field | Type | Required | Description |
@@ -149,42 +128,49 @@ The pipeline fails if one or more `override_project_ci` policies has an invalid 
 | `file` | `string` | true | A full file path relative to the root directory (/). The YAML files must have the `.yml` or `.yaml` extension. |
 | `ref` | `string` | false | The ref to retrieve the file from. Defaults to the HEAD of the project when not specified. |
 
-Use the `content` type in a policy to reference a CI/CD configuration stored in another repository.
-This allows you to reuse the same CI/CD configuration across multiple policies, reducing the
-overhead of maintaining these configurations. For example, if you have a custom secret detection
-CI/CD configuration you want to enforce in policy A and policy B, you can create a single YAML configuration file and reference the configuration in both policies.
+To run pipelines with injected CI/CD configuration, users must have access to the project with the CI/CD configuration.
 
-Prerequisites:
+Starting in GitLab 17.4, users can store the CI/CD configuration in a security policy project repository and grant pipeline execution access to the repository. Projects linked to the security policy project then have access to the repository as a source for security policies.
+You can configure this in the project's general settings for security policy projects.
 
-- Users triggering pipelines run in those projects on which a policy containing the `content` type
-  is enforced must have at minimum read-only access to the project containing the CI/CD
-- In projects that enforce pipeline execution policies, users must have at least read-only access to the project that contains the CI/CD configuration to trigger the pipeline.
+### `policy_scope` scope type
 
-  In GitLab 17.4 and later, you can grant the required read-only access for the CI/CD configuration file
-  specified in a security policy project using the `content` type. To do so, enable the setting **Pipeline execution policies** in the general settings of the security policy project.
-  Enabling this setting grants the user who triggered the pipeline access to
-  read the CI/CD configuration file enforced by the pipeline execution policy. This setting does not grant the user access to any other parts of the project where the configuration file is stored.
+> - Scoping by group [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/468384) in GitLab 17.4.
 
-### `skip_ci` type
+| Field | Type | Possible values | Description |
+|-------|------|-----------------|-------------|
+| `compliance_frameworks` | `array` |  | List of IDs of the compliance frameworks in scope of enforcement, in an array of objects with key `id`. |
+| `projects` | `object` | `including`, `excluding` | Use `excluding:` or `including:` then list the IDs of the projects you wish to include or exclude, in an array of objects with key `id`. |
+| `groups` | `object` | `including` | Use `including:` then list the IDs of the groups you wish to include, in an array of objects with key `id`. |
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/173480) in GitLab 17.7.
+For example:
 
-Pipeline execution policies offer control over who can use the `[skip ci]` directive. You can specify certain users or service accounts that are allowed to use `[skip ci]` while still ensuring critical security and compliance checks are performed.
+Projects with a specific compliance framework:
 
-Use the `skip_ci` keyword to specify whether users are allowed to apply the `skip_ci` directive to skip the pipelines.
-When the keyword is not specified, the `skip_ci` directive is ignored, preventing all users
-from bypassing the pipeline execution policies.
+```yaml
+ policy_scope:
+  compliance_frameworks:
+    - id: 1020076
+```
 
-| Field                   | Type     | Possible values          | Description |
-|-------------------------|----------|--------------------------|-------------|
-| `allowed` | `boolean`   | `true`, `false` | Flag to allow (`true`) or prevent (`false`) the use of the `skip-ci` directive for pipelines with enforced pipeline execution policies. |
-| `allowlist`             | `object` | `users` | Specify users who are always allowed to use `skip-ci` directive, regardless of the `allowed` flag. Use `users:` followed by an array of objects with `id` keys representing user IDs. |
+Only a specific set of projects:
 
-### Policy scope schema
+```yaml
+policy_scope:
+  projects:
+    including:
+      - id: 61213118
+      - id: 59560885
+ ```
 
-To customize policy enforcement, you can define a policy's scope to either include, or exclude,
-specified projects, groups, or compliance framework labels. For more details, see
-[Scope](index.md#scope).
+All projects except one specific project:
+
+```yaml
+policy_scope:
+  projects:
+    excluding:
+      - id: 59560885
+```
 
 ## Pipeline strategies
 
@@ -202,121 +188,21 @@ For projects without a `.gitlab-ci.yml` file, this strategy will create the `.gi
 implicitly. That is, a pipeline containing only the jobs defined in the pipeline execution policy is
 executed.
 
-NOTE:
-When a pipeline execution policy uses workflow rules that prevent policy jobs from running, the only jobs that
-run are the project's CI/CD jobs. If the project uses workflow rules that prevent project CI/CD jobs from running,
-the only jobs that run are the pipeline execution policy jobs.
-
 ### `override_project_ci`
 
-> - Updated handling of workflow rules [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175088) in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `policies_always_override_project_ci`. Enabled by default.
+This strategy completely replaces the project's existing CI/CD configuration with a new one defined by the pipeline execution policy. This strategy is ideal when the entire pipeline needs to be standardized or replaced, such as enforcing organization-wide CI/CD standards or compliance requirements.
 
-This strategy replaces the project's existing CI/CD configuration with a new one defined by the pipeline execution policy. This strategy is ideal when the entire pipeline needs to be standardized or replaced, like when you want to enforce organization-wide CI/CD standards or compliance requirements in a highly regulated industry. To override the pipeline configuration, define the CI/CD jobs and do not use `include:project`.
+The strategy takes precedence over other policies using the `inject_ci` strategy. If any policy with `override_project_ci` applies, the project CI configuration will be ignored. Other security policy configurations will not be overridden.
 
-The strategy takes precedence over other policies that use the `inject_ci` strategy. If a policy with `override_project_ci` applies, the project CI/CD configuration is ignored. However, other security policy configurations are not overridden.
-
-Alternatively, you can merge the project's CI/CD configuration with the project's `.gitlab-ci.yml` instead of overriding it. To merge the configuration, use `include:project`. This strategy allows users to include the project CI/CD configuration in the pipeline execution policy configuration, enabling the users to customize the policy jobs. For example, they can combine the policy and project CI/CD configuration into one YAML file to override the `before_script` configuration or define required variables, such as `CS_IMAGE`, to define the required path to the container to scan. Here's a [short demo](https://youtu.be/W8tubneJ1X8) of this behavior.
-The following diagram illustrates how variables defined at the project and policy levels are selected in the resulting pipeline:
-
-```mermaid
-%%{init: { "fontFamily": "GitLab Sans" }}%%
-graph TB
-
-classDef yaml text-align:left
-
-ActualPolicyYAML["<pre>
-variables:
-  MY_VAR: 'policy'
-policy-job:
-  stage: test
-</pre>"]
-
-class ActualPolicyYAML yaml
-
-ActualProjectYAML["<pre>
-variables:
-  MY_VAR: 'project'
-project-job:
-  stage: test
-</pre>"]
-
-class ActualProjectYAML yaml
-
-PolicyVariablesYAML["<pre>
-variables:
-  MY_VAR: 'policy'
-</pre>"]
-
-class PolicyVariablesYAML yaml
-
-ProjectVariablesYAML["<pre>
-variables:
-  MY_VAR: 'project'
-</pre>"]
-
-class ProjectVariablesYAML yaml
-
-ResultingPolicyVariablesYAML["<pre>
-variables:
-  MY_VAR: 'policy'
-</pre>"]
-
-class ResultingPolicyVariablesYAML yaml
-
-ResultingProjectVariablesYAML["<pre>
-variables:
-  MY_VAR: 'project'
-</pre>"]
-
-class ResultingProjectVariablesYAML yaml
-
-PolicyCiYAML(Policy CI YAML) --> ActualPolicyYAML
-ProjectCiYAML(<code>.gitlab-ci.yml</code>) --> ActualProjectYAML
-
-subgraph "Policy Pipeline"
-  subgraph "Test stage"
-    subgraph "<code>policy-job</code>"
-      PolicyVariablesYAML
-    end
-  end
-end
-
-subgraph "Project Pipeline"
-  subgraph "Test stage"
-    subgraph "<code>project-job</code>"
-      ProjectVariablesYAML
-    end
-  end
-end
-
-ActualPolicyYAML -- "Used as source" --> PolicyVariablesYAML
-ActualProjectYAML -- "Used as source" --> ProjectVariablesYAML
-
-subgraph "Resulting Pipeline"
-  subgraph "Test stage"
-    subgraph "<code>policy-job</code> "
-      ResultingPolicyVariablesYAML
-    end
-
-    subgraph "<code>project-job</code> "
-      ResultingProjectVariablesYAML
-    end
-  end
-end
-
-PolicyVariablesYAML -- "Inject <code>policy-job</code> if Test Stage exists" --> ResultingPolicyVariablesYAML
-ProjectVariablesYAML -- "Basis of the resulting pipeline" --> ResultingProjectVariablesYAML
-```
+This strategy allows users to include the project CI/CD configuration in the pipeline execution policy configuration, enabling them to customize the policy jobs. For example, by combining policy and project CI/CD configuration into one YAML file, users can override `before_script` configuration.
 
 NOTE:
 When a pipeline execution policy uses workflow rules that prevent policy jobs from running, the
 project's original CI/CD configuration remains in effect instead of being overridden. You can
 conditionally apply pipeline execution policies to control when the policy impacts the project's
 CI/CD configuration. For example, if you set a workflow rule `if: $CI_PIPELINE_SOURCE ==
-"merge_request_event"`, the project's CI/CD configuration is only overridden when the pipeline source
-is a merge request event. However, if the feature flag `policies_always_override_project_ci` is enabled,
-the workflow rules in the pipeline execution policy also override the project's original CI/CD configuration.
-As a result, if workflow rules cause the pipeline execution policy to be filtered out, no pipeline is created.
+"merge_request_event"`, the project's CI configuration is only overridden when the pipeline source
+is a merge request event.
 
 ### Include a project's CI/CD configuration in the pipeline execution policy configuration
 
@@ -337,64 +223,11 @@ compliance_job:
 Pipeline execution jobs are executed in isolation. Variables defined in another policy or in the project's `.gitlab-ci.yml` file are not available in the pipeline execution policy
 and cannot be overwritten from the outside.
 
-Variables can be shared with pipeline execution policies using group or project settings, which follow the standard [CI/CD variable precedence](../../../ci/variables/index.md#cicd-variable-precedence) rules. However, the precedence rules are more complex when using a pipeline execution policy as they can vary depending on the pipeline execution policy strategy:
-
-- `inject_ci` strategy: If the variable is defined in the pipeline execution policy, the job always uses this value. If a variable is not defined in a pipeline execution policy, the job applies the value from the group or project settings.
-- `override_project_ci` strategy: All jobs in the resulting pipeline are treated as policy jobs. Variables defined in the policy (including those in included files) take precedence over project and group variables. This means that variables from jobs in the CI/CD configuration of the included project take precedence over the variables defined in the project and group settings.
-
-For more details on variable in pipeline execution policies, see [precedence of variable in pipeline execution policies](#precedence-of-variables-in-pipeline-execution-policies).
+Variables can be shared with pipeline execution policies using group or project settings. If a variable is not defined in a pipeline execution policy, the value from group or project settings is applied.
+If the variable is defined in the pipeline execution policy, the group or project setting is overwritten.
+This behavior is independent from the pipeline execution policy strategy.
 
 You can [define project or group variables in the UI](../../../ci/variables/index.md#define-a-cicd-variable-in-the-ui).
-
-### Precedence of variables in pipeline execution policies
-
-When using pipeline execution policies, especially with the `override_project_ci` strategy, the precedence of variable values defined in multiple places can differ from standard GitLab CI/CD pipelines. These are some important points to understand:
-
-- When using `override_project_ci`, all jobs in the resulting pipeline are considered policy jobs, including those from the CI/CD configurations of included projects.
-- Variables defined in a policy pipeline (for the entire instance or for a job) take precedence over variables defined in the project or group settings.
-- This behavior applies to all jobs, including those included from the project's CI/CD configuration file (`.gitlab-ci.yml`).
-
-### Example
-
-If a variable in a project's CI/CD configuration and a job variable defined in an included `.gitlab-ci.yml` file have the same name, the job variable takes precedence when using `override_project_ci`.
-
-In the project's CI/CD settings, a `MY_VAR` variable is defined:
-
-- Key: `MY_VAR`
-- Value: `Project configuration variable value`
-
-In `.gitlab-ci.yml` of the included project, the same variable is defined:
-
-```yaml
-project-job:
-  variables:
-    MY_VAR: "Project job variable value"
-  script:
-    - echo $MY_VAR  # This will output "Project job variable value"
-```
-
-In this case, the job variable value `Project job variable value` takes precedence.
-
-## Behavior with `[skip ci]`
-
-By default, to prevent a regular pipeline from triggering, users can push a commit to a protected branch with `[skip ci]` in the commit message. However, jobs defined with a pipeline execution policy are always triggered, as the policy ignores the `[skip ci]` directive. This prevents developers from skipping the execution of jobs defined in the policy, which ensures that critical security and compliance checks are always performed.
-
-For more flexible control over `[skip ci]` behavior, see the [`skip_ci` type](#skip_ci-type) section.
-
-## Interaction with scan execution policies
-
-When you use pipeline execution policies with the `override_ci` strategy, be aware that this can affect the behavior of [scan execution policies](scan_execution_policies.md):
-
-- The scan execution policy may be overridden if both pipeline execution policies and scan execution policies are configured for a project, and the pipeline execution policy uses the `override_ci` strategy.
-
-This is because the `override_ci` strategy removes all CI/CD configuration that is defined on the project level, including policies.
-
-To ensure that both pipeline execution policies and scan execution policies are applied:
-
-- Consider using a different strategy for pipeline execution policies, such as `inject_ci`.
-- If you must use `override_ci`, include the scanner templates that you require in your pipeline execution policy to maintain the desired security scans.
-
-Support for improvements in the integration between these policy types is proposed in [issue 504434](https://gitlab.com/gitlab-org/gitlab/-/issues/504434).
 
 ## Examples
 
@@ -427,7 +260,7 @@ pipeline_execution_policy:
 
 You can customize enforced jobs, based on the presence of a project variable. In this example,
 the value of `CS_IMAGE` is defined in the policy as `alpine:latest`. However, if the project
-also defines the value of `PROJECT_CS_IMAGE`, that value is used instead. The CI/CD variable must be a
+also defines the value of `CS_IMAGE`, that value is used instead. The CI/CD variable must be a
 predefined project variable, not defined in the project's `.gitlab-ci.yml` file.
 
 ```yaml
@@ -438,7 +271,7 @@ variables:
 policy::container-security:
   stage: .pipeline-policy-pre
   rules:
-    - if: $PROJECT_CS_IMAGE
+    - if: $CS_IMAGE
       variables:
         CS_IMAGE: $PROJECT_CS_IMAGE
     - when: always
@@ -473,7 +306,7 @@ include:
   - project: $CI_PROJECT_PATH
     ref: $CI_COMMIT_SHA
     file: $CI_CONFIG_PATH
-  - template: Jobs/Secret-Detection.gitlab-ci.yml
+  - template: Security/Secret-Detection.gitlab-ci.yml
 ```
 
 In the project's `.gitlab-ci.yml`, you can define `before_script` for the scanner:
@@ -540,25 +373,4 @@ pipeline_execution_policy:
     projects:
       excluding:
       - id: 456
-```
-
-### Configure `ci_skip` in a pipeline execution policy
-
-In the following example, the pipeline execution policy is enforced, and [skipping CI](#skip_ci-type) is disallowed except for the user with ID `75`.
-
-```yaml
-pipeline_execution_policy:
-  - name: My pipeline execution policy with ci.skip exceptions
-    description: 'Enforces CI/CD jobs'
-    enabled: true
-    pipeline_config_strategy: inject_ci
-    content:
-      include:
-        - project: group-a/project1
-          file: README.md
-    skip_ci:
-      allowed: false
-      allowlist:
-        users:
-          - id: 75
 ```

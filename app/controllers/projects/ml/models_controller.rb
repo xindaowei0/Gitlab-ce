@@ -4,8 +4,8 @@ module Projects
   module Ml
     class ModelsController < ::Projects::ApplicationController
       before_action :authorize_read_model_registry!
-      before_action :authorize_write_model_registry!, only: [:destroy, :new, :edit]
-      before_action :set_model, only: [:show, :destroy, :edit]
+      before_action :authorize_write_model_registry!, only: [:destroy, :new]
+      before_action :set_model, only: [:show, :destroy]
       feature_category :mlops
 
       MAX_MODELS_PER_PAGE = 20
@@ -15,8 +15,6 @@ module Projects
       def new; end
 
       def show; end
-
-      def edit; end
 
       def destroy
         @model.destroy!
@@ -37,7 +35,7 @@ module Projects
       end
 
       def set_model
-        @model = ::Ml::Model.by_project_id_and_id(@project, params.permit(:model_id)[:model_id])
+        @model = ::Ml::Model.by_project_id_and_id(@project, params[:model_id])
 
         render_404 unless @model
       end

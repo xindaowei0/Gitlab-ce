@@ -13,6 +13,7 @@ RSpec.describe Gitlab::Tracking::EventDefinitionValidator, feature_category: :se
       value_description: 'ID of the issue',
       extra_properties: { confidential: false },
       product_group: 'group::product analytics',
+      distributions: %w[ee ce],
       tiers: %w[free premium ultimate],
       introduced_by_url: "https://gitlab.com/example/-/merge_requests/123",
       milestone: '1.6'
@@ -21,6 +22,7 @@ RSpec.describe Gitlab::Tracking::EventDefinitionValidator, feature_category: :se
 
   let(:path) { File.join('events', 'issues_create.yml') }
   let(:definition) { Gitlab::Tracking::EventDefinition.new(path, attributes) }
+  # let(:yaml_content) { attributes.deep_stringify_keys.to_yaml }
 
   describe '#validate' do
     using RSpec::Parameterized::TableSyntax
@@ -34,9 +36,8 @@ RSpec.describe Gitlab::Tracking::EventDefinitionValidator, feature_category: :se
       :value_description    | 1
       :extra_properties     | 'smth'
       :product_group        | nil
+      :distributions        | %(be eb)
       :tiers                | %(pro)
-      :product_categories     | 'bad_category'
-      :product_categories     | ['bad_category']
     end
 
     with_them do
@@ -58,6 +59,7 @@ RSpec.describe Gitlab::Tracking::EventDefinitionValidator, feature_category: :se
           internal_events: true,
           product_group: 'activation',
           introduced_by_url: "https://gitlab.com/example/-/merge_requests/123",
+          distributions: %w[ce],
           milestone: "1.0",
           tiers: %w[free],
           additional_properties: {}
@@ -67,21 +69,15 @@ RSpec.describe Gitlab::Tracking::EventDefinitionValidator, feature_category: :se
       where(:label, :property, :value, :custom, :error?) do
         true  | true  | true  | true  | false
         true  | true  | true  | false | false
-        true  | true  | false | true  | false
         true  | true  | false | false | false
-        true  | false | true  | true  | false
-        true  | false | true  | false | false
-        true  | false | false | true  | true
+        true  | true  | false | true  | false
         true  | false | false | false | false
-        false | true  | true  | true  | false
-        false | true  | true  | false | false
-        false | true  | false | true  | true
         false | true  | false | false | false
-        false | false | true  | true  | false
-        false | false | true  | false | false
-        false | false | false | true  | true
-        false | false | false | false | false
-        nil   | nil   | nil   | nil   | false
+        false | true  | true  | false | false
+        true  | false | true  | true  | true
+        true  | false | false | true  | true
+        false | true  | true  | true  | true
+        false | false | true  | true  | true
       end
 
       with_them do
@@ -90,8 +86,6 @@ RSpec.describe Gitlab::Tracking::EventDefinitionValidator, feature_category: :se
           attributes[:additional_properties][:property] = { description: "button state" } if property
           attributes[:additional_properties][:value] = { description: "package version" } if value
           attributes[:additional_properties][:custom] = { description: "custom" } if custom
-
-          attributes.delete(:additional_properties) if [label, property, value, custom].all?(&:nil?)
         end
 
         subject { described_class.new(definition).validation_errors.any? }

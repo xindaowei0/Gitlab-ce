@@ -30,8 +30,8 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     canAdminLabel,
     fullPath,
     groupPath,
-    groupId,
     hasIssueWeightsFeature,
+    iid,
     issuesListPath,
     epicsListPath,
     labelsManagePath,
@@ -56,25 +56,19 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     canBulkEditEpics,
     groupIssuesPath,
     labelsFetchPath,
-    hasLinkedItemsEpicsFeature,
-    canCreateProjects,
-    newProjectPath,
   } = el.dataset;
 
   const isGroup = workspaceType === WORKSPACE_GROUP;
   const router = createRouter({ fullPath, workItemType, workspaceType, defaultBranch, isGroup });
   let listPath = issuesListPath;
 
-  const breadcrumbParams = { workItemType: listWorkItemType, isGroup };
-
   if (isGroup) {
     listPath = epicsListPath;
-    breadcrumbParams.listPath = epicsListPath;
-  } else {
-    breadcrumbParams.listPath = issuesListPath;
+    injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, {
+      workItemType: listWorkItemType,
+      epicsListPath,
+    });
   }
-
-  injectVueAppBreadcrumbs(router, WorkItemBreadcrumb, apolloProvider, breadcrumbParams);
 
   apolloProvider.clients.defaultClient.cache.writeQuery({
     query: activeDiscussionQuery,
@@ -87,14 +81,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     },
   });
 
-  if (workItemType === 'issue' && gon.features.workItemsViewPreference && !isGroup) {
-    import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
-      .then(({ initWorkItemsFeedback }) => {
-        initWorkItemsFeedback();
-      })
-      .catch({});
-  }
-
   return new Vue({
     el,
     name: 'WorkItemsRoot',
@@ -104,7 +90,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       canAdminLabel,
       fullPath,
       isGroup,
-      isProject: !isGroup,
       hasIssueWeightsFeature: parseBoolean(hasIssueWeightsFeature),
       hasOkrsFeature: parseBoolean(hasOkrsFeature),
       hasSubepicsFeature: parseBoolean(hasSubepicsFeature),
@@ -115,9 +100,9 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       signInPath,
       hasIterationsFeature: parseBoolean(hasIterationsFeature),
       hasIssuableHealthStatusFeature: parseBoolean(hasIssuableHealthStatusFeature),
+      newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
       reportAbusePath,
       groupPath,
-      groupId,
       initialSort,
       isSignedIn: parseBoolean(isSignedIn),
       workItemType: listWorkItemType,
@@ -129,10 +114,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       canBulkEditEpics: parseBoolean(canBulkEditEpics),
       groupIssuesPath,
       labelsFetchPath,
-      hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
-      canCreateProjects: parseBoolean(canCreateProjects),
-      newIssuePath: '',
-      newProjectPath,
     },
     mounted() {
       performanceMarkAndMeasure({
@@ -147,7 +128,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     render(createElement) {
       return createElement(App, {
         props: {
-          newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
+          iid: isGroup ? iid : undefined,
         },
       });
     },

@@ -1,5 +1,5 @@
 ---
-stage: Software Supply Chain Security
+stage: Verify
 group: Pipeline Security
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ignore_in_report: true
@@ -13,7 +13,7 @@ DETAILS:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/164040) in GitLab 17.4.
 
 FLAG:
-This feature is an [experiment](../../policy/development_stages_support.md)
+This feature is an [experiment](../../policy/experiment-beta-support.md)
 and not intended for production use. There is no support available for this feature
 and it is subject to removal at any time in accordance to GitLab policy.
 
@@ -219,17 +219,3 @@ job:
         akeyless_api_url: 'http://gateway_url:8080/v2'
         gateway_ca_certificate: 'ca_certificate'
 ```
-
-## Troubleshooting
-
-## `The secrets provider can not be found. Check your CI/CD variables and try again.` message
-
-You might receive this error when attempting to start a job configured to access Akeyless:
-
-```plaintext
-The secrets provider can not be found. Check your CI/CD variables and try again.
-```
-
-The job can't be created because the required variable is not defined:
-
-- `AKEYLESS_ACCESS_ID`

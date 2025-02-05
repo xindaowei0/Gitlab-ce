@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 WARNING:
 The Jira DVCS connector for Jira Cloud was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/362168)
@@ -16,7 +16,7 @@ in GitLab 15.1 and [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_reques
 Use the [GitLab for Jira Cloud app](../connect-app.md) instead.
 The Jira DVCS connector was also deprecated and removed for Jira 8.13 and earlier.
 You can only use the Jira DVCS connector with Jira Data Center or Jira Server in Jira 8.14 and later.
-Upgrade your Jira instance to Jira 8.14 or later and reconfigure the Jira issues integration on your GitLab instance.
+Upgrade your Jira instance to Jira 8.14 or later and reconfigure the Jira integration on your GitLab instance.
 
 Use the Jira DVCS (distributed version control system) connector if you self-host your Jira instance
 with Jira Data Center or Jira Server and want to use the [Jira development panel](../development_panel.md).
