@@ -131,8 +131,9 @@ RSpec.describe 'Work item detail', :js, feature_category: :team_planning do
       wait_for_all_requests
     end
 
-    it_behaves_like 'work items comment actions for guest users'
     it_behaves_like 'change type action is not displayed'
+    it_behaves_like 'work items attributes are not editable'
+    it_behaves_like 'work items comment actions for guest users'
   end
 
   context 'for user not signed in' do

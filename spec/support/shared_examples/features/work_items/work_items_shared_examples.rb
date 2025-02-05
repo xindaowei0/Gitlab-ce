@@ -378,6 +378,14 @@ RSpec.shared_examples 'work items comment actions for guest users' do
   end
 end
 
+RSpec.shared_examples 'work items attributes are not editable' do
+  it 'hides Edit button in sidebar for all attributes' do
+    within_testid 'work-item-overview-right-sidebar' do
+      expect(page).not_to have_button 'Edit'
+    end
+  end
+end
+
 RSpec.shared_examples 'work items notifications' do
   it 'displays toast when notification is toggled', :aggregate_failures do
     click_button _('More actions'), match: :first
