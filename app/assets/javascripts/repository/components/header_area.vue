@@ -286,6 +286,13 @@ export default {
             :ssh-url="sshUrl"
             :http-url="httpUrl"
             :kerberos-url="kerberosUrl"
+            :xcode-url="xcodeUrl"
+            :web-ide-url="webIDEUrl"
+            :gitpod-url="gitpodUrl"
+            :current-path="currentPath"
+            :directory-download-links="downloadLinks"
+            :show-web-ide-button="showWebIdeButton"
+            :show-gitpod-button="showGitpodButton"
           />
           <template v-else>
             <code-dropdown
