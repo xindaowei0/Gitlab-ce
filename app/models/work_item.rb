@@ -125,7 +125,7 @@ class WorkItem < Issue
     end
 
     def non_widgets
-      [:related_vulnerabilities, :pending_escalations]
+      [:related_vulnerabilities]
     end
   end
 

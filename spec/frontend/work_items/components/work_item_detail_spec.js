@@ -132,7 +132,6 @@ describe('WorkItemDetail component', () => {
   const findCreateMergeRequestSplitButton = () =>
     wrapper.findComponent(WorkItemCreateBranchMergeRequestSplitButton);
   const findDesignDropzone = () => wrapper.findComponent(DesignDropzone);
-  const findWorkItemDetailInfo = () => wrapper.findByTestId('info-alert');
 
   const mockDragEvent = ({ types = ['Files'], files = [], items = [] }) => {
     return { dataTransfer: { types, files, items } };
@@ -149,6 +148,7 @@ describe('WorkItemDetail component', () => {
     mutationHandler,
     error = undefined,
     workItemsAlphaEnabled = false,
+    namespaceLevelWorkItems = true,
     hasSubepicsFeature = true,
     router = true,
     modalIsGroup = null,
@@ -184,6 +184,7 @@ describe('WorkItemDetail component', () => {
       provide: {
         glFeatures: {
           workItemsAlpha: workItemsAlphaEnabled,
+          namespaceLevelWorkItems,
         },
         hasSubepicsFeature,
         fullPath: 'group/project',
@@ -426,6 +427,17 @@ describe('WorkItemDetail component', () => {
 
       await waitForPromises();
       expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
+    });
+
+    describe('`namespace_level_work_items` is disabled', () => {
+      it('does not show ancestors widget and shows title in the header', async () => {
+        createComponent({ namespaceLevelWorkItems: false });
+
+        await waitForPromises();
+
+        expect(findAncestors().exists()).toBe(false);
+        expect(findWorkItemType().classes()).toEqual(['sm:!gl-block', 'gl-w-full']);
+      });
     });
 
     describe('`subepics` is unavailable', () => {
@@ -1165,26 +1177,6 @@ describe('WorkItemDetail component', () => {
       await waitForPromises();
 
       expect(findNotesWidget().props('parentId')).toBe(parentId);
-    });
-  });
-
-  describe('displays flash message when resolves a discussion', () => {
-    it('when it resolves one discussion', async () => {
-      setWindowLocation('?resolves_discussion=1');
-
-      createComponent();
-      await waitForPromises();
-
-      expect(findWorkItemDetailInfo().text()).toBe('Resolved 1 discussion.');
-    });
-
-    it('when it resolves all discussions', async () => {
-      setWindowLocation('?resolves_discussion=all');
-
-      createComponent();
-      await waitForPromises();
-
-      expect(findWorkItemDetailInfo().text()).toBe('Resolved all discussions.');
     });
   });
 });

@@ -295,7 +295,7 @@ and helps ensure consistent behavior.
 
 Test changes in a CI/CD pipeline (like any other project) by creating a `.gitlab-ci.yml`
 in the root directory. Make sure to test both the behavior and potential side-effects
-of the component. You can use the [GitLab API](../../api/rest/_index.md) if needed.
+of the component. You can use the [GitLab API](../../api/rest/index.md) if needed.
 
 For example:
 
@@ -611,7 +611,7 @@ To set the project as a catalog project:
 
 The project only becomes findable in the catalog after you publish a new release.
 
-To use automation to enable this setting, you can use the [`mutationcatalogresourcescreate`](../../api/graphql/reference/_index.md#mutationcatalogresourcescreate)
+To use automation to enable this setting, you can use the [`mutationcatalogresourcescreate`](../../api/graphql/reference/index.md#mutationcatalogresourcescreate)
 GraphQL endpoint. [Issue 463043](https://gitlab.com/gitlab-org/gitlab/-/issues/463043)
 proposes to expose this in the REST API as well.
 
@@ -629,12 +629,10 @@ Prerequisites:
   - Have a `README.md` file in the root directory for the commit SHA of the tag being released.
   - Have at least one [CI/CD component in the `templates/` directory](#directory-structure)
     for the commit SHA of the tag being released.
-- You must use the [`release` keyword](../yaml/index.md#release) in a CI/CD job to create the release,
-  not the [Releases API](../../api/releases/_index.md#create-a-release).
 
 To publish a new version of the component to the catalog:
 
-1. Add a job to the project's `.gitlab-ci.yml` file that uses the `release`
+1. Add a job to the project's `.gitlab-ci.yml` file that uses the [`release`](../yaml/index.md#release)
    keyword to create the new release when a tag is created.
    You should configure the tag pipeline to [test the components](#test-the-component) before
    running the release job. For example:

@@ -93,7 +93,6 @@ work_item_type:
 - parent_restrictions
 - allowed_child_types_by_name
 - allowed_parent_types_by_name
-- user_preferences
 events:
 - author
 - project
@@ -913,7 +912,6 @@ project:
 - security_statistics
 - vulnerability_management_policies
 - project_control_compliance_statuses
-- approval_policies
 award_emoji:
 - awardable
 - user

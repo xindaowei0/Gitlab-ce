@@ -14,7 +14,7 @@ RSpec.describe ActiveContext::BulkProcessor do
       operation: :index,
       id: 1,
       as_indexed_json: { title: 'Test Issue' },
-      partition_name: 'issues',
+      index_name: 'issues',
       identifier: '1',
       routing: 'group_1'
     )

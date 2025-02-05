@@ -36,7 +36,7 @@ or consider using a separate GitLab instance with no shared points of failure.
 For GitLab Self-Managed, before you can use GitLab for your OpenTofu state files:
 
 - An administrator must [set up Terraform/OpenTofu state storage](../../../administration/terraform_state.md).
-- You must turn on the **Infrastructure** menu for your project:
+- You must turn on the **Infrastructure** menu for your project: 
   1. Go to **Settings > General**.
   1. Expand **Visibility, project features, permissions**.
   1. Under **Infrastructure**, turn on the toggle.
@@ -54,8 +54,8 @@ Neither OpenTofu nor GitLab encrypts the plan file by default. If your OpenTofu 
 files include sensitive data like passwords, access tokens, or certificates, you should
 encrypt the plan output or modify the project visibility settings. You should also **disable**
 [public pipelines](../../../ci/pipelines/settings.md#change-pipeline-visibility-for-non-project-members-in-public-projects)
-and set the [artifact's access flag to 'developer'](../../../ci/yaml/index.md#artifactsaccess) (`access: 'developer'`).
-This setting ensures artifacts are accessible only to GitLab administrators and project members with at least the Developer role.
+and set the [artifact's public flag to false](../../../ci/yaml/index.md#artifactspublic) (`public: false`).
+This setting ensures artifacts are accessible only to GitLab administrators and project members with at least the Reporter role.
 
 To configure GitLab CI/CD as a backend:
 
@@ -326,7 +326,7 @@ You can also use [CI/CD job token](../../../ci/jobs/ci_job_token.md) and basic a
 curl --user "gitlab-ci-token:$CI_JOB_TOKEN" --request DELETE "https://gitlab.example.com/api/v4/projects/<your_project_id>/terraform/state/<your_state_name>"
 ```
 
-You can also use [the GraphQL API](../../../api/graphql/reference/_index.md#mutationterraformstatedelete).
+You can also use [the GraphQL API](../../../api/graphql/reference/index.md#mutationterraformstatedelete).
 
 ## Related topics
 
