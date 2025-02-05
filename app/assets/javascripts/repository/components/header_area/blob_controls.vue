@@ -7,16 +7,8 @@ import getRefMixin from '~/repository/mixins/get_ref';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import initSourcegraph from '~/sourcegraph';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
-import { addShortcutsExtension } from '~/behaviors/shortcuts';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import ShortcutsBlob from '~/behaviors/shortcuts/shortcuts_blob';
-import { shortcircuitPermalinkButton } from '~/blob/utils';
-import BlobLinePermalinkUpdater from '~/blob/blob_line_permalink_updater';
-import {
-  keysFor,
-  START_SEARCH_PROJECT_FILE,
-  PROJECT_FILES_GO_TO_PERMALINK,
-} from '~/behaviors/shortcuts/keybindings';
+import { keysFor, START_SEARCH_PROJECT_FILE } from '~/behaviors/shortcuts/keybindings';
 import { sanitize } from '~/lib/dompurify';
 import { InternalEvents } from '~/tracking';
 import { FIND_FILE_BUTTON_CLICK } from '~/tracking/constants';
@@ -31,7 +23,6 @@ export default {
     findFile: __('Find file'),
     blame: __('Blame'),
     permalink: __('Permalink'),
-    permalinkTooltip: __('Go to permalink'),
     errorMessage: __('An error occurred while loading the blob controls.'),
   },
   buttonClassList: 'sm:gl-w-auto gl-w-full sm:gl-mt-0 gl-mt-3',
@@ -124,32 +115,14 @@ export default {
     rawPath() {
       return this.blobInfo.externalStorageUrl || this.blobInfo.rawPath;
     },
-    shortcuts() {
-      const findFileKey = keysFor(START_SEARCH_PROJECT_FILE)[0];
-      const permalinkKey = keysFor(PROJECT_FILES_GO_TO_PERMALINK)[0];
-
-      return {
-        findFile: findFileKey,
-        permalink: permalinkKey,
-      };
-    },
     findFileShortcutKey() {
-      return this.shortcuts.findFile;
+      return keysFor(START_SEARCH_PROJECT_FILE)[0];
     },
     findFileTooltip() {
       if (shouldDisableShortcuts()) return null;
 
       const { description } = START_SEARCH_PROJECT_FILE;
-      return this.formatTooltipWithShortcut(description, this.shortcuts.findFile);
-    },
-    permalinkShortcutKey() {
-      return this.shortcuts.permalink;
-    },
-    permalinkTooltip() {
-      if (shouldDisableShortcuts()) return null;
-
-      const description = this.$options.i18n.permalinkTooltip;
-      return this.formatTooltipWithShortcut(description, this.shortcuts.permalink);
+      return this.formatTooltipWithShortcut(description, this.findFileShortcutKey);
     },
     isEmpty() {
       return this.blobInfo.rawSize === '0';
@@ -161,27 +134,11 @@ export default {
     },
     blobInfo() {
       initSourcegraph();
-      this.$nextTick(() => {
-        this.initShortcuts();
-        this.initLinksUpdate();
-      });
     },
   },
   methods: {
     formatTooltipWithShortcut(description, key) {
       return sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
-    },
-    initShortcuts() {
-      shortcircuitPermalinkButton();
-      addShortcutsExtension(ShortcutsBlob);
-    },
-    initLinksUpdate() {
-      // eslint-disable-next-line no-new
-      new BlobLinePermalinkUpdater(
-        document.querySelector('.tree-holder'),
-        '.file-line-num[data-line-number], .file-line-num[data-line-number] *',
-        document.querySelectorAll('.js-data-file-blob-permalink-url, .js-blob-blame-link'),
-      );
     },
     handleFindFile() {
       InternalEvents.trackEvent(FIND_FILE_BUTTON_CLICK);
@@ -214,17 +171,6 @@ export default {
       {{ $options.i18n.blame }}
     </gl-button>
 
-    <gl-button
-      v-gl-tooltip.html="permalinkTooltip"
-      :aria-keyshortcuts="permalinkShortcutKey"
-      data-testid="permalink"
-      :href="blobInfo.permalinkPath"
-      :class="$options.buttonClassList"
-      class="js-data-file-blob-permalink-url"
-    >
-      {{ $options.i18n.permalink }}
-    </gl-button>
-
     <overflow-menu
       v-if="!isLoadingRepositoryBlob && glFeatures.blobOverflowMenu"
       :name="blobInfo.name"
@@ -244,6 +190,7 @@ export default {
       :is-empty-repository="project.repository.empty"
       :can-current-user-push-to-branch="blobInfo.canCurrentUserPushToBranch"
       :is-using-lfs="isUsingLfs"
+      :permalink-path="blobInfo.permalinkPath"
       @copy="onCopy"
     />
   </div>

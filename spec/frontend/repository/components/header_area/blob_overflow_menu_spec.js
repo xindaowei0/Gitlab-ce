@@ -1,6 +1,8 @@
-import { GlDisclosureDropdown } from '@gitlab/ui';
+import { GlDisclosureDropdown, GlDisclosureDropdownItem } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { isLoggedIn } from '~/lib/utils/common_utils';
+import ShortcutsBlob from '~/behaviors/shortcuts/shortcuts_blob';
+import BlobLinePermalinkUpdater from '~/blob/blob_line_permalink_updater';
 import BlobOverflowMenu from '~/repository/components/header_area/blob_overflow_menu.vue';
 import BlobDefaultActionsGroup from '~/repository/components/header_area/blob_default_actions_group.vue';
 import BlobButtonGroup from '~/repository/components/header_area/blob_button_group.vue';
@@ -10,6 +12,8 @@ import { blobControlsDataMock, refMock } from '../../mock_data';
 jest.mock('~/lib/utils/common_utils', () => ({
   isLoggedIn: jest.fn().mockReturnValue(true),
 }));
+jest.mock('~/behaviors/shortcuts/shortcuts_blob');
+jest.mock('~/blob/blob_line_permalink_updater');
 
 describe('Blob Overflow Menu', () => {
   let wrapper;
@@ -40,6 +44,7 @@ describe('Blob Overflow Menu', () => {
         webPath: blobControlsDataMock.repository.blobs.nodes[0].webPath,
         canCurrentUserPushToBranch:
           blobControlsDataMock.repository.blobs.nodes[0].canCurrentUserPushToBranch,
+        permalinkPath: blobControlsDataMock.repository.blobs.nodes[0].permalinkPath,
         ...propsData,
       },
       stub: {
@@ -48,11 +53,24 @@ describe('Blob Overflow Menu', () => {
     });
   }
 
+  const findPermalinkItem = () => wrapper.findComponent(GlDisclosureDropdownItem);
   const findBlobDefaultActionsGroup = () => wrapper.findComponent(BlobDefaultActionsGroup);
   const findBlobButtonGroup = () => wrapper.findComponent(BlobButtonGroup);
 
   beforeEach(() => {
     createComponent();
+  });
+
+  it('loads the ShortcutsBlob', () => {
+    expect(ShortcutsBlob).toHaveBeenCalled();
+  });
+
+  it('loads the BlobLinePermalinkUpdater', () => {
+    expect(BlobLinePermalinkUpdater).toHaveBeenCalled();
+  });
+
+  it('renders a permalink dropdown item with the correct href', () => {
+    expect(findPermalinkItem().props('item')).toMatchObject({ href: 'permalink/file.js' });
   });
 
   describe('Default blob actions', () => {

@@ -23,8 +23,10 @@ export const getPageSearchString = (path, page) => {
 };
 
 export function moveToFilePermalink() {
-  const fileBlobPermalinkUrlElement = document.querySelector('.js-data-file-blob-permalink-url');
-  const permalink = fileBlobPermalinkUrlElement?.getAttribute('href');
+  const fileBlobPermalinkUrlDropdownItem = document.querySelector(
+    '.js-data-file-blob-permalink-url [data-testid="permalink"]',
+  );
+  const permalink = fileBlobPermalinkUrlDropdownItem?.getAttribute('href');
 
   if (!permalink) {
     return;
@@ -48,9 +50,11 @@ function eventHasModifierKeys(event) {
 }
 
 export function shortcircuitPermalinkButton() {
-  const fileBlobPermalinkUrlElement = document.querySelector('.js-data-file-blob-permalink-url');
+  const fileBlobPermalinkUrlDropdownItem = document.querySelector(
+    '.js-data-file-blob-permalink-url [data-testid="permalink"]',
+  );
 
-  fileBlobPermalinkUrlElement?.addEventListener('click', (e) => {
+  fileBlobPermalinkUrlDropdownItem?.addEventListener('click', (e) => {
     if (!eventHasModifierKeys(e)) {
       e.preventDefault();
       moveToFilePermalink();

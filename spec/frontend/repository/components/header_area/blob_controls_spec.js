@@ -9,15 +9,11 @@ import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_
 import createRouter from '~/repository/router';
 import { updateElementsVisibility } from '~/repository/utils/dom';
 import { resetShortcutsForTests } from '~/behaviors/shortcuts';
-import ShortcutsBlob from '~/behaviors/shortcuts/shortcuts_blob';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
-import BlobLinePermalinkUpdater from '~/blob/blob_line_permalink_updater';
 import OverflowMenu from '~/repository/components/header_area/blob_overflow_menu.vue';
 import { blobControlsDataMock, refMock } from '../../mock_data';
 
 jest.mock('~/repository/utils/dom');
-jest.mock('~/behaviors/shortcuts/shortcuts_blob');
-jest.mock('~/blob/blob_line_permalink_updater');
 
 let router;
 let wrapper;
@@ -77,7 +73,6 @@ const createComponent = async (
 describe('Blob controls component', () => {
   const findFindButton = () => wrapper.findByTestId('find');
   const findBlameButton = () => wrapper.findByTestId('blame');
-  const findPermalinkButton = () => wrapper.findByTestId('permalink');
   const findOverflowMenu = () => wrapper.findComponent(OverflowMenu);
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
@@ -130,10 +125,6 @@ describe('Blob controls component', () => {
     });
   });
 
-  it('renders a permalink button with the correct href', () => {
-    expect(findPermalinkButton().attributes('href')).toBe('permalink/file.js');
-  });
-
   it.each`
     name                 | path
     ${'blobPathDecoded'} | ${null}
@@ -147,18 +138,9 @@ describe('Blob controls component', () => {
 
       expect(findFindButton().exists()).toBe(false);
       expect(findBlameButton().exists()).toBe(false);
-      expect(findPermalinkButton().exists()).toBe(false);
       expect(updateElementsVisibility).toHaveBeenCalledWith('.tree-controls', true);
     },
   );
-
-  it('loads the ShortcutsBlob', () => {
-    expect(ShortcutsBlob).toHaveBeenCalled();
-  });
-
-  it('loads the BlobLinePermalinkUpdater', () => {
-    expect(BlobLinePermalinkUpdater).toHaveBeenCalled();
-  });
 
   describe('BlobOverflow dropdown', () => {
     it('renders BlobOverflow component with correct props', async () => {
@@ -195,6 +177,7 @@ describe('Blob controls component', () => {
         },
         isEmptyRepository: false,
         isUsingLfs: false,
+        permalinkPath: 'permalink/file.js',
       });
     });
 

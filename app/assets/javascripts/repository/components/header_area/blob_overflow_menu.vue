@@ -1,20 +1,33 @@
 <script>
-import { GlDisclosureDropdown, GlTooltipDirective } from '@gitlab/ui';
+import {
+  GlDisclosureDropdown,
+  GlDisclosureDropdownGroup,
+  GlDisclosureDropdownItem,
+  GlTooltipDirective,
+} from '@gitlab/ui';
 import { computed } from 'vue';
 import { sprintf, s__, __ } from '~/locale';
 import { isLoggedIn } from '~/lib/utils/common_utils';
+import { keysFor, PROJECT_FILES_GO_TO_PERMALINK } from '~/behaviors/shortcuts/keybindings';
+import { addShortcutsExtension } from '~/behaviors/shortcuts';
+import ShortcutsBlob from '~/behaviors/shortcuts/shortcuts_blob';
+import { shortcircuitPermalinkButton } from '~/blob/utils';
+import BlobLinePermalinkUpdater from '~/blob/blob_line_permalink_updater';
 import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
 import BlobDefaultActionsGroup from './blob_default_actions_group.vue';
 import BlobButtonGroup from './blob_button_group.vue';
 
 export const i18n = {
   dropdownLabel: __('Actions'),
+  permalink: __('Permalink'),
 };
 
 export default {
   i18n,
   components: {
     GlDisclosureDropdown,
+    GlDisclosureDropdownGroup,
+    GlDisclosureDropdownItem,
     BlobDefaultActionsGroup,
     BlobButtonGroup,
   },
@@ -106,6 +119,11 @@ export default {
       required: false,
       default: false,
     },
+    permalinkPath: {
+      type: String,
+      required: false,
+      default: null,
+    },
   },
   data() {
     return {
@@ -113,6 +131,15 @@ export default {
     };
   },
   computed: {
+    permalinkItem() {
+      return {
+        text: this.$options.i18n.permalink,
+        href: this.permalinkPath,
+        extraAttrs: {
+          'data-testid': 'permalink',
+        },
+      };
+    },
     activeViewerType() {
       if (this.$route?.query?.plain !== '1') {
         const richViewer = document.querySelector('.blob-viewer[data-type="rich"]');
@@ -133,12 +160,31 @@ export default {
         environmentName: this.environmentName,
       });
     },
+    permalinkShortcutKey() {
+      return keysFor(PROJECT_FILES_GO_TO_PERMALINK)[0];
+    },
+  },
+  mounted() {
+    this.initShortcuts();
+    this.initLinksUpdate();
   },
   methods: {
     onCopy() {
       if (this.overrideCopy) {
         this.$emit('copy');
       }
+    },
+    initShortcuts() {
+      shortcircuitPermalinkButton();
+      addShortcutsExtension(ShortcutsBlob);
+    },
+    initLinksUpdate() {
+      // eslint-disable-next-line no-new
+      new BlobLinePermalinkUpdater(
+        document.querySelector('.tree-holder'),
+        '.file-line-num[data-line-number], .file-line-num[data-line-number] *',
+        document.querySelectorAll('.js-data-file-blob-permalink-url, .js-blob-blame-link'),
+      );
     },
   },
 };
@@ -152,6 +198,13 @@ export default {
     :toggle-text="$options.i18n.dropdownLabel"
     text-sr-only
   >
+    <gl-disclosure-dropdown-group>
+      <gl-disclosure-dropdown-item
+        :item="permalinkItem"
+        :aria-keyshortcuts="permalinkShortcutKey"
+        class="js-data-file-blob-permalink-url"
+      />
+    </gl-disclosure-dropdown-group>
     <blob-button-group
       v-if="isLoggedIn && !archived"
       :path="path"
