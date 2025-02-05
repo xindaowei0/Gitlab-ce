@@ -7,6 +7,10 @@
     "disable_password_authentication_for_users_with_sso_identities": {
       "type": "boolean",
       "description": "Restrict users to SSO sign-in when the user has one or more associated SSO identities"
+    },
+    "root_redirect": {
+      "type": "boolean",
+      "description": "When enabled, it will send updated status response and cache-control header."
     }
   }
 }

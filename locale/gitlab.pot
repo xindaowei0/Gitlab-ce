@@ -33,6 +33,9 @@ msgstr ""
 msgid " Please sign in."
 msgstr ""
 
+msgid " Root Redirect"
+msgstr ""
+
 msgid " This action will also delete:"
 msgstr ""
 
@@ -22128,6 +22131,9 @@ msgid "Enable authenticated Git LFS request rate limit"
 msgstr ""
 
 msgid "Enable authenticated web request rate limit"
+msgstr ""
+
+msgid "Enable automatic redirection from the root"
 msgstr ""
 
 msgid "Enable automatic repository housekeeping"
@@ -64405,6 +64411,9 @@ msgid "When enabled, SSH keys with no expiry date or an invalid expiration date 
 msgstr ""
 
 msgid "When enabled, cleanup policies execute faster but put more load on Redis."
+msgstr ""
+
+msgid "When enabled, it will send updated status response and cache-control header."
 msgstr ""
 
 msgid "When enabled, job logs are collected by Datadog and displayed along with pipeline execution traces."
