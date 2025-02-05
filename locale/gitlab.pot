@@ -3369,9 +3369,6 @@ msgstr ""
 msgid "Add email participants that don't have a GitLab account."
 msgstr ""
 
-msgid "Add entries"
-msgstr ""
-
 msgid "Add environment"
 msgstr ""
 
@@ -4035,9 +4032,6 @@ msgid "AdminSelfHostedModels|Model identifier must start with \"bedrock/\""
 msgstr ""
 
 msgid "AdminSelfHostedModels|Model uses an API token"
-msgstr ""
-
-msgid "AdminSelfHostedModels|More models are available in beta. You can %{linkStart}turn on self-hosted model beta features%{linkEnd}."
 msgstr ""
 
 msgid "AdminSelfHostedModels|Name"
@@ -7238,10 +7232,7 @@ msgstr ""
 msgid "ApplicationSettings|Add a link to Grafana"
 msgstr ""
 
-msgid "ApplicationSettings|Administrator approval not required for new users."
-msgstr ""
-
-msgid "ApplicationSettings|Administrator approval required for new users. Set a user cap for the maximum number of users who can be added without administrator approval."
+msgid "ApplicationSettings|Adding billable users above licensed user count is blocked"
 msgstr ""
 
 msgid "ApplicationSettings|After sign-up text"
@@ -7276,10 +7267,10 @@ msgstr[1] ""
 msgid "ApplicationSettings|By making this change, you will automatically approve all users who are pending approval."
 msgstr ""
 
-msgid "ApplicationSettings|Change setting and approve pending users?"
+msgid "ApplicationSettings|By setting a user cap, any user who is added or requests access in excess of the user cap must be approved by an admin"
 msgstr ""
 
-msgid "ApplicationSettings|Controlled access"
+msgid "ApplicationSettings|Change setting and approve pending users?"
 msgstr ""
 
 msgid "ApplicationSettings|Denied domains for sign-ups"
@@ -7315,13 +7306,13 @@ msgstr ""
 msgid "ApplicationSettings|Hard"
 msgstr ""
 
+msgid "ApplicationSettings|Invitations do not require administrator approval"
+msgstr ""
+
 msgid "ApplicationSettings|Minimum password length (number of characters)"
 msgstr ""
 
 msgid "ApplicationSettings|New users can sign up without confirming their email address."
-msgstr ""
-
-msgid "ApplicationSettings|New users cannot be added or request access. Restricts the occurrence of seat overages."
 msgstr ""
 
 msgid "ApplicationSettings|Off"
@@ -7381,6 +7372,9 @@ msgid "ApplicationSettings|Send a confirmation email during sign up. New users c
 msgstr ""
 
 msgid "ApplicationSettings|Send a confirmation email during sign up. New users must confirm their email address before they can log in."
+msgstr ""
+
+msgid "ApplicationSettings|Set user cap"
 msgstr ""
 
 msgid "ApplicationSettings|Setting locked. Resolve all %{linkStart}pending approvals%{linkEnd} to unlock."
@@ -11066,9 +11060,6 @@ msgstr ""
 msgid "CICD|Add a %{kubernetes_cluster_link_start}Kubernetes cluster integration%{link_end} with a domain, or create an AUTO_DEVOPS_PLATFORM_TARGET CI variable."
 msgstr ""
 
-msgid "CICD|Add all authentication log entries to the allowlist"
-msgstr ""
-
 msgid "CICD|Add an existing project to the scope"
 msgstr ""
 
@@ -11084,9 +11075,6 @@ msgstr ""
 msgid "CICD|Allow Git push requests to the repository"
 msgstr ""
 
-msgid "CICD|An error occurred while adding the authentication log entries. Please try again."
-msgstr ""
-
 msgid "CICD|Are you sure you want to remove %{namespace} from the job token allowlist?"
 msgstr ""
 
@@ -11097,9 +11085,6 @@ msgid "CICD|Authentication events from the last 30 days. %{linkStart}Learn more.
 msgstr ""
 
 msgid "CICD|Authentication log"
-msgstr ""
-
-msgid "CICD|Authentication log entries were successfully added to the allowlist."
 msgstr ""
 
 msgid "CICD|Authorized groups and projects"
@@ -11162,9 +11147,6 @@ msgstr ""
 msgid "CICD|Group or project"
 msgstr ""
 
-msgid "CICD|Groups and projects on the allowlist are authorized to use a CI/CD job token to authenticate requests to this project. Entries added from the authentication log can be removed later if needed."
-msgstr ""
-
 msgid "CICD|Job token permissions"
 msgstr ""
 
@@ -11216,9 +11198,6 @@ msgstr ""
 msgid "CICD|The Auto DevOps pipeline runs if no alternative CI configuration file is found."
 msgstr ""
 
-msgid "CICD|The process to add entries could take a moment to complete with large logs or allowlists."
-msgstr ""
-
 msgid "CICD|There are several CI/CD limits in place."
 msgstr ""
 
@@ -11235,9 +11214,6 @@ msgid "CICD|Use separate caches for protected branches"
 msgstr ""
 
 msgid "CICD|When enabled, all projects must use their allowlist to control CI/CD job token access between projects. The option to allow access from all groups and projects is hidden. %{link_start}Learn More.%{link_end}"
-msgstr ""
-
-msgid "CICD|You're about to add all entries from the authentication log to the allowlist for %{projectName}. Duplicate entries will be ignored."
 msgstr ""
 
 msgid "CICD|group enabled"
@@ -21884,9 +21860,6 @@ msgstr ""
 msgid "Edits"
 msgstr ""
 
-msgid "Either the `publish` or `pages.publish` option may be present in `.gitlab-ci.yml`, but not both."
-msgstr ""
-
 msgid "Either the title or description must reference a Jira issue."
 msgstr ""
 
@@ -24111,9 +24084,6 @@ msgstr ""
 msgid "Failed to enqueue the rebase operation, possibly due to a long-lived transaction. Try again later."
 msgstr ""
 
-msgid "Failed to export framework"
-msgstr ""
-
 msgid "Failed to fetch Namespace: %{fullPath}"
 msgstr ""
 
@@ -24647,9 +24617,6 @@ msgid "File name"
 msgstr ""
 
 msgid "File name of the Google Play service account key."
-msgstr ""
-
-msgid "File path"
 msgstr ""
 
 msgid "File permissions"
@@ -25315,6 +25282,9 @@ msgid "GenericReport|Diff"
 msgstr ""
 
 msgid "Geo"
+msgstr ""
+
+msgid "Geo Replication"
 msgstr ""
 
 msgid "Geo Replication - %{node_name}"
@@ -35028,9 +34998,6 @@ msgstr ""
 msgid "MemberRole|Save role"
 msgstr ""
 
-msgid "MemberRole|Security policy dependency"
-msgstr ""
-
 msgid "MemberRole|Select a %{linkStart} default role%{linkEnd} to predefine a set of permissions."
 msgstr ""
 
@@ -35082,6 +35049,9 @@ msgstr ""
 msgid "MemberRole|This role is available by default and cannot be changed."
 msgstr ""
 
+msgid "MemberRole|To delete custom role, remove role from all group members."
+msgstr ""
+
 msgid "MemberRole|To delete custom role, remove role from all users."
 msgstr ""
 
@@ -35095,12 +35065,6 @@ msgid "MemberRole|Use LDAP sync role"
 msgstr ""
 
 msgid "MemberRole|View permissions"
-msgstr ""
-
-msgid "MemberRole|You can't delete this custom role until you remove it from all group members."
-msgstr ""
-
-msgid "MemberRole|You can't delete this custom role until you remove it from all security policies:"
 msgstr ""
 
 msgid "MemberRole|You must fill out all required fields."
@@ -35548,9 +35512,6 @@ msgid "MergeConflict|Commit to source branch"
 msgstr ""
 
 msgid "MergeConflict|Committing..."
-msgstr ""
-
-msgid "MergeConflict|Edit inline"
 msgstr ""
 
 msgid "MergeConflict|Use ours"
@@ -41601,9 +41562,6 @@ msgstr ""
 msgid "Personal access token"
 msgstr ""
 
-msgid "Personal access token is required."
-msgstr ""
-
 msgid "Personal access token prefix"
 msgstr ""
 
@@ -43247,9 +43205,6 @@ msgstr ""
 msgid "Preferences|Choose the navigation theme."
 msgstr ""
 
-msgid "Preferences|Choose the syntax highlighting theme used when viewing or editing code in GitLab."
-msgstr ""
-
 msgid "Preferences|Choose what content you want to see by default on your homepage."
 msgstr ""
 
@@ -43275,6 +43230,9 @@ msgid "Preferences|Content will span %{percentage} of the page width."
 msgstr ""
 
 msgid "Preferences|Customize integrations with third party services."
+msgstr ""
+
+msgid "Preferences|Customize the appearance of the syntax."
 msgstr ""
 
 msgid "Preferences|Customize the behavior of the system layout and default views."
@@ -48331,10 +48289,10 @@ msgstr ""
 msgid "Resolve conflicts"
 msgstr ""
 
-msgid "Resolve locally"
+msgid "Resolve conflicts on source branch"
 msgstr ""
 
-msgid "Resolve source branch %{source_branch_name} conflicts using interactive mode to select %{use_ours} or %{use_theirs}, or manually using %{edit_inline}."
+msgid "Resolve locally"
 msgstr ""
 
 msgid "Resolve thread"
@@ -57172,6 +57130,9 @@ msgstr ""
 msgid "The CSV export will be created in the background. Once finished, it will be sent to %{email} in an attachment."
 msgstr ""
 
+msgid "The Gemnasium analyzer has been replaced with a new Dependency Scanning analyzer. %{learn_more_link_start}Learn more%{link_end}."
+msgstr ""
+
 msgid "The GitLab subscription service (customers.gitlab.com) is currently experiencing an outage. You can monitor the status and get updates at %{linkStart}status.gitlab.com%{linkEnd}."
 msgstr ""
 
@@ -59524,6 +59485,9 @@ msgstr ""
 msgid "To remove the read-only state, reduce git repository and git LFS storage."
 msgstr ""
 
+msgid "To resolve the conflicts, either use interactive mode to select %{use_ours} or %{use_theirs}, or edit the files inline. Commit these changes into %{branch_name}."
+msgstr ""
+
 msgid "To resolve the problem, refine your search criteria. Select a group or project or use double quotes for multiple keywords (for example, %{code_open}\"your search\"%{code_close})."
 msgstr ""
 
@@ -59615,9 +59579,6 @@ msgid "Todos|Approval required"
 msgstr ""
 
 msgid "Todos|Assigned"
-msgstr ""
-
-msgid "Todos|At"
 msgstr ""
 
 msgid "Todos|Build failed"
@@ -59780,12 +59741,6 @@ msgstr ""
 msgid "Todos|Snooze"
 msgstr ""
 
-msgid "Todos|Snooze date can't be in the past."
-msgstr ""
-
-msgid "Todos|Snooze until"
-msgstr ""
-
 msgid "Todos|Snooze..."
 msgstr ""
 
@@ -59813,16 +59768,7 @@ msgstr ""
 msgid "Todos|Sorry, your filter produced no results"
 msgstr ""
 
-msgid "Todos|The date is required."
-msgstr ""
-
 msgid "Todos|The pipeline failed"
-msgstr ""
-
-msgid "Todos|The selected date and time cannot be in the past."
-msgstr ""
-
-msgid "Todos|The time is required."
 msgstr ""
 
 msgid "Todos|There are no done to-do items yet."
@@ -59838,9 +59784,6 @@ msgid "Todos|Undo"
 msgstr ""
 
 msgid "Todos|Unmergeable"
-msgstr ""
-
-msgid "Todos|Until a specific time and date"
 msgstr ""
 
 msgid "Todos|Until later today"
@@ -64795,10 +64738,16 @@ msgstr ""
 msgid "WorkItemCustomField|At least one option is required."
 msgstr ""
 
+msgid "WorkItemCustomField|Edit custom field"
+msgstr ""
+
 msgid "WorkItemCustomField|Name"
 msgstr ""
 
 msgid "WorkItemCustomField|Name is required."
+msgstr ""
+
+msgid "WorkItemCustomField|New custom field"
 msgstr ""
 
 msgid "WorkItemCustomField|Options"
@@ -64860,9 +64809,6 @@ msgstr[1] ""
 msgid "WorkItem|A non-confidential %{workItemType} cannot be assigned to a confidential parent %{parentWorkItemType}."
 msgstr ""
 
-msgid "WorkItem|Active"
-msgstr ""
-
 msgid "WorkItem|Active custom fields"
 msgstr ""
 
@@ -64912,15 +64858,6 @@ msgid "WorkItem|Apricot"
 msgstr ""
 
 msgid "WorkItem|Aqua"
-msgstr ""
-
-msgid "WorkItem|Archive %{itemName}"
-msgstr ""
-
-msgid "WorkItem|Archived"
-msgstr ""
-
-msgid "WorkItem|Archived custom fields"
 msgstr ""
 
 msgid "WorkItem|Are you sure you want to cancel creating this %{workItemType}?"
@@ -65073,12 +65010,6 @@ msgstr ""
 msgid "WorkItem|Due"
 msgstr ""
 
-msgid "WorkItem|Edit %{fieldName}"
-msgstr ""
-
-msgid "WorkItem|Edit custom field %{fieldName}"
-msgstr ""
-
 msgid "WorkItem|Email participants"
 msgstr ""
 
@@ -65097,16 +65028,7 @@ msgstr ""
 msgid "WorkItem|Existing task"
 msgstr ""
 
-msgid "WorkItem|Failed to archive custom field %{fieldName}."
-msgstr ""
-
 msgid "WorkItem|Failed to create a branch for this %{workItemType}. Please try again."
-msgstr ""
-
-msgid "WorkItem|Failed to load custom fields."
-msgstr ""
-
-msgid "WorkItem|Failed to unarchive custom field %{fieldName}."
 msgstr ""
 
 msgid "WorkItem|Field"
@@ -65206,9 +65128,6 @@ msgid "WorkItem|New %{workItemName}"
 msgstr ""
 
 msgid "WorkItem|New %{workItemType}"
-msgstr ""
-
-msgid "WorkItem|New custom field"
 msgstr ""
 
 msgid "WorkItem|New related %{workItemType}"
@@ -65527,9 +65446,6 @@ msgid "WorkItem|Type changed."
 msgstr ""
 
 msgid "WorkItem|Unable to find selected template."
-msgstr ""
-
-msgid "WorkItem|Unarchive %{itemName}"
 msgstr ""
 
 msgid "WorkItem|Undo"
@@ -66057,6 +65973,9 @@ msgid "You are receiving this message because you are a GitLab administrator for
 msgstr ""
 
 msgid "You are trying to upload something other than an image. Please upload a .png, .jpg, .jpeg, .gif, .bmp, .tiff or .ico."
+msgstr ""
+
+msgid "You are using a deprecated Dependency Scanning analyzer"
 msgstr ""
 
 msgid "You are using a trial license. When you use a paid subscription, you'll be charged for %{trueUpLinkStart}users over license%{trueUpLinkEnd}."
