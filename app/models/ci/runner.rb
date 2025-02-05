@@ -366,10 +366,7 @@ module Ci
 
       begin
         transaction do
-          if ::Project.id_in(sharding_key_id).empty?
-            self.clear_memoization(:owner)
-            self.sharding_key_id = fallback_owner_project&.id || project.id
-          end
+          update_project_id(fallback_owner_project&.id) if ::Project.id_in(sharding_key_id).empty?
 
           self.runner_projects << ::Ci::RunnerProject.new(project: project, runner: self)
           self.save!
@@ -571,6 +568,16 @@ module Ci
       project_ids = runner_projects.order(:id).pluck(:project_id)
       projects_added_to_runner_asc = Arel.sql("array_position(ARRAY[#{project_ids.join(',')}]::bigint[], id)")
       Project.order(projects_added_to_runner_asc).find_by_id(project_ids)
+    end
+
+    def update_project_id(project_id)
+      return if project_id.nil?
+
+      self.clear_memoization(:owner)
+      self.sharding_key_id = project_id
+
+      runner_managers.update_all(sharding_key_id: project_id)
+      taggings.update_all(sharding_key_id: project_id)
     end
 
     def compute_token_expiration_instance
