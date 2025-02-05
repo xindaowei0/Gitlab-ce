@@ -478,20 +478,27 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     resource_access_token_create_feature_available? && group.root_ancestor.namespace_settings.resource_access_token_creation_allowed?
   end
 
-  # rubocop:disable Cop/UserAdmin -- specifically check the admin attribute
   def owns_group_organization?
     return false unless @user
     return false unless user_is_user?
     return false unless @subject.organization
-    # Ensure admins can't bypass admin mode.
-    return false if @user.admin? && !can?(:admin)
+
+    # Admin is often automatically assigned the owner of the default organization
+    # so we only want to return true here if an admin user is running in admin mode
+    return false if admin_mode_required?
 
     # Load the owners with a single query.
     @subject.organization
             .owner_user_ids
             .include?(@user.id)
   end
-  # rubocop:enable Cop/UserAdmin
+
+  def admin_mode_required?
+    return false unless @user&.admin? # rubocop:disable Cop/UserAdmin -- specifically check the admin attribute
+    return false unless Gitlab::CurrentSettings.admin_mode
+
+    !Gitlab::Auth::CurrentUserMode.new(@user).admin_mode?
+  end
 end
 
 GroupPolicy.prepend_mod_with('GroupPolicy')
