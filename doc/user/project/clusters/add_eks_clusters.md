@@ -194,15 +194,15 @@ and without a default storage class it cannot start.
 To create a default storage class if one doesn't already exist, see [Storage Classes](https://docs.aws.amazon.com/eks/latest/userguide/storage.html#storage-classes).
 
 Alternatively, disable PostgreSQL by setting the project variable
-[`POSTGRES_ENABLED`](../../../topics/autodevops/cicd_variables.md#cicd-variables) to `false`.
+[`POSTGRES_ENABLED`](../../../topics/autodevops/cicd_variables.md) to `false`.
 
 ## Deploy the app to EKS
 
 With RBAC disabled and services deployed,
-[Auto DevOps](../../../topics/autodevops/index.md) can now be leveraged
+[Auto DevOps](../../../topics/autodevops/_index.md) can now be leveraged
 to build, test, and deploy the app.
 
-[Enable Auto DevOps](../../../topics/autodevops/index.md#per-project)
+[Enable Auto DevOps](../../../topics/autodevops/_index.md#per-project)
 if not already enabled. If a wildcard DNS entry was created resolving to the
 Load Balancer, enter it in the `domain` field under the Auto DevOps settings.
 Otherwise, the deployed app isn't externally available outside of the cluster.

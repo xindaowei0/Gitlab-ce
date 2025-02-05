@@ -2,9 +2,8 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: JaCoCo Coverage Reports
 ---
-
-# JaCoCo Coverage Reports
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -46,7 +45,7 @@ test-jdk11:
 In this example, the `mvn` command generates the JaCoCo coverage report. The `path`
 points to the generated report.
 
-If the job generates multiple reports, [use a wildcard in the artifact path](index.md#how-test-coverage-visualization-works)
+If the job generates multiple reports, [use a wildcard in the artifact path](_index.md#how-test-coverage-visualization-works)
 
 ## Relative File Paths Correction
 

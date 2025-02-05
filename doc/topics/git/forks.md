@@ -3,9 +3,8 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Fork a Git repository when you want to contribute changes back to an upstream repository you don't have permission to contribute to directly."
+title: Update a fork
 ---
-
-# Update a fork
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -23,7 +22,7 @@ You can also update a fork with the [GitLab UI](../../user/project/repository/fo
 
 Prerequisites:
 
-- You must [download and install the Git client](how_to_install_git/index.md) on your local machine.
+- You must [download and install the Git client](how_to_install_git/_index.md) on your local machine.
 - You must [create a fork](../../user/project/repository/forking_workflow.md#create-a-fork) of the
   repository you want to update.
 

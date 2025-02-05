@@ -2,9 +2,8 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: Code coverage
 ---
-
-# Code coverage
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -21,7 +20,7 @@ Code coverage results are shown in:
 - Group repository analytics
 - Repository badge
 
-For more information on test coverage visualization in the file diff of the merge request, see [Test coverage visualization](test_coverage_visualization/index.md).
+For more information on test coverage visualization in the file diff of the merge request, see [Test coverage visualization](test_coverage_visualization/_index.md).
 
 ### Code coverage results in merge requests
 
@@ -40,7 +39,7 @@ averaged.
 #### Add code coverage results to merge requests
 
 You can display test coverage results in merge requests by adding the
-[`coverage`](../yaml/index.md#coverage) keyword to your project's `.gitlab-ci.yml` file.
+[`coverage`](../yaml/_index.md#coverage) keyword to your project's `.gitlab-ci.yml` file.
 
 To aggregate multiple test coverage values:
 

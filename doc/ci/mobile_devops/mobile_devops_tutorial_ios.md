@@ -2,9 +2,8 @@
 stage: Mobile
 group: Mobile Devops
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: 'Tutorial: Build iOS apps with GitLab Mobile DevOps'
 ---
-
-# Tutorial: Build iOS apps with GitLab Mobile DevOps
 
 In this tutorial, you'll create a pipeline by using GitLab CI/CD that builds your iOS mobile app,
 signs it with your credentials, and distributes it to app stores.
@@ -26,7 +25,7 @@ Before you start this tutorial, make sure you have:
 
 ## Set up your build environment
 
-Use [GitLab-hosted runners](../runners/index.md),
+Use [GitLab-hosted runners](../runners/_index.md),
 or set up [self-managed runners](https://docs.gitlab.com/runner/#use-self-managed-runners)
 for complete control over the build environment.
 

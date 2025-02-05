@@ -102,7 +102,7 @@ above. You can find more information at each of the pages below:
 ## Loading Docker images onto your offline host
 
 To use many GitLab features, including security scans
-and [Auto DevOps](../../../topics/autodevops/index.md), the runner must be able to fetch the
+and [Auto DevOps](../../../topics/autodevops/_index.md), the runner must be able to fetch the
 relevant Docker images.
 
 The process for making these images available without direct access to the public internet
@@ -116,7 +116,7 @@ example of such a transfer:
 
 ### Using the official GitLab template
 
-GitLab provides a [vendored template](../../../ci/yaml/index.md#includetemplate)
+GitLab provides a [vendored template](../../../ci/yaml/_index.md#includetemplate)
 to ease this process.
 
 This template should be used in a new, empty project, with a `.gitlab-ci.yml` file containing:
@@ -157,7 +157,7 @@ GitLab.com. To do so, set the CI/CD variable `SECURE_ANALYZERS_PREFIX` with the 
 project [container registry](../../packages/container_registry/index.md).
 
 You can set this variable in the projects' `.gitlab-ci.yml`, or
-in the GitLab UI in the project or group. See the [GitLab CI/CD variables page](../../../ci/variables/index.md#define-a-cicd-variable-in-the-ui)
+in the GitLab UI in the project or group. See the [GitLab CI/CD variables page](../../../ci/variables/_index.md#define-a-cicd-variable-in-the-ui)
 for more information.
 
 #### Variables
@@ -242,4 +242,4 @@ an offline environment.
 
 These steps are specific to GitLab Secure with AutoDevOps. Using other stages with
 AutoDevOps may require other steps covered in the
-[Auto DevOps documentation](../../../topics/autodevops/index.md).
+[Auto DevOps documentation](../../../topics/autodevops/_index.md).

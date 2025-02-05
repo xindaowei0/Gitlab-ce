@@ -2,9 +2,8 @@
 stage: Mobile
 group: Mobile Devops
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: 'Tutorial: Build Android apps with GitLab Mobile DevOps'
 ---
-
-# Tutorial: Build Android apps with GitLab Mobile DevOps
 
 In this tutorial, you'll create a pipeline by using GitLab CI/CD that builds your Android mobile app,
 signs it with your credentials, and distributes it to app stores.
@@ -26,7 +25,7 @@ Before you start this tutorial, make sure you have:
 
 ## Set up your build environment
 
-Use [GitLab-hosted runners](../runners/index.md),
+Use [GitLab-hosted runners](../runners/_index.md),
 or set up [self-managed runners](https://docs.gitlab.com/runner/#use-self-managed-runners)
 for complete control over the build environment.
 
@@ -65,7 +64,7 @@ To set up code signing for Android:
       storePassword=password
       ```
 
-   1. Upload both files as [Secure Files](../secure_files/index.md) in your project settings.
+   1. Upload both files as [Secure Files](../secure_files/_index.md) in your project settings.
    1. Add both files to your `.gitignore` file so they aren't committed to version control.
 1. Configure Gradle to use the newly created keystore. In the app's `build.gradle` file:
 

@@ -15,7 +15,7 @@ including runners, job artifacts, and the package registry.
 
 ## Auto DevOps
 
-To enable (or disable) [Auto DevOps](../../topics/autodevops/index.md)
+To enable (or disable) [Auto DevOps](../../topics/autodevops/_index.md)
 for all projects:
 
 1. On the left sidebar, at the bottom, select **Admin**.
@@ -186,7 +186,7 @@ The value is in MB, and the default value is 100 MB per job. An administrator ca
 
 The default expiration time of the [job artifacts](../../administration/cicd/job_artifacts.md)
 can be set in the **Admin** area of your GitLab instance. The syntax of duration is
-described in [`artifacts:expire_in`](../../ci/yaml/index.md#artifactsexpire_in)
+described in [`artifacts:expire_in`](../../ci/yaml/_index.md#artifactsexpire_in)
 and the default value is `30 days`.
 
 1. On the left sidebar, at the bottom, select **Admin**.
@@ -195,7 +195,7 @@ and the default value is `30 days`.
 1. Select **Save changes** for the changes to take effect.
 
 This setting is set per job and can be overridden in
-[`.gitlab-ci.yml`](../../ci/yaml/index.md#artifactsexpire_in).
+[`.gitlab-ci.yml`](../../ci/yaml/_index.md#artifactsexpire_in).
 To disable the expiration, set it to `0`. The default unit is in seconds.
 
 NOTE:
@@ -266,8 +266,8 @@ For the value set for GitLab.com, see [Scheduled job archiving](../../user/gitla
 
 ## Protect CI/CD variables by default
 
-To set all new [CI/CD variables](../../ci/variables/index.md) as
-[protected](../../ci/variables/index.md#protect-a-cicd-variable) by default:
+To set all new [CI/CD variables](../../ci/variables/_index.md) as
+[protected](../../ci/variables/_index.md#protect-a-cicd-variable) by default:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
@@ -397,7 +397,7 @@ This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3894
 and was removed in 17.0. From 17.4, it is available only behind the feature flag `required_pipelines`, disabled by default.
 Use [compliance pipelines](../../user/group/compliance_pipelines.md) instead. This change is a breaking change.
 
-You can set a [CI/CD template](../../ci/examples/index.md#cicd-templates)
+You can set a [CI/CD template](../../ci/examples/_index.md#cicd-templates)
 as a required pipeline configuration for all projects on a GitLab instance. You can
 use a template from:
 
@@ -406,14 +406,14 @@ use a template from:
 
   NOTE:
   When you use a configuration defined in an instance template repository,
-  nested [`include:`](../../ci/yaml/index.md#include) keywords
+  nested [`include:`](../../ci/yaml/_index.md#include) keywords
   (including `include:file`, `include:local`, `include:remote`, and `include:template`)
   [do not work](https://gitlab.com/gitlab-org/gitlab/-/issues/35345).
 
 The project CI/CD configuration merges into the required pipeline configuration when
 a pipeline runs. The merged configuration is the same as if the required pipeline configuration
-added the project configuration with the [`include` keyword](../../ci/yaml/index.md#include).
-To view a project's full merged configuration, [View full configuration](../../ci/pipeline_editor/index.md#view-full-configuration)
+added the project configuration with the [`include` keyword](../../ci/yaml/_index.md#include).
+To view a project's full merged configuration, [View full configuration](../../ci/pipeline_editor/_index.md#view-full-configuration)
 in the pipeline editor.
 
 To select a CI/CD template for the required pipeline configuration:

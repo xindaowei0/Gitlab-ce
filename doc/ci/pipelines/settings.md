@@ -2,9 +2,8 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: Customize pipeline configuration
 ---
-
-# Customize pipeline configuration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -81,7 +80,7 @@ You can set pending or running pipelines to cancel automatically when a pipeline
 1. Select the **Auto-cancel redundant pipelines** checkbox.
 1. Select **Save changes**.
 
-Use the [`interruptible`](../yaml/index.md#interruptible) keyword to indicate if a
+Use the [`interruptible`](../yaml/_index.md#interruptible) keyword to indicate if a
 running job can be canceled before it completes. After a job with
 `interruptible: false` starts, the entire pipeline is no longer considered interruptible.
 
@@ -145,7 +144,7 @@ To customize the path:
 1. Select **Save changes**.
 
 NOTE:
-You cannot use your project's [pipeline editor](../pipeline_editor/index.md) to
+You cannot use your project's [pipeline editor](../pipeline_editor/_index.md) to
 edit CI/CD configuration files in other projects or on an external site.
 
 ### Custom CI/CD configuration file examples

@@ -2,9 +2,8 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: Cobertura Coverage Reports
 ---
-
-# Cobertura Coverage Reports
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -57,7 +56,7 @@ a [blocking manual job](../../jobs/job_control.md#types-of-manual-jobs), the
 pipeline waits for the manual job before continuing and is not considered complete.
 The visualization cannot be displayed if the blocking manual job did not run.
 
-If the job generates multiple reports, [use a wildcard in the artifact path](index.md#how-test-coverage-visualization-works)
+If the job generates multiple reports, [use a wildcard in the artifact path](_index.md#how-test-coverage-visualization-works)
 
 ### Automatic class path correction
 

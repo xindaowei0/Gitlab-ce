@@ -2,9 +2,8 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: Migrating to the new runner registration workflow
 ---
-
-# Migrating to the new runner registration workflow
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -159,7 +158,7 @@ or not reusable. If the runner configuration is static, you should reuse the run
 an existing runner.
 
 For instructions about how to automate runner creation and registration, see the tutorial,
-[Automate runner creation and registration](../../tutorials/automate_runner_creation/index.md).
+[Automate runner creation and registration](../../tutorials/automate_runner_creation/_index.md).
 
 ## Installing GitLab Runner with Helm chart
 

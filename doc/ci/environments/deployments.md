@@ -2,9 +2,8 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: Deployments
 ---
-
-# Deployments
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -58,10 +57,10 @@ or view it at a post-merge pipeline in [merge request pages](../../user/project/
 
 To enable tracking configure your environment so either:
 
-- The [environment name](../yaml/index.md#environmentname) doesn't use folders with `/` (long-lived or top-level environments).
-- The [environment tier](index.md#deployment-tier-of-environments) is either `production` or `staging`.
+- The [environment name](../yaml/_index.md#environmentname) doesn't use folders with `/` (long-lived or top-level environments).
+- The [environment tier](_index.md#deployment-tier-of-environments) is either `production` or `staging`.
 
-  Here are some example configurations using the [`environment` keyword](../yaml/index.md#environment) in `.gitlab-ci.yml`:
+  Here are some example configurations using the [`environment` keyword](../yaml/_index.md#environment) in `.gitlab-ci.yml`:
 
   ```yaml
   # Trackable
@@ -115,7 +114,7 @@ It points to the commit you're rolling back to.
 For the rollback to succeed, the deployment process must be defined in
 the job's `script`.
 
-Only the [deployment jobs](../jobs/index.md#deployment-jobs) are run.
+Only the [deployment jobs](../jobs/_index.md#deployment-jobs) are run.
 In cases where a previous job generates artifacts that must be regenerated
 on deploy, you must manually run the necessary jobs from the pipelines page.
 For example, if you use Terraform and your `plan` and `apply` commands are separated
@@ -141,10 +140,10 @@ In this case, see [job retries for rollback deployments](deployment_safety.md#jo
 
 ## Related topics
 
-- [Environments](index.md)
+- [Environments](_index.md)
 - [Downstream pipelines for deployments](../pipelines/downstream_pipelines.md#downstream-pipelines-for-deployments)
 - [Deploy to multiple environments with GitLab CI/CD (blog post)](https://about.gitlab.com/blog/2021/02/05/ci-deployment-and-environments/)
-- [Review apps](../review_apps/index.md)
+- [Review apps](../review_apps/_index.md)
 - [Track deployments of an external deployment tool](external_deployment_tools.md)
 
 ## Troubleshooting

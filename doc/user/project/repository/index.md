@@ -158,11 +158,11 @@ When you [rename a user](../../profile/index.md#change-your-username),
 
 After you change a path, you must update the existing URL in the following resources:
 
-- [Include statements](../../../ci/yaml/includes.md) except [`include:component`](../../../ci/components/index.md),
+- [Include statements](../../../ci/yaml/includes.md) except [`include:component`](../../../ci/components/_index.md),
   otherwise pipelines fail with a syntax error. CI/CD component references can follow redirects.
 - Namespaced API calls that use the [encoded path](../../../api/rest/_index.md#namespaced-paths)
   instead of the numeric namespace and project IDs.
-- [Docker image references](../../../ci/yaml/index.md#image).
+- [Docker image references](../../../ci/yaml/_index.md#image).
 - Variables that specify a project or namespace.
 - [CODEOWNERS file](../codeowners/index.md#codeowners-file).
 

@@ -2,9 +2,8 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: Hosted runners on Windows
 ---
-
-# Hosted runners on Windows
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -33,7 +32,7 @@ GitLab offers the following machine type for hosted runners on Windows.
 ## Supported Windows versions
 
 The Windows runner virtual machine instances do not use the GitLab Docker executor. This means that you can't specify
-[`image`](../../yaml/index.md#image) or [`services`](../../yaml/index.md#services) in your pipeline configuration.
+[`image`](../../yaml/_index.md#image) or [`services`](../../yaml/_index.md#services) in your pipeline configuration.
 
 You can execute your job in one of the following Windows versions:
 

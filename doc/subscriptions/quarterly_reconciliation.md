@@ -3,9 +3,8 @@ stage: Fulfillment
 group: Subscription Management
 description: Billing examples.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: Quarterly reconciliation and annual true-ups
 ---
-
-# Quarterly reconciliation and annual true-ups
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -61,7 +60,7 @@ If you are billed quarterly:
 At the end of each subscription quarter, GitLab notifies you about overages.
 The date you're notified about the overage is not the same as the date you are billed.
 
-1. An email that communicates the [overage seat quantity](gitlab_com/index.md#seats-owed)
+1. An email that communicates the [overage seat quantity](gitlab_com/_index.md#seats-owed)
 and expected invoice amount is sent:
 
    - On GitLab.com: On the reconciliation date, to group owners.

@@ -3,9 +3,8 @@ stage: Fulfillment
 group: Subscription Management
 description: Seat usage, compute minutes, storage limits, renewal info.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: Troubleshooting GitLab subscription
 ---
-
-# Troubleshooting GitLab subscription
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -87,7 +86,7 @@ To be added as a contact, [create a ticket with the GitLab Support team](https:/
 ## Unable to link subscription to namespace
 
 On GitLab.com, if you cannot link a subscription to your namespace, you might have insufficient permissions.
-Ensure that you have the Owner role for that namespace, and review the [transfer restrictions](index.md#transfer-restrictions).
+Ensure that you have the Owner role for that namespace, and review the [transfer restrictions](_index.md#transfer-restrictions).
 
 ## Subscription data fails to synchronize
 

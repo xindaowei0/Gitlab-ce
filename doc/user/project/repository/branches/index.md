@@ -27,7 +27,7 @@ The development workflow for branches is:
    To streamline this process, you should follow
    [branch naming patterns](#prefix-branch-names-with-issue-numbers).
 1. When the work is ready for review, create a [merge request](../../merge_requests/index.md) to propose merging the changes in your branch.
-1. Preview the changes with a [review app](../../../../ci/review_apps/index.md).
+1. Preview the changes with a [review app](../../../../ci/review_apps/_index.md).
 1. [Request a review](../../../project/merge_requests/reviews/index.md#request-a-review).
 1. After your merge request is approved, merge your branch to the origin branch.
    The [merge method](../../../project/merge_requests/methods/index.md) determines how merge requests
@@ -151,7 +151,7 @@ Branch names with specific formatting offer extra benefits:
   [prefixing branch names with issue numbers](#prefix-branch-names-with-issue-numbers).
 - Automate [branch protections](../../repository/branches/protected.md) based on branch name.
 - Test branch names with [push rules](../push_rules.md) before branches are pushed up to GitLab.
-- Define which [CI/CD jobs](../../../../ci/jobs/index.md) to run on merge requests.
+- Define which [CI/CD jobs](../../../../ci/jobs/_index.md) to run on merge requests.
 
 ### Configure default pattern for branch names from issues
 
@@ -326,7 +326,7 @@ To do this:
 - [Protected branches](../../repository/branches/protected.md)
 - [Branches API](../../../../api/branches.md)
 - [Protected Branches API](../../../../api/protected_branches.md)
-- [Getting started with Git](../../../../topics/git/index.md)
+- [Getting started with Git](../../../../topics/git/_index.md)
 - [Branches in a Nutshell](https://git-scm.com/book/en/v2/Git-Branching-Branches-in-a-Nutshell)
 
 ## Troubleshooting

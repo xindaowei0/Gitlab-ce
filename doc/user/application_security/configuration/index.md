@@ -16,7 +16,7 @@ The **Security configuration** page lists the following for the security testing
 - Whether or not it is available.
 - A configuration button or a link to its configuration guide.
 
-To determine the status of each security control, GitLab checks for a [CI/CD pipeline](../../../ci/pipelines/index.md)
+To determine the status of each security control, GitLab checks for a [CI/CD pipeline](../../../ci/pipelines/_index.md)
 in the most recent commit on the default branch.
 
 If GitLab finds a CI/CD pipeline, then it inspects each job in the `.gitlab-ci.yml` file.
@@ -32,7 +32,7 @@ Failed pipelines and jobs are included in this process. If a scanner is configur
 that scanner is still considered enabled. This process also determines the scanners and statuses
 returned through the [API](../../../api/graphql/reference/_index.md#securityscanners).
 
-If the latest pipeline uses [Auto DevOps](../../../topics/autodevops/index.md),
+If the latest pipeline uses [Auto DevOps](../../../topics/autodevops/_index.md),
 all security features are configured by default.
 
 To view a project's security configuration:
