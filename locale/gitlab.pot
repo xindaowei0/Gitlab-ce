@@ -2907,6 +2907,9 @@ msgstr ""
 msgid "AccessTokens|Access tokens"
 msgstr ""
 
+msgid "AccessTokens|Active"
+msgstr ""
+
 msgid "AccessTokens|Add a %{type}"
 msgstr ""
 
@@ -2943,6 +2946,24 @@ msgstr ""
 msgid "AccessTokens|Created"
 msgstr ""
 
+msgid "AccessTokens|Created date"
+msgstr ""
+
+msgid "AccessTokens|Description"
+msgstr ""
+
+msgid "AccessTokens|Expiration date"
+msgstr ""
+
+msgid "AccessTokens|Expired"
+msgstr ""
+
+msgid "AccessTokens|Expires"
+msgstr ""
+
+msgid "AccessTokens|Expiring"
+msgstr ""
+
 msgid "AccessTokens|Failed to revoke token"
 msgstr ""
 
@@ -2953,6 +2974,9 @@ msgid "AccessTokens|For example, the application using the token or the purpose 
 msgstr ""
 
 msgid "AccessTokens|For example, the application using the token or the purpose of the token. Do not give sensitive information for the name of the token, as it will be visible to all %{resource_type} members."
+msgstr ""
+
+msgid "AccessTokens|Inactive"
 msgstr ""
 
 msgid "AccessTokens|Incoming email token"
@@ -2970,6 +2994,24 @@ msgstr ""
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
 msgstr ""
 
+msgid "AccessTokens|Last Used"
+msgstr ""
+
+msgid "AccessTokens|Last Used IPs"
+msgstr ""
+
+msgid "AccessTokens|Last used date"
+msgstr ""
+
+msgid "AccessTokens|Name"
+msgstr ""
+
+msgid "AccessTokens|Never until revoked"
+msgstr ""
+
+msgid "AccessTokens|No access tokens"
+msgstr ""
+
 msgid "AccessTokens|Not eligible to rotate token with access level higher than the user"
 msgstr ""
 
@@ -2982,10 +3024,19 @@ msgstr ""
 msgid "AccessTokens|Revoke"
 msgstr ""
 
+msgid "AccessTokens|Revoked"
+msgstr ""
+
 msgid "AccessTokens|Rotate"
 msgstr ""
 
+msgid "AccessTokens|Scopes"
+msgstr ""
+
 msgid "AccessTokens|Scopes set the permission levels granted to the token."
+msgstr ""
+
+msgid "AccessTokens|Search or filter access tokens.."
 msgstr ""
 
 msgid "AccessTokens|Select a role"
@@ -2994,7 +3045,13 @@ msgstr ""
 msgid "AccessTokens|Select scopes"
 msgstr ""
 
+msgid "AccessTokens|State"
+msgstr ""
+
 msgid "AccessTokens|Static object token"
+msgstr ""
+
+msgid "AccessTokens|Status"
 msgstr ""
 
 msgid "AccessTokens|The last five distinct IP addresses from where the token was used"
@@ -3010,6 +3067,9 @@ msgid "AccessTokens|Token already revoked"
 msgstr ""
 
 msgid "AccessTokens|Token description"
+msgstr ""
+
+msgid "AccessTokens|Token is expiring in less than two weeks."
 msgstr ""
 
 msgid "AccessTokens|Token name"
@@ -37670,6 +37730,9 @@ msgstr ""
 msgid "New! Suggest changes directly"
 msgstr ""
 
+msgid "New, streamlined merge request homepage!"
+msgstr ""
+
 msgid "NewFramework|All todos done."
 msgstr ""
 
@@ -53019,6 +53082,9 @@ msgstr ""
 msgid "See examples."
 msgstr ""
 
+msgid "See how it works"
+msgstr ""
+
 msgid "See our website for help"
 msgstr ""
 
@@ -64336,6 +64402,9 @@ msgid "Welcome to GitLab, %{name}!"
 msgstr ""
 
 msgid "Welcome to GitLab,%{br_tag}%{name}!"
+msgstr ""
+
+msgid "Welcome to the new merge request homepage! This page gives you a centralized view of all the merge requests you're working on. Know at a glance what merge requests need your attention first so you can spend less time checking in, and more time reviewing and responding to feedback."
 msgstr ""
 
 msgid "Welcome, %{name}!"
