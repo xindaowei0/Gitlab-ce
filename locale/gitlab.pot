@@ -21200,6 +21200,9 @@ msgstr ""
 msgid "Download codes"
 msgstr ""
 
+msgid "Download directory"
+msgstr ""
+
 msgid "Download export"
 msgstr ""
 
@@ -39873,6 +39876,9 @@ msgstr ""
 msgid "Open raw"
 msgstr ""
 
+msgid "Open with"
+msgstr ""
+
 msgid "Open: %{open}"
 msgstr ""
 
@@ -50370,7 +50376,7 @@ msgstr ""
 msgid "ScanResultPolicy|Maximum of one license status criteria allowed"
 msgstr ""
 
-msgid "ScanResultPolicy|Maximum of one license type criteria allowed"
+msgid "ScanResultPolicy|Maximum of one license type criteria allowed or allow/deny list has been selected"
 msgstr ""
 
 msgid "ScanResultPolicy|Maximum of two attribute criteria allowed"
@@ -50520,7 +50526,7 @@ msgstr ""
 msgid "ScanResultPolicy|When this policy's criteria %{strongStart}cannot be met:%{strongEnd}"
 msgstr ""
 
-msgid "ScanResultPolicy|You can specify either a denylist or an allowlist, not both."
+msgid "ScanResultPolicy|You can specify either a deny/allowlist or license types, not both."
 msgstr ""
 
 msgid "ScanResultPolicy|You can specify either a license state (allowlist or denylist) or a license type, not both."
