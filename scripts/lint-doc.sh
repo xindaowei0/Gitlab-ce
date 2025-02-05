@@ -73,17 +73,28 @@ then
   ((ERRORCODE++))
 fi
 
-# Do not use 'README.md', instead use 'index.md'
+# Do not use 'README.md' or 'index.md', instead use '_index.md'
 # Number of 'README.md's as of 2021-08-17
 NUMBER_READMES=0
+# Number of 'index.md's as of 2024-02-05
+NUMBER_INDEXES=259
 FIND_READMES=$(find doc/ -name "README.md" | wc -l)
+FIND_INDEXES=$(find doc/ -name "index.md" | wc -l)
 # shellcheck disable=2059
-printf "${COLOR_GREEN}INFO: Checking for new README.md files...${COLOR_RESET}\n"
+printf "${COLOR_GREEN}INFO: Checking for new README.md or index.md files...${COLOR_RESET}\n"
 if [ "${FIND_READMES}" -ne $NUMBER_READMES ]
 then
   # shellcheck disable=2059
-  printf "${COLOR_RED}ERROR: The number of README.md files has changed!${COLOR_RESET} Use index.md instead of README.md.\n" >&2
+  printf "${COLOR_RED}ERROR: The number of README.md files has changed!${COLOR_RESET} Use _index.md instead of README.md.\n" >&2
   printf "If removing a README.md file, update NUMBER_READMES in lint-doc.sh.\n" >&2
+  printf "https://docs.gitlab.com/ee/development/documentation/site_architecture/folder_structure.html#work-with-directories-and-files\n"
+  ((ERRORCODE++))
+fi
+if [ "${FIND_INDEXES}" -ne $NUMBER_INDEXES ]
+then
+  # shellcheck disable=2059
+  printf "${COLOR_RED}ERROR: The number of index.md files has changed!${COLOR_RESET} Use _index.md instead of index.md.\n" >&2
+  printf "If removing an index.md file, update NUMBER_INDEXES in lint-doc.sh.\n" >&2
   printf "https://docs.gitlab.com/ee/development/documentation/site_architecture/folder_structure.html#work-with-directories-and-files\n"
   ((ERRORCODE++))
 fi
