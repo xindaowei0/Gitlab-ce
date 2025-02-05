@@ -35,26 +35,18 @@ module Resolvers
         contributed_projects = ContributedProjectsFinder.new(
           user: user,
           current_user: current_user,
-          params: finder_params(args)
+          params: {
+            search: args[:search],
+            sort: args[:sort],
+            min_access_level: args[:min_access_level],
+            programming_language_name: args[:programming_language_name]
+          }
         ).execute
 
         return apply_lookahead(contributed_projects) if args[:include_personal]
 
         apply_lookahead(contributed_projects.joined(user))
       end
-
-      private
-
-      def finder_params(args)
-        {
-          search: args[:search],
-          sort: args[:sort],
-          min_access_level: args[:min_access_level],
-          programming_language_name: args[:programming_language_name]
-        }
-      end
     end
   end
 end
-
-Resolvers::Projects::UserContributedProjectsResolver.prepend_mod

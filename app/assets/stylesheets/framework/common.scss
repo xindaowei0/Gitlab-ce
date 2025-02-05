@@ -95,7 +95,7 @@
 
 .hint {
   font-style: italic;
-  @apply gl-text-disabled;
+  color: $gray-200;
 }
 
 .light { @apply gl-text-default; }
@@ -182,7 +182,7 @@ table {
 }
 
 p.time {
-  @apply gl-text-disabled;
+  color: $gray-200;
   font-size: 90%;
   margin: 30px 3px 3px 2px;
 }

@@ -109,6 +109,19 @@
       "type": "string",
       "pattern": "^(([A-Z][a-z]+)+::)*(([A-Z]+[a-z]+)+)$"
     },
+    "distribution": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "string",
+        "enum": [
+          "ee",
+          "ce"
+        ]
+      }
+    },
     "performance_indicator_type": {
       "type": "array",
       "items": {

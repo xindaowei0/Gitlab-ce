@@ -34,11 +34,7 @@ class Projects::CompareController < Projects::ApplicationController
   def show
     apply_diff_view_cookie!
 
-    respond_to do |format|
-      format.html do
-        render locals: { pagination_params: params.permit(:page) }
-      end
-    end
+    render locals: { pagination_params: params.permit(:page) }
   end
 
   def diff_for_path

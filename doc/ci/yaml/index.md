@@ -1139,7 +1139,6 @@ If a job times out, the `after_script` commands do not execute.
   to make job logs easier to review.
 - [Create custom collapsible sections](../jobs/job_logs.md#custom-collapsible-sections)
   to simplify job log output.
-- You can [ignore errors in `after_script`](../runners/configure_runners.md#ignore-errors-in-after_script).
 
 ### `allow_failure`
 
@@ -1460,7 +1459,7 @@ job:
 
 **Related topics**:
 
-- [Use CI/CD variables to define the artifacts configuration](../jobs/job_artifacts.md#with-variable-expansion)
+- [Use CI/CD variables to define the artifacts name](../jobs/job_artifacts.md#with-a-dynamically-defined-name).
 
 #### `artifacts:public`
 
@@ -2750,8 +2749,7 @@ test-job:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/27919) in GitLab 16.7. Requires GitLab Runner 16.7 or later.
 > - `user` input option [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137907) in GitLab 16.8.
 
-Use `image:docker` to pass options to the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html)
-runner. This keyword does not work with other executor types.
+Use `image:docker` to pass options to the Docker executor of a GitLab Runner.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -3441,7 +3439,7 @@ You must:
 
 - Define [`artifacts`](#artifacts) with a path to the content directory, which is
   `public` by default.
-- Use [`pages.publish`](#pagespagespublish) if want to use a different content directory.
+- Use [`publish`](#pagespublish) if want to use a different content directory.
 
 **Keyword type**: Job name.
 
@@ -3463,20 +3461,18 @@ pages:
 This example renames the `my-html-content/` directory to `public/`.
 This directory is exported as an artifact and published with GitLab Pages.
 
-#### `pages:pages.publish`
+#### `pages:publish`
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415821) in GitLab 16.1.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/500000) to allow variables when passed to `publish` property in GitLab 17.9.
-> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `publish` property under the `pages` keyword in GitLab 17.9.
 
-Use `pages.publish` to configure the content directory of a [`pages` job](#pages).
-The top-level `publish` keyword is deprecated as of GitLab 17.9 and must now be nested under the `pages` keyword.
+Use `publish` to configure the content directory of a [`pages` job](#pages).
 
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
 **Supported values**: A path to a directory containing the Pages content.
 
-**Example of `pages.publish`**:
+**Example of `publish`**:
 
 ```yaml
 pages:
@@ -3486,8 +3482,7 @@ pages:
   artifacts:
     paths:
       - dist
-  pages:
-    publish: dist
+  publish: dist
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   environment: production
@@ -3497,7 +3492,7 @@ This example uses [Eleventy](https://www.11ty.dev) to generate a static website 
 output the generated HTML files into a the `dist/` directory. This directory is exported
 as an artifact and published with GitLab Pages.
 
-It is also possible to use variables in the `pages.publish` field. For example:
+It is also possible to use variables in the `publish` field. For example:
 
 ```yaml
 pages:
@@ -3508,8 +3503,7 @@ pages:
   artifacts:
     paths:
       - $CUSTOM_FOLDER/$CUSTOM_SUBFOLDER
-  pages:
-    publish: $CUSTOM_FOLDER/$CUSTOM_SUBFOLDER
+  publish: $CUSTOM_FOLDER/$CUSTOM_SUBFOLDER
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   variables:

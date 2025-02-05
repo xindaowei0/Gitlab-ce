@@ -35,7 +35,6 @@ class Ci::PipelineEntity < Grape::Entity
     expose :detached_merge_request_pipeline?, as: :detached_merge_request_pipeline
     expose :merged_result_pipeline?, as: :merge_request_pipeline # deprecated, use merged_result_pipeline going forward
     expose :merged_result_pipeline?, as: :merged_result_pipeline
-    expose :type, as: :type
   end
 
   expose :details do

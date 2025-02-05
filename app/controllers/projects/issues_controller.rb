@@ -53,7 +53,6 @@ class Projects::IssuesController < Projects::ApplicationController
     push_force_frontend_feature_flag(:work_items_beta, project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, project&.work_items_alpha_feature_flag_enabled?)
     push_force_frontend_feature_flag(:custom_fields_feature, project)
-    push_frontend_feature_flag(:work_item_description_templates, project&.group)
   end
 
   before_action only: [:index, :show] do
@@ -66,6 +65,7 @@ class Projects::IssuesController < Projects::ApplicationController
 
   before_action only: :show do
     push_frontend_feature_flag(:epic_widget_edit_confirmation, project)
+    push_frontend_feature_flag(:namespace_level_work_items, project&.group)
     push_frontend_feature_flag(:work_items_view_preference, current_user)
   end
 

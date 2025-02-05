@@ -88,8 +88,8 @@ In deployments that contain multiple agents, you might want to identify an agent
 To identify an agent associated with a running workspace, use one of the following GraphQL endpoints:
 
 - `agent-id` to return the project the agent belongs to.
-- [`Query.workspaces`](../../api/graphql/reference/_index.md#queryworkspaces) to return:
-  - The [cluster agent](../../api/graphql/reference/_index.md#clusteragent) associated with the workspace.
+- [`Query.workspaces`](../../api/graphql/reference/index.md#queryworkspaces) to return:
+  - The [cluster agent](../../api/graphql/reference/index.md#clusteragent) associated with the workspace.
   - The project the agent belongs to.
 
 ## Devfile
@@ -252,9 +252,9 @@ To delete the provisioned volume, you must terminate the workspace.
 By default, a workspace automatically:
 
 - Stops 36 hours after the workspace was last started or restarted.
-  For more information, see [`max_active_hours_before_stop`](settings.md#max_active_hours_before_stop).
+  For more information, see [`max_active_hours_before_stop`](gitlab_agent_configuration.md#max_active_hours_before_stop).
 - Terminates 722 hours after the workspace was last stopped.
-  For more information, see [`max_stopped_hours_before_termination`](settings.md#max_stopped_hours_before_termination).
+  For more information, see [`max_stopped_hours_before_termination`](gitlab_agent_configuration.md#max_stopped_hours_before_termination).
 
 ## Arbitrary user IDs
 
@@ -271,7 +271,3 @@ see [Create a custom workspace image that supports arbitrary user IDs](../worksp
 
 For more information, see the
 [OpenShift documentation](https://docs.openshift.com/container-platform/4.12/openshift_images/create-images.html#use-uid_create-images).
-
-## Related topics
-
-- [Troubleshooting Workspaces](workspaces_troubleshooting.md)

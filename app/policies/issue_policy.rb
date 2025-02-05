@@ -43,7 +43,7 @@ class IssuePolicy < IssuablePolicy
     if group_issue?
       subject_container.has_project_with_service_desk_enabled?
     else
-      ::ServiceDesk.enabled?(subject_container)
+      ::Gitlab::ServiceDesk.enabled?(subject_container)
     end
   end
 

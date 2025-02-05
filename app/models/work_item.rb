@@ -5,7 +5,7 @@ class WorkItem < Issue
 
   COMMON_QUICK_ACTIONS_COMMANDS = [
     :title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
-    :subscribe, :unsubscribe, :confidential, :award, :react, :move, :clone, :copy_metadata, :duplicate
+    :subscribe, :unsubscribe, :confidential, :award, :react, :move, :clone, :copy_metadata
   ].freeze
 
   self.table_name = 'issues'
@@ -125,7 +125,7 @@ class WorkItem < Issue
     end
 
     def non_widgets
-      [:related_vulnerabilities, :pending_escalations]
+      [:related_vulnerabilities]
     end
   end
 

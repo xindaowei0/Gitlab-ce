@@ -947,7 +947,7 @@ module Types
     end
 
     def service_desk_enabled
-      ::ServiceDesk.enabled?(project)
+      ::Gitlab::ServiceDesk.enabled?(project)
     end
 
     def languages

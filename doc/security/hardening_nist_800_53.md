@@ -2,8 +2,9 @@
 stage: GitLab Dedicated
 group: US Public Sector Services
 info: All material changes to this page must be approved by the [FedRAMP Compliance team](https://about.gitlab.com/handbook/security/security-assurance/dedicated-compliance/index.md). To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments.
-title: NIST 800-53 compliance
 ---
+
+# NIST 800-53 compliance
 
 DETAILS:
 **Tier:** Ultimate
@@ -353,7 +354,7 @@ understand the applicable compliance requirements.
 Once audit events have been configured, those events must be monitored.
 GitLab provides a centralized management interface for compiling system
 alerts from a SIEM or other security tooling, triaging alerts and
-incidents, and informing stakeholders. The [incident management documentation](../operations/incident_management/_index.md)
+incidents, and informing stakeholders. The [incident management documentation](../operations/incident_management/index.md)
 outlines how GitLab can be used to run the aforementioned activities
 in a security incident response organization.
 
@@ -459,11 +460,11 @@ GitLab provides extensive documentation on the architectures supported
 in a self-managed instance. GitLab supports the following cloud service
 providers:
 
-- [Azure](../install/azure/_index.md)
+- [Azure](../install/azure/index.md)
 
-- [Google Cloud Platform](../install/google_cloud_platform/_index.md)
+- [Google Cloud Platform](../install/google_cloud_platform/index.md)
 
-- [Amazon Web Services](../install/aws/_index.md)
+- [Amazon Web Services](../install/aws/index.md)
 
 GitLab provides a [decision tree for assisting customers with selecting reference architectures and availability models](../administration/reference_architectures/index.md#decision-tree).
 Most cloud service providers provide resiliency in a region for
@@ -637,9 +638,9 @@ scanners [support CycloneDX formatted reports](../ci/yaml/artifacts_reports.md#a
 Compliance programs based on NIST 800-53, such as FedRAMP, require FIPS
 compliance for all applicable cryptographic modules. GitLab has released
 FIPS versions of its container images and provides guidance on
-[how to configure GitLab to meet FIPS compliance standards](../development/fips_gitlab.md).
+[how to configure GitLab to meet FIPS compliance standards](../development/fips_compliance.md).
 It is important to note that
-[certain features are not available or supported in FIPS mode](../development/fips_gitlab.md#unsupported-features-in-fips-mode).
+[certain features are not available or supported in FIPS mode](../development/fips_compliance.md#unsupported-features-in-fips-mode).
 
 While GitLab provides FIPS-compliant images, it is the responsibility of
 the customer to configure underlying infrastructure and evaluate the
@@ -699,7 +700,7 @@ access tokens (personal access tokens not supported by FIPS) and OAuth
 
 #### Extensions
 
-[Extensions](../editor_extensions/_index.md)
+[Extensions](../editor_extensions/index.md)
 may meet NIST 800-53 requirements depending on which integrations are
 established. Editor and IDE extensions, for example, may be permissible
 whereas integrations with third parties may violate authorization

@@ -58,7 +58,7 @@ multiple machines.
 
 NOTE:
 When configured to run on their own servers, Gitaly servers must be
-[upgraded](../../update/package/_index.md) before Gitaly clients in your cluster.
+[upgraded](../../update/package/index.md) before Gitaly clients in your cluster.
 
 NOTE:
 [Disk requirements](index.md#disk-requirements) apply to Gitaly nodes.
@@ -662,8 +662,8 @@ To configure repository cgroups in Gitaly, use the following settings for `gital
   targeting a specific repository can be distributed across. This enables more conservative
   CPU and memory limits to be configured for repository cgroups while still allowing for
   bursty workloads. For instance, with a `max_cgroups_per_repo` of `2` and a `memory_bytes`
-  limit of 10 GB, independent Git operations against a specific repository can consume up
-  to 20 GB of memory.
+  limit of 10GB, independent Git operations against a specific repository can consume up
+  to 20GB of memory.
 
 For example (not necessarily recommended settings):
 
@@ -674,12 +674,12 @@ gitaly['configuration'] = {
   cgroups: {
     mountpoint: '/sys/fs/cgroup',
     hierarchy_root: 'gitaly',
-    memory_bytes: 64424509440, # 60 GB
+    memory_bytes: 64424509440, # 60gb
     cpu_shares: 1024,
     cpu_quota_us: 400000 # 4 cores
     repositories: {
       count: 1000,
-      memory_bytes: 32212254720, # 20 GB
+      memory_bytes: 32212254720, # 20gb
       cpu_shares: 512,
       cpu_quota_us: 200000, # 2 cores
       max_cgroups_per_repo: 2
@@ -887,7 +887,7 @@ SSHUploadPack Gitaly RPCs. Gitaly runs PostUploadPack when a
 user does a Git fetch by using HTTP, or SSHUploadPack when a
 user does a Git fetch by using SSH.
 When the cache is enabled, anything that uses PostUploadPack or SSHUploadPack can
-benefit from it. It is independent of and unaffected by:
+benefit from it. It is orthogonal to:
 
 - The transport (HTTP or SSH).
 - Git protocol version (v0 or v2).
@@ -934,9 +934,11 @@ In `/etc/gitlab/gitlab.rb`, set:
 gitaly['configuration'] = {
   # ...
   pack_objects_cache: {
+    # ...
     enabled: true,
-    # The default settings for "dir", "max_age" and "min_occurences" should be fine.
-    # If you want to customize these, see details below.
+    # dir: '/var/opt/gitlab/git-data/repositories/+gitaly/PackObjectsCache',
+    # max_age: '5m',
+    # min_occurrences: 1,
   },
 }
 ```
@@ -958,10 +960,6 @@ should be:
   fetches start failing.
 - On a disk with enough IO bandwidth. If the cache disk runs out of IO bandwidth, all
   fetches, and probably the entire server, slows down.
-
-WARNING:
-All existing data in the specified directory will be removed.
-Take care not to use a directory with existing data.
 
 By default, the cache storage directory is set to a subdirectory of the first Gitaly storage
 defined in the configuration file.
@@ -991,7 +989,7 @@ The amount of space required depends on:
 - The size of the `max_age` cache eviction window.
 
 If your users pull 100 MB/s and you use a 5 minute window, then on average you have
-`5*60*100 MB = 30 GB` of data in your cache directory. This average is an expected average, not
+`5*60*100MB = 30GB` of data in your cache directory. This average is an expected average, not
 a guarantee. Peak size may exceed this average.
 
 #### Cache eviction window `max_age`
