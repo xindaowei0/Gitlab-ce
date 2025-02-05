@@ -38,6 +38,7 @@ module API
         optional :last_used_after, type: DateTime, desc: 'Filter PATs which were used after given datetime',
           documentation: { example: '2022-01-01' }
         optional :search, type: String, desc: 'Filters PATs by its name', documentation: { example: 'token' }
+        optional :sort, type: String, desc: 'Sort PATs', documentation: { example: 'created_at_desc' }
 
         use :pagination
       end
