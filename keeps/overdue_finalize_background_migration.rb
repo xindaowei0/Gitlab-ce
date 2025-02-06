@@ -62,8 +62,10 @@ module Keeps
           change.changed_files << digest_file
           change.changed_files << migration_yaml_file
 
+          @logger.warn "About to finalize migration #{job_name}"
           yield(change)
-        rescue Rails::Generators::Error
+        rescue Rails::Generators::Error => e
+          @logger.warn "Error finalizing background migration: #{e.message}"
           next
         end
       end
