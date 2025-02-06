@@ -11,6 +11,15 @@ class WebHookLog < ApplicationRecord
 
   attr_accessor :interpolated_url
 
+  def self.daily_enabled?
+    Feature.enabled?(:web_hook_logs_daily, :instance)
+  end
+
+  def self.set_table_name
+    daily_enabled? ? 'web_hook_logs_daily' : 'web_hook_logs'
+  end
+
+  self.table_name = set_table_name
   self.primary_key = :id
 
   partitioned_by :created_at, strategy: :monthly, retain_for: 1.month
