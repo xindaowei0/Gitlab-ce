@@ -707,9 +707,8 @@ For secrets management in GitLab, you can use one of the supported integrations
 for an external service. These services securely store secrets outside of your GitLab project,
 though you must have a subscription for the service:
 
-- [HashiCorp Vault](../secrets/hashicorp_vault.md)
-- [Azure Key Vault](../secrets/azure_key_vault.md)
-- [Google Cloud Secret Manager](../secrets/gcp_secret_manager.md)
+- [HashiCorp Vault](../secrets/id_token_authentication.md#automatic-id-token-authentication-with-hashicorp-vault)
+- [Azure Key Vault](../secrets/azure_key_vault.md).
 
 GitLab also supports [OIDC authentication](../secrets/id_token_authentication.md)
 for other third party services that support OIDC.
@@ -753,7 +752,7 @@ the following questions in preparation:
 Before doing any migration work, you should first:
 
 1. Get familiar with GitLab.
-   - Read about the [key GitLab CI/CD features](../index.md).
+   - Read about the [key GitLab CI/CD features](../../ci/index.md).
    - Follow tutorials to create [your first GitLab pipeline](../quick_start/index.md)
      and [more complex pipelines](../quick_start/tutorial.md) that build, test, and deploy
      a static site.

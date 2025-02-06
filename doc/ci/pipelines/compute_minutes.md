@@ -79,7 +79,7 @@ with compute usage or instance runners usage in the current month only.
 On GitLab.com an in-app banner is displayed and an email notification sent to the
 namespace owners when the remaining compute minutes is:
 
-- Less than 25% of the quota.
+- Less than 30% of the quota.
 - Less than 5% of the quota.
 - Completely used (zero minutes remaining).
 
@@ -122,7 +122,7 @@ The compute used by one pipeline is the total compute minutes used by all the jo
 that ran in the pipeline. Jobs can run concurrently, so the total compute usage
 can be higher than the end-to-end duration of a pipeline.
 
-[Trigger jobs](../yaml/index.md#trigger) do not execute on runners, so they do not
+[Trigger jobs](../../ci/yaml/index.md#trigger) do not execute on runners, so they do not
 consume compute minutes, even when using [`strategy:depend`](../yaml/index.md#triggerstrategy)
 to wait for the [downstream pipeline](../pipelines/downstream_pipelines.md) status.
 The triggered downstream pipeline consumes compute minutes the same as other pipelines.

@@ -4,7 +4,7 @@ import LockedBadge from '~/issuable/components/locked_badge.vue';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { findNotesWidget } from '../utils';
+import { isNotesWidget } from '../utils';
 import WorkItemActions from './work_item_actions.vue';
 import TodosToggle from './shared/todos_toggle.vue';
 import WorkItemStateBadge from './work_item_state_badge.vue';
@@ -90,11 +90,6 @@ export default {
       required: false,
       default: '',
     },
-    hasChildren: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     canUpdate() {
@@ -107,7 +102,7 @@ export default {
       return this.workItem.userPermissions?.reportSpam;
     },
     isDiscussionLocked() {
-      return findNotesWidget(this.workItem)?.discussionLocked;
+      return this.workItem.widgets?.find(isNotesWidget)?.discussionLocked;
     },
     workItemType() {
       return this.workItem.workItemType?.name;
@@ -212,7 +207,6 @@ export default {
             :allowed-child-types="allowedChildTypes"
             :parent-id="parentId"
             :namespace-full-name="namespaceFullName"
-            :has-children="hasChildren"
             @deleteWorkItem="$emit('deleteWorkItem')"
             @toggleWorkItemConfidentiality="
               $emit('toggleWorkItemConfidentiality', !workItem.confidential)

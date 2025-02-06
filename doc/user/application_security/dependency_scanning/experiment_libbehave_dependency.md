@@ -88,7 +88,7 @@ Prerequisites:
 - Pipeline is part of an active [merge request pipeline](../../../ci/pipelines/merge_request_pipelines.md) that has a defined source and target Git branch.
 - Project includes one of the [supported languages](#supported-languages-and-package-managers).
 - Project is adding new dependencies to the source or feature branch.
-- For merge request (MR) comments, ensure a Guest level [project access token](../../project/settings/project_access_tokens.md),
+- For merge request (MR) comments, ensure a Guest level [project access token](../../../user/project/settings/project_access_tokens.md),
   and the source branch is either a protected branch or the **Protect variable** CI/CD variable
   [option is unchecked](../../../ci/variables/index.md#for-a-project).
 
@@ -161,7 +161,7 @@ The following flags are available, but are untested and should be left at their 
 As we have not tested all variables you may find some will work and others will not.
 If one does not work and you need it, we suggest
 [submitting a feature request](https://gitlab.com/gitlab-org/gitlab/-/issues/new?issuable_template=Feature%20proposal%20-%20detailed&issue[title]=Docs%20feedback%20-%20feature%20proposal:%20Write%20your%20title)
-or [contributing to the code](../../../development/_index.md) to enable it to be used.
+or [contributing to the code](../../../development/index.md) to enable it to be used.
 
 ## Dependency detection and analysis
 

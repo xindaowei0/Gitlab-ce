@@ -273,7 +273,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :maintainer_access
     enable :admin_upload
     enable :destroy_upload
-    enable :admin_push_rules
   end
 
   rule { owner }.policy do
@@ -310,6 +309,7 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
     enable :remove_group
     enable :manage_merge_request_settings
+    enable :read_repository_settings
   end
 
   rule { can?(:read_nested_project_resources) }.policy do

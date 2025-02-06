@@ -205,7 +205,7 @@ class ProjectPolicy < BasePolicy
   end
 
   with_scope :subject
-  condition(:service_desk_enabled) { ::ServiceDesk.enabled?(@subject) }
+  condition(:service_desk_enabled) { ::Gitlab::ServiceDesk.enabled?(@subject) }
 
   with_scope :subject
   condition(:model_experiments_enabled) do
@@ -657,7 +657,6 @@ class ProjectPolicy < BasePolicy
     enable :stop_environment
     enable :read_import_error
     enable :admin_cicd_variables
-    enable :admin_push_rules
     enable :admin_runner
     enable :manage_deploy_tokens
     enable :manage_merge_request_settings
@@ -665,13 +664,7 @@ class ProjectPolicy < BasePolicy
     enable :change_restrict_user_defined_variables
     enable :create_protected_branch
     enable :admin_protected_branch
-  end
-
-  rule { can?(:manage_protected_tags) }.policy do
-    enable :read_protected_tags
-    enable :create_protected_tags
-    enable :update_protected_tags
-    enable :destroy_protected_tags
+    enable :read_repository_settings
   end
 
   rule { can?(:admin_build) }.enable :manage_trigger

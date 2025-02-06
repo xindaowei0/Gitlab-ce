@@ -209,7 +209,7 @@ You can use one of the following to troubleshoot SAML:
 - A [quick start guide to start a Docker container](../../../administration/troubleshooting/test_environments.md#saml)
   with a plug and play SAML 2.0 identity provider if you only require a SAML provider.
 - A local environment by
-  [enabling SAML for groups on a GitLab Self-Managed instance](../../../integration/saml.md#configure-group-saml-sso-on-gitlab-self-managed).
+  [enabling SAML for groups on a self-managed instance](../../../integration/saml.md#configure-group-saml-sso-on-a-self-managed-instance).
 
 ## Verify configuration
 
@@ -452,7 +452,7 @@ If a subset of users are receiving a `404` after signing in to the IdP, first ve
   - Trigger a sync for the user in the SCIM identity provider. For example, Azure has a "Provision on demand" option.
   - Remove and re-add the user in the SCIM identity provider.
   - Have the user [unlink their account](index.md#unlink-accounts) if possible, then [link their account](index.md#link-saml-to-your-existing-gitlabcom-account).
-  - Use the [internal SCIM API](../../../development/internal_api/_index.md#update-a-single-scim-provisioned-user) to update the user's SCIM identity using your group's SCIM token.
+  - Use the [internal SCIM API](../../../development/internal_api/index.md#update-a-single-scim-provisioned-user) to update the user's SCIM identity using your group's SCIM token.
     If you do not know your group's SCIM token, reset the token and update the SCIM identity provider app with the new token.
     Example request:
 

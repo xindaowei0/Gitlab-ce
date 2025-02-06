@@ -2,8 +2,9 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Alerts
 ---
+
+# Alerts
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -78,7 +79,7 @@ To do so, either:
 
 When you upload an image, you can add text to the image and link it to the original graph.
 
-![An incident metrics tab with an option to add a text link](img/incident_metrics_tab_text_link_modal_v14_9.png)
+![Text link modal](img/incident_metrics_tab_text_link_modal_v14_9.png)
 
 If you add a link, it is shown above the uploaded image.
 

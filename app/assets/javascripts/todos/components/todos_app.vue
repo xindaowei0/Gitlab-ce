@@ -13,7 +13,6 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert } from '~/alert';
 import { s__ } from '~/locale';
 import Tracking from '~/tracking';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   DEFAULT_PAGE_SIZE,
   INSTRUMENT_TAB_LABELS,
@@ -47,7 +46,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
-  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
+  mixins: [Tracking.mixin()],
   provide() {
     return {
       currentTab: computed(() => this.currentTab),
@@ -139,8 +138,6 @@ export default {
       return !this.isLoading && this.todos.length === 0;
     },
     showMarkAllAsDone() {
-      if (this.glFeatures.todosBulkActions) return false;
-
       return this.currentTab === TABS_INDICES.pending && !this.showEmptyState;
     },
   },
@@ -322,18 +319,14 @@ export default {
     <div>
       <div class="gl-flex gl-flex-col">
         <gl-loading-icon v-if="isLoading && showSpinnerWhileLoading" size="lg" class="gl-mt-5" />
-        <div
+        <ul
           v-else
           data-testid="todo-item-list-container"
+          class="gl-m-0 gl-border-collapse gl-list-none gl-p-0"
           @mouseenter="startedInteracting"
           @mouseleave="stoppedInteracting"
         >
-          <transition-group
-            name="todos"
-            tag="ol"
-            data-testid="todo-item-list"
-            class="gl-m-0 gl-list-none gl-p-0"
-          >
+          <transition-group name="todos">
             <todo-item
               v-for="todo in todos"
               :key="todo.id"
@@ -342,7 +335,7 @@ export default {
               @change="handleItemChanged"
             />
           </transition-group>
-        </div>
+        </ul>
 
         <todos-empty-state v-if="showEmptyState" :is-filtered="isFiltered" />
 

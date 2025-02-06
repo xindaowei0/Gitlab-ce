@@ -266,8 +266,8 @@ export const updateContainerProtectionRepositoryRuleMutationPayload = ({
   },
 });
 
-export const containerProtectionTagRuleMutationInput = {
-  tagNamePattern: 'v.+',
+export const createContainerProtectionTagRuleMutationInput = {
+  tagNamePattern: `v.*`,
   minimumAccessLevelForPush: 'MAINTAINER',
   minimumAccessLevelForDelete: 'MAINTAINER',
 };

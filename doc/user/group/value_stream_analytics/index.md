@@ -57,7 +57,7 @@ Value stream analytics offers different features at the project and group level 
 |Authorization|At least reporter|At least reporter|Can be public|
 
 NOTE:
-Feature parity of project-level with group-level value stream analytics is achieved by using the new record `ProjectNamespace`. For details about this consolidation initiative, see the [Organization documentation](../../../development/organization/_index.md).
+Feature parity of project-level with group-level value stream analytics is achieved by using the new record `ProjectNamespace`. For details about this consolidation initiative, see the [Organization documentation](../../../development/organization/index.md).
 
 ## How value stream analytics works
 
@@ -365,7 +365,7 @@ Value stream analytics includes the following [DORA](../../../user/analytics/dor
 - Change failure rate
 
 DORA metrics are calculated based on data from the
-[DORA API](../../../api/dora/metrics.md).
+[DORA API](../../../api/dora/metrics.md#devops-research-and-assessment-dora-key-metrics-api).
 
 If you have a GitLab Premium or Ultimate subscription:
 
@@ -739,11 +739,12 @@ group(fullPath: "your-group-path") {
 ## Forecast deployment frequency with Value Stream Forecasting
 
 DETAILS:
-**Tier:** Ultimate
+**Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 **Status:** Experiment
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10228) in GitLab 16.2 as an [experiment](../../../policy/development_stages_support.md#experiment).
+> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 
 Improve your planning and decision-making by predicting productivity metrics and
 identifying anomalies across your software development lifecycle.

@@ -2,8 +2,9 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: PyPI API
 ---
+
+# PyPI API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -25,7 +26,7 @@ for details on which headers and token types are supported. Undocumented authent
 
 NOTE:
 [Twine 3.4.2](https://twine.readthedocs.io/en/stable/changelog.html?highlight=FIPS#id28) or greater
-is recommended when [FIPS mode](../../development/fips_gitlab.md) is enabled.
+is recommended when [FIPS mode](../../development/fips_compliance.md) is enabled.
 
 ## Download a package file from a group
 

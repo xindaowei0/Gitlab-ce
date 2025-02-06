@@ -248,7 +248,7 @@ This section describes some best practices for creating high quality component p
 While it's possible for a component to use other components in turn, make sure to carefully select the dependencies. To manage dependencies, you should:
 
 - Keep dependencies to a minimum. A small amount of duplication is usually better than having dependencies.
-- Rely on local dependencies whenever possible. For example, using [`include:local`](../yaml/index.md#includelocal) is a good way
+- Rely on local dependencies whenever possible. For example, using [`include:local`](../../ci/yaml/index.md#includelocal) is a good way
   to ensure the same Git SHA is used across multiple files.
 - When depending on components from other projects, pin their version to a release from the catalog rather than using moving target
   versions such as `~latest` or a Git reference. Using a release or Git SHA guarantees that you are fetching the same revision
@@ -295,7 +295,7 @@ and helps ensure consistent behavior.
 
 Test changes in a CI/CD pipeline (like any other project) by creating a `.gitlab-ci.yml`
 in the root directory. Make sure to test both the behavior and potential side-effects
-of the component. You can use the [GitLab API](../../api/rest/_index.md) if needed.
+of the component. You can use the [GitLab API](../../api/rest/index.md) if needed.
 
 For example:
 
@@ -611,7 +611,7 @@ To set the project as a catalog project:
 
 The project only becomes findable in the catalog after you publish a new release.
 
-To use automation to enable this setting, you can use the [`mutationcatalogresourcescreate`](../../api/graphql/reference/_index.md#mutationcatalogresourcescreate)
+To use automation to enable this setting, you can use the [`mutationcatalogresourcescreate`](../../api/graphql/reference/index.md#mutationcatalogresourcescreate)
 GraphQL endpoint. [Issue 463043](https://gitlab.com/gitlab-org/gitlab/-/issues/463043)
 proposes to expose this in the REST API as well.
 
@@ -629,12 +629,10 @@ Prerequisites:
   - Have a `README.md` file in the root directory for the commit SHA of the tag being released.
   - Have at least one [CI/CD component in the `templates/` directory](#directory-structure)
     for the commit SHA of the tag being released.
-- You must use the [`release` keyword](../yaml/index.md#release) in a CI/CD job to create the release,
-  not the [Releases API](../../api/releases/_index.md#create-a-release).
 
 To publish a new version of the component to the catalog:
 
-1. Add a job to the project's `.gitlab-ci.yml` file that uses the `release`
+1. Add a job to the project's `.gitlab-ci.yml` file that uses the [`release`](../yaml/index.md#release)
    keyword to create the new release when a tag is created.
    You should configure the tag pipeline to [test the components](#test-the-component) before
    running the release job. For example:
@@ -771,7 +769,7 @@ When using third-party CI/CD components, consider the following security best pr
   with self-managed runners.
 - **Securely handle cache and artifacts**: Do not pass cache or artifacts from other jobs
   in your pipeline to CI/CD component jobs unless absolutely necessary.
-- **Limit CI_JOB_TOKEN access**: Restrict [CI/CD job token (`CI_JOB_TOKEN`) project access and permissions](../jobs/ci_job_token.md#control-job-token-access-to-your-project)
+- **Limit CI_JOB_TOKEN access**: Restrict [CI/CD job token (`CI_JOB_TOKEN`) project access and permissions](../../ci/jobs/ci_job_token.md#control-job-token-access-to-your-project)
   for projects using CI/CD components.
 - **Review CI/CD component changes**: Carefully review all changes to the CI/CD component configuration
   before changing to use an updated commit SHA or release tag for the component.

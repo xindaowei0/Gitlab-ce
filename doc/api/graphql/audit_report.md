@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Create an audit report by using GraphQL
 ---
+
+# Create an audit report by using GraphQL
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -112,5 +113,5 @@ the output includes:
 
 ## Related topics
 
-- [GraphQL API reference](reference/_index.md)
+- [GraphQL API reference](reference/index.md)
 - [GraphQL-specific entities, like fragments and interfaces](https://graphql.org/learn/)
