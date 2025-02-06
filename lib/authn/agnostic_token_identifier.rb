@@ -14,8 +14,7 @@ module Authn
       ::Authn::Tokens::CiTriggerToken,
       ::Authn::Tokens::CiJobToken,
       ::Authn::Tokens::FeatureFlagsClientToken,
-      ::Authn::Tokens::GitlabSession,
-      ::Authn::Tokens::IncomingEmailToken
+      ::Authn::Tokens::GitlabSession
     ].freeze
 
     def self.token_for(plaintext, source)
