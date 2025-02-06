@@ -307,8 +307,8 @@ export default {
       subscribeToMore: [
         {
           document: workItemNoteCreatedSubscription,
-          updateQuery(previousResult, { subscriptionData: { data } }) {
-            return updateCacheAfterCreatingNote(previousResult, data?.workItemNoteCreated);
+          updateQuery(previousResult, { subscriptionData }) {
+            return updateCacheAfterCreatingNote(previousResult, subscriptionData);
           },
           variables() {
             return {

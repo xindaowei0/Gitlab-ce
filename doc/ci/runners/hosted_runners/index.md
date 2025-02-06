@@ -93,7 +93,7 @@ For more information about how caching works, see [Architecture diagram of hoste
 Jobs that run on hosted runners for GitLab.com consume [compute minutes](../../pipelines/compute_minutes.md) allocated to your namespace.
 The number of minutes you can use on these runners depends on the included compute minutes in your [subscription plan](https://about.gitlab.com/pricing/) or [additionally purchased compute minutes](../../../subscriptions/gitlab_com/compute_minutes.md#purchase-additional-compute-minutes).
 
-For more information about the cost factor applied to the machine type based on size, see [cost factor](../../pipelines/compute_minutes.md#gitlab-hosted-runner-cost-factors).
+For more information about the cost factor applied to the machine type based on size, see [cost factor](../../../ci/pipelines/compute_minutes.md#gitlab-hosted-runner-cost-factors).
 
 ### SLO & Release cycle for hosted runners for GitLab.com
 
@@ -148,4 +148,4 @@ Jobs that run on generally available images are covered by the defined service-l
 
 A maximum of two generally available images are supported at a time. After a new generally available image is released,
 the oldest generally available image becomes deprecated. A deprecated image is no longer updated and is deleted after 3 months
-in accordance with the [deprecation guidelines](../../../development/deprecation_guidelines/_index.md).
+in accordance with the [deprecation guidelines](../../../development/deprecation_guidelines/index.md).

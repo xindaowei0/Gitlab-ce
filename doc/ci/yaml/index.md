@@ -2356,7 +2356,7 @@ Every time the review app is deployed, that lifetime is also reset to `1 day`.
 
 The `auto_stop_in` keyword can be used for all [environment actions](#environmentaction) except `stop`.
 Some actions can be used to reset the scheduled stop time for the environment. For more information, see
-[Access an environment for preparation or verification purposes](../environments/index.md#access-an-environment-for-preparation-or-verification-purposes).
+[Access an environment for preparation or verification purposes](../../ci/environments/index.md#access-an-environment-for-preparation-or-verification-purposes).
 
 **Related topics**:
 
@@ -2750,8 +2750,7 @@ test-job:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/27919) in GitLab 16.7. Requires GitLab Runner 16.7 or later.
 > - `user` input option [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137907) in GitLab 16.8.
 
-Use `image:docker` to pass options to the [Docker executor](https://docs.gitlab.com/runner/executors/docker.html)
-runner. This keyword does not work with other executor types.
+Use `image:docker` to pass options to the Docker executor of a GitLab Runner.
 
 **Keyword type**: Job keyword. You can use it only as part of a job or in the
 [`default` section](#default).
@@ -3441,7 +3440,7 @@ You must:
 
 - Define [`artifacts`](#artifacts) with a path to the content directory, which is
   `public` by default.
-- Use [`pages.publish`](#pagespagespublish) if want to use a different content directory.
+- Use [`publish`](#pagespublish) if want to use a different content directory.
 
 **Keyword type**: Job name.
 
@@ -3463,20 +3462,18 @@ pages:
 This example renames the `my-html-content/` directory to `public/`.
 This directory is exported as an artifact and published with GitLab Pages.
 
-#### `pages:pages.publish`
+#### `pages:publish`
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415821) in GitLab 16.1.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/500000) to allow variables when passed to `publish` property in GitLab 17.9.
-> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `publish` property under the `pages` keyword in GitLab 17.9.
 
-Use `pages.publish` to configure the content directory of a [`pages` job](#pages).
-The top-level `publish` keyword is deprecated as of GitLab 17.9 and must now be nested under the `pages` keyword.
+Use `publish` to configure the content directory of a [`pages` job](#pages).
 
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
 **Supported values**: A path to a directory containing the Pages content.
 
-**Example of `pages.publish`**:
+**Example of `publish`**:
 
 ```yaml
 pages:
@@ -3486,8 +3483,7 @@ pages:
   artifacts:
     paths:
       - dist
-  pages:
-    publish: dist
+  publish: dist
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   environment: production
@@ -3497,7 +3493,7 @@ This example uses [Eleventy](https://www.11ty.dev) to generate a static website 
 output the generated HTML files into a the `dist/` directory. This directory is exported
 as an artifact and published with GitLab Pages.
 
-It is also possible to use variables in the `pages.publish` field. For example:
+It is also possible to use variables in the `publish` field. For example:
 
 ```yaml
 pages:
@@ -3508,8 +3504,7 @@ pages:
   artifacts:
     paths:
       - $CUSTOM_FOLDER/$CUSTOM_SUBFOLDER
-  pages:
-    publish: $CUSTOM_FOLDER/$CUSTOM_SUBFOLDER
+  publish: $CUSTOM_FOLDER/$CUSTOM_SUBFOLDER
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   variables:
@@ -5299,10 +5294,10 @@ In this example, only runners with *both* the `ruby` and `postgres` tags can run
 - [Use tags to control which jobs a runner can run](../runners/configure_runners.md#control-jobs-that-a-runner-can-run)
 - [Select different runner tags for each parallel matrix job](../jobs/job_control.md#select-different-runner-tags-for-each-parallel-matrix-job)
 - Runner tags for hosted runners:
-  - [Hosted runners on Linux](../runners/hosted_runners/linux.md)
-  - [GPU-enabled hosted runners](../runners/hosted_runners/gpu_enabled.md)
-  - [Hosted runners on macOS](../runners/hosted_runners/macos.md)
-  - [Hosted runners on Windows](../runners/hosted_runners/windows.md)
+  - [Hosted runners on Linux](../../ci/runners/hosted_runners/linux.md)
+  - [GPU-enabled hosted runners](../../ci/runners/hosted_runners/gpu_enabled.md)
+  - [Hosted runners on macOS](../../ci/runners/hosted_runners/macos.md)
+  - [Hosted runners on Windows](../../ci/runners/hosted_runners/windows.md)
 
 ### `timeout`
 
