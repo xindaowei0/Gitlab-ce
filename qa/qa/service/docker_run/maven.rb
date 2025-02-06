@@ -5,7 +5,7 @@ module QA
     module DockerRun
       class Maven < Base
         def initialize(volume_host_path)
-          @image = 'maven:3.6.2-ibmjava-8-alpine'
+          @image = 'maven:3.8.6-jdk-11-slim'
           @name = "qa-maven-#{SecureRandom.hex(8)}"
           @volume_host_path = volume_host_path
 
