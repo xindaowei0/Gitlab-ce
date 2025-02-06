@@ -19,6 +19,7 @@ classes:
 - Integrations::Instance::Ewm
 - Integrations::Instance::ExternalWiki
 - Integrations::Instance::GitGuardian
+- Integrations::Instance::GooglePlay
 - Integrations::Instance::HangoutsChat
 - Integrations::Instance::Harbor
 - Integrations::Instance::Irker
