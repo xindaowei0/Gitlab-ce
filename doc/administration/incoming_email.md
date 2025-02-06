@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Incoming email
 ---
+
+# Incoming email
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -67,7 +68,7 @@ can reserve your catch-all mailbox for other purposes.
 
 To set up this solution, you must create a dedicated email
 address to receive your users' replies to GitLab notifications. However,
-this method only supports replies, and not the other features of incoming email.
+this method only supports replies, and not the other features of [incoming email](#incoming-email).
 
 ## Accepted headers
 

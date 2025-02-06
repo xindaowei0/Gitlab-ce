@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Infrastructure as Code scanning
 ---
+
+# Infrastructure as Code scanning
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -317,7 +318,7 @@ The JSON report file can be downloaded from:
 
 - The CI pipelines page.
 - The pipelines tab on merge requests by
-  [setting `artifacts: paths`](../../../ci/yaml/_index.md#artifactspaths) to `gl-sast-report.json`.
+  [setting `artifacts: paths`](../../../ci/yaml/index.md#artifactspaths) to `gl-sast-report.json`.
 
 For more information see [Downloading artifacts](../../../ci/jobs/job_artifacts.md).
 

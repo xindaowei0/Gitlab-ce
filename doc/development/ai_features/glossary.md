@@ -166,7 +166,7 @@ sufficient or if an additional tool must be used to answer the question.
 
 [Zero-shot agent in action](https://gitlab.com/gitlab-org/gitlab/-/issues/427979).
 
-## GitLab Duo Workflow terminology
+## Duo Workflow terminology
 
 ### Agent
 

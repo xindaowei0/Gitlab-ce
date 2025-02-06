@@ -2,8 +2,9 @@
 stage: none
 group: none
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Get started deploying and releasing your application
 ---
+
+# Get started deploying and releasing your application
 
 Start with previewing your application, and end with deploying
 it to production in front of your users. Manage containers and packages, use
@@ -52,7 +53,7 @@ the main branch. These temporary environments are called review apps.
 
 For more information, see:
 
-- [Environments](../../ci/environments/_index.md)
+- [Environments](../../ci/environments/index.md)
 - [Deploy to AWS](../../ci/cloud_deployment/index.md)
 - [Deploy to Kubernetes](../clusters/agent/index.md)
 - [Dashboard for Kubernetes](../../ci/environments/kubernetes_dashboard.md)

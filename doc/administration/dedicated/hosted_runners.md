@@ -3,8 +3,9 @@ stage: Verify
 group: Hosted Runners
 description: Use hosted runners to run your CI/CD jobs on GitLab Dedicated.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Hosted runners for GitLab Dedicated
 ---
+
+# Hosted runners for GitLab Dedicated
 
 DETAILS:
 **Tier:** Ultimate
@@ -64,7 +65,7 @@ As runners on Linux are using the [Docker Autoscaler](https://docs.gitlab.com/ru
 
 If no image is set, the default is `ruby:3.1`.
 
-If you use images from the Docker Hub container registry, you might run into [rate limits](../settings/user_and_ip_rate_limits.md). This is because GitLab Dedicated uses a single Network Address Translation (NAT) IP address.
+If you use images from the Docker Hub container registry, you might run into [rate limits](../../administration/settings/user_and_ip_rate_limits.md). This is because GitLab Dedicated uses a single Network Address Translation (NAT) IP address.
 
 To avoid rate limits, instead use:
 
@@ -109,7 +110,7 @@ To view hosted runners:
 
 ### View and configure hosted runners in GitLab
 
-GitLab administrators can manage hosted runners for their GitLab Dedicated instance from the [**Admin** area](../admin_area.md#administering-runners).
+GitLab administrators can manage hosted runners for their GitLab Dedicated instance from the [**Admin** area](../../administration/admin_area.md#administering-runners).
 
 #### View hosted runners in GitLab
 
@@ -191,7 +192,7 @@ IP ranges for hosted runners for GitLab Dedicated are available upon request. IP
 
 After you [create hosted runners in Switchboard](#create-hosted-runners-in-switchboard) and the runners are ready, you can use them.
 
-To use runners, adjust the [tags](../../ci/yaml/_index.md#tags) in your job configuration in the `.gitlab-ci.yml` file to match the hosted
+To use runners, adjust the [tags](../../ci/yaml/index.md#tags) in your job configuration in the `.gitlab-ci.yml` file to match the hosted
 runner you want to use.
 
 For the Linux medium x86-64 runner, configure your job like this:

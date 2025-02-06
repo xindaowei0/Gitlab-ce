@@ -2,21 +2,22 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting GitLab backups
 ---
+
+# Troubleshooting GitLab backups
 
 When you back up GitLab, you might encounter the following issues.
 
 ## When the secrets file is lost
 
-If you didn't [back up the secrets file](../backup_restore/backup_gitlab.md#storing-configuration-files), you
+If you didn't [back up the secrets file](../../administration/backup_restore/backup_gitlab.md#storing-configuration-files), you
 must complete several steps to get GitLab working properly again.
 
 The secrets file is responsible for storing the encryption key for the columns
 that contain required, sensitive information. If the key is lost, GitLab can't
 decrypt those columns, preventing access to the following items:
 
-- [CI/CD variables](../../ci/variables/_index.md)
+- [CI/CD variables](../../ci/variables/index.md)
 - [Kubernetes / GCP integration](../../user/infrastructure/clusters/index.md)
 - [Custom Pages domains](../../user/project/pages/custom_domains_ssl_tls_certification/index.md)
 - [Project error tracking](../../operations/error_tracking.md)
@@ -257,7 +258,7 @@ Backup failed
 If this happens, examine the following:
 
 - Confirm there is sufficient disk space for the Gzip operation. It's not uncommon for backups that
-  use the [default strategy](../backup_restore/backup_gitlab.md#backup-strategy-option) to require half the instance size
+  use the [default strategy](../../administration/backup_restore/backup_gitlab.md#backup-strategy-option) to require half the instance size
   in free disk space during backup creation.
 - If NFS is being used, check if the mount option `timeout` is set. The
   default is `600`, and changing this to smaller values results in this error.

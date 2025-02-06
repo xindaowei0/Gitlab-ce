@@ -2,8 +2,9 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure Gitaly Cluster
 ---
+
+# Configure Gitaly Cluster
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -1443,7 +1444,7 @@ running multiple Gitaly storages.
 ### Grafana
 
 Grafana is included with GitLab, and can be used to monitor your Praefect
-cluster. See [Grafana Dashboard Service](../monitoring/performance/grafana_configuration.md)
+cluster. See [Grafana Dashboard Service](../../administration/monitoring/performance/grafana_configuration.md)
 for detailed documentation.
 
 To get started quickly:

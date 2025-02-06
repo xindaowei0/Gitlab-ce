@@ -3,8 +3,9 @@
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Multiple Databases
 ---
+
+# Multiple Databases
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -233,7 +234,7 @@ the other way around.
 1. For existing installations,
    [migrate the data](#migrate-existing-installations-manual-procedure) first.
 
-1. [Back up GitLab](../backup_restore/index.md)
+1. [Back up GitLab](../../administration/backup_restore/index.md)
    in case of unforeseen issues.
 
 1. Stop GitLab:
@@ -289,7 +290,7 @@ the other way around.
 1. For existing installations,
    [migrate the data](#migrate-existing-installations-manual-procedure) first.
 
-1. [Back up GitLab](../backup_restore/index.md)
+1. [Back up GitLab](../../administration/backup_restore/index.md)
    in case of unforeseen issues.
 
 1. Stop GitLab:
