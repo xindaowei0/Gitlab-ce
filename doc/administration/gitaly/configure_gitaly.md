@@ -47,7 +47,7 @@ tokens.
 ## Run Gitaly on its own server
 
 By default, Gitaly is run on the same server as Gitaly clients and is
-configured as above. Single-server installations are best served by
+[configured as above](#configure-gitaly). Single-server installations are best served by
 this default configuration used by:
 
 - [Linux package installations](https://docs.gitlab.com/omnibus/).
@@ -58,7 +58,7 @@ multiple machines.
 
 NOTE:
 When configured to run on their own servers, Gitaly servers must be
-[upgraded](../../update/package/_index.md) before Gitaly clients in your cluster.
+[upgraded](../../update/package/index.md) before Gitaly clients in your cluster.
 
 NOTE:
 [Disk requirements](index.md#disk-requirements) apply to Gitaly nodes.

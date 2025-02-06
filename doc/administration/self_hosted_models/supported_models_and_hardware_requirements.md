@@ -5,23 +5,23 @@ description: Supported Models and Hardware Requirements.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Supported GitLab Duo Self-Hosted models and hardware requirements
+# Supported self-hosted models and hardware requirements
 
 DETAILS:
 **Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 **Offering:** GitLab Self-Managed
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `ai_custom_model`. Disabled by default.
 > - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 > - Feature flag `ai_custom_model` removed in GitLab 17.8
 
 The following table shows the supported models along with their specific features and hardware requirements to help you select the model that best fits your infrastructure needs for optimal performance.
 
-## Supported LLMs
+## Approved LLMs
 
-Install one of the following GitLab-supported large language models (LLMs):
+Install one of the following GitLab-approved LLM models:
 
 <!-- vale gitlab_base.Spelling = NO -->
 
@@ -38,11 +38,11 @@ Install one of the following GitLab-supported large language models (LLMs):
 
 Legend:
 
-- 🟢 Green - Fully compatible. The model can likely handle the feature without any loss of quality.
-- 🟡 Amber - Largely compatible. The model supports the feature, but there might be compromises or limitations.
-- 🔴 Red - Not compatible. The model is unsuitable for the feature, likely resulting in significant quality loss or performance issues.
+- 🟢 Green - Strongly recommended. The model can handle the feature without any loss of quality.
+- 🟡 Amber - Recommended. The model supports the feature, but there might be minor compromises or limitations.
+- 🔴 Red - Not recommended. The model is unsuitable for the feature, likely resulting in significant quality loss or performance issues.
 
-The following models are configurable for the functionalities marked below, but are currently in experimental or beta status, under evaluation, and are excluded from the "Customer Integrated Models" definition in the [AI Functionality Terms](https://handbook.gitlab.com/handbook/legal/ai-functionality-terms/):
+The following models are under evaluation, and support is limited:
 
 | Model family   | Model | Supported platforms | Status | Code completion | Code generation | GitLab Duo Chat |
 |--------------- |-------|---------------------|--------|-----------------|-----------------|-----------------|
@@ -58,7 +58,7 @@ The following models are configurable for the functionalities marked below, but 
 
 ## Hardware requirements
 
-The following hardware specifications are the minimum requirements for running GitLab Duo Self-Hosted on-premise. Requirements vary significantly based on the model size and intended usage:
+The following hardware specifications are the minimum requirements for running self-hosted models on-premise. Requirements vary significantly based on the model size and intended usage:
 
 ### Base system requirements
 

@@ -1,27 +1,27 @@
 ---
 stage: AI-Powered
 group: Custom Models
-description: Troubleshooting tips for deploying GitLab Duo Self-Hosted
+description: Troubleshooting tips for deploying self-hosted models
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# Troubleshooting GitLab Duo Self-Hosted
+# Troubleshooting GitLab Duo Self-Hosted Models
 
 DETAILS:
 **Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
 **Offering:** GitLab Self-Managed
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `ai_custom_model`. Disabled by default.
 > - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 > - Feature flag `ai_custom_model` removed in GitLab 17.8
 
-When working with GitLab Duo Self-Hosted, you might encounter issues.
+When working with GitLab Duo Self-Hosted Models, you might encounter issues.
 
 Before you begin troubleshooting, you should:
 
-- Be able to access open the [`gitlab-rails` console](../operations/rails_console.md).
+- Be able to access open the [`gitlab-rails` console](../../administration/operations/rails_console.md).
 - Open a shell in the AI gateway Docker image.
 - Know the endpoint where your:
   - AI gateway is hosted.
@@ -40,7 +40,7 @@ We provide two debugging scripts to help administrators verify their self-hosted
 model configuration.
 
 1. Debug the GitLab to AI gateway connection. From your GitLab instance, run the
-   [Rake task](../../raketasks/_index.md):
+   [Rake task](../../raketasks/index.md):
 
    ```shell
    gitlab-rake "gitlab:duo:verify_self_hosted_setup[<username>]"
@@ -63,43 +63,10 @@ model configuration.
 
      ```shell
      docker exec -it <ai-gateway-container> sh
-     poetry run troubleshoot [options]
+     poetry run troubleshoot --model-name "mistral" --model-endpoint "http://localhost:4000"
      ```
 
-      The `troubleshoot` command supports the following options:
-
-      | Option | Description | Default | Example |
-      |--------|-------------|---------|---------|
-      | `--endpoint` | AI Gateway endpoint | `localhost:5052` | `--endpoint=localhost:5052` |
-      | `--model-family` | Model family to test. Possible values are `mistral`, `mixtral`, `gpt`, or `claude_3` | - | `--model-family=mistral` |
-      | `--model-endpoint` | Model endpoint. For models hosted on vLLM, add the `/v1` suffix. | - | `--model-endpoint=http://localhost:4000/v1` |
-      | `--model-identifier` | Model identifier. | - | `--model-identifier=custom_openai/Mixtral-8x7B-Instruct-v0.1` |
-      | `--api-key` | Model API key. | - | `--api-key=your-api-key` |
-
-     **Examples:**
-
-     For a `claude_3` model running on AWS Bedrock:
-
-     ```shell
-     poetry run troubleshoot \
-       --model-family=claude_3 \
-       --model-identifier=bedrock/anthropic.claude-3-5-sonnet-20240620-v1:0
-     ```
-
-     For a `mixtral` model running on vLLM:
-   
-     ```shell
-     poetry run troubleshoot \
-       --model-family=mixtral \
-       --model-identifier=custom_openai/Mixtral-8x7B-Instruct-v0.1 \
-       --api-key=your-api-key \
-       --model-endpoint=http://<your-model-endpoint>/v1
-     ```
-
-After troubleshooting is complete, stop and restart the AI gateway container **without** `AIGW_AUTH__BYPASS_EXTERNAL=true`.
-
-WARNING:
-You must not bypass authentication in production.
+     After troubleshooting is complete, stop and restart the AI gateway container **without** `AIGW_AUTH__BYPASS_EXTERNAL=true`. Authentication **must not be bypassed in production**.
 
 Verify the output of the commands, and fix accordingly.
 
@@ -251,7 +218,7 @@ To resolve this, contact your network administrator.
 ## The image's platform does not match the host
 
 When [finding the AI gateway release](../../install/install_ai_gateway.md#find-the-ai-gateway-release),
-you might get an error that states `The requested image's platform (linux/amd64) does not match the detected host`.
+you might get an error that states `The requested image’s platform (linux/amd64) does not match the detected host`.
 
 To work around this error, add `--platform linux/amd64` to the `docker run` command:
 
