@@ -692,6 +692,25 @@ export const getStartOfDay = (date, { utc = false } = {}) => {
 };
 
 /**
+ * Returns the end of the provided day
+ *
+ * @param {Object} [options={}] Additional options for this calculation
+ * @param {boolean} [options.utc=false] Performs the calculation using UTC time.
+ * If `true`, the time returned will be 1ms before midnight UTC. If `false` (the default)
+ * the time returned will be 1ms before midnight in the user's local time.
+ *
+ * @returns {Date} A new `Date` object that represents the end of the day
+ * of the provided date
+ */
+export const getEndOfDay = (date, { utc = false } = {}) => {
+  const clone = cloneDate(date);
+
+  const cloneValue = utc ? clone.setUTCHours(23, 59, 59, 999) : clone.setHours(23, 59, 59, 999);
+
+  return new Date(cloneValue);
+};
+
+/**
  * Returns the start of the current week against the provide date
  *
  * @param {Date} date The current date instance to calculate against

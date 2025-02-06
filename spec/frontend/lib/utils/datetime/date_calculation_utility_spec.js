@@ -21,6 +21,7 @@ import {
   getDayDifference,
   getMonthsBetweenDates,
   getStartOfDay,
+  getEndOfDay,
   getStartOfWeek,
   getSundays,
   getTimeframeWindowFrom,
@@ -937,6 +938,35 @@ describe('getStartOfDay', () => {
     ({ inputAsString, options, expectedAsString }) => {
       const inputDate = new Date(inputAsString);
       const actual = getStartOfDay(inputDate, options);
+
+      expect(actual.toISOString()).toEqual(expectedAsString);
+    },
+  );
+});
+
+describe('getEndOfDay', () => {
+  beforeEach(() => {
+    timezoneMock.register('US/Eastern');
+  });
+
+  afterEach(() => {
+    timezoneMock.unregister();
+  });
+
+  it.each`
+    inputAsString                      | options           | expectedAsString
+    ${'2021-01-29T18:08:23.014Z'}      | ${undefined}      | ${'2021-01-30T04:59:59.999Z'}
+    ${'2021-01-29T13:08:23.014-05:00'} | ${undefined}      | ${'2021-01-30T04:59:59.999Z'}
+    ${'2021-01-30T03:08:23.014+09:00'} | ${undefined}      | ${'2021-01-30T04:59:59.999Z'}
+    ${'2021-01-28T18:08:23.014-10:00'} | ${undefined}      | ${'2021-01-29T04:59:59.999Z'}
+    ${'2021-01-28T18:08:23.014-10:00'} | ${{}}             | ${'2021-01-29T04:59:59.999Z'}
+    ${'2021-01-28T18:08:23.014-10:00'} | ${{ utc: false }} | ${'2021-01-29T04:59:59.999Z'}
+    ${'2021-01-28T18:08:23.014-10:00'} | ${{ utc: true }}  | ${'2021-01-29T23:59:59.999Z'}
+  `(
+    'when the provided date is $inputAsString and the options parameter is $options, returns $expectedAsString',
+    ({ inputAsString, options, expectedAsString }) => {
+      const inputDate = new Date(inputAsString);
+      const actual = getEndOfDay(inputDate, options);
 
       expect(actual.toISOString()).toEqual(expectedAsString);
     },
