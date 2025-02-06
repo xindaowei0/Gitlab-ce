@@ -24,7 +24,6 @@ module QA
           def reassign_placeholder_user(placeholder, username)
             within_element(placeholder.to_s.to_sym) do
               click_element('base-dropdown-toggle')
-              wait_for_requests
               search_and_select(username)
               click_element('confirm-button')
             end

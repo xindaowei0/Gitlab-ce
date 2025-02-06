@@ -53,7 +53,6 @@ module QA
           end
 
           def add_new_integration
-            wait_for_requests
             click_element('crud-form-toggle')
           end
 

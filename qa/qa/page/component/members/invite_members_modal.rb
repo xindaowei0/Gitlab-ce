@@ -71,7 +71,6 @@ module QA
 
           def send_invite(refresh = false)
             click_element 'invite-modal-submit'
-            Support::WaitForRequests.wait_for_requests
             page.refresh if refresh
           end
 

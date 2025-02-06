@@ -208,8 +208,6 @@ module QA
 
           click_element 'sign-in-button'
 
-          Support::WaitForRequests.wait_for_requests
-
           wait_for_gitlab_to_respond
 
           if raise_on_invalid_login && has_notice?('Invalid login or password')

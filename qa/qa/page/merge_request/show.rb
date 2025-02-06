@@ -212,8 +212,6 @@ module QA
 
         def click_discussions_tab
           click_element('notes-tab')
-
-          wait_for_requests
         end
 
         def click_commits_tab
@@ -477,7 +475,6 @@ module QA
           end
 
           click_element('comment-now-button')
-          wait_for_requests
         end
 
         def apply_suggestion_with_message(message)
@@ -522,7 +519,6 @@ module QA
         end
 
         def click_artifacts_dropdown_button
-          wait_for_requests
           within_element('artifacts-dropdown') do
             click_element('base-dropdown-toggle')
           end

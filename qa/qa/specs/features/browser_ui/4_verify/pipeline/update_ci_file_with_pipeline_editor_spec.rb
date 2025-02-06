@@ -50,7 +50,6 @@ module QA
 
       def edit_ci_file_content_and_create_merge_request
         Page::Project::Menu.perform(&:go_to_pipeline_editor)
-        Support::WaitForRequests.wait_for_requests
 
         Page::Project::PipelineEditor::Show.perform do |show|
           show.write_to_editor(new_content)

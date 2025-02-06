@@ -84,8 +84,6 @@ module QA
             )
 
             Page::Modal::DeleteIssue.perform(&:confirm_delete_issue)
-
-            wait_for_requests
           end
 
           def open_actions_dropdown

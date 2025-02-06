@@ -40,8 +40,6 @@ module QA
           def submit_changes
             wait_until(reload: false) { !find_element('commit-changes-button').disabled? }
             click_element('commit-changes-button')
-
-            wait_for_requests
           end
 
           def set_source_branch(name)

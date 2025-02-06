@@ -24,7 +24,6 @@ module QA
         def sort_in_ascending_order
           # Switching from descending to ascending
           click_element('sort-highest-icon')
-          wait_for_requests
         end
 
         def get_top_project_names(count)

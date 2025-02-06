@@ -36,8 +36,6 @@ module QA
             click_element('filtered-search-suggestion', text: group.path)
             click_element 'search-button'
           end
-
-          wait_for_requests
         end
 
         def click_todo_with_content(content)

@@ -42,16 +42,13 @@ module QA
           dismiss_duo_chat_popup if respond_to?(:dismiss_duo_chat_popup)
 
           click_element 'groups-projects-more-actions-dropdown'
-          wait_for_requests
-
           click_element 'leave-group-link'
+
           click_confirmation_ok_button
         end
 
         def click_request_access
           click_element 'groups-projects-more-actions-dropdown'
-          wait_for_requests
-
           click_element 'request-access-link'
         end
       end

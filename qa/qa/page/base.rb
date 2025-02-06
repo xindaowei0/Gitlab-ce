@@ -247,6 +247,7 @@ module QA
 
         begin
           find(element_selector_css(name, kwargs), text: text, wait: wait).click
+          wait_for_requests(skip_finished_loading_check: skip_finished_loading_check)
         rescue Net::ReadTimeout => error
           # In some situations due to perhaps a slow environment we can encounter errors
           # where clicks are registered, but the calls to selenium-webdriver result in

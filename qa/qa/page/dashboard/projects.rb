@@ -35,7 +35,6 @@ module QA
           filter_input.click
           filter_input.set(name)
           click_element 'search-button'
-          wait_for_requests
         end
 
         def go_to_project(name)
@@ -67,7 +66,6 @@ module QA
 
         def clear_project_filter
           click_element 'filtered-search-clear-button'
-          wait_for_requests
         end
 
         private

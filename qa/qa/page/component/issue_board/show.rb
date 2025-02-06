@@ -80,7 +80,6 @@ module QA
 
           def click_boards_config_button
             click_element('boards-config-button')
-            wait_for_requests
           end
 
           def click_boards_dropdown_button

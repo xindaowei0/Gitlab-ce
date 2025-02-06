@@ -157,10 +157,7 @@ module QA
 
           def suggested_reviewer_usernames
             within_element('reviewers-block-container') do
-              wait_for_requests
-
               click_element('reviewers-edit-button')
-              wait_for_requests
 
               list = find_element('dropdown-list-content')
               suggested_reviewers = list.find_all('li[data-user-suggested="true"')
@@ -178,10 +175,7 @@ module QA
 
           def unassign_reviewers
             within_element('reviewers-block-container') do
-              wait_for_requests
-
               click_element('reviewers-edit-button')
-              wait_for_requests
             end
 
             select_reviewer('Unassigned')
@@ -194,7 +188,6 @@ module QA
               end
 
               click_element('reviewers-edit-button')
-              wait_for_requests
             end
           end
 

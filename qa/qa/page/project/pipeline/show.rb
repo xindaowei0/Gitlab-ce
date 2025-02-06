@@ -107,8 +107,6 @@ module QA
           end
 
           def click_job_action(job_name)
-            wait_for_requests
-
             within_element('ci-job-item', text: job_name) do
               click_element('ci-action-button')
             end
