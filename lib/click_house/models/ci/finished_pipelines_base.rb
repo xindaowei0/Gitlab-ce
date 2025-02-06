@@ -36,6 +36,18 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
           where(ref: ref)
         end
 
+        def for_container(container)
+          return for_project(container) if container.is_a?(Project) # TODO - Migrate project to also use traversal path filtering
+
+          for_namespace(container)
+        end
+
+        def for_namespace(namespace)
+          traversal_path = namespace.traversal_path
+
+          new.where("starts_with(path, #{traversal_path}:String})}")
+        end
+
         def within_dates(from_time, to_time)
           query = self
           started_at_bucket = @query_builder.table[:started_at_bucket]

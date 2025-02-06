@@ -179,7 +179,7 @@ module Ci
     def collect_metrics
       track_internal_event(
         'collect_time_series_pipeline_analytics',
-        project: project,
+        project: container,
         user: current_user,
         additional_properties: { property: time_series_period.to_s }
       )

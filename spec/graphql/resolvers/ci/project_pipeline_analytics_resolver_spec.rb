@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Resolvers::Ci::ProjectPipelineAnalyticsResolver, :click_house, feature_category: :fleet_visibility do
+RSpec.describe Resolvers::Ci::PipelineAnalyticsResolver, :click_house, feature_category: :fleet_visibility do
   include GraphqlHelpers
 
   let_it_be(:public_project) { create(:project, :public) }
