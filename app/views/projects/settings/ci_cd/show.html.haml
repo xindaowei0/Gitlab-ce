@@ -63,7 +63,7 @@
     - c.with_description do
       = render "ci/variables/content", entity: @entity, variable_limit: @variable_limit
     - c.with_body do
-      = render 'ci/variables/index', save_endpoint: project_variables_path(@project)
+      = render 'ci/variables/_index', save_endpoint: project_variables_path(@project)
 
 - if can?(current_user, :admin_pipeline, @project)
   = render ::Layouts::SettingsBlockComponent.new(_('Pipeline trigger tokens'),

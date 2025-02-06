@@ -268,7 +268,7 @@ end
 
 ### How value stream analytics identifies the production environment
 
-Value stream analytics identifies [production environments](../../../ci/environments/index.md#deployment-tier-of-environments) by looking for project
+Value stream analytics identifies [production environments](../../../ci/environments/_index.md#deployment-tier-of-environments) by looking for project
 [environments](../../../ci/yaml/index.md#environment) with a name matching any of these patterns:
 
 - `prod` or `prod/*`
@@ -365,7 +365,7 @@ Value stream analytics includes the following [DORA](../../../user/analytics/dor
 - Change failure rate
 
 DORA metrics are calculated based on data from the
-[DORA API](../../../api/dora/metrics.md#devops-research-and-assessment-dora-key-metrics-api).
+[DORA API](../../../api/dora/metrics.md).
 
 If you have a GitLab Premium or Ultimate subscription:
 

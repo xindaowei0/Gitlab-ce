@@ -25,7 +25,7 @@
     - c.with_description do
       = render "ci/variables/content", entity: @entity, variable_limit: @variable_limit
     - c.with_body do
-      = render 'ci/variables/index', save_endpoint: group_variables_path
+      = render 'ci/variables/_index', save_endpoint: group_variables_path
 
 - if can?(current_user, :admin_runner, @group)
   = render ::Layouts::SettingsBlockComponent.new(_('Runners'),
