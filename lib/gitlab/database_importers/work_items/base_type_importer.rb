@@ -67,7 +67,6 @@ module Gitlab
             :description,
             :development,
             :email_participants,
-            :hierarchy,
             :iteration,
             :labels,
             :linked_items,
