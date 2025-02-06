@@ -3,9 +3,8 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Understand how to name, manage, and protect Git branches."
+title: Branches
 ---
-
-# Branches
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -26,11 +25,11 @@ The development workflow for branches is:
 1. [Create a branch](#create-a-branch) and add commits to it.
    To streamline this process, you should follow
    [branch naming patterns](#prefix-branch-names-with-issue-numbers).
-1. When the work is ready for review, create a [merge request](../../merge_requests/index.md) to propose merging the changes in your branch.
+1. When the work is ready for review, create a [merge request](../../merge_requests/_index.md) to propose merging the changes in your branch.
 1. Preview the changes with a [review app](../../../../ci/review_apps/index.md).
-1. [Request a review](../../../project/merge_requests/reviews/index.md#request-a-review).
+1. [Request a review](../../../project/merge_requests/reviews/_index.md#request-a-review).
 1. After your merge request is approved, merge your branch to the origin branch.
-   The [merge method](../../../project/merge_requests/methods/index.md) determines how merge requests
+   The [merge method](../../../project/merge_requests/methods/_index.md) determines how merge requests
    are handled in your project.
 1. After the contents of your branch are merged, [delete the merged branch](#delete-merged-branches).
 

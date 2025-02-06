@@ -3,15 +3,14 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Understand how to read the changes proposed in a merge request."
+title: Changes in merge requests
 ---
-
-# Changes in merge requests
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-A [merge request](index.md) proposes a set of changes to files in a branch in your repository. GitLab
+A [merge request](_index.md) proposes a set of changes to files in a branch in your repository. GitLab
 shows these changes as a _diff_ (difference) between the current state and the proposed
 changes. By default, the diff compares your proposed changes (the source branch) with
 the target branch. By default, GitLab shows only the changed portions of the files.

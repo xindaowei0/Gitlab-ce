@@ -2,16 +2,15 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: Test with GitLab CI/CD and generate reports in merge requests
 ---
-
-# Test with GitLab CI/CD and generate reports in merge requests
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use GitLab CI/CD to test the changes included in a feature branch. You can also
-display reports or link to important information directly from [merge requests](../../user/project/merge_requests/index.md).
+display reports or link to important information directly from [merge requests](../../user/project/merge_requests/_index.md).
 
 | Feature                                                                                | Description |
 |----------------------------------------------------------------------------------------|-------------|

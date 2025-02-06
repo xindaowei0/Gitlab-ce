@@ -3,9 +3,8 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Merge requests show the results of CI/CD pipelines and mergeability tests in a reports area."
+title: Merge request widgets
 ---
-
-# Merge request widgets
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -19,7 +18,7 @@ and the services you configure for your project.
 ## Pipeline information
 
 If you've set up [GitLab CI/CD](../../../ci/index.md) in your project,
-a [merge request](index.md) displays pipeline information in the widgets area
+a [merge request](_index.md) displays pipeline information in the widgets area
 of the **Overview** tab:
 
 - Both pre-merge and post-merge pipelines, and the environment information, if any.

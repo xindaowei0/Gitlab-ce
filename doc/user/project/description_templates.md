@@ -2,16 +2,15 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: Description templates
 ---
-
-# Description templates
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You can define templates to use as descriptions
-for your [issues](issues/index.md) and [merge requests](merge_requests/index.md).
+for your [issues](issues/index.md) and [merge requests](merge_requests/_index.md).
 
 You can define these templates in a project, group, or instance. Projects
 inherit the templates defined at a higher level.

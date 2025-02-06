@@ -2,9 +2,8 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+title: Job artifacts
 ---
-
-# Job artifacts
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -344,7 +343,7 @@ You can delete multiple artifacts at the same time:
 ## Link to job artifacts in the merge request UI
 
 Use the [`artifacts:expose_as`](../yaml/_index.md#artifactsexpose_as) keyword to display
-a link to job artifacts in the [merge request](../../user/project/merge_requests/index.md) UI.
+a link to job artifacts in the [merge request](../../user/project/merge_requests/_index.md) UI.
 
 For example, for an artifact with a single file:
 
