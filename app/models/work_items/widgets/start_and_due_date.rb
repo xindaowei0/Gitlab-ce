@@ -18,7 +18,7 @@ module WorkItems
       # rubocop:disable Gitlab/NoCodeCoverageComment -- overridden and tested in EE
       # :nocov:
       def fixed?
-        true
+        dates_source.fixed?
       end
 
       def can_rollup?
@@ -30,7 +30,7 @@ module WorkItems
       def start_date
         return work_item&.start_date unless dates_source_present?
 
-        dates_source.start_date_fixed
+        dates_source.start_date
       end
 
       def due_date
@@ -44,7 +44,10 @@ module WorkItems
       def dates_source
         return DatesSource.new if work_item.blank?
 
-        work_item.dates_source || work_item.build_dates_source
+        WorkItems::FixedDatesLogic.new(
+          work_item.dates_source || work_item.build_dates_source,
+          can_rollup: can_rollup?
+        )
       end
       strong_memoize_attr :dates_source
 
