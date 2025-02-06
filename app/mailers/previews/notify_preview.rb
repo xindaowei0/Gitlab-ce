@@ -175,10 +175,6 @@ class NotifyPreview < ActionMailer::Preview
     Notify.member_access_granted_email(member.source_type, member.id).message
   end
 
-  def member_access_requested_email
-    Notify.member_access_requested_email(member.source_type, member.id, user.id).message
-  end
-
   def member_invite_accepted_email
     Notify.member_invite_accepted_email(member.source_type, member.id).message
   end
