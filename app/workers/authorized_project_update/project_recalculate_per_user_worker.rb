@@ -18,7 +18,7 @@ module AuthorizedProjectUpdate
 
       service = AuthorizedProjectUpdate::ProjectRecalculatePerUserService.new(project, user)
 
-      recalculate(service)
+      recalculate(project, service)
     end
   end
 end

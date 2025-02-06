@@ -37,6 +37,9 @@ describe('Packages Settings', () => {
   const mountComponent = ({
     mountFn = shallowMountExtended,
     mutationResolver = jest.fn().mockResolvedValue(groupPackageSettingsMutationMock()),
+    features = {
+      packagesAllowDuplicateExceptions: false,
+    },
   } = {}) => {
     Vue.use(VueApollo);
 
@@ -46,7 +49,10 @@ describe('Packages Settings', () => {
 
     wrapper = mountFn(component, {
       apolloProvider,
-      provide: defaultProvide,
+      provide: {
+        ...defaultProvide,
+        glFeatures: features,
+      },
       propsData: {
         packageSettings,
       },
@@ -135,16 +141,39 @@ describe('Packages Settings', () => {
     it('renders ExceptionsInput and assigns duplication allowness and exception props', () => {
       mountComponent({ mountFn: mountExtended });
 
-      const { mavenDuplicateExceptionRegex } = packageSettings;
+      const { mavenDuplicatesAllowed, mavenDuplicateExceptionRegex } = packageSettings;
 
       expect(findMavenDuplicatedSettingsExceptionsInput().exists()).toBe(true);
 
       expect(findMavenDuplicatedSettingsExceptionsInput().props()).toMatchObject({
+        duplicatesAllowed: mavenDuplicatesAllowed,
         duplicateExceptionRegex: mavenDuplicateExceptionRegex,
         duplicateExceptionRegexError: '',
         loading: false,
         name: 'mavenDuplicateExceptionRegex',
         id: 'maven-duplicated-settings-regex-input',
+      });
+    });
+
+    describe('with packagesAllowDuplicateExceptions FF enabled', () => {
+      it('renders ExceptionsInput and assigns duplication allowness and exception props', () => {
+        mountComponent({
+          mountFn: mountExtended,
+          features: { packagesAllowDuplicateExceptions: true },
+        });
+
+        const { mavenDuplicateExceptionRegex } = packageSettings;
+
+        expect(findMavenDuplicatedSettingsExceptionsInput().exists()).toBe(true);
+
+        expect(findMavenDuplicatedSettingsExceptionsInput().props()).toMatchObject({
+          duplicatesAllowed: false,
+          duplicateExceptionRegex: mavenDuplicateExceptionRegex,
+          duplicateExceptionRegexError: '',
+          loading: false,
+          name: 'mavenDuplicateExceptionRegex',
+          id: 'maven-duplicated-settings-regex-input',
+        });
       });
     });
 
@@ -186,14 +215,35 @@ describe('Packages Settings', () => {
     it('renders ExceptionsInput and assigns duplication allowness and exception props', () => {
       mountComponent({ mountFn: mountExtended });
 
-      const { genericDuplicateExceptionRegex } = packageSettings;
+      const { genericDuplicatesAllowed, genericDuplicateExceptionRegex } = packageSettings;
 
       expect(findGenericDuplicatedSettingsExceptionsInput().props()).toMatchObject({
+        duplicatesAllowed: genericDuplicatesAllowed,
         duplicateExceptionRegex: genericDuplicateExceptionRegex,
         duplicateExceptionRegexError: '',
         loading: false,
         name: 'genericDuplicateExceptionRegex',
         id: 'generic-duplicated-settings-regex-input',
+      });
+    });
+
+    describe('with packagesAllowDuplicateExceptions FF enabled', () => {
+      it('renders ExceptionsInput and assigns duplication allowness and exception props', () => {
+        mountComponent({
+          mountFn: mountExtended,
+          features: { packagesAllowDuplicateExceptions: true },
+        });
+
+        const { genericDuplicateExceptionRegex } = packageSettings;
+
+        expect(findGenericDuplicatedSettingsExceptionsInput().props()).toMatchObject({
+          duplicatesAllowed: false,
+          duplicateExceptionRegex: genericDuplicateExceptionRegex,
+          duplicateExceptionRegexError: '',
+          loading: false,
+          name: 'genericDuplicateExceptionRegex',
+          id: 'generic-duplicated-settings-regex-input',
+        });
       });
     });
 
@@ -237,9 +287,10 @@ describe('Packages Settings', () => {
     it('renders ExceptionsInput and assigns duplication allowness and exception props', () => {
       mountComponent({ mountFn: mountExtended });
 
-      const { nugetDuplicateExceptionRegex } = packageSettings;
+      const { nugetDuplicatesAllowed, nugetDuplicateExceptionRegex } = packageSettings;
 
       expect(findNugetDuplicatedSettingsExceptionsInput().props()).toMatchObject({
+        duplicatesAllowed: nugetDuplicatesAllowed,
         duplicateExceptionRegex: nugetDuplicateExceptionRegex,
         duplicateExceptionRegexError: '',
         loading: false,
@@ -287,14 +338,36 @@ describe('Packages Settings', () => {
     it('renders ExceptionsInput and assigns duplication allowness and exception props', () => {
       mountComponent({ mountFn: mountExtended });
 
-      const { terraformModuleDuplicateExceptionRegex } = packageSettings;
+      const { terraformModuleDuplicatesAllowed, terraformModuleDuplicateExceptionRegex } =
+        packageSettings;
 
       expect(findTerraformModuleDuplicatedSettingsExceptionsInput().props()).toMatchObject({
+        duplicatesAllowed: terraformModuleDuplicatesAllowed,
         duplicateExceptionRegex: terraformModuleDuplicateExceptionRegex,
         duplicateExceptionRegexError: '',
         loading: false,
         name: 'terraformModuleDuplicateExceptionRegex',
         id: 'terraform-module-duplicated-settings-regex-input',
+      });
+    });
+
+    describe('with packagesAllowDuplicateExceptions FF enabled', () => {
+      it('renders ExceptionsInput and assigns duplication allowness and exception props', () => {
+        mountComponent({
+          mountFn: mountExtended,
+          features: { packagesAllowDuplicateExceptions: true },
+        });
+
+        const { terraformModuleDuplicateExceptionRegex } = packageSettings;
+
+        expect(findTerraformModuleDuplicatedSettingsExceptionsInput().props()).toMatchObject({
+          duplicatesAllowed: false,
+          duplicateExceptionRegex: terraformModuleDuplicateExceptionRegex,
+          duplicateExceptionRegexError: '',
+          loading: false,
+          name: 'terraformModuleDuplicateExceptionRegex',
+          id: 'terraform-module-duplicated-settings-regex-input',
+        });
       });
     });
 

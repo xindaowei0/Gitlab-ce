@@ -271,7 +271,7 @@ span.idiff {
 
     .file-info {
       font-size: $label-font-size;
-      @apply gl-text-subtle;
+      color: $diff-image-info-color;
     }
   }
 

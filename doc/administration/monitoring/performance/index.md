@@ -2,8 +2,9 @@
 stage: Systems
 group: Cloud Connector
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Performance Monitoring
 ---
+
+# GitLab Performance Monitoring
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -16,7 +17,7 @@ Apart from this introduction, you are advised to read through the following
 documents to understand and properly configure GitLab Performance Monitoring:
 
 - [Prometheus documentation](../prometheus/index.md)
-- [Grafana configuration](grafana_configuration.md)
+- [Grafana Install/Configuration](grafana_configuration.md)
 - [Performance bar](performance_bar.md)
 
 ## Introduction to GitLab Performance Monitoring

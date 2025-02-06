@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab container registry administration
 ---
+
+# GitLab container registry administration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -1483,7 +1484,7 @@ The GitLab container registry should accept the same configuration that you are 
 
 ## Max retries for deleting container images
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/480652) in GitLab 17.5 [with a flag](../feature_flags.md) named `set_delete_failed_container_repository`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/480652) in GitLab 17.5 [with a flag](../../administration/feature_flags.md) named `set_delete_failed_container_repository`. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/490354) in GitLab 17.6. Feature flag `set_delete_failed_container_repository` removed.
 
 Errors could happen when deleting container images, so deletions are retried to ensure

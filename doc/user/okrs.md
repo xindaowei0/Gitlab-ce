@@ -132,6 +132,10 @@ You can add [comments](discussions/index.md) and reply to threads in OKRs.
 
 To show who is responsible for an OKR, you can assign users to it.
 
+Users on GitLab Free can assign one user per OKR.
+Users on GitLab Premium and Ultimate can assign multiple users to a single OKR.
+See also [multiple assignees for issues](project/issues/multiple_assignees_for_issues.md).
+
 Prerequisites:
 
 - You must have at least the Planner role for the project.
@@ -241,7 +245,7 @@ To promote a key result:
 1. In the upper-right corner, select the vertical ellipsis (**{ellipsis_v}**).
 1. Select **Promote to objective**.
 
-Alternatively, use the `/promote_to objective` [quick action](project/quick_actions.md).
+Alternatively, use the `/promote_to objective` [quick action](../user/project/quick_actions.md).
 
 ## Convert an OKR to another item type
 

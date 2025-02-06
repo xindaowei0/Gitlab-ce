@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Static Application Security Testing (SAST)
 ---
+
+# Static Application Security Testing (SAST)
 
 <style>
 table.sast-table tr:nth-child(even) {
@@ -298,7 +299,7 @@ You can [change configuration variables](index.md#available-cicd-variables) or [
 
 ### Configure SAST in your CI/CD YAML
 
-To enable SAST, you [include](../../../ci/yaml/_index.md#includetemplate)
+To enable SAST, you [include](../../../ci/yaml/index.md#includetemplate)
 the [`SAST.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml).
 The template is provided as a part of your GitLab installation.
 
@@ -382,7 +383,7 @@ Pipelines now include a SAST job.
 
 ### Overriding SAST jobs
 
-To override a job definition, (for example, change properties like `variables`, `dependencies`, or [`rules`](../../../ci/yaml/_index.md#rules)),
+To override a job definition, (for example, change properties like `variables`, `dependencies`, or [`rules`](../../../ci/yaml/index.md#rules)),
 declare a job with the same name as the SAST job to override. Place this new job after the template
 inclusion and specify any additional keys under it. For example, this enables `FAIL_NEVER` for the
 `spotbugs` analyzer:
@@ -407,7 +408,7 @@ To override the automatic update behavior, set the `SAST_ANALYZER_IMAGE_TAG` CI/
 in your CI/CD configuration file after you include the [`SAST.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml).
 
 Only set this variable within a specific job.
-If you set it [at the top level](../../../ci/variables/_index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file), the version you set is used for other SAST analyzers.
+If you set it [at the top level](../../../ci/variables/index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file), the version you set is used for other SAST analyzers.
 
 You can set the tag to:
 
@@ -508,7 +509,7 @@ This strategy is called _pre-compilation_.
 
 To use pre-compilation:
 
-1. Output your project's dependencies to a directory in the project's working directory, then save that directory as an artifact by [setting the `artifacts: paths` configuration](../../../ci/yaml/_index.md#artifactspaths).
+1. Output your project's dependencies to a directory in the project's working directory, then save that directory as an artifact by [setting the `artifacts: paths` configuration](../../../ci/yaml/index.md#artifactspaths).
 1. Provide the `COMPILE: "false"` CI/CD variable to the analyzer job to disable automatic compilation.
 1. Add your compilation stage as a dependency for the analyzer job.
 
@@ -555,7 +556,7 @@ See [Use security scanning tools with merge request pipelines](../detect/roll_ou
 
 ### Available CI/CD variables
 
-SAST can be configured using the [`variables`](../../../ci/yaml/_index.md#variables) parameter in
+SAST can be configured using the [`variables`](../../../ci/yaml/index.md#variables) parameter in
 `.gitlab-ci.yml`.
 
 WARNING:
@@ -564,7 +565,7 @@ merging these changes to the default branch. Failure to do so can give unexpecte
 including a large number of false positives.
 
 The following example includes the SAST template to override the `SEARCH_MAX_DEPTH`
-variable to `10` in all jobs. The template is [evaluated before](../../../ci/yaml/_index.md#include) the pipeline
+variable to `10` in all jobs. The template is [evaluated before](../../../ci/yaml/index.md#include) the pipeline
 configuration, so the last mention of the variable takes precedence.
 
 ```yaml
@@ -590,7 +591,7 @@ variables:
       -----END CERTIFICATE-----
 ```
 
-The `ADDITIONAL_CA_CERT_BUNDLE` value can also be configured as a [custom variable in the UI](../../../ci/variables/_index.md#for-a-project), either as a `file`, which requires the path to the certificate, or as a variable, which requires the text representation of the certificate.
+The `ADDITIONAL_CA_CERT_BUNDLE` value can also be configured as a [custom variable in the UI](../../../ci/variables/index.md#for-a-project), either as a `file`, which requires the path to the certificate, or as a variable, which requires the text representation of the certificate.
 
 #### Docker images
 
@@ -865,7 +866,7 @@ flags are added to the scanner's CLI options.
 #### Custom CI/CD variables
 
 In addition to the aforementioned SAST configuration CI/CD variables,
-all [custom variables](../../../ci/variables/_index.md#define-a-cicd-variable-in-the-ui) are propagated
+all [custom variables](../../../ci/variables/index.md#define-a-cicd-variable-in-the-ui) are propagated
 to the underlying SAST analyzer images if
 [the SAST vendored template](#configuration) is used.
 
