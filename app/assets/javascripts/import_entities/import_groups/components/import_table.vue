@@ -162,6 +162,7 @@ export default {
     {
       key: 'progress',
       label: __('Status'),
+      tdClass: 'gl-align-middle',
       tdAttr: { 'data-testid': 'import-status-indicator' },
     },
     {
@@ -342,12 +343,7 @@ export default {
 
   methods: {
     rowClasses(groupTableItem) {
-      const DEFAULT_CLASSES = [
-        'gl-border-strong',
-        'gl-border-0',
-        'gl-border-b-1',
-        'gl-border-solid',
-      ];
+      const DEFAULT_CLASSES = ['gl-border-strong', 'gl-border-0', 'gl-border-b', 'gl-border-solid'];
       const result = [...DEFAULT_CLASSES];
       if (groupTableItem.flags.isUnselectable) {
         result.push('!gl-cursor-default');
@@ -675,24 +671,9 @@ export default {
           {{ s__('BulkImport|View import history') }}
         </gl-button>
       </template>
-      <template #description
-        ><span>{{ s__('BulkImport|Select the groups and projects you want to import.') }}</span>
-        <span>
-          <gl-sprintf
-            :message="
-              s__(
-                'BulkImport|Please note: importing projects is a %{docsLinkStart}beta%{docsLinkEnd} feature.',
-              )
-            "
-          >
-            <template #docsLink="{ content }"
-              ><gl-link :href="$options.betaFeatureHelpPath" target="_blank">{{
-                content
-              }}</gl-link></template
-            >
-          </gl-sprintf>
-        </span></template
-      >
+      <template #description>
+        {{ s__('BulkImport|Select the groups and projects you want to import.') }}
+      </template>
     </page-heading>
 
     <gl-alert
@@ -728,7 +709,7 @@ export default {
         </template>
       </gl-sprintf>
     </gl-alert>
-    <gl-alert variant="warning" :dismissible="false" class="mt-3">
+    <gl-alert variant="warning" :dismissible="false">
       <gl-sprintf
         :message="
           s__(
@@ -742,13 +723,6 @@ export default {
       </gl-sprintf>
     </gl-alert>
     <div class="gl-border-0 gl-border-b-1 gl-border-solid gl-border-b-default gl-py-5">
-      <gl-search-box-by-click
-        class="gl-mb-5"
-        data-testid="filter-groups"
-        :placeholder="s__('BulkImport|Filter by source group')"
-        @submit="filter = $event"
-        @clear="filter = ''"
-      />
       <span v-if="!$apollo.loading && hasGroups">
         <gl-sprintf :message="statusMessage">
           <template #start>
@@ -784,6 +758,15 @@ export default {
         </help-popover>
       </span>
     </div>
+    <div class="gl-flex gl-flex-col gl-gap-3 gl-bg-subtle gl-p-5">
+      <gl-search-box-by-click
+        data-testid="filter-groups"
+        :placeholder="s__('BulkImport|Filter by source group')"
+        @submit="filter = $event"
+        @clear="filter = ''"
+      />
+    </div>
+
     <gl-loading-icon v-if="$apollo.loading" size="lg" class="gl-mt-5" />
     <template v-else>
       <gl-empty-state
@@ -808,7 +791,7 @@ export default {
         <div
           class="import-table-bar gl-sticky gl-z-3 gl-flex-col gl-bg-subtle gl-px-4 md:gl-flex md:gl-flex-row md:gl-items-center md:gl-justify-between"
         >
-          <div class="gl-items-center gl-gap-4 gl-py-3 md:gl-flex">
+          <div class="gl-w-full gl-items-center gl-gap-4 gl-py-3 md:gl-flex">
             <span data-test-id="selection-count">
               <gl-sprintf :message="__('%{count} selected')">
                 <template #count>
@@ -834,7 +817,7 @@ export default {
                 v-gl-tooltip
                 :title="s__('BulkImport|Some groups will be imported without projects.')"
                 name="warning"
-                class="gl-text-orange-500"
+                variant="warning"
                 data-testid="import-projects-warning"
               />
             </span>
@@ -855,6 +838,22 @@ export default {
                   "
                 />
               </help-popover>
+            </div>
+            <div class="gl-flex gl-grow gl-items-center gl-justify-end gl-gap-2">
+              <gl-icon name="information-o" variant="info" />
+              <gl-sprintf
+                :message="
+                  s__(
+                    'BulkImport|Importing projects is a %{docsLinkStart}beta%{docsLinkEnd} feature.',
+                  )
+                "
+              >
+                <template #docsLink="{ content }"
+                  ><gl-link :href="$options.betaFeatureHelpPath" target="_blank">{{
+                    content
+                  }}</gl-link></template
+                >
+              </gl-sprintf>
             </div>
           </div>
         </div>
@@ -911,13 +910,12 @@ export default {
             />
           </template>
           <template #cell(progress)="{ item: group }">
-            <import-status-cell :status="group.visibleStatus" :has-failures="hasFailures(group)" />
-            <import-history-link
-              v-if="showHistoryLink(group)"
-              :id="group.progress.id"
-              :history-path="historyShowPath"
-              class="gl-mt-2 gl-inline-block"
-            />
+            <div class="gl-mt-3">
+              <import-status-cell
+                :status="group.visibleStatus"
+                :has-failures="hasFailures(group)"
+              />
+            </div>
           </template>
           <template #cell(actions)="{ item: group, index }">
             <import-actions-cell
@@ -927,6 +925,12 @@ export default {
               :is-invalid="group.flags.isInvalid"
               :is-project-creation-allowed="group.flags.isProjectCreationAllowed"
               @import-group="importGroup({ group, extraArgs: $event, index })"
+            />
+            <import-history-link
+              v-if="showHistoryLink(group)"
+              :id="group.progress.id"
+              :history-path="historyShowPath"
+              class="gl-mt-3"
             />
           </template>
         </gl-table>
