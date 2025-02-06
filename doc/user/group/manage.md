@@ -14,7 +14,7 @@ For more information about efforts to create an organization view of all groups,
 [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
 A top-level group offers insights in your entire organization through a complete
 [Security Dashboard and Center](../application_security/security_dashboard/index.md),
-[Vulnerability Report](../application_security/vulnerability_report/index.md),
+[Vulnerability Report](../application_security/vulnerability_report/index.md#vulnerability-report),
 [compliance center](../compliance/compliance_center/index.md), and
 [value stream analytics](../group/value_stream_analytics/index.md).
 
@@ -55,7 +55,7 @@ member with the Owner role.
 
 Changing a group's path (group URL) can have unintended side effects. Read how redirects behave
 for [projects](../project/repository/index.md#repository-path-changes)
-and in the [API](../../api/rest/_index.md#redirects)
+and in the [API](../../api/rest/index.md#redirects)
 before you proceed.
 
 If you are changing the path so it can be claimed by another group or user,
