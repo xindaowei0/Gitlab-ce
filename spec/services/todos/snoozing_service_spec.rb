@@ -83,4 +83,113 @@ RSpec.describe Todos::SnoozingService, feature_category: :team_planning do
       end
     end
   end
+
+  describe '#snooze_todos' do
+    let_it_be(:time1) { Time.utc(2024, 9, 12, 19, 0, 0) }
+    let_it_be(:todo1) { create(:todo, :pending, user: user) }
+    let_it_be(:todo2) { create(:todo, :pending, user: user) }
+    let(:todos) { Todo.where(id: [todo1.id, todo2.id]) }
+
+    context 'when the todos have not been snoozed yet' do
+      it 'snoozes all todos until the provided time' do
+        response = service.snooze_todos(todos, time1)
+
+        expect(response).to be_success
+        expect(todo1.reload.snoozed_until).to be_within(1.second).of(time1)
+        expect(todo2.reload.snoozed_until).to be_within(1.second).of(time1)
+      end
+
+      it 'includes the todos in the response payload' do
+        response = service.snooze_todos(todos, time1)
+
+        expect(response.payload[:todos]).to match_array(todos)
+      end
+    end
+
+    context 'when some todos are already snoozed' do
+      let_it_be(:time2) { Time.utc(2024, 9, 13, 3, 0, 0) }
+
+      before do
+        todo1.update!(snoozed_until: time2)
+      end
+
+      it 'updates all todos to the new snooze time' do
+        response = service.snooze_todos(todos, time1)
+
+        expect(response).to be_success
+        expect(todo1.reload.snoozed_until).to be_within(1.second).of(time1)
+        expect(todo2.reload.snoozed_until).to be_within(1.second).of(time1)
+      end
+    end
+
+    context 'when the batch update fails' do
+      before do
+        allow(todos).to receive(:batch_update).and_return(false)
+
+        errors = ActiveModel::Errors.new(todos)
+        errors.add(:base, 'A batch error occurred')
+        allow(todos).to receive(:errors).and_return(errors)
+      end
+
+      it 'returns an error response' do
+        response = service.snooze_todos(todos, time1)
+
+        expect(response).to be_error
+        expect(response.message).to eq(['A batch error occurred'])
+      end
+    end
+  end
+
+  describe '#unsnooze_todos' do
+    let_it_be(:todo1) { create(:todo, :pending, user: user, snoozed_until: 1.day.from_now) }
+    let_it_be(:todo2) { create(:todo, :pending, user: user, snoozed_until: 2.days.from_now) }
+    let(:todos) { Todo.where(id: [todo1.id, todo2.id]) }
+
+    context 'when the todos are snoozed' do
+      it 'unsnoozes all todos' do
+        response = service.unsnooze_todos(todos)
+
+        expect(response).to be_success
+        expect(todo1.reload.snoozed_until).to be_nil
+        expect(todo2.reload.snoozed_until).to be_nil
+      end
+
+      it 'includes the todos in the response payload' do
+        response = service.unsnooze_todos(todos)
+
+        expect(response.payload[:todos]).to match_array(todos)
+      end
+    end
+
+    context 'when some todos are not snoozed' do
+      before do
+        todo1.update!(snoozed_until: nil)
+      end
+
+      it 'successfully processes all todos' do
+        response = service.unsnooze_todos(todos)
+
+        expect(response).to be_success
+        expect(todo1.reload.snoozed_until).to be_nil
+        expect(todo2.reload.snoozed_until).to be_nil
+      end
+    end
+
+    context 'when the batch update fails' do
+      before do
+        allow(todos).to receive(:batch_update).and_return(false)
+
+        errors = ActiveModel::Errors.new(todos)
+        errors.add(:base, 'A batch error occurred')
+        allow(todos).to receive(:errors).and_return(errors)
+      end
+
+      it 'returns an error response' do
+        response = service.unsnooze_todos(todos)
+
+        expect(response).to be_error
+        expect(response.message).to eq(['A batch error occurred'])
+      end
+    end
+  end
 end

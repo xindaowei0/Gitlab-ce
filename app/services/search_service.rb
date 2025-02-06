@@ -105,17 +105,17 @@ class SearchService
   end
 
   def global_search_enabled_for_scope?
-    return false if show_snippets? && !::Gitlab::CurrentSettings.global_search_snippet_titles_enabled?
+    return false if show_snippets? && Feature.disabled?(:global_search_snippet_titles_tab, current_user, type: :ops)
 
     case params[:scope]
     when 'issues'
-      ::Gitlab::CurrentSettings.global_search_issues_enabled?
+      Feature.enabled?(:global_search_issues_tab, current_user, type: :ops)
     when 'merge_requests'
-      ::Gitlab::CurrentSettings.global_search_merge_requests_enabled?
+      Feature.enabled?(:global_search_merge_requests_tab, current_user, type: :ops)
     when 'snippet_titles'
-      ::Gitlab::CurrentSettings.global_search_snippet_titles_enabled?
+      Feature.enabled?(:global_search_snippet_titles_tab, current_user, type: :ops)
     when 'users'
-      ::Gitlab::CurrentSettings.global_search_users_enabled?
+      Feature.enabled?(:global_search_users_tab, current_user, type: :ops)
     else
       true
     end

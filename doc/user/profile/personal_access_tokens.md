@@ -81,7 +81,7 @@ https://gitlab.example.com/-/user_settings/personal_access_tokens?name=Example+A
 ```
 
 WARNING:
-Personal access tokens must be treated carefully. Read our [token security considerations](../../security/tokens/_index.md#security-considerations)
+Personal access tokens must be treated carefully. Read our [token security considerations](../../security/tokens/index.md#security-considerations)
 for guidance on managing personal access tokens (for example, setting a short expiry and using minimal scopes).
 
 ## Revoke or rotate a personal access token
@@ -161,17 +161,15 @@ To disable the enterprise users' personal access tokens:
 1. Under **Personal access tokens**, select **Disable personal access tokens**.
 1. Select **Save changes**.
 
-When you delete or block an enterprise user account, their personal access tokens are automatically revoked.
-
 ## View the time at and IPs where a token was last used
 
 > - In GitLab 16.0 and earlier, token usage information is updated every 24 hours.
 > - The frequency of token usage information updates [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/410168) in GitLab 16.1 from 24 hours to 10 minutes.
-> - Ability to view IP addresses [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/428577) in GitLab 17.8 [with a flag](../../administration/feature_flags.md) named `pat_ip`. Enabled by default in 17.9.
+> - Ability to view IP addresses [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/428577) in GitLab 17.8 [with a flag](../../administration/feature_flags.md) named `pat_ip`. Disabled by default.
 
 Token usage information is updated every 10 minutes. GitLab considers a token used when the token is used to:
 
-- Authenticate with the [REST](../../api/rest/_index.md) or [GraphQL](../../api/graphql/_index.md) APIs.
+- Authenticate with the [REST](../../api/rest/index.md) or [GraphQL](../../api/graphql/index.md) APIs.
 - Perform a Git operation.
 
 To view the last time a token was used, and the IP addresses from where the token was used:

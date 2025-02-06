@@ -123,7 +123,7 @@ You can access a latest release badge image by using the following link:
 https://gitlab.example.com/<namespace>/<project>/-/badges/release.svg
 ```
 
-By default, the badge fetches the release sorted using the [`released_at`](../../api/releases/_index.md#create-a-release)
+By default, the badge fetches the release sorted using the [`released_at`](../../api/releases/index.md#create-a-release)
 time with the `?order_by` query parameter.
 
 ```plaintext
@@ -201,9 +201,6 @@ Then you can use the link to embed the badge in your HTML or Markdown pages.
 1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 1. In the **Pipeline status**, **Coverage report**, or **Latest release** sections, view the URLs for the images.
-
-NOTE:
-The pipeline status badge is based on specific Git revisions (branches). Ensure you select the appropriate branch to view the correct pipeline status.
 
 ## Customize badges
 

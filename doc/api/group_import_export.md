@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Group import and export API
 ---
+
+# Group import and export API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -93,7 +94,7 @@ returns either:
 
 ## Import a file
 
-The maximum import file size can be set by the Administrator on GitLab Self-Managed (default is `0` (unlimited)).
+The maximum import file size can be set by the Administrator on self-managed instances (default is `0` (unlimited)).
 As an administrator, you can modify the maximum import file size either:
 
 - In the [**Admin** area](../administration/settings/import_and_export_settings.md).

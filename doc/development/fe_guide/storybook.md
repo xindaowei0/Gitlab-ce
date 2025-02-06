@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Storybook
 ---
+
+# Storybook
 
 The Storybook for the `gitlab-org/gitlab` project is available on our [GitLab Pages site](https://gitlab-org.gitlab.io/gitlab/storybook/).
 
@@ -56,8 +57,8 @@ For instructions on how to write stories, refer to the [official Storybook instr
 
 ## Using GitLab REST and GraphQL APIs
 
-You can write stories for components that use either the GitLab [REST](../../api/rest/_index.md) or
-[GraphQL](../../api/graphql/_index.md) APIs.
+You can write stories for components that use either the GitLab [REST](../../api/rest/index.md) or
+[GraphQL](../../api/graphql/index.md) APIs.
 
 ### Set up API access token and GitLab instance URL
 

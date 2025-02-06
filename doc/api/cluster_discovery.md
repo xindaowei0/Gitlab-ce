@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Cluster discovery API (certificate-based) (deprecated)
 ---
+
+# Cluster discovery API (certificate-based) (deprecated)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -14,7 +15,7 @@ This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/e
 
 ## Discover certificate-based clusters
 
-Gets certificate-based clusters that are registered to a group, subgroup, or project. Disabled and enabled clusters are also returned.
+Gets certificate-based clusters that are registered to a group, subgroup, or project.
 
 ```plaintext
 GET /discover-cert-based-clusters

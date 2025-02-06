@@ -111,7 +111,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="showCreateOptions">
+  <div v-if="showCreateOptions" class="gl-mt-4">
     <gl-button-group>
       <gl-button
         :loading="checkingBranchAvailibility"

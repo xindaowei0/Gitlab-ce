@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Store GitLab activity data in ClickHouse
 ---
+
+# Store GitLab activity data in ClickHouse
 
 ## Overview of the existing implementation
 

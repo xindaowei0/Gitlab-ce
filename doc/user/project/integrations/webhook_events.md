@@ -1559,7 +1559,7 @@ has not been retried. `1` means that it's the first retry.
 
 > - `commit.name` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107963) in GitLab 15.8.
 
-You can set custom names for pipelines with [`workflow:name`](../../../ci/yaml/_index.md#workflowname).
+You can set custom names for pipelines with [`workflow:name`](../../../ci/yaml/index.md#workflowname).
 If the pipeline has a name, that name is the value of `commit.name`.
 
 ## Deployment events
@@ -2223,7 +2223,7 @@ Payload example:
 
 Two access token expiration events are generated:
 
-- Seven days before a [project or group access token](../../../security/tokens/_index.md) expires.
+- Seven days before a [project or group access token](../../../security/tokens/index.md) expires.
 - One day before the token expires.
 
 The available values for `event_name` in the payload are:

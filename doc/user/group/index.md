@@ -72,7 +72,7 @@ For more information about efforts to create an organization view of all groups,
 [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
 A top-level group offers insights in your entire organization through a complete
 [Security Dashboard and Center](../application_security/security_dashboard/index.md),
-[Vulnerability Report](../application_security/vulnerability_report/index.md),
+[Vulnerability Report](../application_security/vulnerability_report/index.md#vulnerability-report),
 [compliance center](../compliance/compliance_center/index.md), and
 [value stream analytics](../group/value_stream_analytics/index.md).
 
@@ -153,7 +153,7 @@ You can access a group by using its ID instead of its name at `https://gitlab.ex
 For example, if your group `example-group` has an ID `123456`, you can access the group either at
 `https://gitlab.example.com/example-group` or `https://gitlab.example.com/-/g/123456`.
 
-You might need the group ID if you want to interact with it using the [GitLab API](../../api/_index.md).
+You might need the group ID if you want to interact with it using the [GitLab API](../../api/index.md).
 
 To copy the Group ID:
 

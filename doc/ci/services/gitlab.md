@@ -29,7 +29,7 @@ tests access to the GitLab API.
 
 NOTE:
 Variables set in the GitLab UI are not passed down to the service containers.
-For more information, see [GitLab CI/CD variables](../variables/_index.md).
+For more information, see [GitLab CI/CD variables](../variables/index.md).
 
 Then, commands in `script` sections in your `.gitlab-ci.yml` file can access the API at `http://gitlab/api/v4`.
 
@@ -39,4 +39,4 @@ For more information about why `gitlab` is used for the `Host`, see
 You can also use any other Docker image available on [Docker Hub](https://hub.docker.com/u/gitlab).
 
 The `gitlab` image can accept environment variables. For more details,
-see the [Omnibus documentation](../../install/_index.md).
+see the [Omnibus documentation](../../install/index.md).
