@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Test coverage visualization
 ---
+
+# Test coverage visualization
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -25,7 +26,7 @@ GitLab supports two coverage report formats:
 ## How test coverage visualization works
 
 Collecting the coverage information is done by using the GitLab CI/CD
-[artifacts reports feature](../../yaml/_index.md#artifactsreports).
+[artifacts reports feature](../../yaml/index.md#artifactsreports).
 You can specify one or more coverage reports to collect, including wildcard paths.
 GitLab then takes the coverage information in all the files and combines it
 together. Coverage files are parsed in a background job so there can be a delay

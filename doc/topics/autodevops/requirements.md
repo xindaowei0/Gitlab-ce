@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Requirements for Auto DevOps
 ---
+
+# Requirements for Auto DevOps
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -64,7 +65,7 @@ To define the base domain, either:
 - In the instance level: go to the **Admin** area, then **Settings > CI/CD > Continuous Integration and Delivery** and add it there.
 
 The base domain variable `KUBE_INGRESS_BASE_DOMAIN` follows the same order of
-[precedence as other environment variables](../../ci/variables/_index.md#cicd-variable-precedence).
+[precedence as other environment variables](../../ci/variables/index.md#cicd-variable-precedence).
 
 If you don't specify the base domain in your projects and groups, Auto DevOps uses the instance-wide **Auto DevOps domain**.
 

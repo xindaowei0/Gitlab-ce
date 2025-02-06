@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Merge trains
 ---
+
+# Merge trains
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -291,7 +292,7 @@ You can:
 
 - [Add the merge request to the train](#add-a-merge-request-to-a-merge-train) again,
   which triggers a new pipeline.
-- Add the [`retry`](../yaml/_index.md#retry) keyword to the job if it fails intermittently.
+- Add the [`retry`](../yaml/index.md#retry) keyword to the job if it fails intermittently.
   If it succeeds after a retry, the merge request is not removed from the merge train.
 
 ### Cannot add a merge request to the merge train

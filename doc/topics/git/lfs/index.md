@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Use Git LFS to manage binary assets, like images and video, without bloating your Git repository's size."
-title: Git Large File Storage (LFS)
 ---
+
+# Git Large File Storage (LFS)
 
 Git Large File Storage (LFS) is an open source Git extension that helps Git repositories
 manage large binary files efficiently. Git can't track changes to binary files
@@ -100,7 +101,7 @@ To enable or disable Git LFS at the project level:
 
 You can add large files to Git LFS. This helps you manage files in Git repositories.
 When you track files with Git LFS, they are replaced with text pointers in Git,
-and stored on a remote server. For more information, see [Git LFS](../../git/file_management.md#git-lfs).
+and stored on a remote server. For more information, see [Git LFS](../../../topics/git/file_management.md#git-lfs).
 
 ## Clone a repository that uses Git LFS
 
@@ -150,7 +151,7 @@ the total size of your repository, see
 
 - Use Git LFS to set up [exclusive file locks](../file_management.md#configure-file-locks).
 - Blog post: [Getting started with Git LFS](https://about.gitlab.com/blog/2017/01/30/getting-started-with-git-lfs-tutorial/)
-- [Git LFS with Git](../../git/file_management.md#git-lfs)
+- [Git LFS with Git](../../../topics/git/file_management.md#git-lfs)
 - [Git LFS developer information](../../../development/lfs.md)
 - [GitLab Git Large File Storage (LFS) Administration](../../../administration/lfs/index.md) for self-managed instances
 - [Troubleshooting Git LFS](troubleshooting.md)

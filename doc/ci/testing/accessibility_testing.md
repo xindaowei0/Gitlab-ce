@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Accessibility testing
 ---
+
+# Accessibility testing
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -35,7 +36,7 @@ You can run Pa11y with GitLab CI/CD using the
 
 To define the `a11y` job:
 
-1. [Include](../yaml/_index.md#includetemplate) the
+1. [Include](../yaml/index.md#includetemplate) the
    [`Accessibility.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Verify/Accessibility.gitlab-ci.yml)
    from your GitLab installation.
 1. Add the following configuration to your `.gitlab-ci.yml` file.

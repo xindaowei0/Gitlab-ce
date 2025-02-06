@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 description: Common commands and workflows.
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: File management
 ---
+
+# File management
 
 Git provides file management capabilities that help you to track changes,
 collaborate with others, and manage large files efficiently.
@@ -207,7 +208,7 @@ It's a good option for:
 
 Prerequisites:
 
-- You must have [Git LFS installed](../git/lfs/index.md).
+- You must have [Git LFS installed](../../topics/git/lfs/index.md).
 - You must have the Maintainer role for the project.
 
 ### Configure file locks

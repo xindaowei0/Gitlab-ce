@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authorization
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Roles and permissions
 ---
+
+# Roles and permissions
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -35,7 +36,7 @@ You can assign users a default role or a [custom role](custom_roles.md).
 
 The available default roles are:
 
-- Guest (This role applies to [private and internal projects](public_access.md) only.)
+- Guest (This role applies to [private and internal projects](../user/public_access.md) only.)
 - Planner
 - Reporter
 - Developer
@@ -70,7 +71,7 @@ The following tables list the project permissions available for each role.
 
 ### Analytics
 
-Project permissions for [analytics](analytics/_index.md) features including value streams, usage trends, product analytics, and insights.
+Project permissions for [analytics](../user/analytics/index.md) features including value streams, usage trends, product analytics, and insights.
 
 | Action                                                                                     | Guest | Planner | Reporter | Developer | Maintainer | Owner | Notes |
 | ------------------------------------------------------------------------------------------ | :---: | :-----: | :------: | :-------: | :--------: | :---: | ----- |
@@ -120,9 +121,9 @@ Project Owners can perform any listed action, and can delete pipelines:
 | ------------------------------------------------------------------------------------------------------------------------------ | :--------: | :---: | :-----: | :------: | :-------: | :--------: | ----- |
 | View existing artifacts                                                                                                        |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      | Non-members and guests: Only if the project is public. |
 | View list of jobs                                                                                                              |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      | Non-members: Only if the project is public and **Public pipelines** is enabled in **Project Settings > CI/CD**.<br>Guests: Only if **Public pipelines** is enabled in **Project Settings > CI/CD**. |
-| View artifacts                                                                                                                 |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      | Non-members: Only if the project is public, **Public pipelines** is enabled in **Project Settings > CI/CD**, and [`artifacts:public: false`](../ci/yaml/_index.md#artifactspublic) is not set on the job.<br>Guests: Only if **Public pipelines** is enabled in **Project Settings > CI/CD** and `artifacts:public: false` is not set on the job.<br>Reporters: Only if `artifacts:public: false` is not set on the job. |
-| Download artifacts                                                                                                             |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      | Non-members: Only if the project is public, **Public pipelines** is enabled in **Project Settings > CI/CD**, and [`artifacts:public: false`](../ci/yaml/_index.md#artifactspublic) is not set on the job.<br>Guests: Only if **Public pipelines** is enabled in **Project Settings > CI/CD** and `artifacts:public: false` is not set on the job.<br>Reporters: Only if `artifacts:public: false` is not set on the job. |
-| View [environments](../ci/environments/_index.md)                                                                              |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      | Non-members and guests: Only if the project is public. |
+| View artifacts                                                                                                                 |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      | Non-members: Only if the project is public, **Public pipelines** is enabled in **Project Settings > CI/CD**, and [`artifacts:public: false`](../ci/yaml/index.md#artifactspublic) is not set on the job.<br>Guests: Only if **Public pipelines** is enabled in **Project Settings > CI/CD** and `artifacts:public: false` is not set on the job.<br>Reporters: Only if `artifacts:public: false` is not set on the job. |
+| Download artifacts                                                                                                             |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      | Non-members: Only if the project is public, **Public pipelines** is enabled in **Project Settings > CI/CD**, and [`artifacts:public: false`](../ci/yaml/index.md#artifactspublic) is not set on the job.<br>Guests: Only if **Public pipelines** is enabled in **Project Settings > CI/CD** and `artifacts:public: false` is not set on the job.<br>Reporters: Only if `artifacts:public: false` is not set on the job. |
+| View [environments](../ci/environments/index.md)                                                                               |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      | Non-members and guests: Only if the project is public. |
 | View job logs and job details page                                                                                             |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      | Non-members: Only if the project is public and **Public pipelines** is enabled in **Project Settings > CI/CD**.<br>Guests: Only if **Public pipelines** is enabled in **Project Settings > CI/CD**. |
 | View pipelines and pipeline details pages                                                                                      |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      | Non-members: Only if the project is public and **Public pipelines** is enabled in **Project Settings > CI/CD**.<br>Guests: Only if **Public pipelines** is enabled in **Project Settings > CI/CD**. |
 | View pipelines tab in MR                                                                                                       |     ✓      |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      | Non-members and guests: Only if the project is public. |
@@ -131,10 +132,10 @@ Project Owners can perform any listed action, and can delete pipelines:
 | View [agents for Kubernetes](clusters/agent/index.md)                                                                          |            |       |         |          |     ✓     |     ✓      |       |
 | View project [Secure Files](../api/secure_files.md)                                                                            |            |       |         |          |     ✓     |     ✓      |       |
 | Download project [Secure Files](../api/secure_files.md)                                                                        |            |       |         |          |     ✓     |     ✓      |       |
-| View a job with [debug logging](../ci/variables/_index.md#enable-debug-logging)                                                 |            |       |         |          |     ✓     |     ✓      |       |
-| Create [environments](../ci/environments/_index.md)                                                                             |            |       |         |          |     ✓     |     ✓      |       |
-| Delete [environments](../ci/environments/_index.md)                                                                             |            |       |         |          |     ✓     |     ✓      |       |
-| Stop [environments](../ci/environments/_index.md)                                                                               |            |       |         |          |     ✓     |     ✓      |       |
+| View a job with [debug logging](../ci/variables/index.md#enable-debug-logging)                                                 |            |       |         |          |     ✓     |     ✓      |       |
+| Create [environments](../ci/environments/index.md)                                                                             |            |       |         |          |     ✓     |     ✓      |       |
+| Delete [environments](../ci/environments/index.md)                                                                             |            |       |         |          |     ✓     |     ✓      |       |
+| Stop [environments](../ci/environments/index.md)                                                                               |            |       |         |          |     ✓     |     ✓      |       |
 | Run CI/CD pipeline                                                                                                             |            |       |         |          |     ✓     |     ✓      |       |
 | Run CI/CD pipeline for a protected branch                                                                                      |            |       |         |          |     ✓     |     ✓      | Developers and maintainers: Only if the user is [allowed to merge or push to the protected branch](../ci/pipelines/index.md#pipeline-security-on-protected-branches). |
 | Run CI/CD job                                                                                                                  |            |       |         |          |     ✓     |     ✓      |       |
@@ -285,7 +286,7 @@ Project permissions for [wikis](project/wiki/index.md):
 
 ### Packages and registry
 
-Project permissions for [container registry](packages/index.md):
+Project permissions for [container registry](../user/packages/index.md):
 
 | Action                                    | Guest | Planner | Reporter | Developer | Maintainer | Owner | Notes |
 | ----------------------------------------- | :---: | :-----: | :------: | :-------: | :--------: | :---: | ----- |
@@ -294,7 +295,7 @@ Project permissions for [container registry](packages/index.md):
 | Delete a container registry image         |       |         |          |     ✓     |     ✓      |   ✓   |       |
 | Manage cleanup policies                   |       |         |          |           |     ✓      |   ✓   |       |
 
-Project permissions for [package registry](packages/index.md):
+Project permissions for [package registry](../user/packages/index.md):
 
 | Action                                  | Guest | Planner | Reporter | Developer | Maintainer | Owner | Notes |
 | --------------------------------------- | :---: | :-----: | :------: | :-------: | :--------: | :---: | ----- |
@@ -415,7 +416,7 @@ The following table lists group permissions available for each role:
 
 ### Analytics group permissions
 
-Group permission for [analytics](analytics/_index.md) features including value streams, product analytics, and insights:
+Group permission for [analytics](../user/analytics/index.md) features including value streams, product analytics, and insights:
 
 | Action                                                             | Guest | Planner | Reporter | Developer | Maintainer | Owner | Notes |
 | ------------------------------------------------------------------ | :---: | :-----: | :------: | :-------: | :--------: | :---: | ----- |
@@ -468,7 +469,7 @@ Group permissions for [compliance](compliance/index.md) features including compl
 
 ### GitLab Duo group permissions
 
-Group permissions for [GitLab Duo](gitlab_duo/index.md):
+Group permissions for [GitLab Duo](../user/gitlab_duo/index.md):
 
 | Action                                                                                                    | Non-member | Guest | Planner | Reporter | Developer | Maintainer | Owner | Notes |
 | --------------------------------------------------------------------------------------------------------- | :--------: | :---: | :-----: | :------: | :-------: | :--------: | :---: | ----- |
@@ -480,7 +481,7 @@ Group permissions for [GitLab Duo](gitlab_duo/index.md):
 
 ### Groups group permissions
 
-Group permissions for [group features](group/index.md):
+Group permissions for [group features](../user/group/index.md):
 
 | Action                                                                                     | Guest | Planner | Reporter | Developer | Maintainer | Owner | Notes |
 | ------------------------------------------------------------------------------------------ | :---: | :-----: | :------: | :-------: | :--------: | :---: | ----- |
@@ -537,7 +538,7 @@ Group permissions for [wikis](project/wiki/group.md):
 
 ### Packages and registries group permissions
 
-Group permissions for [container registry](packages/index.md):
+Group permissions for [container registry](../user/packages/index.md):
 
 | Action                                            | Guest | Planner | Reporter | Developer | Maintainer | Owner | Notes |
 | ------------------------------------------------- | :---: | :-----: | :------: | :-------: | :--------: | :---: | ----- |
@@ -545,7 +546,7 @@ Group permissions for [container registry](packages/index.md):
 | Pull a container image using the dependency proxy |   ✓   |    ✓    |    ✓     |     ✓     |     ✓      |   ✓   |       |
 | Delete a container registry image                 |       |         |          |     ✓     |     ✓      |   ✓   |       |
 
-Group permissions for [package registry](packages/index.md):
+Group permissions for [package registry](../user/packages/index.md):
 
 | Action                                   | Guest | Planner | Reporter | Developer | Maintainer | Owner | Notes |
 | ---------------------------------------- | :---: | :-----: | :------: | :-------: | :--------: | :---: | ----- |
@@ -642,9 +643,9 @@ To work around the issue, give these users the Guest role or higher to any proje
 - Customize permissions on [protected branches](project/repository/branches/protected.md)
 - [LDAP user permissions](group/access_and_permissions.md#manage-group-memberships-with-ldap)
 - [Value stream analytics permissions](group/value_stream_analytics/index.md#access-permissions-for-value-stream-analytics)
-- [Project aliases](project/working_with_projects.md#project-aliases)
+- [Project aliases](../user/project/working_with_projects.md#project-aliases)
 - [Auditor users](../administration/auditor_users.md)
 - [Confidential issues](project/issues/confidential_issues.md)
 - [Container registry permissions](packages/container_registry/index.md#container-registry-visibility-permissions)
 - [Release permissions](project/releases/index.md#release-permissions)
-- [Read-only namespaces](read_only_namespaces.md)
+- [Read-only namespaces](../user/read_only_namespaces.md)

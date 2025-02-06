@@ -2,8 +2,9 @@
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Manage groups
 ---
+
+# Manage groups
 
 Use groups to manage one or more related projects at the same time.
 
@@ -13,9 +14,9 @@ For more information about efforts to create an organization view of all groups,
 [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
 A top-level group offers insights in your entire organization through a complete
 [Security Dashboard and Center](../application_security/security_dashboard/index.md),
-[Vulnerability Report](../application_security/vulnerability_report/index.md),
+[Vulnerability Report](../application_security/vulnerability_report/index.md#vulnerability-report),
 [compliance center](../compliance/compliance_center/index.md), and
-[value stream analytics](value_stream_analytics/index.md).
+[value stream analytics](../group/value_stream_analytics/index.md).
 
 ## Add a group README
 

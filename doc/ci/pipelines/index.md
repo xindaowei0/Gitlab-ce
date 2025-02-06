@@ -2,22 +2,23 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI/CD pipelines
 ---
+
+# CI/CD pipelines
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 CI/CD pipelines are the fundamental component of GitLab CI/CD. Pipelines are configured
-in a `.gitlab-ci.yml` file by using [YAML keywords](../yaml/_index.md).
+in a `.gitlab-ci.yml` file by using [YAML keywords](../yaml/index.md).
 
 Pipelines can run automatically for specific events, like when pushing to a branch,
 creating a merge request, or on a schedule. When needed, you can also run pipelines manually.
 
 Pipelines are composed of:
 
-- [Global YAML keywords](../yaml/_index.md#global-keywords) that control the overall
+- [Global YAML keywords](../yaml/index.md#global-keywords) that control the overall
   behavior of the project's pipelines.
 - [Jobs](../jobs/index.md) that execute commands to accomplish a task. For example,
   a job could compile, test, or deploy code. Jobs run independently from each other,
@@ -60,7 +61,7 @@ Pipelines can be configured in many different ways:
 
 ## Configure a pipeline
 
-Pipelines and their component jobs and stages are defined with [YAML keywords](../yaml/_index.md)
+Pipelines and their component jobs and stages are defined with [YAML keywords](../yaml/index.md)
 in the CI/CD pipeline configuration file for each project. When editing CI/CD configuration
 in GitLab, you should use the [pipeline editor](../pipeline_editor/index.md).
 
@@ -68,7 +69,7 @@ You can also configure specific aspects of your pipelines through the GitLab UI:
 
 - [Pipeline settings](settings.md) for each project.
 - [Pipeline schedules](schedules.md).
-- [Custom CI/CD variables](../variables/_index.md#for-a-project).
+- [Custom CI/CD variables](../variables/index.md#for-a-project).
 
 If you use VS Code to edit your GitLab CI/CD configuration, the [GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/_index.md)
 helps you [validate your configuration](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#validate-gitlab-ci-configuration)
@@ -78,7 +79,7 @@ and [view your pipeline status](https://marketplace.visualstudio.com/items?itemN
 
 > - **Run pipeline** name [updated](https://gitlab.com/gitlab-org/gitlab/-/issues/482718) to **New pipeline** in GitLab 17.7.
 
-Pipelines can be manually executed, with predefined or manually-specified [variables](../variables/_index.md).
+Pipelines can be manually executed, with predefined or manually-specified [variables](../variables/index.md).
 
 You might do this if the results of a pipeline (for example, a code build) are required outside the standard
 operation of the pipeline.
@@ -89,7 +90,7 @@ To execute a pipeline manually:
 1. Select **Build > Pipelines**.
 1. Select **New pipeline**.
 1. In the **Run for branch name or tag** field, select the branch or tag to run the pipeline for.
-1. Enter any [CI/CD variables](../variables/_index.md) required for the pipeline to run.
+1. Enter any [CI/CD variables](../variables/index.md) required for the pipeline to run.
    You can set specific variables to have their [values prefilled in the form](#prefill-variables-in-manual-pipelines).
 1. Select **New pipeline**.
 
@@ -97,8 +98,8 @@ The pipeline now executes the jobs as configured.
 
 #### Prefill variables in manual pipelines
 
-You can use the [`description` and `value`](../yaml/_index.md#variablesdescription)
-keywords to [define pipeline-level (global) variables](../variables/_index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file)
+You can use the [`description` and `value`](../yaml/index.md#variablesdescription)
+keywords to [define pipeline-level (global) variables](../variables/index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file)
 that are prefilled when running a pipeline manually. Use the description to explain
 information such as what the variable is used for, and what the acceptable values are.
 
@@ -108,9 +109,9 @@ In manually-triggered pipelines, the **New pipeline** page displays all pipeline
 that have a `description` defined in the `.gitlab-ci.yml` file. The description displays
 below the variable.
 
-You can change the prefilled value, which [overrides the value](../variables/_index.md#use-pipeline-variables) for that single pipeline run.
-Any variables overridden by using this process are [expanded](../variables/_index.md#prevent-cicd-variable-expansion)
-and not [masked](../variables/_index.md#mask-a-cicd-variable).
+You can change the prefilled value, which [overrides the value](../variables/index.md#use-pipeline-variables) for that single pipeline run.
+Any variables overridden by using this process are [expanded](../variables/index.md#prevent-cicd-variable-expansion)
+and not [masked](../variables/index.md#mask-a-cicd-variable).
 If you do not define a `value` for the variable in the configuration file, the variable name is still listed,
 but the value field is blank.
 
@@ -258,7 +259,7 @@ to that specific branch:
 branches, preventing untrusted code from executing on the protected runner and
 preserving deployment keys and other credentials from being unintentionally
 accessed. To ensure that jobs intended to be executed on protected
-runners do not use regular runners, they must be [tagged](../yaml/_index.md#tags) accordingly.
+runners do not use regular runners, they must be [tagged](../yaml/index.md#tags) accordingly.
 
 Review the [deployment safety](../environments/deployment_safety.md)
 page for additional security recommendations for securing your pipelines.
@@ -273,7 +274,7 @@ DETAILS:
 
 WARNING:
 This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/501460) in GitLab 17.6
-and is planned for removal in 19.0. Use [CI/CD jobs with pipeline trigger tokens](../triggers/index.md#use-a-cicd-job) instead.
+and is planned for removal in 19.0. Use [CI/CD jobs with pipeline trigger tokens](../../ci/triggers/index.md#use-a-cicd-job) instead.
 This is a breaking change.
 
 You can set up your project to automatically trigger a pipeline based on tags in a different project.
@@ -396,13 +397,13 @@ You can use a standard URL to access the details for specific pipelines:
 
 #### Group jobs by stage or `needs` configuration
 
-When you configure jobs with the [`needs`](../yaml/_index.md#needs) keyword, you have
+When you configure jobs with the [`needs`](../yaml/index.md#needs) keyword, you have
 two options for how to group the jobs in the pipeline details page. To group the jobs
 by stage configuration, select **stage** in the **Group jobs by** section:
 
 ![jobs grouped by stage](img/pipeline_stage_view_v17_9.png)
 
-To group the jobs by [`needs`](../yaml/_index.md#needs) configuration, select **Job dependencies**.
+To group the jobs by [`needs`](../yaml/index.md#needs) configuration, select **Job dependencies**.
 You can optionally select **Show dependencies** to render lines between dependent jobs.
 
 ![jobs grouped by job dependencies](img/pipeline_dependency_view_v17_9.png)
@@ -486,7 +487,7 @@ This table lists the refspecs injected for each pipeline type:
 The refs `refs/heads/<name>` and `refs/tags/<name>` exist in your
 project repository. GitLab generates the special ref `refs/pipelines/<id>` during a
 running pipeline job. This ref can be created even after the associated branch or tag has been
-deleted. It's therefore useful in some features such as [automatically stopping an environment](../environments/_index.md#stopping-an-environment),
+deleted. It's therefore useful in some features such as [automatically stopping an environment](../environments/index.md#stopping-an-environment),
 and [merge trains](../pipelines/merge_trains.md) that might run pipelines after branch deletion.
 
 <!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->

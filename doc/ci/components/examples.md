@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Authoring
 info: This page is maintained by Developer Relations, author @dnsmichi, see https://handbook.gitlab.com/handbook/marketing/developer-relations/developer-advocacy/content/#maintained-documentation
-title: CI/CD component examples
 ---
+
+# CI/CD component examples
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -127,7 +128,7 @@ This section provides practical examples of implementing common patterns in CI/C
 ### Use boolean inputs to conditionally configure jobs
 
 You can compose jobs with two conditionals by combining `boolean` type inputs and
-[`extends`](../yaml/_index.md#extends) functionality.
+[`extends`](../../ci/yaml/index.md#extends) functionality.
 
 For example, to configure complex caching behavior with a `boolean` input:
 
@@ -162,7 +163,7 @@ the appropriate configuration is selected from the predefined hidden jobs
 ### Use `options` to conditionally configure jobs
 
 You can compose jobs with multiple options, for behavior similar to `if` and `elseif`
-conditionals. Use the [`extends`](../yaml/_index.md#extends) with `string` type
+conditionals. Use the [`extends`](../../ci/yaml/index.md#extends) with `string` type
 and multiple `options` for any number of conditions.
 
 For example, to configure complex caching behavior with 3 different options:

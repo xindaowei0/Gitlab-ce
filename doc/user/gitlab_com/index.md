@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab.com settings
 ---
+
+# GitLab.com settings
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -123,7 +124,7 @@ Groups are permanently deleted after a seven-day delay.
 
 If you are on the Free tier, your groups are immediately deleted, and you will not be able to restore them.
 
-You can [view and restore groups marked for deletion](../group/index.md#restore-a-group).
+You can [view and restore groups marked for deletion](../../user/group/index.md#restore-a-group).
 
 ## Delayed project deletion
 
@@ -137,7 +138,7 @@ Projects are permanently deleted after a seven-day delay.
 
 If you are on the Free tier, your projects are immediately deleted, and you will not be able to restore them.
 
-You can [view and restore projects marked for deletion](../project/working_with_projects.md#restore-a-project).
+You can [view and restore projects marked for deletion](../../user/project/working_with_projects.md#restore-a-project).
 
 ## Inactive project deletion
 
@@ -210,7 +211,7 @@ the related documentation.
 | Setting                                                                          | GitLab.com                                                                                                 | Default (GitLab Self-Managed) |
 |----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|------------------------|
 | Artifacts maximum size (compressed)                                              | 1 GB                                                                                                       | See [Maximum artifacts size](../../administration/settings/continuous_integration.md#maximum-artifacts-size). |
-| Artifacts [expiry time](../../ci/yaml/_index.md#artifactsexpire_in)               | 30 days unless otherwise specified                                                                         | See [Default artifacts expiration](../../administration/settings/continuous_integration.md#default-artifacts-expiration). Artifacts created before June 22, 2020 have no expiry. |
+| Artifacts [expiry time](../../ci/yaml/index.md#artifactsexpire_in)               | 30 days unless otherwise specified                                                                         | See [Default artifacts expiration](../../administration/settings/continuous_integration.md#default-artifacts-expiration). Artifacts created before June 22, 2020 have no expiry. |
 | Scheduled Pipeline Cron                                                          | `*/5 * * * *`                                                                                              | See [Pipeline schedules advanced configuration](../../administration/cicd/index.md#change-maximum-scheduled-pipeline-frequency). |
 | Maximum jobs in active pipelines                                                 | `500` for Free tier, `1000` for all trial tiers, `20000` for Premium, and `100000` for Ultimate.           | See [Number of jobs in active pipelines](../../administration/instance_limits.md#number-of-jobs-in-active-pipelines). |
 | Maximum CI/CD subscriptions to a project                                         | `2`                                                                                                        | See [Number of CI/CD subscriptions to a project](../../administration/instance_limits.md#number-of-cicd-subscriptions-to-a-project). |
@@ -227,7 +228,7 @@ the related documentation.
 ## Package registry limits
 
 The [maximum file size](../../administration/instance_limits.md#file-size-limits)
-for a package uploaded to the [GitLab package registry](../packages/package_registry/index.md)
+for a package uploaded to the [GitLab package registry](../../user/packages/package_registry/index.md)
 varies by format:
 
 | Package type              | GitLab.com |
@@ -279,9 +280,9 @@ which GitLab you use:
 
 ## Import placeholder user limits
 
-The number of [placeholder users](../project/import/index.md#placeholder-users) created during an import on GitLab.com is limited per top-level namespace. The limits
+The number of [placeholder users](../../user/project/import/index.md#placeholder-users) created during an import on GitLab.com is limited per top-level namespace. The limits
 differ depending on your plan and seat count.
-For more information, see the [table of placeholder user limits for GitLab.com](../project/import/index.md#placeholder-user-limits).
+For more information, see the [table of placeholder user limits for GitLab.com](../../user/project/import/index.md#placeholder-user-limits).
 
 ## IP range
 
@@ -398,21 +399,6 @@ The following table describes the rate limits for GitLab.com:
 | API requests from a user to `/api/v4/users/:id`                  | 300 requests per 10 minutes   |
 | GitLab package cloud requests for an IP address ([introduced](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24083) in GitLab 16.11) | 3,000 requests per minute |
 | GitLab repository files | 500 requests per minute |
-| User followers requests (`/api/v4/users/:id/followers`)            | 100 requests per minute       |
-| User following requests (`/api/v4/users/:id/following`)            | 100 requests per minute       |
-| User status requests (`/api/v4/users/:user_id/status`)             | 240 requests per minute       |
-| User SSH keys requests (`/api/v4/users/:user_id/keys`)             | 120 requests per minute       |
-| Single SSH key requests (`/api/v4/users/:id/keys/:key_id`)         | 120 requests per minute       |
-| User GPG keys requests (`/api/v4/users/:id/gpg_keys`)              | 120 requests per minute       |
-| Single GPG key requests (`/api/v4/users/:id/gpg_keys/:key_id`)     | 120 requests per minute       |
-| User projects requests (`/api/v4/users/:user_id/projects`)         | 300 requests per minute       |
-| User contributed projects requests (`/api/v4/users/:user_id/contributed_projects`) | 100 requests per minute |
-| User starred projects requests (`/api/v4/users/:user_id/starred_projects`) | 100 requests per minute      |
-| Projects list requests (`/api/v4/projects`)                        | 2,000 requests per 10 minutes |
-| Group projects requests (`/api/v4/groups/:id/projects`)            | 600 requests per minute       |
-| Single project requests (`/api/v4/projects/:id`)                   | 400 requests per minute       |
-| Groups list requests (`/api/v4/groups`)                            | 200 requests per minute       |
-| Single group requests (`/api/v4/groups/:id`)                       | 400 requests per minute       |
 
 More details are available on the rate limits for
 [protected paths](#protected-paths-throttle) and
@@ -507,8 +493,8 @@ To help avoid abuse, the following are rate limited:
 
 For more information, see:
 
-- [Project import/export rate limits](../project/settings/import_export.md#rate-limits).
-- [Group import/export rate limits](../project/settings/import_export.md#rate-limits-1).
+- [Project import/export rate limits](../../user/project/settings/import_export.md#rate-limits).
+- [Group import/export rate limits](../../user/project/settings/import_export.md#rate-limits-1).
 
 ### Non-configurable limits
 

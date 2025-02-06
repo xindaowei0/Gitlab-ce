@@ -2,8 +2,9 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Pages settings
 ---
+
+# GitLab Pages settings
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -25,7 +26,7 @@ In brief, this is what you need to upload your website in GitLab Pages:
 
 1. Domain of the instance: domain name that is used for GitLab Pages
    (ask your administrator).
-1. GitLab CI/CD: a `.gitlab-ci.yml` file with a specific job named [`pages`](../../../ci/yaml/_index.md#pages) in the root directory of your repository.
+1. GitLab CI/CD: a `.gitlab-ci.yml` file with a specific job named [`pages`](../../../ci/yaml/index.md#pages) in the root directory of your repository.
 1. GitLab Runner enabled for the project.
 
 ## GitLab Pages on GitLab.com
@@ -83,13 +84,13 @@ work as long as you don't redirect HTTP to HTTPS.
 ## GitLab Pages in projects and groups
 
 You must host your GitLab Pages website in a project. This project can be
-[private, internal, or public](../../public_access.md) and belong
+[private, internal, or public](../../../user/public_access.md) and belong
 to a [group](../../group/index.md) or [subgroup](../../group/subgroups/index.md).
 
-For [group websites](../pages/getting_started_part_one.md#user-and-group-website-examples),
+For [group websites](../../project/pages/getting_started_part_one.md#user-and-group-website-examples),
 the group must be at the top level and not a subgroup.
 
-For [project websites](../pages/getting_started_part_one.md#project-website-examples),
+For [project websites](../../project/pages/getting_started_part_one.md#project-website-examples),
 you can create your project first and access it under `http(s)://namespace.example.io/project-path`.
 
 ## Specific configuration options for Pages
@@ -136,7 +137,7 @@ See this document for a [step-by-step guide](getting_started/pages_from_scratch.
 
 Remember that GitLab Pages are by default branch/tag agnostic and their
 deployment relies solely on what you specify in `.gitlab-ci.yml`. You can limit
-the `pages` job with [`rules:if`](../../../ci/yaml/_index.md#rulesif),
+the `pages` job with [`rules:if`](../../../ci/yaml/index.md#rulesif),
 whenever a new commit is pushed to a branch used specifically for your
 pages.
 

@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Build and push container images to the container registry
 ---
+
+# Build and push container images to the container registry
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -127,7 +128,7 @@ build:
     - docker push $CI_REGISTRY/group/project/image:latest
 ```
 
-You can use [CI/CD variables](../../../ci/variables/_index.md) in your `.gitlab-ci.yml` file. For example:
+You can use [CI/CD variables](../../../ci/variables/index.md) in your `.gitlab-ci.yml` file. For example:
 
 ```yaml
 build:

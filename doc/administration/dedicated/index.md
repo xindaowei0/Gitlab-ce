@@ -3,8 +3,9 @@ stage: GitLab Dedicated
 group: Switchboard
 description: Get started with GitLab Dedicated.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Administer GitLab Dedicated
 ---
+
+# Administer GitLab Dedicated
 
 DETAILS:
 **Tier:** Ultimate
@@ -77,6 +78,6 @@ To learn more, see [GitLab Dedicated Architecture](architecture.md).
 
 To get started with GitLab Dedicated:
 
-1. [Create your GitLab Dedicated instance](../dedicated/create_instance.md).
-1. [Configure your GitLab Dedicated instance](../dedicated/configure_instance/index.md).
-1. [Create a hosted runner](../dedicated/hosted_runners.md).
+1. [Create your GitLab Dedicated instance](../../administration/dedicated/create_instance.md).
+1. [Configure your GitLab Dedicated instance](../../administration/dedicated/configure_instance/index.md).
+1. [Create a hosted runner](../../administration/dedicated/hosted_runners.md).

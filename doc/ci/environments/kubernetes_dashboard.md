@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Dashboard for Kubernetes
 ---
+
+# Dashboard for Kubernetes
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -83,7 +84,7 @@ deploy_review_app:
       agent: path/to/agent/project:agent-name
 ```
 
-For more information, see the [CI/CD YAML syntax reference](../yaml/_index.md#environmentkubernetes).
+For more information, see the [CI/CD YAML syntax reference](../yaml/index.md#environmentkubernetes).
 
 ## View a dashboard
 

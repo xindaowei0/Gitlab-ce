@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Use snippets to store and share code, text, and files from your browser. Snippets support version control, commenting, and embedding."
-title: Snippets
 ---
+
+# Snippets
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -265,7 +266,7 @@ Because versioned snippets are considered as part of the [namespace storage size
 it's recommended to keep snippets' repositories as compact as possible.
 
 For more information about tools to compact repositories,
-see the documentation on [reducing repository size](project/repository/repository_size.md#methods-to-reduce-repository-size).
+see the documentation on [reducing repository size](../user/project/repository/repository_size.md#methods-to-reduce-repository-size).
 
 ### Cannot enter text into the snippet text box
 

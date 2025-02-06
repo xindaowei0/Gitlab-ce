@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: This is a GitLab Incubation Engineering program. No technical writer assigned to this group.
-title: Apple App Store Connect
 ---
+
+# Apple App Store Connect
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -56,7 +57,7 @@ After you enable the integration:
 
 Malicious code pushed to your `.gitlab-ci.yml` file could compromise your variables, including
 `$APP_STORE_CONNECT_API_KEY_KEY`, and send them to a third-party server. For more information, see
-[CI/CD variable security](../../../ci/variables/_index.md#cicd-variable-security).
+[CI/CD variable security](../../../ci/variables/index.md#cicd-variable-security).
 
 ## Enable the integration in fastlane
 

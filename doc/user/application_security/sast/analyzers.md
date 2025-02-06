@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: SAST analyzers
 ---
+
+# SAST analyzers
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -81,7 +82,7 @@ For an analyzer to be considered generally available, it is expected to minimall
 support the following features:
 
 - [Customizable configuration](index.md#available-cicd-variables)
-- [Customizable rulesets](customize_rulesets.md)
+- [Customizable rulesets](customize_rulesets.md#customize-rulesets)
 - [Scan projects](index.md#supported-languages-and-frameworks)
 - Multi-project support
 - [Offline support](index.md#running-sast-in-an-offline-environment)

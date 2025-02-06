@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://about.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Stand-ups, retrospectives, and velocity
 ---
+
+# Stand-ups, retrospectives, and velocity
 
 <!-- vale gitlab_base.FutureTense = NO -->
 
@@ -297,4 +298,4 @@ If you're experiencing high volatility, you can explore the following:
 
 ## Related topics
 
-- [Tutorial: Set up an issue board for a team stand-up](../boards_for_standups/index.md)
+- [Tutorial: Set up an issue board for a team stand-up](../boards_for_standups/index.md#tutorial-set-up-an-issue-board-for-a-team-stand-up)

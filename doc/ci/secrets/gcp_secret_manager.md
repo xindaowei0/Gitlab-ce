@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Pipeline Security
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use GCP Secret Manager secrets in GitLab CI/CD
 ---
+
+# Use GCP Secret Manager secrets in GitLab CI/CD
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -76,7 +77,7 @@ After setting up WIF, you must grant the WIF principal access to the secrets in 
 
 ## Configure GitLab CI/CD to use GCP Secret Manager secrets
 
-You must [add these CI/CD variables](../variables/_index.md#for-a-project) to provide details about
+You must [add these CI/CD variables](../variables/index.md#for-a-project) to provide details about
 your GCP Secret Manager:
 
 - `GCP_PROJECT_NUMBER`: The GCP [Project Number](https://cloud.google.com/resource-manager/docs/creating-managing-projects).
