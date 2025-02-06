@@ -6,6 +6,7 @@ class Dashboard::TodosController < Dashboard::ApplicationController
 
   def index
     push_frontend_feature_flag(:todos_bulk_actions, current_user)
+    push_frontend_feature_flag(:todos_no_all_tab, current_user)
   end
 
   def destroy
