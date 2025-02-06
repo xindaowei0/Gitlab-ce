@@ -30438,6 +30438,9 @@ msgstr ""
 msgid "Instance overview"
 msgstr ""
 
+msgid "Instance runner usage"
+msgstr ""
+
 msgid "Instance runners help link"
 msgstr ""
 
@@ -61493,6 +61496,9 @@ msgstr ""
 msgid "Usage"
 msgstr ""
 
+msgid "Usage Quotas"
+msgstr ""
+
 msgid "Usage breakdown"
 msgstr ""
 
@@ -61568,7 +61574,16 @@ msgstr ""
 msgid "UsageQuota|Excess storage usage"
 msgstr ""
 
+msgid "UsageQuota|Filter chart by year"
+msgstr ""
+
 msgid "UsageQuota|Filter charts by year"
+msgstr ""
+
+msgid "UsageQuota|Filter list by month"
+msgstr ""
+
+msgid "UsageQuota|Filter list by runner"
 msgstr ""
 
 msgid "UsageQuota|Filter projects data by month"
@@ -61616,6 +61631,9 @@ msgstr ""
 msgid "UsageQuota|Month"
 msgstr ""
 
+msgid "UsageQuota|Namespace"
+msgstr ""
+
 msgid "UsageQuota|Namespace entities"
 msgstr ""
 
@@ -61644,6 +61662,9 @@ msgid "UsageQuota|Pending Members"
 msgstr ""
 
 msgid "UsageQuota|Pipeline artifacts and job artifacts, created with CI/CD."
+msgstr ""
+
+msgid "UsageQuota|Pipeline duration"
 msgstr ""
 
 msgid "UsageQuota|Precise calculation of Container Registry storage size is delayed because it is too large for synchronous estimation. Precise evaluation will be scheduled within 24 hours."
@@ -61748,6 +61769,9 @@ msgstr ""
 msgid "UsageQuota|Usage by month"
 msgstr ""
 
+msgid "UsageQuota|Usage by namespace"
+msgstr ""
+
 msgid "UsageQuota|Usage by project"
 msgstr ""
 
@@ -61758,6 +61782,9 @@ msgid "UsageQuota|Usage of project resources across the %{strong_start}%{project
 msgstr ""
 
 msgid "UsageQuota|Usage of resources across your projects"
+msgstr ""
+
+msgid "UsageQuota|Usage of shared resources across the projects in your instance"
 msgstr ""
 
 msgid "UsageQuota|User settings %{gt} Usage quotas"

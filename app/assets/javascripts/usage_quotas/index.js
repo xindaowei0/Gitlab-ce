@@ -1,9 +1,15 @@
 import Vue from 'vue';
+import { usageQuotasTabsMetadata as adminViewTabsMetadata } from 'ee_else_ce/usage_quotas/admin_view_metadata';
 import { usageQuotasTabsMetadata as groupViewTabsMetadata } from 'ee_else_ce/usage_quotas/group_view_metadata';
 import { usageQuotasTabsMetadata as profileViewTabsMetadata } from 'ee_else_ce/usage_quotas/profile_view_metadata';
 import { usageQuotasTabsMetadata as projectViewTabsMetadata } from 'ee_else_ce/usage_quotas/project_view_metadata';
 import UsageQuotasApp from './components/usage_quotas_app.vue';
-import { GROUP_VIEW_TYPE, PROJECT_VIEW_TYPE, PROFILE_VIEW_TYPE } from './constants';
+import {
+  GROUP_VIEW_TYPE,
+  PROJECT_VIEW_TYPE,
+  PROFILE_VIEW_TYPE,
+  ADMIN_VIEW_TYPE,
+} from './constants';
 
 const getViewTabs = (viewType) => {
   if (viewType === GROUP_VIEW_TYPE) {
@@ -16,6 +22,10 @@ const getViewTabs = (viewType) => {
 
   if (viewType === PROFILE_VIEW_TYPE) {
     return profileViewTabsMetadata;
+  }
+
+  if (viewType === ADMIN_VIEW_TYPE) {
+    return adminViewTabsMetadata;
   }
 
   return false;

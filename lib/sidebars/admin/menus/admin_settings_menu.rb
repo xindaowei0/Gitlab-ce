@@ -16,6 +16,7 @@ module Sidebars
           add_item(network_settings_menu_item)
           add_item(appearance_menu_item)
           add_item(preferences_menu_item)
+          add_item(usage_quotas_menu_item)
 
           true
         end
@@ -138,6 +139,16 @@ module Sidebars
             active_routes: { path: 'admin/application_settings#preferences' },
             item_id: :admin_preferences,
             container_html_options: { 'data-testid': 'admin-settings-preferences-link' }
+          )
+        end
+
+        def usage_quotas_menu_item
+          ::Sidebars::MenuItem.new(
+            title: _('Usage Quotas'),
+            link: usage_quotas_admin_application_settings_path,
+            active_routes: { path: 'admin/application_settings#usage_quotas' },
+            item_id: :admin_usage_quotas,
+            container_html_options: { 'data-testid': 'admin-settings-usage-quotas-link' }
           )
         end
 
