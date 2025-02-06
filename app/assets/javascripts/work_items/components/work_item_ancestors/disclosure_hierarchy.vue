@@ -101,7 +101,7 @@ export default {
                 class="disclosure-hierarchy-button"
                 :aria-label="ellipsisTooltipLabel"
               >
-                <gl-icon name="ellipsis_h" class="gl-z-200 gl-ml-3" />
+                <gl-icon name="ellipsis_h" class="gl-z-4 gl-ml-3" />
               </button>
             </template>
             <template #list-item="{ item }">

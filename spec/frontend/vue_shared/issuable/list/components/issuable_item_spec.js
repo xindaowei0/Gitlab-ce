@@ -764,7 +764,7 @@ describe('IssuableItem', () => {
         preventRedirect: true,
       });
 
-      expect(findIssuableItemWrapper().classes('gl-bg-blue-50')).toBe(true);
+      expect(findIssuableItemWrapper().classes('!gl-bg-blue-50')).toBe(true);
     });
 
     it('enables item prefetching', () => {
