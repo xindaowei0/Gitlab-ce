@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Sidekiq is the background job processor GitLab uses to asynchronously run
 tasks. When things go wrong it can be difficult to troubleshoot. These
@@ -503,20 +503,6 @@ end
 queue = Sidekiq::Queue.new('repository_import')
 queue.each do |job|
   job.delete if job.jid == 'my-job-id'
-end
-```
-
-### Remove Sidekiq jobs for a specific worker (destructive)
-
-```ruby
-queue = Sidekiq::Queue.new("default")
-
-queue.each do |job|
-  if job.klass == "TodosDestroyer::PrivateFeaturesWorker"
-    # Uncomment the line below to actually delete jobs
-    #job.delete
-    puts "Deleted job ID #{job.jid}"
-  end
 end
 ```
 

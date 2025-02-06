@@ -9,7 +9,7 @@ description: "Use Git tags to mark important points in a repository's history, a
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 In Git, a tag marks an important point in a repository's history.
 Git supports two types of tags:
@@ -119,7 +119,7 @@ GitLab enforces these additional rules on all tags:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 To prevent users from removing a tag with `git push`, create a [push rule](../push_rules.md).
 
@@ -135,7 +135,7 @@ they are included in a tag pipeline for any newly created tag.
 In your `.gitlab-ci.yml` file for the CI/CD pipeline configuration of your project,
 you can use the `CI_COMMIT_TAG` variable to control pipelines for new tags:
 
-- At the job level with [`rules:if`](../../../../ci/yaml/_index.md#rulesif).
+- At the job level with [`rules:if`](../../../../ci/yaml/index.md#rulesif).
 - At the pipeline level with the [`workflow`](../../../../ci/yaml/workflow.md) keyword.
 
 ## Related topics

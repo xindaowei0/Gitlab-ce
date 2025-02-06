@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 We recommend using log aggregation and search tools like Kibana and Splunk whenever possible,
 but if they are not available you can still quickly parse
@@ -193,18 +193,18 @@ This example shows a custom tool or script causing an unexpectedly high number o
 User agents in this situation can be specialized [third-party clients](../../api/rest/third_party_clients.md),
 or general tools like `curl`.
 
-You can also use `fast-stats top` (see top of page) to extract performance statistics for those users or bots.
+You can also [use `fast-stats top`](#parsing-gitlab-logs-with-jq) to extract performance statistics for those users or bots.
 
 ### Parsing `gitlab-rails/importer.log`
 
-To troubleshoot [project imports](../raketasks/project_import_export.md) or
+To troubleshoot [project imports](../../administration/raketasks/project_import_export.md) or
 [migrations](../../user/project/import/index.md), run this command:
 
 ```shell
 jq 'select(.project_path == "<namespace>/<project>").error_messages' importer.log
 ```
 
-For common issues, see [troubleshooting](../raketasks/import_export_rake_tasks_troubleshooting.md).
+For common issues, see [troubleshooting](../../administration/raketasks/import_export_rake_tasks_troubleshooting.md).
 
 ### Parsing `gitlab-workhorse/current`
 

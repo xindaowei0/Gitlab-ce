@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 In cases where it is desired that a user has access only to some internal or
 private projects, there is the option of creating **External Users**. This
@@ -47,7 +47,7 @@ An administrator can flag a user as external by either of the following methods:
 Additionally, users can be set as external users using:
 
 - [SAML groups](../integration/saml.md#external-groups).
-- [LDAP groups](auth/ldap/ldap_synchronization.md#external-groups).
+- [LDAP groups](../administration/auth/ldap/ldap_synchronization.md#external-groups).
 - the [External providers list](../integration/omniauth.md#create-an-external-providers-list).
 
 ## Set a new user to external

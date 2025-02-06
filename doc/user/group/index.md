@@ -1,6 +1,6 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 In GitLab, you use groups to manage one or more related projects at the same time.
 
@@ -67,12 +67,12 @@ The following table describes the most common models of structuring groups.
 <!-- vale gitlab_base.Simplicity = YES -->
 
 NOTE:
-On GitLab Self-Managed, if you want to see an overview of your entire organization, you should create one top-level group.
+On self-managed GitLab, if you want to see an overview of your entire organization, you should create one top-level group.
 For more information about efforts to create an organization view of all groups,
 [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
 A top-level group offers insights in your entire organization through a complete
 [Security Dashboard and Center](../application_security/security_dashboard/index.md),
-[Vulnerability Report](../application_security/vulnerability_report/index.md),
+[Vulnerability Report](../application_security/vulnerability_report/index.md#vulnerability-report),
 [compliance center](../compliance/compliance_center/index.md), and
 [value stream analytics](../group/value_stream_analytics/index.md).
 
@@ -153,7 +153,7 @@ You can access a group by using its ID instead of its name at `https://gitlab.ex
 For example, if your group `example-group` has an ID `123456`, you can access the group either at
 `https://gitlab.example.com/example-group` or `https://gitlab.example.com/-/g/123456`.
 
-You might need the group ID if you want to interact with it using the [GitLab API](../../api/_index.md).
+You might need the group ID if you want to interact with it using the [GitLab API](../../api/index.md).
 
 To copy the Group ID:
 
@@ -219,7 +219,7 @@ To leave a group:
 
 ## Delete a group
 
-> - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
+> - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
 
 To delete a group and its contents:
 
@@ -250,7 +250,7 @@ the deletion job will instead restore and unarchive the group, so the group will
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 To view a list of the subgroups that are pending deletion in a group:
 
@@ -263,9 +263,9 @@ Groups that are marked for deletion are labeled **Pending deletion**.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
+> - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
 
 If you don't want to wait, you can delete a group immediately.
 
@@ -288,7 +288,7 @@ This action deletes the group, its subgroups, projects, and all related resource
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 To restore a group that is marked for deletion:
 

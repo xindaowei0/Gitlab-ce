@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 In GitLab, a release enables you to create a snapshot of your project for your users, including
 installation packages and release notes. You can create a GitLab release on any branch. Creating a
@@ -61,8 +61,8 @@ switch between ascending or descending order, select **Sort order**.
 
 ### Permanent link to latest release
 
-You can access the latest release page through a permanent link.
-GitLab always redirects the permanent link URL to the address of the latest release page.
+Latest release page is accessible through a permanent URL.
+GitLab redirects to the latest release page URL when it is visited.
 
 The format of the URL is:
 
@@ -70,19 +70,10 @@ The format of the URL is:
 https://gitlab.example.com/namespace/project/-/releases/permalink/latest
 ```
 
-You can also add a suffix to the permanent link URL. For example, if the latest release is `v17.7.0#release` in the `gitlab-org` namespace and `gitlab-runner` project, the readable link would be:
+We also support, suffix path carry forward on the redirect to the latest release.
+Example if release `v14.8.0-ee` is the latest release and has a readable link `https://gitlab.example.com/namespace/project/-/releases/v14.8.0-ee#release` then it can be addressed as `https://gitlab.example.com/namespace/project/-/releases/permalink/latest#release`.
 
-```plaintext
-https://gitlab.com/gitlab-org/gitlab-runner/-/releases/v17.7.0#release
-```
-
-You can access the latest release URL with the following permanent link:
-
-```plaintext
-https://gitlab.com/gitlab-org/gitlab-runner/-/releases/permalink/latest#release
-```
-
-To learn about adding permanent links to release assets, see [Permanent links to latest release assets](../releases/release_fields.md#permanent-links-to-latest-release-assets).
+Refer [permanent links to latest release assets](release_fields.md#permanent-links-to-latest-release-assets) section to understand more about the suffix path carry forward usage.
 
 #### Sorting preferences
 
@@ -106,7 +97,7 @@ You can create a release:
 
 - [Using a job in your CI/CD pipeline](#creating-a-release-by-using-a-cicd-job).
 - [In the Releases page](#create-a-release-in-the-releases-page).
-- Using the [Releases API](../../../api/releases/_index.md#create-a-release).
+- Using the [Releases API](../../../api/releases/index.md#create-a-release).
 
 ### Create a release in the Releases page
 
@@ -139,7 +130,7 @@ To create a release in the Releases page:
 ### Creating a release by using a CI/CD job
 
 You can create a release directly as part of the GitLab CI/CD pipeline by using the
-[`release` keyword](../../../ci/yaml/_index.md#release) in the job definition.
+[`release` keyword](../../../ci/yaml/index.md#release) in the job definition.
 You should likely create a release as one of the last steps in your CI/CD pipeline.
 
 The release is created only if the job processes without error. If the API returns an error during
@@ -177,7 +168,7 @@ release:
 ```
 
 The `ADDITIONAL_CA_CERT_BUNDLE` value can also be configured as a
-[custom variable in the UI](../../../ci/variables/_index.md#for-a-project),
+[custom variable in the UI](../../../ci/variables/index.md#for-a-project),
 either as a `file`, which requires the path to the certificate, or as a variable,
 which requires the text representation of the certificate.
 
@@ -209,7 +200,7 @@ project.
 
 ## Upcoming releases
 
-You can create a release ahead of time by using the [Releases API](../../../api/releases/_index.md#upcoming-releases).
+You can create a release ahead of time by using the [Releases API](../../../api/releases/index.md#upcoming-releases).
 When you set a future `released_at` date, an **Upcoming Release** badge is displayed next to the
 release tag. When the `released_at` date and time has passed, the badge is automatically removed.
 
@@ -220,7 +211,7 @@ release tag. When the `released_at` date and time has passed, the badge is autom
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/199429) in GitLab 15.2.
 
 You can create a release in the past using either the
-[Releases API](../../../api/releases/_index.md#historical-releases) or the UI. When you set
+[Releases API](../../../api/releases/index.md#historical-releases) or the UI. When you set
 a past `released_at` date, an **Historical release** badge is displayed next to
 the release tag. Due to being released in the past, [release evidence](release_evidence.md)
 is not available.
@@ -228,7 +219,7 @@ is not available.
 ## Edit a release
 
 To edit the details of a release after it's created, you can use the
-[Update a release API](../../../api/releases/_index.md#update-a-release) or the UI.
+[Update a release API](../../../api/releases/index.md#update-a-release) or the UI.
 
 Prerequisites:
 
@@ -254,7 +245,7 @@ Prerequisites:
 - You must have at least the Developer role. Read more about [Release permissions](#release-permissions).
 
 To delete a release, use either the
-[Delete a release API](../../../api/releases/_index.md#delete-a-release) or the UI.
+[Delete a release API](../../../api/releases/index.md#delete-a-release) or the UI.
 
 In the UI:
 
@@ -272,7 +263,7 @@ You can associate a release with one or more [project milestones](../milestones/
 [GitLab Premium](https://about.gitlab.com/pricing/) customers can specify [group milestones](../milestones/index.md#project-milestones-and-group-milestones) to associate with a release.
 
 You can do this in the user interface, or by including a `milestones` array in your request to
-the [Releases API](../../../api/releases/_index.md#create-a-release).
+the [Releases API](../../../api/releases/index.md#create-a-release).
 
 In the user interface, to associate milestones to a release:
 
@@ -339,7 +330,7 @@ template in your project's `.gitlab-ci.yml` file:
     - when: on_success
 ```
 
-To prevent the deployment job from executing, use the [`extends`](../../../ci/yaml/_index.md#extends) keyword in the `deploy_to_production` job of your `.gitlab-ci.yml` file to inherit the configuration from the `.freezedeployment` template job:
+To prevent the deployment job from executing, use the [`extends`](../../../ci/yaml/index.md#extends) keyword in the `deploy_to_production` job of your `.gitlab-ci.yml` file to inherit the configuration from the `.freezedeployment` template job:
 
 ```yaml
 deploy_to_production:
@@ -386,14 +377,15 @@ For more information, see [Deployment safety](../../../ci/environments/deploymen
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/216485) in GitLab 15.6.
 
-You can make releases accessible to non-project members while keeping repository-related information, such as [source code](release_fields.md#source-code) and [release evidence](release_evidence.md), available only to project members. These settings are ideal for
-projects that use releases to give access to new versions of software, but do not want the source code to be publicly available.
+Releases can be made accessible to non-project members while keeping repository-related information such as
+[source code](release_fields.md#source-code) and [release evidence](release_evidence.md) private. Use this for
+projects that use releases as a way to give access to new versions of software but do not want the source code to
+be public.
 
 To make releases available publicly, set the following [project settings](../settings/index.md#configure-project-features-and-permissions):
 
-- **Project visibility** is set to **Public**
-- **Repository** is enabled and set to **Only Project Members**
-- **Releases** is enabled and set to **Everyone With Access**
+- Repository is enabled and set to **Only Project Members**
+- Releases is enabled and set to **Everyone With Access**
 
 ### Create, update, and delete a release and its assets
 
@@ -411,7 +403,7 @@ and set **Maintainer** in the **Allowed to create** column.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/259703) in GitLab Premium 13.9.
 
@@ -451,21 +443,3 @@ See [the release permissions](#release-permissions) for more information.
 ### Note about storage
 
 This feature is built on top of Git tags, so virtually no extra data is needed besides to create the release itself. Additional assets and the release evidence that is automatically generated consume storage.
-
-### GitLab CLI version requirement
-
-The way of using the [`release` keyword](../../../ci/yaml/_index.md#release) is planned to change.
-The `release-cli` tool is [being replaced](https://gitlab.com/groups/gitlab-org/-/epics/15437) by the [GitLab CLI tool](https://gitlab.com/gitlab-org/cli/).
-
-You must use GitLab CLI tool `v1.52.0` or higher, or you could receive one of these error messages:
-
-- `Error: glab command not found. Please install glab v1.52.0 or higher.`
-- `Error: Please use glab v1.52.0 or higher.`
-
-There are two ways to have the GitLab CLI tool:
-
-- If you use the `registry.gitlab.com/gitlab-org/release-cli:<version>` container image,
-  you can start using either `registry.gitlab.com/gitlab-org/cli:v1.52.0` or
-  `registry.gitlab.com/gitlab-org/release-cli:v0.21.0`, which contains `glab` `v1.52.0`.
-- If you manually installed the release-cli or GitLab CLI tool on your runners,
-  make sure the GitLab CLI version is at least `v1.52.0`.

@@ -2,12 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Generated passwords for users created through integrated authentication
 ---
+
+# Generated passwords for users created through integrated authentication
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab allows users to set up accounts through integration with external [authentication and authorization providers](../administration/auth/index.md).
 

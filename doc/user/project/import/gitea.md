@@ -8,13 +8,17 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/381902) in GitLab 15.8, GitLab no longer automatically creates namespaces or groups that don't exist. GitLab also no longer falls back to using the user's personal namespace if the namespace or group name is taken.
 > - Ability to import projects with a `.` in their path [added](https://gitlab.com/gitlab-org/gitlab/-/issues/434175) in GitLab 16.11.
 > - An **Imported** badge on some imported items [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/461208) in GitLab 17.2.
 
 Import your projects from Gitea to GitLab.
+
+WARNING:
+Importing from Gitea to GitLab.com is [unavailable](https://status.gitlab.com).
+For more information, contact [GitLab Support](https://about.gitlab.com/support/).
 
 The Gitea importer can import:
 
@@ -89,19 +93,11 @@ You also can:
   imports only selected projects.
 - Choose a different name for the project and a different namespace if you have the privileges to do so.
 
-## User contribution and membership mapping
+## User contribution mapping
 
-> - [Changed on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/14667) to [user contribution and membership mapping](../import/index.md#user-contribution-and-membership-mapping) in GitLab 17.8.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/176675) in GitLab 17.8.
+User contributions are assigned to the project creator (usually the user who started the import process) by default.
+This method of user contribution mapping is available for GitLab self-managed without enabled feature flags.
 
-The Gitea importer uses an [improved method](../import/index.md#user-contribution-and-membership-mapping)
-of mapping user contributions for GitLab.com and GitLab Self-Managed.
-
-### Old method of user contribution mapping
-
-You can use the old user contribution mapping method for imports to GitLab Self-Managed and GitLab Dedicated instances.
-To use this method, `importer_user_mapping` and `bulk_import_importer_user_mapping` must be disabled.
-For imports to GitLab.com, you must
-use the [improved method](../import/index.md#user-contribution-and-membership-mapping) instead.
-
-Using the old method, user contributions are assigned to the project creator (usually the user who started the import process) by default.
+For information on the other method available for GitLab self-managed
+with enabled feature flags and for GitLab.com,
+see [user contribution and membership mapping](../../project/import/index.md#user-contribution-and-membership-mapping).

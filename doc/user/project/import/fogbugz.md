@@ -8,12 +8,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Ability to re-import projects [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23905) in GitLab 15.9.
 
 Using the importer, you can import your FogBugz project to GitLab.com
-or to GitLab Self-Managed.
+or to your self-managed GitLab instance.
 
 The importer imports all of your cases and comments with the original
 case numbers and timestamps. You can also map FogBugz users to GitLab

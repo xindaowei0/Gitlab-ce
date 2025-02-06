@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 When you deploy a version of your code to an environment, you create a deployment.
 There is usually only one active deployment per environment.
@@ -58,10 +58,10 @@ or view it at a post-merge pipeline in [merge request pages](../../user/project/
 
 To enable tracking configure your environment so either:
 
-- The [environment name](../yaml/_index.md#environmentname) doesn't use folders with `/` (long-lived or top-level environments).
-- The [environment tier](_index.md#deployment-tier-of-environments) is either `production` or `staging`.
+- The [environment name](../yaml/index.md#environmentname) doesn't use folders with `/` (long-lived or top-level environments).
+- The [environment tier](index.md#deployment-tier-of-environments) is either `production` or `staging`.
 
-  Here are some example configurations using the [`environment` keyword](../yaml/_index.md#environment) in `.gitlab-ci.yml`:
+  Here are some example configurations using the [`environment` keyword](../yaml/index.md#environment) in `.gitlab-ci.yml`:
 
   ```yaml
   # Trackable
@@ -141,7 +141,7 @@ In this case, see [job retries for rollback deployments](deployment_safety.md#jo
 
 ## Related topics
 
-- [Environments](_index.md)
+- [Environments](index.md)
 - [Downstream pipelines for deployments](../pipelines/downstream_pipelines.md#downstream-pipelines-for-deployments)
 - [Deploy to multiple environments with GitLab CI/CD (blog post)](https://about.gitlab.com/blog/2021/02/05/ci-deployment-and-environments/)
 - [Review apps](../review_apps/index.md)
@@ -156,7 +156,7 @@ When you work with deployments, you might encounter the following issues.
 GitLab [deletes old deployment refs](#archive-old-deployments)
 to keep your Git repository performant.
 
-If you have to restore archived Git-refs on GitLab Self-Managed, ask an administrator
+If you have to restore archived Git-refs, ask an administrator of your self-managed GitLab instance
 to execute the following command on Rails console:
 
 ```ruby

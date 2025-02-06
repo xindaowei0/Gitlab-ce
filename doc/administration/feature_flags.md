@@ -9,9 +9,9 @@ description: "GitLab administrator: enable and disable GitLab features deployed 
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
-GitLab adopted [feature flags strategies](../development/feature_flags/_index.md)
+GitLab adopted [feature flags strategies](../development/feature_flags/index.md)
 to deploy features in an early stage of development so that they can be
 incrementally rolled out.
 

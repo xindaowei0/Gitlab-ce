@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab comes with its own application performance measuring system called GitLab Performance Monitoring.
 GitLab Performance Monitoring is available in both the Community and Enterprise editions.
@@ -17,7 +17,7 @@ Apart from this introduction, you are advised to read through the following
 documents to understand and properly configure GitLab Performance Monitoring:
 
 - [Prometheus documentation](../prometheus/index.md)
-- [Grafana configuration](grafana_configuration.md)
+- [Grafana Install/Configuration](grafana_configuration.md)
 - [Performance bar](performance_bar.md)
 
 ## Introduction to GitLab Performance Monitoring

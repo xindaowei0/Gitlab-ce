@@ -18,7 +18,7 @@ developed by GitLab for the [custom executor](https://docs.gitlab.com/runner/exe
 Hosted runners on Windows are in [beta](../../../policy/development_stages_support.md#beta).
 
 We want to keep iterating to get Windows runners in a stable state and
-[generally available](../../../policy/development_stages_support.md#generally-available).
+[generally available](../../../policy/development_stages_support.md#generally-available-ga).
 You can follow our work towards this goal in the
 [related epic](https://gitlab.com/groups/gitlab-org/-/epics/2162).
 
@@ -33,7 +33,7 @@ GitLab offers the following machine type for hosted runners on Windows.
 ## Supported Windows versions
 
 The Windows runner virtual machine instances do not use the GitLab Docker executor. This means that you can't specify
-[`image`](../../yaml/_index.md#image) or [`services`](../../yaml/_index.md#services) in your pipeline configuration.
+[`image`](../../../ci/yaml/index.md#image) or [`services`](../../../ci/yaml/index.md#services) in your pipeline configuration.
 
 You can execute your job in one of the following Windows versions:
 

@@ -2,16 +2,16 @@
 stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-description: "Configure Git LFS for GitLab Self-Managed."
+description: "Configure Git LFS for your self-managed GitLab instance."
 ---
 
 # GitLab Git Large File Storage (LFS) Administration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
-This page contains information about configuring Git LFS on GitLab Self-Managed.
+This page contains information about configuring Git LFS in self-managed GitLab instances.
 For user documentation about Git LFS, see [Git Large File Storage](../../topics/git/lfs/index.md).
 
 Prerequisites:

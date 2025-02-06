@@ -9,7 +9,7 @@ description: "Use merge request reviews to discuss and improve code before it is
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Merge requests are the primary method of making changes to files in a
 GitLab project. [Create and submit](../creating_merge_requests.md) a merge request
@@ -22,24 +22,12 @@ To review merge requests, you can use:
 
 - The GitLab interface.
 - Visual Studio Code, if you have configured the
-  [GitLab Workflow extension for VS Code](../../../../editor_extensions/visual_studio_code/_index.md).
-- Your terminal window, if you have configured the [GitLab CLI](../../../../editor_extensions/gitlab_cli/_index.md).
+  [GitLab Workflow extension for VS Code](../../../../editor_extensions/visual_studio_code/index.md).
+- Your terminal window, if you have configured the [GitLab CLI](../../../../editor_extensions/gitlab_cli/index.md).
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 For an overview, see [Merge request review](https://www.youtube.com/watch?v=2MayfXKpU08&list=PLFGfElNsQthYDx0A_FaNNfUm9NHsK6zED&index=183).
 <!-- Video published on 2023-04-29 -->
-
-## Finding merge requests to review
-
-Merge requests that you need to review are in the **Review requested** category of the [merge request homepage](../../../../tutorials/merge_requests/homepage.md). To view all merge requests on the homepage, use the <kbd>Shift</kbd> + <kbd>m</kbd>
-[keyboard shortcut](../../../shortcuts.md), or:
-
-1. On the left sidebar, select the **Merge requests** icon.
-
-or:
-
-1. On the left sidebar, select **Search or go to**.
-1. From the dropdown list, select **Merge requests**.
 
 ## View the review status of a merge request
 
@@ -65,8 +53,7 @@ of a merge request. Each **Reviewer** shows the status to the right of the user'
 ## Request a review
 
 > - Enhanced reviewer drawer [introduced](https://gitlab.com/groups/gitlab-org/-/epics/12878) in GitLab 17.5 [with a flag](../../../../administration/feature_flags.md) named `reviewer_assign_drawer`.
-> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/467205) on GitLab.com and GitLab Self-Managed in GitLab 17.5.
-> - [Feature flag](https://gitlab.com/gitlab-org/gitlab/-/issues/467205) `reviewer_assign_drawer` removed in GitLab 17.8.
+> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/467205) on GitLab.com and self-managed in GitLab 17.5.
 
 When you've finished preparing your changes, it's time to request a review. To assign a reviewer to your merge request,
 either use the `/assign_reviewer @user`
@@ -87,7 +74,7 @@ GitLab adds the merge request to the user's review requests.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab Premium and Ultimate help you more quickly find the best reviewers for your merge request.
 Use the **Assign reviewers** drawer to filter lists of reviewers. See the Code Owners for the files
@@ -188,36 +175,16 @@ When you submit your review, GitLab:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/430728) in GitLab 16.11 [with a flag](../../../../administration/feature_flags.md) named `mr_reviewer_requests_changes`. Disabled by default.
-> - Enabled by default [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/451211) and [GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158226) in GitLab 17.2.
+> - Enabled by default [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/451211) and [self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/158226) in GitLab 17.2.
 > - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/451211) in GitLab 17.3.
 
 A reviewer [requesting changes](#submit-a-review) blocks a merge request from merging.
 When this happens, the merge request reports area shows the message
 **The change requests must be completed or resolved.** To unblock the merge request,
 the reviewer who requested changes should [re-review and approve](#re-request-a-review) the merge request.
-
-### Remove a change request
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/480412) in GitLab 17.8.
-
-If you previously requested changes, you can remove your change request. You might need to do this
-if both of the following are true:
-
-- You can no longer approve the merge request.
-- You want to cancel your change request, but don't want to submit a new review.
-
-To remove your change request without submitting a new review:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Code > Merge requests** and find your merge request.
-1. Select the title of the merge request to view it.
-1. On the merge request **Overview**, scroll to the merge request reports area.
-1. Next to **The change requests must be completed or resolved**, select **Remove**:
-
-   ![A merge request that is blocked because a user requested changes](img/remove_v17_8.png)
 
 ### Bypass a request for changes
 

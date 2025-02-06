@@ -185,13 +185,12 @@ which is part of [GitLab CI/CD](#gitlab-cicd).
 
 ## GitLab container registry
 
-| Setting                                | GitLab.com                       | Default (self-managed) |
-|:---------------------------------------|:---------------------------------|------------------------|
-| Domain name                            | `registry.gitlab.com`            |                        |
-| IP address                             | `35.227.35.254`                  |                        |
-| CDN domain name                        | `cdn.registry.gitlab-static.net` |                        |
-| CDN IP address                         | `34.149.22.116`                  |                        |
-| Authorization token duration (minutes) | `15`                             | See [increase container registry token duration](../../administration/packages/container_registry.md#increase-token-duration). |
+| Setting          | GitLab.com                        |
+|:-----------------|:----------------------------------|
+| Domain name      | `registry.gitlab.com`             |
+| IP address       | `35.227.35.254`                   |
+| CDN domain name  | `cdn.registry.gitlab-static.net`  |
+| CDN IP address   | `34.149.22.116`                   |
 
 To use the GitLab container registry, Docker clients must have access to:
 
@@ -208,10 +207,10 @@ Below are the current settings regarding [GitLab CI/CD](../../ci/index.md).
 Any settings or feature limits not listed here are using the defaults listed in
 the related documentation.
 
-| Setting                                                                          | GitLab.com                                                                                                 | Default (GitLab Self-Managed) |
+| Setting                                                                          | GitLab.com                                                                                                 | Default (self-managed) |
 |----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|------------------------|
 | Artifacts maximum size (compressed)                                              | 1 GB                                                                                                       | See [Maximum artifacts size](../../administration/settings/continuous_integration.md#maximum-artifacts-size). |
-| Artifacts [expiry time](../../ci/yaml/_index.md#artifactsexpire_in)               | 30 days unless otherwise specified                                                                         | See [Default artifacts expiration](../../administration/settings/continuous_integration.md#default-artifacts-expiration). Artifacts created before June 22, 2020 have no expiry. |
+| Artifacts [expiry time](../../ci/yaml/index.md#artifactsexpire_in)               | 30 days unless otherwise specified                                                                         | See [Default artifacts expiration](../../administration/settings/continuous_integration.md#default-artifacts-expiration). Artifacts created before June 22, 2020 have no expiry. |
 | Scheduled Pipeline Cron                                                          | `*/5 * * * *`                                                                                              | See [Pipeline schedules advanced configuration](../../administration/cicd/index.md#change-maximum-scheduled-pipeline-frequency). |
 | Maximum jobs in active pipelines                                                 | `500` for Free tier, `1000` for all trial tiers, `20000` for Premium, and `100000` for Ultimate.           | See [Number of jobs in active pipelines](../../administration/instance_limits.md#number-of-jobs-in-active-pipelines). |
 | Maximum CI/CD subscriptions to a project                                         | `2`                                                                                                        | See [Number of CI/CD subscriptions to a project](../../administration/instance_limits.md#number-of-cicd-subscriptions-to-a-project). |
@@ -223,6 +222,7 @@ the related documentation.
 | Maximum test cases per [unit test report](../../ci/testing/unit_test_reports.md) | `500000`                                                                                                   | Unlimited.             |
 | Maximum registered runners                                                       | Free tier: `50` per group and `50` per project<br/>All paid tiers: `1000` per group and `1000` per project | See [Number of registered runners per scope](../../administration/instance_limits.md#number-of-registered-runners-per-scope). |
 | Limit of dotenv variables                                                        | Free tier: `50`<br>Premium tier: `100`<br>Ultimate tier: `150`                                             | See [Limit dotenv variables](../../administration/instance_limits.md#limit-dotenv-variables). |
+| Authorization token duration (minutes)                                           | `15`                                                                                                       | To set a custom value, in the Rails console, run `ApplicationSetting.last.update(container_registry_token_expire_delay: <integer>)`, where `<integer>` is the desired number of minutes. |
 | Maximum downstream pipeline trigger rate (for a given project, user, and commit) | `350` per minute                                                                                           | See [Maximum downstream pipeline trigger rate](../../administration/settings/continuous_integration.md#maximum-downstream-pipeline-trigger-rate). |
 
 ## Package registry limits
@@ -231,17 +231,16 @@ The [maximum file size](../../administration/instance_limits.md#file-size-limits
 for a package uploaded to the [GitLab package registry](../../user/packages/package_registry/index.md)
 varies by format:
 
-| Package type              | GitLab.com |
-|---------------------------|------------|
-| Conan                     |  5 GB      |
-| Generic                   |  5 GB      |
-| Helm                      |  5 MB      |
-| Maven                     |  5 GB      |
-| npm                       |  5 GB      |
-| NuGet                     |  5 GB      |
-| PyPI                      |  5 GB      |
-| Terraform                 |  1 GB      |
-| Machine learning model    | 10 GB      |
+| Package type | GitLab.com |
+|--------------|------------|
+| Conan        | 5 GB       |
+| Generic      | 5 GB       |
+| Helm         | 5 MB       |
+| Maven        | 5 GB       |
+| npm          | 5 GB       |
+| NuGet        | 5 GB       |
+| PyPI         | 5 GB       |
+| Terraform    | 1 GB       |
 
 ## Account and limit settings
 
@@ -275,7 +274,7 @@ The [import sources](../project/import/index.md#supported-import-sources) that a
 which GitLab you use:
 
 - GitLab.com: All available import sources are enabled by default.
-- GitLab Self-Managed: No import sources are enabled by default and must be
+- GitLab self-managed: No import sources are enabled by default and must be
   [enabled](../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources).
 
 ## Import placeholder user limits
@@ -399,21 +398,6 @@ The following table describes the rate limits for GitLab.com:
 | API requests from a user to `/api/v4/users/:id`                  | 300 requests per 10 minutes   |
 | GitLab package cloud requests for an IP address ([introduced](https://gitlab.com/gitlab-com/gl-infra/production-engineering/-/issues/24083) in GitLab 16.11) | 3,000 requests per minute |
 | GitLab repository files | 500 requests per minute |
-| User followers requests (`/api/v4/users/:id/followers`)            | 100 requests per minute       |
-| User following requests (`/api/v4/users/:id/following`)            | 100 requests per minute       |
-| User status requests (`/api/v4/users/:user_id/status`)             | 240 requests per minute       |
-| User SSH keys requests (`/api/v4/users/:user_id/keys`)             | 120 requests per minute       |
-| Single SSH key requests (`/api/v4/users/:id/keys/:key_id`)         | 120 requests per minute       |
-| User GPG keys requests (`/api/v4/users/:id/gpg_keys`)              | 120 requests per minute       |
-| Single GPG key requests (`/api/v4/users/:id/gpg_keys/:key_id`)     | 120 requests per minute       |
-| User projects requests (`/api/v4/users/:user_id/projects`)         | 300 requests per minute       |
-| User contributed projects requests (`/api/v4/users/:user_id/contributed_projects`) | 100 requests per minute |
-| User starred projects requests (`/api/v4/users/:user_id/starred_projects`) | 100 requests per minute      |
-| Projects list requests (`/api/v4/projects`)                        | 2,000 requests per 10 minutes |
-| Group projects requests (`/api/v4/groups/:id/projects`)            | 600 requests per minute       |
-| Single project requests (`/api/v4/projects/:id`)                   | 400 requests per minute       |
-| Groups list requests (`/api/v4/groups`)                            | 200 requests per minute       |
-| Single group requests (`/api/v4/groups/:id`)                       | 400 requests per minute       |
 
 More details are available on the rate limits for
 [protected paths](#protected-paths-throttle) and
@@ -482,7 +466,7 @@ To resolve this issue, use [SSH keys to communicate with GitLab](../ssh.md).
 
 ### Pagination response headers
 
-For performance reasons, if a query returns more than 10,000 records, [GitLab excludes some headers](../../api/rest/_index.md#pagination-response-headers).
+For performance reasons, if a query returns more than 10,000 records, [GitLab excludes some headers](../../api/rest/index.md#pagination-response-headers).
 
 ### Visibility settings
 

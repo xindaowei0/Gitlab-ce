@@ -9,7 +9,7 @@ ignore_in_report: true
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Experiment
 
 Disaster Recovery (Geo) promotion runbooks.
@@ -27,7 +27,7 @@ This runbook is an [experiment](../../../../policy/development_stages_support.md
 | Secondaries | One                          |
 
 This runbook guides you through a planned failover of a multi-node Geo site
-with one secondary. The following [40 RPS / 2,000 user reference architecture](../../../reference_architectures/2k_users.md) is assumed:
+with one secondary. The following [40 RPS / 2,000 user reference architecture](../../../../administration/reference_architectures/2k_users.md) is assumed:
 
 ```mermaid
 graph TD

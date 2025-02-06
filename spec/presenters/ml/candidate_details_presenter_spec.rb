@@ -7,7 +7,7 @@ RSpec.describe ::Ml::CandidateDetailsPresenter, feature_category: :mlops do
   let_it_be(:project) { build_stubbed(:project, :private, creator: user) }
   let_it_be(:experiment) { build_stubbed(:ml_experiments, user: user, project: project, iid: 100) }
   let_it_be(:candidate) do
-    build_stubbed(:ml_candidates, :with_artifact, :with_ml_model, experiment: experiment, user: user, project: project,
+    build_stubbed(:ml_candidates, :with_artifact, experiment: experiment, user: user, project: project,
       internal_id: 100)
   end
 
@@ -33,7 +33,6 @@ RSpec.describe ::Ml::CandidateDetailsPresenter, feature_category: :mlops do
   end
 
   let(:can_user_read_build) { true }
-  let(:can_write_model_experiments) { true }
 
   before do
     allow(candidate).to receive(:metrics).and_return(metrics)
@@ -43,22 +42,18 @@ RSpec.describe ::Ml::CandidateDetailsPresenter, feature_category: :mlops do
     allow(Ability).to receive(:allowed?)
                         .with(user, :read_build, candidate.ci_build)
                         .and_return(can_user_read_build)
-    allow(Ability).to receive(:allowed?)
-                        .with(user, :write_model_experiments, candidate.ci_build)
-                        .and_return(can_write_model_experiments)
   end
 
   describe '#present' do
     subject { described_class.new(candidate, user).present }
 
     it 'presents the candidate correctly' do
-      is_expected.to match(
+      is_expected.to eq(
         {
           candidate: {
             info: {
               iid: candidate.iid,
               eid: candidate.eid,
-              gid: candidate.to_global_id.to_s,
               path_to_artifact: "/#{project.full_path}/-/packages/#{candidate.artifact.id}",
               experiment_name: candidate.experiment.name,
               path_to_experiment: "/#{project.full_path}/-/ml/experiments/#{experiment.iid}",
@@ -78,21 +73,11 @@ RSpec.describe ::Ml::CandidateDetailsPresenter, feature_category: :mlops do
                   path: "/#{pipeline.user.username}",
                   username: pipeline.user.username
                 }
-              },
-              created_at: candidate.created_at,
-              author_web_url: nil,
-              author_name: candidate.user.name,
-              promote_path: "/#{project.full_path}/-/ml/candidates/#{candidate.iid}/promote",
-              can_promote: false
+              }
             },
             params: params,
             metrics: metrics,
-            metadata: [],
-            projectPath: project.full_path,
-            can_write_model_experiments: false,
-            markdown_preview_path: "/#{project.full_path}/-/preview_markdown",
-            model_gid: '',
-            latest_version: nil
+            metadata: []
           }
         }
       )
@@ -176,24 +161,6 @@ RSpec.describe ::Ml::CandidateDetailsPresenter, feature_category: :mlops do
 
         it 'ciJob is nil' do
           expect(subject.dig('info', 'ciJob')).to be_nil
-        end
-      end
-
-      context 'when user cannot write model experiments' do
-        let(:can_write_model_experiments) { true }
-
-        it 'can_promote is false' do
-          expect(subject.dig('info', 'canPromote')).to be(false)
-        end
-      end
-
-      context 'when user is nil' do
-        subject(:present_as_json) do
-          Gitlab::Json.parse(described_class.new(candidate, nil).present_as_json)['candidate']
-        end
-
-        it 'ciJob is nil' do
-          expect(present_as_json.dig('info', 'ciJob')).to be_nil
         end
       end
     end

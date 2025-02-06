@@ -1,6 +1,6 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 With Database Load Balancing, read-only queries can be distributed across
 multiple PostgreSQL nodes to increase performance.
@@ -19,42 +19,41 @@ without any external dependencies:
 
 ```plantuml
 @startuml
-!theme plain
-card "**Internal Load Balancer**" as ilb
+card "**Internal Load Balancer**" as ilb #9370DB
 skinparam linetype ortho
 
 together {
-  collections "**GitLab Rails** x3" as gitlab
-  collections "**Sidekiq** x4" as sidekiq
+  collections "**GitLab Rails** x3" as gitlab #32CD32
+  collections "**Sidekiq** x4" as sidekiq #ff8dd1
 }
 
-collections "**Consul** x3" as consul
+collections "**Consul** x3" as consul #e76a9b
 
 card "Database" as database {
-  collections "**PGBouncer x3**\n//Consul//" as pgbouncer
+  collections "**PGBouncer x3**\n//Consul//" as pgbouncer #4EA7FF
 
-  card "**PostgreSQL** //Primary//\n//Patroni//\n//PgBouncer//\n//Consul//" as postgres_primary
-  collections "**PostgreSQL** //Secondary// **x2**\n//Patroni//\n//PgBouncer//\n//Consul//" as postgres_secondary
+  card "**PostgreSQL** //Primary//\n//Patroni//\n//PgBouncer//\n//Consul//" as postgres_primary #4EA7FF
+  collections "**PostgreSQL** //Secondary// **x2**\n//Patroni//\n//PgBouncer//\n//Consul//" as postgres_secondary #4EA7FF
 
-  pgbouncer --> postgres_primary
-  postgres_primary .r-> postgres_secondary
+  pgbouncer -[#4EA7FF]-> postgres_primary
+  postgres_primary .[#4EA7FF]r-> postgres_secondary
 }
 
-gitlab --> ilb
+gitlab -[#32CD32]-> ilb
 gitlab -[hidden]-> pgbouncer
-gitlab .[norank]-> postgres_primary
-gitlab .[norank]-> postgres_secondary
+gitlab .[#32CD32,norank]-> postgres_primary
+gitlab .[#32CD32,norank]-> postgres_secondary
 
-sidekiq --> ilb
+sidekiq -[#ff8dd1]-> ilb
 sidekiq -[hidden]-> pgbouncer
-sidekiq .[norank]-> postgres_primary
-sidekiq .[norank]-> postgres_secondary
+sidekiq .[#ff8dd1,norank]-> postgres_primary
+sidekiq .[#ff8dd1,norank]-> postgres_secondary
 
-ilb --> pgbouncer
+ilb -[#9370DB]-> pgbouncer
 
-consul -r-> pgbouncer
-consul .[norank]r-> postgres_primary
-consul .[norank]r-> postgres_secondary
+consul -[#e76a9b]r-> pgbouncer
+consul .[#e76a9b,norank]r-> postgres_primary
+consul .[#e76a9b,norank]r-> postgres_secondary
 @enduml
 ```
 

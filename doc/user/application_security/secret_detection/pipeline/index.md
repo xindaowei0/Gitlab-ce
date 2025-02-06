@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Pipeline secret detection scans files after they are committed to a Git repository and pushed to GitLab.
 
@@ -18,7 +18,7 @@ You can run scans and view [pipeline secret detection JSON report artifacts](../
 
 With GitLab Ultimate, pipeline secret detection results are also processed so you can:
 
-- See them in the [merge request widget](../../detect/security_scan_results.md#merge-request), [pipeline security report](../../vulnerability_report/pipeline.md), and [vulnerability report](../../vulnerability_report/index.md) UIs.
+- See them in the [merge request widget](../../index.md#merge-request), [pipeline security report](../../vulnerability_report/pipeline.md), and [vulnerability report](../../vulnerability_report/index.md) UIs.
 - Use them in approval workflows.
 - Review them in the security dashboard.
 - [Automatically respond](../automatic_response.md) to leaks in public repositories.
@@ -86,7 +86,7 @@ pipeline secret detection can detect if a secret was added in one commit and rem
 - Merge request
 
   In a merge request, pipeline secret detection scans every commit made on the source branch. To use this
-  feature, you must use the [`latest` pipeline secret detection template](../../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines), as it supports
+  feature, you must use the [`latest` pipeline secret detection template](../../index.md#use-security-scanning-tools-with-merge-request-pipelines), as it supports
   [merge request pipelines](../../../../ci/pipelines/merge_request_pipelines.md). Pipeline secret detection's
   results are only available after the pipeline is completed.
 
@@ -105,7 +105,7 @@ pipeline.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/434096) in GitLab 17.0.
 
@@ -218,7 +218,7 @@ Pipelines now include a pipeline secret detection job.
 ### Customize analyzer settings
 
 The pipeline secret detection scan settings can be changed through [CI/CD variables](#available-cicd-variables)
-by using the [`variables`](../../../../ci/yaml/_index.md#variables) parameter in `.gitlab-ci.yml`.
+by using the [`variables`](../../../../ci/yaml/index.md#variables) parameter in `.gitlab-ci.yml`.
 
 WARNING:
 All configuration of GitLab security scanning tools should be tested in a merge request before
@@ -266,7 +266,7 @@ To enable full history scan, set the variable `SECRET_DETECTION_HISTORIC_SCAN` t
 
 #### Run jobs in merge request pipelines
 
-See [Use security scanning tools with merge request pipelines](../../detect/roll_out_security_scanning.md#use-security-scanning-tools-with-merge-request-pipelines).
+See [Use security scanning tools with merge request pipelines](../../index.md#use-security-scanning-tools-with-merge-request-pipelines).
 
 #### Override the analyzer jobs
 
@@ -276,7 +276,7 @@ the template inclusion and specify any additional keys under it.
 
 In the following example _extract_ of a `.gitlab-ci.yml` file:
 
-- The `Jobs/Secret-Detection` CI template is [included](../../../../ci/yaml/_index.md#include).
+- The `Jobs/Secret-Detection` CI template is [included](../../../../ci/yaml/index.md#include).
 - In the `secret_detection` job, the CI/CD variable `SECRET_DETECTION_HISTORIC_SCAN` is set to
   `true`. Because the template is evaluated before the pipeline configuration, the last mention of
   the variable takes precedence, so an historic scan is performed.
@@ -330,11 +330,11 @@ To create a ruleset configuration file:
 
 #### Modify rules from the default ruleset
 
-You can modify rules predefined in the [default ruleset](../detected_secrets.md).
+You can modify rules predefined in the [default ruleset](../pipeline/detected_secrets.md).
 
 Modifying rules can help you adapt pipeline secret detection to an existing workflow or tool. For example you may want to override the severity of a detected secret or disable a rule from being detected at all.
 
-You can also use a ruleset configuration file stored remotely (that is, a remote Git repository or website) to modify predefined rules.
+You can also use a ruleset configuration file stored remotely (i.e. in a remote Git repository or website) to modify predefined rules.
 
 ##### Disable a rule
 
@@ -398,7 +398,7 @@ In the following `secret-detection-ruleset.toml` file, rules are matched by the 
 
 A **remote ruleset is a configuration file stored outside the current repository**. It can be used to modify rules across multiple projects.
 
-To modify a predefined rule with a remote ruleset, you can use the `SECRET_DETECTION_RULESET_GIT_REFERENCE` [CI/CD variable](../../../../ci/variables/_index.md):
+To modify a predefined rule with a remote ruleset, you can use the `SECRET_DETECTION_RULESET_GIT_REFERENCE` [CI/CD variable](../../../../ci/variables/index.md):
 
 ```yaml
 include:
@@ -420,7 +420,7 @@ The `SECRET_DETECTION_RULESET_GIT_REFERENCE` variable uses a format similar to [
 <AUTH_USER>:<AUTH_PASSWORD>@<PROJECT_PATH>@<GIT_SHA>
 ```
 
-If the configuration file is stored in a private project that requires authentication, you may use a [Group Access Token](../../../group/settings/group_access_tokens.md) securely stored in a CI variable to load the remote ruleset:
+If the configuration file is stored in a private project that requires authentication, you may use a [Group Access Token](../../../../user/group/settings/group_access_tokens.md) securely stored in a CI variable to load the remote ruleset:
 
 ```yaml
 include:
@@ -430,9 +430,9 @@ variables:
   SECRET_DETECTION_RULESET_GIT_REFERENCE: "group_2504721_bot_7c9311ffb83f2850e794d478ccee36f5:$GROUP_ACCESS_TOKEN@gitlab.com/example-group/remote-ruleset-project"
 ```
 
-The group access token must have the `read_repository` scope and at least the Reporter role. For details, see [Repository permissions](../../../permissions.md#repository).
+The group access token must have the `read_repository` scope and at least the Reporter role. For details, see [Repository permissions](../../../../user/permissions.md#repository).
 
-See [bot users for groups](../../../group/settings/group_access_tokens.md#bot-users-for-groups) to learn how to find the username associated with a group access token.
+See [bot users for groups](../../../../user/group/settings/group_access_tokens.md#bot-users-for-groups) to learn how to find the username associated with a group access token.
 
 #### Replace the default ruleset
 
@@ -811,10 +811,10 @@ In previous GitLab versions, the following variables were also available:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 An offline environment has limited, restricted, or intermittent access to external resources through
-the internet. For instances in such an environment, pipeline secret detection requires
+the internet. For self-managed GitLab instances in such an environment, pipeline secret detection requires
 some configuration changes. The instructions in this section must be completed together with the
 instructions detailed in [offline environments](../../offline_deployments/index.md).
 

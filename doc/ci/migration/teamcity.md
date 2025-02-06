@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 If you're migrating from TeamCity to GitLab CI/CD, you can create CI/CD
 pipelines that replicate and enhance your TeamCity workflows.
@@ -149,7 +149,7 @@ In GitLab CI/CD, pipelines can be triggered automatically for various events, li
 In TeamCity, you [define build parameters and environment variables](https://www.jetbrains.com/help/teamcity/using-build-parameters.html)
 in the build configuration settings.
 
-In GitLab, use the `variables` keyword to define [CI/CD variables](../variables/_index.md).
+In GitLab, use the `variables` keyword to define [CI/CD variables](../variables/index.md).
 Use variables to reuse configuration data, have more dynamic configuration, or store important values.
 Variables can be defined either globally or per job.
 
@@ -184,8 +184,8 @@ spanish:
 
 Build configurations in TeamCity allow you to define [artifacts](https://www.jetbrains.com/help/teamcity/build-artifact.html) generated during the build process.
 
-In GitLab, any job can use the [`artifacts`](../yaml/_index.md#artifacts) keyword to define a set of artifacts to
-be stored when a job completes. [Artifacts](../jobs/job_artifacts.md) are files that can be used in later jobs,
+In GitLab, any job can use the [`artifacts`](../../ci/yaml/index.md#artifacts) keyword to define a set of artifacts to
+be stored when a job completes. [Artifacts](../../ci/jobs/job_artifacts.md) are files that can be used in later jobs,
 for testing or deployment.
 
 For example, a GitLab CI/CD `.gitlab-ci.yml` file that uses artifacts:
@@ -265,9 +265,9 @@ For a migration from TeamCity, ask yourself the following questions in preparati
 Before doing any migration work, you should first:
 
 1. Get familiar with GitLab.
-   - Read about the [key GitLab CI/CD features](../index.md).
+   - Read about the [key GitLab CI/CD features](../../ci/index.md).
    - Follow tutorials to create [your first GitLab pipeline](../quick_start/index.md) and [more complex pipelines](../quick_start/tutorial.md) that build, test, and deploys a static site.
-   - Review the [CI/CD YAML syntax reference](../yaml/_index.md).
+   - Review the [CI/CD YAML syntax reference](../yaml/index.md).
 1. Set up and configure GitLab.
 1. Test your GitLab instance.
    - Ensure [runners](../runners/index.md) are available, either by using shared GitLab.com runners or installing new runners.
@@ -281,7 +281,7 @@ Before doing any migration work, you should first:
 1. Create a `.gitlab-ci.yml` file in each project.
 1. Migrate TeamCity configuration to GitLab CI/CD jobs and configure them to show results directly in merge requests.
 1. Migrate deployment jobs by using [cloud deployment templates](../cloud_deployment/index.md),
-   [environments](../environments/_index.md), and the [GitLab agent for Kubernetes](../../user/clusters/agent/index.md).
+   [environments](../environments/index.md), and the [GitLab agent for Kubernetes](../../user/clusters/agent/index.md).
 1. Check if any CI/CD configuration can be reused across different projects, then create
    and share [CI/CD templates](../examples/index.md#cicd-templates) or [CI/CD components](../components/index.md).
 1. See [pipeline efficiency](../pipelines/pipeline_efficiency.md)

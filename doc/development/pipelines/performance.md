@@ -2,12 +2,13 @@
 stage: none
 group: Engineering Productivity
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: CI configuration performance
 ---
+
+# CI configuration performance
 
 ## Interruptible pipelines
 
-By default, all jobs are [interruptible](../../ci/yaml/_index.md#interruptible), except the
+By default, all jobs are [interruptible](../../ci/yaml/index.md#interruptible), except the
 `dont-interrupt-me` job which runs automatically on `main`, and is `manual`
 otherwise.
 

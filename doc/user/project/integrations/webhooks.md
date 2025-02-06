@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Webhooks are custom HTTP callbacks that send JSON data about events in GitLab to a configured URI.
 
@@ -40,7 +40,7 @@ GitLab.com enforces [webhook limits](../../../user/gitlab_com/index.md#webhooks)
 - Number of webhook calls per minute.
 - Webhook timeout duration.
 
-For GitLab Self-Managed, administrators can modify these limits.
+For GitLab self-managed instances, administrators can modify these limits.
 
 ## Group webhooks
 
@@ -224,7 +224,7 @@ For example, to exclude the `main` branch, use:
 ### Configure webhooks to support mutual TLS
 
 DETAILS:
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/27450) in GitLab 16.9.
 
@@ -440,7 +440,7 @@ To optimize your webhook receivers:
 
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/329849) for project webhooks in GitLab 15.7. Feature flag `web_hooks_disable_failed` removed.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385902) for group webhooks in GitLab 15.10.
-> - [Disabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/390157) in GitLab 15.10 [with a flag](../../../administration/feature_flags.md) named `auto_disabling_web_hooks`.
+> - [Disabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/390157) in GitLab 15.10 [with a flag](../../../administration/feature_flags.md) named `auto_disabling_web_hooks`.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.

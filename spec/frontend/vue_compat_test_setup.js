@@ -198,7 +198,7 @@ if (global.document) {
         const props = Object.fromEntries(
           Object.entries(this.$props)
             .filter(([prop]) => isPropertyValidOnDomNode(prop))
-            .map(([key, value]) => [key, typeof value === 'function' ? ['[Function]'] : value]),
+            .map(([key, value]) => [key, typeof value === 'function' ? '[Function]' : value]),
         );
 
         return Vue.h(`${stubTag || 'anonymous'}-stub`, props, slotContents);

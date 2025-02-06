@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/271271) in GitLab and GitLab Runner 16.3. Due to [issue 424746](https://gitlab.com/gitlab-org/gitlab/-/issues/424746) this feature did not work as expected.
 > - [Issue 424746](https://gitlab.com/gitlab-org/gitlab/-/issues/424746) resolved and this feature made generally available in GitLab Runner 16.6.
@@ -21,9 +21,9 @@ Prerequisites:
 - Have a [Key Vault](https://learn.microsoft.com/en-us/azure/key-vault/general/quick-create-portal) on Azure.
   - Your IAM user must be [granted the **Key Vault Administrator** role assignment](https://learn.microsoft.com/en-us/azure/role-based-access-control/quickstart-assign-role-user-portal#grant-access)
     for the **resource group** assigned to the Key Vault. Otherwise, you can't create secrets inside the Key Vault.
-- [Configure OpenID Connect in Azure to retrieve temporary credentials](../cloud_services/azure/index.md). These
+- [Configure OpenID Connect in Azure to retrieve temporary credentials](../../ci/cloud_services/azure/index.md). These
   steps include instructions on how to create an Azure AD application for Key Vault access.
-- Add [CI/CD variables to your project](../variables/_index.md#for-a-project) to provide details about your Vault server:
+- Add [CI/CD variables to your project](../variables/index.md#for-a-project) to provide details about your Vault server:
   - `AZURE_KEY_VAULT_SERVER_URL`: The URL of your Azure Key Vault server, such as `https://vault.example.com`.
   - `AZURE_CLIENT_ID`: The client ID of the Azure application.
   - `AZURE_TENANT_ID`: The tenant ID of the Azure application.
@@ -31,7 +31,7 @@ Prerequisites:
 ## Use Azure Key Vault secrets in a CI/CD job
 
 You can use a secret stored in your Azure Key Vault in a job by defining it with the
-[`azure_key_vault`](../yaml/_index.md#secretsazure_key_vault) keyword:
+[`azure_key_vault`](../yaml/index.md#secretsazure_key_vault) keyword:
 
 ```yaml
 job:
@@ -48,17 +48,17 @@ job:
 
 In this example:
 
-- `aud` is the audience, which must match the audience used when [creating the federated identity credentials](../cloud_services/azure/index.md#create-azure-ad-federated-identity-credentials)
+- `aud` is the audience, which must match the audience used when [creating the federated identity credentials](../../ci/cloud_services/azure/index.md#create-azure-ad-federated-identity-credentials)
 - `name` is the name of the secret in Azure Key Vault.
 - `version` is the version of the secret in Azure Key Vault. The version is a generated
   GUID without dashes, which can be found on the Azure Key Vault secrets page.
 - GitLab fetches the secret from Azure Key Vault and stores the value in a temporary file.
   The path to this file is stored in a `DATABASE_PASSWORD` CI/CD variable, similar to
-  [file type CI/CD variables](../variables/_index.md#use-file-type-cicd-variables).
+  [file type CI/CD variables](../variables/index.md#use-file-type-cicd-variables).
 
 ## Troubleshooting
 
-Refer to [OIDC for Azure troubleshooting](../cloud_services/azure/index.md#troubleshooting) for general
+Refer to [OIDC for Azure troubleshooting](../../ci/cloud_services/azure/index.md#troubleshooting) for general
 problems when setting up OIDC with Azure.
 
 ### `JWT token is invalid or malformed` message

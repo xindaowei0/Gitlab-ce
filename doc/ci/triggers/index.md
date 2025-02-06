@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 To trigger a pipeline for a specific branch or tag, you can use an API call
 to the [pipeline triggers API endpoint](../../api/pipeline_triggers.md).
@@ -22,7 +22,7 @@ When authenticating with the API, you can use:
 - A [pipeline trigger token](#create-a-pipeline-trigger-token) to trigger a branch or tag pipeline
   with the [pipeline triggers API endpoint](../../api/pipeline_triggers.md).
 - A [CI/CD job token](../jobs/ci_job_token.md) to [trigger a multi-project pipeline](../pipelines/downstream_pipelines.md#trigger-a-multi-project-pipeline-by-using-the-api).
-- Another [token with API access](../../security/tokens/_index.md) to create a new pipeline
+- Another [token with API access](../../security/tokens/index.md) to create a new pipeline
   with the [project pipeline API endpoint](../../api/pipelines.md#create-a-new-pipeline).
 
 ## Create a pipeline trigger token
@@ -48,9 +48,9 @@ WARNING:
 It is a security risk to save tokens in plain text in public projects, or store them
 in a way that malicious users could access them. A leaked trigger token could be
 used to force an unscheduled deployment, attempt to access CI/CD variables,
-or other malicious uses. [Masked CI/CD variables](../variables/_index.md#mask-a-cicd-variable)
+or other malicious uses. [Masked CI/CD variables](../variables/index.md#mask-a-cicd-variable)
 help improve the security of trigger tokens. For more information about keeping tokens secure,
-see the [security considerations](../../security/tokens/_index.md#security-considerations).
+see the [security considerations](../../security/tokens/index.md#security-considerations).
 
 ## Trigger a pipeline
 
@@ -98,7 +98,7 @@ is created in `project-A`, add the following job to project A's `.gitlab-ci.yml`
 trigger_pipeline:
   stage: deploy
   script:
-    - 'curl --fail --request POST --form token=$MY_TRIGGER_TOKEN --form ref=main "${CI_API_V4_URL}/projects/123456/trigger/pipeline"'
+    - 'curl --fail --request POST --form token=$MY_TRIGGER_TOKEN --form ref=main "https://gitlab.example.com/api/v4/projects/123456/trigger/pipeline"'
   rules:
     - if: $CI_COMMIT_TAG
   environment: production
@@ -108,8 +108,8 @@ In this example:
 
 - `1234` is the project ID for `project-B`. The project ID is displayed on the
   [project overview page](../../user/project/working_with_projects.md#access-a-project-by-using-the-project-id).
-- The [`rules`](../yaml/_index.md#rules) cause the job to run every time a tag is added to `project-A`.
-- `MY_TRIGGER_TOKEN` is a [masked CI/CD variable](../variables/_index.md#mask-a-cicd-variable)
+- The [`rules`](../yaml/index.md#rules) cause the job to run every time a tag is added to `project-A`.
+- `MY_TRIGGER_TOKEN` is a [masked CI/CD variable](../variables/index.md#mask-a-cicd-variable)
   that contains the trigger token.
 
 ### Use a webhook
@@ -135,13 +135,13 @@ Replace:
 
 If you trigger a pipeline by using a webhook, you can access the webhook payload with
 the `TRIGGER_PAYLOAD` [predefined CI/CD variable](../variables/predefined_variables.md).
-The payload is exposed as a [file-type variable](../variables/_index.md#use-file-type-cicd-variables),
+The payload is exposed as a [file-type variable](../variables/index.md#use-file-type-cicd-variables),
 so you can access the data with `cat $TRIGGER_PAYLOAD` or a similar command.
 
 ### Pass CI/CD variables in the API call
 
-You can pass any number of [CI/CD variables](../variables/_index.md) in the trigger API call.
-These variables have the [highest precedence](../variables/_index.md#cicd-variable-precedence),
+You can pass any number of [CI/CD variables](../variables/index.md) in the trigger API call.
+These variables have the [highest precedence](../variables/index.md#cicd-variable-precedence),
 and override all variables with the same name.
 
 The parameter is of the form `variables[key]=value`, for example:
@@ -174,14 +174,14 @@ A revoked trigger token cannot be added back.
 
 To [configure when to run jobs](../jobs/job_control.md) in triggered pipelines, you can:
 
-- Use [`rules`](../yaml/_index.md#rules) with the `$CI_PIPELINE_SOURCE` [predefined CI/CD variable](../variables/predefined_variables.md).
-- Use [`only`/`except`](../yaml/_index.md#onlyrefs--exceptrefs) keywords, though `rules`
+- Use [`rules`](../yaml/index.md#rules) with the `$CI_PIPELINE_SOURCE` [predefined CI/CD variable](../variables/predefined_variables.md).
+- Use [`only`/`except`](../yaml/index.md#onlyrefs--exceptrefs) keywords, though `rules`
   is the preferred keyword.
 
 | `$CI_PIPELINE_SOURCE` value | `only`/`except` keywords | Trigger method      |
 |-----------------------------|--------------------------|---------------------|
 | `trigger`                   | `triggers`               | In pipelines triggered with the [pipeline triggers API](../../api/pipeline_triggers.md) by using a [trigger token](#create-a-pipeline-trigger-token). |
-| `pipeline`                  | `pipelines`              | In [multi-project pipelines](../pipelines/downstream_pipelines.md#trigger-a-multi-project-pipeline-by-using-the-api) triggered with the [pipeline triggers API](../../api/pipeline_triggers.md) by using the [`$CI_JOB_TOKEN`](../jobs/ci_job_token.md), or by using the [`trigger`](../yaml/_index.md#trigger) keyword in the CI/CD configuration file. |
+| `pipeline`                  | `pipelines`              | In [multi-project pipelines](../pipelines/downstream_pipelines.md#trigger-a-multi-project-pipeline-by-using-the-api) triggered with the [pipeline triggers API](../../api/pipeline_triggers.md) by using the [`$CI_JOB_TOKEN`](../jobs/ci_job_token.md), or by using the [`trigger`](../yaml/index.md#trigger) keyword in the CI/CD configuration file. |
 
 Additionally, the `$CI_PIPELINE_TRIGGERED` predefined CI/CD variable is set to `true`
 in pipelines triggered with a pipeline trigger token.
@@ -226,4 +226,4 @@ rules:
     when: never
 ```
 
-Review your [`workflow:rules`](../yaml/_index.md#workflowrules) to ensure a pipeline can be created when `CI_PIPELINE_SOURCE` value is `trigger`.
+Review your [`workflow:rules`](../yaml/index.md#workflowrules) to ensure a pipeline can be created when `CI_PIPELINE_SOURCE` value is `trigger`.

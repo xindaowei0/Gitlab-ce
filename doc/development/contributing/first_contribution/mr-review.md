@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Create a merge request
 ---
+
+# Create a merge request
 
 Now you're ready to push changes from the community fork to the main GitLab repository!
 
@@ -50,8 +51,7 @@ that runs tests, linting, security scans, and more.
 Your pipeline must be successful for your merge request to be merged.
 
 - To check the status of your pipeline, at the top of your merge request, select **Pipelines**.
-- If you need help understanding or fixing the pipeline, use the `@gitlab-bot help` command in a comment to tag an MR coach.
-  - For more on MR coaching, visit [How GitLab Merge Request Coaches Can Help You](../merge_request_coaches.md).
+- If you need help understanding or fixing the pipeline, in a comment, use the `@gitlab-bot help` command.
 
 ### Getting a review
 

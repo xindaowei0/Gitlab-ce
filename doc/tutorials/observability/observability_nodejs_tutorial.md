@@ -17,7 +17,7 @@ In this tutorial, you'll learn how to configure, instrument, and monitor a NodeJ
 
 Take a moment and make sure you have the following:
 
-- A GitLab Ultimate subscription for GitLab.com or GitLab Self-Managed
+- A GitLab Ultimate subscription for GitLab.com or GitLab self-managed
 - A local installation of NodeJS
 - Basic knowledge of Git, NodeJS, JavaScript, and the core concepts of [OpenTelemetry](https://opentelemetry.io/)
 
@@ -83,7 +83,7 @@ Next, we need to instrument the NodeJS application.
    ```
 
    Be sure to replace the `PROJECT_ID`, and `ACCESS_TOKEN` with the values you obtained earlier.
-   If using GitLab Self-Managed, replace `gitlab.com` with your GitLab Self-Managed instance hostname.
+   If using a self-managed GitLab instance, replace `gitlab.com` with your self-managed instance hostname.
 
 ## View traces
 

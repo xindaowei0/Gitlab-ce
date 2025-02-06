@@ -3,8 +3,9 @@ stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Connect and use GitLab Duo in JetBrains IDEs."
-title: Install and set up the GitLab plugin for JetBrains IDEs
 ---
+
+# Install and set up the GitLab plugin for JetBrains IDEs
 
 Download the plugin from the [JetBrains Plugin Marketplace](https://plugins.jetbrains.com/plugin/22325-gitlab-duo)
 and install it.
@@ -33,7 +34,7 @@ After you install the extension, connect it to your GitLab account.
 
 ### Create a personal access token
 
-If you are on GitLab Self-Managed, create a personal access token.
+If you are on a self-managed GitLab instance, create a personal access token.
 
 1. In GitLab, on the left sidebar, select your avatar.
 1. Select **Edit profile**.
@@ -47,11 +48,11 @@ If you are on GitLab Self-Managed, create a personal access token.
 
 After you configure the plugin in your IDE, connect it to your GitLab account:
 
-1. In your IDE, on the top bar, select your IDE's name, then select **Settings**.
+1. Go to your IDE's top menu bar and select **Settings**.
 1. On the left sidebar, expand **Tools**, then select **GitLab Duo**.
 1. Select an authentication method:
    - For GitLab.com, use `OAuth`.
-   - For GitLab Self-Managed and GitLab Dedicated, use `Personal access token`.
+   - For self-managed and GitLab Dedicated, use `Personal access token`.
 1. Provide the **URL to GitLab instance**. For GitLab.com, use `https://gitlab.com`.
 1. For **GitLab Personal Access Token**, paste in the personal access token you created.
    The token is not displayed, nor is it accessible to others.

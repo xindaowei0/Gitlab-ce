@@ -77,6 +77,7 @@ module Projects
         user: build.user,
         ci_stage: stage,
         name: 'pages:deploy',
+        stage: 'deploy',
         stage_idx: stage.position
       )
     end
@@ -108,7 +109,7 @@ module Projects
         file_count: deployment_validations.entries_count,
         file_sha256: build.job_artifacts_archive.file_sha256,
         ci_build_id: build.id,
-        root_directory: build.pages[:publish]
+        root_directory: build.options[:publish]
       }
     end
 

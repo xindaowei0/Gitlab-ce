@@ -8,7 +8,7 @@ info: This page is maintained by Developer Relations, author @dnsmichi, see http
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 ## Test a component
 
@@ -128,7 +128,7 @@ This section provides practical examples of implementing common patterns in CI/C
 ### Use boolean inputs to conditionally configure jobs
 
 You can compose jobs with two conditionals by combining `boolean` type inputs and
-[`extends`](../yaml/_index.md#extends) functionality.
+[`extends`](../../ci/yaml/index.md#extends) functionality.
 
 For example, to configure complex caching behavior with a `boolean` input:
 
@@ -163,7 +163,7 @@ the appropriate configuration is selected from the predefined hidden jobs
 ### Use `options` to conditionally configure jobs
 
 You can compose jobs with multiple options, for behavior similar to `if` and `elseif`
-conditionals. Use the [`extends`](../yaml/_index.md#extends) with `string` type
+conditionals. Use the [`extends`](../../ci/yaml/index.md#extends) with `string` type
 and multiple `options` for any number of conditions.
 
 For example, to configure complex caching behavior with 3 different options:
@@ -429,6 +429,6 @@ section to complete the migration:
 1. [Release the component](index.md#publish-a-new-release) and verify it in the CI/CD catalog.
 1. Add the CI/CD component into your staging/production environment.
 
-The [GitLab-maintained Go component](https://gitlab.com/components/go) provides an example
+The [GitLab-maintained Go component](https://gitlab.com/components/golang) provides an example
 for a successful migration from a Go CI/CD template, enhanced with inputs and component best practices.
 You can inspect the Git history to learn more.

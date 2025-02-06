@@ -8,14 +8,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Multiple types of pipelines can run in a project, including:
 
 - Branch pipelines
 - Tag pipelines
 - Merge request pipelines
-- Merged results pipelines
+- Merge result pipelines
 - Merge trains
 
 These types of pipelines all appear on the **Pipelines** tab of a merge request.
@@ -32,9 +32,9 @@ Branch pipelines:
 
 - Run when you push a new commit to a branch.
 - Have access to [some predefined variables](../variables/predefined_variables.md).
-- Have access to [protected variables](../variables/_index.md#protect-a-cicd-variable)
+- Have access to [protected variables](../variables/index.md#protect-a-cicd-variable)
   and [protected runners](../runners/configure_runners.md#prevent-runners-from-revealing-sensitive-information)
-  when the branch is a [protected branch](../../user/project/repository/branches/protected.md).
+  when the branch is a [protected branch](../../user/project/protected_branches.md).
 
 ## Tag pipeline
 
@@ -48,7 +48,7 @@ Tag pipelines:
 
 - Run when you create/push a new tag to your repository.
 - Have access to [some predefined variables](../variables/predefined_variables.md).
-- Have access to [protected variables](../variables/_index.md#protect-a-cicd-variable)
+- Have access to [protected variables](../variables/index.md#protect-a-cicd-variable)
   and [protected runners](../runners/configure_runners.md#prevent-runners-from-revealing-sensitive-information)
   when the tag is a [protected tag](../../user/project/protected_tags.md).
 
@@ -72,7 +72,7 @@ A *merged results pipeline* runs on the result of the source and target branches
 It's a type of merge request pipeline.
 
 These pipelines do not run by default. You must configure the jobs in the `.gitlab-ci.yml` file
-to run as a merge request pipeline, and enable merged results pipelines.
+to run as a merge request pipeline, and enable merge request pipelines.
 
 These pipelines display a `merged results` label in pipeline lists.
 
@@ -89,7 +89,7 @@ ensure the changes work with the content in the default branch,
 but not content that others are merging at the same time.
 
 These pipelines do not run by default. You must configure the jobs in the `.gitlab-ci.yml` file
-to run as a merge request pipeline, enable merged results pipelines, and enable merge trains.
+to run as a merge request pipeline, enable merge request pipelines, and enable merge trains.
 
 These pipelines display a `merge train` label in pipeline lists.
 

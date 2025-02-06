@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab stores [repositories](../user/project/repository/index.md) on repository storage. Repository
 storage is either:
@@ -66,7 +66,7 @@ translate between the human-readable project name and the hashed storage path. Y
 
 Administrators can look up a project's hashed path from its name or ID using:
 
-- The [**Admin** area](admin_area.md#administering-projects).
+- The [**Admin** area](../administration/admin_area.md#administering-projects).
 - A Rails console.
 
 To look up a project's hash path in the **Admin** area:

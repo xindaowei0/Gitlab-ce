@@ -2,12 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure GitLab running in a Docker container
 ---
+
+# Configure GitLab running in a Docker container
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 This container uses the official Linux package, so you can use
 the unique configuration file `/etc/gitlab/gitlab.rb` to configure the instance.

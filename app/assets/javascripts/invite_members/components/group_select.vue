@@ -117,17 +117,13 @@ export default {
       };
 
       if (this.isProject) {
-        return this.fetchGroupsNew(options, axiosConfig);
+        return this.fetchGroupsNew(axiosConfig);
       }
 
       return this.fetchGroupsLegacy(options, axiosConfig);
     },
-    fetchGroupsNew(options, axiosConfig) {
-      return getProjectShareLocations(
-        this.sourceId,
-        { search: this.searchTerm, ...options },
-        axiosConfig,
-      );
+    fetchGroupsNew(axiosConfig) {
+      return getProjectShareLocations(this.sourceId, { search: this.searchTerm }, axiosConfig);
     },
     fetchGroupsLegacy(options, axiosConfig) {
       const combinedOptions = {

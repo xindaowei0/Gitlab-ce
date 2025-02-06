@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can deploy an application to Heroku by using GitLab CI/CD.
 
@@ -22,7 +22,7 @@ You can deploy an application to Heroku by using GitLab CI/CD.
 1. In Heroku:
    1. Create an application and copy the application name.
    1. Browse to **Account Settings** and copy the API key.
-1. In your GitLab project, create two [variables](../variables/_index.md):
+1. In your GitLab project, create two [variables](../../ci/variables/index.md):
    - `HEROKU_APP_NAME` for the application name.
    - `HEROKU_PRODUCTION_KEY` for the API key
 1. Edit your `.gitlab-ci.yml` file to add the Heroku deployment command. This example uses the `dpl` gem for Ruby:

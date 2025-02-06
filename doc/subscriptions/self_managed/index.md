@@ -5,36 +5,36 @@ description: Billable users, renewal and upgrade info.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# GitLab Self-Managed subscription
+# GitLab self-managed subscription
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 After you subscribe to GitLab, you can manage the details of your self-managed subscription.
 If you experience any issues, see the [troubleshooting page](../gitlab_com/gitlab_subscription_troubleshooting.md).
 
 ## Obtain a self-managed subscription
 
-To subscribe to GitLab for a GitLab Self-Managed instance:
+To subscribe to GitLab for a GitLab self-managed installation:
 
 1. Go to the [Pricing page](https://about.gitlab.com/pricing/) and select a self-managed plan. You are redirected to the [Customers Portal](https://customers.gitlab.com/) to complete your purchase.
 1. After purchase, an activation code is sent to the email address associated with the Customers Portal account.
    You must [add this code to your GitLab instance](../../administration/license.md).
 
 NOTE:
-If you're purchasing a subscription for an existing **Free** GitLab Self-Managed
+If you're purchasing a subscription for an existing **Free** GitLab self-managed
 instance, ensure you're purchasing enough seats to
 [cover your users](../../administration/admin_area.md#administering-users).
 
 ## How GitLab bills for users
 
-A GitLab Self-Managed subscription uses a hybrid model. You pay for a subscription
+A GitLab self-managed subscription uses a hybrid model. You pay for a subscription
 according to the [maximum number](#maximum-users) of users enabled during the
 subscription period.
 
 For instances that are not offline or on a closed network, the maximum number of
-simultaneous users in the GitLab Self-Managed instance is checked each quarter.
+simultaneous users in the GitLab self-managed installation is checked each quarter.
 
 If an instance is unable to generate a quarterly usage report, the existing
 [true up model](#users-over-subscription) is used. Prorated charges are not
@@ -64,10 +64,10 @@ A user is not counted as a billable user if:
 
 The amount of **Billable users** is reported once a day in the **Admin** area.
 
-### Users in subscription
+### Users in license
 
-The number of users in subscription represents the number of users included in your current license, based on what you've paid for.
-This number remains the same throughout your subscription period unless you purchase more seats.
+The number of users you've paid for in the current license loaded on the system.
+The number does not change unless you add seats during your current subscription period.
 
 ### Maximum users
 
@@ -105,7 +105,7 @@ To view the number of users over subscription, go to the **Admin** area.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 In the **Ultimate** tier, users who are assigned the Guest role do not consume a seat.
 The user must not be assigned any other role, anywhere in the instance.
@@ -204,11 +204,6 @@ period is prorated from the date of purchase through to the end of the subscript
 period. You can continue to add users even if you reach the number of users in
 license count. GitLab [bills you for the overage](../quarterly_reconciliation.md).
 
-You cannot add seats to your subscription if either:
-
-- You purchased your subscription through an [authorized reseller](../customers_portal.md#customers-that-purchased-through-a-reseller) (including GCP and AWS marketplaces). Contact the reseller to add more seats.
-- You have a multi-year subscription. Contact the [sales team](https://about.gitlab.com/sales/) to add more seats.
-
 To add seats to a subscription:
 
 1. Sign in to the [Customers Portal](https://customers.gitlab.com/).
@@ -228,6 +223,8 @@ your instance immediately. If you're using a license file, you receive an update
 To add the seats, [add the license file](../../administration/license_file.md)
 to your instance.
 
+If you purchased your subscription through an [authorized reseller](../customers_portal.md#customers-that-purchased-through-a-reseller) (including GCP and AWS marketplaces), contact the reseller to add more seats.
+
 ## Subscription data synchronization
 
 Prerequisites:
@@ -237,7 +234,7 @@ Prerequisites:
 - [Activated](../../administration/license.md) your instance with an activation code.
 
 Your [subscription data](#subscription-data) is automatically synchronized once
-a day between your GitLab Self-Managed instance and GitLab.
+a day between your self-managed instance and GitLab.
 
 At approximately 3:00 AM (UTC), this daily synchronization job sends
 [subscription data](#subscription-data) to the Customers Portal. For this reason,
@@ -362,7 +359,7 @@ The **Subscription** page includes the following information:
 - Licensee
 - Plan
 - When it was uploaded, started, and when it expires
-- Number of [users in subscription](#users-in-subscription)
+- Number of [users in license](#users-in-license)
 - Number of [billable users](#billable-users)
 - [Maximum users](#maximum-users)
 - Number of [users over subscription](#users-over-subscription)
@@ -376,7 +373,7 @@ Prerequisites:
 You can export your license usage into a CSV file.
 
 This file contains the information GitLab uses to manually process
-[quarterly reconciliations](../quarterly_reconciliation.md)
+[quarterly reconciliations](../../subscriptions/quarterly_reconciliation.md)
 or [renewals](#renew-your-subscription). If your instance is firewalled or an
 offline environment, you must provide GitLab with this information.
 
@@ -600,7 +597,7 @@ For example, if a license has an expiry date of January 1, 2025:
 After your license has expired:
 
 - To resume functionality,
-  [activate a new license](../../administration/license_file.md).
+  [activate a new license](../../administration/license_file.md#activate-gitlab-ee-with-a-license-file-or-key).
 - To keep using Free tier features only,
   [delete the expired license](../../administration/license_file.md#remove-a-license).
 

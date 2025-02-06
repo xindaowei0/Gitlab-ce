@@ -1,108 +1,77 @@
 ---
 stage: AI-Powered
 group: Custom Models
-description: Get started with GitLab Duo Self-Hosted.
+description: Get started with self-hosted AI models.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-# GitLab Duo Self-Hosted
+# GitLab Duo Self-Hosted Models
 
 DETAILS:
 **Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
-> - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../../administration/feature_flags.md) named `ai_custom_model`. Disabled by default.
+> - [Enabled on self-managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-> - Feature flag `ai_custom_model` removed in GitLab 17.8
 
-To maintain full control over your data privacy, security, and the deployment of large language models (LLMs) in your own infrastructure, use GitLab Duo Self-Hosted.
+To maintain full control over your data privacy, security, and the deployment of large language models (LLMs) in your own infrastructure, use GitLab Duo Self-Hosted Models.
 
-By deploying GitLab Duo Self-Hosted, you can manage the entire lifecycle of requests made to LLM backends for GitLab Duo features, ensuring that all requests stay in your enterprise network, and avoiding external dependencies.
+By deploying self-hosted models, you can manage the entire lifecycle of requests made to LLM backends for GitLab Duo features, ensuring that all requests stay within your enterprise network and avoiding external dependencies.
 
-## Why use GitLab Duo Self-Hosted
+## Why use self-hosted models
 
-With GitLab Duo Self-Hosted, you can:
+With self-hosted models, you can:
 
 - Choose any GitLab-approved LLM.
-- Retain full control over data by keeping all request/response logs in your domain, ensuring complete privacy and security with no external API calls.
-- Isolate the GitLab instance, AI gateway, and models in your own environment.
+- Retain full control over data by keeping all request/response logs within your domain, ensuring complete privacy and security with no external API calls.
+- Isolate the GitLab instance, AI gateway, and models within your own environment.
 - Select specific GitLab Duo features tailored to your users.
 - Eliminate reliance on the shared GitLab AI gateway.
 
 This setup ensures enterprise-level privacy and flexibility, allowing seamless integration of your LLMs with GitLab Duo features.
 
-### Supported GitLab Duo Chat features
-
-You can use the following GitLab Duo Chat features with GitLab Duo Self-Hosted:
-
-- [Ask about GitLab](../../user/gitlab_duo_chat/examples.md#ask-about-gitlab)
-- [Ask about a specific issue](../../user/gitlab_duo_chat/examples.md#ask-about-a-specific-issue)
-- [Ask about a specific epic](../../user/gitlab_duo_chat/examples.md#ask-about-a-specific-epic)
-- [Explain selected code](../../user/gitlab_duo_chat/examples.md#explain-selected-code)
-- [Ask about or generate code](../../user/gitlab_duo_chat/examples.md#ask-about-or-generate-code)
-- [Ask follow up questions](../../user/gitlab_duo_chat/examples.md#ask-follow-up-questions)
-- [Ask about errors](../../user/gitlab_duo_chat/examples.md#ask-about-errors)
-- [Ask about specific files](../../user/gitlab_duo_chat/examples.md#ask-about-specific-files)
-- [Refactor code in the IDE](../../user/gitlab_duo_chat/examples.md#refactor-code-in-the-ide)
-- [Fix code in the IDE](../../user/gitlab_duo_chat/examples.md#fix-code-in-the-ide)
-- [Write tests in the IDE](../../user/gitlab_duo_chat/examples.md#write-tests-in-the-ide)
-- [Ask about CI/CD](../../user/gitlab_duo_chat/examples.md#ask-about-cicd)
-- [Use universal and IDE slash commands](../../user/gitlab_duo_chat/examples.md#gitlab-duo-chat-slash-commands) 
-
 ### Prerequisites
 
-Before setting up the GitLab Duo Self-Hosted infrastructure, you must have:
+Before setting up a self-hosted model infrastructure, you must have:
 
 - A [supported model](supported_models_and_hardware_requirements.md) (either cloud-based or on-premises).
 - A [supported serving platform](supported_llm_serving_platforms.md) (either cloud-based or on-premises).
-- A [locally hosted AI gateway](../../install/install_ai_gateway.md).
+- A locally hosted or GitLab.com AI gateway.
 - [Ultimate with GitLab Duo Enterprise](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?toggle=gitlab-duo-pro).
 
-## Decide on your configuration type
+## Choose a configuration type
 
-The configuration for GitLab Duo Self-Hosted is different to the default configuration
-that uses GitLab external AI vendors.
+There are two configuration options for self-managed customers:
 
-NOTE:
-Both of the following configuration types are for GitLab Self-Managed instances.
+- GitLab.com AI gateway with default GitLab external vendor LLMs
+- Self-hosted AI gateway and LLMs
 
-### Self-hosted AI gateway and LLMs
-
-In a fully self-hosted configuration, you deploy your own AI gateway and LLMs in your infrastructure, without relying on external public services. This gives you full control over your data and security.
-
-If you have an offline environment with physical barriers or security policies that prevent or limit internet access, and comprehensive LLM controls, you can use GitLab Duo Self-Hosted.
-
-For licensing, you must have a GitLab Ultimate subscription and GitLab Duo Enterprise. Offline Enterprise licenses are available for those customers with fully isolated offline environments. To get access to your purchased subscription, request a license through the [Customers Portal](../../subscriptions/customers_portal.md).
-
-For more information, see:
-
-- [Set up a GitLab Duo Self-Hosted infrastructure](#set-up-a-gitlab-duo-self-hosted-infrastructure)
-- The [self-hosted AI gateway configuration diagram](configuration_types.md#self-hosted-ai-gateway).
+Before setting up a self-hosted model infrastructure, you must decide which
+configuration type to implement.
 
 ### GitLab.com AI gateway with default GitLab external vendor LLMs
 
-If you do not meet the use case criteria for GitLab Duo Self-Hosted, you can use the
-GitLab.com AI gateway with default GitLab external vendor LLMs.
+This is the default Enterprise offering and is not fully self-hosted. In this configuration, you connect your self-managed GitLab instance to the GitLab-hosted AI gateway, which integrates with external vendor LLM providers (such as Google Vertex or Anthropic).
 
-The GitLab.com AI gateway is the default Enterprise offering and is not self-hosted. In this configuration,
-you connect your instance to the GitLab-hosted AI gateway, which
-integrates with external vendor LLM providers (such as Google Vertex or Anthropic).
+These LLMs communicate through the [GitLab Cloud Connector](../../development/cloud_connector/index.md), offering a ready-to-use AI solution without the need for on-premise infrastructure.
 
-These LLMs communicate through the [GitLab Cloud Connector](../../development/cloud_connector/_index.md),
-offering a ready-to-use AI solution without the need for on-premise infrastructure.
+For licensing, you must have a GitLab Premium or Ultimate subscription and [GitLab Duo Enterprise](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial).
 
-For licensing, you must have a GitLab Ultimate subscription, and either [GitLab Duo Pro](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial) or [GitLab Duo Enterprise](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial). To get access to your purchased subscription, request a license through the [Customers Portal](../../subscriptions/customers_portal.md)
+For more information, see the [GitLab.com AI gateway configuration diagram](configuration_types.md#gitlabcom-ai-gateway).
 
-For more information, see the
-[GitLab.com AI gateway configuration diagram](configuration_types.md#gitlabcom-ai-gateway).
+### Self-hosted AI gateway and LLMs
 
-To set up this infrastructure, see [how to configure GitLab Duo on a GitLab Self-Managed instance](../../user/gitlab_duo/setup.md).
+In this configuration, you deploy your own AI gateway and LLMs within your infrastructure, without relying on external public services. This gives you full control over your data and security.
 
-## Set up a GitLab Duo Self-Hosted infrastructure
+For licensing, you must have a valid GitLab license. You can request a license through the [Customers Portal](../../subscriptions/customers_portal.md).
 
-To set up a fully isolated GitLab Duo Self-Hosted infrastructure:
+For more information, see the [self-hosted AI gateway configuration diagram](configuration_types.md#self-hosted-ai-gateway).
+
+## Set up a self-hosted infrastructure
+
+To set up a fully isolated self-hosted model infrastructure:
 
 1. **Install a Large Language Model (LLM) Serving Infrastructure**
 
@@ -117,7 +86,7 @@ To set up a fully isolated GitLab Duo Self-Hosted infrastructure:
    See the [Configure GitLab Duo features documentation](configure_duo_features.md) for instructions on how to customize your environment to effectively meet your operational needs.
 
 1. **Enable logging**
-   You can find configuration details for enabling logging in your environment. For help in using logs to track and manage your system's performance effectively, see the [logging documentation](logging.md).
+   You can find configuration details for enabling logging within your environment. For help in using logs to track and manage your system's performance effectively, see the [logging documentation](logging.md).
 
 ## Related topics
 

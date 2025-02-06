@@ -144,28 +144,16 @@ export default {
     currentDiffFileId(hash) {
       if (hash) {
         this.scrollVirtualScrollerToFileHash(hash);
-        this.openFileTree(hash);
       }
     },
   },
   methods: {
-    ...mapActions('diffs', ['toggleTreeOpen', 'goToFile', 'setRenderTreeList', 'setTreeOpen']),
+    ...mapActions('diffs', ['toggleTreeOpen', 'goToFile', 'setRenderTreeList']),
 
     scrollVirtualScrollerToFileHash(hash) {
       const index = this.treeList.findIndex((f) => f.fileHash === hash);
       if (index !== -1) {
-        this.$refs.scroller.scrollToItem?.(index);
-      }
-    },
-    openFileTree(hash) {
-      const file = this.flatFilteredTreeList.find((f) => f.fileHash === hash);
-
-      if (file) {
-        file.path
-          .split('/')
-          .slice(0, -1)
-          .reduce((acc, part) => [...acc, acc.length ? `${acc.at(-1)}/${part}` : part], [])
-          .forEach((path) => this.setTreeOpen({ path, opened: true }));
+        this.$refs.scroller.scrollToItem(index);
       }
     },
   },
@@ -232,8 +220,7 @@ export default {
                 :current-diff-file-id="currentDiffFileId"
                 :style="{ '--level': item.level }"
                 :class="{ 'tree-list-parent': item.level > 0 }"
-                :tabindex="0"
-                class="gl-relative !gl-m-1"
+                class="gl-relative"
                 @toggleTreeOpen="toggleTreeOpen"
                 @clickFile="(path) => goToFile({ path })"
               />

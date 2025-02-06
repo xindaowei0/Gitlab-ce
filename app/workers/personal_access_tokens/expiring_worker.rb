@@ -95,27 +95,26 @@ module PersonalAccessTokens
       # rubocop: enable CodeReuse/ActiveRecord
     end
 
-    # this code is quite messy, and should be refactored along with the split out
-    # https://gitlab.com/gitlab-org/gitlab/-/issues/495766
-    #
-    # rubocop: disable CodeReuse/ActiveRecord -- We need to specify batch size to avoid timing out of worker
     def process_project_bot_tokens(interval = :seven_days)
+      # rubocop: disable CodeReuse/ActiveRecord -- We need to specify batch size to avoid timing out of worker
       notifications_delivered = 0
       project_bot_ids_without_resource = []
       project_bot_ids_with_failed_delivery = []
       min_expires_at = nil
-      interval_field = "#{interval}_notification_sent_at"
-      bot_user_notified_ids = []
 
       loop do
-        exclude_user_ids = project_bot_ids_without_resource | project_bot_ids_with_failed_delivery
-        tokens = fetch_bot_tokens(interval, min_expires_at, exclude_user_ids)
+        tokens = PersonalAccessToken
+                   .where.not(user_id: project_bot_ids_without_resource | project_bot_ids_with_failed_delivery)
+                   .scope_for_notification_interval(interval, min_expires_at: min_expires_at)
+                   .project_access_token
+                   .select(:id, :user_id, :expires_at)
+                   .limit(self.class.batch_size)
+                   .order(expires_at: :asc)
+                   .load
+
         break if tokens.empty?
 
-        token_ids = tokens.pluck(:id)
-        bot_user_ids = tokens.pluck(:user_id).uniq
-
-        bot_users = User.id_in(bot_user_ids).with_personal_access_tokens_and_resources
+        bot_users = User.id_in(tokens.pluck(:user_id).uniq).with_personal_access_tokens_and_resources
 
         bot_users.each do |project_bot|
           if project_bot.resource_bot_resource.nil?
@@ -135,7 +134,6 @@ module PersonalAccessTokens
 
               interval_days = PersonalAccessToken.notification_interval(interval)
               deliver_bot_notifications(project_bot, expiring_user_token.name, days_to_expire: interval_days)
-              bot_user_notified_ids << project_bot.id
             end
           rescue StandardError => e
             project_bot_ids_with_failed_delivery << project_bot.id
@@ -145,13 +143,12 @@ module PersonalAccessTokens
         end
 
         tokens_with_delivered_notifications =
-          PersonalAccessToken
-            .where(id: token_ids)
+          tokens
             .where.not(user_id: project_bot_ids_without_resource | project_bot_ids_with_failed_delivery)
 
         # we are in the process of deprecating expire_notification_delivered column
         # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166683
-        notification_updates = { interval_field => Time.current }
+        notification_updates = { "#{interval}_notification_sent_at" => Time.current }
         notification_updates[:expire_notification_delivered] = true if interval == :seven_days
         tokens_with_delivered_notifications.update_all(notification_updates)
 
@@ -168,19 +165,8 @@ module PersonalAccessTokens
         :total_resource_bot_without_membership, project_bot_ids_without_resource.count)
       log_extra_metadata_on_done(
         :total_failed_notifications_for_resource_bots, project_bot_ids_with_failed_delivery.count)
+      # rubocop: enable CodeReuse/ActiveRecord
     end
-
-    def fetch_bot_tokens(interval, min_expires_at = nil, exclude_user_ids = [])
-      PersonalAccessToken
-        .where.not(user_id: exclude_user_ids)
-        .scope_for_notification_interval(interval, min_expires_at: min_expires_at)
-        .project_access_token
-        .select(:id, :user_id, :expires_at)
-        .limit(self.class.batch_size)
-        .order(expires_at: :asc)
-        .load
-    end
-    # rubocop: enable CodeReuse/ActiveRecord
 
     def deliver_bot_notifications(bot_user, token_name, days_to_expire: 7)
       notification_service.bot_resource_access_token_about_to_expire(

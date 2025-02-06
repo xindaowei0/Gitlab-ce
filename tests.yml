@@ -123,68 +123,22 @@ mapping:
   - source: '(?<prefix>ee/)?app/mailers/(?<inner_prefix>ee/)?previews/.+\.rb'
     test: 'spec/mailers/previews_spec.rb'
 
-  ## BEGIN Remote development GraphQL resolvers (in alphabetical order by resolver source file path)
-  - source: 'ee/app/graphql/resolvers/remote_development/workspaces_admin_resolver\.rb'
-    test:
-      - 'ee/spec/requests/api/graphql/remote_development/workspace/*_spec.rb'
-      - 'ee/spec/requests/api/graphql/remote_development/workspaces/*_spec.rb'
-      - 'ee/spec/requests/api/graphql/remote_development/workspace_variables/*_spec.rb'
-
-  - source: 'ee/app/graphql/resolvers/remote_development/cluster_agent/remote_development_agent_config_resolver\.rb'
-    test:
-      - 'ee/spec/requests/api/graphql/remote_development/cluster_agent/remote_development_agent_config/*_spec.rb'
-
-  - source: 'ee/app/graphql/resolvers/remote_development/cluster_agent/workspaces_agent_config_resolver\.rb'
-    test:
-      - 'ee/spec/requests/api/graphql/remote_development/cluster_agent/workspaces_agent_config/*_spec.rb'
-
-  - source: 'ee/app/graphql/resolvers/remote_development/cluster_agent/workspaces_resolver\.rb'
+  ## Remote development GraphQL resolvers
+  - source: 'ee/app/graphql/resolvers/remote_development/workspaces_for_agent_resolver\.rb'
     test:
       - 'ee/spec/requests/api/graphql/remote_development/cluster_agent/workspaces/*_spec.rb'
-      - 'ee/spec/requests/api/graphql/remote_development/workspace_variables/*_spec.rb'
 
-  - source: 'ee/app/graphql/resolvers/remote_development/workspaces_resolver\.rb'
+  - source: 'ee/app/graphql/resolvers/remote_development/workspaces_for_current_user_resolver\.rb'
     test:
       - 'ee/spec/requests/api/graphql/remote_development/current_user/workspaces/*_spec.rb'
-      - 'ee/spec/requests/api/graphql/remote_development/workspace_variables/*_spec.rb'
 
-  - source: 'ee/app/graphql/resolvers/remote_development/namespace/cluster_agents_resolver\.rb'
+  - source: 'ee/app/graphql/resolvers/remote_development/workspaces_for_query_root_resolver\.rb'
     test:
-      - 'ee/spec/requests/api/graphql/remote_development/namespace/remote_development_cluster_agents/*_spec.rb'
-      - 'ee/spec/requests/api/graphql/remote_development/namespace/workspaces_cluster_agents/*_spec.rb'
-
-  - source: 'ee/app/graphql/resolvers/remote_development/workspaces_resolver\.rb'
-    test:
-      - 'ee/spec/requests/api/graphql/remote_development/current_user/workspaces/*_spec.rb'
-      - 'ee/spec/requests/api/graphql/remote_development/workspace/*_spec.rb'
-      - 'ee/spec/requests/api/graphql/remote_development/workspace_variables/*_spec.rb'
-
-  ## END Remote development GraphQL resolvers
-
-  ## BEGIN Remote development GraphQL types
+      - 'ee/spec/requests/api/graphql/remote_development/workspaces/*_spec.rb'
 
   - source: 'ee/app/graphql/types/remote_development/workspace_type\.rb'
     test:
       - 'ee/spec/requests/api/graphql/remote_development/workspace/with_id_arg_spec.rb'
-
-  - source: 'ee/app/graphql/types/remote_development/workspace_variable_input\.rb'
-    test:
-      - 'ee/spec/graphql/types/remote_development/workspace_variable_input_spec.rb'
-      - 'ee/spec/requests/api/graphql/mutations/remote_development/workspace_operations/create_spec.rb'
-
-  - source: 'ee/app/graphql/types/remote_development/workspace_variable_type\.rb'
-    test:
-      - 'ee/spec/requests/api/graphql/remote_development/workspace_variables/with_no_args_spec.rb'
-
-  - source: 'ee/app/graphql/types/remote_development/workspace_variable_type_enum\.rb'
-    test:
-      - 'ee/spec/requests/api/graphql/remote_development/workspace_variables/with_no_args_spec.rb'
-
-  - source: 'ee/app/graphql/types/remote_development/workspace_variable_input_type_enum\.rb'
-    test:
-      - 'ee/spec/requests/api/graphql/mutations/remote_development/workspace_operations/create_spec.rb'
-
-  ## END Remote development GraphQL types
 
   # Usage metric schema changes should trigger validations for all metrics and tooling
   - source: 'config/metrics/schema/.*\.json'
@@ -356,7 +310,6 @@ mapping:
     test:
     - 'ee/spec/features/registrations/saas/*_spec.rb'
     - ee/spec/features/registrations/email_opt_in_registration_spec.rb
-    - ee/spec/features/registrations/one_trust_spec.rb
 
   # ultimate trials
   - source: 'ee/app/controllers/gitlab_subscriptions/trials_controller\.rb'
@@ -378,7 +331,3 @@ mapping:
       - 'spec/lib/gitlab/import_export/all_models\.yml'
       - '(?<prefix>ee/)?app/models/.+\.rb'
     test: 'spec/lib/gitlab/import_export/model_configuration_spec.rb'
-
-  # Docs related checks
-  - source: 'doc/api/settings\.md'
-    test: 'spec/scripts/cells/application_settings_analysis_spec.rb'

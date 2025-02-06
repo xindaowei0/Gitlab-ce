@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can use Harbor as the container registry for your GitLab project.
 
@@ -59,7 +59,7 @@ the `username:password` combination. The following are suggestions for safe use:
 
 Malicious code pushed to your `.gitlab-ci.yml` file could compromise your variables, including
 `$HARBOR_PASSWORD`, and send them to a third-party server. For more details, see
-[CI/CD variable security](../../../ci/variables/_index.md#cicd-variable-security).
+[CI/CD variable security](../../../ci/variables/index.md#cicd-variable-security).
 
 ## Examples of Harbor variables in CI/CD
 

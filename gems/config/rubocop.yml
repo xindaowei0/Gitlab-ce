@@ -55,7 +55,7 @@ Gitlab/BoundedContexts:
   Enabled: false
 
 # This cop doesn't make sense in the context of gems
-Gitlab/DocumentationLinks/HardcodedUrl:
+Gitlab/DocUrl:
   Enabled: false
 
 # This cop doesn't make sense in the context of gems

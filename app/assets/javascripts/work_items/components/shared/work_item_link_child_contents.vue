@@ -13,7 +13,6 @@ import {
 import { __, s__, sprintf } from '~/locale';
 import { isScopedLabel } from '~/lib/utils/common_utils';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/work_item_link_child_metadata.vue';
 import RichTimestampTooltip from '../rich_timestamp_tooltip.vue';
 import WorkItemTypeIcon from '../work_item_type_icon.vue';
@@ -21,7 +20,6 @@ import WorkItemStateBadge from '../work_item_state_badge.vue';
 import { canRouterNav, findLinkedItemsWidget, getDisplayReference } from '../../utils';
 import {
   STATE_OPEN,
-  STATE_CLOSED,
   WIDGET_TYPE_ASSIGNEES,
   WIDGET_TYPE_LABELS,
   LINKED_CATEGORIES_MAP,
@@ -146,9 +144,7 @@ export default {
     filteredLinkedChildItems() {
       const linkedChildWorkItems = findLinkedItemsWidget(this.childItem).linkedItems?.nodes || [];
       return linkedChildWorkItems.filter((item) => {
-        return (
-          item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO && item.workItemState !== STATE_CLOSED
-        );
+        return item.linkType !== LINKED_CATEGORIES_MAP.RELATES_TO;
       });
     },
     issueAsWorkItem() {
@@ -157,9 +153,6 @@ export default {
         this.glFeatures.workItemsViewPreference &&
         gon.current_user_use_work_items_view
       );
-    },
-    childItemUniqueId() {
-      return `listItem-${this.childItemFullPath}/${getIdFromGraphQLId(this.childItem.id)}`;
     },
   },
   methods: {
@@ -217,14 +210,13 @@ export default {
             <gl-icon
               v-gl-tooltip.top
               name="eye-slash"
+              class="gl-text-orange-500"
               data-testid="confidential-icon"
               :aria-label="$options.i18n.confidential"
               :title="$options.i18n.confidential"
-              variant="warning"
             />
           </span>
           <gl-link
-            :id="childItemUniqueId"
             :href="childItemWebUrl"
             :class="{ '!gl-text-subtle': !isChildItemOpen }"
             class="gl-hyphens-auto gl-break-words gl-font-semibold"

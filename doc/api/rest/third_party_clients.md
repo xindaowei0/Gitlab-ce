@@ -3,12 +3,13 @@ stage: Foundations
 group: Import and Integrate
 description: Programmatic interaction with GitLab.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: REST API third-party clients
 ---
+
+# REST API third-party clients
 
 DETAILS:
 **Tier:** Free
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can integrate third-party API client libraries with GitLab. The following libraries are
 maintained by community members and not officially supported by GitLab. Report bugs and feature

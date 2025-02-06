@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 If your application offers a web interface, you can use
 [GitLab CI/CD](../index.md) to determine the accessibility
@@ -36,7 +36,7 @@ You can run Pa11y with GitLab CI/CD using the
 
 To define the `a11y` job:
 
-1. [Include](../yaml/_index.md#includetemplate) the
+1. [Include](../yaml/index.md#includetemplate) the
    [`Accessibility.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Verify/Accessibility.gitlab-ci.yml)
    from your GitLab installation.
 1. Add the following configuration to your `.gitlab-ci.yml` file.

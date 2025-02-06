@@ -2,8 +2,9 @@
 stage: Create
 group: Source Code
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Source Editor
 ---
+
+# Source Editor
 
 **Source Editor** provides the editing experience at GitLab. This thin wrapper around
 [the Monaco editor](https://microsoft.github.io/monaco-editor/) provides necessary
@@ -11,7 +12,7 @@ helpers and abstractions, and extends Monaco [using extensions](#extensions). Mu
 GitLab features use it, including:
 
 - [Web IDE](../../user/project/web_ide/index.md)
-- [CI Linter](../../ci/yaml/lint.md)
+- [CI Linter](../../ci/lint.md)
 - [Snippets](../../user/snippets.md)
 - [Web Editor](../../user/project/repository/web_editor.md)
 - [Security Policies](../../user/application_security/policies/index.md)

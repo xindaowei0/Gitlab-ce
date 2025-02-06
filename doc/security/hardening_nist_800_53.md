@@ -1,13 +1,14 @@
 ---
-stage: GitLab Dedicated
+stage: SaaS Platforms
 group: US Public Sector Services
 info: All material changes to this page must be approved by the [FedRAMP Compliance team](https://about.gitlab.com/handbook/security/security-assurance/dedicated-compliance/index.md). To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments.
-title: NIST 800-53 compliance
 ---
+
+# NIST 800-53 compliance
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 This page provides a reference for GitLab administrators
 who want to configure self-managed instances to meet applicable
@@ -88,7 +89,7 @@ In order to meet FedRAMP requirements, ensure that the
 existing identity provider is FedRAMP authorized on the [FedRAMP Marketplace](https://marketplace.fedramp.gov/products). To
 meet requirements such as PIV, you should leverage an
 identity provider rather than using native authentication in
-GitLab Self-Managed.
+self-managed GitLab.
 
 GitLab provides resources for configuring various
 identity providers and protocols, including
@@ -149,7 +150,7 @@ requirements:
 - [Unlock users](unlock_user.md).
   By default, GitLab locks users after 10 failed sign-in attempts.
   Users remain locked for 10 minutes or until an administrator unlocks
-  the user. In GitLab 16.5 and later, administrators can [use the API](../api/settings.md#available-settings)
+  the user. In GitLab 16.5 and later, administrators can [use the API](../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls)
   to configure max login attempts and time period for remaining locked
   out. Per guidance in AC-7, FedRAMP defers to NIST 800-63B for
   defining parameters for account lockouts, which the default setting
@@ -353,7 +354,7 @@ understand the applicable compliance requirements.
 Once audit events have been configured, those events must be monitored.
 GitLab provides a centralized management interface for compiling system
 alerts from a SIEM or other security tooling, triaging alerts and
-incidents, and informing stakeholders. The [incident management documentation](../operations/incident_management/_index.md)
+incidents, and informing stakeholders. The [incident management documentation](../operations/incident_management/index.md)
 outlines how GitLab can be used to run the aforementioned activities
 in a security incident response organization.
 
@@ -459,11 +460,11 @@ GitLab provides extensive documentation on the architectures supported
 in a self-managed instance. GitLab supports the following cloud service
 providers:
 
-- [Azure](../install/azure/_index.md)
+- [Azure](../install/azure/index.md)
 
-- [Google Cloud Platform](../install/google_cloud_platform/_index.md)
+- [Google Cloud Platform](../install/google_cloud_platform/index.md)
 
-- [Amazon Web Services](../install/aws/_index.md)
+- [Amazon Web Services](../install/aws/index.md)
 
 GitLab provides a [decision tree for assisting customers with selecting reference architectures and availability models](../administration/reference_architectures/index.md#decision-tree).
 Most cloud service providers provide resiliency in a region for
@@ -637,9 +638,9 @@ scanners [support CycloneDX formatted reports](../ci/yaml/artifacts_reports.md#a
 Compliance programs based on NIST 800-53, such as FedRAMP, require FIPS
 compliance for all applicable cryptographic modules. GitLab has released
 FIPS versions of its container images and provides guidance on
-[how to configure GitLab to meet FIPS compliance standards](../development/fips_gitlab.md).
+[how to configure GitLab to meet FIPS compliance standards](../development/fips_compliance.md).
 It is important to note that
-[certain features are not available or supported in FIPS mode](../development/fips_gitlab.md#unsupported-features-in-fips-mode).
+[certain features are not available or supported in FIPS mode](../development/fips_compliance.md#unsupported-features-in-fips-mode).
 
 While GitLab provides FIPS-compliant images, it is the responsibility of
 the customer to configure underlying infrastructure and evaluate the
@@ -690,8 +691,8 @@ which includes concepts such as:
 #### Leveraging APIs
 
 GitLab provides a robust set of APIs to support the application,
-including [REST](../api/rest/_index.md) and
-[GraphQL](../api/graphql/_index.md) APIs.
+including [REST](../api/rest/index.md) and
+[GraphQL](../api/graphql/index.md) APIs.
 Securing APIs starts with the proper configuration of authentication for
 users and jobs calling the API endpoints. GitLab recommends configuring
 access tokens (personal access tokens not supported by FIPS) and OAuth
@@ -699,7 +700,7 @@ access tokens (personal access tokens not supported by FIPS) and OAuth
 
 #### Extensions
 
-[Extensions](../editor_extensions/_index.md)
+[Extensions](../editor_extensions/index.md)
 may meet NIST 800-53 requirements depending on which integrations are
 established. Editor and IDE extensions, for example, may be permissible
 whereas integrations with third parties may violate authorization

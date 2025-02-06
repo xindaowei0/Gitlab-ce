@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Many applications depend on MySQL as their database, and you may
 need it for your tests to run.
@@ -21,7 +21,7 @@ This example shows you how to set a username and password that GitLab uses to ac
 
 NOTE:
 Variables set in the GitLab UI are not passed down to the service containers.
-For more information, see [GitLab CI/CD variables](../variables/_index.md).
+For more information, see [GitLab CI/CD variables](../variables/index.md).
 
 1. To specify a MySQL image, add the following to your `.gitlab-ci.yml` file:
 

@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 With GitLab Pages, you can publish static websites directly from a repository
 in GitLab.
@@ -178,34 +178,16 @@ The project maintainer can disable this feature on:
 
 For example URLs, see [GitLab Pages default domain names](getting_started_part_one.md#gitlab-pages-default-domain-names).
 
-## Primary domain
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/481334) in GitLab 17.8.
-
-When you use GitLab Pages with custom domains, you can redirect all requests to GitLab Pages to a primary domain.
-When the primary domain is selected, users receive `308 Permanent Redirect` status that redirects the browser to the
-selected primary domain. Browsers might cache this redirect.
-
-Prerequisites:
-
-- You must have at least the Maintainer role for the project.
-- A [custom domain](custom_domains_ssl_tls_certification/index.md#set-up-a-custom-domain) must be set up.
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Deploy > Pages**.
-1. From the **Primary domain** dropdown list, select the domain to redirect to.
-1. Select **Save changes**.
-
 ## Expiring deployments
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/162826) in GitLab 17.4.
 
 You can configure your Pages deployments to be automatically deleted after
-a period of time has passed by specifying a duration at [`pages.expire_in`](../../../ci/yaml/_index.md#pagespagesexpire_in):
+a period of time has passed by specifying a duration at [`pages.expire_in`](../../../ci/yaml/index.md#pagespagesexpire_in):
 
 ```yaml
 deploy-pages:
@@ -253,18 +235,20 @@ To recover a stopped deployment that has not yet been deleted:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129534) in GitLab 16.7 as an [experiment](../../../policy/development_stages_support.md) [with a flag](../../feature_flags.md) named `pages_multiple_versions_setting`. Disabled by default.
 > - [Renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/480195) from "multiple deployments" to "parallel deployments" in GitLab 17.4.
-> - [Enabled on GitLab.com, GitLab Self-Managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/422145) in GitLab 17.4.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/502219) to remove the project setting in GitLab 17.7.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/507423) to allow periods in `path_prefix` in GitLab 17.8.
-> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/500000) to allow variables when passed to `publish` property in GitLab 17.9.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/487161) in GitLab 17.9. Feature flag `pages_multiple_versions_setting` removed.
+> - [Enabled on GitLab.com, self-managed, and GitLab Dedicated](https://gitlab.com/gitlab-org/gitlab/-/issues/422145) in GitLab 17.4.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/502219) to remove the project setting.
 
-Use the [`pages.path_prefix`](../../../ci/yaml/_index.md#pagespagespath_prefix) CI/CD option to configure a prefix for the GitLab Pages URL.
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+Use the [`pages.path_prefix`](../../../ci/yaml/index.md#pagespagespath_prefix) CI/CD option to configure a prefix for the GitLab Pages URL.
 A prefix allows you to differentiate between multiple GitLab Pages deployments:
 
 - Main deployment: a Pages deployment created with a blank `path_prefix`.
@@ -274,8 +258,8 @@ The value of `pages.path_prefix` is:
 
 - Converted to lowercase.
 - Shortened to 63 bytes.
-- Any character except numbers (`0-9`), letters (`a-z`) and periods (`.`) is replaced with a hyphen (`-`).
-- Leading and trailing hyphens (`-`) and period (`.`) are removed.
+- Any character except numbers (`0-9`) and letter (`a-z`) is replaced with a hyphen (`-`).
+- Leading and trailing hyphens (`-`) are removed.
 
 ### Example configuration
 
@@ -297,7 +281,7 @@ The number of parallel deployments is limited by the root-level namespace. For
 specific limits for:
 
 - GitLab.com, see [Other limits](../../gitlab_com/index.md#other-limits).
-- GitLab Self-Managed, see
+- Self-managed GitLab instances, see
   [Number of parallel Pages deployments](../../../administration/instance_limits.md#number-of-parallel-pages-deployments).
 
 To immediately reduce the number of active deployments in your namespace,
@@ -321,7 +305,7 @@ To prevent deployments from automatically expiring, set `pages.expire_in` to
 
 ### Path clash
 
-`pages.path_prefix` can take dynamic values from [CI/CD variables](../../../ci/variables/_index.md)
+`pages.path_prefix` can take dynamic values from [CI/CD variables](../../../ci/variables/index.md)
 that can create pages deployments which could clash with existing paths in your site.
 For example, given an existing GitLab Pages site with the following paths:
 
@@ -335,16 +319,16 @@ In other words, `https://namespace.gitlab.io/project/documents/index.html` will 
 `/index.html` on the `documents` deployment of the site, instead of `documents/index.html` of the
 `main` deployment of the site.
 
-Mixing [CI/CD variables](../../../ci/variables/_index.md) with other strings can reduce the path clash
+Mixing [CI/CD variables](../../../ci/variables/index.md) with other strings can reduce the path clash
 possibility. For example:
 
 ```yaml
 deploy-pages:
   stage: deploy
   script:
-    - echo "Pages accessible through ${CI_PAGES_URL}"
+    - echo "Pages accessible through ${CI_PAGES_URL}/${PAGES_PREFIX}"
   variables:
-    PAGES_PREFIX: "" # No prefix by default (main)
+    PAGES_PREFIX: "" # No prefix by default (master)
   pages:  # specifies that this is a Pages job
     path_prefix: "$PAGES_PREFIX"
   artifacts:
@@ -352,7 +336,7 @@ deploy-pages:
     - public
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH # Run on default branch (with default PAGES_PREFIX)
-    - if: $CI_COMMIT_BRANCH == "staging" # Run on main (with default PAGES_PREFIX)
+    - if: $CI_COMMIT_BRANCH == "staging" # Run on master (with default PAGES_PREFIX)
       variables:
         PAGES_PREFIX: '_stg' # Prefix with _stg for the staging branch
     - if: $CI_PIPELINE_SOURCE == "merge_request_event" # Conditionally change the prefix for Merge Requests
@@ -361,7 +345,7 @@ deploy-pages:
         PAGES_PREFIX: 'mr-$CI_MERGE_REQUEST_IID' # Prefix with the mr-<iid>, like `mr-123`
 ```
 
-Some other examples of mixing [variables](../../../ci/variables/_index.md) with strings for dynamic prefixes:
+Some other examples of mixing [variables](../../../ci/variables/index.md) with strings for dynamic prefixes:
 
 - `pages.path_prefix: 'mr-$CI_COMMIT_REF_SLUG'`: Branch or tag name prefixed with `mr-`, like `mr-branch-name`.
 - `pages.path_prefix: '_${CI_MERGE_REQUEST_IID}_'`: Merge request number
@@ -371,21 +355,21 @@ The previous YAML example uses [user-defined job names](#user-defined-job-names)
 
 ### Use parallel deployments to create Pages environments
 
-You can use parallel GitLab Pages deployments to create a new [environment](../../../ci/environments/_index.md).
+You can use parallel GitLab Pages deployments to create a new [environment](../../../ci/environments/index.md).
 For example:
 
 ```yaml
 deploy-pages:
   stage: deploy
   script:
-    - echo "Pages accessible through ${CI_PAGES_URL}"
+    - echo "Pages accessible through ${CI_PAGES_URL}/${PAGES_PREFIX}"
   variables:
     PAGES_PREFIX: "" # no prefix by default (master)
   pages:  # specifies that this is a Pages job
     path_prefix: "$PAGES_PREFIX"
   environment:
     name: "Pages ${PAGES_PREFIX}"
-    url: $CI_PAGES_URL
+    url: "${CI_PAGES_URL}/${PAGES_PREFIX}"
   artifacts:
     paths:
     - public
@@ -400,10 +384,10 @@ deploy-pages:
 ```
 
 With this configuration, users will have the access to each GitLab Pages deployment through the UI.
-When using [environments](../../../ci/environments/_index.md) for pages, all pages environments are
+When using [environments](../../../ci/environments/index.md) for pages, all pages environments are
 listed on the project environment list.
 
-You can also [group similar environments](../../../ci/environments/_index.md#group-similar-environments) together.
+You can also [group similar environments](../../../ci/environments/index.md#group-similar-environments) together.
 
 The previous YAML example uses [user-defined job names](#user-defined-job-names).
 
@@ -457,7 +441,7 @@ deploy-pages-review-app:
   script:
     - npm run build
   pages:  # specifies that this is a Pages job
-    path_prefix: '_staging'
+    path_prefix: '/_staging'
   artifacts:
     paths:
     - public

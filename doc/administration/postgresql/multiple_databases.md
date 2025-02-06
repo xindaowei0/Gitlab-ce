@@ -1,7 +1,7 @@
 ---
 
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
@@ -9,7 +9,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/6168) in GitLab 15.7.
 
@@ -234,7 +234,7 @@ the other way around.
 1. For existing installations,
    [migrate the data](#migrate-existing-installations-manual-procedure) first.
 
-1. [Back up GitLab](../backup_restore/index.md)
+1. [Back up GitLab](../../administration/backup_restore/index.md)
    in case of unforeseen issues.
 
 1. Stop GitLab:
@@ -290,7 +290,7 @@ the other way around.
 1. For existing installations,
    [migrate the data](#migrate-existing-installations-manual-procedure) first.
 
-1. [Back up GitLab](../backup_restore/index.md)
+1. [Back up GitLab](../../administration/backup_restore/index.md)
    in case of unforeseen issues.
 
 1. Stop GitLab:

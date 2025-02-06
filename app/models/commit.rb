@@ -16,7 +16,6 @@ class Commit
   include ActsAsPaginatedDiff
   include CacheMarkdownField
   include GlobalID::Identification
-  include ::Repositories::StreamableDiff
 
   participant :author
   participant :committer
@@ -410,7 +409,7 @@ class Commit
   end
 
   def cherry_pick_description(user)
-    message_body = ["(cherry-picked from commit #{sha})"]
+    message_body = ["(cherry picked from commit #{sha})"]
 
     if merged_merge_request?(user)
       commits_in_merge_request = merged_merge_request(user).commits
@@ -512,6 +511,7 @@ class Commit
   def diffs(diff_options = {})
     Gitlab::Diff::FileCollection::Commit.new(self, diff_options: diff_options)
   end
+  alias_method :diffs_for_streaming, :diffs
 
   def persisted?
     true

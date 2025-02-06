@@ -21,7 +21,6 @@ fragment WorkItem on WorkItem {
     id
     fullPath
     name
-    fullName
   }
   author {
     ...Author
@@ -39,45 +38,6 @@ fragment WorkItem on WorkItem {
     createNote
     adminWorkItemLink
     markNoteAsInternal
-    reportSpam
-  }
-  mockWidgets @client {
-    type
-    customFieldValues {
-      ... on LocalWorkItemNumberFieldValue {
-        id
-        customField {
-          id
-          fieldType
-          name
-        }
-        value
-      }
-
-      ... on LocalWorkItemTextFieldValue {
-        id
-        customField {
-          id
-          fieldType
-          name
-        }
-        value
-      }
-
-      ... on LocalWorkItemSelectFieldValue {
-        id
-        customField {
-          id
-          fieldType
-          name
-          selectOptions
-        }
-        selectedOptions {
-          id
-          value
-        }
-      }
-    }
   }
   widgets {
     ...WorkItemWidgets

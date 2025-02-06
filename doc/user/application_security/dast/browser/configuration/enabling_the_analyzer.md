@@ -13,10 +13,6 @@ To run a DAST scan:
 - Create a [DAST job](#create-a-dast-cicd-job) in your CI/CD pipeline.
 - [Authenticate](authentication.md) as a user if your application requires it.
 
-The DAST job runs in a Docker container defined by the `image` keyword in the DAST CI/CD template file.
-When you run the job, DAST connects to the target application specified by the `DAST_TARGET_URL` variable
-and crawls the site using an embedded browser.
-
 ## Create a DAST CI/CD job
 
 > - This template was [updated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/87183) to DAST_VERSION: 3 in GitLab 15.0.
@@ -47,7 +43,7 @@ To create the CI/CD job:
 
 1. Define the URL to be scanned by DAST by using one of these methods:
 
-   - Set the `DAST_TARGET_URL` [CI/CD variable](../../../../../ci/yaml/_index.md#variables).
+   - Set the `DAST_TARGET_URL` [CI/CD variable](../../../../../ci/yaml/index.md#variables).
      If set, this value takes precedence.
 
    - Adding the URL in an `environment_url.txt` file at your project's root is great for testing in

@@ -5,6 +5,10 @@ module API
     feature_category :container_registry
 
     after_validation do
+      if Feature.disabled?(:container_registry_protected_containers, user_project.root_ancestor)
+        render_api_error!("'container_registry_protected_containers' feature flag is disabled", :not_found)
+      end
+
       authenticate!
       authorize! :admin_container_image, user_project
     end
@@ -23,6 +27,7 @@ module API
           ]
           tags %w[projects]
           is_array true
+          hidden true
         end
         get do
           present user_project.container_registry_protection_rules,
@@ -39,6 +44,7 @@ module API
             { code: 422, message: 'Unprocessable Entity' }
           ]
           tags %w[projects]
+          hidden true
         end
         params do
           requires :repository_path_pattern, type: String,
@@ -79,6 +85,7 @@ module API
               { code: 422, message: 'Unprocessable Entity' }
             ]
             tags %w[projects]
+            hidden true
           end
           params do
             optional :repository_path_pattern, type: String,
@@ -113,6 +120,7 @@ module API
               { code: 404, message: 'Not Found' }
             ]
             tags %w[projects]
+            hidden true
           end
           delete do
             protection_rule = user_project.container_registry_protection_rules.find(params[:protection_rule_id])

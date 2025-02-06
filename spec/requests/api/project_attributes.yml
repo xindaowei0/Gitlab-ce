@@ -17,6 +17,7 @@ itself: # project
     - last_repository_updated_at
     - marked_for_deletion_at
     - marked_for_deletion_by_user_id
+    - max_artifacts_size
     - max_pages_size
     - merge_requests_author_approval
     - merge_requests_disable_committers_approval
@@ -175,7 +176,7 @@ project_setting:
     - allow_pipeline_trigger_approve_deployment
     - pages_unique_domain_enabled
     - pages_unique_domain
-    - pages_primary_domain
+    - pages_default_domain_redirect
     - pages_multiple_versions_enabled
     - runner_registration_enabled
     - product_analytics_instrumentation_key

@@ -8,7 +8,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can configure your pipeline to run every time you make changes to the
 source branch in a merge request.
@@ -22,7 +22,7 @@ This type of pipeline, called a merge request pipeline, runs when you:
 In addition, merge request pipelines:
 
 - Have access to [more predefined variables](merge_request_pipelines.md#available-predefined-variables).
-- Do not have access to [protected variables](../variables/_index.md#protect-a-cicd-variable) or
+- Do not have access to [protected variables](../variables/index.md#protect-a-cicd-variable) or
   [protected runners](../runners/configure_runners.md#prevent-runners-from-revealing-sensitive-information).
 
 These pipelines display a `merge request` label in pipeline lists.
@@ -43,7 +43,7 @@ To use merge request pipelines:
 
 ## Add jobs to merge request pipelines
 
-Use the [`rules`](../yaml/_index.md#rules) keyword to configure jobs to run in
+Use the [`rules`](../yaml/index.md#rules) keyword to configure jobs to run in
 merge request pipelines. For example:
 
 ```yaml
@@ -54,7 +54,7 @@ job1:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 ```
 
-You can also use the [`workflow: rules`](../yaml/_index.md#workflowrules) keyword
+You can also use the [`workflow: rules`](../yaml/index.md#workflowrules) keyword
 to configure the entire pipeline to run in merge request pipelines. For example:
 
 ```yaml

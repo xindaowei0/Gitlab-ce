@@ -87,6 +87,11 @@ export default {
 
       return { items, name: __('Branch') };
     },
+    buttonText() {
+      return this.checkingBranchAvailibility
+        ? __('Checking branch availability...')
+        : this.createMergeRequestButtonText;
+    },
     createMergeRequestButtonText() {
       return this.isConfidentialWorkItem
         ? __('Create confidential merge request')
@@ -111,7 +116,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="showCreateOptions">
+  <div v-if="showCreateOptions" class="gl-mt-4">
     <gl-button-group>
       <gl-button
         :loading="checkingBranchAvailibility"
@@ -121,14 +126,9 @@ export default {
         size="medium"
         @click="openModal(false, true)"
       >
-        {{ createMergeRequestButtonText }}
+        {{ buttonText }}
       </gl-button>
-      <gl-disclosure-dropdown
-        :toggle-text="__('More options')"
-        text-sr-only
-        placement="bottom-end"
-        data-testid="create-options-dropdown"
-      >
+      <gl-disclosure-dropdown placement="bottom-end" data-testid="create-options-dropdown">
         <gl-disclosure-dropdown-group :group="mergeRequestGroup" />
 
         <gl-disclosure-dropdown-group bordered :group="branchGroup" />
