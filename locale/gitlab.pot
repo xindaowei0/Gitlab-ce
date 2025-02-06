@@ -38955,7 +38955,7 @@ msgstr ""
 msgid "Now, personalize your GitLab experience"
 msgstr ""
 
-msgid "Number of Elasticsearch shards and replicas per index:"
+msgid "Number of Elasticsearch shards and replicas per index"
 msgstr ""
 
 msgid "Number of Git pushes after which Gitaly is asked to optimize a repository."
