@@ -2,8 +2,9 @@
 stage: Monitor
 group: Analytics Instrumentation
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Migrating existing tracking to internal event tracking
 ---
+
+# Migrating existing tracking to internal event tracking
 
 GitLab Internal Events Tracking exposes a unified API on top of the deprecated Snowplow and Redis/RedisHLL event tracking options.
 
@@ -190,6 +191,6 @@ To start using Internal Events Tracking, follow these steps:
 
 ### Frontend
 
-You can convert `trackRedisHllUserEvent` calls to Internal events by using the mixin, raw JavaScript, or the `data-event-tracking` attribute.
+If you are calling `trackRedisHllUserEvent` in the frontend to track the frontend event, you can convert this to Internal events by using mixin, raw JavaScript or data tracking attribute,
 
-[Quick start guide](quick_start.md#frontend-tracking) has examples for each method.
+[Quick start guide](quick_start.md#frontend-tracking) has example for each methods.

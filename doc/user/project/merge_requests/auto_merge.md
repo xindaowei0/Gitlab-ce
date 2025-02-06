@@ -18,7 +18,7 @@ DETAILS:
 > - [Merged](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/154366) the flag `additional_merge_when_checks_ready` with the flag `merge_when_checks_pass` in GitLab 17.1.
 > - Auto-merge for merge trains [introduced](https://gitlab.com/groups/gitlab-org/-/epics/10874) in GitLab 17.2 [with a flag](../../../administration/feature_flags.md) named `merge_when_checks_pass_merge_train`. Disabled by default.
 > - Auto-merge for merge trains [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/470667) on GitLab.com in GitLab 17.2.
-> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/412995) the flag `merge_when_checks_pass` on GitLab Self-Managed by default in GitLab 17.4.
+> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/412995) the flag `merge_when_checks_pass` on self-managed by default in GitLab 17.4.
 > - Auto-merge for merge trains [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/174357) in GitLab 17.7. Feature flag `merge_when_checks_pass_merge_train` removed.
 > - Auto-merge [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/412995) in GitLab 17.7. Feature flag `merge_when_checks_pass` removed.
 
@@ -200,8 +200,8 @@ but be unable to merge a merge request with no failed pipelines. The setting req
 the existence of a successful pipeline, not the absence of failed pipelines. A merge request
 with no pipelines at all is not considered to have a successful pipeline, and cannot merge.
 
-When you enable this setting, use [`rules`](../../../ci/yaml/_index.md#rules)
-or [`workflow:rules`](../../../ci/yaml/_index.md#workflowrules) to ensure pipelines
+When you enable this setting, use [`rules`](../../../ci/yaml/index.md#rules)
+or [`workflow:rules`](../../../ci/yaml/index.md#workflowrules) to ensure pipelines
 run for every merge request.
 
 ### Merge request can still be merged despite a failed pipeline
@@ -215,7 +215,7 @@ merge request pipelines for success.
 
 Merge requests can have multiple pipelines if:
 
-- A [`rules`](../../../ci/yaml/_index.md#rules) configuration that causes [duplicate pipelines](../../../ci/jobs/job_rules.md#avoid-duplicate-pipelines):
+- A [`rules`](../../../ci/yaml/index.md#rules) configuration that causes [duplicate pipelines](../../../ci/jobs/job_rules.md#avoid-duplicate-pipelines):
   one merge request pipeline and one branch pipeline. In this case, the status of the
   latest _merge request_ pipeline determines if a merge request can merge, not the branch pipeline.
 - Pipelines triggered by external tools that target the same branch as the merge request.

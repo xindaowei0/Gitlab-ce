@@ -16,7 +16,7 @@ To set up an offline environment, you must receive an [opt-out exemption of clou
 It's possible to run most of the GitLab security scanners when not connected to the internet.
 
 This document describes how to operate Secure Categories (that is, scanner types) in an offline
-environment. These instructions also apply to GitLab Self-Managed instances that are secured, have
+environment. These instructions also apply to self-managed installations that are secured, have
 security policies (for example, firewall policies), or are otherwise restricted from accessing the
 full internet. GitLab refers to these environments as _offline environments_. Other common names
 include:
@@ -116,7 +116,7 @@ example of such a transfer:
 
 ### Using the official GitLab template
 
-GitLab provides a [vendored template](../../../ci/yaml/_index.md#includetemplate)
+GitLab provides a [vendored template](../../../ci/yaml/index.md#includetemplate)
 to ease this process.
 
 This template should be used in a new, empty project, with a `.gitlab-ci.yml` file containing:
@@ -157,7 +157,7 @@ GitLab.com. To do so, set the CI/CD variable `SECURE_ANALYZERS_PREFIX` with the 
 project [container registry](../../packages/container_registry/index.md).
 
 You can set this variable in the projects' `.gitlab-ci.yml`, or
-in the GitLab UI in the project or group. See the [GitLab CI/CD variables page](../../../ci/variables/_index.md#define-a-cicd-variable-in-the-ui)
+in the GitLab UI in the project or group. See the [GitLab CI/CD variables page](../../../ci/variables/index.md#define-a-cicd-variable-in-the-ui)
 for more information.
 
 #### Variables

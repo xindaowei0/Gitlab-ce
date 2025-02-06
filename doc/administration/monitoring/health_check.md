@@ -16,7 +16,7 @@ database connection, Redis connection, and access to the file system. These
 endpoints [can be provided to schedulers like Kubernetes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/) to hold
 traffic until the system is ready or restart the container as needed.
 
-Health check endpoints are typically used for load balancers
+Health check endpoints are normally used for load balancers
 and other Kubernetes scheduling systems that need to determine
 service availability before redirecting traffic.
 
@@ -40,7 +40,7 @@ Apdex measurements are used to determine uptime.
 ## IP allowlist
 
 To access monitoring resources, the requesting client IP needs to be included in the allowlist.
-For details, see [how to add IPs to the allowlist for the monitoring endpoints](../monitoring/ip_allowlist.md).
+For details, see [how to add IPs to the allowlist for the monitoring endpoints](../../administration/monitoring/ip_allowlist.md).
 
 ## Using the endpoints locally
 
@@ -156,7 +156,7 @@ This check is being exempt from Rack Attack.
 
 ## Sidekiq
 
-Learn how to configure the [Sidekiq health checks](../sidekiq/sidekiq_health_check.md).
+Learn how to configure the [Sidekiq health checks](../../administration/sidekiq/sidekiq_health_check.md).
 
 <!-- ## Troubleshooting
 

@@ -2,8 +2,9 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: List branch rules for a project by using GraphQL
 ---
+
+# List branch rules for a project by using GraphQL
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -133,4 +134,4 @@ Instead of requesting access, it may be easier for you to run the query in the
 
 ## Related topics
 
-- [GraphQL API reference](reference/_index.md)
+- [GraphQL API reference](reference/index.md)

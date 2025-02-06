@@ -29,7 +29,7 @@ Before you can install the agent in your cluster, you need:
 
 ## Bootstrap the agent with Flux support (recommended)
 
-You can install the agent by bootstrapping it with the [GitLab CLI (`glab`)](../../../../editor_extensions/gitlab_cli/_index.md) and Flux.
+You can install the agent by bootstrapping it with the [GitLab CLI (`glab`)](../../../../editor_extensions/gitlab_cli/index.md) and Flux.
 
 Prerequisites:
 
@@ -48,7 +48,7 @@ To install the agent:
 - Run `glab cluster agent bootstrap`:
 
   ```shell
-  glab cluster agent bootstrap <agent-name> --manifest-path <same as --path used in flux bootstrap>
+  glab cluster agent bootstrap <agent-name>
   ```
 
 By default, the command:

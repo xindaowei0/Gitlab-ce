@@ -26,7 +26,7 @@ In brief, this is what you need to upload your website in GitLab Pages:
 
 1. Domain of the instance: domain name that is used for GitLab Pages
    (ask your administrator).
-1. GitLab CI/CD: a `.gitlab-ci.yml` file with a specific job named [`pages`](../../../ci/yaml/_index.md#pages) in the root directory of your repository.
+1. GitLab CI/CD: a `.gitlab-ci.yml` file with a specific job named [`pages`](../../../ci/yaml/index.md#pages) in the root directory of your repository.
 1. GitLab Runner enabled for the project.
 
 ## GitLab Pages on GitLab.com
@@ -137,7 +137,7 @@ See this document for a [step-by-step guide](getting_started/pages_from_scratch.
 
 Remember that GitLab Pages are by default branch/tag agnostic and their
 deployment relies solely on what you specify in `.gitlab-ci.yml`. You can limit
-the `pages` job with [`rules:if`](../../../ci/yaml/_index.md#rulesif),
+the `pages` job with [`rules:if`](../../../ci/yaml/index.md#rulesif),
 whenever a new commit is pushed to a branch used specifically for your
 pages.
 
@@ -270,7 +270,7 @@ for both the `/data` and `/data/` URL paths.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/859) in GitLab 16.1 with a Pages flag named `FF_CONFIGURABLE_ROOT_DIR`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1073) in GitLab 16.1.
-> - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
+> - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
 
 By default, the [artifact](../../../ci/jobs/job_artifacts.md) folder
 that contains the static files of your site needs to have the name `public`.
@@ -372,12 +372,3 @@ deploy-pages:
 The `FF_USE_FASTZIP` variable enables the [feature flag](https://docs.gitlab.com/runner/configuration/feature-flags.html#available-feature-flags) which is needed for [`ARTIFACT_COMPRESSION_LEVEL`](../../../ci/runners/configure_runners.md#artifact-and-cache-settings).
 
 The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
-
-### `401` error when accessing private GitLab Pages sites in multiple browser tabs
-
-When you try to access a private Pages URL in two different tabs simultaneously without prior authentication,
-two different `state` values are returned for each tab.
-However, in the Pages session, only the most recent `state` value is stored for the given client.
-As a result, after submitting credentials, one of the tabs returns a `401 Unauthorized` error.
-
-To resolve the `401` error, refresh the page.

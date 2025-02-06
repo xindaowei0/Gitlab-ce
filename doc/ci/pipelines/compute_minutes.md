@@ -30,7 +30,7 @@ On GitLab.com:
 - You can [purchase additional compute minutes](../../subscriptions/gitlab_com/compute_minutes.md)
   if you need more than the amount of compute in your monthly quota.
 
-Compute quotas [are disabled by default on GitLab Self-Managed](../../administration/cicd/compute_minutes.md).
+Compute quotas [are disabled by default on self-managed instances](../../administration/cicd/compute_minutes.md).
 
 ## View compute usage
 
@@ -79,7 +79,7 @@ with compute usage or instance runners usage in the current month only.
 On GitLab.com an in-app banner is displayed and an email notification sent to the
 namespace owners when the remaining compute minutes is:
 
-- Less than 25% of the quota.
+- Less than 30% of the quota.
 - Less than 5% of the quota.
 - Completely used (zero minutes remaining).
 
@@ -122,8 +122,8 @@ The compute used by one pipeline is the total compute minutes used by all the jo
 that ran in the pipeline. Jobs can run concurrently, so the total compute usage
 can be higher than the end-to-end duration of a pipeline.
 
-[Trigger jobs](../yaml/_index.md#trigger) do not execute on runners, so they do not
-consume compute minutes, even when using [`strategy:depend`](../yaml/_index.md#triggerstrategy)
+[Trigger jobs](../../ci/yaml/index.md#trigger) do not execute on runners, so they do not
+consume compute minutes, even when using [`strategy:depend`](../yaml/index.md#triggerstrategy)
 to wait for the [downstream pipeline](../pipelines/downstream_pipelines.md) status.
 The triggered downstream pipeline consumes compute minutes the same as other pipelines.
 
@@ -140,7 +140,7 @@ The default cost factors for jobs running on instance runners on GitLab.com are:
 - Discounted dynamically for [community contributions to GitLab projects](#community-contributions-to-gitlab-projects).
 - Increased if you use [different types of instance runners](#gitlab-hosted-runner-cost-factors).
 
-The cost factors on GitLab Self-Managed [are different](../../administration/cicd/compute_minutes.md).
+The cost factors on self-managed instances [are different](../../administration/cicd/compute_minutes.md).
 
 #### Community contributions to GitLab projects
 
@@ -209,7 +209,7 @@ use to reduce your usage:
   is disabled.
 - Reduce the frequency of [scheduled pipelines](schedules.md).
 - [Skip pipelines](index.md#skip-a-pipeline) when not needed.
-- Use [interruptible](../yaml/_index.md#interruptible) jobs which can be auto-canceled
+- Use [interruptible](../yaml/index.md#interruptible) jobs which can be auto-canceled
   if a new pipeline starts.
 - If a job doesn't have to run in every pipeline, use [`rules`](../jobs/job_control.md)
   to make it only run when it's needed.

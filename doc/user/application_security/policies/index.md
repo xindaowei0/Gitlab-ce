@@ -16,10 +16,8 @@ their organization.
 Security teams can ensure:
 
 - Security scanners are enforced in development team pipelines with proper configuration.
-- All scan jobs execute without any changes or alterations.
-- Proper approvals are provided on merge requests, based on results from those findings.
-- Vulnerabilities that are no longer detected are resolved automatically, reducing the workload of
-  triaging vulnerabilities.
+- That all scan jobs execute without any changes or alterations.
+- That proper approvals are provided on merge requests based on results from those findings.
 
 Compliance teams can:
 
@@ -34,8 +32,6 @@ The following policy types are available:
 - [Merge request approval policy](merge_request_approval_policies.md). Enforce project-level settings and
   approval rules based on scan results.
 - [Pipeline execution policy](pipeline_execution_policies.md). Enforce CI/CD jobs as part of project pipelines.
-- [Vulnerability management policy](vulnerability_management_policy.md). Automatically resolve
-  vulnerabilities that are no longer detected in the default branch.
 
 ## Security policy project
 
@@ -50,19 +46,6 @@ below in the hierarchy, including all subgroups and their projects.
 Policy changes made in a merge request take effect as soon as the merge request is merged. Those
 that do not go through a merge request, but instead are committed directly to the default branch,
 may require up to 10 minutes before the policy changes take effect.
-
-## Deleting security policy projects
-
-> - The deletion protection for security policy projects was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/482967) in GitLab 17.8 [with a flag](../../../administration/feature_flags.md) named `reject_security_policy_project_deletion`. Disabled by default.
-> - The deletion protection for groups that contain security policy projects was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/512043) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `reject_security_policy_project_deletion_groups`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-
-To delete a security policy project or one of its parent groups, you must remove the link to it
-from all other projects or groups. Otherwise, an error message is displayed when you attempt
-to delete a linked security policy project or a parent group.
 
 ## Policy design guidelines
 
@@ -98,8 +81,8 @@ Policies enforced on an existing group or subgroup are automatically enforced in
 - The existing group or subgroup is already linked to the security policy project.
 
 NOTE:
-GitLab.com users can enforce policies against their top-level group or across subgroups, but cannot
-enforce policies across GitLab.com top-level groups. GitLab Self-Managed administrators can enforce policies
+GitLab SaaS users can enforce policies against their top-level group or across subgroups, but cannot
+enforce policies across GitLab SaaS top-level groups. GitLab self-managed users can enforce policies
 across multiple top-level groups in their instance.
 
 The following example illustrates two groups and their structure:
@@ -234,7 +217,7 @@ Development teams:
 To enforce a security policy project on a group, subgroup, or project, you must have either:
 
 - The Owner role in that group, subgroup, or project.
-- A [custom role](../../custom_roles.md) in that group, subgroup, or project with the `manage_security_policy_link` permission.
+- A [custom role](../../../user/custom_roles.md) in that group, subgroup, or project with the `manage_security_policy_link` permission.
 
 The Owner role and custom roles with the `manage_security_policy_link` permission follow the standard hierarchy rules across groups, subgroups, and projects:
 
@@ -259,7 +242,7 @@ If you're not a group member, you may face limitations in adding or editing poli
 ## Policy implementation
 
 Implementation options for security policy projects differ slightly between GitLab.com, GitLab
-Dedicated, and GitLab Self-Managed. The main difference is that on GitLab.com it's only possible to
+Dedicated, and GitLab self-managed. The main difference is that on GitLab.com it's only possible to
 create subgroups. Ensuring separation of duties requires more granular permission configuration.
 
 ### Enforce policies globally in your GitLab.com namespace
@@ -270,7 +253,7 @@ DETAILS:
 
 Prerequisites:
 
-- You must have the Owner role or [custom role](../../custom_roles.md) with the
+- You must have the Owner role or [custom role](../../../user/custom_roles.md) with the
   `manage_security_policy_link` permission to link to the security policy project. For more
   information, see [separation of duties](#separation-of-duties).
 
@@ -308,7 +291,7 @@ The high-level workflow for enforcing policies globally across all subgroups and
    additional review or approval of policy changes, you can create an additional policy scoped only
    to your security policy project and enforce additional approvals.
 
-### Enforce policies globally in GitLab Dedicated or GitLab Self-Managed
+### Enforce policies globally in GitLab Dedicated or your GitLab self-managed instance
 
 DETAILS:
 **Tier:** Ultimate
@@ -316,7 +299,7 @@ DETAILS:
 
 Prerequisites:
 
-- You must have the Owner role or [custom role](../../custom_roles.md) with the
+- You must have the Owner role or [custom role](../../../user/custom_roles.md) with the
   `manage_security_policy_link` permission to link to the security policy project. For more
   information, see [separation of duties](#separation-of-duties).
 - To support approval groups globally across your instance, enable
@@ -369,7 +352,7 @@ granularly per policy, you can set a "policy scope" in each policy.
 
 Prerequisites:
 
-- You must have the Owner role or [custom role](../../custom_roles.md) with the`manage_security_policy_link` permission to link to the security policy project. For more information, see [separation of duties](#separation-of-duties).
+- You must have the Owner role or [custom role](../../../user/custom_roles.md) with the`manage_security_policy_link` permission to link to the security policy project. For more information, see [separation of duties](#separation-of-duties).
 
 To link a group, subgroup, or project to a security policy project:
 

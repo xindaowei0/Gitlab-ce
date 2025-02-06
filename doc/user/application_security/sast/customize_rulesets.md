@@ -21,7 +21,7 @@ repository being scanned. There are two kinds of customization:
 - Replacing predefined rules by [building a custom configuration](#build-a-custom-configuration)
   using **passthroughs**. Available only for the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep).
 
-GitLab Advanced SAST supports only modifying the behavior of **predefined rules**, not replacing predefined rules.
+Advanced SAST supports only modifying the behavior of **predefined rules**, not replacing predefined rules.
 
 ## Disable predefined rules
 
@@ -78,7 +78,7 @@ To create the ruleset configuration file:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393452) in 16.1.
 
-You can set a [CI/CD variable](../../../ci/variables/_index.md) to use a ruleset configuration file that's stored outside of the current repository.
+You can set a [CI/CD variable](../../../ci/variables/index.md) to use a ruleset configuration file that's stored outside of the current repository.
 This can help you apply the same rules across multiple projects.
 
 The `SAST_RULESET_GIT_REFERENCE` variable uses a format similar to
@@ -111,7 +111,7 @@ If remote configuration file doesn't seem to be applying customizations correctl
 
 1. Your repository has a local `.gitlab/sast-ruleset.toml` file.
    - By default, a local file is used if it's present, even if a remote configuration is set as a variable.
-   - You can set the [SECURE_ENABLE_LOCAL_CONFIGURATION CI/CD variable](../../../ci/variables/_index.md) to `false` to ignore the local configuration file.
+   - You can set the [SECURE_ENABLE_LOCAL_CONFIGURATION CI/CD variable](../../../ci/variables/index.md) to `false` to ignore the local configuration file.
 1. There is a problem with authentication.
    - To check whether this is the cause of the problem, try referencing a configuration file from a repository location that doesn't require authentication.
 
@@ -123,7 +123,7 @@ The top-level section contains one or more _configuration sections_, defined as 
 
 | Setting | Description |
 | --------| ----------- |
-| `[$analyzer]` | Declares a configuration section for an analyzer. The name follows the names defined in the list of [SAST analyzers](analyzers.md#official-analyzers). |
+| `[$analyzer]` | Declares a configuration section for an analyzer. The name follows the snake-case names defined in the list of [SAST analyzers](analyzers.md#sast-analyzers). |
 
 Configuration example:
 
@@ -319,14 +319,14 @@ analyzer fails to parse your custom ruleset unless the indentation is represente
 
 ## Examples
 
-### Disable predefined GitLab Advanced SAST rules
+### Disable predefined Advanced SAST rules
 
-You can disable GitLab Advanced SAST rules or edit their metadata.
+You can disable Advanced SAST rules or edit their metadata.
 The following example disables rules based on different criteria:
 
 - A CWE identifier, which identifies an entire class of vulnerabilities.
-- An GitLab Advanced SAST rule ID, which identifies a specific detection strategy used in GitLab Advanced SAST.
-- An associated Semgrep rule ID, which is included in GitLab Advanced SAST findings for compatibility. This additional metadata allows findings to be automatically transitioned when both analyzers create similar findings in the same location.
+- An Advanced SAST rule ID, which identifies a specific detection strategy used in Advanced SAST.
+- An associated Semgrep rule ID, which is included in Advanced SAST findings for compatibility. This additional metadata allows findings to be automatically transitioned when both analyzers create similar findings in the same location.
 
 These identifiers are shown in the [vulnerability details](../vulnerabilities/index.md) of each vulnerability.
 You can also see each identifier and its associated `type` in the [downloadable SAST report artifact](index.md#download-a-sast-report).

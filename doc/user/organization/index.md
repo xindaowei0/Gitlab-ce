@@ -135,9 +135,9 @@ The Organization description field supports a limited subset of [GitLab Flavored
 
 - [Emphasis](../markdown.md#emphasis)
 - [Links](../markdown.md#links)
-- [Superscripts / Subscripts](../markdown.md#superscripts-and-subscripts)
+- [Superscripts / Subscripts](../markdown.md#superscripts--subscripts)
 
 ## Related topics
 
-- [Organization developer documentation](../../development/organization/_index.md)
+- [Organization developer documentation](../../development/organization/index.md)
 - [Organization design document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/organization/)

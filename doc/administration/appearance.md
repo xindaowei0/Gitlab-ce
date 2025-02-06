@@ -10,7 +10,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab Self-Managed
 
-You can update your settings to change the look and feel of your instance.
+You can update your settings to change the look and feel of your GitLab self-managed instance.
 
 To open the **Appearance** settings:
 
@@ -173,7 +173,7 @@ Add guidelines for profile images.
 
 ## Libravatar
 
-GitLab supports [Libravatar](https://www.libravatar.org) is for avatar images, but you must manually enable Libravatar support on the GitLab instance. For more information, see [Libravatar](libravatar.md) to use the service.
+GitLab supports [Libravatar](https://www.libravatar.org) is for avatar images, but you must manually enable Libravatar support on the GitLab instance. For more information, see [Libravatar](../administration/libravatar.md) to use the service.
 
 <!-- ## Troubleshooting
 

@@ -22,9 +22,6 @@ its frameworks are removed.
 
 You can apply up to 20 compliance frameworks to each project.
 
-For a click-through demo, see [Compliance frameworks](https://gitlab.navattic.com/compliance).
-<!-- Demo published on 2025-01-27 -->
-
 ## Prerequisites
 
 - To create, edit, and delete compliance frameworks, users must have either:
@@ -60,7 +57,7 @@ You can apply multiple compliance frameworks to a project but cannot apply compl
 To apply a compliance framework to a project, apply the compliance framework through the
 [Compliance projects report](../compliance/compliance_center/compliance_projects_report.md#apply-a-compliance-framework-to-projects-in-a-group).
 
-You can use the [GraphQL API](../../api/graphql/reference/_index.md#mutationprojectsetcomplianceframework) to apply a
+You can use the [GraphQL API](../../api/graphql/reference/index.md#mutationprojectsetcomplianceframework) to apply a
 compliance framework to a project.
 
 If you create compliance frameworks on subgroups with GraphQL, the framework is created on the root ancestor if the user
@@ -78,7 +75,7 @@ A compliance framework that is set to default has a **default** label.
 
 ### Set and remove a default by using the compliance center
 
-To set as default (or remove the default) from [compliance projects report](../compliance/compliance_center/compliance_projects_report.md):
+To set as default (or remove the default) from [compliance projects report](../compliance/compliance_center/compliance_projects_report.md#compliance-projects-report):
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure > Compliance center**.
@@ -87,7 +84,7 @@ To set as default (or remove the default) from [compliance projects report](../c
 1. Select **Set as default**.
 1. Select **Save changes**.
 
-To set as default (or remove the default) from [compliance framework report](../compliance/compliance_center/compliance_frameworks_report.md):
+To set as default (or remove the default) from [compliance framework report](../compliance/compliance_center/compliance_frameworks_report.md#compliance-frameworks-report):
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure > Compliance center**.

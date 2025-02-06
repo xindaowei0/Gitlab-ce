@@ -81,13 +81,13 @@ To see the email address of an external participant you must have at least the R
 The external participant's email address is obfuscated if both these conditions are true:
 
 - You are not a member of the project or have the Guest role.
-- The issue or ticket is public ([non-confidential](../issues/confidential_issues.md)).
+- The issue or ticket is public ([non-confidential](../issues/confidential_issues.md#confidential-issues)).
 
 The external participant's email address is then obfuscated in:
 
 - The author field of a Service Desk ticket.
 - All [system notes](../system_notes.md) that mention an external participant.
-- The [REST](../../../api/notes.md) and [GraphQL](../../../api/graphql/_index.md) APIs.
+- The [REST](../../../api/notes.md) and [GraphQL](../../../api/graphql/index.md) APIs.
 - The warning message below the comment editor.
 
 For example:

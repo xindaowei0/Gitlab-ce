@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Secure coding development guidelines
 ---
+
+# Secure coding development guidelines
 
 This document contains descriptions and guidelines for addressing security
 vulnerabilities commonly identified in the GitLab codebase. They are intended
@@ -18,10 +19,8 @@ For each of the vulnerabilities listed in this document, AppSec aims to have a S
 |---|---|---|
 | [Regular Expressions](#regular-expressions-guidelines)  | [1](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules/-/blob/main/secure-coding-guidelines/ruby/ruby_insecure_regex.yml)  | ✅ |
 | [ReDOS](#denial-of-service-redos--catastrophic-backtracking) | [1](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules/-/blob/main/secure-coding-guidelines/ruby/ruby_redos_1.yml), [2](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules/-/blob/main/secure-coding-guidelines/ruby/ruby_redos_2.yml)  | ✅ |
-| [JWT](#json-web-tokens-jwt) | Pending | ❌ |
 | [SSRF](#server-side-request-forgery-ssrf) | [1](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules/-/blob/main/secure-coding-guidelines/ruby/ruby_insecure_url.yml), [2](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules/-/blob/main/secure-coding-guidelines/ruby/ruby_insecure_http.yml?ref_type=heads)  | ✅ |
 | [XSS](#xss-guidelines) | [1](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules/-/tree/main/secure-coding-guidelines/ruby/ruby_xss_redirect.yml), [2](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules/-/tree/main/secure-coding-guidelines/ruby/ruby_xss_html_safe.yml)  | ✅ |
-| [XXE](#xml-external-entities) | Pending | ❌ |
 | [Path traversal](#path-traversal-guidelines) (Ruby) | [1](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules/-/blob/main/secure-coding-guidelines/ruby/ruby_path_traversal.yml?ref_type=heads) | ✅ |
 | [Path traversal](#path-traversal-guidelines) (Go) | [1](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules/-/merge_requests/39)  | ✅ |
 | [OS command injection](#os-command-injection-guidelines) (Ruby) | [1](https://gitlab.com/gitlab-com/gl-security/product-security/appsec/sast-custom-rules/-/blob/main/secure-coding-guidelines/ruby/ruby_command_injection.yml?ref_type=heads) | ✅ |
@@ -105,11 +104,11 @@ Some example of well implemented access controls and tests:
 
 When developing features that interact with or trigger pipelines, it's essential to consider the broader implications these actions have on the system's security and operational integrity.
 
-The [CI/CD development guidelines](cicd/_index.md) are essential reading material. No SAST or RuboCop rules enforce these guidelines.
+The [CI/CD development guidelines](../development/cicd/index.md) are essential reading material. No SAST or RuboCop rules enforce these guidelines.
 
 ## Regular Expressions guidelines
 
-### Anchors / Multi line in Ruby
+### Anchors / Multi line
 
 Unlike other programming languages (for example, Perl or Python) Regular Expressions are matching multi-line by default in Ruby. Consider the following example in Python:
 
@@ -157,56 +156,6 @@ Here `params[:ip]` should not contain anything else but numbers and dots. Howeve
 #### Mitigation
 
 In most cases the anchors `\A` for beginning of text and `\z` for end of text should be used instead of `^` and `$`.
-
-### Escape sequences in Go
-
-When a character in a string literal or regular expression literal is preceded by a backslash, it is interpreted as part of an escape sequence. For example, the escape sequence `\n` in a string literal corresponds to a single `newline` character, and not the <code>&#92;</code> and `n` characters.
-
-There are two Go escape sequences that could produce surprising results. First, `regexp.Compile("\a")` matches the bell character, whereas `regexp.Compile("\\A")` matches the start of text and `regexp.Compile("\\a")` is a Vim (but not Go) regular expression matching any alphabetic character. Second, `regexp.Compile("\b")` matches a backspace, whereas `regexp.Compile("\\b")` matches the start of a word. Confusing one for the other could lead to a regular expression passing or failing much more often than expected, with potential security consequences.
-
-#### Examples
-
-The following example code fails to check for a forbidden word in an input string:
-
-```go
-package main
-
-import "regexp"
-
-func broken(hostNames []byte) string {
-  var hostRe = regexp.MustCompile("\bforbidden.host.org")
-  if hostRe.Match(hostNames) {
-    return "Must not target forbidden.host.org"
-  } else {
-    // This will be reached even if hostNames is exactly "forbidden.host.org",
-    // because the literal backspace is not matched
-    return ""
-  }
-}
-```
-
-#### Mitigation
-
-The above check does not work, but can be fixed by escaping the backslash:
-
-```go
-package main
-
-import "regexp"
-
-func fixed(hostNames []byte) string {
-  var hostRe = regexp.MustCompile(`\bforbidden.host.org`)
-  if hostRe.Match(hostNames) {
-    return "Must not target forbidden.host.org"
-  } else {
-    // hostNames definitely doesn't contain a word "forbidden.host.org", as "\\b"
-    // is the start-of-word anchor, not a literal backspace.
-    return ""
-  }
-}
-```
-
-Alternatively, you can use backtick-delimited raw string literals. For example, the `\b` in ``regexp.Compile(`hello\bworld`)``  matches a word boundary, not a backspace character, as within backticks `\b` is not an escape sequence.
 
 ## Denial of Service (ReDoS) / Catastrophic Backtracking
 
@@ -306,112 +255,6 @@ Go's [`regexp`](https://pkg.go.dev/regexp) package uses `re2` and isn't vulnerab
 - [Runaway Regular Expressions](https://www.regular-expressions.info/catastrophic.html)
 - [The impact of regular expression denial of service (ReDoS) in practice: an empirical study at the ecosystem scale](https://davisjam.github.io/files/publications/DavisCoghlanServantLee-EcosystemREDOS-ESECFSE18.pdf). This research paper discusses approaches to automatically detect ReDoS vulnerabilities.
 - [Freezing the web: A study of ReDoS vulnerabilities in JavaScript-based web servers](https://www.usenix.org/system/files/conference/usenixsecurity18/sec18-staicu.pdf). Another research paper about detecting ReDoS vulnerabilities.
-
-## JSON Web Tokens (JWT)
-
-### Description
-
-Insecure implementation of JWTs can lead to several security vulnerabilities, including:
-
-1. Identity spoofing
-1. Information disclosure
-1. Session hijacking
-1. Token forgery
-1. Replay attacks
-
-### Examples
-
-- Weak secret:
-
-  ```ruby
-  # Ruby
-  require 'jwt'
-
-  weak_secret = 'easy_to_guess'
-  payload = { user_id: 123 }
-  token = JWT.encode(payload, weak_secret, 'HS256')
-  ```
-
-- Insecure algorithm usage:
-
-  ```ruby
-  # Ruby
-  require 'jwt'
-
-  payload = { user_id: 123 }
-  token = JWT.encode(payload, nil, 'none')  # 'none' algorithm is insecure
-  ```
-
-- Improper signature verification:
-
-  ```go
-  // Go
-  import "github.com/golang-jwt/jwt/v5"
-
-  token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-      // This function should verify the signature first
-      // before performing any sensitive actions
-      return []byte("secret"), nil
-  })
-  ```
-
-### Working securely with JWTs
-
-- Token generation:
-Use a strong, unique secret key for signing tokens. Prefer asymmetric algorithms (RS256, ES256) over symmetric ones (HS256). Include essential claims: 'exp' (expiration time), 'iat' (issued at), 'iss' (issuer), 'aud' (audience).
-
-  ```ruby
-  # Ruby
-  require 'jwt'
-  require 'openssl'
-
-  private_key = OpenSSL::PKey::RSA.generate(2048)
-
-  payload = {
-    user_id: user.id,
-    exp: Time.now.to_i + 3600,
-    iat: Time.now.to_i,
-    iss: 'your_app_name',
-    aud: 'your_api'
-  }
-  token = JWT.encode(payload, private_key, 'RS256')
-  ```
-
-- Token validation:
-  - Always verify the token signature and hardcode the algorithm during verification and decoding.
-  - Check the expiration time.
-  - Validate all claims, including custom ones.
-
-  ```go
-  // Go
-  import "github.com/golang-jwt/jwt/v5"
-
-  func validateToken(tokenString string) (*jwt.Token, error) {
-      token, err := jwt.Parse(tokenString, func(token *jwt.Token) (interface{}, error) {
-          if _, ok := token.Method.(*jwt.SigningMethodRSA); !ok {
-              // Only use RSA, reject all other algorithms
-              return nil, fmt.Errorf("unexpected signing method: %v", token.Header["alg"])
-          }
-          return publicKey, nil
-      })
-
-      if err != nil {
-        return nil, err
-      }
-      // Verify claims after signature has been verified
-      if claims, ok := token.Claims.(jwt.MapClaims); ok && token.Valid {
-          if !claims.VerifyExpiresAt(time.Now().Unix(), true) {
-              return nil, fmt.Errorf("token has expired")
-          }
-          if !claims.VerifyIssuer("your_app_name", true) {
-              return nil, fmt.Errorf("invalid issuer")
-          }
-          // Add more claim validations as needed
-      }
-
-      return token, nil
-  }
-  ```
 
 ## Server Side Request Forgery (SSRF)
 
@@ -681,42 +524,6 @@ References:
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [RoR model validators](https://youtu.be/2VFavqfDS6w?t=7636)
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Allowlist input validation](https://youtu.be/2VFavqfDS6w?t=7816)
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i> [Content Security Policy](https://www.youtube.com/watch?v=2VFavqfDS6w&t=12991s)
-
-## XML external entities
-
-### Description
-
-XML external entity (XXE) injection is a type of attack against an application that parses XML input. This attack occurs when XML input containing a reference to an external entity is processed by a weakly configured XML parser. It can lead to disclosure of confidential data, denial of service, server-side request forgery, port scanning from the perspective of the machine where the parser is located, and other system impacts.
-
-### Example
-
-```ruby
-require 'rexml/document'
-
-# Vulnerable code
-xml = <<-EOX
-<?xml version="1.0" encoding="ISO-8859-1"?>
-<!DOCTYPE foo [
-  <!ELEMENT foo ANY >
-  <!ENTITY xxe SYSTEM "file:///etc/passwd" >]>
-<foo>&xxe;</foo>
-EOX
-
-# Parsing XML without proper safeguards
-doc = REXML::Document.new(xml)
-puts doc.root.text  # This could output the contents of /etc/passwd
-```
-
-### XXE mitigation in Ruby
-
-Use a safe XML parser: We prefer using Nokogiri when coding in Ruby. Nokogiri is a great option because it provides secure defaults that protect against XXE attacks. For more information, see the [Nokogiri documentation on parsing an HTML / XML Document](https://nokogiri.org/tutorials/parsing_an_html_xml_document.html#parse-options).
-
-```ruby
-require 'nokogiri'
-
-# Safe by default
-doc = Nokogiri::XML(xml_string)
-```
 
 ## Path Traversal guidelines
 
@@ -1552,7 +1359,7 @@ This sensitive data must be handled carefully to avoid leaks which could lead to
 - Never commit credentials to repositories.
   - The [Gitleaks Git hook](https://gitlab.com/gitlab-com/gl-security/security-research/gitleaks-endpoint-installer) is recommended for preventing credentials from being committed.
 - Never log credentials under any circumstance. Issue [#353857](https://gitlab.com/gitlab-org/gitlab/-/issues/353857) is an example of credential leaks through log file.
-- When credentials are required in a CI/CD job, use [masked variables](../ci/variables/_index.md#mask-a-cicd-variable) to help prevent accidental exposure in the job logs. Be aware that when [debug logging](../ci/variables/_index.md#enable-debug-logging) is enabled, all masked CI/CD variables are visible in job logs. Also consider using [protected variables](../ci/variables/_index.md#protect-a-cicd-variable) when possible so that sensitive CI/CD variables are only available to pipelines running on protected branches or protected tags.
+- When credentials are required in a CI/CD job, use [masked variables](../ci/variables/index.md#mask-a-cicd-variable) to help prevent accidental exposure in the job logs. Be aware that when [debug logging](../ci/variables/index.md#enable-debug-logging) is enabled, all masked CI/CD variables are visible in job logs. Also consider using [protected variables](../ci/variables/index.md#protect-a-cicd-variable) when possible so that sensitive CI/CD variables are only available to pipelines running on protected branches or protected tags.
 - Proper scanners must be enabled depending on what data those credentials are protecting. See the [Application Security Inventory Policy](https://handbook.gitlab.com/handbook/security/product-security/application-security/inventory/#policies) and our [Data Classification Standards](https://handbook.gitlab.com/handbook/security/data-classification-standard/#standard).
 - To store and/or share credentials between teams, refer to [1Password for Teams](https://handbook.gitlab.com/handbook/security/password-guidelines/#1password-for-teams) and follow [the 1Password Guidelines](https://handbook.gitlab.com/handbook/security/password-guidelines/#1password-guidelines).
 - If you need to share a secret with a team member, use 1Password. Do not share a secret over email, Slack, or other service on the Internet.
@@ -1581,7 +1388,7 @@ Add the new prefix to:
 - The [GitLab Secret Detection gem](https://gitlab.com/gitlab-org/gitlab/-/tree/master/gems/gitlab-secret_detection)
 - GitLab [secrets SAST analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/secrets)
 - [Tokinator](https://gitlab.com/gitlab-com/gl-security/appsec/tokinator/-/blob/main/CONTRIBUTING.md?ref_type=heads) (internal tool / team members only)
-- [Token Overview](../security/tokens/_index.md) documentation
+- [Token Overview](../security/tokens/index.md) documentation
 
 ### Examples
 
@@ -1614,7 +1421,7 @@ class WebHookLog < ApplicationRecord
 end
 ```
 
-Using [the `TokenAuthenticatable` concern](token_authenticatable.md) to create a prefixed token:
+Using the `TokenAuthenticatable` class helper to create a prefixed token.
 
 ```ruby
 class User
@@ -1802,7 +1609,7 @@ Logging helps track events for debugging. Logging also allows the application to
 
 - Personal data, except for integer-based identifiers and UUIDs, or IP address, which can be logged when necessary.
 - Credentials like access tokens or passwords. If credentials must be captured for debugging purposes, log the internal ID of the credential (if available) instead. Never log credentials under any circumstances.
-  - When [debug logging](../ci/variables/_index.md#enable-debug-logging) is enabled, all masked CI/CD variables are visible in job logs. Consider using [protected variables](../ci/variables/_index.md#protect-a-cicd-variable) when possible so that sensitive CI/CD variables are only available to pipelines running on protected branches or protected tags.
+  - When [debug logging](../ci/variables/index.md#enable-debug-logging) is enabled, all masked CI/CD variables are visible in job logs. Consider using [protected variables](../ci/variables/index.md#protect-a-cicd-variable) when possible so that sensitive CI/CD variables are only available to pipelines running on protected branches or protected tags.
 - Any data supplied by the user without proper validation.
 - Any information that might be considered sensitive (for example, credentials, passwords, tokens, keys, or secrets). Here is an [example](https://gitlab.com/gitlab-org/gitlab/-/issues/383142) of sensitive information being leaked through logs.
 
@@ -1816,7 +1623,7 @@ Logging helps track events for debugging. Logging also allows the application to
 ### Related topics
 
 - [Log system in GitLab](../administration/logs/index.md)
-- [Audit event development guidelines](audit_event_guide/_index.md))
+- [Audit event development guidelines](../development/audit_event_guide/index.md))
 - [Security logging overview](https://handbook.gitlab.com/handbook/security/security-operations/security-logging/)
 - [OWASP logging cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html)
 
@@ -1934,8 +1741,6 @@ This class of issue applies to more than just email; other examples might includ
 
 ### Related topics
 
-- [Watch a walkthrough video](https://www.youtube.com/watch?v=ydg95R2QKwM) for an instance of this issue causing vulnerability CVE-2023-7028.
-  The video covers what happened, how it worked, and what you need to know for the future.
 - Rails documentation for [ActionController::StrongParameters](https://api.rubyonrails.org/classes/ActionController/StrongParameters.html) and [ActionController::Parameters](https://api.rubyonrails.org/classes/ActionController/Parameters.html)
 
 ## Who to contact if you have questions

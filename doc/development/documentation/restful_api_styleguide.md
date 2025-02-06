@@ -3,8 +3,9 @@ info: For assistance with this Style Guide page, see https://handbook.gitlab.com
 stage: none
 group: unassigned
 description: 'Writing styles, markup, formatting, and other standards for the GitLab RESTful APIs.'
-title: Documenting REST API resources
 ---
+
+# Documenting REST API resources
 
 REST API resources are documented in Markdown under
 [`/doc/api`](https://gitlab.com/gitlab-org/gitlab/-/tree/master/doc/api). Each
@@ -34,7 +35,7 @@ In the Markdown doc for a resource (AKA endpoint):
   for Premium, include that it's also available for Ultimate.
 - If an attribute is available only in certain offerings, add the offerings to the **Description**. If the attribute's
   description also has both offering and tier, combine them. For
-  example: _GitLab Self-Managed, Premium and Ultimate only._
+  example: _Self-managed, Premium and Ultimate only._
 
 After a new API documentation page is added, [add an entry in the global navigation](site_architecture/global_nav.md#add-a-navigation-entry). [Example](https://gitlab.com/gitlab-org/gitlab-docs/-/merge_requests/3497).
 
@@ -244,8 +245,8 @@ you can use in the API documentation.
 
 WARNING:
 Do not use information for real users, URLs, or tokens. For documentation, refer to our
-relevant style guide sections on [Fake user information](styleguide/_index.md#fake-user-information),
-[Fake URLs](styleguide/_index.md#fake-urls), and [Fake tokens](styleguide/_index.md#fake-tokens).
+relevant style guide sections on [Fake user information](styleguide/index.md#fake-user-information),
+[Fake URLs](styleguide/index.md#fake-urls), and [Fake tokens](styleguide/index.md#fake-tokens).
 
 ### Simple cURL command
 

@@ -170,7 +170,7 @@ The basic ports to be used are shown in the table below.
 | 443     | 443          | TCP or HTTPS (*1*) (*2*) |
 | 22      | 22           | TCP                      |
 
-- (*1*): [Web terminal](../../ci/environments/_index.md#web-terminals-deprecated) support requires
+- (*1*): [Web terminal](../../ci/environments/index.md#web-terminals-deprecated) support requires
   your load balancer to correctly handle WebSocket connections. When using
   HTTP or HTTPS proxying, this means your load balancer must be configured
   to pass through the `Connection` and `Upgrade` hop-by-hop headers. See the
@@ -268,7 +268,7 @@ to be used with GitLab.
 
 ### Provide your own PostgreSQL instance
 
-You can optionally use a [third party external service for PostgreSQL](../postgresql/external.md).
+You can optionally use a [third party external service for PostgreSQL](../../administration/postgresql/external.md).
 
 A reputable provider or solution should be used for this. [Google Cloud SQL](https://cloud.google.com/sql/docs/postgres/high-availability#normal)
 and [Amazon RDS](https://aws.amazon.com/rds/) are known to work. However, Amazon Aurora is **incompatible** with load balancing enabled by default from
@@ -663,11 +663,11 @@ To configure the Sidekiq server, on the server node you want to use for Sidekiq:
    # of the Gitaly setup
    gitlab_rails['gitaly_token'] = 'gitalysecret'
 
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      'default' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
      'storage1' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
      'storage2' => { 'gitaly_address' => 'tcp://gitaly2.internal:8075' },
-   }
+   })
 
    ## PostgreSQL connection details
    gitlab_rails['db_adapter'] = 'postgresql'
@@ -784,11 +784,11 @@ On each node perform the following:
    # of the Gitaly setup
    gitlab_rails['gitaly_token'] = 'gitalysecret'
 
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      'default' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
      'storage1' => { 'gitaly_address' => 'tcp://gitaly1.internal:8075' },
      'storage2' => { 'gitaly_address' => 'tcp://gitaly2.internal:8075' },
-   }
+   })
 
    ## Disable components that will not be on the GitLab application server
    roles(['application_role'])
@@ -867,14 +867,14 @@ On each node perform the following:
    ```
 
 1. If you're using [Gitaly with TLS support](#gitaly-tls-support), make sure the
-   `gitlab_rails['repositories_storages']` entry is configured with `tls` instead of `tcp`:
+   `git_data_dirs` entry is configured with `tls` instead of `tcp`:
 
    ```ruby
-   gitlab_rails['repositories_storages'] = {
+   git_data_dirs({
      'default' => { 'gitaly_address' => 'tls://gitaly1.internal:9999' },
      'storage1' => { 'gitaly_address' => 'tls://gitaly1.internal:9999' },
      'storage2' => { 'gitaly_address' => 'tls://gitaly2.internal:9999' },
-   }
+   })
    ```
 
    1. Copy the cert into `/etc/gitlab/trusted-certs`:

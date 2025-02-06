@@ -45,7 +45,7 @@ Auto Build builds an application using a project's `Dockerfile` if present. If n
 application into a Docker image. The feature uses the
 [`pack` command](https://github.com/buildpacks/pack).
 The default [builder](https://buildpacks.io/docs/for-app-developers/concepts/builder/)
-is `heroku/buildpacks:22` but a different builder can be selected using
+is `heroku/buildpacks:18` but a different builder can be selected using
 the CI/CD variable `AUTO_DEVOPS_BUILD_IMAGE_CNB_BUILDER`.
 
 Each buildpack requires your project's repository to contain certain files for
@@ -505,7 +505,7 @@ might require commands to be wrapped as follows:
 Some of the reasons you may need to wrap commands:
 
 - Attaching using `kubectl exec`.
-- Using the GitLab [Web Terminal](../../ci/environments/_index.md#web-terminals-deprecated).
+- Using the GitLab [Web Terminal](../../ci/environments/index.md#web-terminals-deprecated).
 
 For example, to start a Rails console from the application root directory, run:
 
@@ -525,4 +525,4 @@ for updates.
 
 This stage is enabled by default. You can disable it by adding the
 `CODE_INTELLIGENCE_DISABLED` CI/CD variable. Read more about
-[disabling Auto DevOps jobs](../autodevops/cicd_variables.md#job-skipping-variables).
+[disabling Auto DevOps jobs](../../topics/autodevops/cicd_variables.md#job-skipping-variables).

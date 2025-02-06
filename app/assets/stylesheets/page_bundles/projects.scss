@@ -91,7 +91,7 @@
 }
 
 .vs-internal {
-  @apply gl-text-warning;
+  color: var(--orange-500, $orange-500);
 }
 
 .vs-private {
@@ -103,7 +103,7 @@
 }
 
 .lfs-disabled {
-  @apply gl-text-warning;
+  color: var(--orange-500, $orange-500);
 }
 
 .breadcrumb.repo-breadcrumb {

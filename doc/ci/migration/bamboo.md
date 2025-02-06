@@ -18,7 +18,7 @@ exported from the Bamboo UI or stored in Spec repositories.
 
 If you are new to GitLab CI/CD, use the [Getting started guide](../index.md) to learn
 the basic concepts and how to create your first [`.gitlab-ci.yml` file](../quick_start/index.md).
-If you already have some experience using GitLab CI/CD, you can review [CI/CD YAML syntax reference](../yaml/_index.md)
+If you already have some experience using GitLab CI/CD, you can review [CI/CD YAML syntax reference](../yaml/index.md)
 to see the full list of available keywords.
 
 You can also take a look at [Auto DevOps](../../topics/autodevops/index.md), which automatically
@@ -29,11 +29,11 @@ pre-configured features and integrations.
 
 ### Offerings
 
-Atlassian offers Bamboo in its Cloud (SaaS) or Data center (self-hosted) options.
+Atlassian offers Bamboo in its Cloud (SaaS) or Data center (Self-managed) options.
 A third Server option is scheduled for [EOL on February 15, 2024](https://about.gitlab.com/blog/2023/09/26/atlassian-server-ending-move-to-a-single-devsecops-platform/).
 
-These options are similar to [GitLab.com](../../subscriptions/gitlab_com/index.md)
-and [GitLab Self-Managed](../../subscriptions/self_managed/index.md). GitLab also offers
+These options are similar to GitLab [SaaS](../../subscriptions/gitlab_com/index.md)
+and [Self-Managed](../../subscriptions/self_managed/index.md). GitLab also offers
 [GitLab Dedicated](../../subscriptions/gitlab_dedicated/index.md), a fully isolated
 single-tenant SaaS service.
 
@@ -46,7 +46,7 @@ remote agents running external to the server.
 GitLab uses a similar concept to agents called [runners](https://docs.gitlab.com/runner/)
 which use [executors](https://docs.gitlab.com/runner/executors/) to run builds.
 
-Examples of executors are shell, Docker, or Kubernetes. You can choose to use [GitLab.com runners](../runners/index.md)
+Examples of executors are shell, Docker, or Kubernetes. You can choose to use GitLab [SaaS runners](../runners/index.md)
 or deploy your own [self-managed runners](https://docs.gitlab.com/runner/install/index.html).
 
 ### Workflow
@@ -62,7 +62,7 @@ CI and deployments are treated separately in Bamboo. [Deployment project workflo
 is different from the build plans workflow. [Learn more](https://confluence.atlassian.com/bamboo/understanding-the-bamboo-ci-server-289277285.html)
 about Bamboo workflow.
 
-GitLab CI/CD uses a similar workflow. Jobs are organized into [stages](../yaml/_index.md#stage),
+GitLab CI/CD uses a similar workflow. Jobs are organized into [stages](../yaml/index.md#stage),
 and projects have individual `.gitlab-ci.yml` configuration files or include existing templates.
 
 ### Templating & Configuration as Code
@@ -342,7 +342,7 @@ You can access variables in Bamboo using the format `${system.variableName}` for
 and `${bamboo.variableName}` for other types of variables. When using a variable in a script task,
 the full stops, are converted to underscores, `${bamboo.variableName}` becomes `$bamboo_variableName`.
 
-In GitLab, you can define [CI/CD variables](../variables/_index.md) at these levels:
+In GitLab, you can define [CI/CD variables](../variables/index.md) at these levels:
 
 - Instance
 - Group
@@ -581,7 +581,7 @@ In this example:
 
 - The name of the artifact is specific explicitly, but you can make it dynamic by using a CI/CD variable.
 - The `untracked` keyword sets the artifact to also include Git untracked files,
-  along with those specified explicitly with `paths`.
+  along with those specified explictly with `paths`.
 
 #### Caching
 
@@ -645,7 +645,7 @@ Production:
 ```
 
 In GitLab CI/CD, You can create a [deployment job](../jobs/index.md#deployment-jobs)
-that deploys to an [environment](../environments/_index.md) or creates a [release](../../user/project/releases/index.md).
+that deploys to an [environment](../environments/index.md) or creates a [release](../../user/project/releases/index.md).
 
 For example, in a GitLab CI/CD `.gitlab-ci.yml` file:
 
@@ -659,7 +659,7 @@ deploy-to-production:
     name: production
 ```
 
-To create release instead, use the [`release`](../yaml/_index.md#release)
+To create release instead, use the [`release`](../yaml/index.md#release)
 keyword with the [release-cli](https://gitlab.com/gitlab-org/release-cli/-/tree/master/docs)
 tool to create releases for [Git tags](../../user/project/repository/tags/index.md).
 
@@ -707,24 +707,23 @@ For secrets management in GitLab, you can use one of the supported integrations
 for an external service. These services securely store secrets outside of your GitLab project,
 though you must have a subscription for the service:
 
-- [HashiCorp Vault](../secrets/hashicorp_vault.md)
-- [Azure Key Vault](../secrets/azure_key_vault.md)
-- [Google Cloud Secret Manager](../secrets/gcp_secret_manager.md)
+- [HashiCorp Vault](../secrets/id_token_authentication.md#automatic-id-token-authentication-with-hashicorp-vault)
+- [Azure Key Vault](../secrets/azure_key_vault.md).
 
 GitLab also supports [OIDC authentication](../secrets/id_token_authentication.md)
 for other third party services that support OIDC.
 
 Additionally, you can make credentials available to jobs by storing them in CI/CD variables, though secrets
 stored in plain text are susceptible to accidental exposure, [the same as in Bamboo](https://confluence.atlassian.com/bamboo/bamboo-specs-encryption-970268127.html).
-You should always store sensitive information in [masked](../variables/_index.md#mask-a-cicd-variable)
-and [protected](../variables/_index.md#protect-a-cicd-variable) variables, which mitigates
+You should always store sensitive information in [masked](../variables/index.md#mask-a-cicd-variable)
+and [protected](../variables/index.md#protect-a-cicd-variable) variables, which mitigates
 some of the risk.
 
 Also, never store secrets as variables in your `.gitlab-ci.yml` file, which is public to all
 users with access to the project. Storing sensitive information in variables should
-only be done in [the project, group, or instance settings](../variables/_index.md#define-a-cicd-variable-in-the-ui).
+only be done in [the project, group, or instance settings](../variables/index.md#define-a-cicd-variable-in-the-ui).
 
-Review the [security guidelines](../variables/_index.md#cicd-variable-security) to improve
+Review the [security guidelines](../variables/index.md#cicd-variable-security) to improve
 the safety of your CI/CD variables.
 
 ### Migration Plan
@@ -753,11 +752,11 @@ the following questions in preparation:
 Before doing any migration work, you should first:
 
 1. Get familiar with GitLab.
-   - Read about the [key GitLab CI/CD features](../index.md).
+   - Read about the [key GitLab CI/CD features](../../ci/index.md).
    - Follow tutorials to create [your first GitLab pipeline](../quick_start/index.md)
      and [more complex pipelines](../quick_start/tutorial.md) that build, test, and deploy
      a static site.
-   - Review the [CI/CD YAML syntax reference](../yaml/_index.md).
+   - Review the [CI/CD YAML syntax reference](../yaml/index.md).
 1. Set up and configure GitLab.
 1. Test your GitLab instance.
    - Ensure [runners](../runners/index.md) are available, either by using shared GitLab.com runners or installing new runners.
@@ -772,7 +771,7 @@ Before doing any migration work, you should first:
 1. Export your Bamboo Projects/Plans as YAML Spec
 1. Migrate Bamboo YAML Spec configuration to GitLab CI/CD jobs and configure them to show results directly in merge requests.
 1. Migrate deployment jobs by using [cloud deployment templates](../cloud_deployment/index.md),
-   [environments](../environments/_index.md), and the [GitLab agent for Kubernetes](../../user/clusters/agent/index.md).
+   [environments](../environments/index.md), and the [GitLab agent for Kubernetes](../../user/clusters/agent/index.md).
 1. Check if any CI/CD configuration can be reused across different projects, then create
    and share CI/CD templates.
 1. Check the [pipeline efficiency documentation](../pipelines/pipeline_efficiency.md)

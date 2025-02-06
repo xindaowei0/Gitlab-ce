@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Authoring
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Development guide for GitLab official CI/CD components
 ---
+
+# Development guide for GitLab official CI/CD components
 
 This document explains how to develop [CI/CD components](../../ci/components/index.md) that are maintained by GitLab, either the official public ones or those for internal use.
 
@@ -102,7 +103,7 @@ The responsibilities for this group of maintainers:
 
 Requirements for becoming a maintainer:
 
-- Have a an in-depth understanding of the [CI/CD YAML syntax](../../ci/yaml/_index.md) and features.
+- Have a an in-depth understanding of the [CI/CD YAML syntax](../../ci/yaml/index.md) and features.
 - Understand how CI components work and demonstrate experience developing them.
 - Have a solid understanding of how to [write a component](../../ci/components/index.md#write-a-component).
 

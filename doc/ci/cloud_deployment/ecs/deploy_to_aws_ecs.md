@@ -75,6 +75,8 @@ and [Container Registry](../../../user/packages/container_registry/index.md).
 1. Select **Commit Changes**. It automatically triggers a new pipeline. In this pipeline, the `build`
    job containerizes the application and pushes the image to [GitLab container registry](../../../user/packages/container_registry/index.md).
 
+   ![A build pipeline running.](img/initial-pipeline_v13_10.png)
+
 1. Visit **Deploy > Container Registry**. Make sure the application image has been
    pushed.
 
@@ -206,7 +208,7 @@ Do not share the secret access key in a public place. You must save it in a secu
 
 ### Setup credentials in GitLab to let pipeline jobs access to ECS
 
-You can register the access information in [GitLab CI/CD Variables](../../variables/_index.md).
+You can register the access information in [GitLab CI/CD Variables](../../variables/index.md).
 These variables are injected into the pipeline jobs and can access the ECS API.
 
 1. On the left sidebar, select **Search or go to** and find your `ecs-demo` project.

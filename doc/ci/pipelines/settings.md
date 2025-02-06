@@ -81,7 +81,7 @@ You can set pending or running pipelines to cancel automatically when a pipeline
 1. Select the **Auto-cancel redundant pipelines** checkbox.
 1. Select **Save changes**.
 
-Use the [`interruptible`](../yaml/_index.md#interruptible) keyword to indicate if a
+Use the [`interruptible`](../yaml/index.md#interruptible) keyword to indicate if a
 running job can be canceled before it completes. After a job with
 `interruptible: false` starts, the entire pipeline is no longer considered interruptible.
 
@@ -262,11 +262,14 @@ These changes do not apply to projects in an [external integration](../../user/p
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Status**: Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/498969) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `ci_delete_old_pipelines`. Disabled by default.
-> - [Feature flag `ci_delete_old_pipelines`](https://gitlab.com/gitlab-org/gitlab/-/issues/503153) removed in GitLab 17.9.
 
-Users with the Owner role can set a CI/CD pipeline expiry time to help manage pipeline storage and improve system performance.
+FLAG:
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+You can set a CI/CD pipeline expiry time to help manage pipeline storage and improve system performance.
 The system automatically deletes pipelines that were created before the configured value.
 
 1. On the left sidebar, select **Search or go to** and find your project.

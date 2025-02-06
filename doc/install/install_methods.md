@@ -3,8 +3,9 @@ stage: Systems
 group: Distribution
 description: Linux, Helm, Docker, Operator, source, or scripts.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Installation methods
 ---
+
+# Installation methods
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -24,7 +25,7 @@ For more information, see:
 - [Linux package](https://docs.gitlab.com/omnibus/installation/)
 - [Reference architectures](../administration/reference_architectures/index.md)
 - [System requirements](requirements.md)
-- [Supported Linux operating systems](../administration/package_information/supported_os.md)
+- [Supported Linux operating systems](../administration/package_information/supported_os.md#supported-operating-systems)
 
 ## Helm chart
 
@@ -46,7 +47,7 @@ For more information, see [Helm charts](https://docs.gitlab.com/charts/).
 To install a cloud-native version of GitLab and its components in Kubernetes, use GitLab Operator.
 This installation and management method follows the [Kubernetes Operator pattern](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/).
 
-Use if your infrastructure is on Kubernetes or [OpenShift](openshift_and_gitlab/_index.md), and you're familiar with how Operators work.
+Use if your infrastructure is on Kubernetes or [OpenShift](openshift_and_gitlab/index.md), and you're familiar with how Operators work.
 
 This installation method provides additional functionality beyond the Helm chart installation method, including automation of the [GitLab upgrade steps](https://docs.gitlab.com/operator/gitlab_upgrades.html). The considerations for the Helm chart also apply here.
 
@@ -60,7 +61,7 @@ Installs the GitLab packages in a Docker container.
 
 Use if you're familiar with Docker.
 
-For more information, see [Docker](docker/_index.md).
+For more information, see [Docker](docker/index.md).
 
 ## Source
 

@@ -13,6 +13,9 @@ events:
   - name: delete_package_from_registry
     filter:
       label: composer
+distribution:
+- ee
+- ce
 tiers:
 - free
 - premium

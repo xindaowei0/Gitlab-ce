@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Enforce two-factor authentication
 ---
+
+# Enforce two-factor authentication
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -54,7 +55,7 @@ Use the [application settings API](../api/settings.md) to modify the following s
 - `require_two_factor_authentication`.
 - `two_factor_grace_period`.
 
-For more information, see the [list of settings that can be accessed through API calls](../api/settings.md#available-settings).
+For more information, see the [list of settings that can be accessed through API calls](../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls).
 
 ## Enforce 2FA for Administrator users
 
@@ -132,7 +133,6 @@ without using 2FA. For example:
 To ensure this does not occur, [prevent sharing of projects](../user/project/members/sharing_projects_groups.md#prevent-a-project-from-being-shared-with-groups)
 for the 2FA group.
 
-WARNING:
 If you add members to a project in a group or subgroup that has 2FA
 enabled, 2FA is **not** required for those individually added members.
 
