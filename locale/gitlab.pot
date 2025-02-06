@@ -21202,6 +21202,9 @@ msgstr ""
 msgid "Downstream"
 msgstr ""
 
+msgid "Downstream pipeline"
+msgstr ""
+
 msgid "Downvotes"
 msgstr ""
 
@@ -52338,6 +52341,9 @@ msgstr ""
 msgid "SecurityOrchestration|Warn in merge request"
 msgstr ""
 
+msgid "SecurityOrchestration|Warn users with a bot comment and contact the following users as security consultants for support: %{approvers}"
+msgstr ""
+
 msgid "SecurityOrchestration|What does an example message look like?"
 msgstr ""
 
@@ -69493,6 +69499,9 @@ msgid "unicode domains should use IDNA encoding"
 msgstr ""
 
 msgid "units"
+msgstr ""
+
+msgid "unknown"
 msgstr ""
 
 msgid "unsubscribed %{emails}"
