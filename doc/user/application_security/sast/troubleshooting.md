@@ -42,7 +42,7 @@ You should only use this solution temporarily, returning to [the standard templa
 GitLab SAST [analyzers](analyzers.md) are released as container images.
 If you're seeing a new error that doesn't appear to be related to [the GitLab-managed SAST CI/CD template](index.md#configure-sast-in-your-cicd-yaml) or changes in your own project, you can try [pinning the affected analyzer to a specific older version](index.md#pinning-to-minor-image-version).
 
-Each [analyzer project](analyzers.md#sast-analyzers) has a `CHANGELOG.md` file listing the changes made in each available version.
+Each [analyzer project](analyzers.md) has a `CHANGELOG.md` file listing the changes made in each available version.
 
 ## Job log messages
 
@@ -92,7 +92,7 @@ uses the `rules:exists` parameter. For performance reasons, a maximum number of 
 made against the given glob pattern. If the number of matches exceeds the maximum, the `rules:exists`
 parameter returns `true`. Depending on the number of files in your repository, a SAST job might be
 triggered even if the scanner doesn't support your project. For more details about this limitation,
-see the [`rules:exists` documentation](../../../ci/yaml/index.md#rulesexists).
+see the [`rules:exists` documentation](../../../ci/yaml/_index.md#rulesexists).
 
 ## SpotBugs errors
 
@@ -152,7 +152,7 @@ If, on the other hand, the class being analyzed is part of your project, conside
 
 ## Flawfinder encoding error
 
-This occurs when Flawfinder encounters an invalid UTF-8 character. To fix this, apply [their documented advice](https://github.com/david-a-wheeler/flawfinder#character-encoding-errors) to your entire repository, or only per job using the [`before_script`](../../../ci/yaml/index.md#before_script) feature.
+This occurs when Flawfinder encounters an invalid UTF-8 character. To fix this, apply [their documented advice](https://github.com/david-a-wheeler/flawfinder#character-encoding-errors) to your entire repository, or only per job using the [`before_script`](../../../ci/yaml/_index.md#before_script) feature.
 
 You can configure the `before_script` section in each `.gitlab-ci.yml` file, or use a [pipeline execution policy](../policies/pipeline_execution_policies.md) to install the encoder and run the converter command. For example, you can add a `before_script` section to the `flawfinder-sast` job generated from the security scanner template to convert all files with a `.cpp` extension.
 
