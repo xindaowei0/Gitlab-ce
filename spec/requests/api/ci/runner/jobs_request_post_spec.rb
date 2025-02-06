@@ -210,9 +210,9 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
                     stub_feature_flags(reject_orphaned_runners: false)
                   end
 
-                  it 'returns unprocessable entity status code', :aggregate_failures do
+                  it 'returns forbidden status code', :aggregate_failures do
                     expect { request }.not_to change { Ci::RunnerManager.count }.from(0)
-                    expect(response).to have_gitlab_http_status(:unprocessable_entity)
+                    expect(response).to have_gitlab_http_status(:forbidden)
                     expect(response.body).to eq({ message: 'Runner is orphaned' }.to_json)
                   end
                 end
