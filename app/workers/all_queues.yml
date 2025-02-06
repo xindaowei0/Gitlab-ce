@@ -1173,6 +1173,116 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :cronjob
+- :name: cronjob_child:analytics_usage_trends_counter_job
+  :worker_name: Analytics::UsageTrends::CounterJobWorker
+  :feature_category: :devops_reports
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace: :cronjob_child
+- :name: cronjob_child:anti_abuse_banned_user_project_deletion
+  :worker_name: AntiAbuse::BannedUserProjectDeletionWorker
+  :feature_category: :instance_resiliency
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace: :cronjob_child
+- :name: cronjob_child:ci_delete_objects
+  :worker_name: Ci::DeleteObjectsWorker
+  :feature_category: :continuous_integration
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace: :cronjob_child
+- :name: cronjob_child:ci_destroy_old_pipelines
+  :worker_name: Ci::DestroyOldPipelinesWorker
+  :feature_category: :continuous_integration
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace: :cronjob_child
+- :name: cronjob_child:ci_unlock_pipelines_in_queue
+  :worker_name: Ci::UnlockPipelinesInQueueWorker
+  :feature_category: :job_artifacts
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace: :cronjob_child
+- :name: cronjob_child:merge_request_cleanup_refs
+  :worker_name: MergeRequestCleanupRefsWorker
+  :feature_category: :code_review_workflow
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace: :cronjob_child
+- :name: cronjob_child:pages_domain_ssl_renewal
+  :worker_name: PagesDomainSslRenewalWorker
+  :feature_category: :pages
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
+  :queue_namespace: :cronjob_child
+- :name: cronjob_child:pages_domain_verification
+  :worker_name: PagesDomainVerificationWorker
+  :feature_category: :pages
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
+  :queue_namespace: :cronjob_child
+- :name: cronjob_child:projects_inactive_projects_deletion_notification
+  :worker_name: Projects::InactiveProjectsDeletionNotificationWorker
+  :feature_category: :groups_and_projects
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace: :cronjob_child
+- :name: cronjob_child:projects_refresh_build_artifacts_size_statistics
+  :worker_name: Projects::RefreshBuildArtifactsSizeStatisticsWorker
+  :feature_category: :job_artifacts
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace: :cronjob_child
+- :name: cronjob_child:releases_create_evidence
+  :worker_name: Releases::CreateEvidenceWorker
+  :feature_category: :release_evidence
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: false
+  :tags: []
+  :queue_namespace: :cronjob_child
 - :name: dependency_proxy:purge_dependency_proxy_cache
   :worker_name: PurgeDependencyProxyCacheWorker
   :feature_category: :virtual_registry
@@ -2713,28 +2823,8 @@
   :idempotent: true
   :tags: []
   :queue_namespace: :update_namespace_statistics
-- :name: analytics_usage_trends_counter_job
-  :worker_name: Analytics::UsageTrends::CounterJobWorker
-  :feature_category: :devops_reports
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: anti_abuse_ban_duplicate_users
   :worker_name: AntiAbuse::BanDuplicateUsersWorker
-  :feature_category: :instance_resiliency
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: anti_abuse_banned_user_project_deletion
-  :worker_name: AntiAbuse::BannedUserProjectDeletionWorker
   :feature_category: :instance_resiliency
   :has_external_dependencies: false
   :urgency: :low
@@ -3243,26 +3333,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: ci_delete_objects
-  :worker_name: Ci::DeleteObjectsWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: ci_destroy_old_pipelines
-  :worker_name: Ci::DestroyOldPipelinesWorker
-  :feature_category: :continuous_integration
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: ci_execute_build_hooks
   :worker_name: Ci::ExecuteBuildHooksWorker
   :feature_category: :pipeline_composition
@@ -3336,16 +3406,6 @@
 - :name: ci_runners_update_project_runners_owner
   :worker_name: Ci::Runners::UpdateProjectRunnersOwnerWorker
   :feature_category: :runner
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: ci_unlock_pipelines_in_queue
-  :worker_name: Ci::UnlockPipelinesInQueueWorker
-  :feature_category: :job_artifacts
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -3993,16 +4053,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: merge_request_cleanup_refs
-  :worker_name: MergeRequestCleanupRefsWorker
-  :feature_category: :code_review_workflow
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: merge_request_mergeability_check
   :worker_name: MergeRequestMergeabilityCheckWorker
   :feature_category: :code_review_workflow
@@ -4233,26 +4283,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: pages_domain_ssl_renewal
-  :worker_name: PagesDomainSslRenewalWorker
-  :feature_category: :pages
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace:
-- :name: pages_domain_verification
-  :worker_name: PagesDomainVerificationWorker
-  :feature_category: :pages
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
-  :tags: []
-  :queue_namespace:
 - :name: pages_reset_pages_default_domain_redirect
   :worker_name: Pages::ResetPagesDefaultDomainRedirectWorker
   :feature_category: :pages
@@ -4433,16 +4463,6 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
-- :name: projects_inactive_projects_deletion_notification
-  :worker_name: Projects::InactiveProjectsDeletionNotificationWorker
-  :feature_category: :groups_and_projects
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
 - :name: projects_post_creation
   :worker_name: Projects::PostCreationWorker
   :feature_category: :source_code_management
@@ -4466,16 +4486,6 @@
 - :name: projects_record_target_platforms
   :worker_name: Projects::RecordTargetPlatformsWorker
   :feature_category: :activation
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: projects_refresh_build_artifacts_size_statistics
-  :worker_name: Projects::RefreshBuildArtifactsSizeStatisticsWorker
-  :feature_category: :job_artifacts
   :has_external_dependencies: false
   :urgency: :low
   :resource_boundary: :unknown
@@ -4581,16 +4591,6 @@
   :resource_boundary: :unknown
   :weight: 1
   :idempotent: true
-  :tags: []
-  :queue_namespace:
-- :name: releases_create_evidence
-  :worker_name: Releases::CreateEvidenceWorker
-  :feature_category: :release_evidence
-  :has_external_dependencies: false
-  :urgency: :low
-  :resource_boundary: :unknown
-  :weight: 1
-  :idempotent: false
   :tags: []
   :queue_namespace:
 - :name: remote_mirror_notification
