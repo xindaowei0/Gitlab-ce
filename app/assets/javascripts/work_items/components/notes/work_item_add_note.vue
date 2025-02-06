@@ -127,6 +127,11 @@ export default {
       required: false,
       default: null,
     },
+    hideFullscreenMarkdownButton: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -382,6 +387,7 @@ export default {
             :work-item-iid="workItemIid"
             :has-email-participants-widget="hasEmailParticipantsWidget"
             :parent-id="parentId"
+            :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
             @toggleResolveDiscussion="$emit('resolve')"
             @submitForm="updateWorkItem"
             @cancelEditing="cancelEditing"
