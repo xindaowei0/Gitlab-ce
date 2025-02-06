@@ -70,7 +70,7 @@ if (process.platform === 'darwin') {
 }
 
 // Check duo-ui peer dependency
-if (!checkDuoUiPeerDependency()) {
+if (!checkDuoUiPeerDependency() && process.env.CI) {
   process.exit(1);
 }
 
