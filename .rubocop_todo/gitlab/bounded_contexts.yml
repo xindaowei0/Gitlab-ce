@@ -2636,6 +2636,7 @@ Gitlab/BoundedContexts:
     - 'ee/app/mailers/license_mailer.rb'
     - 'ee/app/mailers/previews/ci_minutes_usage_mailer_preview.rb'
     - 'ee/app/mailers/previews/license_mailer_preview.rb'
+    - 'ee/app/models/active_context/collection.rb'
     - 'ee/app/models/alert_management/alert_payload_field.rb'
     - 'ee/app/models/allowed_email_domain.rb'
     - 'ee/app/models/app_sec/fuzzing/api/ci_configuration.rb'

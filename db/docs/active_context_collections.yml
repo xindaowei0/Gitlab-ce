@@ -1,0 +1,10 @@
+---
+table_name: active_context_collections
+classes:
+- ActiveContext::Collection
+feature_categories:
+- global_search
+description: Keeps track of data related to collections
+introduced_by_url: TODO
+milestone: '17.9'
+gitlab_schema: gitlab_main
