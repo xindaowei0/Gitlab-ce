@@ -31,8 +31,8 @@ RSpec.describe Ci::EnqueueJobService, '#execute', feature_category: :continuous_
     execute
   end
 
-  it 'returns the job' do
-    expect(execute).to eq(build)
+  it 'returns the job as a payload' do
+    expect(execute[:job]).to eq(build)
   end
 
   context 'when variables are supplied' do

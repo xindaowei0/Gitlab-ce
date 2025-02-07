@@ -9,6 +9,8 @@ module Ci
       end
 
       def execute
+        return archived_error if pipeline.archived?
+
         metadata = pipeline.pipeline_metadata
 
         metadata = pipeline.build_pipeline_metadata(project: pipeline.project) if metadata.nil?
@@ -26,6 +28,10 @@ module Ci
       private
 
       attr_reader :pipeline, :params
+
+      def archived_error
+        ServiceResponse.error(message: 'Archived pipelines cannot be updated.')
+      end
     end
   end
 end

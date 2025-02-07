@@ -11,6 +11,8 @@ module Ci
     end
 
     def execute(&transition)
+      return archived_error if job.archived?
+
       transition ||= ->(job) { job.enqueue! }
 
       Gitlab::OptimisticLocking.retry_lock(job, name: 'ci_enqueue_job') do |job|
@@ -22,7 +24,13 @@ module Ci
 
       ResetSkippedJobsService.new(job.project, current_user).execute(job)
 
-      job
+      ServiceResponse.success(payload: { job: job })
+    end
+
+    private
+
+    def archived_error
+      ServiceResponse.error(message: 'Jobs cannot be processed on archived pipelines.')
     end
   end
 end

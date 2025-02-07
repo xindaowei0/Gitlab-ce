@@ -31,4 +31,15 @@ RSpec.describe Ci::Pipelines::UpdateMetadataService, feature_category: :continuo
       expect { execute }.not_to change { pipeline.reload.name }
     end
   end
+
+  context 'when the pipeline is archived' do
+    let(:pipeline) { build_stubbed(:ci_pipeline, created_at: 1.day.ago) }
+
+    before do
+      stub_application_setting(archive_builds_in_seconds: 3600)
+    end
+
+    it { expect { execute }.not_to change { pipeline.name } }
+    it { expect(execute.errors).to include('Archived pipelines cannot be updated.') }
+  end
 end

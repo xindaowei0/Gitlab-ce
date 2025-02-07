@@ -26,7 +26,7 @@ module Ci
       result = validate
       return result if result&.error?
 
-      @pipeline = first_matching_pipeline || create_pipeline
+      @pipeline = existing_pipeline || create_pipeline
       return forbidden unless ::Ability.allowed?(current_user, :update_pipeline, pipeline)
 
       @stage = find_or_create_external_stage
@@ -46,13 +46,13 @@ module Ci
       return bad_request('State is required') if params[:state].blank?
       return not_found('References for commit') if ref.blank?
 
-      return unless params[:pipeline_id] && !first_matching_pipeline
+      return unless params[:pipeline_id] && !existing_pipeline
 
       not_found("Pipeline for pipeline_id, sha and ref")
     end
 
     def ref
-      params[:ref] || first_matching_pipeline&.ref ||
+      params[:ref] || existing_pipeline&.ref ||
         repository.branch_names_contains(sha).first
     end
     strong_memoize_attr :ref
@@ -62,14 +62,21 @@ module Ci
     end
     strong_memoize_attr :commit
 
-    def first_matching_pipeline
+    def find_matching_pipeline
       limit = params[:pipeline_id] ? nil : DEFAULT_LIMIT_PIPELINES
       pipelines = project.ci_pipelines.newest_first(sha: sha, limit: limit)
       pipelines = pipelines.for_ref(params[:ref]) if params[:ref]
       pipelines = pipelines.id_in(params[:pipeline_id]) if params[:pipeline_id]
       pipelines.first
     end
-    strong_memoize_attr :first_matching_pipeline
+
+    def existing_pipeline
+      pipeline = find_matching_pipeline
+      return if pipeline&.archived?
+
+      pipeline
+    end
+    strong_memoize_attr :existing_pipeline
 
     def name
       params[:name] || params[:context] || 'default'

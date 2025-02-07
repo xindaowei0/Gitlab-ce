@@ -55,7 +55,7 @@ RSpec.describe Ci::PlayBuildService, '#execute', feature_category: :continuous_i
     let!(:branch) { create(:protected_branch, :developers_can_merge, name: build.ref, project: project) }
 
     it 'enqueues the build' do
-      expect(execute_service).to eq build
+      expect(execute_service[:job]).to eq build
       expect(build.reload).to be_pending
     end
 
