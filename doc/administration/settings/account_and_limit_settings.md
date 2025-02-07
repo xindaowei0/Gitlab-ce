@@ -53,7 +53,7 @@ To change the maximum attachment size:
 If you choose a size larger than the configured value for the web server,
 you may receive errors. For more information, see the [troubleshooting section](#troubleshooting).
 
-For GitLab.com repository size limits, see [accounts and limit settings](../../user/gitlab_com/index.md#account-and-limit-settings).
+For GitLab.com repository size limits, see [accounts and limit settings](../../user/gitlab_com/_index.md#account-and-limit-settings).
 
 ## Max push size
 
@@ -64,14 +64,14 @@ You can change the maximum push size for your instance:
 1. Expand **Account and limit**.
 1. Increase or decrease by changing the value in **Maximum push size (MiB)**.
 
-For GitLab.com push size limits, see [accounts and limit settings](../../user/gitlab_com/index.md#account-and-limit-settings).
+For GitLab.com push size limits, see [accounts and limit settings](../../user/gitlab_com/_index.md#account-and-limit-settings).
 
 NOTE:
 When you [add files to a repository](../../user/project/repository/web_editor.md#create-a-file)
 through the web UI, the maximum **attachment** size is the limiting factor. This happens
 because the [web server](../../development/architecture.md#components)
 must receive the file before GitLab can generate the commit.
-Use [Git LFS](../../topics/git/lfs/index.md) to add large files to a repository.
+Use [Git LFS](../../topics/git/lfs/_index.md) to add large files to a repository.
 This setting does not apply when pushing Git LFS objects.
 
 ## Personal access token prefix
@@ -124,14 +124,14 @@ For instance, consider the following workflow:
 
 1. Your team develops apps which require large files to be stored in
    the application repository.
-1. Although you have enabled [Git LFS](../../topics/git/lfs/index.md)
+1. Although you have enabled [Git LFS](../../topics/git/lfs/_index.md)
    to your project, your storage has grown significantly.
 1. Before you exceed available storage, you set up a limit of 10 GB
    per repository.
 
 On GitLab Self-Managed, only a GitLab administrator can set those limits. Setting the limit to `0` means
 there are no restrictions. For GitLab.com repository size limits, see
-[accounts and limit settings](../../user/gitlab_com/index.md#account-and-limit-settings).
+[accounts and limit settings](../../user/gitlab_com/_index.md#account-and-limit-settings).
 
 These settings can be found in:
 

@@ -80,7 +80,7 @@ configured to use `needs` then return the error `job can only need 0 others`.
 
 ## Change maximum scheduled pipeline frequency
 
-[Scheduled pipelines](../../ci/pipelines/schedules.md) can be configured with any [cron value](../../topics/cron/index.md),
+[Scheduled pipelines](../../ci/pipelines/schedules.md) can be configured with any [cron value](../../topics/cron/_index.md),
 but they do not always run exactly when scheduled. An internal process, called the
 _pipeline schedule worker_, queues all the scheduled pipelines, but does not
 run continuously. The worker runs on its own schedule, and scheduled pipelines that
@@ -89,7 +89,7 @@ can't run more frequently than the worker.
 
 The default frequency of the pipeline schedule worker is `3-59/10 * * * *` (every ten minutes,
 starting with `0:03`, `0:13`, `0:23`, and so on). The default frequency for GitLab.com
-is listed in the [GitLab.com settings](../../user/gitlab_com/index.md#gitlab-cicd).
+is listed in the [GitLab.com settings](../../user/gitlab_com/_index.md#gitlab-cicd).
 
 To change the frequency of the pipeline schedule worker:
 
