@@ -245,14 +245,8 @@ Alternatively, use the `/promote_to objective` [quick action](project/quick_acti
 ## Convert an OKR to another item type
 
 DETAILS:
-**Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.8 [with a flag](../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.8.
 
 Convert an objective or key result into another item type, such as:
 
