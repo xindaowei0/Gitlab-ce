@@ -1,5 +1,6 @@
 <script>
 import { GlBadge, GlButton, GlTooltipDirective } from '@gitlab/ui';
+import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import { __, sprintf } from '~/locale';
 
@@ -7,12 +8,17 @@ export default {
   components: {
     GlBadge,
     GlButton,
+    LocalStorageSync,
     CrudComponent,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
   },
   props: {
+    id: {
+      type: String,
+      required: true,
+    },
     title: {
       type: String,
       required: true,
@@ -41,6 +47,7 @@ export default {
   data() {
     return {
       open: true,
+      savedOpenState: null,
     };
   },
   computed: {
@@ -54,51 +61,74 @@ export default {
         },
       );
     },
+    storageKey() {
+      return `mr_list_${this.id}`;
+    },
+    isSectionOpen() {
+      if (this.savedOpenState === false) return false;
+
+      return this.open;
+    },
   },
   watch: {
     loading(newVal) {
       this.open = newVal || this.hasMergeRequests;
     },
   },
+  methods: {
+    onCollapsedSection() {
+      this.savedOpenState = false;
+    },
+    onExpandSection() {
+      this.savedOpenState = null;
+    },
+    setOpen(val) {
+      this.savedOpenState = val;
+    },
+  },
 };
 </script>
 
 <template>
-  <crud-component
-    is-collapsible
-    :collapsed="!open"
-    :toggle-aria-label="toggleButtonLabel"
-    body-class="!gl-mx-0 gl-mb-0"
-  >
-    <template #title>
-      {{ title }}
-      <gl-badge v-if="count !== null" size="sm">{{ count }}</gl-badge>
-    </template>
+  <local-storage-sync :storage-key="storageKey" :value="savedOpenState" @input="setOpen">
+    <crud-component
+      is-collapsible
+      :collapsed="!isSectionOpen"
+      :toggle-aria-label="toggleButtonLabel"
+      body-class="!gl-mx-0 gl-mb-0"
+      @collapsed="onCollapsedSection"
+      @expanded="onExpandSection"
+    >
+      <template #title>
+        {{ title }}
+        <gl-badge v-if="count !== null" size="sm">{{ count }}</gl-badge>
+      </template>
 
-    <template #actions>
-      <gl-button
-        v-gl-tooltip
-        :title="helpContent"
-        icon="information-o"
-        variant="link"
-        class="gl-mr-2 gl-self-center"
-      />
-    </template>
+      <template #actions>
+        <gl-button
+          v-gl-tooltip
+          :title="helpContent"
+          icon="information-o"
+          variant="link"
+          class="gl-mr-2 gl-self-center"
+        />
+      </template>
 
-    <template v-if="!hasMergeRequests && !loading" #empty>
-      <p class="gl-pt-1 gl-text-center gl-text-subtle">
-        {{ __('No merge requests match this list.') }}
-      </p>
-    </template>
+      <template v-if="!hasMergeRequests && !loading" #empty>
+        <p class="gl-pt-1 gl-text-center gl-text-subtle">
+          {{ __('No merge requests match this list.') }}
+        </p>
+      </template>
 
-    <template #default>
-      <div class="gl-contents" data-testid="section-content">
-        <slot></slot>
-      </div>
-    </template>
+      <template #default>
+        <div class="gl-contents" data-testid="section-content">
+          <slot></slot>
+        </div>
+      </template>
 
-    <template v-if="open" #pagination>
-      <slot name="pagination"></slot>
-    </template>
-  </crud-component>
+      <template v-if="open" #pagination>
+        <slot name="pagination"></slot>
+      </template>
+    </crud-component>
+  </local-storage-sync>
 </template>

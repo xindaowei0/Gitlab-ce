@@ -16,6 +16,7 @@ describe('Merge request dashboard collapsible section', () => {
         default: 'content',
       },
       propsData: {
+        id: 'list',
         title: 'Approved',
         count,
         hasMergeRequests,

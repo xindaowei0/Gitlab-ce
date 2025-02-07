@@ -102,6 +102,7 @@ export default {
           >
             <template #default="{ mergeRequests, count, hasNextPage, loadMore, loading, error }">
               <collapsible-section
+                :id="list.id"
                 :count="count"
                 :has-merge-requests="mergeRequests.length > 0"
                 :title="list.title"
