@@ -4,7 +4,7 @@ class MembersFinder
   include Members::RoleParser
 
   RELATIONS = %i[direct inherited descendants invited_groups shared_into_ancestors].freeze
-  DEFAULT_RELATIONS = %i[direct inherited].freeze
+  DEFAULT_RELATIONS = %i[direct inherited invited_groups shared_into_ancestors].freeze
 
   # Params can be any of the following:
   #   sort:       string

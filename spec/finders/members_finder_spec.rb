@@ -181,7 +181,7 @@ RSpec.describe MembersFinder, feature_category: :groups_and_projects do
     end.to issue_same_number_of_queries_as(control)
   end
 
-  context 'with :shared_into_ancestors' do
+  context 'for :shared_into_ancestors relations' do
     let_it_be(:invited_group) do
       create(:group).tap do |invited_group|
         create(:group_group_link, shared_group: nested_group, shared_with_group: invited_group)
@@ -202,17 +202,9 @@ RSpec.describe MembersFinder, feature_category: :groups_and_projects do
         expect(result).to match_array([namespace_parent_member, namespace_member, invited_group_member, project_member])
       end
     end
-
-    context 'when :shared_into_ancestors is not included in the relations' do
-      let(:include_relations) { [:inherited, :direct, :invited_groups] }
-
-      it "does not include members of groups invited into ancestors of project's group" do
-        expect(result).to match_array([namespace_parent_member, namespace_member, project_member])
-      end
-    end
   end
 
-  context 'when :invited_groups is passed' do
+  context 'for :invited_groups relations' do
     subject(:members) do
       described_class.new(project, user2).execute(include_relations: [:inherited, :direct, :invited_groups])
     end

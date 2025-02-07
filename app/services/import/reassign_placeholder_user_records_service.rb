@@ -176,14 +176,12 @@ module Import
         # There's an outside chance that the user was already given membership manually
         # to this memberable between the time the import finished and the reassignment process began.
         # In this case, we don't override the existing direct membership, we skip creating it.
-        if existing_membership.source == memberable
-          log_create_membership_skipped(
-            'Existing direct membership of lower or equal access level found for user, ' \
-              'skipping',
-            placeholder_membership, existing_membership)
+        log_create_membership_skipped(
+          'Existing direct membership of lower or equal access level found for user, ' \
+            'skipping',
+          placeholder_membership, existing_membership)
 
-          return
-        end
+        return
       end
 
       member = memberable.members.new(

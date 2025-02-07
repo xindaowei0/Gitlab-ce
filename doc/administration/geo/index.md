@@ -114,7 +114,7 @@ Geo is designed to be a active-passive, high-availability solution. It operates 
 ## Gitaly Cluster
 
 Geo should not be confused with [Gitaly Cluster](../gitaly/praefect.md). For more information about
-the difference between Geo and Gitaly Cluster, see [Comparison to Geo](../gitaly/index.md#comparison-to-geo).
+the difference between Geo and Gitaly Cluster, see [Comparison to Geo](../gitaly/_index.md#comparison-to-geo).
 
 ## How it works
 
@@ -367,7 +367,7 @@ To find out how to disable Geo, see [Disabling Geo](replication/disable_geo.md).
 
 Geo stores structured log messages in a `geo.log` file.
 
-For more information on how to access and consume Geo logs, see the [Geo section in the log system documentation](../logs/index.md#geolog).
+For more information on how to access and consume Geo logs, see the [Geo section in the log system documentation](../logs/_index.md#geolog).
 
 ## Disaster Recovery
 
