@@ -842,7 +842,7 @@ that you can ping and get reports.
 
 ## GitLab Runner
 
-If you want to take advantage of [GitLab CI/CD](../../ci/_index.md), you have to
+If you want to take advantage of [GitLab CI/CD](../../ci/index.md), you have to
 set up at least one [runner](https://docs.gitlab.com/runner/).
 
 Read more on configuring an
@@ -919,7 +919,7 @@ to request additional material:
 
 - [Scaling GitLab](../../administration/reference_architectures/_index.md):
   GitLab supports several different types of clustering.
-- [Geo replication](../../administration/geo/_index.md):
+- [Geo replication](../../administration/geo/index.md):
   Geo is the solution for widely distributed development teams.
 - [Linux package](https://docs.gitlab.com/omnibus/) - Everything you must know
   about administering your GitLab instance.
