@@ -3,7 +3,7 @@ import { GlTooltipDirective, GlIcon, GlLink } from '@gitlab/ui';
 import GlSafeHtmlDirective from '~/vue_shared/directives/safe_html';
 import { s__ } from '~/locale';
 import { InternalEvents } from '~/tracking';
-import { initLineHighlight } from '~/search/results/utils';
+import { initLineHighlight, isUnsupportedLanguage } from '~/search/results/utils';
 import {
   EVENT_CLICK_BLOB_RESULT_LINE,
   EVENT_CLICK_BLOB_RESULT_BLAME_LINE,
@@ -61,6 +61,9 @@ export default {
   computed: {
     codeTheme() {
       return gon.user_color_scheme || 'white';
+    },
+    addPadIfUnsuportedLanguage() {
+      return { '!gl-px-[10px]': isUnsupportedLanguage(this.language.toLowerCase()) };
     },
   },
   mounted() {
@@ -133,10 +136,13 @@ export default {
         </div>
         <pre
           v-if="line.richText"
-          class="code highlight gl-grow"
+          class="code highlight gl-flex gl-grow"
           data-testid="search-blob-line-code-highlighted"
         >
-          <code v-safe-html="line.richText" class="gl-leading-normal">
+          <code
+            v-safe-html="line.richText"
+            class="gl-leading-normal gl-shrink"
+            :class="addPadIfUnsuportedLanguage">
           </code>
         </pre>
         <pre v-else class="code gl-grow" data-testid="search-blob-line-code-non-highlighted">
