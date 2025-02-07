@@ -80,7 +80,7 @@ Benefits:
 
 #### Migration to GitLab Dedicated
 
-You can also use Geo to migrate GitLab Self-Managed to [GitLab Dedicated](../../subscriptions/gitlab_dedicated/index.md). A migration to GitLab Dedicated is similar to an infrastructure migration.
+You can also use Geo to migrate GitLab Self-Managed to [GitLab Dedicated](../../subscriptions/gitlab_dedicated/_index.md). A migration to GitLab Dedicated is similar to an infrastructure migration.
 
 Benefits:
 
@@ -105,7 +105,7 @@ Geo is a not a solution for [zero downtime upgrades](../../update/zero_downtime.
 
 ### Protect against malicious or unintentional corruption
 
-Geo replicates corruption on the primary site to all secondary sites. To protect against malicious or unintentional corruption you should complement Geo with [backups](../backup_restore/index.md).
+Geo replicates corruption on the primary site to all secondary sites. To protect against malicious or unintentional corruption you should complement Geo with [backups](../backup_restore/_index.md).
 
 ### Active-active, high-availability configuration
 

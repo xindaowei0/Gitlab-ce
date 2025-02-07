@@ -13,7 +13,7 @@ DETAILS:
 Customize and configure GitLab Self-Managed.
 
 - [Authentication](auth/index.md)
-- [CI/CD](cicd/index.md)
+- [CI/CD](cicd/_index.md)
 - [Configuration](admin_area.md)
 - [Consul](consul.md)
 - [Environment variables](environment_variables.md)
