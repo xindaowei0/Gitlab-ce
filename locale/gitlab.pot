@@ -47572,9 +47572,6 @@ msgstr ""
 msgid "Remove user from project"
 msgstr ""
 
-msgid "Remove value"
-msgstr ""
-
 msgid "Remove variable"
 msgstr ""
 
@@ -53045,6 +53042,9 @@ msgid "See vulnerability %{vulnerability_link} for any Solution details."
 msgstr ""
 
 msgid "Select"
+msgstr ""
+
+msgid "Select %{name}"
 msgstr ""
 
 msgid "Select Git revision"

@@ -1436,29 +1436,6 @@ export const workItemResponseFactory = ({
       reference: 'test-project-path#1',
       createNoteEmail:
         'gitlab-incoming+test-project-path-13fp7g6i9agekcv71s0jx9p58-issue-1@gmail.com',
-      ...(customFieldsWidgetPresent
-        ? {
-            mockWidgets: [
-              {
-                __typename: 'LocalWorkItemCustomFields',
-                type: WIDGET_TYPE_CUSTOM_FIELDS,
-                customFieldValues: [
-                  {
-                    id: 'gid://gitlab/CustomFieldValue/1',
-                    customField: {
-                      id: '1-number',
-                      fieldType: CUSTOM_FIELDS_TYPE_NUMBER,
-                      name: 'Number custom field label',
-                      __typename: 'LocalWorkItemCustomField',
-                    },
-                    value: 5,
-                    __typename: 'LocalWorkItemNumberFieldValue',
-                  },
-                ],
-              },
-            ],
-          }
-        : {}),
       widgets: [
         {
           __typename: 'WorkItemWidgetDescription',
@@ -1741,6 +1718,26 @@ export const workItemResponseFactory = ({
           ? {
               type: 'DEVELOPMENT',
               __typename: 'WorkItemWidgetDevelopment',
+            }
+          : { type: 'MOCK TYPE' },
+        customFieldsWidgetPresent
+          ? {
+              __typename: 'LocalWorkItemCustomFields',
+              type: WIDGET_TYPE_CUSTOM_FIELDS,
+              customFieldValues: [
+                {
+                  id: 'gwid://gitlab/CustomFieldValue/1',
+                  customField: {
+                    id: '1-number',
+                    fieldType: CUSTOM_FIELDS_TYPE_NUMBER,
+                    name: 'Number custom field label',
+                    selectOptions: null,
+                    __typename: 'LocalWorkItemCustomField',
+                  },
+                  value: 5,
+                  __typename: 'LocalWorkItemNumberFieldValue',
+                },
+              ],
             }
           : { type: 'MOCK TYPE' },
       ],
@@ -5539,7 +5536,6 @@ export const createWorkItemQueryResponse = {
           reportSpam: false,
           __typename: 'WorkItemPermissions',
         },
-        mockWidgets: [],
         widgets: [
           {
             type: 'ASSIGNEES',
