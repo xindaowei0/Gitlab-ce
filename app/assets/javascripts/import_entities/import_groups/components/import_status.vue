@@ -42,17 +42,12 @@ export default {
 </script>
 
 <template>
-  <div class="gl-flex gl-flex-col gl-items-start gl-gap-2">
-    <gl-badge
-      :icon="mappedStatus.icon"
-      icon-optically-aligned
-      :variant="mappedStatus.variant"
-      class="gl-pr-3"
-    >
+  <div>
+    <gl-badge :icon="mappedStatus.icon" :variant="mappedStatus.variant" icon-size="sm">
       {{ mappedStatus.text }}
     </gl-badge>
 
-    <div v-if="failuresHref">
+    <div v-if="failuresHref" class="gl-mt-2">
       <gl-link :href="failuresHref">{{ s__('Import|Show errors') }} &gt;</gl-link>
     </div>
   </div>

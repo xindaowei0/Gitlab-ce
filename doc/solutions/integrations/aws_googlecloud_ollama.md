@@ -2,8 +2,9 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-title: 'Self-Hosted Model: Complete AWS/Google Cloud Deployment Guide with Ollama Integration'
 ---
+
+# Self-Hosted Model: Complete AWS/Google Cloud Deployment Guide with Ollama Integration
 
 DETAILS:
 **Tier:** Ultimate with GitLab Duo Pro or Enterprise
@@ -15,7 +16,7 @@ virtual machines and can be easily followed along on AWS or GCP. Of course, the 
 This guide is a comprehensive, end-to-end set of instructions for getting the desired setup working. It calls out references to the many areas of GitLab documentation that were used to support the creation of the final configuration. The referenced docs are important when more background is needed to adjust the implementation to a specific scenario.
 <!-- TOC -->
 
-- Self-Hosted Model: Complete AWS/Google Cloud Deployment Guide with Ollama Integration
+- [Self-Hosted Model: Complete AWS/Google Cloud Deployment Guide with Ollama Integration](#self-hosted-model-complete-awsgoogle-cloud-deployment-guide-with-ollama-integration)
   - [Prerequisites](#prerequisites)
     - [Virtual Machines](#virtual-machines)
       - [Resources & Operating System](#resources--operating-system)
@@ -61,7 +62,7 @@ flowchart LR
 These components work together to realize the Self-Hosted AI functionality. This guide provides detailed instructions for building a complete self-hosted AI environment using Ollama as the LLM server.
 
 NOTE:
-While for a full production environment, the [official documentation](../../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md) recommends more powerful GPU instances such as 1x NVIDIA A100 (40 GB), the g4dn.xlarge instance type should be sufficient for evaluation purposes with a small team of users.
+While for a full production environment, the official documentation (../../administration/self_hosted_models/supported_models_and_hardware_requirements.md) recommends more powerful GPU instances such as 1x NVIDIA A100 (40 GB), the g4dn.xlarge instance type should be sufficient for evaluation purposes with a small team of users.
 
 #### Networking
 
@@ -132,7 +133,7 @@ When you host an AI model yourself, you'll also need to choose a serving platfor
 
 In this analogy, the brain part for ChatGPT is the GPT-4 model, while in the Anthropic ecosystem, it's the Claude 3.5 Sonnet model. The serving platform acts as the vital framework that connects the brain to the world, enabling it to "think" and interact effectively.
 
-For further information about supported serving platforms and models, please refer to the documentation for [LLM Serving Platforms](../../administration/gitlab_duo_self_hosted/supported_llm_serving_platforms.md) and [Models](../../administration/gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md).
+For further information about supported serving platforms and models, please refer to the documentation for [LLM Serving Platforms](../../administration/self_hosted_models/supported_llm_serving_platforms.md) and [Models](../../administration/self_hosted_models/supported_models_and_hardware_requirements.md).
 
 **What is Ollama?**
 

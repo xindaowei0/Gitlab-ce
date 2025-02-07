@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Control project visibility, creation, retention, and deletion on GitLab Self-Managed."
-title: Control access and visibility
 ---
+
+# Control access and visibility
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -237,7 +238,7 @@ the item you're changing.
 
 This setting does not apply to groups and projects created under a personal namespace.
 There is a [feature request](https://gitlab.com/gitlab-org/gitlab/-/issues/382749) to extend this
-functionality to [enterprise users](../../user/enterprise_user/_index.md).
+functionality to [enterprise users](../../user/enterprise_user/index.md).
 
 To restrict visibility levels for groups, projects, snippets, and selected pages:
 

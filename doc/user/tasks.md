@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Tasks
 ---
+
+# Tasks
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -157,7 +158,7 @@ To promote a task to an issue:
 1. In the issue description, in the **Child items** section, select the task you want to edit.
    The task window opens.
 1. Unlink the parent issue and promote the task: In the task window, use these two
-   [quick actions](project/quick_actions.md) in separate comments:
+   [quick actions](../user/project/quick_actions.md) in separate comments:
 
    ```plaintext
    /remove_parent
@@ -433,7 +434,7 @@ You can also filter activity by **Comments only** and **History only** in additi
 
 ## Comments and threads
 
-You can add [comments](discussions/_index.md) and reply to threads in tasks.
+You can add [comments](discussions/index.md) and reply to threads in tasks.
 
 ## Copy task reference
 
@@ -461,7 +462,7 @@ You can create a comment in a task by sending an email.
 Sending an email to this address creates a comment that contains the email body.
 
 For more information about creating comments by sending an email and the necessary configuration, see
-[Reply to a comment by sending email](discussions/_index.md#reply-to-a-comment-by-sending-email).
+[Reply to a comment by sending email](discussions/index.md#reply-to-a-comment-by-sending-email).
 
 To copy the task's email address:
 

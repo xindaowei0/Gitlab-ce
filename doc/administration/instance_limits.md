@@ -2,8 +2,9 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab application limits
 ---
+
+# GitLab application limits
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -99,9 +100,9 @@ This setting limits the request rate on the Packages API per user or IP. For mor
 
 ### Git LFS
 
-This setting limits the request rate on the [Git LFS](../topics/git/lfs/_index.md)
+This setting limits the request rate on the [Git LFS](../topics/git/lfs/index.md)
 requests per user. For more information, read
-[GitLab Git Large File Storage (LFS) Administration](lfs/_index.md).
+[GitLab Git Large File Storage (LFS) Administration](../administration/lfs/index.md).
 
 - **Default rate limit**: Disabled by default.
 
@@ -289,7 +290,7 @@ Set the limit to `0` to disable it.
 
 The default maximum number of webhooks is `100` per project and `50` per group. Webhooks in a subgroup do not count towards the webhook limit of their parent group.
 
-For GitLab.com, see the [webhook limits for GitLab.com](../user/gitlab_com/_index.md#webhooks).
+For GitLab.com, see the [webhook limits for GitLab.com](../user/gitlab_com/index.md#webhooks).
 
 ### Webhook payload size
 
@@ -316,7 +317,7 @@ To change the webhook timeout value:
    gitlab-ctl restart
    ```
 
-See also [webhook limits for GitLab.com](../user/gitlab_com/_index.md#other-limits).
+See also [webhook limits for GitLab.com](../user/gitlab_com/index.md#other-limits).
 
 ### Recursive webhooks
 
@@ -341,7 +342,7 @@ Blocked recursive webhook calls are logged in `auth.log` with the message `"Recu
 
 The number of [placeholder users](../user/project/import/index.md#placeholder-users) created during an import can be limited per top-level namespace.
 
-The default limit for [GitLab Self-Managed](../subscriptions/self_managed/_index.md) is `0` (unlimited).
+The default limit for [GitLab Self-Managed](../subscriptions/self_managed/index.md) is `0` (unlimited).
 
 To change this limit for a GitLab Self-Managed instance, run the following in the [GitLab Rails console](operations/rails_console.md#starting-a-rails-console-session):
 
@@ -390,7 +391,7 @@ and to limit memory consumption.
 When using offset-based pagination in the REST API, there is a limit to the maximum
 requested offset into the set of results. This limit is only applied to endpoints that
 also support keyset-based pagination. More information about pagination options can be
-found in the [API documentation section on pagination](../api/rest/_index.md#pagination).
+found in the [API documentation section on pagination](../api/rest/index.md#pagination).
 
 To set this limit for a GitLab Self-Managed instance, run the following in the
 [GitLab Rails console](operations/rails_console.md#starting-a-rails-console-session):
@@ -421,7 +422,7 @@ If a new pipeline would cause the total number of jobs to exceed the limit, the 
 fails with a `job_activity_limit_exceeded` error.
 
 - On GitLab.com, a limit is
-  [defined for each subscription tier](../user/gitlab_com/_index.md#gitlab-cicd),
+  [defined for each subscription tier](../user/gitlab_com/index.md#gitlab-cicd),
   and this limit affects all projects with that tier.
 - On GitLab Self-Managed, [Premium or Ultimate](https://about.gitlab.com/pricing/) subscriptions,
   this limit is defined under a `default` plan that affects all
@@ -454,7 +455,7 @@ You can change the maximum time a job can run before it times out:
 ### Maximum number of deployment jobs in a pipeline
 
 You can limit the maximum number of deployment jobs in a pipeline. A deployment is
-any job with an [`environment`](../ci/environments/_index.md) specified. The number
+any job with an [`environment`](../ci/environments/index.md) specified. The number
 of deployments in a pipeline is checked at pipeline creation. Pipelines that have
 too many deployments fail with a `deployments_limit_exceeded` error.
 
@@ -481,7 +482,7 @@ If a new subscription would cause the total number of subscription to exceed the
 limit, the subscription is considered invalid.
 
 - On GitLab.com, a limit is
-  [defined for each subscription tier](../user/gitlab_com/_index.md#gitlab-cicd),
+  [defined for each subscription tier](../user/gitlab_com/index.md#gitlab-cicd),
   and this limit affects all projects with that tier.
 - On GitLab Self-Managed [Premium or Ultimate](https://about.gitlab.com/pricing/),
   this limit is defined under a `default` plan that
@@ -513,7 +514,7 @@ To set this limit to `100` on a GitLab Self-Managed instance, run the following 
 Plan.default.actual_limits.update!(pipeline_triggers: 100)
 ```
 
-This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#gitlab-cicd).
+This limit is [enabled on GitLab.com](../user/gitlab_com/index.md#gitlab-cicd).
 
 ### Number of pipeline schedules
 
@@ -523,7 +524,7 @@ would cause the total number of pipeline schedules to exceed the limit, the
 pipeline schedule is not created.
 
 On GitLab.com, the limit is
-[defined for each subscription tier](../user/gitlab_com/_index.md#gitlab-cicd),
+[defined for each subscription tier](../user/gitlab_com/index.md#gitlab-cicd),
 and this limit affects all projects with that tier.
 
 On GitLab Self-Managed [Premium or Ultimate](https://about.gitlab.com/pricing/),
@@ -559,7 +560,7 @@ To set this limit to `1440` on a GitLab Self-Managed instance, run the following
 Plan.default.actual_limits.update!(ci_daily_pipeline_schedule_triggers: 1440)
 ```
 
-This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#gitlab-cicd).
+This limit is [enabled on GitLab.com](../user/gitlab_com/index.md#gitlab-cicd).
 
 ### Limit the number of schedule rules defined for security policy project
 
@@ -579,13 +580,13 @@ To set this limit for a GitLab Self-Managed instance, run the following in the
 Plan.default.actual_limits.update!(security_policy_scan_execution_schedules: 100)
 ```
 
-This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#gitlab-cicd).
+This limit is [enabled on GitLab.com](../user/gitlab_com/index.md#gitlab-cicd).
 
 ### CI/CD variable limits
 
 > - Group and project variable limits [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/362227) in GitLab 15.7.
 
-The number of [CI/CD variables](../ci/variables/_index.md) that can be defined in project,
+The number of [CI/CD variables](../ci/variables/index.md) that can be defined in project,
 group, and instance settings are all limited for the entire instance. These limits are checked
 each time a new variable is created. If a new variable would cause the total number of variables
 to exceed the respective limit, the new variable is not created.
@@ -593,19 +594,19 @@ to exceed the respective limit, the new variable is not created.
 To update the `default` plan of one of these limits on a GitLab Self-Managed instance, in the
 [GitLab Rails console](operations/rails_console.md#starting-a-rails-console-session) run the following command:
 
-- [Instance-level CI/CD variable](../ci/variables/_index.md#for-an-instance) limit (default: `25`):
+- [Instance-level CI/CD variable](../ci/variables/index.md#for-an-instance) limit (default: `25`):
 
   ```ruby
   Plan.default.actual_limits.update!(ci_instance_level_variables: 30)
   ```
 
-- [Group-level CI/CD variable](../ci/variables/_index.md#for-a-group) limit per group (default: `30000`):
+- [Group-level CI/CD variable](../ci/variables/index.md#for-a-group) limit per group (default: `30000`):
 
   ```ruby
   Plan.default.actual_limits.update!(group_ci_variables: 40000)
   ```
 
-- [Project-level CI/CD variable](../ci/variables/_index.md#for-a-project) limit per project (default: `8000`):
+- [Project-level CI/CD variable](../ci/variables/index.md#for-a-project) limit per project (default: `8000`):
 
   ```ruby
   Plan.default.actual_limits.update!(project_ci_variables: 10000)
@@ -616,10 +617,10 @@ To update the `default` plan of one of these limits on a GitLab Self-Managed ins
 > - `ci_max_artifact_size_annotations` limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/38337) in GitLab 16.3.
 > - `ci_max_artifact_size_lsif` limit [increased](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175684) in GitLab 17.8.
 
-Job artifacts defined with [`artifacts:reports`](../ci/yaml/_index.md#artifactsreports)
+Job artifacts defined with [`artifacts:reports`](../ci/yaml/index.md#artifactsreports)
 that are uploaded by the runner are rejected if the file size exceeds the maximum
 file size limit. The limit is determined by comparing the project's
-[maximum artifact size setting](settings/continuous_integration.md#maximum-artifacts-size)
+[maximum artifact size setting](../administration/settings/continuous_integration.md#maximum-artifacts-size)
 with the instance limit for the given artifact type, and choosing the smaller value.
 
 Limits are set in megabytes, so the smallest possible value that can be defined is `1 MB`.
@@ -685,11 +686,11 @@ Plan.default.actual_limits.update!(pages_file_entries: 100)
 
 ### Number of custom domains per GitLab Pages website
 
-The total number of custom domains per GitLab Pages website is limited to `150` for [GitLab.com](../subscriptions/gitlab_com/_index.md).
+The total number of custom domains per GitLab Pages website is limited to `150` for [GitLab.com](../subscriptions/gitlab_com/index.md).
 
-The default limit for [GitLab Self-Managed](../subscriptions/self_managed/_index.md) is `0` (unlimited).
+The default limit for [GitLab Self-Managed](../subscriptions/self_managed/index.md) is `0` (unlimited).
 To set a limit on your instance, use the
-[**Admin** area](pages/_index.md#set-maximum-number-of-gitlab-pages-custom-domains-for-a-project).
+[**Admin** area](pages/index.md#set-maximum-number-of-gitlab-pages-custom-domains-for-a-project).
 
 ### Number of parallel Pages deployments
 
@@ -819,10 +820,10 @@ To set this limit to `100` on your instance, run the following command in the
 Plan.default.actual_limits.update!(dotenv_variables: 100)
 ```
 
-You can also set this limit by using the [GitLab UI](settings/continuous_integration.md#set-cicd-limits) or the
+You can also set this limit by using the [GitLab UI](../administration/settings/continuous_integration.md#set-cicd-limits) or the
 [Plan limits API](../api/plan_limits.md).
 
-This limit is [enabled on GitLab.com](../user/gitlab_com/_index.md#gitlab-cicd).
+This limit is [enabled on GitLab.com](../user/gitlab_com/index.md#gitlab-cicd).
 
 ### Limit dotenv file size
 
@@ -935,7 +936,7 @@ Kubernetes aren't shown.
 
 GitLab has limits around:
 
-- The patch size for a single file. [This is configurable on GitLab Self-Managed](diff_limits.md).
+- The patch size for a single file. [This is configurable on GitLab Self-Managed](../administration/diff_limits.md).
 - The total size of all the diffs for a merge request.
 
 An upper and lower limit applies to each of these:
@@ -952,8 +953,8 @@ prevent any more changes from rendering. For more information about these limits
 
 Reports that go over the 20 MB limit aren't loaded. Affected reports:
 
-- [Merge request security reports](../ci/testing/_index.md#security-reports)
-- [CI/CD parameter `artifacts:expose_as`](../ci/yaml/_index.md#artifactsexpose_as)
+- [Merge request security reports](../ci/testing/index.md#security-reports)
+- [CI/CD parameter `artifacts:expose_as`](../ci/yaml/index.md#artifactsexpose_as)
 - [Unit test reports](../ci/testing/unit_test_reports.md)
 
 ## Advanced search limits
@@ -1022,12 +1023,12 @@ that only people you trust can add content.
 
 ## Wiki limits
 
-- [Wiki page content size limit](wikis/_index.md#wiki-page-content-size-limit).
+- [Wiki page content size limit](wikis/index.md#wiki-page-content-size-limit).
 - [Length restrictions for file and directory names](../user/project/wiki/index.md#length-restrictions-for-file-and-directory-names).
 
 ## Snippets limits
 
-See the [documentation about Snippets settings](snippets/_index.md).
+See the [documentation about Snippets settings](snippets/index.md).
 
 ## Design Management limits
 
@@ -1037,9 +1038,9 @@ See the limits in the [Add a design to an issue](../user/project/issues/design_m
 
 ### Max push size
 
-The maximum allowed [push size](settings/account_and_limit_settings.md#max-push-size).
+The maximum allowed [push size](../administration/settings/account_and_limit_settings.md#max-push-size).
 
-Not set by default on GitLab Self-Managed. For GitLab.com, see [Account and limit settings](../user/gitlab_com/_index.md#account-and-limit-settings)
+Not set by default on GitLab Self-Managed. For GitLab.com, see [Account and limit settings](../user/gitlab_com/index.md#account-and-limit-settings)
 
 ### Webhooks and Project Services
 
@@ -1073,7 +1074,7 @@ The default maximum file size for a package that's uploaded to the [GitLab packa
 - PyPI: 3 GB
 - Terraform: 1 GB
 
-The [maximum file sizes on GitLab.com](../user/gitlab_com/_index.md#package-registry-limits)
+The [maximum file sizes on GitLab.com](../user/gitlab_com/index.md#package-registry-limits)
 might be different.
 
 To set these limits for a GitLab Self-Managed instance, you can do it [through the **Admin** area](settings/continuous_integration.md#package-file-size-limits)
@@ -1150,7 +1151,7 @@ The [secure files API](../api/secure_files.md) enforces the following limits:
 
 ## Changelog API limits
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89032) in GitLab 15.1 [with a flag](feature_flags.md) named `changelog_commits_limitation`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89032) in GitLab 15.1 [with a flag](../administration/feature_flags.md) named `changelog_commits_limitation`. Disabled by default.
 > - [Enabled on GitLab.com and by default on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/33893) in GitLab 15.3.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/364101) in GitLab 17.3. Feature flag `changelog_commits_limitation` removed.
 

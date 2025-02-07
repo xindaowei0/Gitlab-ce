@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Connect a cluster to GitLab
 ---
+
+# Connect a cluster to GitLab
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -11,7 +12,7 @@ DETAILS:
 
 The [certificate-based Kubernetes integration with GitLab](../index.md)
 was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8)
-in GitLab 14.5. To connect your clusters, use the [GitLab agent](../../../clusters/agent/_index.md).
+in GitLab 14.5. To connect your clusters, use the [GitLab agent](../../../clusters/agent/index.md).
 
 ## Cluster levels (deprecated)
 

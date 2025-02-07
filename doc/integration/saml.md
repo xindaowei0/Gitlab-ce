@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: SAML SSO for GitLab Self-Managed
 ---
+
+# SAML SSO for GitLab Self-Managed
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -742,13 +743,10 @@ your provider's support.
 
 ### Configure assertions
 
-DETAILS:
-**Offering:** GitLab.com, GitLab Self-Managed
-
 > - Microsoft Azure/Entra ID attribute support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/420766) in GitLab 16.7.
 
 NOTE:
-These attributes are case-sensitive.
+The attributes are case-sensitive.
 
 | Field           | Supported default keys                                                                                                                                                         |
 |-----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -3217,10 +3215,10 @@ To configure group SAML SSO:
 ::EndTabs
 
 As a multi-tenant solution, group SAML on GitLab Self-Managed is limited compared
-to the recommended [instance-wide SAML](saml.md). Use
+to the recommended [instance-wide SAML](../integration/saml.md). Use
 instance-wide SAML to take advantage of:
 
-- [LDAP compatibility](../administration/auth/ldap/_index.md).
+- [LDAP compatibility](../administration/auth/ldap/index.md).
 - [LDAP Group Sync](../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
 - [Required groups](#required-groups).
 - [Administrator groups](#administrator-groups).

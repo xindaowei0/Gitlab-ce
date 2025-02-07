@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: DAST on-demand scan
 ---
+
+# DAST on-demand scan
 
 DETAILS:
 **Tier:** Ultimate
@@ -47,7 +48,7 @@ Prerequisites:
 
 - You must have permission to run an on-demand DAST scan against a protected branch. The default
   branch is automatically protected. For more information, see
-  [Pipeline security on protected branches](../../../ci/pipelines/_index.md#pipeline-security-on-protected-branches).
+  [Pipeline security on protected branches](../../../ci/pipelines/index.md#pipeline-security-on-protected-branches).
 
 To run an existing on-demand scan:
 

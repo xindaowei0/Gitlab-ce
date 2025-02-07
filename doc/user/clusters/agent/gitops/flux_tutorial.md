@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Set up Flux for GitOps'
 ---
+
+# Tutorial: Set up Flux for GitOps
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -97,7 +98,7 @@ You must register `agentk` before you install it in your cluster.
 To register `agentk`:
 
 1. On the left sidebar, select **Search or go to** and find your project.
-   If you have an [agent configuration file](../install/_index.md#create-an-agent-configuration-file),
+   If you have an [agent configuration file](../install/index.md#create-an-agent-configuration-file),
    it must be in this project. Your cluster manifest files should also be in this project.
 1. Select **Operate > Kubernetes clusters**.
 1. Select **Connect a cluster (agent)**.

@@ -2,8 +2,9 @@
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Subgroups
 ---
+
+# Subgroups
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -24,7 +25,7 @@ Subgroups can:
 - Belong to one immediate parent group.
 - Have many subgroups.
 - Be nested up to 20 levels.
-- Use [runners](../../../ci/runners/_index.md) registered to parent groups:
+- Use [runners](../../../ci/runners/index.md) registered to parent groups:
   - Secrets configured for the parent group are available to subgroup jobs.
   - Users with at least the Maintainer role in projects that belong to subgroups can see the details of runners registered to
     parent groups.
@@ -213,7 +214,7 @@ For example:
 
 ## Mention subgroups
 
-Mentioning subgroups ([`@<subgroup_name>`](../../discussions/_index.md#mentions)) in epics, issues, commits, and merge requests
+Mentioning subgroups ([`@<subgroup_name>`](../../discussions/index.md#mentions)) in epics, issues, commits, and merge requests
 notifies all direct members of that group. Inherited members of a subgroup are not notified by mentions.
 Mentioning works the same as for projects and groups, and you can choose the group of members to be notified.
 

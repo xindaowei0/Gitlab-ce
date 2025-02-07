@@ -98,7 +98,7 @@ export default {
       <template #term
         ><code>{{ query.search }}</code></template
       ><template #groupNameLink
-        ><gl-link :href="`${getBaseURL}/${groupInitialJson.full_path}`">{{
+        ><gl-link :href="`${getBaseURL}/${groupInitialJson.name}`">{{
           groupInitialJson.full_name
         }}</gl-link></template
       >
@@ -118,7 +118,7 @@ export default {
         />
       </template>
       <template #ProjectWithGroupPathLink
-        ><gl-link :href="`${getBaseURL}/${projectInitialJson.full_path}`">{{
+        ><gl-link :href="`${getBaseURL}/${groupInitialJson.name}/${projectInitialJson.name}`">{{
           projectInitialJson.name_with_namespace
         }}</gl-link></template
       >

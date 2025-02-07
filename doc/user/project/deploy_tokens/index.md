@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Deploy tokens
 ---
+
+# Deploy tokens
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -88,7 +89,7 @@ CI/CD variables are available only to immediate child projects of the group.
 GitLab deploy tokens are long-lived, making them attractive for attackers.
 
 To prevent leaking the deploy token, you should also configure your
-[runners](../../../ci/runners/_index.md) to be secure:
+[runners](../../../ci/runners/index.md) to be secure:
 
 - Avoid using Docker `privileged` mode if the machines are re-used.
 - Avoid using the [`shell` executor](https://docs.gitlab.com/runner/executors/shell.html) when jobs

@@ -2,8 +2,9 @@
 stage: Tenant Scale
 group: Organizations
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: Use a project as a Go package
 ---
+
+# Use a project as a Go package
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -134,7 +135,7 @@ For example, `GOPRIVATE=gitlab.com/namespace/* go mod tidy`.
 
 ## Fetch Go modules from Geo secondary sites
 
-Use [Geo](../../administration/geo/_index.md) to access Git repositories that contain Go modules
+Use [Geo](../../administration/geo/index.md) to access Git repositories that contain Go modules
 on secondary Geo servers.
 
 You can use SSH or HTTP to access the Geo secondary server.

@@ -2,8 +2,9 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure Gitaly
 ---
+
+# Configure Gitaly
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -46,7 +47,7 @@ tokens.
 ## Run Gitaly on its own server
 
 By default, Gitaly is run on the same server as Gitaly clients and is
-configured as above. Single-server installations are best served by
+[configured as above](#configure-gitaly). Single-server installations are best served by
 this default configuration used by:
 
 - [Linux package installations](https://docs.gitlab.com/omnibus/).
@@ -60,7 +61,7 @@ When configured to run on their own servers, Gitaly servers must be
 [upgraded](../../update/package/_index.md) before Gitaly clients in your cluster.
 
 NOTE:
-[Disk requirements](_index.md#disk-requirements) apply to Gitaly nodes.
+[Disk requirements](index.md#disk-requirements) apply to Gitaly nodes.
 
 The process for setting up Gitaly on its own server is:
 
@@ -875,7 +876,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab Self-Managed
 
-[Gitaly](_index.md), the service that provides storage for Git
+[Gitaly](index.md), the service that provides storage for Git
 repositories, can be configured to cache a short rolling window of Git
 fetch responses. This can reduce server load when your server receives
 lots of CI fetch traffic.

@@ -2,8 +2,9 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Terraform Module Registry
 ---
+
+# Terraform Module Registry
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -61,7 +62,7 @@ PUT /projects/:id/packages/terraform/modules/:module-name/:module-system/:module
 
 | Attribute          | Type            | Required | Description                                                                                                                      |
 | -------------------| --------------- | ---------| -------------------------------------------------------------------------------------------------------------------------------- |
-| `id`               | integer/string  | yes      | The ID or [URL-encoded path of the project](../../../api/rest/_index.md#namespaced-paths).                                    |
+| `id`               | integer/string  | yes      | The ID or [URL-encoded path of the project](../../../api/rest/index.md#namespaced-paths).                                    |
 | `module-name`      | string          | yes      | The module name. **Supported syntax**: One to 64 ASCII characters, including lowercase letters (a-z) and digits (0-9). The module name can't exceed 64 characters. |
 | `module-system`    | string          | yes      | The module system. **Supported syntax**: One to 64 ASCII characters, including lowercase letters (a-z) and digits (0-9). The module system can't exceed 64 characters. More information can be found in the [Terraform Module Registry protocol documentation](https://www.terraform.io/internals/module-registry-protocol). |
 | `module-version`   | string          | yes      | The module version. It must be valid according to the [semantic versioning specification](https://semver.org/). |
@@ -128,7 +129,7 @@ You can configure the pipeline with the following variables:
 
 ### Using CI/CD manually
 
-To work with Terraform modules in [GitLab CI/CD](../../../ci/_index.md), you can use
+To work with Terraform modules in [GitLab CI/CD](../../../ci/index.md), you can use
 `CI_JOB_TOKEN` in place of the personal access token in your commands.
 
 For example, this job uploads a new module for the `local` [system provider](https://registry.terraform.io/browse/providers) and uses the module version from the Git commit tag:
@@ -156,7 +157,7 @@ upload:
 ```
 
 To trigger this upload job, add a Git tag to your commit. Ensure the tag follows the [Semantic versioning specification](https://semver.org/) that Terraform requires. The `rules:if: $CI_COMMIT_TAG` ensures that only tagged commits to your repository trigger the module upload job.
-For other ways to control jobs in your CI/CD pipeline, refer to the [CI/CD YAML syntax reference](../../../ci/yaml/_index.md).
+For other ways to control jobs in your CI/CD pipeline, refer to the [CI/CD YAML syntax reference](../../../ci/yaml/index.md).
 
 ### Allow duplicate Terraform modules
 
@@ -170,12 +171,9 @@ To allow publishing duplicate module names:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Packages and registries**.
 1. In the **Terraform module** row of the **Duplicate packages** table, turn off the **Allow duplicates** toggle.
-1. Optional. In the **Exceptions** text box, enter a regular expression that matches the names of modules to allow.
+1. Optional. In the **Exceptions** text box, enter a regular expression that matches the names of packages to allow.
 
 Your changes are automatically saved.
-
-NOTE:
-If **Allow duplicates** is turned on, you can specify module names that should not have duplicates in the **Exceptions** text box.
 
 You can also allow publishing duplicate names by enabling `terraform_module_duplicates_allowed` in the [GraphQL API](../../../api/graphql/reference/_index.md#packagesettings).
 
@@ -224,7 +222,7 @@ module "<module>" {
 }
 ```
 
-Where `<namespace>` is the [namespace](../../namespace/index.md) of the Terraform Module Registry.
+Where `<namespace>` is the [namespace](../../../user/namespace/index.md) of the Terraform Module Registry.
 
 ### From a project
 
@@ -298,7 +296,7 @@ The package is permanently deleted.
 The Terraform Module Registry is automatically enabled.
 
 For self-managed instances, a GitLab administrator can
-[disable](../../../administration/packages/_index.md) **Packages and registries**,
+[disable](../../../administration/packages/index.md) **Packages and registries**,
 which removes this menu item from the sidebar.
 
 You can also remove the Terraform Module Registry for a specific project:

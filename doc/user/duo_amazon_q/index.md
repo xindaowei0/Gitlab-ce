@@ -2,8 +2,9 @@
 stage: AI-powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Duo with Amazon Q
 ---
+
+# GitLab Duo with Amazon Q
 
 DETAILS:
 **Tier:** Ultimate
@@ -60,7 +61,7 @@ Amazon Q can analyze Java 8 or 11 code and determine the necessary Java changes 
 
 Prerequisites:
 
-- You must [have a runner and a CI/CD pipeline configured for your project](../../ci/_index.md).
+- You must [have a runner and a CI/CD pipeline configured for your project](../../ci/index.md).
 
 To upgrade Java:
 

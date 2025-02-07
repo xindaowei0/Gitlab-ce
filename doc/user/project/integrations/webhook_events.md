@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Webhook events
 ---
+
+# Webhook events
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -217,10 +218,10 @@ Work item events are triggered when a work item is created, edited, closed, or r
 The supported work item types are:
 
 - [Epics](../../group/epics/index.md)
-- [Issue](../issues/index.md)
+- [Issue](../../project/issues/index.md)
 - [Tasks](../../tasks.md)
 - [Incidents](../../../operations/incident_management/incidents.md)
-- [Test cases](../../../ci/test_cases/_index.md)
+- [Test cases](../../../ci/test_cases/index.md)
 - [Requirements](../requirements/index.md)
 - [Objectives and key results (OKRs)](../../okrs.md)
 
@@ -1558,7 +1559,7 @@ has not been retried. `1` means that it's the first retry.
 
 > - `commit.name` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107963) in GitLab 15.8.
 
-You can set custom names for pipelines with [`workflow:name`](../../../ci/yaml/_index.md#workflowname).
+You can set custom names for pipelines with [`workflow:name`](../../../ci/yaml/index.md#workflowname).
 If the pipeline has a name, that name is the value of `commit.name`.
 
 ## Deployment events
