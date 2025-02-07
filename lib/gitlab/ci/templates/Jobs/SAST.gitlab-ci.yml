@@ -197,6 +197,9 @@ semgrep-sast:
         - '**/*.swift'
         - '**/*.m'
         - '**/*.kt'
+        - '**/*.yml'
+        - '**/*.yaml'
+        - '**/*.properties'
     ## In case gitlab-advanced-sast already covers all the files that semgrep-sast would have scanned
     - if: $CI_COMMIT_BRANCH &&
           $GITLAB_FEATURES =~ /\bsast_advanced\b/ &&
@@ -230,6 +233,9 @@ semgrep-sast:
         - '**/*.m'
         - '**/*.rb'
         - '**/*.kt'
+        - '**/*.yml'
+        - '**/*.yaml'
+        - '**/*.properties'
 
 sobelow-sast:
   extends: .sast-analyzer
