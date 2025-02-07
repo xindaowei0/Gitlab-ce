@@ -21201,6 +21201,9 @@ msgstr ""
 msgid "Download image"
 msgstr ""
 
+msgid "Download one of the files below to see all changes."
+msgstr ""
+
 msgid "Download raw data (.csv)"
 msgstr ""
 
@@ -24926,7 +24929,7 @@ msgstr ""
 msgid "For a faster browsing experience, only %{strongStart}%{visible} of %{total}%{strongEnd} files are shown. Download one of the files below to see all changes."
 msgstr ""
 
-msgid "For a faster browsing experience, only %{strong_open}%{display_size} of %{real_size}%{strong_close} files are shown. Download one of the files below to see all changes."
+msgid "For a faster browsing experience, only %{strong_open}%{display_size} of %{real_size}%{strong_close} files are shown."
 msgstr ""
 
 msgid "For a faster browsing experience, some files are collapsed by default."
@@ -25551,6 +25554,9 @@ msgid "Geo|Make everyone on your team more productive regardless of their locati
 msgstr ""
 
 msgid "Geo|Minimum interval in days"
+msgstr ""
+
+msgid "Geo|Model record: %{modelRecordId}"
 msgstr ""
 
 msgid "Geo|Must match with the %{codeStart}external_url%{codeEnd} in %{codeStart}/etc/gitlab/gitlab.rb%{codeEnd}."
