@@ -127,6 +127,12 @@ RSpec.describe ::Packages::Conan::PackageFinder, feature_category: :package_regi
           end
         end
 
+        context 'with a wildcard name and a wildcard version' do
+          let(:query) { '*/*' }
+
+          it { is_expected.to be_empty }
+        end
+
         context 'with a different project' do
           let_it_be(:project) { private_project }
 
