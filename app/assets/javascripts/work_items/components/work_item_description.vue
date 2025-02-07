@@ -233,7 +233,10 @@ export default {
   mounted() {
     if (this.isNewWorkItemRoute) {
       this.selectedTemplate = {
-        name: this.$route.query[paramName] || this.$route.query[oldParamNameFromPreWorkItems],
+        name:
+          this.$route.query[paramName] ||
+          this.$route.query[oldParamNameFromPreWorkItems] ||
+          'default',
         projectId: null,
         category: null,
       };

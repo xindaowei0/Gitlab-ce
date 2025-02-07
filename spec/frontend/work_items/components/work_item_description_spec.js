@@ -409,6 +409,25 @@ describe('WorkItemDescription', () => {
         });
       });
 
+      describe('when there is a default template on the new work item route', () => {
+        beforeEach(async () => {
+          await createComponent({
+            routeName: ROUTES.new,
+            isEditing: true,
+          });
+          await nextTick();
+          await waitForPromises();
+        });
+
+        it('sets selected template from URL on mount', () => {
+          expect(findDescriptionTemplateListbox().props().template).toMatchObject({
+            name: 'default',
+            category: null,
+            projectId: null,
+          });
+        });
+      });
+
       describe('URL param handling', () => {
         describe('when on new work item route', () => {
           describe('description_template param', () => {
