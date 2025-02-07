@@ -129,6 +129,47 @@ RSpec.describe Projects::ContainerRepository::DeleteTagsService, feature_categor
     end
   end
 
+  shared_examples 'respects tag protection rules' do
+    before do
+      allow(repository.client).to receive(:supports_tag_delete?).and_return(true)
+      stub_delete_reference_requests(tags)
+    end
+
+    context 'when not all tags are protected' do
+      before do
+        expect_delete_tags(%w[Ba])
+      end
+
+      let_it_be(:rule) do
+        create(:container_registry_protection_tag_rule, project: project, tag_name_pattern: 'A')
+      end
+
+      it { is_expected.to include(status: :success) }
+    end
+
+    context 'when all tags are protected' do
+      let_it_be(:rule1) do
+        create(:container_registry_protection_tag_rule, project: project, tag_name_pattern: 'A')
+      end
+
+      let_it_be(:rule2) do
+        create(:container_registry_protection_tag_rule, project: project, tag_name_pattern: 'B*')
+      end
+
+      it { is_expected.to include(status: :error, message: 'cannot delete protected tag') }
+
+      context 'when called with force: true' do
+        let(:params) { { tags: tags, force: true } }
+
+        before do
+          expect_delete_tags(%w[A Ba])
+        end
+
+        it { is_expected.to include(status: :success) }
+      end
+    end
+  end
+
   describe '#execute' do
     let(:tags) { %w[A Ba] }
 
@@ -144,6 +185,8 @@ RSpec.describe Projects::ContainerRepository::DeleteTagsService, feature_categor
       end
 
       it_behaves_like 'supporting fast delete'
+
+      it_behaves_like 'respects tag protection rules'
 
       context 'when the registry does not support fast delete' do
         before do

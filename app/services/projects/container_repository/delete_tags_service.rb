@@ -5,6 +5,12 @@ module Projects
     class DeleteTagsService < BaseService
       LOG_DATA_BASE = { service_class: self.to_s }.freeze
 
+      def initialize(project, user = nil, params = {})
+        super
+
+        @force = params[:force] || false
+      end
+
       def execute(container_repository)
         @container_repository = container_repository
 
@@ -14,6 +20,11 @@ module Projects
 
         @tag_names = params[:tags]
         return error('no tags specified') if @tag_names.blank?
+
+        unless @force
+          @tag_names = filter_out_protected!(@tag_names)
+          return error('cannot delete protected tag') if @tag_names.blank?
+        end
 
         delete_tags
       end
@@ -31,6 +42,19 @@ module Projects
           ::Projects::ContainerRepository::Gitlab::DeleteTagsService.new(@container_repository, @tag_names)
         else
           ::Projects::ContainerRepository::ThirdParty::DeleteTagsService.new(@container_repository, @tag_names)
+        end
+      end
+
+      def filter_out_protected!(tag_names)
+        tag_rules = ::ContainerRegistry::Protection::TagRule.tag_name_patterns_for_project(project.id)
+        return tag_names if tag_rules.empty?
+
+        patterns = tag_rules.map { |rule| ::Gitlab::UntrustedRegexp.new(rule.tag_name_pattern) }
+
+        tag_names.reject! do |tag_name|
+          patterns.detect do |pattern|
+            pattern.match?(tag_name)
+          end
         end
       end
 

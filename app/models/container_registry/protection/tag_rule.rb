@@ -26,6 +26,10 @@ module ContainerRegistry
         where(conditions.reduce(:or))
       }
 
+      scope :tag_name_patterns_for_project, ->(project_id) do
+        select(:tag_name_pattern).where(project_id: project_id)
+      end
+
       def push_restricted?(access_level)
         Gitlab::Access.sym_options_with_admin[minimum_access_level_for_push.to_sym] > access_level
       end
