@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting two-factor authentication
 ---
+
+# Troubleshooting two-factor authentication
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -150,4 +151,4 @@ You should sign in and re-enable 2FA as soon as possible.
 
 If you are a top-level Owner of a namespace on a paid plan, you can disable 2FA for enterprise users.
 For more information, see
-[Disable two-factor-authentication](../../enterprise_user/_index.md#disable-two-factor-authentication).
+[Disable two-factor-authentication](../../enterprise_user/index.md#disable-two-factor-authentication).

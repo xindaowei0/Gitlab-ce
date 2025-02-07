@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Static Application Security Testing (SAST)
 ---
+
+# Static Application Security Testing (SAST)
 
 <style>
 table.sast-table tr:nth-child(even) {
@@ -286,7 +287,7 @@ When you add the GitLab-managed CI/CD template to your pipeline, the right [SAST
 To configure SAST for a project you can:
 
 - Use [Auto SAST](../../../topics/autodevops/stages.md#auto-sast), provided by
-  [Auto DevOps](../../../topics/autodevops/_index.md).
+  [Auto DevOps](../../../topics/autodevops/index.md).
 - [Configure SAST in your CI/CD YAML](#configure-sast-in-your-cicd-yaml).
 - [Configure SAST by using the UI](#configure-sast-by-using-the-ui).
 

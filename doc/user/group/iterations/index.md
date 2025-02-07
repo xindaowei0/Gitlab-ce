@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Iterations
 ---
+
+# Iterations
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -40,7 +41,7 @@ predictable delivery cadence.
 When teams work in sprints, each iteration provides a clear timebox for planning,
 execution, and delivery of work items.
 For more information, see
-[Tutorial: Use GitLab to facilitate Scrum](../../../tutorials/scrum_events/_index.md).
+[Tutorial: Use GitLab to facilitate Scrum](../../../tutorials/scrum_events/index.md).
 
 For example, when running two-week sprints, teams often need to coordinate multiple workstreams.
 The development team tracks implementation in the current sprint, while product managers prepare
@@ -232,7 +233,7 @@ to the next iteration.
 
 Iterations are changed by the special GitLab Automation Bot user, which you can see in the issue
 [system notes](../../project/system_notes.md).
-This user isn't a [billable user](../../../subscriptions/self_managed/_index.md#billable-users),
+This user isn't a [billable user](../../../subscriptions/self_managed/index.md#billable-users),
 so it does not count toward the license limit count.
 
 On GitLab.com, this is the `automation-bot1` user.
@@ -364,4 +365,4 @@ To group issues by label:
 ## Related topics
 
 - [Add an issue to an iteration](../../project/issues/managing_issues.md#add-an-issue-to-an-iteration)
-- [Tutorial: Use GitLab to run an Agile iteration](../../../tutorials/agile_sprint/_index.md)
+- [Tutorial: Use GitLab to run an Agile iteration](../../../tutorials/agile_sprint/index.md)

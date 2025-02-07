@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrating from GitHub Actions
 ---
+
+# Migrating from GitHub Actions
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -690,7 +691,7 @@ Before doing any migration work, you should first:
 1. Create a `.gitlab-ci.yml` in each project.
 1. Migrate GitHub Actions jobs to GitLab CI/CD jobs and configure them to show results directly in merge requests.
 1. Migrate deployment jobs by using [cloud deployment templates](../cloud_deployment/index.md),
-   [environments](../environments/_index.md), and the [GitLab agent for Kubernetes](../../user/clusters/agent/_index.md).
+   [environments](../environments/_index.md), and the [GitLab agent for Kubernetes](../../user/clusters/agent/index.md).
 1. Check if any CI/CD configuration can be reused across different projects, then create
    and share [CI/CD templates](../../development/cicd/templates.md)
 1. Check the [pipeline efficiency documentation](../pipelines/pipeline_efficiency.md)

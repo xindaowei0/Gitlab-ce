@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: This page is maintained by Developer Relations, author @dnsmichi, see https://handbook.gitlab.com/handbook/marketing/developer-relations/developer-advocacy/content/#maintained-documentation
-title: Pipeline efficiency
 ---
+
+# Pipeline efficiency
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -99,7 +100,7 @@ Global pipeline health is a key indicator to monitor along with job and pipeline
 [CI/CD analytics](index.md#pipeline-success-and-duration-charts) give a visual
 representation of pipeline health.
 
-Instance administrators have access to additional [performance metrics and self-monitoring](../../administration/monitoring/_index.md).
+Instance administrators have access to additional [performance metrics and self-monitoring](../../administration/monitoring/index.md).
 
 You can fetch specific pipeline health metrics from the [API](../../api/rest/_index.md).
 External monitoring tools can poll the API and verify pipeline health or collect

@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Customize pipeline configuration
 ---
+
+# Customize pipeline configuration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -238,7 +239,7 @@ test coverage of your projects. These badges are determined by the latest succes
 GitLab CI/CD pipelines are enabled by default on all new projects. If you use an external CI/CD server like
 Jenkins or Drone CI, you can disable GitLab CI/CD to avoid conflicts with the commits status API.
 
-You can disable GitLab CI/CD per project or [for all new projects on an instance](../../administration/cicd/_index.md).
+You can disable GitLab CI/CD per project or [for all new projects on an instance](../../administration/cicd/index.md).
 
 When you disable GitLab CI/CD:
 

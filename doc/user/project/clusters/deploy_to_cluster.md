@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Deploy to a Kubernetes cluster with cluster certificates (deprecated)
 ---
+
+# Deploy to a Kubernetes cluster with cluster certificates (deprecated)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -13,7 +14,7 @@ DETAILS:
 
 WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-To connect your cluster to GitLab, use the [GitLab agent](../../clusters/agent/_index.md).
+To connect your cluster to GitLab, use the [GitLab agent](../../clusters/agent/index.md).
 To deploy with the agent, use the [CI/CD workflow](../../clusters/agent/ci_cd_workflow.md).
 
 A Kubernetes cluster can be the destination for a deployment job. If
@@ -129,7 +130,7 @@ However, sometimes GitLab cannot create them. In such instances, your job can fa
 This job failed because the necessary resources were not successfully created.
 ```
 
-To find the cause of this error when creating a namespace and service account, check the [logs](../../../administration/logs/_index.md#kuberneteslog-deprecated).
+To find the cause of this error when creating a namespace and service account, check the [logs](../../../administration/logs/index.md#kuberneteslog-deprecated).
 
 Reasons for failure include:
 

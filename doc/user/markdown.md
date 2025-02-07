@@ -2,8 +2,9 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Flavored Markdown (GLFM)
 ---
+
+# GitLab Flavored Markdown (GLFM)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -686,7 +687,7 @@ update the Epic entry to use only the `#` symbol. -->
 |--------------------------------------------------------------------------------------|-------------------------------------------------------|------------------------------------------------|------------------------------------|
 | Specific user                                                                        | `@user_name`                                          |                                                |                                    |
 | Specific group                                                                       | `@group_name`                                         |                                                |                                    |
-| Entire team                                                                          | [`@all`](discussions/_index.md#mentioning-all-members) |                                                |                                    |
+| Entire team                                                                          | [`@all`](discussions/index.md#mentioning-all-members) |                                                |                                    |
 | Project                                                                              | `namespace/project>`                                  |                                                |                                    |
 | Issue                                                                                | ``#123``                                              | `namespace/project#123`                        | `project#123`                      |
 | Merge request                                                                        | `!123`                                                | `namespace/project!123`                        | `project!123`                      |
@@ -710,7 +711,7 @@ update the Epic entry to use only the `#` symbol. -->
 | Repository file reference                                                            | `[README](doc/README.md)`                             |                                                |                                    |
 | Repository file reference (specific line)                                            | `[README](doc/README.md#L13)`                         |                                                |                                    |
 | [Alert](../operations/incident_management/alerts.md)                                 | `^alert#123`                                          | `namespace/project^alert#123`                  | `project^alert#123`                |
-| [Contact](crm/_index.md#contacts)                                                    | `[contact:test@example.com]`                          |                                                |                                    |
+| [Contact](crm/index.md#contacts)                                                     | `[contact:test@example.com]`                          |                                                |                                    |
 | [Wiki page](project/wiki/index.md) (if the page slug is the same as the title)       | `[[Home]]`                                            |                                                |                                    |
 | [Wiki page](project/wiki/index.md) (if the page slug is different from the title)    | `[[How to use GitLab\|how-to-use-gitlab]]`            |                                                |                                    |
 

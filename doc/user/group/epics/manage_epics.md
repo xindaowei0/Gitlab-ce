@@ -2,8 +2,9 @@
 stage: Plan
 group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Manage epics
 ---
+
+# Manage epics
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -420,7 +421,7 @@ To make an epic confidential:
 - **In an existing epic:** on the right sidebar, select **Edit** next to **Confidentiality**, and then
   select **Turn on**.
 
-In GitLab 15.6 and later, you can also use the `/confidential` [quick action](../../project/quick_actions.md).
+In GitLab 15.6 and later, you can also use the `/confidential` [quick action](../../../user/project/quick_actions.md).
 
 ## Manage issues assigned to an epic
 

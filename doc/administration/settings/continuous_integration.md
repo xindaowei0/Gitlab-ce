@@ -2,19 +2,20 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI/CD Admin area settings
 ---
+
+# CI/CD Admin area settings
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab Self-Managed
 
-The [**Admin** area](_index.md) has the instance settings for CI/CD-related features,
+The [**Admin** area](index.md) has the instance settings for CI/CD-related features,
 including runners, job artifacts, and the package registry.
 
 ## Auto DevOps
 
-To enable (or disable) [Auto DevOps](../../topics/autodevops/_index.md)
+To enable (or disable) [Auto DevOps](../../topics/autodevops/index.md)
 for all projects:
 
 1. On the left sidebar, at the bottom, select **Admin**.

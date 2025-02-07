@@ -92,8 +92,8 @@ describe('Topic Badges', () => {
     });
   });
 
-  describe('truncation', () => {
-    it('truncates long name and shows tooltip with full name', () => {
+  describe('when topic has a name longer than 15 characters', () => {
+    it('truncates name and shows tooltip with full name', () => {
       const topicWithLongName = 'topic with very very very long name';
 
       createComponent({
@@ -106,15 +106,6 @@ describe('Topic Badges', () => {
 
       expect(findFirstBadge().text()).toBe('topic with ver…');
       expect(tooltip.value).toBe(topicWithLongName);
-    });
-
-    it('does not show tooltip if topic is not truncated', () => {
-      createComponent();
-
-      const tooltip = getBinding(findFirstBadge().element, 'gl-tooltip');
-
-      expect(findFirstBadge().text()).toBe('Vue.js');
-      expect(tooltip.value).toBe(null);
     });
   });
 
@@ -137,19 +128,6 @@ describe('Topic Badges', () => {
 
         expect(findTopicsLabel().exists()).toBe(false);
       });
-    });
-  });
-
-  describe('with relative url', () => {
-    beforeEach(() => {
-      gon.relative_url_root = '/gitlab/something//';
-      createComponent();
-    });
-
-    it('passes correct url prop to badge', () => {
-      expect(findFirstBadge().props('href')).toBe(
-        `/gitlab/something/explore/projects/topics/${defaultProps.topics[0]}`,
-      );
     });
   });
 });

@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Multiple Kubernetes clusters for Auto DevOps
 ---
+
+# Multiple Kubernetes clusters for Auto DevOps
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -25,7 +26,7 @@ To deploy your environments to different Kubernetes clusters:
 
 1. [Create Kubernetes clusters](../../user/infrastructure/clusters/connect/new_gke_cluster.md).
 1. Associate the clusters to your project:
-   1. [Install a GitLab agent on each cluster](../../user/clusters/agent/_index.md).
+   1. [Install a GitLab agent on each cluster](../../user/clusters/agent/index.md).
    1. [Configure each agent to access your project](../../user/clusters/agent/work_with_agent.md#configure-your-agent).
 1. [Install NGINX Ingress Controller](cloud_deployments/auto_devops_with_gke.md#install-ingress) in each cluster. Save the IP address and Kubernetes namespace for the next step.
 1. [Configure the Auto DevOps CI/CD Pipeline variables](cicd_variables.md#build-and-deployment-variables)

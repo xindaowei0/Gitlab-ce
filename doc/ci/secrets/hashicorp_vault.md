@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Pipeline Security
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use HashiCorp Vault secrets in GitLab CI/CD
 ---
+
+# Use HashiCorp Vault secrets in GitLab CI/CD
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -394,7 +395,7 @@ and GitLab features. For example, restrict the token by:
 
 ## Troubleshooting
 
-### `The secrets provider can not be found. Check your CI/CD variables and try again.` message
+## `The secrets provider can not be found. Check your CI/CD variables and try again.` message
 
 You might receive this error when attempting to start a job configured to access HashiCorp Vault:
 

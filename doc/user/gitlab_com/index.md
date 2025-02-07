@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab.com settings
 ---
+
+# GitLab.com settings
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -123,7 +124,7 @@ Groups are permanently deleted after a seven-day delay.
 
 If you are on the Free tier, your groups are immediately deleted, and you will not be able to restore them.
 
-You can [view and restore groups marked for deletion](../group/index.md#restore-a-group).
+You can [view and restore groups marked for deletion](../../user/group/index.md#restore-a-group).
 
 ## Delayed project deletion
 
@@ -137,7 +138,7 @@ Projects are permanently deleted after a seven-day delay.
 
 If you are on the Free tier, your projects are immediately deleted, and you will not be able to restore them.
 
-You can [view and restore projects marked for deletion](../project/working_with_projects.md#restore-a-project).
+You can [view and restore projects marked for deletion](../../user/project/working_with_projects.md#restore-a-project).
 
 ## Inactive project deletion
 
@@ -211,7 +212,7 @@ the related documentation.
 |----------------------------------------------------------------------------------|------------------------------------------------------------------------------------------------------------|------------------------|
 | Artifacts maximum size (compressed)                                              | 1 GB                                                                                                       | See [Maximum artifacts size](../../administration/settings/continuous_integration.md#maximum-artifacts-size). |
 | Artifacts [expiry time](../../ci/yaml/_index.md#artifactsexpire_in)               | 30 days unless otherwise specified                                                                         | See [Default artifacts expiration](../../administration/settings/continuous_integration.md#default-artifacts-expiration). Artifacts created before June 22, 2020 have no expiry. |
-| Scheduled Pipeline Cron                                                          | `*/5 * * * *`                                                                                              | See [Pipeline schedules advanced configuration](../../administration/cicd/_index.md#change-maximum-scheduled-pipeline-frequency). |
+| Scheduled Pipeline Cron                                                          | `*/5 * * * *`                                                                                              | See [Pipeline schedules advanced configuration](../../administration/cicd/index.md#change-maximum-scheduled-pipeline-frequency). |
 | Maximum jobs in active pipelines                                                 | `500` for Free tier, `1000` for all trial tiers, `20000` for Premium, and `100000` for Ultimate.           | See [Number of jobs in active pipelines](../../administration/instance_limits.md#number-of-jobs-in-active-pipelines). |
 | Maximum CI/CD subscriptions to a project                                         | `2`                                                                                                        | See [Number of CI/CD subscriptions to a project](../../administration/instance_limits.md#number-of-cicd-subscriptions-to-a-project). |
 | Maximum number of pipeline triggers in a project                                 | `25000`                                                                                                    | See [Limit the number of pipeline triggers](../../administration/instance_limits.md#limit-the-number-of-pipeline-triggers). |
@@ -227,7 +228,7 @@ the related documentation.
 ## Package registry limits
 
 The [maximum file size](../../administration/instance_limits.md#file-size-limits)
-for a package uploaded to the [GitLab package registry](../packages/package_registry/index.md)
+for a package uploaded to the [GitLab package registry](../../user/packages/package_registry/index.md)
 varies by format:
 
 | Package type              | GitLab.com |
@@ -279,9 +280,9 @@ which GitLab you use:
 
 ## Import placeholder user limits
 
-The number of [placeholder users](../project/import/index.md#placeholder-users) created during an import on GitLab.com is limited per top-level namespace. The limits
+The number of [placeholder users](../../user/project/import/index.md#placeholder-users) created during an import on GitLab.com is limited per top-level namespace. The limits
 differ depending on your plan and seat count.
-For more information, see the [table of placeholder user limits for GitLab.com](../project/import/index.md#placeholder-user-limits).
+For more information, see the [table of placeholder user limits for GitLab.com](../../user/project/import/index.md#placeholder-user-limits).
 
 ## IP range
 
@@ -507,8 +508,8 @@ To help avoid abuse, the following are rate limited:
 
 For more information, see:
 
-- [Project import/export rate limits](../project/settings/import_export.md#rate-limits).
-- [Group import/export rate limits](../project/settings/import_export.md#rate-limits-1).
+- [Project import/export rate limits](../../user/project/settings/import_export.md#rate-limits).
+- [Group import/export rate limits](../../user/project/settings/import_export.md#rate-limits-1).
 
 ### Non-configurable limits
 
@@ -596,7 +597,7 @@ High Performance TCP/HTTP Load Balancer:
 
 ## Sidekiq
 
-GitLab.com runs [Sidekiq](https://sidekiq.org) as an [external process](../../administration/sidekiq/_index.md)
+GitLab.com runs [Sidekiq](https://sidekiq.org) as an [external process](../../administration/sidekiq/index.md)
 for Ruby job scheduling.
 
 The current settings are in the [GitLab.com Kubernetes pod configuration](https://gitlab.com/gitlab-com/gl-infra/k8s-workloads/gitlab-com/-/blob/master/releases/gitlab/values/gprd.yaml.gotmpl).

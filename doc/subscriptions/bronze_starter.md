@@ -2,8 +2,9 @@
 stage: Fulfillment
 group: Provision
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Features available to Starter and Bronze subscribers
 ---
+
+# Features available to Starter and Bronze subscribers
 
 Although GitLab has discontinued selling the Bronze and Starter tiers, GitLab
 continues to honor the entitlements of existing Bronze and Starter tier GitLab
@@ -36,7 +37,7 @@ the tiers are no longer mentioned in GitLab documentation:
 - Issues:
   - [Multiple assignees for issues](../user/project/issues/multiple_assignees_for_issues.md)
   - [Issue weights](../user/project/issues/issue_weight.md)
-  - Issue histories contain [changes to issue description](../user/discussions/_index.md#view-description-change-history)
+  - Issue histories contain [changes to issue description](../user/discussions/index.md#view-description-change-history)
   - [Adding an issue to an iteration](../user/project/issues/managing_issues.md#add-an-issue-to-an-iteration)
 - [Iterations](../user/group/iterations/index.md)
 - [Kerberos integration](../integration/kerberos.md)
@@ -59,14 +60,14 @@ the tiers are no longer mentioned in GitLab documentation:
     - Rake tasks for [LDAP tasks](../administration/raketasks/ldap.md), including
       [syncing groups](../administration/raketasks/ldap.md#run-a-group-sync)
 - Logging:
-  - [`audit_json.log`](../administration/logs/_index.md#audit_jsonlog) (specific entries)
-  - [`elasticsearch.log`](../administration/logs/_index.md#elasticsearchlog)
+  - [`audit_json.log`](../administration/logs/index.md#audit_jsonlog) (specific entries)
+  - [`elasticsearch.log`](../administration/logs/index.md#elasticsearchlog)
 - Merge requests:
   - [Full code quality reports in the code quality tab](../ci/testing/code_quality.md#pipeline-details-view)
-  - [Merge request approvals](../user/project/merge_requests/approvals/_index.md)
-  - [Multiple assignees](../user/project/merge_requests/_index.md#assign-a-user-to-a-merge-request)
-  - [Approval rule information for reviewers](../user/project/merge_requests/reviews/_index.md#request-a-review)
-  - [Required Approvals](../user/project/merge_requests/approvals/_index.md#required-approvals)
+  - [Merge request approvals](../user/project/merge_requests/approvals/index.md)
+  - [Multiple assignees](../user/project/merge_requests/index.md#assign-a-user-to-a-merge-request)
+  - [Approval rule information for reviewers](../user/project/merge_requests/reviews/index.md#request-a-review)
+  - [Required Approvals](../user/project/merge_requests/approvals/index.md#required-approvals)
   - [Code Owners as eligible approvers](../user/project/merge_requests/approvals/rules.md#code-owners-as-eligible-approvers)
   - [Approval rules](../user/project/merge_requests/approvals/rules.md) features
   - [Restricting push and merge access to certain users](../user/project/repository/branches/protected.md)
@@ -78,7 +79,7 @@ the tiers are no longer mentioned in GitLab documentation:
 - Rake tasks:
   - [Displaying GitLab license information](../administration/raketasks/maintenance.md#show-gitlab-license-information)
 - Reference Architecture information:
-  - [Zero-downtime upgrades](../administration/reference_architectures/_index.md#zero-downtime-upgrades)
+  - [Zero-downtime upgrades](../administration/reference_architectures/index.md#zero-downtime-upgrades)
 - Repositories:
   - [Repository size limit](../administration/settings/account_and_limit_settings.md#repository-size-limit)
   - Repository mirroring:
@@ -100,8 +101,8 @@ the tiers are no longer mentioned in GitLab documentation:
   - [External groups](../integration/saml.md#external-groups)
   - [Required groups](../integration/saml.md#required-groups)
 - Search:
-  - [Filtering merge requests](../user/project/merge_requests/_index.md#filter-the-list-of-merge-requests) by approvers
-  - [Filtering merge requests](../user/project/merge_requests/_index.md#filter-the-list-of-merge-requests) by "approved by"
+  - [Filtering merge requests](../user/project/merge_requests/index.md#filter-the-list-of-merge-requests) by approvers
+  - [Filtering merge requests](../user/project/merge_requests/index.md#filter-the-list-of-merge-requests) by "approved by"
   - [Advanced search (Elasticsearch)](../user/search/advanced_search.md)
 - [Service Desk](../user/project/service_desk/index.md)
 - [Storage usage statistics](../user/storage_usage_quotas.md)
@@ -125,7 +126,7 @@ Bronze-level subscribers:
   - Project milestones API: [Get all burndown chart events for a single milestone](../api/milestones.md#get-all-burndown-chart-events-for-a-single-milestone)
   - [Project iterations API](../api/iterations.md)
   - Fields in the [Search API](../api/search.md) available only to [advanced search (Elasticsearch)](../integration/advanced_search/elasticsearch.md) users
-  - Fields in the [Merge requests API](../api/merge_requests.md) for [merge request approvals](../user/project/merge_requests/approvals/_index.md)
+  - Fields in the [Merge requests API](../api/merge_requests.md) for [merge request approvals](../user/project/merge_requests/approvals/index.md)
   - Fields in the [Protected branches API](../api/protected_branches.md) that specify users or groups allowed to merge
   - [Merge request approvals API](../api/merge_request_approvals.md)
 - Development information:

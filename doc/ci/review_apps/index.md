@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Review apps
 ---
+
+# Review apps
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -13,7 +14,7 @@ Review apps are a collaboration tool that provide an environment to showcase pro
 
 NOTE:
 If you have a Kubernetes cluster, you can automate this feature in your applications
-by using [Auto DevOps](../../topics/autodevops/_index.md).
+by using [Auto DevOps](../../topics/autodevops/index.md).
 
 Review apps:
 
@@ -34,7 +35,7 @@ In the previous example:
 ## How review apps work
 
 A review app is a mapping of a branch with an [environment](../environments/_index.md).
-Access to the review app is made available as a link on the [merge request](../../user/project/merge_requests/_index.md) relevant to the branch.
+Access to the review app is made available as a link on the [merge request](../../user/project/merge_requests/index.md) relevant to the branch.
 
 The following is an example of a merge request with an environment set dynamically.
 

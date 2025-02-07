@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Personal access tokens
 ---
+
+# Personal access tokens
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -142,7 +143,7 @@ Prerequisites:
 
 - You must have the Owner role for the group that the enterprise user belongs to.
 
-Disabling the personal access tokens of a group's [enterprise users](../enterprise_user/_index.md):
+Disabling the personal access tokens of a group's [enterprise users](../enterprise_user/index.md):
 
 - Stops the enterprise users from creating new personal access tokens. This behavior applies
   even if an enterprise user is also an administrator of the group.

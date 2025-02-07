@@ -3,8 +3,9 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Control the job concurrency in GitLab CI/CD
-title: Resource group
 ---
+
+# Resource group
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -190,7 +191,7 @@ finishes.
 ## Related topics
 
 - [API documentation](../../api/resource_groups.md)
-- [Log documentation](../../administration/logs/_index.md#ci_resource_groups_jsonlog)
+- [Log documentation](../../administration/logs/index.md#ci_resource_groups_jsonlog)
 - [GitLab for safe deployments](../environments/deployment_safety.md)
 
 ## Troubleshooting

@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Install Vault with a cluster management project
 ---
+
+# Install Vault with a cluster management project
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -22,7 +23,7 @@ avoid this security risk, GitLab recommends using your own HashiCorp Vault to le
 [external secrets with CI](../../../../../ci/secrets/index.md).
 
 Assuming you already have a project created from a
-[management project template](../../../../clusters/management_project_template.md), to install Vault you should
+[management project template](../../../../../user/clusters/management_project_template.md), to install Vault you should
 uncomment this line from your `helmfile.yaml`:
 
 ```yaml

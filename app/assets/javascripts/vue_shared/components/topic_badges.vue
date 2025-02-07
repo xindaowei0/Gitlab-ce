@@ -4,7 +4,6 @@
  */
 import { GlBadge, GlPopover, GlTooltipDirective } from '@gitlab/ui';
 import uniqueId from 'lodash/uniqueId';
-import { joinPaths } from '~/lib/utils/url_utility';
 import { s__, sprintf } from '~/locale';
 import { truncate } from '~/lib/utils/text_utility';
 
@@ -56,16 +55,14 @@ export default {
   },
   methods: {
     topicPath(topic) {
-      const explorePath = `/explore/projects/topics/${encodeURIComponent(topic)}`;
-
-      return joinPaths(gon.relative_url_root || '', explorePath);
+      return `/explore/projects/topics/${encodeURIComponent(topic)}`;
     },
     topicTitle(topic) {
       return truncate(topic, MAX_TOPIC_TITLE_LENGTH);
     },
     topicTooltipTitle(topic) {
-      const wasTruncated = topic !== this.topicTitle(topic);
-      if (wasTruncated) {
+      // Matches conditional in app/assets/javascripts/lib/utils/text_utility.js#L88
+      if (topic.length - 1 > MAX_TOPIC_TITLE_LENGTH) {
         return topic;
       }
 

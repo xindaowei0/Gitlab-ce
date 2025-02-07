@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Instance Kubernetes clusters (certificate-based) (deprecated)
 ---
+
+# Instance Kubernetes clusters (certificate-based) (deprecated)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -11,7 +12,7 @@ DETAILS:
 
 WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5. To connect clusters to GitLab,
-use the [GitLab agent](../../clusters/agent/_index.md).
+use the [GitLab agent](../../clusters/agent/index.md).
 
 Similar to Kubernetes clusters for [projects](../../project/clusters/index.md)
 and [groups](../../group/clusters/index.md), instance Kubernetes clusters enable

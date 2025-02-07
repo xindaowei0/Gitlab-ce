@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Dependency Scanning
 ---
+
+# Dependency Scanning
 
 <style>
 table.ds-table tr:nth-child(even) {
@@ -717,7 +718,7 @@ Prerequisites:
 
 To enable the analyzer, either:
 
-- Enable [Auto DevOps](../../../topics/autodevops/_index.md), which includes dependency scanning.
+- Enable [Auto DevOps](../../../topics/autodevops/index.md), which includes dependency scanning.
 - Use a preconfigured merge request.
 - Create a [scan execution policy](../policies/scan_execution_policies.md) that enforces dependency
   scanning.

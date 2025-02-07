@@ -3,8 +3,9 @@ stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ignore_in_report: true
-title: Disaster Recovery (Geo) promotion runbooks
 ---
+
+# Disaster Recovery (Geo) promotion runbooks
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -15,7 +16,7 @@ Disaster Recovery (Geo) promotion runbooks.
 
 WARNING:
 This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
-[disaster recovery documentation](../_index.md).
+[disaster recovery documentation](../index.md).
 
 ## Geo planned failover for a multi-node configuration
 
@@ -140,7 +141,7 @@ follow these steps to avoid unnecessary data loss:
    as lost if you proceed.
 
    NOTE:
-   If you plan to [update the **primary** domain DNS record](../_index.md#step-4-optional-updating-the-primary-domain-dns-record),
+   If you plan to [update the **primary** domain DNS record](../index.md#step-4-optional-updating-the-primary-domain-dns-record),
    you may wish to lower the TTL now to speed up propagation.
 
    When performing a failover, we want to avoid a split-brain situation where
@@ -220,6 +221,6 @@ follow these steps to avoid unnecessary data loss:
 ### Next steps
 
 To regain geographic redundancy as quickly as possible, you should
-[add a new **secondary** site](../../setup/_index.md). To
+[add a new **secondary** site](../../setup/index.md). To
 do that, you can re-add the old **primary** as a new secondary and bring it back
 online.

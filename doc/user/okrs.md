@@ -2,8 +2,9 @@
 stage: Plan
 group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Objectives and key results (OKR)
 ---
+
+# Objectives and key results (OKR)
 
 DETAILS:
 **Tier:** Ultimate
@@ -123,7 +124,7 @@ You can always change the sorting order to **Newest first**, which is remembered
 
 ## Comments and threads
 
-You can add [comments](discussions/_index.md) and reply to threads in OKRs.
+You can add [comments](discussions/index.md) and reply to threads in OKRs.
 
 ## Assign users
 
@@ -240,7 +241,7 @@ To promote a key result:
 1. In the upper-right corner, select the vertical ellipsis (**{ellipsis_v}**).
 1. Select **Promote to objective**.
 
-Alternatively, use the `/promote_to objective` [quick action](project/quick_actions.md).
+Alternatively, use the `/promote_to objective` [quick action](../user/project/quick_actions.md).
 
 ## Convert an OKR to another item type
 
@@ -306,7 +307,7 @@ You can create a comment in an objective or key result by sending an email.
 Sending an email to this address creates a comment that contains the email body.
 
 For more information about creating comments by sending an email and the necessary configuration, see
-[Reply to a comment by sending email](discussions/_index.md#reply-to-a-comment-by-sending-email).
+[Reply to a comment by sending email](discussions/index.md#reply-to-a-comment-by-sending-email).
 
 To copy the objective's or key result's email address:
 

@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Configure the maximum number of projects users can create on GitLab Self-Managed. Configure size limits for attachments, pushes, and repository size."
-title: Account and limit settings
 ---
+
+# Account and limit settings
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -71,7 +72,7 @@ When you [add files to a repository](../../user/project/repository/web_editor.md
 through the web UI, the maximum **attachment** size is the limiting factor. This happens
 because the [web server](../../development/architecture.md#components)
 must receive the file before GitLab can generate the commit.
-Use [Git LFS](../../topics/git/lfs/_index.md) to add large files to a repository.
+Use [Git LFS](../../topics/git/lfs/index.md) to add large files to a repository.
 This setting does not apply when pushing Git LFS objects.
 
 ## Personal access token prefix
@@ -124,7 +125,7 @@ For instance, consider the following workflow:
 
 1. Your team develops apps which require large files to be stored in
    the application repository.
-1. Although you have enabled [Git LFS](../../topics/git/lfs/_index.md)
+1. Although you have enabled [Git LFS](../../topics/git/lfs/index.md)
    to your project, your storage has grown significantly.
 1. Before you exceed available storage, you set up a limit of 10 GB
    per repository.
@@ -561,7 +562,7 @@ To increase the max attachment size to 200 MB in a
 
 ### This repository has exceeded its size limit
 
-If you receive intermittent push errors in your [Rails exceptions log](../logs/_index.md#exceptions_jsonlog), like this:
+If you receive intermittent push errors in your [Rails exceptions log](../logs/index.md#exceptions_jsonlog), like this:
 
 ```plaintext
 Your push has been rejected, because this repository has exceeded its size limit.
