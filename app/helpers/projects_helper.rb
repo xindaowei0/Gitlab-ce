@@ -462,17 +462,17 @@ module ProjectsHelper
       registryAvailable: Gitlab.config.registry.enabled,
       registryHelpPath: help_page_path('user/packages/container_registry/index.md'),
       lfsAvailable: Gitlab.config.lfs.enabled,
-      lfsHelpPath: help_page_path('topics/git/lfs/_index.md'),
+      lfsHelpPath: help_page_path('topics/git/lfs/index.md'),
       lfsObjectsExist: project.lfs_objects.exists?,
-      lfsObjectsRemovalHelpPath: help_page_path('topics/git/lfs/_index.md',
+      lfsObjectsRemovalHelpPath: help_page_path('topics/git/lfs/index.md',
         anchor: 'delete-a-git-lfs-file-from-repository-history'),
       pagesAvailable: Gitlab.config.pages.enabled,
       pagesAccessControlEnabled: Gitlab.config.pages.access_control,
-      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?(project.group),
+      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?,
       pagesHelpPath: help_page_path('user/project/pages/pages_access_control.md'),
       issuesHelpPath: help_page_path('user/project/issues/index.md'),
       membersPagePath: project_project_members_path(project),
-      environmentsHelpPath: help_page_path('ci/environments/_index.md'),
+      environmentsHelpPath: help_page_path('ci/environments/index.md'),
       featureFlagsHelpPath: help_page_path('operations/feature_flags.md'),
       releasesHelpPath: help_page_path('user/project/releases/index.md'),
       infrastructureHelpPath: help_page_path('user/infrastructure/index.md')
@@ -674,19 +674,10 @@ module ProjectsHelper
     end
 
     title = visibility_icon_description(project)
-    container_class = [
-      'has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit',
-      css_class
-    ].compact.join(' ')
+    container_class = ['has-tooltip', css_class].compact.join(' ')
     data = { container: 'body', placement: 'top' }
 
-    content_tag(
-      :button,
-      class: container_class,
-      data: data,
-      title: title,
-      type: 'button',
-      aria: { label: title }) do
+    content_tag(:span, class: container_class, data: data, title: title) do
       visibility_level_icon(project.visibility_level, options: { class: icon_css_class })
     end
   end
@@ -780,7 +771,6 @@ module ProjectsHelper
 
     {
       confirm_phrase: delete_confirm_phrase(project),
-      name_with_namespace: project.name_with_namespace,
       is_fork: project.forked? ? 'true' : 'false',
       issues_count: number_with_delimiter(issues_count),
       merge_requests_count: number_with_delimiter(merge_requests_count),

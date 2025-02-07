@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Confidential issues
 ---
+
+# Confidential issues
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -102,5 +103,5 @@ Learn how to create [merge requests for confidential issues](../merge_requests/c
 
 - [Merge requests for confidential issues](../merge_requests/confidential.md)
 - [Make an epic confidential](../../group/epics/manage_epics.md#make-an-epic-confidential)
-- [Add an internal note](../../discussions/_index.md#add-an-internal-note)
+- [Add an internal note](../../discussions/index.md#add-an-internal-note)
 - [Security practices for confidential merge requests](https://gitlab.com/gitlab-org/release/docs/blob/master/general/security/engineer.md#security-releases-critical-non-critical-as-a-developer) at GitLab

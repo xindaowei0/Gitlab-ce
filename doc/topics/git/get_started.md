@@ -2,8 +2,9 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Get started with Git
 ---
+
+# Get started with Git
 
 Git is a version control system you use to track changes to your code and collaborate with others.
 GitLab is a web-based Git repository manager that provides CI/CD and other features to help you
@@ -55,7 +56,7 @@ In GitLab, the default branch is usually called `main`.
 ### Merge a branch
 
 After a feature is complete or a bug is fixed, you can merge your branch into the default branch.
-You can do this in a [Merge request](../../user/project/merge_requests/_index.md).
+You can do this in a [Merge request](../../user/project/merge_requests/index.md).
 Merging is a safe way to bring changes from one branch into another while preserving the
 history of the changes.
 
@@ -112,7 +113,7 @@ the Git client on your computer.
 
 The installation process varies depending on your operating system.
 For example, Windows, MacOS, or Linux.
-For information on how to install Git, see [Install Git](how_to_install_git/_index.md).
+For information on how to install Git, see [Install Git](how_to_install_git/index.md).
 
 ## Git commands
 
@@ -154,4 +155,4 @@ GitLab provides a web-based interface for many Git operations, but you can also 
 Git from the command line to interact with GitLab. This provides you with additional
 flexibility and control.
 
-For a hands-on approach to learning Git commands, see [Tutorial: Make your first Git commit](../../tutorials/make_first_git_commit/_index.md). For other helpful resources, see [Tutorials: Learn Git](../../tutorials/learn_git.md).
+For a hands-on approach to learning Git commands, see [Tutorial: Make your first Git commit](../../tutorials/make_first_git_commit/index.md). For other helpful resources, see [Tutorials: Learn Git](../../tutorials/learn_git.md).

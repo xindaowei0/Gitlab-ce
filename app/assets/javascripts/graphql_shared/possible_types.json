@@ -28,8 +28,8 @@
     "Note"
   ],
   "CiJobTokenScopeTarget": [
-    "CiJobTokenAccessibleGroup",
-    "CiJobTokenAccessibleProject"
+    "CiJobTokenAccessibleProject",
+    "Group"
   ],
   "CiRunnerCloudProvisioning": [
     "CiRunnerGkeProvisioning",

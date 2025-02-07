@@ -257,6 +257,9 @@ module Types
       description: 'Check if a feature flag is enabled',
       resolver: Resolvers::FeatureFlagResolver
 
+    field :grouped_work_item_list_view,
+      resolver: Resolvers::WorkItems::Views::GroupedWorkItemListViewResolver
+
     def design_management
       DesignManagementObject.new(nil)
     end

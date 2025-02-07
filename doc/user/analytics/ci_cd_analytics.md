@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI/CD analytics
 ---
+
+# CI/CD analytics
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -40,12 +41,13 @@ You can view CI/CD analytics for a group or project.
 
 Prerequisites:
 
-- To view DORA metrics, the group or project must have an environment in the [production deployment tier](../../ci/environments/_index.md#deployment-tier-of-environments).
+- To view DORA metrics, the group or project must have an environment in the [production deployment tier](../../ci/environments/index.md#deployment-tier-of-environments).
 
 ### For a group
 
 DETAILS:
 **Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 To view CI/CD analytics for a group:
 
@@ -58,6 +60,10 @@ The page displays metrics and charts for:
 - DORA metrics
 
 ### For a project
+
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 To view CI/CD analytics for a project:
 

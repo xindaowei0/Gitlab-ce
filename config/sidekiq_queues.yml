@@ -827,8 +827,6 @@
   - 1
 - - search_zoekt_repo_to_index_event
   - 1
-- - search_zoekt_saas_rollout_event
-  - 1
 - - search_zoekt_task_failed_event
   - 1
 - - search_zoekt_update_index_used_storage_bytes_event
@@ -882,8 +880,6 @@
 - - security_scans
   - 2
 - - security_scans_purge_by_job_id
-  - 1
-- - security_sync_linked_pipeline_execution_policy_configs
   - 1
 - - security_sync_pipeline_execution_policy_metadata
   - 1

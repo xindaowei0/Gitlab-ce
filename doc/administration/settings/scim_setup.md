@@ -2,8 +2,9 @@
 stage: Fulfillment
 group: Provision
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure SCIM for GitLab Self-Managed
 ---
+
+# Configure SCIM for GitLab Self-Managed
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -57,7 +58,7 @@ Prerequisites:
 - [GitLab is configured](#configure-gitlab) for SCIM.
 - The SAML application for [Okta](https://developer.okta.com/docs/guides/build-sso-integration/saml2/main/) set up as
   described in the [Okta setup notes](../../integration/saml.md#set-up-okta).
-- Your Okta SAML setup matches the [configuration steps](_index.md), especially the NameID configuration.
+- Your Okta SAML setup matches the [configuration steps](index.md), especially the NameID configuration.
 
 To configure Okta for SCIM:
 

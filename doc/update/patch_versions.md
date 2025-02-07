@@ -13,7 +13,7 @@ Update self-compiled installations with patch versions.
 
 Prerequisites:
 
-- A [back up](../administration/backup_restore/_index.md) of your self-compiled installation.
+- A [back up](../administration/backup_restore/index.md) of your self-compiled installation.
 
 ## Stop GitLab server
 
@@ -165,4 +165,4 @@ If all items are green, then congratulations upgrade complete!
 
 ## Make sure background migrations are finished
 
-[Check the status of background migrations](background_migrations.md) and make sure they are finished.
+[Check the status of background migrations](../update/background_migrations.md) and make sure they are finished.

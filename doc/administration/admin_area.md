@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Admin area
 ---
+
+# GitLab Admin area
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -195,7 +196,7 @@ The following totals are also included:
 - Blocked users
 - Total users
 
-GitLab billing is based on the number of [**Billable users**](../subscriptions/self_managed/_index.md#billable-users).
+GitLab billing is based on the number of [**Billable users**](../subscriptions/self_managed/index.md#billable-users).
 
 ### Add email to user
 
@@ -331,7 +332,7 @@ To merge topics:
 ## Administering Gitaly servers
 
 You can list all Gitaly servers in the GitLab instance from the **Admin** area's **Gitaly servers**
-page. For more details, see [Gitaly](gitaly/_index.md).
+page. For more details, see [Gitaly](gitaly/index.md).
 
 To access the **Gitaly servers** page:
 
@@ -489,7 +490,7 @@ For multi-node systems we recommend ingesting the logs into services like Elasti
 
 The contents of these log files can be useful when troubleshooting a problem.
 
-For details of these log files and their contents, see [Log system](logs/_index.md).
+For details of these log files and their contents, see [Log system](logs/index.md).
 
 The content of each log file is listed in chronological order. To minimize performance issues, a maximum 2000 lines of each log file are shown.
 

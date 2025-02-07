@@ -2,8 +2,9 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Restore GitLab
 ---
+
+# Restore GitLab
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -39,9 +40,9 @@ before restoring the backup.
 ### GitLab secrets must be restored
 
 To restore a backup, **you must also restore the GitLab secrets**.
-These include the database encryption key, [CI/CD variables](../../ci/variables/_index.md), and
+These include the database encryption key, [CI/CD variables](../../ci/variables/index.md), and
 variables used for [two-factor authentication](../../user/profile/account/two_factor_authentication.md).
-Without the keys, [multiple issues occur](../backup_restore/troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost), including loss of access by users with [two-factor authentication enabled](../../user/profile/account/two_factor_authentication.md),
+Without the keys, [multiple issues occur](../../administration/backup_restore/troubleshooting_backup_gitlab.md#when-the-secrets-file-is-lost), including loss of access by users with [two-factor authentication enabled](../../user/profile/account/two_factor_authentication.md),
 and GitLab Runners cannot sign in.
 
 Restore:
@@ -295,7 +296,7 @@ project or group from there:
 
 1. [Install a new GitLab](../../install/_index.md) instance at the same version as
    the backed-up instance from which you want to restore.
-1. Restore the backup into this new instance, then
+1. [Restore the backup](#restore-gitlab) into this new instance, then
    export your [project](../../user/project/settings/import_export.md)
    or [group](../../user/project/settings/import_export.md#migrate-groups-by-uploading-an-export-file-deprecated). For
    more information about what is and isn't exported, see the export feature's documentation.

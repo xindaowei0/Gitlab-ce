@@ -97,7 +97,7 @@ identity providers and protocols, including
 
 - [SAML](../integration/saml.md)
 
-- More information on identity providers can be found in [GitLab Docs](../administration/auth/_index.md).
+- More information on identity providers can be found in [GitLab Docs](../administration/auth/index.md).
 
 #### Native GitLab User Authentication Configurations
 
@@ -281,7 +281,7 @@ instance.
 **Log System**
 
 GitLab includes an advanced log system where everything can be logged.
-GitLab offers [guidance on log system](../administration/logs/_index.md#importerlog)
+GitLab offers [guidance on log system](../administration/logs/index.md#importerlog)
 log types, which include a wide range of outputs. Review the linked
 guidance for further details.
 
@@ -335,7 +335,7 @@ additional organizational requirements when enabling events in GitLab.
 
 Outside of security events, administrators may also want visibility into
 the performance of their application to support uptime. GitLab provides
-a [robust set of documentation around metrics](../administration/monitoring/_index.md)
+a [robust set of documentation around metrics](../administration/monitoring/index.md)
 that are supported in a GitLab instance.
 
 **Storage**
@@ -389,7 +389,7 @@ Merge requests offer a method for standardizing changes from a source
 branch to a target branch. In the context of NIST 800-53, it is
 important to consider how approvals should be collected prior to merging
 code and who has the ability to merge code within the organization.
-GitLab provides guidance on the [various settings available for approvals in merge requests](../user/project/merge_requests/approvals/_index.md).
+GitLab provides guidance on the [various settings available for approvals in merge requests](../user/project/merge_requests/approvals/index.md).
 Consider assigning approval and merge privileges only to appropriate
 roles after the necessary reviews have been completed. Additional merge
 settings to consider:
@@ -403,7 +403,7 @@ settings to consider:
   to be notified when sensitive code or configurations are changed through
   merge requests.
 
-- [Ensure all open comments are resolved before allowing code change merging](../user/project/merge_requests/_index.md#prevent-merge-unless-all-threads-are-resolved).
+- [Ensure all open comments are resolved before allowing code change merging](../user/project/merge_requests/index.md#prevent-merge-unless-all-threads-are-resolved).
 
 - [Configure push rules](../user/project/repository/push_rules.md) -
   Push rules can be configured to meet requirements such as reviewing
@@ -420,7 +420,7 @@ may violate an established authorization boundary where federal data is
 permitted to be stored and processed. GitLab provides runner container
 images configured to run on FIPS-enabled systems. GitLab provides
 hardening guidance for pipelines, including how to [configure protected branches](../user/project/repository/branches/protected.md)
-and [implement pipeline security](../ci/pipelines/_index.md#pipeline-security-on-protected-branches).
+and [implement pipeline security](../ci/pipelines/index.md#pipeline-security-on-protected-branches).
 Additionally, customers may want to consider assigning [required checks](../user/project/merge_requests/status_checks.md)
 before merging code to ensure that all checks have passed prior to
 updating the code.
@@ -465,7 +465,7 @@ providers:
 
 - [Amazon Web Services](../install/aws/_index.md)
 
-GitLab provides a [decision tree for assisting customers with selecting reference architectures and availability models](../administration/reference_architectures/_index.md#decision-tree).
+GitLab provides a [decision tree for assisting customers with selecting reference architectures and availability models](../administration/reference_architectures/index.md#decision-tree).
 Most cloud service providers provide resiliency in a region for
 managed services. When selecting an architecture, it is important to
 consider the organization's tolerance for downtime and the criticality
@@ -546,13 +546,13 @@ Geo provides the following core features:
 
 Additional Geo Resources:
 
-- [Setting up Geo](../administration/geo/setup/_index.md)
+- [Setting up Geo](../administration/geo/setup/index.md)
 
 - [Requirements for running Geo](../administration/geo/index.md#requirements-for-running-geo)
 
 - [Geo Limitations](../administration/geo/index.md)
 
-- [Geo Disaster Recovery Steps](../administration/geo/disaster_recovery/_index.md)
+- [Geo Disaster Recovery Steps](../administration/geo/disaster_recovery/index.md)
 
 **PostgreSQL**
 
@@ -690,8 +690,8 @@ which includes concepts such as:
 #### Leveraging APIs
 
 GitLab provides a robust set of APIs to support the application,
-including [REST](../api/rest/_index.md) and
-[GraphQL](../api/graphql/_index.md) APIs.
+including [REST](../api/rest/index.md) and
+[GraphQL](../api/graphql/index.md) APIs.
 Securing APIs starts with the proper configuration of authentication for
 users and jobs calling the API endpoints. GitLab recommends configuring
 access tokens (personal access tokens not supported by FIPS) and OAuth

@@ -110,11 +110,6 @@ export default {
       required: false,
       default: () => [],
     },
-    smallHeaderStyle: {
-      type: Boolean,
-      default: false,
-      required: false,
-    },
   },
   data() {
     return {
@@ -312,8 +307,8 @@ export default {
       subscribeToMore: [
         {
           document: workItemNoteCreatedSubscription,
-          updateQuery(previousResult, { subscriptionData: { data } }) {
-            return updateCacheAfterCreatingNote(previousResult, data?.workItemNoteCreated);
+          updateQuery(previousResult, { subscriptionData }) {
+            return updateCacheAfterCreatingNote(previousResult, subscriptionData);
           },
           variables() {
             return {
@@ -448,7 +443,6 @@ export default {
       :work-item-type="workItemType"
       :discussion-filter="discussionFilter"
       :use-h2="useH2"
-      :small-header-style="smallHeaderStyle"
       @changeSort="changeNotesSortOrder"
       @changeFilter="filterDiscussions"
     />

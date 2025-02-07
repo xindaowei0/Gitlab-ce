@@ -31,10 +31,10 @@ To keep your tokens secure:
 Do not:
 
 - Store tokens in plaintext in your projects. If the token is an external secret for GitLab CI/CD,
-  review how to [use external secrets in CI/CD](../../ci/secrets/_index.md) recommendations.
+  review how to [use external secrets in CI/CD](../../ci/secrets/index.md) recommendations.
 - Include tokens when pasting code, console commands, or log outputs into an issue, MR description, comment, or any other free text inputs.
-- Log credentials in the console logs or artifacts. Consider [protecting](../../ci/variables/_index.md#protect-a-cicd-variable) and
-  [masking](../../ci/variables/_index.md#mask-a-cicd-variable) your credentials.
+- Log credentials in the console logs or artifacts. Consider [protecting](../../ci/variables/index.md#protect-a-cicd-variable) and
+  [masking](../../ci/variables/index.md#mask-a-cicd-variable) your credentials.
 
 ### Tokens in CI/CD
 
@@ -45,11 +45,11 @@ If access to other resources is required from a CI/CD job, use one of the follow
 1. Project tokens
 1. Group tokens
 
-Additional recommendations for [CI/CD variable security](../../ci/variables/_index.md#cicd-variable-security) include:
+Additional recommendations for [CI/CD variable security](../../ci/variables/index.md#cicd-variable-security) include:
 
 - Use [secrets storage](../../ci/pipelines/pipeline_security.md#secrets-storage) for any credentials.
-- CI/CD variable containing sensitive information should be [protected](../../ci/variables/_index.md#protect-a-cicd-variable),
-  [masked](../../ci/variables/_index.md#mask-a-cicd-variable), and [hidden](../../ci/variables/_index.md#hide-a-cicd-variable).
+- CI/CD variable containing sensitive information should be [protected](../../ci/variables/index.md#protect-a-cicd-variable),
+  [masked](../../ci/variables/index.md#mask-a-cicd-variable), and [hidden](../../ci/variables/index.md#hide-a-cicd-variable).
 
 ## Personal access tokens
 
@@ -93,7 +93,7 @@ impersonation token.
 
 ## Project access tokens
 
-[Project access tokens](../../user/project/settings/project_access_tokens.md)
+[Project access tokens](../../user/project/settings/project_access_tokens.md#project-access-tokens)
 are scoped to a project. Like personal access tokens, you can use
 them to authenticate with:
 
@@ -116,7 +116,7 @@ when project access tokens are nearly expired.
 
 ## Group access tokens
 
-[Group access tokens](../../user/group/settings/group_access_tokens.md)
+[Group access tokens](../../user/group/settings/group_access_tokens.md#group-access-tokens)
 are scoped to a group. Like personal access tokens, you can use
 them to authenticate with:
 
@@ -226,7 +226,7 @@ so this configuration can affect performance.
 
 ## GitLab cluster agent tokens
 
-When you [register a GitLab agent for Kubernetes](../../user/clusters/agent/install/_index.md#register-the-agent-with-gitlab), GitLab generates an access token to authenticate the cluster agent with GitLab.
+When you [register a GitLab agent for Kubernetes](../../user/clusters/agent/install/index.md#register-the-agent-with-gitlab), GitLab generates an access token to authenticate the cluster agent with GitLab.
 
 To revoke this cluster agent token, you can either:
 

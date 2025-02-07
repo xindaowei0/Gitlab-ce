@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments.
-title: Jira migration options
 ---
+
+# Jira migration options
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -98,8 +99,8 @@ For full control over the migration process, you can write your own custom scrip
 your Jira issues to GitLab in a way that suits your needs exactly. GitLab provides APIs to help
 automate your migration:
 
-- [REST API](../../../api/rest/_index.md)
-- [GraphQL API](../../../api/graphql/_index.md)
+- [REST API](../../../api/rest/index.md)
+- [GraphQL API](../../../api/graphql/index.md)
 
 To get started, familiarize yourself with the following GitLab API endpoints:
 
