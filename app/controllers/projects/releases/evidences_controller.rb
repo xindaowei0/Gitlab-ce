@@ -33,7 +33,11 @@ module Projects
       end
 
       def sanitized_tag_name
-        CGI.unescape(params[:tag])
+        tag = params[:tag]
+
+        encoded = tag.include?('+') ? tag.gsub('+', '%2B') : tag
+
+        CGI.unescape(encoded)
       end
     end
   end
