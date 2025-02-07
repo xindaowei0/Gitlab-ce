@@ -128,42 +128,49 @@ export default {
 <template>
   <gl-skeleton-loader v-if="loading" />
 
-  <gl-collapsible-listbox
-    v-else-if="hasTemplates"
-    ref="listbox"
-    :items="items"
-    :toggle-text="toggleText"
-    :header-text="s__('WorkItem|Select template')"
-    size="small"
-    :selected="selectedTemplateValue"
-    :loading="loading"
-    searchable
-    @select="handleSelect"
-    @search="handleSearch"
-  >
-    <template #footer>
-      <div class="gl-border-t gl-border-t-dropdown gl-p-2 gl-pt-0">
-        <gl-button
-          category="tertiary"
-          block
-          data-testid="clear-template"
-          class="gl-mt-2 !gl-justify-start"
-          @click="handleClear"
-        >
-          {{ s__('WorkItem|No template') }}
-        </gl-button>
-        <gl-button
-          category="tertiary"
-          block
-          data-testid="reset-template"
-          class="gl-mt-2 !gl-justify-start"
-          @click="handleReset"
-        >
-          {{ s__('WorkItem|Reset template') }}
-        </gl-button>
-      </div>
-    </template>
-  </gl-collapsible-listbox>
+  <div v-else-if="hasTemplates" class="gl-w-30">
+    <gl-collapsible-listbox
+      ref="listbox"
+      :items="items"
+      :toggle-text="toggleText"
+      :header-text="s__('WorkItem|Select template')"
+      size="small"
+      :selected="selectedTemplateValue"
+      :loading="loading"
+      searchable
+      block
+      @select="handleSelect"
+      @search="handleSearch"
+    >
+      <template #list-item="{ item }">
+        <span class="gl-break-words">
+          {{ item.text }}
+        </span>
+      </template>
+      <template #footer>
+        <div class="gl-border-t gl-border-t-dropdown gl-p-2 gl-pt-0">
+          <gl-button
+            category="tertiary"
+            block
+            data-testid="clear-template"
+            class="gl-mt-2 !gl-justify-start"
+            @click="handleClear"
+          >
+            {{ s__('WorkItem|No template') }}
+          </gl-button>
+          <gl-button
+            category="tertiary"
+            block
+            data-testid="reset-template"
+            class="gl-mt-2 !gl-justify-start"
+            @click="handleReset"
+          >
+            {{ s__('WorkItem|Reset template') }}
+          </gl-button>
+        </div>
+      </template>
+    </gl-collapsible-listbox>
+  </div>
 
   <p v-else data-testid="template-message">
     <gl-sprintf
