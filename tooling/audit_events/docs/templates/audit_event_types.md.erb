@@ -8,6 +8,8 @@
 <% end %>
 <% def humanize(feature_category) %>
 <%   case feature_category %>
+<%   when 'gitlab_duo_workflow' %>
+<%     "GitLab duo workflow" %>
 <%   when 'mlops' %>
 <%     "MLOps" %>
 <%   when 'not_owned' %>
