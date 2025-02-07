@@ -5,13 +5,12 @@ module Gitlab
   module Database
     module Sos
       TASKS = [
-        Sos::ShowAllSettings,
-        Sos::PgConstraints
+        Sos::DbStatsActivity
       ].freeze
 
       def self.run(output_file)
         Output.writing(output_file, mode: :directory) do |output|
-          TASKS.each { |t| t.run(output) }
+          TASKS.each { |t| t.new(output).run }
         end
       end
     end
