@@ -28,6 +28,11 @@ module Resolvers
             required: false,
             description: 'Labels applied to the issue or the merge request.'
 
+          argument :project_ids, [GraphQL::Types::String],
+            required: false,
+            description: 'Only include issues or merge requests from these projects.',
+            prepare: ->(gids, _ctx) { GitlabSchema.parse_gids(gids, expected_type: ::Project).map(&:model_id) }
+
           def resolve(**args)
             Gitlab::Analytics::CycleAnalytics::DataCollector.new(stage: object,
               params: transform_params(args, object).to_data_collector_params)
