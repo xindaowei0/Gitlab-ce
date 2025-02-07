@@ -52,7 +52,7 @@ First, consider whether a self-managed approach is the right choice for you and 
 
 Running any application in production is complex, and the same applies for GitLab. While we aim to make this as smooth as possible, there are still the general complexities based on your design. Typically you have to manage all aspects such as hardware, operating systems, networking, storage, security, GitLab itself, and more. This includes both the initial setup of the environment and the longer term maintenance.
 
-You must have a working knowledge of running and maintaining applications in production if you decide to go down this route. If you aren't in this position, our [Professional Services](https://about.gitlab.com/services/#implementation-services) team offers implementation services. Those who want a more managed solution long term, can explore our other offerings such as [GitLab SaaS](../../subscriptions/gitlab_com/index.md) or [GitLab Dedicated](../../subscriptions/gitlab_dedicated/index.md).
+You must have a working knowledge of running and maintaining applications in production if you decide to go down this route. If you aren't in this position, our [Professional Services](https://about.gitlab.com/services/#implementation-services) team offers implementation services. Those who want a more managed solution long term, can explore our other offerings such as [GitLab SaaS](../../subscriptions/gitlab_com/_index.md) or [GitLab Dedicated](../../subscriptions/gitlab_dedicated/_index.md).
 
 If you are considering using the Self Managed approach, we encourage you to read through this page in full, specifically the following sections:
 
@@ -335,7 +335,7 @@ their services, or self-managed (ESXi) that meet both:
 
 However, this does not guarantee compatibility with every potential permutation.
 
-See [Recommended cloud providers and services](index.md#recommended-cloud-providers-and-services) for more information.
+See [Recommended cloud providers and services](#recommended-cloud-providers-and-services) for more information.
 
 ### Large Monorepos
 
@@ -361,7 +361,7 @@ follow these guidance to ensure good performance and to keep costs in check:
 
 ### Additional workloads
 
-These architectures have been [designed and tested](index.md#validation-and-test-results) for standard GitLab
+These architectures have been [designed and tested](#validation-and-test-results) for standard GitLab
 setups based on real data.
 
 However, additional workloads can multiply the impact of operations by triggering follow-up actions.
