@@ -3,8 +3,9 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Merge requests show the results of CI/CD pipelines and mergeability tests in a reports area."
-title: Merge request widgets
 ---
+
+# Merge request widgets
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -18,14 +19,14 @@ and the services you configure for your project.
 ## Pipeline information
 
 If you've set up [GitLab CI/CD](../../../ci/index.md) in your project,
-a [merge request](_index.md) displays pipeline information in the widgets area
+a [merge request](index.md) displays pipeline information in the widgets area
 of the **Overview** tab:
 
 - Both pre-merge and post-merge pipelines, and the environment information, if any.
 - Which deployments are in progress.
 
 If an application is successfully deployed to an
-[environment](../../../ci/environments/_index.md), the deployed environment and the link to the
+[environment](../../../ci/environments/index.md), the deployed environment and the link to the
 [review app](../../../ci/review_apps/index.md) are both shown.
 
 NOTE:
@@ -73,7 +74,7 @@ DETAILS:
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 To view a list of licenses that detected for your project's dependencies,
-configure [License Compliance](../../compliance/license_scanning_of_cyclonedx_files/_index.md)
+configure [License Compliance](../../compliance/license_scanning_of_cyclonedx_files/index.md)
 for your project.
 
 ![Merge request pipeline](img/license_compliance_widget_v15_3.png)

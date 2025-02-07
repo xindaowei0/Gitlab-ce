@@ -2,8 +2,9 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Pages administration for self-compiled installations
 ---
+
+# GitLab Pages administration for self-compiled installations
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -488,7 +489,7 @@ To change this value:
 
 ## Backup
 
-Pages are part of the [regular backup](../backup_restore/_index.md) so there is nothing to configure.
+Pages are part of the [regular backup](../../administration/backup_restore/index.md) so there is nothing to configure.
 
 ## Security
 

@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab for Jira Cloud app administration
 ---
+
+# GitLab for Jira Cloud app administration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -140,7 +141,7 @@ To link your GitLab Self-Managed instance to the GitLab for Jira Cloud app:
 
 #### Check if Jira Cloud is linked
 
-You can use the [Rails console](../operations/rails_console.md#starting-a-rails-console-session)
+You can use the [Rails console](../../administration/operations/rails_console.md#starting-a-rails-console-session)
 to check if Jira Cloud is linked to:
 
 - A specific group:

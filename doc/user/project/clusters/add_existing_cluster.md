@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Connect existing clusters through cluster certificates (deprecated)
 ---
+
+# Connect existing clusters through cluster certificates (deprecated)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -13,7 +14,7 @@ DETAILS:
 
 WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-To connect your cluster to GitLab, use the [GitLab agent](../../clusters/agent/_index.md)
+To connect your cluster to GitLab, use the [GitLab agent](../../clusters/agent/index.md)
 instead.
 
 If you have an existing Kubernetes cluster, you can add it to a project, group,

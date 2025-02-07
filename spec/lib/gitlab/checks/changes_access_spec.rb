@@ -43,10 +43,18 @@ RSpec.describe Gitlab::Checks::ChangesAccess, feature_category: :source_code_man
     end
 
     context 'when time limit was reached' do
-      let(:logger) { Gitlab::Checks::TimedLogger.new(start_time: timeout.ago, timeout: timeout) }
-
       it 'raises a TimeoutError' do
-        expect { subject.validate! }.to raise_error(Gitlab::Checks::TimedLogger::TimeoutError)
+        logger = Gitlab::Checks::TimedLogger.new(start_time: timeout.ago, timeout: timeout)
+        access = described_class.new(
+          changes,
+          project: project,
+          user_access: user_access,
+          protocol: protocol,
+          logger: logger,
+          push_options: push_options
+        )
+
+        expect { access.validate! }.to raise_error(Gitlab::Checks::TimedLogger::TimeoutError)
       end
     end
   end

@@ -2,8 +2,9 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Pages administration
 ---
+
+# GitLab Pages administration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -1219,7 +1220,7 @@ The ZIP archives are stored every time pages site is updated.
 
 ## Backup
 
-GitLab Pages are part of the [regular backup](../backup_restore/_index.md), so there is no separate backup to configure.
+GitLab Pages are part of the [regular backup](../../administration/backup_restore/index.md), so there is no separate backup to configure.
 
 ## Security
 

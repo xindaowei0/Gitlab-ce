@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: File hooks
 ---
+
+# File hooks
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -39,7 +40,7 @@ To set up a custom hook:
    `/home/git/gitlab/file_hooks/`. For Linux package installations, the path is usually
    `/opt/gitlab/embedded/service/gitlab-rails/file_hooks`.
 
-   For [configurations with multiple servers](reference_architectures/_index.md), your hook file should exist on each
+   For [configurations with multiple servers](reference_architectures/index.md), your hook file should exist on each
    application server.
 
 1. Inside the `file_hooks` directory, create a file with a name of your choice,

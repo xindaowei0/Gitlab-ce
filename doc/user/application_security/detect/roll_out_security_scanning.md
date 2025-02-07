@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Roll out security scanning
 ---
+
+# Roll out security scanning
 
 You can roll out security scanning to individual projects, subgroups, and groups. You should start
 with individual projects, then increase the scope in increments. An incremental roll out allows you
@@ -28,7 +29,7 @@ For instructions on how to enable individual security scanners, see their docume
 ## Enable security scanning by using Auto DevOps
 
 To enable the following security scanning tools, with default settings, enable
-[Auto DevOps](../../../topics/autodevops/_index.md):
+[Auto DevOps](../../../topics/autodevops/index.md):
 
 - [Auto SAST](../../../topics/autodevops/stages.md#auto-sast)
 - [Auto Secret Detection](../../../topics/autodevops/stages.md#auto-secret-detection)

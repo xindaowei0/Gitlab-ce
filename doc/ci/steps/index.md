@@ -2,8 +2,9 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI/CD steps
 ---
+
+# CI/CD steps
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -14,7 +15,7 @@ Steps are reusable units of a job that when composed together replace the `scrip
 While you are not required to use steps, the reusability, composability, testability, and independence
 of steps make it easier to understand and maintain CI/CD pipeline.
 
-To get started, you can try the [Set up steps tutorial](../../tutorials/setup_steps/_index.md).
+To get started, you can try the [Set up steps tutorial](../../tutorials/setup_steps/index.md).
 To start creating your own steps, see [Creating your own step](#create-your-own-step). To understand how pipelines can benefit
 from using both CI/CD Components and CI/CD Steps, see [Combine CI/CD Components and CI/CD Steps](#combine-cicd-components-and-cicd-steps).
 
@@ -36,7 +37,7 @@ Additionally, steps:
 - Are specific to Linux. Follow [epic 15074](https://gitlab.com/groups/gitlab-org/-/epics/15074)
   to track when steps supports multiple operating systems.
 
-For example, this job uses the [`run`](../yaml/_index.md#run) CI/CD keyword to run a step:
+For example, this job uses the [`run`](../yaml/index.md#run) CI/CD keyword to run a step:
 
 ```yaml
 job:
@@ -140,7 +141,7 @@ my-job:
 
 Actions running in GitLab do not support uploading artifacts directly.
 Artifacts must be written to the file system and cache instead, and selected with the
-existing [`artifacts` keyword](../yaml/_index.md#artifacts) and [`cache` keyword](../yaml/_index.md#cache).
+existing [`artifacts` keyword](../yaml/index.md#artifacts) and [`cache` keyword](../yaml/index.md#cache).
 
 ### Step location
 

@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Deployments
 ---
+
+# Deployments
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -53,14 +54,14 @@ You can find **Run** (**{play}**) in the pipelines, environments, deployments, a
 GitLab can track newly included merge requests per deployment.
 When a deployment succeeds, the system calculates commit-diffs between the latest deployment and the previous deployment.
 You can fetch tracking information with the [Deployment API](../../api/deployments.md#list-of-merge-requests-associated-with-a-deployment)
-or view it at a post-merge pipeline in [merge request pages](../../user/project/merge_requests/_index.md).
+or view it at a post-merge pipeline in [merge request pages](../../user/project/merge_requests/index.md).
 
 To enable tracking configure your environment so either:
 
-- The [environment name](../yaml/_index.md#environmentname) doesn't use folders with `/` (long-lived or top-level environments).
-- The [environment tier](_index.md#deployment-tier-of-environments) is either `production` or `staging`.
+- The [environment name](../yaml/index.md#environmentname) doesn't use folders with `/` (long-lived or top-level environments).
+- The [environment tier](index.md#deployment-tier-of-environments) is either `production` or `staging`.
 
-  Here are some example configurations using the [`environment` keyword](../yaml/_index.md#environment) in `.gitlab-ci.yml`:
+  Here are some example configurations using the [`environment` keyword](../yaml/index.md#environment) in `.gitlab-ci.yml`:
 
   ```yaml
   # Trackable
@@ -140,7 +141,7 @@ In this case, see [job retries for rollback deployments](deployment_safety.md#jo
 
 ## Related topics
 
-- [Environments](_index.md)
+- [Environments](index.md)
 - [Downstream pipelines for deployments](../pipelines/downstream_pipelines.md#downstream-pipelines-for-deployments)
 - [Deploy to multiple environments with GitLab CI/CD (blog post)](https://about.gitlab.com/blog/2021/02/05/ci-deployment-and-environments/)
 - [Review apps](../review_apps/index.md)

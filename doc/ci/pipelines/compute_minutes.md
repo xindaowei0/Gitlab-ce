@@ -3,8 +3,9 @@ stage: Verify
 group: Pipeline Execution
 description: Calculations, quotas, purchase information.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Compute minutes
 ---
+
+# Compute minutes
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -90,7 +91,7 @@ In pipelines that have already started:
   by 1,000 compute minutes. After the 1,000 compute minute grace period, any remaining running jobs
   are also dropped.
 
-If you're using GitLab.com, you can [purchase additional packs of compute minutes](../../subscriptions/gitlab_com/_index.md)
+If you're using GitLab.com, you can [purchase additional packs of compute minutes](../../subscriptions/gitlab_com/index.md)
 to continue running CI/CD pipelines on instance runners.
 
 Project runners are not affected by the compute quota and continue processing jobs.
@@ -121,8 +122,8 @@ The compute used by one pipeline is the total compute minutes used by all the jo
 that ran in the pipeline. Jobs can run concurrently, so the total compute usage
 can be higher than the end-to-end duration of a pipeline.
 
-[Trigger jobs](../yaml/_index.md#trigger) do not execute on runners, so they do not
-consume compute minutes, even when using [`strategy:depend`](../yaml/_index.md#triggerstrategy)
+[Trigger jobs](../../ci/yaml/index.md#trigger) do not execute on runners, so they do not
+consume compute minutes, even when using [`strategy:depend`](../yaml/index.md#triggerstrategy)
 to wait for the [downstream pipeline](../pipelines/downstream_pipelines.md) status.
 The triggered downstream pipeline consumes compute minutes the same as other pipelines.
 
@@ -208,7 +209,7 @@ use to reduce your usage:
   is disabled.
 - Reduce the frequency of [scheduled pipelines](schedules.md).
 - [Skip pipelines](index.md#skip-a-pipeline) when not needed.
-- Use [interruptible](../yaml/_index.md#interruptible) jobs which can be auto-canceled
+- Use [interruptible](../yaml/index.md#interruptible) jobs which can be auto-canceled
   if a new pipeline starts.
 - If a job doesn't have to run in every pipeline, use [`rules`](../jobs/job_control.md)
   to make it only run when it's needed.

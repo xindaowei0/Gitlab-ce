@@ -3,8 +3,9 @@ stage: Create
 group: Code Creation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Code Suggestions helps you write code in GitLab more efficiently by using AI to suggest code as you type."
-title: Code Suggestions
 ---
+
+# Code Suggestions
 
 DETAILS:
 **Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
@@ -24,7 +25,7 @@ GitLab Duo requires GitLab 17.2 and later for the best user experience and resul
 
 Use GitLab Duo Code Suggestions to write code more efficiently by using generative AI to suggest code while you're developing.
 
-Before you start using Code Suggestions, decide if you want to use the default GitLab-hosted LLM to manage Code Suggestions requests, or [deploy a self-hosted model](../../../../administration/gitlab_duo_self_hosted/_index.md). Self-hosted models maximize security and privacy by making sure nothing is sent to an external model.
+Before you start using Code Suggestions, decide if you want to use the default GitLab-hosted LLM to manage Code Suggestions requests, or [deploy a self-hosted model](../../../../administration/self_hosted_models/index.md). Self-hosted models maximize security and privacy by making sure nothing is sent to an external model.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [View a click-through demo](https://gitlab.navattic.com/code-suggestions).
@@ -34,7 +35,7 @@ Before you start using Code Suggestions, decide if you want to use the default G
 
 Prerequisites:
 
-- You must have [set up Code Suggestions](set_up.md).
+- You must have [set up Code Suggestions](set_up.md#set-up-code-suggestions).
 
 To use Code Suggestions:
 

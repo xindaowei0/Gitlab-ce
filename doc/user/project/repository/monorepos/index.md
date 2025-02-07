@@ -2,8 +2,9 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Managing monorepos
 ---
+
+# Managing monorepos
 
 Monorepos have become a regular part of development team workflows. While they have many advantages, monorepos can present performance challenges
 when using them in GitLab. Therefore, you should know:
@@ -413,12 +414,12 @@ as Large File Storage (LFS) objects. With LFS, the objects are stored externally
 Storage, which reduces the number and size of objects in the repository. Storing
 objects in external Object Storage can improve performance.
 
-For more information, refer to the [Git LFS documentation](../../../../topics/git/lfs/_index.md).
+For more information, refer to the [Git LFS documentation](../../../../topics/git/lfs/index.md).
 
 ### Reference architectures
 
 Large repositories tend to be found in larger organizations with many users. The
-GitLab Test Platform and Support teams provide several [reference architectures](../../../../administration/reference_architectures/_index.md) that
+GitLab Test Platform and Support teams provide several [reference architectures](../../../../administration/reference_architectures/index.md) that
 are the recommended way to deploy GitLab at scale.
 
 In these types of setups, the GitLab environment used should match a reference

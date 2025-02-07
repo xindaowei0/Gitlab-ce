@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Using Dpl as a deployment tool
 ---
+
+# Using Dpl as a deployment tool
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -138,4 +139,4 @@ or `%` (for Windows Batch runners):
 - `$VARIABLE`: Use for non-Windows runners
 - `%VARIABLE%`: Use for Windows Batch runners
 
-Read more about [CI/CD variables](../../variables/_index.md).
+Read more about [CI/CD variables](../../variables/index.md).

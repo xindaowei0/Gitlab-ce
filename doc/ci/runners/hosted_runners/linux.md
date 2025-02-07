@@ -2,8 +2,9 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Hosted runners on Linux
 ---
+
+# Hosted runners on Linux
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -15,7 +16,7 @@ Each VM uses the Google Container-Optimized OS (COS) and the latest version of D
 [executor](https://docs.gitlab.com/runner/executors/#docker-machine-executor).
 The machine type and underlying processor type might change. Jobs optimized for a specific processor design might behave inconsistently.
 
-[Untagged](../../yaml/_index.md#tags) jobs will run on the `small` Linux x86-64 runner.
+[Untagged](../../yaml/index.md#tags) jobs will run on the `small` Linux x86-64 runner.
 
 ## Machine types available for Linux - x86-64
 
@@ -48,7 +49,7 @@ For more details, see [issue 473739](https://gitlab.com/gitlab-org/gitlab/-/issu
 ## Container images
 
 As runners on Linux are using the `docker+machine` [executor](https://docs.gitlab.com/runner/executors/#docker-machine-executor),
-you can choose any container image by defining the [`image`](../../yaml/_index.md#image) in your `.gitlab-ci.yml` file.
+you can choose any container image by defining the [`image`](../../../ci/yaml/index.md#image) in your `.gitlab-ci.yml` file.
 Please be mindful that the selected Docker image is compatible with the underlying processor architecture.
 
 If no image is set, the default is `ruby:3.1`.
@@ -56,7 +57,7 @@ If no image is set, the default is `ruby:3.1`.
 ## Docker-in-Docker support
 
 Runners with any of the `saas-linux-<size>-<architecture>` tags are configured to run in `privileged` mode
-to support [Docker-in-Docker](../../docker/using_docker_build.md#use-docker-in-docker).
+to support [Docker-in-Docker](../../../ci/docker/using_docker_build.md#use-docker-in-docker).
 With these runners, you can build Docker images natively or run multiple containers in your isolated job.
 
 Runners with the `gitlab-org` tag do not run in `privileged` mode and cannot be used for Docker-in-Docker builds.

@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Configure a faster SSH authorization method for GitLab instances with many users."
-title: Fast lookup of SSH keys
 ---
+
+# Fast lookup of SSH keys
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -44,7 +45,7 @@ The `authorized_keys` file contains all the public SSH keys for users allowed to
 single source of truth, [Geo](../geo/index.md) must be configured to perform SSH fingerprint
 lookups with database lookup.
 
-When you [set up Geo](../geo/setup/_index.md), you must follow the steps below
+When you [set up Geo](../geo/setup/index.md), you must follow the steps below
 for both the primary and secondary nodes. Do not select **Write to `authorized keys` file** on the
 primary node, because it is reflected automatically on the secondary if database replication is working.
 
