@@ -33,14 +33,65 @@ class MergeRequestDiff < ApplicationRecord
     -> { order(:merge_request_diff_id, :relative_order) },
     inverse_of: :merge_request_diff
 
-  has_many :merge_request_diff_commits, -> { order(:merge_request_diff_id, :relative_order) }, inverse_of: :merge_request_diff do
-    def with_users
-      ActiveRecord::Associations::Preloader.new(
-        records: self,
-        associations: [:commit_author, :committer]
-      ).call
+  # has_many :merge_request_diff_commits, -> { order(:merge_request_diff_id, :relative_order) }, inverse_of: :merge_request_diff do
+  #   def with_users
+  #     ActiveRecord::Associations::Preloader.new(
+  #       records: self,
+  #       associations: [:commit_author, :committer]
+  #     ).call
 
-      self
+  #     self
+  #   end
+  # end
+
+  def merge_request_diff_commits(page: nil, limit: nil)
+    strong_memoize_with(:merge_request_diff_commits, page, limit) do
+      page ||= 1
+      limit ||= commits_count
+
+      limit = commits_count if limit > commits_count
+
+      offset = (page.to_i - 1) * limit.to_i
+      break [] if offset > commits_count
+
+      if (offset + limit) > commits_count
+        limit = commits_count - offset
+
+        break [] if limit < 1
+      end
+
+      commits = project.repository.log(
+        ref: head_commit_sha,
+        limit: limit,
+        offset: offset
+      )
+
+      user_tuples = Set.new
+
+      commits.each do |c|
+        user_tuples << [c.author_name, c.author_email]
+        user_tuples << [c.committer_name, c.committer_email]
+      end
+
+      users = MergeRequest::DiffCommitUser.bulk_find_or_create(user_tuples)
+
+      commits.map.with_index do |c, index|
+        author = users[[c.author_name, c.author_email]]
+        committer =
+          users[[c.committer_name, c.committer_email]]
+
+        MergeRequestDiffCommit.new(
+          authored_date: c.authored_date,
+          committed_date: c.committed_date,
+          merge_request_diff_id: id,
+          relative_order: index,
+          sha: c.sha,
+          message: c.message,
+          trailers: c.trailers,
+          commit_author_id: author.id,
+          committer_id: committer.id
+        )
+      end
     end
   end
 
@@ -74,8 +125,9 @@ class MergeRequestDiff < ApplicationRecord
   scope :with_files, -> { without_states(:without_files, :empty) }
   scope :viewable, -> { without_state(:empty) }
   scope :by_head_commit_sha, ->(sha) { where(head_commit_sha: sha) }
-  scope :by_commit_sha, ->(sha) do
-    joins(:merge_request_diff_commits).where(merge_request_diff_commits: { sha: sha }).reorder(nil)
+  scope :by_commit_sha, ->(_sha) do
+    []
+    # joins(:merge_request_diff_commits).where(merge_request_diff_commits: { sha: sha }).reorder(nil)
   end
 
   scope :by_project_id, ->(project_id) do
@@ -152,7 +204,6 @@ class MergeRequestDiff < ApplicationRecord
     MergeRequestDiff
       .from("(VALUES #{mr_id_list}) merge_requests (id)")
       .joins("INNER JOIN LATERAL (#{join_query.to_sql}) #{MergeRequestDiff.table_name} ON TRUE")
-      .includes(:merge_request_diff_commits)
   end
 
   class << self
@@ -196,6 +247,10 @@ class MergeRequestDiff < ApplicationRecord
         .limit(limit - ids.size)
         .pluck(:id)
     end
+
+    def find_by_diff_refs(diff_refs)
+      find_by(start_commit_sha: diff_refs.start_sha, head_commit_sha: diff_refs.head_sha, base_commit_sha: diff_refs.base_sha)
+    end
   end
 
   mount_uploader :external_diff, ExternalDiffUploader
@@ -210,10 +265,6 @@ class MergeRequestDiff < ApplicationRecord
 
   after_save :update_external_diff_store
   after_save :set_count_columns
-
-  def self.find_by_diff_refs(diff_refs)
-    find_by(start_commit_sha: diff_refs.start_sha, head_commit_sha: diff_refs.head_sha, base_commit_sha: diff_refs.base_sha)
-  end
 
   def viewable?
     collected? || without_files? || overflow?
@@ -336,7 +387,7 @@ class MergeRequestDiff < ApplicationRecord
 
   def commits(limit: nil, load_from_gitaly: false, page: nil)
     strong_memoize(:"commits_#{limit || 'all'}_#{load_from_gitaly}_page_#{page}") do
-      load_commits(limit: limit, load_from_gitaly: load_from_gitaly, page: page)
+      load_commits(limit: limit, page: page)
     end
   end
 
@@ -371,13 +422,13 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def commit_shas(limit: nil)
-    if association(:merge_request_diff_commits).loaded?
-      sorted_diff_commits = merge_request_diff_commits.sort_by { |diff_commit| [diff_commit.id, diff_commit.relative_order] }
-      sorted_diff_commits = sorted_diff_commits.take(limit) if limit
-      sorted_diff_commits.map(&:sha)
-    else
-      merge_request_diff_commits.limit(limit).pluck(:sha)
-    end
+    # if association(:merge_request_diff_commits).loaded?
+    sorted_diff_commits = merge_request_diff_commits.sort_by { |diff_commit| [diff_commit.id, diff_commit.relative_order] }
+    sorted_diff_commits = sorted_diff_commits.take(limit) if limit
+    sorted_diff_commits.map(&:sha)
+    # else
+    #   merge_request_diff_commits.limit(limit).pluck(:sha)
+    # end
   end
 
   def includes_any_commits?(shas)
@@ -797,18 +848,8 @@ class MergeRequestDiff < ApplicationRecord
     end
   end
 
-  def load_commits(limit: nil, load_from_gitaly: false, page: nil)
-    diff_commits = merge_request_diff_commits
-    diff_commits = diff_commits.page(page).per(limit) if page.present?
-    diff_commits = diff_commits.limit(limit) if limit.present?
-
-    if load_from_gitaly
-      commits = Gitlab::Git::Commit.batch_by_oid(repository, diff_commits.map(&:sha))
-      commits = Commit.decorate(commits, project)
-    else
-      commits = diff_commits.with_users
-        .map { |commit| Commit.from_hash(commit.to_hash, project) }
-    end
+  def load_commits(limit: nil, page: nil)
+    commits = merge_request_diff_commits(page: page, limit: limit).map { |commit| Commit.from_hash(commit.to_hash, project) }
 
     CommitCollection
       .new(merge_request.target_project, commits, merge_request.target_branch, page: page.to_i, per_page: limit, count: commits_count)
