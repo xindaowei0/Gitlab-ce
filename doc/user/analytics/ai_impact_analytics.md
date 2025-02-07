@@ -2,8 +2,9 @@
 stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: AI impact analytics
 ---
+
+# AI impact analytics
 
 DETAILS:
 **Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
@@ -13,16 +14,14 @@ DETAILS:
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/451873) in GitLab 17.2. Feature flag `ai_impact_analytics_dashboard` removed.
 > - Changed to require GitLab Duo add-on in GitLab 17.6.
 
-The primary goal of AI impact analytics is to measure GitLab Duo's impact on software development lifecycle (SDLC) performance.
-This dashboard provides visibility into key SDLC metrics in the context of AI adoption, helping you measure which metrics have improved as a result of AI investments.
+AI impact analytics displays software development lifecycle (SDLC) metrics for a project or group in the month-to-date and the past six months.
 
-Use AI impact analytics for:
+Use AI impact analytics to:
 
-- Correlation observations: Examine how trends in AI usage in a project or group influence other crucial productivity metrics. AI usage metrics are displayed for the last six months, including the current one.
-- Snapshot of GitLab Duo usage: Track the use of seats and features in a project or group over the last 30 days.
-
-To learn how you can optimize your license utilization,
-see [GitLab Duo add-ons](../../subscriptions/subscription-add-ons.md).
+- Measure the effectiveness and impact of AI on SDLC metrics.
+- Visualize which metrics improved as a result of investments in AI.
+- Track the progress of AI adoption.
+- Compare the performance of teams that are using AI against teams that are not using AI.
 
 For a click-through demo, see the [AI impact analytics product tour](https://gitlab.navattic.com/ai-impact).
 
@@ -32,7 +31,7 @@ AI impact analytics displays key metrics and metric trends for a project or grou
 
 ### Key metrics
 
-- **Code Suggestions: Unique users**: Percentage of users that engage with Code Suggestions every month. It is calculated as the number of monthly unique Code Suggestions users divided by total monthly [unique contributors](../profile/contributions_calendar.md#user-contribution-events). Only unique code contributors, meaning users with `pushed` events, are included in the calculation.
+- **Code Suggestions: Unique users**: Percentage of users that engage with Code Suggestions every month. It is calculated as the number of monthly unique Code Suggestions users divided by total monthly [unique contributors](../../user/profile/contributions_calendar.md#user-contribution-events). Only unique code contributors, meaning users with `pushed` events, are included in the calculation.
 - **Code Suggestions: Acceptance rate**: Percentage of code suggestions provided by GitLab Duo that have been accepted by code contributors in the last 30 days.
 - **Duo Chat: Unique users**: Percentage of users that engage with GitLab Duo Chat every month. It is calculated as the number of monthly unique GitLab Duo Chat users divided by the total GitLab Duo assigned users.
 
@@ -64,12 +63,15 @@ For more information, see [epic 12978](https://gitlab.com/groups/gitlab-org/-/ep
 
 Prerequisites:
 
-- [Code Suggestions](../project/repository/code_suggestions/index.md) must be enabled.
-- [ClickHouse for contribution analytics](../group/contribution_analytics/index.md#contribution-analytics-with-clickhouse) must be configured.
+- [Code Suggestions](../../user/project/repository/code_suggestions/index.md) must be enabled.
+- [ClickHouse for contribution analytics](../../user/group/contribution_analytics/index.md#contribution-analytics-with-clickhouse) must be configured.
 
 1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Analyze > Analytics Dashboards**.
 1. Select **AI impact analytics**.
 
-To retrieve AI impact metrics, you can also use the `AiMetrics`, `AiUserMetrics`, and `AiUsageData` [GraphQL APIs](../../api/graphql/reference/_index.md).
-For an overview and sample queries, see [issue 512931](https://gitlab.com/gitlab-org/gitlab/-/issues/512931).
+To retrieve AI impact metrics, you can also use the following GraphQL APIs:
+
+- [`AiMetrics`](../../api/graphql/reference/index.md#aimetrics) - Requires ClickHouse 
+- [`AiUserMetrics`](../../api/graphql/reference/index.md#aiusermetrics) - Requires ClickHouse
+- [`AiUsageData`](../../api/graphql/reference/index.md#aiusagedata) - Does not require ClickHouse

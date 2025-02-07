@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Infrastructure as Code with OpenTofu and GitLab
 ---
+
+# Infrastructure as Code with OpenTofu and GitLab
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -28,7 +29,7 @@ Most features are fully compatible, including:
 
 - [GitLab-managed Terraform/OpenTofu state](terraform_state.md)
 - [Terraform/OpenTofu integration in merge requests](mr_integration.md)
-- [Terraform/OpenTofu Module Registry](../../packages/terraform_module_registry/index.md)
+- [Terraform/OpenTofu Module Registry](../../../user/packages/terraform_module_registry/index.md)
 
 For simplicity, the GitLab documentation refers primarily to OpenTofu.
 However, differences between the Terraform and OpenTofu integration

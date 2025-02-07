@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: SAST rules
 ---
+
+# SAST rules
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -26,16 +27,16 @@ GitLab SAST is designed to be used in its default configuration, but you can [co
 
 ## Source of rules
 
-### GitLab Advanced SAST
+### Advanced SAST
 
 DETAILS:
 **Tier:** Ultimate
 
-GitLab creates, maintains, and supports the rules for [GitLab Advanced SAST](gitlab_advanced_sast.md).
-Its rules are custom-built to leverage the GitLab Advanced SAST scanning engine's cross-file, cross-function analysis capabilities.
-The GitLab Advanced SAST ruleset is not open source, and is not the same ruleset as any other analyzer.
+GitLab creates, maintains, and supports the rules for [Advanced SAST](gitlab_advanced_sast.md).
+Its rules are custom-built to leverage the Advanced SAST scanning engine's cross-file, cross-function analysis capabilities.
+The Advanced SAST ruleset is not open source, and is not the same ruleset as any other analyzer.
 
-For details of which types of vulnerabilities GitLab Advanced SAST detects, see [When vulnerabilities are reported](gitlab_advanced_sast.md#when-vulnerabilities-are-reported).
+For details of which types of vulnerabilities Advanced SAST detects, see [When vulnerabilities are reported](gitlab_advanced_sast.md#when-vulnerabilities-are-reported).
 
 ### Semgrep-based analyzer
 
@@ -95,7 +96,7 @@ To control the rollout of rule changes, you can [pin SAST analyzers to a specifi
 
 If you want to make these changes at the same time across multiple projects, consider setting the variables in:
 
-- [Group-level CI/CD variables](../../../ci/variables/_index.md#for-a-group).
+- [Group-level CI/CD variables](../../../ci/variables/index.md#for-a-group).
 - Custom CI/CD variables in a [Scan Execution Policy](../policies/scan_execution_policies.md).
 
 ## Report a problem with a GitLab SAST rule

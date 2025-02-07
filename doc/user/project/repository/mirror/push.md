@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Create a push mirror to passively receive changes from an upstream repository."
-title: Push mirroring
 ---
+
+# Push mirroring
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -32,7 +33,7 @@ it is deleted from the remote mirror on the next push. Branches with unmerged
 changes are kept. If a branch diverges, the **Mirroring repositories** section
 displays an error.
 
-[GitLab Silent Mode](../../../../administration/silent_mode/_index.md) disables pushing to,
+[GitLab Silent Mode](../../../../administration/silent_mode/index.md) disables pushing to,
 and pulling from, remote mirrors.
 
 ## Configure push mirroring

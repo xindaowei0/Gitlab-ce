@@ -2,8 +2,9 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Composer packages in the package registry
 ---
+
+# Composer packages in the package registry
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -41,7 +42,7 @@ Prerequisites:
 - The Packages feature is enabled in a GitLab repository.
 - The project ID, which is displayed on the [project overview page](../../project/working_with_projects.md#access-a-project-by-using-the-project-id).
 - One of the following token types:
-  - A [personal access token](../../profile/personal_access_tokens.md) with the scope set to `api`.
+  - A [personal access token](../../../user/profile/personal_access_tokens.md) with the scope set to `api`.
   - A [deploy token](../../project/deploy_tokens/index.md)
     with the scope set to `write_package_registry`.
 
@@ -128,7 +129,7 @@ Prerequisites:
 - The package registry is enabled in the project responsible for publishing the package.
 - The group ID, which is on the group's home page.
 - One of the following token types:
-  - A [personal access token](../../profile/personal_access_tokens.md)
+  - A [personal access token](../../../user/profile/personal_access_tokens.md)
     with the scope set to, at minimum, `api`.
   - A [deploy token](../../project/deploy_tokens/index.md)
     with the scope set to `read_package_registry`, `write_package_registry`, or both.
@@ -250,7 +251,7 @@ To install a package:
    - `<personal_access_token>` with the scope set to `api`, or `<deploy_token>` with the scope set
      to `read_package_registry` and/or `write_package_registry`.
 
-1. If you are on GitLab Self-Managed, add `gitlab-domains` to `composer.json`.
+1. If you are on a GitLab self-managed instance, add `gitlab-domains` to `composer.json`.
 
    ```shell
    composer config gitlab-domains gitlab01.example.com gitlab02.example.com
@@ -302,8 +303,8 @@ To install a package:
 WARNING:
 Never commit the `auth.json` file to your repository. To install packages from a CI/CD job,
 consider using the [`composer config`](https://getcomposer.org/doc/articles/handling-private-packages.md#satis) tool with your access token
-stored in a [GitLab CI/CD variable](../../../ci/variables/_index.md) or in
-[HashiCorp Vault](../../../ci/secrets/_index.md).
+stored in a [GitLab CI/CD variable](../../../ci/variables/index.md) or in
+[HashiCorp Vault](../../../ci/secrets/index.md).
 
 ### Install from source
 
@@ -332,7 +333,7 @@ You can install from source by pulling the Git repository directly. To do so, ei
 #### SSH access
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119739) in GitLab 16.4 [with a flag](../../../administration/feature_flags.md) named `composer_use_ssh_source_urls`. Disabled by default.
-> - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/329246) GitLab 16.5.
+> - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/329246) GitLab 16.5.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/135467) in GitLab 16.6. Feature flag `composer_use_ssh_source_urls` removed.
 
 When you install from source, the `composer` configures an

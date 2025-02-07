@@ -2,8 +2,9 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: NuGet packages in the package registry
 ---
+
+# NuGet packages in the package registry
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -51,7 +52,7 @@ Prerequisites:
 
 - Your GitLab username.
 - A personal access token or deploy token. For repository authentication:
-  - You can generate a [personal access token](../../profile/personal_access_tokens.md).
+  - You can generate a [personal access token](../../../user/profile/personal_access_tokens.md).
     - To install packages from the repository, the scope of the token must include `read_api` or `api`.
     - To publish packages to the repository, the scope of the token must include `api`.
   - You can generate a [deploy token](../../project/deploy_tokens/index.md).
@@ -435,7 +436,7 @@ the existing package is overwritten.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/419078) in GitLab 16.6. Feature flag `nuget_duplicates_option` removed.
 > - Required role [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/370471) from Maintainer to Owner in GitLab 17.0.
 
-To prevent users from publishing duplicate NuGet packages, you can use the [GraphQl API](../../../api/graphql/reference/_index.md#packagesettings) or the UI.
+To prevent users from publishing duplicate NuGet packages, you can use the [GraphQl API](../../../api/graphql/reference/index.md#packagesettings) or the UI.
 
 In the UI:
 
@@ -444,14 +445,11 @@ In the UI:
 1. In the **NuGet** row of the **Duplicate packages** table, turn off the **Allow duplicates** toggle.
 1. Optional. In the **Exceptions** text box, enter a regular expression that matches the names and versions of packages to allow.
 
-NOTE:
-If **Allow duplicates** is turned on, you can specify package names and versions that should not have duplicates in the **Exceptions** text box.
-
 Your changes are automatically saved.
 
 WARNING:
-If the .nuspec file isn't located in the root of the package or the beginning of the archive, the package might
-not be recognized as a duplicate right away. However, it will be rejected later, and an error will be shown in the UI.
+If the .nuspec file isn't located in the root of the package, the package might
+not be recognized as a duplicate.
 
 ## Install packages
 
@@ -556,7 +554,7 @@ Deleting a package is a permanent action that cannot be undone.
 
 Prerequisites:
 
-- You must have the [Maintainer](../../permissions.md#project-members-permissions) role or higher in the project.
+- You must have the [Maintainer](../../../user/permissions.md#project-members-permissions) role or higher in the project.
 - You must have both the package name and version.
 
 To delete a package with the NuGet CLI:
@@ -595,7 +593,7 @@ so you can use the package registry as a symbol server.
 
 To use the symbol server:
 
-1. Enable the `nuget_symbol_server_enabled` namespace setting with the [GraphQl API](../../../api/graphql/reference/_index.md#packagesettings).
+1. Enable the `nuget_symbol_server_enabled` namespace setting with the [GraphQl API](../../../api/graphql/reference/index.md#packagesettings).
 1. Configure your debugger to use the symbol server.
    For example, to configure Visual Studio:
 

@@ -2,8 +2,9 @@
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Manage groups
 ---
+
+# Manage groups
 
 Use groups to manage one or more related projects at the same time.
 
@@ -13,9 +14,9 @@ For more information about efforts to create an organization view of all groups,
 [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
 A top-level group offers insights in your entire organization through a complete
 [Security Dashboard and Center](../application_security/security_dashboard/index.md),
-[Vulnerability Report](../application_security/vulnerability_report/index.md),
-[compliance center](../compliance/compliance_center/_index.md), and
-[value stream analytics](value_stream_analytics/index.md).
+[Vulnerability Report](../application_security/vulnerability_report/index.md#vulnerability-report),
+[compliance center](../compliance/compliance_center/index.md), and
+[value stream analytics](../group/value_stream_analytics/index.md).
 
 ## Add a group README
 
@@ -54,7 +55,7 @@ member with the Owner role.
 
 Changing a group's path (group URL) can have unintended side effects. Read how redirects behave
 for [projects](../project/repository/index.md#repository-path-changes)
-and in the [API](../../api/rest/_index.md#redirects)
+and in the [API](../../api/rest/index.md#redirects)
 before you proceed.
 
 If you are changing the path so it can be claimed by another group or user,
@@ -203,7 +204,7 @@ For more information, see:
 ## Disable group mentions
 
 You can prevent users from being added to a conversation and getting notified when
-anyone [mentions a group](../discussions/_index.md#mentions)
+anyone [mentions a group](../discussions/index.md#mentions)
 in which those users are members.
 
 Groups with disabled mentions are visualized accordingly in the autocompletion dropdown list.
@@ -260,7 +261,7 @@ To turn on restricted access:
 
 1. On the left sidebar, select **Settings > General**.
 1. Expand **Permissions and group features**.
-1. Under **Seat control**, select **Restricted access**.
+1. Under **Seat controls**, select **Restricted access**.
 
 ### Known issues
 
@@ -278,17 +279,12 @@ subscription, you will incur an overage fee. To avoid this fee, remove additiona
 renewal starts. For example, if you have 20 users and renew your subscription for 15 users,
 you will be charged overages for the five additional users.
 
-Additionally, restricted access might block the standard non-overage flows:
-
-- Service bots that are updated or added to a billable role are incorrectly blocked.
-- Inviting or updating existing billable users through email is blocked unexpectedly.
-
 ## User cap for groups
 
 > - [Enabled on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/9263) in GitLab 16.3.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/421693) in GitLab 17.1 Feature flag `saas_user_caps` removed.
 
-For more information about user caps for GitLab Self-Managed, see [User cap](../../administration/settings/sign_up_restrictions.md#user-cap).
+For more information about user caps for GitLab self-managed, see [User cap](../../administration/settings/sign_up_restrictions.md#user-cap).
 
 When the number of billable members reaches the user cap, the group Owner must approve new members.
 
@@ -307,7 +303,7 @@ To specify a user cap:
    You can set a cap on the top-level group only.
 1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
-1. From **Seat control**, select the **Set user cap** checkbox and enter the number of users in the field.
+1. From **Seat controls**, select the **Set user cap** checkbox and enter the number of users in the field.
 1. Select **Save changes**.
 
 If you already have more users in the group than the user cap value, users
@@ -328,7 +324,7 @@ To remove the user cap:
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > General**.
 1. Expand **Permissions and group features**.
-1. From **Seat control**, select **Open access**.
+1. From **Seat controls**, select **Open access**.
 1. Select **Save changes**.
 
 Decreasing the user cap does not approve pending members.
@@ -437,7 +433,7 @@ To enable this setting:
 
 #### Allow merge after skipped pipelines
 
-You can configure [skipped pipelines](../../ci/pipelines/_index.md#skip-a-pipeline) from preventing merge requests from being merged.
+You can configure [skipped pipelines](../../ci/pipelines/index.md#skip-a-pipeline) from preventing merge requests from being merged.
 
 See also [the project-level setting](../project/merge_requests/auto_merge.md#allow-merge-after-skipped-pipelines).
 

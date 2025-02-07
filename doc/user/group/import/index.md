@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrating GitLab by using direct transfer
 ---
+
+# Migrating GitLab by using direct transfer
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -29,7 +30,7 @@ You can migrate groups in two ways:
 - By direct transfer (recommended).
 - By [uploading an export file](../../project/settings/import_export.md).
 
-If you migrate from GitLab.com to a GitLab Self-Managed instance, an administrator can create users on the instance.
+If you migrate from GitLab.com to GitLab Self-Managed, an administrator can create users on the GitLab Self-Managed instance.
 
 On GitLab Self-Managed, by default [migrating group items](migrated_items.md#migrated-group-items) is not available. To show the
 feature, an administrator can [enable it in application settings](../../../administration/settings/import_and_export_settings.md#enable-migration-of-groups-and-projects-by-direct-transfer).
@@ -51,9 +52,6 @@ Not all group and project resources are copied. See list of copied resources bel
 - [Migrated group items](migrated_items.md#migrated-group-items).
 - [Migrated project items](migrated_items.md#migrated-project-items).
 
-After you start a migration, you should not make any changes to imported groups or projects
-on the source instance because these changes might not be copied to the destination instance.
-
 WARNING:
 Importing groups with projects is in [beta](../../../policy/development_stages_support.md#beta). This feature is not
 ready for production use.
@@ -70,7 +68,7 @@ transfer, you must use the [API](../../../api/bulk_imports.md#start-a-new-group-
 
 - Because of [issue 406685](https://gitlab.com/gitlab-org/gitlab/-/issues/406685), files with a filename longer than 255 characters are not migrated.
 - In GitLab 16.1 and earlier, you should **not** use direct transfer with
-  [scheduled scan execution policies](../../application_security/policies/scan_execution_policies.md).
+  [scheduled scan execution policies](../../../user/application_security/policies/scan_execution_policies.md).
 - For a list of other known issues, see [epic 6629](https://gitlab.com/groups/gitlab-org/-/epics/6629).
 - In GitLab 16.9 and earlier, because of [issue 438422](https://gitlab.com/gitlab-org/gitlab/-/issues/438422), you might see the
   `DiffNote::NoteDiffFileCreationError` error. When this error occurs, the diff of a note on a merge request's diff

@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Create a pull mirror to pull changes from a remote repository into GitLab, and keep your copy of it up-to-date."
-title: Pull from a remote repository
 ---
+
+# Pull from a remote repository
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -46,7 +47,7 @@ After you configure a GitLab repository as a pull mirror:
 1. GitLab adds the repository to a queue.
 1. Once per minute, a Sidekiq cron job schedules repository mirrors to update, based on:
    - Available capacity, determined by Sidekiq settings. For GitLab.com, read
-     [GitLab.com Sidekiq settings](../../../gitlab_com/_index.md#sidekiq).
+     [GitLab.com Sidekiq settings](../../../gitlab_com/index.md#sidekiq).
    - How many mirrors are already in the queue and due for updates. Being due depends
      on when the repository mirror was last updated, and how many times updates have been retried.
 1. Sidekiq becomes available to process updates, mirrors are updated. If the update process:
@@ -66,7 +67,7 @@ Prerequisites:
   create a [personal access token for GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
   with the `repo` scope. If 2FA is enabled, this personal access
   token serves as your GitHub password.
-- [GitLab Silent Mode](../../../../administration/silent_mode/_index.md) is not enabled.
+- [GitLab Silent Mode](../../../../administration/silent_mode/index.md) is not enabled.
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Repository**.
@@ -101,13 +102,11 @@ For mirrored branches, enabling this option results in the loss of local changes
 
 > - Moved to GitLab Premium in 13.9.
 
-You can configure your mirror to automatically trigger pipelines when
-the remote repository updates branches or tags. Before you enable this feature:
-
-- Ensure your CI runners can handle the additional load from the remote repository activity.
-- Consider the security implications. The pipelines use the credentials from pull mirroring and run unreviewed code.
-
-  Only enable this feature for your own projects or those with trusted maintainers.
+If this option is enabled, pipelines trigger when branches or tags are
+updated from the remote repository. Depending on the activity of the remote
+repository, this may greatly increase the load on your CI runners. Only enable
+this feature if you know they can handle the load. CI uses the credentials
+assigned when you set up pull mirroring.
 
 ## Trigger an update by using the API
 

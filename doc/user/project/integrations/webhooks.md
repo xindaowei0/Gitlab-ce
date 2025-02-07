@@ -3,8 +3,9 @@ stage: Foundations
 group: Import and Integrate
 description: Custom HTTP callbacks, used to send events.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Webhooks
 ---
+
+# Webhooks
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -33,13 +34,13 @@ For a complete list of events and the JSON data sent in the webhook payload, see
 
 ## Webhook limits
 
-GitLab.com enforces [webhook limits](../../gitlab_com/_index.md#webhooks), including:
+GitLab.com enforces [webhook limits](../../../user/gitlab_com/index.md#webhooks), including:
 
 - Maximum number of webhooks per project or group.
 - Number of webhook calls per minute.
 - Webhook timeout duration.
 
-For GitLab Self-Managed, administrators can modify these limits.
+For GitLab self-managed instances, administrators can modify these limits.
 
 ## Group webhooks
 
@@ -422,7 +423,7 @@ To optimize your webhook receivers:
 1. Respond quickly with a `200` or `201` status:
    - Avoid processing webhooks in the same request.
    - Use a queue to handle webhooks after receiving them.
-   - Respond before the [timeout limit](../../gitlab_com/_index.md#other-limits) to prevent automatic disabling on GitLab.com.
+   - Respond before the [timeout limit](../../../user/gitlab_com/index.md#other-limits) to prevent automatic disabling on GitLab.com.
 1. Handle potential duplicate events:
    - Prepare for duplicate events if a webhook times out.
    - Ensure your endpoint is consistently fast and stable.
@@ -439,7 +440,7 @@ To optimize your webhook receivers:
 
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/329849) for project webhooks in GitLab 15.7. Feature flag `web_hooks_disable_failed` removed.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385902) for group webhooks in GitLab 15.10.
-> - [Disabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/390157) in GitLab 15.10 [with a flag](../../../administration/feature_flags.md) named `auto_disabling_web_hooks`.
+> - [Disabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/390157) in GitLab 15.10 [with a flag](../../../administration/feature_flags.md) named `auto_disabling_web_hooks`.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -464,7 +465,7 @@ In the webhook list, auto-disabled webhooks display as:
 Webhooks are temporarily disabled if they:
 
 - Return response codes in the `5xx` range.
-- Experience a [timeout](../../gitlab_com/_index.md#webhooks).
+- Experience a [timeout](../../../user/gitlab_com/index.md#webhooks).
 - Encounter other HTTP errors.
 
 These webhooks are initially disabled for one minute, with the duration extending on subsequent failures up to 24 hours.

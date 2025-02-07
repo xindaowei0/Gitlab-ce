@@ -5,26 +5,6 @@ require 'spec_helper'
 RSpec.describe API::Conan::V2::ProjectPackages, feature_category: :package_registry do
   include_context 'conan api setup'
 
-  describe 'GET /api/v4/projects/:id/packages/conan/v2/users/check_credentials' do
-    let(:url) { "/projects/#{project.id}/packages/conan/v2/users/check_credentials" }
-
-    it_behaves_like 'conan check_credentials endpoint'
-  end
-
-  describe 'GET /api/v4/projects/:id/packages/conan/v2/conans/search' do
-    let(:url) { "/projects/#{project.id}/packages/conan/v2/conans/search" }
-
-    it_behaves_like 'conan search endpoint'
-
-    it_behaves_like 'conan FIPS mode' do
-      let(:params) { { q: package.conan_recipe } }
-
-      subject { get api(url), params: params }
-    end
-
-    it_behaves_like 'conan search endpoint with access to package registry for everyone'
-  end
-
   describe 'GET /api/v4/projects/:id/packages/conan/v2/conans/:package_name/:package_version/:package_username/' \
     ':package_channel/revisions/:recipe_revision/files/:file_name' do
     include_context 'conan file download endpoints'
@@ -41,12 +21,6 @@ RSpec.describe API::Conan::V2::ProjectPackages, feature_category: :package_regis
     it_behaves_like 'returning response status with message', status: :not_found, message: 'Not supported'
 
     it_behaves_like 'project not found by project id'
-
-    # TODO remove expected_success_status: :not_found when endpoint is implemented
-    it_behaves_like 'enforcing job token policies', :read_packages, expected_success_status: :not_found do
-      let(:request) { get_request }
-      let(:headers) { job_basic_auth_header(target_job) }
-    end
 
     context 'when feature flag is disabled' do
       before do

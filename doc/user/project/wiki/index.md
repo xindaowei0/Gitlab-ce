@@ -2,8 +2,9 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Wiki
 ---
+
+# Wiki
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -218,7 +219,7 @@ Prerequisites:
 ## Export a wiki page
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/414691) in GitLab 16.3 [with a flag](../../../administration/feature_flags.md) named `print_wiki`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/134251/) in GitLab 16.5.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/134251/) in GitLab 16.5.
 > - Feature flag `print_wiki` removed in GitLab 16.6.
 
 You can export a wiki page as a PDF file:
@@ -346,7 +347,7 @@ can enable or disable a project wiki by following the instructions in
 [Sharing and permissions](../settings/index.md#configure-project-features-and-permissions).
 
 Administrators for GitLab Self-Managed can
-[configure additional wiki settings](../../../administration/wikis/_index.md).
+[configure additional wiki settings](../../../administration/wikis/index.md).
 
 You can disable group wikis from the [group settings](group.md#configure-group-wiki-visibility)
 
@@ -486,7 +487,7 @@ All data from the wiki has been cleared, and the wiki is ready for use.
 
 ## Related topics
 
-- [Wiki settings for administrators](../../../administration/wikis/_index.md)
+- [Wiki settings for administrators](../../../administration/wikis/index.md)
 - [Project wikis API](../../../api/wikis.md)
 - [Group wikis API](../../../api/group_wikis.md)
 - [Group repository storage moves API](../../../api/group_repository_storage_moves.md)

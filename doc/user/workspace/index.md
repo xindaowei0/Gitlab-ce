@@ -3,15 +3,16 @@ stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Workspaces are virtual sandbox environments for creating and managing your GitLab development environments."
-title: Workspaces
 ---
+
+# Workspaces
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/112397) in GitLab 15.11 [with a flag](../../administration/feature_flags.md) named `remote_development_feature_flag`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/391543) in GitLab 16.0.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/391543) in GitLab 16.0.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136744) in GitLab 16.7. Feature flag `remote_development_feature_flag` removed.
 
 A workspace is a virtual sandbox environment for your code in GitLab.
@@ -20,8 +21,6 @@ These environments ensure that different projects don't interfere with each othe
 
 Each workspace includes its own set of dependencies, libraries, and tools,
 which you can customize to meet the specific needs of each project.
-
-A Workspace can exist for a maximum of approximately one calendar year, `8760` hours. After this, it is automatically terminated.
 
 For a click-through demo, see [GitLab workspaces](https://tech-marketing.gitlab.io/static-demos/workspaces/ws_html.html).
 
@@ -87,8 +86,8 @@ In deployments that contain multiple agents, you might want to identify an agent
 To identify an agent associated with a running workspace, use one of the following GraphQL endpoints:
 
 - `agent-id` to return the project the agent belongs to.
-- [`Query.workspaces`](../../api/graphql/reference/_index.md#queryworkspaces) to return:
-  - The [cluster agent](../../api/graphql/reference/_index.md#clusteragent) associated with the workspace.
+- [`Query.workspaces`](../../api/graphql/reference/index.md#queryworkspaces) to return:
+  - The [cluster agent](../../api/graphql/reference/index.md#clusteragent) associated with the workspace.
   - The project the agent belongs to.
 
 ## Devfile
@@ -251,9 +250,9 @@ To delete the provisioned volume, you must terminate the workspace.
 By default, a workspace automatically:
 
 - Stops 36 hours after the workspace was last started or restarted.
-  For more information, see [`max_active_hours_before_stop`](settings.md#max_active_hours_before_stop).
+  For more information, see [`max_active_hours_before_stop`](gitlab_agent_configuration.md#max_active_hours_before_stop).
 - Terminates 722 hours after the workspace was last stopped.
-  For more information, see [`max_stopped_hours_before_termination`](settings.md#max_stopped_hours_before_termination).
+  For more information, see [`max_stopped_hours_before_termination`](gitlab_agent_configuration.md#max_stopped_hours_before_termination).
 
 ## Arbitrary user IDs
 
@@ -270,7 +269,3 @@ see [Create a custom workspace image that supports arbitrary user IDs](../worksp
 
 For more information, see the
 [OpenShift documentation](https://docs.openshift.com/container-platform/4.12/openshift_images/create-images.html#use-uid_create-images).
-
-## Related topics
-
-- [Troubleshooting Workspaces](workspaces_troubleshooting.md)

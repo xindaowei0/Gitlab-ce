@@ -2,8 +2,9 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Package registry
 ---
+
+# Package registry
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -46,7 +47,7 @@ For information on how to create and upload a package, view the GitLab documenta
 
 ## Authenticate with the registry
 
-Authentication depends on the package manager being used. To learn what authentication protocols are supported for a specific package type, see [Authentication protocols](supported_functionality.md#authentication-protocols).
+Authentication depends on the package manager being used. To learn what authentication protocols are supported for a specific package type, see [Authentication protocols](../../packages/package_registry/supported_functionality.md#authentication-protocols). 
 
 For most package types, the following credential types are valid:
 
@@ -70,7 +71,7 @@ Accessing the package registry with a deploy token is not available when externa
 
 ## Use GitLab CI/CD
 
-You can use [GitLab CI/CD](../../../ci/_index.md) to build or import packages into
+You can use [GitLab CI/CD](../../../ci/index.md) to build or import packages into
 a package registry.
 
 ### To build packages
@@ -113,7 +114,7 @@ The package registry is automatically enabled.
 
 If you are using a self-managed instance of GitLab, your administrator can remove
 the menu item, **Packages and registries**, from the GitLab sidebar. For more information,
-see the [administration documentation](../../../administration/packages/_index.md).
+see the [administration documentation](../../../administration/packages/index.md).
 
 You can also remove the package registry for your project specifically:
 
@@ -171,7 +172,7 @@ Prerequisites:
 
 To hide the **Allow anyone to pull from Package Registry** toggle globally:
 
-- [Update the application setting](../../../api/settings.md#update-application-settings) `package_registry_allow_anyone_to_pull_option` to `false`.
+- [Change the application setting](../../../api/settings.md#change-application-settings) `package_registry_allow_anyone_to_pull_option` to `false`.
 
 Anonymous downloads are disabled, even for projects that turned on the **Allow anyone to pull from Package Registry** toggle.
 
@@ -188,7 +189,7 @@ Several known issues exist when you allow anyone to pull from the package regist
 ## Accepting contributions
 
 This table lists unsupported package manager formats that we are accepting contributions for.
-Consider contributing to GitLab. This [development documentation](../../../development/packages/_index.md)
+Consider contributing to GitLab. This [development documentation](../../../development/packages/index.md)
 guides you through the process.
 
 <!-- vale gitlab_base.Spelling = NO -->

@@ -2,8 +2,9 @@
 stage: Package
 group: Package Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Conan packages in the package registry
 ---
+
+# Conan packages in the package registry
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -16,7 +17,7 @@ limited functionality. This [epic](https://gitlab.com/groups/gitlab-org/-/epics/
 work and timelines to make it production ready.
 
 NOTE:
-The Conan registry is not FIPS compliant and is disabled when [FIPS mode](../../../development/fips_gitlab.md) is enabled.
+The Conan registry is not FIPS compliant and is disabled when [FIPS mode](../../../development/fips_compliance.md) is enabled.
 
 Publish Conan packages in your project's package registry. Then install the
 packages whenever you need to use them as a dependency.
@@ -112,7 +113,7 @@ from public projects without authentication.)
 
 To authenticate to the package registry, you need one of the following:
 
-- A [personal access token](../../profile/personal_access_tokens.md)
+- A [personal access token](../../../user/profile/personal_access_tokens.md)
   with the scope set to `api`.
 - A [deploy token](../../project/deploy_tokens/index.md) with the
   scope set to `read_package_registry`, `write_package_registry`, or both.
@@ -194,7 +195,7 @@ conan upload Hello/0.1@mycompany/beta --all
 
 ## Publish a Conan package by using CI/CD
 
-To work with Conan commands in [GitLab CI/CD](../../../ci/_index.md), you can
+To work with Conan commands in [GitLab CI/CD](../../../ci/index.md), you can
 use `CI_JOB_TOKEN` in place of the personal access token in your commands.
 
 You can provide the `CONAN_LOGIN_USERNAME` and `CONAN_PASSWORD` with each Conan

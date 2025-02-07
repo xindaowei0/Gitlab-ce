@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Use protected tags in Git to control who can create tags, and prevent accidental tag updates or deletion."
-title: Protected tags
 ---
+
+# Protected tags
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -22,8 +23,12 @@ Each rule allows you to match either:
 
 This feature evolved out of [protected branches](repository/branches/protected.md).
 
-NOTE:
-To create or delete a protected tag, you must be in the **Allowed to create or delete** list for that protected tag.
+## Who can modify a protected tag
+
+By default:
+
+- To create or delete tags, you must have the Maintainer role.
+- Protected tags [can only be deleted](#delete-a-protected-tag) using the UI or API.
 
 ## Configuring protected tags
 
@@ -199,7 +204,7 @@ GitLab user interface.
 
 Prerequisites:
 
-- You must be in the **Allowed to create or delete** list.
+- You must have at least the Maintainer role in your project.
 
 To do this:
 

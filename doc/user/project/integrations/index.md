@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Project integrations
 ---
+
+# Project integrations
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -183,7 +184,7 @@ If a single push includes changes to more than three branches or tags, integrati
 supported by `push_hooks` and `tag_push_hooks` events are not executed.
 
 To change the number of supported branches or tags, configure the
-[`push_event_hooks_limit` setting](../../../api/settings.md#available-settings).
+[`push_event_hooks_limit` setting](../../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls).
 
 ## SSL verification
 
@@ -197,5 +198,5 @@ You can disable SSL verification when you configure
 ## Related topics
 
 - [Integrations API](../../../api/integrations.md)
-- [Integration development guidelines](../../../development/integrations/_index.md)
+- [Integration development guidelines](../../../development/integrations/index.md)
 - [GitLab Developer Portal](https://developer.gitlab.com)

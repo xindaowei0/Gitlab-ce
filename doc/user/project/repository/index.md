@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "How to create, clone, and use GitLab repositories."
-title: Repository
 ---
+
+# Repository
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -18,14 +19,14 @@ Each [project](../index.md) contains a repository and a repository cannot exist 
 
 To create a repository:
 
-- [Create a project](../index.md) or
+- [Create a project](../../../user/project/index.md) or
 - [Fork an existing project](forking_workflow.md).
 
 ## Add files to a repository
 
 You can add files to a repository:
 
-- When you [create a project](../index.md), or
+- When you [create a project](../../../user/project/index.md), or
 - After you create a project, using the following options:
   - [Web editor](web_editor.md#upload-a-file).
   - [User Interface (UI)](#add-a-file-from-the-ui).
@@ -53,7 +54,7 @@ You can commit your changes to a branch in the repository. When you use the comm
 use [`git commit`](../../../topics/git/commands.md#git-commit).
 
 For information about how to use commits to improve communication and collaboration,
-trigger or skip pipelines, and reverting changes, see [commits](../merge_requests/commits.md).
+trigger or skip pipelines, and reverting changes, see [commits](../../project/merge_requests/commits.md).
 
 ## Clone a repository
 
@@ -142,7 +143,7 @@ When a repository path changes, GitLab handles the transition from the
 old location to the new one with a redirect.
 
 When you [rename a user](../../profile/index.md#change-your-username),
-[change a group path](../../group/manage.md#change-a-groups-path), or [rename a repository](../working_with_projects.md#rename-a-repository):
+[change a group path](../../group/manage.md#change-a-groups-path), or [rename a repository](../../project/working_with_projects.md#rename-a-repository):
 
 - URLs for the namespace and everything under it, like projects, are
   redirected to the new URLs.
@@ -153,21 +154,21 @@ When you [rename a user](../../profile/index.md#change-your-username),
   work after a rename.
 - The redirects are available as long as the original path is not claimed by
   another group, user, or project.
-- [API redirects](../../../api/rest/_index.md#redirects) may need to be followed explicitly.
+- [API redirects](../../../api/rest/index.md#redirects) may need to be followed explicitly.
 
 After you change a path, you must update the existing URL in the following resources:
 
-- [Include statements](../../../ci/yaml/includes.md) except [`include:component`](../../../ci/components/_index.md),
+- [Include statements](../../../ci/yaml/includes.md) except [`include:component`](../../../ci/components/index.md),
   otherwise pipelines fail with a syntax error. CI/CD component references can follow redirects.
-- Namespaced API calls that use the [encoded path](../../../api/rest/_index.md#namespaced-paths)
+- Namespaced API calls that use the [encoded path](../../../api/rest/index.md#namespaced-paths)
   instead of the numeric namespace and project IDs.
-- [Docker image references](../../../ci/yaml/_index.md#image).
+- [Docker image references](../../../ci/yaml/index.md#image).
 - Variables that specify a project or namespace.
 - [CODEOWNERS file](../codeowners/index.md#codeowners-file).
 
 ## Related topics
 
-- [GitLab Workflow extension for VS Code](../../../editor_extensions/visual_studio_code/_index.md)
+- [GitLab Workflow extension for VS Code](../../../editor_extensions/visual_studio_code/index.md)
 - [Lock files and prevent change conflicts](../file_lock.md)
 - [Repository API](../../../api/repositories.md)
 - [Files](files/index.md)

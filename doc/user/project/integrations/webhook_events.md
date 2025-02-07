@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Webhook events
 ---
+
+# Webhook events
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -55,7 +56,7 @@ Push events are triggered when you push to the repository, except when:
 
 - You push tags.
 - A single push includes changes for more than three branches by default
-  (depending on the [`push_event_hooks_limit` setting](../../../api/settings.md#available-settings)).
+  (depending on the [`push_event_hooks_limit` setting](../../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls)).
 
 If you push more than 20 commits at once, the `commits`
 attribute in the payload contains information about the newest 20 commits only.
@@ -154,7 +155,7 @@ Tag events are triggered when you create or delete tags in the repository.
 
 This hook is not executed if a single push includes changes for more than three
 tags by default (depending on the
-[`push_event_hooks_limit` setting](../../../api/settings.md#available-settings)).
+[`push_event_hooks_limit` setting](../../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls)).
 
 Request header:
 
@@ -217,10 +218,10 @@ Work item events are triggered when a work item is created, edited, closed, or r
 The supported work item types are:
 
 - [Epics](../../group/epics/index.md)
-- [Issue](../issues/index.md)
+- [Issue](../../project/issues/index.md)
 - [Tasks](../../tasks.md)
 - [Incidents](../../../operations/incident_management/incidents.md)
-- [Test cases](../../../ci/test_cases/_index.md)
+- [Test cases](../../../ci/test_cases/index.md)
 - [Requirements](../requirements/index.md)
 - [Objectives and key results (OKRs)](../../okrs.md)
 
@@ -1549,7 +1550,7 @@ Payload example:
 ### Number of retries
 
 > - `retries_count` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382046) in GitLab 15.6 [with a flag](../../../administration/feature_flags.md) named `job_webhook_retries_count`. Disabled by default.
-> - `retries_count` [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/382046) in GitLab 16.2.
+> - `retries_count` [enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/382046) in GitLab 16.2.
 
 `retries_count` is an integer that indicates if the job is a retry. `0` means that the job
 has not been retried. `1` means that it's the first retry.
@@ -1558,7 +1559,7 @@ has not been retried. `1` means that it's the first retry.
 
 > - `commit.name` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/107963) in GitLab 15.8.
 
-You can set custom names for pipelines with [`workflow:name`](../../../ci/yaml/_index.md#workflowname).
+You can set custom names for pipelines with [`workflow:name`](../../../ci/yaml/index.md#workflowname).
 If the pipeline has a name, that name is the value of `commit.name`.
 
 ## Deployment events
@@ -2222,7 +2223,7 @@ Payload example:
 
 Two access token expiration events are generated:
 
-- Seven days before a [project or group access token](../../../security/tokens/_index.md) expires.
+- Seven days before a [project or group access token](../../../security/tokens/index.md) expires.
 - One day before the token expires.
 
 The available values for `event_name` in the payload are:

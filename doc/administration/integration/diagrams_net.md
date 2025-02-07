@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Configure a Diagrams.net integration for GitLab Self-Managed."
-title: Diagrams.net
 ---
+
+# Diagrams.net
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -21,7 +22,7 @@ On GitLab.com, this integration is enabled for all SaaS users and does not requi
 On GitLab Self-Managed, you can choose to integrate with the free [diagrams.net](https://www.drawio.com/)
 website, or use a self-managed diagrams.net site in offline environments.
 
-To set up the integration, you must:
+To set up the integration on a self-managed instance, you must:
 
 1. Choose to integrate with the free diagrams.net website or
    [configure your diagrams.net server](#configure-your-diagramsnet-server).

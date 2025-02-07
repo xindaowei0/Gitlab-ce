@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: Troubleshooting file export project migrations
 ---
+
+# Troubleshooting file export project migrations
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -180,7 +181,7 @@ it is terminated during execution.
 
 GitLab.com users should [contact Support](https://about.gitlab.com/support/#contact-support) to resolve this issue.
 
-GitLab Self-Managed administrators can use the Rails console to bypass the Sidekiq process and
+Self-managed users can use the Rails console to bypass the Sidekiq process and
 manually trigger the project export:
 
 ```ruby

@@ -2,8 +2,9 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Runners API
 ---
+
+# Runners API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -11,7 +12,7 @@ DETAILS:
 
 This page describes endpoints for runners registered to an instance. To create a runner linked to the current user, see [Create a runner](users.md#create-a-runner-linked-to-a-user).
 
-[Pagination](rest/_index.md#pagination) is available on the following API endpoints (they return 20 items by default):
+[Pagination](rest/index.md#pagination) is available on the following API endpoints (they return 20 items by default):
 
 ```plaintext
 GET /runners
@@ -27,7 +28,7 @@ There are two tokens to take into account when connecting a runner with GitLab.
 
 | Token | Description |
 | ----- | ----------- |
-| Registration token | Token used to [register the runner](https://docs.gitlab.com/runner/register/). It can be [obtained through GitLab](../ci/runners/_index.md). |
+| Registration token | Token used to [register the runner](https://docs.gitlab.com/runner/register/). It can be [obtained through GitLab](../ci/runners/index.md). |
 | Authentication token | Token used to authenticate the runner with the GitLab instance. The token is obtained automatically when you [register a runner](https://docs.gitlab.com/runner/register/) or by the Runners API when you manually [register a runner](#create-a-runner) or [reset the authentication token](#reset-runners-authentication-token-by-using-the-runner-id). You can also obtain the token by using the [`POST /user/runners`](users.md#create-a-runner-linked-to-a-user) endpoint. |
 
 Here's an example of how the two tokens are used in runner registration:
@@ -89,7 +90,7 @@ The `ip_address` attribute in the response was deprecated
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 This attribute will start returning an empty string in GitLab 17.0.
 The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -172,7 +173,7 @@ The `ip_address` attribute in the response was deprecated
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 This attribute will start returning an empty string in GitLab 17.0.
 The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -229,7 +230,7 @@ Example response:
 ]
 ```
 
-To view more than the first 20 runners, use [pagination](rest/_index.md#pagination).
+To view more than the first 20 runners, use [pagination](rest/index.md#pagination).
 
 ## Get runner's details
 
@@ -268,7 +269,7 @@ The `ip_address` attribute in the response was deprecated
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 This attribute will start returning an empty string in GitLab 17.0.
 The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 NOTE:
 The `version`, `revision`, `platform`, and `architecture` attributes in the response were deprecated
@@ -276,7 +277,7 @@ The `version`, `revision`, `platform`, and `architecture` attributes in the resp
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 These attributes will start returning an empty string in GitLab 18.0.
 The same attributes can be found inside the respective runner manager, currently only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -363,7 +364,7 @@ The `ip_address` attribute in the response was deprecated
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 This attribute will start returning an empty string in GitLab 17.0.
 The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -603,7 +604,7 @@ GET /projects/:id/runners?tag_list=tag1,tag2
 
 | Attribute        | Type           | Required | Description                                                                                                                                                                                                          |
 |------------------|----------------|----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `id`             | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths)                                                                                                  |
+| `id`             | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths)                                                                                                  |
 | `scope`          | string         | no       | Deprecated: Use `type` or `status` instead. The scope of runners to return, one of: `active`, `paused`, `online` and `offline`; showing all runners if none provided                                                 |
 | `type`           | string         | no       | The type of runners to return, one of: `instance_type`, `group_type`, `project_type`                                                                                                                                 |
 | `status`         | string         | no       | The status of runners to return, one of: `online`, `offline`, `stale`, or `never_contacted`.<br/>Other possible values are the deprecated `active` and `paused`.<br/>Requesting `offline` runners might also return `stale` runners because `stale` is included in `offline`. |
@@ -629,7 +630,7 @@ The `ip_address` attribute in the response was deprecated
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 This attribute will start returning an empty string in GitLab 17.0.
 The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -678,7 +679,7 @@ POST /projects/:id/runners
 
 | Attribute   | Type    | Required | Description         |
 |-------------|---------|----------|---------------------|
-| `id`        | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`        | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths) |
 | `runner_id` | integer | yes      | The ID of a runner  |
 
 ```shell
@@ -692,7 +693,7 @@ The `ip_address` attribute in the response was deprecated
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 This attribute will start returning an empty string in GitLab 17.0.
 The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 
@@ -728,7 +729,7 @@ DELETE /projects/:id/runners/:runner_id
 
 | Attribute   | Type    | Required | Description         |
 |-------------|---------|----------|---------------------|
-| `id`        | integer/string | yes      | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) |
+| `id`        | integer/string | yes      | The ID or [URL-encoded path of the project](rest/index.md#namespaced-paths) |
 | `runner_id` | integer | yes      | The ID of a runner  |
 
 ```shell
@@ -778,7 +779,7 @@ The `ip_address` attribute in the response was deprecated
 [a future version of the REST API](https://gitlab.com/gitlab-org/gitlab/-/issues/351109).
 This attribute will start returning an empty string in GitLab 17.0.
 The `ipAddress` attribute can be found inside the respective runner manager, currently only available through the GraphQL
-[`CiRunnerManager` type](graphql/reference/_index.md#cirunnermanager).
+[`CiRunnerManager` type](graphql/reference/index.md#cirunnermanager).
 
 Example response:
 

@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://about.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Stand-ups, retrospectives, and velocity
 ---
+
+# Stand-ups, retrospectives, and velocity
 
 <!-- vale gitlab_base.FutureTense = NO -->
 
@@ -15,7 +16,7 @@ facilitate the following common Scrum ceremonies in both co-located and distribu
 - Story points
 - Velocity and volatility
 
-This page builds on the concepts and workflows from the [introductory Scrum tutorial](_index.md).
+This page builds on the concepts and workflows from the [introductory Scrum tutorial](index.md).
 If you haven't completed that tutorial, you should do so before you go further.
 
 ## Daily stand-ups
@@ -294,7 +295,3 @@ If you're experiencing high volatility, you can explore the following:
    that mirrors the workflow stages that a story progresses through in a sprint.
    This report can help focus discussions in your retrospectives on the specific workflow stages
    that take the longest during your sprint cycles.
-
-## Related topics
-
-- [Tutorial: Set up an issue board for a team stand-up](../boards_for_standups/_index.md)

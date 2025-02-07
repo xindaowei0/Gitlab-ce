@@ -2,14 +2,15 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI/CD job logs
 ---
+
+# CI/CD job logs
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-A job log displays the full execution history of a [CI/CD job](_index.md).
+A job log displays the full execution history of a [CI/CD job](index.md).
 
 ## View job logs
 
@@ -42,7 +43,7 @@ In the following example:
 - Three sections have been collapsed and can be expanded.
 - Three sections are expanded and can be collapsed.
 
-![A job log with expandable and collapsible sections](img/collapsible_log_v13_10.png)
+![Collapsible sections](img/collapsible_log_v13_10.png)
 
 ### Custom collapsible sections
 
@@ -90,7 +91,7 @@ this line should be hidden when collapsed
 
 Sample job console log:
 
-![A job log showing a collapsed section with hidden content](img/collapsible_job_v16_10.png)
+![Custom collapsible sections](img/collapsible_job_v16_10.png)
 
 #### Use a script to improve display of collapsible sections
 
@@ -181,7 +182,7 @@ Prerequisites:
 To enable timestamps in job logs, add a `FF_TIMESTAMPS` [CI/CD variable](../runners/configure_runners.md#configure-runner-behavior-with-variables)
 to your pipeline and set it to `true`.
 
-For example, [add the variable to your `.gitlab-ci.yml` file](../variables/_index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file):
+For example, [add the variable to your `.gitlab-ci.yml` file](../variables/index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file):
 
 ```yaml
 variables:
@@ -194,7 +195,7 @@ job:
 
 Here's an example log output with `FF_TIMESTAMPS` enabled:
 
-![A job log showing timestamps in UTC for each line](img/ci_log_timestamp_v17_6.png)
+![Timestamps for each log line](img/ci_log_timestamp_v17_6.png)
 
 To provide feedback on this feature, leave a comment on [issue 463391](https://gitlab.com/gitlab-org/gitlab/-/issues/463391).
 

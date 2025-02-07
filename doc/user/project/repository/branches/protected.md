@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Protected branches in GitLab restrict who can push to, merge, or modify a Git branch."
-title: Protected branches
 ---
+
+# Protected branches
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -423,7 +424,7 @@ Because [merge request pipelines](../../../../ci/pipelines/merge_request_pipelin
 branch, a pipeline isn't created if the user opening a merge request does not have permission to merge
 or push to the source branch.
 
-See [Security on protected branches](../../../../ci/pipelines/_index.md#pipeline-security-on-protected-branches)
+See [Security on protected branches](../../../../ci/pipelines/index.md#pipeline-security-on-protected-branches)
 for details about the pipelines security model.
 
 ## Create a new branch with protections

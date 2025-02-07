@@ -2,8 +2,9 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Pages settings
 ---
+
+# GitLab Pages settings
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -17,7 +18,7 @@ To familiarize yourself with GitLab Pages first:
 - Read an [introduction to GitLab Pages](index.md).
 - Learn [how to get started with Pages](index.md#getting-started).
 - Learn how to enable GitLab Pages
-  across your GitLab instance on the [administrator documentation](../../../administration/pages/_index.md).
+  across your GitLab instance on the [administrator documentation](../../../administration/pages/index.md).
 
 ## GitLab Pages requirements
 
@@ -25,7 +26,7 @@ In brief, this is what you need to upload your website in GitLab Pages:
 
 1. Domain of the instance: domain name that is used for GitLab Pages
    (ask your administrator).
-1. GitLab CI/CD: a `.gitlab-ci.yml` file with a specific job named [`pages`](../../../ci/yaml/_index.md#pages) in the root directory of your repository.
+1. GitLab CI/CD: a `.gitlab-ci.yml` file with a specific job named [`pages`](../../../ci/yaml/index.md#pages) in the root directory of your repository.
 1. GitLab Runner enabled for the project.
 
 ## GitLab Pages on GitLab.com
@@ -83,13 +84,13 @@ work as long as you don't redirect HTTP to HTTPS.
 ## GitLab Pages in projects and groups
 
 You must host your GitLab Pages website in a project. This project can be
-[private, internal, or public](../../public_access.md) and belong
+[private, internal, or public](../../../user/public_access.md) and belong
 to a [group](../../group/index.md) or [subgroup](../../group/subgroups/index.md).
 
-For [group websites](../pages/getting_started_part_one.md#user-and-group-website-examples),
+For [group websites](../../project/pages/getting_started_part_one.md#user-and-group-website-examples),
 the group must be at the top level and not a subgroup.
 
-For [project websites](../pages/getting_started_part_one.md#project-website-examples),
+For [project websites](../../project/pages/getting_started_part_one.md#project-website-examples),
 you can create your project first and access it under `http(s)://namespace.example.io/project-path`.
 
 ## Specific configuration options for Pages
@@ -136,7 +137,7 @@ See this document for a [step-by-step guide](getting_started/pages_from_scratch.
 
 Remember that GitLab Pages are by default branch/tag agnostic and their
 deployment relies solely on what you specify in `.gitlab-ci.yml`. You can limit
-the `pages` job with [`rules:if`](../../../ci/yaml/_index.md#rulesif),
+the `pages` job with [`rules:if`](../../../ci/yaml/index.md#rulesif),
 whenever a new commit is pushed to a branch used specifically for your
 pages.
 
@@ -269,7 +270,7 @@ for both the `/data` and `/data/` URL paths.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/859) in GitLab 16.1 with a Pages flag named `FF_CONFIGURABLE_ROOT_DIR`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1073) in GitLab 16.1.
-> - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
+> - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
 
 By default, the [artifact](../../../ci/jobs/job_artifacts.md) folder
 that contains the static files of your site needs to have the name `public`.
@@ -371,12 +372,3 @@ deploy-pages:
 The `FF_USE_FASTZIP` variable enables the [feature flag](https://docs.gitlab.com/runner/configuration/feature-flags.html#available-feature-flags) which is needed for [`ARTIFACT_COMPRESSION_LEVEL`](../../../ci/runners/configure_runners.md#artifact-and-cache-settings).
 
 The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
-
-### `401` error when accessing private GitLab Pages sites in multiple browser tabs
-
-When you try to access a private Pages URL in two different tabs simultaneously without prior authentication,
-two different `state` values are returned for each tab.
-However, in the Pages session, only the most recent `state` value is stored for the given client.
-As a result, after submitting credentials, one of the tabs returns a `401 Unauthorized` error.
-
-To resolve the `401` error, refresh the page.

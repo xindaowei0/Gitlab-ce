@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Configure limits on the number of single push events your instance will allow."
-title: Push event activities limit and bulk push events
 ---
+
+# Push event activities limit and bulk push events
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -31,7 +32,7 @@ To modify this setting:
   1. Select **Settings > Network**.
   1. Expand **Performance optimization**.
   1. Edit the **Push event activities limit** setting.
-- Through the [Application settings API](../../api/settings.md#available-settings)
+- Through the [Application settings API](../../api/settings.md#list-of-settings-that-can-be-accessed-via-api-calls)
   as `push_event_activities_limit`.
 
 The default value is `3`, but the value can be greater than or equal to `0`. Setting this value to `0` does not disable throttling.

@@ -1,11 +1,10 @@
 <script>
-import { GlButton, GlTooltipDirective, GlIcon } from '@gitlab/ui';
+import { GlTooltipDirective, GlIcon } from '@gitlab/ui';
 import getCommitIconMap from '~/ide/commit_icon';
 import { __ } from '~/locale';
 
 export default {
   components: {
-    GlButton,
     GlIcon,
   },
   directives: {
@@ -78,18 +77,14 @@ export default {
 </script>
 
 <template>
-  <gl-button
-    v-if="showIcon"
+  <span
     v-gl-tooltip.right
-    category="tertiary"
-    size="small"
     :title="tooltipTitle"
     :class="{ 'ml-auto': isCentered }"
-    :aria-label="tooltipTitle"
-    class="file-changed-icon !gl-min-h-0 !gl-min-w-0 !gl-bg-transparent !gl-p-0"
+    class="file-changed-icon gl-inline-block"
   >
-    <gl-icon :name="changedIcon" :size="size" :class="changedIconClass" />
-  </gl-button>
+    <gl-icon v-if="showIcon" :name="changedIcon" :size="size" :class="changedIconClass" />
+  </span>
 </template>
 
 <style>

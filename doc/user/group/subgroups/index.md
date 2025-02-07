@@ -2,8 +2,9 @@
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Subgroups
 ---
+
+# Subgroups
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -24,7 +25,7 @@ Subgroups can:
 - Belong to one immediate parent group.
 - Have many subgroups.
 - Be nested up to 20 levels.
-- Use [runners](../../../ci/runners/_index.md) registered to parent groups:
+- Use [runners](../../../ci/runners/index.md) registered to parent groups:
   - Secrets configured for the parent group are available to subgroup jobs.
   - Users with at least the Maintainer role in projects that belong to subgroups can see the details of runners registered to
     parent groups.
@@ -120,7 +121,7 @@ For more information, view the [permissions table](../../permissions.md#group-me
 ## Subgroup membership
 
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
 > - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
 
 When you add a member to a group, that member is also added to all subgroups of that group.
@@ -213,7 +214,7 @@ For example:
 
 ## Mention subgroups
 
-Mentioning subgroups ([`@<subgroup_name>`](../../discussions/_index.md#mentions)) in epics, issues, commits, and merge requests
+Mentioning subgroups ([`@<subgroup_name>`](../../discussions/index.md#mentions)) in epics, issues, commits, and merge requests
 notifies all direct members of that group. Inherited members of a subgroup are not notified by mentions.
 Mentioning works the same as for projects and groups, and you can choose the group of members to be notified.
 

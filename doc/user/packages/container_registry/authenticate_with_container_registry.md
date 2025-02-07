@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Authenticate with the container registry
 ---
+
+# Authenticate with the container registry
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -37,7 +38,7 @@ echo "$TOKEN" | docker login registry.example.com -u <username> --password-stdin
 After authentication, the client caches the credentials. Later operations make authorization
 requests that return JWT tokens, authorized to do only the specified operation.
 Tokens remain valid for [5 minutes by default](../../../administration/packages/container_registry.md#increase-token-duration),
-and [15 minutes on GitLab.com](../../gitlab_com/_index.md#gitlab-container-registry).
+and [15 minutes on GitLab.com](../../gitlab_com/index.md#gitlab-container-registry).
 
 ## Use GitLab CI/CD to authenticate
 

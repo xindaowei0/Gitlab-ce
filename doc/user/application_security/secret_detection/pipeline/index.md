@@ -161,7 +161,7 @@ Different features are available in different [GitLab tiers](https://about.gitla
 
 To enable pipeline secret detection, either:
 
-- Enable [Auto DevOps](../../../../topics/autodevops/_index.md), which includes [Auto Secret Detection](../../../../topics/autodevops/stages.md#auto-secret-detection).
+- Enable [Auto DevOps](../../../../topics/autodevops/index.md), which includes [Auto Secret Detection](../../../../topics/autodevops/stages.md#auto-secret-detection).
 
 - [Edit the `.gitlab-ci.yml` file manually](#edit-the-gitlab-ciyml-file-manually). Use this method
   if your `.gitlab-ci.yml` file is complex.
@@ -218,7 +218,7 @@ Pipelines now include a pipeline secret detection job.
 ### Customize analyzer settings
 
 The pipeline secret detection scan settings can be changed through [CI/CD variables](#available-cicd-variables)
-by using the [`variables`](../../../../ci/yaml/_index.md#variables) parameter in `.gitlab-ci.yml`.
+by using the [`variables`](../../../../ci/yaml/index.md#variables) parameter in `.gitlab-ci.yml`.
 
 WARNING:
 All configuration of GitLab security scanning tools should be tested in a merge request before
@@ -276,7 +276,7 @@ the template inclusion and specify any additional keys under it.
 
 In the following example _extract_ of a `.gitlab-ci.yml` file:
 
-- The `Jobs/Secret-Detection` CI template is [included](../../../../ci/yaml/_index.md#include).
+- The `Jobs/Secret-Detection` CI template is [included](../../../../ci/yaml/index.md#include).
 - In the `secret_detection` job, the CI/CD variable `SECRET_DETECTION_HISTORIC_SCAN` is set to
   `true`. Because the template is evaluated before the pipeline configuration, the last mention of
   the variable takes precedence, so an historic scan is performed.
@@ -334,7 +334,7 @@ You can modify rules predefined in the [default ruleset](../detected_secrets.md)
 
 Modifying rules can help you adapt pipeline secret detection to an existing workflow or tool. For example you may want to override the severity of a detected secret or disable a rule from being detected at all.
 
-You can also use a ruleset configuration file stored remotely (that is, a remote Git repository or website) to modify predefined rules.
+You can also use a ruleset configuration file stored remotely (i.e. in a remote Git repository or website) to modify predefined rules.
 
 ##### Disable a rule
 
@@ -398,7 +398,7 @@ In the following `secret-detection-ruleset.toml` file, rules are matched by the 
 
 A **remote ruleset is a configuration file stored outside the current repository**. It can be used to modify rules across multiple projects.
 
-To modify a predefined rule with a remote ruleset, you can use the `SECRET_DETECTION_RULESET_GIT_REFERENCE` [CI/CD variable](../../../../ci/variables/_index.md):
+To modify a predefined rule with a remote ruleset, you can use the `SECRET_DETECTION_RULESET_GIT_REFERENCE` [CI/CD variable](../../../../ci/variables/index.md):
 
 ```yaml
 include:
@@ -420,7 +420,7 @@ The `SECRET_DETECTION_RULESET_GIT_REFERENCE` variable uses a format similar to [
 <AUTH_USER>:<AUTH_PASSWORD>@<PROJECT_PATH>@<GIT_SHA>
 ```
 
-If the configuration file is stored in a private project that requires authentication, you may use a [Group Access Token](../../../group/settings/group_access_tokens.md) securely stored in a CI variable to load the remote ruleset:
+If the configuration file is stored in a private project that requires authentication, you may use a [Group Access Token](../../../../user/group/settings/group_access_tokens.md) securely stored in a CI variable to load the remote ruleset:
 
 ```yaml
 include:
@@ -430,9 +430,9 @@ variables:
   SECRET_DETECTION_RULESET_GIT_REFERENCE: "group_2504721_bot_7c9311ffb83f2850e794d478ccee36f5:$GROUP_ACCESS_TOKEN@gitlab.com/example-group/remote-ruleset-project"
 ```
 
-The group access token must have the `read_repository` scope and at least the Reporter role. For details, see [Repository permissions](../../../permissions.md#repository).
+The group access token must have the `read_repository` scope and at least the Reporter role. For details, see [Repository permissions](../../../../user/permissions.md#repository).
 
-See [bot users for groups](../../../group/settings/group_access_tokens.md#bot-users-for-groups) to learn how to find the username associated with a group access token.
+See [bot users for groups](../../../../user/group/settings/group_access_tokens.md#bot-users-for-groups) to learn how to find the username associated with a group access token.
 
 #### Replace the default ruleset
 
@@ -814,7 +814,7 @@ DETAILS:
 **Offering:** GitLab Self-Managed
 
 An offline environment has limited, restricted, or intermittent access to external resources through
-the internet. For instances in such an environment, pipeline secret detection requires
+the internet. For GitLab Self-Managed instances in such an environment, pipeline secret detection requires
 some configuration changes. The instructions in this section must be completed together with the
 instructions detailed in [offline environments](../../offline_deployments/index.md).
 

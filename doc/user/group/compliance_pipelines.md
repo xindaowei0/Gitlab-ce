@@ -14,7 +14,7 @@ DETAILS:
 
 WARNING:
 This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159841) in GitLab 17.3
-and is planned for removal in 19.0. Use [pipeline execution policy type](../application_security/policies/pipeline_execution_policies.md) instead.
+and is planned for removal in 18.0. Use [pipeline execution policy type](../application_security/policies/pipeline_execution_policies.md) instead.
 This change is a breaking change. For more information, see the [migration guide](#pipeline-execution-policies-migration).
 
 Group owners can configure a compliance pipeline in a project separate to other projects. By default, the compliance
@@ -36,12 +36,12 @@ For more information, see:
 
 - [Example configuration](#example-configuration) for help configuring a compliance pipeline that runs jobs from
   labeled project pipeline configuration.
-- The [Create a compliance pipeline](../../tutorials/compliance_pipeline/_index.md) tutorial.
+- The [Create a compliance pipeline](../../tutorials/compliance_pipeline/index.md) tutorial.
 
 ## Pipeline execution policies migration
 
 To consolidate and simplify scan and pipeline enforcement, we have introduced pipeline execution policies. We deprecated
-compliance pipelines in GitLab 17.3 and will remove compliance pipelines in GitLab 19.0.
+compliance pipelines in GitLab 17.3 and will remove compliance pipelines in GitLab 18.0.
 
 Pipeline execution policies extend a project's `.gitlab-ci.yml` file with the configuration provided in separate YAML file
 (for example, `pipeline-execution.yml`) linked in the pipeline execution policy.
@@ -220,7 +220,7 @@ With projects that use externally hosted configuration, you can try the this wor
         - if: $PROTECTED_PIPELINE_CI_PROJECT_PATH == null || $PROTECTED_PIPELINE_CI_CONFIG_PATH == null || $PROTECTED_PIPELINE_CI_REF == null
   ```
 
-- [CI/CD variables](../../ci/variables/_index.md) must be added to projects with external
+- [CI/CD variables](../../ci/variables/index.md) must be added to projects with external
   pipeline configuration. In this example:
 
   - `PROTECTED_PIPELINE_CI_PROJECT_PATH`: The path to the project hosting the configuration file, for example `group/subgroup/project`.
@@ -264,7 +264,7 @@ with no configuration file (and therefore no pipelines by default), the complian
 fails because the file specified in `include:project` is required.
 
 To only include a configuration file if it exists in a target project, use
-[`rules:exists:project`](../../ci/yaml/_index.md#rulesexistsproject):
+[`rules:exists:project`](../../ci/yaml/index.md#rulesexistsproject):
 
 ```yaml
 include:  # Execute individual project's configuration
@@ -289,7 +289,7 @@ running the pipeline.
 
 ## Ensure compliance jobs are always run
 
-Compliance pipelines [use GitLab CI/CD](../../ci/_index.md) to give you an incredible amount of flexibility
+Compliance pipelines [use GitLab CI/CD](../../ci/index.md) to give you an incredible amount of flexibility
 for defining any sort of compliance jobs you like. Depending on your goals, these jobs
 can be configured to be:
 
@@ -307,15 +307,15 @@ The following are a few best practices for ensuring that these jobs are always r
 as you define them and that downstream, project-level pipeline configurations
 cannot change them:
 
-- Add [a `rules:when:always` block](../../ci/yaml/_index.md#when) to each of your compliance jobs. This ensures they are
+- Add [a `rules:when:always` block](../../ci/yaml/index.md#when) to each of your compliance jobs. This ensures they are
   non-modifiable and are always run.
-- Explicitly set any [variables](../../ci/yaml/_index.md#variables) the job references. This:
+- Explicitly set any [variables](../../ci/yaml/index.md#variables) the job references. This:
   - Ensures that project-level pipeline configurations do not set them and alter their
     behavior. For example, see `before_script` and `after_script` configuration in the [example configuration](#example-configuration).
   - Includes any jobs that drive the logic of your job.
-- Explicitly set the [container image](../../ci/yaml/_index.md#image) to run the job in. This ensures that your script
+- Explicitly set the [container image](../../ci/yaml/index.md#image) to run the job in. This ensures that your script
   steps execute in the correct environment.
-- Explicitly set any relevant GitLab pre-defined [job keywords](../../ci/yaml/_index.md#job-keywords).
+- Explicitly set any relevant GitLab pre-defined [job keywords](../../ci/yaml/index.md#job-keywords).
   This ensures that your job uses the settings you intend and that they are not overridden by
   project-level pipelines.
 
@@ -375,7 +375,7 @@ This configuration doesn't overwrite the compliance pipeline and you get the fol
 
 Because of a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/382857),
 compliance pipelines in GitLab 15.3 and later can prevent
-[prefilled variables](../../ci/pipelines/_index.md#prefill-variables-in-manual-pipelines)
+[prefilled variables](../../ci/pipelines/index.md#prefill-variables-in-manual-pipelines)
 from appearing when manually starting a pipeline.
 
 To workaround this issue, use `ref: '$CI_COMMIT_SHA'` instead of `ref: '$CI_COMMIT_REF_NAME'`

@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Use Code Owners to define experts for your code base, and set review requirements based on file type or location."
-title: Code Owners
 ---
+
+# Code Owners
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -136,6 +137,6 @@ All changes from users _without_ the **Allowed to push** permission must be rout
 
 - [`CODEOWNERS` syntax](reference.md)
 - [Advanced `CODEOWNERS` configuration](advanced.md)
-- [Development guidelines](../../../development/code_owners/_index.md)
+- [Development guidelines](../../../development/code_owners/index.md)
 - [Protected branches](../repository/branches/protected.md)
 - [Troubleshooting Code Owners](troubleshooting.md)

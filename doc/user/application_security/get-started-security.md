@@ -2,8 +2,9 @@
 stage: DevSecOps
 group: Technical writing
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Get started securing your application
 ---
+
+# Get started securing your application
 
 Identify and remediate vulnerabilities in your application's source code.
 Integrate security testing into the software development lifecycle
@@ -32,8 +33,8 @@ This process is part of a larger workflow:
 Secret Detection scans your repository to help prevent your secrets from being exposed.
 It works with all programming languages.
 
-Dependency Scanning analyzes your application's dependencies for known vulnerabilities.
-It works with certain languages and package managers.
+Dependency Scanning analyzes your application's dependencies for known vulnerabilities. All
+dependencies are scanned, including transitive dependencies, also known as nested dependencies.
 
 For more information, see:
 
@@ -108,7 +109,7 @@ For more information, see:
 
 - [Scan execution policy](policies/scan_execution_policies.md)
 - [Container scans](container_scanning/index.md)
-- [Operational container scanning](../clusters/agent/vulnerabilities.md)
+- [Operational container scanning](../../user/clusters/agent/vulnerabilities.md)
 
 ## Step 6: Limit new vulnerabilities
 

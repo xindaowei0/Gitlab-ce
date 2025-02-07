@@ -3,8 +3,9 @@ stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Search for files in your GitLab repository directly from the GitLab user interface."
-title: File management
 ---
+
+# File management
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -124,7 +125,7 @@ To change the default handling of a file or file type, create a
 - Configure file display in diffs, such as [syntax highlighting](highlighting.md)
   or [collapsing generated files](../../merge_requests/changes.md#collapse-generated-files).
 - Control file storage and protection, such as [making files read-only](../../file_lock.md),
-  or storing large files [with Git LFS](../../../../topics/git/lfs/_index.md).
+  or storing large files [with Git LFS](../../../../topics/git/lfs/index.md).
 
 ## Related topics
 

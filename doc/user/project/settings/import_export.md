@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: Migrate projects and groups by using file exports
 ---
+
+# Migrate projects and groups by using file exports
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -23,7 +24,7 @@ situations, you might need to migrate groups and project by using file exports.
 
 ## Migrate projects by uploading an export file
 
-Existing projects can be exported to a file and
+Existing projects on any GitLab Self-Managed instance or GitLab.com can be exported to a file and
 then imported into another GitLab instance.
 
 ### Preserving user contributions
@@ -31,7 +32,7 @@ then imported into another GitLab instance.
 The requirements for preserving user contribution depends on whether you're migrating to GitLab.com or to a GitLab
 self-managed instance.
 
-#### When migrating from GitLab Self-Managed to GitLab.com
+#### When migrating from GitLab self-managed to GitLab.com
 
 When migrating projects by using file exports, an administrator's access token is required for user contributions to map correctly.
 
@@ -43,7 +44,7 @@ contribution history, do one of the following:
 - Consider engaging Professional Services. For more information, see the
   [Professional Services Full Catalog](https://about.gitlab.com/services/catalog/).
 
-#### When migrating to GitLab Self-Managed
+#### When migrating to GitLab self-managed
 
 To ensure GitLab maps users and their contributions correctly:
 
@@ -227,9 +228,9 @@ Migrating projects with file exports uses the same export and import mechanisms 
 
 You can import a project and its data. The amount of data you can import depends on the maximum import file size:
 
-- On GitLab Self-Managed, administrators can
+- On GitLab self-managed instances, administrators of self-managed instances can
   [set maximum import file size](#set-maximum-import-file-size).
-- On GitLab.com, the value is [set to 5 GB](../../gitlab_com/_index.md#account-and-limit-settings).
+- On GitLab.com, the value is [set to 5 GB](../../gitlab_com/index.md#account-and-limit-settings).
 
 WARNING:
 Only import projects from sources you trust. If you import a project from an untrusted source, it
@@ -285,7 +286,7 @@ DETAILS:
 
 Administrators can set the maximum import file size one of two ways:
 
-- With the `max_import_size` option in the [Application settings API](../../../api/settings.md#update-application-settings).
+- With the `max_import_size` option in the [Application settings API](../../../api/settings.md#change-application-settings).
 - In the [**Admin** area UI](../../../administration/settings/import_and_export_settings.md#max-import-size).
 
 The default is `0` (unlimited).
@@ -337,14 +338,14 @@ Professional Services team.
   exporting a group from the Enterprise Edition to the Community Edition, you may lose this data. For more information,
   see [downgrading from EE to CE](../../../index.md).
 
-The maximum import file size depends on whether you import to GitLab Self-Managed or GitLab.com:
+The maximum import file size depends on whether you import to a GitLab self-managed instance or GitLab.com:
 
-- If importing to a GitLab Self-Managed instance, you can import a import file of any size. Administrators can change
+- If importing to a GitLab self-managed instance, you can import a import file of any size. Administrators can change
   this behavior using either:
-  - The `max_import_size` option in the [Application settings API](../../../api/settings.md#update-application-settings).
+  - The `max_import_size` option in the [Application settings API](../../../api/settings.md#change-application-settings).
   - The [**Admin** area](../../../administration/settings/account_and_limit_settings.md).
 - On GitLab.com, you can import groups using import files of no more than
-  [5 GB](../../gitlab_com/_index.md#account-and-limit-settings) in size.
+  [5 GB](../../gitlab_com/index.md#account-and-limit-settings) in size.
 
 ### Compatibility
 
@@ -379,7 +380,7 @@ Group items that are exported include:
 - Epics
   - Epic resource state events. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/291983) in GitLab 15.4.
 - Events
-- [Wikis](../wiki/group.md)
+- [Wikis](../../project/wiki/group.md)
 - Iterations cadences. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95372) in GitLab 15.4.
 
 ### Group items that are not exported

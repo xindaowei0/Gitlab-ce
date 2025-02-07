@@ -2,8 +2,9 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure Gitaly
 ---
+
+# Configure Gitaly
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -46,7 +47,7 @@ tokens.
 ## Run Gitaly on its own server
 
 By default, Gitaly is run on the same server as Gitaly clients and is
-configured as above. Single-server installations are best served by
+[configured as above](#configure-gitaly). Single-server installations are best served by
 this default configuration used by:
 
 - [Linux package installations](https://docs.gitlab.com/omnibus/).
@@ -57,10 +58,10 @@ multiple machines.
 
 NOTE:
 When configured to run on their own servers, Gitaly servers must be
-[upgraded](../../update/package/_index.md) before Gitaly clients in your cluster.
+[upgraded](../../update/package/index.md) before Gitaly clients in your cluster.
 
 NOTE:
-[Disk requirements](_index.md#disk-requirements) apply to Gitaly nodes.
+[Disk requirements](index.md#disk-requirements) apply to Gitaly nodes.
 
 The process for setting up Gitaly on its own server is:
 
@@ -661,8 +662,8 @@ To configure repository cgroups in Gitaly, use the following settings for `gital
   targeting a specific repository can be distributed across. This enables more conservative
   CPU and memory limits to be configured for repository cgroups while still allowing for
   bursty workloads. For instance, with a `max_cgroups_per_repo` of `2` and a `memory_bytes`
-  limit of 10 GB, independent Git operations against a specific repository can consume up
-  to 20 GB of memory.
+  limit of 10GB, independent Git operations against a specific repository can consume up
+  to 20GB of memory.
 
 For example (not necessarily recommended settings):
 
@@ -673,12 +674,12 @@ gitaly['configuration'] = {
   cgroups: {
     mountpoint: '/sys/fs/cgroup',
     hierarchy_root: 'gitaly',
-    memory_bytes: 64424509440, # 60 GB
+    memory_bytes: 64424509440, # 60gb
     cpu_shares: 1024,
     cpu_quota_us: 400000 # 4 cores
     repositories: {
       count: 1000,
-      memory_bytes: 32212254720, # 20 GB
+      memory_bytes: 32212254720, # 20gb
       cpu_shares: 512,
       cpu_quota_us: 200000, # 2 cores
       max_cgroups_per_repo: 2
@@ -875,7 +876,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab Self-Managed
 
-[Gitaly](_index.md), the service that provides storage for Git
+[Gitaly](index.md), the service that provides storage for Git
 repositories, can be configured to cache a short rolling window of Git
 fetch responses. This can reduce server load when your server receives
 lots of CI fetch traffic.
@@ -886,7 +887,7 @@ SSHUploadPack Gitaly RPCs. Gitaly runs PostUploadPack when a
 user does a Git fetch by using HTTP, or SSHUploadPack when a
 user does a Git fetch by using SSH.
 When the cache is enabled, anything that uses PostUploadPack or SSHUploadPack can
-benefit from it. It is independent of and unaffected by:
+benefit from it. It is orthogonal to:
 
 - The transport (HTTP or SSH).
 - Git protocol version (v0 or v2).
@@ -933,9 +934,11 @@ In `/etc/gitlab/gitlab.rb`, set:
 gitaly['configuration'] = {
   # ...
   pack_objects_cache: {
+    # ...
     enabled: true,
-    # The default settings for "dir", "max_age" and "min_occurences" should be fine.
-    # If you want to customize these, see details below.
+    # dir: '/var/opt/gitlab/git-data/repositories/+gitaly/PackObjectsCache',
+    # max_age: '5m',
+    # min_occurrences: 1,
   },
 }
 ```
@@ -957,10 +960,6 @@ should be:
   fetches start failing.
 - On a disk with enough IO bandwidth. If the cache disk runs out of IO bandwidth, all
   fetches, and probably the entire server, slows down.
-
-WARNING:
-All existing data in the specified directory will be removed.
-Take care not to use a directory with existing data.
 
 By default, the cache storage directory is set to a subdirectory of the first Gitaly storage
 defined in the configuration file.
@@ -990,7 +989,7 @@ The amount of space required depends on:
 - The size of the `max_age` cache eviction window.
 
 If your users pull 100 MB/s and you use a 5 minute window, then on average you have
-`5*60*100 MB = 30 GB` of data in your cache directory. This average is an expected average, not
+`5*60*100MB = 30GB` of data in your cache directory. This average is an expected average, not
 a guarantee. Peak size may exceed this average.
 
 #### Cache eviction window `max_age`
@@ -1116,7 +1115,7 @@ Configure the `cat-file` cache in the [Gitaly configuration file](reference.md).
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/19185) in GitLab 15.4.
 > - Displaying **Verified** badge for signed GitLab UI commits [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/124218) in GitLab 16.3 [with a flag](../feature_flags.md) named `gitaly_gpg_signing`. Disabled by default.
 > - Verifying the signatures using multiple keys specified in `rotated_signing_keys` option [introduced](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6163) in GitLab 16.3.
-> - [Enabled by default](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6876) on GitLab Self-Managed and GitLab Dedicated in GitLab 17.0.
+> - [Enabled by default](https://gitlab.com/gitlab-org/gitaly/-/merge_requests/6876) on self-managed and GitLab Dedicated in GitLab 17.0.
 
 FLAG:
 On GitLab Self-Managed, by default this feature is available. To hide the feature,

@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Tasks
 ---
+
+# Tasks
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -11,7 +12,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/334812) in GitLab 14.5 [with a flag](../administration/feature_flags.md) named `work_items`. Disabled by default.
 > - Creating, editing, and deleting tasks [introduced](https://gitlab.com/groups/gitlab-org/-/epics/7169) in GitLab 15.0.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/334812) in GitLab 15.3.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/334812) in GitLab 15.3.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -157,7 +158,7 @@ To promote a task to an issue:
 1. In the issue description, in the **Child items** section, select the task you want to edit.
    The task window opens.
 1. Unlink the parent issue and promote the task: In the task window, use these two
-   [quick actions](project/quick_actions.md) in separate comments:
+   [quick actions](../user/project/quick_actions.md) in separate comments:
 
    ```plaintext
    /remove_parent
@@ -433,7 +434,7 @@ You can also filter activity by **Comments only** and **History only** in additi
 
 ## Comments and threads
 
-You can add [comments](discussions/_index.md) and reply to threads in tasks.
+You can add [comments](discussions/index.md) and reply to threads in tasks.
 
 ## Copy task reference
 
@@ -461,7 +462,7 @@ You can create a comment in a task by sending an email.
 Sending an email to this address creates a comment that contains the email body.
 
 For more information about creating comments by sending an email and the necessary configuration, see
-[Reply to a comment by sending email](discussions/_index.md#reply-to-a-comment-by-sending-email).
+[Reply to a comment by sending email](discussions/index.md#reply-to-a-comment-by-sending-email).
 
 To copy the task's email address:
 
@@ -475,7 +476,7 @@ To copy the task's email address:
 
 Prerequisites:
 
-- You must have at least the Guest role for the project.
+- You must have at least the Reporter role for the project.
 - The issue and task must belong to the same project.
 
 To set an issue as a parent of a task:
@@ -612,7 +613,7 @@ If you find a bug, [comment on the feedback issue](https://gitlab.com/gitlab-org
 ## Linked items in tasks
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416558) in GitLab 16.5 [with a flag](../administration/feature_flags.md) named `linked_work_items`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/139394) in GitLab 16.7.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/139394) in GitLab 16.7.
 > - Adding related items by entering their URLs and IDs [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/427594) in GitLab 16.8.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150148) in GitLab 17.0. Feature flag `linked_work_items` removed.
 > - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/10267) minimum required role from Reporter (if true) to Guest in GitLab 17.0.

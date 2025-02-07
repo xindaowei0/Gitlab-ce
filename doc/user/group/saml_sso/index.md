@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: SAML SSO for GitLab.com groups
 ---
+
+# SAML SSO for GitLab.com groups
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -180,7 +181,7 @@ To set up OneLogin as your identity provider:
 ### Configure assertions
 
 NOTE:
-These attributes are case-insensitive.
+The attributes are case-insensitive.
 
 At minimum, you must configure the following assertions:
 
@@ -193,7 +194,7 @@ Optionally, you can pass user information to GitLab as attributes in the SAML as
 - The username can be either a **username** or **nickname** attribute. You should specify only
   one of these.
 
-For more information on available attributes, see [SAML SSO for GitLab Self-Managed](../../../integration/saml.md#configure-assertions).
+For more information, see the [attributes available for GitLab Self-Managed instances](../../../integration/saml.md#configure-assertions).
 
 ### Use metadata
 
@@ -248,7 +249,7 @@ After you set up your identity provider to work with GitLab, you must configure 
 1. For groups on GitLab.com: in the **Default membership role** field, select:
    1. The role to assign to new users.
    1. The role to assign to
-      [users who are not members of a mapped SAML group](group_sync.md#automatic-member-removal)
+      [users who are not members of a mapped SAML group](../saml_sso/group_sync.md#automatic-member-removal)
       when SAML Group Links is configured for the group.
 1. For groups on self-managed instances: in the **Default membership role** field,
    select the role to assign to new users.
@@ -279,8 +280,8 @@ If [SCIM](scim_setup.md) is configured, see [user access](scim_setup.md#user-acc
 When a user tries to sign in with Group SSO, GitLab attempts to find or create a user based on the following:
 
 - Find an existing user with a matching SAML identity. This would mean the user either had their account created by [SCIM](scim_setup.md) or they have previously signed in with the group's SAML IdP.
-- If an account does not already exist with the same email address, create a new account automatically. GitLab tries to match both the primary and secondary email addresses.
-- If an account already exists with the same email address, redirect the user to the sign-in page to:
+- If there is no conflicting user with the same email address, create a new account automatically.
+- If there is a conflicting user with the same email address, redirect the user to the sign-in page to:
   - Create a new account with another email address.
   - Sign-in to their existing account to link the SAML identity.
 
@@ -289,7 +290,7 @@ When a user tries to sign in with Group SSO, GitLab attempts to find or create a
 > - **Remember me** checkbox [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/121569) in GitLab 15.7.
 
 NOTE:
-If the user is an [enterprise user](../../enterprise_user/_index.md) of that group, the following steps do not apply. The enterprise user must instead [sign in with a SAML account that has the same email as the GitLab account](#returning-users-automatic-identity-relinking). This allows GitLab to link the SAML account to the existing account.
+If the user is an [enterprise user](../../enterprise_user/index.md) of that group, the following steps do not apply. The enterprise user must instead [sign in with a SAML account that has the same email as the GitLab account](#returning-users-automatic-identity-relinking). This allows GitLab to link the SAML account to the existing account.
 
 To link SAML to your existing GitLab.com account:
 
@@ -368,7 +369,7 @@ providers, see [set up your identity provider](#set-up-your-identity-provider).
 
 GitLab allows setting certain user attributes based on values from the SAML response.
 An existing user's attributes are updated from the SAML response values if that
-user is an [enterprise user](../../enterprise_user/_index.md) of the group.
+user is an [enterprise user](../../enterprise_user/index.md) of the group.
 
 #### Supported user attributes
 
@@ -412,9 +413,9 @@ convert the information to XML. An example SAML response is shown here.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/238461) in GitLab 15.4.
 
 By default, users provisioned with SAML or SCIM are sent a verification email to verify their identity. Instead, you can
-[configure GitLab with a custom domain](../../enterprise_user/_index.md#set-up-a-verified-domain) and GitLab
+[configure GitLab with a custom domain](../../enterprise_user/index.md#set-up-a-verified-domain) and GitLab
 automatically confirms user accounts. Users still receive an
-[enterprise user](../../enterprise_user/_index.md) welcome email. Confirmation is bypassed if both of the following are true:
+[enterprise user](../../enterprise_user/index.md) welcome email. Confirmation is bypassed if both of the following are true:
 
 - The user is provisioned with SAML or SCIM.
 - The user has an email address that belongs to the verified domain.
@@ -428,10 +429,14 @@ Prerequisites:
 - You must have the Owner role for the group that the enterprise user belongs to.
 - Group SSO must be enabled.
 
-You can disable password authentication for all [enterprise users](../../enterprise_user/_index.md) in a group. This also applies to enterprise users who are administrators of the group. Configuring this setting stops enterprise users from changing, resetting, or authenticating with their password. Instead, these users can authenticate with:
+You can disable password authentication for the group's [enterprise users](../../enterprise_user/index.md).
+This stops enterprise users from using their username and password to authenticate.
+Instead, these users can do either of the following:
 
-- The group SAML IdP for the GitLab web UI.
-- A personal access token for the GitLab API and Git with HTTP Basic Authentication unless the group has [disabled personal access tokens for enterprise users](../../profile/personal_access_tokens.md#disable-personal-access-tokens-for-enterprise-users).
+- Use the group's SAML IdP to authenticate with GitLab web UI.
+- Use a personal access token to authenticate with GitLab API and Git using HTTP Basic Authentication, [unless personal access token use is disabled](../../../user/profile/personal_access_tokens.md#disable-personal-access-tokens-for-enterprise-users).
+
+This applies even if an enterprise user is also an administrator of the group.
 
 To disable password authentication for enterprise users:
 
@@ -580,7 +585,7 @@ For example:
 - [SAML SSO for GitLab Self-Managed](../../../integration/saml.md)
 - [Glossary](../../../integration/saml.md#glossary)
 - [Blog post: The ultimate guide to enabling SAML and SSO on GitLab.com](https://about.gitlab.com/blog/2023/09/14/the-ultimate-guide-to-enabling-saml/)
-- [Authentication comparison between SaaS and self-managed](../../../administration/auth/_index.md#gitlabcom-compared-to-gitlab-self-managed)
+- [Authentication comparison between SaaS and self-managed](../../../administration/auth/index.md#gitlabcom-compared-to-self-managed)
 - [Passwords for users created through integrated authentication](../../../security/passwords_for_integrated_authentication_methods.md)
 - [SAML Group Sync](group_sync.md)
 

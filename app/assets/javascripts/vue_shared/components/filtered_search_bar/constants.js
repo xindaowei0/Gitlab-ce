@@ -91,7 +91,6 @@ export const TOKEN_TITLE_DEPLOYED_BEFORE = __('Deployed-before');
 export const TOKEN_TITLE_DEPLOYED_AFTER = __('Deployed-after');
 export const TOKEN_TITLE_ASSIGNED_SEAT = __('Assigned seat');
 export const TOKEN_TITLE_ENVIRONMENT = __('Environment');
-export const TOKEN_TITLE_STATE = __('State');
 
 export const TOKEN_TYPE_APPROVER = 'approver';
 export const TOKEN_TYPE_APPROVED_BY = 'approved-by';
@@ -131,7 +130,6 @@ export const TOKEN_TYPE_CLOSED = 'closed';
 export const TOKEN_TYPE_DEPLOYED_BEFORE = 'deployed-before';
 export const TOKEN_TYPE_DEPLOYED_AFTER = 'deployed-after';
 export const TOKEN_TYPE_ENVIRONMENT = 'environment';
-export const TOKEN_TYPE_STATE = 'state';
 
 // Due to the i18n eslint rule we can't have a capitalized string even if it is a case-aware URL param
 /* eslint-disable @gitlab/require-i18n-strings */

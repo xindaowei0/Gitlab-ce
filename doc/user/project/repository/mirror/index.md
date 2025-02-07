@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Use repository mirroring to push or pull the contents of a Git repository into another repository."
-title: Repository mirroring
 ---
+
+# Repository mirroring
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -127,7 +128,7 @@ You can also manually trigger an update:
   set by the administrator on self-managed instances.
 
 NOTE:
-[GitLab Silent Mode](../../../../administration/silent_mode/_index.md) disables both push and pull updates.
+[GitLab Silent Mode](../../../../administration/silent_mode/index.md) disables both push and pull updates.
 
 ### Force an update
 
@@ -190,7 +191,7 @@ needs this key to establish trust with your GitLab repository. To copy your SSH 
 1. Identify the correct repository, and select **Copy SSH public key** (**{copy-to-clipboard}**).
 1. Add the public SSH key to the other repository's configuration:
    - If the other repository is hosted on GitLab, add the public SSH key
-     as a [deploy key](../../deploy_keys/index.md).
+     as a [deploy key](../../../project/deploy_keys/index.md).
    - If the other repository is hosted elsewhere, add the key to
      your user's `authorized_keys` file. Paste the entire public SSH key into the
      file on its own line and save it.
@@ -213,7 +214,7 @@ for you to check:
 - [Bitbucket](https://support.atlassian.com/bitbucket-cloud/docs/configure-ssh-and-two-step-verification/)
 - [Codeberg](https://docs.codeberg.org/security/ssh-fingerprint/)
 - [GitHub](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)
-- [GitLab.com](../../../gitlab_com/_index.md#ssh-host-keys-fingerprints)
+- [GitLab.com](../../../gitlab_com/index.md#ssh-host-keys-fingerprints)
 - [Launchpad](https://help.launchpad.net/SSHFingerprints)
 - [Savannah](https://savannah.gnu.org/maintenance/SshAccess/)
 - [SourceForge](https://sourceforge.net/p/forge/documentation/SSH%20Key%20Fingerprints/)

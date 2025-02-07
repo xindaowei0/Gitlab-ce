@@ -2,8 +2,9 @@
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Contributions calendar
 ---
+
+# Contributions calendar
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -106,7 +107,3 @@ To reset your feed token:
 1. On the confirmation dialog, select **OK**.
 
 A new token is generated.
-
-### Event time period limit
-
-GitLab removes user activity events older than 3 years from the events table for performance reasons.

@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Repository analytics for groups
 ---
+
+# Repository analytics for groups
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -37,7 +38,7 @@ To see the latest code coverage for each project in your group:
 1. In the **Latest test coverage results** section, from the **Select projects** dropdown list, choose the projects you want to check.
 
 You can download code coverage data for specific projects to view
-[code coverage history](../../../ci/testing/code_coverage/_index.md#view-coverage-history).
+[code coverage history](../../../ci/testing/code_coverage.md#view-code-coverage-history).
 
 ## Download historic test coverage data
 

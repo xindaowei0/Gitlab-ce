@@ -2,8 +2,9 @@
 stage: Foundations
 group: Personal Productivity
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Notification emails
 ---
+
+# Notification emails
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -11,7 +12,7 @@ DETAILS:
 
 > - Enhanced email styling [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/78604) in GitLab 14.9 [with a feature flag](../../administration/feature_flags.md) named `enhanced_notify_css`. Disabled by default.
 > - Enhanced email styling [enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/355907) in GitLab 14.9.
-> - Enhanced email styling [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/355907) in GitLab 15.0.
+> - Enhanced email styling [enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/355907) in GitLab 15.0.
 > - Product marketing emails [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/418137) in GitLab 16.6.
 
 Stay informed about what's happening in GitLab with email notifications.
@@ -38,10 +39,9 @@ You might receive notifications for one of the following reasons:
 
 > GitLab does not send a notification when:
 >
-> - The account is a project bot.
-> - The account is a service account with default email address.
+> - The account is a project bot or service account. 
 > - The account is blocked (banned) or deactivated.
-> - [A comment is edited to include a user mention](../discussions/_index.md#edit-a-comment-to-add-a-mention).
+> - [A comment is edited to include a user mention](../discussions/index.md#edit-a-comment-to-add-a-mention).
 > - An administrator has blocked notifications.
 
 ## Edit notification settings
@@ -82,7 +82,7 @@ For each project and group you can select one of the following levels:
 | Global      | Your global settings apply.                                 |
 | Watch       | Receive notifications for any activity.                     |
 | Participate | Receive notifications for threads you have participated in. |
-| On mention  | Receive notifications when you are [mentioned](../discussions/_index.md#mentions) in a comment. |
+| On mention  | Receive notifications when you are [mentioned](../discussions/index.md#mentions) in a comment. |
 | Disabled    | Receive no notifications.                                   |
 | Custom      | Receive notifications for selected events and threads you have participated in.                  |
 
@@ -195,7 +195,7 @@ In issues, merge requests, and epics, for most events, the notification is sent 
 - Participants:
   - The author and assignee.
   - Authors of comments.
-  - Anyone [mentioned](../discussions/_index.md#mentions) by username in the title
+  - Anyone [mentioned](../discussions/index.md#mentions) by username in the title
     or description.
   - Anyone mentioned by username in a comment if their notification level is "Participating" or higher.
 - Watchers: users with notification level "Watch".
@@ -318,7 +318,7 @@ The participants are:
 
 - Authors of the design (can be multiple people if different authors have uploaded different versions of the design).
 - Authors of comments on the design.
-- Anyone that is [mentioned](../discussions/_index.md#mentions) in a comment on the design.
+- Anyone that is [mentioned](../discussions/index.md#mentions) in a comment on the design.
 
 ## Notifications on group or project access expiration
 
@@ -339,7 +339,7 @@ If you no longer wish to receive any email notifications:
 1. If you belong to any groups or projects, set their notification setting to **Global** or
    **Disabled**.
 
-On GitLab Self-Managed instances, even after doing this, your instance administrator
+On self-managed installations, even after doing this, your instance administrator
 [can still email you](../../administration/email_from_gitlab.md).
 
 ## Unsubscribe from notification emails
