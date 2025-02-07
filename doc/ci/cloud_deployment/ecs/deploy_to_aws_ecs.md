@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Deploy to Amazon Elastic Container Service
 ---
+
+# Deploy to Amazon Elastic Container Service
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -205,7 +206,7 @@ Do not share the secret access key in a public place. You must save it in a secu
 
 ### Setup credentials in GitLab to let pipeline jobs access to ECS
 
-You can register the access information in [GitLab CI/CD Variables](../../variables/_index.md).
+You can register the access information in [GitLab CI/CD Variables](../../variables/index.md).
 These variables are injected into the pipeline jobs and can access the ECS API.
 
 1. On the left sidebar, select **Search or go to** and find your `ecs-demo` project.
@@ -293,5 +294,5 @@ For more details and configuration options, see the [DAST documentation](../../.
 ## Further reading
 
 - If you're interested in more of the continuous deployments to clouds, see [cloud deployments](../index.md).
-- If you want to quickly set up DevSecOps in your project, see [Auto DevOps](../../../topics/autodevops/_index.md).
+- If you want to quickly set up DevSecOps in your project, see [Auto DevOps](../../../topics/autodevops/index.md).
 - If you want to quickly set up the production-grade environment, see [the 5 Minute Production App](https://gitlab.com/gitlab-org/5-minute-production-app/deploy-template/-/blob/master/README.md).

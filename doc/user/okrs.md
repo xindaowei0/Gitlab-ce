@@ -2,8 +2,9 @@
 stage: Plan
 group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Objectives and key results (OKR)
 ---
+
+# Objectives and key results (OKR)
 
 DETAILS:
 **Tier:** Ultimate
@@ -240,7 +241,7 @@ To promote a key result:
 1. In the upper-right corner, select the vertical ellipsis (**{ellipsis_v}**).
 1. Select **Promote to objective**.
 
-Alternatively, use the `/promote_to objective` [quick action](project/quick_actions.md).
+Alternatively, use the `/promote_to objective` [quick action](../user/project/quick_actions.md).
 
 ## Convert an OKR to another item type
 

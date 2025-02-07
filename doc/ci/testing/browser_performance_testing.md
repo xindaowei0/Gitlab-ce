@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Browser Performance Testing
 ---
+
+# Browser Performance Testing
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -14,7 +15,7 @@ If your application offers a web interface and you're using
 impact of pending code changes in the browser.
 
 NOTE:
-You can automate this feature in your applications by using [Auto DevOps](../../topics/autodevops/_index.md).
+You can automate this feature in your applications by using [Auto DevOps](../../topics/autodevops/index.md).
 
 ## Overview
 

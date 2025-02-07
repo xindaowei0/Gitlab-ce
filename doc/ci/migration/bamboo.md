@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrating from Bamboo
 ---
+
+# Migrating from Bamboo
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -20,7 +21,7 @@ the basic concepts and how to create your first [`.gitlab-ci.yml` file](../quick
 If you already have some experience using GitLab CI/CD, you can review [CI/CD YAML syntax reference](../yaml/_index.md)
 to see the full list of available keywords.
 
-You can also take a look at [Auto DevOps](../../topics/autodevops/_index.md), which automatically
+You can also take a look at [Auto DevOps](../../topics/autodevops/index.md), which automatically
 builds, tests, and deploys your application using a collection of
 pre-configured features and integrations.
 
@@ -31,9 +32,9 @@ pre-configured features and integrations.
 Atlassian offers Bamboo in its Cloud (SaaS) or Data center (self-hosted) options.
 A third Server option is scheduled for [EOL on February 15, 2024](https://about.gitlab.com/blog/2023/09/26/atlassian-server-ending-move-to-a-single-devsecops-platform/).
 
-These options are similar to [GitLab.com](../../subscriptions/gitlab_com/_index.md)
-and [GitLab Self-Managed](../../subscriptions/self_managed/_index.md). GitLab also offers
-[GitLab Dedicated](../../subscriptions/gitlab_dedicated/_index.md), a fully isolated
+These options are similar to [GitLab.com](../../subscriptions/gitlab_com/index.md)
+and [GitLab Self-Managed](../../subscriptions/self_managed/index.md). GitLab also offers
+[GitLab Dedicated](../../subscriptions/gitlab_dedicated/index.md), a fully isolated
 single-tenant SaaS service.
 
 ### Agents vs Runners
@@ -81,7 +82,7 @@ Bamboo Specs can also be [repository-stored](https://confluence.atlassian.com/ba
 #### `.gitlab-ci.yml` configuration file
 
 GitLab, by default, uses a `.gitlab-ci.yml` file for CI/CD configuration.
-Alternatively, [Auto DevOps](../../topics/autodevops/_index.md) can automatically build,
+Alternatively, [Auto DevOps](../../topics/autodevops/index.md) can automatically build,
 test, and deploy your application without a manually configured `.gitlab-ci.yml` file.
 
 GitLab CI/CD configuration can be organized into templates that are reusable across projects.
@@ -341,7 +342,7 @@ You can access variables in Bamboo using the format `${system.variableName}` for
 and `${bamboo.variableName}` for other types of variables. When using a variable in a script task,
 the full stops, are converted to underscores, `${bamboo.variableName}` becomes `$bamboo_variableName`.
 
-In GitLab, you can define [CI/CD variables](../variables/_index.md) at these levels:
+In GitLab, you can define [CI/CD variables](../variables/index.md) at these levels:
 
 - Instance
 - Group
@@ -644,7 +645,7 @@ Production:
 ```
 
 In GitLab CI/CD, You can create a [deployment job](../jobs/index.md#deployment-jobs)
-that deploys to an [environment](../environments/_index.md) or creates a [release](../../user/project/releases/index.md).
+that deploys to an [environment](../environments/index.md) or creates a [release](../../user/project/releases/index.md).
 
 For example, in a GitLab CI/CD `.gitlab-ci.yml` file:
 
@@ -715,15 +716,15 @@ for other third party services that support OIDC.
 
 Additionally, you can make credentials available to jobs by storing them in CI/CD variables, though secrets
 stored in plain text are susceptible to accidental exposure, [the same as in Bamboo](https://confluence.atlassian.com/bamboo/bamboo-specs-encryption-970268127.html).
-You should always store sensitive information in [masked](../variables/_index.md#mask-a-cicd-variable)
-and [protected](../variables/_index.md#protect-a-cicd-variable) variables, which mitigates
+You should always store sensitive information in [masked](../variables/index.md#mask-a-cicd-variable)
+and [protected](../variables/index.md#protect-a-cicd-variable) variables, which mitigates
 some of the risk.
 
 Also, never store secrets as variables in your `.gitlab-ci.yml` file, which is public to all
 users with access to the project. Storing sensitive information in variables should
-only be done in [the project, group, or instance settings](../variables/_index.md#define-a-cicd-variable-in-the-ui).
+only be done in [the project, group, or instance settings](../variables/index.md#define-a-cicd-variable-in-the-ui).
 
-Review the [security guidelines](../variables/_index.md#cicd-variable-security) to improve
+Review the [security guidelines](../variables/index.md#cicd-variable-security) to improve
 the safety of your CI/CD variables.
 
 ### Migration Plan
@@ -771,7 +772,7 @@ Before doing any migration work, you should first:
 1. Export your Bamboo Projects/Plans as YAML Spec
 1. Migrate Bamboo YAML Spec configuration to GitLab CI/CD jobs and configure them to show results directly in merge requests.
 1. Migrate deployment jobs by using [cloud deployment templates](../cloud_deployment/index.md),
-   [environments](../environments/_index.md), and the [GitLab agent for Kubernetes](../../user/clusters/agent/_index.md).
+   [environments](../environments/index.md), and the [GitLab agent for Kubernetes](../../user/clusters/agent/index.md).
 1. Check if any CI/CD configuration can be reused across different projects, then create
    and share CI/CD templates.
 1. Check the [pipeline efficiency documentation](../pipelines/pipeline_efficiency.md)

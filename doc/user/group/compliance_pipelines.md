@@ -36,7 +36,7 @@ For more information, see:
 
 - [Example configuration](#example-configuration) for help configuring a compliance pipeline that runs jobs from
   labeled project pipeline configuration.
-- The [Create a compliance pipeline](../../tutorials/compliance_pipeline/_index.md) tutorial.
+- The [Create a compliance pipeline](../../tutorials/compliance_pipeline/index.md) tutorial.
 
 ## Pipeline execution policies migration
 
@@ -220,7 +220,7 @@ With projects that use externally hosted configuration, you can try the this wor
         - if: $PROTECTED_PIPELINE_CI_PROJECT_PATH == null || $PROTECTED_PIPELINE_CI_CONFIG_PATH == null || $PROTECTED_PIPELINE_CI_REF == null
   ```
 
-- [CI/CD variables](../../ci/variables/_index.md) must be added to projects with external
+- [CI/CD variables](../../ci/variables/index.md) must be added to projects with external
   pipeline configuration. In this example:
 
   - `PROTECTED_PIPELINE_CI_PROJECT_PATH`: The path to the project hosting the configuration file, for example `group/subgroup/project`.

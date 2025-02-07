@@ -3,8 +3,9 @@ stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Use the Web IDE to edit multiple files in the GitLab UI, stage commits, and create merge requests."
-title: Web IDE
 ---
+
+# Web IDE
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -139,7 +140,7 @@ To commit changes in the Web IDE:
 
 ## Create a merge request
 
-To create a [merge request](../merge_requests/_index.md) in the Web IDE:
+To create a [merge request](../merge_requests/index.md) in the Web IDE:
 
 1. [Commit the changes](#commit-changes).
 1. In the notification that appears in the lower right, select **Create MR**.

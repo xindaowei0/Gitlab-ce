@@ -2,16 +2,17 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Predefined CI/CD variables reference
 ---
+
+# Predefined CI/CD variables reference
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-Predefined [CI/CD variables](_index.md) are available in every GitLab CI/CD pipeline.
+Predefined [CI/CD variables](index.md) are available in every GitLab CI/CD pipeline.
 
-Avoid [overriding](_index.md#use-pipeline-variables) predefined variables,
+Avoid [overriding](index.md#use-pipeline-variables) predefined variables,
 as it can cause the pipeline to behave unexpectedly.
 
 ## Variable availability
@@ -59,7 +60,7 @@ Predefined variables become available at three different phases of pipeline exec
 | `CI_CONCURRENT_ID`                              | Job-only     | The unique ID of build execution in a single executor.                                                                                                                                                                                                                                                                                                                                                                                    |
 | `CI_CONCURRENT_PROJECT_ID`                      | Job-only     | The unique ID of build execution in a single executor and project.                                                                                                                                                                                                                                                                                                                                                                        |
 | `CI_CONFIG_PATH`                                | Pre-pipeline | The path to the CI/CD configuration file. Defaults to `.gitlab-ci.yml`.                                                                                                                                                                                                                                                                                                                                                                   |
-| `CI_DEBUG_TRACE`                                | Pipeline     | `true` if [debug logging (tracing)](_index.md#enable-debug-logging) is enabled.                                                                                                                                                                                                                                                                                                                                                            |
+| `CI_DEBUG_TRACE`                                | Pipeline     | `true` if [debug logging (tracing)](index.md#enable-debug-logging) is enabled.                                                                                                                                                                                                                                                                                                                                                            |
 | `CI_DEBUG_SERVICES`                             | Pipeline     | `true` if [service container logging](../services/index.md#capturing-service-container-logs) is enabled. Introduced in GitLab 15.7. Requires GitLab Runner 15.7.                                                                                                                                                                                                                                                                          |
 | `CI_DEFAULT_BRANCH`                             | Pre-pipeline | The name of the project's default branch.                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `CI_DEPENDENCY_PROXY_DIRECT_GROUP_IMAGE_PREFIX` | Pre-pipeline | The direct group image prefix for pulling images through the Dependency Proxy.                                                                                                                                                                                                                                                                                                                                                            |
@@ -75,7 +76,7 @@ Predefined variables become available at three different phases of pipeline exec
 | `CI_ENVIRONMENT_SLUG`                           | Pipeline     | The simplified version of the environment name, suitable for inclusion in DNS, URLs, Kubernetes labels, and so on. Available if [`environment:name`](../yaml/_index.md#environmentname) is set. The slug is [truncated to 24 characters](https://gitlab.com/gitlab-org/gitlab/-/issues/20941). A random suffix is automatically added to [uppercase environment names](https://gitlab.com/gitlab-org/gitlab/-/issues/415526).              |
 | `CI_ENVIRONMENT_URL`                            | Pipeline     | The URL of the environment for this job. Available if [`environment:url`](../yaml/_index.md#environmenturl) is set.                                                                                                                                                                                                                                                                                                                        |
 | `CI_ENVIRONMENT_ACTION`                         | Pipeline     | The action annotation specified for this job's environment. Available if [`environment:action`](../yaml/_index.md#environmentaction) is set. Can be `start`, `prepare`, or `stop`.                                                                                                                                                                                                                                                         |
-| `CI_ENVIRONMENT_TIER`                           | Pipeline     | The [deployment tier of the environment](../environments/_index.md#deployment-tier-of-environments) for this job.                                                                                                                                                                                                                                                                                                                          |
+| `CI_ENVIRONMENT_TIER`                           | Pipeline     | The [deployment tier of the environment](../environments/index.md#deployment-tier-of-environments) for this job.                                                                                                                                                                                                                                                                                                                          |
 | `CI_GITLAB_FIPS_MODE`                           | Pre-pipeline | Only available if [FIPS mode](../../development/fips_gitlab.md) is enabled in the GitLab instance. `true` when available.                                                                                                                                                                                                                                                                                                             |
 | `CI_HAS_OPEN_REQUIREMENTS`                      | Pipeline     | Only available if the pipeline's project has an open [requirement](../../user/project/requirements/index.md). `true` when available.                                                                                                                                                                                                                                                                                                      |
 | `CI_JOB_ID`                                     | Job-only     | The internal ID of the job, unique across all jobs in the GitLab instance.                                                                                                                                                                                                                                                                                                                                                                |
@@ -171,7 +172,7 @@ and the merge request must be open.
 
 | Variable                                    | Description |
 |---------------------------------------------|-------------|
-| `CI_MERGE_REQUEST_APPROVED`                 | Approval status of the merge request. `true` when [merge request approvals](../../user/project/merge_requests/approvals/_index.md) is available and the merge request has been approved. |
+| `CI_MERGE_REQUEST_APPROVED`                 | Approval status of the merge request. `true` when [merge request approvals](../../user/project/merge_requests/approvals/index.md) is available and the merge request has been approved. |
 | `CI_MERGE_REQUEST_ASSIGNEES`                | Comma-separated list of usernames of assignees for the merge request. |
 | `CI_MERGE_REQUEST_DIFF_BASE_SHA`            | The base SHA of the merge request diff. |
 | `CI_MERGE_REQUEST_DIFF_ID`                  | The version of the merge request diff. |
@@ -219,7 +220,7 @@ These variables are only available when:
 
 Integrations that are responsible for deployment configuration can define their own
 predefined variables that are set in the build environment. These variables are only defined
-for [deployment jobs](../environments/_index.md).
+for [deployment jobs](../environments/index.md).
 
 For example, the [Kubernetes integration](../../user/project/clusters/deploy_to_cluster.md#deployment-variables)
 defines deployment variables that you can use with the integration.
@@ -229,7 +230,7 @@ explains if the integration has any deployment variables available.
 
 ## Auto DevOps variables
 
-When [Auto DevOps](../../topics/autodevops/_index.md) is enabled, some additional
+When [Auto DevOps](../../topics/autodevops/index.md) is enabled, some additional
 [pre-pipeline](#variable-availability) variables are made available:
 
 - `AUTO_DEVOPS_EXPLICITLY_ENABLED`: Has a value of `1` to indicate Auto DevOps is enabled.
@@ -264,5 +265,5 @@ as [job-only predefined variables](#variable-availability):
 
 ## Troubleshooting
 
-You can [output the values of all variables available for a job](_index.md#list-all-variables)
+You can [output the values of all variables available for a job](index.md#list-all-variables)
 with a `script` command.

@@ -2,8 +2,9 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Install an offline GitLab Self-Managed instance
 ---
+
+# Install an offline GitLab Self-Managed instance
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -230,7 +231,7 @@ always fails because it uses `pool.ntp.org`. This error can be ignored but you c
 
 Enabling the Package Metadata Database is required to enable
 [Continuous Vulnerability Scanning](../../user/application_security/continuous_vulnerability_scanning/index.md)
-and [license scanning of CycloneDX files](../../user/compliance/license_scanning_of_cyclonedx_files/_index.md).
+and [license scanning of CycloneDX files](../../user/compliance/license_scanning_of_cyclonedx_files/index.md).
 This process requires the use of License and/or Advisory Data under what is collectively called the Package Metadata Database, which is licensed under the [EE License](https://storage.googleapis.com/prod-export-license-bucket-1a6c642fc4de57d4/LICENSE).
 Note the following in relation to use of the Package Metadata Database:
 

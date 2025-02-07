@@ -2,8 +2,9 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Back up and restore overview
 ---
+
+# Back up and restore overview
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -58,7 +59,7 @@ on how GitLab creates this archive, see [Backup archive process](backup_archive_
 ## Related topics
 
 - [Geo](../geo/index.md)
-- [Disaster Recovery (Geo)](../geo/disaster_recovery/_index.md)
+- [Disaster Recovery (Geo)](../geo/disaster_recovery/index.md)
 - [Migrating GitLab groups](../../user/group/import/index.md)
 - [Import and migrate projects](../../user/project/import/index.md)
 - [GitLab Linux package (Omnibus) - Backup and Restore](https://docs.gitlab.com/omnibus/settings/backups.html)

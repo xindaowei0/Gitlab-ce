@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Security configuration
 ---
+
+# Security configuration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -31,7 +32,7 @@ Failed pipelines and jobs are included in this process. If a scanner is configur
 that scanner is still considered enabled. This process also determines the scanners and statuses
 returned through the [API](../../../api/graphql/reference/_index.md#securityscanners).
 
-If the latest pipeline uses [Auto DevOps](../../../topics/autodevops/_index.md),
+If the latest pipeline uses [Auto DevOps](../../../topics/autodevops/index.md),
 all security features are configured by default.
 
 To view a project's security configuration:

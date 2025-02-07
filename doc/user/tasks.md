@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Tasks
 ---
+
+# Tasks
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -157,7 +158,7 @@ To promote a task to an issue:
 1. In the issue description, in the **Child items** section, select the task you want to edit.
    The task window opens.
 1. Unlink the parent issue and promote the task: In the task window, use these two
-   [quick actions](project/quick_actions.md) in separate comments:
+   [quick actions](../user/project/quick_actions.md) in separate comments:
 
    ```plaintext
    /remove_parent

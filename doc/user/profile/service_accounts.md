@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Service accounts
 ---
+
+# Service accounts
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -207,7 +208,7 @@ If you are not an administrator for the instance or group a service account is a
 
 ## Related topics
 
-- [Billable users](../../subscriptions/self_managed/_index.md#billable-users)
+- [Billable users](../../subscriptions/self_managed/index.md#billable-users)
 - [Associated records](account/delete_account.md#associated-records)
 - [Project access tokens - bot users](../project/settings/project_access_tokens.md#bot-users-for-projects)
 - [Group access tokens - bot users](../group/settings/group_access_tokens.md#bot-users-for-groups)

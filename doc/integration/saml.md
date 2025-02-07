@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: SAML SSO for GitLab Self-Managed
 ---
+
+# SAML SSO for GitLab Self-Managed
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -742,13 +743,10 @@ your provider's support.
 
 ### Configure assertions
 
-DETAILS:
-**Offering:** GitLab.com, GitLab Self-Managed
-
 > - Microsoft Azure/Entra ID attribute support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/420766) in GitLab 16.7.
 
 NOTE:
-These attributes are case-sensitive.
+The attributes are case-sensitive.
 
 | Field           | Supported default keys                                                                                                                                                         |
 |-----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|

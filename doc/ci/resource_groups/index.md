@@ -3,8 +3,9 @@ stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Control the job concurrency in GitLab CI/CD
-title: Resource group
 ---
+
+# Resource group
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -60,7 +61,7 @@ can still run `build` jobs concurrently for maximizing the pipeline efficiency.
 ## Prerequisites
 
 - The basic knowledge of the [GitLab CI/CD pipelines](../pipelines/index.md)
-- The basic knowledge of the [GitLab Environments and Deployments](../environments/_index.md)
+- The basic knowledge of the [GitLab Environments and Deployments](../environments/index.md)
 - At least the Developer role for the project to configure CI/CD pipelines.
 
 ## Process modes

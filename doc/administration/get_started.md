@@ -3,8 +3,9 @@ stage: none
 group: Tutorials
 description: Administration overview.
 info: For assistance with this tutorial, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-title: Get started administering GitLab
 ---
+
+# Get started administering GitLab
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -199,7 +200,7 @@ DETAILS:
 Geo provides local, read-only instances of your GitLab instances.
 
 While GitLab Geo helps remote teams work more efficiently by using a local GitLab node, it can also be used as a disaster recovery solution.
-Learn more about using [Geo as a disaster recovery solution](geo/disaster_recovery/_index.md).
+Learn more about using [Geo as a disaster recovery solution](geo/disaster_recovery/index.md).
 
 Geo replicates your database, your Git repositories, and a few other assets.
 Learn more about the [data types Geo replicates](geo/replication/datatypes.md#replicated-data-types).
@@ -297,7 +298,7 @@ You can learn more about how to administer GitLab.
 
 ### Free GitLab training
 
-- GitLab basics: Discover self-service guides on [Git and GitLab basics](../tutorials/_index.md).
+- GitLab basics: Discover self-service guides on [Git and GitLab basics](../tutorials/index.md).
 - GitLab University: Learn new GitLab skills in a structured course at [GitLab University](https://university.gitlab.com/learn/dashboard).
 
 ### Third-party training

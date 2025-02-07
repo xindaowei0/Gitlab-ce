@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Pipeline Security
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Project-level Secure Files
 ---
+
+# Project-level Secure Files
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -46,7 +47,7 @@ with your other script commands.
 Add a command in the `script` section of your job to download the `download-secure-files` tool
 and execute it. The files download into a `.secure_files` directory in the root of the project.
 To change the download location for the secure files, set the path in the `SECURE_FILES_DOWNLOAD_PATH`
-[CI/CD variable](../variables/_index.md).
+[CI/CD variable](../variables/index.md).
 
 For example:
 
@@ -59,7 +60,7 @@ test:
 ```
 
 WARNING:
-The content of files loaded with the `download-secure-files` tool are not [masked](../variables/_index.md#mask-a-cicd-variable)
+The content of files loaded with the `download-secure-files` tool are not [masked](../variables/index.md#mask-a-cicd-variable)
 in the job log output. Make sure to avoid outputting secure file contents in the job log,
 especially when logging output that could contain sensitive information.
 

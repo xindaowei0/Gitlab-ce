@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI/CD components
 ---
+
+# CI/CD components
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -546,7 +547,7 @@ In other cases, CI/CD variables might still be preferred. For example:
 
 - Use [predefined variables](../variables/predefined_variables.md) to automatically configure
   a component to match a user's project.
-- Ask users to store sensitive values as [masked or protected CI/CD variables in project settings](../variables/_index.md#define-a-cicd-variable-in-the-ui).
+- Ask users to store sensitive values as [masked or protected CI/CD variables in project settings](../variables/index.md#define-a-cicd-variable-in-the-ui).
 
 ## CI/CD Catalog
 
@@ -800,7 +801,7 @@ you deliver to users, follow these best practices:
 - **Review changes carefully**:
   - Carefully review all changes to the CI/CD component pipeline configuration before
     merging into default or release branches.
-  - Use [merge request approvals](../../user/project/merge_requests/approvals/_index.md)
+  - Use [merge request approvals](../../user/project/merge_requests/approvals/index.md)
     for all user-facing changes to CI/CD component catalog projects.
 
 ## Troubleshooting

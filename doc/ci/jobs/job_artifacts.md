@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Job artifacts
 ---
+
+# Job artifacts
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -148,7 +149,7 @@ Variable expansion is supported for:
 
 Instead of using shell, GitLab Runner uses its
 [internal variable expansion mechanism](../variables/where_variables_can_be_used.md#gitlab-runner-internal-variable-expansion-mechanism).
-Only [CI/CD variables](../variables/_index.md) are supported in this context.
+Only [CI/CD variables](../variables/index.md) are supported in this context.
 
 For example, to create an archive using the current branch or tag name
 including only files from a directory named after the current project:
@@ -343,7 +344,7 @@ You can delete multiple artifacts at the same time:
 ## Link to job artifacts in the merge request UI
 
 Use the [`artifacts:expose_as`](../yaml/_index.md#artifactsexpose_as) keyword to display
-a link to job artifacts in the [merge request](../../user/project/merge_requests/_index.md) UI.
+a link to job artifacts in the [merge request](../../user/project/merge_requests/index.md) UI.
 
 For example, for an artifact with a single file:
 

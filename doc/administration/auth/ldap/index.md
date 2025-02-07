@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Integrate LDAP with GitLab
 ---
+
+# Integrate LDAP with GitLab
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -24,7 +25,7 @@ GitLab does not support [Microsoft Active Directory Trusts](https://learn.micros
 
 Users added through LDAP:
 
-- Usually use a [licensed seat](../../../subscriptions/self_managed/_index.md#billable-users).
+- Usually use a [licensed seat](../../../subscriptions/self_managed/index.md#billable-users).
 - Can authenticate with Git using either their GitLab username or their email and LDAP password,
   even if password authentication for Git
   [is disabled](../../settings/sign_in_restrictions.md#password-authentication-enabled).

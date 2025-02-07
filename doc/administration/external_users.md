@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: External users
 ---
+
+# External users
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -33,7 +34,7 @@ always take into account the
 as well as the permission level of the user.
 
 NOTE:
-External users still count towards a license seat, unless the user has the [Guest role](../subscriptions/self_managed/_index.md#free-guest-users) in the Ultimate tier.
+External users still count towards a license seat, unless the user has the [Guest role](../subscriptions/self_managed/index.md#free-guest-users) in the Ultimate tier.
 
 An administrator can flag a user as external by either of the following methods:
 

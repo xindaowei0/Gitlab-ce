@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting job artifacts
 ---
+
+# Troubleshooting job artifacts
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -35,7 +36,7 @@ the path to the file is incorrect, or the file was not created. You can check th
 log for other errors or warnings that specify the filename and why it wasn't
 generated.
 
-For more detailed job logs, you can [enable CI/CD debug logging](../variables/_index.md#enable-debug-logging)
+For more detailed job logs, you can [enable CI/CD debug logging](../variables/index.md#enable-debug-logging)
 and try the job again. This logging might provide more information about why the file
 wasn't created.
 
@@ -111,6 +112,9 @@ it expects. This error is returned when:
 
 See these additional troubleshooting steps if the job uses the [`needs:artifacts`](../yaml/_index.md#needsartifacts):
 keyword with:
+
+- [`needs:project`](#for-a-job-configured-with-needsproject)
+- [`needs:pipeline:job`](#for-a-job-configured-with-needspipelinejob)
 
 - [`needs:project`](#for-a-job-configured-with-needsproject)
 - [`needs:pipeline:job`](#for-a-job-configured-with-needspipelinejob)

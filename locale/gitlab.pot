@@ -199,11 +199,6 @@ msgid_plural "%d characters remaining"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d character remaining."
-msgid_plural "%d characters remaining."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d child epic"
 msgid_plural "%d child epics"
 msgstr[0] ""
@@ -381,6 +376,16 @@ msgstr[1] ""
 
 msgid "%d line removed"
 msgid_plural "%d lines removed"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d matching branch"
+msgid_plural "%d matching branches"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "%d matching environment"
+msgid_plural "%d matching environments"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -1061,6 +1066,9 @@ msgstr ""
 msgid "%{label_name} was removed"
 msgstr ""
 
+msgid "%{lastUsed} by"
+msgstr ""
+
 msgid "%{lessThan} 1 hour"
 msgstr ""
 
@@ -1261,6 +1269,9 @@ msgid "%{reviewer_names} was removed from reviewers."
 msgid_plural "%{reviewer_names} were removed from reviewers."
 msgstr[0] ""
 msgstr[1] ""
+
+msgid "%{rotationDate} (%{rotationPeriod})"
+msgstr ""
 
 msgid "%{rotation} has been recalculated with the remaining participants. Please review the new setup for %{rotation_link}. It is recommended that you reach out to the current on-call responder to ensure continuity of on-call coverage."
 msgstr ""
@@ -1548,9 +1559,6 @@ msgid "%{user_name} (%{user_username}) was removed from the following escalation
 msgstr ""
 
 msgid "%{user_name} (%{user_username}) was removed from the following escalation policies in %{project}:"
-msgstr ""
-
-msgid "%{user_name} changed the severity from %{original_severity} to %{new_severity} %{changed_at}."
 msgstr ""
 
 msgid "%{username} has asked for a GitLab account on your instance %{host}:"
@@ -7825,13 +7833,10 @@ msgstr ""
 msgid "Are you sure you want to attempt to merge?"
 msgstr ""
 
-msgid "Are you sure you want to cancel creating this comment?"
+msgid "Are you sure you want to cancel %{actionText} this comment?"
 msgstr ""
 
 msgid "Are you sure you want to cancel editing this %{commentType}?"
-msgstr ""
-
-msgid "Are you sure you want to cancel editing this comment?"
 msgstr ""
 
 msgid "Are you sure you want to close this blocked issue?"
@@ -16020,9 +16025,6 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
-msgid "Continue creating"
-msgstr ""
-
 msgid "Continue editing"
 msgstr ""
 
@@ -20890,6 +20892,9 @@ msgstr ""
 msgid "Discard"
 msgstr ""
 
+msgid "Discard Changes"
+msgstr ""
+
 msgid "Discard all changes"
 msgstr ""
 
@@ -21208,9 +21213,6 @@ msgid "Downloads"
 msgstr ""
 
 msgid "Downstream"
-msgstr ""
-
-msgid "Downstream pipeline"
 msgstr ""
 
 msgid "Downvotes"
@@ -22420,9 +22422,6 @@ msgid "Enter number of issues"
 msgstr ""
 
 msgid "Enter one or more user ID separated by commas"
-msgstr ""
-
-msgid "Enter text"
 msgstr ""
 
 msgid "Enter the %{name} description"
@@ -25836,6 +25835,9 @@ msgid "Get started!"
 msgstr ""
 
 msgid "GiB"
+msgstr ""
+
+msgid "Git"
 msgstr ""
 
 msgid "Git HTTP rate limits"
@@ -47575,9 +47577,6 @@ msgstr ""
 msgid "Remove user from project"
 msgstr ""
 
-msgid "Remove value"
-msgstr ""
-
 msgid "Remove variable"
 msgstr ""
 
@@ -48578,6 +48577,9 @@ msgid "Roll up totals may reflect child items you don’t have access to."
 msgstr ""
 
 msgid "Rollback"
+msgstr ""
+
+msgid "Rotation reminder"
 msgstr ""
 
 msgid "Ruby"
@@ -57326,9 +57328,6 @@ msgstr ""
 msgid "The current user is not authorized to manage the pipeline trigger token"
 msgstr ""
 
-msgid "The current user is not authorized to remove the Pages deployment"
-msgstr ""
-
 msgid "The current user is not authorized to set pipeline schedule variables"
 msgstr ""
 
@@ -59492,6 +59491,12 @@ msgstr ""
 msgid "To manage seats for all members associated with this group and its subgroups and projects, visit the %{link_start}usage quotas page%{link_end}."
 msgstr ""
 
+msgid "To manage your usage and prevent your project from being placed in a read-only state, %{support_link_start}contact support%{link_end} immediately."
+msgstr ""
+
+msgid "To manage your usage and prevent your project from being placed in a read-only state, contact support immediately: %{support_link}."
+msgstr ""
+
 msgid "To merge, either the title or description must reference a Jira issue."
 msgstr ""
 
@@ -59508,12 +59513,6 @@ msgid "To personalize your GitLab experience, we'd like to know a bit more about
 msgstr ""
 
 msgid "To prepare for this removal, see %{linkStart}deprecations and removals%{linkEnd}."
-msgstr ""
-
-msgid "To prevent your project from being placed in a read-only state, %{manage_storage_link_start}manage your storage use%{storage_link_end} or %{support_link_start}contact support%{link_end} immediately."
-msgstr ""
-
-msgid "To prevent your project from being placed in a read-only state, manage your storage use: %{manage_storage_link} or contact support immediately: %{support_link}."
 msgstr ""
 
 msgid "To protect this issue's confidentiality, %{linkStart}fork this project%{linkEnd} and set the fork's visibility to private."
@@ -59609,11 +59608,6 @@ msgstr ""
 msgid "Todos| What actions create to-do items?"
 msgstr ""
 
-msgid "Todos|%{count} selected"
-msgid_plural "Todos|%{count} selected"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Todos|%{day}, %{time}"
 msgstr ""
 
@@ -59642,9 +59636,6 @@ msgid "Todos|Build failed"
 msgstr ""
 
 msgid "Todos|Category"
-msgstr ""
-
-msgid "Todos|Clear all"
 msgstr ""
 
 msgid "Todos|Could not merge"
@@ -59731,12 +59722,6 @@ msgstr ""
 msgid "Todos|Mark as done failed. Try again later."
 msgstr ""
 
-msgid "Todos|Mark selected items as done"
-msgstr ""
-
-msgid "Todos|Mark selected items as pending"
-msgstr ""
-
 msgid "Todos|Marked"
 msgstr ""
 
@@ -59778,9 +59763,6 @@ msgstr ""
 msgid "Todos|Remove snooze"
 msgstr ""
 
-msgid "Todos|Remove snooze for selected items"
-msgstr ""
-
 msgid "Todos|Removed from Merge Train"
 msgstr ""
 
@@ -59804,9 +59786,6 @@ msgstr ""
 msgid "Todos|SSH key expiring soon"
 msgstr ""
 
-msgid "Todos|Select all"
-msgstr ""
-
 msgid "Todos|Select this item to sign in with SAML and view it."
 msgstr ""
 
@@ -59814,9 +59793,6 @@ msgid "Todos|Snooze"
 msgstr ""
 
 msgid "Todos|Snooze date can't be in the past."
-msgstr ""
-
-msgid "Todos|Snooze selected items"
 msgstr ""
 
 msgid "Todos|Snooze until"
@@ -61863,9 +61839,6 @@ msgstr ""
 msgid "Use %{code_start}::%{code_end} to create a %{link_start}scoped label set%{link_end} (eg. %{code_start}priority::1%{code_end})"
 msgstr ""
 
-msgid "Use %{code_start}authorized_keys%{code_end} file to authenticate SSH keys"
-msgstr ""
-
 msgid "Use .gitlab-ci.yml"
 msgstr ""
 
@@ -61882,6 +61855,9 @@ msgid "Use a one-time password authenticator on your mobile device or computer t
 msgstr ""
 
 msgid "Use an existing commit message"
+msgstr ""
+
+msgid "Use authorized_keys file to authenticate SSH keys"
 msgstr ""
 
 msgid "Use banners and notifications to notify your users about scheduled maintenance, recent upgrades, and more."
@@ -67902,6 +67878,9 @@ msgstr ""
 msgid "contains invalid URLs (%{urls})"
 msgstr ""
 
+msgid "continue %{actionText}"
+msgstr ""
+
 msgid "contribute to this project."
 msgstr ""
 
@@ -69510,9 +69489,6 @@ msgid "unicode domains should use IDNA encoding"
 msgstr ""
 
 msgid "units"
-msgstr ""
-
-msgid "unknown"
 msgstr ""
 
 msgid "unsubscribed %{emails}"

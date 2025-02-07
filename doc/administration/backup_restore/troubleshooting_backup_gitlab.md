@@ -2,8 +2,9 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting GitLab backups
 ---
+
+# Troubleshooting GitLab backups
 
 When you back up GitLab, you might encounter the following issues.
 
@@ -16,7 +17,7 @@ The secrets file is responsible for storing the encryption key for the columns
 that contain required, sensitive information. If the key is lost, GitLab can't
 decrypt those columns, preventing access to the following items:
 
-- [CI/CD variables](../../ci/variables/_index.md)
+- [CI/CD variables](../../ci/variables/index.md)
 - [Kubernetes / GCP integration](../../user/infrastructure/clusters/index.md)
 - [Custom Pages domains](../../user/project/pages/custom_domains_ssl_tls_certification/index.md)
 - [Project error tracking](../../operations/error_tracking.md)

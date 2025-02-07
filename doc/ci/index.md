@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Get started with GitLab CI/CD
 ---
+
+# Get started with GitLab CI/CD
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -56,7 +57,7 @@ If you don't use GitLab.com, you can:
 
 For more information, see:
 
-- [Create a runner on your local machine](../tutorials/create_register_first_runner/_index.md)
+- [Create a runner on your local machine](../tutorials/create_register_first_runner/index.md)
 - [More information about runners](https://docs.gitlab.com/runner/)
 
 ## Step 3: Define your pipelines
@@ -99,7 +100,7 @@ Variables can be marked as "protected" or "masked" for added security.
 
 For more information, see:
 
-- [CI/CD variables](variables/_index.md)
+- [CI/CD variables](variables/index.md)
 - [Dynamically generated predefined variables](variables/predefined_variables.md)
 
 ## Step 5: Use CI/CD components

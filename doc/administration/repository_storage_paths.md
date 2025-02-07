@@ -2,8 +2,9 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Repository storage
 ---
+
+# Repository storage
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -211,7 +212,7 @@ CI/CD artifacts are S3-compatible.
 
 #### LFS objects
 
-[LFS Objects in GitLab](../topics/git/lfs/_index.md) implement a similar
+[LFS Objects in GitLab](../topics/git/lfs/index.md) implement a similar
 storage pattern using two characters and two-level folders, following the Git implementation:
 
 ```ruby

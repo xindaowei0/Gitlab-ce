@@ -3,8 +3,9 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Set auto-merge on a merge request when you have reviewed its content, so it can merge without intervention when all merge checks pass."
-title: Auto-merge
 ---
+
+# Auto-merge
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -61,7 +62,7 @@ Prerequisites:
 
 - You must have at least the Developer role for the project.
 - If your project configuration requires it, all threads in the
-  merge request [must be resolved](_index.md#resolve-a-thread).
+  merge request [must be resolved](index.md#resolve-a-thread).
 - The merge request must have received all required approvals.
 
 To do this when pushing from the command line, use the `merge_request.merge_when_pipeline_succeeds`
