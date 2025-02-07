@@ -253,6 +253,19 @@ fi
 printf "${COLOR_GREEN}INFO: Looking for Vale to lint prose, either installed locally or available in documentation linting image...${COLOR_RESET}\n"
 run_locally_or_in_container 'vale' "--minAlertLevel error --output=doc/.vale/vale.tmpl" "${MD_DOC_PATH_VALE}"
 
+# Check for restricted directory names that would conflict with other project's docs
+# shellcheck disable=2059
+printf "${COLOR_GREEN}INFO: Checking for restricted directory names...${COLOR_RESET}\n"
+for dir in omnibus charts runner operator; do
+  if [ -d "doc/$dir" ]; then
+    # shellcheck disable=2059
+    printf "${COLOR_RED}ERROR: Found restricted directory name '${dir}' in doc/ directory.${COLOR_RESET}\n"
+    printf "This directory name conflicts with existing documentation repositories.\n" >&2
+    ((ERRORCODE++))
+    break
+  fi
+done
+
 if [ "$ERRORCODE" -ne 0 ]
 then
   # shellcheck disable=2059
