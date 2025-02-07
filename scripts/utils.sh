@@ -155,11 +155,6 @@ function setup_database_yml() {
   else
     echo "Using two connections, single database config (config/database.yml.postgresql)"
     cp config/database.yml.postgresql config/database.yml
-
-    if [ "$CI_CONNECTION_DB" != "true" ]; then
-      echo "Disabling ci connection in config/database.yml"
-      sed -i "/ci:$/, /geo:$/ {s|^|#|;s|#  geo:|  geo:|;}" config/database.yml
-    fi
   fi
 
   # Set up Geo database if the job name matches `rspec-ee` or `geo`.
