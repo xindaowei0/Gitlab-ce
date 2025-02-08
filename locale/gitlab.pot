@@ -25553,9 +25553,6 @@ msgstr ""
 msgid "Geo|Minimum interval in days"
 msgstr ""
 
-msgid "Geo|Model record: %{modelRecordId}"
-msgstr ""
-
 msgid "Geo|Must match with the %{codeStart}external_url%{codeEnd} in %{codeStart}/etc/gitlab/gitlab.rb%{codeEnd}."
 msgstr ""
 
@@ -35618,12 +35615,6 @@ msgid "MergeRequestDiffs|Commenting on lines %{selectStart}start%{selectEnd} to 
 msgstr ""
 
 msgid "MergeRequestDiffs|Select comment starting line"
-msgstr ""
-
-msgid "MergeRequestsTab|Active"
-msgstr ""
-
-msgid "MergeRequestsTab|Merged"
 msgstr ""
 
 msgid "MergeRequests|Can't perform this action automatically. It may have already been done, or a more recent commit may have updated some of this content. Please perform this action locally."

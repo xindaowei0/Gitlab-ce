@@ -15,7 +15,7 @@ class Namespace
   class TraversalHierarchy
     include Transactions
 
-    LOCK_TIMEOUT = '1000ms'
+    LOCK_TIMEOUT = '500ms'
 
     attr_accessor :root
 
