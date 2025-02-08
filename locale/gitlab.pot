@@ -11079,7 +11079,13 @@ msgstr ""
 msgid "CICD|Add an existing project to the scope"
 msgstr ""
 
+msgid "CICD|Add log entries and compact the allowlist"
+msgstr ""
+
 msgid "CICD|Added from log."
+msgstr ""
+
+msgid "CICD|Adding all entries from the authentication log would exceed this limit. GitLab can compact the allowlist with common groups until the entries are within the limit. %{linkStart}What is the compaction algorithm?%{linkEnd}"
 msgstr ""
 
 msgid "CICD|Additional permissions"
@@ -11221,6 +11227,9 @@ msgid "CICD|The Auto DevOps pipeline runs by default in all projects with no CI/
 msgstr ""
 
 msgid "CICD|The Auto DevOps pipeline runs if no alternative CI configuration file is found."
+msgstr ""
+
+msgid "CICD|The allowlist can contain a maximum of %{projectAllowlistLimit} projects."
 msgstr ""
 
 msgid "CICD|The process to add entries could take a moment to complete with large logs or allowlists."

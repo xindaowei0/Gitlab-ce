@@ -125,6 +125,14 @@ module Ci
         Ci::JobToken::GroupScopeLink.bulk_insert!(groups)
       end
 
+      def project_allowlist_limit
+        Ci::JobToken::ProjectScopeLink.project_allowlist_limit
+      end
+
+      def group_allowlist_limit
+        Ci::JobToken::GroupScopeLink.group_allowlist_limit
+      end
+
       private
 
       def add_policies_to_ci_job_token_enabled

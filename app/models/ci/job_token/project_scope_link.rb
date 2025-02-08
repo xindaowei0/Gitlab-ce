@@ -36,6 +36,10 @@ module Ci
         inbound: 1
       }
 
+      def self.project_allowlist_limit
+        PROJECT_LINK_DIRECTIONAL_LIMIT
+      end
+
       def self.for_source_and_target(source_project, target_project)
         self.find_by(source_project: source_project, target_project: target_project)
       end
