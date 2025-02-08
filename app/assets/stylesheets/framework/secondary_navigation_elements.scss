@@ -21,11 +21,18 @@
       white-space: nowrap;
 
       &:hover,
-      &:active,
-      &:focus {
+      &:active {
         text-decoration: none;
         color: $black;
         box-shadow: inset 0 -2px 0 0 $gray-200;
+      }
+
+      &:focus {
+        text-decoration: none;
+        color: $black;
+        outline: 2px solid $blue-500;
+        outline-offset: 2px;
+        box-shadow: none;
       }
     }
 
