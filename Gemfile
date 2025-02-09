@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# trigger dep update pipeline
+
 def next?
   File.basename(__FILE__) == "Gemfile.next"
 end
