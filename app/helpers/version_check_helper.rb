@@ -1,8 +1,6 @@
 # frozen_string_literal: true
 
 module VersionCheckHelper
-  include Gitlab::Utils::StrongMemoize
-
   def show_version_check?
     return false unless Gitlab::CurrentSettings.version_check_enabled
 
@@ -12,9 +10,8 @@ module VersionCheckHelper
   def gitlab_version_check
     return unless show_version_check?
 
-    VersionCheck.new.response
+    Rails.cache.fetch('version_check')
   end
-  strong_memoize_attr :gitlab_version_check
 
   def show_security_patch_upgrade_alert?
     return false unless gitlab_version_check

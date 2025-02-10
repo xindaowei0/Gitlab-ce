@@ -949,6 +949,8 @@
   - 1
 - - users_track_namespace_visits
   - 1
+- - version_version_check_cron
+  - 1
 - - vulnerabilities_mark_dropped_as_resolved
   - 1
 - - vulnerabilities_namespace_historical_statistics_process_transfer_events

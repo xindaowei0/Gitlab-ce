@@ -4808,6 +4808,16 @@
   :idempotent: true
   :tags: []
   :queue_namespace:
+- :name: version_version_check_cron
+  :worker_name: Gitlab::Version::VersionCheckCronWorker
+  :feature_category: :service_ping
+  :has_external_dependencies: false
+  :urgency: :low
+  :resource_boundary: :unknown
+  :weight: 1
+  :idempotent: true
+  :tags: []
+  :queue_namespace:
 - :name: web_hook
   :worker_name: WebHookWorker
   :feature_category: :webhooks

@@ -494,11 +494,6 @@ RSpec.configure do |config|
     end
   end
 
-  # Ensures that any Javascript script that tries to make the external VersionCheck API call skips it and returns a response
-  config.before(:each, :js) do
-    allow_any_instance_of(VersionCheck).to receive(:response).and_return({ "severity" => "success" })
-  end
-
   [:migration, :delete].each do |spec_type|
     message = <<~STRING
       We detected an open transaction before running the example. This is not allowed with specs that rely on a table
