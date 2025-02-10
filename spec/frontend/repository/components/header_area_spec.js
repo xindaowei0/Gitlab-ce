@@ -6,6 +6,7 @@ import Breadcrumbs from '~/repository/components/header_area/breadcrumbs.vue';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
 import CompactCodeDropdown from '~/repository/components/code_dropdown/compact_code_dropdown.vue';
 import SourceCodeDownloadDropdown from '~/vue_shared/components/download_dropdown/download_dropdown.vue';
+import AddToTree from '~/repository/components/header_area/add_to_tree.vue';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 import CloneCodeDropdown from '~/vue_shared/components/code_dropdown/clone_code_dropdown.vue';
 import BlobControls from '~/repository/components/header_area/blob_controls.vue';
@@ -37,6 +38,7 @@ describe('HeaderArea', () => {
   const findCompactCodeDropdown = () => wrapper.findComponent(CompactCodeDropdown);
   const findSourceCodeDownloadDropdown = () => wrapper.findComponent(SourceCodeDownloadDropdown);
   const findCloneCodeDropdown = () => wrapper.findComponent(CloneCodeDropdown);
+  const findAddToTreeDropdown = () => wrapper.findComponent(AddToTree);
   const findPageHeading = () => wrapper.findByTestId('repository-heading');
   const findFileIcon = () => wrapper.findComponent(FileIcon);
 
@@ -135,6 +137,12 @@ describe('HeaderArea', () => {
       });
     });
 
+    describe('Add to tree dropdown', () => {
+      it('renders AddToTree component', () => {
+        expect(findAddToTreeDropdown().exists()).toBe(true);
+      });
+    });
+
     describe('Edit button', () => {
       it('renders WebIdeLink component', () => {
         expect(findWebIdeButton().exists()).toBe(true);
@@ -196,6 +204,10 @@ describe('HeaderArea', () => {
       expect(findSourceCodeDownloadDropdown().exists()).toBe(false);
     });
 
+    it('does not render AddToTree component', () => {
+      expect(findAddToTreeDropdown().exists()).toBe(false);
+    });
+
     it('displays correct file name and icon', () => {
       expect(findPageHeading().text()).toContain('index.js');
       expect(findFileIcon().props('fileName')).toBe('index.js');
@@ -217,6 +229,10 @@ describe('HeaderArea', () => {
     it('does not render RefSelector or Breadcrumbs', () => {
       expect(findRefSelector().exists()).toBe(false);
       expect(findBreadcrumbs().exists()).toBe(false);
+    });
+
+    it('does not render AddToTree component', () => {
+      expect(findAddToTreeDropdown().exists()).toBe(false);
     });
 
     it('does not render CodeDropdown and SourceCodeDownloadDropdown', () => {

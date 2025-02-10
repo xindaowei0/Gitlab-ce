@@ -18,6 +18,7 @@ import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vu
 import CompactCodeDropdown from '~/repository/components/code_dropdown/compact_code_dropdown.vue';
 import SourceCodeDownloadDropdown from '~/vue_shared/components/download_dropdown/download_dropdown.vue';
 import CloneCodeDropdown from '~/vue_shared/components/code_dropdown/clone_code_dropdown.vue';
+import AddToTree from '~/repository/components/header_area/add_to_tree.vue';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 
 export default {
@@ -36,6 +37,7 @@ export default {
     CompactCodeDropdown,
     SourceCodeDownloadDropdown,
     CloneCodeDropdown,
+    AddToTree,
     WebIdeLink: () => import('ee_else_ce/vue_shared/components/web_ide_link.vue'),
     LockDirectoryButton: () =>
       import('ee_component/repository/components/lock_directory_button.vue'),
@@ -199,20 +201,6 @@ export default {
         class="js-repo-breadcrumbs"
         :current-path="currentPath"
         :ref-type="getRefType"
-        :can-collaborate="canCollaborate"
-        :can-edit-tree="canEditTree"
-        :can-push-code="canPushCode"
-        :can-push-to-branch="canPushToBranch"
-        :original-branch="originalBranch"
-        :selected-branch="selectedBranch"
-        :new-branch-path="newBranchPath"
-        :new-tag-path="newTagPath"
-        :new-blob-path="newBlobPath"
-        :fork-new-blob-path="forkNewBlobPath"
-        :fork-new-directory-path="forkNewDirectoryPath"
-        :fork-upload-blob-path="forkUploadBlobPath"
-        :upload-path="uploadPath"
-        :new-dir-path="newDirPath"
       />
     </div>
 
@@ -279,17 +267,54 @@ export default {
           disable-fork-modal
           v-on="$listeners"
         />
+        <add-to-tree
+          v-if="!showCompactCodeDropdown && !isReadmeView"
+          :current-path="currentPath"
+          :can-collaborate="canCollaborate"
+          :can-edit-tree="canEditTree"
+          :can-push-code="canPushCode"
+          :can-push-to-branch="canPushToBranch"
+          :original-branch="originalBranch"
+          :selected-branch="selectedBranch"
+          :new-branch-path="newBranchPath"
+          :new-tag-path="newTagPath"
+          :new-blob-path="newBlobPath"
+          :fork-new-blob-path="forkNewBlobPath"
+          :fork-new-directory-path="forkNewDirectoryPath"
+          :fork-upload-blob-path="forkUploadBlobPath"
+          :upload-path="uploadPath"
+          :new-dir-path="newDirPath"
+        />
         <!-- code + mobile panel -->
         <div v-if="!isReadmeView" class="project-code-holder gl-w-full sm:gl-w-auto">
-          <compact-code-dropdown
-            v-if="showCompactCodeDropdown"
-            :ssh-url="sshUrl"
-            :http-url="httpUrl"
-            :kerberos-url="kerberosUrl"
-            :xcode-url="xcodeUrl"
-            :current-path="currentPath"
-            :directory-download-links="downloadLinks"
-          />
+          <div v-if="showCompactCodeDropdown" class="gl-flex gl-justify-end gl-gap-3">
+            <add-to-tree
+              :current-path="currentPath"
+              :can-collaborate="canCollaborate"
+              :can-edit-tree="canEditTree"
+              :can-push-code="canPushCode"
+              :can-push-to-branch="canPushToBranch"
+              :original-branch="originalBranch"
+              :selected-branch="selectedBranch"
+              :new-branch-path="newBranchPath"
+              :new-tag-path="newTagPath"
+              :new-blob-path="newBlobPath"
+              :fork-new-blob-path="forkNewBlobPath"
+              :fork-new-directory-path="forkNewDirectoryPath"
+              :fork-upload-blob-path="forkUploadBlobPath"
+              :upload-path="uploadPath"
+              :new-dir-path="newDirPath"
+            />
+            <compact-code-dropdown
+              class="gl-ml-auto"
+              :ssh-url="sshUrl"
+              :http-url="httpUrl"
+              :kerberos-url="kerberosUrl"
+              :xcode-url="xcodeUrl"
+              :current-path="currentPath"
+              :directory-download-links="downloadLinks"
+            />
+          </div>
           <template v-else>
             <code-dropdown
               class="git-clone-holder js-git-clone-holder gl-hidden sm:gl-inline-block"

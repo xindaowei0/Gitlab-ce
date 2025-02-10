@@ -1,10 +1,8 @@
-import Vue, { nextTick } from 'vue';
+import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { GlDisclosureDropdown, GlDisclosureDropdownGroup, GlLink } from '@gitlab/ui';
+import { GlLink } from '@gitlab/ui';
 import { shallowMount, RouterLinkStub } from '@vue/test-utils';
 import Breadcrumbs from '~/repository/components/header_area/breadcrumbs.vue';
-import UploadBlobModal from '~/repository/components/upload_blob_modal.vue';
-import NewDirectoryModal from '~/repository/components/new_directory_modal.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 
 import permissionsQuery from 'shared_queries/repository/permissions.query.graphql';
@@ -72,7 +70,6 @@ describe('Repository breadcrumbs component', () => {
       },
       stubs: {
         RouterLink: RouterLinkStub,
-        GlDisclosureDropdown,
       },
       mocks: {
         $route: {
@@ -83,10 +80,6 @@ describe('Repository breadcrumbs component', () => {
     });
   };
 
-  const findDropdown = () => wrapper.findComponent(GlDisclosureDropdown);
-  const findDropdownGroup = () => wrapper.findComponent(GlDisclosureDropdownGroup);
-  const findUploadBlobModal = () => wrapper.findComponent(UploadBlobModal);
-  const findNewDirectoryModal = () => wrapper.findComponent(NewDirectoryModal);
   const findRouterLinks = () => wrapper.findAllComponents(GlLink);
 
   beforeEach(() => {
@@ -147,42 +140,6 @@ describe('Repository breadcrumbs component', () => {
     expect(findRouterLinks().at(2).attributes('aria-current')).toEqual('page');
   });
 
-  it('does not render add to tree dropdown when permissions are false', async () => {
-    factory({
-      currentPath: '/',
-      extraProps: {
-        canCollaborate: false,
-      },
-    });
-    await nextTick();
-
-    expect(findDropdown().exists()).toBe(false);
-  });
-
-  it.each`
-    routeName            | isRendered
-    ${'blobPath'}        | ${false}
-    ${'blobPathDecoded'} | ${false}
-    ${'treePath'}        | ${true}
-    ${'treePathDecoded'} | ${true}
-    ${'projectRoot'}     | ${true}
-  `(
-    'does render add to tree dropdown $isRendered when route is $routeName',
-    ({ routeName, isRendered }) => {
-      factory({
-        currentPath: 'app/assets/javascripts.js',
-        extraProps: {
-          canCollaborate: true,
-          canEditTree: true,
-        },
-        mockRoute: {
-          name: routeName,
-        },
-      });
-      expect(findDropdown().exists()).toBe(isRendered);
-    },
-  );
-
   it.each`
     currentPath           | expectedPath | routeName
     ${'foo'}              | ${'foo'}     | ${'treePath'}
@@ -201,23 +158,6 @@ describe('Repository breadcrumbs component', () => {
       expect(wrapper.attributes('data-current-path')).toBe(expectedPath);
     },
   );
-
-  it('renders add to tree dropdown when permissions are true', async () => {
-    permissionsQuerySpy.mockResolvedValue(
-      createPermissionsQueryResponse({ forkProject: true, createMergeRequestIn: true }),
-    );
-
-    factory({
-      currentPath: '/',
-      extraProps: {
-        canCollaborate: true,
-        canEditTree: true,
-      },
-    });
-    await nextTick();
-
-    expect(findDropdown().exists()).toBe(true);
-  });
 
   describe('copy-to-clipboard icon button', () => {
     it.each`
@@ -241,98 +181,6 @@ describe('Repository breadcrumbs component', () => {
         }
       },
     );
-  });
-
-  describe('renders the upload blob modal', () => {
-    beforeEach(() => {
-      factory({
-        currentPath: '/',
-        extraProps: {
-          canEditTree: true,
-        },
-      });
-    });
-
-    it('does not render the modal while loading', () => {
-      expect(findUploadBlobModal().exists()).toBe(false);
-    });
-
-    it('renders the modal once loaded', async () => {
-      await waitForPromises();
-
-      expect(findUploadBlobModal().exists()).toBe(true);
-      expect(findUploadBlobModal().props()).toStrictEqual({
-        canPushCode: false,
-        canPushToBranch: false,
-        commitMessage: 'Upload New File',
-        emptyRepo: false,
-        modalId: 'modal-upload-blob',
-        originalBranch: '',
-        path: '',
-        replacePath: null,
-        targetBranch: '',
-      });
-    });
-  });
-
-  describe('renders the new directory modal', () => {
-    beforeEach(() => {
-      factory({
-        currentPath: 'some_dir',
-        extraProps: {
-          canEditTree: true,
-          newDirPath: 'root/master',
-        },
-      });
-    });
-    it('does not render the modal while loading', () => {
-      expect(findNewDirectoryModal().exists()).toBe(false);
-    });
-
-    it('renders the modal once loaded', async () => {
-      await waitForPromises();
-
-      expect(findNewDirectoryModal().exists()).toBe(true);
-      expect(findNewDirectoryModal().props('path')).toBe('root/master/some_dir');
-    });
-  });
-
-  describe('"this repository" dropdown group', () => {
-    it('renders when user has pushCode permissions', async () => {
-      permissionsQuerySpy.mockResolvedValue(
-        createPermissionsQueryResponse({
-          pushCode: true,
-        }),
-      );
-
-      factory({
-        currentPath: '/',
-        extraProps: {
-          canCollaborate: true,
-        },
-      });
-      await waitForPromises();
-
-      expect(findDropdownGroup().props('group').name).toBe('This repository');
-    });
-
-    it('does not render when user does not have pushCode permissions', async () => {
-      permissionsQuerySpy.mockResolvedValue(
-        createPermissionsQueryResponse({
-          pushCode: false,
-        }),
-      );
-
-      factory({
-        currentPath: '/',
-        extraProps: {
-          canCollaborate: true,
-        },
-      });
-      await waitForPromises();
-
-      expect(findDropdownGroup().exists()).toBe(false);
-    });
   });
 
   describe('link rendering', () => {
