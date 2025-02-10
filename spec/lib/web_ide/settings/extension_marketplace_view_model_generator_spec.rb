@@ -2,20 +2,20 @@
 
 require "fast_spec_helper"
 
-RSpec.describe WebIde::Settings::ExtensionsGalleryViewModelGenerator, feature_category: :web_ide do
+RSpec.describe WebIde::Settings::ExtensionMarketplaceViewModelGenerator, feature_category: :web_ide do
   using RSpec::Parameterized::TableSyntax
 
   let(:user_class) { stub_const('User', Class.new) }
   let(:user) { user_class.new }
-  let(:requested_setting_names) { [:vscode_extensions_gallery_view_model] }
-  let(:vscode_extensions_gallery) { { item_url: 'https://example.com/vscode/is/cooler/than/rubymine' } }
-  let(:vscode_extensions_gallery_metadata) { { enabled: true } }
+  let(:requested_setting_names) { [:vscode_extension_marketplace_view_model] }
+  let(:vscode_extension_marketplace) { { item_url: 'https://example.com/vscode/is/cooler/than/rubymine' } }
+  let(:vscode_extension_marketplace_metadata) { { enabled: true } }
   let(:context) do
     {
       requested_setting_names: requested_setting_names,
       settings: {
-        vscode_extensions_gallery: vscode_extensions_gallery,
-        vscode_extensions_gallery_metadata: vscode_extensions_gallery_metadata
+        vscode_extension_marketplace: vscode_extension_marketplace,
+        vscode_extension_marketplace_metadata: vscode_extension_marketplace_metadata
       },
       options: {
         user: user
@@ -25,7 +25,7 @@ RSpec.describe WebIde::Settings::ExtensionsGalleryViewModelGenerator, feature_ca
 
   before do
     # why: Stubs necessary for fast_spec_helper. See https://gitlab.com/gitlab-org/gitlab/-/merge_requests/167495#note_2290309350
-    # The `spec/lib/web_ide/extensions_marketplace_spec.rb` covers everything in integration, so we should be good.
+    # The `spec/lib/web_ide/extension_marketplace_spec.rb` covers everything in integration, so we should be good.
     allow(::Gitlab::Routing).to receive_message_chain(:url_helpers, :profile_preferences_url)
       .with(anchor: 'integrations')
       .and_return('http://gdk.test/profile_preferences_url#integrations')
@@ -37,11 +37,11 @@ RSpec.describe WebIde::Settings::ExtensionsGalleryViewModelGenerator, feature_ca
 
   describe '.generate' do
     subject(:settings_result) do
-      described_class.generate(context).dig(:settings, :vscode_extensions_gallery_view_model)
+      described_class.generate(context).dig(:settings, :vscode_extension_marketplace_view_model)
     end
 
     it 'by default, setting is enabled with vscode_settings' do
-      expect(settings_result).to eq({ enabled: true, vscode_settings: vscode_extensions_gallery })
+      expect(settings_result).to eq({ enabled: true, vscode_settings: vscode_extension_marketplace })
     end
 
     context 'when settings name is not requested' do
@@ -60,7 +60,7 @@ RSpec.describe WebIde::Settings::ExtensionsGalleryViewModelGenerator, feature_ca
       end
 
       with_them do
-        let(:vscode_extensions_gallery_metadata) { { enabled: false, disabled_reason: disabled_reason } }
+        let(:vscode_extension_marketplace_metadata) { { enabled: false, disabled_reason: disabled_reason } }
 
         it 'setting is disabled with attributes for view' do
           expect(settings_result).to match({

@@ -2,27 +2,27 @@
 
 module WebIde
   module Settings
-    class ExtensionsGalleryMetadataValidator
+    class ExtensionMarketplaceMetadataValidator
       include Messages
 
       # @param [Hash] context
       # @return [Gitlab::Fp::Result]
       def self.validate(context)
-        unless context.fetch(:requested_setting_names).include?(:vscode_extensions_gallery_metadata)
+        unless context.fetch(:requested_setting_names).include?(:vscode_extension_marketplace_metadata)
           return Gitlab::Fp::Result.ok(context)
         end
 
         context => { settings: Hash => settings }
-        settings => { vscode_extensions_gallery_metadata: Hash => extensions_gallery_metadata }
+        settings => { vscode_extension_marketplace_metadata: Hash => extension_marketplace_metadata }
 
-        validatable_hash = make_hash_validatable_by_json_schemer(extensions_gallery_metadata)
+        validatable_hash = make_hash_validatable_by_json_schemer(extension_marketplace_metadata)
         errors = validate_against_schema(validatable_hash)
 
         if errors.none?
           Gitlab::Fp::Result.ok(context)
         else
           Gitlab::Fp::Result.err(
-            SettingsVscodeExtensionsGalleryMetadataValidationFailed.new(details: errors.join(". "))
+            SettingsVscodeExtensionMarketplaceMetadataValidationFailed.new(details: errors.join(". "))
           )
         end
       end
