@@ -9,6 +9,11 @@ module Types
       implements Types::Tree::EntryType
       present_using BlobPresenter
 
+      field :language, GraphQL::Types::String,
+        description: 'Blob language.',
+        method: :blob_language,
+        null: true,
+        calls_gitaly: true
       field :lfs_oid, GraphQL::Types::String, null: true,
         calls_gitaly: true,
         description: 'LFS ID of the blob.'

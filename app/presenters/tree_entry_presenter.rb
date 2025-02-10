@@ -3,6 +3,10 @@
 class TreeEntryPresenter < Gitlab::View::Presenter::Delegated
   presents nil, as: :tree
 
+  def blob_language
+    @_blob_language ||= gitattr_language
+  end
+
   def web_url
     Gitlab::Routing.url_helpers.project_tree_url(tree.repository.project, ref_qualified_path,
       ref_type: tree.ref_type)
@@ -22,5 +26,9 @@ class TreeEntryPresenter < Gitlab::View::Presenter::Delegated
     commit_id = ExtractsRef::RefExtractor.unqualify_ref(tree.commit_id, ref_type)
 
     File.join(commit_id, tree.path)
+  end
+
+  def gitattr_language
+    tree.repository.gitattribute(path, 'gitlab-language')
   end
 end

@@ -20603,6 +20603,7 @@ An emoji awarded by a user.
 | ---- | ---- | ----------- |
 | <a id="blobflatpath"></a>`flatPath` | [`String!`](#string) | Flat path of the entry. |
 | <a id="blobid"></a>`id` | [`ID!`](#id) | ID of the entry. |
+| <a id="bloblanguage"></a>`language` | [`String`](#string) | Blob language. |
 | <a id="bloblfsoid"></a>`lfsOid` | [`String`](#string) | LFS ID of the blob. |
 | <a id="blobmode"></a>`mode` | [`String`](#string) | Blob mode in numeric format. |
 | <a id="blobname"></a>`name` | [`String!`](#string) | Name of the entry. |
