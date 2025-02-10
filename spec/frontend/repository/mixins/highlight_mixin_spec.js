@@ -180,4 +180,24 @@ describe('HighlightMixin', () => {
       });
     });
   });
+
+  describe('Glimmer language handling', () => {
+    beforeEach(() => workerMock.postMessage.mockClear());
+
+    it('sets language to glimmer for .gjs files regardless of passed language', () => {
+      createComponent({ language: 'plaintext', name: 'test.gjs' });
+
+      expect(workerMock.postMessage.mock.calls[0][0]).toMatchObject({
+        language: 'glimmer',
+      });
+    });
+
+    it('sets language to glimmer for .gts files regardless of passed language', () => {
+      createComponent({ language: 'plaintext', name: 'test.gts' });
+
+      expect(workerMock.postMessage.mock.calls[0][0]).toMatchObject({
+        language: 'glimmer',
+      });
+    });
+  });
 });

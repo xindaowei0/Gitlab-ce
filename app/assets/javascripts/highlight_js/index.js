@@ -27,6 +27,14 @@ const loadSubLanguages = async (languageDefinition, hljs) => {
 };
 
 const registerLanguage = async (hljs, language) => {
+  if (language === 'glimmer') {
+    const { glimmer, javascript } = await languageLoader[language]();
+    // glimmer needs javascript to be registered
+    hljs.registerLanguage('javascript', javascript.default);
+    glimmer.setup(hljs);
+    return;
+  }
+
   await loadLanguage(language, hljs);
   await loadSubLanguages(hljs.getLanguage(language), hljs);
 };

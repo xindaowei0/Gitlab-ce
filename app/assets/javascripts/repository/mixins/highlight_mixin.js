@@ -54,6 +54,10 @@ export default {
         language = 'gleam';
       }
 
+      if (name.endsWith('.gjs') || name.endsWith('.gts')) {
+        language = 'glimmer';
+      }
+
       if (simpleViewer?.fileType !== TEXT_FILE_TYPE) return;
 
       if (this.isUnsupportedLanguage(language)) {
