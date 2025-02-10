@@ -9,7 +9,7 @@ module Packages
         include FileStoreMounter
 
         def self.container_foreign_key
-          "#{container_type}_id".to_sym
+          :"#{container_type}_id"
         end
 
         alias_attribute :container, container_type

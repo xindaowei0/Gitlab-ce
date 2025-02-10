@@ -588,7 +588,7 @@ class ProjectsController < Projects::ApplicationController
   end
 
   def check_export_rate_limit!
-    prefixed_action = "project_#{params[:action]}".to_sym
+    prefixed_action = :"project_#{params[:action]}"
 
     group_scope = params[:action] == 'download_export' ? @project.namespace : nil
 
