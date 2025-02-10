@@ -15906,6 +15906,29 @@ CREATE SEQUENCE merge_request_cleanup_schedules_merge_request_id_seq
 
 ALTER SEQUENCE merge_request_cleanup_schedules_merge_request_id_seq OWNED BY merge_request_cleanup_schedules.merge_request_id;
 
+CREATE TABLE merge_request_commits (
+    id bigint NOT NULL,
+    merge_request_id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    parent_ids bigint[] DEFAULT '{}'::bigint[] NOT NULL,
+    commit_author_id bigint,
+    committer_id bigint,
+    sha bytea NOT NULL,
+    authored_date timestamp without time zone NOT NULL,
+    committed_date timestamp without time zone NOT NULL,
+    created_at timestamp(6) without time zone NOT NULL,
+    updated_at timestamp(6) without time zone NOT NULL
+);
+
+CREATE SEQUENCE merge_request_commits_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_request_commits_id_seq OWNED BY merge_request_commits.id;
+
 CREATE TABLE merge_request_context_commit_diff_files (
     sha bytea NOT NULL,
     relative_order integer NOT NULL,
@@ -16041,6 +16064,8 @@ CREATE TABLE merge_request_diffs (
     diff_type smallint DEFAULT 1 NOT NULL,
     patch_id_sha bytea,
     project_id bigint,
+    merge_request_commit_root_id bigint,
+    merge_request_commit_head_id bigint,
     CONSTRAINT check_11c5f029ad CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_93ee616ac9 CHECK ((external_diff_store IS NOT NULL))
 );
@@ -24038,7 +24063,7 @@ CREATE TABLE workspaces (
     updated_at timestamp with time zone NOT NULL,
     user_id bigint NOT NULL,
     project_id bigint NOT NULL,
-    cluster_agent_id bigint NOT NULL,
+    cluster_agent_id bigint,
     desired_state_updated_at timestamp with time zone NOT NULL,
     responded_to_agent_at timestamp with time zone,
     max_hours_before_termination smallint DEFAULT 8760 NOT NULL,
@@ -25472,6 +25497,8 @@ ALTER TABLE ONLY merge_request_assignment_events ALTER COLUMN id SET DEFAULT nex
 ALTER TABLE ONLY merge_request_blocks ALTER COLUMN id SET DEFAULT nextval('merge_request_blocks_id_seq'::regclass);
 
 ALTER TABLE ONLY merge_request_cleanup_schedules ALTER COLUMN merge_request_id SET DEFAULT nextval('merge_request_cleanup_schedules_merge_request_id_seq'::regclass);
+
+ALTER TABLE ONLY merge_request_commits ALTER COLUMN id SET DEFAULT nextval('merge_request_commits_id_seq'::regclass);
 
 ALTER TABLE ONLY merge_request_context_commits ALTER COLUMN id SET DEFAULT nextval('merge_request_context_commits_id_seq'::regclass);
 
@@ -28015,6 +28042,9 @@ ALTER TABLE ONLY merge_request_blocks
 
 ALTER TABLE ONLY merge_request_cleanup_schedules
     ADD CONSTRAINT merge_request_cleanup_schedules_pkey PRIMARY KEY (merge_request_id);
+
+ALTER TABLE ONLY merge_request_commits
+    ADD CONSTRAINT merge_request_commits_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY merge_request_context_commit_diff_files
     ADD CONSTRAINT merge_request_context_commit_diff_files_pkey PRIMARY KEY (merge_request_context_commit_id, relative_order);
@@ -33397,6 +33427,12 @@ CREATE UNIQUE INDEX index_merge_request_cleanup_schedules_on_merge_request_id ON
 
 CREATE INDEX index_merge_request_cleanup_schedules_on_status ON merge_request_cleanup_schedules USING btree (status);
 
+CREATE INDEX index_merge_request_commits_on_merge_request_id ON merge_request_commits USING btree (merge_request_id);
+
+CREATE INDEX index_merge_request_commits_on_project_id ON merge_request_commits USING btree (project_id);
+
+CREATE INDEX index_merge_request_commits_on_sha ON merge_request_commits USING btree (sha);
+
 CREATE INDEX index_merge_request_context_commits_on_project_id ON merge_request_context_commits USING btree (project_id);
 
 CREATE UNIQUE INDEX index_merge_request_diff_commit_users_on_name_and_email ON merge_request_diff_commit_users USING btree (name, email);
@@ -33420,6 +33456,10 @@ CREATE INDEX index_merge_request_diffs_by_id_partial ON merge_request_diffs USIN
 CREATE INDEX index_merge_request_diffs_on_external_diff ON merge_request_diffs USING btree (external_diff);
 
 CREATE INDEX index_merge_request_diffs_on_external_diff_store ON merge_request_diffs USING btree (external_diff_store);
+
+CREATE INDEX index_merge_request_diffs_on_merge_request_commit_head_id ON merge_request_diffs USING btree (merge_request_commit_head_id);
+
+CREATE INDEX index_merge_request_diffs_on_merge_request_commit_root_id ON merge_request_diffs USING btree (merge_request_commit_root_id);
 
 CREATE INDEX index_merge_request_diffs_on_merge_request_id_and_id ON merge_request_diffs USING btree (merge_request_id, id);
 
@@ -39240,6 +39280,9 @@ ALTER TABLE ONLY integrations
 ALTER TABLE ONLY packages_conan_package_references
     ADD CONSTRAINT fk_7210467bfc FOREIGN KEY (package_id) REFERENCES packages_packages(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY merge_request_commits
+    ADD CONSTRAINT fk_7211833bbc FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY subscription_user_add_on_assignments
     ADD CONSTRAINT fk_724c2df9a8 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE;
 
@@ -39353,6 +39396,9 @@ ALTER TABLE ONLY bulk_import_export_uploads
 
 ALTER TABLE ONLY merge_requests
     ADD CONSTRAINT fk_7e85395a64 FOREIGN KEY (sprint_id) REFERENCES sprints(id) ON DELETE SET NULL;
+
+ALTER TABLE ONLY merge_request_commits
+    ADD CONSTRAINT fk_7ecbbb2514 FOREIGN KEY (merge_request_id) REFERENCES merge_requests(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY merge_request_metrics
     ADD CONSTRAINT fk_7f28d925f3 FOREIGN KEY (merged_by_id) REFERENCES users(id) ON DELETE SET NULL;
@@ -40095,6 +40141,9 @@ ALTER TABLE ONLY work_item_number_field_values
 ALTER TABLE ONLY issues
     ADD CONSTRAINT fk_df75a7c8b8 FOREIGN KEY (promoted_to_epic_id) REFERENCES epics(id) ON DELETE SET NULL;
 
+ALTER TABLE ONLY merge_request_diffs
+    ADD CONSTRAINT fk_e02621fbe6 FOREIGN KEY (merge_request_commit_head_id) REFERENCES merge_request_commits(id) ON DELETE CASCADE;
+
 ALTER TABLE ONLY approval_project_rules
     ADD CONSTRAINT fk_e1372c912e FOREIGN KEY (scan_result_policy_id) REFERENCES scan_result_policies(id) ON DELETE CASCADE;
 
@@ -40115,6 +40164,9 @@ ALTER TABLE ONLY ml_candidate_metrics
 
 ALTER TABLE ONLY approval_merge_request_rules
     ADD CONSTRAINT fk_e33a9aaf67 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY merge_request_diffs
+    ADD CONSTRAINT fk_e46342de8e FOREIGN KEY (merge_request_commit_root_id) REFERENCES merge_request_commits(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY abuse_events
     ADD CONSTRAINT fk_e5ce49c215 FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL;

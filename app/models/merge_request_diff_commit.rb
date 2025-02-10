@@ -42,6 +42,7 @@ class MergeRequestDiffCommit < ApplicationRecord
   def self.create_bulk(merge_request_diff_id, commits)
     commit_hashes, user_tuples = prepare_commits_for_bulk_insert(commits)
     users = MergeRequest::DiffCommitUser.bulk_find_or_create(user_tuples)
+    diff = MergeRequestDiff.find(merge_request_diff_id)
 
     rows = commit_hashes.map.with_index do |commit_hash, index|
       sha = commit_hash.delete(:id)
@@ -72,6 +73,10 @@ class MergeRequestDiffCommit < ApplicationRecord
     end
 
     ApplicationRecord.legacy_bulk_insert(self.table_name, rows) # rubocop:disable Gitlab/BulkInsert
+
+    if Feature.enabled?(:merge_request_commit_tree, diff.project)
+      MergeRequestCommit.add_to_commit_tree(diff, commits, users)
+    end
   end
 
   def self.prepare_commits_for_bulk_insert(commits)
@@ -92,7 +97,11 @@ class MergeRequestDiffCommit < ApplicationRecord
     [hashes, user_tuples]
   end
 
+  # TODO: Missing test coverage!
   def self.oldest_merge_request_id_per_commit(project_id, shas)
+    if Feature.enabled?(:merge_request_commit_tree, Project.find(project_id))
+      return MergeRequestCommit.oldest_merge_request_id_per_commit_with_tree(project_id, shas)
+    end
     # This method is defined here and not on MergeRequest, otherwise the SHA
     # values used in the WHERE below won't be encoded correctly.
     select(['merge_request_diff_commits.sha AS sha', 'min(merge_requests.id) AS merge_request_id'])
