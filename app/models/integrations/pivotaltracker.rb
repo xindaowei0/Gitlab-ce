@@ -18,7 +18,7 @@ module Integrations
       title: -> { s_('Integrations|Restrict to branch (optional)') },
       help: -> do
         s_('PivotalTrackerService|Comma-separated list of branches to ' \
-        'automatically inspect. Leave blank to include all branches.')
+          'automatically inspect. Leave blank to include all branches.')
       end
 
     def self.title

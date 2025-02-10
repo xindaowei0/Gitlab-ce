@@ -26,22 +26,22 @@ module Taskable
 
   ITEM_PATTERN_UNTRUSTED =
     '^' \
-    '(?:(?:>\s{0,4})*)' \
-    '(?P<prefix>(?:\s*(?:[-+*]|(?:\d+[.)])))+)' \
-    '\s+' \
-    '(?P<checkbox>' \
-    "#{COMPLETE_PATTERN.source}|#{INCOMPLETE_PATTERN.source}" \
-    ')' \
-    '(?P<label>\s.+)'.freeze
+      '(?:(?:>\s{0,4})*)' \
+      '(?P<prefix>(?:\s*(?:[-+*]|(?:\d+[.)])))+)' \
+      '\s+' \
+      '(?P<checkbox>' \
+      "#{COMPLETE_PATTERN.source}|#{INCOMPLETE_PATTERN.source}" \
+      ')' \
+      '(?P<label>\s.+)'.freeze
 
   # ignore tasks in code or html comment blocks.  HTML blocks
   # are ok as we allow tasks inside <detail> blocks
   REGEX =
     "#{::Gitlab::Regex.markdown_code_or_html_comments_untrusted}" \
-    "|" \
-    "(?P<task_item>" \
-    "#{ITEM_PATTERN_UNTRUSTED}" \
-    ")".freeze
+      "|" \
+      "(?P<task_item>" \
+      "#{ITEM_PATTERN_UNTRUSTED}" \
+      ")".freeze
 
   def self.get_tasks(content)
     items = []

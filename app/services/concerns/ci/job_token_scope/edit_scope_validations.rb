@@ -7,10 +7,10 @@ module Ci
       NotFoundError = Class.new(StandardError)
 
       TARGET_PROJECT_UNAUTHORIZED_OR_UNFOUND = "The target_project that you are attempting to access does " \
-          "not exist or you don't have permission to perform this action"
+        "not exist or you don't have permission to perform this action"
 
       TARGET_GROUP_UNAUTHORIZED_OR_UNFOUND = "The target_group that you are attempting to access does " \
-          "not exist or you don't have permission to perform this action"
+        "not exist or you don't have permission to perform this action"
 
       TARGET_DOES_NOT_EXIST = 'The group or project does not exist.'
 

@@ -166,8 +166,8 @@ module Integrations
       Gitlab::HTTP.post(
         build_url('httpAuth/app/rest/buildQueue'),
         body: "<build branchName=#{branch.encode(xml: :attr)}>"\
-              "<buildType id=#{build_type.encode(xml: :attr)}/>"\
-              '</build>',
+          "<buildType id=#{build_type.encode(xml: :attr)}/>"\
+          '</build>',
         headers: { 'Content-type' => 'application/xml' },
         verify: enable_ssl_verification,
         basic_auth: basic_auth
