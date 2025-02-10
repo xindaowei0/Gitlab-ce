@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Use the Web Editor to create, upload, and edit text files directly in the GitLab UI."
-title: Web Editor
 ---
+
+# Web Editor
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -26,7 +27,7 @@ Use the Web Editor to:
 GitLab uses your [primary email address](../../profile/index.md#change-the-email-displayed-on-your-commits)
 for Web Editor commits.
 
-For changes to multiple files, use the [Web IDE](../web_ide/_index.md).
+For changes to multiple files, use the [Web IDE](../web_ide/index.md).
 
 NOTE:
 To manage files in a [protected branch](branches/protected.md),
@@ -279,7 +280,7 @@ To create a directory in the Web Editor:
 
 ## Create a branch
 
-To create a [branch](branches/_index.md) in the Web Editor:
+To create a [branch](branches/index.md) in the Web Editor:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Next to the repository name, select the plus icon (**{plus}**) > **New branch**.
@@ -288,7 +289,7 @@ To create a [branch](branches/_index.md) in the Web Editor:
 
 ## Create a tag
 
-You can create [tags](tags/_index.md) to mark milestones such as
+You can create [tags](tags/index.md) to mark milestones such as
 production releases and release candidates. To create a tag in the Web Editor:
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -299,7 +300,7 @@ production releases and release candidates. To create a tag in the Web Editor:
 ## Related topics
 
 - [Create merge requests](../merge_requests/creating_merge_requests.md)
-- [Branches](branches/_index.md)
+- [Branches](branches/index.md)
   - [Default branch](branches/default.md)
   - [Protected branches](branches/protected.md)
-- [Web IDE](../web_ide/_index.md)
+- [Web IDE](../web_ide/index.md)

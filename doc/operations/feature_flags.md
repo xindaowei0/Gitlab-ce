@@ -18,7 +18,7 @@ delivery from customer launch.
 For an example of feature flags in action, see [Eliminating risk with feature flags](https://www.youtube.com/watch?v=U9WqoK9froI).
 <!-- Video published on 2024-02-01 -->
 
-For a click-through demo, see [Feature Flags](https://tech-marketing.gitlab.io/static-demos/feature-flags/feature-flags-html.html).
+For a click-through demo, see [Feature Flags](https://go.gitlab.com/YKuzLt).
 <!-- Demo published on 2023-07-13 -->
 
 NOTE:
@@ -399,7 +399,7 @@ Read [How it works](#how-it-works) section before diving into the details.
 ### Maximum supported clients in application nodes
 
 GitLab accepts as many client requests as possible until it hits the [rate limit](../security/rate_limits.md).
-The feature flag API is considered **Unauthenticated traffic (from a given IP address)**. For GitLab.com, see the [GitLab.com specific limits](../user/gitlab_com/_index.md).
+The feature flag API is considered **Unauthenticated traffic (from a given IP address)**. For GitLab.com, see the [GitLab.com specific limits](../user/gitlab_com/index.md).
 
 The polling rate is configurable in SDKs. Provided that all clients are requesting from the same IP:
 
@@ -429,5 +429,5 @@ Functionality-wise, there are no differences. Both GitLab.com and GitLab Self-Ma
 
 In terms of scalability, it's up to the spec of the GitLab instance.
 For example, GitLab.com uses HA architecture so it can handle many concurrent requests. However, GitLab Self-Managed instances on underpowered machines won't deliver comparable performance.
-See [Reference architectures](../administration/reference_architectures/_index.md)
+See [Reference architectures](../administration/reference_architectures/index.md)
 for more information.

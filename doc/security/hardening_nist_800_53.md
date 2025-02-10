@@ -1,7 +1,7 @@
 ---
 stage: GitLab Dedicated
 group: US Public Sector Services
-info: All material changes to this page must be approved by the [FedRAMP Compliance team](https://handbook.gitlab.com/handbook/security/security-assurance/security-compliance/fedramp-compliance/#gitlabs-fedramp-initiative). To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments.
+info: All material changes to this page must be approved by the [FedRAMP Compliance team](https://about.gitlab.com/handbook/security/security-assurance/dedicated-compliance/index.md). To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments.
 title: NIST 800-53 compliance
 ---
 
@@ -93,11 +93,11 @@ GitLab Self-Managed.
 GitLab provides resources for configuring various
 identity providers and protocols, including
 
-- [LDAP](../administration/auth/ldap/_index.md)
+- [LDAP](../administration/auth/ldap/index.md)
 
 - [SAML](../integration/saml.md)
 
-- More information on identity providers can be found in [GitLab Docs](../administration/auth/_index.md).
+- More information on identity providers can be found in [GitLab Docs](../administration/auth/index.md).
 
 #### Native GitLab User Authentication Configurations
 
@@ -273,7 +273,7 @@ Information and Event Management (SIEM) solution.
 
 #### Event Types
 
-GitLab outlines the [configurable audit event log types](../administration/audit_event_streaming/_index.md),
+GitLab outlines the [configurable audit event log types](../administration/audit_event_streaming/index.md),
 which can be streamed and/or saved to a database. Administrators are
 able to configure the events that they'd like captured for their GitLab
 instance.
@@ -281,7 +281,7 @@ instance.
 **Log System**
 
 GitLab includes an advanced log system where everything can be logged.
-GitLab offers [guidance on log system](../administration/logs/_index.md#importerlog)
+GitLab offers [guidance on log system](../administration/logs/index.md#importerlog)
 log types, which include a wide range of outputs. Review the linked
 guidance for further details.
 
@@ -335,7 +335,7 @@ additional organizational requirements when enabling events in GitLab.
 
 Outside of security events, administrators may also want visibility into
 the performance of their application to support uptime. GitLab provides
-a [robust set of documentation around metrics](../administration/monitoring/_index.md)
+a [robust set of documentation around metrics](../administration/monitoring/index.md)
 that are supported in a GitLab instance.
 
 **Storage**
@@ -389,7 +389,7 @@ Merge requests offer a method for standardizing changes from a source
 branch to a target branch. In the context of NIST 800-53, it is
 important to consider how approvals should be collected prior to merging
 code and who has the ability to merge code within the organization.
-GitLab provides guidance on the [various settings available for approvals in merge requests](../user/project/merge_requests/approvals/_index.md).
+GitLab provides guidance on the [various settings available for approvals in merge requests](../user/project/merge_requests/approvals/index.md).
 Consider assigning approval and merge privileges only to appropriate
 roles after the necessary reviews have been completed. Additional merge
 settings to consider:
@@ -399,11 +399,11 @@ settings to consider:
 
 - Restrict individuals who can dismiss code change reviews.
 
-- Assign [code owners](../user/project/codeowners/_index.md#codeowners-file)
+- Assign [code owners](../user/project/codeowners/index.md#codeowners-file)
   to be notified when sensitive code or configurations are changed through
   merge requests.
 
-- [Ensure all open comments are resolved before allowing code change merging](../user/project/merge_requests/_index.md#prevent-merge-unless-all-threads-are-resolved).
+- [Ensure all open comments are resolved before allowing code change merging](../user/project/merge_requests/index.md#prevent-merge-unless-all-threads-are-resolved).
 
 - [Configure push rules](../user/project/repository/push_rules.md) -
   Push rules can be configured to meet requirements such as reviewing
@@ -420,7 +420,7 @@ may violate an established authorization boundary where federal data is
 permitted to be stored and processed. GitLab provides runner container
 images configured to run on FIPS-enabled systems. GitLab provides
 hardening guidance for pipelines, including how to [configure protected branches](../user/project/repository/branches/protected.md)
-and [implement pipeline security](../ci/pipelines/_index.md#pipeline-security-on-protected-branches).
+and [implement pipeline security](../ci/pipelines/index.md#pipeline-security-on-protected-branches).
 Additionally, customers may want to consider assigning [required checks](../user/project/merge_requests/status_checks.md)
 before merging code to ensure that all checks have passed prior to
 updating the code.
@@ -465,7 +465,7 @@ providers:
 
 - [Amazon Web Services](../install/aws/_index.md)
 
-GitLab provides a [decision tree for assisting customers with selecting reference architectures and availability models](../administration/reference_architectures/_index.md#decision-tree).
+GitLab provides a [decision tree for assisting customers with selecting reference architectures and availability models](../administration/reference_architectures/index.md#decision-tree).
 Most cloud service providers provide resiliency in a region for
 managed services. When selecting an architecture, it is important to
 consider the organization's tolerance for downtime and the criticality
@@ -493,7 +493,7 @@ including:
 
 - [Container Registry](../administration/backup_restore/backup_gitlab.md#container-registry)
 
-- [Redis](https://redis.io/docs/latest/operate/oss_and_stack/management/persistence/#backing-up-redis-data)
+- [Redis](https://redis.io../s/management/persistence/#backing-up-redis-data)
 
 - [Configuration Files](../administration/backup_restore/backup_gitlab.md#storing-configuration-files)
 
@@ -502,7 +502,7 @@ including:
 GitLab Geo
 
 GitLab Geo is likely to be a critical component of any implementation
-pursuing compliance with NIST 800-53. It is important to review [the available documentation](../administration/geo/_index.md)
+pursuing compliance with NIST 800-53. It is important to review [the available documentation](../administration/geo/index.md)
 to ensure that Geo is configured appropriately for each use case.
 
 Implementing Geo provides the following benefits:
@@ -546,13 +546,13 @@ Geo provides the following core features:
 
 Additional Geo Resources:
 
-- [Setting up Geo](../administration/geo/setup/_index.md)
+- [Setting up Geo](../administration/geo/setup/index.md)
 
-- [Requirements for running Geo](../administration/geo/_index.md#requirements-for-running-geo)
+- [Requirements for running Geo](../administration/geo/index.md#requirements-for-running-geo)
 
-- [Geo Limitations](../administration/geo/_index.md)
+- [Geo Limitations](../administration/geo/index.md)
 
-- [Geo Disaster Recovery Steps](../administration/geo/disaster_recovery/_index.md)
+- [Geo Disaster Recovery Steps](../administration/geo/disaster_recovery/index.md)
 
 **PostgreSQL**
 

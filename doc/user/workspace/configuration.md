@@ -3,8 +3,9 @@ stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Configure your GitLab workspaces to manage your GitLab development environments."
-title: Configure workspaces
 ---
+
+# Configure workspaces
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -24,13 +25,13 @@ Before you [create a workspace](#create-a-workspace), you must set up your infra
 To set up infrastructure for workspaces:
 
 1. Set up a Kubernetes cluster that the GitLab agent supports.
-   See the [supported Kubernetes versions](../clusters/agent/_index.md#supported-kubernetes-versions-for-gitlab-features).
+   See the [supported Kubernetes versions](../clusters/agent/index.md#supported-kubernetes-versions-for-gitlab-features).
 1. Ensure autoscaling for the Kubernetes cluster is enabled.
 1. In the Kubernetes cluster:
    1. Verify that a [default storage class](https://kubernetes.io/docs/concepts/storage/storage-classes/)
       is defined so that volumes can be dynamically provisioned for each workspace.
    1. Install an Ingress controller of your choice (for example, `ingress-nginx`).
-   1. [Install](../clusters/agent/install/_index.md) and [configure](gitlab_agent_configuration.md) the GitLab agent.
+   1. [Install](../clusters/agent/install/index.md) and [configure](gitlab_agent_configuration.md) the GitLab agent.
    1. Point [`dns_zone`](settings.md#dns_zone) and `*.<dns_zone>`
       to the load balancer exposed by the Ingress controller.
       This load balancer must support WebSockets.
@@ -51,6 +52,11 @@ Prerequisites:
 
 - You must [set up workspace infrastructure](#set-up-workspace-infrastructure).
 - You must have at least the Developer role for the workspace and agent projects.
+- In each project where you want to create a workspace, create a [devfile](index.md#devfile):
+  1. On the left sidebar, select **Search or go to** and find your project.
+  1. In the root directory of your project, create a file named `devfile`.
+     You can use one of the [example configurations](index.md#example-configurations).
+- Ensure the container images used in the devfile support [arbitrary user IDs](index.md#arbitrary-user-ids).
 
 To create a workspace:
 
@@ -59,11 +65,8 @@ To create a workspace:
 1. From the **Cluster agent** dropdown list, select a cluster agent owned by the group the project belongs to.
 1. From the **Git reference** dropdown list, select the branch, tag, or commit hash
    GitLab uses to create the workspace.
-1. From the **Devfile** dropdown list, select one of the following:
-
-   - [GitLab default devfile](index.md#gitlab-default-devfile).
-   - [Custom devfile](index.md#custom-devfile).
-
+1. In **Devfile location**, enter the path to the devfile you use to configure the workspace.
+   If your devfile is not in the root directory of your project, specify a relative path.
 1. In **Variables**, enter the keys and values of the environment variables you want to inject into the workspace.
    To add a new variable, select **Add variable**.
 1. Select **Create workspace**.

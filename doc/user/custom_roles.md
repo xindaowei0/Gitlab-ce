@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authorization
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Custom roles
 ---
+
+# Custom roles
 
 DETAILS:
 **Tier:** Ultimate
@@ -155,10 +156,10 @@ If you are adding a user with a custom role:
 
 To add a user with a custom role:
 
-- To a group, see [add users to a group](group/_index.md#add-users-to-a-group).
+- To a group, see [add users to a group](group/index.md#add-users-to-a-group).
 - To a project, see [add users to a project](project/members/index.md#add-users-to-a-project).
 
-If a group or project member has a custom role, the [group or project members list](group/_index.md#view-group-members) displays **Custom Role** in the **Max role** column of the table.
+If a group or project member has a custom role, the [group or project members list](group/index.md#view-group-members) displays **Custom Role** in the **Max role** column of the table.
 
 ## Assign a custom role to an existing group or project member
 
@@ -214,7 +215,7 @@ If you are unassigning a custom role from a:
 
 You can remove a custom role from a group or project only if no group or project members have that role. To do this, you can use one of the following methods:
 
-- Remove a member with a custom role from a [group](group/_index.md#remove-a-member-from-the-group) or [project](project/members/index.md#remove-a-member-from-a-project).
+- Remove a member with a custom role from a [group](group/index.md#remove-a-member-from-the-group) or [project](project/members/index.md#remove-a-member-from-a-project).
 - [Use the UI to change the user role](#use-the-ui-to-change-user-role).
 - [Use the API to change the user role](#use-the-api-to-change-user-role).
 
@@ -262,8 +263,8 @@ the user also has `Manage CI/CD variables` permission in Subgroup B and Project 
 When you assign a custom role to a user with the Guest role, that user has
 access to elevated permissions over the base role, and therefore:
 
-- Is considered a [billable user](../subscriptions/self_managed/_index.md#billable-users) on GitLab Self-Managed.
-- [Uses a seat](../subscriptions/gitlab_com/_index.md#how-seat-usage-is-determined) on GitLab.com.
+- Is considered a [billable user](../subscriptions/self_managed/index.md#billable-users) on GitLab Self-Managed.
+- [Uses a seat](../subscriptions/gitlab_com/index.md#how-seat-usage-is-determined) on GitLab.com.
 
 This does not apply when the user's custom role only has the `read_code` permission
 enabled. Guest users with that specific permission only are not considered billable users

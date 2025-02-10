@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Configure a collection of file templates available for all projects on GitLab Self-Managed."
-title: Instance template repository
 ---
+
+# Instance template repository
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -32,7 +33,7 @@ They are available in the [Web Editor](../../user/project/repository/web_editor.
 and through the [API settings](../../api/settings.md).
 
 These templates cannot be used as a value of the
-[`include:template`](../../ci/yaml/_index.md#includetemplate) key in `.gitlab-ci.yml`.
+[`include:template`](../../ci/yaml/index.md#includetemplate) key in `.gitlab-ci.yml`.
 
 ## Supported file types and locations
 

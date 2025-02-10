@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Service accounts
 ---
+
+# Service accounts
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -27,12 +28,12 @@ set up and maintained without being impacted by changes in human user membership
 
 You can authenticate as a service account with a [personal access token](personal_access_tokens.md).
 Service account users with a personal access token have the same abilities as a standard user.
-This includes interacting with [registries](../packages/_index.md) and using the personal access
+This includes interacting with [registries](../packages/index.md) and using the personal access
 token for [Git operations](personal_access_tokens.md#clone-repository-using-personal-access-token).
 
 [Rate limits](../../security/rate_limits.md) apply to service accounts:
 
-- On GitLab.com, there are [GitLab.com-specific rate limits](../gitlab_com/_index.md#gitlabcom-specific-rate-limits).
+- On GitLab.com, there are [GitLab.com-specific rate limits](../gitlab_com/index.md#gitlabcom-specific-rate-limits).
 - On GitLab Self-Managed and GitLab Dedicated, there are both:
   - [Configurable rate limits](../../security/rate_limits.md#configurable-limits).
   - [Non-configurable rate limits](../../security/rate_limits.md#non-configurable-limits).
@@ -116,7 +117,7 @@ and has minimal access when you first create it.
 
 You must manually add the service account to each
 [project](../project/members/index.md#add-users-to-a-project) or
-[group](../group/_index.md#add-users-to-a-group) you want the account to have access to.
+[group](../group/index.md#add-users-to-a-group) you want the account to have access to.
 
 There is no limit to the number of service accounts you can add to a project or group.
 
@@ -130,7 +131,7 @@ A service account:
 You can add the service account to a subgroup or project through the:
 
 - [API](../../api/members.md#add-a-member-to-a-group-or-project).
-- [Group members UI](../group/_index.md#add-users-to-a-group).
+- [Group members UI](../group/index.md#add-users-to-a-group).
 - [Project members UI](../project/members/index.md#add-users-to-a-project).
 
 ### Change a service account role in a subgroup or project
@@ -207,11 +208,11 @@ If you are not an administrator for the instance or group a service account is a
 
 ## Related topics
 
-- [Billable users](../../subscriptions/self_managed/_index.md#billable-users)
+- [Billable users](../../subscriptions/self_managed/index.md#billable-users)
 - [Associated records](account/delete_account.md#associated-records)
 - [Project access tokens - bot users](../project/settings/project_access_tokens.md#bot-users-for-projects)
 - [Group access tokens - bot users](../group/settings/group_access_tokens.md#bot-users-for-groups)
-- [Internal users](../../administration/internal_users.md)
+- [Internal users](../../administration/internal_users.md#internal-users)
 
 ## Troubleshooting
 

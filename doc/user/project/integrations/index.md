@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Project integrations
 ---
+
+# Project integrations
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -136,7 +137,7 @@ only those integrations are available.
 | Drone                                                        | Run CI/CD pipelines with Drone.                                                          | **{check-circle}** Yes |
 | [Emails on push](emails_on_push.md)                          | Send commits and diffs on push by email.                                                 | **{dotted-circle}** No |
 | [Engineering Workflow Management (EWM)](ewm.md)              | Use EWM as an issue tracker.                                                             | **{dotted-circle}** No |
-| [External wiki](../wiki/_index.md#link-an-external-wiki)      | Link an external wiki.                                                                   | **{dotted-circle}** No |
+| [External wiki](../wiki/index.md#link-an-external-wiki)      | Link an external wiki.                                                                   | **{dotted-circle}** No |
 | [GitGuardian](git_guardian.md)                               | Reject commits based on GitGuardian policies.                                            | **{dotted-circle}** No |
 | [GitHub](github.md)                                          | Receive statuses for commits and pull requests.                                          | **{dotted-circle}** No |
 | [GitLab for Slack app](gitlab_slack_application.md)          | Use the native Slack app to receive notifications and run commands.                      | **{dotted-circle}** No |
@@ -149,7 +150,7 @@ only those integrations are available.
 | [Jenkins](../../../integration/jenkins.md)                   | Run CI/CD pipelines with Jenkins.                                                        | **{check-circle}** Yes |
 | JetBrains TeamCity                                           | Run CI/CD pipelines with TeamCity.                                                       | **{check-circle}** Yes |
 | [JetBrains YouTrack](youtrack.md)                            | Use JetBrains YouTrack as your project's issue tracker.                                  | **{dotted-circle}** No |
-| [Jira](../../../integration/jira/_index.md)                  | Use Jira as an issue tracker.                                                            | **{dotted-circle}** No |
+| [Jira](../../../integration/jira/index.md)                   | Use Jira as an issue tracker.                                                            | **{dotted-circle}** No |
 | [Matrix notifications](matrix.md)                            | Send notifications about project events to Matrix.                                       | **{dotted-circle}** No |
 | [Mattermost notifications](mattermost.md)                    | Send notifications about project events to Mattermost channels.                          | **{dotted-circle}** No |
 | [Mattermost slash commands](mattermost_slash_commands.md)    | Run slash commands from a Mattermost chat environment.                                   | **{dotted-circle}** No |

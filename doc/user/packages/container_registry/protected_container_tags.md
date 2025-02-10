@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Protected container tags
 ---
+
+# Protected container tags
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -92,7 +93,7 @@ The protection rule is deleted and matching tags are no longer protected.
 Rule changes rely on JWT tokens to propagate between services. As a result, changes to protection rules and user access roles might take effect only after current JWT tokens expire. The delay equals the [configured token duration](../../../administration/packages/container_registry.md#increase-token-duration):
 
 - Default: 5 minutes
-- GitLab.com: [15 minutes](../../gitlab_com/_index.md#gitlab-container-registry)
+- GitLab.com: [15 minutes](../../gitlab_com/index.md#gitlab-container-registry)
 
 Most container registry clients (including Docker, the GitLab UI, and the API) request a new token for each operation, but custom clients might retain a token for its full validity period.
 

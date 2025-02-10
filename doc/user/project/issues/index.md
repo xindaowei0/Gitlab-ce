@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Issues
 ---
+
+# Issues
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -40,7 +41,7 @@ To learn how the GitLab Strategic Marketing department uses GitLab issues with [
 ## Related topics
 
 - [Create issues](create_issues.md)
-- [Create an issue from a template](../description_templates.md#use-the-templates)
+- [Create an issue from a template](../../project/description_templates.md#use-the-templates)
 - [Edit issues](managing_issues.md#edit-an-issue)
 - [Move issues](managing_issues.md#move-an-issue)
 - [Close issues](managing_issues.md#close-an-issue)
@@ -56,7 +57,7 @@ To learn how the GitLab Strategic Marketing department uses GitLab issues with [
 - [Cross-link issues](crosslinking_issues.md)
 - [Sort issue lists](sorting_issue_lists.md)
 - [Search for issues](managing_issues.md#filter-the-list-of-issues)
-- [Epics](../../group/epics/_index.md)
+- [Epics](../../group/epics/index.md)
 - [Issue boards](../issue_board.md)
 - [Issues API](../../../api/issues.md)
 - [Configure an external issue tracker](../../../integration/external-issue-tracker.md)

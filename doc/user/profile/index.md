@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: User account
 ---
+
+# User account
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -29,7 +30,7 @@ To access your user settings:
 
 ## Change your username
 
-Your username has a unique [namespace](../namespace/_index.md),
+Your username has a unique [namespace](../namespace/index.md),
 which is updated when you change your username. Before you change your username, read about
 [how redirects behave](../project/repository/index.md#repository-path-changes).
 If you do not want to update the namespace, you can create a new user or group and transfer projects to it instead.
@@ -37,7 +38,7 @@ If you do not want to update the namespace, you can create a new user or group a
 Prerequisites:
 
 - Your namespace must not:
-  - Contain a project with [Container Registry](../packages/container_registry/_index.md) tags.
+  - Contain a project with [Container Registry](../packages/container_registry/index.md) tags.
   - Have a project that hosts [GitLab Pages](../project/pages/index.md). For more information,
     see [changing your username in the GitLab Team Handbook](https://handbook.gitlab.com/handbook/tools-and-tips/#change-your-username-at-gitlabcom).
 - Your username:
@@ -75,7 +76,7 @@ You can update your [primary email address](#change-your-primary-email).
 
 NOTE:
 [Making your email non-public](#set-your-public-email) does not prevent it from being used for commit matching,
-[project imports](../project/import/index.md), and [group migrations](../group/import/_index.md).
+[project imports](../project/import/index.md), and [group migrations](../group/import/index.md).
 
 ## Delete email addresses from your user profile
 
@@ -157,8 +158,8 @@ To create a new project and add its README to your profile:
    ![Proper project path for an individual on the hosted product](img/personal_readme_setup_v14_5.png)
 1. For **Project Configuration**, ensure **Initialize repository with a README** is selected.
 1. Select **Create project**.
-1. Create a README file inside this project. The file can be any valid [README or index file](../project/repository/files/_index.md#readme-and-index-files).
-1. Populate the README file with [Markdown](../markdown.md), or another [supported markup language](../project/repository/files/_index.md#supported-markup-languages).
+1. Create a README file inside this project. The file can be any valid [README or index file](../project/repository/files/index.md#readme-and-index-files).
+1. Populate the README file with [Markdown](../markdown.md), or another [supported markup language](../project/repository/files/index.md#supported-markup-languages).
 
 GitLab displays the contents of your README below your contribution graph.
 
@@ -451,7 +452,7 @@ a session if the browser is closed or the existing session expires.
 ## Related topics
 
 - [Create users](account/create_accounts.md)
-- [Sign in to your GitLab account](../../administration/auth/_index.md)
+- [Sign in to your GitLab account](../../administration/auth/index.md)
 - [Change your password](user_passwords.md)
 - Receive emails for:
   - [Sign-ins from unknown IP addresses or devices](notifications.md#notifications-for-unknown-sign-ins)

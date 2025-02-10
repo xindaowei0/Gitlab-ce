@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Internal users
 ---
+
+# Internal users
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/97584) in GitLab 15.4, bots are indicated with a badge in user listings.
 
@@ -26,7 +27,7 @@ when a snippet's original author wasn't available. For example, when the user wa
 
 Other examples of internal users:
 
-- [GitLab Automation Bot](../user/group/iterations/_index.md#gitlab-automation-bot-user)
+- [GitLab Automation Bot](../user/group/iterations/index.md#gitlab-automation-bot-user)
 - [GitLab Security Bot](#gitlab-security-bot)
 - [GitLab Security Policy Bot](#gitlab-security-policy-bot)
 - [Alert Bot](../operations/incident_management/alerts.md#trigger-actions-from-alerts)

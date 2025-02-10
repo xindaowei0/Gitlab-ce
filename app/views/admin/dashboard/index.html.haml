@@ -34,9 +34,8 @@
           - approximate_projects_count = approximate_count_with_delimiters(@counts, Project)
           = s_('AdminArea|Projects')
           = render Pajamas::BadgeComponent.new(approximate_projects_count, variant: :muted)
-        - if current_user.can_admin_all_resources?
-          = render Pajamas::ButtonComponent.new(href: new_project_path, size: :small) do
-            = s_('AdminArea|New project')
+        = render Pajamas::ButtonComponent.new(href: new_project_path, size: :small) do
+          = s_('AdminArea|New project')
       - c.with_body do
         .gl-flex.gl-flex-col.gl-h-full
           - @projects.each do |project|
@@ -105,7 +104,7 @@
 
         = feature_entry(_('LDAP'),
           enabled: Gitlab.config.ldap.enabled,
-          doc_href: help_page_path('administration/auth/ldap/_index.md'))
+          doc_href: help_page_path('administration/auth/ldap/index.md'))
 
         = feature_entry(_('Gravatar'),
           href: general_admin_application_settings_path(anchor: 'js-account-settings'),

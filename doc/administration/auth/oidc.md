@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use OpenID Connect as an authentication provider
 ---
+
+# Use OpenID Connect as an authentication provider
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -243,7 +244,7 @@ you need the following information:
   to obtain the tenant ID, client ID, and client secret for your app.
 
 NOTE:
-All accounts provisioned by Azure must have an email address defined. If an email address is not defined, Azure assigns a randomly generated address. If you've configured [domain sign-up restrictions](../settings/sign_up_restrictions.md#allow-or-deny-sign-ups-using-specific-email-domains), this random address might prevent the account from being created.
+All accounts provisioned by Azure must have an email address defined. If an email address is not defined, Azure assigns a randomly generated address. If you've configured [domain sign-up restrictions](../../administration/settings/sign_up_restrictions.md#allow-or-deny-sign-ups-using-specific-email-domains), this random address might prevent the account from being created.
 
 Example configuration block for Linux package installations:
 
@@ -973,7 +974,7 @@ You can configure OIDC group membership to:
 
 GitLab checks these groups on each sign in and updates user attributes as necessary.
 This feature **does not** allow you to automatically add users to GitLab
-[groups](../../user/group/_index.md).
+[groups](../../user/group/index.md).
 
 ### Required groups
 

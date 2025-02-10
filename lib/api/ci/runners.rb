@@ -77,7 +77,7 @@ module API
         def authenticate_delete_runner!(runner)
           return if current_user.can_admin_all_resources?
 
-          forbidden!("Runner associated with more than one project") if runner.belongs_to_more_than_one_project?
+          forbidden!("Runner associated with more than one project") if runner.runner_projects.count > 1
           forbidden!("No access granted") unless can?(current_user, :delete_runner, runner)
         end
 
@@ -282,8 +282,7 @@ module API
           runner = get_runner(params[:id])
           authenticate_update_runner!(runner)
 
-          ::Ci::Runners::ResetAuthenticationTokenService.new(runner: runner, current_user: current_user).execute!
-
+          runner.reset_token!
           present runner.token_with_expiration, with: Entities::Ci::ResetTokenResult
         end
       end
@@ -318,8 +317,8 @@ module API
           present paginate(runners), with: Entities::Ci::Runner
         end
 
-        desc 'Assign a runner to project' do
-          detail "Assign an available project runner to the project."
+        desc 'Enable a runner in project' do
+          detail "Enable an available project runner in the project."
           success Entities::Ci::Runner
           failure [[400, 'Bad Request'],
                    [403, 'No access granted'], [403, 'Runner is a group runner'], [403, 'Runner is locked'],
@@ -343,8 +342,8 @@ module API
           end
         end
 
-        desc "Unassign a runner from project" do
-          summary "Unassign a project runner from the project"
+        desc "Disable project's runner" do
+          summary "Disable a project runner from the project"
           detail "It works only if the project isn't the only project associated with the specified runner. " \
                  "If so, an error is returned. Use the call to delete a runner instead."
           success Entities::Ci::Runner
@@ -364,9 +363,7 @@ module API
           not_found!('Runner') unless runner_project
 
           runner = runner_project.runner
-          if runner.belongs_to_one_project?
-            forbidden!("Only one project associated with the runner. Please remove the runner instead")
-          end
+          forbidden!("Only one project associated with the runner. Please remove the runner instead") if runner.runner_projects.count == 1
 
           destroy_conditionally!(runner_project)
         end

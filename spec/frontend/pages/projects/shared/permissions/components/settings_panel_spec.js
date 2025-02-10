@@ -1,4 +1,4 @@
-import { GlCard, GlSprintf, GlToggle, GlFormCheckbox } from '@gitlab/ui';
+import { GlSprintf, GlToggle, GlFormCheckbox } from '@gitlab/ui';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import ProjectFeatureSetting from '~/pages/projects/shared/permissions/components/project_feature_setting.vue';
 import CiCatalogSettings from '~/pages/projects/shared/permissions/components/ci_catalog_settings.vue';
@@ -52,7 +52,7 @@ const defaultProps = {
   allowedVisibilityOptions: [0, 10, 20],
   visibilityHelpPath: '/help/public_access/public_access',
   registryAvailable: false,
-  registryHelpPath: '/help/user/packages/container_registry/_index',
+  registryHelpPath: '/help/user/packages/container_registry/index',
   lfsAvailable: true,
   lfsHelpPath: '/help/topics/git/lfs/index',
   lfsObjectsExist: false,
@@ -62,7 +62,7 @@ const defaultProps = {
   pagesAccessControlForced: false,
   pagesHelpPath: '/help/user/project/pages/introduction#gitlab-pages-access-control',
   packagesAvailable: false,
-  packagesHelpPath: '/help/user/packages/_index',
+  packagesHelpPath: '/help/user/packages/index',
   requestCveAvailable: true,
   confirmationPhrase: 'my-fake-project',
   showVisibilityConfirmModal: false,
@@ -82,7 +82,7 @@ describe('Settings Panel', () => {
       currentSettings = {},
       glFeatures = {},
       cascadingSettingsData = {},
-      stubs = { GlCard },
+      stubs = {},
       ...customProps
     } = {},
     mountFn = shallowMountExtended,
@@ -216,7 +216,7 @@ describe('Settings Panel', () => {
     );
 
     it('should set the visibility level description based upon the selected visibility level', () => {
-      wrapper = mountComponent({ stubs: { GlSprintf, GlCard } });
+      wrapper = mountComponent({ stubs: { GlSprintf } });
 
       setProjectVisibilityLevel(VISIBILITY_LEVEL_INTERNAL_INTEGER);
 

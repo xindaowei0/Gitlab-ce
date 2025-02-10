@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "To speed up project creation in your group, build custom project templates and share them with your group."
-title: Custom group-level project templates
 ---
+
+# Custom group-level project templates
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -30,8 +31,8 @@ Prerequisites:
 To set up custom project templates in a group, add the subgroup that contains the
 project templates to the group settings:
 
-1. In the group, create a [subgroup](subgroups/_index.md).
-1. [Add projects to the new subgroup](_index.md#add-projects-to-a-group) as your templates.
+1. In the group, create a [subgroup](subgroups/index.md).
+1. [Add projects to the new subgroup](index.md#add-projects-to-a-group) as your templates.
 1. In the left menu for the group, select **Settings > General**.
 1. Expand **Custom project templates** and select the subgroup.
 
@@ -42,7 +43,7 @@ Projects in nested subgroups are not included in the template list.
 ## Which projects are available as templates
 
 - Public and internal projects can be selected by any authenticated user as a template for a new project,
-  if all [project features](../project/settings/_index.md#configure-project-features-and-permissions)
+  if all [project features](../project/settings/index.md#configure-project-features-and-permissions)
   except for **GitLab Pages** and **Security and compliance** are set to **Everyone With Access**.
 - Private projects can be selected only by users who are members of the projects.
 

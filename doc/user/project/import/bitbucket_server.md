@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Import your project from Bitbucket Server
 ---
+
+# Import your project from Bitbucket Server
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -126,7 +127,7 @@ If the GUI-based import tool does not work, you can try to:
 
 - Use the [GitLab Import API](../../../api/import.md#import-repository-from-bitbucket-server)
   Bitbucket Server endpoint.
-- Set up [repository mirroring](../repository/mirror/_index.md).
+- Set up [repository mirroring](../repository/mirror/index.md).
   It provides verbose error output.
 
 See the [troubleshooting section](bitbucket.md#troubleshooting)

@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Learn about the GitLab tools for building, tracking, and delivering the code for your project."
-title: Get started managing code
 ---
+
+# Get started managing code
 
 GitLab provides tools for the full software development lifecycle,
 from code creation to delivery.
@@ -57,10 +58,10 @@ don't interfere with one another.
 For details, see:
 
 - [Create a file in the repository from the UI](../project/repository/index.md#add-a-file-from-the-ui)
-- [Open a file in the Web IDE](../project/web_ide/_index.md#from-a-file-or-directory)
+- [Open a file in the Web IDE](../project/web_ide/index.md#from-a-file-or-directory)
 - [Create a remote development environment with workspaces](../workspace/index.md)
 - [Available editor extensions](../../editor_extensions/_index.md)
-- [Use Code Suggestions to write code more quickly](../project/repository/code_suggestions/_index.md)
+- [Use Code Suggestions to write code more quickly](../project/repository/code_suggestions/index.md)
 
 ## Step 3: Save changes and push to GitLab
 
@@ -70,16 +71,17 @@ where you can share them with others on your team.
 To commit your changes, first copy them:
 
 - From your local computer, in your own branch
-- To GitLab, on a remote computer, to the `default branch`.
+- To GitLab, on a remote computer, to the default branch, usually called `main` or `master`.
 
 To copy files between branches, you create a merge request.
-How you do this depends on where you authored the code and the tools you use to create it.
+There are different ways to create a merge request. It depends on
+where you authored the code and the tools you use to create it.
 But the idea is to create a merge request that takes the contents of your source branch
 and proposes combining it into the target branch.
 
 For details, see:
 
-- [Use Git to create a merge request](../../tutorials/make_first_git_commit/_index.md)
+- [Use Git to create a merge request](../../tutorials/make_first_git_commit/index.md)
 - [Use the UI to create a merge request when you add, edit, or upload a file](../project/merge_requests/creating_merge_requests.md)
 
 ## Step 4: Have the code reviewed
@@ -100,9 +102,9 @@ GitLab tracks the review status and prevents merging until necessary approvals a
 
 For details, see:
 
-- [Request a review of your merge request](../project/merge_requests/reviews/_index.md#request-a-review)
+- [Request a review of your merge request](../project/merge_requests/reviews/index.md#request-a-review)
 - [Add suggestions to a merge request](../project/merge_requests/reviews/suggestions.md#create-suggestions)
-- [Merge request approvals](../project/merge_requests/approvals/_index.md)
+- [Merge request approvals](../project/merge_requests/approvals/index.md)
 
 ## Step 5: Merge the merge request
 
@@ -117,4 +119,4 @@ but before you merged it into the target branch. You must resolve any conflicts 
 For details, see:
 
 - [Merge conflicts](../project/merge_requests/conflicts.md)
-- [Merge methods](../project/merge_requests/methods/_index.md)
+- [Merge methods](../project/merge_requests/methods/index.md)

@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Milestones
 ---
+
+# Milestones
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -11,7 +12,7 @@ DETAILS:
 
 Milestones in GitLab are a way to track issues and merge requests created to achieve a broader goal
 in a certain period of time, such as a program increment or upcoming release.
-When you use milestones together with [iterations](../../group/iterations/_index.md), you can track
+When you use milestones together with [iterations](../../group/iterations/index.md), you can track
 work across two concurrent timeboxes with different start and end dates.
 
 Milestones allow you to organize issues and merge requests into a cohesive group, with an optional start date and an optional due date.
@@ -31,7 +32,7 @@ milestones with the [Releases feature](../releases/index.md#associate-milestones
 
 ## Project milestones and group milestones
 
-A milestone can belong to [project](../index.md) or [group](../../group/_index.md).
+A milestone can belong to [project](../index.md) or [group](../../group/index.md).
 
 You can assign **project milestones** to issues or merge requests in that project only.
 You can assign **group milestones** to any issue or merge request of any project in that group.
@@ -54,7 +55,7 @@ In a group, GitLab displays milestones that belong to the group and all projects
 ### View milestones in a project with issues turned off
 
 If a project has issue tracking
-[turned off](../settings/_index.md#configure-project-features-and-permissions),
+[turned off](../settings/index.md#configure-project-features-and-permissions),
 to get to the milestones page, enter its URL.
 
 To do so:

@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Profile preferences
 ---
+
+# Profile preferences
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -106,7 +107,7 @@ The availability of this feature is controlled by a feature flag. For more infor
 On GitLab.com and GitLab Dedicated, this feature is not available.
 This feature is not ready for production use.
 
-If you are a member of two or more [organizations](../organization/_index.md), you can choose a home organization.
+If you are a member of two or more [organizations](../organization/index.md), you can choose a home organization.
 This is the organization you are in by default when you first sign in to GitLab.
 
 To choose your home organization:
@@ -141,7 +142,7 @@ You can change the main content on your group overview page. Your group overview
 - Details Dashboard (default), which includes an overview of group activities and projects.
 - Security Dashboard, which might include group security policies and other security topics.
 
-For more information, view [Groups](../group/_index.md).
+For more information, view [Groups](../../user/group/index.md).
 
 To change the default content on your group overview page:
 
@@ -346,10 +347,10 @@ For more information, see [epic 9404](https://gitlab.com/groups/gitlab-org/-/epi
 
 Prerequisites:
 
-- For [GitLab Self-Managed](../../subscriptions/self_managed/_index.md), an administrator must
+- For [GitLab Self-Managed](../../subscriptions/self_managed/index.md), an administrator must
   [enable exact code search](../../integration/exact_code_search/zoekt.md#enable-exact-code-search).
 
-To disable [exact code search](../search/exact_code_search.md) in user preferences:
+To disable [exact code search](../../user/search/exact_code_search.md) in user preferences:
 
 1. On the left sidebar, select your avatar.
 1. Select **Preferences**.
@@ -432,8 +433,8 @@ FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 
-You can use the [extension marketplace](../project/web_ide/_index.md#extension-marketplace) to search and
-manage extensions for the [Web IDE](../project/web_ide/_index.md) and [workspaces](../workspace/index.md).
+You can use the [extension marketplace](../project/web_ide/index.md#extension-marketplace) to search and
+manage extensions for the [Web IDE](../project/web_ide/index.md) and [workspaces](../workspace/index.md).
 For third-party extensions, you must enable the marketplace in user preferences.
 
 To enable the extension marketplace for the Web IDE and workspaces:
