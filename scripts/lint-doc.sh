@@ -40,7 +40,7 @@ if grep --extended-regexp --binary-file=without-match --recursive '[  ​]' d
 then
   # shellcheck disable=2059
   printf "${COLOR_RED}ERROR: Non-standard spaces (NBSP, NNBSP, ZWSP) should not be used in documentation!${COLOR_RESET}"
-  printf " https://docs.gitlab.com/ee/development/documentation/styleguide/index.html#spaces-between-words\n"
+  printf " https://docs.gitlab.com/ee/development/documentation/styleguide/#spaces-between-words\n"
   printf "Replace with standard spaces:\n" >&2
   # Find the spaces, then add color codes with sed to highlight each NBSP or NNBSP in the output.
   # shellcheck disable=SC1018
