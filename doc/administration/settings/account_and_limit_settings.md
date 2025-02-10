@@ -97,6 +97,23 @@ To change the default global prefix:
 You can also configure the prefix by using the
 [settings API](../../api/settings.md).
 
+## Instance token prefix
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/179852) in GitLab 17.9 [with a flag](../../administration/feature_flags.md) named `custom_prefix_for_all_token_types`. Disabled by default.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+You can specify a prefix that applies to all tokens on this instance. The default is `gl`. Only feed tokens are supported.
+
+1. On the left sidebar, at the bottom, select **Admin**.
+1. Select **Settings > General**.
+1. Expand the **Account and limit** section.
+1. Fill in the **Instance prefix** field.
+1. Select **Save changes**.
+
 ## Repository size limit
 
 DETAILS:

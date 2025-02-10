@@ -3,8 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Authn::Tokens::FeedToken, feature_category: :system_access do
-  let_it_be(:user) { create(:user) }
-  let_it_be(:feed_token) { user.feed_token }
+  let(:user) { create(:user) }
+  let(:feed_token) { user.feed_token }
 
   subject(:token) { described_class.new(plaintext, :group_token_revocation_service) }
 
@@ -13,6 +13,20 @@ RSpec.describe Authn::Tokens::FeedToken, feature_category: :system_access do
     let(:valid_revocable) { user }
 
     it_behaves_like 'finding the valid revocable'
+
+    context 'with different instance prefix' do
+      let(:instance_prefix) { 'instance-prefix-' }
+
+      before do
+        stub_application_setting(instance_token_prefix: instance_prefix)
+      end
+
+      it 'starts with the instance prefix' do
+        expect(plaintext).to start_with(instance_prefix)
+      end
+
+      it_behaves_like 'finding the valid revocable'
+    end
 
     describe '#revoke!' do
       it 'successfully revokes the token' do
