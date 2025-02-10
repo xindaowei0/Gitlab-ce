@@ -73,11 +73,6 @@
 
       .gl-flex.gl-items-center.gl-mt-3{ class: "#{css_class} sm:!gl-hidden" }
         .controls.gl-flex.gl-items-center
-          - if show_pipeline_status_icon && last_pipeline.present?
-            - pipeline_path = pipelines_project_commit_path(project.pipeline_status.project, project.pipeline_status.sha, ref: project.pipeline_status.ref)
-            %span.icon-wrapper.pipeline-status
-              = render 'ci/status/icon', status: last_pipeline.detailed_status(current_user), tooltip_placement: 'top', path: pipeline_path
-
           = render_if_exists 'shared/projects/badges', project: project
           - if stars
             = link_to project_starrers_path(project), class: "#{css_metadata_classes} stars", title: _('Stars'), data: { container: 'body', placement: 'top' } do
@@ -89,32 +84,33 @@
             = updated_tooltip
         = render_if_exists 'shared/projects/actions', project: project
 
+  .project-cell.gl-px-3
+    - if show_pipeline_status_icon && last_pipeline.present?
+      - pipeline_path = pipelines_project_commit_path(project.pipeline_status.project, project.pipeline_status.sha, ref: project.pipeline_status.ref)
+      %span.icon-wrapper.pipeline-status
+        = render 'ci/status/icon', status: last_pipeline.detailed_status(current_user), tooltip_placement: 'top', path: pipeline_path
+
   .project-cell.project-controls.gl-text-subtle{ class: "#{css_class} !gl-hidden sm:!gl-table-cell", data: { testid: 'project_controls'} }
     .controls.gl-flex.gl-items-center.gl-mb-2.gl-gap-4{ class: "#{css_controls_class} !gl-pr-0 !gl-justify-end" }
-      - if show_pipeline_status_icon && last_pipeline.present?
-        - pipeline_path = pipelines_project_commit_path(project.pipeline_status.project, project.pipeline_status.sha, ref: project.pipeline_status.ref)
-        %span.icon-wrapper.pipeline-status
-          = render 'ci/status/icon', status: last_pipeline.detailed_status(current_user), tooltip_placement: 'top', path: pipeline_path
-
       = render_if_exists 'shared/projects/badges', project: project
       - if stars
         = link_to project_starrers_path(project), class: "#{css_metadata_classes} stars", title: _('Stars'), data: { container: 'body', placement: 'top' } do
-          = sprite_icon('star-o', size: 14, css_class: 'gl-mr-2')
+          = sprite_icon('star-o', variant: 'default', size: 14, css_class: 'gl-mr-2')
           = badge_count(project.star_count)
       - if show_count?(disabled: !forks, compact_mode: compact_mode)
         = link_to project_forks_path(project), class: "#{css_metadata_classes} forks", title: _('Forks'), data: { container: 'body', placement: 'top' } do
-          = sprite_icon('fork', size: 14, css_class: 'gl-mr-2')
+          = sprite_icon('fork', variant: 'default', size: 14, css_class: 'gl-mr-2')
           = badge_count(project.forks_count)
       - if show_count?(disabled: !merge_requests, compact_mode: compact_mode)
         = link_to project_merge_requests_path(project), class: "#{css_metadata_classes} merge-requests", title: _('Merge requests'), data: { container: 'body', placement: 'top' } do
-          = sprite_icon('merge-request', size: 14, css_class: 'gl-mr-2')
+          = sprite_icon('merge-request', variant: 'default', size: 14, css_class: 'gl-mr-2')
           = badge_count(project.open_merge_requests_count)
       - if show_count?(disabled: !issues, compact_mode: compact_mode)
         = link_to project_issues_path(project), class: "#{css_metadata_classes} issues", title: _('Issues'), data: { container: 'body', placement: 'top' } do
-          = sprite_icon('issues', size: 14, css_class: 'gl-mr-2')
+          = sprite_icon('issues', variant: 'default', size: 14, css_class: 'gl-mr-2')
           = badge_count(project.open_issues_count)
       = render_if_exists 'shared/projects/actions', project: project
     .updated-note.gl-text-sm.gl-whitespace-nowrap.gl-justify-end
-      %span
+      %span.gl-text-subtle
         = _('Updated')
         = updated_tooltip

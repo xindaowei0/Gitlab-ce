@@ -275,10 +275,17 @@
 
 .projects-list {
   @include basic-list;
-  display: table;
+  // display: table;
+  @apply gl-grid;
+  grid-template-columns: 56px 1fr 40px min-content;
 
   .project-row {
-    display: table-row;
+    // display: table-row;
+    @apply gl-contents;
+
+    .project-cell:nth-child(1) {
+      grid-column: 1;
+    }
   }
 
   .project-cell {
