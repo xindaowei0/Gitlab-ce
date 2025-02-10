@@ -198,6 +198,24 @@ RSpec.describe Ci::JobToken::Jwt, feature_category: :secrets_management do
     end
   end
 
+  describe '#project' do
+    let(:encoded_token) { described_class.encode(job) }
+    let(:decoded_token) { described_class.decode(encoded_token) }
+
+    it 'encodes the project in the JWT payload' do
+      expect(decoded_token.project).to eq(job.project)
+    end
+  end
+
+  describe '#namespace' do
+    let(:encoded_token) { described_class.encode(job) }
+    let(:decoded_token) { described_class.decode(encoded_token) }
+
+    it 'encodes the namespace in the JWT payload' do
+      expect(decoded_token.namespace).to eq(job.project.namespace)
+    end
+  end
+
   describe '#job' do
     let(:encoded_token) { described_class.encode(job) }
     let(:decoded_token) { described_class.decode(encoded_token) }

@@ -56,7 +56,9 @@ module Ci
         def extra_payload(job)
           {
             scoped_user_id: job.scoped_user&.id,
-            organization_id: job.project.organization_id
+            organization_id: job.project.organization_id,
+            project_id: job.project_id,
+            namespace_id: job.project.namespace_id
           }
         end
 
@@ -106,9 +108,19 @@ module Ci
       strong_memoize_attr :cell_id
 
       def organization
-        job&.project&.organization
+        project&.organization
       end
       strong_memoize_attr :organization
+
+      def project
+        job&.project
+      end
+      strong_memoize_attr :project
+
+      def namespace
+        project&.namespace
+      end
+      strong_memoize_attr :namespace
     end
   end
 end
