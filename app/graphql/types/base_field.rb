@@ -4,6 +4,7 @@ module Types
   class BaseField < GraphQL::Schema::Field
     include Gitlab::Graphql::Deprecations
     include Gitlab::Graphql::Authorize::AuthorizeResource
+    include Gitlab::Utils::StrongMemoize
 
     argument_class ::Types::BaseArgument
 
@@ -29,7 +30,7 @@ module Types
       super(**kwargs, &block)
 
       # We want to avoid the overhead of this in prod
-      extension ::Gitlab::Graphql::CallsGitaly::FieldExtension if Gitlab.dev_or_test_env?
+      extension ::Gitlab::Graphql::CallsGitaly::FieldExtension if check_gitaly_calls?
       extension ::Gitlab::Graphql::Present::FieldExtension
       extension ::Gitlab::Graphql::Authorize::FieldExtension
 
@@ -97,6 +98,11 @@ module Types
     end
 
     private
+
+    def check_gitaly_calls?
+      Gitlab.dev_or_test_env? && !ENV['DISABLE_GRAPHQL_GITALY_CALLS_CHECK']
+    end
+    strong_memoize_attr :check_gitaly_calls?
 
     def field_authorized?(object, ctx)
       object = object.node if object.is_a?(GraphQL::Pagination::Connection::Edge)

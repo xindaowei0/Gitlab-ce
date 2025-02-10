@@ -43,7 +43,7 @@ module Issuable
       # we need to check the permission on every note, because some system notes for instance can have references to
       # resources that some user do not have read access, so those notes are filtered out from the list of notes.
       # see Note#all_referenced_mentionables_allowed?
-      notes = notes.select { |n| n.readable_by?(current_user) }
+      notes = notes.select { |n| !n.system? || n.readable_by?(current_user) }
 
       Discussion.build_collection(notes, issuable)
     end

@@ -6,6 +6,7 @@ module Types
       graphql_name 'Note'
 
       include ActionView::Helpers::SanitizeHelper
+      include MarkupHelper
 
       connection_type_class Types::CountableConnectionType
 
@@ -15,7 +16,7 @@ module Types
 
       implements Types::Notes::BaseNoteInterface
 
-      present_using NotePresenter
+      # present_using NotePresenter
 
       field :max_access_level_of_author, GraphQL::Types::String,
         null: true,
@@ -81,7 +82,7 @@ module Types
         return super unless object.is_a?(SyntheticNote)
 
         # object is a presenter, so object.object returns the concrete note object.
-        ::Gitlab::GlobalId.build(object, model_name: object.object.class.to_s, id: object.discussion_id)
+        ::Gitlab::GlobalId.build(object, model_name: object.class.to_s, id: object.discussion_id)
       end
 
       def note_project
@@ -90,6 +91,36 @@ module Types
 
       def position
         object.position if object.position.is_a?(Gitlab::Diff::Position)
+      end
+
+      def note
+        obfuscate_participants_emails_in_system_note(object.note)
+      end
+
+      def note_html
+        # Always use `markdown_field` because it removes references based on the current user context.
+        text = markdown_field(object, :note)
+        obfuscate_participants_emails_in_system_note(text)
+      end
+
+      def external_author
+        return unless object.note_metadata&.external_author
+
+        if can?(current_user, :read_external_emails, object)
+          object.note_metadata.external_author
+        else
+          Gitlab::Utils::Email.obfuscated_email(object.note_metadata.external_author, deform: true)
+        end
+      end
+
+      private
+
+      def obfuscate_participants_emails_in_system_note(text)
+        return text unless object.system?
+        return text if can?(current_user, :read_external_emails, object.project)
+        return text if object.system_note_metadata&.action != 'issue_email_participants'
+
+        Gitlab::Utils::Email.obfuscate_emails_in_text(text)
       end
     end
   end
