@@ -41,14 +41,14 @@ RSpec.describe ::WebIde::Settings, feature_category: :web_ide do # rubocop:disab
 
     it "returns default settings", :unlimited_max_formatted_output_length do
       actual_value = settings_module.get(
-        [:vscode_extensions_gallery, :vscode_extensions_gallery_metadata],
+        [:vscode_extensions_marketplace, :vscode_extensions_marketplace_metadata],
         options
       )
 
       expect(actual_value).to eq(
         {
-          vscode_extensions_gallery: expected_vscode_extension_gallery_setting,
-          vscode_extensions_gallery_metadata: expected_vscode_extension_gallery_metadata_setting
+          vscode_extensions_marketplace: expected_vscode_extension_gallery_setting,
+          vscode_extensions_marketplace_metadata: expected_vscode_extension_gallery_metadata_setting
         }
       )
     end
@@ -62,7 +62,7 @@ RSpec.describe ::WebIde::Settings, feature_category: :web_ide do # rubocop:disab
       end
 
       it "uses default value" do
-        expect(settings_module.get_single_setting(:vscode_extensions_gallery))
+        expect(settings_module.get_single_setting(:vscode_extensions_marketplace))
           .to eq(expected_vscode_extension_gallery_setting)
       end
     end
@@ -77,7 +77,7 @@ RSpec.describe ::WebIde::Settings, feature_category: :web_ide do # rubocop:disab
       end
 
       it "uses the env var override value and casts it" do
-        expect(settings_module.get_single_setting(:vscode_extensions_gallery)).to eq(
+        expect(settings_module.get_single_setting(:vscode_extensions_marketplace)).to eq(
           {
             service_url: "https://OVERRIDE.org/vscode/gallery",
             item_url: "https://OVERRIDE.org/vscode/item",
@@ -94,9 +94,9 @@ RSpec.describe ::WebIde::Settings, feature_category: :web_ide do # rubocop:disab
       end
     end
 
-    context "for vscode_extensions_gallery setting" do
+    context "for vscode_extensions_marketplace setting" do
       subject(:vscode_extensions_gallery_setting) do
-        settings_module.get_single_setting(:vscode_extensions_gallery)
+        settings_module.get_single_setting(:vscode_extensions_marketplace)
       end
 
       it "uses default value" do
@@ -126,7 +126,7 @@ RSpec.describe ::WebIde::Settings, feature_category: :web_ide do # rubocop:disab
       end
     end
 
-    context "for vscode_extensions_gallery_metadata setting" do
+    context "for vscode_extensions_marketplace_metadata setting" do
       let_it_be(:options) do
         {
           user: user,
@@ -135,7 +135,7 @@ RSpec.describe ::WebIde::Settings, feature_category: :web_ide do # rubocop:disab
       end
 
       subject(:vscode_extensions_gallery_metadata_setting) do
-        settings_module.get_single_setting(:vscode_extensions_gallery_metadata, options)
+        settings_module.get_single_setting(:vscode_extensions_marketplace_metadata, options)
       end
 
       it "uses default value" do

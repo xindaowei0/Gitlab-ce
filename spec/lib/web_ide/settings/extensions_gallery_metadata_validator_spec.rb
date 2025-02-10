@@ -7,9 +7,9 @@ RSpec.describe WebIde::Settings::ExtensionsGalleryMetadataValidator, feature_cat
 
   let(:context) do
     {
-      requested_setting_names: [:vscode_extensions_gallery_metadata],
+      requested_setting_names: [:vscode_extensions_marketplace_metadata],
       settings: {
-        vscode_extensions_gallery_metadata: extensions_gallery_metadata
+        vscode_extensions_marketplace_metadata: extensions_gallery_metadata
       }
     }
   end
@@ -18,7 +18,7 @@ RSpec.describe WebIde::Settings::ExtensionsGalleryMetadataValidator, feature_cat
     described_class.validate(context)
   end
 
-  context "when vscode_extensions_gallery_metadata is valid" do
+  context "when vscode_extensions_marketplace_metadata is valid" do
     shared_examples "success result" do
       it "return an ok Result containing the original context which was passed" do
         expect(result).to eq(Gitlab::Fp::Result.ok(context))
@@ -47,7 +47,7 @@ RSpec.describe WebIde::Settings::ExtensionsGalleryMetadataValidator, feature_cat
     end
   end
 
-  context "when vscode_extensions_gallery_metadata is invalid" do
+  context "when vscode_extensions_marketplace_metadata is invalid" do
     shared_examples "err result" do |expected_error_details:|
       it "returns an err Result containing error details" do
         expect(result).to be_err_result do |message|
@@ -108,7 +108,7 @@ RSpec.describe WebIde::Settings::ExtensionsGalleryMetadataValidator, feature_cat
     end
   end
 
-  context "when requested_setting_names does not include vscode_extensions_gallery_metadata" do
+  context "when requested_setting_names does not include vscode_extensions_marketplace_metadata" do
     let(:context) do
       {
         requested_setting_names: [:some_other_setting]
