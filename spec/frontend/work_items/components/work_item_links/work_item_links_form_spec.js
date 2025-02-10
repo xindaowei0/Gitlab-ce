@@ -15,6 +15,7 @@ import {
   FORM_TYPES,
   WORK_ITEM_TYPE_ENUM_TASK,
   WORK_ITEM_TYPE_ENUM_ISSUE,
+  WORK_ITEM_TYPE_ENUM_KEY_RESULT,
   WORK_ITEM_TYPE_VALUE_EPIC,
   WORK_ITEM_TYPE_VALUE_ISSUE,
   I18N_WORK_ITEM_CONFIDENTIALITY_CHECKBOX_LABEL,
@@ -71,11 +72,22 @@ describe('WorkItemLinksForm', () => {
     .mockResolvedValue(namespaceProjectsList);
 
   const mockParentIteration = mockIterationWidgetResponse;
+  const mockParentMilestone = {
+    __typename: 'Milestone',
+    dueDate: null,
+    expired: false,
+    id: 'gid://gitlab/Milestone/61',
+    startDate: null,
+    state: 'active',
+    title: 'Sprint 1708516271',
+    webPath: '/flightjs/Flight/-/milestones/8',
+  };
 
   const createComponent = async ({
     parentConfidential = false,
     hasIterationsFeature = false,
     parentIteration = null,
+    parentMilestone = null,
     formType = FORM_TYPES.create,
     parentWorkItemType = WORK_ITEM_TYPE_VALUE_ISSUE,
     childrenType = WORK_ITEM_TYPE_ENUM_TASK,
@@ -98,6 +110,7 @@ describe('WorkItemLinksForm', () => {
         issuableGid: 'gid://gitlab/WorkItem/1',
         parentConfidential,
         parentIteration,
+        parentMilestone,
         parentWorkItemType,
         childrenType,
         formType,
@@ -530,7 +543,7 @@ describe('WorkItemLinksForm', () => {
     });
   });
 
-  describe('associate iteration with task', () => {
+  describe('associate iteration with child item', () => {
     it('updates when parent has an iteration associated', async () => {
       await createComponent({
         hasIterationsFeature: true,
@@ -543,18 +556,11 @@ describe('WorkItemLinksForm', () => {
       });
       await waitForPromises();
       expect(createMutationResolver).toHaveBeenCalledWith({
-        input: {
-          title: 'Create task test',
-          namespacePath: 'group-a',
-          workItemTypeId: workItemTypeIdForTask,
-          hierarchyWidget: {
-            parentId: 'gid://gitlab/WorkItem/1',
-          },
-          confidential: false,
+        input: expect.objectContaining({
           iterationWidget: {
             iterationId: mockParentIteration.id,
           },
-        },
+        }),
       });
     });
 
@@ -569,18 +575,92 @@ describe('WorkItemLinksForm', () => {
       });
       await waitForPromises();
       expect(createMutationResolver).not.toHaveBeenCalledWith({
-        input: {
-          title: 'Create task test',
-          namespacePath: 'group-a',
-          workItemTypeId: 'gid://gitlab/WorkItems::Type/3',
-          hierarchyWidget: {
-            parentId: 'gid://gitlab/WorkItem/1',
-          },
-          confidential: false,
+        input: expect.objectContaining({
           iterationWidget: {
             iterationId: mockParentIteration.id,
           },
-        },
+        }),
+      });
+    });
+
+    it('does not send the iteration widget to mutation when iteration is not supported in child type', async () => {
+      await createComponent({
+        hasIterationsFeature: true,
+        parentIteration: mockParentIteration,
+        childrenType: WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+      });
+
+      findInput().vm.$emit('input', 'Create task test');
+
+      findForm().vm.$emit('submit', {
+        preventDefault: jest.fn(),
+      });
+      await waitForPromises();
+      expect(createMutationResolver).not.toHaveBeenCalledWith({
+        input: expect.objectContaining({
+          iterationWidget: {
+            iterationId: mockParentIteration.id,
+          },
+        }),
+      });
+    });
+  });
+
+  describe('associate milestone with child item', () => {
+    it('updates when parent has a milestone associated', async () => {
+      await createComponent({
+        parentMilestone: mockParentMilestone,
+      });
+      findInput().vm.$emit('input', 'Create task test');
+
+      findForm().vm.$emit('submit', {
+        preventDefault: jest.fn(),
+      });
+      await waitForPromises();
+      expect(createMutationResolver).toHaveBeenCalledWith({
+        input: expect.objectContaining({
+          milestoneWidget: {
+            milestoneId: mockParentMilestone.id,
+          },
+        }),
+      });
+    });
+
+    it('does not send the milestone widget to mutation when parent has no milestone associated', async () => {
+      await createComponent();
+      findInput().vm.$emit('input', 'Create task test');
+
+      findForm().vm.$emit('submit', {
+        preventDefault: jest.fn(),
+      });
+      await waitForPromises();
+      expect(createMutationResolver).not.toHaveBeenCalledWith({
+        input: expect.objectContaining({
+          milestoneWidget: {
+            milestoneId: mockParentMilestone.id,
+          },
+        }),
+      });
+    });
+
+    it('does not send the milestone widget to mutation when milestone is not supported in child type', async () => {
+      await createComponent({
+        parentMilestone: mockParentMilestone,
+        childrenType: WORK_ITEM_TYPE_ENUM_KEY_RESULT,
+      });
+
+      findInput().vm.$emit('input', 'Create task test');
+
+      findForm().vm.$emit('submit', {
+        preventDefault: jest.fn(),
+      });
+      await waitForPromises();
+      expect(createMutationResolver).not.toHaveBeenCalledWith({
+        input: expect.objectContaining({
+          milestoneWidget: {
+            milestoneId: mockParentMilestone.id,
+          },
+        }),
       });
     });
   });
