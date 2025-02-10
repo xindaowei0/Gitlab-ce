@@ -445,9 +445,16 @@ class Member < ApplicationRecord
     def with_group_group_sharing_access(shared_groups, custom_role_for_group_link_enabled)
       columns = member_columns_with_group_sharing_access(custom_role_for_group_link_enabled)
 
-      joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
-        .select(columns)
-        .where(group_group_links: { shared_group_id: shared_groups })
+      if ::Feature.enabled?(:use_user_group_member_roles, :instance)
+        joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
+          .joins("LEFT OUTER JOIN user_group_member_roles ON user_group_member_roles.shared_with_group_id = group_group_links.shared_with_group_id AND user_group_member_roles.group_id = group_group_links.shared_group_id AND user_group_member_roles.user_id = members.user_id")
+          .select(columns)
+          .where(group_group_links: { shared_group_id: shared_groups })
+      else
+        joins("LEFT OUTER JOIN group_group_links ON members.source_id = group_group_links.shared_with_group_id")
+          .select(columns)
+          .where(group_group_links: { shared_group_id: shared_groups })
+      end
     end
 
     private
@@ -461,7 +468,12 @@ class Member < ApplicationRecord
           args = [group_group_link_table[:group_access], arel_table[:access_level]]
           smallest_value_arel(args, 'access_level')
         when 'member_role_id'
-          member_role_id(group_group_link_table, custom_role_for_group_link_enabled)
+          if ::Feature.enabled?(:use_user_group_member_roles, :instance)
+            # EUGIETODO: check if custom role is enabled for the group similar to check in member_role_id
+            UserGroupMemberRole.arel_table[:member_role_id]
+          else
+            member_role_id(group_group_link_table, custom_role_for_group_link_enabled)
+          end
         else
           arel_table[column_name]
         end

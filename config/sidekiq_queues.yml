@@ -949,6 +949,8 @@
   - 1
 - - users_track_namespace_visits
   - 1
+- - users_user_member_roles
+  - 1
 - - vulnerabilities_mark_dropped_as_resolved
   - 1
 - - vulnerabilities_namespace_historical_statistics_process_transfer_events
