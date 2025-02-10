@@ -38,6 +38,7 @@ class GraphqlController < ApplicationController
   before_action :track_gitlab_cli_usage
   before_action :track_visual_studio_usage
   before_action :track_neovim_plugin_usage
+  before_action :track_glql_usage
   before_action :disable_query_limiting
   before_action :limit_query_size
 
@@ -234,6 +235,13 @@ class GraphqlController < ApplicationController
   def track_gitlab_cli_usage
     Gitlab::UsageDataCounters::GitLabCliActivityUniqueCounter
       .track_api_request_when_trackable(user_agent: request.user_agent, user: current_user)
+  end
+
+  def track_glql_usage
+    operation_name = permitted_params[:operationName]
+
+    Gitlab::UsageDataCounters::GlqlActivityUniqueCounter
+      .track_api_request_when_trackable(operation_name: operation_name, user: current_user)
   end
 
   def execute_multiplex
