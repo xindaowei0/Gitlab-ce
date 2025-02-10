@@ -25339,6 +25339,9 @@ msgstr ""
 msgid "Geo"
 msgstr ""
 
+msgid "Geo Replication"
+msgstr ""
+
 msgid "Geo Replication - %{node_name}"
 msgstr ""
 
@@ -25482,6 +25485,9 @@ msgid "Geo|Edit your search and try again."
 msgstr ""
 
 msgid "Geo|Errors:"
+msgstr ""
+
+msgid "Geo|Expand for available filters"
 msgstr ""
 
 msgid "Geo|External URL"
@@ -25631,6 +25637,9 @@ msgstr ""
 msgid "Geo|Removing a Geo site stops the synchronization to and from that site. Are you sure?"
 msgstr ""
 
+msgid "Geo|Replicable type"
+msgstr ""
+
 msgid "Geo|Replicated data is verified with the secondary site(s) using checksums"
 msgstr ""
 
@@ -25647,6 +25656,9 @@ msgid "Geo|Replication slot WAL"
 msgstr ""
 
 msgid "Geo|Replication slots"
+msgstr ""
+
+msgid "Geo|Replication status"
 msgstr ""
 
 msgid "Geo|Replication summary"
