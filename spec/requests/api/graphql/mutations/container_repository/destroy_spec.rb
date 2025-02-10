@@ -56,6 +56,14 @@ RSpec.describe 'Destroying a container repository', feature_category: :container
     it_behaves_like 'returning response status', :success
   end
 
+  shared_examples 'raising an error regarding tag rules' do
+    it 'raises an error regarding tag rules' do
+      subject
+
+      expect(mutation_response['errors']).to contain_exactly('Registry tags protected by tag rules')
+    end
+  end
+
   describe 'post graphql mutation' do
     subject { post_graphql_mutation(mutation, current_user: user) }
 
@@ -81,6 +89,49 @@ RSpec.describe 'Destroying a container repository', feature_category: :container
       let(:params) { { id: 'gid://gitlab/ContainerRepository/5555' } }
 
       it_behaves_like 'denying the mutation request'
+    end
+
+    context 'when the project has tag protection rules' do
+      let_it_be(:project) { container_repository.project }
+
+      before_all do
+        create(
+          :container_registry_protection_tag_rule,
+          project: project,
+          minimum_access_level_for_delete: :owner
+        )
+      end
+
+      where(:user_role, :shared_examples_name) do
+        :owner      | 'destroying the container repository'
+        :maintainer | 'raising an error regarding tag rules'
+        :developer  | 'raising an error regarding tag rules'
+      end
+
+      with_them do
+        before do
+          project.send("add_#{user_role}", user) unless user_role == :anonymous
+        end
+
+        it_behaves_like params[:shared_examples_name]
+      end
+
+      context 'when the feature container_registry_protected_tags is disabled' do
+        where(:user_role, :shared_examples_name) do
+          :owner      | 'destroying the container repository'
+          :maintainer | 'destroying the container repository'
+          :developer  | 'destroying the container repository'
+        end
+
+        with_them do
+          before do
+            stub_feature_flags(container_registry_protected_tags: false)
+            project.send("add_#{user_role}", user) unless user_role == :anonymous
+          end
+
+          it_behaves_like params[:shared_examples_name]
+        end
+      end
     end
   end
 end

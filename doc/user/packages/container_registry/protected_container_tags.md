@@ -105,3 +105,7 @@ To ensure tag protection, direct manifest deletion requests are only allowed whe
 
 - Tag protection is disabled
 - The user has permission to delete any protected tags
+
+## Deleting Container Images
+
+When a project has tag protection rules and there is a tag protection rule whose `minimum_access_delete_level` is higher than the user's role in the project, then [deleting container images](../../packages/container_registry/delete_container_registry_images.md) is not allowed. Note that this applies as long as a tag protection rule exists, regardless if the rule pattern matches any of the repository's images.

@@ -47210,6 +47210,9 @@ msgstr ""
 msgid "Registry setup"
 msgstr ""
 
+msgid "Registry tags protected by tag rules"
+msgstr ""
+
 msgid "Reject"
 msgstr ""
 
@@ -49059,6 +49062,9 @@ msgid "Runners|Export as CSV"
 msgstr ""
 
 msgid "Runners|Failed adding runner to project"
+msgstr ""
+
+msgid "Runners|Failed unassigning runner from project"
 msgstr ""
 
 msgid "Runners|Fetch GitLab Runner release version data from GitLab.com"

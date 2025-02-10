@@ -20,8 +20,14 @@ module Mutations
       def resolve(id:)
         container_repository = authorized_find!(id: id)
 
-        container_repository.delete_scheduled! && audit_event(container_repository)
+        if tag_protection_rules_apply?(container_repository)
+          return {
+            container_repository: container_repository,
+            errors: [_('Registry tags protected by tag rules')]
+          }
+        end
 
+        container_repository.delete_scheduled! && audit_event(container_repository)
         track_event(:delete_repository, :container)
 
         {
@@ -34,6 +40,20 @@ module Mutations
 
       def audit_event(repository)
         # defined in EE
+      end
+
+      def tag_protection_rules_apply?(container_repository)
+        project = container_repository.project
+
+        return false unless Feature.enabled?(:container_registry_protected_tags, project)
+        return false unless project.container_registry_protection_tag_rules.present?
+
+        access_level = current_user.max_member_access_for_project(project.id)
+        rules = project.container_registry_protection_tag_rules.for_actions_and_access(['delete'], access_level)
+
+        return false unless rules.present?
+
+        true
       end
     end
   end
