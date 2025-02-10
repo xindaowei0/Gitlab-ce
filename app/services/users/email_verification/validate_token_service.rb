@@ -59,7 +59,7 @@ module Users
       def failure_message(reason)
         case reason
         when :rate_limited
-          format(s_("IdentityVerification|You've reached the maximum amount of tries. "\
+          format(s_("IdentityVerification|You've reached the maximum amount of tries. " \
              'Wait %{interval} or send a new code and try again.'), interval: email_verification_interval)
         when :expired
           s_('IdentityVerification|The code has expired. Send a new code and try again.')
