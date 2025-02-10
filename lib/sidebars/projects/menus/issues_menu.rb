@@ -27,7 +27,7 @@ module Sidebars
 
         override :title
         def title
-          _('Issues')
+          s_('WorkItem|Work items')
         end
 
         override :sprite_icon
@@ -37,7 +37,12 @@ module Sidebars
 
         override :active_routes
         def active_routes
-          { path: %w[projects/issues#index projects/issues#show projects/issues#new] }
+          {
+            path: %w[
+              projects/issues#index projects/issues#show projects/issues#new
+              projects/work_items#index projects/work_items#show projects/work_items#new
+            ]
+          }
         end
 
         override :has_pill?
@@ -82,11 +87,11 @@ module Sidebars
 
         def list_menu_item
           ::Sidebars::MenuItem.new(
-            title: _('List'),
-            link: project_issues_path(context.project),
+            title: s_('WorkItem|Work items'),
+            link: project_work_items_path(context.project),
             super_sidebar_parent: ::Sidebars::NilMenuItem,
-            active_routes: { path: 'projects/issues#index' },
-            container_html_options: { aria: { label: _('Issues') } },
+            active_routes: { path: 'projects/work_items#index' },
+            container_html_options: { aria: { label: s_('WorkItem|Work items') } },
             item_id: :issue_list
           )
         end

@@ -1,0 +1,9 @@
+---
+name: work_item_planning_view
+feature_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/512661
+introduced_by_url:
+rollout_issue_url:
+milestone: '17.9'
+group: group::product planning
+type: wip
+default_enabled: false

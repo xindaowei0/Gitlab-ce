@@ -1,6 +1,6 @@
 <script>
 import { GlBreadcrumb } from '@gitlab/ui';
-import { s__, __ } from '~/locale';
+import { s__ } from '~/locale';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { ROUTES, WORK_ITEM_TYPE_ENUM_EPIC } from '../constants';
 
@@ -30,11 +30,7 @@ export default {
       return this.workItemType === WORK_ITEM_TYPE_ENUM_EPIC;
     },
     listName() {
-      if (this.isEpicsList) {
-        return __('Epics');
-      }
-
-      return this.isGroup ? s__('WorkItem|Work items') : __('Issues');
+      return s__('WorkItem|Work items');
     },
     issueAsWorkItem() {
       return (

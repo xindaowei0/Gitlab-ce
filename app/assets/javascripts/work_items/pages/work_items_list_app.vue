@@ -175,8 +175,7 @@ export default {
 
         if (data?.[this.namespace]) {
           if (this.isGroup) {
-            const rootBreadcrumbName = this.isEpicsList ? __('Epics') : s__('WorkItem|Work items');
-            document.title = `${rootBreadcrumbName} · ${data.group.name} · GitLab`;
+            document.title = `Work items · ${data.group.name} · GitLab`;
           } else {
             document.title = `Issues · ${data.project.name} · GitLab`;
           }
@@ -733,6 +732,10 @@ export default {
     >
       <template #nav-actions>
         <slot name="nav-actions"></slot>
+      </template>
+
+      <template v-if="!withTabs" #title>
+        <h2>{{ s__('WorkItem|Work items') }}</h2>
       </template>
 
       <template #timeframe="{ issuable = {} }">

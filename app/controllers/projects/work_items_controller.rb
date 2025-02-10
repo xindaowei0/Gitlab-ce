@@ -34,6 +34,10 @@ class Projects::WorkItemsController < Projects::ApplicationController
     end
   end
 
+  def index
+    not_found unless ::Feature.enabled?(:namespace_level_work_items, project&.group, type: :development)
+  end
+
   def show
     return if show_params[:iid] == 'new'
 

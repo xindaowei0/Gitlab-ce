@@ -19,7 +19,7 @@ module Sidebars
 
         override :title
         def title
-          _('Issues')
+          s_('WorkItem|Work items')
         end
 
         override :sprite_icon
@@ -30,6 +30,16 @@ module Sidebars
         override :has_pill?
         def has_pill?
           true
+        end
+
+        override :active_routes
+        def active_routes
+          {
+            path: %w[
+              groups/issues#index groups/issues#show groups/issues#new
+              groups/work_items#index groups/work_items#show groups/work_items#new
+            ]
+          }
         end
 
         override :pill_count_field
@@ -60,11 +70,11 @@ module Sidebars
 
         def list_menu_item
           ::Sidebars::MenuItem.new(
-            title: _('List'),
-            link: issues_group_path(context.group),
+            title: s_('WorkItem|Work items'),
+            link: group_work_items_path(context.group),
             super_sidebar_parent: ::Sidebars::NilMenuItem,
-            active_routes: { path: 'groups#issues' },
-            container_html_options: { aria: { label: _('Issues') } },
+            active_routes: active_routes,
+            container_html_options: { aria: { label: s_('WorkItem|Work items') } },
             item_id: :issue_list
           )
         end
