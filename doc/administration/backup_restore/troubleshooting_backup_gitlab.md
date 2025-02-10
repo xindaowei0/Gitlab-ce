@@ -18,7 +18,7 @@ decrypt those columns, preventing access to the following items:
 
 - [CI/CD variables](../../ci/variables/_index.md)
 - [Kubernetes / GCP integration](../../user/infrastructure/clusters/_index.md)
-- [Custom Pages domains](../../user/project/pages/custom_domains_ssl_tls_certification/index.md)
+- [Custom Pages domains](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md)
 - [Project error tracking](../../operations/error_tracking.md)
 - [Runner authentication](../../ci/runners/_index.md)
 - [Project mirroring](../../user/project/repository/mirror/_index.md)

@@ -14,8 +14,8 @@ GitLab Pages offers.
 
 To familiarize yourself with GitLab Pages first:
 
-- Read an [introduction to GitLab Pages](index.md).
-- Learn [how to get started with Pages](index.md#getting-started).
+- Read an [introduction to GitLab Pages](_index.md).
+- Learn [how to get started with Pages](_index.md#getting-started).
 - Learn how to enable GitLab Pages
   across your GitLab instance on the [administrator documentation](../../../administration/pages/_index.md).
 
@@ -126,7 +126,7 @@ deploy-pages:
     - if: $CI_COMMIT_BRANCH == "main"
 ```
 
-The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
+The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
 
 ### `.gitlab-ci.yml` for a static site generator
 
@@ -174,7 +174,7 @@ See an example that has different files in the [`main` branch](https://gitlab.co
 and the source files for Jekyll are in a [`pages` branch](https://gitlab.com/pages/jekyll-branched/tree/pages) which
 also includes `.gitlab-ci.yml`.
 
-The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
+The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
 
 ### Serving compressed assets
 
@@ -222,7 +222,7 @@ By pre-compressing the files and including both versions in the artifact, Pages
 can serve requests for both compressed and uncompressed content without
 needing to compress files on-demand.
 
-The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
+The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
 
 ### Resolving ambiguous URLs
 
@@ -270,12 +270,15 @@ for both the `/data` and `/data/` URL paths.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/859) in GitLab 16.1 with a Pages flag named `FF_CONFIGURABLE_ROOT_DIR`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab-pages/-/issues/1073) in GitLab 16.1.
 > - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab-pages/-/merge_requests/890) in GitLab 16.2.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/500000) to allow variables when passed to `publish` property in GitLab 17.9.
+> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/428018) the `publish` property under the `pages` keyword in GitLab 17.9.
 
 By default, the [artifact](../../../ci/jobs/job_artifacts.md) folder
 that contains the static files of your site needs to have the name `public`.
 
-To change that folder name to any other value, add a `publish` property to your
-`deploy-pages` job configuration in `.gitlab-ci.yml`.
+To change that folder name to any other value, add a `pages.publish` property to your
+`deploy-pages` job configuration in `.gitlab-ci.yml`. The top-level `publish` keyword
+is deprecated as of GitLab 17.9 and must now be nested under the `pages` keyword.
 
 The following example publishes a folder named `dist` instead:
 
@@ -283,19 +286,21 @@ The following example publishes a folder named `dist` instead:
 deploy-pages:
   script:
     - npm run build
-  pages: true  # specifies that this is a Pages job
+  pages:  # specifies that this is a Pages job
+    publish: dist
   artifacts:
     paths:
       - dist
-  publish: dist
 ```
 
-If you're using a folder name other than `public`you must specify
+If you're using a folder name other than `public`, you must specify
 the directory to be deployed with Pages both as an artifact, and under the
-`publish` property. The reason you need both is that you can define multiple paths
+`pages.publish` property. The reason you need both is that you can define multiple paths
 as artifacts, and GitLab doesn't know which one you want to deploy.
 
-The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
+The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
+
+To use variables in the `pages.publish` field, see [`pages:pages.publish`](../../../ci/yaml/_index.md#pagespagespublish).
 
 ## Regenerate unique domain for GitLab Pages
 
@@ -309,7 +314,7 @@ If anyone tries to access the old URL, they'll receive a `404` error.
 Prerequisites
 
 - You must have at least the Maintainer role for the project.
-- The **Use unique domain** setting [must be enabled](index.md#unique-domains) in your project's Pages settings.
+- The **Use unique domain** setting [must be enabled](_index.md#unique-domains) in your project's Pages settings.
 
 To regenerate a unique domain for your GitLab Pages site:
 
@@ -370,7 +375,7 @@ deploy-pages:
 
 The `FF_USE_FASTZIP` variable enables the [feature flag](https://docs.gitlab.com/runner/configuration/feature-flags.html#available-feature-flags) which is needed for [`ARTIFACT_COMPRESSION_LEVEL`](../../../ci/runners/configure_runners.md#artifact-and-cache-settings).
 
-The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
+The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
 
 ### `401` error when accessing private GitLab Pages sites in multiple browser tabs
 

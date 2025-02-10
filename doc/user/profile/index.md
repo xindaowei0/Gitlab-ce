@@ -31,14 +31,14 @@ To access your user settings:
 
 Your username has a unique [namespace](../namespace/_index.md),
 which is updated when you change your username. Before you change your username, read about
-[how redirects behave](../project/repository/index.md#repository-path-changes).
+[how redirects behave](../project/repository/_index.md#repository-path-changes).
 If you do not want to update the namespace, you can create a new user or group and transfer projects to it instead.
 
 Prerequisites:
 
 - Your namespace must not:
   - Contain a project with [Container Registry](../packages/container_registry/_index.md) tags.
-  - Have a project that hosts [GitLab Pages](../project/pages/index.md). For more information,
+  - Have a project that hosts [GitLab Pages](../project/pages/_index.md). For more information,
     see [changing your username in the GitLab Team Handbook](https://handbook.gitlab.com/handbook/tools-and-tips/#change-your-username-at-gitlabcom).
 - Your username:
   - Must be between 2 and 255 characters in length.

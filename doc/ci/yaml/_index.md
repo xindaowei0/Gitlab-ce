@@ -3428,7 +3428,7 @@ The `linux:rspec` job runs as soon as the `linux:build: [aws, app1]` job finishe
 
 ### `pages`
 
-Use `pages` to define a [GitLab Pages](../../user/project/pages/index.md) job that
+Use `pages` to define a [GitLab Pages](../../user/project/pages/_index.md) job that
 uploads static content to GitLab. The content is then published as a website.
 
 You must:
@@ -3523,7 +3523,7 @@ DETAILS:
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/507423) to allow periods in GitLab 17.8.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/487161) in GitLab 17.9. Feature flag `pages_multiple_versions_setting` removed.
 
-Use `pages.path_prefix` to configure a path prefix for [parallel deployments](../../user/project/pages/index.md#parallel-deployments) of GitLab Pages.
+Use `pages.path_prefix` to configure a path prefix for [parallel deployments](../../user/project/pages/_index.md#parallel-deployments) of GitLab Pages.
 
 **Keyword type**: Job keyword. You can use it only as part of a `pages` job.
 
@@ -3565,7 +3565,7 @@ Use `expire_in` to specify how long a deployment should be available before
 it expires. After the deployment is expired, it's deactivated by a cron
 job running every 10 minutes.
 
-By default, [parallel deployments](../../user/project/pages/index.md#parallel-deployments) expire
+By default, [parallel deployments](../../user/project/pages/_index.md#parallel-deployments) expire
 automatically after 24 hours.
 To disable this behavior, set the value to `never`.
 

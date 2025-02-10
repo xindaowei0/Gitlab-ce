@@ -128,7 +128,7 @@ GitLab automatically builds and deploys your website whenever you push changes t
 
 For more information, see:
 
-- [GitLab Pages](../project/pages/index.md)
+- [GitLab Pages](../project/pages/_index.md)
 
 ## Step 7: Go opinionated with Auto Deploy
 
