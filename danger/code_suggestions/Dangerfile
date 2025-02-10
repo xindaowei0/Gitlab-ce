@@ -1,0 +1,14 @@
+# frozen_string_literal: true
+
+CODE_SUGGESTIONS_CATEGORY_LABEL = "Category:Code Suggestions"
+
+CODE_SUGGESTIONS_DANGER_MESSAGE = <<~MSG
+It looks like you are submitting a ~"Category:Code Suggestions" MR.
+
+If you are making updates that affect the Code Suggestions API,
+please make sure that the E2E test for Code Suggestions will run successfully.
+MSG
+
+return unless helper.mr_labels.include?(CODE_SUGGESTIONS_CATEGORY_LABEL)
+
+markdown(CODE_SUGGESTIONS_DANGER_MESSAGE)
