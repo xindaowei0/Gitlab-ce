@@ -1,0 +1,9 @@
+gitlab_rails:
+  gitlab_default_theme: 10  # Light Red Theme
+  gitlab_disable_animations: true # Disable animations
+  application_settings_cache_seconds: 0 # Settings cache expiry
+  env:
+    GITLAB_LICENSE_MODE: "test"
+    CUSTOMER_PORTAL_URL: "https://customers.staging.gitlab.com"
+    GITLAB_ALLOW_SEPARATE_CI_DATABASE: "false"
+    COVERBAND_ENABLED: "false"

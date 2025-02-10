@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+# bin/qa-run
+#
+# 1) Verifies there's a running, healthy Docker container named "gitlab"
+# 2) Attempts to auto-detect your local IP to generate a nip.io domain
+# 3) Defaults for scenario (Test::Instance::All) and QA_URL
+# 4) Calls the original bin/qa to run the QA tests
+
+set -e
+
+# --------------------------------------------------
+# 1) Check for a running, healthy Docker container named "gitlab"
+# --------------------------------------------------
+
+HEALTHY_GITLAB_CONTAINER="$(docker ps \
+  --filter "name=^gitlab$" \
+  --filter "status=running" \
+  --filter "health=healthy" \
+  --format '{{.Names}}')"
+
+if [ -z "$HEALTHY_GITLAB_CONTAINER" ]; then
+  echo "ERROR: No running and healthy Docker container named 'gitlab' was found."
+  echo
+  echo "If you intend to run tests against a GitLab Omnibus container, consider running:"
+  echo "  cd gems/gitlab-omnibus && bundle exec omnibus create deployment docker"
+  echo
+  echo "Then ensure it is fully started and healthy before re-running this script."
+  exit 1
+fi
+
+# --------------------------------------------------
+# 2) Detect developer's IP for Gitlab URL
+# --------------------------------------------------
+if [ -z "$LOCAL_IP" ]; then
+  # (a) (commonly works on Linux)
+  LOCAL_IP="$(ip route get 1.1.1.1 2>/dev/null | awk '/src/ {print $7}' | head -1)"
+fi
+
+if [ -z "$LOCAL_IP" ]; then
+  # (b) (also common on many Linux distros)
+  LOCAL_IP="$(hostname -I 2>/dev/null | awk '{print $1}')"
+fi
+
+if [ -z "$LOCAL_IP" ] && [ "$(uname)" = "Darwin" ]; then
+  # (c) On macOS
+  LOCAL_IP="$(ipconfig getifaddr en0 2>/dev/null || true)"
+fi
+
+# Fall back to localhost
+: "${LOCAL_IP:=127.0.0.1}"
+
+# --------------------------------------------------
+# 3) Defaults
+# --------------------------------------------------
+: "${QA_SCENARIO:=Test::Instance::All}"
+: "${QA_URL:=http://gitlab.${LOCAL_IP}.nip.io}"
+
+# --------------------------------------------------
+# 4) Help Option
+# --------------------------------------------------
+if [[ "$1" == "--help" ]]; then
+  cat <<EOF
+Usage: $(basename "$0")
+
+Options:
+  --help          Show this help message and exit
+
+How to run:
+
+  1️⃣ If no spec files are provided, a fuzzy finder will open to select files. Just run 'bundle exec bin/e2e-runner'
+
+  2️⃣ You can use folder patterns, e.g. 'bundle exec bin/e2e-runner qa/specs/features/**/3_create/**/*_spec.rb'
+
+  3️⃣ Run tests with a specific tag, e.g. 'bundle exec bin/e2e-runner -tag smoke'
+
+EOF
+  exit 0
+fi
+
+# --------------------------------------------------
+# 4) Fuzzy Finder for selecting test files
+# --------------------------------------------------
+if [ $# -eq 0 ]; then
+  echo "No test files specified. Launching fuzzy finder..."
+  QA_SPEC=$(find ./qa/specs/features -type f -name '*.rb' | fzf --multi --preview 'cat {}')
+  if [ -z "$QA_SPEC" ]; then
+    echo "No files selected. Exiting."
+    exit 1
+  fi
+else
+  QA_SPEC="$@"
+fi
+
+echo "Using QA_URL:      ${QA_URL}"
+echo "Using Scenario:    ${QA_SCENARIO}"
+echo "Running tests:"
+for spec in $QA_SPEC; do
+  echo "  - $spec"
+done
+echo
+
+# --------------------------------------------------
+# 5) Run the QA scenario
+# --------------------------------------------------
+bundle exec bin/qa "$QA_SCENARIO" "$QA_URL" -- $QA_SPEC
