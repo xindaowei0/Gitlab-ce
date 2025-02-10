@@ -10,11 +10,11 @@ DETAILS:
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 If your application offers a web interface and you're using
-[GitLab CI/CD](../_index.md), you can quickly determine the rendering performance
+[GitLab CI/CD](../index.md), you can quickly determine the rendering performance
 impact of pending code changes in the browser.
 
 NOTE:
-You can automate this feature in your applications by using [Auto DevOps](../../topics/autodevops/_index.md).
+You can automate this feature in your applications by using [Auto DevOps](../../topics/autodevops/index.md).
 
 ## Overview
 

@@ -485,7 +485,7 @@ module MergeRequestsHelper
     {
       tabs: [
         {
-          title: s_('MergeRequestsTab|Active'),
+          title: 'Active',
           key: '',
           lists: [
             [
@@ -574,7 +574,7 @@ module MergeRequestsHelper
           ]
         },
         {
-          title: s_('MergeRequestsTab|Merged'),
+          title: 'Merged',
           key: 'merged',
           lists: [
             [{

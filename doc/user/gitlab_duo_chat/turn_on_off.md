@@ -27,7 +27,7 @@ Prerequisites:
 - You must have a Premium or Ultimate subscription that is [synchronized with GitLab](https://about.gitlab.com/pricing/licensing-faq/cloud-licensing/). To make sure GitLab Duo Chat works immediately, administrators can
   [manually synchronize your subscription](#manually-synchronize-your-subscription).
 - You must have [enabled network connectivity](../gitlab_duo/setup.md).
-- [Silent Mode](../../administration/silent_mode/_index.md) must not be turned on.
+- [Silent Mode](../../administration/silent_mode/index.md) must not be turned on.
 - All of the users in your instance must have the latest version of their IDE extension.
 
 Then, depending on the version of GitLab you have, you can enable GitLab Duo Chat.
@@ -56,7 +56,7 @@ Learn about [data usage when using GitLab Duo Chat](../gitlab_duo/data_usage.md)
 
 ### Manually synchronize your subscription
 
-You can [manually synchronize your subscription](../../subscriptions/self_managed/_index.md#manually-synchronize-subscription-data) if either:
+You can [manually synchronize your subscription](../../subscriptions/self_managed/index.md#manually-synchronize-subscription-data) if either:
 
 - You have just purchased a subscription for the Premium or Ultimate tier, or have recently assigned seats for Duo Pro, and you have upgraded to GitLab 16.8.
 - You already have a subscription for the Premium or Ultimate tier, or you have recently assigned seats for Duo Pro, and you have upgraded to GitLab 16.8.

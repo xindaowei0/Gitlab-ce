@@ -3,7 +3,7 @@
 module Integrations
   module Instance
     class WebexTeams < Integration
-      include Integrations::Base::WebexTeams
+      # To be updated as part of https://gitlab.com/gitlab-org/gitlab/-/issues/474809
     end
   end
 end

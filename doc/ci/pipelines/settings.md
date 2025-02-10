@@ -144,7 +144,7 @@ To customize the path:
 1. Select **Save changes**.
 
 NOTE:
-You cannot use your project's [pipeline editor](../pipeline_editor/_index.md) to
+You cannot use your project's [pipeline editor](../pipeline_editor/index.md) to
 edit CI/CD configuration files in other projects or on an external site.
 
 ### Custom CI/CD configuration file examples
@@ -238,7 +238,7 @@ test coverage of your projects. These badges are determined by the latest succes
 GitLab CI/CD pipelines are enabled by default on all new projects. If you use an external CI/CD server like
 Jenkins or Drone CI, you can disable GitLab CI/CD to avoid conflicts with the commits status API.
 
-You can disable GitLab CI/CD per project or [for all new projects on an instance](../../administration/cicd/_index.md).
+You can disable GitLab CI/CD per project or [for all new projects on an instance](../../administration/cicd/index.md).
 
 When you disable GitLab CI/CD:
 

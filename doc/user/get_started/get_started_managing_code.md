@@ -60,7 +60,7 @@ For details, see:
 - [Open a file in the Web IDE](../project/web_ide/index.md#from-a-file-or-directory)
 - [Create a remote development environment with workspaces](../workspace/index.md)
 - [Available editor extensions](../../editor_extensions/_index.md)
-- [Use Code Suggestions to write code more quickly](../project/repository/code_suggestions/_index.md)
+- [Use Code Suggestions to write code more quickly](../project/repository/code_suggestions/index.md)
 
 ## Step 3: Save changes and push to GitLab
 
@@ -80,7 +80,7 @@ and proposes combining it into the target branch.
 
 For details, see:
 
-- [Use Git to create a merge request](../../tutorials/make_first_git_commit/_index.md)
+- [Use Git to create a merge request](../../tutorials/make_first_git_commit/index.md)
 - [Use the UI to create a merge request when you add, edit, or upload a file](../project/merge_requests/creating_merge_requests.md)
 
 ## Step 4: Have the code reviewed
@@ -101,9 +101,9 @@ GitLab tracks the review status and prevents merging until necessary approvals a
 
 For details, see:
 
-- [Request a review of your merge request](../project/merge_requests/reviews/_index.md#request-a-review)
+- [Request a review of your merge request](../project/merge_requests/reviews/index.md#request-a-review)
 - [Add suggestions to a merge request](../project/merge_requests/reviews/suggestions.md#create-suggestions)
-- [Merge request approvals](../project/merge_requests/approvals/_index.md)
+- [Merge request approvals](../project/merge_requests/approvals/index.md)
 
 ## Step 5: Merge the merge request
 
@@ -118,4 +118,4 @@ but before you merged it into the target branch. You must resolve any conflicts 
 For details, see:
 
 - [Merge conflicts](../project/merge_requests/conflicts.md)
-- [Merge methods](../project/merge_requests/methods/_index.md)
+- [Merge methods](../project/merge_requests/methods/index.md)

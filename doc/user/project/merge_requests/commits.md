@@ -25,12 +25,12 @@ You can add multiple commits before pushing your changes.
 
   - **Trigger a GitLab CI/CD pipeline:**
 
-    If the project is configured with [GitLab CI/CD](../../../ci/_index.md),
+    If the project is configured with [GitLab CI/CD](../../../ci/index.md),
     you trigger a pipeline per push, not per commit.
 
   - **Skip pipelines:**
 
-    Add the [`ci skip`](../../../ci/pipelines/_index.md#skip-a-pipeline) keyword to
+    Add the [`ci skip`](../../../ci/pipelines/index.md#skip-a-pipeline) keyword to
     your commit message to make GitLab CI/CD skip the pipeline.
 
   - **Cross-link issues and merge requests:**
@@ -52,7 +52,7 @@ You can add multiple commits before pushing your changes.
 
 - **Sign a commit:**
 
-  Add extra security by [signing your commits](../repository/signed_commits/_index.md).
+  Add extra security by [signing your commits](../repository/signed_commits/index.md).
 
 For additional information, see [Stage, commit, and push changes](../../../topics/git/commit.md).
 

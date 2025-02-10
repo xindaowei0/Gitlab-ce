@@ -60,7 +60,7 @@ If you are billed quarterly:
 At the end of each subscription quarter, GitLab notifies you about overages.
 The date you're notified about the overage is not the same as the date you are billed.
 
-1. An email that communicates the [overage seat quantity](gitlab_com/_index.md#seats-owed)
+1. An email that communicates the [overage seat quantity](gitlab_com/index.md#seats-owed)
 and expected invoice amount is sent:
 
    - On GitLab.com: On the reconciliation date, to group owners.
@@ -83,7 +83,6 @@ You are excluded from quarterly reconciliation if you:
 - Purchased your subscription from a reseller or another channel partner.
 - Purchased a subscription that is not a 12-month term (includes multi-year and non-standard length subscriptions).
 - Purchased your subscription with a purchasing order.
-- Purchased an [Enterprise Agile Planning](gitlab_com/_index.md#enterprise-agile-planning) product.
 - Are a public sector customer.
 - Have an offline environment and used a license file to activate your subscription.
 - Are enrolled in a program that provides a Free tier such as the GitLab for Education,

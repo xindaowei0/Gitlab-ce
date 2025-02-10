@@ -57,7 +57,7 @@ pipeline secret detection can detect if a secret was added in one commit and rem
 - Historical scan
 
   If the `SECRET_DETECTION_HISTORIC_SCAN` variable is set, the content of all
-  [branches](../../../project/repository/branches/_index.md) is scanned. Before scanning the
+  [branches](../../../project/repository/branches/index.md) is scanned. Before scanning the
   repository's content, pipeline secret detection runs the command `git fetch --all` to fetch the content of all
   branches.
 
@@ -161,7 +161,7 @@ Different features are available in different [GitLab tiers](https://about.gitla
 
 To enable pipeline secret detection, either:
 
-- Enable [Auto DevOps](../../../../topics/autodevops/_index.md), which includes [Auto Secret Detection](../../../../topics/autodevops/stages.md#auto-secret-detection).
+- Enable [Auto DevOps](../../../../topics/autodevops/index.md), which includes [Auto Secret Detection](../../../../topics/autodevops/stages.md#auto-secret-detection).
 
 - [Edit the `.gitlab-ci.yml` file manually](#edit-the-gitlab-ciyml-file-manually). Use this method
   if your `.gitlab-ci.yml` file is complex.

@@ -15,39 +15,84 @@ DETAILS:
 > - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
 > - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
 > - Feature flag `ai_custom_model` removed in GitLab 17.8
-> - Ability to set AI gateway URL using UI [added](https://gitlab.com/gitlab-org/gitlab/-/issues/473143) in GitLab 17.9.
-
-Prerequisites:
-
-- [Upgrade GitLab to version 17.9 or later](../../update/_index.md).
 
 To configure your GitLab instance to access the available self-hosted models in your infrastructure:
 
-1. [Confirm that a fully self-hosted configuration is appropriate for your use case](_index.md#decide-on-your-configuration-type).
-1. Configure your GitLab instance to access the AI gateway.
+1. [Confirm that a fully self-hosted configuration is appropriate for your use case](index.md#decide-on-your-configuration-type).
+1. Configure your GitLab instance.
 1. Configure the self-hosted model.
 1. Configure the GitLab Duo features to use your self-hosted model.
 
-## Configure your GitLab instance to access the AI gateway
+## Configure your GitLab instance
 
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. In the **GitLab Duo** section, select **Change configuration**.
-1. Under **Local AI Gateway URL**, enter your AI Gateway URL.
-1. Select **Save changes**.
+Prerequisites:
+
+- [Upgrade to the latest version of GitLab](../../update/_index.md).
+
+To configure your GitLab instance to access the AI gateway:
+
+::Tabs
+
+:::TabTitle Linux package
+
+1. Where your GitLab instance is installed, update the `/etc/gitlab/gitlab.rb` file:
+
+   ```shell
+   sudo vim /etc/gitlab/gitlab.rb
+   ```
+
+1. Add and save the following environment variables:
+
+   ```ruby
+   gitlab_rails['env'] = {
+     'AI_GATEWAY_URL' => '<path_to_your_ai_gateway>:<port>'
+   }
+   ```
+
+1. Run reconfigure:
+
+   ```shell
+   sudo gitlab-ctl reconfigure
+   ```
+
+:::TabTitle Helm Chart (Kubernetes)
+
+1. Add the following values to your Helm chart:
+
+   ```yaml
+   gitlab:
+     webservice:
+       extraEnv:
+         AI_GATEWAY_URL: '<path_to_your_ai_gateway>:<port>'
+     sidekiq:
+       extraEnv:
+         AI_GATEWAY_URL: '<path_to_your_ai_gateway>:<port>'
+     toolbox:
+       extraEnv:
+         AI_GATEWAY_URL: '<path_to_your_ai_gateway>:<port>'
+   ```
+
+   - The `AI_GATEWAY_URL` parameter for `webservice` must be externally accessible because it is given to editor extensions
+   for direct connection to the AI gateway.
+   - The `AI_GATEWAY_URL` parameters for `sidekiq` and `toolbox` can be either externally accessible or Kubernetes internal addresses (for example, `ai-gateway.gitlab.svc.cluster.local`). It might be more time and resource efficient to use Kubernetes internal addresses, so the requests do not have to go through the external load balancer and the Ingress controller to re-enter the cluster.
+
+::EndTabs
 
 ## Configure the self-hosted model
 
 Prerequisites:
 
 - You must be an administrator.
-- You must have an Ultimate license.
 - You must have a Duo Enterprise license add-on.
 
 To configure a self-hosted model:
 
 1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **Self-hosted models**.
+1. Select **GitLab Duo**.
+1. In the **GitLab Duo** section, select **Change configuration**.
+1. Under **Self-hosted AI models**, select **Turn on self-hosted models**.
+1. Select **Save changes**.
+1. On the left sidebar, select **Self-hosted models**.
    - If the **Self-hosted models** menu item is not available, synchronize your
      subscription after purchase:
      1. On the left sidebar, select **Subscription**.
@@ -72,33 +117,11 @@ To configure a self-hosted model:
 
 1. Select **Create self-hosted model**.
 
-## Configure self-hosted beta models
-
-Prerequisites:
-
-- You must be an administrator.
-- You must have an Ultimate license.
-- You must have a Duo Enterprise license add-on.
-
-To enable self-hosted [beta](../../policy/development_stages_support.md#beta) models:
-
-1. On the left sidebar, at the bottom, select **Admin**.
-1. Select **GitLab Duo**.
-1. In the **GitLab Duo** section, select **Change configuration**.
-1. Under **Self-hosted AI models**, select **Use beta self-hosted models features**.
-1. Select **Save changes**.
-
-NOTE:
-Turning on beta self-hosted models features also accepts the [GitLab Testing Agreement](https://handbook.gitlab.com/handbook/legal/testing-agreement/).
-
-For more information, see the [list of available beta models](supported_models_and_hardware_requirements.md) under evaluation.
-
 ## Configure GitLab Duo features to use self-hosted models
 
 Prerequisites:
 
 - You must be an administrator.
-- You must have an Ultimate license.
 - You must have a Duo Enterprise license add-on.
 
 ### View configured features

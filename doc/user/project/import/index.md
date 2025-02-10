@@ -30,7 +30,7 @@ You can also copy GitLab projects by using a GitLab file export, which is a supp
 
 The import sources that are available to you by default depend on which GitLab you use:
 
-- GitLab.com: all available import sources are [enabled by default](../../gitlab_com/_index.md#default-import-sources).
+- GitLab.com: all available import sources are [enabled by default](../../gitlab_com/index.md#default-import-sources).
 - GitLab Self-Managed: no import sources are enabled by default and must be
   [enabled](../../../administration/settings/import_and_export_settings.md#configure-allowed-import-sources).
 
@@ -236,13 +236,10 @@ Users with the Owner role for a top-level group can reassign contributions and m
 from placeholder users to existing active (non-bot) users.
 On the destination instance, users with the Owner role for a top-level group can:
 
-- Request users to review reassignment of contributions and memberships [in the UI](#request-reassignment-in-ui)
-  or [through a CSV file](#request-reassignment-by-using-a-csv-file).
-  For a large number of placeholder users, you should use a CSV file.
-  In both cases, users receive a request by email to accept or reject the reassignment.
-  The reassignment starts only after the selected user
-  [accepts the reassignment request](#accept-contribution-reassignment).
-- Choose not to reassign contributions and memberships and [keep them assigned to placeholder users](#keep-as-placeholder).
+- Request users to accept reassignment of contributions and membership [in the UI](#request-reassignment-in-ui).
+  The reassignment process starts only after the selected user [accepts the reassignment request](#accept-contribution-reassignment),
+  which is sent to them by email.
+- Choose not to reassign contributions and memberships, and [keep them with placeholder users](#keep-as-placeholder).
 
 All the contributions initially assigned to a single placeholder user can only be reassigned to a single active regular
 user on the destination instance. The contributions assigned to a single placeholder user cannot be split among multiple
@@ -317,49 +314,6 @@ To request reassignment of contributions and memberships:
 Contributions of only one placeholder user can be reassigned to an active non-bot user on destination instance.
 
 Before a user accepts the reassignment, you can [cancel the request](#cancel-reassignment-request).
-
-#### Request reassignment by using a CSV file
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455901) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `importer_user_mapping_reassignment_csv`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag.
-For more information, see the history.
-This feature is available for testing, but not ready for production use.
-
-Prerequisites:
-
-- You must have the Owner role for the group.
-
-For a large number of placeholder users, you might want to
-reassign contributions and memberships by using a CSV file.
-You can download a prefilled CSV template with the following information.
-For example:
-
-| Source host          | Import type | Source user identifier | Source user name | Source username |
-|----------------------|-------------|------------------------|------------------|-----------------|
-| `gitlab.example.com` | `gitlab`    | `alice`                | `Alice Coder`    | `a.coer`        |
-
-Do not update **Source host**, **Import type**, or **Source user identifier**.
-This information locates the corresponding database record
-after you've uploaded the completed CSV file.
-**Source user name** and **Source username** identify the source user
-and are not used after you've uploaded the CSV file.
-
-To request reassignment of contributions and memberships by using a CSV file:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Manage > Members**.
-1. Select the **Placeholders** tab.
-1. Select **Reassign with CSV**.
-1. Download the prefilled CSV template.
-1. In **GitLab username** or **GitLab public email**, enter the username or email address
-   of the GitLab user on the destination instance.
-   You can use only public email addresses for reassignment.
-1. Upload the completed CSV file.
-1. Select **Reassign**.
-
-Users receive an email to review and accept any contributions reassigned to them.
 
 #### Keep as placeholder
 
@@ -602,9 +556,9 @@ and [processing specific job classes](../../../administration/sidekiq/processing
 
 If an imported repository does not contain all branches of the source repository:
 
-1. Set the [environment variable](../../../administration/logs/_index.md#override-default-log-level) `IMPORT_DEBUG=true`.
+1. Set the [environment variable](../../../administration/logs/index.md#override-default-log-level) `IMPORT_DEBUG=true`.
 1. Retry the import with a [different group, subgroup, or project name](https://about.gitlab.com/releases/2023/02/22/gitlab-15-9-released/#re-import-projects-from-external-providers).
-1. If some branches are still missing, inspect [`importer.log`](../../../administration/logs/_index.md#importerlog)
+1. If some branches are still missing, inspect [`importer.log`](../../../administration/logs/index.md#importerlog)
    (for example, with [`jq`](../../../administration/logs/log_parsing.md#parsing-gitlab-railsimporterlog)).
 
 ### Exception: `Error Importing repository - No such file or directory @ rb_sysopen - (filename)`
@@ -635,7 +589,7 @@ Search logs for relevant information:
 
 For self-managed instances:
 
-1. Check the [Sidekiq logs](../../../administration/logs/_index.md#sidekiqlog) and [`exceptions_json` logs](../../../administration/logs/_index.md#exceptions_jsonlog).
+1. Check the [Sidekiq logs](../../../administration/logs/index.md#sidekiqlog) and [`exceptions_json` logs](../../../administration/logs/index.md#exceptions_jsonlog).
 1. Search for entries related to `RepositoryImportWorker` and the correlation ID from [Check import status](#check-import-status).
 1. Look for fields such as `job_status`, `interrupted_count`, and `exception`.
 

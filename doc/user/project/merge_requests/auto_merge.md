@@ -61,7 +61,7 @@ Prerequisites:
 
 - You must have at least the Developer role for the project.
 - If your project configuration requires it, all threads in the
-  merge request [must be resolved](_index.md#resolve-a-thread).
+  merge request [must be resolved](index.md#resolve-a-thread).
 - The merge request must have received all required approvals.
 
 To do this when pushing from the command line, use the `merge_request.merge_when_pipeline_succeeds`
@@ -153,7 +153,7 @@ despite a newer but failed branch pipeline.
 ### Allow merge after skipped pipelines
 
 When you set **Pipelines must succeed** for a project,
-[skipped pipelines](../../../ci/pipelines/_index.md#skip-a-pipeline) prevent
+[skipped pipelines](../../../ci/pipelines/index.md#skip-a-pipeline) prevent
 merge requests from merging.
 
 Prerequisites:

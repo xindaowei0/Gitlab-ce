@@ -4023,7 +4023,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|Model identifier must be less than 255 characters."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Model identifier must start with \"%{bedrockIdentifierPrefix}\""
+msgid "AdminSelfHostedModels|Model identifier must start with \"bedrock/\""
 msgstr ""
 
 msgid "AdminSelfHostedModels|Model uses an API token"
@@ -4108,6 +4108,9 @@ msgid "AdminSelfHostedModels|You do not currently have any self-hosted models. %
 msgstr ""
 
 msgid "AdminSelfHostedModels|Your self-hosted model was successfully deleted."
+msgstr ""
+
+msgid "AdminSelfHostedModels|bedrock/"
 msgstr ""
 
 msgid "AdminSettings|%{generate_manually_link_start}Generate%{generate_manually_link_end} Service Ping to preview and download service usage data payload."
@@ -5295,9 +5298,6 @@ msgstr ""
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
-msgid "AiPowered|Capture detailed information about AI-related activities and requests."
-msgstr ""
-
 msgid "AiPowered|Change configuration"
 msgstr ""
 
@@ -5314,9 +5314,6 @@ msgid "AiPowered|Direct connections"
 msgstr ""
 
 msgid "AiPowered|Early Access Program banner dismissed. You will not see it again for 7 days."
-msgstr ""
-
-msgid "AiPowered|Enable AI logs"
 msgstr ""
 
 msgid "AiPowered|Enabling this feature is your acceptance of the %{linkStart}GitLab Testing Agreement%{linkEnd}."
@@ -7828,13 +7825,10 @@ msgstr ""
 msgid "Are you sure you want to attempt to merge?"
 msgstr ""
 
-msgid "Are you sure you want to cancel creating this comment?"
+msgid "Are you sure you want to cancel %{actionText} this comment?"
 msgstr ""
 
 msgid "Are you sure you want to cancel editing this %{commentType}?"
-msgstr ""
-
-msgid "Are you sure you want to cancel editing this comment?"
 msgstr ""
 
 msgid "Are you sure you want to close this blocked issue?"
@@ -16023,9 +16017,6 @@ msgstr ""
 msgid "Continue"
 msgstr ""
 
-msgid "Continue creating"
-msgstr ""
-
 msgid "Continue editing"
 msgstr ""
 
@@ -18981,13 +18972,13 @@ msgstr ""
 msgid "Decrement suggestion line start"
 msgstr ""
 
-msgid "Default"
-msgstr ""
-
 msgid "Default - Never run"
 msgstr ""
 
 msgid "Default CI/CD configuration file"
+msgstr ""
+
+msgid "Default Project View"
 msgstr ""
 
 msgid "Default artifacts expiration"
@@ -20887,6 +20878,9 @@ msgstr ""
 msgid "Disabled"
 msgstr ""
 
+msgid "Disabled (No override)"
+msgstr ""
+
 msgid "Disabled by %{parent} owner"
 msgstr ""
 
@@ -20894,6 +20888,9 @@ msgid "Disabled mirrors can only be enabled by instance owners. It is recommende
 msgstr ""
 
 msgid "Discard"
+msgstr ""
+
+msgid "Discard Changes"
 msgstr ""
 
 msgid "Discard all changes"
@@ -21196,9 +21193,6 @@ msgid "Download export"
 msgstr ""
 
 msgid "Download image"
-msgstr ""
-
-msgid "Download one of the files below to see all changes."
 msgstr ""
 
 msgid "Download raw data (.csv)"
@@ -24926,7 +24920,7 @@ msgstr ""
 msgid "For a faster browsing experience, only %{strongStart}%{visible} of %{total}%{strongEnd} files are shown. Download one of the files below to see all changes."
 msgstr ""
 
-msgid "For a faster browsing experience, only %{strong_open}%{display_size} of %{real_size}%{strong_close} files are shown."
+msgid "For a faster browsing experience, only %{strong_open}%{display_size} of %{real_size}%{strong_close} files are shown. Download one of the files below to see all changes."
 msgstr ""
 
 msgid "For a faster browsing experience, some files are collapsed by default."
@@ -25551,9 +25545,6 @@ msgid "Geo|Make everyone on your team more productive regardless of their locati
 msgstr ""
 
 msgid "Geo|Minimum interval in days"
-msgstr ""
-
-msgid "Geo|Model record: %{modelRecordId}"
 msgstr ""
 
 msgid "Geo|Must match with the %{codeStart}external_url%{codeEnd} in %{codeStart}/etc/gitlab/gitlab.rb%{codeEnd}."
@@ -26207,9 +26198,6 @@ msgstr ""
 msgid "GitLabPages|Pages"
 msgstr ""
 
-msgid "GitLabPages|Pages access control"
-msgstr ""
-
 msgid "GitLabPages|Primary domain"
 msgstr ""
 
@@ -26226,9 +26214,6 @@ msgid "GitLabPages|Remove pages"
 msgstr ""
 
 msgid "GitLabPages|Removing pages will prevent them from being exposed to the public internet."
-msgstr ""
-
-msgid "GitLabPages|Restrict access to only project members on all group projects"
 msgstr ""
 
 msgid "GitLabPages|Save changes"
@@ -26262,9 +26247,6 @@ msgid "GitLabPages|When enabled, a unique domain is generated to access pages."
 msgstr ""
 
 msgid "GitLabPages|When enabled, all attempts to visit your website through HTTP are automatically redirected to HTTPS using a response with status code 301. Requires a valid certificate for all domains. %{docs_link_start}Learn more.%{link_end}"
-msgstr ""
-
-msgid "GitLabPages|When enabled, all projects in the group and its subgroups become visible only to members."
 msgstr ""
 
 msgid "GitLabPages|When using Pages under the general domain of a GitLab instance (%{pages_host}), you cannot use HTTPS with subdomains of subdomains. If your namespace or groupname contains a dot, it does not work. This is a limitation of the HTTP Over TLS protocol. HTTP pages work if you don't redirect HTTP to HTTPS. %{docs_link_start}Learn more.%{link_end}"
@@ -35620,12 +35602,6 @@ msgstr ""
 msgid "MergeRequestDiffs|Select comment starting line"
 msgstr ""
 
-msgid "MergeRequestsTab|Active"
-msgstr ""
-
-msgid "MergeRequestsTab|Merged"
-msgstr ""
-
 msgid "MergeRequests|Can't perform this action automatically. It may have already been done, or a more recent commit may have updated some of this content. Please perform this action locally."
 msgstr ""
 
@@ -44565,6 +44541,9 @@ msgstr ""
 msgid "Project order will not be saved as local storage is not available."
 msgstr ""
 
+msgid "Project overview"
+msgstr ""
+
 msgid "Project path"
 msgstr ""
 
@@ -50365,9 +50344,6 @@ msgstr ""
 msgid "ScanResultPolicy|If selected, the following choices will overwrite %{linkStart}project settings%{linkEnd} for approval rules created by this policy."
 msgstr ""
 
-msgid "ScanResultPolicy|Invalid fallback value detected. Please update your selection."
-msgstr ""
-
 msgid "ScanResultPolicy|Is"
 msgstr ""
 
@@ -50503,7 +50479,7 @@ msgstr ""
 msgid "ScanResultPolicy|Unknown"
 msgstr ""
 
-msgid "ScanResultPolicy|Use purl format for package paths: %{schemaStart}scheme:type/namespace/name@version?qualifiers#subpath%{schemaEnd}. For multiple packages, separate paths with comma \",\"."
+msgid "ScanResultPolicy|Use this format for package paths: path/file.yaml@group-name/project-name. For multiple packages, separate paths with comma \",\"."
 msgstr ""
 
 msgid "ScanResultPolicy|When %{scanType} %{scanners} runs against the %{branches} %{branchExceptions} and find(s) %{vulnerabilitiesNumber} %{boldDescription} of the following criteria:"
@@ -52256,9 +52232,6 @@ msgstr ""
 msgid "SecurityOrchestration|The current YAML syntax is invalid so you cannot edit the rules in rule mode. To resolve the issue, switch to YAML mode and fix the syntax."
 msgstr ""
 
-msgid "SecurityOrchestration|The current YAML syntax is invalid so you cannot edit the settings in rule mode. To resolve the issue, switch to YAML mode and fix the syntax."
-msgstr ""
-
 msgid "SecurityOrchestration|The following branches do not exist on this development project: %{branches}. Please review all protected branches to ensure the values are accurate before updating this policy."
 msgstr ""
 
@@ -52386,9 +52359,6 @@ msgid "SecurityOrchestration|Vulnerability management policy"
 msgstr ""
 
 msgid "SecurityOrchestration|Warn in merge request"
-msgstr ""
-
-msgid "SecurityOrchestration|Warn users with a bot comment and contact the following users as security consultants for support: %{approvers}"
 msgstr ""
 
 msgid "SecurityOrchestration|What does an example message look like?"
@@ -53084,9 +53054,6 @@ msgid "See vulnerability %{vulnerability_link} for any Solution details."
 msgstr ""
 
 msgid "Select"
-msgstr ""
-
-msgid "Select %{name}"
 msgstr ""
 
 msgid "Select Git revision"
@@ -55260,6 +55227,9 @@ msgid "SourcegraphAdmin|Sourcegraph URL"
 msgstr ""
 
 msgid "SourcegraphAdmin|https://sourcegraph.example.com"
+msgstr ""
+
+msgid "SourcegraphPreferences|This feature is experimental and currently limited to certain projects."
 msgstr ""
 
 msgid "SourcegraphPreferences|This feature is experimental and limited to public projects."
@@ -65154,9 +65124,6 @@ msgstr ""
 msgid "WorkItem|Edit custom field %{fieldName}"
 msgstr ""
 
-msgid "WorkItem|Edit work item"
-msgstr ""
-
 msgid "WorkItem|Email participants"
 msgstr ""
 
@@ -65724,9 +65691,6 @@ msgstr ""
 msgid "Workspaces|A devfile defines the development environment for a GitLab project. A workspace must have a valid devfile in the Git reference you use."
 msgstr ""
 
-msgid "Workspaces|A devfile is a file that detines a development environment by specifying the necessary tools, languages, runtimes, and other components for a GitLab project."
-msgstr ""
-
 msgid "Workspaces|A workspace is a virtual sandbox environment for your code in GitLab."
 msgstr ""
 
@@ -65790,9 +65754,6 @@ msgstr ""
 msgid "Workspaces|Defines the workspace's development environment."
 msgstr ""
 
-msgid "Workspaces|Devfile"
-msgstr ""
-
 msgid "Workspaces|Devfile location"
 msgstr ""
 
@@ -65808,19 +65769,7 @@ msgstr ""
 msgid "Workspaces|Failed to create workspace"
 msgstr ""
 
-msgid "Workspaces|Failed to fetch custom devfiles. %{linkStart}Reload to try again%{linkEnd}."
-msgstr ""
-
 msgid "Workspaces|Failed to update workspace"
-msgstr ""
-
-msgid "Workspaces|From your code"
-msgstr ""
-
-msgid "Workspaces|GitLab default devfile contents"
-msgstr ""
-
-msgid "Workspaces|GitLab devfile"
 msgstr ""
 
 msgid "Workspaces|Group agents"
@@ -65928,16 +65877,7 @@ msgstr ""
 msgid "Workspaces|Unknown state"
 msgstr ""
 
-msgid "Workspaces|Use GitLab default devfile"
-msgstr ""
-
 msgid "Workspaces|What is a devfile?"
-msgstr ""
-
-msgid "Workspaces|What's the %{linkStart}Gitlab default devfile%{linkEnd}?"
-msgstr ""
-
-msgid "Workspaces|When no devfile is provided, the GitLab default devfile will be used."
 msgstr ""
 
 msgid "Workspaces|Workspace automatically terminates after"
@@ -65947,9 +65887,6 @@ msgid "Workspaces|Workspaces"
 msgstr ""
 
 msgid "Workspaces|Workspaces Settings"
-msgstr ""
-
-msgid "Workspaces|Workspaces have built-in support for devfiles. The default location is .devfile.yaml, but you can also use a custom location. The devfile is used to automatically configure the development environment with the defined specifications."
 msgstr ""
 
 msgid "Workspaces|You can open the workspace only once it is ready."
@@ -67969,6 +67906,9 @@ msgid "contains URLs that exceed the 1024 character limit (%{urls})"
 msgstr ""
 
 msgid "contains invalid URLs (%{urls})"
+msgstr ""
+
+msgid "continue %{actionText}"
 msgstr ""
 
 msgid "contribute to this project."

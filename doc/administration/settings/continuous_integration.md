@@ -9,12 +9,12 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab Self-Managed
 
-The [**Admin** area](_index.md) has the instance settings for CI/CD-related features,
+The [**Admin** area](index.md) has the instance settings for CI/CD-related features,
 including runners, job artifacts, and the package registry.
 
 ## Auto DevOps
 
-To enable (or disable) [Auto DevOps](../../topics/autodevops/_index.md)
+To enable (or disable) [Auto DevOps](../../topics/autodevops/index.md)
 for all projects:
 
 1. On the left sidebar, at the bottom, select **Admin**.
@@ -158,7 +158,7 @@ An administrator can set the maximum size of the
 - Each project
 - Each group
 
-For the setting on GitLab.com, see [Artifacts maximum size](../../user/gitlab_com/_index.md#gitlab-cicd).
+For the setting on GitLab.com, see [Artifacts maximum size](../../user/gitlab_com/index.md#gitlab-cicd).
 
 The value is in MB, and the default value is 100 MB per job. An administrator can change the default value for the:
 
@@ -261,7 +261,7 @@ After that time passes, the jobs are archived in the background and no longer ab
 retried. Make it empty to never expire jobs. It has to be no less than 1 day,
 for example: <code>15 days</code>, <code>1 month</code>, <code>2 years</code>.
 
-For the value set for GitLab.com, see [Scheduled job archiving](../../user/gitlab_com/_index.md#gitlab-cicd).
+For the value set for GitLab.com, see [Scheduled job archiving](../../user/gitlab_com/index.md#gitlab-cicd).
 
 ## Protect CI/CD variables by default
 
@@ -396,7 +396,7 @@ This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3894
 and was removed in 17.0. From 17.4, it is available only behind the feature flag `required_pipelines`, disabled by default.
 Use [compliance pipelines](../../user/group/compliance_pipelines.md) instead. This change is a breaking change.
 
-You can set a [CI/CD template](../../ci/examples/_index.md#cicd-templates)
+You can set a [CI/CD template](../../ci/examples/index.md#cicd-templates)
 as a required pipeline configuration for all projects on a GitLab instance. You can
 use a template from:
 
@@ -412,7 +412,7 @@ use a template from:
 The project CI/CD configuration merges into the required pipeline configuration when
 a pipeline runs. The merged configuration is the same as if the required pipeline configuration
 added the project configuration with the [`include` keyword](../../ci/yaml/_index.md#include).
-To view a project's full merged configuration, [View full configuration](../../ci/pipeline_editor/_index.md#view-full-configuration)
+To view a project's full merged configuration, [View full configuration](../../ci/pipeline_editor/index.md#view-full-configuration)
 in the pipeline editor.
 
 To select a CI/CD template for the required pipeline configuration:

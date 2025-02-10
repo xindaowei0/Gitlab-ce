@@ -10,7 +10,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-You can configure the settings for [merge request approvals](_index.md) to
+You can configure the settings for [merge request approvals](index.md) to
 ensure the approval rules meet your use case. You can also configure
 [approval rules](rules.md), which define the number and type of users who must
 approve work before it's merged. Merge request approval settings define how
@@ -93,7 +93,7 @@ their own:
    you can't change it for your project.
 1. Select **Save changes**.
 
-[Code owners](../../codeowners/_index.md) who commit to a merge request cannot approve it,
+[Code owners](../../codeowners/index.md) who commit to a merge request cannot approve it,
 if the merge request affects files they own.
 
 For more information, see the [official Git documentation](https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History).
@@ -195,6 +195,6 @@ To do this:
 ## Related topics
 
 - [Merge request approval settings for your instance](../../../../administration/merge_requests_approvals.md)
-- [Compliance center](../../../compliance/compliance_center/_index.md)
+- [Compliance center](../../../compliance/compliance_center/index.md)
 - [Merge request approvals API](../../../../api/merge_request_approvals.md)
 - [Merge request approval settings API](../../../../api/merge_request_approval_settings.md)

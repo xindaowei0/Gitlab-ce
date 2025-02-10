@@ -717,7 +717,7 @@ Prerequisites:
 
 To enable the analyzer, either:
 
-- Enable [Auto DevOps](../../../topics/autodevops/_index.md), which includes dependency scanning.
+- Enable [Auto DevOps](../../../topics/autodevops/index.md), which includes dependency scanning.
 - Use a preconfigured merge request.
 - Create a [scan execution policy](../policies/scan_execution_policies.md) that enforces dependency
   scanning.
@@ -781,7 +781,7 @@ Pipelines now include a Dependency Scanning job.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/454143) in GitLab 17.0. This feature is an [experiment](../../../policy/development_stages_support.md).
 > - The dependency scanning CI/CD component only supports Android projects.
 
-Use [CI/CD components](../../../ci/components/_index.md) to perform Dependency Scanning of your
+Use [CI/CD components](../../../ci/components/index.md) to perform Dependency Scanning of your
 application. For instructions, see the respective component's README file.
 
 ##### Available CI/CD components

@@ -70,7 +70,7 @@ Accessing the package registry with a deploy token is not available when externa
 
 ## Use GitLab CI/CD
 
-You can use [GitLab CI/CD](../../../ci/_index.md) to build or import packages into
+You can use [GitLab CI/CD](../../../ci/index.md) to build or import packages into
 a package registry.
 
 ### To build packages
@@ -81,7 +81,7 @@ CI/CD templates, which you can use to get started, are in [this repository](http
 
 For more information about using the GitLab package registry with CI/CD, see:
 
-- [Generic](../generic_packages/_index.md#publish-a-package)
+- [Generic](../generic_packages/index.md#publish-a-package)
 - [Maven](../maven_repository/index.md#create-maven-packages-with-gitlab-cicd)
 - [npm](../npm_registry/index.md#publish-a-package-with-a-cicd-pipeline)
 - [NuGet](../nuget_repository/index.md#publish-a-nuget-package-by-using-cicd)
@@ -113,7 +113,7 @@ The package registry is automatically enabled.
 
 If you are using a self-managed instance of GitLab, your administrator can remove
 the menu item, **Packages and registries**, from the GitLab sidebar. For more information,
-see the [administration documentation](../../../administration/packages/_index.md).
+see the [administration documentation](../../../administration/packages/index.md).
 
 You can also remove the package registry for your project specifically:
 

@@ -109,7 +109,7 @@ When deleting users, you can either:
     on other users' [commits](../../project/repository/index.md#commit-changes-to-a-repository),
     [epics](../../group/epics/index.md),
     [issues](../../project/issues/index.md),
-    [merge requests](../../project/merge_requests/_index.md)
+    [merge requests](../../project/merge_requests/index.md)
     and [snippets](../../snippets.md).
 
 In both cases, commits retain [user information](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects#_git_commit_objects)
@@ -211,7 +211,7 @@ in users not being deleted, and the following error generated:
 ERROR: null value in column "user_id" violates not-null constraint
 ```
 
-The error can be found in the [PostgreSQL log](../../../administration/logs/_index.md#postgresql-logs) and
+The error can be found in the [PostgreSQL log](../../../administration/logs/index.md#postgresql-logs) and
 in the **Retries** section of the [background jobs view](../../../administration/admin_area.md#background-jobs) in the **Admin** area.
 
 If the user being deleted used the [iterations](../../group/iterations/index.md) feature, such

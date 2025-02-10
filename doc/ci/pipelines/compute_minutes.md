@@ -90,7 +90,7 @@ In pipelines that have already started:
   by 1,000 compute minutes. After the 1,000 compute minute grace period, any remaining running jobs
   are also dropped.
 
-If you're using GitLab.com, you can [purchase additional packs of compute minutes](../../subscriptions/gitlab_com/_index.md)
+If you're using GitLab.com, you can [purchase additional packs of compute minutes](../../subscriptions/gitlab_com/index.md)
 to continue running CI/CD pipelines on instance runners.
 
 Project runners are not affected by the compute quota and continue processing jobs.
@@ -207,7 +207,7 @@ use to reduce your usage:
 - If you are using project mirrors, ensure that [pipelines for mirror updates](../../user/project/repository/mirror/pull.md#trigger-pipelines-for-mirror-updates)
   is disabled.
 - Reduce the frequency of [scheduled pipelines](schedules.md).
-- [Skip pipelines](_index.md#skip-a-pipeline) when not needed.
+- [Skip pipelines](index.md#skip-a-pipeline) when not needed.
 - Use [interruptible](../yaml/_index.md#interruptible) jobs which can be auto-canceled
   if a new pipeline starts.
 - If a job doesn't have to run in every pipeline, use [`rules`](../jobs/job_control.md)

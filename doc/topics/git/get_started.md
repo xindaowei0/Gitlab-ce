@@ -55,7 +55,7 @@ In GitLab, the default branch is usually called `main`.
 ### Merge a branch
 
 After a feature is complete or a bug is fixed, you can merge your branch into the default branch.
-You can do this in a [Merge request](../../user/project/merge_requests/_index.md).
+You can do this in a [Merge request](../../user/project/merge_requests/index.md).
 Merging is a safe way to bring changes from one branch into another while preserving the
 history of the changes.
 
@@ -72,7 +72,7 @@ NOTE:
 To ensure no work is lost, verify that all changes are incorporated into the default branch
 before you delete the branch after the final merge.
 
-For more information, see [Branches](../../user/project/repository/branches/_index.md).
+For more information, see [Branches](../../user/project/repository/branches/index.md).
 
 ## Understand the Git workflow
 
@@ -112,7 +112,7 @@ the Git client on your computer.
 
 The installation process varies depending on your operating system.
 For example, Windows, MacOS, or Linux.
-For information on how to install Git, see [Install Git](how_to_install_git/_index.md).
+For information on how to install Git, see [Install Git](how_to_install_git/index.md).
 
 ## Git commands
 
@@ -154,4 +154,4 @@ GitLab provides a web-based interface for many Git operations, but you can also 
 Git from the command line to interact with GitLab. This provides you with additional
 flexibility and control.
 
-For a hands-on approach to learning Git commands, see [Tutorial: Make your first Git commit](../../tutorials/make_first_git_commit/_index.md). For other helpful resources, see [Tutorials: Learn Git](../../tutorials/learn_git.md).
+For a hands-on approach to learning Git commands, see [Tutorial: Make your first Git commit](../../tutorials/make_first_git_commit/index.md). For other helpful resources, see [Tutorials: Learn Git](../../tutorials/learn_git.md).

@@ -166,6 +166,11 @@ class ProjectsController < Projects::ApplicationController
     @id = @ref = repository_root
     @path = ''
 
+    if @project.default_project_view == 'wiki' && @project.wiki.exists?
+      redirect_to wiki_path(@project.wiki)
+      return
+    end
+
     if @project.import_in_progress?
       redirect_to project_import_path(@project, custom_import_params)
       return
@@ -468,6 +473,7 @@ class ProjectsController < Projects::ApplicationController
       warn_about_potentially_unwanted_characters
       enforce_auth_checks_on_uploads
       emails_enabled
+      default_project_view
     ]
   end
 

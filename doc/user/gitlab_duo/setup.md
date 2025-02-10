@@ -13,7 +13,7 @@ GitLab Duo is powered by large language models (LLMs), with data sent through an
 To use GitLab Duo on a self-managed instance, you can:
 
 1. Use the LLMs and the cloud-based AI gateway that's hosted by GitLab. This option is the default.
-1. [Use LLMs from the supported list and self-host the AI gateway and LLMs](../../administration/gitlab_duo_self_hosted/_index.md).
+1. [Use LLMs from the supported list and self-host the AI gateway and LLMs](../../administration/self_hosted_models/index.md).
    This option provides full control over your data and security.
 
 This page focuses on how to configure a self-managed instance if you're using the default, GitLab-hosted option.
@@ -23,7 +23,7 @@ This page focuses on how to configure a self-managed instance if you're using th
 - You must ensure both [outbound](#allow-outbound-connections-from-the-gitlab-instance)
   and [inbound](#allow-inbound-connections-from-clients-to-the-gitlab-instance) connectivity exists.
   Network firewalls can cause lag or delay.
-- [Silent Mode](../../administration/silent_mode/_index.md) must not be turned on.
+- [Silent Mode](../../administration/silent_mode/index.md) must not be turned on.
 - You must [activate your instance with an activation code](../../administration/license.md#activate-gitlab-ee).
 - GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions may continue to work, however the experience may be degraded.
 
@@ -94,5 +94,5 @@ These tests are performed:
 | Test | Description |
 |-----------------|-------------|
 | Network | Tests whether your instance can connect to `customers.gitlab.com` and `cloud.gitlab.com`.<br><br>If your instance cannot connect to either destination, ensure that your firewall or proxy server settings [allow connection](setup.md). |
-| Synchronization | Tests whether your subscription: <br>- Has been activated with an activation code and can be synchronized with `customers.gitlab.com`.<br>- Has correct access credentials.<br>- Has been synchronized recently. If it hasn't or the access credentials are missing or expired, you can [manually synchronize](../../subscriptions/self_managed/_index.md#manually-synchronize-subscription-data) your subscription data. |
+| Synchronization | Tests whether your subscription: <br>- Has been activated with an activation code and can be synchronized with `customers.gitlab.com`.<br>- Has correct access credentials.<br>- Has been synchronized recently. If it hasn't or the access credentials are missing or expired, you can [manually synchronize](../../subscriptions/self_managed/index.md#manually-synchronize-subscription-data) your subscription data. |
 | System exchange | Tests whether Code Suggestions can be used in your instance. If the system exchange assessment fails, users might not be able to use GitLab Duo features. |

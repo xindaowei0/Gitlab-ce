@@ -16,6 +16,8 @@ class ProjectSetting < ApplicationRecord
   scope :for_projects, ->(projects) { where(project_id: projects) }
   scope :with_namespace, -> { joins(project: :namespace) }
 
+  enum :default_project_view, { disabled: 0, overview: 1, issue_tracker: 2, wiki: 3 }
+
   attr_encrypted :cube_api_key,
     mode: :per_attribute_iv,
     key: Settings.attr_encrypted_db_key_base_32,
@@ -45,6 +47,8 @@ class ProjectSetting < ApplicationRecord
   validate :validates_mr_default_target_self
 
   validate :pages_unique_domain_availability, if: :pages_unique_domain_changed?
+
+  validate :default_project_view
 
   attribute :legacy_open_source_license_available, default: -> do
     Feature.enabled?(:legacy_open_source_license_available, type: :ops)

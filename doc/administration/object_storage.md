@@ -113,11 +113,11 @@ The following table lists the valid `objects` that can be used:
 | `artifacts`        | [CI/CD job artifacts](cicd/job_artifacts.md) |
 | `external_diffs`   | [Merge request diffs](merge_request_diffs.md) |
 | `uploads`          | [User uploads](uploads.md) |
-| `lfs`              | [Git Large File Storage objects](lfs/_index.md) |
-| `packages`         | [Project packages (for example, PyPI, Maven, or NuGet)](packages/_index.md) |
+| `lfs`              | [Git Large File Storage objects](lfs/index.md) |
+| `packages`         | [Project packages (for example, PyPI, Maven, or NuGet)](packages/index.md) |
 | `dependency_proxy` | [Dependency Proxy](packages/dependency_proxy.md) |
 | `terraform_state`  | [Terraform state files](terraform_state.md) |
-| `pages`            | [Pages](pages/_index.md) |
+| `pages`            | [Pages](pages/index.md) |
 | `ci_secure_files`  | [Secure files](cicd/secure_files.md) |
 
 Within each object type, three parameters can be defined:
@@ -172,13 +172,13 @@ supported by the consolidated form, refer to the following guides:
 | [Autoscale runner caching](https://docs.gitlab.com/runner/configuration/autoscale.html#distributed-runners-caching) (optional for improved performance) | **{dotted-circle}** No |
 | [Secure Files](cicd/secure_files.md#using-object-storage) | **{check-circle}** Yes |
 | [Job artifacts](cicd/job_artifacts.md#using-object-storage) including archived job logs | **{check-circle}** Yes |
-| [LFS objects](lfs/_index.md#storing-lfs-objects-in-remote-object-storage) | **{check-circle}** Yes |
+| [LFS objects](lfs/index.md#storing-lfs-objects-in-remote-object-storage) | **{check-circle}** Yes |
 | [Uploads](uploads.md#using-object-storage) | **{check-circle}** Yes |
 | [Merge request diffs](merge_request_diffs.md#using-object-storage) | **{check-circle}** Yes |
-| [Packages](packages/_index.md#use-object-storage) (optional feature) | **{check-circle}** Yes |
+| [Packages](packages/index.md#use-object-storage) (optional feature) | **{check-circle}** Yes |
 | [Dependency Proxy](packages/dependency_proxy.md#using-object-storage) (optional feature) | **{check-circle}** Yes |
 | [Terraform state files](terraform_state.md#using-object-storage) | **{check-circle}** Yes |
-| [Pages content](pages/_index.md#object-storage-settings) | **{check-circle}** Yes |
+| [Pages content](pages/index.md#object-storage-settings) | **{check-circle}** Yes |
 
 ## Configure the connection settings
 
@@ -745,13 +745,13 @@ The following example uses AWS S3 to enable object storage for all supported ser
 To migrate existing local data to object storage see the following guides:
 
 - [Job artifacts](cicd/job_artifacts.md#migrating-to-object-storage) including archived job logs
-- [LFS objects](lfs/_index.md#migrating-to-object-storage)
+- [LFS objects](lfs/index.md#migrating-to-object-storage)
 - [Uploads](raketasks/uploads/migrate.md#migrate-to-object-storage)
 - [Merge request diffs](merge_request_diffs.md#using-object-storage)
-- [Packages](packages/_index.md#migrate-local-packages-to-object-storage) (optional feature)
+- [Packages](packages/index.md#migrate-local-packages-to-object-storage) (optional feature)
 - [Dependency Proxy](packages/dependency_proxy.md#migrate-local-dependency-proxy-blobs-and-manifests-to-object-storage)
 - [Terraform state files](terraform_state.md#migrate-to-object-storage)
-- [Pages content](pages/_index.md#migrate-pages-deployments-to-object-storage)
+- [Pages content](pages/index.md#migrate-pages-deployments-to-object-storage)
 - [Project-level Secure Files](cicd/secure_files.md#migrate-to-object-storage)
 
 ## Transition to consolidated form
@@ -834,7 +834,7 @@ After you have done at least one successful Rclone copy from the old location to
 
 ## Alternatives to file system storage
 
-If you're working to [scale out](reference_architectures/_index.md) your GitLab implementation,
+If you're working to [scale out](reference_architectures/index.md) your GitLab implementation,
 or add fault tolerance and redundancy, you may be
 looking at removing dependencies on block or network file systems.
 See the following additional guides:
@@ -843,7 +843,7 @@ See the following additional guides:
 1. Configure [database lookup of SSH keys](operations/fast_ssh_key_lookup.md)
    to eliminate the need for a shared `authorized_keys` file.
 1. [Prevent local disk usage for job logs](cicd/job_logs.md#prevent-local-disk-usage).
-1. [Disable Pages local storage](pages/_index.md#disable-pages-local-storage).
+1. [Disable Pages local storage](pages/index.md#disable-pages-local-storage).
 
 ## Troubleshooting
 
@@ -899,7 +899,7 @@ This is not the default behavior with object storage.
 The `proxy_download` setting controls this behavior: the default is `false`.
 Verify this in the documentation for each use case.
 
-Set `proxy_download` to `true` if you want GitLab to proxy the files.
+Set `proxy_download` to `true` if you want GitLab to proxy the files. 
 There can be a large performance hit to the GitLab server if `proxy_download` is set to `true`. The server deployments of GitLab have `proxy_download` set to `false`.
 
 When `proxy_download` to `false`, GitLab returns an
@@ -938,7 +938,7 @@ This can result in some of the following problems:
   An error occurred while loading the file. Please try again later.
   ```
 
-  See [the LFS documentation](lfs/_index.md#error-viewing-a-pdf-file) for more details.
+  See [the LFS documentation](lfs/index.md#error-viewing-a-pdf-file) for more details.
 
 Additionally for a short time period users could share pre-signed, time-limited object storage URLs
 with others without authentication. Also bandwidth charges may be incurred

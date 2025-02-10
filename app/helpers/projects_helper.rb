@@ -462,13 +462,13 @@ module ProjectsHelper
       registryAvailable: Gitlab.config.registry.enabled,
       registryHelpPath: help_page_path('user/packages/container_registry/index.md'),
       lfsAvailable: Gitlab.config.lfs.enabled,
-      lfsHelpPath: help_page_path('topics/git/lfs/_index.md'),
+      lfsHelpPath: help_page_path('topics/git/lfs/index.md'),
       lfsObjectsExist: project.lfs_objects.exists?,
-      lfsObjectsRemovalHelpPath: help_page_path('topics/git/lfs/_index.md',
+      lfsObjectsRemovalHelpPath: help_page_path('topics/git/lfs/index.md',
         anchor: 'delete-a-git-lfs-file-from-repository-history'),
       pagesAvailable: Gitlab.config.pages.enabled,
       pagesAccessControlEnabled: Gitlab.config.pages.access_control,
-      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?(project.group),
+      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?,
       pagesHelpPath: help_page_path('user/project/pages/pages_access_control.md'),
       issuesHelpPath: help_page_path('user/project/issues/index.md'),
       membersPagePath: project_project_members_path(project),
@@ -961,7 +961,8 @@ module ProjectsHelper
       releasesAccessLevel: feature.releases_access_level,
       infrastructureAccessLevel: feature.infrastructure_access_level,
       modelExperimentsAccessLevel: feature.model_experiments_access_level,
-      modelRegistryAccessLevel: feature.model_registry_access_level
+      modelRegistryAccessLevel: feature.model_registry_access_level,
+      defaultProjectView: project.default_project_view
     }
   end
 

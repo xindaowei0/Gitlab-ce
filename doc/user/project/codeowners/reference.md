@@ -211,7 +211,10 @@ section is marked as optional.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/282438) in GitLab 17.7 [with a flag](../../../administration/feature_flags.md) named `codeowner_role_approvers`.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/497504) in GitLab 17.8.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/512623) in GitLab 17.9 Feature flag `codeowner_role_approvers` removed.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
 You can add or set a role for direct project members as Code Owners:
 
@@ -437,8 +440,8 @@ For more information on adding groups as Code Owners, see [Add a group as a Code
 
 ## Related topics
 
-- [Code Owners](_index.md)
+- [Code Owners](index.md)
 - [Advanced `CODEOWNERS` configuration](advanced.md)
-- [Merge request approvals](../merge_requests/approvals/_index.md)
+- [Merge request approvals](../merge_requests/approvals/index.md)
 - [Protected branches](../repository/branches/protected.md)
 - [Troubleshooting Code Owners](troubleshooting.md)

@@ -173,9 +173,9 @@ The previous URL with `/work_items/` still works.
 ## Convert a task into another item type
 
 DETAILS:
+**Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.8 [with a flag](../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
-> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) [to the flag](../administration/feature_flags.md) named `okrs_mvc`. For current flag state, see the top of this page.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -433,7 +433,7 @@ You can also filter activity by **Comments only** and **History only** in additi
 
 ## Comments and threads
 
-You can add [comments](discussions/_index.md) and reply to threads in tasks.
+You can add [comments](discussions/index.md) and reply to threads in tasks.
 
 ## Copy task reference
 
@@ -461,7 +461,7 @@ You can create a comment in a task by sending an email.
 Sending an email to this address creates a comment that contains the email body.
 
 For more information about creating comments by sending an email and the necessary configuration, see
-[Reply to a comment by sending email](discussions/_index.md#reply-to-a-comment-by-sending-email).
+[Reply to a comment by sending email](discussions/index.md#reply-to-a-comment-by-sending-email).
 
 To copy the task's email address:
 

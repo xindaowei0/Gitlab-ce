@@ -56,7 +56,7 @@ When upgrading a Geo site, you might not be able to sign into a secondary site t
 
 ### Secondary site returns 502 errors with Geo proxying
 
-When [Geo proxying for secondary sites](../../secondary_proxy/_index.md) is enabled, and the secondary site user interface returns
+When [Geo proxying for secondary sites](../../secondary_proxy/index.md) is enabled, and the secondary site user interface returns
 502 errors, it is possible that the response header proxied from the primary site is too large.
 
 Check the NGINX logs for errors similar to this example:
@@ -93,7 +93,7 @@ Geo::TrackingBase::SecondaryNotConfigured: Geo secondary database is not configu
 
 On a Geo primary site this error can be ignored.
 
-This happens because GitLab is attempting to display registries from the [Geo tracking database](../../../geo/_index.md#geo-tracking-database) which doesn't exist on the primary site (only the original projects exist on the primary; no replicated projects are present, therefore no tracking database exists).
+This happens because GitLab is attempting to display registries from the [Geo tracking database](../../../geo/index.md#geo-tracking-database) which doesn't exist on the primary site (only the original projects exist on the primary; no replicated projects are present, therefore no tracking database exists).
 
 ### Secondary site returns 400 error "Request header or cookie too large"
 

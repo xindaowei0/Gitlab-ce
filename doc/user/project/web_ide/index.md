@@ -139,7 +139,7 @@ To commit changes in the Web IDE:
 
 ## Create a merge request
 
-To create a [merge request](../merge_requests/_index.md) in the Web IDE:
+To create a [merge request](../merge_requests/index.md) in the Web IDE:
 
 1. [Commit the changes](#commit-changes).
 1. In the notification that appears in the lower right, select **Create MR**.
@@ -239,7 +239,7 @@ Prerequisites:
 - In user preferences, you must
   [enable the extension marketplace](../../profile/preferences.md#integrate-with-the-extension-marketplace).
 - In group settings, users with the Owner role must
-  [enable the extension marketplace](../../enterprise_user/_index.md#enable-the-extension-marketplace-for-the-web-ide-and-workspaces) for enterprise users.
+  [enable the extension marketplace](../../enterprise_user/index.md#enable-the-extension-marketplace-for-the-web-ide-and-workspaces) for enterprise users.
 
 You can use the extension marketplace to download and run VS Code extensions in the Web IDE.
 
