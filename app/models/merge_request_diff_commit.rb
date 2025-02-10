@@ -67,7 +67,8 @@ class MergeRequestDiffCommit < ApplicationRecord
         sha: Gitlab::Database::ShaAttribute.serialize(sha),
         authored_date: Gitlab::Database.sanitize_timestamp(commit_hash[:authored_date]),
         committed_date: Gitlab::Database.sanitize_timestamp(commit_hash[:committed_date]),
-        trailers: Gitlab::Json.dump(commit_hash.fetch(:trailers, {}))
+        trailers: Gitlab::Json.dump({}),
+        message: ''
       )
     end
 

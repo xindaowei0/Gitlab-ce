@@ -457,9 +457,9 @@ module API
       get ':id/merge_requests/:merge_request_iid/commits', feature_category: :code_review_workflow, urgency: :low do
         merge_request = find_merge_request_with_access(params[:merge_request_iid])
 
-        commits =
-          paginate(merge_request.merge_request_diff.merge_request_diff_commits)
-            .map { |commit| Commit.from_hash(commit.to_hash, merge_request.project) }
+        limit = params[:per_page]
+        page = params[:page]
+        commits = merge_request.merge_request_diff.commits(limit: limit, page: page, load_from_gitaly: true)
 
         present commits, with: Entities::Commit
       end
