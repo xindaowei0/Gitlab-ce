@@ -16,7 +16,7 @@ module DiffPositionableNote
   end
 
   %i[original_position position change_position].each do |meth|
-    define_method "#{meth}=" do |new_position|
+    define_method :"#{meth}=" do |new_position|
       if new_position.is_a?(String)
         new_position = begin
           Gitlab::Json.parse(new_position)

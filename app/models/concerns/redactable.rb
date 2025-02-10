@@ -28,6 +28,6 @@ module Redactable
 
     redacted = text.gsub(UNSUBSCRIBE_PATTERN, '/sent_notifications/REDACTED/unsubscribe')
 
-    public_send("#{field}=", redacted) # rubocop:disable GitlabSecurity/PublicSend
+    public_send(:"#{field}=", redacted) # rubocop:disable GitlabSecurity/PublicSend
   end
 end

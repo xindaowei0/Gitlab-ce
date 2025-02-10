@@ -31,7 +31,7 @@ module MirrorAuthentication
         end
       end
 
-      define_method("#{name}=") do |value|
+      define_method(:"#{name}=") do |value|
         credentials_will_change!
 
         self.credentials ||= {}

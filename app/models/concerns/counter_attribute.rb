@@ -79,7 +79,7 @@ module CounterAttribute
         end
       end
 
-      define_method("increment_#{attribute}") do |amount|
+      define_method(:"increment_#{attribute}") do |amount|
         increment_amount(attribute, amount)
       end
     end

@@ -96,7 +96,7 @@ module CascadingNamespaceSettingAttribute
     end
 
     def define_attr_writer(attribute)
-      define_method("#{attribute}=") do |value|
+      define_method(:"#{attribute}=") do |value|
         return value if read_attribute(attribute).nil? && to_bool(value) == cascaded_ancestor_value(attribute)
 
         clear_memoization(attribute)
@@ -106,9 +106,9 @@ module CascadingNamespaceSettingAttribute
 
     def define_attr_before_save(attribute)
       # rubocop:disable GitlabSecurity/PublicSend
-      define_method("before_save_#{attribute}") do
+      define_method(:"before_save_#{attribute}") do
         new_value = public_send(attribute)
-        if public_send("#{attribute}_was").nil? && new_value == cascaded_ancestor_value(attribute)
+        if public_send(:"#{attribute}_was").nil? && new_value == cascaded_ancestor_value(attribute)
           write_attribute(attribute, nil)
         end
       end
@@ -118,7 +118,7 @@ module CascadingNamespaceSettingAttribute
     end
 
     def define_lock_attr_writer(attribute)
-      define_method("lock_#{attribute}=") do |value|
+      define_method(:"lock_#{attribute}=") do |value|
         attr_value = public_send(attribute) # rubocop:disable GitlabSecurity/PublicSend
         write_attribute(attribute, attr_value) if self[attribute].nil?
 
@@ -127,19 +127,19 @@ module CascadingNamespaceSettingAttribute
     end
 
     def define_lock_methods(attribute)
-      define_method("#{attribute}_locked?") do |include_self: false|
+      define_method(:"#{attribute}_locked?") do |include_self: false|
         cascading_attribute_locked?(attribute, include_self: include_self)
       end
 
-      define_method("#{attribute}_locked_by_ancestor?") do
+      define_method(:"#{attribute}_locked_by_ancestor?") do
         locked_by_ancestor?(attribute)
       end
 
-      define_method("#{attribute}_locked_by_application_setting?") do
+      define_method(:"#{attribute}_locked_by_application_setting?") do
         locked_by_application_setting?(attribute)
       end
 
-      define_method("#{attribute}_locked_ancestor") do
+      define_method(:"#{attribute}_locked_ancestor") do
         locked_ancestor(attribute)
       end
     end
@@ -154,14 +154,14 @@ module CascadingNamespaceSettingAttribute
     # for the lock attribute. Only allows the respective value to change if
     # an ancestor has not already locked the value.
     def define_validator_methods(attribute)
-      define_method("#{attribute}_changeable?") do
+      define_method(:"#{attribute}_changeable?") do
         return unless cascading_attribute_changed?(attribute)
         return unless cascading_attribute_locked?(attribute, include_self: false)
 
         errors.add(attribute, s_('CascadingSettings|cannot be changed because it is locked by an ancestor'))
       end
 
-      define_method("lock_#{attribute}_changeable?") do
+      define_method(:"lock_#{attribute}_changeable?") do
         return unless cascading_attribute_changed?("lock_#{attribute}")
 
         if cascading_attribute_locked?(attribute, include_self: false)
@@ -175,7 +175,7 @@ module CascadingNamespaceSettingAttribute
         # Even if the value being locked is currently cascaded from an ancestor,
         # it should be copied to this record to avoid the ancestor changing the
         # value unexpectedly later.
-        return unless self[attribute].nil? && public_send("lock_#{attribute}?") # rubocop:disable GitlabSecurity/PublicSend
+        return unless self[attribute].nil? && public_send(:"lock_#{attribute}?") # rubocop:disable GitlabSecurity/PublicSend
 
         errors.add(attribute, s_('CascadingSettings|cannot be nil when locking the attribute'))
       end
@@ -186,7 +186,7 @@ module CascadingNamespaceSettingAttribute
     # When a particular group locks the attribute, clear all sub-group locks
     # since the higher lock takes priority.
     def define_after_update(attribute)
-      define_method("clear_descendant_#{attribute}_locks") do
+      define_method(:"clear_descendant_#{attribute}_locks") do
         self.class.where(namespace_id: descendants).update_all("lock_#{attribute}" => false)
       end
 
@@ -220,16 +220,16 @@ module CascadingNamespaceSettingAttribute
   end
 
   def locked_by_application_setting?(attribute)
-    Gitlab::CurrentSettings.public_send("lock_#{attribute}") # rubocop:disable GitlabSecurity/PublicSend
+    Gitlab::CurrentSettings.public_send(:"lock_#{attribute}") # rubocop:disable GitlabSecurity/PublicSend
   end
 
   def cascading_attribute_locked?(attribute, include_self:)
-    locked_by_self = include_self ? public_send("lock_#{attribute}?") : false # rubocop:disable GitlabSecurity/PublicSend
+    locked_by_self = include_self ? public_send(:"lock_#{attribute}?") : false # rubocop:disable GitlabSecurity/PublicSend
     locked_by_self || locked_by_ancestor?(attribute) || locked_by_application_setting?(attribute)
   end
 
   def cascading_attribute_changed?(attribute)
-    public_send("#{attribute}_changed?") # rubocop:disable GitlabSecurity/PublicSend
+    public_send(:"#{attribute}_changed?") # rubocop:disable GitlabSecurity/PublicSend
   end
 
   def cascaded_ancestor_value(attribute)

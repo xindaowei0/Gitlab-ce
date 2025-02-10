@@ -76,7 +76,7 @@ module AtomicInternalId
     #   - reset_{scope}_{column}
     #   - {column}=
     def define_instance_internal_id_methods(scope, column, init)
-      define_method("ensure_#{scope}_#{column}!") do
+      define_method(:"ensure_#{scope}_#{column}!") do
         scope_value = internal_id_read_scope(scope)
         value = read_attribute(column)
         return value unless scope_value
@@ -97,7 +97,7 @@ module AtomicInternalId
         value
       end
 
-      define_method("track_#{scope}_#{column}!") do
+      define_method(:"track_#{scope}_#{column}!") do
         return unless @internal_id_needs_tracking
 
         scope_value = internal_id_read_scope(scope)
@@ -119,7 +119,7 @@ module AtomicInternalId
         end
       end
 
-      define_method("#{column}=") do |value|
+      define_method(:"#{column}=") do |value|
         super(value).tap do |v|
           # Indicate the iid was set from externally
           @internal_id_needs_tracking = true
@@ -127,7 +127,7 @@ module AtomicInternalId
         end
       end
 
-      define_method("reset_#{scope}_#{column}") do
+      define_method(:"reset_#{scope}_#{column}") do
         if value = read_attribute(column)
           did_reset = InternalId.reset(
             self,
@@ -141,7 +141,7 @@ module AtomicInternalId
         read_attribute(column)
       end
 
-      define_method("clear_#{scope}_#{column}!") do
+      define_method(:"clear_#{scope}_#{column}!") do
         return if @internal_id_set_manually
 
         return unless public_send(:"#{column}_previously_changed?") # rubocop:disable GitlabSecurity/PublicSend
@@ -149,7 +149,7 @@ module AtomicInternalId
         write_attribute(column, nil)
       end
 
-      define_method("validate_#{column}_exists!") do
+      define_method(:"validate_#{column}_exists!") do
         value = read_attribute(column)
 
         raise MissingValueError, "#{column} was unexpectedly blank!" if value.blank?
@@ -182,7 +182,7 @@ module AtomicInternalId
     #
     #   MyClass.track_project_iid!(project, value)
     def define_singleton_internal_id_methods(scope, column, init)
-      define_singleton_method("with_#{scope}_#{column}_supply") do |scope_value, &block|
+      define_singleton_method(:"with_#{scope}_#{column}_supply") do |scope_value, &block|
         subject = find_by(scope => scope_value) || self
         scope_attrs = ::AtomicInternalId.scope_attrs(scope_value)
         usage = ::AtomicInternalId.scope_usage(self)
@@ -191,7 +191,7 @@ module AtomicInternalId
         block.call(supply)
       end
 
-      define_singleton_method("track_#{scope}_#{column}!") do |scope_value, value|
+      define_singleton_method(:"track_#{scope}_#{column}!") do |scope_value, value|
         InternalId.track_greatest(
           self,
           ::AtomicInternalId.scope_attrs(scope_value),

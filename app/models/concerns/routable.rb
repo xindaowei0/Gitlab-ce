@@ -152,7 +152,7 @@ module Routable
   # rubocop: disable GitlabSecurity/PublicSend
   def full_attribute(attribute)
     attribute_from_route_or_self = ->(attribute) do
-      route&.public_send(attribute) || send("build_full_#{attribute}")
+      route&.public_send(attribute) || send(:"build_full_#{attribute}")
     end
 
     unless persisted? && Feature.enabled?(:cached_route_lookups, self)
@@ -166,7 +166,7 @@ module Routable
     return route.public_send(attribute) if route_loaded? && route.present? && route.public_send(attribute)
 
     # Similarly, we can allow the build if the parent is loaded
-    return send("build_full_#{attribute}") if parent_loaded?
+    return send(:"build_full_#{attribute}") if parent_loaded?
 
     Gitlab::Cache.fetch_once([cache_key, :"full_#{attribute}"]) do
       attribute_from_route_or_self.call(attribute)

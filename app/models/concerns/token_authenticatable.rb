@@ -36,7 +36,7 @@ module TokenAuthenticatable
       token_authenticatable_sensitive_fields.concat(strategy.sensitive_fields.map(&:to_sym))
 
       if options.fetch(:unique, true)
-        define_singleton_method("find_by_#{token_field}") do |token|
+        define_singleton_method(:"find_by_#{token_field}") do |token|
           strategy.find_token_authenticatable(token)
         end
       end
@@ -47,38 +47,38 @@ module TokenAuthenticatable
         strategy.get_token(self)
       end
 
-      mod.define_method("set_#{token_field}") do |token|
+      mod.define_method(:"set_#{token_field}") do |token|
         strategy.set_token(self, token)
       end
 
-      mod.define_method("ensure_#{token_field}") do
+      mod.define_method(:"ensure_#{token_field}") do
         strategy.ensure_token(self)
       end
 
       # Returns a token, but only saves when the database is in read & write mode
-      mod.define_method("ensure_#{token_field}!") do
+      mod.define_method(:"ensure_#{token_field}!") do
         strategy.ensure_token!(self)
       end
 
       # Resets the token, but only saves when the database is in read & write mode
-      mod.define_method("reset_#{token_field}!") do
+      mod.define_method(:"reset_#{token_field}!") do
         strategy.reset_token!(self)
       end
 
-      mod.define_method("#{token_field}_matches?") do |other_token|
+      mod.define_method(:"#{token_field}_matches?") do |other_token|
         token = read_attribute(token_field)
         token.present? && ActiveSupport::SecurityUtils.secure_compare(other_token, token)
       end
 
-      mod.define_method("#{token_field}_expires_at") do
+      mod.define_method(:"#{token_field}_expires_at") do
         strategy.expires_at(self)
       end
 
-      mod.define_method("#{token_field}_expired?") do
+      mod.define_method(:"#{token_field}_expired?") do
         strategy.expired?(self)
       end
 
-      mod.define_method("#{token_field}_with_expiration") do
+      mod.define_method(:"#{token_field}_with_expiration") do
         strategy.token_with_expiration(self)
       end
     end

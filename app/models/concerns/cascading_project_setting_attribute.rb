@@ -48,7 +48,7 @@ module CascadingProjectSettingAttribute
     end
 
     def define_attr_writer(attribute)
-      define_method("#{attribute}=") do |value|
+      define_method(:"#{attribute}=") do |value|
         return value if read_attribute(attribute).nil? && to_bool(value) == cascaded_ancestor_value(attribute)
 
         clear_memoization(attribute)
@@ -58,9 +58,9 @@ module CascadingProjectSettingAttribute
 
     def define_attr_before_save(attribute)
       # rubocop:disable GitlabSecurity/PublicSend -- model attribute, not user input
-      define_method("before_save_#{attribute}") do
+      define_method(:"before_save_#{attribute}") do
         new_value = public_send(attribute)
-        return unless public_send("#{attribute}_was").nil? && new_value == cascaded_ancestor_value(attribute)
+        return unless public_send(:"#{attribute}_was").nil? && new_value == cascaded_ancestor_value(attribute)
 
         write_attribute(attribute, nil)
       end
@@ -70,25 +70,25 @@ module CascadingProjectSettingAttribute
     end
 
     def define_lock_methods(attribute)
-      define_method("#{attribute}_locked?") do
+      define_method(:"#{attribute}_locked?") do
         cascading_attribute_locked?(attribute)
       end
 
-      define_method("#{attribute}_locked_by_ancestor?") do
+      define_method(:"#{attribute}_locked_by_ancestor?") do
         locked_by_ancestor?(attribute)
       end
 
-      define_method("#{attribute}_locked_by_application_setting?") do
+      define_method(:"#{attribute}_locked_by_application_setting?") do
         locked_by_application_setting?(attribute)
       end
 
-      define_method("#{attribute}_locked_ancestor") do
+      define_method(:"#{attribute}_locked_ancestor") do
         locked_ancestor(attribute)
       end
     end
 
     def define_validator_methods(attribute)
-      define_method("#{attribute}_changeable?") do
+      define_method(:"#{attribute}_changeable?") do
         return unless cascading_attribute_changed?(attribute)
         return unless cascading_attribute_locked?(attribute)
 
@@ -125,7 +125,7 @@ module CascadingProjectSettingAttribute
   end
 
   def locked_by_application_setting?(attribute)
-    Gitlab::CurrentSettings.public_send("lock_#{attribute}") # rubocop:disable GitlabSecurity/PublicSend -- model attribute, not user input
+    Gitlab::CurrentSettings.public_send(:"lock_#{attribute}") # rubocop:disable GitlabSecurity/PublicSend -- model attribute, not user input
   end
 
   def cascading_attribute_locked?(attribute)
@@ -133,7 +133,7 @@ module CascadingProjectSettingAttribute
   end
 
   def cascading_attribute_changed?(attribute)
-    public_send("#{attribute}_changed?") # rubocop:disable GitlabSecurity/PublicSend -- model attribute, not user input
+    public_send(:"#{attribute}_changed?") # rubocop:disable GitlabSecurity/PublicSend -- model attribute, not user input
   end
 
   def cascaded_ancestor_value(attribute)

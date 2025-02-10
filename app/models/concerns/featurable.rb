@@ -42,8 +42,8 @@ module Featurable
 
       class_eval do
         available_features.each do |feature|
-          define_method("#{feature}_enabled?") do
-            public_send("#{feature}_access_level") > DISABLED # rubocop:disable GitlabSecurity/PublicSend
+          define_method(:"#{feature}_enabled?") do
+            public_send(:"#{feature}_access_level") > DISABLED # rubocop:disable GitlabSecurity/PublicSend
           end
         end
       end
