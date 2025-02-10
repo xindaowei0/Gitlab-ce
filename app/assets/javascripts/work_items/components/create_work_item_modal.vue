@@ -107,12 +107,26 @@ export default {
         this.$router.options.routes.some((route) => route.name === 'workItem')
       );
     },
+    newWorkItemQueryParams() {
+      let query = '';
+      // Only add query string if there's a work item type selected
+      if (this.selectedWorkItemTypeName && this.useVueRouter) {
+        query = `?type=${this.selectedWorkItemTypeName}`;
+        query += this.relatedItem ? '&' : '';
+      } else {
+        query += '?';
+      }
+      if (this.relatedItem) {
+        query += `${RELATED_ITEM_ID_URL_QUERY_PARAM}=${this.relatedItem.id}`;
+      }
+      return query;
+    },
     newWorkItemPath() {
       return newWorkItemPath({
         fullPath: this.fullPath,
         isGroup: this.isGroup,
         workItemTypeName: this.workItemTypeName,
-        query: this.relatedItem ? `?${RELATED_ITEM_ID_URL_QUERY_PARAM}=${this.relatedItem.id}` : '',
+        query: this.newWorkItemQueryParams,
       });
     },
     selectedWorkItemTypeLowercase() {
@@ -217,11 +231,6 @@ export default {
       this.hideCreateModal();
     },
     redirectToNewPage(event) {
-      if (isMetaClick(event)) {
-        // opening in a new tab
-        return;
-      }
-
       event.preventDefault();
 
       if (this.useVueRouter) {

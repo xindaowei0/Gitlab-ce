@@ -2,7 +2,13 @@
 import { visitUrl, getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import CreateWorkItem from '../components/create_work_item.vue';
 import CreateWorkItemCancelConfirmationModal from '../components/create_work_item_cancel_confirmation_modal.vue';
-import { ROUTES, RELATED_ITEM_ID_URL_QUERY_PARAM } from '../constants';
+import {
+  ROUTES,
+  RELATED_ITEM_ID_URL_QUERY_PARAM,
+  BASE_ALLOWED_CREATE_TYPES,
+  WORK_ITEM_TYPE_ENUM_ISSUE,
+  WORK_ITEM_TYPE_ENUM_INCIDENT,
+} from '../constants';
 import workItemRelatedItemQuery from '../graphql/work_item_related_item.query.graphql';
 
 export default {
@@ -53,12 +59,27 @@ export default {
       },
     },
   },
+  computed: {
+    isWorkItemAnIssue() {
+      return this.workItemTypeName === WORK_ITEM_TYPE_ENUM_ISSUE;
+    },
+    isWorkItemAnIncident() {
+      return this.workItemTypeName === WORK_ITEM_TYPE_ENUM_INCIDENT;
+    },
+    allowedWorkItemTypes() {
+      if (this.isWorkItemAnIssue || this.isWorkItemAnIncident) {
+        return BASE_ALLOWED_CREATE_TYPES;
+      }
+
+      return [];
+    },
+  },
   methods: {
     updateWorkItemType(type) {
       this.workItemType = type;
     },
     workItemCreated({ workItem, numberOfDiscussionsResolved }) {
-      if (this.$router) {
+      if (this.$router && this.workItemType?.toUpperCase() !== WORK_ITEM_TYPE_ENUM_INCIDENT) {
         const routerPushObject = {
           name: ROUTES.workItem,
           params: { iid: workItem.iid },
@@ -120,6 +141,8 @@ export default {
       :is-group="isGroup"
       :related-item="relatedItem"
       :should-discard-draft="shouldDiscardDraft"
+      :always-show-work-item-type-select="isWorkItemAnIncident || isWorkItemAnIssue"
+      :allowed-work-item-types="allowedWorkItemTypes"
       @updateType="updateWorkItemType($event)"
       @confirmCancel="handleConfirmCancellation"
       @discardDraft="handleDiscardDraft('createPage')"
