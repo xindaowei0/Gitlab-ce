@@ -14,6 +14,7 @@ module BulkImports
           <<-GRAPHQL
           query($full_path: ID!, $cursor: String, $per_page: Int) {
             portable: #{context.entity.entity_type}(fullPath: $full_path) {
+              id
               members: #{members_type}(relations: [#{relations}], first: $per_page, after: $cursor) {
                 page_info: pageInfo {
                   next_page: endCursor

@@ -5,6 +5,7 @@ module BulkImports
     module Pipelines
       class MembersPipeline
         include Pipeline
+        include HexdigestCacheStrategy
 
         GROUP_MEMBER_RELATIONS = %i[direct inherited shared_from_groups].freeze
         PROJECT_MEMBER_RELATIONS = %i[direct inherited invited_groups shared_into_ancestors].freeze

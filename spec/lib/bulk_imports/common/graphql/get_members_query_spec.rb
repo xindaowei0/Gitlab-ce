@@ -33,6 +33,7 @@ RSpec.describe BulkImports::Common::Graphql::GetMembersQuery, feature_category: 
         expect(query.to_s).to include('group')
         expect(query.to_s).to include('groupMembers')
         expect(query.to_s).to include('DIRECT INHERITED')
+        expect(query.to_s).to include("portable: group(fullPath: $full_path) {\n              id")
       end
 
       context "when source version is past 14.7.0" do
@@ -53,6 +54,7 @@ RSpec.describe BulkImports::Common::Graphql::GetMembersQuery, feature_category: 
         expect(query.to_s).to include('project')
         expect(query.to_s).to include('projectMembers')
         expect(query.to_s).to include('DIRECT INHERITED INVITED_GROUPS')
+        expect(query.to_s).to include("portable: project(fullPath: $full_path) {\n              id")
       end
 
       context "when source version is at least 16.0.0" do
