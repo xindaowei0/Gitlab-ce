@@ -22,10 +22,7 @@ module API
           # TODO: Remove in https://gitlab.com/gitlab-org/gitlab/-/issues/504963 (when ci_runners is swapped)
           # This is because the new table will have check constraints for these scenarios, and therefore
           # any orphaned runners will be missing
-          if Feature.enabled?(:reject_orphaned_runners, Feature.current_request) &&
-              current_runner.sharding_key_id.nil? && !current_runner.instance_type?
-            forbidden!('Runner is orphaned')
-          end
+          forbidden!('Runner is orphaned') if current_runner.sharding_key_id.nil? && !current_runner.instance_type?
 
           current_runner.heartbeat if update_contacted_at
           return unless ensure_runner_manager
