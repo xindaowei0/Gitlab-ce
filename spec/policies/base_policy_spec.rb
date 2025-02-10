@@ -106,6 +106,7 @@ RSpec.describe BasePolicy do
 
   describe 'full private access: read_all_resources' do
     it_behaves_like 'admin only access', :read_all_resources
+    it_behaves_like 'admin only access', :read_all_projects
   end
 
   describe 'full private access: admin_all_resources' do

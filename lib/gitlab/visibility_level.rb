@@ -29,10 +29,10 @@ module Gitlab
     class << self
       delegate :values, to: :options
 
-      def levels_for_user(user = nil)
+      def levels_for_user(user = nil, resource: nil)
         return [PUBLIC] unless user
 
-        if user.can_read_all_resources?
+        if can_read_all_resources?(user, resource)
           [PRIVATE, INTERNAL, PUBLIC]
         elsif user.external?
           [PUBLIC]
@@ -136,6 +136,17 @@ module Gitlab
 
       def string_level(level)
         string_options.key(level)
+      end
+
+      private
+
+      def can_read_all_resources?(user, resource)
+        return false unless user
+        return true if user.can_read_all_resources?
+        return false unless resource.present?
+
+        resource_name = resource.name.pluralize.downcase
+        resource_name.present? && user.can?(:"read_all_#{resource_name}")
       end
     end
 

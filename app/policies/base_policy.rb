@@ -89,6 +89,7 @@ class BasePolicy < DeclarativePolicy::Base
     enable :admin_all_resources
     # Policy extended in EE to also enable auditors
     enable :read_all_resources
+    enable :read_all_projects
     enable :change_repository_storage
   end
 

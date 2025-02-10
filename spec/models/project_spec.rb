@@ -5162,10 +5162,10 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     let!(:public_project) { create(:project, :public) }
 
-    context 'with a user' do
-      let(:projects) do
-        described_class.all.public_or_visible_to_user(user)
-      end
+    subject(:projects) { described_class.all.public_or_visible_to_user(user) }
+
+    context 'with an admin', :enable_admin_mode do
+      let_it_be(:user) { create(:admin) }
 
       it 'includes projects the user has access to' do
         expect(projects).to include(private_project)
@@ -5176,10 +5176,20 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
     end
 
-    context 'without a user' do
-      it 'only includes public projects' do
-        projects = described_class.all.public_or_visible_to_user
+    context 'with a user' do
+      it 'includes projects the user has access to' do
+        expect(projects).to include(private_project)
+      end
 
+      it 'includes projects the user can see' do
+        expect(projects).to include(public_project)
+      end
+    end
+
+    context 'without a user' do
+      subject(:projects) { described_class.all.public_or_visible_to_user }
+
+      it 'only includes public projects' do
         expect(projects).to eq([public_project])
       end
     end
@@ -5202,8 +5212,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let_it_be(:private_project) { create(:project, :private, description: 'Match') }
       let_it_be(:private_project2) { create(:project, :private, description: 'Match') }
       let_it_be(:private_project3) { create(:project, :private, description: 'Mismatch') }
-
-      subject { described_class.all.public_or_visible_to_user(user) }
 
       context 'deploy token user without project' do
         let_it_be(:user) { create(:deploy_token) }

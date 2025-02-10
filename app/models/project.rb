@@ -907,7 +907,7 @@ class Project < ApplicationRecord
   # Returns a collection of projects that is either public or visible to the
   # logged in user.
   def self.public_or_visible_to_user(user = nil, min_access_level = nil)
-    min_access_level = nil if user&.can_read_all_resources?
+    min_access_level = nil if user&.can?(:read_all_projects)
 
     return public_to_user unless user
 
@@ -917,7 +917,7 @@ class Project < ApplicationRecord
       where(
         'EXISTS (?) OR projects.visibility_level IN (?)',
         user.authorizations_for_projects(min_access_level: min_access_level),
-        Gitlab::VisibilityLevel.levels_for_user(user)
+        Gitlab::VisibilityLevel.levels_for_user(user, resource: self)
       )
     end
   end
