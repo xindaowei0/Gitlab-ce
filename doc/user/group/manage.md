@@ -15,7 +15,7 @@ A top-level group offers insights in your entire organization through a complete
 [Security Dashboard and Center](../application_security/security_dashboard/index.md),
 [Vulnerability Report](../application_security/vulnerability_report/index.md),
 [compliance center](../compliance/compliance_center/_index.md), and
-[value stream analytics](value_stream_analytics/index.md).
+[value stream analytics](value_stream_analytics/_index.md).
 
 ## Add a group README
 
@@ -109,7 +109,7 @@ Transferring groups moves them from one place to another in the same GitLab inst
 - Convert a subgroup into a top-level group by transferring it out of its current group.
 
 If you need to copy a group to a different GitLab instance,
-[migrate the group by direct transfer](import/index.md).
+[migrate the group by direct transfer](import/_index.md).
 
 When transferring groups, note:
 
