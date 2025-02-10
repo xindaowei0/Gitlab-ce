@@ -633,11 +633,11 @@ module Ci
     end
 
     def any_project
-      errors.add(:runner, 'needs to be assigned to at least one project') unless runner_projects.any?
+      errors.add(:runner, 'needs to be assigned to at least one project') if runner_projects.empty?
     end
 
     def exactly_one_group
-      errors.add(:runner, 'needs to be assigned to exactly one group') unless runner_namespaces.size == 1
+      errors.add(:runner, 'needs to be assigned to exactly one group') unless runner_namespaces.one?
     end
 
     def no_allowed_plan_ids
