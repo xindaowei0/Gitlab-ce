@@ -52,7 +52,7 @@ const defaultProps = {
   allowedVisibilityOptions: [0, 10, 20],
   visibilityHelpPath: '/help/public_access/public_access',
   registryAvailable: false,
-  registryHelpPath: '/help/user/packages/container_registry/index',
+  registryHelpPath: '/help/user/packages/container_registry/_index',
   lfsAvailable: true,
   lfsHelpPath: '/help/topics/git/lfs/index',
   lfsObjectsExist: false,
@@ -959,7 +959,7 @@ describe('Settings Panel', () => {
 
       expect(findDuoSettings().exists()).toBe(true);
       expect(findDuoSettings().props()).toEqual({
-        helpPath: '/help/user/duo_amazon_q/index.md',
+        helpPath: '/help/user/duo_amazon_q/_index.md',
         helpText: 'This project can use Amazon Q.',
         label: 'Amazon Q',
         locked: false,

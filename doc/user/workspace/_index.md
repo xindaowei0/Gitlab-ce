@@ -128,8 +128,8 @@ You can define a devfile in the following locations, relative to your project's 
 ```plaintext
 - /.devfile.yaml
 - /.devfile.yml
-- /.devfile/.devfile.{devfile_suffix}.yaml
-- /.devfile/.devfile.{devfile_suffix}.yml
+- /.devfile/{devfile_name}.yaml
+- /.devfile/{devfile_name}.yml
 ```
 
 ### Validation rules
@@ -218,7 +218,7 @@ The GitLab Workflow extension for VS Code is configured by default in workspaces
 
 With this extension, you can view issues, create merge requests, and manage CI/CD pipelines.
 This extension also powers AI features like [GitLab Duo Code Suggestions](../project/repository/code_suggestions/_index.md)
-and [GitLab Duo Chat](../gitlab_duo_chat/index.md).
+and [GitLab Duo Chat](../gitlab_duo_chat/_index.md).
 
 For more information, see [GitLab Workflow extension for VS Code](https://gitlab.com/gitlab-org/gitlab-vscode-extension).
 
