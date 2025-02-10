@@ -17,13 +17,7 @@ import highlightMixin from '~/repository/mixins/highlight_mixin';
 import projectInfoQuery from '../queries/project_info.query.graphql';
 import getRefMixin from '../mixins/get_ref';
 import { getRefType } from '../utils/ref_type';
-import {
-  DEFAULT_BLOB_INFO,
-  TEXT_FILE_TYPE,
-  LFS_STORAGE,
-  LEGACY_FILE_TYPES,
-  EMPTY_FILE,
-} from '../constants';
+import { DEFAULT_BLOB_INFO, TEXT_FILE_TYPE, LFS_STORAGE, LEGACY_FILE_TYPES } from '../constants';
 import BlobButtonGroup from './blob_button_group.vue';
 import ForkSuggestion from './fork_suggestion.vue';
 import { loadViewer } from './blob_viewers';
@@ -86,7 +80,7 @@ export default {
         const urlHash = getLocationHash(); // If there is a code line hash in the URL we render with the simple viewer
         const useSimpleViewer = usePlain || urlHash?.startsWith('L') || !this.hasRichViewer;
 
-        if (this.isUnsupportedLanguage(this.blobInfo.language) && this.isTooLarge) return;
+        if (this.isTooLarge) return;
         this.initHighlightWorker(this.blobInfo, this.isUsingLfs);
         this.switchViewer(useSimpleViewer ? SIMPLE_BLOB_VIEWER : RICH_BLOB_VIEWER); // By default, if present, use the rich viewer to render
       },
@@ -141,11 +135,7 @@ export default {
       return this.$apollo.queries.project.loading;
     },
     isBinaryFileType() {
-      return (
-        this.isBinary ||
-        (this.blobInfo.simpleViewer?.fileType !== TEXT_FILE_TYPE &&
-          this.blobInfo.simpleViewer?.fileType !== EMPTY_FILE)
-      );
+      return this.isBinary || this.blobInfo.simpleViewer?.fileType !== TEXT_FILE_TYPE;
     },
     currentRef() {
       return this.originalBranch || this.ref;
@@ -161,13 +151,8 @@ export default {
       return Boolean(this.viewer.renderError);
     },
     isTooLarge() {
-      if (this.isUnsupportedLanguage(this.blobInfo.language)) {
-        // If the languages is not supported by HLJS then check if the backend indicated the file is too large
-        const { tooLarge, renderError } = this.viewer || {};
-        return tooLarge || renderError === 'collapsed';
-      }
-
-      return this.blobInfo.size >= this.$options.HLJS_MAX_SIZE;
+      const { tooLarge, renderError } = this.viewer || {};
+      return tooLarge || renderError === 'collapsed';
     },
     blobViewer() {
       const { fileType } = this.viewer;
@@ -229,13 +214,6 @@ export default {
     },
     shouldRenderAiGenie() {
       return this.explainCodeAvailable && this.activeViewerType === 'simple' && !this.isTooLarge;
-    },
-    shouldHideViewerSwitcher() {
-      return (
-        this.isBinaryFileType ||
-        this.isUsingLfs ||
-        this.blobInfo.simpleViewer?.fileType === EMPTY_FILE
-      );
     },
   },
   watch: {
@@ -359,7 +337,7 @@ export default {
       <blob-header
         is-blob-page
         :blob="blobInfo"
-        :hide-viewer-switcher="shouldHideViewerSwitcher"
+        :hide-viewer-switcher="isBinaryFileType || isUsingLfs"
         :is-binary="isBinaryFileType"
         :active-viewer-type="viewer.type"
         :has-render-error="hasRenderError"

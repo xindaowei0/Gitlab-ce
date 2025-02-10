@@ -3,8 +3,9 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "The most common merge request flows in GitLab use forks, protected branches, or both."
-title: Merge request workflows
 ---
+
+# Merge request workflows
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -46,7 +47,7 @@ To set up a protected branch flow:
 1. If your team has multiple branches, and you would like to manage who can merge changes and who
    explicitly has the option to push or force push, consider making those branches protected:
 
-   - [Manage and Protect Branches](../repository/branches/_index.md#manage-and-protect-branches)
+   - [Manage and Protect Branches](../repository/branches/index.md#manage-and-protect-branches)
    - [Protected Branches](../repository/branches/protected.md)
 
 1. Each change to the code comes through as a commit.
@@ -57,7 +58,7 @@ To set up a protected branch flow:
 
 1. To ensure that the code is reviewed and checked by the right people in your team, use:
 
-   - [Code Owners](../codeowners/_index.md)
+   - [Code Owners](../codeowners/index.md)
    - [Merge request approval rules](approvals/rules.md)
 
 Also available in the Ultimate tier:

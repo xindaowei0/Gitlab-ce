@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Issue boards
 ---
+
+# Issue boards
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -227,8 +228,8 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-An issue board can be associated with a [milestone](milestones/_index.md),
-[labels](labels.md), assignee, weight, and current [iteration](../group/iterations/_index.md),
+An issue board can be associated with a [milestone](milestones/index.md),
+[labels](labels.md), assignee, weight, and current [iteration](../group/iterations/index.md),
 which automatically filter the board issues accordingly.
 This allows you to create unique boards according to your team's need.
 
@@ -432,9 +433,9 @@ You can edit the following issue attributes in the right sidebar:
 - Assignees
 - Confidentiality
 - Due date
-- [Epic](../group/epics/_index.md)
+- [Epic](../group/epics/index.md)
 - [Health status](issues/managing_issues.md#health-status)
-- [Iteration](../group/iterations/_index.md)
+- [Iteration](../group/iterations/index.md)
 - Labels
 - Milestone
 - Notifications setting
@@ -534,8 +535,8 @@ You can filter by the following:
 
 - Assignee
 - Author
-- [Epic](../group/epics/_index.md)
-- [Iteration](../group/iterations/_index.md)
+- [Epic](../group/epics/index.md)
+- [Iteration](../group/iterations/index.md)
 - Label
 - Milestone
 - My Reaction

@@ -2,8 +2,9 @@
 stage: Foundations
 group: Personal Productivity
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Notification emails
 ---
+
+# Notification emails
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -41,7 +42,7 @@ You might receive notifications for one of the following reasons:
 > - The account is a project bot.
 > - The account is a service account with default email address.
 > - The account is blocked (banned) or deactivated.
-> - [A comment is edited to include a user mention](../discussions/_index.md#edit-a-comment-to-add-a-mention).
+> - [A comment is edited to include a user mention](../discussions/index.md#edit-a-comment-to-add-a-mention).
 > - An administrator has blocked notifications.
 
 ## Edit notification settings
@@ -82,7 +83,7 @@ For each project and group you can select one of the following levels:
 | Global      | Your global settings apply.                                 |
 | Watch       | Receive notifications for any activity.                     |
 | Participate | Receive notifications for threads you have participated in. |
-| On mention  | Receive notifications when you are [mentioned](../discussions/_index.md#mentions) in a comment. |
+| On mention  | Receive notifications when you are [mentioned](../discussions/index.md#mentions) in a comment. |
 | Disabled    | Receive no notifications.                                   |
 | Custom      | Receive notifications for selected events and threads you have participated in.                  |
 
@@ -195,7 +196,7 @@ In issues, merge requests, and epics, for most events, the notification is sent 
 - Participants:
   - The author and assignee.
   - Authors of comments.
-  - Anyone [mentioned](../discussions/_index.md#mentions) by username in the title
+  - Anyone [mentioned](../discussions/index.md#mentions) by username in the title
     or description.
   - Anyone mentioned by username in a comment if their notification level is "Participating" or higher.
 - Watchers: users with notification level "Watch".
@@ -318,7 +319,7 @@ The participants are:
 
 - Authors of the design (can be multiple people if different authors have uploaded different versions of the design).
 - Authors of comments on the design.
-- Anyone that is [mentioned](../discussions/_index.md#mentions) in a comment on the design.
+- Anyone that is [mentioned](../discussions/index.md#mentions) in a comment on the design.
 
 ## Notifications on group or project access expiration
 
@@ -395,8 +396,8 @@ The following table lists all GitLab-specific email headers:
 | `X-GitLab-(Resource)-State`   | The state of the resource the notification is for. The resource can be, for example, `Issue` or `MergeRequest`. The value can be `opened`, `closed`, `merged`, or `locked`. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130967) in GitLab 16.4. |
 | `X-GitLab-ConfidentialIssue`  | The boolean value indicating issue confidentiality for notifications. [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/222908) in GitLab 16.0. |
 | `X-GitLab-Discussion-ID`      | The ID of the thread the comment belongs to, in notification emails for comments. |
-| `X-GitLab-Group-Id`           | The group's ID. Only present on notification emails for [epics](../group/epics/_index.md). |
-| `X-GitLab-Group-Path`         | The group's path. Only present on notification emails for [epics](../group/epics/_index.md) |
+| `X-GitLab-Group-Id`           | The group's ID. Only present on notification emails for [epics](../group/epics/index.md). |
+| `X-GitLab-Group-Path`         | The group's path. Only present on notification emails for [epics](../group/epics/index.md) |
 | `X-GitLab-NotificationReason` | The reason for the notification. [See possible values.](#x-gitlab-notificationreason). |
 | `X-GitLab-Pipeline-Id`        | The ID of the pipeline the notification is for, in notification emails for pipelines. |
 | `X-GitLab-Project-Id`         | The project's ID. |

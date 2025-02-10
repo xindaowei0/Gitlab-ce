@@ -1,11 +1,9 @@
 <script>
 import { GlDisclosureDropdown, GlTooltipDirective } from '@gitlab/ui';
-import { computed } from 'vue';
-import { __ } from '~/locale';
-import { isLoggedIn } from '~/lib/utils/common_utils';
+import { sprintf, s__, __ } from '~/locale';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
 import BlobDefaultActionsGroup from './blob_default_actions_group.vue';
-import BlobButtonGroup from './blob_button_group.vue';
 
 export const i18n = {
   dropdownLabel: __('Actions'),
@@ -16,26 +14,62 @@ export default {
   components: {
     GlDisclosureDropdown,
     BlobDefaultActionsGroup,
-    BlobButtonGroup,
+    LockFileDropdownItem: () =>
+      import('ee_component/repository/components/header_area/lock_file_dropdown_item.vue'),
   },
   directives: {
     GlTooltipDirective,
   },
-  inject: ['blobInfo'],
-  provide() {
-    return {
-      blobInfo: computed(() => this.blobInfo ?? {}),
-    };
+  mixins: [glFeatureFlagMixin()],
+  inject: {
+    blobHash: {
+      default: '',
+    },
+    canDownloadCode: {
+      default: true,
+    },
   },
   props: {
+    name: {
+      type: String,
+      required: true,
+    },
     projectPath: {
       type: String,
       required: true,
+    },
+    path: {
+      type: String,
+      required: true,
+    },
+    rawPath: {
+      type: String,
+      required: true,
+    },
+    richViewer: {
+      type: Object,
+      required: false,
+      default: () => {},
+    },
+    simpleViewer: {
+      type: Object,
+      required: false,
+      default: () => {},
     },
     isBinary: {
       type: Boolean,
       required: false,
       default: false,
+    },
+    environmentName: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    environmentPath: {
+      type: String,
+      required: false,
+      default: null,
     },
     isEmpty: {
       type: Boolean,
@@ -47,21 +81,6 @@ export default {
       required: false,
       default: false,
     },
-    isEmptyRepository: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    isUsingLfs: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-  },
-  data() {
-    return {
-      isLoggedIn: isLoggedIn(),
-    };
   },
   computed: {
     activeViewerType() {
@@ -74,12 +93,15 @@ export default {
       return SIMPLE_BLOB_VIEWER;
     },
     viewer() {
-      return this.activeViewerType === RICH_BLOB_VIEWER
-        ? this.blobInfo.richViewer
-        : this.blobInfo.simpleViewer;
+      return this.activeViewerType === RICH_BLOB_VIEWER ? this.richViewer : this.simpleViewer;
     },
     hasRenderError() {
       return Boolean(this.viewer.renderError);
+    },
+    environmentTitle() {
+      return sprintf(s__('BlobViewer|View on %{environmentName}'), {
+        environmentName: this.environmentName,
+      });
     },
   },
   methods: {
@@ -92,27 +114,34 @@ export default {
 };
 </script>
 <template>
-  <gl-disclosure-dropdown
-    v-gl-tooltip-directive.hover="$options.i18n.dropdownLabel"
-    no-caret
-    icon="ellipsis_v"
-    data-testid="default-actions-container"
-    :toggle-text="$options.i18n.dropdownLabel"
-    text-sr-only
-  >
-    <blob-button-group
-      v-if="isLoggedIn && !blobInfo.archived"
-      :is-empty-repository="isEmptyRepository"
-      :project-path="projectPath"
-      :is-using-lfs="isUsingLfs"
-    />
-    <blob-default-actions-group
-      :active-viewer-type="activeViewerType"
-      :has-render-error="hasRenderError"
-      :is-binary="isBinary"
-      :is-empty="isEmpty"
-      :override-copy="overrideCopy"
-      @copy="onCopy"
-    />
-  </gl-disclosure-dropdown>
+  <div>
+    <gl-disclosure-dropdown
+      v-gl-tooltip-directive.hover="$options.i18n.dropdownLabel"
+      no-caret
+      icon="ellipsis_v"
+      data-testid="default-actions-container"
+      :toggle-text="$options.i18n.dropdownLabel"
+      text-sr-only
+    >
+      <lock-file-dropdown-item
+        v-if="glFeatures.fileLocks"
+        :name="name"
+        :path="path"
+        :project-path="projectPath"
+      />
+      <blob-default-actions-group
+        :name="name"
+        :path="path"
+        :raw-path="rawPath"
+        :active-viewer-type="activeViewerType"
+        :has-render-error="hasRenderError"
+        :is-binary="isBinary"
+        :is-empty="isEmpty"
+        :override-copy="overrideCopy"
+        :environment-name="environmentName"
+        :environment-path="environmentPath"
+        @copy="onCopy"
+      />
+    </gl-disclosure-dropdown>
+  </div>
 </template>

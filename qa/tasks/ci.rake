@@ -26,30 +26,29 @@ namespace :ci do
 
     if run_no_tests_label_present
       logger.info("Merge request has pipeline:skip-e2e label, e2e test execution will be skipped.")
-      next pipeline_creator.create_noop(reason: "no-op run, pipeline:skip-e2e label detected")
+      next pipeline_creator.create_noop
     end
 
     diff = mr_diff
     qa_changes = QA::Tools::Ci::QaChanges.new(diff)
-    tests = []
 
     if diff.empty?
       logger.info("No changed file diff provided, full test suite will be executed")
     else
       if qa_changes.quarantine_changes?
         logger.info("Merge request contains only quarantine changes, e2e test execution will be skipped!")
-        next pipeline_creator.create_noop(reason: "no-op run, only quarantine changes detected in merge request")
+        next pipeline_creator.create_noop
       end
 
       if qa_changes.only_spec_removal?
         logger.info("Merge request contains only e2e spec removal, e2e test execution will be skipped!")
-        next pipeline_creator.create_noop(reason: "no-op run, only spec removal detected in merge request")
+        next pipeline_creator.create_noop
       end
 
       feature_flags_changes = QA::Tools::Ci::FfChanges.new(diff).fetch
       # on run-all label or framework changes do not infer specific tests
       run_all_tests = run_all_label_present || qa_changes.framework_changes? || !feature_flags_changes.nil?
-      tests = qa_changes.qa_tests unless run_all_tests
+      tests = run_all_tests ? [] : qa_changes.qa_tests
 
       if run_all_label_present
         logger.info("Merge request has pipeline:run-all-e2e label, full test suite will be executed")

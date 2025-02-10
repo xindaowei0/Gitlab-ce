@@ -3,8 +3,9 @@ stage: Application Security Testing
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 type: reference, howto
-title: Offline configuration
 ---
+
+# Offline configuration
 
 DETAILS:
 **Tier:** Ultimate
@@ -34,7 +35,7 @@ enables the use of updated scanners in your CI/CD pipelines.
 
 ## Make GitLab DAST analyzer images available inside your Docker registry
 
-For DAST, import the following default DAST analyzer image from `registry.gitlab.com` to your [local Docker container registry](../../../../packages/container_registry/_index.md):
+For DAST, import the following default DAST analyzer image from `registry.gitlab.com` to your [local Docker container registry](../../../../packages/container_registry/index.md):
 
 - `registry.gitlab.com/security-products/dast:latest`
 

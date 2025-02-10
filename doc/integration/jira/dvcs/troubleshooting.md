@@ -2,14 +2,15 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting Jira DVCS connector
 ---
+
+# Troubleshooting Jira DVCS connector
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-When working with the [Jira DVCS connector](_index.md), you might encounter the following issues.
+When working with the [Jira DVCS connector](index.md), you might encounter the following issues.
 
 ## Jira cannot access the GitLab server
 
@@ -37,7 +38,7 @@ Problems with SSL and TLS can cause this error message:
 Error obtaining access token. Cannot access https://gitlab.example.com from Jira.
 ```
 
-- The [Jira issues integration](../_index.md) requires
+- The [Jira issues integration](../index.md) requires
   GitLab to connect to Jira. Any TLS issues that arise from a private certificate
   authority or self-signed certificate are resolved
   [on the GitLab server](https://docs.gitlab.com/omnibus/settings/ssl/index.html#install-custom-public-certificates),
@@ -112,14 +113,14 @@ For more information, see the
 
 ## Error: `Sync Failed`
 
-If you get a `Sync Failed` error in Jira when you [refresh repository data](_index.md#refresh-data-imported-to-jira) for specific projects, check your Jira DVCS connector logs. Look for errors that occur when executing requests to API resources in GitLab. For example:
+If you get a `Sync Failed` error in Jira when you [refresh repository data](index.md#refresh-data-imported-to-jira) for specific projects, check your Jira DVCS connector logs. Look for errors that occur when executing requests to API resources in GitLab. For example:
 
 ```plaintext
 Failed to execute request [https://gitlab.com/api/v4/projects/:id/merge_requests?page=1&per_page=100 GET https://gitlab.com/api/v4/projects/:id/merge_requests?page=1&per_page=100 returned a response status of 403 Forbidden] errors:
 {"message":"403 Forbidden"}
 ```
 
-If you get a `403 Forbidden` error, this project might have some [GitLab features disabled](../../../user/project/settings/_index.md#configure-project-features-and-permissions).
+If you get a `403 Forbidden` error, this project might have some [GitLab features disabled](../../../user/project/settings/index.md#configure-project-features-and-permissions).
 In the previous example, the merge requests feature is disabled.
 
 To resolve the issue, enable the relevant feature:

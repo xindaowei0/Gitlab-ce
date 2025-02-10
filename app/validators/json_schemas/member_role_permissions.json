@@ -22,9 +22,6 @@
     "admin_protected_branch": {
       "type": "boolean"
     },
-    "admin_protected_environments": {
-      "type": "boolean"
-    },
     "admin_push_rules": {
       "type": "boolean"
     },
@@ -74,9 +71,6 @@
       "type": "boolean"
     },
     "read_admin_subscription": {
-      "type": "boolean"
-    },
-    "read_admin_users": {
       "type": "boolean"
     },
     "read_code": {

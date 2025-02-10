@@ -2,14 +2,15 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Stages of Auto DevOps
 ---
+
+# Stages of Auto DevOps
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-The following sections describe the stages of [Auto DevOps](_index.md).
+The following sections describe the stages of [Auto DevOps](index.md).
 Read them carefully to understand how each one works.
 
 ## Auto Build
@@ -19,7 +20,7 @@ Auto Build is not supported if Docker in Docker is not available for your GitLab
 
 Auto Build creates a build of the application using an existing `Dockerfile` or
 Heroku buildpacks. The resulting Docker image is pushed to the
-[Container Registry](../../user/packages/container_registry/_index.md), and tagged
+[Container Registry](../../user/packages/container_registry/index.md), and tagged
 with the commit SHA or tag.
 
 ### Auto Build using a Dockerfile
@@ -224,7 +225,7 @@ This is an optional step, since many projects don't have a Kubernetes cluster
 available. If the [requirements](requirements.md) are not met, the job is
 silently skipped.
 
-[Review apps](../../ci/review_apps/_index.md) are temporary application environments based on the
+[Review apps](../../ci/review_apps/index.md) are temporary application environments based on the
 branch's code so developers, designers, QA, product managers, and other
 reviewers can actually see and interact with code changes as part of the review
 process. Auto Review Apps create a Review App for each branch.
@@ -504,7 +505,7 @@ might require commands to be wrapped as follows:
 Some of the reasons you may need to wrap commands:
 
 - Attaching using `kubectl exec`.
-- Using the GitLab [Web Terminal](../../ci/environments/_index.md#web-terminals-deprecated).
+- Using the GitLab [Web Terminal](../../ci/environments/index.md#web-terminals-deprecated).
 
 For example, to start a Rails console from the application root directory, run:
 
@@ -524,4 +525,4 @@ for updates.
 
 This stage is enabled by default. You can disable it by adding the
 `CODE_INTELLIGENCE_DISABLED` CI/CD variable. Read more about
-[disabling Auto DevOps jobs](../autodevops/cicd_variables.md#job-skipping-variables).
+[disabling Auto DevOps jobs](../../topics/autodevops/cicd_variables.md#job-skipping-variables).

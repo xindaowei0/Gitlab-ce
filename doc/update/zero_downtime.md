@@ -2,8 +2,9 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Zero-downtime upgrades
 ---
+
+# Zero-downtime upgrades
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -22,7 +23,7 @@ or management of third party services, such as AWS RDS, please refer to the resp
 ## Before you start
 
 Achieving _true_ zero downtime as part of an upgrade is notably difficult for any distributed application. The process detailed in
-this guide has been tested as given against our HA [Reference Architectures](../administration/reference_architectures/_index.md)
+this guide has been tested as given against our HA [Reference Architectures](../administration/reference_architectures/index.md)
 and was found to result in effectively no observable downtime, but please be aware your mileage may vary dependent on the specific system makeup.
 
 For additional confidence, some customers have found success with further techniques such as the
@@ -99,7 +100,7 @@ Run through the following steps sequentially on each component's node to perform
    sudo touch /etc/gitlab/skip-auto-reconfigure
    ```
 
-1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version).
 
 1. Reconfigure and restart to get the latest code in place:
 
@@ -110,7 +111,7 @@ Run through the following steps sequentially on each component's node to perform
 
 ### Gitaly
 
-[Gitaly](../administration/gitaly/_index.md) follows the same core process when it comes to upgrading but with a key difference
+[Gitaly](../administration/gitaly/index.md) follows the same core process when it comes to upgrading but with a key difference
 that the Gitaly process itself is not restarted as it has a built-in process to gracefully reload
 at the earliest opportunity. Note that any other component will still need to be restarted.
 
@@ -127,7 +128,7 @@ This process applies to both Gitaly Sharded and Cluster setups. Run through the 
    sudo touch /etc/gitlab/skip-auto-reconfigure
    ```
 
-1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version).
 1. Run the `reconfigure` command to get the latest code in place and to instruct Gitaly to gracefully reload at the next opportunity:
 
    ```shell
@@ -166,7 +167,7 @@ nodes to be a deploy node. This target node will be configured to run migrations
       sudo touch /etc/gitlab/skip-auto-reconfigure
       ```
 
-   1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+   1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version).
 
    1. Ensure that `praefect['auto_migrate'] = true` is set in `/etc/gitlab/gitlab.rb` so that database migrations run.
 
@@ -185,7 +186,7 @@ nodes to be a deploy node. This target node will be configured to run migrations
       sudo touch /etc/gitlab/skip-auto-reconfigure
       ```
 
-   1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+   1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version).
 
    1. Ensure that `praefect['auto_migrate'] = false` is set in `/etc/gitlab/gitlab.rb` to prevent
       `reconfigure` from automatically running database migrations.
@@ -209,7 +210,7 @@ nodes to be a deploy node. This target node will be configured to run migrations
 
 ### Rails
 
-Rails as a webserver consists primarily of [Puma](../administration/operations/puma.md), [Workhorse](../development/workhorse/_index.md), and [NGINX](../development/architecture.md#nginx).
+Rails as a webserver consists primarily of [Puma](../administration/operations/puma.md), [Workhorse](../development/workhorse/index.md), and [NGINX](../development/architecture.md#nginx).
 
 Each of these components have different behaviours when it comes to doing a live upgrade. While Puma can allow
 for a graceful reload, Workhorse doesn't. The best approach is to drain the node gracefully through other means,
@@ -242,7 +243,7 @@ In addition to the above, Rails is where the main database migrations need to be
       sudo touch /etc/gitlab/skip-auto-reconfigure
       ```
 
-   1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+   1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version).
 
    1. Configure regular migrations to by setting `gitlab_rails['auto_migrate'] = true` in the
       `/etc/gitlab/gitlab.rb` configuration file.
@@ -284,7 +285,7 @@ In addition to the above, Rails is where the main database migrations need to be
       sudo touch /etc/gitlab/skip-auto-reconfigure
       ```
 
-   1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+   1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version).
 
    1. Ensure that `gitlab_rails['auto_migrate'] = false` is set in `/etc/gitlab/gitlab.rb` to prevent
       `reconfigure` from automatically running database migrations.
@@ -323,7 +324,7 @@ In addition to the above, Rails is where the main database migrations need to be
 
 ### Sidekiq
 
-[Sidekiq](../administration/sidekiq/_index.md) follows the same underlying process as others to upgrading without downtime.
+[Sidekiq](../administration/sidekiq/index.md) follows the same underlying process as others to upgrading without downtime.
 
 Run through the following steps sequentially on each component node to perform the upgrade:
 
@@ -333,7 +334,7 @@ Run through the following steps sequentially on each component node to perform t
    sudo touch /etc/gitlab/skip-auto-reconfigure
    ```
 
-1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version).
 
 1. Run the `reconfigure` command to get the latest code in place as well as restart:
 
@@ -407,7 +408,7 @@ below:
       sudo touch /etc/gitlab/skip-auto-reconfigure
       ```
 
-   1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+   1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version).
 
    1. Copy the `/etc/gitlab/gitlab-secrets.json` file from the primary site Rails node to the secondary site Rails node if they're different. The file must be the same on all of a site's nodes.
 
@@ -457,7 +458,7 @@ below:
       sudo touch /etc/gitlab/skip-auto-reconfigure
       ```
 
-   1. [Upgrade the GitLab package](package/_index.md#upgrade-to-a-specific-version).
+   1. [Upgrade the GitLab package](package/index.md#upgrade-to-a-specific-version).
 
    1. Ensure no migrations are configured to be run automatically by setting `gitlab_rails['auto_migrate'] = false` and `geo_secondary['auto_migrate'] = false` in the
       `/etc/gitlab/gitlab.rb` configuration file.

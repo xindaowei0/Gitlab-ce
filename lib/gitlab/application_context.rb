@@ -257,7 +257,8 @@ module Gitlab
       strong_memoize(:runner_project) do
         next unless runner&.project_type?
 
-        runner.owner
+        runner_projects = runner.runner_projects.take(2) # rubocop: disable CodeReuse/ActiveRecord
+        runner_projects.first.project if runner_projects.one?
       end
     end
 
@@ -265,7 +266,7 @@ module Gitlab
       strong_memoize(:runner_group) do
         next unless runner&.group_type?
 
-        runner.owner
+        runner.groups.first
       end
     end
 

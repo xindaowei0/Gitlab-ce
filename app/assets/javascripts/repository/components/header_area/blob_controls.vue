@@ -1,6 +1,5 @@
 <script>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
-import { computed } from 'vue';
 import { __ } from '~/locale';
 import { createAlert } from '~/alert';
 import getRefMixin from '~/repository/mixins/get_ref';
@@ -23,7 +22,7 @@ import { FIND_FILE_BUTTON_CLICK } from '~/tracking/constants';
 import { updateElementsVisibility } from '~/repository/utils/dom';
 import blobControlsQuery from '~/repository/queries/blob_controls.query.graphql';
 import { getRefType } from '~/repository/utils/ref_type';
-import { TEXT_FILE_TYPE, DEFAULT_BLOB_INFO } from '../../constants';
+import { TEXT_FILE_TYPE } from '../../constants';
 import OverflowMenu from './blob_overflow_menu.vue';
 
 export default {
@@ -62,11 +61,6 @@ export default {
       },
     },
   },
-  provide() {
-    return {
-      blobInfo: computed(() => this.blobInfo ?? DEFAULT_BLOB_INFO.repository.blobs.nodes[0]),
-    };
-  },
   props: {
     projectPath: {
       type: String,
@@ -86,7 +80,6 @@ export default {
   data() {
     return {
       project: {},
-      isEmptyRepository: false,
     };
   },
   computed: {
@@ -102,20 +95,8 @@ export default {
     blobInfo() {
       return this.project?.repository?.blobs?.nodes[0] || {};
     },
-    storageInfo() {
-      const { storedExternally, externalStorage } = this.blobInfo;
-      return {
-        isExternallyStored: storedExternally,
-        storageType: externalStorage,
-        isLfs: storedExternally && externalStorage === 'lfs',
-      };
-    },
     showBlameButton() {
-      const { isExternallyStored, isLfs } = this.storageInfo;
-      return !isExternallyStored && !isLfs;
-    },
-    isUsingLfs() {
-      return this.storageInfo.isLfs;
+      return !this.blobInfo.storedExternally && this.blobInfo.externalStorage !== 'lfs';
     },
     isBinaryFileType() {
       return this.isBinary || this.blobInfo.simpleViewer?.fileType !== TEXT_FILE_TYPE;
@@ -123,32 +104,25 @@ export default {
     rawPath() {
       return this.blobInfo.externalStorageUrl || this.blobInfo.rawPath;
     },
-    shortcuts() {
-      const findFileKey = keysFor(START_SEARCH_PROJECT_FILE)[0];
-      const permalinkKey = keysFor(PROJECT_FILES_GO_TO_PERMALINK)[0];
-
-      return {
-        findFile: findFileKey,
-        permalink: permalinkKey,
-      };
-    },
     findFileShortcutKey() {
-      return this.shortcuts.findFile;
+      return keysFor(START_SEARCH_PROJECT_FILE)[0];
     },
     findFileTooltip() {
-      if (shouldDisableShortcuts()) return null;
-
       const { description } = START_SEARCH_PROJECT_FILE;
-      return this.formatTooltipWithShortcut(description, this.shortcuts.findFile);
+      const key = this.findFileShortcutKey;
+      return shouldDisableShortcuts()
+        ? null
+        : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
     },
     permalinkShortcutKey() {
-      return this.shortcuts.permalink;
+      return keysFor(PROJECT_FILES_GO_TO_PERMALINK)[0];
     },
     permalinkTooltip() {
-      if (shouldDisableShortcuts()) return null;
-
       const description = this.$options.i18n.permalinkTooltip;
-      return this.formatTooltipWithShortcut(description, this.shortcuts.permalink);
+      const key = this.permalinkShortcutKey;
+      return shouldDisableShortcuts()
+        ? null
+        : sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
     },
     isEmpty() {
       return this.blobInfo.rawSize === '0';
@@ -167,9 +141,6 @@ export default {
     },
   },
   methods: {
-    formatTooltipWithShortcut(description, key) {
-      return sanitize(`${description} <kbd class="flat gl-ml-1" aria-hidden=true>${key}</kbd>`);
-    },
     initShortcuts() {
       shortcircuitPermalinkButton();
       addShortcutsExtension(ShortcutsBlob);
@@ -226,12 +197,17 @@ export default {
 
     <overflow-menu
       v-if="!isLoadingRepositoryBlob && glFeatures.blobOverflowMenu"
+      :name="blobInfo.name"
       :project-path="projectPath"
+      :path="blobInfo.path"
+      :raw-path="rawPath"
+      :rich-viewer="blobInfo.richViewer"
+      :simple-viewer="blobInfo.simpleViewer"
       :is-binary="isBinaryFileType"
+      :environment-name="blobInfo.environmentFormattedExternalUrl"
+      :environment-path="blobInfo.environmentExternalUrlForRouteMap"
       :is-empty="isEmpty"
       :override-copy="true"
-      :is-empty-repository="project.repository.empty"
-      :is-using-lfs="isUsingLfs"
       @copy="onCopy"
     />
   </div>

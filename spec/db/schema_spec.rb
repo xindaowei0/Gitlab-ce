@@ -142,7 +142,6 @@ RSpec.describe 'Database schema',
       dast_site_profiles_builds: %w[project_id],
       dast_scanner_profiles_builds: %w[project_id],
       dast_profiles_pipelines: %w[project_id],
-      dast_pre_scan_verification_steps: %w[project_id],
       dependency_list_export_parts: %w[start_id end_id],
       dep_ci_build_trace_sections: %w[build_id],
       deploy_keys_projects: %w[deploy_key_id],
@@ -167,7 +166,6 @@ RSpec.describe 'Database schema',
       ldap_group_links: %w[group_id],
       members: %w[source_id created_by_id],
       merge_requests: %w[last_edited_by_id state_id],
-      merge_request_cleanup_schedules: %w[project_id],
       merge_requests_compliance_violations: %w[target_project_id],
       merge_request_diffs: %w[project_id],
       merge_request_diff_commits: %w[commit_author_id committer_id],
@@ -324,14 +322,7 @@ RSpec.describe 'Database schema',
                 # the only condition is for the presence of the foreign key itself
                 columns if index.where.nil? || index.where == "(#{columns.first} IS NOT NULL)"
               end
-
-              foreign_keys_columns = all_foreign_keys.filter_map do |fk|
-                conditions = fk.options[:conditions]
-                next fk.column unless conditions&.any?
-
-                [fk.column, *conditions.map { |c| c[:column] }]
-              end
-
+              foreign_keys_columns = all_foreign_keys.map(&:column)
               required_indexed_columns = to_columns(foreign_keys_columns - ignored_index_columns(table))
 
               # Add the composite primary key to the list of indexed columns because

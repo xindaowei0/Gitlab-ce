@@ -4,6 +4,9 @@ FactoryBot.define do
   factory :package, class: 'Packages::Package' do
     project
     creator { project&.creator }
+    name { 'my/company/app/my-app' }
+    sequence(:version) { |n| "1.#{n}-SNAPSHOT" }
+    package_type { :maven }
     status { :default }
 
     trait :hidden do
@@ -26,18 +29,11 @@ FactoryBot.define do
       last_downloaded_at { 2.days.ago }
     end
 
-    # TODO: Remove with the rollout of the FF maven_extract_package_model
-    # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
-    factory :maven_package_legacy do
-      name { 'my/company/app/my-app' }
-      sequence(:version) { |n| "1.#{n}-SNAPSHOT" }
-      package_type { :maven }
-
+    factory :maven_package do
       maven_metadatum do
         association(
           :maven_metadatum,
-          legacy_package: instance,
-          package: nil,
+          package: instance,
           path: instance.version? ? "#{instance.name}/#{instance.version}" : instance.name
         )
       end

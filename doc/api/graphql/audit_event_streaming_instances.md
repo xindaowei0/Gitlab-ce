@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Audit event streaming GraphQL API for instances
 ---
+
+# Audit event streaming GraphQL API for instances
 
 DETAILS:
 **Tier:** Ultimate
@@ -289,7 +290,7 @@ Event type filters are removed if:
 
 Manage Google Cloud Logging destinations for an entire instance.
 
-Before setting up Google Cloud Logging streaming audit events, you must satisfy [the prerequisites](../../administration/audit_event_streaming/_index.md#prerequisites).
+Before setting up Google Cloud Logging streaming audit events, you must satisfy [the prerequisites](../../administration/audit_event_streaming/index.md#prerequisites).
 
 ### Add a new Google Cloud Logging destination
 

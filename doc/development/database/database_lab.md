@@ -5,8 +5,9 @@ type: reference, howto
 discretionary: yes
 description: Database access for engineers and related parties.
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Database Lab and Postgres.ai
 ---
+
+# Database Lab and Postgres.ai
 
 Internal users at GitLab have access to the Database Lab Engine (DLE) and
 [postgres.ai](https://console.postgres.ai/) for testing performance of database queries
@@ -53,7 +54,7 @@ This procedure is similar to [Rails console access with Teleport](https://gitlab
 
 You can access Database Lab's query analysis features either:
 
-- In [the Postgres.ai web console](https://console.postgres.ai/gitlab/joe-instances).
+- In [the Postgres.ai web console](https://console.postgres.ai/GitLab/joe-instances).
   Shows only the commands you run.
 
 #### Generate query plans

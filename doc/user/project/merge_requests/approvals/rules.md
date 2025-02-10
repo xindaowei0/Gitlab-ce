@@ -3,14 +3,15 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Use approval rules to define the users or groups who should approve merge requests. Approvers can be optional or required."
-title: Merge request approval rules
 ---
+
+# Merge request approval rules
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-Approval rules define how many [approvals](_index.md) a merge request must receive before it can
+Approval rules define how many [approvals](index.md) a merge request must receive before it can
 be merged, and which users should do the approving. They can be used in conjunction
 with [code owners](#code-owners-as-eligible-approvers) to ensure that changes are
 reviewed both by the group maintaining the feature, and any groups responsible
@@ -161,8 +162,8 @@ collaborating with an external group. If you are collaborating with another grou
 you must [share access to the project](../../members/sharing_projects_groups.md)
 before assigning the group as a group approver.
 
-A user's membership in an approver group determines their individual approval permissions
-in the following ways:
+A user's membership in an approver group affects their individual ability to
+approve in the following ways:
 
 - Inherited members are not considered approvers. Only direct members can approve merge requests.
 - A user from a group approver group who is later _also_ added as an individual approver
@@ -177,7 +178,7 @@ in the following ways:
 
 ### Code owners as eligible approvers
 
-If you add [code owners](../../codeowners/_index.md) to your repository, the owners of files
+If you add [code owners](../../codeowners/index.md) to your repository, the owners of files
 become eligible approvers in the project. To enable this merge request approval rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -204,8 +205,8 @@ Prerequisites:
 To enable approval permissions for these users without granting them push access:
 
 1. [Create a protected branch](../../repository/branches/protected.md)
-1. [Create a new group](../../../group/_index.md#create-a-group).
-1. [Add the user to the group](../../../group/_index.md#add-users-to-a-group),
+1. [Create a new group](../../../group/index.md#create-a-group).
+1. [Add the user to the group](../../../group/index.md#add-users-to-a-group),
    and select the Reporter role for the user. Do not assign roles with higher permissions than
    Reporter due to a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/492467).
    Assigning higher roles may result in unexpected behavior.
@@ -322,7 +323,7 @@ For more information about this validation error, read
 
 A group created to handle approvals may be created in a different area of the
 project hierarchy than the project requiring review. If this happens, members of the
-group may not have permission to approve the merge request as they do not have access to it.
+group may not be able to approve the merge request as they do not have access to it.
 
 For example:
 

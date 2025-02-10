@@ -2,8 +2,9 @@
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Get started organizing work with projects
 ---
+
+# Get started organizing work with projects
 
 Projects in GitLab organize all the data for a specific development project.
 A project is where you work with your team, store your files, and manage your tasks.
@@ -40,7 +41,7 @@ For more information, see:
 - [Create a project](../project/index.md)
 - [Manage projects](../project/working_with_projects.md)
 - [Project visibility](../public_access.md)
-- [Project settings](../project/settings/_index.md)
+- [Project settings](../project/settings/index.md)
 - [Description templates](../project/description_templates.md)
 
 ## Step 2: Secure and control access to projects
@@ -72,7 +73,7 @@ your group.
 For more information, see:
 
 - [Share projects](../project/members/sharing_projects_groups.md)
-- [Subgroups](../group/subgroups/_index.md)
+- [Subgroups](../group/subgroups/index.md)
 
 ## Step 4: Enhance project discoverability and recognition
 
@@ -111,7 +112,7 @@ use the file finder.
 For more information, see:
 
 - [Code intelligence](../project/code_intelligence.md)
-- [Files](../project/repository/files/_index.md)
+- [Files](../project/repository/files/index.md)
 
 ## Step 6: Migrate projects into GitLab
 

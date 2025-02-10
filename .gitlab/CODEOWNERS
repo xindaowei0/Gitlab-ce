@@ -13,7 +13,7 @@
 /GITLAB_KAS_VERSION @project_278964_bot_77e28085fcec07f14dfd31c689824b5b @gitlab-org/maintainers/kas-version-maintainers @gitlab-org/maintainers/rails-backend @gitlab-org/delivery
 
 ## Allows automated updates to E2E test knapsack reports
-/qa/knapsack/**/*.json @project_278964_bot_bd38289efeb650826d995b5f830ca9cb @gl-dx
+/qa/knapsack/**/*.json @project_278964_bot_f559eb4d5c7c39b8a5e0b3ca0fe68d9e @gl-dx
 
 ## Files that are excluded from required approval
 ## These rules override the * rule above, so that changes to docs and templates
@@ -1257,30 +1257,8 @@ lib/gitlab/checks/**
 /app/assets/javascripts/packages_and_registries/container_registry/
 /app/assets/javascripts/packages_and_registries/dependency_proxy/
 /app/assets/javascripts/packages_and_registries/harbor_registry/
-/app/concerns/dependency_proxy/
-/app/concerns/harbor/
-/app/concerns/registry/
-/app/controllers/groups/dependency_proxy/
-/app/controllers/groups/harbor/
-/app/controllers/groups/registry/
-/app/controllers/projects/harbor/
-/app/controllers/projects/registry/repositories_controller.rb
-/app/graphql/mutations/container_registry/
-/app/graphql/types/container_registry/
-/app/helpers/container_registry/
-/app/models/container_registry/
-/app/policies/container_expiration_policy_policy.rb
-/app/policies/container_repository_policy.rb
-/app/services/auth/container_registry_authentication_service.rb
-/app/services/container_registry/
-/app/views/groups/dependency_proxy/
-/app/views/groups/harbor/
-/app/views/groups/registry/repositories/
-/app/views/projects/harbor/
-/app/views/projects/registry/repositories/
-/ee/app/helpers/ee/container_registry/
 /ee/app/services/ee/auth/container_registry_authentication_service.rb
-/lib/container_registry/
+app/services/auth/container_registry_authentication_service.rb
 
 [Authentication] @gitlab-org/software-supply-chain-security/authentication/approvers
 /app/assets/javascripts/access_tokens/

@@ -2,8 +2,9 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting common Geo errors
 ---
+
+# Troubleshooting common Geo errors
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -463,15 +464,15 @@ This machine's Geo node name matches a database record ... no
   You could add or update a Geo node database record, setting the name to "https://example.com/".
   Or you could set this machine's Geo node name to match the name of an existing database record: "London", "Shanghai"
   For more information see:
-  doc/administration/geo/replication/troubleshooting/_index.md#can-geo-detect-the-current-node-correctly
+  doc/administration/geo/replication/troubleshooting/index.md#can-geo-detect-the-current-node-correctly
 ```
 
 For more information about recommended site names in the description of the Name field, see
-[Geo **Admin** area Common Settings](../../../geo_sites.md#common-settings).
+[Geo **Admin** area Common Settings](../../../../administration/geo_sites.md#common-settings).
 
 ### Check OS locale data compatibility
 
-If at all possible, all Geo nodes across all sites should be deployed with the same method and operating system, as defined in the [requirements for running Geo](../../_index.md#requirements-for-running-geo).
+If at all possible, all Geo nodes across all sites should be deployed with the same method and operating system, as defined in the [requirements for running Geo](../../index.md#requirements-for-running-geo).
 
 If different operating systems or different operating system versions are deployed across Geo sites, you **must** perform a locale data compatibility check before setting up Geo. You must also check `glibc` when using a mixture of GitLab deployment methods. The locale might be different between a Linux package install, a GitLab Docker container, a Helm chart deployment, or external database services. See the [documentation on upgrading operating systems for PostgreSQL](../../../postgresql/upgrading_os.md), including how to check `glibc` version compatibility.
 
@@ -552,16 +553,16 @@ This error message indicates that the replica database in the **secondary** site
 To restore the database and resume replication, you can do one of the following:
 
 - [Reset the Geo secondary site replication](synchronization_verification.md#resetting-geo-secondary-site-replication).
-- [Set up a new Geo secondary using the Linux package](../../setup/_index.md#using-linux-package-installations).
+- [Set up a new Geo secondary using the Linux package](../../setup/index.md#using-linux-package-installations).
 
-If you set up a new secondary from scratch, you must also [remove the old site from the Geo cluster](../remove_geo_site.md).
+If you set up a new secondary from scratch, you must also [remove the old site from the Geo cluster](../remove_geo_site.md#removing-secondary-geo-sites).
 
 ### Geo site does not appear to be replicating the database from the primary site
 
 The most common problems that prevent the database from replicating correctly are:
 
 - **Secondary** sites cannot reach the **primary** site. Check credentials and
-  [firewall rules](../../_index.md#firewall-rules).
+  [firewall rules](../../index.md#firewall-rules).
 - SSL certificate problems. Make sure you copied `/etc/gitlab/gitlab-secrets.json` from the **primary** site.
 - Database storage disk is full.
 - Database replication slot is misconfigured.

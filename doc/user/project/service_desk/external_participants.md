@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: External participants
 ---
+
+# External participants
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -80,13 +81,13 @@ To see the email address of an external participant you must have at least the R
 The external participant's email address is obfuscated if both these conditions are true:
 
 - You are not a member of the project or have the Guest role.
-- The issue or ticket is public ([non-confidential](../issues/confidential_issues.md)).
+- The issue or ticket is public ([non-confidential](../issues/confidential_issues.md#confidential-issues)).
 
 The external participant's email address is then obfuscated in:
 
 - The author field of a Service Desk ticket.
 - All [system notes](../system_notes.md) that mention an external participant.
-- The [REST](../../../api/notes.md) and [GraphQL](../../../api/graphql/_index.md) APIs.
+- The [REST](../../../api/notes.md) and [GraphQL](../../../api/graphql/index.md) APIs.
 - The warning message below the comment editor.
 
 For example:
@@ -96,7 +97,7 @@ For example:
 ### Notifications sent to external participants
 
 External participants get notifications for all public comments on an issue.
-For private communication, use [internal notes](../../discussions/_index.md#add-an-internal-note).
+For private communication, use [internal notes](../../discussions/index.md#add-an-internal-note).
 
 External participants don't receive notifications for any other issue or ticket event.
 
@@ -119,7 +120,7 @@ To see a list of all external participants:
 
 ### Add an external participant
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350460) in GitLab 13.8 [with a flag](../../feature_flags.md) named `issue_email_participants`. Enabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350460) in GitLab 13.8 [with a flag](../../../user/feature_flags.md) named `issue_email_participants`. Enabled by default.
 
 FLAG:
 The availability of this feature is controlled by a feature flag. For more information, see the history.
@@ -149,7 +150,7 @@ You should see a success message and a new system note with the email address.
 
 ### Remove an external participant
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350460) in GitLab 13.8 [with a flag](../../feature_flags.md) named `issue_email_participants`. Enabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/350460) in GitLab 13.8 [with a flag](../../../user/feature_flags.md) named `issue_email_participants`. Enabled by default.
 
 FLAG:
 The availability of this feature is controlled by a feature flag. For more information, see the history.

@@ -332,14 +332,14 @@ describe('CustomizableDashboard', () => {
     });
 
     it('shows an input element with the title as value', () => {
-      expect(findTitleInput().props()).toMatchObject({
+      expect(findTitleInput().attributes()).toMatchObject({
         value: 'Analytics Overview',
-        required: true,
+        required: '',
       });
     });
 
     it('shows an input element with the description as value', () => {
-      expect(findDescriptionInput().props('value')).toBe('This is a dashboard');
+      expect(findDescriptionInput().attributes('value')).toBe('This is a dashboard');
     });
 
     it('emits an event when title is edited', async () => {

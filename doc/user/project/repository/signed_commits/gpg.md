@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Sign commits in your GitLab repository with GPG (GNU Privacy Guard) keys."
-title: Sign commits with GPG
 ---
+
+# Sign commits with GPG
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -173,7 +174,7 @@ you can sign individual commits manually, or configure Git to default to signed 
      ```
 
   1. Enter the passphrase of your GPG key when asked.
-  1. Push to GitLab and check that your commits [are verified](../signed_commits/_index.md#verify-commits).
+  1. Push to GitLab and check that your commits [are verified](../signed_commits/index.md#verify-commits).
 - Sign all Git commits by default by running this command:
 
   ```shell

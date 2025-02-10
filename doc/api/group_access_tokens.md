@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Group access tokens API
 ---
+
+# Group access tokens API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -26,7 +27,7 @@ GET /groups/:id/access_tokens?state=inactive
 
 | Attribute | Type              | required | Description |
 | --------- | ----------------- | -------- | ----------- |
-| `id`      | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a group. |
+| `id`      | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-paths) of a group. |
 | `state`   | string            | No       | If defined, only returns tokens with the specified state. Possible values: `active` and `inactive`. |
 
 ```shell
@@ -78,7 +79,7 @@ GET /groups/:id/access_tokens/:token_id
 
 | Attribute  | Type              | required | Description |
 | ---------- | ----------------- | -------- | ----------- |
-| `id`       | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a group. |
+| `id`       | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-paths) of a group. |
 | `token_id` | integer or string | yes      | ID of a group access token or the keyword `self`. |
 
 ```shell
@@ -119,7 +120,7 @@ POST /groups/:id/access_tokens
 
 | Attribute      | Type              | required | Description |
 | -------------- | ----------------- | -------- | ----------- |
-| `id`           | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a group. |
+| `id`           | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-paths) of a group. |
 | `name`         | String            | yes      | Name of the token. |
 | `scopes`       | `Array[String]`   | yes      | List of [scopes](../user/group/settings/group_access_tokens.md#scopes-for-a-group-access-token) available to the token. |
 | `access_level` | Integer           | no       | [Access level](../development/permissions/predefined_roles.md#members) for the token. Possible values: `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), and `50` (Owner). Default value: `40`. |
@@ -170,7 +171,7 @@ POST /groups/:id/access_tokens/:token_id/rotate
 
 | Attribute    | Type              | required | Description |
 | ------------ | ----------------- | -------- | ----------- |
-| `id`         | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a group. |
+| `id`         | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-paths) of a group. |
 | `token_id`   | integer or string | yes      | ID of a group access token or the keyword `self`. |
 | `expires_at` | date              | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). The date must be one year or less from the rotation date. If undefined, the token expires after one week. |
 
@@ -239,7 +240,7 @@ DELETE /groups/:id/access_tokens/:token_id
 
 | Attribute  | Type              | required | Description |
 | ---------- | ----------------- | -------- | ----------- |
-| `id`       | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a group. |
+| `id`       | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-paths) of a group. |
 | `token_id` | integer           | yes      | ID of a group access token. |
 
 ```shell

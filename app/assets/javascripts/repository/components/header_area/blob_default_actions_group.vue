@@ -1,8 +1,7 @@
 <script>
-import { GlDisclosureDropdownItem, GlDisclosureDropdownGroup } from '@gitlab/ui';
+import { GlDisclosureDropdownItem } from '@gitlab/ui';
 import { sprintf, s__, __ } from '~/locale';
 import { setUrlParams, relativePathToAbsolute, getBaseURL } from '~/lib/utils/url_utility';
-import { DEFAULT_BLOB_INFO } from '~/repository/constants';
 
 export const i18n = {
   btnCopyContentsTitle: __('Copy file contents'),
@@ -14,7 +13,6 @@ export default {
   i18n,
   components: {
     GlDisclosureDropdownItem,
-    GlDisclosureDropdownGroup,
   },
   inject: {
     blobHash: {
@@ -23,11 +21,20 @@ export default {
     canDownloadCode: {
       default: true,
     },
-    blobInfo: {
-      default: () => DEFAULT_BLOB_INFO.repository.blobs.nodes[0],
-    },
   },
   props: {
+    name: {
+      type: String,
+      required: true,
+    },
+    path: {
+      type: String,
+      required: true,
+    },
+    rawPath: {
+      type: String,
+      required: true,
+    },
     activeViewerType: {
       type: String,
       required: true,
@@ -48,6 +55,16 @@ export default {
       type: Boolean,
       required: true,
     },
+    environmentName: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    environmentPath: {
+      type: String,
+      required: false,
+      default: null,
+    },
   },
   computed: {
     copyFileContentsItem() {
@@ -63,7 +80,7 @@ export default {
     openRawItem() {
       return {
         text: i18n.btnRawTitle,
-        href: this.blobInfo.rawPath || this.blobInfo.externalStorageUrl,
+        href: this.rawPath,
         extraAttrs: {
           target: '_blank',
         },
@@ -82,7 +99,7 @@ export default {
     environmentItem() {
       return {
         text: this.environmentTitle,
-        href: this.blobInfo.environmentExternalUrlForRouteMap,
+        href: this.environmentPath,
         extraAttrs: {
           target: '_blank',
           'data-testid': 'environment',
@@ -102,20 +119,14 @@ export default {
       return `[data-blob-hash="${this.blobHash}"]`;
     },
     downloadUrl() {
-      return setUrlParams(
-        { inline: false },
-        relativePathToAbsolute(this.blobInfo.rawPath, getBaseURL()),
-      );
+      return setUrlParams({ inline: false }, relativePathToAbsolute(this.rawPath, getBaseURL()));
     },
     showEnvironmentItem() {
-      return (
-        this.blobInfo.environmentFormattedExternalUrl &&
-        this.blobInfo.environmentExternalUrlForRouteMap
-      );
+      return this.environmentName && this.environmentPath;
     },
     environmentTitle() {
       return sprintf(s__('BlobViewer|View on %{environmentName}'), {
-        environmentName: this.blobInfo.environmentFormattedExternalUrl,
+        environmentName: this.environmentName,
       });
     },
   },
@@ -130,7 +141,7 @@ export default {
 </script>
 
 <template>
-  <gl-disclosure-dropdown-group bordered>
+  <div>
     <gl-disclosure-dropdown-item
       v-if="showCopyButton"
       data-testid="copy-item"
@@ -149,5 +160,5 @@ export default {
       data-testid="environment-item"
       :item="environmentItem"
     />
-  </gl-disclosure-dropdown-group>
+  </div>
 </template>

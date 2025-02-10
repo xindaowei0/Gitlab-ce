@@ -2,8 +2,9 @@
 stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Productivity analytics
 ---
+
+# Productivity analytics
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -29,8 +30,6 @@ Productivity analytics display the following charts:
   - Number of commits, lines of code, and files changed.
 - A scatterplot that illustrates the number of merge request metrics (such as number of commits per merge request) per day (merged date).
 - A table that lists merge request titles, time to merge, and duration between commits, comments, and merge dates.
-
-![Productivity analytics chart of merge requests over time](img/productivity_analytics_mrs_v17_9.png)
 
 ## View productivity analytics
 

@@ -3,8 +3,9 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Troubleshooting help for merge requests."
-title: Merge request troubleshooting
 ---
+
+# Merge request troubleshooting
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -181,7 +182,7 @@ exists, you can still check out the branch, as it isn't affected.
 glab mr checkout <merge_request_iid>
 ```
 
-More information on the [GitLab terminal client](../../../editor_extensions/gitlab_cli/_index.md).
+More information on the [GitLab terminal client](../../../editor_extensions/gitlab_cli/index.md).
 
 ### Check out locally by adding a Git alias
 

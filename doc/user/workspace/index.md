@@ -3,8 +3,9 @@ stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Workspaces are virtual sandbox environments for creating and managing your GitLab development environments."
-title: Workspaces
 ---
+
+# Workspaces
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -87,8 +88,8 @@ In deployments that contain multiple agents, you might want to identify an agent
 To identify an agent associated with a running workspace, use one of the following GraphQL endpoints:
 
 - `agent-id` to return the project the agent belongs to.
-- [`Query.workspaces`](../../api/graphql/reference/_index.md#queryworkspaces) to return:
-  - The [cluster agent](../../api/graphql/reference/_index.md#clusteragent) associated with the workspace.
+- [`Query.workspaces`](../../api/graphql/reference/index.md#queryworkspaces) to return:
+  - The [cluster agent](../../api/graphql/reference/index.md#clusteragent) associated with the workspace.
   - The project the agent belongs to.
 
 ## Devfile
@@ -98,39 +99,7 @@ by specifying the necessary tools, languages, runtimes, and other components for
 Use them to automatically configure your development environment with your defined specifications.
 They create consistent and reproducible development environments, regardless of the machine or platform you use.
 
-Workspaces support both GitLab default devfile and custom devfiles.
-
-### GitLab default devfile
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/171230) in GitLab 17.8.
-
-A GitLab default devfile is available for all projects when you create a workspace.
-This devfile contains:
-
-```yaml
-schemaVersion: 2.2.0
-components:
-  - name: development-environment
-    attributes:
-      gl/inject-editor: true
-    container:
-      image: "registry.gitlab.com/gitlab-org/gitlab-build-images/workspaces/ubuntu-24.04:20250109224147-golang-1.23@sha256:c3d5527641bc0c6f4fbbea4bb36fe225b8e9f1df69f682c927941327312bc676"
-```
-
-A GitLab default devfile might not be suitable for all development environments configurations.
-In these cases, you can create a [custom devfile](#custom-devfile).
-
-### Custom devfile
-
-If you need a specific development environment configuration, create a custom devfile.
-You can define a devfile in the following locations, relative to your project's root directory:
-
-```plaintext
-- /.devfile.yaml
-- /.devfile.yml
-- /.devfile/{devfile_name}.yaml
-- /.devfile/{devfile_name}.yml
-```
+The default location is `.devfile.yaml`, but you can also use a custom location.
 
 ### Validation rules
 
@@ -217,7 +186,7 @@ For more information, see the [VS Code documentation](https://code.visualstudio.
 The GitLab Workflow extension for VS Code is configured by default in workspaces.
 
 With this extension, you can view issues, create merge requests, and manage CI/CD pipelines.
-This extension also powers AI features like [GitLab Duo Code Suggestions](../project/repository/code_suggestions/_index.md)
+This extension also powers AI features like [GitLab Duo Code Suggestions](../project/repository/code_suggestions/index.md)
 and [GitLab Duo Chat](../gitlab_duo_chat/index.md).
 
 For more information, see [GitLab Workflow extension for VS Code](https://gitlab.com/gitlab-org/gitlab-vscode-extension).
@@ -231,7 +200,7 @@ DETAILS:
 > - Feature flag `allow_extensions_marketplace_in_workspace` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/454669) in GitLab 17.6.
 
 You can use the
-[extension marketplace](../project/web_ide/_index.md#extension-marketplace) in workspaces
+[extension marketplace](../project/web_ide/index.md#extension-marketplace) in workspaces
 when it is [enabled](../profile/preferences.md#integrate-with-the-extension-marketplace).
 
 The extension marketplace connects to the [Open VSX Registry](https://open-vsx.org/).
@@ -283,9 +252,9 @@ To delete the provisioned volume, you must terminate the workspace.
 By default, a workspace automatically:
 
 - Stops 36 hours after the workspace was last started or restarted.
-  For more information, see [`max_active_hours_before_stop`](settings.md#max_active_hours_before_stop).
+  For more information, see [`max_active_hours_before_stop`](gitlab_agent_configuration.md#max_active_hours_before_stop).
 - Terminates 722 hours after the workspace was last stopped.
-  For more information, see [`max_stopped_hours_before_termination`](settings.md#max_stopped_hours_before_termination).
+  For more information, see [`max_stopped_hours_before_termination`](gitlab_agent_configuration.md#max_stopped_hours_before_termination).
 
 ## Arbitrary user IDs
 
@@ -302,7 +271,3 @@ see [Create a custom workspace image that supports arbitrary user IDs](../worksp
 
 For more information, see the
 [OpenShift documentation](https://docs.openshift.com/container-platform/4.12/openshift_images/create-images.html#use-uid_create-images).
-
-## Related topics
-
-- [Troubleshooting Workspaces](workspaces_troubleshooting.md)

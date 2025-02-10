@@ -2,8 +2,9 @@
 stage: none
 group: Documentation Guidelines
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-title: Hugo migration reference for writers
 ---
+
+# Hugo migration reference for writers
 
 We are moving GitLab Docs from Nanoc to Hugo. This guide outlines the formatting
 requirements for documentation after the migration.
@@ -39,7 +40,7 @@ For Hugo, move the title into the page's front matter:
 stage: Systems
 group: Cloud Connector
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: 'Cloud Connector: Configuration'
+title: Cloud Connector: Configuration
 ---
 
 A GitLab Rails instance accesses...

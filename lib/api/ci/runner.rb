@@ -142,8 +142,7 @@ module API
         post '/reset_authentication_token', urgency: :low, feature_category: :runner do
           authenticate_runner!
 
-          ::Ci::Runners::ResetAuthenticationTokenService.new(runner: current_runner, source: :runner_api).execute!
-
+          current_runner.reset_token!
           present current_runner.token_with_expiration, with: Entities::Ci::ResetTokenResult
         end
       end

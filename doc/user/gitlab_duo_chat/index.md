@@ -2,8 +2,9 @@
 stage: AI-powered
 group: Duo Chat
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Duo Chat
 ---
+
+# GitLab Duo Chat
 
 DETAILS:
 **Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
@@ -25,7 +26,7 @@ It can assist various tasks of your daily work with the AI-generated content.
 You can use GitLab Duo Chat in:
 
 - The GitLab UI
-- [The GitLab Web IDE (VS Code in the cloud)](../project/web_ide/_index.md)
+- [The GitLab Web IDE (VS Code in the cloud)](../project/web_ide/index.md)
 - VS Code, with the [GitLab Workflow extension for VS Code](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow)
 - JetBrains IDEs, with the [GitLab Duo Plugin for JetBrains](https://plugins.jetbrains.com/plugin/22325-gitlab-duo)
 - Visual Studio for Windows, with the [GitLab Extension for Visual Studio](https://marketplace.visualstudio.com/items?itemName=GitLab.GitLabExtensionForVisualStudio)
@@ -83,7 +84,7 @@ We are continuously working to expand contextual awareness of Chat to include mo
 ### Additional features
 
 [Repository X-Ray](../project/repository/code_suggestions/repository_xray.md) automatically enriches
-code generation requests for [GitLab Duo Code Suggestions](../project/repository/code_suggestions/_index.md).
+code generation requests for [GitLab Duo Code Suggestions](../project/repository/code_suggestions/index.md).
 If your project has access to Code Suggestions, then the `/refactor`, `/fix`, and `/tests` slash commands
 also have access to the latest Repository X-Ray report, and include that report as context for Duo.
 
