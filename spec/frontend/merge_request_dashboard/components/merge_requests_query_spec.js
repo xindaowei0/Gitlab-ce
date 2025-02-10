@@ -111,16 +111,15 @@ describe('Merge requests query component', () => {
     });
   });
 
-  it('does not call count query if hideCount is true', async () => {
+  it('calls assigneeCountQueryMock for assignee query', async () => {
     createComponent({
       query: 'assignedMergeRequests',
       variables: { state: 'opened' },
-      hideCount: true,
     });
 
     await waitForPromises();
 
-    expect(assigneeCountQueryMock).not.toHaveBeenCalled();
+    expect(assigneeCountQueryMock).toHaveBeenCalledWith({ state: 'opened' });
   });
 
   it.each([

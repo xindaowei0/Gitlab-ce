@@ -98,7 +98,6 @@ export default {
             :key="`list_${list.id}`"
             :query="list.query"
             :variables="list.variables"
-            :hide-count="list.hideCount"
           >
             <template #default="{ mergeRequests, count, hasNextPage, loadMore, loading, error }">
               <collapsible-section

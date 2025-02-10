@@ -35,11 +35,7 @@ export default {
       variables() {
         return {
           ...this.variables,
-          perPage: PER_PAGE,
         };
-      },
-      skip() {
-        return this.hideCount;
       },
     },
   },
@@ -51,11 +47,6 @@ export default {
     variables: {
       type: Object,
       required: true,
-    },
-    hideCount: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
