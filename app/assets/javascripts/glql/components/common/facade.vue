@@ -1,11 +1,12 @@
 <script>
-import { GlAlert, GlLoadingIcon } from '@gitlab/ui';
+import { GlAlert, GlButton } from '@gitlab/ui';
 import { __, sprintf } from '~/locale';
 import { renderMarkdown } from '~/notes/utils';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { sha256 } from '~/lib/utils/text_utility';
 import { InternalEvents } from '~/tracking';
-import { executeAndPresentQuery } from '../../core';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import { executeAndPresentQuery, presentPreview } from '../../core';
 import Counter from '../../utils/counter';
 
 const MAX_GLQL_BLOCKS = 20;
@@ -14,12 +15,12 @@ export default {
   name: 'GlqlFacade',
   components: {
     GlAlert,
-    GlLoadingIcon,
+    GlButton,
   },
   directives: {
     SafeHtml,
   },
-  mixins: [InternalEvents.mixin()],
+  mixins: [InternalEvents.mixin(), glFeatureFlagsMixin()],
   props: {
     query: {
       required: true,
@@ -28,8 +29,10 @@ export default {
   },
   data() {
     return {
+      loadOnClick: true,
+
+      presenterPreview: null,
       presenterComponent: null,
-      loading: false,
       error: {
         title: null,
         message: null,
@@ -40,16 +43,57 @@ export default {
       preClasses: `code highlight ${gon.user_color_scheme}`,
     };
   },
+  watch: {
+    loadOnClick: {
+      immediate: true,
+      handler(newValue) {
+        if (!newValue && this.checkGlqlBlocks()) {
+          this.setupIntersectionObserver();
+          this.presentPreview();
+        }
+      },
+    },
+  },
   async mounted() {
-    if (this.checkGlqlBlocks()) {
-      this.presentQuery();
-    }
+    this.loadOnClick = this.glFeatures.glqlLoadOnClick;
   },
   methods: {
-    setLoading(loading) {
-      this.$emit(loading ? 'loading' : 'loaded');
-      this.loading = loading;
+    setupIntersectionObserver() {
+      const options = {
+        root: null,
+        rootMargin: '0px',
+        threshold: 0.1,
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) {
+          this.loadPresenterComponent();
+          observer.unobserve(this.$el);
+        }
+      }, options);
+
+      observer.observe(this.$el);
     },
+
+    async loadPresenterComponent() {
+      try {
+        this.presenterComponent = await executeAndPresentQuery(this.query);
+        this.trackRender();
+      } catch (error) {
+        this.handleQueryError(error.message);
+      }
+    },
+
+    async presentPreview() {
+      this.dismissAlert();
+
+      try {
+        this.presenterPreview = await presentPreview(this.query);
+      } catch (error) {
+        this.handleQueryError(error.message);
+      }
+    },
+
     checkGlqlBlocks() {
       try {
         this.$options.numGlqlBlocks.increment();
@@ -59,19 +103,7 @@ export default {
         return false;
       }
     },
-    async presentQuery() {
-      this.dismissAlert();
-      this.setLoading(true);
 
-      try {
-        this.presenterComponent = await executeAndPresentQuery(this.query);
-        this.trackRender();
-      } catch (error) {
-        this.handleQueryError(error.message);
-      } finally {
-        this.setLoading(false);
-      }
-    },
     handleQueryError(message) {
       this.error = { ...this.$options.i18n.glqlDisplayError, message };
     },
@@ -104,6 +136,7 @@ export default {
       ),
       action: __('Display block'),
     },
+    loadGlqlView: __('Load GLQL view'),
   },
   numGlqlBlocks: new Counter(MAX_GLQL_BLOCKS),
 };
@@ -116,7 +149,7 @@ export default {
       class="gl-mb-3"
       :primary-button-text="error.action"
       @dismiss="dismissAlert"
-      @primaryAction="presentQuery"
+      @primaryAction="loadPresenterComponent"
     >
       {{ error.title }}
       <ul v-if="error.message" class="!gl-mb-0">
@@ -124,16 +157,17 @@ export default {
       </ul>
     </gl-alert>
 
-    <component :is="presenterComponent" v-if="presenterComponent" />
-    <div v-else class="markdown-code-block gl-relative">
-      <gl-loading-icon
-        v-if="loading"
-        size="lg"
-        class="gl-absolute gl-left-1/2 gl-top-1/2 gl-z-2 -gl-translate-x-1/2 -gl-translate-y-1/2"
-      />
-      <pre
-        :class="preClasses"
-      ><code :class="{ 'gl-opacity-5': loading }">{{ query.trim() }}</code></pre>
+    <div v-if="loadOnClick" class="markdown-code-block gl-relative">
+      <pre :class="preClasses"><gl-button
+        class="gl-font-regular gl-absolute gl-z-1 gl-top-2/4 gl-left-2/4"
+        style="transform: translate(-50%, -50%)"
+        :aria-label="$options.i18n.loadGlqlView"
+        @click="loadOnClick = false"
+      >
+        {{ $options.i18n.loadGlqlView }}
+      </gl-button><code class="gl-opacity-2">{{ query.trim() }}</code></pre>
     </div>
+    <component :is="presenterComponent" v-else-if="presenterComponent" />
+    <component :is="presenterPreview" v-else-if="presenterPreview" />
   </div>
 </template>
