@@ -284,6 +284,12 @@ and one visualization (line chart) that applies to all dashboards, the file stru
 │  └── example_line_chart.yaml
 ```
 
+### Dashboard status
+
+Dashboards without a `status` field should be expected to be working and fully supported. While dashboards are being the status field can be used to reflect the current state:
+- `experiment`: not yet production-ready and in early development
+- `beta`: ready for testing and unlikely to change before release
+
 ### Dashboard filters
 
 Dashboards support the following filters:

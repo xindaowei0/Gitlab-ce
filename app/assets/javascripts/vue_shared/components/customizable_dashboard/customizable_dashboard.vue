@@ -8,7 +8,11 @@ import { s__, __ } from '~/locale';
 import { InternalEvents } from '~/tracking';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
-import { EVENT_LABEL_VIEWED_DASHBOARD_DESIGNER, DASHBOARD_STATUS_BETA } from './constants';
+import {
+  EVENT_LABEL_VIEWED_DASHBOARD_DESIGNER,
+  DASHBOARD_STATUS_BETA,
+  DASHBOARD_STATUS_EXPERIMENT,
+} from './constants';
 import GridstackWrapper from './gridstack_wrapper.vue';
 import AvailableVisualizationsDrawer from './dashboard_editor/available_visualizations_drawer.vue';
 import {
@@ -90,6 +94,9 @@ export default {
     },
     showBetaBadge() {
       return this.dashboard.status === DASHBOARD_STATUS_BETA;
+    },
+    showExperimentBadge() {
+      return this.dashboard.status === DASHBOARD_STATUS_EXPERIMENT;
     },
     dashboardDescription() {
       return this.dashboard.description;
@@ -286,6 +293,7 @@ export default {
         <div v-else class="gl-flex gl-items-center">
           <h2 data-testid="dashboard-title" class="gl-my-0">{{ dashboard.title }}</h2>
           <gl-experiment-badge v-if="showBetaBadge" class="gl-ml-3" type="beta" />
+          <gl-experiment-badge v-if="showExperimentBadge" class="gl-ml-3" />
         </div>
 
         <div
