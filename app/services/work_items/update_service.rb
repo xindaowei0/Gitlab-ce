@@ -81,6 +81,16 @@ module WorkItems
     def parent
       container
     end
+
+    def automated?
+      extra_params[:automated] || false
+    end
+
+    def create_system_notes(issuable, **options)
+      options[:automated] = automated?
+      Issuable::CommonSystemNotesService.new(project: project, current_user: current_user)
+        .execute(issuable, **options)
+    end
   end
 end
 

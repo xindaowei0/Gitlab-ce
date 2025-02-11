@@ -4353,7 +4353,7 @@ PARTITION BY LIST (partition_id);
 
 CREATE TABLE p_ci_finished_build_ch_sync_events (
     build_id bigint NOT NULL,
-    partition bigint DEFAULT 1 NOT NULL,
+    partition bigint DEFAULT 3 NOT NULL,
     build_finished_at timestamp without time zone NOT NULL,
     processed boolean DEFAULT false NOT NULL,
     project_id bigint NOT NULL
@@ -4363,7 +4363,7 @@ PARTITION BY LIST (partition);
 CREATE TABLE p_ci_finished_pipeline_ch_sync_events (
     pipeline_id bigint NOT NULL,
     project_namespace_id bigint NOT NULL,
-    partition bigint DEFAULT 1 NOT NULL,
+    partition bigint DEFAULT 5 NOT NULL,
     pipeline_finished_at timestamp without time zone NOT NULL,
     processed boolean DEFAULT false NOT NULL
 )
@@ -8287,11 +8287,11 @@ CREATE TABLE application_settings (
     identity_verification_settings jsonb DEFAULT '{}'::jsonb NOT NULL,
     integrations jsonb DEFAULT '{}'::jsonb NOT NULL,
     user_seat_management jsonb DEFAULT '{}'::jsonb NOT NULL,
+    resource_usage_limits jsonb DEFAULT '{}'::jsonb NOT NULL,
+    show_migrate_from_jenkins_banner boolean DEFAULT true NOT NULL,
     secret_detection_service_url text DEFAULT ''::text NOT NULL,
     encrypted_secret_detection_service_auth_token bytea,
     encrypted_secret_detection_service_auth_token_iv bytea,
-    resource_usage_limits jsonb DEFAULT '{}'::jsonb NOT NULL,
-    show_migrate_from_jenkins_banner boolean DEFAULT true NOT NULL,
     encrypted_ci_job_token_signing_key bytea,
     encrypted_ci_job_token_signing_key_iv bytea,
     elasticsearch jsonb DEFAULT '{}'::jsonb NOT NULL,
@@ -16880,8 +16880,8 @@ CREATE TABLE namespace_settings (
     enterprise_users_extensions_marketplace_opt_in_status smallint DEFAULT 0 NOT NULL,
     spp_repository_pipeline_access boolean,
     lock_spp_repository_pipeline_access boolean DEFAULT false NOT NULL,
-    archived boolean DEFAULT false NOT NULL,
     token_expiry_notify_inherited boolean DEFAULT true NOT NULL,
+    archived boolean DEFAULT false NOT NULL,
     resource_access_token_notify_inherited boolean,
     lock_resource_access_token_notify_inherited boolean DEFAULT false NOT NULL,
     pipeline_variables_default_role smallint DEFAULT 2 NOT NULL,
@@ -20633,7 +20633,8 @@ CREATE TABLE resource_iteration_events (
     merge_request_id bigint,
     iteration_id bigint,
     created_at timestamp with time zone NOT NULL,
-    action smallint NOT NULL
+    action smallint NOT NULL,
+    automated boolean DEFAULT false NOT NULL
 );
 
 CREATE SEQUENCE resource_iteration_events_id_seq
@@ -23252,7 +23253,8 @@ CREATE TABLE vulnerability_findings_remediations (
     vulnerability_remediation_id bigint,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id bigint
+    project_id bigint,
+    CONSTRAINT check_65e61a488a CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE vulnerability_findings_remediations_id_seq
@@ -27135,9 +27137,6 @@ ALTER TABLE ONLY instance_type_ci_runners_e59bb2812d
 
 ALTER TABLE ONLY project_type_ci_runners_e59bb2812d
     ADD CONSTRAINT check_619c71f3a2 UNIQUE (id);
-
-ALTER TABLE vulnerability_findings_remediations
-    ADD CONSTRAINT check_65e61a488a CHECK ((project_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE p_ci_pipeline_variables
     ADD CONSTRAINT check_6e932dbabf CHECK ((project_id IS NOT NULL)) NOT VALID;
@@ -32595,6 +32594,8 @@ CREATE INDEX index_design_management_repository_states_on_verification_state ON 
 CREATE INDEX index_design_management_repository_states_pending_verification ON design_management_repository_states USING btree (verified_at NULLS FIRST) WHERE (verification_state = 0);
 
 CREATE INDEX index_design_management_versions_on_author_id ON design_management_versions USING btree (author_id) WHERE (author_id IS NOT NULL);
+
+CREATE INDEX index_design_management_versions_on_issue_id ON design_management_versions USING btree (issue_id);
 
 CREATE INDEX index_design_management_versions_on_issue_id_and_id ON design_management_versions USING btree (issue_id, id);
 

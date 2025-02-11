@@ -4,9 +4,10 @@ module Issuable
   class CommonSystemNotesService < ::BaseProjectService
     attr_reader :issuable, :is_update
 
-    def execute(issuable, old_labels: [], old_milestone: nil, is_update: true)
+    def execute(issuable, old_labels: [], old_milestone: nil, is_update: true, automated: false)
       @issuable = issuable
       @is_update = is_update
+      @automated = automated
 
       # We disable touch so that created system notes do not update
       # the noteable's updated_at field
