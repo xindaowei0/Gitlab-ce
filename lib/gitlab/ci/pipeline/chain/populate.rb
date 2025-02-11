@@ -36,9 +36,7 @@ module Gitlab
           private
 
           def no_pipeline_to_create?
-            # If there are security policy pipelines,
-            # they will be merged onto the pipeline in PipelineExecutionPolicies::ApplyPolicies
-            stage_names.empty? && !@command.pipeline_policy_context&.has_execution_policy_pipelines?
+            stage_names.empty?
           end
 
           def stage_names
@@ -52,3 +50,5 @@ module Gitlab
     end
   end
 end
+
+Gitlab::Ci::Pipeline::Chain::Populate.prepend_mod
