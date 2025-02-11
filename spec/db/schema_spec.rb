@@ -167,7 +167,6 @@ RSpec.describe 'Database schema',
       ldap_group_links: %w[group_id],
       members: %w[source_id created_by_id],
       merge_requests: %w[last_edited_by_id state_id],
-      merge_request_cleanup_schedules: %w[project_id],
       merge_requests_compliance_violations: %w[target_project_id],
       merge_request_diffs: %w[project_id],
       merge_request_diff_commits: %w[commit_author_id committer_id],
@@ -274,9 +273,9 @@ RSpec.describe 'Database schema',
       deployments: 18,
       epics: 19,
       events: 16,
-      group_type_ci_runners_e59bb2812d: 17,
-      instance_type_ci_runners_e59bb2812d: 17,
-      issues: 40,
+      group_type_ci_runners_e59bb2812d: 16,
+      instance_type_ci_runners_e59bb2812d: 16,
+      issues: 41,
       members: 21,
       merge_requests: 33,
       namespaces: 26,
@@ -284,7 +283,7 @@ RSpec.describe 'Database schema',
       p_ci_pipelines: 24,
       packages_package_files: 16,
       packages_packages: 27,
-      project_type_ci_runners_e59bb2812d: 17,
+      project_type_ci_runners_e59bb2812d: 16,
       projects: 55,
       sbom_occurrences: 25,
       users: 32,
@@ -324,14 +323,7 @@ RSpec.describe 'Database schema',
                 # the only condition is for the presence of the foreign key itself
                 columns if index.where.nil? || index.where == "(#{columns.first} IS NOT NULL)"
               end
-
-              foreign_keys_columns = all_foreign_keys.filter_map do |fk|
-                conditions = fk.options[:conditions]
-                next fk.column unless conditions&.any?
-
-                [fk.column, *conditions.map { |c| c[:column] }]
-              end
-
+              foreign_keys_columns = all_foreign_keys.map(&:column)
               required_indexed_columns = to_columns(foreign_keys_columns - ignored_index_columns(table))
 
               # Add the composite primary key to the list of indexed columns because

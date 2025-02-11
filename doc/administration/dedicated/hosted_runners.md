@@ -3,8 +3,9 @@ stage: Verify
 group: Hosted Runners
 description: Use hosted runners to run your CI/CD jobs on GitLab Dedicated.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Hosted runners for GitLab Dedicated
 ---
+
+# Hosted runners for GitLab Dedicated
 
 DETAILS:
 **Tier:** Ultimate
@@ -14,7 +15,7 @@ DETAILS:
 NOTE:
 To use this feature, you must purchase a subscription for Hosted Runners for GitLab Dedicated. To participate in the limited availability of Hosted Runners for Dedicated, reach out to your Customer Success Manager or Account representative.
 
-You can run your CI/CD jobs on GitLab-hosted [runners](../../ci/runners/_index.md). These runners are managed by GitLab and fully integrated with your GitLab Dedicated instance.
+You can run your CI/CD jobs on GitLab-hosted [runners](../../ci/runners/index.md). These runners are managed by GitLab and fully integrated with your GitLab Dedicated instance.
 GitLab-hosted runners for Dedicated are autoscaling [instance runners](../../ci/runners/runners_scope.md#instance-runners),
 running on AWS EC2 in the same region as the GitLab Dedicated instance.
 
@@ -68,9 +69,9 @@ If you use images from the Docker Hub container registry, you might run into [ra
 
 To avoid rate limits, instead use:
 
-- Images stored in the [GitLab container registry](../../user/packages/container_registry/_index.md).
+- Images stored in the [GitLab container registry](../../user/packages/container_registry/index.md).
 - Images stored in other public registries with no rate limits.
-- The [dependency proxy](../../user/packages/dependency_proxy/_index.md), acting as a pull-through cache.
+- The [dependency proxy](../../user/packages/dependency_proxy/index.md), acting as a pull-through cache.
 
 ### Docker in Docker support
 

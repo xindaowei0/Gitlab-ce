@@ -6,7 +6,7 @@ title: Kubernetes integration development guidelines
 ---
 
 This document provides various guidelines when developing for the GitLab
-[Kubernetes integration](../user/infrastructure/clusters/_index.md).
+[Kubernetes integration](../user/infrastructure/clusters/index.md).
 
 ## Development
 
@@ -154,7 +154,7 @@ Mitigation strategies include:
 ## Debugging Kubernetes integrations
 
 Logs related to the Kubernetes integration can be found in
-[`kubernetes.log`](../administration/logs/_index.md#kuberneteslog-deprecated). On a local
+[`kubernetes.log`](../administration/logs/index.md#kuberneteslog-deprecated). On a local
 GDK install, these logs are present in `log/kubernetes.log`.
 
 You can also follow the installation logs to debug issues related to

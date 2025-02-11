@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments.
-title: Jira migration options
 ---
+
+# Jira migration options
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -44,8 +45,8 @@ To import the Jira issue data from a CSV file into your GitLab project:
       - Only `title`, `description`, `due_date`, and `milestone` are imported.
       - You can [add quick actions to the description field](../quick_actions.md) to set other issue metadata automatically during the import process.
 1. Create a new GitLab group and project:
-   1. Sign in to your GitLab account and [create a group](../../group/_index.md#create-a-group) to host your migrated projects.
-   1. In the new group, [create a new project](../_index.md#create-a-blank-project) to hold the migrated Jira issues.
+   1. Sign in to your GitLab account and [create a group](../../group/index.md#create-a-group) to host your migrated projects.
+   1. In the new group, [create a new project](../index.md#create-a-blank-project) to hold the migrated Jira issues.
 1. Import the Jira data into GitLab:
    1. In your new GitLab project, on the left sidebar, select **Plan > Issues**.
    1. Select **Actions** (**{ellipsis_v}**) **> Import from Jira**.
@@ -54,7 +55,7 @@ To import the Jira issue data from a CSV file into your GitLab project:
    1. Review the imported issues to ensure the project migrated to GitLab successfully.
    1. Test the features of your migrated Jira project in GitLab.
 1. Adjust your workflows and settings:
-   1. Customize your GitLab [project settings](../settings/_index.md), such as [description templates](../description_templates.md), [labels](../labels.md), and [milestones](../milestones/_index.md), to match your team's needs.
+   1. Customize your GitLab [project settings](../settings/index.md), such as [description templates](../description_templates.md), [labels](../labels.md), and [milestones](../milestones/index.md), to match your team's needs.
    1. Familiarize your team with the GitLab interface and any new workflows or processes introduced by the migration.
 1. Decommission your Jira instance:
    1. When you're satisfied with the migration, you can decommission your Jira instance and fully transition to GitLab.
@@ -117,7 +118,7 @@ When writing your script, you need to map the Jira issue fields to their corresp
 - **Story Point**: Map this value to the GitLab issue's **weight** value.
 - **Sprint**: Map this value to the GitLab issue's **iteration** value. This value is meaningful
   only for issues that have not been completed or are scheduled for a future sprint. Before importing
-  the data, create the required [iterations](../../group/iterations/_index.md#iteration-cadences) in the
+  the data, create the required [iterations](../../group/iterations/index.md#iteration-cadences) in the
   parent group of your project.
 
 You might also need to handle parsing the Atlassian Document Format and mapping it to GitLab Flavored Markdown.

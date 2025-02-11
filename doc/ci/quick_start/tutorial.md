@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Create a complex pipeline'
 ---
+
+# Tutorial: Create a complex pipeline
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -95,8 +96,8 @@ in the project and runners are available to run jobs.
 
 This step introduces:
 
-- [Jobs](../jobs/_index.md): These are self-contained parts of a pipeline that run your commands.
-  Jobs run on [runners](../runners/_index.md), separate from the GitLab instance.
+- [Jobs](../jobs/index.md): These are self-contained parts of a pipeline that run your commands.
+  Jobs run on [runners](../runners/index.md), separate from the GitLab instance.
 - [`script`](../yaml/_index.md#script): This section of a job's configuration is
   where you define the commands for jobs. If there are multiple commands (in an array),
   they run in order. Each command executes as if it was run as a CLI command.
@@ -119,7 +120,7 @@ Commit and push this change to GitLab, then:
    followed by the date.
 
 Now that you have a `.gitlab-ci.yml` file in your project, you can make all future changes
-to pipeline configuration with the [pipeline editor](../pipeline_editor/_index.md).
+to pipeline configuration with the [pipeline editor](../pipeline_editor/index.md).
 
 ## Add a job to build the site
 
@@ -175,7 +176,7 @@ This step introduces:
   pipeline configurations group jobs into stages. Jobs in the same stage can run in parallel,
   while jobs in later stages wait for jobs in earlier stages to complete. If a job fails,
   the whole stage is considered failed and jobs in later stages do not start running.
-- [GitLab Pages](../../user/project/pages/_index.md): To host your static site, you
+- [GitLab Pages](../../user/project/pages/index.md): To host your static site, you
   will use GitLab Pages.
 
 In this step:
@@ -226,7 +227,7 @@ To view your site:
 - Under **Access pages**, select the link. The URL format should be similar to: `https://<my-username>.gitlab.io/<project-name>`. For more information, see [GitLab Pages default domain names](../../user/project/pages/getting_started_part_one.md#gitlab-pages-default-domain-names).
 
 NOTE:
-If you need to [use unique domains](../../user/project/pages/_index.md#unique-domains), in `docusaurus.config.js`, set `baseUrl`: to `/`.
+If you need to [use unique domains](../../user/project/pages/index.md#unique-domains), in `docusaurus.config.js`, set `baseUrl`: to `/`.
 
 ## Add test jobs
 
@@ -334,7 +335,7 @@ This step introduces:
   [scheduled pipelines](../pipelines/schedules.md), or other specific situations.
   Rules are evaluated from top to bottom, and if a rule matches, the job is
   added to the pipeline.
-- [CI/CD variables](../variables/_index.md): use these environment variables
+- [CI/CD variables](../variables/index.md): use these environment variables
   to configure job behavior in the configuration file and in script commands.
   [Predefined CI/CD variables](../variables/predefined_variables.md) are variables
   that you do not need to manually define. They are automatically injected into pipelines
@@ -427,7 +428,7 @@ single sources of truth.
 
 This step introduces:
 
-- [Hidden jobs](../jobs/_index.md#hide-a-job): Jobs that start with `.` are never
+- [Hidden jobs](../jobs/index.md#hide-a-job): Jobs that start with `.` are never
   added to a pipeline. Use them to hold configuration you want to reuse.
 - [`extends`](../yaml/_index.md#extends): Use extends to repeat configuration in
   multiple places, often from hidden jobs. If you update the hidden job's configuration,

@@ -39,7 +39,7 @@ For Hugo, move the title into the page's front matter:
 stage: Systems
 group: Cloud Connector
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: 'Cloud Connector: Configuration'
+title: Cloud Connector: Configuration
 ---
 
 A GitLab Rails instance accesses...
@@ -254,7 +254,7 @@ Hugo's default, and Hugo's pattern for `uglyURLs` is different from most other s
 Cutting a release no longer requires updating `latest.Dockerfile`. This file no longer exists in
 the project, and the release template has been updated accordingly.
 
-**Why:** We've refactored versioning to use the [Parallel Deployments](../../user/project/pages/_index.md#parallel-deployments) feature.
+**Why:** We've refactored versioning to use the [Parallel Deployments](../../user/project/pages/index.md#parallel-deployments) feature.
 You can review the new release process [here](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/.gitlab/issue_templates/release.md).
 
 **When:** First new release after launch.

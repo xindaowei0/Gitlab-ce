@@ -2,8 +2,9 @@
 stage: AI-powered
 group: AI Framework
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Control GitLab Duo availability
 ---
+
+# Control GitLab Duo availability
 
 > - [Settings to turn off AI features introduced](https://gitlab.com/groups/gitlab-org/-/epics/12404) in GitLab 16.10.
 > - [Settings to turn off AI features added to the UI](https://gitlab.com/gitlab-org/gitlab/-/issues/441489) in GitLab 16.11.
@@ -11,7 +12,7 @@ title: Control GitLab Duo availability
 GitLab Duo features that are generally available are automatically turned on for all users that have access.
 
 - You must have an [GitLab Duo Pro or Enterprise add-on subscription](../../subscriptions/subscription-add-ons.md).
-- For some generally available features, like [Code Suggestions](../project/repository/code_suggestions/_index.md),
+- For some generally available features, like [Code Suggestions](../project/repository/code_suggestions/index.md),
   [you must also assign seats](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats)
   to the users you want to have access.
 
@@ -252,7 +253,7 @@ turn on GitLab Duo experimental and beta features for your group on GitLab.com.
 
 ::EndTabs
 
-This setting [cascades to all projects](../project/merge_requests/approvals/settings.md#cascade-settings-from-the-instance-or-top-level-group)
+This setting [cascades to all projects](../../user/project/merge_requests/approvals/settings.md#cascade-settings-from-the-instance-or-top-level-group)
 that belong to the group.
 
 ### On self-managed

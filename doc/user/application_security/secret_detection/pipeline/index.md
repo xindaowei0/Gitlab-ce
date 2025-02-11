@@ -57,7 +57,7 @@ pipeline secret detection can detect if a secret was added in one commit and rem
 - Historical scan
 
   If the `SECRET_DETECTION_HISTORIC_SCAN` variable is set, the content of all
-  [branches](../../../project/repository/branches/_index.md) is scanned. Before scanning the
+  [branches](../../../project/repository/branches/index.md) is scanned. Before scanning the
   repository's content, pipeline secret detection runs the command `git fetch --all` to fetch the content of all
   branches.
 
@@ -161,7 +161,7 @@ Different features are available in different [GitLab tiers](https://about.gitla
 
 To enable pipeline secret detection, either:
 
-- Enable [Auto DevOps](../../../../topics/autodevops/_index.md), which includes [Auto Secret Detection](../../../../topics/autodevops/stages.md#auto-secret-detection).
+- Enable [Auto DevOps](../../../../topics/autodevops/index.md), which includes [Auto Secret Detection](../../../../topics/autodevops/stages.md#auto-secret-detection).
 
 - [Edit the `.gitlab-ci.yml` file manually](#edit-the-gitlab-ciyml-file-manually). Use this method
   if your `.gitlab-ci.yml` file is complex.
@@ -398,7 +398,7 @@ In the following `secret-detection-ruleset.toml` file, rules are matched by the 
 
 A **remote ruleset is a configuration file stored outside the current repository**. It can be used to modify rules across multiple projects.
 
-To modify a predefined rule with a remote ruleset, you can use the `SECRET_DETECTION_RULESET_GIT_REFERENCE` [CI/CD variable](../../../../ci/variables/_index.md):
+To modify a predefined rule with a remote ruleset, you can use the `SECRET_DETECTION_RULESET_GIT_REFERENCE` [CI/CD variable](../../../../ci/variables/index.md):
 
 ```yaml
 include:
@@ -840,7 +840,7 @@ Prerequisites:
   to import or temporarily access external resources.
 
 1. Import the default pipeline secret detection analyzer image from `registry.gitlab.com` into your
-   [local Docker container registry](../../../packages/container_registry/_index.md):
+   [local Docker container registry](../../../packages/container_registry/index.md):
 
    ```plaintext
    registry.gitlab.com/security-products/secrets:6

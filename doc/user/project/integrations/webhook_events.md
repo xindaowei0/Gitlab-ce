@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Webhook events
 ---
+
+# Webhook events
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -216,15 +217,15 @@ Payload example:
 Work item events are triggered when a work item is created, edited, closed, or reopened.
 The supported work item types are:
 
-- [Epics](../../group/epics/_index.md)
-- [Issue](../issues/_index.md)
+- [Epics](../../group/epics/index.md)
+- [Issue](../../project/issues/index.md)
 - [Tasks](../../tasks.md)
 - [Incidents](../../../operations/incident_management/incidents.md)
-- [Test cases](../../../ci/test_cases/_index.md)
-- [Requirements](../requirements/_index.md)
+- [Test cases](../../../ci/test_cases/index.md)
+- [Requirements](../requirements/index.md)
 - [Objectives and key results (OKRs)](../../okrs.md)
 
-For issues and [Service Desk](../service_desk/_index.md) issues, the `object_kind` is `issue`, and the `type` is `Issue`.
+For issues and [Service Desk](../service_desk/index.md) issues, the `object_kind` is `issue`, and the `type` is `Issue`.
 For all other work items, the `object_kind` field is `work_item`, and the `type` is the work item type.
 
 For work item type `Epic`, to get events for changes, the webhook must be registered for the group.

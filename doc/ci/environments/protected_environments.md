@@ -2,14 +2,15 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Protected environments
 ---
+
+# Protected environments
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-[Environments](_index.md) can be used for both testing and
+[Environments](../environments/index.md) can be used for both testing and
 production reasons.
 
 Because deploy jobs can be raised by different users with different roles, it's
@@ -94,7 +95,7 @@ Alternatively, you can use the API to protect an environment:
        name: ${CI_JOB_NAME}
    ```
 
-1. Use the UI to [create a new group](../../user/group/_index.md#create-a-group).
+1. Use the UI to [create a new group](../../user/group/index.md#create-a-group).
    For example, this group is called `protected-access-group` and has the group ID `9899826`. Note
    that the rest of the examples in these steps use this group.
 
@@ -129,7 +130,7 @@ The group now has access and can be seen in the UI.
 
 ## Environment access by group membership
 
-A user may be granted access to protected environments as part of [group membership](../../user/group/_index.md). Users
+A user may be granted access to protected environments as part of [group membership](../../user/group/index.md). Users
 with the Reporter role can only be granted access to protected environments with this
 method.
 
@@ -144,9 +145,9 @@ access to a protected environment through any of these methods:
 If the user also has push or merge access to the branch deployed on production,
 they have the following privileges:
 
-- [Stop an environment](_index.md#stopping-an-environment).
-- [Delete an environment](_index.md#delete-an-environment).
-- [Create an environment terminal](_index.md#web-terminals-deprecated).
+- [Stop an environment](index.md#stopping-an-environment).
+- [Delete an environment](index.md#delete-an-environment).
+- [Create an environment terminal](index.md#web-terminals-deprecated).
 
 ## Deployment-only access to protected environments
 
@@ -202,7 +203,7 @@ _(Reference: [Deployment environments on Wikipedia](https://en.wikipedia.org/wik
 ### Group-level protected environments names
 
 Contrary to project-level protected environments, group-level protected
-environments use the [deployment tier](_index.md#deployment-tier-of-environments)
+environments use the [deployment tier](index.md#deployment-tier-of-environments)
 as their name.
 
 A group may consist of many project environments that have unique names.
@@ -217,7 +218,7 @@ and are protected at the same time.
 > - [Feature flag removed](https://gitlab.com/gitlab-org/gitlab/-/issues/369873) in GitLab 15.4.
 
 To maximize the effectiveness of group-level protected environments,
-[group-level memberships](../../user/group/_index.md) must be correctly
+[group-level memberships](../../user/group/index.md) must be correctly
 configured:
 
 - Operators should be given the Owner role
@@ -225,7 +226,7 @@ configured:
   the higher environments (such as production) in the group-level settings page,
   which includes group-level protected environments,
   [group-level runners](../runners/runners_scope.md#group-runners), and
-  [group-level clusters](../../user/group/clusters/_index.md). Those
+  [group-level clusters](../../user/group/clusters/index.md). Those
   configurations are inherited to the child projects as read-only entries.
   This ensures that only operators can configure the organization-wide
   deployment ruleset.
@@ -235,7 +236,7 @@ configured:
   top-level group, so operators can ensure that the critical configuration won't
   be accidentally changed by the developers.
 - For subgroups and child projects:
-  - Regarding [subgroups](../../user/group/subgroups/_index.md), if a higher
+  - Regarding [subgroups](../../user/group/subgroups/index.md), if a higher
     group has configured the group-level protected environment, the lower groups
     cannot override it.
   - [Project-level protected environments](#protecting-environments) can be
@@ -256,7 +257,7 @@ Having this configuration in place:
 ### Protect critical environments under a group
 
 To protect a group-level environment, make sure your environments have the correct
-[`deployment_tier`](_index.md#deployment-tier-of-environments) defined in `.gitlab-ci.yml`.
+[`deployment_tier`](index.md#deployment-tier-of-environments) defined in `.gitlab-ci.yml`.
 
 #### Using the UI
 
@@ -265,8 +266,8 @@ To protect a group-level environment, make sure your environments have the corre
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > CI/CD**.
 1. Expand **Protected environments**.
-1. From the **Environment** list, select the [deployment tier of environments](_index.md#deployment-tier-of-environments) you want to protect.
-1. In the **Allowed to deploy** list, select the [subgroups](../../user/group/subgroups/_index.md) you want to give deploy access to.
+1. From the **Environment** list, select the [deployment tier of environments](index.md#deployment-tier-of-environments) you want to protect.
+1. In the **Allowed to deploy** list, select the [subgroups](../../user/group/subgroups/index.md) you want to give deploy access to.
 1. Select **Protect**.
 
 #### Using the API

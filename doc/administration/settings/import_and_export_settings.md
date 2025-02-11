@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: Import and export settings
 ---
+
+# Import and export settings
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -14,7 +15,7 @@ Settings for import- and export-related features.
 ## Configure allowed import sources
 
 Before you can import projects from other systems, you must enable the
-[import source](../../user/gitlab_com/_index.md#default-import-sources) for that system.
+[import source](../../user/gitlab_com/index.md#default-import-sources) for that system.
 
 1. Sign in to GitLab as a user with Administrator access level.
 1. On the left sidebar, at the bottom, select **Admin**.
@@ -122,7 +123,7 @@ If you choose a size larger than the configured value for the web server,
 you may receive errors. See the [troubleshooting section](../settings/account_and_limit_settings.md#troubleshooting) for more
 details.
 
-For GitLab.com repository size limits, read [accounts and limit settings](../../user/gitlab_com/_index.md#account-and-limit-settings).
+For GitLab.com repository size limits, read [accounts and limit settings](../../user/gitlab_com/index.md#account-and-limit-settings).
 
 ## Maximum remote file size for imports
 
@@ -156,7 +157,7 @@ To modify this setting:
 > - **Maximum decompressed file size for archives from imports** field [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130081) from **Maximum decompressed size** in GitLab 16.4.
 
 When you import a project using [file exports](../../user/project/settings/import_export.md) or
-[direct transfer](../../user/group/import/_index.md), you can specify the
+[direct transfer](../../user/group/import/index.md), you can specify the
 maximum decompressed file size for imported archives. The default value is 25 GiB.
 
 When you import a compressed file, the decompressed size cannot exceed the maximum decompressed file size limit. If the

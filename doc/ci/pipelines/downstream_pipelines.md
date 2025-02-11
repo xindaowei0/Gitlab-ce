@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Downstream pipelines
 ---
+
+# Downstream pipelines
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -287,7 +288,7 @@ Use:
 - The `project` keyword to specify the full path to the downstream project.
   In [GitLab 15.3 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/367660),
   you can use [variable expansion](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
-- The `branch` keyword to specify the name of a branch or [tag](../../user/project/repository/tags/_index.md)
+- The `branch` keyword to specify the name of a branch or [tag](../../user/project/repository/tags/index.md)
   in the project specified by `project`. You can use variable expansion.
 
 ## Trigger a multi-project pipeline by using the API
@@ -312,7 +313,7 @@ trigger_pipeline:
 
 ## View a downstream pipeline
 
-In the [pipeline details page](_index.md#pipeline-details), downstream pipelines display
+In the [pipeline details page](index.md#pipeline-details), downstream pipelines display
 as a list of cards on the right of the graph. From this view, you can:
 
 - Select a trigger job to see the triggered downstream pipeline's jobs.
@@ -436,9 +437,9 @@ trigger_job:
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/422282) from GitLab Premium to GitLab Free in 16.8.
 
 After you trigger a multi-project pipeline, the downstream pipeline displays
-to the right of the [pipeline graph](_index.md#view-pipelines).
+to the right of the [pipeline graph](index.md#view-pipelines).
 
-In [pipeline mini graphs](_index.md#pipeline-mini-graphs), the downstream pipeline
+In [pipeline mini graphs](index.md#pipeline-mini-graphs), the downstream pipeline
 displays to the right of the mini graph.
 
 ## Fetch artifacts from an upstream pipeline
@@ -592,13 +593,13 @@ but not from [merged results pipelines](merged_results_pipelines.md).
 
 ## Pass CI/CD variables to a downstream pipeline
 
-You can pass [CI/CD variables](../variables/_index.md) to a downstream pipeline with
+You can pass [CI/CD variables](../variables/index.md) to a downstream pipeline with
 a few different methods, based on where the variable is created or defined.
 
 ### Pass YAML-defined CI/CD variables
 
 You can use the `variables` keyword to pass CI/CD variables to a downstream pipeline.
-These variables are "trigger variables" for [variable precedence](../variables/_index.md#cicd-variable-precedence).
+These variables are "trigger variables" for [variable precedence](../variables/index.md#cicd-variable-precedence).
 
 For example:
 
@@ -716,7 +717,7 @@ trigger-job:
 The `UPSTREAM_BRANCH` variable, which contains the value of the upstream pipeline's `$CI_COMMIT_REF_NAME`
 predefined CI/CD variable, is available in the downstream pipeline.
 
-Do not use this method to pass [masked variables](../variables/_index.md#mask-a-cicd-variable)
+Do not use this method to pass [masked variables](../variables/index.md#mask-a-cicd-variable)
 to a multi-project pipeline. The CI/CD masking configuration is not passed to the
 downstream pipeline and the variable could be unmasked in job logs in the downstream project.
 
@@ -733,7 +734,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-You can pass variables to a downstream pipeline with [`dotenv` variable inheritance](../variables/_index.md#pass-an-environment-variable-to-another-job).
+You can pass variables to a downstream pipeline with [`dotenv` variable inheritance](../variables/index.md#pass-an-environment-variable-to-another-job).
 
 For example, in a [multi-project pipeline](#multi-project-pipelines):
 
@@ -775,7 +776,7 @@ For example, in a [multi-project pipeline](#multi-project-pipelines):
 
 Use the [`trigger:forward` keyword](../yaml/_index.md#triggerforward) to specify
 what type of variables to forward to the downstream pipeline. Forwarded variables
-are considered trigger variables, which have the [highest precedence](../variables/_index.md#cicd-variable-precedence).
+are considered trigger variables, which have the [highest precedence](../variables/index.md#cicd-variable-precedence).
 
 ## Downstream pipelines for deployments
 
@@ -794,7 +795,7 @@ deploy:
 A downstream pipeline can provision infrastructure, deploy to a designated environment, and return the deployment status
 to the upstream project.
 
-You can [view the environment and deployment](../environments/_index.md#view-environments-and-deployments)
+You can [view the environment and deployment](../environments/index.md#view-environments-and-deployments)
 from the upstream project.
 
 ### Advanced example

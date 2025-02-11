@@ -3,8 +3,9 @@ stage: Foundations
 group: Import and Integrate
 description: Custom HTTP callbacks, used to send events.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Webhooks
 ---
+
+# Webhooks
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -33,7 +34,7 @@ For a complete list of events and the JSON data sent in the webhook payload, see
 
 ## Webhook limits
 
-GitLab.com enforces [webhook limits](../../gitlab_com/_index.md#webhooks), including:
+GitLab.com enforces [webhook limits](../../../user/gitlab_com/index.md#webhooks), including:
 
 - Maximum number of webhooks per project or group.
 - Number of webhook calls per minute.
@@ -90,7 +91,7 @@ To create a webhook:
 1. Optional. Enter a **Name** and **Description** for the webhook.
 1. Optional. In **Secret token**, enter a token to validate requests.
 1. In the **Trigger** section, select the [events](webhook_events.md) to trigger the webhook.
-1. Optional. To disable [SSL verification](_index.md#ssl-verification), clear the **Enable SSL verification** checkbox.
+1. Optional. To disable [SSL verification](index.md#ssl-verification), clear the **Enable SSL verification** checkbox.
 1. Select **Add webhook**.
 
 The secret token is sent with the webhook request in the `X-Gitlab-Token` HTTP header.
@@ -422,7 +423,7 @@ To optimize your webhook receivers:
 1. Respond quickly with a `200` or `201` status:
    - Avoid processing webhooks in the same request.
    - Use a queue to handle webhooks after receiving them.
-   - Respond before the [timeout limit](../../gitlab_com/_index.md#other-limits) to prevent automatic disabling on GitLab.com.
+   - Respond before the [timeout limit](../../../user/gitlab_com/index.md#other-limits) to prevent automatic disabling on GitLab.com.
 1. Handle potential duplicate events:
    - Prepare for duplicate events if a webhook times out.
    - Ensure your endpoint is consistently fast and stable.
@@ -464,7 +465,7 @@ In the webhook list, auto-disabled webhooks display as:
 Webhooks are temporarily disabled if they:
 
 - Return response codes in the `5xx` range.
-- Experience a [timeout](../../gitlab_com/_index.md#webhooks).
+- Experience a [timeout](../../../user/gitlab_com/index.md#webhooks).
 - Encounter other HTTP errors.
 
 These webhooks are initially disabled for one minute, with the duration extending on subsequent failures up to 24 hours.

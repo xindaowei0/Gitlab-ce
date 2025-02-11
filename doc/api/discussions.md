@@ -13,11 +13,11 @@ Discussions are attached to:
 
 - Snippets
 - Issues
-- [Epics](../user/group/epics/_index.md)
+- [Epics](../user/group/epics/index.md)
 - Merge requests
 - Commits
 
-This includes [comments, threads](../user/discussions/_index.md), and system notes.
+This includes [comments, threads](../user/discussions/index.md), and system notes.
 System notes are notes about changes to the object (for example, when a milestone changes).
 
 Label notes are not part of this API, but recorded as separate events in
@@ -32,7 +32,7 @@ Not all discussion types are equally available in the API:
 - **Discussion**: A collection, often called a _thread_, of `DiscussionNotes` in
   an issue, merge request, commit, or snippet.
 - **DiscussionNote**: An individual item in a discussion on an issue, merge request,
-  commit, or snippet. Items of type `DiscussionNote` are not returned as part of the Note API.
+  commit, or snippet. These are not returned as part of the Note API.
   Not available in the [Events API](events.md).
 
 ## Discussions pagination
@@ -189,7 +189,7 @@ curl --request POST \
 
 ### Add note to existing issue thread
 
-Adds a new note to the thread. This can also [create a thread from a single comment](../user/discussions/_index.md#create-a-thread-by-replying-to-a-standard-comment).
+Adds a new note to the thread. This can also [create a thread from a single comment](../user/discussions/index.md#create-a-thread-by-replying-to-a-standard-comment).
 
 WARNING:
 Notes can be added to other items than comments, such as system notes, making them threads.
@@ -645,7 +645,7 @@ curl --request POST \
 ### Add note to existing epic thread
 
 Adds a new note to the thread. This can also
-[create a thread from a single comment](../user/discussions/_index.md#create-a-thread-by-replying-to-a-standard-comment).
+[create a thread from a single comment](../user/discussions/index.md#create-a-thread-by-replying-to-a-standard-comment).
 
 ```plaintext
 POST /groups/:id/epics/:epic_id/discussions/:discussion_id/notes
@@ -1082,7 +1082,7 @@ curl --request PUT \
 ### Add note to existing merge request thread
 
 Adds a new note to the thread. This can also
-[create a thread from a single comment](../user/discussions/_index.md#create-a-thread-by-replying-to-a-standard-comment).
+[create a thread from a single comment](../user/discussions/index.md#create-a-thread-by-replying-to-a-standard-comment).
 
 ```plaintext
 POST /projects/:id/merge_requests/:merge_request_iid/discussions/:discussion_id/notes

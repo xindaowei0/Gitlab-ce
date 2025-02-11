@@ -3,8 +3,9 @@ stage: none
 group: Tutorials
 description: Administration overview.
 info: For assistance with this tutorial, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-title: Get started administering GitLab
 ---
+
+# Get started administering GitLab
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -32,7 +33,7 @@ Authentication is the first step in making your installation secure.
 Organize your environment by configuring your groups and projects.
 
 - [Projects](../user/project/working_with_projects.md): Designate a home for your files and code or track and organize issues in a business category.
-- [Groups](../user/group/_index.md): Organize a collection of users or projects. Use these groups to quickly assign people and projects.
+- [Groups](../user/group/index.md): Organize a collection of users or projects. Use these groups to quickly assign people and projects.
 - [Roles](../user/permissions.md): Define user access and visibility for your projects and groups.
 
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
@@ -40,11 +41,11 @@ Watch an overview of [groups and projects](https://www.youtube.com/watch?v=cqb2m
 
 Get started:
 
-- Create a [project](../user/project/_index.md).
-- Create a [group](../user/group/_index.md#create-a-group).
-- [Add members](../user/group/_index.md#add-users-to-a-group) to the group.
-- Create a [subgroup](../user/group/subgroups/_index.md#create-a-subgroup).
-- [Add members](../user/group/subgroups/_index.md#subgroup-membership) to the subgroup.
+- Create a [project](../user/project/index.md).
+- Create a [group](../user/group/index.md#create-a-group).
+- [Add members](../user/group/index.md#add-users-to-a-group) to the group.
+- Create a [subgroup](../user/group/subgroups/index.md#create-a-subgroup).
+- [Add members](../user/group/subgroups/index.md#subgroup-membership) to the subgroup.
 - Enable [external authorization control](settings/external_authorization.md#configuration).
 
 **More resources**
@@ -52,16 +53,16 @@ Get started:
 - [Run multiple Agile teams](https://www.youtube.com/watch?v=VR2r1TJCDew).
 - [Sync group memberships by using LDAP](auth/ldap/ldap_synchronization.md#group-sync).
 - Manage user access with inherited permissions. Use up to 20 levels of subgroups to organize both teams and projects.
-  - [Inherited membership](../user/project/members/_index.md#membership-types).
-  - [Example](../user/group/subgroups/_index.md).
+  - [Inherited membership](../user/project/members/index.md#membership-types).
+  - [Example](../user/group/subgroups/index.md).
 
 ## Import projects
 
 You may need to import projects from external sources like GitHub, Bitbucket, or another instance of GitLab. Many external sources can be imported into GitLab.
 
-- Review the [GitLab projects documentation](../user/project/_index.md).
-- Consider [repository mirroring](../user/project/repository/mirror/_index.md)—an [alternative to project migrations](../ci/ci_cd_for_external_repos/_index.md).
-- Check out our [migration index](../user/project/import/_index.md) for documentation on common migration paths.
+- Review the [GitLab projects documentation](../user/project/index.md).
+- Consider [repository mirroring](../user/project/repository/mirror/index.md)—an [alternative to project migrations](../ci/ci_cd_for_external_repos/index.md).
+- Check out our [migration index](../user/project/import/index.md) for documentation on common migration paths.
 - Schedule your project exports with our [import/export API](../api/project_import_export.md#schedule-an-export).
 
 ### Popular project imports
@@ -98,10 +99,10 @@ While this isn't an exhaustive list, following these steps gives you a solid sta
 After you've established your basic setup, you're ready to review the GitLab monitoring services. Prometheus is our core performance monitoring tool.
 Unlike other monitoring solutions (for example, Zabbix or New Relic), Prometheus is tightly integrated with GitLab and has extensive community support.
 
-- [Prometheus](monitoring/prometheus/_index.md) captures
+- [Prometheus](monitoring/prometheus/index.md) captures
   [these GitLab metrics](monitoring/prometheus/gitlab_metrics.md#metrics-available).
-- Learn more about GitLab [bundled software metrics](monitoring/prometheus/_index.md#bundled-software-metrics).
-- Prometheus and its exporters are on by default. However, you need to [configure the service](monitoring/prometheus/_index.md#configuring-prometheus).
+- Learn more about GitLab [bundled software metrics](monitoring/prometheus/index.md#bundled-software-metrics).
+- Prometheus and its exporters are on by default. However, you need to [configure the service](monitoring/prometheus/index.md#configuring-prometheus).
 - Learn more about [GitLab architecture](../development/architecture.md).
 - Find out why [application performance metrics](https://about.gitlab.com/blog/2020/05/07/working-with-performance-metrics/) matter.
 - Integrate Grafana to [build visual dashboards](https://youtu.be/f4R7s0An1qE) based on performance metrics.
@@ -134,7 +135,7 @@ The routine differs, depending on whether you deployed with the Linux package or
 
 When backing up (single node) GitLab server installed using the Linux package, you can use a single Rake task.
 
-Learn about [backing up Linux package or Helm variations](backup_restore/_index.md).
+Learn about [backing up Linux package or Helm variations](backup_restore/index.md).
 This process backs up your entire instance, but does not back up the configuration files. Ensure those are backed up separately.
 Keep your configuration files and backup archives in a separate location to ensure the encryption keys are not kept with the encrypted data.
 
@@ -173,7 +174,7 @@ For more information about GitLab SaaS backups, see our [Backup FAQ page](https:
 ### Alternative backup strategies
 
 In some situations the Rake task for backups may not be the most optimal solution. Here are some
-[alternatives](backup_restore/_index.md) to consider if the Rake task does not work for you.
+[alternatives](backup_restore/index.md) to consider if the Rake task does not work for you.
 
 #### Option 1: File system snapshot
 
@@ -199,7 +200,7 @@ DETAILS:
 Geo provides local, read-only instances of your GitLab instances.
 
 While GitLab Geo helps remote teams work more efficiently by using a local GitLab node, it can also be used as a disaster recovery solution.
-Learn more about using [Geo as a disaster recovery solution](geo/disaster_recovery/_index.md).
+Learn more about using [Geo as a disaster recovery solution](geo/disaster_recovery/index.md).
 
 Geo replicates your database, your Git repositories, and a few other assets.
 Learn more about the [data types Geo replicates](geo/replication/datatypes.md#replicated-data-types).
@@ -273,10 +274,10 @@ You can make changes to your default rate limits from the **Admin** area. For mo
 
 ### GitLab SaaS-specific block and error responses
 
-- [403 forbidden error](../user/gitlab_com/_index.md#gitlabcom-specific-rate-limits): If the error occurs for all GitLab SaaS requests, look for an automated process that could have triggered a block. For more assistance, contact GitLab support with your error details, including the affected IP address.
-- [HAProxy API throttle](../user/gitlab_com/_index.md#haproxy): GitLab SaaS responds with HTTP status code 429 to API requests that exceed 10 requests per second, per IP address.
-- [Protected paths throttle](../user/gitlab_com/_index.md#protected-paths-throttle): GitLab SaaS responds with HTTP status code 429 to POST requests at protected paths that exceed 10 requests per minute, per IP address.
-- [Git and container registry failed authentication ban](../user/gitlab_com/_index.md#git-and-container-registry-failed-authentication-ban): GitLab SaaS responds with HTTP status code 403 for one hour if it receives 30 failed authentication requests in three minutes from a single IP address.
+- [403 forbidden error](../user/gitlab_com/index.md#gitlabcom-specific-rate-limits): If the error occurs for all GitLab SaaS requests, look for an automated process that could have triggered a block. For more assistance, contact GitLab support with your error details, including the affected IP address.
+- [HAProxy API throttle](../user/gitlab_com/index.md#haproxy): GitLab SaaS responds with HTTP status code 429 to API requests that exceed 10 requests per second, per IP address.
+- [Protected paths throttle](../user/gitlab_com/index.md#protected-paths-throttle): GitLab SaaS responds with HTTP status code 429 to POST requests at protected paths that exceed 10 requests per minute, per IP address.
+- [Git and container registry failed authentication ban](../user/gitlab_com/index.md#git-and-container-registry-failed-authentication-ban): GitLab SaaS responds with HTTP status code 403 for one hour if it receives 30 failed authentication requests in three minutes from a single IP address.
 
 ## GitLab training resources
 
@@ -297,7 +298,7 @@ You can learn more about how to administer GitLab.
 
 ### Free GitLab training
 
-- GitLab basics: Discover self-service guides on [Git and GitLab basics](../tutorials/_index.md).
+- GitLab basics: Discover self-service guides on [Git and GitLab basics](../tutorials/index.md).
 - GitLab University: Learn new GitLab skills in a structured course at [GitLab University](https://university.gitlab.com/learn/dashboard).
 
 ### Third-party training

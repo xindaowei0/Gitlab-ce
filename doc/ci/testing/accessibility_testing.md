@@ -2,15 +2,16 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Accessibility testing
 ---
+
+# Accessibility testing
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 If your application offers a web interface, you can use
-[GitLab CI/CD](../_index.md) to determine the accessibility
+[GitLab CI/CD](../index.md) to determine the accessibility
 impact of pending code changes.
 
 [Pa11y](https://pa11y.org/) is a free and open source tool for

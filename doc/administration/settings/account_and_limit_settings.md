@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Configure the maximum number of projects users can create on GitLab Self-Managed. Configure size limits for attachments, pushes, and repository size."
-title: Account and limit settings
 ---
+
+# Account and limit settings
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -53,7 +54,7 @@ To change the maximum attachment size:
 If you choose a size larger than the configured value for the web server,
 you may receive errors. For more information, see the [troubleshooting section](#troubleshooting).
 
-For GitLab.com repository size limits, see [accounts and limit settings](../../user/gitlab_com/_index.md#account-and-limit-settings).
+For GitLab.com repository size limits, see [accounts and limit settings](../../user/gitlab_com/index.md#account-and-limit-settings).
 
 ## Max push size
 
@@ -64,14 +65,14 @@ You can change the maximum push size for your instance:
 1. Expand **Account and limit**.
 1. Increase or decrease by changing the value in **Maximum push size (MiB)**.
 
-For GitLab.com push size limits, see [accounts and limit settings](../../user/gitlab_com/_index.md#account-and-limit-settings).
+For GitLab.com push size limits, see [accounts and limit settings](../../user/gitlab_com/index.md#account-and-limit-settings).
 
 NOTE:
 When you [add files to a repository](../../user/project/repository/web_editor.md#create-a-file)
 through the web UI, the maximum **attachment** size is the limiting factor. This happens
 because the [web server](../../development/architecture.md#components)
 must receive the file before GitLab can generate the commit.
-Use [Git LFS](../../topics/git/lfs/_index.md) to add large files to a repository.
+Use [Git LFS](../../topics/git/lfs/index.md) to add large files to a repository.
 This setting does not apply when pushing Git LFS objects.
 
 ## Personal access token prefix
@@ -124,14 +125,14 @@ For instance, consider the following workflow:
 
 1. Your team develops apps which require large files to be stored in
    the application repository.
-1. Although you have enabled [Git LFS](../../topics/git/lfs/_index.md)
+1. Although you have enabled [Git LFS](../../topics/git/lfs/index.md)
    to your project, your storage has grown significantly.
 1. Before you exceed available storage, you set up a limit of 10 GB
    per repository.
 
 On GitLab Self-Managed, only a GitLab administrator can set those limits. Setting the limit to `0` means
 there are no restrictions. For GitLab.com repository size limits, see
-[accounts and limit settings](../../user/gitlab_com/_index.md#account-and-limit-settings).
+[accounts and limit settings](../../user/gitlab_com/index.md#account-and-limit-settings).
 
 These settings can be found in:
 
@@ -175,7 +176,7 @@ You can change how long users can remain signed in without activity.
 
 If [Remember me](#turn-remember-me-on-or-off) is enabled, users' sessions can remain active for an indefinite period of time.
 
-For details, see [cookies used for sign-in](../../user/profile/_index.md#cookies-used-for-sign-in).
+For details, see [cookies used for sign-in](../../user/profile/index.md#cookies-used-for-sign-in).
 
 ### Turn **Remember me** on or off
 
@@ -508,7 +509,7 @@ When you turn off this setting:
   is also turned off.
 
 When you re-enable this setting, the user's
-[previously set profile visibility](../../user/profile/_index.md#make-your-user-profile-page-private) is selected.
+[previously set profile visibility](../../user/profile/index.md#make-your-user-profile-page-private) is selected.
 
 ## Set profiles of new users to private by default
 
@@ -561,7 +562,7 @@ To increase the max attachment size to 200 MB in a
 
 ### This repository has exceeded its size limit
 
-If you receive intermittent push errors in your [Rails exceptions log](../logs/_index.md#exceptions_jsonlog), like this:
+If you receive intermittent push errors in your [Rails exceptions log](../logs/index.md#exceptions_jsonlog), like this:
 
 ```plaintext
 Your push has been rejected, because this repository has exceeded its size limit.

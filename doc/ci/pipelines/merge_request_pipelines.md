@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Merge request pipelines
 ---
+
+# Merge request pipelines
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -21,7 +22,7 @@ This type of pipeline, called a merge request pipeline, runs when you:
 In addition, merge request pipelines:
 
 - Have access to [more predefined variables](merge_request_pipelines.md#available-predefined-variables).
-- Do not have access to [protected variables](../variables/_index.md#protect-a-cicd-variable) or
+- Do not have access to [protected variables](../variables/index.md#protect-a-cicd-variable) or
   [protected runners](../runners/configure_runners.md#prevent-runners-from-revealing-sensitive-information).
 
 These pipelines display a `merge request` label in pipeline lists.
@@ -38,7 +39,7 @@ To use merge request pipelines:
   [configured with jobs that run in merge request pipelines](#add-jobs-to-merge-request-pipelines).
 - You must have at least the Developer role for the
   source project to run a merge request pipeline.
-- Your repository must be a GitLab repository, not an [external repository](../ci_cd_for_external_repos/_index.md).
+- Your repository must be a GitLab repository, not an [external repository](../ci_cd_for_external_repos/index.md).
 
 ## Add jobs to merge request pipelines
 

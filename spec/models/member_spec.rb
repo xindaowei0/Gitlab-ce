@@ -1257,12 +1257,10 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       expect(member).to be_destroyed
     end
 
-    it 'enqueues an invite declined email' do
-      allow(Members::InviteDeclinedMailer).to receive(:email).with(member: member).and_call_original
+    it 'calls #after_decline_invite' do
+      expect(member).to receive(:after_decline_invite)
 
-      expect do
-        member.decline_invite!
-      end.to have_enqueued_mail(Members::InviteDeclinedMailer, :email)
+      member.decline_invite!
     end
   end
 

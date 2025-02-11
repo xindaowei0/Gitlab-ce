@@ -6,7 +6,7 @@ description: Learn how documentation review apps work.
 title: Documentation review apps
 ---
 
-GitLab team members can deploy a [review app](../../ci/review_apps/_index.md) for merge requests with documentation
+GitLab team members can deploy a [review app](../../ci/review_apps/index.md) for merge requests with documentation
 changes. The review app helps you preview what the changes would look like if they were deployed to either:
 
 - The [GitLab Docs site](https://docs.gitlab.com).
@@ -65,7 +65,7 @@ Documentation review apps follow this process:
    - For `nanoc` builds, the HTML files are uploaded as [artifacts](../../ci/yaml/_index.md#artifacts) to a GCP bucket.
      For implementation details, see
      [issue `gitlab-com/gl-infra/reliability#11021`](https://gitlab.com/gitlab-com/gl-infra/reliability/-/issues/11021).
-   - For `hugo` builds, a [parallel deployment](../../user/project/pages/_index.md#parallel-deployments) is deployed.
+   - For `hugo` builds, a [parallel deployment](../../user/project/pages/index.md#parallel-deployments) is deployed.
 
 ## Troubleshooting
 

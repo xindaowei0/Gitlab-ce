@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Code Quality
 ---
+
+# Code Quality
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -200,7 +201,7 @@ Because the [report format](#code-quality-report-format) has only a few required
 If you already use a tool in your CI/CD pipeline, you should adapt the existing job to add a Code Quality report.
 Adapting the existing job prevents you from running a separate job that may confuse developers and make your pipelines take longer to run.
 
-If you don't already use a tool, you can write a CI/CD job from scratch or adopt the tool by using a component from [the CI/CD Catalog](../components/_index.md#cicd-catalog).
+If you don't already use a tool, you can write a CI/CD job from scratch or adopt the tool by using a component from [the CI/CD Catalog](../components/index.md#cicd-catalog).
 
 ### Code scanning tools
 

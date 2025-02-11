@@ -3,8 +3,9 @@
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Multiple Databases
 ---
+
+# Multiple Databases
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -22,7 +23,7 @@ To scale GitLab, you can configure GitLab to use multiple application databases.
 Due to [known issues](#known-issues), configuring GitLab with multiple databases is in limited [beta](../../policy/development_stages_support.md#beta).
 
 After you have set up multiple databases, GitLab uses a second application database for
-[CI/CD features](../../ci/_index.md), referred to as the `ci` database. We do not exclude hosting both databases on a single PostgreSQL instance.
+[CI/CD features](../../ci/index.md), referred to as the `ci` database. We do not exclude hosting both databases on a single PostgreSQL instance.
 
 All tables have exactly the same structure in both the `main`, and `ci`
 databases. Some examples:
@@ -233,7 +234,7 @@ the other way around.
 1. For existing installations,
    [migrate the data](#migrate-existing-installations-manual-procedure) first.
 
-1. [Back up GitLab](../backup_restore/_index.md)
+1. [Back up GitLab](../backup_restore/index.md)
    in case of unforeseen issues.
 
 1. Stop GitLab:
@@ -289,7 +290,7 @@ the other way around.
 1. For existing installations,
    [migrate the data](#migrate-existing-installations-manual-procedure) first.
 
-1. [Back up GitLab](../backup_restore/_index.md)
+1. [Back up GitLab](../backup_restore/index.md)
    in case of unforeseen issues.
 
 1. Stop GitLab:

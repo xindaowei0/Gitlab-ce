@@ -6,7 +6,7 @@ title: Security scanner integration
 ---
 
 Integrating a security scanner into GitLab consists of providing end users
-with a [CI/CD job definition](../../ci/jobs/_index.md)
+with a [CI/CD job definition](../../ci/jobs/index.md)
 they can add to their CI/CD configuration files to scan their GitLab projects.
 This job should then output its results in a GitLab-specified format. These results are then
 automatically presented in various places in GitLab, such as the Pipeline view, merge request
@@ -193,7 +193,7 @@ It also generates text output on the standard output and standard error streams,
 ### Variables
 
 All CI/CD variables are passed to the scanner as environment variables.
-The scanned project is described by the [predefined CI/CD variables](../../ci/variables/_index.md).
+The scanned project is described by the [predefined CI/CD variables](../../ci/variables/index.md).
 
 #### SAST and Dependency Scanning
 

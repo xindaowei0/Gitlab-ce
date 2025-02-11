@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use OpenID Connect as an authentication provider
 ---
+
+# Use OpenID Connect as an authentication provider
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -973,7 +974,7 @@ You can configure OIDC group membership to:
 
 GitLab checks these groups on each sign in and updates user attributes as necessary.
 This feature **does not** allow you to automatically add users to GitLab
-[groups](../../user/group/_index.md).
+[groups](../../user/group/index.md).
 
 ### Required groups
 

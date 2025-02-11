@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab container registry administration
 ---
+
+# GitLab container registry administration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -25,7 +26,7 @@ For more details about the Distribution Registry:
 - [Deploy a registry server](https://distribution.github.io/distribution/about/deploying/)
 
 This document is the administrator's guide. To learn how to use the GitLab Container
-Registry, see the [user documentation](../../user/packages/container_registry/_index.md).
+Registry, see the [user documentation](../../user/packages/container_registry/index.md).
 
 ## Enable the container registry
 
@@ -822,7 +823,7 @@ In the examples below we set the Registry's port to `5010`.
 ## Disable container registry per project
 
 If Registry is enabled in your GitLab instance, but you don't need it for your
-project, you can [disable it from your project's settings](../../user/project/settings/_index.md#configure-project-features-and-permissions).
+project, you can [disable it from your project's settings](../../user/project/settings/index.md#configure-project-features-and-permissions).
 
 ## Use an external container registry with GitLab as an auth endpoint
 
@@ -851,7 +852,7 @@ auth:
 
 Without these entries, the registry logins cannot authenticate with GitLab.
 GitLab also remains unaware of
-[nested image names](../../user/packages/container_registry/_index.md#naming-convention-for-your-container-images)
+[nested image names](../../user/packages/container_registry/index.md#naming-convention-for-your-container-images)
 under the project hierarchy, like
 `registry.example.com/group/project/image-name:tag` or
 `registry.example.com/group/project/my/image-name:tag`, and only recognizes
@@ -1004,7 +1005,7 @@ notifications:
 
 Prerequisites:
 
-- If you use a distributed architecture where the container registry runs on a different node than Sidekiq, follow the steps in [Configure the container registry when using an external Sidekiq](../sidekiq/_index.md#configure-the-container-registry-when-using-an-external-sidekiq).
+- If you use a distributed architecture where the container registry runs on a different node than Sidekiq, follow the steps in [Configure the container registry when using an external Sidekiq](../sidekiq/index.md#configure-the-container-registry-when-using-an-external-sidekiq).
 
 After you [create a cleanup policy](../../user/packages/container_registry/reduce_container_registry_storage.md#create-a-cleanup-policy), you can run it immediately to reduce the container registry storage space. You don't have to wait for the scheduled cleanup.
 
@@ -1312,7 +1313,7 @@ if you migrate to the [metadata database](container_registry_metadata_database.m
 
 This section outlines the potential performance bottlenecks as registry traffic increases by component.
 Each subsection is roughly ordered by recommendations that benefit from smaller to larger registry workloads.
-The registry is not included in the [reference architectures](../reference_architectures/_index.md),
+The registry is not included in the [reference architectures](../reference_architectures/index.md),
 and there are no scaling guides which target number of seats or requests per second.
 
 ### Database

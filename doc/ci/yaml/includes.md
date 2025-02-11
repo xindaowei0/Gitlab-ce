@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use CI/CD configuration from other files
 ---
+
+# Use CI/CD configuration from other files
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -402,13 +403,13 @@ does not affect the final configuration
 
 In `include` sections in your `.gitlab-ci.yml` file, you can use:
 
-- [Project variables](../variables/_index.md#for-a-project).
-- [Group variables](../variables/_index.md#for-a-group).
-- [Instance variables](../variables/_index.md#for-an-instance).
+- [Project variables](../variables/index.md#for-a-project).
+- [Group variables](../variables/index.md#for-a-group).
+- [Instance variables](../variables/index.md#for-an-instance).
 - Project [predefined variables](../variables/predefined_variables.md) (`CI_PROJECT_*`).
-- [Trigger variables](../triggers/_index.md#pass-cicd-variables-in-the-api-call).
+- [Trigger variables](../triggers/index.md#pass-cicd-variables-in-the-api-call).
 - [Scheduled pipeline variables](../pipelines/schedules.md#add-a-pipeline-schedule).
-- [Manual pipeline run variables](../pipelines/_index.md#run-a-pipeline-manually).
+- [Manual pipeline run variables](../pipelines/index.md#run-a-pipeline-manually).
 - The `CI_PIPELINE_SOURCE` and `CI_PIPELINE_TRIGGERED` [predefined variables](../variables/predefined_variables.md).
 - The `$CI_COMMIT_REF_NAME` [predefined variable](../variables/predefined_variables.md).
 
@@ -625,7 +626,7 @@ it's likely that either:
   `include2.yml` which includes `include1.yml`, creating a recursive loop.
 
 To help reduce the risk of this happening, edit the pipeline configuration file
-with the [pipeline editor](../pipeline_editor/_index.md), which validates if the
+with the [pipeline editor](../pipeline_editor/index.md), which validates if the
 limit is reached. You can remove one included file at a time to try to narrow down
 which configuration file is the source of the loop or excessive included files.
 
@@ -642,7 +643,7 @@ happens when GitLab can't establish an HTTPS connection to the remote host. This
 can be caused if the remote host has rate limits to prevent overloading the server
 with requests.
 
-For example, the [GitLab Pages](../../user/project/pages/_index.md) server for GitLab.com
+For example, the [GitLab Pages](../../user/project/pages/index.md) server for GitLab.com
 is rate limited. Repeated attempts to fetch CI/CD configuration files hosted on GitLab Pages
 can cause the rate limit to be reached and cause the error. You should avoid hosting
 CI/CD configuration files on a GitLab Pages site.

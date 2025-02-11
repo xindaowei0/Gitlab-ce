@@ -2,8 +2,9 @@
 stage: Plan
 group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Design management
 ---
+
+# Design management
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -22,12 +23,12 @@ For a video overview, see [Design Management](https://www.youtube.com/watch?v=CC
 
 ## Prerequisites
 
-- [Git Large File Storage (LFS)](../../../topics/git/lfs/_index.md) must be enabled:
+- [Git Large File Storage (LFS)](../../../topics/git/lfs/index.md) must be enabled:
   - On GitLab.com, LFS is already enabled.
   - On self-managed instances, a GitLab administrator must
-    [enable LFS globally](../../../administration/lfs/_index.md).
+    [enable LFS globally](../../../administration/lfs/index.md).
   - On both GitLab.com and self-managed instances, LFS must be
-    [enabled for the project itself](../settings/_index.md#configure-project-features-and-permissions).
+    [enabled for the project itself](../settings/index.md#configure-project-features-and-permissions).
     If enabled globally, LFS is enabled by default for all projects. If you have
     disabled it for your project, you must enable it again.
 
@@ -212,7 +213,7 @@ You can change the order of designs by dragging them to a new position.
 
 ## Add a comment to a design
 
-You can start [discussions](../../discussions/_index.md) on uploaded designs. To do so:
+You can start [discussions](../../discussions/index.md) on uploaded designs. To do so:
 
 1. Go to an issue.
 1. Select the design.
@@ -235,7 +236,7 @@ so that everyone involved can participate in the discussion.
 ## Delete a comment from a design
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385100) in GitLab 15.9.
-> - Minimum role to delete comment from a design [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
+> Minimum role to delete comment from a design [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 
 Prerequisites:
 
@@ -283,7 +284,7 @@ It's rendered as:
 ## Design activity records
 
 User activity events on designs (creation, deletion, and updates) are tracked by GitLab and
-displayed on the [user profile](../../profile/_index.md#access-your-user-profile),
+displayed on the [user profile](../../profile/index.md#access-your-user-profile),
 [group](../../group/manage.md#view-group-activity),
 and [project](../working_with_projects.md#view-project-activity) activity pages.
 
