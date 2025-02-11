@@ -1,0 +1,44 @@
+GitLab Geo Documentation Analysis
+================================
+
+Command Standardization Needed
+---------------------------
+
+promotion commands:
+
+Inconsistent commands found:
+  gitlab-ctl geo promote
+  gitlab-rake geo:set_secondary_as_primary
+  promote-to-primary-node
+
+Affected files:
+- failover_troubleshooting.md
+- index.md
+
+maintenance commands:
+
+Inconsistent commands found:
+  gitlab-ctl stop
+  systemctl disable gitlab-runsvdir
+
+Affected files:
+- index.md
+- runbooks/planned_failover_multi_node.md
+- runbooks/planned_failover_single_node.md
+
+Critical Documentation Issues
+--------------------------
+
+File: planned_failover.md
+Type: missing_warning
+Missing: data_loss
+Procedure: planned_failover
+Action: Add data_loss warning to planned_failover section
+
+File: planned_failover.md
+Type: missing_warning
+Missing: replication
+Procedure: planned_failover
+Action: Add replication warning to planned_failover section
+
+

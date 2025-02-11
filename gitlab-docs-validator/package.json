@@ -1,0 +1,9 @@
+{
+  "name": "gitlab-docs-validator",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "validate-ha-geo.js",
+  "dependencies": {
+    "gray-matter": "^4.0.3"
+  }
+}
