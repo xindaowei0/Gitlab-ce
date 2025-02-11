@@ -157,3 +157,5 @@ module Projects
     end
   end
 end
+
+Projects::Settings::IntegrationsController.prepend_mod_with('Projects::Settings::IntegrationsController')

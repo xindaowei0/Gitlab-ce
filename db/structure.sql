@@ -15486,11 +15486,14 @@ CREATE TABLE jira_tracker_data (
     project_keys text[] DEFAULT '{}'::text[] NOT NULL,
     customize_jira_issue_enabled boolean DEFAULT false,
     instance_integration_id bigint,
+    vulnerabilities_webhook_id integer,
+    vulnerabilities_webhook_secret text,
     CONSTRAINT check_0bf84b76e9 CHECK ((char_length(vulnerabilities_issuetype) <= 255)),
     CONSTRAINT check_160e0f9fe2 CHECK ((num_nonnulls(instance_integration_id, integration_id) = 1)),
     CONSTRAINT check_214cf6a48b CHECK ((char_length(project_key) <= 255)),
     CONSTRAINT check_4cc5bbc801 CHECK ((char_length(jira_issue_prefix) <= 255)),
-    CONSTRAINT check_9863a0a5fd CHECK ((char_length(jira_issue_regex) <= 255))
+    CONSTRAINT check_9863a0a5fd CHECK ((char_length(jira_issue_regex) <= 255)),
+    CONSTRAINT check_b3d19789e8 CHECK ((char_length(vulnerabilities_webhook_secret) <= 32))
 );
 
 CREATE SEQUENCE jira_tracker_data_id_seq
