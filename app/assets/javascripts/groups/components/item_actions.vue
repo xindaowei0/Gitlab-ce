@@ -87,7 +87,7 @@ export default {
 </script>
 
 <template>
-  <div class="gl-ml-5 gl-flex gl-justify-end" @click.stop>
+  <div class="gl-flex gl-justify-end" @click.stop>
     <gl-disclosure-dropdown
       v-gl-tooltip.hover.focus="$options.i18n.optionsDropdownTitle"
       icon="ellipsis_v"

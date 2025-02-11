@@ -150,118 +150,122 @@ export default {
     :itemscope="microdata.itemscope"
     @click.stop="onClickRowGroup"
   >
-    <div
-      :class="{ 'project-row-contents': !isGroup }"
-      class="group-row-contents gl-flex gl-items-center gl-py-3 gl-pr-5"
-    >
-      <div class="folder-toggle-wrap gl-mr-2 gl-flex gl-items-center">
-        <gl-button
-          v-if="hasChildren"
-          :aria-label="toggleAriaLabel"
-          :aria-expanded="String(group.isOpen)"
-          category="tertiary"
-          data-testid="group-item-toggle-button"
-          :icon="toggleIconName"
-          @click.stop="onClickRowGroup"
-        />
-        <div v-else class="gl-h-7 gl-w-7"></div>
-        <item-type-icon :item-type="group.type" />
-      </div>
-      <gl-loading-icon
-        v-if="group.isChildrenLoading"
-        size="lg"
-        class="gl-mr-3 gl-hidden gl-shrink-0 sm:gl-inline-flex"
-      />
-      <a
-        :class="{ 'sm:gl-flex': !group.isChildrenLoading }"
-        class="gl-mr-3 gl-hidden !gl-no-underline"
-        :href="group.relativePath"
-        :aria-label="group.name"
+    <div :class="{ 'project-row-contents': !isGroup }" class="group-row-contents">
+      <div
+        class="group-row-description gl-col-start-1 gl-flex gl-min-w-[1px] gl-items-center gl-gap-3"
       >
-        <project-avatar
-          :alt="group.name"
-          :itemprop="microdata.imageItemprop"
-          :project-avatar-url="group.avatarUrl"
-          :project-id="group.id"
-          :project-name="group.name"
-        />
-      </a>
-      <div class="group-text-container gl-flex gl-flex-auto gl-items-center">
-        <div class="group-text gl-shrink gl-grow">
-          <div
-            class="title namespace-title gl-mr-3 gl-flex gl-flex-wrap gl-items-center gl-gap-3 gl-font-bold"
-          >
-            <a
-              v-gl-tooltip.bottom
-              data-testid="group-name"
-              :href="group.relativePath"
-              :title="group.fullName"
-              class="no-expand !gl-text-default gl-break-anywhere"
-              :itemprop="microdata.nameItemprop"
-            >
-              <!-- ending bracket must be by closing tag to prevent -->
-              <!-- link hover text-decoration from over-extending -->
-              {{ group.name }}
-            </a>
-            <visibility-icon-button
-              :is-group="isGroup"
-              :visibility-level="group.visibility"
-              data-testid="group-visibility-icon"
-              tooltip-placement="bottom"
-            />
-            <template v-if="shouldShowVisibilityWarning">
-              <gl-button
-                ref="visibilityWarningButton"
-                class="!gl-bg-transparent !gl-p-1"
-                category="tertiary"
-                icon="warning"
-                :aria-label="$options.i18n.popoverTitle"
-                @click.stop
-              />
-              <gl-popover
-                :target="() => $refs.visibilityWarningButton.$el"
-                :title="$options.i18n.popoverTitle"
-                triggers="hover focus"
-              >
-                {{ $options.i18n.popoverBody }}
-                <div class="gl-mt-3">
-                  <gl-link
-                    class="gl-text-sm"
-                    :href="$options.shareProjectsWithGroupsHelpPagePath"
-                    >{{ $options.i18n.learnMore }}</gl-link
-                  >
-                </div>
-              </gl-popover>
-            </template>
-            <user-access-role-badge v-if="group.permission" class="gl-mr-2">
-              {{ group.permission }}
-            </user-access-role-badge>
-          </div>
-          <div v-if="group.description" class="description gl-mt-1 gl-text-sm">
-            <span
-              v-safe-html:[$options.safeHtmlConfig]="group.description"
-              :itemprop="microdata.descriptionItemprop"
-              data-testid="group-description"
-            >
-            </span>
-          </div>
-        </div>
-        <div v-if="group.pendingRemoval">
-          <gl-badge variant="warning">{{ __('Pending deletion') }}</gl-badge>
-        </div>
-        <div v-else-if="group.archived">
-          <gl-badge variant="info">{{ __('Archived') }}</gl-badge>
-        </div>
-        <div class="metadata gl-flex gl-shrink-0 gl-grow gl-flex-wrap md:gl-justify-between">
-          <item-stats :item="group" class="group-stats gl-hidden gl-items-center md:gl-flex" />
-          <item-actions
-            v-if="showActionsMenu"
-            :group="group"
-            :parent-group="parentGroup"
-            :action="action"
+        <div class="folder-toggle-wrap gl-flex gl-items-center gl-gap-3">
+          <gl-button
+            v-if="hasChildren"
+            :aria-label="toggleAriaLabel"
+            :aria-expanded="String(group.isOpen)"
+            category="tertiary"
+            size="small"
+            class="gl-mt-2"
+            data-testid="group-item-toggle-button"
+            :icon="toggleIconName"
+            @click.stop="onClickRowGroup"
           />
+          <div v-else class="gl-h-6 gl-w-6"></div>
+          <item-type-icon :item-type="group.type" />
+        </div>
+        <gl-loading-icon
+          v-if="group.isChildrenLoading"
+          size="md"
+          class="gl-inline-flex gl-shrink-0"
+        />
+        <a
+          :class="{ '!gl-flex': !group.isChildrenLoading }"
+          class="gl-hidden !gl-no-underline"
+          :href="group.relativePath"
+          :aria-label="group.name"
+        >
+          <project-avatar
+            :alt="group.name"
+            :itemprop="microdata.imageItemprop"
+            :project-avatar-url="group.avatarUrl"
+            :project-id="group.id"
+            :project-name="group.name"
+          />
+        </a>
+        <div
+          class="group-text-container gl-col-span-5 gl-flex gl-flex-auto gl-items-center md:gl-col-auto"
+        >
+          <div class="group-text gl-shrink gl-grow">
+            <div
+              class="title namespace-title gl-flex gl-flex-wrap gl-items-center gl-gap-2 gl-font-bold"
+            >
+              <a
+                v-gl-tooltip.bottom
+                data-testid="group-name"
+                :href="group.relativePath"
+                :title="group.fullName"
+                class="no-expand gl-mr-2 !gl-text-default gl-break-anywhere"
+                :itemprop="microdata.nameItemprop"
+              >
+                <!-- ending bracket must be by closing tag to prevent -->
+                <!-- link hover text-decoration from over-extending -->
+                {{ group.name }}
+              </a>
+              <visibility-icon-button
+                :is-group="isGroup"
+                :visibility-level="group.visibility"
+                data-testid="group-visibility-icon"
+                tooltip-placement="bottom"
+              />
+              <template v-if="shouldShowVisibilityWarning">
+                <gl-button
+                  ref="visibilityWarningButton"
+                  class="!gl-bg-transparent !gl-p-1"
+                  category="tertiary"
+                  icon="warning"
+                  :aria-label="$options.i18n.popoverTitle"
+                  @click.stop
+                />
+                <gl-popover
+                  :target="() => $refs.visibilityWarningButton.$el"
+                  :title="$options.i18n.popoverTitle"
+                  triggers="hover focus"
+                >
+                  {{ $options.i18n.popoverBody }}
+                  <div class="gl-mt-3">
+                    <gl-link
+                      class="gl-text-sm"
+                      :href="$options.shareProjectsWithGroupsHelpPagePath"
+                      >{{ $options.i18n.learnMore }}</gl-link
+                    >
+                  </div>
+                </gl-popover>
+              </template>
+              <user-access-role-badge v-if="group.permission" class="gl-mr-2">
+                {{ group.permission }}
+              </user-access-role-badge>
+            </div>
+            <div v-if="group.description" class="description gl-mt-1 gl-text-sm">
+              <span
+                v-safe-html:[$options.safeHtmlConfig]="group.description"
+                :itemprop="microdata.descriptionItemprop"
+                data-testid="group-description"
+              >
+              </span>
+            </div>
+          </div>
+          <div v-if="group.pendingRemoval">
+            <gl-badge variant="warning">{{ __('Pending deletion') }}</gl-badge>
+          </div>
+          <div v-else-if="group.archived">
+            <gl-badge variant="info">{{ __('Archived') }}</gl-badge>
+          </div>
         </div>
       </div>
+      <item-stats :item="group" class="group-stats gl-hidden md:gl-contents" />
+      <item-actions
+        v-if="showActionsMenu"
+        class="gl-col-start-5"
+        :group="group"
+        :parent-group="parentGroup"
+        :action="action"
+      />
     </div>
     <!-- eslint-disable-next-line vue/no-undef-components -->
     <group-folder

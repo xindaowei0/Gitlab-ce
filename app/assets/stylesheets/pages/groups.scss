@@ -1,11 +1,48 @@
+$indent-step: 28px;
+$max-levels: 20;
+$base-selector: '.group-list-tree';
+$selector: $base-selector;
+
 .dashboard .side .card .card-header .input-group {
   .form-control {
     height: 42px;
   }
 }
 
-.groups-list {
-  @include basic-list;
+// Row border
+.groups-list li .group-row-contents::after {
+  content: "";
+  @apply gl-block gl-col-span-full gl-border-b;
+}
+
+// Grid
+.groups-list-tree-container > .groups-list {
+  @apply gl-grid gl-p-0 gl-m-0 gl-mt-3 gl-items-center gl-gap-3;
+  grid-template-columns: 1fr min-content min-content min-content min-content;
+
+  // First level when open
+  > .is-open > .group-row-contents::after {
+    margin-left: $indent-step;
+  }
+
+  // Hide last row border
+  > li:not(.is-open):last-of-type > .group-row-contents::after {
+    display: none;
+  }
+}
+
+// Generate sub levels
+@for $i from 1 through $max-levels {
+  #{$selector} .group-row-description,
+  #{$selector} .group-row-contents::after {
+    margin-left: $indent-step * $i;
+  }
+
+  #{$selector} .is-open .group-row-contents::after {
+    margin-left: calc($indent-step * $i + $gl-spacing-scale-7);
+  }
+
+  $selector: $selector + ' ' + $base-selector;
 }
 
 .group-root-path {
@@ -53,9 +90,14 @@
     width: 20px;
   }
 
+  .group-row,
+  .group-list-tree,
+  .group-row-contents {
+    @apply gl-contents #{!important};
+  }
+
   .group-list-tree {
-    margin-bottom: 0;
-    margin-left: 30px;
+    @apply gl-mb-0;
 
     .group-row {
       &.being-removed {
@@ -64,25 +106,7 @@
     }
   }
 
-  .group-row {
-    padding: 0;
-
-    &.has-children {
-      border-top: 0;
-    }
-
-    &:first-child {
-      border-top: 1px solid $gray-100;
-    }
-  }
-
   .group-row-contents {
-    &:hover {
-      border-color: $blue-200;
-      background-color: $blue-50;
-      cursor: pointer;
-    }
-
     .group-text-container,
     .group-text {
       min-width: 0; // allows for truncated text within flex children
@@ -125,22 +149,8 @@
       }
     }
 
-    .stats {
-      position: relative;
-      line-height: normal;
-      text-align: right;
-      flex-shrink: 0;
-
-      > span {
-        display: inline-flex;
-        align-items: center;
-        height: 16px;
-        min-width: 30px;
-      }
-
-      .stat-value {
-        margin: 2px 0 0 5px;
-      }
+    .stats > span {
+      @apply gl-inline-flex gl-items-center gl-gap-2 gl-px-3;
     }
   }
 

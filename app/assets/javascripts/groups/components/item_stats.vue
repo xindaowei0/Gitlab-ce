@@ -57,7 +57,7 @@ export default {
       v-if="displayValue(item.subgroupCount)"
       :title="__('Subgroups')"
       :value="subgroupCount"
-      css-class="number-subgroups gl-ml-5"
+      css-class="number-subgroups"
       icon-name="subgroup"
       data-testid="subgroup-count"
     />
@@ -65,7 +65,7 @@ export default {
       v-if="displayValue(item.projectCount)"
       :title="__('Projects')"
       :value="projectCount"
-      css-class="number-projects gl-ml-5"
+      css-class="number-projects"
       icon-name="project"
       data-testid="project-count"
     />
@@ -73,7 +73,7 @@ export default {
       v-if="isGroup"
       :title="__('Direct members')"
       :value="item.memberCount"
-      css-class="number-users gl-ml-5"
+      css-class="number-users"
       icon-name="users"
     />
     <item-stats-value
