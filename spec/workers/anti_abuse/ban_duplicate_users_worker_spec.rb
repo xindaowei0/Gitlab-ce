@@ -44,14 +44,6 @@ RSpec.describe AntiAbuse::BanDuplicateUsersWorker, feature_category: :instance_r
 
       it_behaves_like 'executing the ban duplicate users worker'
 
-      context 'when the auto_ban_via_detumbled_email feature is disabled' do
-        before do
-          stub_feature_flags(auto_ban_via_detumbled_email: false)
-        end
-
-        it_behaves_like 'does not ban the duplicate user'
-      end
-
       context 'when the duplicate user is not active' do
         before do
           duplicate_user.block!

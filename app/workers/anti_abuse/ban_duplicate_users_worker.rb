@@ -22,8 +22,6 @@ module AntiAbuse
     attr_reader :banned_user
 
     def ban_users_with_the_same_detumbled_email!
-      return unless Feature.enabled?(:auto_ban_via_detumbled_email, banned_user, type: :gitlab_com_derisk)
-
       reason = "User #{banned_user.id} was banned with the same detumbled email address"
 
       User.active.by_detumbled_emails(banned_user.verified_detumbled_emails).each do |user|
