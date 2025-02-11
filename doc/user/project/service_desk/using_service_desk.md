@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use Service Desk
 ---
+
+# Use Service Desk
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -67,7 +68,7 @@ issues created through customer support requests, and filter or interact with th
 ![Service Desk Issue tracker](img/service_desk_issue_tracker_v16_10.png)
 
 Messages from the end user are shown as coming from the special
-[Support Bot user](../../../subscriptions/self_managed/_index.md#billable-users).
+[Support Bot user](../../../subscriptions/self_managed/index.md#billable-users).
 You can read and write comments as you usually do in GitLab:
 
 ![Service Desk issue thread](img/service_desk_thread_v9_1.png)
@@ -151,7 +152,7 @@ HTML emails show HTML formatting, such as:
 ### Files attached to comments
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/11733) in GitLab 15.8 [with a flag](../../../administration/feature_flags.md) named `service_desk_new_note_email_native_attachments`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/386860) in GitLab 15.10.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/386860) in GitLab 15.10.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/11733) in GitLab 16.6. Feature flag `service_desk_new_note_email_native_attachments` removed.
 
 If a comment contains any attachments and their total size is less than or equal to 10 MB, these

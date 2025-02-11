@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: User passwords
 ---
+
+# User passwords
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -64,7 +65,7 @@ Your passwords must meet a set of requirements when:
 By default GitLab enforces the following password requirements:
 
 - Minimum and maximum password lengths. For example,
-  see [the settings for GitLab.com](../gitlab_com/_index.md#password-requirements).
+  see [the settings for GitLab.com](../gitlab_com/index.md#password-requirements).
 - Disallowing [weak passwords](#block-weak-passwords).
 
 Self-managed installations can configure the following additional password requirements:
@@ -74,9 +75,9 @@ Self-managed installations can configure the following additional password requi
 
 ## Block weak passwords
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23610) in GitLab 15.4 [with a flag](../../administration/feature_flags.md) named `block_weak_passwords`, weak passwords aren't accepted. Disabled by default on GitLab Self-Managed.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23610) in GitLab 15.4 [with a flag](../../administration/feature_flags.md) named `block_weak_passwords`, weak passwords aren't accepted. Disabled by default on self-managed.
 > - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/363445) on GitLab.com in GitLab 15.6.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/363445) and enabled on GitLab Self-Managed in GitLab 15.7. Feature flag `block_weak_passwords` removed.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/363445) and enabled on self-managed in GitLab 15.7. Feature flag `block_weak_passwords` removed.
 
 GitLab disallows weak passwords. Your password is considered weak when it:
 

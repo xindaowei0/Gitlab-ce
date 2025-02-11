@@ -2,8 +2,9 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Apps for a testing environment
 ---
+
+# Apps for a testing environment
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -28,7 +29,7 @@ but contributions are welcome.
 
 ### GitLab
 
-See [our official Docker installation method](../../install/docker/_index.md)
+See [our official Docker installation method](../../install/docker/index.md)
 for how to run GitLab on Docker.
 
 ### SAML

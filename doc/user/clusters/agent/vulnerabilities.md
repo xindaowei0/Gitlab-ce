@@ -2,8 +2,9 @@
 stage: Secure
 group: Composition analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Operational container scanning
 ---
+
+# Operational container scanning
 
 DETAILS:
 **Tier:** Ultimate
@@ -61,7 +62,7 @@ container_scanning:
       - kube-system
 ```
 
-For every target namespace, all images in the following workload resources are scanned by default:
+For every target namespace, all images in the following workload resources are scanned:
 
 - Pod
 - ReplicaSet
@@ -70,8 +71,6 @@ For every target namespace, all images in the following workload resources are s
 - DaemonSet
 - CronJob
 - Job
-
-This can be customized by [configuring the Trivy Kubernetes Resource Detection](#configure-trivy-kubernetes-resource-detection).
 
 ### Enable via scan execution policies
 
@@ -207,53 +206,6 @@ container_scanning:
   report_max_size: "300000000" # 300MB
 ```
 
-## Configure Trivy Kubernetes resource detection
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/431707) in GitLab 17.9.
-
-By default, Trivy looks for the following Kubernetes resource types to discover scannable images:
-
-- Pod
-- ReplicaSet
-- ReplicationController
-- StatefulSet
-- DaemonSet
-- CronJob
-- Job
-- Deployment
-
-You can limit the Kubernetes resource types that Trivy discovers, for example to only scan "active" images.
-
-To do this:
-
-- Specify the resource types with the `resource_types` field:
-
-  ```yaml
-  container_scanning:
-    vulnerability_report:
-      resource_types:
-        - Deployment
-        - Pod
-        - Job
-  ```
-
-## Configure Trivy report artifact deletion
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/480845) in GitLab 17.9.
-
-By default, the GitLab agent deletes the Trivy report artifact after a scan has completed.
-
-You can configure the GitLab agent to preserve the report artifact, so you can view the report in its raw state.
-
-To do this:
-
-- Set `delete_report_artifact` to `false`:
-
-  ```yaml
-  container_scanning:
-    delete_report_artifact: false
-  ```
-
 ## View cluster vulnerabilities
 
 To view vulnerability information in GitLab:
@@ -265,7 +217,7 @@ To view vulnerability information in GitLab:
 
 ![Cluster agent security tab UI](../img/cluster_agent_security_tab_v14_8.png)
 
-This information can also be found under [operational vulnerabilities](../../application_security/vulnerability_report/_index.md#operational-vulnerabilities).
+This information can also be found under [operational vulnerabilities](../../../user/application_security/vulnerability_report/index.md#operational-vulnerabilities).
 
 NOTE:
 You must have at least the Developer role.
@@ -281,7 +233,7 @@ To scan private images, the scanner relies on the image pull secrets (direct ref
 In GitLab agent 16.9 and later, operational container scanning:
 
 - Handles Trivy reports of up to 100 MB. For previous releases, this limit is 10 MB.
-- Is [disabled](../../../development/fips_gitlab.md#unsupported-features-in-fips-mode) when the GitLab agent runs in `fips` mode.
+- Is [disabled](../../../development/fips_compliance.md#unsupported-features-in-fips-mode) when the GitLab agent runs in `fips` mode.
 
 ## Troubleshooting
 

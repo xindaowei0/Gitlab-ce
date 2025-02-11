@@ -2,8 +2,9 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Manage runners
 ---
+
+# Manage runners
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -24,14 +25,14 @@ Use instance runners when you have multiple jobs with similar requirements. Rath
 having multiple runners idling for many projects, you can have a few runners that handle
 multiple projects.
 
-If you are using GitLab Self-Managed, administrators can:
+If you are using a self-managed instance of GitLab, administrators can:
 
 - [Install GitLab Runner](https://docs.gitlab.com/runner/install/index.html) and register an instance runner.
 - Configure a maximum number of instance runner [compute minutes for each group](../../administration/cicd/compute_minutes.md#set-the-compute-quota-for-a-group).
 
 If you are using GitLab.com:
 
-- You can select from a list of [instance runners that GitLab maintains](_index.md).
+- You can select from a list of [instance runners that GitLab maintains](index.md).
 - The instance runners consume the [compute minutes](../pipelines/compute_minutes.md)
   included with your account.
 
@@ -130,10 +131,10 @@ To delete a single or multiple instance runners:
 
 ### Enable instance runners for a project
 
-On GitLab.com, [instance runners](_index.md) are enabled in all projects by
+On GitLab.com, [instance runners](index.md) are enabled in all projects by
 default.
 
-On GitLab Self-Managed, an administrator can
+On self-managed instances of GitLab, an administrator can
 [enable them for all new projects](../../administration/settings/continuous_integration.md#enable-instance-runners-for-new-projects).
 
 For existing projects, an administrator must
@@ -389,7 +390,7 @@ Group runners are those that were created in a specific group.
 
 #### View stale runner cleanup logs
 
-You can check the [Sidekiq logs](../../administration/logs/_index.md#sidekiq-logs) to see the cleanup result. In Kibana you can use the following query:
+You can check the [Sidekiq logs](../../administration/logs/index.md#sidekiq-logs) to see the cleanup result. In Kibana you can use the following query:
 
 ```json
 {
@@ -442,8 +443,6 @@ If you delete the owner project:
 1. GitLab finds all other projects that share the runner.
 1. GitLab assigns ownership to the project with the oldest association.
 1. If no other projects share the runner, GitLab deletes the runner automatically.
-
-You cannot unassign a runner from the owner project. Delete the runner instead.
 
 ### Create a project runner with a runner authentication token
 
@@ -605,11 +604,6 @@ A runner can have one of the following statuses.
 | `offline` | The runner has not contacted GitLab in more than 2 hours and is not available to run jobs. Check the runner to see if you can bring it online. |
 | `stale`   | The runner has not contacted GitLab in more than 7 days. If the runner was created more than 7 days ago, but it never contacted the instance, it is also considered **stale**. |
 | `never_contacted` | The runner has never contacted GitLab. To make the runner contact GitLab, run `gitlab-runner run`. |
-
-## Stale runner manager cleanup
-
-GitLab periodically deletes stale runner managers to maintain a lean database.
-If a runner contacts the GitLab instance, the connection is recreated.
 
 ## View statistics for runner performance
 

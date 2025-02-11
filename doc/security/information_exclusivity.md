@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Information exclusivity
 ---
+
+# Information exclusivity
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -25,7 +26,7 @@ limitation.
 
 You can take steps to prevent unintentional sharing and information
 destruction. This limitation is the reason why only certain people are allowed
-to [add users to a project](../user/project/members/_index.md)
+to [add users to a project](../user/project/members/index.md)
 and why only a GitLab administrator can
 [force push a protected branch](../user/project/repository/branches/protected.md).
 

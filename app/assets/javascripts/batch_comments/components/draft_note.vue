@@ -1,13 +1,11 @@
 <script>
 import { GlBadge, GlTooltipDirective } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
-import { mapActions as mapVuexActions } from 'vuex';
-import { mapActions, mapState } from 'pinia';
+import { mapActions, mapGetters, mapMutations, mapState } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import NoteableNote from '~/notes/components/noteable_note.vue';
 import * as types from '~/batch_comments/stores/modules/batch_comments/mutation_types';
 import { clearDraft } from '~/lib/utils/autosave';
-import { useBatchComments } from '~/batch_comments/store';
 
 export default {
   components: {
@@ -45,7 +43,8 @@ export default {
     };
   },
   computed: {
-    ...mapState(useBatchComments, ['isPublishing', 'isPublishingDraft']),
+    ...mapState('batchComments', ['isPublishing']),
+    ...mapGetters('batchComments', ['isPublishingDraft']),
     draftCommands() {
       return this.draft.references.commands;
     },
@@ -60,17 +59,17 @@ export default {
     }
   },
   methods: {
-    ...mapActions(useBatchComments, [
+    ...mapActions('batchComments', [
       'deleteDraft',
       'updateDraft',
       'publishSingleDraft',
       'scrollToDraft',
       'toggleResolveDiscussion',
     ]),
-    ...mapActions(useBatchComments, {
+    ...mapMutations('batchComments', {
       setDraftEditing: types.SET_DRAFT_EDITING,
     }),
-    ...mapVuexActions(['setSelectedCommentPositionHover']),
+    ...mapActions(['setSelectedCommentPositionHover']),
     update(data) {
       this.updateDraft(data);
     },

@@ -5,6 +5,7 @@ fragment BaseProject on Project {
   fullPath
   archived
   nameWithNamespace
+  organizationEditPath
   webUrl
   topics
   forksCount
@@ -16,7 +17,6 @@ fragment BaseProject on Project {
   descriptionHtml
   createdAt
   updatedAt
-  lastActivityAt
   mergeRequestsAccessLevel {
     stringValue
   }
@@ -35,7 +35,7 @@ fragment BaseProject on Project {
   }
   isCatalogResource
   exploreCatalogPath
-  pipeline {
+  pipeline(iid: 1) {
     detailedStatus {
       ...CiIcon
     }

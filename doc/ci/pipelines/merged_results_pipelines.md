@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Merged results pipelines
 ---
+
+# Merged results pipelines
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -34,7 +35,7 @@ To use merged results pipelines:
 - Your project's `.gitlab-ci.yml` file must be configured to
   [run jobs in merge request pipelines](merge_request_pipelines.md#prerequisites).
 - Your repository must be a GitLab repository, not an
-  [external repository](../ci_cd_for_external_repos/_index.md).
+  [external repository](../ci_cd_for_external_repos/index.md).
 
 ## Enable merged results pipelines
 

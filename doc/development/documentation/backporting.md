@@ -2,8 +2,9 @@
 stage: none
 group: Documentation Guidelines
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-title: Backport documentation changes
 ---
+
+# Backport documentation changes
 
 There are two types of backports:
 
@@ -17,7 +18,7 @@ There are two types of backports:
 ## Backport documentation changes to current stable release
 
 To backport documentation changes to the current stable release,
-follow the [standard process to contribute to documentation](_index.md).
+follow the [standard process to contribute to documentation](index.md).
 
 ## Backport documentation changes to older releases
 
@@ -36,10 +37,10 @@ current stable branch:
 Prerequisites:
 
 - The person requesting the backport does this step. You must have at
-  least the Developer role for the [Technical Writing team tasks project](https://gitlab.com/gitlab-org/technical-writing/team-tasks).
+  least the Developer role for the [Technical Writing project](https://gitlab.com/gitlab-org/technical-writing).
 
-1. Open an [issue in the Technical Writing team tasks project](https://gitlab.com/gitlab-org/technical-writing/team-tasks/-/issues/new)
-using the [backport changes template](https://gitlab.com/gitlab-org/technical-writing/team-tasks/-/blob/main/.gitlab/issue_templates/backport_changes.md).
+1. Open an [issue in the Technical Writing project](https://gitlab.com/gitlab-org/technical-writing/-/issues/new)
+using the [backport changes template](https://gitlab.com/gitlab-org/technical-writing/-/blob/main/.gitlab/issue_templates/backport_changes.md).
 
 1. In the issue, state why the backport is needed. Include:
    - The background to this change.
@@ -91,7 +92,7 @@ For the change to appear in:
 Prerequisites:
 
 - The technical writer assigned to the backport does this step. You must have at
-  least the Maintainer role for the [Technical Writing team tasks project](https://gitlab.com/gitlab-org/technical-writing/team-tasks).
+  least the Maintainer role for the [Technical Writing project](https://gitlab.com/gitlab-org/technical-writing).
 
 After the changes are merged to the appropriate stable branch,
 you must update the Docker image that holds that version's documentation.

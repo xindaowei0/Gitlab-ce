@@ -3,8 +3,9 @@ stage: Foundations
 group: Import and Integrate
 description: Custom HTTP callbacks, used to send events.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting webhooks
 ---
+
+# Troubleshooting webhooks
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -119,6 +120,6 @@ To resolve this issue:
 If a webhook is not triggered, verify that:
 
 - The webhook is not [disabled automatically](webhooks.md#auto-disabled-webhooks).
-- The GitLab instance is not in [Silent Mode](../../../administration/silent_mode/_index.md).
+- The GitLab instance is not in [Silent Mode](../../../administration/silent_mode/index.md).
 - The **Push event activities limit** and **Push event hooks limit** settings in the
   [**Admin** area](../../../administration/settings/push_event_activities_limit.md) are set to a value greater than `0`.

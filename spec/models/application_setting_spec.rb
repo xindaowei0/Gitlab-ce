@@ -49,15 +49,10 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
     it { expect(setting.user_projects_api_limit).to eq(300) }
     it { expect(setting.user_starred_projects_api_limit).to eq(100) }
     it { expect(setting.disable_password_authentication_for_users_with_sso_identities).to be(false) }
-    it { expect(setting.root_moved_permanently_redirection).to be(false) }
     it { expect(setting.resource_usage_limits).to eq({}) }
     it { expect(setting.resource_access_token_notify_inherited).to be(false) }
     it { expect(setting.lock_resource_access_token_notify_inherited).to be(false) }
     it { expect(setting.ropc_without_client_credentials).to be(true) }
-    it { expect(setting.global_search_issues_enabled).to be(true) }
-    it { expect(setting.global_search_merge_requests_enabled).to be(true) }
-    it { expect(setting.global_search_snippet_titles_enabled).to be(true) }
-    it { expect(setting.global_search_users_enabled).to be(true) }
   end
 
   describe 'USERS_UNCONFIRMED_SECONDARY_EMAILS_DELETE_AFTER_DAYS' do
@@ -100,7 +95,6 @@ RSpec.describe ApplicationSetting, feature_category: :shared, type: :model do
       }
     end
 
-    it { expect(described_class).to validate_jsonb_schema(['application_setting_search']) }
     it { expect(described_class).to validate_jsonb_schema(['resource_usage_limits']) }
     it { expect(described_class).to validate_jsonb_schema(['application_setting_rate_limits']) }
     it { expect(described_class).to validate_jsonb_schema(['application_setting_package_registry']) }

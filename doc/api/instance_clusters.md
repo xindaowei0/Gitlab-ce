@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Instance clusters API (certificate-based) (deprecated)
 ---
+
+# Instance clusters API (certificate-based) (deprecated)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -12,7 +13,7 @@ DETAILS:
 WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 
-With [instance-level Kubernetes clusters](../user/instance/clusters/_index.md),
+With [instance-level Kubernetes clusters](../user/instance/clusters/index.md),
 you can connect a Kubernetes cluster to the GitLab instance and use the same cluster across all of
 the projects within your instance.
 

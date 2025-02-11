@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Tasks
 ---
+
+# Tasks
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -11,14 +12,14 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/334812) in GitLab 14.5 [with a flag](../administration/feature_flags.md) named `work_items`. Disabled by default.
 > - Creating, editing, and deleting tasks [introduced](https://gitlab.com/groups/gitlab-org/-/epics/7169) in GitLab 15.0.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/334812) in GitLab 15.3.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/334812) in GitLab 15.3.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 
 A task in GitLab is a planning item that can be created in an issue.
-Use tasks to break down user stories captured in [issues](project/issues/_index.md) into
+Use tasks to break down user stories captured in [issues](project/issues/index.md) into
 smaller, trackable items.
 
 When planning an issue, you need a way to capture and break down technical
@@ -29,7 +30,7 @@ For the latest updates, check the [Tasks roadmap](https://gitlab.com/groups/gitl
 
 Tasks are a type of work item, a step towards [default issue types](https://gitlab.com/gitlab-org/gitlab/-/issues/323404)
 in GitLab.
-For the roadmap of migrating issues and [epics](group/epics/_index.md)
+For the roadmap of migrating issues and [epics](group/epics/index.md)
 to work items and adding custom work item types, see
 [epic 6033](https://gitlab.com/groups/gitlab-org/-/epics/6033) or the
 [Plan direction page](https://about.gitlab.com/direction/plan/).
@@ -157,7 +158,7 @@ To promote a task to an issue:
 1. In the issue description, in the **Child items** section, select the task you want to edit.
    The task window opens.
 1. Unlink the parent issue and promote the task: In the task window, use these two
-   [quick actions](project/quick_actions.md) in separate comments:
+   [quick actions](../user/project/quick_actions.md) in separate comments:
 
    ```plaintext
    /remove_parent
@@ -173,9 +174,14 @@ The previous URL with `/work_items/` still works.
 ## Convert a task into another item type
 
 DETAILS:
+**Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.8 [with a flag](../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
-> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) [to the flag](../administration/feature_flags.md) named `okrs_mvc`. For current flag state, see the top of this page.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 Convert a task into another item type, such as:
 
@@ -336,7 +342,7 @@ To set a start date:
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/367463) in GitLab 15.7. Feature flag `work_items_mvc` removed.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
-You can add a task to a [milestone](project/milestones/_index.md).
+You can add a task to a [milestone](project/milestones/index.md).
 You can see the milestone title when you view a task.
 If you create a task for an issue that already belongs to a milestone,
 the new task inherits the milestone.
@@ -390,7 +396,7 @@ DETAILS:
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/367456) to feature flag named `work_items_mvc` in GitLab 15.7. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/367456) in GitLab 15.7. Feature flag `work_items_mvc` removed.
 
-You can add a task to an [iteration](group/iterations/_index.md).
+You can add a task to an [iteration](group/iterations/index.md).
 You can see the iteration title and period only when you view a task.
 
 Prerequisites:
@@ -428,7 +434,7 @@ You can also filter activity by **Comments only** and **History only** in additi
 
 ## Comments and threads
 
-You can add [comments](discussions/_index.md) and reply to threads in tasks.
+You can add [comments](discussions/index.md) and reply to threads in tasks.
 
 ## Copy task reference
 
@@ -456,7 +462,7 @@ You can create a comment in a task by sending an email.
 Sending an email to this address creates a comment that contains the email body.
 
 For more information about creating comments by sending an email and the necessary configuration, see
-[Reply to a comment by sending email](discussions/_index.md#reply-to-a-comment-by-sending-email).
+[Reply to a comment by sending email](discussions/index.md#reply-to-a-comment-by-sending-email).
 
 To copy the task's email address:
 
@@ -470,7 +476,7 @@ To copy the task's email address:
 
 Prerequisites:
 
-- You must have at least the Guest role for the project.
+- You must have at least the Reporter role for the project.
 - The issue and task must belong to the same project.
 
 To set an issue as a parent of a task:
@@ -607,7 +613,7 @@ If you find a bug, [comment on the feedback issue](https://gitlab.com/gitlab-org
 ## Linked items in tasks
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/416558) in GitLab 16.5 [with a flag](../administration/feature_flags.md) named `linked_work_items`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/139394) in GitLab 16.7.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/139394) in GitLab 16.7.
 > - Adding related items by entering their URLs and IDs [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/427594) in GitLab 16.8.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/150148) in GitLab 17.0. Feature flag `linked_work_items` removed.
 > - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/10267) minimum required role from Reporter (if true) to Guest in GitLab 17.0.
