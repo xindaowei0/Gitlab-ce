@@ -4,14 +4,16 @@
 module Gitlab
   module Database
     module Sos
-      TASKS = [
-        Sos::ShowAllSettings,
-        Sos::PgConstraints
-      ].freeze
+      TASKS = [DbLoopStatsActivity].freeze
 
       def self.run(output_file)
         Output.writing(output_file, mode: :directory) do |output|
-          TASKS.each { |t| t.run(output) }
+          Gitlab::Database::EachDatabase.each_connection(include_shared: false) do |conn, name|
+            TASKS.each do |t|
+              t.new(conn, name, output).run
+              ApplicationRecord.clear_active_connections!
+            end
+          end
         end
       end
     end
