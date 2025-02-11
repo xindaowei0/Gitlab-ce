@@ -58,7 +58,7 @@ container registry.
 [ECS](https://aws.amazon.com/ecs/) is a container orchestration service, meaning that you must
 provide a containerized application image during the infrastructure build. To do so, you can use
 GitLab [Auto Build](../../../topics/autodevops/stages.md#auto-build)
-and [Container Registry](../../../user/packages/container_registry/_index.md).
+and [Container Registry](../../../user/packages/container_registry/index.md).
 
 1. On the left sidebar, select **Search or go to** and find your `ecs-demo` project.
 1. Select **Set up CI/CD**. It brings you to a `.gitlab-ci.yml`
@@ -72,7 +72,7 @@ and [Container Registry](../../../user/packages/container_registry/_index.md).
    ```
 
 1. Select **Commit Changes**. It automatically triggers a new pipeline. In this pipeline, the `build`
-   job containerizes the application and pushes the image to [GitLab container registry](../../../user/packages/container_registry/_index.md).
+   job containerizes the application and pushes the image to [GitLab container registry](../../../user/packages/container_registry/index.md).
 
 1. Visit **Deploy > Container Registry**. Make sure the application image has been
    pushed.
@@ -255,18 +255,18 @@ Only one Review App at a time can be deployed because this service is shared by 
 
 ### Configure SAST
 
-To use [SAST](../../../user/application_security/sast/_index.md) with ECS, add the following to your `.gitlab-ci.yml` file:
+To use [SAST](../../../user/application_security/sast/index.md) with ECS, add the following to your `.gitlab-ci.yml` file:
 
 ```yaml
 include:
    - template: Jobs/SAST.gitlab-ci.yml
 ```
 
-For more details and configuration options, see the [SAST documentation](../../../user/application_security/sast/_index.md#configuration).
+For more details and configuration options, see the [SAST documentation](../../../user/application_security/sast/index.md#configuration).
 
 ### Configure DAST
 
-To use [DAST](../../../user/application_security/dast/_index.md) on non-default branches, [set up review apps](#set-up-review-apps)
+To use [DAST](../../../user/application_security/dast/index.md) on non-default branches, [set up review apps](#set-up-review-apps)
 and add the following to your `.gitlab-ci.yml` file:
 
 ```yaml
@@ -288,7 +288,7 @@ include:
   - template: Jobs/DAST-Default-Branch-Deploy.gitlab-ci.yml
 ```
 
-For more details and configuration options, see the [DAST documentation](../../../user/application_security/dast/_index.md).
+For more details and configuration options, see the [DAST documentation](../../../user/application_security/dast/index.md).
 
 ## Further reading
 

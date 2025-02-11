@@ -15,7 +15,7 @@ DETAILS:
 
 Repository X-Ray automatically enriches:
 
-- Code generation requests for [GitLab Duo Code Suggestions](_index.md) by providing additional context about a project's dependencies to improve the accuracy and relevance of code recommendations.
+- Code generation requests for [GitLab Duo Code Suggestions](index.md) by providing additional context about a project's dependencies to improve the accuracy and relevance of code recommendations.
 - Requests to [refactor code](../../../gitlab_duo_chat/examples.md#refactor-code-in-the-ide), [fix code](../../../gitlab_duo_chat/examples.md#fix-code-in-the-ide), and [write tests](../../../gitlab_duo_chat/examples.md#write-tests-in-the-ide).
 
 To do this, Repository X-Ray gives the code assistant more insight into the project's codebase and dependencies by:
@@ -24,9 +24,7 @@ To do this, Repository X-Ray gives the code assistant more insight into the proj
 - Extracting a list of libraries from their content.
 - Providing the extracted list as additional context to be used by GitLab Duo Code Suggestions in code generation, refactor code, fix code, and write test requests.
 
-By understanding the libraries and other dependencies in use, Repository X-Ray helps the code assistant
-tailor suggestions to match the coding patterns, styles, and technologies used in the project. This results
-in code suggestions that integrate more seamlessly and follow best practices for the given stack.
+By understanding the libraries and other dependencies in use, Repository X-Ray helps the code assistant tailor suggestions to match the coding patterns, styles and technologies used in the project. This results in code suggestions that integrate more seamlessly and follow best practices for the given stack.
 
 NOTE:
 Repository X-Ray only enhances code generation requests and not code completion requests.
@@ -35,12 +33,9 @@ Repository X-Ray only enhances code generation requests and not code completion 
 
 > - Maximum number of libraries [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/500365) in GitLab 17.6.
 
-When you push a new commit to your project's default branch, Repository X-Ray triggers a background job.
-This job scans and parses the applicable configuration files in your repository.
+When a new commit is pushed to your project's default branch, the Repository X-Ray triggers a background job that scans and parses the applicable configuration files in your repository automatically.
 
-Typically, only one scanning job runs at a time in each project. If a second scan is triggered while a
-scan is already in progress, that second scan waits until the first scan is complete before executing.
-This could result in a small delay before the latest configuration file data is parsed and updated in the database.
+Typically, only one scanning job runs at a time in each project. This means that if a second scan is triggered while a scan is already in progress, that second scan waits until the first scan is complete before executing. This could result in a small delay before the latest configuration file data is parsed and updated in the database.
 
 When a code generation request is made, a maximum of 300 libraries from the parsed data is included in the prompt as additional context.
 
@@ -49,7 +44,7 @@ When a code generation request is made, a maximum of 300 libraries from the pars
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/476180) in GitLab 17.4 [with a flag](../../../feature_flags.md) named `ai_enable_internal_repository_xray_service`. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/483928) in GitLab 17.6. Feature flag `ai_enable_internal_repository_xray_service` removed.
 
-The Repository X-Ray service is automatically enabled if your project has access to [GitLab Duo Code Suggestions](_index.md).
+The Repository X-Ray service is automatically enabled if your project has access to [GitLab Duo Code Suggestions](index.md).
 
 ## Supported languages and dependency managers
 
@@ -86,7 +81,7 @@ and is planned for removal in 18.0. Use [Enable Repository X-Ray](#enable-reposi
 
 Prerequisites:
 
-- You must have access to [GitLab Duo Code Suggestions](_index.md) in the project.
+- You must have access to [GitLab Duo Code Suggestions](index.md) in the project.
 - GitLab Runner must be set up and enabled for the project, because Repository X-Ray runs analysis pipelines using GitLab runners.
 
 To enable Repository X-Ray, add the following definition job to the project's `.gitlab-ci.yml`.

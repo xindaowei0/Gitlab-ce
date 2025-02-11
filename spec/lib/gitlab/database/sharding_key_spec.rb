@@ -11,6 +11,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     [
       'merge_request_diff_commits_b5377a7a34', # has a desired sharding key instead
       'merge_request_diff_files_99208b8fac', # has a desired sharding key instead
+      'ml_model_metadata', # has a desired sharding key instead.
       'p_ci_pipeline_variables', # has a desired sharding key instead
       'web_hook_logs_daily' # temporary copy of web_hook_logs
     ]
@@ -30,6 +31,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       *['internal_ids.project_id', 'internal_ids.namespace_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/451900
       *['labels.project_id', 'labels.group_id'], # https://gitlab.com/gitlab-org/gitlab/-/issues/434356
       'member_roles.namespace_id', # https://gitlab.com/gitlab-org/gitlab/-/issues/444161
+      *['milestones.project_id', 'milestones.group_id'],
       'sprints.group_id',
       *['todos.project_id', 'todos.group_id']
     ]
@@ -200,8 +202,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       "oauth_access_grants" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
       "oauth_openid_requests" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
       "oauth_device_grants" => "https://gitlab.com/gitlab-org/gitlab/-/issues/496717",
-      "uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199",
-      "bulk_import_trackers" => "https://gitlab.com/gitlab-org/gitlab/-/issues/517823"
+      "uploads" => "https://gitlab.com/gitlab-org/gitlab/-/issues/398199"
     }
 
     has_lfk = ->(lfks) { lfks.any? { |k| k.options[:column] == 'organization_id' && k.to_table == 'organizations' } }
@@ -271,20 +272,13 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
     tables_exempted_from_sharding_table_names = tables_exempted_from_sharding.map(&:table_name)
 
     tables_exempted_from_sharding.each do |entry|
+      # Remove after https://gitlab.com/gitlab-org/gitlab/-/issues/515383 is resolved
+      tables_to_be_fixed = %w[shards]
+      pending 'These tables need to be fixed' if entry.table_name.in?(tables_to_be_fixed)
+
       fks = referenced_foreign_keys(entry.table_name).to_a
 
       fks.reject! { |fk| fk.constrained_table_name.in?(tables_exempted_from_sharding_table_names) }
-
-      # Remove after https://gitlab.com/gitlab-org/gitlab/-/issues/515383 is resolved
-      tables_to_be_fixed = %w[shards]
-      if entry.table_name.in?(tables_to_be_fixed)
-        raise "Expected there to be failures, but no failures for #{entry.table_name}." unless fks.present?
-
-        puts "Table #{entry.table_name} will need to be fixed later. There are references from:\n\n" \
-          "#{fks.map(&:constrained_table_name).join("\n")}"
-
-        next
-      end
 
       # rubocop:disable Layout/LineLength -- sorry, long URL
       expect(fks).to be_empty,
@@ -343,7 +337,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       Starting from GitLab #{starting_from_milestone}, we expect all new tables to define a `sharding_key`.
 
       To choose an appropriate sharding_key for this table please refer
-      to our guidelines at https://docs.gitlab.com/ee/development/cells/#defining-a-sharding-key-for-all-cell-local-tables, or consult with the Tenant Scale group.
+      to our guidelines at https://docs.gitlab.com/ee/development/cells/index.html#defining-a-sharding-key-for-all-cell-local-tables, or consult with the Tenant Scale group.
     HEREDOC
   end
 

@@ -75,9 +75,9 @@ You can manually add an item to your To-Do List.
 
 1. Go to your:
 
-   - [Issue](project/issues/_index.md)
+   - [Issue](project/issues/index.md)
    - [Merge request](project/merge_requests/_index.md)
-   - [Epic](group/epics/_index.md)
+   - [Epic](group/epics/index.md)
    - [Design](project/issues/design_management.md)
    - [Incident](../operations/incident_management/incidents.md)
    - [Objective or key result](okrs.md)

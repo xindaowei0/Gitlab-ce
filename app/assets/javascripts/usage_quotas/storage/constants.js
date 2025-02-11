@@ -10,14 +10,14 @@ export const storageTypeHelpPaths = {
   buildArtifacts: helpPagePath('ci/jobs/job_artifacts', {
     anchor: 'keep-artifacts-from-most-recent-successful-jobs',
   }),
-  packages: helpPagePath('user/packages/package_registry/_index.md', {
+  packages: helpPagePath('user/packages/package_registry/index.md', {
     anchor: 'reduce-storage-usage',
   }),
   repository: helpPagePath('user/project/repository/repository_size'),
   snippets: helpPagePath('user/snippets', {
     anchor: 'reduce-snippets-repository-size',
   }),
-  wiki: helpPagePath('administration/wikis/_index.md', {
+  wiki: helpPagePath('administration/wikis/index.md', {
     anchor: 'reduce-wiki-repository-size',
   }),
 };

@@ -22,7 +22,7 @@ To use Code Suggestions, use one of these editor extensions:
 | IDE                                                             | Extension |
 |-----------------------------------------------------------------|-----------|
 | Visual Studio Code (VS Code)                                    | [GitLab Workflow for VS Code](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow) |
-| [GitLab Web IDE (VS Code in the Cloud)](../../web_ide/_index.md) | No configuration required. |
+| [GitLab Web IDE (VS Code in the Cloud)](../../web_ide/index.md) | No configuration required. |
 | Microsoft Visual Studio (2022 for Windows)                      | [Visual Studio GitLab extension](https://marketplace.visualstudio.com/items?itemName=GitLab.GitLabExtensionForVisualStudio) |
 | JetBrains IDEs                                                  | [GitLab Duo Plugin for JetBrains](https://plugins.jetbrains.com/plugin/22325-gitlab-duo) |
 | Neovim                                                          | [`gitlab.vim` plugin](https://gitlab.com/gitlab-org/editor-extensions/gitlab.vim) |
@@ -50,7 +50,7 @@ Code Suggestions provides enhanced support for the following core languages:
 - PHP
 - TypeScript
 
-When working with these languages, Code Suggestions leverages [files open in tabs as context](_index.md#use-files-open-in-tabs-as-context) and [Repository X-Ray](repository_xray.md) to deliver more accurate, context-aware code suggestions.
+When working with these languages, Code Suggestions leverages [files open in tabs as context](index.md#use-files-open-in-tabs-as-context) and [Repository X-Ray](repository_xray.md) to deliver more accurate, context-aware code suggestions.
 
 The following table provides more information on the languages Code Suggestions supports by default, and the IDEs.
 
@@ -102,9 +102,10 @@ You can do this by editing your `settings.json` file directly, or from the VS Co
    1. Search for **GitLab Workflow** in the list, and select **Manage** (**{settings}**).
    1. Select **Extension Settings**.
 1. In your **User** settings, find the section titled **AI Assisted Code Suggestions: Enabled Supported Languages**.
-1. To enable Code Suggestions for a language, select its checkbox.
-1. To disable Code Suggestions for a language, clear its checkbox.
-1. Your changes are automatically saved, and take effect immediately.
+1. You will see a list of all supported languages with checkboxes next to each language.
+1. To enable Code Suggestions for a language, ensure its checkbox is checked.
+1. To disable Code Suggestions for a language, uncheck its checkbox.
+1. Your changes are automatically saved and will take effect immediately.
 
 When you disable Code Suggestions for a language, the Duo icon changes to show that suggestions are disabled
 for this language. On hover, it shows **Code Suggestions are disabled for this language**.

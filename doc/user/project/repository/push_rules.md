@@ -19,7 +19,7 @@ can and can't be pushed to your repository. While GitLab offers
 
 - Evaluating the contents of a commit.
 - Confirming commit messages match expected formats.
-- Enforcing [branch name rules](branches/_index.md#name-your-branch).
+- Enforcing [branch name rules](branches/index.md#name-your-branch).
 - Evaluating the details of files.
 - Preventing Git tag removal.
 
@@ -66,7 +66,7 @@ for an existing project to match new global push rules:
 Use these rules to validate users who make commits.
 
 NOTE:
-These push rules apply only to commits and not [tags](tags/_index.md).
+These push rules apply only to commits and not [tags](tags/index.md).
 
 - **Reject unverified users**: Users must have a [confirmed email address](../../../security/user_email_confirmation.md).
 - **Check whether the commit author is a GitLab user**: The commit author and committer must have an email address that's been verified by GitLab.
@@ -145,7 +145,7 @@ Some validation examples:
 
 Use these rules to prevent unintended consequences.
 
-- **Reject unsigned commits**: Commit [must be signed](signed_commits/_index.md). This rule
+- **Reject unsigned commits**: Commit [must be signed](signed_commits/index.md). This rule
   can block some legitimate commits [created in the Web IDE](#reject-unsigned-commits-push-rule-disables-web-ide),
   and allow [unsigned commits created in the GitLab UI](#unsigned-commits-created-in-the-gitlab-ui).
 - **Do not allow users to remove Git tags with `git push`**: Users cannot use `git push` to remove Git tags.
@@ -306,7 +306,7 @@ You can combine multiple patterns into one expression. This example combines all
 - [Signing commits with SSH](signed_commits/ssh.md)
 - [Signing commits with X.509](signed_commits/x509.md)
 - [Protected branches](branches/protected.md)
-- [Secret detection](../../application_security/secret_detection/_index.md)
+- [Secret detection](../../application_security/secret_detection/index.md)
 
 ## Troubleshooting
 

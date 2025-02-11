@@ -549,7 +549,7 @@ introduces a security vulnerability with a [buffer overflow](https://en.wikipedi
     printf("Contents of region: %s\n", region);
 ```
 
-[SAST security scanners](../application_security/sast/analyzers.md) can detect and report the problem. Use [Vulnerability Explanation](../application_security/vulnerabilities/_index.md#explaining-a-vulnerability) to understand the problem.
+[SAST security scanners](../application_security/sast/analyzers.md) can detect and report the problem. Use [Vulnerability Explanation](../application_security/vulnerabilities/index.md#explaining-a-vulnerability) to understand the problem.
 Vulnerability Resolution helps to generate an MR.
 If the suggested changes do not fit requirements, or might lead to problems, you can use Code Suggestions and Chat to refine. For example:
 
@@ -691,7 +691,7 @@ please explain this error: undefined method `icon` for
 
 ## Code generation prompts
 
-The following examples provide [code generation](../project/repository/code_suggestions/_index.md#best-practices-for-code-generation)
+The following examples provide [code generation](../project/repository/code_suggestions/index.md#best-practices-for-code-generation)
 prompts for the [supported languages](../project/repository/code_suggestions/supported_extensions.md) in GitLab Duo.
 You can use multi-line comments to refine code generation prompts.
 

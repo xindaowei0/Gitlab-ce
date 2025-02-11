@@ -141,7 +141,7 @@ To protect a branch for all the projects in a group:
 1. Expand **Protected branches**.
 1. Select **Add protected branch**.
 1. In the **Branch** text box, type the branch name or a wildcard.
-   Branch names and wildcards [are case-sensitive](_index.md#name-your-branch).
+   Branch names and wildcards [are case-sensitive](index.md#name-your-branch).
 1. From the **Allowed to merge** list, select a role that can merge into this branch.
 1. From the **Allowed to push and merge** list, select a role that can push to this branch.
 1. Select **Protect**.
@@ -237,7 +237,7 @@ To protect multiple branches at the same time:
 1. Expand **Protected branches**.
 1. Select **Add protected branch**.
 1. From the **Branch** dropdown list, type the branch name and a wildcard.
-   Branch names and wildcards [are case-sensitive](_index.md#name-your-branch). For example:
+   Branch names and wildcards [are case-sensitive](index.md#name-your-branch). For example:
 
    | Wildcard protected branch | Matching branches                                      |
    |---------------------------|--------------------------------------------------------|
@@ -293,15 +293,15 @@ Alternatively, you can [create](branch_rules.md#create-a-branch-rule) or [edit](
 
 ## Allow deploy keys to push to a protected branch
 
-You can push to a protected branch with a [deploy key](../../deploy_keys/_index.md).
+You can push to a protected branch with a [deploy key](../../deploy_keys/index.md).
 
 Prerequisites:
 
 - The deploy key must be enabled for your project. A project deploy key is enabled by default when
   it is created. However, a public deploy key must be
-  [granted](../../deploy_keys/_index.md#grant-project-access-to-a-public-deploy-key) access to the
+  [granted](../../deploy_keys/index.md#grant-project-access-to-a-public-deploy-key) access to the
   project.
-- The deploy key must have [write access](../../deploy_keys/_index.md#permissions) to your project
+- The deploy key must have [write access](../../deploy_keys/index.md#permissions) to your project
   repository.
 - The owner of the deploy key must have at least read access to the project.
 - The owner of the deploy key must also be a member of the project.
@@ -373,7 +373,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-For a protected branch, you can require at least one approval by a [Code Owner](../../codeowners/_index.md).
+For a protected branch, you can require at least one approval by a [Code Owner](../../codeowners/index.md).
 If a branch is protected by multiple rules, code owner approval is required if _any_ of
 the applicable rules have **Required approval from code owners** enabled.
 
@@ -456,7 +456,7 @@ branches by using the GitLab web interface:
 1. Select **Code > Branches**.
 1. Next to the branch you want to delete, select **Delete** (**{remove}**).
 1. On the confirmation dialog, enter the branch name and select **Yes, delete protected branch**.
-   Branch names [are case-sensitive](_index.md#name-your-branch).
+   Branch names [are case-sensitive](index.md#name-your-branch).
 
 Protected branches can only be deleted by using GitLab either from the UI or API.
 This prevents accidentally deleting a branch through local Git commands or
@@ -465,7 +465,7 @@ third-party Git clients.
 ## Related topics
 
 - [Protected branches API](../../../../api/protected_branches.md)
-- [Branches](_index.md)
+- [Branches](index.md)
 - [Branches API](../../../../api/branches.md)
 
 ## Troubleshooting
@@ -473,5 +473,5 @@ third-party Git clients.
 ### Branch names are case-sensitive
 
 Branch names in `git` are case-sensitive. When configuring your protected branch,
-or your [target branch workflow](_index.md#configure-workflows-for-target-branches),
+or your [target branch workflow](index.md#configure-workflows-for-target-branches),
 `dev` is not the same `DEV` or `Dev`.

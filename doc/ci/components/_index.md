@@ -52,7 +52,7 @@ to a dedicated component project.
 
 To create a component project, you must:
 
-1. [Create a new project](../../user/project/_index.md#create-a-blank-project) with a `README.md` file:
+1. [Create a new project](../../user/project/index.md#create-a-blank-project) with a `README.md` file:
    - Ensure the description gives a clear introduction to the component.
    - Optional. After the project is created, you can [add a project avatar](../../user/project/working_with_projects.md#add-a-project-avatar).
 
@@ -650,7 +650,7 @@ To publish a new version of the component to the catalog:
        description: "Release $CI_COMMIT_TAG of components in $CI_PROJECT_PATH"
    ```
 
-1. Create a [new tag](../../user/project/repository/tags/_index.md#create-a-tag) for the release,
+1. Create a [new tag](../../user/project/repository/tags/index.md#create-a-tag) for the release,
    which should trigger a tag pipeline that contains the job responsible for creating the release.
    The tag must use [semantic versioning](#semantic-versioning).
 
@@ -735,12 +735,12 @@ To populate your instance's catalog, you can:
 To mirror a GitLab.com component in your GitLab Self-Managed instance:
 
 1. Make sure that [network outbound requests](../../security/webhooks.md) are allowed for `gitlab.com`.
-1. [Create a group](../../user/group/_index.md#create-a-group) to host the component projects (recommended group: `components`).
+1. [Create a group](../../user/group/index.md#create-a-group) to host the component projects (recommended group: `components`).
 1. [Create a mirror of the component project](../../user/project/repository/mirror/pull.md) in the new group.
 1. Write a [project description](../../user/project/working_with_projects.md#edit-project-name-and-description)
    for the component project mirror because mirroring repositories does not copy the description.
 1. [Set the self-hosted component project as a catalog resource](#set-a-component-project-as-a-catalog-project).
-1. Publish [a new release](../../user/project/releases/_index.md) in the self-hosted component project by
+1. Publish [a new release](../../user/project/releases/index.md) in the self-hosted component project by
    [running a pipeline](../pipelines/_index.md#run-a-pipeline-manually) for a tag (usually the latest tag).
 
 ## CI/CD component security best practices
@@ -792,7 +792,7 @@ you deliver to users, follow these best practices:
   - Require everyone submit merge requests for changes to protected branches. Set the
     **Allowed to push and merge** option to `No one` for protected branches.
   - Block force pushes to protected branches.
-- **Sign all commits**: [Sign all commits](../../user/project/repository/signed_commits/_index.md) to the component project.
+- **Sign all commits**: [Sign all commits](../../user/project/repository/signed_commits/index.md) to the component project.
 - **Discourage using `latest`**: Avoid including examples in your `README.md` that use `@latest`.
 - **Limit dependency on caches and artifacts from other jobs**: Only use cache and artifacts
   from other jobs in CI/CD components if absolutely necessary

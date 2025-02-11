@@ -57,10 +57,10 @@ on how GitLab creates this archive, see [Backup archive process](backup_archive_
 
 ## Related topics
 
-- [Geo](../geo/_index.md)
+- [Geo](../geo/index.md)
 - [Disaster Recovery (Geo)](../geo/disaster_recovery/_index.md)
-- [Migrating GitLab groups](../../user/group/import/_index.md)
-- [Import and migrate projects](../../user/project/import/_index.md)
+- [Migrating GitLab groups](../../user/group/import/index.md)
+- [Import and migrate projects](../../user/project/import/index.md)
 - [GitLab Linux package (Omnibus) - Backup and Restore](https://docs.gitlab.com/omnibus/settings/backups.html)
 - [GitLab Helm chart - Backup and Restore](https://docs.gitlab.com/charts/backup-restore/)
 - [GitLab Operator - Backup and Restore](https://docs.gitlab.com/operator/backup_and_restore.html)

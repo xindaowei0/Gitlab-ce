@@ -25,7 +25,7 @@ Prerequisites:
 <!--- To push with SSH, you must have [an SSH key](../ssh.md) that is
   [added to your GitLab account](../ssh.md#add-an-ssh-key-to-your-gitlab-account).
 -->
-- You must have permission to add new projects to a [namespace](../../user/namespace/_index.md).
+- You must have permission to add new projects to a [namespace](../../user/namespace/index.md).
   To verify your permissions:
 
   1. On the left sidebar, select **Search or go to** and find your group.
@@ -60,7 +60,7 @@ To create a project with `git push`:
       Replace the following values:
 
       - `gitlab.example.com` with the machine domain name hosts your Git repository.
-      - `namespace` with your [namespace](../../user/namespace/_index.md) name.
+      - `namespace` with your [namespace](../../user/namespace/index.md) name.
       - `myproject` with your project name.
       - If specifying a port, change `00` to your project's required port number.
       - Optional. To export existing repository tags, append the `--tags` flag to
@@ -84,6 +84,6 @@ but you can [change the project's visibility](../../user/public_access.md#change
 
 ## Related topics
 
-- [Create a blank project](../../user/project/_index.md)
-- [Create a project from a template](../../user/project/_index.md#create-a-project-from-a-built-in-template)
+- [Create a blank project](../../user/project/index.md)
+- [Create a project from a template](../../user/project/index.md#create-a-project-from-a-built-in-template)
 - [Clone a repository to your local machine](clone.md)

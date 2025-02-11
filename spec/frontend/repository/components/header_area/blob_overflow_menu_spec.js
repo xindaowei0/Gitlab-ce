@@ -23,11 +23,23 @@ describe('Blob Overflow Menu', () => {
     wrapper = shallowMountExtended(BlobOverflowMenu, {
       router,
       provide: {
-        blobInfo: blobControlsDataMock.repository.blobs.nodes[0],
+        canModifyBlob: true,
+        canModifyBlobWithWebIde: true,
         ...provided,
       },
       propsData: {
+        path: blobControlsDataMock.repository.blobs.nodes[0].path,
+        rawPath: blobControlsDataMock.repository.blobs.nodes[0].rawPath,
         projectPath,
+        richViewer: blobControlsDataMock.repository.blobs.nodes[0].richViewer,
+        simpleViewer: blobControlsDataMock.repository.blobs.nodes[0].simpleViewer,
+        name: blobControlsDataMock.repository.blobs.nodes[0].name,
+        isBinary: blobControlsDataMock.repository.blobs.nodes[0].binary,
+        archived: blobControlsDataMock.repository.blobs.nodes[0].archived,
+        replacePath: blobControlsDataMock.repository.blobs.nodes[0].replacePath,
+        webPath: blobControlsDataMock.repository.blobs.nodes[0].webPath,
+        canCurrentUserPushToBranch:
+          blobControlsDataMock.repository.blobs.nodes[0].canCurrentUserPushToBranch,
         ...propsData,
       },
       stub: {
@@ -75,15 +87,9 @@ describe('Blob Overflow Menu', () => {
     });
 
     it('does not render when blob is archived', () => {
-      createComponent(
-        {},
-        {
-          blobInfo: {
-            ...blobControlsDataMock.repository.blobs.nodes[0],
-            archived: true,
-          },
-        },
-      );
+      createComponent({
+        archived: true,
+      });
 
       expect(findBlobButtonGroup().exists()).toBe(false);
     });

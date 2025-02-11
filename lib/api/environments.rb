@@ -192,8 +192,8 @@ module API
       route_setting :authorization, job_token_policies: :admin_environments
       delete ':id/environments/:environment_id' do
         authorize! :read_environment, user_project
-        environment = user_project.environments.find(params[:environment_id])
 
+        environment = user_project.environments.find(params[:environment_id])
         authorize! :destroy_environment, environment
 
         destroy_conditionally!(environment)
@@ -218,9 +218,6 @@ module API
         authorize! :read_environment, user_project
 
         environment = user_project.environments.find(params[:environment_id])
-
-        authorize! :stop_environment, environment
-
         ::Environments::StopService.new(user_project, current_user, declared_params(include_missing: false))
                                  .execute(environment)
 

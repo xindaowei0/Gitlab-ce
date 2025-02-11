@@ -94,11 +94,6 @@ export default {
       required: false,
       default: false,
     },
-    isCreateFlow: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
@@ -181,9 +176,10 @@ export default {
     markdownPreviewPath() {
       const {
         fullPath,
+        isGroup,
         workItem: { iid },
       } = this;
-      return markdownPreviewPath({ fullPath, iid, isGroup: this.isGroupWorkItem });
+      return markdownPreviewPath({ fullPath, iid, isGroup });
     },
     autocompleteDataSources() {
       const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
@@ -235,16 +231,9 @@ export default {
     },
   },
   mounted() {
-    const DEFAULT_TEMPLATE_NAME = 'default';
-    if (this.isCreateFlow) {
-      const templateName = !this.isNewWorkItemRoute
-        ? DEFAULT_TEMPLATE_NAME
-        : this.$route.query[paramName] ||
-          this.$route.query[oldParamNameFromPreWorkItems] ||
-          DEFAULT_TEMPLATE_NAME;
-
+    if (this.isNewWorkItemRoute) {
       this.selectedTemplate = {
-        name: templateName,
+        name: this.$route.query[paramName] || this.$route.query[oldParamNameFromPreWorkItems],
         projectId: null,
         category: null,
       };
@@ -389,7 +378,7 @@ export default {
       const params = new URLSearchParams(this.$route.query);
       params.delete(paramName);
       params.delete(oldParamNameFromPreWorkItems);
-      if (this.selectedTemplate && this.isNewWorkItemRoute) {
+      if (this.selectedTemplate) {
         params.set(paramName, this.selectedTemplate.name);
       }
 

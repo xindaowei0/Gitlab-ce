@@ -205,7 +205,7 @@ v1.0, 2019-01-01
 ## Includes
 
 NOTE:
-[Wiki pages](project/wiki/_index.md#create-a-new-wiki-page) created with the AsciiDoc
+[Wiki pages](project/wiki/index.md#create-a-new-wiki-page) created with the AsciiDoc
 format are saved with the file extension `.asciidoc`. When working with AsciiDoc wiki
 pages, change the filename from `.adoc` to `.asciidoc`.
 
@@ -233,7 +233,7 @@ The current maximum allowed value for `asciidoc_max_includes` is 64. If the valu
 too high, it might cause performance issues in some situations.
 
 To use includes from separate pages or external URLs, enable the `allow-uri-read`
-in [application settings](../administration/wikis/_index.md#allow-uri-includes-for-asciidoc).
+in [application settings](../administration/wikis/index.md#allow-uri-includes-for-asciidoc).
 
 ```plaintext
 // define application setting allow-uri-read to true to allow content to be read from URI

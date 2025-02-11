@@ -32,7 +32,7 @@ If you don't have access to the `gitaly` command, alternatives to server hooks i
 - [GitLab CI/CD](../ci/_index.md).
 - [Push rules](../user/project/repository/push_rules.md), for a user-configurable Git hook interface.
 
-[Geo](geo/_index.md) doesn't replicate server hooks to secondary nodes.
+[Geo](geo/index.md) doesn't replicate server hooks to secondary nodes.
 
 ## Set server hooks for a repository
 
@@ -128,7 +128,7 @@ The location to copy the scripts to depends on where repositories are stored:
 
 To create a Git hook that applies to all repositories, set a global server hook. Global server hooks also apply to:
 
-- [Project and group wiki](../user/project/wiki/_index.md) repositories. Their storage directory names are in the format
+- [Project and group wiki](../user/project/wiki/index.md) repositories. Their storage directory names are in the format
   `<id>.wiki.git`.
 - [Design management](../user/project/issues/design_management.md) repositories under a project. Their storage directory
   names are in the format `<id>.design.git`.

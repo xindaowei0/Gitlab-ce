@@ -193,7 +193,7 @@ To create an issue in the GitLab project:
 
 ## Using Service Desk
 
-To offer email support, enable [Service Desk](../service_desk/_index.md) for your project.
+To offer email support, enable [Service Desk](../service_desk/index.md) for your project.
 
 Now, when your customer sends a new email, a new issue can be created in
 the appropriate project and followed up from there.
@@ -211,8 +211,8 @@ When you're creating a new issue, you can complete the following fields:
 - Checkbox to make the issue [confidential](confidential_issues.md)
 - [Assignees](managing_issues.md#assignees)
 - [Weight](issue_weight.md)
-- [Epic](../../group/epics/_index.md)
+- [Epic](../../group/epics/index.md)
 - [Due date](due_dates.md)
-- [Milestone](../milestones/_index.md)
+- [Milestone](../milestones/index.md)
 - [Labels](../labels.md)
-- [Iteration](../../group/iterations/_index.md)
+- [Iteration](../../group/iterations/index.md)

@@ -3,7 +3,7 @@
 module Integrations
   module Instance
     class EmailsOnPush < Integration
-      include Integrations::Base::EmailsOnPush
+      # To be updated as part of https://gitlab.com/gitlab-org/gitlab/-/issues/474809
     end
   end
 end

@@ -39,9 +39,9 @@ To subscribe to GitLab.com:
    and decide which tier you want.
 1. Create a user account for yourself by using the
    [sign up page](https://gitlab.com/users/sign_up).
-1. Create a [group](../../user/group/_index.md#create-a-group). Your subscription tier applies to the top-level group, its subgroups, and projects.
+1. Create a [group](../../user/group/index.md#create-a-group). Your subscription tier applies to the top-level group, its subgroups, and projects.
 1. Create additional users and
-   [add them to the group](../../user/group/_index.md#add-users-to-a-group). The users in this group, its subgroups, and projects can use
+   [add them to the group](../../user/group/index.md#add-users-to-a-group). The users in this group, its subgroups, and projects can use
    the features of your subscription tier, and they consume a seat in your subscription.
 1. On the left sidebar, select **Settings > Billing** and choose a tier. You are taken to the Customers Portal.
 1. Fill out the form to complete your purchase.
@@ -91,7 +91,7 @@ To manually renew your subscription for fewer seats, you can either:
 - [Manually renew](../self_managed/_index.md#renew-subscription-manually) within 15 days of the
   subscription renewal date. Ensure that you specify the seat quantity when you renew.
 - [Disable automatic renewal of your subscription](../self_managed/_index.md#enable-or-disable-automatic-subscription-renewal),
-  and contact the [sales team](https://customers.gitlab.com/contact_us) to renew it for the number of seats you want.
+  and contact the [sales team](https://about.gitlab.com/sales/) to renew it for the number of seats you want.
 
 ### Automatic subscription renewal
 
@@ -314,7 +314,7 @@ Your subscription cost is based on the maximum number of seats you use during th
 You cannot add seats to your subscription if either:
 
 - You purchased your subscription through an [authorized reseller](../customers_portal.md#customers-that-purchased-through-a-reseller) (including GCP and AWS marketplaces). Contact the reseller to add more seats.
-- You have a multi-year subscription. Contact the [sales team](https://customers.gitlab.com/contact_us) to add more seats.
+- You have a multi-year subscription. Contact the [sales team](https://about.gitlab.com/sales/) to add more seats.
 
 To add seats to a subscription:
 
@@ -341,7 +341,7 @@ To remove a billable user from your GitLab.com subscription:
 
 If you add a member to a group by using the [share a group with another group](../../user/project/members/sharing_projects_groups.md#invite-a-group-to-a-group) feature, you can't remove the member by using this method. Instead, you can either:
 
-- [Remove the member from the shared group](../../user/group/_index.md#remove-a-member-from-the-group).
+- [Remove the member from the shared group](../../user/group/index.md#remove-a-member-from-the-group).
 - [Remove the invited group](../../user/project/members/sharing_projects_groups.md#remove-an-invited-group).
 
 ## Link subscription to a group
@@ -399,7 +399,7 @@ workflows, measure software delivery velocity and impact with Value Stream Analy
 executive dashboards to drive organizational visibility.
 
 To purchase additional Enterprise Agile Planning seats, contact your
-[GitLab sales representative](https://customers.gitlab.com/contact_us) for more information.
+[GitLab sales representative](https://about.gitlab.com/sales/) for more information.
 
 ## Purchase more storage
 

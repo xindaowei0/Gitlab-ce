@@ -403,7 +403,7 @@ This file is located at:
 - `/var/log/gitlab/gitlab-rails/integrations_json.log` on Linux package installations.
 - `/home/git/gitlab/log/integrations_json.log` on self-compiled installations.
 
-It contains information about [integration](../../user/project/integrations/_index.md)
+It contains information about [integration](../../user/project/integrations/index.md)
 activities, such as Jira, Asana, and irker services. It uses JSON format,
 like this example:
 
@@ -438,7 +438,7 @@ This file is located at:
 - `/var/log/gitlab/gitlab-rails/kubernetes.log` on Linux package installations.
 - `/home/git/gitlab/log/kubernetes.log` on self-compiled installations.
 
-It logs information related to [certificate-based clusters](../../user/project/clusters/_index.md), such as connectivity errors. Each line contains JSON that can be ingested by services like Elasticsearch and Splunk.
+It logs information related to [certificate-based clusters](../../user/project/clusters/index.md), such as connectivity errors. Each line contains JSON that can be ingested by services like Elasticsearch and Splunk.
 
 ## `git_json.log`
 
@@ -694,7 +694,7 @@ This file is located at:
 - `/var/log/gitlab/gitlab-rails/importer.log` on Linux package installations.
 - `/home/git/gitlab/log/importer.log` on self-compiled installations.
 
-This file logs the progress of [project imports and migrations](../../user/project/import/_index.md).
+This file logs the progress of [project imports and migrations](../../user/project/import/index.md).
 
 ## `exporter.log`
 
@@ -1075,7 +1075,7 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137812) in GitLab 16.7.
 
-The `secret_push_protection.log` file logs information related to [Secret Push Protection](../../user/application_security/secret_detection/secret_push_protection/_index.md) feature.
+The `secret_push_protection.log` file logs information related to [Secret Push Protection](../../user/application_security/secret_detection/secret_push_protection/index.md) feature.
 
 This file is located at:
 

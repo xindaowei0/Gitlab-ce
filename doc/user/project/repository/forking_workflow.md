@@ -33,7 +33,7 @@ To fork an existing project in GitLab:
 
 1. On the project's homepage, in the upper-right corner, select **Fork** (**{fork}**).
 1. Optional. Edit the **Project name**.
-1. For **Project URL**, select the [namespace](../../namespace/_index.md)
+1. For **Project URL**, select the [namespace](../../namespace/index.md)
    your fork should belong to.
 1. Add a **Project slug**. This value becomes part of the URL to your fork.
    It must be unique in the namespace.
@@ -125,7 +125,7 @@ A fork can be configured as a mirror of the upstream if all these conditions are
 1. You do not work on [merge requests for confidential issues](../merge_requests/confidential.md),
    which requires changes to `main`.
 
-[Repository mirroring](mirror/_index.md) keeps your fork synced with the original repository.
+[Repository mirroring](mirror/index.md) keeps your fork synced with the original repository.
 This method updates your fork once per hour, with no manual `git pull` required.
 For instructions, read [Configure pull mirroring](mirror/pull.md#configure-pull-mirroring).
 

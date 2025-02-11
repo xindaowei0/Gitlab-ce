@@ -197,7 +197,7 @@ You can also use `fast-stats top` (see top of page) to extract performance stati
 ### Parsing `gitlab-rails/importer.log`
 
 To troubleshoot [project imports](../raketasks/project_import_export.md) or
-[migrations](../../user/project/import/_index.md), run this command:
+[migrations](../../user/project/import/index.md), run this command:
 
 ```shell
 jq 'select(.project_path == "<namespace>/<project>").error_messages' importer.log
@@ -234,7 +234,7 @@ the following command helps to focus on the most common errors.
 jq --raw-output 'select(.severity == "ERROR") | [.project_path, .class, .message, .error] | @tsv' geo.log | sort | uniq -c | sort | tail
 ```
 
-Refer to our [Geo troubleshooting page](../geo/replication/troubleshooting/_index.md)
+Refer to our [Geo troubleshooting page](../geo/replication/troubleshooting/index.md)
 for advice about specific error messages.
 
 ### Parsing `gitaly/current`

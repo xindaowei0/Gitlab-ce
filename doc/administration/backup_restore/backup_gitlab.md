@@ -178,7 +178,7 @@ including:
 
 Backups do not include:
 
-- [Mattermost data](../../integration/mattermost/_index.md#back-up-gitlab-mattermost)
+- [Mattermost data](../../integration/mattermost/index.md#back-up-gitlab-mattermost)
 - Redis (and thus Sidekiq jobs)
 - [Object storage](#object-storage) on Linux package (Omnibus) / Docker / Self-compiled installations
 - [Global server hooks](../server_hooks.md#create-global-server-hooks-for-all-repositories)
@@ -979,17 +979,6 @@ For self-compiled installations:
    gitlab_rails['backup_upload_remote_directory'] = '<AZURE BLOB CONTAINER>'
    ```
 
-   If you are using [a managed identity](../object_storage.md#azure-workload-and-managed-identities), omit `azure_storage_access_key`:
-
-   ```ruby
-   gitlab_rails['object_store']['connection'] = {
-     'provider' => 'AzureRM',
-     'azure_storage_account_name' => '<AZURE STORAGE ACCOUNT NAME>',
-     'azure_storage_domain' => '<AZURE STORAGE DOMAIN>' # Optional
-   }
-   gitlab_rails['backup_upload_remote_directory'] = '<AZURE BLOB CONTAINER>'
-   ```
-
 1. [Reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation)
    for the changes to take effect
 
@@ -1405,7 +1394,7 @@ sudo -u git -H bundle exec rake gitlab:backup:create SKIP=repositories RAILS_ENV
 For manually backing up the Git repository data on disk, there are multiple possible strategies:
 
 - Use snapshots, such as the previous examples of Amazon EBS drive snapshots, or LVM snapshots + rsync.
-- Use [GitLab Geo](../geo/_index.md) and rely on the repository data on a Geo secondary site.
+- Use [GitLab Geo](../geo/index.md) and rely on the repository data on a Geo secondary site.
 - [Prevent writes and copy the Git repository data](#prevent-writes-and-copy-the-git-repository-data).
 - [Create an online backup by marking repositories as read-only (experimental)](#online-backup-through-marking-repositories-as-read-only-experimental).
 
@@ -1418,7 +1407,7 @@ has a longer discussion explaining the potential problems.
 
 To prevent writes to the Git repository data, there are two possible approaches:
 
-- Use [maintenance mode](../maintenance_mode/_index.md) to place GitLab in a read-only state.
+- Use [maintenance mode](../maintenance_mode/index.md) to place GitLab in a read-only state.
 - Create explicit downtime by stopping all Gitaly services before backing up the repositories:
 
   ```shell

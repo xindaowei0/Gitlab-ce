@@ -9,7 +9,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-Most work in GitLab is done in a [project](_index.md). Files and
+Most work in GitLab is done in a [project](index.md). Files and
 code are saved in projects, and most features are in the scope of projects.
 
 ## Project overview
@@ -40,7 +40,7 @@ For public projects, and members of internal and private projects
 with [permissions to view the project's code](../permissions.md#project-members-permissions),
 the project overview page shows:
 
-- A [`README` or index file](repository/files/_index.md#readme-and-index-files).
+- A [`README` or index file](repository/files/index.md#readme-and-index-files).
 - A list of directories in the project's repository.
 
 For users without permission to view the project's code, the overview page shows:
@@ -479,7 +479,7 @@ Prerequisites:
 
 NOTE:
 When you change the repository path, users may experience issues if they push to, or pull from, the old URL. For more information, see
-[redirects when renaming repositories](repository/_index.md#repository-path-changes).
+[redirects when renaming repositories](repository/index.md#repository-path-changes).
 
 To rename a repository:
 
@@ -501,8 +501,8 @@ When you leave a project:
 
 Prerequisites:
 
-- You can leave a project this way only when a project is part of a group under a [group namespace](../namespace/_index.md).
-- You must be a [direct member](members/_index.md#membership-types) of the project.
+- You can leave a project this way only when a project is part of a group under a [group namespace](../namespace/index.md).
+- You must be a [direct member](members/index.md#membership-types) of the project.
 
 To leave a project:
 
@@ -526,10 +526,10 @@ You cannot use LDAP groups to manage project access, but you can use the followi
 
 Prerequisites:
 
-- You must [integrate LDAP with GitLab](../../administration/auth/ldap/_index.md).
+- You must [integrate LDAP with GitLab](../../administration/auth/ldap/index.md).
 - You must be an administrator.
 
-1. [Create a group](../group/_index.md#create-a-group) to track membership of your project.
+1. [Create a group](../group/index.md#create-a-group) to track membership of your project.
 1. [Set up LDAP synchronization](../../administration/auth/ldap/ldap_synchronization.md) for that group.
 1. To use LDAP groups to manage access to a project,
    [add the LDAP-synchronized group as a member](../group/manage.md) to the project.
@@ -556,8 +556,8 @@ repository. For example, if an administrator creates the alias `gitlab` for the 
 
 ## Related topics
 
-- [Import a project](import/_index.md).
+- [Import a project](import/index.md).
 - [Connect an external repository to GitLab CI/CD](../../ci/ci_cd_for_external_repos/_index.md).
 - [Fork a project](repository/forking_workflow.md#create-a-fork).
-- Adjust [project visibility](../public_access.md#change-project-visibility) and [permissions](settings/_index.md#configure-project-features-and-permissions).
+- Adjust [project visibility](../public_access.md#change-project-visibility) and [permissions](settings/index.md#configure-project-features-and-permissions).
 - [Rules for project and group names](../reserved_names.md#rules-for-usernames-project-and-group-names-and-slugs)

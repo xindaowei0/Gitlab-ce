@@ -9,7 +9,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com
 
-If you've started out with a personal [namespace](../../user/namespace/_index.md), but find
+If you've started out with a personal [namespace](../../user/namespace/index.md), but find
 that you've outgrown its capabilities, you can switch to a group namespace instead.
 With a group namespace, you can create multiple subgroups and manage their members and permissions.
 
@@ -52,7 +52,7 @@ you must perform the steps below for each project.
 Before you start the transfer process, make sure you:
 
 - Have the Owner role for the project.
-- Remove [container images](../../user/packages/container_registry/_index.md#move-or-rename-container-registry-repositories).
+- Remove [container images](../../user/packages/container_registry/index.md#move-or-rename-container-registry-repositories).
   You can't transfer a project that contains container images.
 - Remove npm packages. You can't update the root namespace of a project that contains npm packages.
 
@@ -72,7 +72,7 @@ You can keep on using the personal namespace for other personal projects, or [de
 
 From the moment you rename the personal namespace, the username becomes available, so it's possible that someone else registers an account with it. To avoid this, you should [rename the new group](#rename-the-new-group-namespace-to-the-original-username) as soon as possible.
 
-To [change a user's username](../../user/profile/_index.md#change-your-username):
+To [change a user's username](../../user/profile/index.md#change-your-username):
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.

@@ -9,8 +9,8 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-You can use [container scanning](../../user/application_security/container_scanning/_index.md) to check for vulnerabilities
-in container images stored in the [container registry](../../user/packages/container_registry/_index.md).
+You can use [container scanning](../../user/application_security/container_scanning/index.md) to check for vulnerabilities
+in container images stored in the [container registry](../../user/packages/container_registry/index.md).
 
 Container scanning configuration is added to the pipeline configuration of a project. In this tutorial, you:
 

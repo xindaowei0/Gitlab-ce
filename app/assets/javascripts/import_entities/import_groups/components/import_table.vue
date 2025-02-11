@@ -116,7 +116,7 @@ export default {
       reimportRequests: [],
       importTargets: {},
       unavailableFeaturesAlertVisible: true,
-      helpUrl: helpPagePath('user/group/import/_index', {
+      helpUrl: helpPagePath('user/group/import/index', {
         anchor: 'visibility-rules',
       }),
       shouldMigrateMemberships: true,

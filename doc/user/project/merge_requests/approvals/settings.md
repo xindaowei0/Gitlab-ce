@@ -93,7 +93,7 @@ their own:
    you can't change it for your project.
 1. Select **Save changes**.
 
-[Code owners](../../codeowners/_index.md) who commit to a merge request cannot approve it,
+[Code owners](../../codeowners/index.md) who commit to a merge request cannot approve it,
 if the merge request affects files they own.
 
 For more information, see the [official Git documentation](https://git-scm.com/book/en/v2/Git-Basics-Viewing-the-Commit-History).
@@ -143,7 +143,7 @@ Prerequisites:
    - Password authentication, see
      [sign-in restrictions documentation](../../../../administration/settings/sign_in_restrictions.md#password-authentication-enabled).
    - SAML authentication for GitLab.com groups, see
-     [SAML SSO for GitLab.com groups documentation](../../../group/saml_sso/_index.md).
+     [SAML SSO for GitLab.com groups documentation](../../../group/saml_sso/index.md).
    - SAML authentication for GitLab Self-Managed instances, see
      [SAML SSO for GitLab Self-Managed](../../../../integration/saml.md).
 1. On the left sidebar, select **Settings > Merge requests**.

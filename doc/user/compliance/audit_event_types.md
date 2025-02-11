@@ -24,7 +24,7 @@ DETAILS:
 
 Audit event types are used to filter streamed audit events:
 
-- [For instances](../../administration/audit_event_streaming/_index.md#update-event-filters).
+- [For instances](../../administration/audit_event_streaming/index.md#update-event-filters).
 - [For top-level groups](audit_event_streaming.md#update-event-filters)
 
 Every audit event is associated with an event type. Audit event types can allow:
@@ -442,12 +442,6 @@ Audit event types belong to the following product categories.
 | Type name | Event triggered when | Saved to database | Introduced in | Scope |
 |:----------|:---------------------|:------------------|:--------------|:------|
 | [`experiment_features_enabled_updated`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118222) | Enabling experiment AI features setting is toggled | **{check-circle}** Yes | GitLab [16.0](https://gitlab.com/gitlab-org/gitlab/-/issues/404856/) | Group |
-
-### Package registry
-
-| Type name | Event triggered when | Saved to database | Introduced in | Scope |
-|:----------|:---------------------|:------------------|:--------------|:------|
-| [`package_registry_package_published`](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178181) | A package was published to GitLab package registry. Available only when the feature flag `package_registry_audit_events` is enabled. | **{check-circle}** Yes | GitLab [17.9](https://gitlab.com/gitlab-org/gitlab/-/issues/329588) | Project, Group |
 
 ### Permissions
 

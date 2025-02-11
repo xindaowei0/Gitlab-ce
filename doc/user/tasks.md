@@ -18,7 +18,7 @@ The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 
 A task in GitLab is a planning item that can be created in an issue.
-Use tasks to break down user stories captured in [issues](project/issues/_index.md) into
+Use tasks to break down user stories captured in [issues](project/issues/index.md) into
 smaller, trackable items.
 
 When planning an issue, you need a way to capture and break down technical
@@ -29,7 +29,7 @@ For the latest updates, check the [Tasks roadmap](https://gitlab.com/groups/gitl
 
 Tasks are a type of work item, a step towards [default issue types](https://gitlab.com/gitlab-org/gitlab/-/issues/323404)
 in GitLab.
-For the roadmap of migrating issues and [epics](group/epics/_index.md)
+For the roadmap of migrating issues and [epics](group/epics/index.md)
 to work items and adding custom work item types, see
 [epic 6033](https://gitlab.com/groups/gitlab-org/-/epics/6033) or the
 [Plan direction page](https://about.gitlab.com/direction/plan/).
@@ -173,9 +173,14 @@ The previous URL with `/work_items/` still works.
 ## Convert a task into another item type
 
 DETAILS:
+**Status:** Beta
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.8 [with a flag](../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
-> - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) [to the flag](../administration/feature_flags.md) named `okrs_mvc`. For current flag state, see the top of this page.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 Convert a task into another item type, such as:
 
@@ -336,7 +341,7 @@ To set a start date:
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/367463) in GitLab 15.7. Feature flag `work_items_mvc` removed.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
-You can add a task to a [milestone](project/milestones/_index.md).
+You can add a task to a [milestone](project/milestones/index.md).
 You can see the milestone title when you view a task.
 If you create a task for an issue that already belongs to a milestone,
 the new task inherits the milestone.
@@ -390,7 +395,7 @@ DETAILS:
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/367456) to feature flag named `work_items_mvc` in GitLab 15.7. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/367456) in GitLab 15.7. Feature flag `work_items_mvc` removed.
 
-You can add a task to an [iteration](group/iterations/_index.md).
+You can add a task to an [iteration](group/iterations/index.md).
 You can see the iteration title and period only when you view a task.
 
 Prerequisites:
