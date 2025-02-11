@@ -16,7 +16,7 @@ the tiers are no longer mentioned in GitLab documentation:
 
 - [Activate GitLab EE with a license](../administration/license.md)
 - [Add a help message to the sign-in page](../administration/settings/help_page.md#add-a-help-message-to-the-sign-in-page)
-- [Burndown and burnup charts](../user/project/milestones/burndown_and_burnup_charts.md) in the [Milestone View](../user/project/milestones/_index.md#burndown-charts),
+- [Burndown and burnup charts](../user/project/milestones/burndown_and_burnup_charts.md) in the [Milestone View](../user/project/milestones/index.md#burndown-charts),
 - [Code owners](../user/project/codeowners/_index.md)
 - Description templates:
   - [Setting a default template for merge requests and issues](../user/project/description_templates.md#set-a-default-template-for-merge-requests-and-issues)
@@ -103,7 +103,7 @@ the tiers are no longer mentioned in GitLab documentation:
   - [Filtering merge requests](../user/project/merge_requests/_index.md#filter-the-list-of-merge-requests) by approvers
   - [Filtering merge requests](../user/project/merge_requests/_index.md#filter-the-list-of-merge-requests) by "approved by"
   - [Advanced search (Elasticsearch)](../user/search/advanced_search.md)
-- [Service Desk](../user/project/service_desk/_index.md)
+- [Service Desk](../user/project/service_desk/index.md)
 - [Storage usage statistics](../user/storage_usage_quotas.md)
 
 The following developer features continue to be available to Starter and

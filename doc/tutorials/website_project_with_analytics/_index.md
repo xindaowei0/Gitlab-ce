@@ -73,7 +73,7 @@ To invite a user to the `My website` project:
 1. Select **Invite**.
 
 The invited user should now be a member of the project.
-You can [view, filter, and search for members](../../user/project/members/_index.md#filter-and-sort-project-members) of your project.
+You can [view, filter, and search for members](../../user/project/members/index.md#filter-and-sort-project-members) of your project.
 
 ## Create project labels
 
@@ -120,7 +120,7 @@ In the meantime, you can start creating an Insights report for your project.
 ## Create an Insights report
 
 While Value Stream Analytics give an overview of the entire development process,
-[Insights](../../user/project/insights/_index.md) provide a more granular view of a project's
+[Insights](../../user/project/insights/index.md) provide a more granular view of a project's
 issues created and closed, and average merge time of merge requests.
 This data visualization can help you triage issues at a glance.
 

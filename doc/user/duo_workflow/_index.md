@@ -108,7 +108,7 @@ Before you can use Workflow:
    - You must have at least the Developer role for the project.
    - Your project must belong to a [group namespace](../namespace/_index.md)
      with an **Ultimate** subscription and [experimental features turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
-   - The project must have [GitLab Duo turned on](../gitlab_duo/_index.md).
+   - The project must have [GitLab Duo turned on](../gitlab_duo/index.md).
 1. [Install Visual Studio Code](https://code.visualstudio.com/download) (VS Code).
 1. [Install and set up](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#setup) the GitLab Workflow extension for VS Code.
    Minimum version 5.16.0.
@@ -136,17 +136,12 @@ The automated setup script:
 You can run the script with the `--dry-run` flag to check the dependencies
 that get installed with the script.
 
-1. Download the [setup script](https://gitlab.com/gitlab-org/duo-workflow/duo-workflow-executor/-/blob/main/scripts/install-runtime).
-
-   ```shell
-   wget https://gitlab.com/gitlab-org/duo-workflow/duo-workflow-executor/-/raw/main/scripts/install-runtime
-   ```
-
+1. Download the [setup script](https://gitlab.com/-/snippets/3745948).
 1. Run the script.
 
    ```shell
-   chmod +x install-runtime
-   ./install-runtime
+   chmod +x duo_workflow_runtime.sh
+   ./duo_workflow_runtime.sh
    ```
 
 #### Manual setup

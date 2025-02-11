@@ -14,7 +14,12 @@ module Ci
     idempotent!
 
     def perform_work(*args)
-      service.execute
+      response = service.execute
+
+      # Temporararily logging deletion_delay_metrics to Kibana to evaluate deletion speed.
+      # The average speed will be used to determine an acceptable latency for a service monitoring SLI and alert
+      # To be removed once an acceptable delay is determined.
+      log_extra_metadata_on_done(:deletion_delay_metrics, deletion_delay_metrics(response.payload)) if response&.payload
     end
 
     def remaining_work_count(*args)
@@ -30,6 +35,15 @@ module Ci
 
     def service
       @service ||= DeleteObjectsService.new
+    end
+
+    def deletion_delay_metrics(latencies)
+      {
+        min: latencies.min,
+        max: latencies.max,
+        average: latencies.sum / latencies.size,
+        total_count: latencies.size
+      }
     end
   end
 end

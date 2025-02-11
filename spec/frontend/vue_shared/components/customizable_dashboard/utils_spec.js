@@ -74,7 +74,6 @@ describe('availableVisualizationsValidator', () => {
 describe('getDashboardConfig', () => {
   it('maps dashboard to expected value', () => {
     const result = getDashboardConfig(dashboard);
-    const visualization = createVisualization();
 
     expect(result).toMatchObject({
       id: 'analytics_overview',
@@ -87,7 +86,7 @@ describe('getDashboardConfig', () => {
           },
           queryOverrides: {},
           title: 'Test A',
-          visualization,
+          visualization: 'test_visualization',
         },
         {
           gridAttributes: {
@@ -98,7 +97,7 @@ describe('getDashboardConfig', () => {
             limit: 200,
           },
           title: 'Test B',
-          visualization,
+          visualization: 'test_visualization',
         },
       ],
       title: 'Analytics Overview',

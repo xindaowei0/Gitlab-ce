@@ -12335,7 +12335,7 @@ msgstr ""
 msgid "CiVariables|Masked and hidden"
 msgstr ""
 
-msgid "CiVariables|Masked in job logs but value can be revealed in CI/CD settings. Requires values to meet %{linkStart}regular expressions requirements%{linkEnd}."
+msgid "CiVariables|Masked in job logs but value can be revealed in CI/CD settings. Requires values to meet regular expressions requirements."
 msgstr ""
 
 msgid "CiVariables|Masked in job logs, and can never be revealed in the CI/CD settings after the variable is saved."
@@ -12386,19 +12386,10 @@ msgstr ""
 msgid "CiVariables|The description of the variable's value or usage."
 msgstr ""
 
-msgid "CiVariables|The value cannot contain the following characters: %{unsupportedChars} and whitespace characters."
-msgstr ""
-
-msgid "CiVariables|The value cannot contain the following characters: %{unsupportedChars}."
-msgstr ""
-
-msgid "CiVariables|The value cannot contain the following characters: whitespace characters."
-msgstr ""
-
 msgid "CiVariables|The value is masked and hidden permanently."
 msgstr ""
 
-msgid "CiVariables|The value must have %{charsAmount} characters."
+msgid "CiVariables|The value must have at least %{charsAmount} characters."
 msgstr ""
 
 msgid "CiVariables|There was an error fetching the inherited CI variables."
@@ -12407,10 +12398,16 @@ msgstr ""
 msgid "CiVariables|This %{entity} has %{currentVariableCount} defined CI/CD variables. The maximum number of variables per %{entity} is %{maxVariableLimit}. To add new variables, you must reduce the number of defined variables."
 msgstr ""
 
-msgid "CiVariables|Type"
+msgid "CiVariables|This value cannot be masked because it contains the following characters: %{unsupportedChars} and whitespace characters."
 msgstr ""
 
-msgid "CiVariables|Unable to create masked variable because:"
+msgid "CiVariables|This value cannot be masked because it contains the following characters: %{unsupportedChars}."
+msgstr ""
+
+msgid "CiVariables|This value cannot be masked because it contains the following characters: whitespace characters."
+msgstr ""
+
+msgid "CiVariables|Type"
 msgstr ""
 
 msgid "CiVariables|Unselect \"Expand variable reference\" if you want to use the variable value as a raw string."
@@ -14526,9 +14523,6 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Edit framework"
 msgstr ""
 
-msgid "ComplianceFrameworksReport|Failed to export framework"
-msgstr ""
-
 msgid "ComplianceFrameworksReport|Framework ID copied to clipboard."
 msgstr ""
 
@@ -15643,16 +15637,7 @@ msgstr ""
 msgid "ContainerRegistry|Disabled - tags will not be automatically deleted."
 msgstr ""
 
-msgid "ContainerRegistry|Docker build command"
-msgstr ""
-
 msgid "ContainerRegistry|Docker connection error"
-msgstr ""
-
-msgid "ContainerRegistry|Docker login command"
-msgstr ""
-
-msgid "ContainerRegistry|Docker push command"
 msgstr ""
 
 msgid "ContainerRegistry|Edit cleanup rules"
@@ -17103,9 +17088,6 @@ msgstr ""
 msgid "CreateValueStreamForm|End event"
 msgstr ""
 
-msgid "CreateValueStreamForm|End event is required"
-msgstr ""
-
 msgid "CreateValueStreamForm|End event label"
 msgstr ""
 
@@ -17119,9 +17101,6 @@ msgid "CreateValueStreamForm|Enter value stream name"
 msgstr ""
 
 msgid "CreateValueStreamForm|Issue stage end"
-msgstr ""
-
-msgid "CreateValueStreamForm|Label is required"
 msgstr ""
 
 msgid "CreateValueStreamForm|Maximum length %{maxLength} characters"
@@ -17143,6 +17122,15 @@ msgid "CreateValueStreamForm|New value stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|Plan stage start"
+msgstr ""
+
+msgid "CreateValueStreamForm|Please select a start event"
+msgstr ""
+
+msgid "CreateValueStreamForm|Please select a start event first"
+msgstr ""
+
+msgid "CreateValueStreamForm|Please select an end event"
 msgstr ""
 
 msgid "CreateValueStreamForm|Recover hidden stage"
@@ -17176,9 +17164,6 @@ msgid "CreateValueStreamForm|Start event"
 msgstr ""
 
 msgid "CreateValueStreamForm|Start event changed, please select a valid end event"
-msgstr ""
-
-msgid "CreateValueStreamForm|Start event is required"
 msgstr ""
 
 msgid "CreateValueStreamForm|Start event label"
@@ -22152,9 +22137,6 @@ msgstr ""
 msgid "Enable authenticated web request rate limit"
 msgstr ""
 
-msgid "Enable automatic redirection from the root"
-msgstr ""
-
 msgid "Enable automatic repository housekeeping"
 msgstr ""
 
@@ -23865,9 +23847,6 @@ msgstr ""
 msgid "Export as CSV"
 msgstr ""
 
-msgid "Export as a JSON file"
-msgstr ""
-
 msgid "Export group"
 msgstr ""
 
@@ -24263,9 +24242,6 @@ msgid "Failed to protect the branch"
 msgstr ""
 
 msgid "Failed to publish issue on status page."
-msgstr ""
-
-msgid "Failed to rebase. Please try again."
 msgstr ""
 
 msgid "Failed to regenerate unique domain"
@@ -25775,9 +25751,6 @@ msgstr ""
 msgid "Geo|There was an error fetching the Sites's Groups"
 msgstr ""
 
-msgid "Geo|There was an error fetching this replicable's details"
-msgstr ""
-
 msgid "Geo|There was an error saving this Geo Site"
 msgstr ""
 
@@ -26663,9 +26636,6 @@ msgstr ""
 msgid "GlobalSearch|Merge requests"
 msgstr ""
 
-msgid "GlobalSearch|Merge requests I'm working on"
-msgstr ""
-
 msgid "GlobalSearch|Merge requests I've created"
 msgstr ""
 
@@ -27524,6 +27494,9 @@ msgid "Group by:"
 msgstr ""
 
 msgid "Group can't be be deleted"
+msgstr ""
+
+msgid "Group cannot be deleted because one of its projects is linked as Security Policy Project"
 msgstr ""
 
 msgid "Group comment templates"
@@ -34276,9 +34249,6 @@ msgstr ""
 msgid "Manage configuration"
 msgstr ""
 
-msgid "Manage framework"
-msgstr ""
-
 msgid "Manage git repositories with fine-grained access controls that keep your code secure."
 msgstr ""
 
@@ -36615,9 +36585,6 @@ msgstr ""
 msgid "MlModelRegistry|Metric"
 msgstr ""
 
-msgid "MlModelRegistry|Model"
-msgstr ""
-
 msgid "MlModelRegistry|Model card"
 msgstr ""
 
@@ -36675,9 +36642,6 @@ msgstr ""
 msgid "MlModelRegistry|No logged parameters"
 msgstr ""
 
-msgid "MlModelRegistry|No results"
-msgstr ""
-
 msgid "MlModelRegistry|No runs associated with this model"
 msgstr ""
 
@@ -36712,12 +36676,6 @@ msgid "MlModelRegistry|Runs"
 msgstr ""
 
 msgid "MlModelRegistry|Save changes"
-msgstr ""
-
-msgid "MlModelRegistry|Select a model"
-msgstr ""
-
-msgid "MlModelRegistry|Select the model that will contain the new version. The run will move to the default experiment of that model."
 msgstr ""
 
 msgid "MlModelRegistry|Setting up the client"
@@ -42520,9 +42478,6 @@ msgstr ""
 msgid "Pipelines|There are no merge trains for the %{branch} target branch in %{projectName}. Merge requests added to a merge train are displayed on this page. Go to a merge request to %{linkStart}start a merge train.%{linkEnd}"
 msgstr ""
 
-msgid "Pipelines|There was a problem fetching the downstream pipeline jobs."
-msgstr ""
-
 msgid "Pipelines|There was a problem fetching the pipeline iid."
 msgstr ""
 
@@ -47067,9 +47022,6 @@ msgstr ""
 msgid "Reauthenticating with SAML provider."
 msgstr ""
 
-msgid "Rebase"
-msgstr ""
-
 msgid "Rebase completed"
 msgstr ""
 
@@ -47077,9 +47029,6 @@ msgid "Rebase source branch"
 msgstr ""
 
 msgid "Rebase source branch on the target branch."
-msgstr ""
-
-msgid "Rebase source branch?"
 msgstr ""
 
 msgid "Recaptcha verified"
@@ -48658,9 +48607,6 @@ msgstr ""
 msgid "Rollback"
 msgstr ""
 
-msgid "Root Moved Permanently redirection response"
-msgstr ""
-
 msgid "Ruby"
 msgstr ""
 
@@ -48728,6 +48674,9 @@ msgid "Run this job again in order to create the necessary resources."
 msgstr ""
 
 msgid "Run untagged jobs"
+msgstr ""
+
+msgid "Run's experiment does not belong to this model"
 msgstr ""
 
 msgid "Runner"
@@ -49092,9 +49041,6 @@ msgid "Runners|Export as CSV"
 msgstr ""
 
 msgid "Runners|Failed adding runner to project"
-msgstr ""
-
-msgid "Runners|Failed unassigning runner from project"
 msgstr ""
 
 msgid "Runners|Fetch GitLab Runner release version data from GitLab.com"
@@ -51906,9 +51852,6 @@ msgstr ""
 msgid "SecurityOrchestration|Group ID: %{id}"
 msgstr ""
 
-msgid "SecurityOrchestration|Group cannot be deleted because it has projects that are linked as a security policy project"
-msgstr ""
-
 msgid "SecurityOrchestration|Groups"
 msgstr ""
 
@@ -52382,9 +52325,6 @@ msgstr ""
 msgid "SecurityOrchestration|Unlink project"
 msgstr ""
 
-msgid "SecurityOrchestration|Unlink the following projects from the following containers:"
-msgstr ""
-
 msgid "SecurityOrchestration|Unlink the project from the following containers:"
 msgstr ""
 
@@ -52664,9 +52604,6 @@ msgstr ""
 msgid "SecurityReports|%{firstProject}, %{secondProject}, and %{rest}"
 msgstr ""
 
-msgid "SecurityReports|A comment is required when changing the severity."
-msgstr ""
-
 msgid "SecurityReports|A comment is required when dismissing."
 msgstr ""
 
@@ -52689,9 +52626,6 @@ msgid "SecurityReports|Add or remove projects to monitor in the security area. P
 msgstr ""
 
 msgid "SecurityReports|Add projects"
-msgstr ""
-
-msgid "SecurityReports|Add reason for the severity change (required)"
 msgstr ""
 
 msgid "SecurityReports|All activity"
@@ -52980,9 +52914,6 @@ msgid "SecurityReports|Select action"
 msgstr ""
 
 msgid "SecurityReports|Select dismissal reason"
-msgstr ""
-
-msgid "SecurityReports|Select severity"
 msgstr ""
 
 msgid "SecurityReports|Select status"
@@ -59030,9 +58961,6 @@ msgstr ""
 msgid "This vulnerability was automatically resolved because its vulnerability type was disabled in this project or removed from GitLab's default ruleset. For details about SAST rule changes, see https://docs.gitlab.com/ee/user/application_security/sast/rules#important-rule-changes."
 msgstr ""
 
-msgid "This will rebase all commits from the source branch onto the target branch."
-msgstr ""
-
 msgid "This will remove the fork relationship between this project and %{fork_source}."
 msgstr ""
 
@@ -59729,6 +59657,9 @@ msgid "Todos|Added approver"
 msgstr ""
 
 msgid "Todos|Alert"
+msgstr ""
+
+msgid "Todos|All"
 msgstr ""
 
 msgid "Todos|Approval required"
@@ -63170,9 +63101,6 @@ msgstr ""
 msgid "View File Metadata"
 msgstr ""
 
-msgid "View Pipeline: %{title}"
-msgstr ""
-
 msgid "View Stage: %{title}"
 msgstr ""
 
@@ -64549,9 +64477,6 @@ msgid "When enabled, SSH keys with no expiry date or an invalid expiration date 
 msgstr ""
 
 msgid "When enabled, cleanup policies execute faster but put more load on Redis."
-msgstr ""
-
-msgid "When enabled, it will send 301 Moved Permanently instead of 302 if you want web crawlers to index a different site such as the Home Page URL."
 msgstr ""
 
 msgid "When enabled, job logs are collected by Datadog and displayed along with pipeline execution traces."
@@ -68925,9 +68850,6 @@ msgid "mrWidget|Revert this merge request in a new merge request"
 msgstr ""
 
 msgid "mrWidget|Revoke approval"
-msgstr ""
-
-msgid "mrWidget|Scheduled a rebase of branch %{branch}."
 msgstr ""
 
 msgid "mrWidget|Set by %{merge_author} to be added to the merge train when all merge checks pass"

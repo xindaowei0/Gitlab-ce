@@ -45,7 +45,7 @@ flowchart TD
   subgraph Organization
     T[Group T] --> G[Group G]
     G --> A[Group A]
-    G --> B[Group B]
+    G --> B[Group B]  
 end
 ```
 
@@ -70,8 +70,8 @@ On GitLab Self-Managed, if you want to see an overview of your entire organizati
 For more information about efforts to create an organization view of all groups,
 [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
 A top-level group offers insights in your entire organization through a complete
-[Security Dashboard and Center](../application_security/security_dashboard/_index.md),
-[Vulnerability Report](../application_security/vulnerability_report/_index.md),
+[Security Dashboard and Center](../application_security/security_dashboard/index.md),
+[Vulnerability Report](../application_security/vulnerability_report/index.md),
 [compliance center](../compliance/compliance_center/_index.md), and
 [value stream analytics](value_stream_analytics/_index.md).
 
@@ -323,13 +323,13 @@ To view members of a group:
 A table displays the member's:
 
 - **Account** name and username.
-- **Source** of their [membership](../project/members/_index.md#membership-types).
+- **Source** of their [membership](../project/members/index.md#membership-types).
   For transparency, GitLab displays all membership sources of group members.
   Members who have multiple membership sources are displayed and counted as separate members.
   For example, if a member has been added to the group both directly and through inheritance,
   the member is displayed twice in the **Members** table, with different sources,
   and is counted as two individual members of the group.
-- [**Role**](../project/members/_index.md#which-roles-you-can-assign) in the group.
+- [**Role**](../project/members/index.md#which-roles-you-can-assign) in the group.
 - **Expiration** date of their group membership.
 - **Activity** related to their account.
 
@@ -362,7 +362,7 @@ In lists of group members, entries can display the following badges:
 
 ### Search a group
 
-You can search for members by name, username, or [public email](../profile/_index.md#set-your-public-email).
+You can search for members by name, username, or [public email](../profile/index.md#set-your-public-email).
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Manage > Members**.
@@ -459,13 +459,13 @@ To remove a member from a group:
    - **Also unassign this user from linked issues and merge requests**
 1. Select **Remove member**.
 
-GitLab administrators can also [ensure removed users cannot invite themselves back](../project/members/_index.md#ensure-removed-users-cannot-invite-themselves-back).
+GitLab administrators can also [ensure removed users cannot invite themselves back](../project/members/index.md#ensure-removed-users-cannot-invite-themselves-back).
 
 ## Add projects to a group
 
 You can add a new project to a group in two ways:
 
-- Select a group, and then select **New project**. You can then continue [creating your project](../project/_index.md).
+- Select a group, and then select **New project**. You can then continue [creating your project](../project/index.md).
 - While you are creating a project, select a group from the dropdown list.
 
   ![Select group](img/select_group_dropdown_v13_10.png)

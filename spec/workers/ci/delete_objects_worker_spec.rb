@@ -22,5 +22,28 @@ RSpec.describe Ci::DeleteObjectsWorker, feature_category: :continuous_integratio
 
       worker.perform
     end
+
+    context 'when logging metadata' do
+      let(:latencies) { [10.seconds, 20.seconds, 30.seconds] }
+      let(:expected_deletion_delay_metrics) do
+        {
+          min: latencies.min,
+          max: latencies.max,
+          average: latencies.sum / latencies.size,
+          total_count: latencies.size
+        }
+      end
+
+      it 'logs with extra metadata', :aggregate_failures do
+        allow_next_instance_of(Ci::DeleteObjectsService) do |instance|
+          allow(instance).to receive(:execute).and_return(ServiceResponse.success(payload: latencies))
+        end
+
+        expect(worker).to receive(:log_extra_metadata_on_done)
+          .with(:deletion_delay_metrics, expected_deletion_delay_metrics)
+
+        worker.perform
+      end
+    end
   end
 end

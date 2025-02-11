@@ -533,6 +533,6 @@ RSpec.describe 'Dashboard Todos', :js, feature_category: :notifications do
   end
 
   def expect_tab_nav
-    expect(page).to have_content(/To Do \d+ Snoozed Done/)
+    expect(page).to have_content(/To Do \d+ Snoozed Done All/)
   end
 end

@@ -26,7 +26,7 @@ to release every two weeks.
 
 For more information, see:
 
-- [Milestones](../project/milestones/_index.md)
+- [Milestones](../project/milestones/index.md)
 - [Iterations](../group/iterations/_index.md)
 
 ## Step 2: Plan and organize work
@@ -51,7 +51,7 @@ and evaluate the impact of your work on the broader organization's objectives.
 For more information, see:
 
 - [Epics](../group/epics/_index.md)
-- [Issues](../project/issues/_index.md)
+- [Issues](../project/issues/index.md)
 - [Tasks](../tasks.md)
 - [OKRs](../okrs.md)
 
@@ -134,5 +134,5 @@ range of information, like project guidelines, technical specifications, and bes
 
 For more information, see:
 
-- [Requirements](../project/requirements/_index.md)
-- [Wikis](../project/wiki/_index.md)
+- [Requirements](../project/requirements/index.md)
+- [Wikis](../project/wiki/index.md)
