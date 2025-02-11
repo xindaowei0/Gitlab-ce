@@ -45860,6 +45860,9 @@ msgstr ""
 msgid "ProjectsNew|Import project"
 msgstr ""
 
+msgid "ProjectsNew|Import projects from FogBugz"
+msgstr ""
+
 msgid "ProjectsNew|Include a Getting Started README"
 msgstr ""
 
@@ -67111,6 +67114,9 @@ msgstr ""
 msgid "Your device was successfully set up! Give it a name and register it with the GitLab server."
 msgstr ""
 
+msgid "Your email"
+msgstr ""
+
 msgid "Your feedback is important to us 👋"
 msgstr ""
 
@@ -68324,6 +68330,9 @@ msgid "http://www.example.com"
 msgstr ""
 
 msgid "https://bamboo.example.com"
+msgstr ""
+
+msgid "https://mycompany.fogbugz.com"
 msgstr ""
 
 msgid "https://your-bitbucket-server"
