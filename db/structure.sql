@@ -16183,7 +16183,8 @@ CREATE TABLE merge_request_reviewers (
     merge_request_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     state smallint DEFAULT 0 NOT NULL,
-    project_id bigint
+    project_id bigint,
+    CONSTRAINT check_fb72c99774 CHECK ((project_id IS NOT NULL))
 );
 
 CREATE SEQUENCE merge_request_reviewers_id_seq
