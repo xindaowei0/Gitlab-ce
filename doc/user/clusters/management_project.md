@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Cluster management project (deprecated)
 ---
+
+# Cluster management project (deprecated)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -13,7 +14,7 @@ DETAILS:
 
 WARNING:
 The cluster management project was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-To manage cluster applications, use the [GitLab agent](agent/_index.md)
+To manage cluster applications, use the [GitLab agent](agent/index.md)
 with the [Cluster Management Project Template](management_project_template.md).
 
 FLAG:
@@ -58,11 +59,11 @@ To use a cluster management project to manage your cluster:
 To associate a cluster management project with your cluster:
 
 1. Go to the appropriate configuration page. For a:
-   - [Project-level cluster](../project/clusters/_index.md), go to your project's
+   - [Project-level cluster](../project/clusters/index.md), go to your project's
      **Operate > Kubernetes clusters** page.
-   - [Group-level cluster](../group/clusters/_index.md), go to your group's **Kubernetes**
+   - [Group-level cluster](../group/clusters/index.md), go to your group's **Kubernetes**
      page.
-   - [Instance-level cluster](../instance/clusters/_index.md):
+   - [Instance-level cluster](../instance/clusters/index.md):
      1. On the left sidebar, at the bottom, select **Admin**.
      1. Select **Kubernetes**.
 1. Expand **Advanced settings**.

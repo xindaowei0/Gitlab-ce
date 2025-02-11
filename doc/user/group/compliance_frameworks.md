@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Compliance frameworks
 ---
+
+# Compliance frameworks
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -14,7 +15,7 @@ requirements or needs additional oversight.
 
 In the Ultimate tier, the compliance framework can optionally enforce
 [compliance pipeline configuration](compliance_pipelines.md) and
-[security policies](../application_security/policies/_index.md#scope) to the projects on which it is applied.
+[security policies](../application_security/policies/index.md#scope) to the projects on which it is applied.
 
 Compliance frameworks are created on top-level groups. If a project is moved outside of its existing top-level group,
 its frameworks are removed.
@@ -77,7 +78,7 @@ A compliance framework that is set to default has a **default** label.
 
 ### Set and remove a default by using the compliance center
 
-To set as default (or remove the default) from [compliance projects report](../compliance/compliance_center/compliance_projects_report.md):
+To set as default (or remove the default) from [compliance projects report](../compliance/compliance_center/compliance_projects_report.md#compliance-projects-report):
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure > Compliance center**.
@@ -86,7 +87,7 @@ To set as default (or remove the default) from [compliance projects report](../c
 1. Select **Set as default**.
 1. Select **Save changes**.
 
-To set as default (or remove the default) from [compliance framework report](../compliance/compliance_center/compliance_frameworks_report.md):
+To set as default (or remove the default) from [compliance framework report](../compliance/compliance_center/compliance_frameworks_report.md#compliance-frameworks-report):
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Secure > Compliance center**.

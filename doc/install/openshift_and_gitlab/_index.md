@@ -23,7 +23,7 @@ The GitLab Operator does not include the GitLab Runner. To install and manage a 
 
 ### Deploy to and integrate with OpenShift from GitLab
 
-Deploying custom or COTS applications on top of OpenShift from GitLab is supported using [the GitLab agent](../../user/clusters/agent/_index.md).
+Deploying custom or COTS applications on top of OpenShift from GitLab is supported using [the GitLab agent](../../user/clusters/agent/index.md).
 
 ### Unsupported GitLab features
 
@@ -38,7 +38,7 @@ For Auto DevOps, the following features are not supported yet:
 - [License approval policies](../../user/compliance/license_approval_policies.md)
 - Auto Browser Performance Testing
 - Auto Build
-- [Operational Container Scanning](../../user/clusters/agent/vulnerabilities.md) (Note: Pipeline [Container Scanning](../../user/application_security/container_scanning/_index.md) is supported)
+- [Operational Container Scanning](../../user/clusters/agent/vulnerabilities.md) (Note: Pipeline [Container Scanning](../../user/application_security/container_scanning/index.md) is supported)
 
 For Auto Build, there's a [possible workaround using `kaniko`](../../ci/docker/using_kaniko.md).
 You can check the progress of the implementation in this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/332560).

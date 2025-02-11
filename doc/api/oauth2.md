@@ -260,7 +260,10 @@ You can now make requests to the API with the access token returned.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/332682) in GitLab 17.2 [with a flag](../administration/feature_flags.md) named `oauth2_device_grant_flow`.
 > - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/468479) by default in 17.3.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/505557) in GitLab 17.9. Feature flag `oauth2_device_grant_flow` removed.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
 NOTE:
 Check the [RFC spec](https://datatracker.ietf.org/doc/html/rfc8628#section-3.1) for a detailed
@@ -544,6 +547,6 @@ registries, as they:
 
 - Do not allow users to authenticate to:
   - The GitLab [container registry](../user/packages/container_registry/authenticate_with_container_registry.md).
-  - Packages listed in the GitLab [Package registry](../user/packages/package_registry/_index.md).
+  - Packages listed in the GitLab [Package registry](../user/packages/package_registry/index.md).
 - Allow users to get, list, and delete registries through
   the [container registry API](container_registry.md).

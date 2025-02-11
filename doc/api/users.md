@@ -9,7 +9,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-You can [manage your account](../user/profile/_index.md) and
+You can [manage your account](../user/profile/index.md) and
 [manage other users](../user/profile/account/create_accounts.md) by using the REST API.
 
 ## List users
@@ -111,7 +111,7 @@ GET /users?external=true
 
 GitLab supports bot users such as the [alert bot](../operations/incident_management/integrations.md)
 or the [support bot](../user/project/service_desk/configure.md#support-bot-user).
-You can exclude the following types of [internal users](../administration/internal_users.md)
+You can exclude the following types of [internal users](../administration/internal_users.md#internal-users)
 from the users' list with the `exclude_internal=true` parameter:
 
 - Alert bot

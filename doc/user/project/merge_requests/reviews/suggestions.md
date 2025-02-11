@@ -3,8 +3,9 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Suggest improvements to the code in a merge request, and commit those improvements to the merge request directly from your browser."
-title: Suggest changes
 ---
+
+# Suggest changes
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -41,7 +42,7 @@ merge request, authored by the user who suggested the changes.
 1. To add your comment immediately, select **Add comment now**, or use the keyboard shortcut:
    - macOS: <kbd>Shift</kbd> + <kbd>Command</kbd> + <kbd>Enter</kbd>
    - All other OSes: <kbd>Shift</kbd> + <kbd>Control</kbd> + <kbd>Enter</kbd>
-1. To leave your comment unpublished until you finish a [review](_index.md), select
+1. To leave your comment unpublished until you finish a [review](index.md), select
    **Start a review**, or use the keyboard shortcut:
    - macOS: <kbd>Command</kbd> + <kbd>Enter</kbd>
    - All other OSes: <kbd>Control</kbd> + <kbd>Enter</kbd>

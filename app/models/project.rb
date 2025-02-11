@@ -3274,10 +3274,6 @@ class Project < ApplicationRecord
     group&.glql_integration_feature_flag_enabled? || Feature.enabled?(:glql_integration, self)
   end
 
-  def continue_indented_text_feature_flag_enabled?
-    group&.continue_indented_text_feature_flag_enabled? || Feature.enabled?(:continue_indented_text, self, type: :wip)
-  end
-
   def wiki_comments_feature_flag_enabled?
     group&.wiki_comments_feature_flag_enabled? || Feature.enabled?(:wiki_comments, self, type: :wip)
   end
@@ -3517,7 +3513,11 @@ class Project < ApplicationRecord
   end
 
   def create_new_pool_repository
-    pool = PoolRepository.safe_find_or_create_by!(shard: Shard.by_name(repository_storage), source_project: self)
+    pool = PoolRepository.safe_find_or_create_by!(
+      shard: Shard.by_name(repository_storage),
+      source_project: self,
+      organization_id: organization_id
+    )
     update!(pool_repository: pool)
 
     pool.schedule unless pool.scheduled?

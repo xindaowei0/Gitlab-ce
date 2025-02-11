@@ -3,8 +3,9 @@ stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Configure the GitLab agent for workspaces."
-title: Workspace settings
 ---
+
+# Workspace settings
 
 Workspace settings configure how the GitLab agent manages remote development environments in
 your Kubernetes cluster. These settings control:
@@ -154,7 +155,7 @@ In this example, traffic from the workspace is allowed if:
 
 Use this setting to define the default [requests and limits](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#requests-and-limits)
 for CPU and memory per workspace container.
-Any resources you define in your [devfile](_index.md#devfile) override this setting.
+Any resources you define in your [devfile](index.md#devfile) override this setting.
 
 For `default_resources_per_workspace_container`, `requests` and `limits` are required.
 For more information about possible CPU and memory values, see [Resource units in Kubernetes](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/#resource-units-in-kubernetes).

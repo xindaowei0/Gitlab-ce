@@ -2,14 +2,15 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Stages of Auto DevOps
 ---
+
+# Stages of Auto DevOps
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-The following sections describe the stages of [Auto DevOps](_index.md).
+The following sections describe the stages of [Auto DevOps](index.md).
 Read them carefully to understand how each one works.
 
 ## Auto Build
@@ -19,7 +20,7 @@ Auto Build is not supported if Docker in Docker is not available for your GitLab
 
 Auto Build creates a build of the application using an existing `Dockerfile` or
 Heroku buildpacks. The resulting Docker image is pushed to the
-[Container Registry](../../user/packages/container_registry/_index.md), and tagged
+[Container Registry](../../user/packages/container_registry/index.md), and tagged
 with the commit SHA or tag.
 
 ### Auto Build using a Dockerfile
@@ -177,7 +178,7 @@ download and check out. The merge request widget also displays any security
 warnings on [Ultimate](https://about.gitlab.com/pricing/) licenses.
 
 For more information, see
-[Static Application Security Testing (SAST)](../../user/application_security/sast/_index.md).
+[Static Application Security Testing (SAST)](../../user/application_security/sast/index.md).
 
 ## Auto Secret Detection
 
@@ -188,7 +189,7 @@ After creating the report, it's uploaded as an artifact which you can later
 download and evaluate. The merge request widget also displays any security
 warnings on [Ultimate](https://about.gitlab.com/pricing/) licenses.
 
-For more information, see [Secret Detection](../../user/application_security/secret_detection/_index.md).
+For more information, see [Secret Detection](../../user/application_security/secret_detection/index.md).
 
 ## Auto Dependency Scanning
 
@@ -204,7 +205,7 @@ After creating the report, it's uploaded as an artifact which you can later down
 check out. The merge request widget displays any security warnings detected,
 
 For more information, see
-[Dependency Scanning](../../user/application_security/dependency_scanning/_index.md).
+[Dependency Scanning](../../user/application_security/dependency_scanning/index.md).
 
 ## Auto Container Scanning
 
@@ -216,7 +217,7 @@ After creating the report, it's uploaded as an artifact which you can later down
 check out. The merge request displays any detected security issues.
 
 For more information, see
-[Container Scanning](../../user/application_security/container_scanning/_index.md).
+[Container Scanning](../../user/application_security/container_scanning/index.md).
 
 ## Auto Review Apps
 
@@ -224,7 +225,7 @@ This is an optional step, since many projects don't have a Kubernetes cluster
 available. If the [requirements](requirements.md) are not met, the job is
 silently skipped.
 
-[Review apps](../../ci/review_apps/_index.md) are temporary application environments based on the
+[Review apps](../../ci/review_apps/index.md) are temporary application environments based on the
 branch's code so developers, designers, QA, product managers, and other
 reviewers can actually see and interact with code changes as part of the review
 process. Auto Review Apps create a Review App for each branch.
@@ -272,11 +273,11 @@ licenses other than [Ultimate](https://about.gitlab.com/pricing/).
 - On feature branches, DAST scans the [review app](#auto-review-apps).
 
 After the DAST scan completes, any security warnings are displayed
-on the [Security Dashboard](../../user/application_security/security_dashboard/_index.md)
+on the [Security Dashboard](../../user/application_security/security_dashboard/index.md)
 and the merge request widget.
 
 For more information, see
-[Dynamic Application Security Testing (DAST)](../../user/application_security/dast/_index.md).
+[Dynamic Application Security Testing (DAST)](../../user/application_security/dast/index.md).
 
 ### Overriding the DAST target
 
@@ -284,7 +285,7 @@ To use a custom target instead of the auto-deployed review apps,
 set a `DAST_WEBSITE` CI/CD variable to the URL for DAST to scan.
 
 WARNING:
-If [DAST Full Scan](../../user/application_security/dast/browser/_index.md) is
+If [DAST Full Scan](../../user/application_security/dast/browser/index.md) is
 enabled, GitLab strongly advises **not**
 to set `DAST_WEBSITE` to any staging or production environment. DAST Full Scan
 actively attacks the target, which can take down your application and lead to
@@ -380,7 +381,7 @@ in the first place, and thus not realize that it needs to re-apply the old confi
 
 ### GitLab deploy tokens
 
-[GitLab Deploy Tokens](../../user/project/deploy_tokens/_index.md#gitlab-deploy-token)
+[GitLab Deploy Tokens](../../user/project/deploy_tokens/index.md#gitlab-deploy-token)
 are created for internal and private projects when Auto DevOps is enabled, and the
 Auto DevOps settings are saved. You can use a Deploy Token for permanent access to
 the registry. After you manually revoke the GitLab Deploy Token, it isn't
@@ -504,7 +505,7 @@ might require commands to be wrapped as follows:
 Some of the reasons you may need to wrap commands:
 
 - Attaching using `kubectl exec`.
-- Using the GitLab [Web Terminal](../../ci/environments/_index.md#web-terminals-deprecated).
+- Using the GitLab [Web Terminal](../../ci/environments/index.md#web-terminals-deprecated).
 
 For example, to start a Rails console from the application root directory, run:
 

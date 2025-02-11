@@ -26,6 +26,7 @@ RSpec.describe Organizations::Organization, type: :model, feature_category: :cel
     it { is_expected.to have_many :projects }
     it { is_expected.to have_many :snippets }
     it { is_expected.to have_many :topics }
+    it { is_expected.to have_many :pool_repositories }
   end
 
   describe 'validations' do

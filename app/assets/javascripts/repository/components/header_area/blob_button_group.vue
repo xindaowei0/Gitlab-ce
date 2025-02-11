@@ -36,11 +36,34 @@ export default {
     originalBranch: {
       default: '',
     },
-    blobInfo: {
-      default: () => DEFAULT_BLOB_INFO.repository.blobs.nodes[0],
+    canModifyBlob: {
+      default: () => false,
+    },
+    canModifyBlobWithWebIde: {
+      default: () => false,
     },
   },
   props: {
+    name: {
+      type: String,
+      required: true,
+    },
+    path: {
+      type: String,
+      required: true,
+    },
+    replacePath: {
+      type: String,
+      required: true,
+    },
+    deletePath: {
+      type: String,
+      required: true,
+    },
+    canPushToBranch: {
+      type: Boolean,
+      required: true,
+    },
     isEmptyRepository: {
       type: Boolean,
       required: true,
@@ -108,10 +131,10 @@ export default {
       return uniqueId('delete-modal');
     },
     replaceCommitMessage() {
-      return sprintf(__('Replace %{name}'), { name: this.blobInfo.name });
+      return sprintf(__('Replace %{name}'), { name: this.name });
     },
     deleteModalCommitMessage() {
-      return sprintf(__('Delete %{name}'), { name: this.blobInfo.name });
+      return sprintf(__('Delete %{name}'), { name: this.name });
     },
     canFork() {
       const { createMergeRequestIn, forkProject } = this.userPermissions;
@@ -119,10 +142,10 @@ export default {
       return this.isLoggedIn && !this.isUsingLfs && createMergeRequestIn && forkProject;
     },
     showSingleFileEditorForkSuggestion() {
-      return this.canFork && !this.blobInfo.canModifyBlob;
+      return this.canFork && !this.canModifyBlob;
     },
     showWebIdeForkSuggestion() {
-      return this.canFork && !this.blobInfo.canModifyBlobWithWebIde;
+      return this.canFork && !this.canModifyBlobWithWebIde;
     },
     showForkSuggestion() {
       return this.showSingleFileEditorForkSuggestion || this.showWebIdeForkSuggestion;
@@ -145,8 +168,8 @@ export default {
   <gl-disclosure-dropdown-group>
     <lock-file-dropdown-item
       v-if="glFeatures.fileLocks"
-      :name="blobInfo.name"
-      :path="blobInfo.path"
+      :name="name"
+      :path="path"
       :project-path="projectPath"
       :path-locks="pathLocks"
       :user-permissions="userPermissions"
@@ -164,19 +187,19 @@ export default {
       :target-branch="targetBranch || ref"
       :original-branch="originalBranch || ref"
       :can-push-code="userPermissions.pushCode"
-      :can-push-to-branch="blobInfo.canCurrentUserPushToBranch"
-      :path="blobInfo.path"
-      :replace-path="blobInfo.replacePath"
+      :can-push-to-branch="canPushToBranch"
+      :path="path"
+      :replace-path="replacePath"
     />
     <delete-blob-modal
       :ref="deleteModalId"
-      :delete-path="blobInfo.webPath"
+      :delete-path="deletePath"
       :modal-id="deleteModalId"
       :commit-message="deleteModalCommitMessage"
       :target-branch="targetBranch || ref"
       :original-branch="originalBranch || ref"
       :can-push-code="userPermissions.pushCode"
-      :can-push-to-branch="blobInfo.canCurrentUserPushToBranch"
+      :can-push-to-branch="canPushToBranch"
       :empty-repo="isEmptyRepository"
       :is-using-lfs="isUsingLfs"
     />

@@ -201,7 +201,7 @@ artifacts are searched in hierarchical order from parent to child. If both paren
 have a job with the same name, the artifact from the parent pipeline is returned.
 
 The artifact file provides more detail than what is available in the
-[CSV export](../user/application_security/vulnerability_report/_index.md#export-vulnerability-details).
+[CSV export](../user/application_security/vulnerability_report/index.md#export-vulnerability-details).
 
 Prerequisites:
 
@@ -366,6 +366,6 @@ A response with status `202 Accepted` is returned.
 
 You might get a `404 Not Found` error when trying to download reports using the job artifacts API.
 
-This issue occurs because [reports](../ci/yaml/_index.md#artifactsreports) are not downloadable by default.
+This issue occurs because [reports](../ci/yaml/index.md#artifactsreports) are not downloadable by default.
 
-To make reports downloadable, add their filenames or `gl-*-report.json` to [`artifacts:paths`](../ci/yaml/_index.md#artifactspaths).
+To make reports downloadable, add their filenames or `gl-*-report.json` to [`artifacts:paths`](../ci/yaml/index.md#artifactspaths).

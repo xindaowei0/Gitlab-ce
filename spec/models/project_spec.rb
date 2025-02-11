@@ -7327,12 +7327,28 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it { is_expected.to be_empty }
     end
 
-    context 'when a pool is created' do
-      it 'returns that pool repository' do
+    context 'when a pool exists' do
+      let(:pool_repository) { create(:pool_repository) }
+
+      before do
+        project.update!(pool_repository: pool_repository)
+      end
+
+      it 'returns existing pool repository' do
+        expect(subject).not_to be_empty
+        expect(subject[:pool_repository]).to eq(pool_repository)
+      end
+    end
+
+    context 'when no pool exists' do
+      it 'creates and returns a new pool repository' do
+        expect(project.pool_repository).to be_nil
+
         expect(subject).not_to be_empty
         expect(subject[:pool_repository]).to be_persisted
-
         expect(project.reload.pool_repository).to eq(subject[:pool_repository])
+
+        expect(subject[:pool_repository].scheduled?).to be true
       end
     end
   end
@@ -9044,16 +9060,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     it_behaves_like 'checks parent group and self feature flag' do
       let(:feature_flag_method) { :glql_integration_feature_flag_enabled? }
       let(:feature_flag) { :glql_integration }
-      let(:subject_project) { group_project }
-    end
-  end
-
-  describe '#continue_indented_text_feature_flag_enabled?' do
-    let_it_be(:group_project) { create(:project, :in_subgroup) }
-
-    it_behaves_like 'checks parent group and self feature flag' do
-      let(:feature_flag_method) { :continue_indented_text_feature_flag_enabled? }
-      let(:feature_flag) { :continue_indented_text }
       let(:subject_project) { group_project }
     end
   end

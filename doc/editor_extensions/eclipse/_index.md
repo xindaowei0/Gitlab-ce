@@ -3,8 +3,9 @@ stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Connect and use GitLab Duo in Eclipse."
-title: GitLab for Eclipse
 ---
+
+# GitLab for Eclipse
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -31,7 +32,7 @@ Use the `Bug` or `Feature Proposal` template.
 
 ## Related topics
 
-- [Code Suggestions](../../user/project/repository/code_suggestions/_index.md)
+- [Code Suggestions](../../user/project/repository/code_suggestions/index.md)
 - [Eclipse troubleshooting](troubleshooting.md)
 - [GitLab Language Server documentation](../language_server/_index.md)
 - [About the Create:Editor Extensions Group](https://handbook.gitlab.com/handbook/engineering/development/dev/create/editor-extensions/)

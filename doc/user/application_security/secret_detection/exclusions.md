@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Secret Detection
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Secret detection exclusions
 ---
+
+# Secret detection exclusions
 
 DETAILS:
 **Tier:** Ultimate
@@ -28,7 +29,7 @@ You can define multiple exclusions for a project.
 The following restrictions apply:
 
 - Exclusions can only be defined for each project.
-- Exclusions apply only to [secret push protection](secret_push_protection/_index.md).
+- Exclusions apply only to [secret push protection](secret_push_protection/index.md).
 - The maximum number of path-based exclusions per project is 10.
 - The maximum depth for path-based exclusions is 20.
 

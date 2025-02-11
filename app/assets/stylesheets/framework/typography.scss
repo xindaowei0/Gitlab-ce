@@ -82,7 +82,7 @@
   // to make room for the summary toggle
   details summary {
     @apply gl-font-bold;
-
+    
     h1, h2, h3, h4, h5, h6 {
       a.anchor {
         @apply -gl-ml-7;
@@ -190,7 +190,7 @@
 
     td,
     th {
-      @apply gl-border;
+      border: 1px solid $border-color;
     }
 
     tr {
@@ -615,8 +615,7 @@
   }
 
   .exampleblock > div:nth-of-type(1) {
-    @apply gl-border;
-    border-width: $gl-border-size-3;
+    border: $gl-border-size-3 solid $border-color;
     border-radius: $gl-border-radius-base;
     padding: $gl-padding-12 $gl-padding-24;
 
@@ -833,7 +832,7 @@ wbr {
     content: '';
     width: 16rem;
     max-width: 100%;
-    @apply gl-border-t;
+    border-top: 1px solid $border-color;
     position: absolute;
     top: 0;
     left: 0;

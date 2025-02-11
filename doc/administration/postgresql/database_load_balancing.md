@@ -2,8 +2,9 @@
 stage: Data Access
 group: Database Frameworks
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Database Load Balancing
 ---
+
+# Database Load Balancing
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -190,7 +191,7 @@ gitlab_rails['db_load_balancing'] = {
 ## Logging
 
 The load balancer logs various events in
-[`database_load_balancing.log`](../logs/_index.md#database_load_balancinglog), such as
+[`database_load_balancing.log`](../logs/index.md#database_load_balancinglog), such as
 
 - When a host is marked as offline
 - When a host comes back online

@@ -8,6 +8,7 @@ class PoolRepository < ApplicationRecord
   include AfterCommitQueue
 
   belongs_to :source_project, class_name: 'Project'
+  belongs_to :organization, class_name: 'Organizations::Organization', optional: true
 
   has_many :member_projects, class_name: 'Project'
 
