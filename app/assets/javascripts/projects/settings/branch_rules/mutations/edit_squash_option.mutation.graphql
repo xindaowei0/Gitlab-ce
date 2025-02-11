@@ -1,0 +1,9 @@
+mutation ($input: BranchRuleSquashOptionUpdateInput!) {
+  branchRuleSquashOptionUpdate(input: $input) {
+    errors
+    squashOption {
+      option
+      helpText
+    }
+  }
+}
