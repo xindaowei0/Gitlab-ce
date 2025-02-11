@@ -3,6 +3,7 @@ import {
   GlDisclosureDropdown,
   GlDisclosureDropdownItem,
   GlDropdownDivider,
+  GlIcon,
   GlLoadingIcon,
   GlModal,
   GlModalDirective,
@@ -40,6 +41,8 @@ import {
   I18N_WORK_ITEM_ERROR_COPY_REFERENCE,
   I18N_WORK_ITEM_ERROR_COPY_EMAIL,
   I18N_WORK_ITEM_NEW_RELATED_ITEM,
+  I18N_WORK_ITEM_HIDE_SIDEBAR,
+  I18N_WORK_ITEM_SHOW_SIDEBAR,
   TEST_ID_LOCK_ACTION,
   TEST_ID_REPORT_ABUSE,
   TEST_ID_NEW_RELATED_WORK_ITEM,
@@ -78,6 +81,7 @@ export default {
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
     GlDropdownDivider,
+    GlIcon,
     GlLoadingIcon,
     GlModal,
     GlToggle,
@@ -237,6 +241,10 @@ export default {
       required: false,
       default: '',
     },
+    showSidebar: {
+      type: Boolean,
+      required: true,
+    },
   },
   data() {
     return {
@@ -358,6 +366,9 @@ export default {
     },
     workItemTypeNameEnum() {
       return WORK_ITEM_TYPE_VALUE_MAP[this.workItemType];
+    },
+    toggleSidebarText() {
+      return this.showSidebar ? I18N_WORK_ITEM_HIDE_SIDEBAR : I18N_WORK_ITEM_SHOW_SIDEBAR;
     },
   },
   methods: {
@@ -494,6 +505,9 @@ export default {
     },
     showChangeTypeModal() {
       this.$refs.workItemsChangeTypeModal.show();
+    },
+    handleToggleSidebar() {
+      this.$emit('toggleSidebar');
     },
   },
 };
@@ -635,6 +649,16 @@ export default {
           </template>
         </gl-disclosure-dropdown-item>
       </template>
+
+      <gl-dropdown-divider class="gl-hidden md:gl-block" />
+
+      <gl-disclosure-dropdown-item
+        :data-testid="toggle - sidebar"
+        class="gl-hidden md:gl-block"
+        @action="handleToggleSidebar"
+      >
+        <template #list-item><gl-icon name="sidebar-right" /> {{ toggleSidebarText }}</template>
+      </gl-disclosure-dropdown-item>
     </gl-disclosure-dropdown>
 
     <gl-modal

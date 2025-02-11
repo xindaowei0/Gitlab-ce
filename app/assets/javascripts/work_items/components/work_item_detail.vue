@@ -13,6 +13,7 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__, __ } from '~/locale';
 import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
@@ -37,6 +38,7 @@ import {
   WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_MILESTONE,
   WORK_ITEM_TYPE_VALUE_INCIDENT,
+  I18N_WORK_ITEM_SHOW_SIDEBAR,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
@@ -90,11 +92,13 @@ const defaultWorkspacePermissions = {
 export default {
   name: 'WorkItemDetail',
   i18n,
+  showSidebarLabel: I18N_WORK_ITEM_SHOW_SIDEBAR,
   directives: {
     GlTooltip: GlTooltipDirective,
   },
   isLoggedIn: isLoggedIn(),
   VALID_DESIGN_FILE_MIMETYPE,
+  SHOW_SIDEBAR_STORAGE_KEY: 'show_work_item_sidebar',
   components: {
     DesignDropzone,
     DesignWidget,
@@ -103,6 +107,7 @@ export default {
     GlButton,
     GlEmptyState,
     GlIntersectionObserver,
+    LocalStorageSync,
     WorkItemActions,
     TodosToggle,
     WorkItemNotificationsWidget,
@@ -193,6 +198,7 @@ export default {
       isDragDataValid: false,
       isAddingNotes: false,
       info: getParameterByName('resolves_discussion'),
+      showSidebar: true,
     };
   },
   apollo: {
@@ -765,6 +771,9 @@ export default {
       this.info = undefined;
       updateHistory({ url: removeParams(['resolves_discussion']) });
     },
+    handleToggleSidebar() {
+      this.showSidebar = !this.showSidebar;
+    },
   },
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORKSPACE_PROJECT,
@@ -918,6 +927,7 @@ export default {
                 :widgets="widgets"
                 :allowed-child-types="allowedChildTypes"
                 :namespace-full-name="namespaceFullName"
+                :show-sidebar="showSidebar"
                 @deleteWorkItem="$emit('deleteWorkItem', { workItemType, workItemId: workItem.id })"
                 @toggleWorkItemConfidentiality="toggleConfidentiality"
                 @error="updateError = $event"
@@ -926,6 +936,7 @@ export default {
                 @workItemTypeChanged="workItemTypeChanged"
                 @toggleReportAbuseModal="toggleReportAbuseModal"
                 @workItemCreated="handleWorkItemCreated"
+                @toggleSidebar="handleToggleSidebar"
               />
             </div>
             <gl-button
@@ -950,14 +961,32 @@ export default {
               @updateWorkItem="updateWorkItem"
               @updateDraft="updateDraft('title', $event)"
             />
-            <work-item-created-updated
-              v-if="!editMode"
-              :full-path="workItemFullPath"
-              :work-item-iid="iid"
-              :update-in-progress="updateInProgress"
-            />
+            <div class="gl-flex gl-items-center gl-gap-3">
+              <work-item-created-updated
+                v-if="!editMode"
+                :full-path="workItemFullPath"
+                :work-item-iid="iid"
+                :update-in-progress="updateInProgress"
+                class="gl-flex-1"
+              />
+              <div v-if="!showSidebar" class="gl-hidden md:gl-block">
+                <gl-button
+                  size="small"
+                  category="secondary"
+                  data-testid="work-item-show-sidebar-button"
+                  icon="sidebar-right"
+                  @click="handleToggleSidebar"
+                >
+                  {{ $options.showSidebarLabel }}
+                </gl-button>
+              </div>
+            </div>
           </div>
-          <div data-testid="work-item-overview" class="work-item-overview">
+          <div
+            data-testid="work-item-overview"
+            class="work-item-overview"
+            :class="{ 'sidebar-hidden': !showSidebar }"
+          >
             <section>
               <work-item-description
                 v-if="hasDescriptionWidget"
@@ -1008,10 +1037,14 @@ export default {
                 </div>
               </div>
             </section>
+            <local-storage-sync
+              v-model="showSidebar"
+              :storage-key="$options.SHOW_SIDEBAR_STORAGE_KEY"
+            />
             <aside
               data-testid="work-item-overview-right-sidebar"
               class="work-item-overview-right-sidebar"
-              :class="{ 'is-modal': isModal }"
+              :class="{ 'is-modal': isModal, 'md:gl-hidden': !showSidebar }"
             >
               <work-item-attributes-wrapper
                 :class="{ 'gl-top-11': isDrawer }"

@@ -51,7 +51,7 @@ $work-item-overview-gap-width: 2rem;
   }
 }
 
-.work-item-overview {
+.work-item-overview:not(.sidebar-hidden) {
   @include media-breakpoint-up(md) {
     display: grid;
     // allow the main content area to shrink

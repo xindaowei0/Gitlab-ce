@@ -133,6 +133,9 @@ export const I18N_WORK_ITEM_COPY_CREATE_NOTE_EMAIL = s__(
   'WorkItem|Copy %{workItemType} email address',
 );
 
+export const I18N_WORK_ITEM_HIDE_SIDEBAR = s__('WorkItem|Hide sidebar');
+export const I18N_WORK_ITEM_SHOW_SIDEBAR = s__('WorkItem|Show sidebar');
+
 export const MAX_WORK_ITEMS = 10;
 
 export const I18N_MAX_WORK_ITEMS_ERROR_MESSAGE = sprintf(
