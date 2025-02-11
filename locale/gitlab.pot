@@ -26414,6 +26414,9 @@ msgstr ""
 msgid "GithubImport|Namespace or group to import repository into does not exist."
 msgstr ""
 
+msgid "GithubImport|Please enter your Gitea host URL and a %{linkStart}personal access token%{linkEnd}."
+msgstr ""
+
 msgid "GithubImport|Target namespace is required"
 msgstr ""
 
@@ -45851,6 +45854,9 @@ msgstr ""
 msgid "ProjectsNew|Get started with one of our popular project templates."
 msgstr ""
 
+msgid "ProjectsNew|Gitea host URL"
+msgstr ""
+
 msgid "ProjectsNew|Group name"
 msgstr ""
 
@@ -45858,6 +45864,9 @@ msgid "ProjectsNew|Import"
 msgstr ""
 
 msgid "ProjectsNew|Import project"
+msgstr ""
+
+msgid "ProjectsNew|Import projects from Gitea"
 msgstr ""
 
 msgid "ProjectsNew|Include a Getting Started README"
@@ -45939,6 +45948,9 @@ msgid "ProjectsNew|You've reached your limit of %{limit} projects created. Conta
 msgstr ""
 
 msgid "ProjectsNew|Your project will be created at:"
+msgstr ""
+
+msgid "ProjectsNew|e.g. 8d3f016698e..."
 msgstr ""
 
 msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."
@@ -68324,6 +68336,9 @@ msgid "http://www.example.com"
 msgstr ""
 
 msgid "https://bamboo.example.com"
+msgstr ""
+
+msgid "https://gitea.com"
 msgstr ""
 
 msgid "https://your-bitbucket-server"
