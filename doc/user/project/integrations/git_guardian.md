@@ -76,7 +76,7 @@ GitLab is now ready to reject commits based on GitGuardian policies.
 
 You can skip GitGuardian secret detection, if needed. The options to skip
 secret detection for all commits in a push are identical to the options for
-[Native Secret Detection](../../application_security/secret_detection/secret_push_protection/_index.md#skip-secret-push-protection). Either:
+[Native Secret Detection](../../application_security/secret_detection/secret_push_protection/index.md#skip-secret-push-protection). Either:
 
 - Add `[skip secret push protection]` to one of the commit messages.
 - Use the `secret_push_protection.skip_all` [push option](../../../topics/git/commit.md#push-options-for-gitguardian-integration).
@@ -102,10 +102,9 @@ You might get an HTTP `500` error.
 
 This issue occurs for when requests time out for commits with a lot of changed files.
 
-If this issue happens when you change more than 50 files in a commit:
-
-1. Split your changes into smaller commits.
-1. Push the smaller commits one by one.
+If this happens with a commit with more than 50 files changed,
+the workaround is to break down your changes into smaller commits and push
+them one by one.
 
 ### Error: `Filename: ensure this value has at most 256 characters`
 

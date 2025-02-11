@@ -10,7 +10,7 @@ You can integrate GitLab with external applications for enhanced functionality.
 
 ## Project integrations
 
-Applications like Jenkins, Jira, and Slack are available as [project integrations](../user/project/integrations/_index.md).
+Applications like Jenkins, Jira, and Slack are available as [project integrations](../user/project/integrations/index.md).
 
 ## Issue trackers
 
@@ -44,7 +44,7 @@ You can also integrate GitLab with the following security partners:
 - [Mend](https://www.mend.io/gitlab/)
 - [Semgrep](https://semgrep.dev/for/gitlab/)
 - [StackHawk](https://docs.stackhawk.com/continuous-integration/gitlab/)
-- [Tenable](https://docs.tenable.com/vulnerability-management/Content/vulnerability-management/VulnerabilityManagementOverview.htm)
+- [Tenable](https://docs.tenable.com/vulnerability-management/Content/ContainerSecurity/Dashboard.htm)
 - [Venafi](https://marketplace.venafi.com/xchange/620d2d6ed419fb06a5c5bd36/solution/6292c2ef7550f2ee553cf223)
 - [Veracode](https://docs.veracode.com/r/c_integration_buildservs#gitlab)
 

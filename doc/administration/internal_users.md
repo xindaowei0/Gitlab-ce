@@ -32,7 +32,7 @@ Other examples of internal users:
 - [Alert Bot](../operations/incident_management/alerts.md#trigger-actions-from-alerts)
 - [Ghost User](../user/profile/account/delete_account.md#associated-records)
 - [Support Bot](../user/project/service_desk/configure.md#support-bot-user)
-- [Placeholder User](../user/project/import/_index.md#placeholder-users) created during imports
+- [Placeholder User](../user/project/import/index.md#placeholder-users) created during imports
 - Visual Review Bot
 - Resource access tokens, including [project access tokens](../user/project/settings/project_access_tokens.md)
   and [group access tokens](../user/group/settings/group_access_tokens.md), which are
@@ -53,10 +53,10 @@ is an internal user that cannot be accessed or modified by regular users and is 
 ## GitLab Security Bot
 
 GitLab Security Bot is an internal user responsible for commenting on merge requests that violate a
-[security policy](../user/application_security/policies/_index.md).
+[security policy](../user/application_security/policies/index.md).
 
 ## GitLab Security Policy Bot
 
 GitLab Security Policy Bot is an internal user responsible for triggering scheduled pipelines
-defined in [security policies](../user/application_security/policies/_index.md). This account is
+defined in [security policies](../user/application_security/policies/index.md). This account is
 created in every project on which a security policy is enforced.

@@ -1,0 +1,13 @@
+---
+api_type: hash
+attr: vscode_extension_marketplace
+clusterwide: false
+column: vscode_extension_marketplace
+db_type: jsonb
+default: "'{}'::jsonb"
+description: Settings for VSCode extension marketplace used by Web IDE (Free) and
+  Workspaces (Premium).
+encrypted: false
+gitlab_com_different_than_default: false
+jihu: false
+not_null: true

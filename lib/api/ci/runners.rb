@@ -345,28 +345,32 @@ module API
 
         desc "Unassign a runner from project" do
           summary "Unassign a project runner from the project"
-          detail "It is not possible to unassign a runner from the owner project. " \
+          detail "It works only if the project isn't the only project associated with the specified runner. " \
                  "If so, an error is returned. Use the call to delete a runner instead."
           success Entities::Ci::Runner
           failure [[400, 'Bad Request'],
-                   [403, 'You cannot unassign a runner from the owner project. Delete the runner instead'],
+                   [403, 'Only one project associated with the runner. Please remove the runner instead'],
                    [404, 'Runner not found'], [412, 'Precondition Failed']]
           tags %w[runners projects]
         end
         params do
           requires :runner_id, type: Integer, desc: 'The ID of a runner'
         end
+        # rubocop: disable CodeReuse/ActiveRecord
         delete ':id/runners/:runner_id' do
           authorize! :admin_project_runners, user_project
 
-          runner_project = user_project.runner_projects.find_by_runner_id(params[:runner_id])
+          runner_project = user_project.runner_projects.find_by(runner_id: params[:runner_id])
           not_found!('Runner') unless runner_project
 
-          destroy_conditionally!(runner_project) do
-            response = ::Ci::Runners::UnassignRunnerService.new(runner_project, current_user).execute
-            forbidden!(response.message) if response.error?
+          runner = runner_project.runner
+          if runner.belongs_to_one_project?
+            forbidden!("Only one project associated with the runner. Please remove the runner instead")
           end
+
+          destroy_conditionally!(runner_project)
         end
+        # rubocop: enable CodeReuse/ActiveRecord
       end
 
       params do

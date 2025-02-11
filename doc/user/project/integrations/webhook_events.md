@@ -217,7 +217,7 @@ Work item events are triggered when a work item is created, edited, closed, or r
 The supported work item types are:
 
 - [Epics](../../group/epics/_index.md)
-- [Issue](../issues/_index.md)
+- [Issue](../issues/index.md)
 - [Tasks](../../tasks.md)
 - [Incidents](../../../operations/incident_management/incidents.md)
 - [Test cases](../../../ci/test_cases/_index.md)
@@ -2299,7 +2299,7 @@ Payload example for group:
 A vulnerability event is triggered when:
 
 - A vulnerability is created.
-- A vulnerability's [status is changed](../../application_security/vulnerabilities/_index.md#vulnerability-status-values).
+- A vulnerability's [status is changed](../../application_security/vulnerabilities/index.md#vulnerability-status-values).
 - An issue is linked to a vulnerability.
 
 Request header:

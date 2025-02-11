@@ -14,7 +14,7 @@ export default {
     ),
   },
   emptyStateSvg,
-  issuesHelpPagePath: helpPagePath('user/project/issues/_index'),
+  issuesHelpPagePath: helpPagePath('user/project/issues/index'),
   jiraIntegrationPath: helpPagePath('integration/jira/configure', { anchor: 'view-jira-issues' }),
   components: {
     CsvImportExportButtons,
