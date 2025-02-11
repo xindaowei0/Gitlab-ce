@@ -24370,6 +24370,9 @@ msgstr ""
 msgid "Failure"
 msgstr ""
 
+msgid "Failures details"
+msgstr ""
+
 msgid "False"
 msgstr ""
 
@@ -25770,6 +25773,9 @@ msgid "Geo|There was an error fetching the Geo Sites"
 msgstr ""
 
 msgid "Geo|There was an error fetching the Sites's Groups"
+msgstr ""
+
+msgid "Geo|There was an error fetching this replicable's details"
 msgstr ""
 
 msgid "Geo|There was an error saving this Geo Site"
@@ -29752,6 +29758,15 @@ msgstr ""
 msgid "Import|An error occurred while fetching import details."
 msgstr ""
 
+msgid "Import|Close details"
+msgstr ""
+
+msgid "Import|Complete"
+msgstr ""
+
+msgid "Import|Failed"
+msgstr ""
+
 msgid "Import|Failures for %{id}"
 msgstr ""
 
@@ -29765,6 +29780,12 @@ msgid "Import|Import from %{hostname} completed"
 msgstr ""
 
 msgid "Import|Import source user has an invalid status for this operation"
+msgstr ""
+
+msgid "Import|Importing"
+msgstr ""
+
+msgid "Import|In progress"
 msgstr ""
 
 msgid "Import|Maximum decompressed file size for archives from imports (MiB)"
@@ -29794,7 +29815,16 @@ msgstr ""
 msgid "Import|No import details"
 msgstr ""
 
+msgid "Import|Not started"
+msgstr ""
+
+msgid "Import|Open details"
+msgstr ""
+
 msgid "Import|Partially completed"
+msgstr ""
+
+msgid "Import|Pending"
 msgstr ""
 
 msgid "Import|Placeholder user record reassignment complete"
