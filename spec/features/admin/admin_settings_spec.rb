@@ -896,6 +896,80 @@ RSpec.describe 'Admin updates settings', feature_category: :shared do
         end
       end
 
+      describe 'users API rate limits' do
+        let_it_be(:network_settings_section) { 'users-api-limits-settings' }
+
+        context 'for GET /users/:id/followers API requests' do
+          let(:rate_limit_field) do
+            format(_('Maximum requests to the %{api_name} API per %{timeframe} per user or IP address'), api_name: 'GET /users/:id/followers', timeframe: 'minute')
+          end
+
+          let(:application_setting_key) { :users_api_limit_followers }
+
+          it_behaves_like 'API rate limit setting'
+        end
+
+        context 'for GET /users/:id/following API requests' do
+          let(:rate_limit_field) do
+            format(_('Maximum requests to the %{api_name} API per %{timeframe} per user or IP address'), api_name: 'GET /users/:id/following', timeframe: 'minute')
+          end
+
+          let(:application_setting_key) { :users_api_limit_following }
+
+          it_behaves_like 'API rate limit setting'
+        end
+
+        context 'for GET /users/:user_id/status API requests' do
+          let(:rate_limit_field) do
+            format(_('Maximum requests to the %{api_name} API per %{timeframe} per user or IP address'), api_name: 'GET /users/:user_id/status', timeframe: 'minute')
+          end
+
+          let(:application_setting_key) { :users_api_limit_status }
+
+          it_behaves_like 'API rate limit setting'
+        end
+
+        context 'for GET /users/:user_id/keys API requests' do
+          let(:rate_limit_field) do
+            format(_('Maximum requests to the %{api_name} API per %{timeframe} per user or IP address'), api_name: 'GET /users/:user_id/keys', timeframe: 'minute')
+          end
+
+          let(:application_setting_key) { :users_api_limit_keys }
+
+          it_behaves_like 'API rate limit setting'
+        end
+
+        context 'for GET /users/:id/keys/:key_id API requests' do
+          let(:rate_limit_field) do
+            format(_('Maximum requests to the %{api_name} API per %{timeframe} per user or IP address'), api_name: 'GET /users/:id/keys/:key_id', timeframe: 'minute')
+          end
+
+          let(:application_setting_key) { :users_api_limit_specific_key }
+
+          it_behaves_like 'API rate limit setting'
+        end
+
+        context 'for GET /users/:id/gpg_keys API requests' do
+          let(:rate_limit_field) do
+            format(_('Maximum requests to the %{api_name} API per %{timeframe} per user or IP address'), api_name: 'GET /users/:id/gpg_keys', timeframe: 'minute')
+          end
+
+          let(:application_setting_key) { :users_api_limit_gpg_keys }
+
+          it_behaves_like 'API rate limit setting'
+        end
+
+        context 'for GET /users/:id/gpg_keys/:key_id API requests' do
+          let(:rate_limit_field) do
+            format(_('Maximum requests to the %{api_name} API per %{timeframe} per user or IP address'), api_name: 'GET /users/:id/gpg_keys/:key_id', timeframe: 'minute')
+          end
+
+          let(:application_setting_key) { :users_api_limit_specific_gpg_key }
+
+          it_behaves_like 'API rate limit setting'
+        end
+      end
+
       describe 'organizations API rate limits' do
         let_it_be(:network_settings_section) { 'organizations-api-limits-settings' }
 
