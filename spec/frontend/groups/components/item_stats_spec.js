@@ -82,6 +82,32 @@ describe('ItemStats', () => {
     });
   });
 
+  describe('when member count is undefined', () => {
+    it('does not render member count', () => {
+      const item = {
+        ...mockParentGroupItem,
+        memberCount: undefined,
+      };
+
+      createComponent({ item });
+
+      expect(wrapper.findByTestId('member-count').exists()).toBe(false);
+    });
+  });
+
+  describe('when member count is 4500', () => {
+    it('renders subgroup count as 4.5k', () => {
+      const item = {
+        ...mockParentGroupItem,
+        memberCount: 4500,
+      };
+
+      createComponent({ item });
+
+      expect(wrapper.findByTestId('member-count').props('value')).toBe('4.5k');
+    });
+  });
+
   describe('when project count is undefined', () => {
     it('does not render project count', () => {
       const item = {

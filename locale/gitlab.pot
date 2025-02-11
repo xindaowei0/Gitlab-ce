@@ -28219,6 +28219,12 @@ msgstr ""
 msgid "GroupsEmptyState|Create subgroup"
 msgstr ""
 
+msgid "GroupsEmptyState|Here you will see groups whose group members gained access through the %{linkStart}Invite a group%{linkEnd} action."
+msgstr ""
+
+msgid "GroupsEmptyState|Here you will see projects whose project members gained access through the %{linkStart}Invite a group%{linkEnd} action."
+msgstr ""
+
 msgid "GroupsEmptyState|If you organize your projects under a group, it works like a folder. You can manage your group member's permissions and access to each project in the group."
 msgstr ""
 
@@ -28237,10 +28243,13 @@ msgstr ""
 msgid "GroupsEmptyState|There are no inactive projects in this group"
 msgstr ""
 
-msgid "GroupsEmptyState|There are no shared projects in this group"
+msgid "GroupsEmptyState|There are no subgroups or projects in this group"
 msgstr ""
 
-msgid "GroupsEmptyState|There are no subgroups or projects in this group"
+msgid "GroupsEmptyState|This group has not been invited to any other groups"
+msgstr ""
+
+msgid "GroupsEmptyState|This group has not been invited to any other projects"
 msgstr ""
 
 msgid "GroupsEmptyState|Use groups to manage multiple projects and members."
@@ -28250,9 +28259,6 @@ msgid "GroupsEmptyState|Use projects to store and access issues, wiki pages, and
 msgstr ""
 
 msgid "GroupsEmptyState|You do not have necessary permissions to create a subgroup or project in this group. Please contact an owner of this group to create a new subgroup or project."
-msgstr ""
-
-msgid "GroupsEmptyState|You will see here all the projects shared with other groups and projects."
 msgstr ""
 
 msgid "GroupsNew|%{groupsLinkStart}Groups%{groupsLinkEnd} and %{subgroupsLinkStart}subgroups%{subgroupsLinkEnd} allow you to manage and collaborate across multiple projects. Members of a group have access to all of its projects."
@@ -54062,6 +54068,9 @@ msgid "Share"
 msgstr ""
 
 msgid "Share the %{strong_open}GitLab single sign-on URL%{strong_close} with members so they can sign in to your group through your identity provider"
+msgstr ""
+
+msgid "Shared groups"
 msgstr ""
 
 msgid "Shared projects"

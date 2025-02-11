@@ -1,5 +1,3 @@
-import { GlEmptyState } from '@gitlab/ui';
-
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import SharedProjectsEmptyState from '~/groups/components/empty_states/shared_projects_empty_state.vue';
 
@@ -19,9 +17,6 @@ describe('SharedProjectsEmptyState', () => {
   it('renders empty state', () => {
     createComponent();
 
-    expect(wrapper.findComponent(GlEmptyState).props()).toMatchObject({
-      title: SharedProjectsEmptyState.i18n.title,
-      svgPath: defaultProvide.emptyProjectsIllustration,
-    });
+    expect(wrapper.html()).toMatchSnapshot();
   });
 });

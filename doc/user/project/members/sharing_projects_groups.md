@@ -274,6 +274,18 @@ When you remove the invited group from your group:
 - All direct members of the invited group no longer have access to your group.
 - Members of the invited group no longer count towards the billable members of your group.
 
+### View a group's shared groups
+
+In a group, a shared group is a group to which the group members gained access through the [**Invite a group**](#invite-a-group-to-a-group) action.
+
+To view a group's shared groups:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. On the group page, select the **Shared groups** tab.
+
+A list of shared projects is displayed.
+You can also use the REST API to [list a group's shared groups](../../../api/groups.md#list-shared-groups).
+
 ### Prevent inviting groups outside the group hierarchy
 
 You can configure a top-level group so its subgroups and projects

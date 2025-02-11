@@ -22,6 +22,7 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       get :unfoldered_environment_names, as: :unfoldered_environment_names_group # rubocop:disable Cop/PutGroupRoutesUnderScope
 
       get 'shared', action: :show, as: :group_shared # rubocop:disable Cop/PutGroupRoutesUnderScope
+      get 'shared_groups', action: :show, as: :group_shared_groups # rubocop:disable Cop/PutGroupRoutesUnderScope
       get 'inactive', action: :show, as: :group_inactive # rubocop:disable Cop/PutGroupRoutesUnderScope
       get 'archived', to: redirect('groups/%{id}/-/inactive') # rubocop:disable Cop/PutGroupRoutesUnderScope
     end

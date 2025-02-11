@@ -31,6 +31,9 @@ export default {
     starCount() {
       return this.numberToMetricPrefixWithFallback(this.item.starCount);
     },
+    memberCount() {
+      return this.numberToMetricPrefixWithFallback(this.item.memberCount);
+    },
   },
   methods: {
     displayValue(value) {
@@ -70,10 +73,11 @@ export default {
       data-testid="project-count"
     />
     <item-stats-value
-      v-if="isGroup"
+      v-if="displayValue(item.memberCount)"
       :title="__('Direct members')"
-      :value="item.memberCount"
+      :value="memberCount"
       css-class="number-users gl-ml-5"
+      data-testid="member-count"
       icon-name="users"
     />
     <item-stats-value

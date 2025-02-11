@@ -1,0 +1,43 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`SharedProjectsEmptyState renders empty state 1`] = `
+<section
+  class="gl-empty-state gl-flex gl-flex-col gl-text-center"
+>
+  <div
+    class="gl-max-w-full"
+  >
+    <img
+      alt=""
+      class="gl-dark-invert-keep-hue gl-max-w-full"
+      height="144"
+      src="/assets/illustrations/empty-state/empty-projects-md.svg"
+    />
+  </div>
+  <div
+    class="gl-empty-state-content gl-m-auto gl-mx-auto gl-my-0 gl-p-5"
+    data-testid="gl-empty-state-content"
+  >
+    <h1
+      class="gl-leading-36 gl-mb-0 gl-mt-0 gl-text-size-h-display h4"
+    >
+      This group has not been invited to any other projects
+    </h1>
+    <p
+      class="gl-mb-0 gl-mt-4 gl-text-subtle"
+    >
+      Here you will see projects whose project members gained access through the
+      <a
+        class="gl-link"
+        href="/help/user/project/members/sharing_projects_groups#invite-a-group-to-a-project"
+      >
+        Invite a group
+      </a>
+      action.
+    </p>
+    <div
+      class="gl-flex gl-flex-wrap gl-justify-center gl-mt-5"
+    />
+  </div>
+</section>
+`;
