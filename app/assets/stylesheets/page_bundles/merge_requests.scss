@@ -359,8 +359,16 @@
   }
 }
 
+.diff-file-row {
+  transition: opacity 0.2s ease-in-out;
+}
+
 .diff-file-row.is-active {
   background-color: var(--gray-50, $gray-50);
+}
+
+.diff-file-row.is-loading {
+  opacity: 0.5;
 }
 
 .mr-info-list {
