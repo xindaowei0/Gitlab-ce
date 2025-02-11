@@ -23,7 +23,7 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
     )
   end
 
-  let_it_be(:merge_request_with_only_new_files) do
+  let_it_be_with_refind(:merge_request_with_only_new_files) do
     create(
       :merge_request,
       source_branch: 'video', source_project: project,
@@ -128,14 +128,21 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
       end
 
       context 'if a message was provided' do
-        let(:commit_message) { message }
-        let(:message) { 'My custom message' }
-        let(:squash_sha) { service.execute[:squash_sha] }
+        let(:commit_message) { 'My custom message' }
 
         it 'has the same message as the message provided' do
-          expect(squash_commit.message.chomp).to eq(message)
+          expect(squash_commit.message.chomp).to eq(commit_message)
         end
       end
+    end
+  end
+
+  shared_examples 'the squash is forbidden' do
+    it 'raises a squash error' do
+      expect(service.execute).to match(
+        status: :error,
+        message: a_string_including('allow you to squash commits when merging')
+      )
     end
   end
 
@@ -143,13 +150,13 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
     context 'when there is only one commit in the merge request' do
       let(:merge_request) { merge_request_with_one_commit }
 
-      include_examples 'the squash succeeds'
+      it_behaves_like 'the squash succeeds'
     end
 
     context 'when squashing only new files' do
       let(:merge_request) { merge_request_with_only_new_files }
 
-      include_examples 'the squash succeeds'
+      it_behaves_like 'the squash succeeds'
     end
 
     context 'when squashing is disabled by default on the project' do
@@ -161,20 +168,74 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
         merge_request.project.project_setting.squash_default_off!
       end
 
-      include_examples 'the squash succeeds'
+      it_behaves_like 'the squash succeeds'
     end
 
-    context 'when squashing is forbidden on the project' do
+    context 'when branch_rule_squash_settings feature is enabled' do
       let(:merge_request) { merge_request_with_only_new_files }
 
       before do
-        merge_request.project.project_setting.squash_never!
+        stub_feature_flags(branch_rule_squash_settings: true)
       end
 
-      it 'raises a squash error' do
-        expect(service.execute).to match(
-          status: :error,
-          message: a_string_including('allow you to squash commits when merging'))
+      context 'when squashing is forbidden on the project' do
+        before do
+          allow(merge_request.target_project.project_setting).to receive(:squash_never?).and_return(true)
+        end
+
+        it_behaves_like 'the squash is forbidden'
+
+        context 'and squashing is allowed for the target branch' do
+          before do
+            protected_branch = create(:protected_branch, name: merge_request.target_branch, project: project)
+            create(:branch_rule_squash_option, :always, project: project, protected_branch: protected_branch)
+          end
+
+          it_behaves_like 'the squash succeeds'
+        end
+      end
+
+      context 'and squashing is forbidden for the target branch' do
+        before do
+          protected_branch = create(:protected_branch, name: merge_request.target_branch, project: project)
+          create(:branch_rule_squash_option, :never, project: project, protected_branch: protected_branch)
+        end
+
+        it_behaves_like 'the squash is forbidden'
+      end
+    end
+
+    context 'when branch_rule_squash_settings feature is disabled' do
+      let(:merge_request) { merge_request_with_only_new_files }
+
+      before do
+        stub_feature_flags(branch_rule_squash_settings: false)
+      end
+
+      context 'when squashing is forbidden on the project' do
+        before do
+          allow(merge_request.target_project.project_setting).to receive(:squash_never?).and_return(true)
+        end
+
+        it_behaves_like 'the squash is forbidden'
+
+        context 'and squashing is allowed for the target branch' do
+          before do
+            protected_branch = create(:protected_branch, name: merge_request.target_branch, project: project)
+            create(:branch_rule_squash_option, :always, project: project, protected_branch: protected_branch)
+          end
+
+          it_behaves_like 'the squash is forbidden'
+        end
+      end
+
+      context 'and squashing is forbidden for the target branch' do
+        before do
+          protected_branch = create(:protected_branch, name: merge_request.target_branch, project: project)
+          create(:branch_rule_squash_option, :never, project: project, protected_branch: protected_branch)
+        end
+
+        it_behaves_like 'the squash succeeds'
       end
     end
 
@@ -185,13 +246,13 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
         merge_request.project.project_setting.squash_always!
       end
 
-      include_examples 'the squash succeeds'
+      it_behaves_like 'the squash succeeds'
     end
 
     context 'when squashing with files too large to display' do
       let(:merge_request) { merge_request_with_large_files }
 
-      include_examples 'the squash succeeds'
+      it_behaves_like 'the squash succeeds'
     end
 
     describe 'git errors' do
@@ -200,7 +261,8 @@ RSpec.describe MergeRequests::SquashService, feature_category: :source_code_mana
 
       context 'with an error in Gitaly UserSquash RPC' do
         before do
-          allow(repository.gitaly_operation_client).to receive(:user_squash)
+          allow(merge_request.target_project.repository.gitaly_operation_client)
+            .to receive(:user_squash)
             .and_raise(Gitlab::Git::Repository::GitError, error)
         end
 
