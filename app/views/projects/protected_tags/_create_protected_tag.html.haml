@@ -1,5 +1,6 @@
 - content_for :create_access_levels do
-  .create_access_levels-container
-    .js-allowed-to-create
+  - if can?(current_user, :manage_protected_tags, @project)
+    .create_access_levels-container
+      .js-allowed-to-create
 
-= render 'projects/protected_tags/shared/create_protected_tag'
+= render 'projects/protected_tags/shared/create_protected_tag', can_create: can?(current_user, :manage_protected_tags, @project)

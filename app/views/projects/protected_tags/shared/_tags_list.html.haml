@@ -3,7 +3,7 @@
     .gl-text-subtle
       = s_('ProtectedBranch|No tags are protected.')
   - else
-    - can_admin_project = can?(current_user, :admin_project, @project)
+    - can_admin_project = can?(current_user, :manage_protected_tags, @project)
 
     %table.table.b-table.gl-table.b-table-stacked-md
       %colgroup
