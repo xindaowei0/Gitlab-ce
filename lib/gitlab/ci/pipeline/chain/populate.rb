@@ -36,19 +36,23 @@ module Gitlab
           private
 
           def no_pipeline_to_create?
-            # If there are security policy pipelines,
-            # they will be merged onto the pipeline in PipelineExecutionPolicies::ApplyPolicies
-            stage_names.empty? && !@command.pipeline_policy_context&.has_execution_policy_pipelines?
+            stage_names_without_edges.empty?
           end
 
-          def stage_names
+          def stage_names_without_edges
             # We filter out `.pre/.post` stages, as they alone are not considered
             # a complete pipeline:
             # https://gitlab.com/gitlab-org/gitlab/issues/198518
-            pipeline.stages.map(&:name) - ::Gitlab::Ci::Config::EdgeStagesInjector::EDGES
+            stage_names - ::Gitlab::Ci::Config::EdgeStagesInjector::EDGES
+          end
+
+          def stage_names
+            pipeline.stages.map(&:name)
           end
         end
       end
     end
   end
 end
+
+Gitlab::Ci::Pipeline::Chain::Populate.prepend_mod
