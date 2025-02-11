@@ -23,10 +23,15 @@ module Gitlab
       def git_http_ok(repository, repo_type, user, action, show_all_refs: false, need_audit: false)
         raise "Unsupported action: #{action}" unless ALLOWED_GIT_HTTP_ACTIONS.include?(action.to_s)
 
+        project = repository.container if repository.container.is_a?(::Project)
+        root_namespace = project&.root_namespace
+
         attrs = {
           GL_ID: Gitlab::GlId.gl_id(user),
           GL_REPOSITORY: repo_type.identifier_for_container(repository.container),
           GL_USERNAME: user&.username,
+          ProjectID: project&.id,
+          RootNamespaceID: root_namespace&.id,
           ShowAllRefs: show_all_refs,
           NeedAudit: need_audit,
           Repository: repository.gitaly_repository.to_h,
