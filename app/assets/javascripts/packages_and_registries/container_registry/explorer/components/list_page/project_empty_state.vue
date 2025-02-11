@@ -1,5 +1,5 @@
 <script>
-import { GlEmptyState, GlSprintf, GlLink, GlFormInputGroup, GlFormInput } from '@gitlab/ui';
+import { GlEmptyState, GlSprintf, GlLink } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
@@ -17,8 +17,6 @@ export default {
     GlEmptyState,
     GlSprintf,
     GlLink,
-    GlFormInputGroup,
-    GlFormInput,
   },
   inject: ['config', 'dockerBuildCommand', 'dockerPushCommand', 'dockerLoginCommand'],
   i18n: {
@@ -70,49 +68,33 @@ export default {
           </template>
         </gl-sprintf>
       </p>
-      <gl-form-input-group class="gl-mb-4">
-        <gl-form-input
-          :value="dockerLoginCommand"
-          readonly
-          type="text"
-          class="!gl-font-monospace"
+      <div class="gl-mb-4 gl-flex">
+        <code class="gl-flex-grow gl-pl-4 gl-pt-3 gl-text-left">{{ dockerLoginCommand }}</code>
+        <clipboard-button
+          :text="dockerLoginCommand"
+          :title="$options.i18n.copyLoginTitle"
+          class="!gl-m-0"
         />
-        <template #append>
-          <clipboard-button
-            :text="dockerLoginCommand"
-            :title="$options.i18n.copyLoginTitle"
-            class="!gl-m-0"
-          />
-        </template>
-      </gl-form-input-group>
+      </div>
       <p class="gl-mb-4">
         {{ $options.i18n.addImageText }}
       </p>
-      <gl-form-input-group class="gl-mb-4">
-        <gl-form-input
-          :value="dockerBuildCommand"
-          readonly
-          type="text"
-          class="!gl-font-monospace"
+      <div class="gl-mb-4 gl-flex">
+        <code class="gl-flex-grow gl-pl-4 gl-pt-3 gl-text-left">{{ dockerBuildCommand }}</code>
+        <clipboard-button
+          :text="dockerBuildCommand"
+          :title="$options.i18n.copyBuildTitle"
+          class="!gl-m-0"
         />
-        <template #append>
-          <clipboard-button
-            :text="dockerBuildCommand"
-            :title="$options.i18n.copyBuildTitle"
-            class="!gl-m-0"
-          />
-        </template>
-      </gl-form-input-group>
-      <gl-form-input-group>
-        <gl-form-input :value="dockerPushCommand" readonly type="text" class="!gl-font-monospace" />
-        <template #append>
-          <clipboard-button
-            :text="dockerPushCommand"
-            :title="$options.i18n.copyPushTitle"
-            class="!gl-m-0"
-          />
-        </template>
-      </gl-form-input-group>
+      </div>
+      <div class="gl-mb-4 gl-flex">
+        <code class="gl-flex-grow gl-pl-4 gl-pt-3 gl-text-left">{{ dockerPushCommand }}</code>
+        <clipboard-button
+          :text="dockerPushCommand"
+          :title="$options.i18n.copyPushTitle"
+          class="!gl-m-0"
+        />
+      </div>
     </template>
   </gl-empty-state>
 </template>
