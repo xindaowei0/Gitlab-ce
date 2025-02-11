@@ -66,7 +66,7 @@ for an existing project to match new global push rules:
 Use these rules to validate users who make commits.
 
 NOTE:
-These push rules apply only to commits and not [tags](tags/_index.md).
+These push rules apply only to commits and not [tags](tags/index.md).
 
 - **Reject unverified users**: Users must have a [confirmed email address](../../../security/user_email_confirmation.md).
 - **Check whether the commit author is a GitLab user**: The commit author and committer must have an email address that's been verified by GitLab.
@@ -306,7 +306,7 @@ You can combine multiple patterns into one expression. This example combines all
 - [Signing commits with SSH](signed_commits/ssh.md)
 - [Signing commits with X.509](signed_commits/x509.md)
 - [Protected branches](branches/protected.md)
-- [Secret detection](../../application_security/secret_detection/_index.md)
+- [Secret detection](../../application_security/secret_detection/index.md)
 
 ## Troubleshooting
 

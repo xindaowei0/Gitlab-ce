@@ -644,7 +644,7 @@ Production:
 ```
 
 In GitLab CI/CD, You can create a [deployment job](../jobs/_index.md#deployment-jobs)
-that deploys to an [environment](../environments/_index.md) or creates a [release](../../user/project/releases/_index.md).
+that deploys to an [environment](../environments/_index.md) or creates a [release](../../user/project/releases/index.md).
 
 For example, in a GitLab CI/CD `.gitlab-ci.yml` file:
 
@@ -660,7 +660,7 @@ deploy-to-production:
 
 To create release instead, use the [`release`](../yaml/_index.md#release)
 keyword with the [release-cli](https://gitlab.com/gitlab-org/release-cli/-/tree/master/docs)
-tool to create releases for [Git tags](../../user/project/repository/tags/_index.md).
+tool to create releases for [Git tags](../../user/project/repository/tags/index.md).
 
 For example, in a GitLab CI/CD `.gitlab-ci.yml` file:
 
@@ -681,7 +681,7 @@ release_job:
 ### Security Scanning features
 
 Bamboo relies on third-party tasks provided in the Atlassian Marketplace to run security scans.
-GitLab provides [security scanners](../../user/application_security/_index.md) out-of-the-box to detect
+GitLab provides [security scanners](../../user/application_security/index.md) out-of-the-box to detect
 vulnerabilities in all parts of the SDLC. You can add these plugins in GitLab using templates, for example to add
 SAST scanning to your pipeline, add the following to your `.gitlab-ci.yml`:
 
@@ -691,7 +691,7 @@ include:
 ```
 
 You can customize the behavior of security scanners by using CI/CD variables, for example
-with the [SAST scanners](../../user/application_security/sast/_index.md#available-cicd-variables).
+with the [SAST scanners](../../user/application_security/sast/index.md#available-cicd-variables).
 
 ### Secrets Management
 
@@ -764,7 +764,7 @@ Before doing any migration work, you should first:
 #### Migration Steps
 
 1. Migrate projects from your SCM solution to GitLab.
-   - (Recommended) You can use the available [importers](../../user/project/import/_index.md)
+   - (Recommended) You can use the available [importers](../../user/project/import/index.md)
      to automate mass imports from external SCM providers.
    - You can [import repositories by URL](../../user/project/import/repo_by_url.md).
 1. Create a `.gitlab-ci.yml` file in each project.

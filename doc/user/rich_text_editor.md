@@ -17,7 +17,7 @@ DETAILS:
 
 Rich text editor is available in:
 
-- [Wikis](project/wiki/_index.md)
+- [Wikis](project/wiki/index.md)
 - Issues
 - Epics
 - Merge requests

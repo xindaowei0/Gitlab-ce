@@ -13,7 +13,7 @@ Enterprise users have user accounts that are administered by an organization tha
 has [verified their email domain](#verified-domains-for-groups) and purchased a [GitLab subscription](../../subscriptions/_index.md).
 
 Enterprise users are identified by the **Enterprise** badge
-next to their names on the [Members list](../group/_index.md#filter-and-sort-members-in-a-group).
+next to their names on the [Members list](../group/index.md#filter-and-sort-members-in-a-group).
 
 ## Automatic claims of enterprise users
 
@@ -71,7 +71,7 @@ Prerequisites:
 - A custom domain name `example.com` or subdomain `subdomain.example.com`.
 - Access to your domain's server control panel to set up a DNS `TXT` record to verify your domain's ownership.
 - A project in the group. This project will be linked to the verified domains, and should not be deleted. This project also needs to have the pages component enabled in its settings (**General** -> **Visibility, project features, permissions** -> **Pages**). If the pages component is disabled in its settings, a `500` error will be generated during domain verification.
-- Ensure that [GitLab Pages](../project/pages/_index.md) is enabled for the project. If GitLab Pages is disabled, adding the domain might result in an error.
+- Ensure that [GitLab Pages](../project/pages/index.md) is enabled for the project. If GitLab Pages is disabled, adding the domain might result in an error.
 - You must have the Owner role for the top-level group.
 
 Domain verification applies at the top-level group and to all subgroups and projects
@@ -81,7 +81,7 @@ You cannot verify a domain for more than one group. For example, if a group name
 'group1' has a verified domain named 'domain1', you cannot also verify 'domain1'
 for a different group named 'group2'.
 
-Setting up a verified domain is similar to [setting up a custom domain on GitLab Pages](../project/pages/custom_domains_ssl_tls_certification/_index.md). However, you:
+Setting up a verified domain is similar to [setting up a custom domain on GitLab Pages](../project/pages/custom_domains_ssl_tls_certification/index.md). However, you:
 
 - Do not need to have a GitLab Pages website.
 - Must link the domain to a single project, despite domain verification applying
@@ -171,7 +171,7 @@ To edit or remove a domain:
    This group must be at the top level.
 1. Select **Settings > Domain Verification**.
 1. When viewing **Domain Verification**, select the project listed next to the relevant domain.
-1. Edit or remove a domain following the relevant [GitLab Pages custom domains](../project/pages/custom_domains_ssl_tls_certification/_index.md) instructions.
+1. Edit or remove a domain following the relevant [GitLab Pages custom domains](../project/pages/custom_domains_ssl_tls_certification/index.md) instructions.
 
 ## Manage enterprise users in a namespace
 
@@ -209,10 +209,10 @@ The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 
 If you have the Owner role for a top-level group, you can enable the
-[extension marketplace](../project/web_ide/_index.md#extension-marketplace) for enterprise users.
+[extension marketplace](../project/web_ide/index.md#extension-marketplace) for enterprise users.
 
 To enable the extension marketplace for the
-[Web IDE](../project/web_ide/_index.md) and [workspaces](../workspace/_index.md):
+[Web IDE](../project/web_ide/index.md) and [workspaces](../workspace/index.md):
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > General**.
@@ -227,11 +227,11 @@ A SAML identity administrator can configure the SAML response to set:
 - Whether enterprise users can create new top-level groups.
 - The maximum number of personal projects enterprise users can create.
 
-For more information, see how to [configure enterprise user settings from the SAML response](../group/saml_sso/_index.md#configure-enterprise-user-settings-from-saml-response).
+For more information, see how to [configure enterprise user settings from the SAML response](../group/saml_sso/index.md#configure-enterprise-user-settings-from-saml-response).
 
 ### Bypass email confirmation for provisioned users
 
-A top-level group Owner can [set up verified domains to bypass confirmation emails](../group/saml_sso/_index.md#bypass-user-email-confirmation-with-verified-domains).
+A top-level group Owner can [set up verified domains to bypass confirmation emails](../group/saml_sso/index.md#bypass-user-email-confirmation-with-verified-domains).
 
 ### Get users' email addresses
 
@@ -252,7 +252,7 @@ Changing an enterprise user's primary email to an email from a non-verified doma
 
 ### Disable password authentication for enterprise users
 
-A top-level group Owner can [disable password authentication for enterprise users](../group/saml_sso/_index.md#disable-password-authentication-for-enterprise-users).
+A top-level group Owner can [disable password authentication for enterprise users](../group/saml_sso/index.md#disable-password-authentication-for-enterprise-users).
 
 ## Related topics
 

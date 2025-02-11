@@ -86,7 +86,7 @@ export default {
     },
   },
   dropzoneAllowList: ['.csv'],
-  docsLink: helpPagePath('user/project/import/_index', {
+  docsLink: helpPagePath('user/project/import/index', {
     anchor: 'request-reassignment-by-using-a-csv-file',
   }),
   i18n: {

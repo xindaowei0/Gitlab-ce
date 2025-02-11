@@ -126,7 +126,7 @@ GitLab Dedicated uses the [advanced search functionality](../../integration/adva
 
 #### GitLab Pages
 
-You can use [GitLab Pages](../../user/project/pages/_index.md) on GitLab Dedicated to host your static website. The domain name is `tenant_name.gitlab-dedicated.site`, where `tenant_name` is the same as your instance URL.
+You can use [GitLab Pages](../../user/project/pages/index.md) on GitLab Dedicated to host your static website. The domain name is `tenant_name.gitlab-dedicated.site`, where `tenant_name` is the same as your instance URL.
 
 NOTE:
 Custom domains for GitLab Pages are not supported. For example, if you added a custom domain named `gitlab.my-company.com`, the URL to access the Pages site for your GitLab Dedicated instance would still be `tenant_name.gitlab-dedicated.site`.
@@ -212,7 +212,7 @@ The following GitLab application features are not available:
 
 The following features are not supported:
 
-- [Mattermost](../../integration/mattermost/_index.md)
+- [Mattermost](../../integration/mattermost/index.md)
 - [Server-side Git hooks](../../administration/server_hooks.md)
 
 NOTE:
@@ -239,12 +239,12 @@ Feature flags support the development and rollout of new or experimental feature
 To migrate your data to GitLab Dedicated:
 
 - From another GitLab instance:
-  - Use [direct transfer](../../user/group/import/_index.md).
+  - Use [direct transfer](../../user/group/import/index.md).
   - Use the [direct transfer API](../../api/bulk_imports.md).
 - From third-party services:
-  - Use [the import sources](../../user/project/import/_index.md#supported-import-sources).
+  - Use [the import sources](../../user/project/import/index.md#supported-import-sources).
 - For complex migrations:
-  - Engage [Professional Services](../../user/project/import/_index.md#migrate-by-engaging-professional-services).
+  - Engage [Professional Services](../../user/project/import/index.md#migrate-by-engaging-professional-services).
 
 ## Get started
 

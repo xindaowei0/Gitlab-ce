@@ -50,7 +50,7 @@ A release contains the following types of assets:
 
 GitLab automatically generates `zip`, `tar.gz`, `tar.bz2`, and `tar`
 archived source code from the given Git tag. These assets are read-only,
-and [can be downloaded](../repository/_index.md#download-repository-source-code).
+and [can be downloaded](../repository/index.md#download-repository-source-code).
 
 ### Links
 
@@ -111,7 +111,7 @@ curl --location --output filename --header "PRIVATE-TOKEN: <your_access_token>" 
 
 #### Permanent links to latest release assets
 
-You can use the `filepath` from [permanent links to release assets](#permanent-links-to-release-assets) in combination with a [permanent link to the latest release](_index.md#permanent-link-to-latest-release). The `filepath` must start with a slash (`/`).
+You can use the `filepath` from [permanent links to release assets](#permanent-links-to-release-assets) in combination with a [permanent link to the latest release](index.md#permanent-link-to-latest-release). The `filepath` must start with a slash (`/`).
 
 The format of the URL is:
 
@@ -153,12 +153,12 @@ This field has no effect on the URL and it's only used for visual purposes in th
 
 #### Use a generic package for attaching binaries
 
-You can use [generic packages](../../packages/generic_packages/_index.md)
+You can use [generic packages](../../packages/generic_packages/index.md)
 to store any artifacts from a release or tag pipeline,
 that can also be used for attaching binary files to an individual release entry.
 You basically need to:
 
-1. [Push the artifacts to the Generic package registry](../../packages/generic_packages/_index.md#publish-a-package).
+1. [Push the artifacts to the Generic package registry](../../packages/generic_packages/index.md#publish-a-package).
 1. [Attach the package link to the release](#links).
 
 The following example generates release assets, publishes them

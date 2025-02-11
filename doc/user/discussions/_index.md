@@ -47,12 +47,12 @@ Each object can have as many as 5,000 comments.
 
 ## Mentions
 
-You can mention a user or a group (including [subgroups](../group/subgroups/_index.md#mention-subgroups)) in your GitLab
+You can mention a user or a group (including [subgroups](../group/subgroups/index.md#mention-subgroups)) in your GitLab
 instance with `@username` or `@groupname`. GitLab notifies all mentioned users with to-do items and emails.
 Users can change this setting for themselves in the [notification settings](../profile/notifications.md).
 
 You can quickly see which comments involve you, because GitLab highlights
-mentions for yourself (the current, authenticated user) in a different color.
+mentions for yourself (the signed-in user) in a different color.
 
 ### Mentioning all members
 
@@ -89,7 +89,7 @@ added to their to-do list.
 
 GitLab creates a to-do item for all the group and subgroup members.
 
-For more information on mentioning subgroups, see [Mention subgroups](../group/subgroups/_index.md#mention-subgroups).
+For more information on mentioning subgroups, see [Mention subgroups](../group/subgroups/index.md#mention-subgroups).
 
 ## Add a comment to a merge request diff
 
@@ -315,10 +315,7 @@ To resolve a thread:
    - Below the last reply, in the **Reply** field, enter text, select the **Resolve thread** checkbox, and select **Add comment now**.
 
 Additionally, in merge requests, you can [do more with threads](../project/merge_requests/_index.md#resolve-a-thread),
-such as:
-
-- Move unresolved threads to a new issue.
-- Prevent merging until all threads are resolved.
+such as move unresolved threads to an issue or prevent merging until all threads are resolved.
 
 ## Summarize issue discussions with Duo Chat
 

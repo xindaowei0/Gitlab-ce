@@ -38,7 +38,7 @@ Prerequisites:
 
 You can enable the Jira issues integration by configuring your project settings in GitLab.
 You can also configure the integration for a specific
-[group](../../user/project/integrations/_index.md#manage-group-default-settings-for-a-project-integration) or an entire
+[group](../../user/project/integrations/index.md#manage-group-default-settings-for-a-project-integration) or an entire
 [instance](../../administration/settings/project_integration_management.md#configure-default-settings-for-an-integration)
 on GitLab Self-Managed.
 
@@ -183,7 +183,7 @@ To create a Jira issue for a vulnerability:
 
 The issue is created in the target Jira project with information from the vulnerability report.
 
-To create a GitLab issue, see [Create a GitLab issue for a vulnerability](../../user/application_security/vulnerabilities/_index.md#create-a-gitlab-issue-for-a-vulnerability).
+To create a GitLab issue, see [Create a GitLab issue for a vulnerability](../../user/application_security/vulnerabilities/index.md#create-a-gitlab-issue-for-a-vulnerability).
 
 ## Create a Jira Cloud API token
 

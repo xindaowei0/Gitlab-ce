@@ -65,7 +65,7 @@ You should use both Flux and `agentk` for GitOps deployments. Flux keeps the clu
 
 ### OCI for source control
 
-You should use OCI images as a source controller for Flux, instead of a Git repository. The [GitLab container registry](../../packages/container_registry/_index.md) supports OCI images.
+You should use OCI images as a source controller for Flux, instead of a Git repository. The [GitLab container registry](../../packages/container_registry/index.md) supports OCI images.
 
 | OCI registry | Git repository |
 | ---          | ---              |
@@ -163,7 +163,7 @@ The token does not need write access.
 
 You should use project deploy tokens if `http` access is possible.
 If you require `git+ssh` access, you should use deploy keys.
-To compare deploy keys and deploy tokens, see [Deploy keys](../../project/deploy_keys/_index.md).
+To compare deploy keys and deploy tokens, see [Deploy keys](../../project/deploy_keys/index.md).
 
 Support for automating deploy token creation, rotation, and reporting is proposed in [issue 389393](https://gitlab.com/gitlab-org/gitlab/-/issues/389393).
 

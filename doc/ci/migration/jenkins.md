@@ -634,7 +634,7 @@ in GitLab with keywords and features that offer similar functionality. For examp
 ### Security Scanning features
 
 You might have used plugins for things like code quality, security, or static application scanning in Jenkins.
-GitLab provides [security scanners](../../user/application_security/_index.md) out-of-the-box to detect
+GitLab provides [security scanners](../../user/application_security/index.md) out-of-the-box to detect
 vulnerabilities in all parts of the SDLC. You can add these plugins in GitLab using templates, for example to add
 SAST scanning to your pipeline, add the following to your `.gitlab-ci.yml`:
 
@@ -644,7 +644,7 @@ include:
 ```
 
 You can customize the behavior of security scanners by using CI/CD variables, for example
-with the [SAST scanners](../../user/application_security/sast/_index.md#available-cicd-variables).
+with the [SAST scanners](../../user/application_security/sast/index.md#available-cicd-variables).
 
 ### Secrets Management
 
@@ -714,7 +714,7 @@ Before doing any migration work, you should first:
 ### Migration Steps
 
 1. Migrate projects from your SCM solution to GitLab.
-   - (Recommended) You can use the available [importers](../../user/project/import/_index.md)
+   - (Recommended) You can use the available [importers](../../user/project/import/index.md)
      to automate mass imports from external SCM providers.
    - You can [import repositories by URL](../../user/project/import/repo_by_url.md).
 1. Create a `.gitlab-ci.yml` file in each project.

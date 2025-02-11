@@ -161,7 +161,7 @@ The jobs are separated into stages:
 ![Pipeline stages](img/guide_pipeline_stages_v13_0.png)
 
 - **Build** - The application builds a Docker image and uploads it to your project's
-  [Container Registry](../../../user/packages/container_registry/_index.md) ([Auto Build](../stages.md#auto-build)).
+  [Container Registry](../../../user/packages/container_registry/index.md) ([Auto Build](../stages.md#auto-build)).
 - **Test** - GitLab runs various checks on the application, but all jobs except `test`
   are allowed to fail in the test stage:
 
@@ -179,7 +179,7 @@ The jobs are separated into stages:
   - The `secret-detection` job checks for leaked secrets and is allowed to fail ([Auto Secret Detection](../stages.md#auto-secret-detection))
 
 - **Review** - Pipelines on the default branch include this stage with a `dast_environment_deploy` job.
-  To learn more, see [Dynamic Application Security Testing (DAST)](../../../user/application_security/dast/_index.md).
+  To learn more, see [Dynamic Application Security Testing (DAST)](../../../user/application_security/dast/index.md).
 
 - **Production** - After the tests and checks finish, the application deploys in
   Kubernetes ([Auto Deploy](../stages.md#auto-deploy)).
@@ -230,7 +230,7 @@ Next, create a feature branch to add content to your application:
 
 1. In your project's repository, go to the following file: `app/views/welcome/index.html.erb`.
    This file should only contain a paragraph: `<p>You're on Rails!</p>`.
-1. Open the GitLab [Web IDE](../../../user/project/web_ide/_index.md) to make the change.
+1. Open the GitLab [Web IDE](../../../user/project/web_ide/index.md) to make the change.
 1. Edit the file so it contains:
 
    ```html

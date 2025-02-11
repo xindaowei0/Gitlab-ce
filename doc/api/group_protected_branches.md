@@ -13,11 +13,11 @@ DETAILS:
 > - Flag `group_protected_branches` [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/116779) [flag](../administration/feature_flags.md) to `allow_protected_branches_for_group` GitLab 15.11.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/500250) in GitLab 17.6. Feature flag `group_protected_branches` removed.
 
-Use the protected branches API for groups to manage protected branch rules.
-It provides endpoints to list, create, update, and delete protected branch rules that apply to projects belonging to a group.
+Use the Group-level protected branches API to manage protected branch rules.
+It provides endpoints to list, create, update, and delete protected branch rules that apply to projects within a group.
 
 WARNING:
-Protected branch settings for groups are restricted to top-level groups only.
+Group-level protected branch settings are restricted to top-level groups only.
 
 ## Valid access levels
 
@@ -218,7 +218,7 @@ Example response:
 }
 ```
 
-### Example with user and group access
+### Example with user / group level access
 
 Elements in the `allowed_to_push` / `allowed_to_merge` / `allowed_to_unprotect` array should take the
 form `{user_id: integer}`, `{group_id: integer}`, or `{access_level: integer}`. Each user must have

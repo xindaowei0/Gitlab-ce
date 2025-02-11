@@ -23,10 +23,10 @@ Use the Web Editor to:
 - [Lock a file or a directory](../file_lock.md#lock-a-file-or-a-directory).
 - Contribute to projects without setting up Git locally.
 
-GitLab uses your [primary email address](../../profile/_index.md#change-the-email-displayed-on-your-commits)
+GitLab uses your [primary email address](../../profile/index.md#change-the-email-displayed-on-your-commits)
 for Web Editor commits.
 
-For changes to multiple files, use the [Web IDE](../web_ide/_index.md).
+For changes to multiple files, use the [Web IDE](../web_ide/index.md).
 
 NOTE:
 To manage files in a [protected branch](branches/protected.md),
@@ -288,7 +288,7 @@ To create a [branch](branches/_index.md) in the Web Editor:
 
 ## Create a tag
 
-You can create [tags](tags/_index.md) to mark milestones such as
+You can create [tags](tags/index.md) to mark milestones such as
 production releases and release candidates. To create a tag in the Web Editor:
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -302,4 +302,4 @@ production releases and release candidates. To create a tag in the Web Editor:
 - [Branches](branches/_index.md)
   - [Default branch](branches/default.md)
   - [Protected branches](branches/protected.md)
-- [Web IDE](../web_ide/_index.md)
+- [Web IDE](../web_ide/index.md)

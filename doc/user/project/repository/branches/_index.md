@@ -12,7 +12,7 @@ DETAILS:
 
 A branch is a version of a project's working tree. Branches are the
 foundation of development in a project. When you create a new
-[project](../../_index.md), GitLab creates a [default branch](default.md)
+[project](../../index.md), GitLab creates a [default branch](default.md)
 for your repository. Default branch settings are configured in a project,
 subgroup, group, or instance.
 
@@ -75,7 +75,7 @@ To create a new branch from the GitLab UI:
 
 ### In a blank project
 
-A [blank project](../../_index.md#create-a-blank-project) does not contain a branch, but
+A [blank project](../../index.md#create-a-blank-project) does not contain a branch, but
 you can add one.
 
 Prerequisites:
@@ -409,5 +409,5 @@ take longer to complete than the configured timeout period.
 
 To resolve this issue, choose one of the following:
 
-- Disable time-consuming [server hooks](../../../../administration/server_hooks.md).
-- Increase [Gitaly timeout](../../../../administration/settings/gitaly_timeouts.md) settings.
+- Disable time-consuming server hooks. See [Git server hooks](../../../../administration/server_hooks.md).
+- Increase Gitaly's timeout settings. See [Gitaly timeouts](../../../../administration/settings/gitaly_timeouts.md).

@@ -178,7 +178,7 @@ including:
 
 Backups do not include:
 
-- [Mattermost data](../../integration/mattermost/_index.md#back-up-gitlab-mattermost)
+- [Mattermost data](../../integration/mattermost/index.md#back-up-gitlab-mattermost)
 - Redis (and thus Sidekiq jobs)
 - [Object storage](#object-storage) on Linux package (Omnibus) / Docker / Self-compiled installations
 - [Global server hooks](../server_hooks.md#create-global-server-hooks-for-all-repositories)
@@ -975,17 +975,6 @@ For self-compiled installations:
     'azure_storage_account_name' => '<AZURE STORAGE ACCOUNT NAME>',
     'azure_storage_access_key' => '<AZURE STORAGE ACCESS KEY>',
     'azure_storage_domain' => 'blob.core.windows.net', # Optional
-   }
-   gitlab_rails['backup_upload_remote_directory'] = '<AZURE BLOB CONTAINER>'
-   ```
-
-   If you are using [a managed identity](../object_storage.md#azure-workload-and-managed-identities), omit `azure_storage_access_key`:
-
-   ```ruby
-   gitlab_rails['object_store']['connection'] = {
-     'provider' => 'AzureRM',
-     'azure_storage_account_name' => '<AZURE STORAGE ACCOUNT NAME>',
-     'azure_storage_domain' => '<AZURE STORAGE DOMAIN>' # Optional
    }
    gitlab_rails['backup_upload_remote_directory'] = '<AZURE BLOB CONTAINER>'
    ```

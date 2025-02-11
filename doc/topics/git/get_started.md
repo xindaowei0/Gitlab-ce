@@ -29,7 +29,7 @@ including the complete history of all changes made to the files.
 Git tracks changes at the file level, so you can view the modifications made to individual
 files over time.
 
-For more information, see [Repositories](../../user/project/repository/_index.md).
+For more information, see [Repositories](../../user/project/repository/index.md).
 
 ## Working directories
 
@@ -69,7 +69,7 @@ After a successful merge, you can delete the branch if it is no longer needed.
 Deleting unnecessary branches helps keep your repository organized and manageable.
 
 NOTE:
-To ensure no work is lost, verify all changes are incorporated into the default branch
+To ensure no work is lost, verify that all changes are incorporated into the default branch
 before you delete the branch after the final merge.
 
 For more information, see [Branches](../../user/project/repository/branches/_index.md).
@@ -116,7 +116,8 @@ For information on how to install Git, see [Install Git](how_to_install_git/_ind
 
 ## Git commands
 
-To interact with Git from the command line, you can use Git commands:
+To interact with Git from the command line, you can use Git commands.
+Here’s a list of the most commonly used Git commands:
 
 - `git clone`: Clone a repository to your local machine.
 - `git branch`: List, create, or delete branches in your local repository.

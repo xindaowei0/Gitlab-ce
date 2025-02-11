@@ -24,7 +24,7 @@ The objective and the key result in GitLab share many features. In the documenta
 
 OKRs are a type of work item, a step towards [default issue types](https://gitlab.com/gitlab-org/gitlab/-/issues/323404)
 in GitLab.
-For the roadmap of migrating [issues](project/issues/_index.md) and [epics](group/epics/_index.md)
+For the roadmap of migrating [issues](project/issues/index.md) and [epics](group/epics/index.md)
 to work items and adding custom work item types, see
 [epic 6033](https://gitlab.com/groups/gitlab-org/-/epics/6033) or the
 [Plan direction page](https://about.gitlab.com/direction/plan/).
@@ -164,7 +164,7 @@ To add labels to an OKR:
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367463) in GitLab 15.7.
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) the minimum user role from Reporter to Planner in GitLab 17.7.
 
-You can add an objective to a [milestone](project/milestones/_index.md).
+You can add an objective to a [milestone](project/milestones/index.md).
 You can see the milestone title when you view an objective.
 
 Prerequisites:
@@ -248,6 +248,11 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) in GitLab 17.8 [with a flag](../administration/feature_flags.md) named `work_items_beta`. Disabled by default.
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/385131) [to the flag](../administration/feature_flags.md) named `okrs_mvc`. For current flag state, see the top of this page.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
 
 Convert an objective or key result into another item type, such as:
 
