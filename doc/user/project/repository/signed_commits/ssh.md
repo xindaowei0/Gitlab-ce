@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Sign commits in your GitLab repository with SSH keys."
-title: Sign commits with SSH keys
 ---
+
+# Sign commits with SSH keys
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -91,7 +92,7 @@ To sign a commit:
 ## Verify commits
 
 You can verify all types of signed commits
-[in the GitLab UI](../signed_commits/_index.md#verify-commits). Commits signed
+[in the GitLab UI](../signed_commits/index.md#verify-commits). Commits signed
 with an SSH key can also be verified locally.
 
 ### Verify commits locally

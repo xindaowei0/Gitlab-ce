@@ -331,7 +331,7 @@ module Ci
       end
     end
 
-    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/516929 is closed.
+    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/504277 is closed.
     def self.sharded_table_proxy_model
       @sharded_table_proxy_class ||= Class.new(self) do
         self.table_name = :ci_runners_e59bb2812d
@@ -366,9 +366,9 @@ module Ci
 
       begin
         transaction do
-          if ::Project.id_in(sharding_key_id).empty?
+          if self.runner_projects.empty?
+            self.sharding_key_id = project.id
             self.clear_memoization(:owner)
-            self.sharding_key_id = fallback_owner_project&.id || project.id
           end
 
           self.runner_projects << ::Ci::RunnerProject.new(project: project, runner: self)
@@ -407,19 +407,24 @@ module Ci
       when 'group_type'
         ::Group.find_by_id(sharding_key_id)
       when 'project_type'
-        owner_project = ::Project.find_by_id(sharding_key_id)
+        # NOTE: when a project is deleted, the respective ci_runner_projects records are not immediately
+        # deleted by the LFK, so we might find join records that point to a non-existing project
+        project = ::Project.find_by_id(sharding_key_id)
+        return project if project
 
-        owner_project || fallback_owner_project
+        project_ids = runner_projects.order(:id).pluck(:project_id)
+        projects_added_to_runner_asc = Arel.sql("array_position(ARRAY[#{project_ids.join(',')}]::bigint[], id)")
+        Project.order(projects_added_to_runner_asc).find_by_id(project_ids)
       end
     end
     strong_memoize_attr :owner
 
     def belongs_to_one_project?
-      runner_projects.one?
+      runner_projects.limit(2).count(:all) == 1
     end
 
     def belongs_to_more_than_one_project?
-      runner_projects.many?
+      runner_projects.limit(2).count(:all) > 1
     end
 
     def match_build_if_online?(build)
@@ -427,7 +432,7 @@ module Ci
     end
 
     def only_for?(project)
-      runner_projects.where.not(project_id: project.id).empty?
+      !runner_projects.where.not(project_id: project.id).exists?
     end
 
     def short_sha
@@ -445,7 +450,7 @@ module Ci
       tag_list.any?
     end
 
-    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/516929 is closed.
+    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/504277 is closed.
     def ensure_partitioned_runner_record_exists
       self.class.sharded_table_proxy_model.insert_all(
         [attributes.except('tag_list')], unique_by: [:id, :runner_type],
@@ -457,7 +462,7 @@ module Ci
       Gitlab::Ci::Variables::Collection.new
         .append(key: 'CI_RUNNER_ID', value: id.to_s)
         .append(key: 'CI_RUNNER_DESCRIPTION', value: description)
-        .append(key: 'CI_RUNNER_TAGS', value: tag_list.to_a.to_s)
+        .append(key: 'CI_RUNNER_TAGS', value: tag_list.to_s)
     end
 
     def tick_runner_queue
@@ -541,7 +546,7 @@ module Ci
       RunnerManager.safe_find_or_create_by!(runner_id: id, system_xid: system_xid.to_s) do |m|
         # Avoid inserting partitioned runner managers that refer to a missing ci_runners partitioned record, since
         # the backfill is not yet finalized.
-        ensure_partitioned_runner_record_exists if Feature.disabled?(:reject_orphaned_runners, Feature.current_request)
+        ensure_partitioned_runner_record_exists
 
         m.runner_type = runner_type
         m.sharding_key_id = sharding_key_id
@@ -563,14 +568,6 @@ module Ci
 
     scope :with_upgrade_status, ->(upgrade_status) do
       joins(:runner_managers).merge(RunnerManager.with_upgrade_status(upgrade_status))
-    end
-
-    def fallback_owner_project
-      # NOTE: when a project is deleted, the respective ci_runner_projects records are not immediately
-      # deleted by the LFK, so we might find join records that point to a still-existing project
-      project_ids = runner_projects.order(:id).pluck(:project_id)
-      projects_added_to_runner_asc = Arel.sql("array_position(ARRAY[#{project_ids.join(',')}]::bigint[], id)")
-      Project.order(projects_added_to_runner_asc).find_by_id(project_ids)
     end
 
     def compute_token_expiration_instance

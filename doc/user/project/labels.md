@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Labels
 ---
+
+# Labels
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -18,7 +19,7 @@ you're interested in.
 
 Labels are a key part of [issue boards](issue_board.md).
 
-Use labels on [epics](../group/epics/_index.md), issues, and merge requests to:
+Use labels on [epics](../group/epics/index.md), issues, and merge requests to:
 
 - Categorize items using colors and descriptive titles like `bug`, `feature request`, or `docs`.
 - Dynamically filter and manage items to view work that's in progress or completed.
@@ -30,7 +31,7 @@ Use labels on [epics](../group/epics/_index.md), issues, and merge requests to:
 You can use two types of labels in GitLab:
 
 - **Project labels** can be assigned to issues and merge requests in that project only.
-- **Group labels** can be assigned to issues, merge requests, and [epics](../group/epics/_index.md)
+- **Group labels** can be assigned to issues, merge requests, and [epics](../group/epics/index.md)
   in any project in the selected group or its subgroups.
 
 ## Assign and unassign labels
@@ -521,5 +522,5 @@ To set a label to get locked on merge:
 
 Practice working with labels in the following tutorials:
 
-- [Set up a single project for issue triage](../../tutorials/issue_triage/_index.md)
-- [Set up issue boards for team hand-off](../../tutorials/boards_for_teams/_index.md)
+- [Set up a single project for issue triage](../../tutorials/issue_triage/index.md)
+- [Set up issue boards for team hand-off](../../tutorials/boards_for_teams/index.md)

@@ -75,10 +75,6 @@ module WorkItems
     has_many :allowed_parent_types_by_name, -> { order_by_name_asc },
       through: :parent_restrictions, class_name: 'WorkItems::Type',
       foreign_key: :parent_type_id, source: :parent_type
-    has_many :user_preferences,
-      class_name: 'WorkItems::Types::UserPreference',
-      primary_key: :correct_id,
-      inverse_of: :work_item_type
 
     before_validation :strip_whitespace
     after_save :clear_reactive_cache!
@@ -174,29 +170,21 @@ module WorkItems
       }
     end
 
-    def supported_conversion_types(resource_parent, user)
-      type_names = supported_conversion_base_types(resource_parent, user) - [base_type]
+    def supported_conversion_types(resource_parent)
+      type_names = supported_conversion_base_types(resource_parent) - [base_type]
       WorkItems::Type.by_type(type_names).order_by_name_asc
     end
 
-    def allowed_child_types(cache: false, authorize: false, resource_parent: nil)
+    def allowed_child_types(cache: false)
       cached_data = cache ? with_reactive_cache { |query_data| query_data[:allowed_child_types_by_name] } : nil
 
-      types = cached_data || allowed_child_types_by_name
-
-      return types unless authorize
-
-      authorized_types(types, resource_parent, :child)
+      cached_data || allowed_child_types_by_name
     end
 
-    def allowed_parent_types(cache: false, authorize: false, resource_parent: nil)
+    def allowed_parent_types(cache: false)
       cached_data = cache ? with_reactive_cache { |query_data| query_data[:allowed_parent_types_by_name] } : nil
 
-      types = cached_data || allowed_parent_types_by_name
-
-      return types unless authorize
-
-      authorized_types(types, resource_parent, :parent)
+      cached_data || allowed_parent_types_by_name
     end
 
     def descendant_types
@@ -225,13 +213,8 @@ module WorkItems
     end
 
     # resource_parent is used in EE
-    def supported_conversion_base_types(_resource_parent, _user)
+    def supported_conversion_base_types(_resource_parent)
       WorkItems::Type.base_types.keys.excluding(*EE_BASE_TYPES)
-    end
-
-    # overriden in EE to check for EE-specific restrictions
-    def authorized_types(types, _resource_parent, _relation)
-      types
     end
   end
 end

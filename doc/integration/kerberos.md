@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: Integrate GitLab with Kerberos
 ---
+
+# Integrate GitLab with Kerberos
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -165,12 +166,12 @@ knowledge can be a security risk.
 
 ## Link Kerberos and LDAP accounts together
 
-If your users sign in with Kerberos, but you also have [LDAP integration](../administration/auth/ldap/_index.md)
+If your users sign in with Kerberos, but you also have [LDAP integration](../administration/auth/ldap/index.md)
 enabled, your users are linked to their LDAP accounts on their first sign-in.
 For this to work, some prerequisites must be met:
 
 The Kerberos username must match the LDAP user's UID. You can choose which LDAP
-attribute is used as the UID in the GitLab [LDAP configuration](../administration/auth/ldap/_index.md#configure-ldap)
+attribute is used as the UID in the GitLab [LDAP configuration](../administration/auth/ldap/index.md#configure-ldap)
 but for Active Directory, this should be `sAMAccountName`.
 
 The Kerberos realm must match the domain part of the LDAP user's Distinguished

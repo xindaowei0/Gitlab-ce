@@ -2538,8 +2538,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     subject { build.variables }
 
     context 'returns variables' do
-      let(:pages_hostname) { "#{project.namespace.path}.example.com" }
-      let(:pages_url) { "http://#{pages_hostname}/#{project.path}" }
       let(:predefined_variables) do
         [
           { key: 'CI_PIPELINE_ID', value: pipeline.id.to_s, public: true, masked: false },
@@ -2616,9 +2614,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_COMMIT_DESCRIPTION', value: pipeline.git_commit_description, public: true, masked: false },
           { key: 'CI_COMMIT_REF_PROTECTED', value: (!!pipeline.protected_ref?).to_s, public: true, masked: false },
           { key: 'CI_COMMIT_TIMESTAMP', value: pipeline.git_commit_timestamp, public: true, masked: false },
-          { key: 'CI_COMMIT_AUTHOR', value: pipeline.git_author_full_text, public: true, masked: false },
-          { key: 'CI_PAGES_HOSTNAME', value: pages_hostname, public: true, masked: false },
-          { key: 'CI_PAGES_URL', value: pages_url, public: true, masked: false }
+          { key: 'CI_COMMIT_AUTHOR', value: pipeline.git_author_full_text, public: true, masked: false }
         ]
       end
 
@@ -2688,15 +2684,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
                pipeline_pre_var,
                build_yaml_var,
                job_dependency_var,
-               { key: 'secret', value: 'value', public: false, masked: false },
-               { key: "CI_PAGES_HOSTNAME", value: pages_hostname, masked: false, public: true },
-               { key: "CI_PAGES_URL", value: pages_url, masked: false, public: true }])
+               { key: 'secret', value: 'value', public: false, masked: false }])
           end
         end
 
         context 'when build has environment and user-provided variables' do
           let(:expected_variables) do
-            predefined_variables.map { |variable| variable.fetch(:key) }
+            predefined_variables.map { |variable| variable.fetch(:key) } +
+              %w[YAML_VARIABLE CI_ENVIRONMENT_SLUG CI_ENVIRONMENT_URL]
           end
 
           before do
@@ -2713,20 +2708,12 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
                 { key: 'CI_ENVIRONMENT_URL', value: 'https://gitlab.com', public: true, masked: false }
               ],
               after: 'CI_NODE_TOTAL')
-
-            insert_expected_predefined_variables(
-              [
-                { key: 'YAML_VARIABLE', value: 'staging', public: true, masked: false },
-                { key: 'CI_ENVIRONMENT_SLUG', value: 'start', public: true, masked: false },
-                { key: 'CI_ENVIRONMENT_URL', value: 'https://gitlab.com', public: true, masked: false }
-              ],
-              after: 'CI_COMMIT_AUTHOR')
           end
 
           it 'matches explicit variables ordering' do
             received_variables = subject.map { |variable| variable[:key] }
 
-            expect(received_variables).to eq(expected_variables)
+            expect(received_variables).to eq expected_variables
           end
 
           describe 'CI_ENVIRONMENT_ACTION' do
@@ -2895,9 +2882,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
             it_behaves_like 'containing environment variables'
 
             it 'puts $CI_ENVIRONMENT_URL in the last so all other variables are available to be used when runners are trying to expand it' do
-              ci_env_url = subject.to_runner_variables.find { |var| var[:key] == 'CI_ENVIRONMENT_URL' }
-
-              expect(ci_env_url).to eq(expected_environment_variables.last)
+              expect(subject.to_runner_variables.last).to eq(expected_environment_variables.last)
             end
           end
         end
@@ -3179,7 +3164,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     context 'when runner is assigned to build' do
       let(:runner) { create(:ci_runner, description: 'description', tag_list: %w[docker linux]) }
-      let(:expected_tags_value) { %w[docker linux].to_s }
 
       before do
         build.update!(runner: runner)
@@ -3187,13 +3171,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
       it { is_expected.to include({ key: 'CI_RUNNER_ID', value: runner.id.to_s, public: true, masked: false }) }
       it { is_expected.to include({ key: 'CI_RUNNER_DESCRIPTION', value: 'description', public: true, masked: false }) }
-      it { is_expected.to include({ key: 'CI_RUNNER_TAGS', value: expected_tags_value, public: true, masked: false }) }
-
-      context 'when the tags are preloaded' do
-        subject { described_class.preload(:tags).find(build.id).variables }
-
-        it { is_expected.to include({ key: 'CI_RUNNER_TAGS', value: expected_tags_value, public: true, masked: false }) }
-      end
+      it { is_expected.to include({ key: 'CI_RUNNER_TAGS', value: 'docker, linux', public: true, masked: false }) }
     end
 
     context 'when build is for a deployment' do
@@ -4386,11 +4364,8 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       true  | {}                    | {}
       true  | { publish: nil }      | {}
       true  | { publish: 'public' } | { publish: 'public' }
-      true  | { pages: { publish: 'public' } } | { publish: 'public' }
       true  | { publish: '$CUSTOM_FOLDER' } | { publish: 'custom_folder' }
-      true  | { pages: { publish: '$CUSTOM_FOLDER' } } | { publish: 'custom_folder' }
       true  | { publish: '$CUSTOM_FOLDER/$CUSTOM_SUBFOLDER' } | { publish: 'custom_folder/custom_subfolder' }
-      true  | { pages: { publish: '$CUSTOM_FOLDER/$CUSTOM_SUBFOLDER' } } | { publish: 'custom_folder/custom_subfolder' }
     end
 
     with_them do
@@ -5124,7 +5099,79 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       build.clear_memoization(:build_data)
     end
 
-    context 'when project hooks exists' do
+    context 'when ci_async_build_hooks_execution flag is disabled' do
+      before do
+        stub_feature_flags(ci_async_build_hooks_execution: false)
+      end
+
+      context 'with project services' do
+        before do
+          create(:integration, active: true, job_events: true, project: project)
+        end
+
+        it 'executes services' do
+          allow_next_instance_of(Integration) do |integration|
+            expect(integration).to receive(:async_execute)
+          end
+
+          build.execute_hooks
+        end
+      end
+
+      context 'without relevant project services' do
+        before do
+          create(:integration, active: true, job_events: false, project: project)
+        end
+
+        it 'does not execute services' do
+          allow_next_instance_of(Integration) do |integration|
+            expect(integration).not_to receive(:async_execute)
+          end
+
+          build.execute_hooks
+        end
+      end
+
+      context 'with project hooks' do
+        let(:build_data) { double(:BuildData, dup: double(:DupedData)) }
+
+        before do
+          create(:project_hook, project: project, job_events: true)
+        end
+
+        it 'executes hooks' do
+          expect(::Gitlab::DataBuilder::Build)
+            .to receive(:build).with(build).and_return(build_data)
+
+          expect(build.project)
+            .to receive(:execute_hooks).with(build_data.dup, :job_hooks)
+
+          build.execute_hooks
+        end
+
+        context 'with blocked users' do
+          before do
+            allow(build).to receive(:user) { FactoryBot.build(:user, :blocked) }
+          end
+
+          it 'does not execute hooks' do
+            expect(build.project).not_to receive(:execute_hooks)
+
+            build.execute_hooks
+          end
+        end
+      end
+
+      context 'without project hooks' do
+        it 'does not execute hooks' do
+          expect(build.project).not_to receive(:execute_hooks)
+
+          build.execute_hooks
+        end
+      end
+    end
+
+    context 'when ci_async_build_hooks_execution flag is enabled' do
       let(:build_data) { double(:BuildData) }
 
       before do

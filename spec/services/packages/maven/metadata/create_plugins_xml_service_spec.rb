@@ -22,12 +22,10 @@ RSpec.describe ::Packages::Maven::Metadata::CreatePluginsXmlService, feature_cat
           name: "#{group_id}/#{plugin}",
           version: '1.0.0',
           project: package.project,
-          maven_metadatum: nil,
           maven_metadatum_attributes: {
             app_group: group_id.tr('/', '.'),
             app_name: plugin,
-            app_version: '1.0.0',
-            path: "#{group_id}/#{plugin}/1.0.0"
+            app_version: '1.0.0'
           }
         )
       end
@@ -51,14 +49,6 @@ RSpec.describe ::Packages::Maven::Metadata::CreatePluginsXmlService, feature_cat
 
     context 'with same plugins on both sides' do
       it_behaves_like 'returning no changes'
-
-      context 'when maven_extract_package_model is disabled' do
-        before do
-          stub_feature_flags(maven_extract_package_model: false)
-        end
-
-        it_behaves_like 'returning no changes'
-      end
     end
 
     context 'with more plugins' do

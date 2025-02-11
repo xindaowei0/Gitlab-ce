@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Issue weight
 ---
+
+# Issue weight
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -23,7 +24,7 @@ You can view the issue weight on:
 - The right sidebar of each issue.
 - The issues page, next to a weight icon (**{weight}**).
 - [Issue boards](../issue_board.md), next to a weight icon (**{weight}**).
-- The [milestone](../milestones/_index.md) page, as a total sum of issue weights.
+- The [milestone](../milestones/index.md) page, as a total sum of issue weights.
 
 ## Set the issue weight
 

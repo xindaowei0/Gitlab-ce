@@ -3,8 +3,9 @@ stage: Application Security Testing
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 type: reference, howto
-title: Enabling the analyzer
 ---
+
+# Enabling the analyzer
 
 To run a DAST scan:
 
@@ -46,7 +47,7 @@ To create the CI/CD job:
 
 1. Define the URL to be scanned by DAST by using one of these methods:
 
-   - Set the `DAST_TARGET_URL` [CI/CD variable](../../../../../ci/yaml/_index.md#variables).
+   - Set the `DAST_TARGET_URL` [CI/CD variable](../../../../../ci/yaml/index.md#variables).
      If set, this value takes precedence.
 
    - Adding the URL in an `environment_url.txt` file at your project's root is great for testing in

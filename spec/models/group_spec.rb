@@ -614,32 +614,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  context 'on create' do
-    let!(:root) { create(:group) }
-    let!(:parent) { create(:group, parent: root) }
-    let(:group) { build(:group, parent: parent) }
-
-    subject { group.save! }
-
-    it 'locks self and ancestors', :lock_recorder do
-      expect { subject }.to lock_rows(
-        root => 'FOR SHARE',
-        parent => 'FOR SHARE',
-        group => 'FOR NO KEY UPDATE'
-      )
-    end
-
-    context 'when shared_namespace_locks is disabled' do
-      before do
-        stub_feature_flags(shared_namespace_locks: false)
-      end
-
-      it 'locks root ancestor', :lock_recorder do
-        expect { subject }.to lock_rows(root => 'FOR NO KEY UPDATE')
-      end
-    end
-  end
-
   context 'when creating a new project' do
     let_it_be(:group) { create(:group) }
 
@@ -742,16 +716,19 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:old_parent) { create(:group, parent: root) }
         let!(:new_parent) { create(:group, parent: root) }
 
-        it 'updates traversal_ids' do
-          subject
+        context 'with FOR NO KEY UPDATE lock' do
+          before do
+            subject
+          end
 
-          expect(group.traversal_ids).to eq [root.id, new_parent.id, group.id]
-        end
+          it 'updates traversal_ids' do
+            expect(group.traversal_ids).to eq [root.id, new_parent.id, group.id]
+          end
 
-        it_behaves_like 'hierarchy with traversal_ids'
-
-        it 'locks root ancestor', :lock_recorder do
-          expect { subject }.to lock_rows(root => 'FOR NO KEY UPDATE')
+          it_behaves_like 'hierarchy with traversal_ids'
+          it_behaves_like 'locked row' do
+            let(:row) { root }
+          end
         end
       end
 
@@ -760,17 +737,16 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:new_parent) { create(:group) }
         let!(:group) { create(:group, parent: old_parent) }
 
-        it 'updates traversal_ids' do
+        before do
           subject
+        end
 
+        it 'updates traversal_ids' do
           expect(group.traversal_ids).to eq [new_parent.id, group.id]
         end
 
-        it 'locks both root ancestors', :lock_recorder do
-          expect { subject }.to lock_rows(
-            old_parent => 'FOR NO KEY UPDATE',
-            new_parent => 'FOR NO KEY UPDATE'
-          )
+        it_behaves_like 'locked rows' do
+          let(:rows) { [old_parent, new_parent] }
         end
 
         context 'old hierarchy' do
@@ -790,17 +766,16 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:old_parent) { nil }
         let!(:new_parent) { create(:group) }
 
-        it 'updates traversal_ids' do
+        before do
           subject
+        end
 
+        it 'updates traversal_ids' do
           expect(group.traversal_ids).to eq [new_parent.id, group.id]
         end
 
-        it 'locks rows', :lock_recorder do
-          expect { subject }.to lock_rows(
-            group => 'FOR NO KEY UPDATE',
-            new_parent => 'FOR NO KEY UPDATE'
-          )
+        it_behaves_like 'locked rows' do
+          let(:rows) { [group, new_parent] }
         end
 
         it_behaves_like 'hierarchy with traversal_ids' do
@@ -812,25 +787,20 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:old_parent) { create(:group) }
         let!(:new_parent) { nil }
 
-        it 'updates traversal_ids' do
+        before do
           subject
+        end
 
+        it 'updates traversal_ids' do
           expect(group.traversal_ids).to eq [group.id]
         end
 
-        it 'locks rows', :lock_recorder do
-          expect { subject }.to lock_rows(
-            group => 'FOR NO KEY UPDATE',
-            old_parent => 'FOR NO KEY UPDATE'
-          )
+        it_behaves_like 'locked rows' do
+          let(:rows) { [old_parent, group] }
         end
 
         it_behaves_like 'hierarchy with traversal_ids' do
           let(:root) { group }
-
-          before do
-            subject
-          end
         end
       end
     end
@@ -3433,7 +3403,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     subject { group.has_project_with_service_desk_enabled? }
 
     before do
-      allow(::ServiceDesk).to receive(:supported?).and_return(true)
+      allow(Gitlab::ServiceDesk).to receive(:supported?).and_return(true)
     end
 
     context 'when service desk is enabled' do
@@ -3444,7 +3414,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
         context 'when service desk is not supported' do
           before do
-            allow(::ServiceDesk).to receive(:supported?).and_return(false)
+            allow(Gitlab::ServiceDesk).to receive(:supported?).and_return(false)
           end
 
           it { is_expected.to eq(false) }
@@ -4060,13 +4030,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     it_behaves_like 'checks self and root ancestor feature flag' do
       let(:feature_flag) { :work_items_alpha }
       let(:feature_flag_method) { :work_items_alpha_feature_flag_enabled? }
-    end
-  end
-
-  describe '#continue_indented_text_feature_flag_enabled?' do
-    it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :continue_indented_text }
-      let(:feature_flag_method) { :continue_indented_text_feature_flag_enabled? }
     end
   end
 

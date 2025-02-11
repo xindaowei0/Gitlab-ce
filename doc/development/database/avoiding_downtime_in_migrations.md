@@ -2,8 +2,9 @@
 stage: Data Access
 group: Database Frameworks
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Avoiding downtime in migrations
 ---
+
+# Avoiding downtime in migrations
 
 When working with a database certain operations may require downtime. As we
 cannot have downtime in migrations we need to use a set of steps to get the
@@ -222,10 +223,10 @@ Same as when column is dropped, after the rename is completed, we need to [remov
 ## Changing column constraints
 
 Adding or removing a `NOT NULL` clause (or another constraint) can typically be
-done without requiring downtime. Adding a `NOT NULL` constraint requires that any application
+done without requiring downtime. Adding a `NOT NULL` contraint requires that any application
 changes are deployed _first_, so it should happen in a post-deployment migration.
-In contrary removing a `NOT NULL` constraint should be done in a regular migration.
-This way any code which inserts `NULL` values can safely run for the column.
+In contrary removing a `NOT NULL` contraint should be done in a regular migration.
+This way any code which insers `NULL` values can safely run for the column.
 
 Avoid using `change_column` as it produces an inefficient query because it re-defines
 the whole column type.
@@ -408,7 +409,7 @@ If the table and the ActiveRecord model is not in use yet, removing the old
 table and creating a new one is the preferred way to "rename" the table.
 
 Renaming a table is possible without downtime by following our multi-release
-[rename table process](rename_database_tables.md).
+[rename table process](rename_database_tables.md#rename-table-without-downtime).
 
 ## Adding foreign keys
 

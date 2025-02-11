@@ -2,11 +2,12 @@
 stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: Contribute to built-in project templates
 ---
 
+# Contribute to built-in project templates
+
 GitLab provides some
-[built-in project templates](../../user/project/_index.md#create-a-project-from-a-built-in-template)
+[built-in project templates](../../user/project/index.md#create-a-project-from-a-built-in-template)
 that you can use when creating a new project.
 
 Built-in templates are sourced from the following groups:

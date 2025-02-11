@@ -5,8 +5,7 @@ class WorkItem < Issue
 
   COMMON_QUICK_ACTIONS_COMMANDS = [
     :title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
-    :subscribe, :unsubscribe, :confidential, :award, :react, :move, :clone, :copy_metadata,
-    :duplicate, :promote_to_incident
+    :subscribe, :unsubscribe, :confidential, :award, :react, :move, :clone, :copy_metadata
   ].freeze
 
   self.table_name = 'issues'
@@ -18,6 +17,11 @@ class WorkItem < Issue
 
   has_one :parent_link, class_name: '::WorkItems::ParentLink', foreign_key: :work_item_id
   has_one :work_item_parent, through: :parent_link, class_name: 'WorkItem'
+  has_one :dates_source,
+    class_name: 'WorkItems::DatesSource',
+    foreign_key: 'issue_id',
+    inverse_of: :work_item,
+    autosave: true
   has_one :weights_source, class_name: 'WorkItems::WeightsSource'
 
   has_many :child_links, class_name: '::WorkItems::ParentLink', foreign_key: :work_item_parent_id
@@ -121,7 +125,7 @@ class WorkItem < Issue
     end
 
     def non_widgets
-      [:related_vulnerabilities, :pending_escalations]
+      [:related_vulnerabilities]
     end
   end
 

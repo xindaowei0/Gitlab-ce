@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Configure PlantUML integration with GitLab Self-Managed."
-title: PlantUML
 ---
+
+# PlantUML
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -81,29 +82,6 @@ You can add parameters to block definitions:
 - `height`: Height attribute added to the image tag.
 
 Markdown does not support any parameters, and always uses PNG format.
-
-## Include diagram files
-
-You can include or embed a PlantUML diagram from separate files in the repository using
-the `include` directive. Use this to maintain complex diagrams in dedicated files, or to
-reuse diagrams. For example:
-
-- **Markdown**:
-
-  ````markdown
-  ```plantuml
-  ::include{file=diagram.puml}
-  ```
-  ````
-
-- **AsciiDoc**:
-
-  ```plaintext
-  [plantuml, format="png", id="myDiagram", width="200px"]
-  ----
-  include::diagram.puml[]
-  ----
-  ```
 
 ## Configure your PlantUML server
 

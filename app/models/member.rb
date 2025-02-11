@@ -724,7 +724,7 @@ class Member < ApplicationRecord
   end
 
   def after_decline_invite
-    Members::InviteDeclinedMailer.with(member: self).email.deliver_later
+    notification_service.decline_invite(self)
   end
 
   def after_accept_request

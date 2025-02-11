@@ -2,8 +2,9 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure a new **secondary** site
 ---
+
+# Configure a new **secondary** site
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -12,7 +13,7 @@ DETAILS:
 NOTE:
 This is the final step in setting up a **secondary** Geo site. Stages of the
 setup process must be completed in the documented order.
-If not, [complete all prior stages](../setup/_index.md#using-linux-package-installations) before proceeding.
+If not, [complete all prior stages](../setup/index.md#using-linux-package-installations) before proceeding.
 
 The basic steps of configuring a **secondary** site are to:
 
@@ -90,7 +91,7 @@ they must be manually replicated to **all nodes of the secondary site**.
 GitLab integrates with the system-installed SSH daemon, designating a user
 (typically named `git`) through which all access requests are handled.
 
-In a [Disaster Recovery](../disaster_recovery/_index.md) situation, GitLab system
+In a [Disaster Recovery](../disaster_recovery/index.md) situation, GitLab system
 administrators promote a **secondary** site to the **primary** site. DNS records for the
 **primary** domain should also be updated to point to the new **primary** site
 (previously a **secondary** site). Doing so avoids the need to update Git remotes and API URLs.
@@ -248,7 +249,7 @@ In the following steps, replace `<ssh_host_key_path>` with the one you're using:
    gitlab-rake gitlab:geo:check
    ```
 
-   If any of the checks fail, check the [troubleshooting documentation](troubleshooting/_index.md).
+   If any of the checks fail, check the [troubleshooting documentation](troubleshooting/index.md).
 
 1. SSH into a **Rails or Sidekiq server on your primary** site and login as root to verify the
    **secondary** site is reachable or there are any common issues with your Geo setup:
@@ -257,7 +258,7 @@ In the following steps, replace `<ssh_host_key_path>` with the one you're using:
    gitlab-rake gitlab:geo:check
    ```
 
-   If any of the checks fail, check the [troubleshooting documentation](troubleshooting/_index.md).
+   If any of the checks fail, check the [troubleshooting documentation](troubleshooting/index.md).
 
 After the **secondary** site is added to the Geo administration page and restarted,
 the site automatically starts replicating missing data from the **primary** site
@@ -357,14 +358,14 @@ site's **Geo Sites** dashboard in your browser.
 ![Geo dashboard of secondary site](img/geo_dashboard_v14_0.png)
 
 If your installation isn't working properly, check the
-[troubleshooting document](troubleshooting/_index.md).
+[troubleshooting document](troubleshooting/index.md).
 
 The two most obvious issues that can become apparent in the dashboard are:
 
 1. Database replication not working well.
 1. Instance to instance notification not working. In that case, it can be
    something of the following:
-   - You are using a custom certificate or custom CA (see the [troubleshooting document](troubleshooting/_index.md)).
+   - You are using a custom certificate or custom CA (see the [troubleshooting document](troubleshooting/index.md)).
    - The instance is firewalled (check your firewall rules).
 
 Disabling a **secondary** site stops the synchronization process.
@@ -384,4 +385,4 @@ Currently, this is what is synced:
 
 ## Troubleshooting
 
-See the [troubleshooting document](troubleshooting/_index.md).
+See the [troubleshooting document](troubleshooting/index.md).

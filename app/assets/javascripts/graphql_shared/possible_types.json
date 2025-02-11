@@ -28,8 +28,8 @@
     "Note"
   ],
   "CiJobTokenScopeTarget": [
-    "CiJobTokenAccessibleGroup",
-    "CiJobTokenAccessibleProject"
+    "Group",
+    "Project"
   ],
   "CiRunnerCloudProvisioning": [
     "CiRunnerGkeProvisioning",
@@ -203,12 +203,9 @@
     "Milestone"
   ],
   "Todoable": [
-    "AddOnUser",
     "AlertManagementAlert",
-    "AutocompletedUser",
     "BoardEpic",
     "Commit",
-    "CurrentUser",
     "Design",
     "Epic",
     "EpicIssue",
@@ -216,15 +213,9 @@
     "Issue",
     "Key",
     "MergeRequest",
-    "MergeRequestAssignee",
-    "MergeRequestAuthor",
-    "MergeRequestParticipant",
-    "MergeRequestReviewer",
     "Namespace",
     "Project",
-    "UserCore",
     "Vulnerability",
-    "WikiPage",
     "WorkItem"
   ],
   "User": [
@@ -264,18 +255,12 @@
     "VulnerabilityLocationSast",
     "VulnerabilityLocationSecretDetection"
   ],
-  "WorkItemCustomFieldValue": [
-    "WorkItemNumberFieldValue",
-    "WorkItemSelectFieldValue",
-    "WorkItemTextFieldValue"
-  ],
   "WorkItemWidget": [
     "WorkItemWidgetAssignees",
     "WorkItemWidgetAwardEmoji",
     "WorkItemWidgetColor",
     "WorkItemWidgetCrmContacts",
     "WorkItemWidgetCurrentUserTodos",
-    "WorkItemWidgetCustomFields",
     "WorkItemWidgetCustomStatus",
     "WorkItemWidgetDescription",
     "WorkItemWidgetDesigns",

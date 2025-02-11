@@ -2,8 +2,9 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: How to set up Consul
 ---
+
+# How to set up Consul
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -21,7 +22,7 @@ a service networking solution that you can manage by using `/etc/gitlab/gitlab.r
 
 Before configuring Consul:
 
-1. Review the [reference architecture](reference_architectures/_index.md#available-reference-architectures)
+1. Review the [reference architecture](reference_architectures/index.md#available-reference-architectures)
    documentation to determine the number of Consul server nodes you should have.
 1. If necessary, ensure the [appropriate ports are open](package_information/defaults.md#ports) in your firewall.
 

@@ -6,7 +6,7 @@ RSpec.describe API::Helpers::PackagesHelpers, feature_category: :package_registr
   let_it_be(:helper) { Class.new.include(API::Helpers).include(described_class).new }
   let_it_be(:project) { create(:project) }
   let_it_be(:group) { create(:group) }
-  let_it_be(:package) { create(:generic_package) }
+  let_it_be(:package) { create(:package) }
 
   describe 'authorize_packages_access!' do
     subject { helper.authorize_packages_access!(project) }
@@ -61,7 +61,7 @@ RSpec.describe API::Helpers::PackagesHelpers, feature_category: :package_registr
     where(:subject, :expected_class) do
       ref(:project) | ::Packages::Policies::Project
       ref(:group)   | ::Packages::Policies::Group
-      ref(:package) | ::Packages::Generic::Package
+      ref(:package) | ::Packages::Package
     end
 
     with_them do
@@ -161,7 +161,7 @@ RSpec.describe API::Helpers::PackagesHelpers, feature_category: :package_registr
       let(:params) { super().merge(use_final_store_path: true) }
 
       it_behaves_like 'workhorse authorize' do
-        let(:workhorse_authorize_params) { { has_length: true, use_final_store_path: true, final_store_path_config: { root_hash: project.id } } }
+        let(:workhorse_authorize_params) { { has_length: true, use_final_store_path: true, final_store_path_root_id: project.id } }
       end
     end
   end

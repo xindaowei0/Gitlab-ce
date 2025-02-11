@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Types of pipelines
 ---
+
+# Types of pipelines
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -31,13 +32,13 @@ Branch pipelines:
 
 - Run when you push a new commit to a branch.
 - Have access to [some predefined variables](../variables/predefined_variables.md).
-- Have access to [protected variables](../variables/_index.md#protect-a-cicd-variable)
+- Have access to [protected variables](../variables/index.md#protect-a-cicd-variable)
   and [protected runners](../runners/configure_runners.md#prevent-runners-from-revealing-sensitive-information)
   when the branch is a [protected branch](../../user/project/repository/branches/protected.md).
 
 ## Tag pipeline
 
-A pipeline can run every time you create or push a new [tag](../../user/project/repository/tags/_index.md).
+A pipeline can run every time you create or push a new [tag](../../user/project/repository/tags/index.md).
 
 This type of pipeline is called a *tag pipeline*.
 
@@ -47,7 +48,7 @@ Tag pipelines:
 
 - Run when you create/push a new tag to your repository.
 - Have access to [some predefined variables](../variables/predefined_variables.md).
-- Have access to [protected variables](../variables/_index.md#protect-a-cicd-variable)
+- Have access to [protected variables](../variables/index.md#protect-a-cicd-variable)
   and [protected runners](../runners/configure_runners.md#prevent-runners-from-revealing-sensitive-information)
   when the tag is a [protected tag](../../user/project/protected_tags.md).
 

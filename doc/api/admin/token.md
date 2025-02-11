@@ -3,8 +3,9 @@ stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Documentation for the REST API that exposes token information."
-title: Token information API
 ---
+
+# Token information API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -32,23 +33,19 @@ Prerequisites:
 > - [Pipeline trigger tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/174030) in GitLab 17.7.
 > - [CI/CD Job Tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/175234) in GitLab 17.9.
 > - [Feature flags client tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/177431) in GitLab 17.9.
-> - [GitLab session cookies added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178022) in GitLab 17.9.
-> - [Incoming email tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/177077) in GitLab 17.9.
 
 Gets information for a given token. This endpoint supports the following tokens:
 
 - [Personal access tokens](../../user/profile/personal_access_tokens.md)
-- [Impersonation tokens](../rest/authentication.md#impersonation-tokens)
-- [Deploy tokens](../../user/project/deploy_tokens/_index.md)
-- [Feed tokens](../../security/tokens/_index.md#feed-token)
+- [Impersonation tokens](../../api/rest/authentication.md#impersonation-tokens)
+- [Deploy tokens](../../user/project/deploy_tokens/index.md)
+- [Feed tokens](../../security/tokens/index.md#feed-token)
 - [OAuth application secrets](../../integration/oauth_provider.md)
-- [Cluster agent tokens](../../security/tokens/_index.md#gitlab-cluster-agent-tokens)
-- [Runner authentication tokens](../../security/tokens/_index.md#runner-authentication-tokens)
-- [Pipeline trigger tokens](../../ci/triggers/_index.md#create-a-pipeline-trigger-token)
-- [CI/CD Job Tokens](../../security/tokens/_index.md#cicd-job-tokens)
+- [Cluster agent tokens](../../security/tokens/index.md#gitlab-cluster-agent-tokens)
+- [Runner authentication tokens](../../security/tokens/index.md#runner-authentication-tokens)
+- [Pipeline trigger tokens](../../ci/triggers/index.md#create-a-pipeline-trigger-token)
+- [CI/CD Job Tokens](../../security/tokens/index.md#cicd-job-tokens)
 - [Feature flags client tokens](../../operations/feature_flags.md#get-access-credentials)
-- [GitLab session cookies](../../user/profile/active_sessions.md)
-- [Incoming email tokens](../../security/tokens/_index.md#incoming-email-token)
 
 ```plaintext
 POST /api/v4/admin/token
@@ -108,28 +105,19 @@ Example response:
 ## Revoke a token
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170421) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `api_admin_token_revoke`. Disabled by default.
-> - [Cluster agent tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178211) in GitLab 17.9.
-> - [Runner authentication tokens added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/179066) in GitLab 17.9.
-> - [OAuth application secrets added](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/179035) in GitLab 17.9.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is available for testing, but not ready for production use.
 
-Revokes or resets a given token based on the token type. This endpoint supports the following token types:
+Revokes a given token. This endpoint supports the following token types:
 
-| Token type                                                                                   | Supported action   |
-|----------------------------------------------------------------------------------------------|--------------------|
-| [Personal access tokens](../../user/profile/personal_access_tokens.md)                       | Revoke             |
-| [Impersonation tokens](../../user/profile/personal_access_tokens.md)                         | Revoke             |
-| [Project access tokens](../../security/tokens/_index.md#project-access-tokens)               | Revoke             |
-| [Group access tokens](../../security/tokens/_index.md#group-access-tokens)                   | Revoke             |
-| [Deploy tokens](../../user/project/deploy_tokens/_index.md)                                   | Revoke             |
-| [Cluster agent tokens](../../security/tokens/_index.md#gitlab-cluster-agent-tokens)          | Revoke             |
-| [Feed tokens](../../security/tokens/_index.md#feed-token)                                    | Reset              |
-| [Runner authentication tokens](../../security/tokens/_index.md#runner-authentication-tokens) | Reset              |
-| [OAuth application secrets](../../integration/oauth_provider.md)                             | Reset              |
+- [Personal access tokens](../../user/profile/personal_access_tokens.md)
+- [Project access tokens](../../security/tokens/index.md#project-access-tokens)
+- [Group access tokens](../../security/tokens/index.md#group-access-tokens)
+- [Deploy tokens](../../user/project/deploy_tokens/index.md)
+- [Feed tokens](../../security/tokens/index.md#feed-token)
 
 ```plaintext
 DELETE /api/v4/admin/token

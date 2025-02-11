@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Active sessions
 ---
+
+# Active sessions
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -39,7 +40,7 @@ To revoke an active session:
 NOTE:
 When any session is revoked all **Remember me** tokens for all
 devices are revoked. For details about **Remember me**, see
-[cookies used for sign-in](_index.md#cookies-used-for-sign-in).
+[cookies used for sign-in](index.md#cookies-used-for-sign-in).
 
 <!-- ## Troubleshooting
 

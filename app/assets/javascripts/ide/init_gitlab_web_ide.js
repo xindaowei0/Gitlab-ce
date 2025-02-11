@@ -87,7 +87,7 @@ export const initGitlabWebIDE = async (el) => {
       },
       editorFont,
       extensionsGallerySettings,
-      settingsContextHash,
+      ...(gon?.features?.webIdeSettingsContextHash && { settingsContextHash }),
       codeSuggestionsEnabled,
       handleContextUpdate: handleUpdateUrl,
       handleTracking,

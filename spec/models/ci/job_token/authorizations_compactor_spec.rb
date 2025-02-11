@@ -76,8 +76,7 @@ RSpec.describe Ci::JobToken::AuthorizationsCompactor, feature_category: :secrets
     it 'raises when a redundant compaction entry is found' do
       allow(Gitlab::Utils::TraversalIdCompactor).to receive(:compact).and_wrap_original do |original_method, *args|
         original_response = original_method.call(*args)
-        last_item = original_response.last
-        original_response << (last_item.size > 1 ? last_item[0...-1] : last_item)
+        original_response << ns6.traversal_ids
       end
 
       expect { compactor.compact(5) }.to raise_error(Gitlab::Utils::TraversalIdCompactor::RedundantCompactionEntry)

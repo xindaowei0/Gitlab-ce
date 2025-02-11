@@ -2,8 +2,9 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Supported operating systems
 ---
+
+# Supported operating systems
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -108,7 +109,7 @@ To upgrade both the operating system (OS) and GitLab:
 
 1. Upgrade the OS.
 1. Check if it's necessary to [update the GitLab package sources](#update-gitlab-package-sources-after-upgrading-the-os).
-1. [Upgrade GitLab](../../update/_index.md).
+1. [Upgrade GitLab](../../update/index.md).
 
 ## Corrupted Postgres indexes after upgrading the OS
 

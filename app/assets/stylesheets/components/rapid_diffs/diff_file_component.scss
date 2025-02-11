@@ -28,7 +28,7 @@
 }
 
 .rd-lines-removed {
-  @apply gl-text-danger;
+  color: $red-500;
   margin-left: $gl-padding-4;
 }
 

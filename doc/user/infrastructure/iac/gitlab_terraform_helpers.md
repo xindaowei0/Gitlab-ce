@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Terraform helpers
 ---
+
+# GitLab Terraform helpers
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -140,5 +141,5 @@ For supported combinations, see [the `terraform-images` container registry](http
 
 ## Related topics
 
-- [Terraform CI/CD templates](_index.md)
+- [Terraform CI/CD templates](index.md)
 - [Terraform template recipes](terraform_template_recipes.md)

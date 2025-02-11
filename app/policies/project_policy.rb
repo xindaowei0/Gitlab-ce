@@ -205,7 +205,7 @@ class ProjectPolicy < BasePolicy
   end
 
   with_scope :subject
-  condition(:service_desk_enabled) { ::ServiceDesk.enabled?(@subject) }
+  condition(:service_desk_enabled) { ::Gitlab::ServiceDesk.enabled?(@subject) }
 
   with_scope :subject
   condition(:model_experiments_enabled) do
@@ -665,14 +665,6 @@ class ProjectPolicy < BasePolicy
     enable :change_restrict_user_defined_variables
     enable :create_protected_branch
     enable :admin_protected_branch
-    enable :admin_protected_environments
-  end
-
-  rule { can?(:manage_protected_tags) }.policy do
-    enable :read_protected_tags
-    enable :create_protected_tags
-    enable :update_protected_tags
-    enable :destroy_protected_tags
   end
 
   rule { can?(:admin_build) }.enable :manage_trigger
@@ -1050,7 +1042,6 @@ class ProjectPolicy < BasePolicy
     enable :import_project_members_from_another_project
     # ability to read, approve or reject member access requests of other users
     enable :admin_member_access_request
-    enable :read_member_access_request
   end
 
   rule { registry_enabled & can?(:admin_container_image) }.policy do

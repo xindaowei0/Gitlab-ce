@@ -576,7 +576,7 @@
     }
 
     .danger {
-      @apply gl-text-danger;
+      color: var(--red-500, $red-500);
     }
 
     .dropdown-menu {
@@ -753,8 +753,7 @@
   }
 }
 
-.container-fluid:not(.container-limited),
-.container-fluid.rd-page-container {
+.container-fluid:not(.container-limited) {
   .detail-page-header,
   .detail-page-description,
   .merge-request-tabs-container {

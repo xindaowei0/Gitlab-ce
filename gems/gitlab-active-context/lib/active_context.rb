@@ -5,7 +5,6 @@ require 'active_support/core_ext/module/delegation'
 require 'connection_pool'
 require 'pg'
 require 'zeitwerk'
-require 'active_record'
 loader = Zeitwerk::Loader.for_gem
 loader.setup
 
@@ -30,7 +29,7 @@ module ActiveContext
     ActiveContext::Queues.raw_queues
   end
 
-  def self.track!(*objects, collection: nil, queue: nil)
+  def self.track!(*objects, collection:, queue: nil)
     ActiveContext::Tracker.track!(*objects, collection: collection, queue: queue)
   end
 end

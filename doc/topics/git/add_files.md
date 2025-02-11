@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Add, commit, and push a file to your Git repository using the command line."
-title: Add files to your branch
 ---
+
+# Add files to your branch
 
 You can use Git to add files to a Git repository.
 
@@ -64,6 +65,6 @@ If you do not want to edit the commit message, append `--no-edit` to the `commit
 
 ## Related topics
 
-- [Add file from the UI](../../user/project/repository/_index.md#add-a-file-from-the-ui)
+- [Add file from the UI](../../user/project/repository/index.md#add-a-file-from-the-ui)
 - [Add file from the Web IDE](../../user/project/repository/web_editor.md#upload-a-file)
 - [Sign commits](../../user/project/repository/signed_commits/gpg.md)

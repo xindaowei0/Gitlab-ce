@@ -3,7 +3,7 @@
 const { spawnSync } = require('node:child_process');
 const { readFileSync } = require('node:fs');
 const defaultChalk = require('chalk');
-const { program } = require('commander');
+const program = require('commander');
 
 const IS_CI = Boolean(process.env.CI);
 
@@ -27,14 +27,11 @@ function showVue3Help() {
 
 function parseArgumentsAndEnvironment() {
   program
+    .usage('[options]')
     .description(`Runs Jest under CI.`)
     .option(
       '--vue3',
       'Run tests under Vue 3 (via @vue/compat). The default is to run under Vue 2. The VUE_VERSION environment variable must agree with this option.',
-    )
-    .option(
-      '--include-vue3-quarantined',
-      'Include tests normally quarantined under Vue 3. This is currently used for nightly pipelines. Has no effect without --vue3. The default (given --vue3) is to exclude quarantined tests.',
     )
     .option(
       '--predictive',
@@ -49,22 +46,21 @@ function parseArgumentsAndEnvironment() {
       "Tell Jest to generate coverage. If not specified, it's enabled only on non-FOSS branch or tag pipelines under Vue 2, non-predictive runs.",
     )
     .parse(process.argv);
-  const options = program.opts();
 
   if (!IS_CI) {
     console.warn('This script is intended to run in CI only.');
-    if (options.vue3) showVue3Help();
+    if (program.vue3) showVue3Help();
     process.exit(1);
   }
 
-  if (options.vue3 && process.env.VUE_VERSION !== '3') {
+  if (program.vue3 && process.env.VUE_VERSION !== '3') {
     console.warn(
       `Expected environment variable VUE_VERSION=3 given option '--vue3', got VUE_VERSION="${process.env.VUE_VERSION}".`,
     );
     process.exit(1);
   }
 
-  if (!options.vue3 && ![undefined, '2'].includes(process.env.VUE_VERSION)) {
+  if (!program.vue3 && ![undefined, '2'].includes(process.env.VUE_VERSION)) {
     console.warn(
       `Expected unset environment variable VUE_VERSION, or VUE_VERSION=2, got VUE_VERSION="${process.env.VUE_VERSION}".`,
     );
@@ -72,7 +68,7 @@ function parseArgumentsAndEnvironment() {
   }
 
   const changedFiles = [];
-  if (options.predictive) {
+  if (program.predictive) {
     const { RSPEC_MATCHING_JS_FILES_PATH, RSPEC_CHANGED_FILES_PATH } = process.env;
 
     for (const [name, path] of Object.entries({
@@ -97,17 +93,16 @@ function parseArgumentsAndEnvironment() {
   }
 
   const coverage =
-    options.coverage ||
+    program.coverage ||
     (!process.env.CI_MERGE_REQUEST_IID &&
       !/^as-if-foss\//.test(process.env.CI_COMMIT_BRANCH) &&
-      !options.vue3 &&
-      !options.predictive);
+      !program.vue3 &&
+      !program.predictive);
 
   return {
-    vue3: options.vue3,
-    includeVue3Quarantined: options.includeVue3Quarantined,
-    predictive: options.predictive,
-    fixtures: options.fixtures,
+    vue3: program.vue3,
+    predictive: program.predictive,
+    fixtures: program.fixtures,
     coverage,
     nodeIndex: process.env.CI_NODE_INDEX ?? '1',
     nodeTotal: process.env.CI_NODE_TOTAL ?? '1',
@@ -126,16 +121,7 @@ function loggedSpawnSync(command, args, options) {
   return childProcess;
 }
 
-function runJest({
-  vue3,
-  includeVue3Quarantined,
-  predictive,
-  fixtures,
-  coverage,
-  nodeIndex,
-  nodeTotal,
-  changedFiles,
-}) {
+function runJest({ vue3, predictive, fixtures, coverage, nodeIndex, nodeTotal, changedFiles }) {
   const commonArguments = [
     '--config',
     'jest.config.js',
@@ -146,7 +132,7 @@ function runJest({
 
   const sequencerArguments = [
     '--testSequencer',
-    vue3 && !includeVue3Quarantined
+    vue3
       ? './scripts/frontend/skip_specs_broken_in_vue_compat_fixture_ci_sequencer.js'
       : './scripts/frontend/fixture_ci_sequencer.js',
   ];
