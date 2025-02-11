@@ -1,0 +1,8 @@
+---
+migration_job_name: BackfillRemainingSpdxIdentifierForSoftwareLicensePolicies
+description: Backfill the remaining software_license_spdx_identifier for software_license_policies
+feature_category: security_policy_management
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181167
+milestone: '17.9'
+queued_migration_version: 20250211180823
+finalized_by: # version of the migration that finalized this BBM
