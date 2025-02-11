@@ -2,14 +2,15 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Terraform state administration
 ---
+
+# Terraform state administration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab Self-Managed
 
-GitLab can be used as a backend for [Terraform](../user/infrastructure/_index.md) state
+GitLab can be used as a backend for [Terraform](../user/infrastructure/index.md) state
 files. The files are encrypted before being stored. This feature is enabled by default.
 
 The storage location of these files defaults to:

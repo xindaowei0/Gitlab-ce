@@ -3,14 +3,15 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Use approval rules to define the users or groups who should approve merge requests. Approvers can be optional or required."
-title: Merge request approval rules
 ---
+
+# Merge request approval rules
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-Approval rules define how many [approvals](_index.md) a merge request must receive before it can
+Approval rules define how many [approvals](index.md) a merge request must receive before it can
 be merged, and which users should do the approving. They can be used in conjunction
 with [code owners](#code-owners-as-eligible-approvers) to ensure that changes are
 reviewed both by the group maintaining the feature, and any groups responsible
@@ -23,7 +24,7 @@ You can define approval rules:
 
 You can configure approval rules:
 
-- [For the entire instance](../../../../administration/merge_requests_approvals.md).
+- [At the instance level](../../../../administration/merge_requests_approvals.md).
 
 If you don't define a [default approval rule](#add-an-approval-rule),
 any user can approve a merge request. Even if you don't define a rule, you can still
@@ -161,8 +162,8 @@ collaborating with an external group. If you are collaborating with another grou
 you must [share access to the project](../../members/sharing_projects_groups.md)
 before assigning the group as a group approver.
 
-A user's membership in an approver group determines their individual approval permissions
-in the following ways:
+A user's membership in an approver group affects their individual ability to
+approve in the following ways:
 
 - Inherited members are not considered approvers. Only direct members can approve merge requests.
 - A user from a group approver group who is later _also_ added as an individual approver
@@ -177,7 +178,7 @@ in the following ways:
 
 ### Code owners as eligible approvers
 
-If you add [code owners](../../codeowners/_index.md) to your repository, the owners of files
+If you add [code owners](../../codeowners/index.md) to your repository, the owners of files
 become eligible approvers in the project. To enable this merge request approval rule:
 
 1. On the left sidebar, select **Search or go to** and find your project.
@@ -204,8 +205,8 @@ Prerequisites:
 To enable approval permissions for these users without granting them push access:
 
 1. [Create a protected branch](../../repository/branches/protected.md)
-1. [Create a new group](../../../group/_index.md#create-a-group).
-1. [Add the user to the group](../../../group/_index.md#add-users-to-a-group),
+1. [Create a new group](../../../group/index.md#create-a-group).
+1. [Add the user to the group](../../../group/index.md#add-users-to-a-group),
    and select the Reporter role for the user. Do not assign roles with higher permissions than
    Reporter due to a [known issue](https://gitlab.com/gitlab-org/gitlab/-/issues/492467).
    Assigning higher roles may result in unexpected behavior.
@@ -312,7 +313,7 @@ These policies are both created and edited in the [security policy editor](../..
 As a workaround for this validation error, you can delete the approval rule through
 the API.
 
-1. [GET a rule set for a project](../../../../api/merge_request_approvals.md#get-a-single-project-level-rule).
+1. [GET a project-level rule](../../../../api/merge_request_approvals.md#get-a-single-project-level-rule).
 1. [DELETE the rule](../../../../api/merge_request_approvals.md#delete-project-level-rule).
 
 For more information about this validation error, read
@@ -322,7 +323,7 @@ For more information about this validation error, read
 
 A group created to handle approvals may be created in a different area of the
 project hierarchy than the project requiring review. If this happens, members of the
-group may not have permission to approve the merge request as they do not have access to it.
+group may not be able to approve the merge request as they do not have access to it.
 
 For example:
 
@@ -330,8 +331,8 @@ In the group structure below, project 1 belongs to subgroup 1 and subgroup 4 has
 
 ![Example scenario - project and group hierarchy](img/group_access_example_01_v16_8.png)
 
-Project 1 has configured an approval rule for the project, which assigns subgroup 4 as approvers.
-When a merge request is created, approvers from subgroup 4 appear in the eligible approvers list.
+Project 1 has a project level approval rule which assigns subgroup 4 as approvers.
+When a merge request is created approvers from subgroup 4 appear in the eligible approvers list.
 However, as users from subgroup 4 do not have permission to view the merge request, the `404` error is returned.
 To grant membership, the group must be invited as a project member. It is now possible for users from subgroup 4 to approve.
 

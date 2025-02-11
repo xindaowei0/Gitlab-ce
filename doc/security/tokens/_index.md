@@ -31,7 +31,7 @@ To keep your tokens secure:
 Do not:
 
 - Store tokens in plaintext in your projects. If the token is an external secret for GitLab CI/CD,
-  review how to [use external secrets in CI/CD](../../ci/secrets/_index.md) recommendations.
+  review how to [use external secrets in CI/CD](../../ci/secrets/index.md) recommendations.
 - Include tokens when pasting code, console commands, or log outputs into an issue, MR description, comment, or any other free text inputs.
 - Log credentials in the console logs or artifacts. Consider [protecting](../../ci/variables/_index.md#protect-a-cicd-variable) and
   [masking](../../ci/variables/_index.md#mask-a-cicd-variable) your credentials.
@@ -138,7 +138,7 @@ when group access tokens are nearly expired.
 
 ## Deploy tokens
 
-[Deploy tokens](../../user/project/deploy_tokens/_index.md) allow you
+[Deploy tokens](../../user/project/deploy_tokens/index.md) allow you
 to clone, push, and pull packages and container registry images of a
 project without a user and a password. Deploy tokens cannot be used
 with the GitLab API.
@@ -148,7 +148,7 @@ the Maintainer role.
 
 ## Deploy keys
 
-[Deploy keys](../../user/project/deploy_keys/_index.md) allow read-only
+[Deploy keys](../../user/project/deploy_keys/index.md) allow read-only
 or read-write access to your repositories by importing an SSH public key
 into your GitLab instance. Deploy keys cannot be used with the
 GitLab API or the registry.
@@ -226,7 +226,7 @@ so this configuration can affect performance.
 
 ## GitLab cluster agent tokens
 
-When you [register a GitLab agent for Kubernetes](../../user/clusters/agent/install/_index.md#register-the-agent-with-gitlab), GitLab generates an access token to authenticate the cluster agent with GitLab.
+When you [register a GitLab agent for Kubernetes](../../user/clusters/agent/install/index.md#register-the-agent-with-gitlab), GitLab generates an access token to authenticate the cluster agent with GitLab.
 
 To revoke this cluster agent token, you can either:
 

@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Emoji reactions
 ---
+
+# Emoji reactions
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -16,10 +17,10 @@ DETAILS:
 When you're collaborating online, you get fewer opportunities for high-fives
 and thumbs-ups. React with emoji on:
 
-- [Issues](project/issues/_index.md).
+- [Issues](project/issues/index.md).
 - [Tasks](tasks.md).
-- [Merge requests](project/merge_requests/_index.md), [snippets](snippets.md).
-- [Epics](group/epics/_index.md).
+- [Merge requests](project/merge_requests/index.md), [snippets](snippets.md).
+- [Epics](../user/group/epics/index.md).
 - [Objectives and key results](okrs.md).
 - Anywhere else you can have a comment thread.
 

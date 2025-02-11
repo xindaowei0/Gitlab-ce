@@ -10,7 +10,7 @@ title: Source Editor
 helpers and abstractions, and extends Monaco [using extensions](#extensions). Multiple
 GitLab features use it, including:
 
-- [Web IDE](../../user/project/web_ide/_index.md)
+- [Web IDE](../../user/project/web_ide/index.md)
 - [CI Linter](../../ci/yaml/lint.md)
 - [Snippets](../../user/snippets.md)
 - [Web Editor](../../user/project/repository/web_editor.md)
@@ -26,7 +26,7 @@ displaying read-only content in the Source Editor is still a valid option.
 
 ## How to use Source Editor
 
-Source Editor is framework-independent and can be used in any application, including both
+Source Editor is framework-agnostic and can be used in any application, including both
 Rails and Vue. To help with integration, we have the dedicated `<source-editor>`
 Vue component, but the integration of Source Editor is generally straightforward:
 

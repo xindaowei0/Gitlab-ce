@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Analyze dependency for behaviors
 ---
+
+# Analyze dependency for behaviors
 
 DETAILS:
 **Tier:** Ultimate
@@ -91,7 +92,7 @@ Prerequisites:
   and the source branch is either a protected branch or the **Protect variable** CI/CD variable
   [option is unchecked](../../../ci/variables/_index.md#for-a-project).
 
-Libbehave is exposed through [CI/CD components](../../../ci/components/_index.md). To enable it, configure your project's
+Libbehave is exposed through [CI/CD components](../../../ci/components/index.md). To enable it, configure your project's
 `.gitlab-ci.yml` file as follows:
 
 ```yaml

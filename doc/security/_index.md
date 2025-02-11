@@ -40,7 +40,7 @@ You can find all those directories listed in the [Linux package configuration do
 
 ### User accounts
 
-- [Review authentication options](../administration/auth/_index.md).
+- [Review authentication options](../administration/auth/index.md).
 - [Configure password length limits](password_length_limits.md).
 - [Restrict SSH key technologies and require minimum key lengths](ssh_keys_restrictions.md).
 - [Restrict account creation with sign up restrictions](../administration/settings/sign_up_restrictions.md).
@@ -74,11 +74,11 @@ GitLab Self-Managed customers and administrators are responsible for the securit
 
 ### Logs
 
-- [Review the log types and contents produced by GitLab](../administration/logs/_index.md).
+- [Review the log types and contents produced by GitLab](../administration/logs/index.md).
 - [Review Runner job logs information](../administration/cicd/job_logs.md).
 - [How to use correlation ID to trace logs](../administration/logs/tracing_correlation_id.md).
 - [Logging configuration and access](https://docs.gitlab.com/omnibus/settings/logs.html).
-- [How to configure audit event streaming](../administration/audit_event_streaming/_index.md).
+- [How to configure audit event streaming](../administration/audit_event_streaming/index.md).
 - [Providing assistance to GitLab.com customers during customer-based security incidents](https://handbook.gitlab.com/handbook/security/customer-requests/#conditions-and-requirements).
 
 ## Response

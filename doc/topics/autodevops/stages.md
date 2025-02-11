@@ -2,14 +2,15 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Stages of Auto DevOps
 ---
+
+# Stages of Auto DevOps
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-The following sections describe the stages of [Auto DevOps](_index.md).
+The following sections describe the stages of [Auto DevOps](index.md).
 Read them carefully to understand how each one works.
 
 ## Auto Build
@@ -19,7 +20,7 @@ Auto Build is not supported if Docker in Docker is not available for your GitLab
 
 Auto Build creates a build of the application using an existing `Dockerfile` or
 Heroku buildpacks. The resulting Docker image is pushed to the
-[Container Registry](../../user/packages/container_registry/_index.md), and tagged
+[Container Registry](../../user/packages/container_registry/index.md), and tagged
 with the commit SHA or tag.
 
 ### Auto Build using a Dockerfile
@@ -224,7 +225,7 @@ This is an optional step, since many projects don't have a Kubernetes cluster
 available. If the [requirements](requirements.md) are not met, the job is
 silently skipped.
 
-[Review apps](../../ci/review_apps/_index.md) are temporary application environments based on the
+[Review apps](../../ci/review_apps/index.md) are temporary application environments based on the
 branch's code so developers, designers, QA, product managers, and other
 reviewers can actually see and interact with code changes as part of the review
 process. Auto Review Apps create a Review App for each branch.
@@ -380,7 +381,7 @@ in the first place, and thus not realize that it needs to re-apply the old confi
 
 ### GitLab deploy tokens
 
-[GitLab Deploy Tokens](../../user/project/deploy_tokens/_index.md#gitlab-deploy-token)
+[GitLab Deploy Tokens](../../user/project/deploy_tokens/index.md#gitlab-deploy-token)
 are created for internal and private projects when Auto DevOps is enabled, and the
 Auto DevOps settings are saved. You can use a Deploy Token for permanent access to
 the registry. After you manually revoke the GitLab Deploy Token, it isn't

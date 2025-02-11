@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use kaniko to build Docker images
 ---
+
+# Use kaniko to build Docker images
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -43,7 +44,7 @@ few important details:
 In the following example, kaniko is used to:
 
 1. Build a Docker image.
-1. Then push it to [GitLab container registry](../../user/packages/container_registry/_index.md).
+1. Then push it to [GitLab container registry](../../user/packages/container_registry/index.md).
 
 The job runs only when a tag is pushed. A `config.json` file is created under
 `/kaniko/.docker` with the needed GitLab container registry credentials taken from the
@@ -69,7 +70,7 @@ build:
     - if: $CI_COMMIT_TAG
 ```
 
-If you authenticate against the [Dependency Proxy](../../user/packages/dependency_proxy/_index.md#authenticate-within-cicd),
+If you authenticate against the [Dependency Proxy](../../user/packages/dependency_proxy/index.md#authenticate-within-cicd),
 you must add the corresponding CI/CD variables for authentication to the `config.json` file:
 
 ```yaml
@@ -145,7 +146,7 @@ The [Least Privilege Container Builds with Kaniko on GitLab](https://www.youtube
 video is a walkthrough of the [Kaniko Docker Build](https://gitlab.com/guided-explorations/containers/kaniko-docker-build)
 Guided Exploration project pipeline. It was tested on:
 
-- [GitLab.com instance runners](../runners/_index.md)
+- [GitLab.com instance runners](../runners/index.md)
 - [The Kubernetes runner executor](https://docs.gitlab.com/runner/executors/kubernetes/index.html)
 
 The example can be copied to your own group or instance for testing. More details

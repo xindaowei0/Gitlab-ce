@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "To remove unwanted large files from a Git repository and reduce its storage size, use the filter-repo command."
-title: Repository size
 ---
+
+# Repository size
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -31,7 +32,7 @@ This calculation is similar to executing `du --summarize --bytes` on your reposi
 ## Size and storage limits
 
 Administrators can set a [repository size limit](../../../administration/settings/account_and_limit_settings.md#repository-size-limit)
-for GitLab Self-Managed. For GitLab SaaS, size limits are [pre-defined](../../gitlab_com/_index.md#account-and-limit-settings).
+for self-managed instances. For GitLab.com, size limits are [pre-defined](../../gitlab_com/index.md#account-and-limit-settings).
 
 When a project reaches its size limit, certain operations like pushing, creating merge requests,
 and uploading LFS objects are restricted.
@@ -44,7 +45,7 @@ The following methods are available to reduce the size of a repository:
 - [Clean up repository](#clean-up-repository): Remove internal Git references and unreferenced objects.
 - [Remove blobs](#remove-blobs): Permanently delete blobs containing sensitive or confidential information.
 
-Before you reduce your repository size, you should [create a full backup of your repository](../../../administration/backup_restore/_index.md).
+Before you reduce your repository size, you should [create a full backup of your repository](../../../administration/backup_restore/index.md).
 These methods are irreversible and can potentially affect your project's history and data.
 
 When you reduce your repository size with any of the available methods, you don't need to block
@@ -238,7 +239,7 @@ If you've completed a repository cleanup process but the storage usage remains u
 If you've reached the repository size limit:
 
 - Try removing some data and making a new commit.
-- If unsuccessful, consider moving some blobs to [Git LFS](../../../topics/git/lfs/_index.md) or removing old dependency updates from history.
+- If unsuccessful, consider moving some blobs to [Git LFS](../../../topics/git/lfs/index.md) or removing old dependency updates from history.
 - If you still can't push changes, contact your GitLab administrator to temporarily [increase the limit for your project](../../../administration/settings/account_and_limit_settings.md#repository-size-limit).
 - As a last resort, create a new project and migrate your data.
 

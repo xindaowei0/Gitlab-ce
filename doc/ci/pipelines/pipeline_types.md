@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Types of pipelines
 ---
+
+# Types of pipelines
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -37,7 +38,7 @@ Branch pipelines:
 
 ## Tag pipeline
 
-A pipeline can run every time you create or push a new [tag](../../user/project/repository/tags/_index.md).
+A pipeline can run every time you create or push a new [tag](../../user/project/repository/tags/index.md).
 
 This type of pipeline is called a *tag pipeline*.
 

@@ -44,7 +44,7 @@ instance being overloaded.
 - For details, see [Rate limits](../../security/rate_limits.md).
 - For details of the rate limit settings used by
 GitLab.com, see
-  [GitLab.com-specific rate limits](../../user/gitlab_com/_index.md#gitlabcom-specific-rate-limits).
+  [GitLab.com-specific rate limits](../../user/gitlab_com/index.md#gitlabcom-specific-rate-limits).
 
 ## Response format
 
@@ -240,7 +240,7 @@ In boolean arguments, you should only set `true` or `false` values (not `null`).
 > - Introduced in GitLab 16.4 [with a flag](../../user/feature_flags.md) named `api_redirect_moved_projects`. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/137578) in GitLab 16.7. Feature flag `api_redirect_moved_projects` removed.
 
-After [path changes](../../user/project/repository/_index.md#repository-path-changes) the
+After [path changes](../../user/project/repository/index.md#repository-path-changes) the
 REST API might respond with a message noting that the endpoint has moved. When this happens, used
 the endpoint specified in the `Location` header.
 
@@ -299,7 +299,7 @@ There is a [max offset allowed limit](../../administration/instance_limits.md#ma
 response. They have `rel` set to `prev`, `next`, `first`, or `last` and contain
 the relevant URL. Be sure to use these links instead of generating your own URLs.
 
-For GitLab.com users, [some pagination headers may not be returned](../../user/gitlab_com/_index.md#pagination-response-headers).
+For GitLab.com users, [some pagination headers may not be returned](../../user/gitlab_com/index.md#pagination-response-headers).
 
 In the following cURL example, we limit the output to three items per page
 (`per_page=3`) and we request the second page (`page=2`) of [comments](../notes.md)
@@ -343,7 +343,7 @@ GitLab also returns the following additional pagination headers:
 | `x-total`       | The total number of items. |
 | `x-total-pages` | The total number of pages. |
 
-For GitLab.com users, [some pagination headers may not be returned](../../user/gitlab_com/_index.md#pagination-response-headers).
+For GitLab.com users, [some pagination headers may not be returned](../../user/gitlab_com/index.md#pagination-response-headers).
 
 ### Keyset-based pagination
 

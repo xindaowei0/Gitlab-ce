@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Job artifacts
 ---
+
+# Job artifacts
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -281,9 +282,9 @@ from:
 - A job's detail page. On the right of the page, select **Browse**.
 - The **Artifacts** page. On the right of the job, select **Browse** (**{folder-open}**).
 
-If [GitLab Pages](../../administration/pages/_index.md) is enabled globally, even if it is disabled in the project settings,
+If [GitLab Pages](../../administration/pages/index.md) is enabled globally, even if it is disabled in the project settings,
 you can preview some artifacts file extensions directly in your browser. If the project is internal or private,
-you must enable [GitLab Pages access control](../../administration/pages/_index.md#access-control) to enable the preview.
+you must enable [GitLab Pages access control](../../administration/pages/index.md#access-control) to enable the preview.
 
 The following extensions are supported:
 
@@ -343,7 +344,7 @@ You can delete multiple artifacts at the same time:
 ## Link to job artifacts in the merge request UI
 
 Use the [`artifacts:expose_as`](../yaml/_index.md#artifactsexpose_as) keyword to display
-a link to job artifacts in the [merge request](../../user/project/merge_requests/_index.md) UI.
+a link to job artifacts in the [merge request](../../user/project/merge_requests/index.md) UI.
 
 For example, for an artifact with a single file:
 

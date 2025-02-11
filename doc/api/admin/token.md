@@ -39,12 +39,12 @@ Gets information for a given token. This endpoint supports the following tokens:
 
 - [Personal access tokens](../../user/profile/personal_access_tokens.md)
 - [Impersonation tokens](../rest/authentication.md#impersonation-tokens)
-- [Deploy tokens](../../user/project/deploy_tokens/_index.md)
+- [Deploy tokens](../../user/project/deploy_tokens/index.md)
 - [Feed tokens](../../security/tokens/_index.md#feed-token)
 - [OAuth application secrets](../../integration/oauth_provider.md)
 - [Cluster agent tokens](../../security/tokens/_index.md#gitlab-cluster-agent-tokens)
 - [Runner authentication tokens](../../security/tokens/_index.md#runner-authentication-tokens)
-- [Pipeline trigger tokens](../../ci/triggers/_index.md#create-a-pipeline-trigger-token)
+- [Pipeline trigger tokens](../../ci/triggers/index.md#create-a-pipeline-trigger-token)
 - [CI/CD Job Tokens](../../security/tokens/_index.md#cicd-job-tokens)
 - [Feature flags client tokens](../../operations/feature_flags.md#get-access-credentials)
 - [GitLab session cookies](../../user/profile/active_sessions.md)
@@ -122,10 +122,9 @@ Revokes or resets a given token based on the token type. This endpoint supports 
 | Token type                                                                                   | Supported action   |
 |----------------------------------------------------------------------------------------------|--------------------|
 | [Personal access tokens](../../user/profile/personal_access_tokens.md)                       | Revoke             |
-| [Impersonation tokens](../../user/profile/personal_access_tokens.md)                         | Revoke             |
 | [Project access tokens](../../security/tokens/_index.md#project-access-tokens)               | Revoke             |
 | [Group access tokens](../../security/tokens/_index.md#group-access-tokens)                   | Revoke             |
-| [Deploy tokens](../../user/project/deploy_tokens/_index.md)                                   | Revoke             |
+| [Deploy tokens](../../user/project/deploy_tokens/index.md)                                   | Revoke             |
 | [Cluster agent tokens](../../security/tokens/_index.md#gitlab-cluster-agent-tokens)          | Revoke             |
 | [Feed tokens](../../security/tokens/_index.md#feed-token)                                    | Reset              |
 | [Runner authentication tokens](../../security/tokens/_index.md#runner-authentication-tokens) | Reset              |

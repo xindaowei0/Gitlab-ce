@@ -2,8 +2,9 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Confluence Workspace
 ---
+
+# Confluence Workspace
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -11,7 +12,7 @@ DETAILS:
 
 Use a Confluence Cloud Workspace as your project wiki.
 
-This integration adds a link to a Confluence wiki instead of the [GitLab wiki](../wiki/_index.md).
+This integration adds a link to a Confluence wiki instead of the [GitLab wiki](../wiki/index.md).
 Any content you have in Confluence is not displayed in GitLab.
 
 When you turn on the integration:

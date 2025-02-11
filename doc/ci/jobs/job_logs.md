@@ -2,14 +2,15 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI/CD job logs
 ---
+
+# CI/CD job logs
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-A job log displays the full execution history of a [CI/CD job](_index.md).
+A job log displays the full execution history of a [CI/CD job](index.md).
 
 ## View job logs
 

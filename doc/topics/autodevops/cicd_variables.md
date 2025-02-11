@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI/CD variables
 ---
+
+# CI/CD variables
 
 Use CI/CD variables to set up the Auto DevOps domain, provide a custom
 Helm chart, or scale your application.
@@ -270,7 +271,7 @@ DETAILS:
 You can use a [canary environment](../../user/project/canary_deployments.md) before
 deploying any changes to production.
 
-If you set `CANARY_ENABLED`, GitLab creates two [manual jobs](../../ci/pipelines/_index.md#add-manual-interaction-to-your-pipeline):
+If you set `CANARY_ENABLED`, GitLab creates two [manual jobs](../../ci/pipelines/index.md#add-manual-interaction-to-your-pipeline):
 
 - `canary` - Deploys the application to the canary environment.
 - `production_manual` - Deploys the application to production.

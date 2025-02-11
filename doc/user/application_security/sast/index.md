@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Static Application Security Testing (SAST)
 ---
+
+# Static Application Security Testing (SAST)
 
 <style>
 table.sast-table tr:nth-child(even) {
@@ -46,7 +47,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-If you're using [GitLab CI/CD](../../../ci/_index.md), you can use Static Application Security
+If you're using [GitLab CI/CD](../../../ci/index.md), you can use Static Application Security
 Testing (SAST) to check your source code for known vulnerabilities. You can run SAST analyzers in
 any GitLab tier. The analyzers output JSON-formatted reports as job artifacts.
 
@@ -286,7 +287,7 @@ When you add the GitLab-managed CI/CD template to your pipeline, the right [SAST
 To configure SAST for a project you can:
 
 - Use [Auto SAST](../../../topics/autodevops/stages.md#auto-sast), provided by
-  [Auto DevOps](../../../topics/autodevops/_index.md).
+  [Auto DevOps](../../../topics/autodevops/index.md).
 - [Configure SAST in your CI/CD YAML](#configure-sast-in-your-cicd-yaml).
 - [Configure SAST by using the UI](#configure-sast-by-using-the-ui).
 
@@ -926,7 +927,7 @@ enables the use of updated scanners in your CI/CD pipelines.
 
 For SAST with all [supported languages and frameworks](#supported-languages-and-frameworks),
 import the following default SAST analyzer images from `registry.gitlab.com` into your
-[local Docker container registry](../../packages/container_registry/_index.md):
+[local Docker container registry](../../packages/container_registry/index.md):
 
 ```plaintext
 registry.gitlab.com/security-products/gitlab-advanced-sast:1

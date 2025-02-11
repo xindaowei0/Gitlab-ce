@@ -241,7 +241,7 @@ export default {
       this.$emit('submit-form', formData);
     },
   },
-  deleteLfsHelpPath: helpPagePath('topics/git/lfs/_index', {
+  deleteLfsHelpPath: helpPagePath('topics/git/lfs', {
     anchor: 'delete-a-git-lfs-file-from-repository-history',
   }),
   protectedBranchHelpPath: helpPagePath('user/project/repository/branches/protected'),

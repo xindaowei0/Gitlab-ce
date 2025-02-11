@@ -2,8 +2,9 @@
 stage: Security Risk Management
 group: Security Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Dependency list
 ---
+
+# Dependency list
 
 DETAILS:
 **Tier:** Ultimate
@@ -140,7 +141,7 @@ Dependency paths are supported for the following package managers:
 ### Licenses
 
 If the [Dependency Scanning](../dependency_scanning/index.md) CI job is configured,
-[discovered licenses](../../compliance/license_scanning_of_cyclonedx_files/_index.md) are displayed on this page.
+[discovered licenses](../../compliance/license_scanning_of_cyclonedx_files/index.md) are displayed on this page.
 
 ## Download the dependency list
 

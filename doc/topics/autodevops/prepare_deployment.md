@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Prepare Auto DevOps for deployment
 ---
+
+# Prepare Auto DevOps for deployment
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -16,7 +17,7 @@ recommend that you prepare them before enabling Auto DevOps.
 ## Deployment strategy
 
 When using Auto DevOps to deploy your applications, choose the
-[continuous deployment strategy](../../ci/_index.md)
+[continuous deployment strategy](../../ci/index.md)
 that works best for your needs:
 
 | Deployment strategy | Setup | Methodology |

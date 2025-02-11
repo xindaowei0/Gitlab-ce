@@ -2,15 +2,16 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Install GitLab Runner with a cluster management project
 ---
+
+# Install GitLab Runner with a cluster management project
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Assuming you already have a project created from a
-[management project template](../../../../clusters/management_project_template.md), to install GitLab Runner you should
+[management project template](../../../../../user/clusters/management_project_template.md), to install GitLab Runner you should
 uncomment this line from your `helmfile.yaml`:
 
 ```yaml
@@ -26,7 +27,7 @@ For GitLab Runner to function, you _must_ specify the following in your
 
 - `gitlabUrl`: The GitLab server full URL (for example, `https://gitlab.example.com`)
   to register the Runner against.
-- Runner token: This must be [retrieved](../../../../../ci/runners/_index.md) from your GitLab instance. You can use
+- Runner token: This must be [retrieved](../../../../../ci/runners/index.md) from your GitLab instance. You can use
   either of the following tokens:
 
   - `runnerToken`: The runner authentication token for the runner configuration [created in the GitLab UI](../../../../../ci/runners/runners_scope.md).

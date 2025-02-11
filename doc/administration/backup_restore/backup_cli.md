@@ -3,8 +3,9 @@ stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ignore_in_report: true
-title: Back up and Restore GitLab with `gitlab-backup-cli`
 ---
+
+# Back up and Restore GitLab with `gitlab-backup-cli`
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -201,7 +202,7 @@ Changes to existing files during backup might cause issues on the GitLab instanc
 
 A workaround of this issue, is either to:
 
-- Transition the GitLab instance into [Maintenance Mode](../maintenance_mode/_index.md).
+- Transition the GitLab instance into [Maintenance Mode](../maintenance_mode/index.md).
 - Restrict traffic to the servers during backup to preserve instance resources.
 
 We're investigating an alternative to the copy strategy, see [issue 428520](https://gitlab.com/gitlab-org/gitlab/-/issues/428520).

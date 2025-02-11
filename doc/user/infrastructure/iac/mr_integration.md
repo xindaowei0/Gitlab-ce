@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: OpenTofu integration in merge requests
 ---
+
+# OpenTofu integration in merge requests
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -29,7 +30,7 @@ This setting ensures artifacts are accessible only to GitLab administrators and 
 
 ## Configure OpenTofu report artifacts
 
-GitLab [integrates with OpenTofu](_index.md#quickstart-an-opentofu-project-in-pipelines)
+GitLab [integrates with OpenTofu](index.md#quickstart-an-opentofu-project-in-pipelines)
 through the OpenTofu CI/CD component. This component uses GitLab-managed OpenTofu state to display OpenTofu changes on merge requests.
 
 ### Automatically configure OpenTofu report artifacts

@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Using GitLab CI/CD with a Bitbucket Cloud repository
 ---
+
+# Using GitLab CI/CD with a Bitbucket Cloud repository
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -11,7 +12,7 @@ DETAILS:
 
 GitLab CI/CD can be used with Bitbucket Cloud by:
 
-1. Creating a [CI/CD project](_index.md).
+1. Creating a [CI/CD project](index.md).
 1. Connecting your Git repository by URL.
 
 To use GitLab CI/CD with a Bitbucket Cloud repository:

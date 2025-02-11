@@ -2,8 +2,9 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Git server hooks
 ---
+
+# Git server hooks
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -29,10 +30,10 @@ GitLab administrators configure server hooks using the `gitaly` command, which a
 If you don't have access to the `gitaly` command, alternatives to server hooks include:
 
 - [Webhooks](../user/project/integrations/webhooks.md).
-- [GitLab CI/CD](../ci/_index.md).
+- [GitLab CI/CD](../ci/index.md).
 - [Push rules](../user/project/repository/push_rules.md), for a user-configurable Git hook interface.
 
-[Geo](geo/_index.md) doesn't replicate server hooks to secondary nodes.
+[Geo](geo/index.md) doesn't replicate server hooks to secondary nodes.
 
 ## Set server hooks for a repository
 
@@ -110,7 +111,7 @@ If the server hook code is properly implemented, it should execute when the Git 
 
 ### Server hooks on a Gitaly Cluster
 
-If you use [Gitaly Cluster](gitaly/_index.md), an individual repository may be replicated to multiple Gitaly storages in Praefect.
+If you use [Gitaly Cluster](gitaly/index.md), an individual repository may be replicated to multiple Gitaly storages in Praefect.
 Consequentially, the hook scripts must be copied to every Gitaly node that has a replica of the repository.
 To accomplish this, follow the same steps for setting custom repository hooks for the applicable version and repeat for each storage.
 
@@ -119,7 +120,7 @@ The location to copy the scripts to depends on where repositories are stored:
 - In GitLab 15.2 and earlier, Gitaly Cluster uses the [hashed storage path](repository_storage_paths.md#hashed-storage)
   reported by the GitLab application.
 - In GitLab 15.3 and later, new repositories are created using
-  [Praefect-generated replica paths](gitaly/_index.md#praefect-generated-replica-paths),
+  [Praefect-generated replica paths](gitaly/index.md#praefect-generated-replica-paths),
   which are not the hashed storage path. The replica path can be identified by
   [querying the Praefect repository metadata](gitaly/troubleshooting_gitaly_cluster.md#view-repository-metadata)
   using `-relative-path` to specify the expected GitLab hashed storage path.
@@ -128,7 +129,7 @@ The location to copy the scripts to depends on where repositories are stored:
 
 To create a Git hook that applies to all repositories, set a global server hook. Global server hooks also apply to:
 
-- [Project and group wiki](../user/project/wiki/_index.md) repositories. Their storage directory names are in the format
+- [Project and group wiki](../user/project/wiki/index.md) repositories. Their storage directory names are in the format
   `<id>.wiki.git`.
 - [Design management](../user/project/issues/design_management.md) repositories under a project. Their storage directory
   names are in the format `<id>.design.git`.

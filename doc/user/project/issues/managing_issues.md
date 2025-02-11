@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Manage issues
 ---
+
+# Manage issues
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -87,12 +88,12 @@ When bulk editing issues in a project, you can edit the following attributes:
 
 - Status (open or closed)
 - [Assignees](managing_issues.md#assignees)
-- [Epic](../../group/epics/_index.md)
-- [Milestone](../milestones/_index.md)
+- [Epic](../../group/epics/index.md)
+- [Milestone](../milestones/index.md)
 - [Labels](../labels.md)
 - [Health status](#health-status)
 - [Notification](../../profile/notifications.md) subscription
-- [Iteration](../../group/iterations/_index.md)
+- [Iteration](../../group/iterations/index.md)
 - [Confidentiality](confidential_issues.md)
 
 ### Bulk edit issues from a group
@@ -120,9 +121,9 @@ To edit multiple issues at the same time:
 
 When bulk editing issues in a group, you can edit the following attributes:
 
-- [Epic](../../group/epics/_index.md)
-- [Milestone](../milestones/_index.md)
-- [Iteration](../../group/iterations/_index.md)
+- [Epic](../../group/epics/index.md)
+- [Milestone](../milestones/index.md)
+- [Iteration](../../group/iterations/index.md)
 - [Labels](../labels.md)
 - [Health status](#health-status)
 
@@ -200,7 +201,7 @@ Prerequisites:
 
 To do it:
 
-1. Optional (but recommended). [Create a backup](../../../administration/backup_restore/_index.md) before
+1. Optional (but recommended). [Create a backup](../../../administration/backup_restore/index.md) before
    attempting any changes in the console.
 1. Open the [Rails console](../../../administration/operations/rails_console.md).
 1. Run the following script. Make sure to change `project`, `admin_user`, and `target_project` to
@@ -422,7 +423,7 @@ DETAILS:
 
 Prerequisites:
 
-- You must have [administrator access](../../../administration/_index.md) to your GitLab instance.
+- You must have [administrator access](../../../administration/index.md) to your GitLab instance.
 
 Learn how to change the default [issue closing pattern](../../../administration/issue_closing_pattern.md)
 of your installation.
@@ -477,7 +478,7 @@ DETAILS:
 
 > - Minimum role to promote an issue to an epic [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 
-You can promote an issue to an [epic](../../group/epics/_index.md) in the immediate parent group.
+You can promote an issue to an [epic](../../group/epics/index.md) in the immediate parent group.
 
 Promoting a confidential issue to an epic creates a
 [confidential epic](../../group/epics/manage_epics.md#make-an-epic-confidential), retaining
@@ -526,7 +527,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-To add an issue to an [iteration](../../group/iterations/_index.md):
+To add an issue to an [iteration](../../group/iterations/index.md):
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan > Issues**, then select your issue to view it.
@@ -683,7 +684,7 @@ You can create a comment in an issue by sending an email.
 Sending an email to this address creates a comment that contains the email body.
 
 For more information about creating comments by sending an email and the necessary configuration, see
-[Reply to a comment by sending email](../../discussions/_index.md#reply-to-a-comment-by-sending-email).
+[Reply to a comment by sending email](../../discussions/index.md#reply-to-a-comment-by-sending-email).
 
 To copy the issue's email address:
 

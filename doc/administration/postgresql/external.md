@@ -2,8 +2,9 @@
 stage: Data Access
 group: Database Operations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure GitLab using an external PostgreSQL service
 ---
+
+# Configure GitLab using an external PostgreSQL service
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -46,7 +47,7 @@ If you use a cloud-managed service, or provide your own PostgreSQL instance:
    gitlab_rails['db_password'] = 'DB password'
    ```
 
-   For more information on GitLab multi-node setups, refer to the [reference architectures](../reference_architectures/_index.md).
+   For more information on GitLab multi-node setups, refer to the [reference architectures](../reference_architectures/index.md).
 
 1. Reconfigure for the changes to take effect:
 

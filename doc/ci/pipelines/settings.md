@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Customize pipeline configuration
 ---
+
+# Customize pipeline configuration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -144,7 +145,7 @@ To customize the path:
 1. Select **Save changes**.
 
 NOTE:
-You cannot use your project's [pipeline editor](../pipeline_editor/_index.md) to
+You cannot use your project's [pipeline editor](../pipeline_editor/index.md) to
 edit CI/CD configuration files in other projects or on an external site.
 
 ### Custom CI/CD configuration file examples
@@ -191,7 +192,7 @@ You can choose how your repository is fetched from GitLab when a job runs.
      for every job. However, the local working copy is always pristine.
    - `git fetch` is faster because it re-uses the local working copy (and falls
      back to clone if it doesn't exist). This is recommended, especially for
-     [large repositories](../../user/project/repository/monorepos/_index.md#git-strategy).
+     [large repositories](../../user/project/repository/monorepos/index.md#git-strategy).
 
 The configured Git strategy can be overridden by the [`GIT_STRATEGY` variable](../runners/configure_runners.md#git-strategy)
 in the `.gitlab-ci.yml` file.
@@ -210,7 +211,7 @@ a repository.
 
 Newly created projects have a default `git depth` value of `20`.
 
-This value can be overridden by the [`GIT_DEPTH` variable](../../user/project/repository/monorepos/_index.md#shallow-cloning)
+This value can be overridden by the [`GIT_DEPTH` variable](../../user/project/repository/monorepos/index.md#shallow-cloning)
 in the `.gitlab-ci.yml` file.
 
 ## Set a limit for how long jobs can run
@@ -238,7 +239,7 @@ test coverage of your projects. These badges are determined by the latest succes
 GitLab CI/CD pipelines are enabled by default on all new projects. If you use an external CI/CD server like
 Jenkins or Drone CI, you can disable GitLab CI/CD to avoid conflicts with the commits status API.
 
-You can disable GitLab CI/CD per project or [for all new projects on an instance](../../administration/cicd/_index.md).
+You can disable GitLab CI/CD per project or [for all new projects on an instance](../../administration/cicd/index.md).
 
 When you disable GitLab CI/CD:
 
@@ -254,7 +255,7 @@ To disable GitLab CI/CD in your project:
 1. In the **Repository** section, turn off **CI/CD**.
 1. Select **Save changes**.
 
-These changes do not apply to projects in an [external integration](../../user/project/integrations/_index.md#available-integrations).
+These changes do not apply to projects in an [external integration](../../user/project/integrations/index.md#available-integrations).
 
 ## Automatic pipeline cleanup
 

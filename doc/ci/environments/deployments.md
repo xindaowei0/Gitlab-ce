@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Deployments
 ---
+
+# Deployments
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -18,7 +19,7 @@ GitLab:
 - Tracks your deployments, so you always know what is deployed on your
   servers.
 
-If you have a deployment service like [Kubernetes](../../user/infrastructure/clusters/_index.md)
+If you have a deployment service like [Kubernetes](../../user/infrastructure/clusters/index.md)
 associated with your project, you can use it to assist with your deployments.
 
 After a deployment is created, you can roll it out to users.
@@ -53,7 +54,7 @@ You can find **Run** (**{play}**) in the pipelines, environments, deployments, a
 GitLab can track newly included merge requests per deployment.
 When a deployment succeeds, the system calculates commit-diffs between the latest deployment and the previous deployment.
 You can fetch tracking information with the [Deployment API](../../api/deployments.md#list-of-merge-requests-associated-with-a-deployment)
-or view it at a post-merge pipeline in [merge request pages](../../user/project/merge_requests/_index.md).
+or view it at a post-merge pipeline in [merge request pages](../../user/project/merge_requests/index.md).
 
 To enable tracking configure your environment so either:
 
@@ -114,7 +115,7 @@ It points to the commit you're rolling back to.
 For the rollback to succeed, the deployment process must be defined in
 the job's `script`.
 
-Only the [deployment jobs](../jobs/_index.md#deployment-jobs) are run.
+Only the [deployment jobs](../jobs/index.md#deployment-jobs) are run.
 In cases where a previous job generates artifacts that must be regenerated
 on deploy, you must manually run the necessary jobs from the pipelines page.
 For example, if you use Terraform and your `plan` and `apply` commands are separated
@@ -143,7 +144,7 @@ In this case, see [job retries for rollback deployments](deployment_safety.md#jo
 - [Environments](_index.md)
 - [Downstream pipelines for deployments](../pipelines/downstream_pipelines.md#downstream-pipelines-for-deployments)
 - [Deploy to multiple environments with GitLab CI/CD (blog post)](https://about.gitlab.com/blog/2021/02/05/ci-deployment-and-environments/)
-- [Review apps](../review_apps/_index.md)
+- [Review apps](../review_apps/index.md)
 - [Track deployments of an external deployment tool](external_deployment_tools.md)
 
 ## Troubleshooting
