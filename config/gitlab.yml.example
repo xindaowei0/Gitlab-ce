@@ -1158,6 +1158,64 @@ production: &base
       #       client_secret: 'YOUR_AUTH0_CLIENT_SECRET',
       #       domain: 'YOUR_AUTH0_DOMAIN',
       #       scope: 'openid profile email' } }
+      #
+      # - { name: 'openid_connect',
+      #     label: 'OpenID Connect',
+      #     args: {
+      #       "name":"openid_connect",
+      #       "scope":["openid",
+      #       "profile",
+      #       "email"],"response_type":"code",
+      #       "issuer":"http://localhost:8080/realms/step-up-auth-gitlab-realm",
+      #       "client_auth_method":"query",
+      #       "discovery":false,"uid_field":"preferred_username",
+      #       "pkce":true,"allow_authorize_params":["acr_values", "claims"],
+      #       "client_options": {
+      #         ...
+      #       }
+      #     },
+      #     step_up_auth: {
+      #       admin_mode: {
+      #         # Enables or disables step-up authentication for admin mode
+      #         enabled: true,
+      #         # URL to custom (internal) documentation explaining the identity provider configuration.
+      #         # This link can be used to provide specific guidance to administrators on how to set up
+      #         # and manage the identity provider for step-up authentication in your organization.
+      #         documentation_link: "https://openid.net/specs/openid-connect-core-1_0.html#IDToken",
+      #         id_token: {
+      #           # The config field `included` declares which claims need to be included in the ID token
+      #           # Example: In this (empty in this case)
+      #           # Example: The 'amr' (Authentication Method References) claim
+      #           # must have at least one of the defined values to pass the step-up authentication challenge.
+      #           included: {
+      #             amr: ['mfa', 'fpt']
+      #           },
+      #           # The config field `required` declares which claims are required in the ID token with exact match.
+      #           # Example: The 'acr' (Authentication Context Class Reference) claim
+      #           # must have the value 'gold' to pass the step-up authentication challenge.
+      #           # This ensures a specific level of authentication assurance.
+      #           required: {
+      #             acr: 'gold' 
+      #           }
+      #         },
+      #         # The `params` field defines request query parameters sent to the identity provider's authorization endpoint.
+      #         # Example: The `claims` parameter is added to the authorization request. Its value is a JSON object, encoded and URL-escaped.
+      #         # Hence, the resulting URL will be https://identity.provider.example.com/api?claims=%7B%22id_token%22%3A%7B%22acr%22%3A%7B%22essential%22%3Atrue%2C%22values%22%3A%5B%22gold%22%5D%7D%7D%7D
+      #         # This instructs the identity provider to include an 'acr' claim with the value 'gold' in the ID token.
+      #         # The 'essential: true' indicates that this claim is required for successful authentication.
+      #         params: {
+      #           claims: { 
+      #             id_token: { 
+      #               acr: { 
+      #                 essential: true, 
+      #                 values: ['gold'] 
+      #               } 
+      #             } 
+      #           }
+      #         }
+      #       },
+      #     }
+      #   }
 
   # FortiAuthenticator settings
   forti_authenticator:
@@ -1669,6 +1727,8 @@ test:
           app_secret: 'YOUR_CLIENT_SECRET',
           args: { scope: 'offline_access read:jira-user read:jira-work', prompt: 'consent' }
       }
+      - { name: 'openid_connect' }
+
   ldap:
     enabled: false
     servers:
