@@ -9,6 +9,10 @@ query getBranchRulesDetails($projectPath: ID!) {
         id
         name
         matchingBranchesCount
+        squashOption {
+          option
+          helpText
+        }
         branchProtection {
           allowForcePush
           mergeAccessLevels {
