@@ -11,6 +11,8 @@ import DiffViewer from '~/vue_shared/components/diff_viewer/diff_viewer.vue';
 import { isCollapsed } from '~/diffs/utils/diff_file';
 import { FILE_DIFF_POSITION_TYPE, IMAGE_DIFF_POSITION_TYPE } from '~/diffs/constants';
 
+import { mergeUrlParams } from '../../lib/utils/url_utility';
+
 const FIRST_CHAR_REGEX = /^(\+|-| )/;
 
 export default {
@@ -78,6 +80,20 @@ export default {
 
       return this.positionType === FILE_DIFF_POSITION_TYPE;
     },
+    linkedFileDiscussionPath() {
+      let path = this.discussion.discussion_path;
+
+      if (path && this.discussion.diff_file?.file_hash) {
+        path = mergeUrlParams(
+          {
+            file: this.discussion.diff_file.file_hash,
+          },
+          path,
+        );
+      }
+
+      return path;
+    },
     showHeader() {
       if (this.discussion.diff_file) return true;
 
@@ -131,7 +147,7 @@ export default {
   <div :class="{ 'text-file': isTextFile }" class="diff-file file-holder">
     <diff-file-header
       v-if="showHeader"
-      :discussion-path="discussion.discussion_path"
+      :discussion-path="linkedFileDiscussionPath"
       :diff-file="backfilledDiffFile"
       :can-current-user-fork="false"
       class="gl-border gl-border-section"
