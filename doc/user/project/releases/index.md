@@ -266,9 +266,9 @@ In the UI:
 
 ## Associate milestones with a release
 
-You can associate a release with one or more [project milestones](../milestones/_index.md#project-milestones-and-group-milestones).
+You can associate a release with one or more [project milestones](../milestones/index.md#project-milestones-and-group-milestones).
 
-[GitLab Premium](https://about.gitlab.com/pricing/) customers can specify [group milestones](../milestones/_index.md#project-milestones-and-group-milestones) to associate with a release.
+[GitLab Premium](https://about.gitlab.com/pricing/) customers can specify [group milestones](../milestones/index.md#project-milestones-and-group-milestones) to associate with a release.
 
 You can do this in the user interface, or by including a `milestones` array in your request to
 the [Releases API](../../../api/releases/_index.md#create-a-release).
@@ -388,7 +388,7 @@ For more information, see [Deployment safety](../../../ci/environments/deploymen
 You can make releases accessible to non-project members while keeping repository-related information, such as [source code](release_fields.md#source-code) and [release evidence](release_evidence.md), available only to project members. These settings are ideal for
 projects that use releases to give access to new versions of software, but do not want the source code to be publicly available.
 
-To make releases available publicly, set the following [project settings](../settings/_index.md#configure-project-features-and-permissions):
+To make releases available publicly, set the following [project settings](../settings/index.md#configure-project-features-and-permissions):
 
 - **Project visibility** is set to **Public**
 - **Repository** is enabled and set to **Only Project Members**

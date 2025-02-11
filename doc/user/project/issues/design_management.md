@@ -27,7 +27,7 @@ For a video overview, see [Design Management](https://www.youtube.com/watch?v=CC
   - On self-managed instances, a GitLab administrator must
     [enable LFS globally](../../../administration/lfs/_index.md).
   - On both GitLab.com and self-managed instances, LFS must be
-    [enabled for the project itself](../settings/_index.md#configure-project-features-and-permissions).
+    [enabled for the project itself](../settings/index.md#configure-project-features-and-permissions).
     If enabled globally, LFS is enabled by default for all projects. If you have
     disabled it for your project, you must enable it again.
 
@@ -283,7 +283,7 @@ It's rendered as:
 ## Design activity records
 
 User activity events on designs (creation, deletion, and updates) are tracked by GitLab and
-displayed on the [user profile](../../profile/_index.md#access-your-user-profile),
+displayed on the [user profile](../../profile/index.md#access-your-user-profile),
 [group](../../group/manage.md#view-group-activity),
 and [project](../working_with_projects.md#view-project-activity) activity pages.
 

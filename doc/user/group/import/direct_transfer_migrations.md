@@ -90,7 +90,7 @@ see [user contribution and membership mapping](../../project/import/index.md#use
 
 Users are never created during a migration. Instead, contributions and membership of users on the source instance are
 mapped to users on the destination instance. The type of mapping of a user's membership depends on the
-[membership type](../../project/members/_index.md#membership-types) on source instance:
+[membership type](../../project/members/index.md#membership-types) on source instance:
 
 - Direct memberships are mapped as direct memberships on the destination instance.
 - Inherited memberships are mapped as inherited memberships on the destination instance.
@@ -98,7 +98,7 @@ mapped to users on the destination instance. The type of mapping of a user's mem
   membership. Full support for mapping shared memberships is proposed in
   [issue 458345](https://gitlab.com/gitlab-org/gitlab/-/issues/458345).
 
-When mapping [inherited and shared](../../project/members/_index.md#membership-types) memberships, if the user
+When mapping [inherited and shared](../../project/members/index.md#membership-types) memberships, if the user
 has an existing membership in the destination namespace with a [higher role](../../permissions.md#roles) than
 the one being mapped, the membership is mapped as a direct membership instead. This ensures the member does not get
 elevated permissions.
@@ -116,7 +116,7 @@ To ensure GitLab maps users and their contributions correctly between the source
    - Set up or use your existing [SAML SSO provider](../saml_sso/_index.md) and leverage user synchronization of SAML SSO groups supported through
      [SCIM](../saml_sso/scim_setup.md). You can
      [bypass the GitLab user account verification with verified email domains](../saml_sso/_index.md#bypass-user-email-confirmation-with-verified-domains).
-1. Ensure that users have a [public email](../../profile/_index.md#set-your-public-email) on the source GitLab instance that matches any confirmed email address on the destination GitLab instance. Most
+1. Ensure that users have a [public email](../../profile/index.md#set-your-public-email) on the source GitLab instance that matches any confirmed email address on the destination GitLab instance. Most
    users receive an email asking them to confirm their email address.
 1. If users already exist on the destination instance and you use [SAML SSO for GitLab.com groups](../saml_sso/_index.md), all users must
    [link their SAML identity to their GitLab.com account](../saml_sso/_index.md#link-saml-to-your-existing-gitlabcom-account).

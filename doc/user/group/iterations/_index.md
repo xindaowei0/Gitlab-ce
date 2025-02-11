@@ -13,7 +13,7 @@ An iteration in GitLab refers to a time-boxed workflow that groups issues to be 
 a specific period of time, usually lasting 1-3 weeks.
 
 Teams can use iterations to track velocity and volatility metrics.
-For tracking the same item over multiple concurrent periods, you can use iterations with [milestones](../../project/milestones/_index.md).
+For tracking the same item over multiple concurrent periods, you can use iterations with [milestones](../../project/milestones/index.md).
 Create and manage various [iteration cadences](#iteration-cadences) in a group.
 
 For example, you can use:
@@ -141,7 +141,7 @@ From there you can create a new iteration or select an iteration to get a more d
 
 NOTE:
 If a project has issue tracking
-[turned off](../../project/settings/_index.md#configure-project-features-and-permissions),
+[turned off](../../project/settings/index.md#configure-project-features-and-permissions),
 to view the iterations list, enter its URL. To do so, add: `/-/cadences` to your project or group URL.
 For example `https://gitlab.com/gitlab-org/sample-data-templates/sample-gitlab-project/-/cadences`.
 [Issue 339009](https://gitlab.com/gitlab-org/gitlab/-/issues/339009) tracks improving this.
@@ -317,7 +317,7 @@ To view an iteration report:
 ### Iteration burndown and burnup charts
 
 The iteration report includes [burndown and burnup charts](../../project/milestones/burndown_and_burnup_charts.md),
-similar to how they appear when viewing a [milestone](../../project/milestones/_index.md):
+similar to how they appear when viewing a [milestone](../../project/milestones/index.md):
 
 - Burndown charts help track completion progress of total scope.
 - Burnup charts track the daily total count and weight of issues added to and completed in a given timebox.

@@ -343,7 +343,7 @@ A `_sidebar` example, formatted with Markdown:
 
 Wikis are enabled by default in GitLab. Project [administrators](../../permissions.md)
 can enable or disable a project wiki by following the instructions in
-[Sharing and permissions](../settings/_index.md#configure-project-features-and-permissions).
+[Sharing and permissions](../settings/index.md#configure-project-features-and-permissions).
 
 Administrators for GitLab Self-Managed can
 [configure additional wiki settings](../../../administration/wikis/_index.md).
@@ -436,7 +436,7 @@ For the status of the ongoing development for CommonMark and GitLab Flavored Mar
 
 GitLab tracks wiki creation, deletion, and update events. These events are displayed on the following pages:
 
-- [User profile](../../profile/_index.md#access-your-user-profile).
+- [User profile](../../profile/index.md#access-your-user-profile).
 - Activity pages, depending on the type of wiki:
   - [Group activity](../../group/manage.md#view-group-activity).
   - [Project activity](../working_with_projects.md#view-project-activity).

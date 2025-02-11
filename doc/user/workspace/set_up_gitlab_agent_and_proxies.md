@@ -9,7 +9,7 @@ title: 'Tutorial: Set up GitLab agent and proxies'
 This tutorial shows you how to:
 
 - Set up the GitLab agent so users can create and manage workspaces in a project.
-- Set up the GitLab workspaces proxy to authenticate and authorize [workspaces](_index.md)
+- Set up the GitLab workspaces proxy to authenticate and authorize [workspaces](index.md)
   in your cluster.
 
 NOTE:
@@ -85,7 +85,7 @@ To allow your GitLab agent in a group and its subgroups:
 Grant users with at least the Developer role for the workspace and agent projects
 the necessary permissions to create and manage workspaces. You can:
 
-- [Add users to a project](../project/members/_index.md#add-users-to-a-project)
+- [Add users to a project](../project/members/index.md#add-users-to-a-project)
 - [Add users to a group](../group/_index.md#add-users-to-a-group)
 
 ## Generate TLS certificates

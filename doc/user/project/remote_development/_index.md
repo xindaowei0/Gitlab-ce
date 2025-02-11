@@ -19,7 +19,7 @@ These features include:
 
 ## Web IDE
 
-You can use the [Web IDE](../web_ide/_index.md) to make, commit, and push changes to a project directly from your web browser.
+You can use the [Web IDE](../web_ide/index.md) to make, commit, and push changes to a project directly from your web browser.
 This way, you can update any project without having to install any dependencies or clone any repositories locally.
 
 The Web IDE, however, lacks a native runtime environment where you could compile code, run tests, or generate real-time feedback.
@@ -29,7 +29,7 @@ The Web IDE, however, lacks a native runtime environment where you could compile
 DETAILS:
 **Tier:** Premium, Ultimate
 
-You can use [workspaces](../../workspace/_index.md) to create a fully featured development environment directly from GitLab.
+You can use [workspaces](../../workspace/index.md) to create a fully featured development environment directly from GitLab.
 This environment runs on a remote server and provides you with a complete IDE experience
 without having to install any dependencies or clone repositories locally.
 

@@ -40,7 +40,7 @@ For more information, see:
 - [Create a project](../project/index.md)
 - [Manage projects](../project/working_with_projects.md)
 - [Project visibility](../public_access.md)
-- [Project settings](../project/settings/_index.md)
+- [Project settings](../project/settings/index.md)
 - [Description templates](../project/description_templates.md)
 
 ## Step 2: Secure and control access to projects
@@ -89,7 +89,7 @@ like build status, project health, test coverage, or version number.
 For more information, see:
 
 - [Reserved project and group names](../reserved_names.md)
-- [Search](../search/_index.md)
+- [Search](../search/index.md)
 - [Badges](../project/badges.md)
 - [Project topics](../project/project_topics.md)
 

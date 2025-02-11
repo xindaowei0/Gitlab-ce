@@ -125,7 +125,8 @@ deploy:
     - kubectl get pods
 ```
 
-If you are not sure what your agent's context is, run `kubectl config get-contexts` from a CI/CD job where you want to access the agent.
+If you are not sure what your agent's context is, open a terminal and connect to your cluster.
+Run `kubectl config get-contexts`.
 
 ### Environments that use Auto DevOps
 
