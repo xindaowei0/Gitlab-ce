@@ -19418,10 +19418,10 @@ msgid_plural "Dependencies|%{projectCount} projects"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Dependencies|%{remainingLicensesCount} more"
+msgid "Dependencies|(top level)"
 msgstr ""
 
-msgid "Dependencies|(top level)"
+msgid "Dependencies|+%{remainingLicensesCount} more"
 msgstr ""
 
 msgid "Dependencies|All"
@@ -33829,6 +33829,11 @@ msgstr ""
 
 msgid "Licenses|The file could not be uploaded."
 msgstr ""
+
+msgid "Licenses|This package also includes a license which was not identified by the scanner."
+msgid_plural "Licenses|This package also includes %{count} licenses which were not identified by the scanner."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Limit display of time tracking units to hours."
 msgstr ""
@@ -52649,6 +52654,9 @@ msgstr ""
 msgid "SecurityReports|%{firstProject}, %{secondProject}, and %{rest}"
 msgstr ""
 
+msgid "SecurityReports|A comment is required when changing the severity."
+msgstr ""
+
 msgid "SecurityReports|A comment is required when dismissing."
 msgstr ""
 
@@ -52671,6 +52679,9 @@ msgid "SecurityReports|Add or remove projects to monitor in the security area. P
 msgstr ""
 
 msgid "SecurityReports|Add projects"
+msgstr ""
+
+msgid "SecurityReports|Add reason for the severity change (required)"
 msgstr ""
 
 msgid "SecurityReports|All activity"
@@ -52959,6 +52970,9 @@ msgid "SecurityReports|Select action"
 msgstr ""
 
 msgid "SecurityReports|Select dismissal reason"
+msgstr ""
+
+msgid "SecurityReports|Select severity"
 msgstr ""
 
 msgid "SecurityReports|Select status"
@@ -53423,9 +53437,6 @@ msgid "Sep"
 msgstr ""
 
 msgid "September"
-msgstr ""
-
-msgid "SeriesFinalConjunction|and"
 msgstr ""
 
 msgid "Serve repository static objects (for example, archives and blobs) from external storage."
