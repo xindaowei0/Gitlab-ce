@@ -45,7 +45,7 @@ module Gitlab
         git.with_clean_state do
           @keeps.each do |keep_class|
             @logger.puts "Running keep #{keep_class}"
-            keep = keep_class.new(logger: @logger)
+            keep = keep_class.new(logger: @logger, filter_identifiers: @filter_identifiers)
             keep.each_change do |change|
               unless change.valid?
                 @logger.warn "Ignoring invalid change from: #{keep_class}"

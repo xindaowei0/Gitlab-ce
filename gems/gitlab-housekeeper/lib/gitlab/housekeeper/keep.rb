@@ -15,8 +15,27 @@ module Gitlab
     #   )
     #   ```
     class Keep
-      def initialize(logger: nil)
+      attr_reader :filter_identifiers
+
+      def initialize(logger: nil, filter_identifiers: nil)
         @logger = logger || Logger.new(nil)
+        @filter_identifiers = filter_identifiers
+      end
+
+      # This method is used to filter for each change at more granular level. For example:
+      # - When we pass --filter-identifiers my_feature_flag,
+      #   it should only create an MR specifically for my_feature_flag because
+      #   we are having the feature flag name in the change.identifiers
+      # We must use it in each_change method like:
+      # ```
+      # yield(change) if change && matches_filter_identifiers?(change.identifiers)
+      # ```
+      def matches_filter_identifiers?(identifiers)
+        filter_identifiers.all? do |filter|
+          identifiers.any? do |identifier|
+            identifier.match?(filter)
+          end
+        end
       end
 
       # The each_change method must update local working copy files and yield a Change object which describes the
