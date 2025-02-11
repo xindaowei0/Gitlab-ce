@@ -32,4 +32,19 @@
       - c.with_body do
         #js-access-token-table-app{ data: { access_token_type: type, access_token_type_plural: type_plural, backend_pagination: 'true', initial_active_access_tokens: @active_access_tokens.to_json } }
 
+- if Feature.enabled?(:dpop_authentication, @user, type: :beta)
+  = gitlab_ui_form_for @user, url: toggle_dpop_user_settings_personal_access_tokens_path, method: :put, html: { data: { testid: 'dpop-form' } } do |f|
+    .settings-section.js-dpop-form.js-search-settings-section#dpop-toggle
+      .settings-sticky-header
+        .settings-sticky-header-inner
+          %h4.gl-my-0
+            = s_('AccessTokens|Use Demonstrating Proof of Possession (DPoP)')
+      %p.gl-text-secondary
+        = s_('AccessTokens|Choose whether you want to enforce Demonstrating Proof of Possession (DPoP) with the usage of Personal Access Tokens on the REST and GraphQL APIs.')
+        = succeed '.' do
+          = link_to _('Learn more'), help_page_path('user/profile/personal_access_tokens', anchor: 'enable-dpop-for-your-personal-access-tokens'), target: '_blank', rel: 'noopener noreferrer'
+      .form-group
+        = f.gitlab_ui_checkbox_component :dpop_enabled, s_('AccessTokens|Enable DPoP'), checkbox_options: { checked: @user.dpop_enabled }
+      = f.submit _('Save changes'), pajamas_button: true
+
 #js-tokens-app{ data: { tokens_data: tokens_app_data } }
