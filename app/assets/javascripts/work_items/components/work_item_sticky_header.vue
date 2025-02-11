@@ -1,5 +1,11 @@
 <script>
-import { GlLoadingIcon, GlIntersectionObserver, GlButton, GlLink } from '@gitlab/ui';
+import {
+  GlDisclosureDropdownItem,
+  GlLoadingIcon,
+  GlIntersectionObserver,
+  GlButton,
+  GlLink,
+} from '@gitlab/ui';
 import LockedBadge from '~/issuable/components/locked_badge.vue';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
@@ -13,6 +19,7 @@ import WorkItemNotificationsWidget from './work_item_notifications_widget.vue';
 export default {
   components: {
     LockedBadge,
+    GlDisclosureDropdownItem,
     GlIntersectionObserver,
     GlLoadingIcon,
     WorkItemActions,
@@ -166,7 +173,7 @@ export default {
             v-if="canUpdate"
             category="secondary"
             data-testid="work-item-edit-button-sticky"
-            class="shortcut-edit-wi-description"
+            class="shortcut-edit-wi-description gl-hidden sm:gl-flex"
             @click="$emit('toggleEditMode')"
           >
             {{ __('Edit') }}
@@ -176,6 +183,7 @@ export default {
             :item-id="workItem.id"
             :current-user-todos="currentUserTodos"
             todos-button-type="secondary"
+            class="gl-hidden sm:gl-flex"
             @todosUpdated="$emit('todosUpdated', $event)"
             @error="updateError = $event"
           />
@@ -222,7 +230,27 @@ export default {
             @workItemTypeChanged="$emit('workItemTypeChanged')"
             @workItemStateUpdated="$emit('workItemStateUpdated')"
             @toggleReportAbuseModal="$emit('toggleReportAbuseModal', true)"
-          />
+          >
+            <template #edit-actions>
+              <gl-disclosure-dropdown-item
+                v-if="canUpdate"
+                data-testid="work-item-edit-button-sticky"
+                class="shortcut-edit-wi-description gl-block sm:gl-hidden"
+                @action="$emit('toggleEditMode')"
+              >
+                <template #list-item>{{ __('Edit') }}</template>
+              </gl-disclosure-dropdown-item>
+              <todos-toggle
+                v-if="showWorkItemCurrentUserTodos"
+                :item-id="workItem.id"
+                :current-user-todos="currentUserTodos"
+                show-as-disclosure-item
+                class="gl-block sm:gl-hidden"
+                @todosUpdated="$emit('todosUpdated', $event)"
+                @error="updateError = $event"
+              />
+            </template>
+          </work-item-actions>
         </div>
       </div>
     </transition>

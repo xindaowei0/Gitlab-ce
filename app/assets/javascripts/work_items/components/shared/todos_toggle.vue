@@ -1,5 +1,10 @@
 <script>
-import { GlButton, GlTooltipDirective, GlAnimatedTodoIcon } from '@gitlab/ui';
+import {
+  GlButton,
+  GlDisclosureDropdownItem,
+  GlTooltipDirective,
+  GlAnimatedTodoIcon,
+} from '@gitlab/ui';
 
 import { s__ } from '~/locale';
 import { updateGlobalTodoCount } from '~/sidebar/utils';
@@ -24,6 +29,7 @@ export default {
   components: {
     GlButton,
     GlAnimatedTodoIcon,
+    GlDisclosureDropdownItem,
   },
   props: {
     itemId: {
@@ -40,14 +46,15 @@ export default {
       required: false,
       default: 'tertiary',
     },
+    showAsDisclosureItem: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
       isLoading: false,
-      buttonLabel:
-        this.currentUserTodos.length > 0
-          ? this.$options.i18n.markAsDone
-          : this.$options.i18n.addATodo,
     };
   },
   computed: {
@@ -59,6 +66,18 @@ export default {
     },
     buttonIcon() {
       return this.pendingTodo ? TODO_DONE_ICON : TODO_ADD_ICON;
+    },
+    buttonLabel() {
+      if (this.currentUserTodos === 0) {
+        return this.$options.i18n.addATodo;
+      }
+      if (this.showAsDisclosureItem) {
+        // If shown as a disclosure, a slightly modifid label is used to clarify the "to do" context
+        return this.currentUserTodos.length > 1
+          ? s__('WorkItem|Mark to-do items done')
+          : s__('WorkItem|Mark to-do item done');
+      }
+      return this.$options.i18n.markAsDone;
     },
   },
   methods: {
@@ -141,6 +160,7 @@ export default {
 
 <template>
   <gl-button
+    v-if="!showAsDisclosureItem"
     v-gl-tooltip.bottom.hover
     :disabled="isLoading"
     :title="buttonLabel"
@@ -155,4 +175,7 @@ export default {
       :name="buttonIcon"
     />
   </gl-button>
+  <gl-disclosure-dropdown-item v-else @action="onToggle">
+    <template #list-item>{{ buttonLabel }}</template>
+  </gl-disclosure-dropdown-item>
 </template>

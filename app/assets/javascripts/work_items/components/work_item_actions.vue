@@ -533,6 +533,7 @@ export default {
         <gl-dropdown-divider />
       </template>
 
+      <slot name="edit-actions"></slot>
       <work-item-state-toggle
         v-if="canUpdate"
         :data-testid="$options.stateToggleTestId"

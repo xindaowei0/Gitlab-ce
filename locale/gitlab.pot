@@ -65292,6 +65292,12 @@ msgstr ""
 msgid "WorkItem|Mark this item as related to: %{workItemType} %{workItemReference}"
 msgstr ""
 
+msgid "WorkItem|Mark to-do item done"
+msgstr ""
+
+msgid "WorkItem|Mark to-do items done"
+msgstr ""
+
 msgid "WorkItem|Merged"
 msgstr ""
 
