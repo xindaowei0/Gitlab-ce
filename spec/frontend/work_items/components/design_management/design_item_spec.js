@@ -46,6 +46,8 @@ describe('Design item component', () => {
           event,
           notesCount,
           updatedAt: '01-01-2019',
+          useRouter: true,
+          workItemWebUrl: '/gitlab-org/gitlab-test/-/work_items/1',
           ...props,
         },
         data() {
