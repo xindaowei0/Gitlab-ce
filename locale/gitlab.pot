@@ -30946,6 +30946,9 @@ msgstr ""
 msgid "Invalid server response"
 msgstr ""
 
+msgid "Invalid sharding key column `%{column}`"
+msgstr ""
+
 msgid "Invalid status"
 msgstr ""
 
