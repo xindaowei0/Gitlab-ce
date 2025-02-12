@@ -592,7 +592,7 @@ Do not change it back to a markdown codeblock.
 
 <pre class="highlight"><code>- This line shows an [inline-style link](https://www.google.com)
 - This line shows a [link to a repository file in the same directory](permissions.md)
-- This line shows a [relative link to a file one directory higher](../index.md)
+- This line shows a [relative link to a file one directory higher](../_index.md)
 - This line shows a [link that also has title text](https://www.google.com "This link takes you to Google!")
 
 Using heading ID anchors:
@@ -615,7 +615,7 @@ Some text to show that the reference links can follow later.
 
 - This line shows an [inline-style link](https://www.google.com)
 - This line shows a [link to a repository file in the same directory](permissions.md)
-- This line shows a [relative link to a file one directory higher](../index.md)
+- This line shows a [relative link to a file one directory higher](../_index.md)
 - This line shows a [link that also has title text](https://www.google.com "This link takes you to Google!")
 
 Using heading ID anchors:
