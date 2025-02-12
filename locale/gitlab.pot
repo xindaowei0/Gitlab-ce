@@ -10768,9 +10768,6 @@ msgstr ""
 msgid "BulkImport|Import without projects"
 msgstr ""
 
-msgid "BulkImport|Importing projects is a %{docsLinkStart}beta%{docsLinkEnd} feature."
-msgstr ""
-
 msgid "BulkImport|Importing the group failed."
 msgstr ""
 
@@ -10829,6 +10826,9 @@ msgid "BulkImport|Placeholder reassignments completed successfully"
 msgstr ""
 
 msgid "BulkImport|Placeholder reassignments completed with errors"
+msgstr ""
+
+msgid "BulkImport|Please note: importing projects is a %{docsLinkStart}beta%{docsLinkEnd} feature."
 msgstr ""
 
 msgid "BulkImport|Please select a parent group."
@@ -12335,7 +12335,7 @@ msgstr ""
 msgid "CiVariables|Masked and hidden"
 msgstr ""
 
-msgid "CiVariables|Masked in job logs but value can be revealed in CI/CD settings. Requires values to meet %{linkStart}regular expressions requirements%{linkEnd}."
+msgid "CiVariables|Masked in job logs but value can be revealed in CI/CD settings. Requires values to meet regular expressions requirements."
 msgstr ""
 
 msgid "CiVariables|Masked in job logs, and can never be revealed in the CI/CD settings after the variable is saved."
@@ -12386,19 +12386,10 @@ msgstr ""
 msgid "CiVariables|The description of the variable's value or usage."
 msgstr ""
 
-msgid "CiVariables|The value cannot contain the following characters: %{unsupportedChars} and whitespace characters."
-msgstr ""
-
-msgid "CiVariables|The value cannot contain the following characters: %{unsupportedChars}."
-msgstr ""
-
-msgid "CiVariables|The value cannot contain the following characters: whitespace characters."
-msgstr ""
-
 msgid "CiVariables|The value is masked and hidden permanently."
 msgstr ""
 
-msgid "CiVariables|The value must have %{charsAmount} characters."
+msgid "CiVariables|The value must have at least %{charsAmount} characters."
 msgstr ""
 
 msgid "CiVariables|There was an error fetching the inherited CI variables."
@@ -12407,10 +12398,16 @@ msgstr ""
 msgid "CiVariables|This %{entity} has %{currentVariableCount} defined CI/CD variables. The maximum number of variables per %{entity} is %{maxVariableLimit}. To add new variables, you must reduce the number of defined variables."
 msgstr ""
 
-msgid "CiVariables|Type"
+msgid "CiVariables|This value cannot be masked because it contains the following characters: %{unsupportedChars} and whitespace characters."
 msgstr ""
 
-msgid "CiVariables|Unable to create masked variable because:"
+msgid "CiVariables|This value cannot be masked because it contains the following characters: %{unsupportedChars}."
+msgstr ""
+
+msgid "CiVariables|This value cannot be masked because it contains the following characters: whitespace characters."
+msgstr ""
+
+msgid "CiVariables|Type"
 msgstr ""
 
 msgid "CiVariables|Unselect \"Expand variable reference\" if you want to use the variable value as a raw string."
@@ -15643,16 +15640,7 @@ msgstr ""
 msgid "ContainerRegistry|Disabled - tags will not be automatically deleted."
 msgstr ""
 
-msgid "ContainerRegistry|Docker build command"
-msgstr ""
-
 msgid "ContainerRegistry|Docker connection error"
-msgstr ""
-
-msgid "ContainerRegistry|Docker login command"
-msgstr ""
-
-msgid "ContainerRegistry|Docker push command"
 msgstr ""
 
 msgid "ContainerRegistry|Edit cleanup rules"
@@ -17103,9 +17091,6 @@ msgstr ""
 msgid "CreateValueStreamForm|End event"
 msgstr ""
 
-msgid "CreateValueStreamForm|End event is required"
-msgstr ""
-
 msgid "CreateValueStreamForm|End event label"
 msgstr ""
 
@@ -17119,9 +17104,6 @@ msgid "CreateValueStreamForm|Enter value stream name"
 msgstr ""
 
 msgid "CreateValueStreamForm|Issue stage end"
-msgstr ""
-
-msgid "CreateValueStreamForm|Label is required"
 msgstr ""
 
 msgid "CreateValueStreamForm|Maximum length %{maxLength} characters"
@@ -17143,6 +17125,15 @@ msgid "CreateValueStreamForm|New value stream"
 msgstr ""
 
 msgid "CreateValueStreamForm|Plan stage start"
+msgstr ""
+
+msgid "CreateValueStreamForm|Please select a start event"
+msgstr ""
+
+msgid "CreateValueStreamForm|Please select a start event first"
+msgstr ""
+
+msgid "CreateValueStreamForm|Please select an end event"
 msgstr ""
 
 msgid "CreateValueStreamForm|Recover hidden stage"
@@ -17176,9 +17167,6 @@ msgid "CreateValueStreamForm|Start event"
 msgstr ""
 
 msgid "CreateValueStreamForm|Start event changed, please select a valid end event"
-msgstr ""
-
-msgid "CreateValueStreamForm|Start event is required"
 msgstr ""
 
 msgid "CreateValueStreamForm|Start event label"
@@ -25775,9 +25763,6 @@ msgstr ""
 msgid "Geo|There was an error fetching the Sites's Groups"
 msgstr ""
 
-msgid "Geo|There was an error fetching this replicable's details"
-msgstr ""
-
 msgid "Geo|There was an error saving this Geo Site"
 msgstr ""
 
@@ -27526,6 +27511,9 @@ msgstr ""
 msgid "Group can't be be deleted"
 msgstr ""
 
+msgid "Group cannot be deleted because one of its projects is linked as Security Policy Project"
+msgstr ""
+
 msgid "Group comment templates"
 msgstr ""
 
@@ -27937,9 +27925,6 @@ msgstr ""
 msgid "GroupSelect|Select a group"
 msgstr ""
 
-msgid "GroupSettings|Add additional webhook triggers for group access token expiration"
-msgstr ""
-
 msgid "GroupSettings|After the instance reaches the user cap, any user who is added or requests access must be approved by an administrator. Leave empty for an unlimited user cap. If you change the user cap to unlimited, you must re-enable %{project_sharing_docs_link_start}project sharing%{link_end} and %{group_sharing_docs_link_start}group sharing%{link_end}."
 msgstr ""
 
@@ -28073,9 +28058,6 @@ msgid "GroupSettings|How do I manage group SSH certificates?"
 msgstr ""
 
 msgid "GroupSettings|If enabled, enterprise user accounts will not be able to use personal access tokens."
-msgstr ""
-
-msgid "GroupSettings|If enabled, group access tokens expiry webhooks execute 60, 30, and 7 days before the token expires. If disabled, these webhooks only execute 7 days before the token expires."
 msgstr ""
 
 msgid "GroupSettings|If enabled, individual user accounts will be able to use only issued SSH certificates for Git access. It doesn't apply to service accounts, deploy keys, and other types of internal accounts."
@@ -36621,9 +36603,6 @@ msgstr ""
 msgid "MlModelRegistry|Metric"
 msgstr ""
 
-msgid "MlModelRegistry|Model"
-msgstr ""
-
 msgid "MlModelRegistry|Model card"
 msgstr ""
 
@@ -36681,9 +36660,6 @@ msgstr ""
 msgid "MlModelRegistry|No logged parameters"
 msgstr ""
 
-msgid "MlModelRegistry|No results"
-msgstr ""
-
 msgid "MlModelRegistry|No runs associated with this model"
 msgstr ""
 
@@ -36718,12 +36694,6 @@ msgid "MlModelRegistry|Runs"
 msgstr ""
 
 msgid "MlModelRegistry|Save changes"
-msgstr ""
-
-msgid "MlModelRegistry|Select a model"
-msgstr ""
-
-msgid "MlModelRegistry|Select the model that will contain the new version. The run will move to the default experiment of that model."
 msgstr ""
 
 msgid "MlModelRegistry|Setting up the client"
@@ -42526,9 +42496,6 @@ msgstr ""
 msgid "Pipelines|There are no merge trains for the %{branch} target branch in %{projectName}. Merge requests added to a merge train are displayed on this page. Go to a merge request to %{linkStart}start a merge train.%{linkEnd}"
 msgstr ""
 
-msgid "Pipelines|There was a problem fetching the downstream pipeline jobs."
-msgstr ""
-
 msgid "Pipelines|There was a problem fetching the pipeline iid."
 msgstr ""
 
@@ -45069,9 +45036,6 @@ msgstr ""
 msgid "ProjectSettings|A default branch cannot be chosen for an empty project."
 msgstr ""
 
-msgid "ProjectSettings|Add additional webhook triggers for project access token expiry."
-msgstr ""
-
 msgid "ProjectSettings|Add badges to display information about this project."
 msgstr ""
 
@@ -45274,9 +45238,6 @@ msgid "ProjectSettings|How do they differ?"
 msgstr ""
 
 msgid "ProjectSettings|If GitLab manages your cluster, then GitLab retains your analytics data for 1 year. %{link_start}Learn more about data retention policy%{link_end}."
-msgstr ""
-
-msgid "ProjectSettings|If enabled, project access tokens expiry webhooks execute 60, 30, and 7 days before the token expires. If disabled, these webhooks only execute 7 days before the token expires. %{linkStart}Learn more%{linkEnd}"
 msgstr ""
 
 msgid "ProjectSettings|If merge trains are enabled, merging is only possible if the branch can be rebased without conflicts."
@@ -47620,6 +47581,9 @@ msgstr ""
 msgid "Remove milestone"
 msgstr ""
 
+msgid "Remove number"
+msgstr ""
+
 msgid "Remove parent"
 msgstr ""
 
@@ -47650,6 +47614,9 @@ msgstr ""
 msgid "Remove summary"
 msgstr ""
 
+msgid "Remove text"
+msgstr ""
+
 msgid "Remove time estimate"
 msgstr ""
 
@@ -47663,9 +47630,6 @@ msgid "Remove user from group"
 msgstr ""
 
 msgid "Remove user from project"
-msgstr ""
-
-msgid "Remove value"
 msgstr ""
 
 msgid "Remove variable"
@@ -48740,6 +48704,9 @@ msgid "Run this job again in order to create the necessary resources."
 msgstr ""
 
 msgid "Run untagged jobs"
+msgstr ""
+
+msgid "Run's experiment does not belong to this model"
 msgstr ""
 
 msgid "Runner"
@@ -51918,9 +51885,6 @@ msgstr ""
 msgid "SecurityOrchestration|Group ID: %{id}"
 msgstr ""
 
-msgid "SecurityOrchestration|Group cannot be deleted because it has projects that are linked as a security policy project"
-msgstr ""
-
 msgid "SecurityOrchestration|Groups"
 msgstr ""
 
@@ -52394,9 +52358,6 @@ msgstr ""
 msgid "SecurityOrchestration|Unlink project"
 msgstr ""
 
-msgid "SecurityOrchestration|Unlink the following projects from the following containers:"
-msgstr ""
-
 msgid "SecurityOrchestration|Unlink the project from the following containers:"
 msgstr ""
 
@@ -52676,9 +52637,6 @@ msgstr ""
 msgid "SecurityReports|%{firstProject}, %{secondProject}, and %{rest}"
 msgstr ""
 
-msgid "SecurityReports|A comment is required when changing the severity."
-msgstr ""
-
 msgid "SecurityReports|A comment is required when dismissing."
 msgstr ""
 
@@ -52701,9 +52659,6 @@ msgid "SecurityReports|Add or remove projects to monitor in the security area. P
 msgstr ""
 
 msgid "SecurityReports|Add projects"
-msgstr ""
-
-msgid "SecurityReports|Add reason for the severity change (required)"
 msgstr ""
 
 msgid "SecurityReports|All activity"
@@ -52992,9 +52947,6 @@ msgid "SecurityReports|Select action"
 msgstr ""
 
 msgid "SecurityReports|Select dismissal reason"
-msgstr ""
-
-msgid "SecurityReports|Select severity"
 msgstr ""
 
 msgid "SecurityReports|Select status"
@@ -59743,6 +59695,9 @@ msgstr ""
 msgid "Todos|Alert"
 msgstr ""
 
+msgid "Todos|All"
+msgstr ""
+
 msgid "Todos|Approval required"
 msgstr ""
 
@@ -63180,9 +63135,6 @@ msgid "Versions"
 msgstr ""
 
 msgid "View File Metadata"
-msgstr ""
-
-msgid "View Pipeline: %{title}"
 msgstr ""
 
 msgid "View Stage: %{title}"

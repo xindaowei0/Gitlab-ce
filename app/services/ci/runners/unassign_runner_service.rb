@@ -36,9 +36,9 @@ module Ci
           return ServiceResponse.error(message: "User not allowed to manage project's runners")
         end
 
-        if project == runner.owner
+        if runner.belongs_to_one_project?
           return ServiceResponse.error(
-            message: 'You cannot unassign a runner from the owner project. Delete the runner instead'
+            message: 'Only one project associated with the runner. Please remove the runner instead'
           )
         end
 

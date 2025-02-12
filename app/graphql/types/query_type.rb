@@ -196,8 +196,7 @@ module Types
       null: true,
       resolver: Resolvers::Wikis::WikiPageResolver,
       experiment: { milestone: '17.6' },
-      description: 'Find a wiki page.',
-      calls_gitaly: true
+      description: 'Find a wiki page.'
     field :work_item, Types::WorkItemType,
       null: true,
       resolver: Resolvers::WorkItemResolver,

@@ -47,15 +47,15 @@ Example response:
     "auto_fix_sast": true,
     "continuous_vulnerability_scans_enabled": true,
     "container_scanning_for_registry_enabled": false,
-    "secret_push_protection_enabled": true
+    "pre_receive_secret_detection_enabled": true
 }
 ```
 
-## Update `secret_push_protection_enabled` setting
+## Update `pre_receive_secret_detection_enabled` setting
 
-Update the `secret_push_protection_enabled` setting for the project to the provided value.
+Update the `pre_receive_secret_detection_enabled` setting for the project to the provided value.
 
-Set to `true` to enable [secret push protection](../user/application_security/secret_detection/secret_push_protection/_index.md) for the project.
+Set to `true` to enable [secret push protection](../user/application_security/secret_detection/secret_push_protection/index.md) for the project.
 
 Prerequisites:
 
@@ -64,10 +64,10 @@ Prerequisites:
 | Attribute           | Type              | Required   | Description                                                                                                                  |
 | ------------------- | ----------------- | ---------- | -----------------------------------------------------------------------------------------------------------------------------|
 | `id`                | integer or string | yes        | The ID or [URL-encoded path of the project](rest/_index.md#namespaced-paths) which the authenticated user is a member of  |
-| `secret_push_protection_enabled`        | boolean | yes        | The value to update `secret_push_protection_enabled` to  |
+| `pre_receive_secret_detection_enabled`        | boolean | yes        | The value to update `pre_receive_secret_detection_enabled` to  |
 
 ```shell
-curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/7/security_settings?secret_push_protection_enabled=false"
+curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/projects/7/security_settings?pre_receive_secret_detection_enabled=false"
 ```
 
 Example response:
@@ -83,6 +83,6 @@ Example response:
     "auto_fix_sast": true,
     "continuous_vulnerability_scans_enabled": true,
     "container_scanning_for_registry_enabled": false,
-    "secret_push_protection_enabled": false
+    "pre_receive_secret_detection_enabled": false
 }
 ```

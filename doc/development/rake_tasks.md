@@ -54,7 +54,7 @@ DETAILS:
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You can seed issues specifically for working with the
-[Insights charts](../user/project/insights/_index.md) with the
+[Insights charts](../user/project/insights/index.md) with the
 `gitlab:seed:insights:issues` task:
 
 ```shell
@@ -140,7 +140,7 @@ bundle exec rake 'gitlab:seed:development_metrics[your_project_id]'
 
 #### Seed a project with vulnerabilities
 
-You can seed a project with [security vulnerabilities](../user/application_security/vulnerabilities/_index.md).
+You can seed a project with [security vulnerabilities](../user/application_security/vulnerabilities/index.md).
 
 ```shell
 # Seed all projects

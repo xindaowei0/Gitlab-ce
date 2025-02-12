@@ -18,7 +18,9 @@ module Mutations
 
         # Cannot use prepare to use `.to_h` on each input due to
         # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/87472#note_945199865
-        widget_params.transform_values(&:to_h)
+        widget_params.transform_values do |input|
+          input.is_a?(Array) ? input.map(&:to_h) : input.to_h
+        end
       end
     end
   end

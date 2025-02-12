@@ -45,7 +45,7 @@ flowchart TD
   subgraph Organization
     T[Group T] --> G[Group G]
     G --> A[Group A]
-    G --> B[Group B]
+    G --> B[Group B]  
 end
 ```
 
@@ -70,8 +70,8 @@ On GitLab Self-Managed, if you want to see an overview of your entire organizati
 For more information about efforts to create an organization view of all groups,
 [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
 A top-level group offers insights in your entire organization through a complete
-[Security Dashboard and Center](../application_security/security_dashboard/_index.md),
-[Vulnerability Report](../application_security/vulnerability_report/_index.md),
+[Security Dashboard and Center](../application_security/security_dashboard/index.md),
+[Vulnerability Report](../application_security/vulnerability_report/index.md),
 [compliance center](../compliance/compliance_center/_index.md), and
 [value stream analytics](value_stream_analytics/_index.md).
 
@@ -465,7 +465,7 @@ GitLab administrators can also [ensure removed users cannot invite themselves ba
 
 You can add a new project to a group in two ways:
 
-- Select a group, and then select **New project**. You can then continue [creating your project](../project/_index.md).
+- Select a group, and then select **New project**. You can then continue [creating your project](../project/index.md).
 - While you are creating a project, select a group from the dropdown list.
 
   ![Select group](img/select_group_dropdown_v13_10.png)
