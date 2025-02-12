@@ -194,6 +194,7 @@ export default {
     :items="items"
     :toggle-text="dropdownText"
     :no-results-text="$options.i18n.emptySearchResult"
+    header-text="Select project destination"
     class="gl-w-full"
     @show="trackDropdownShow"
     @shown="handleDropdownShown"

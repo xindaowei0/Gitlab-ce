@@ -492,6 +492,7 @@ export default {
         <gl-collapsible-listbox
           v-model="variable.variableType"
           :items="$options.variableOptions"
+          :header-text="$options.i18n.type"
           block
           fluid-width
         />

@@ -158,6 +158,7 @@ export default {
     :loading="isDropdownLoading"
     :searching="isDropdownSearching"
     :toggle-text="toggleText"
+    header-text="CI Environment Scope"
     @search="debouncedSearch"
     @select="selectEnvironment"
     @shown="toggleDropdownShown(true)"

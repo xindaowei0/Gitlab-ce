@@ -70,6 +70,7 @@ export default {
       v-model="selectedKey"
       :items="listboxItems"
       :toggle-text="selectedSortMethodName"
+      header-text="Sort branches by"
       class="gl-mr-3"
       data-testid="branches-dropdown"
       @select="visitUrlFromOption(selectedKey)"

@@ -47,6 +47,7 @@ export default {
       block
       toggle-class="gl-form-input-xl"
       :items="$options.roleListboxItems"
+      :header-text="$options.i18n.label"
     />
     <input :id="$options.inputId" :name="inputName" :value="accessLevel" type="hidden" />
   </gl-form-group>

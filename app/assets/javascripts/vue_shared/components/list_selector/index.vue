@@ -219,6 +219,7 @@ export default {
         ref="results"
         class="list-selector gl-block gl-grow"
         :items="filteredItems"
+        :header-text="searchPlaceholder"
         @select="handleSelectItem"
         @shown="handleSearchInput"
       >

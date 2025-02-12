@@ -54,6 +54,7 @@ export default {
     :selected="selected"
     :search-placeholder="s__('CiVariables|Search values')"
     :no-results-text="s__('CiVariables|No matching values')"
+    :header-text="s__('CiVariables|Variable values')"
     searchable
     block
     fluid-width

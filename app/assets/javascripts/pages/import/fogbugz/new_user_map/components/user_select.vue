@@ -75,6 +75,7 @@ export default {
       ref="listbox"
       v-model="user"
       :items="users"
+      :header-text="__('Select User')"
       searchable
       is-check-centered
       :searching="$apollo.loading"

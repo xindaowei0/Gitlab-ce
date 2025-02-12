@@ -87,6 +87,7 @@ export default {
   <gl-collapsible-listbox
     block
     searchable
+    header-text="Model Selection"
     :items="searchModelsResult"
     :searching="isSearchingModels"
     :no-results-text="$options.i18n.noResultsMessage"

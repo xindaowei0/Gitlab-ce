@@ -71,6 +71,7 @@ export default {
         :toggle-text="dropdownText"
         :loading="isLoading"
         :items="listboxItems"
+        :header-text="$options.translations.rolloutUserListLabel"
         searchable
         :selected="userListId"
         @select="onUserListChange"

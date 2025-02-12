@@ -185,6 +185,7 @@ export default {
         :items="mappedCoverages"
         :selected="selectedCoverageIndex.toString()"
         :toggle-text="selectedDailyCoverageName"
+        :header-text="__('Select coverage group to display')"
         @select="setSelectedCoverage"
       />
     </div>

@@ -79,6 +79,7 @@ export default {
       v-model="selectedValue"
       :toggle-text="selectedOption.text"
       :items="$options.dropdownOptions"
+      header-text="Settings configuration level"
       @select="onSelect"
     />
   </gl-card>

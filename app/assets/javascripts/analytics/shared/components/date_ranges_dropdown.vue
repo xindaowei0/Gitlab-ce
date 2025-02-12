@@ -126,7 +126,12 @@ export default {
 
 <template>
   <div class="gl-flex gl-items-center gl-gap-3">
-    <gl-collapsible-listbox v-model="selectedValue" :items="items" @select="onSelect" />
+    <gl-collapsible-listbox
+      v-model="selectedValue"
+      :items="items"
+      header-text="Date range"
+      @select="onSelect"
+    />
     <div v-if="showDateRangeString || showTooltip" class="gl-text-subtle">
       <span v-if="showDateRangeString" data-testid="predefined-date-range-string">{{
         dateRangeString

@@ -197,6 +197,7 @@ export default {
         class="gl-mb-3 gl-max-w-full"
         :items="items"
         searchable
+        header-text="Select label for new board column"
         :search-placeholder="__('Search labels')"
         :searching="isLabelsLoading"
         :selected="selectedId"

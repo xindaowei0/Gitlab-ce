@@ -66,4 +66,10 @@ describe('<LanguageSwitcher />', () => {
     expect(link.attributes('href')).toBe('/help/development/i18n/translation.md');
     expect(link.text()).toBe(LanguageSwitcherApp.HELP_TRANSLATE_MSG);
   });
+
+  it('renders collapsible listbox with header text', () => {
+    const listbox = wrapper.findComponent('gl-collapsible-listbox-stub');
+
+    expect(listbox.attributes('header-text')).toBe('Select language');
+  });
 });

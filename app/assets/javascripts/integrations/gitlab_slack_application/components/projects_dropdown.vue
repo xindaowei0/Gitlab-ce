@@ -70,6 +70,7 @@ export default {
     is-check-centered
     :toggle-text="dropdownText"
     :items="items"
+    header-text="Project selection"
     @select="selectProject"
   >
     <template #list-item="{ item }">

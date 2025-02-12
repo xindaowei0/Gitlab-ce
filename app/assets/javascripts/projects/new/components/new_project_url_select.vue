@@ -206,6 +206,7 @@ export default {
       :toggle-text="dropdownText"
       :no-results-text="$options.i18n.emptySearchResult"
       data-testid="select-namespace-dropdown"
+      header-text="Select project namespace"
       @show="trackDropdownShow"
       @shown="handleDropdownShown"
       @select="handleDropdownItemClick"

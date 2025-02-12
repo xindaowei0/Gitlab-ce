@@ -186,6 +186,7 @@ export default {
   <div>
     <gl-collapsible-listbox
       data-testid="group-select-dropdown"
+      :header-text="$options.i18n.dropdownText"
       :selected="selectedGroup.value"
       :items="groups"
       :toggle-text="toggleText"

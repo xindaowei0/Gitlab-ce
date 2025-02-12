@@ -383,6 +383,7 @@ export default {
               :items="typeOptions"
               :selected="variable.variableType"
               :class="$options.formElementClasses"
+              :header-text="s__('CiVariables|Variable type')"
               block
               data-testid="pipeline-form-ci-variable-type"
               @select="setVariableType($event, variable.key)"

@@ -49,6 +49,7 @@ export default {
     :items="listboxItems"
     :selected="selectedProjectValue"
     :toggle-text="toggleText"
+    header-text="Private project selection"
     block
     @select="selectProject"
   />

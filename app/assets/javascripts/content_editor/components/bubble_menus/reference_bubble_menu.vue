@@ -175,6 +175,7 @@ export default {
           :loading="loading"
           :toggle-text="selectedTextFormat.text"
           toggle-class="!gl-rounded-none"
+          header-text="Display format"
           @select="applyFormat"
         />
         <gl-button

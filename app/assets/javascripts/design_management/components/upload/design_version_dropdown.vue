@@ -75,6 +75,7 @@ export default {
 
 <template>
   <gl-collapsible-listbox
+    header-text="Design versions"
     is-check-centered
     :items="allVersionsList"
     :toggle-text="dropdownText"

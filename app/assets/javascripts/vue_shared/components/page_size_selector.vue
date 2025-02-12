@@ -34,6 +34,7 @@ export default {
 
 <template>
   <gl-collapsible-listbox
+    header-text="Items per page"
     :toggle-text="toggleText"
     :items="$options.PAGE_SIZES"
     :selected="value"

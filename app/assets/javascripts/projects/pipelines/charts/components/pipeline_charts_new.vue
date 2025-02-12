@@ -101,6 +101,7 @@ export default {
           id="date-range"
           v-model="dateRange"
           :items="$options.dateRangeItems"
+          :header-text="__('Date range')"
         />
       </gl-form-group>
     </div>

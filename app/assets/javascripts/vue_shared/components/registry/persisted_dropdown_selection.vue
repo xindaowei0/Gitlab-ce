@@ -42,6 +42,11 @@ export default {
 
 <template>
   <local-storage-sync :storage-key="storageKey" :value="selected" as-string @input="setSelected">
-    <gl-collapsible-listbox v-model="selected" :items="listboxItems" @select="setSelected" />
+    <gl-collapsible-listbox 
+      v-model="selected" 
+      :items="listboxItems" 
+      header-text="Select an option"
+      @select="setSelected" 
+    />
   </local-storage-sync>
 </template>

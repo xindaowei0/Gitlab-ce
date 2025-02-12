@@ -108,7 +108,12 @@ export default {
       <gl-loading-icon v-if="$apollo.loading" size="sm" inline />
     </h5>
 
-    <gl-collapsible-listbox v-model="selectedArchName" class="gl-mb-3" :items="listboxItems" />
+    <gl-collapsible-listbox
+      v-model="selectedArchName"
+      class="gl-mb-3"
+      :items="listboxItems"
+      :header-text="$options.i18n.architecture"
+    />
     <div class="gl-mb-3 gl-items-center sm:gl-flex">
       <h5>{{ $options.i18n.downloadInstallBinary }}</h5>
       <gl-button

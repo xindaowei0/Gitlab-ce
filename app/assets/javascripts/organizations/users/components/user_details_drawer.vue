@@ -169,6 +169,7 @@ export default {
             :disabled="roleListboxDisabled"
             :items="$options.roleListboxItems"
             :loading="loading"
+            :header-text="$options.i18n.roleListboxLabel"
           />
         </div>
       </div>

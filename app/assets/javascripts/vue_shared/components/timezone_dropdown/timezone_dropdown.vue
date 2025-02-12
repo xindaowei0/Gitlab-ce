@@ -12,7 +12,7 @@ export default {
     headerText: {
       type: String,
       required: false,
-      default: '',
+      default: () => __('Select timezone'),
     },
     value: {
       type: String,

@@ -149,6 +149,7 @@ export default {
       variant="confirm"
       text-sr-only
       :toggle-text="$options.i18n.toggleSrText"
+      :header-text="$options.i18n.toggleSrText"
       :disabled="disabled"
       :items="dropdownItems"
       :selected="noteType"

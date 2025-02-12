@@ -158,6 +158,7 @@ export default {
     :disabled="disabled"
     :selected="selected"
     :toggle-text="listboxToggleText"
+    header-text="Select target namespace"
     searchable
     fluid-width
     toggle-class="!gl-rounded-tr-none !gl-rounded-br-none"

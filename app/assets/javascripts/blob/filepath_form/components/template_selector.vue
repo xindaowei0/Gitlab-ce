@@ -131,6 +131,7 @@ export default {
       block
       class="gl-font-regular"
       data-testid="template-selector"
+      :header-text="$options.i18n.templateSelectorTxt"
       :toggle-text="dropdownToggleText"
       :search-placeholder="$options.i18n.searchPlaceholder"
       :items="dropdownItems"

@@ -57,7 +57,11 @@ export default {
 
 <template>
   <div class="col-12">
-    <gl-collapsible-listbox v-model="selectedMode" :items="dropdownValues" />
+    <gl-collapsible-listbox
+      v-model="selectedMode"
+      :items="dropdownValues"
+      header-text="Merge schedule timing"
+    />
     <div class="issuable-form-select-holder">
       <gl-form-input
         v-if="shouldDisplayAfterInput"

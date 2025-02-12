@@ -92,6 +92,7 @@ export default {
           id="alert-integration-settings-issue-template"
           v-model="issueTemplate"
           :items="templates"
+          :header-text="$options.i18n.incidentTemplate.label"
           block
           data-testid="incident-templates-dropdown"
         />

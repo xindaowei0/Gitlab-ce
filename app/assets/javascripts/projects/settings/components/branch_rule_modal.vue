@@ -128,6 +128,7 @@ export default {
         searchable
         :items="createRuleItems"
         :toggle-text="createRuleText"
+        :header-text="s__('BranchRules|Branch name or pattern')"
         block
         @search="handleBranchRuleSearch"
         @select="selectBranchRuleName"

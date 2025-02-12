@@ -12421,7 +12421,13 @@ msgstr ""
 msgid "CiVariables|Value might contain a variable reference"
 msgstr ""
 
+msgid "CiVariables|Variable type"
+msgstr ""
+
 msgid "CiVariables|Variable value will be evaluated as raw string."
+msgstr ""
+
+msgid "CiVariables|Variable values"
 msgstr ""
 
 msgid "CiVariables|Variables"
@@ -14946,6 +14952,9 @@ msgid "ComplianceReport|Update result"
 msgstr ""
 
 msgid "ComplianceReport|View the framework details"
+msgstr ""
+
+msgid "ComplianceReport|You are viewing the compliance centre for %{project}. To see information for all projects, go to %{linkStart}group%{linkEnd}."
 msgstr ""
 
 msgid "ComplianceReport|and %{count} more"
@@ -53199,6 +53208,9 @@ msgstr ""
 msgid "Select Profile"
 msgstr ""
 
+msgid "Select User"
+msgstr ""
+
 msgid "Select a LDAP group"
 msgstr ""
 
@@ -53256,9 +53268,6 @@ msgstr ""
 msgid "Select all"
 msgstr ""
 
-msgid "Select all vulnerabilities on current page"
-msgstr ""
-
 msgid "Select an assignee"
 msgstr ""
 
@@ -53290,6 +53299,9 @@ msgid "Select color"
 msgstr ""
 
 msgid "Select confidentiality"
+msgstr ""
+
+msgid "Select coverage group to display"
 msgstr ""
 
 msgid "Select default branch"
@@ -53326,6 +53338,9 @@ msgid "Select labels"
 msgstr ""
 
 msgid "Select labels (optional)"
+msgstr ""
+
+msgid "Select language"
 msgstr ""
 
 msgid "Select merge moment"
@@ -69784,6 +69799,9 @@ msgid "view the source"
 msgstr ""
 
 msgid "visibility"
+msgstr ""
+
+msgid "vulnerabilities on current page"
 msgstr ""
 
 msgid "vulnerability"

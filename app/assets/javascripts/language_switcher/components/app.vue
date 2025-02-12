@@ -44,6 +44,7 @@ export default {
     v-model="selected"
     :toggle-text="preferredLocale.text"
     :items="locales"
+    :header-text="__('Select language')"
     category="tertiary"
     placement="bottom-end"
     icon="earth"

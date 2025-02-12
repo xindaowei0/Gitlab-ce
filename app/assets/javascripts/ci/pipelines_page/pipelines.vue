@@ -376,6 +376,7 @@ export default {
           toggle-class="gl-grow"
           :toggle-text="selectedPipelineKeyOption.text"
           :items="$options.pipelineKeyOptions"
+          header-text="Pipeline identifier display options"
           @select="changeVisibilityPipelineIDType"
         />
       </div>

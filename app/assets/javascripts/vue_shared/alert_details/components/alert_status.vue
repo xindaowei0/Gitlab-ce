@@ -57,7 +57,7 @@ export default {
       return Object.entries(this.statuses).map(([value, text]) => ({ value, text }));
     },
     headerText() {
-      return this.isSidebar ? this.$options.i18n.ASSIGN_STATUS_HEADER : '';
+      return this.$options.i18n.ASSIGN_STATUS_HEADER;
     },
   },
   methods: {

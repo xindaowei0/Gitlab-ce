@@ -140,6 +140,7 @@ export default {
     :searchable="true"
     :searching="sourceBranchNamesLoading"
     :toggle-text="branchDropdownText"
+    :header-text="__('Source branch')"
     fluid-width
     :infinite-scroll="hasMoreBranches"
     :infinite-scroll-loading="sourceBranchNamesLoadingMore"

@@ -71,6 +71,7 @@ export default {
         :items="listboxItems"
         :selected="selectedProject && selectedProject.id"
         :toggle-text="dropdownLabel"
+        header-text="Project"
         @select="selectProject"
       />
     </div>

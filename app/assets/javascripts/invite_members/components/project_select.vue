@@ -114,6 +114,7 @@ export default {
     :toggle-aria-labelled-by="$options.projectSelectLabelId"
     :search-placeholder="$options.i18n.searchPlaceholder"
     :no-results-text="$options.i18n.emptySearchResult"
+    header-text="Project selection"
     data-testid="project-select-dropdown"
     class="gl-collapsible-listbox-w-full"
     @search="searchTerm = $event"

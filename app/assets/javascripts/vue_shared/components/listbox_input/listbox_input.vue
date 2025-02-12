@@ -152,6 +152,7 @@ export default {
       :fluid-width="fluidWidth"
       :placement="placement"
       :block="block"
+      :header-text="label"
       @search="search"
       @select="$emit($options.model.event, $event)"
     />
