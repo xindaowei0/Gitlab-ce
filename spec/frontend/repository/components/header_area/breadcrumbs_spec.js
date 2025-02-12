@@ -50,7 +50,7 @@ describe('Repository breadcrumbs component', () => {
     currentPath,
     extraProps = {},
     mockRoute = {},
-    glFeatures = { blobOverflowMenu: false },
+    glFeatures = { directoryCodeDropdownUpdates: false },
   } = {}) => {
     const apolloProvider = createApolloProvider([[permissionsQuery, permissionsQuerySpy]]);
 
@@ -354,7 +354,7 @@ describe('Repository breadcrumbs component', () => {
           factory({
             currentPath,
             glFeatures: {
-              blobOverflowMenu: flagValue,
+              directoryCodeDropdownUpdates: flagValue,
             },
           });
           expect(findClipboardButton().exists()).toBe(expected);
