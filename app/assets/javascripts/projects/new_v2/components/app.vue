@@ -149,6 +149,21 @@ export default {
     step2Component() {
       return this.selectedProjectOption.component;
     },
+    additionalBreadcrumb() {
+      return this.currentStep === 2 ? this.selectedProjectOption : null;
+    },
+  },
+
+  created() {
+    this.handleLocationHashChange();
+
+    window.addEventListener('hashchange', () => {
+      this.handleLocationHashChange();
+    });
+  },
+
+  beforeDestroy() {
+    window.removeEventListener('hashchange', window);
   },
 
   methods: {
@@ -163,9 +178,20 @@ export default {
     },
     onBack() {
       this.currentStep -= 1;
+      window.location.hash = '';
     },
     onNext() {
       this.currentStep += 1;
+      window.location.hash = `#${this.selectedProjectType}`;
+    },
+    handleLocationHashChange() {
+      const hash = window.location.hash.substring(1);
+      if (this.availableProjectTypes.some((type) => type.value === hash)) {
+        this.selectedProjectType = hash;
+        this.currentStep = 2;
+      } else {
+        this.currentStep = 1;
+      }
     },
   },
 };
@@ -173,7 +199,7 @@ export default {
 
 <template>
   <div>
-    <breadcrumb />
+    <breadcrumb :selected-project-type="additionalBreadcrumb" />
 
     <multi-step-form-template
       v-if="currentStep === 1"
