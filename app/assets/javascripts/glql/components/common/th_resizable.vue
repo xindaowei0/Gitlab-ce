@@ -64,9 +64,9 @@ export default {
   <th :style="headerStyle" class="gl-relative">
     <slot></slot>
     <div
-      class="gl-absolute gl-right-0 gl-top-0 gl-z-1 gl-w-2 gl-cursor-col-resize gl-select-none hover:gl-bg-strong"
+      class="gl-absolute gl-right-0 gl-top-0 gl-z-1 gl-w-2 gl-cursor-col-resize gl-select-none hover:gl-bg-gray-50"
       data-testid="resize-handle"
-      :class="{ 'gl-bg-strong': isResizing }"
+      :class="{ 'gl-bg-gray-50': isResizing }"
       :style="{ height: `${tableHeight}px` }"
       @mouseover="updateTableHeight"
       @mousedown="onMouseDown"

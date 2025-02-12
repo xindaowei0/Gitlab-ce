@@ -17,9 +17,7 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
     it { is_expected.to have_many(:dependency_links).inverse_of(:package) }
     it { is_expected.to have_many(:tags).inverse_of(:package) }
     it { is_expected.to have_many(:build_infos).inverse_of(:package) }
-    # TODO: Remove with the rollout of the FF maven_extract_package_model
-    # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
-    it { is_expected.to have_one(:maven_metadatum).inverse_of(:legacy_package) }
+    it { is_expected.to have_one(:maven_metadatum).inverse_of(:package) }
   end
 
   describe '.sort_by_attribute' do
@@ -98,7 +96,7 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
   end
 
   describe 'validations' do
-    subject { build(:maven_package) }
+    subject { build(:package) }
 
     it { is_expected.to validate_presence_of(:project) }
     it { is_expected.to validate_uniqueness_of(:name).scoped_to(:project_id, :version, :package_type) }
@@ -110,10 +108,8 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
     end
 
     describe '#version' do
-      # TODO: Remove with the rollout of the FF maven_extract_package_model
-      # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
       context 'maven package' do
-        subject { build_stubbed(:maven_package_legacy) }
+        subject { build_stubbed(:maven_package) }
 
         it { is_expected.to allow_value('0').for(:version) }
         it { is_expected.to allow_value('1').for(:version) }
@@ -252,16 +248,6 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
       end
     end
 
-    describe '.with_version_like' do
-      let(:version_pattern) { '%.0.1%' }
-
-      subject { described_class.with_version_like(version_pattern) }
-
-      it 'includes packages with the version pattern' do
-        is_expected.to match_array([package2, package3])
-      end
-    end
-
     describe '.without_version_like' do
       let(:version_pattern) { '%.0.0%' }
 
@@ -358,14 +344,12 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
       let_it_be(:hidden_package) { create(:maven_package, :hidden) }
       let_it_be(:processing_package) { create(:maven_package, :processing) }
       let_it_be(:error_package) { create(:maven_package, :error) }
-      let_it_be(:deprecated_package) { create(:maven_package, :deprecated) }
 
       describe '.displayable' do
         subject { described_class.displayable }
 
         it 'does not include non-displayable packages', :aggregate_failures do
           is_expected.to include(error_package)
-          is_expected.to include(deprecated_package)
           is_expected.not_to include(hidden_package)
           is_expected.not_to include(processing_package)
         end
@@ -404,8 +388,8 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
   context 'sorting' do
     let_it_be(:project) { create(:project, path: 'aaa') }
     let_it_be(:project2) { create(:project, path: 'bbb') }
-    let_it_be(:package1) { create(:generic_package, project: project) }
-    let_it_be(:package2) { create(:generic_package, project: project2) }
+    let_it_be(:package1) { create(:package, project: project) }
+    let_it_be(:package2) { create(:package, project: project2) }
 
     it 'orders packages by their projects name ascending' do
       expect(described_class.order_project_name).to eq([package1, package2])
@@ -416,8 +400,8 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
     end
 
     context 'with additional packages' do
-      let_it_be(:package3) { create(:generic_package, project: project2) }
-      let_it_be(:package4) { create(:generic_package, project: project) }
+      let_it_be(:package3) { create(:package, project: project2) }
+      let_it_be(:package4) { create(:package, project: project) }
 
       it 'orders packages by their projects path asc, then package id desc' do
         expect(described_class.order_project_path).to eq([package4, package1, package3, package2])
@@ -585,11 +569,9 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
     end
   end
 
-  # TODO: Remove with the rollout of the FF maven_extract_package_model
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/502402
   describe '#sync_maven_metadata' do
     let_it_be(:user) { create(:user) }
-    let_it_be(:package) { build_stubbed(:maven_package_legacy) }
+    let_it_be(:package) { create(:maven_package) }
 
     subject { package.sync_maven_metadata(user) }
 
@@ -616,7 +598,7 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
     end
 
     context 'with a versionless maven package' do
-      let_it_be(:package) { build_stubbed(:maven_package_legacy, version: nil) }
+      let_it_be(:package) { create(:maven_package, version: nil) }
 
       it_behaves_like 'not enqueuing a sync worker job'
     end
@@ -653,7 +635,7 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
   end
 
   describe '#create_build_infos!' do
-    let_it_be(:package) { create(:generic_package) }
+    let_it_be(:package) { create(:package) }
     let_it_be(:pipeline) { create(:ci_pipeline) }
 
     let(:build) { double(pipeline: pipeline) }
@@ -710,7 +692,7 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
   describe '#publish_creation_event' do
     let_it_be(:project) { create(:project) }
 
-    let(:package) { build_stubbed(:ml_model_package) }
+    let(:package) { build_stubbed(:generic_package) }
 
     it 'publishes an event' do
       expect { package.publish_creation_event }
@@ -756,25 +738,6 @@ RSpec.describe Packages::Package, type: :model, feature_category: :package_regis
           end
         end
       end
-    end
-  end
-
-  describe '#detailed_info?' do
-    subject { package.detailed_info? }
-
-    where(:status, :result) do
-      :default             | true
-      :deprecated          | true
-      :hidden              | false
-      :processing          | false
-      :error               | false
-      :pending_destruction | false
-    end
-
-    with_them do
-      let(:package) { build(:maven_package, status: status) }
-
-      it { is_expected.to eq(result) }
     end
   end
 end

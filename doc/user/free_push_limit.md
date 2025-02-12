@@ -2,8 +2,9 @@
 stage: Growth
 group: Acquisition
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Free push limit
 ---
+
+# Free push limit
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -37,7 +38,7 @@ The error lists the unique IDs for files rather than their filename. To look up 
 tree -r | grep <id>
 ```
 
-Because Git is not designed to handle large non-text-based data well, you should use [Git LFS](../topics/git/lfs/_index.md) for these files.
+Because Git is not designed to handle large non-text-based data well, you should use [Git LFS](../topics/git/lfs/index.md) for these files.
 Git LFS is designed to work with Git to track large files.
 
 ## Feedback

@@ -139,7 +139,7 @@ module Types
       field :path, GraphQL::Types::String, null: true,
         description: "Relative path to the pipeline's page."
 
-      field :commit, Types::Repositories::CommitType, null: true,
+      field :commit, Types::CommitType, null: true,
         description: "Git commit of the pipeline.",
         calls_gitaly: true
 
@@ -191,8 +191,6 @@ module Types
       field :triggered_by_path, GraphQL::Types::String, null: true, description: "Path that triggered the pipeline."
 
       field :source, GraphQL::Types::String, null: true, description: "Source of the pipeline."
-
-      field :type, GraphQL::Types::String, null: false, description: "Type of the pipeline."
 
       field :child, GraphQL::Types::Boolean, null: false, method: :child?, description: "If the pipeline is a child or not."
 

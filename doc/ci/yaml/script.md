@@ -2,14 +2,15 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Scripts and job logs
 ---
+
+# Scripts and job logs
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-You can use special syntax in [`script`](_index.md#script) sections to:
+You can use special syntax in [`script`](index.md#script) sections to:
 
 - [Split long commands](#split-long-commands) into multiline commands.
 - [Use color codes](#add-color-codes-to-script-output) to make job logs easier to review.
@@ -41,7 +42,7 @@ job:
     - 'curl --request POST --header "Content-Type: application/json" "https://gitlab/api/v4/projects"'
 ```
 
-You can verify the syntax is valid with the [CI Lint](../yaml/lint.md) tool.
+You can verify the syntax is valid with the [CI Lint](../lint.md) tool.
 
 Be careful when using these characters as well:
 
@@ -63,8 +64,8 @@ job:
 
 ## Set a default `before_script` or `after_script` for all jobs
 
-You can use [`before_script`](_index.md#before_script) and [`after_script`](_index.md#after_script)
-with [`default`](_index.md#default):
+You can use [`before_script`](index.md#before_script) and [`after_script`](index.md#after_script)
+with [`default`](index.md#default):
 
 - Use `before_script` with `default` to define a default array of commands that
   should run before the `script` commands in all jobs.
@@ -100,7 +101,7 @@ job2:
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10158) in GitLab 17.0 [with a flag](../../administration/feature_flags.md) named `ci_canceling_status`. Enabled by default. Requires GitLab Runner version 16.11.1.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/460285) in GitLab 17.3. Feature flag `ci_canceling_status` removed.
 
-[`after_script`](_index.md) commands run if a job is canceled while the `before_script`
+[`after_script`](index.md) commands run if a job is canceled while the `before_script`
 or `script` section of that job are running.
 
 The job's status in the UI is `canceling` while the `after_script` are executing,
@@ -235,7 +236,7 @@ job:
     - echo -e "\e[31mThis text is red,\e[0m but this text isn't\e[31m however this text is red again."
 ```
 
-You can define the color codes in Shell environment variables, or even [CI/CD variables](../variables/_index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file),
+You can define the color codes in Shell environment variables, or even [CI/CD variables](../variables/index.md#define-a-cicd-variable-in-the-gitlab-ciyml-file),
 which makes the commands easier to read and reusable.
 
 For example, using the same example as above and environment variables defined in a `before_script`:
@@ -380,7 +381,7 @@ GitLab Runner runs the container's shell in non-interactive mode, so the shell's
 environment variable is set to `dumb`. To fix the formatting for these tools, you can:
 
 - Add an additional script line to set `TERM=ansi` in the shell's environment before running the command.
-- Add a `TERM` [CI/CD variable](../variables/_index.md) with a value of `ansi`.
+- Add a `TERM` [CI/CD variable](../variables/index.md) with a value of `ansi`.
 
 ### `after_script` section execution stops early and incorrect `$CI_JOB_STATUS` values
 

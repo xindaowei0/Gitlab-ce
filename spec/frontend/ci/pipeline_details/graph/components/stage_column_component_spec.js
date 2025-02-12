@@ -90,10 +90,9 @@ describe('stage column component', () => {
         props: {
           groups: [
             {
-              jobs: [mockJob],
-              name: 'test',
-              size: 1,
               title: 'Fish',
+              size: 1,
+              jobs: [mockJob],
             },
           ],
         },

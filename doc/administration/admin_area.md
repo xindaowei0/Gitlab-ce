@@ -2,15 +2,16 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Admin area
 ---
+
+# GitLab Admin area
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
-The **Admin** area provides a web UI to manage and configure features of a
-GitLab Self-Managed instance. If you are an administrator, to access the **Admin** area:
+The **Admin** area provides a web UI to manage and configure features of GitLab
+self-managed instances. If you are an administrator, to access the **Admin** area:
 
 - In GitLab 17.3 and later: on the left sidebar, at the bottom, select **Admin**.
 - In GitLab 16.7 and later: on the left sidebar, at the bottom, select **Admin area**.
@@ -21,14 +22,14 @@ If the GitLab instance uses Admin Mode, you must [enable Admin Mode for your ses
 the **Admin** button is visible.
 
 NOTE:
-Only administrators on GitLab Self-Managed or GitLab Dedicated can access the **Admin** area. On GitLab.com the **Admin** area feature is not available.
+Only administrators on GitLab self-managed or GitLab Dedicated can access the **Admin** area. On GitLab.com the **Admin** area feature is not available.
 
 ## Administering organizations
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/419540) in GitLab 16.10 [with a flag](feature_flags.md) named `ui_for_organizations`. Disabled by default.
 
 FLAG:
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](feature_flags.md) named `ui_for_organizations`.
+On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](feature_flags.md) named `ui_for_organizations`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 This feature is not ready for production use.
 
@@ -108,7 +109,7 @@ You can use the user search box to search and filter users by:
 - User **state**.
 
 You can also type text into the search box. For example, the name of a specific user.
-This text search is case insensitive, and applies partial matching to name, username and email.
+This text search is case insensitive, and applies partial matching to name, username and email for self-managed instances.
 
 For each user, the following are listed:
 
@@ -164,9 +165,9 @@ the identities being used for an account.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
-An administrator can export user permissions for all active users in the GitLab instance from the **Admin** area's Users page.
+An administrator can export user permissions for all users in the GitLab instance from the **Admin** area's Users page.
 The export lists direct membership the users have in groups and projects.
 
 The export process exports the first 100,000 users, and includes this data:
@@ -195,7 +196,7 @@ The following totals are also included:
 - Blocked users
 - Total users
 
-GitLab billing is based on the number of [**Billable users**](../subscriptions/self_managed/_index.md#billable-users).
+GitLab billing is based on the number of [**Billable users**](../subscriptions/self_managed/index.md#billable-users).
 
 ### Add email to user
 
@@ -224,7 +225,7 @@ By default, users can create top-level groups. To prevent a user from creating a
 1. Clear the **Can create top-level group** checkbox.
 1. Select **Save changes**.
 
-It is also possible to [limit which roles can create a subgroup within a group](../user/group/subgroups/_index.md#change-who-can-create-subgroups).
+It is also possible to [limit which roles can create a subgroup within a group](../user/group/subgroups/index.md#change-who-can-create-subgroups).
 
 ## Administering groups
 
@@ -251,7 +252,7 @@ and Large File Storage (LFS) for all projects in the group. For more information
 To search for groups by name, enter your criteria in the search field. The group search is case
 insensitive, and applies partial matching.
 
-To [Create a new group](../user/group/_index.md#create-a-group) select **New group**.
+To [Create a new group](../user/group/index.md#create-a-group) select **New group**.
 
 ## Administering topics
 
@@ -331,7 +332,7 @@ To merge topics:
 ## Administering Gitaly servers
 
 You can list all Gitaly servers in the GitLab instance from the **Admin** area's **Gitaly servers**
-page. For more details, see [Gitaly](gitaly/_index.md).
+page. For more details, see [Gitaly](gitaly/index.md).
 
 To access the **Gitaly servers** page:
 
@@ -489,7 +490,7 @@ For multi-node systems we recommend ingesting the logs into services like Elasti
 
 The contents of these log files can be useful when troubleshooting a problem.
 
-For details of these log files and their contents, see [Log system](logs/_index.md).
+For details of these log files and their contents, see [Log system](logs/index.md).
 
 The content of each log file is listed in chronological order. To minimize performance issues, a maximum 2000 lines of each log file are shown.
 
@@ -497,13 +498,13 @@ The content of each log file is listed in chronological order. To minimize perfo
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 The **Audit events** page lists changes made within the GitLab server. With this information you can control, analyze, and track every change.
 
 ### Statistics
 
-The **Instance overview** section of the Dashboard lists the current statistics of the GitLab instance. This information is retrieved using the [Application statistics API](../api/statistics.md#get-details-on-current-application-statistics).
+The **Instance overview** section of the Dashboard lists the current statistics of the GitLab instance. This information is retrieved using the [Application statistics API](../api/statistics.md#get-current-application-statistics).
 
 NOTE:
 These statistics show exact counts for values less than 10,000. For values of 10,000 and higher, these statistics show approximate data

@@ -2,12 +2,13 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Manage issues
 ---
+
+# Manage issues
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 After you create an issue, you can start working with it.
 
@@ -87,19 +88,19 @@ When bulk editing issues in a project, you can edit the following attributes:
 
 - Status (open or closed)
 - [Assignees](managing_issues.md#assignees)
-- [Epic](../../group/epics/_index.md)
-- [Milestone](../milestones/_index.md)
+- [Epic](../../group/epics/index.md)
+- [Milestone](../milestones/index.md)
 - [Labels](../labels.md)
 - [Health status](#health-status)
 - [Notification](../../profile/notifications.md) subscription
-- [Iteration](../../group/iterations/_index.md)
+- [Iteration](../../group/iterations/index.md)
 - [Confidentiality](confidential_issues.md)
 
 ### Bulk edit issues from a group
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Minimum role to bulk edit issues from a group [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 
@@ -120,9 +121,9 @@ To edit multiple issues at the same time:
 
 When bulk editing issues in a group, you can edit the following attributes:
 
-- [Epic](../../group/epics/_index.md)
-- [Milestone](../milestones/_index.md)
-- [Iteration](../../group/iterations/_index.md)
+- [Epic](../../group/epics/index.md)
+- [Milestone](../milestones/index.md)
+- [Iteration](../../group/iterations/index.md)
 - [Labels](../labels.md)
 - [Health status](#health-status)
 
@@ -153,7 +154,7 @@ You can also use the `/move` [quick action](../quick_actions.md) in a comment or
 ### Moving tasks when the parent issue is moved
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/371252) in GitLab 16.9 [with a flag](../../../administration/feature_flags.md) named `move_issue_children`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/371252) in GitLab 16.11.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/371252) in GitLab 16.11.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/371252) in GitLab 17.3. Feature flag `move_issue_children` removed.
 
 When you move an issue to another project, all its child tasks are also moved to the target project
@@ -165,7 +166,7 @@ copied to the target project.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 > - Minimum role to bulk move issues [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 
@@ -200,7 +201,7 @@ Prerequisites:
 
 To do it:
 
-1. Optional (but recommended). [Create a backup](../../../administration/backup_restore/_index.md) before
+1. Optional (but recommended). [Create a backup](../../../administration/backup_restore/index.md) before
    attempting any changes in the console.
 1. Open the [Rails console](../../../administration/operations/rails_console.md).
 1. Run the following script. Make sure to change `project`, `admin_user`, and `target_project` to
@@ -305,7 +306,7 @@ You can also use the `/reopen` [quick action](../quick_actions.md) in a comment 
 ### Closing issues automatically
 
 You can close issues automatically by using certain words, called a _closing pattern_,
-in a commit message or merge request description. GitLab Self-Managed administrators
+in a commit message or merge request description. Administrators of self-managed GitLab instances
 can [change the default closing pattern](../../../administration/issue_closing_pattern.md).
 
 If a commit message or merge request description contains text matching the [closing pattern](#default-closing-pattern),
@@ -418,11 +419,11 @@ Merge requests and commits in this project can still close another project's iss
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 Prerequisites:
 
-- You must have [administrator access](../../../administration/_index.md) to your GitLab instance.
+- You must have [administrator access](../../../administration/index.md) to your GitLab instance.
 
 Learn how to change the default [issue closing pattern](../../../administration/issue_closing_pattern.md)
 of your installation.
@@ -443,7 +444,7 @@ To change issue type:
 1. Edit the issue and select an issue type from the **Issue type** dropdown list:
 
    - Issue
-   - [Incident](../../../operations/incident_management/_index.md)
+   - [Incident](../../../operations/incident_management/index.md)
 
 1. Select **Save changes**.
 
@@ -473,11 +474,11 @@ Alternatively:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Minimum role to promote an issue to an epic [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
 
-You can promote an issue to an [epic](../../group/epics/_index.md) in the immediate parent group.
+You can promote an issue to an [epic](../../group/epics/index.md) in the immediate parent group.
 
 Promoting a confidential issue to an epic creates a
 [confidential epic](../../group/epics/manage_epics.md#make-an-epic-confidential), retaining
@@ -524,9 +525,9 @@ You can use the `/promote_to_incident` [quick action](../quick_actions.md) to pr
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-To add an issue to an [iteration](../../group/iterations/_index.md):
+To add an issue to an [iteration](../../group/iterations/index.md):
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Plan > Issues**, then select your issue to view it.
@@ -575,7 +576,7 @@ The following sections describe how to work with the issue list.
 ### Filter the list of issues
 
 > - Filtering by type was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/322755) in GitLab 13.10 [with a flag](../../../administration/feature_flags.md) named `vue_issues_list`. Disabled by default.
-> - Filtering by type was [enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/322755) in GitLab 14.10.
+> - Filtering by type was [enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/322755) in GitLab 14.10.
 > - Filtering by type is generally available in GitLab 15.1. [Feature flag `vue_issues_list`](https://gitlab.com/gitlab-org/gitlab/-/issues/359966) removed.
 > - Filtering by health status [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/218711) in GitLab 15.5.
 
@@ -618,7 +619,7 @@ It's a limitation of PostgreSQL full text search.
 
 > - OR filtering for author and assignee was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23532) in GitLab 15.6 [with a flag](../../../administration/feature_flags.md) named `or_issuable_queries`. Disabled by default.
 > - OR filtering for label was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23532) in GitLab 15.8 [with a flag](../../../administration/feature_flags.md) named `or_issuable_queries`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104292) in GitLab 15.9.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104292) in GitLab 15.9.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/296031) in GitLab 17.0. Feature flag `or_issuable_queries` removed.
 
 You can use the OR operator (**is one of: `||`**) when you [filter the list of issues](#filter-the-list-of-issues) by:
@@ -641,7 +642,7 @@ You can use the OR operator (**is one of: `||`**) when you [filter the list of i
 ### Open issues in a drawer
 
 DETAILS:
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464063) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `issues_list_drawer`. Disabled by default.
 
@@ -683,7 +684,7 @@ You can create a comment in an issue by sending an email.
 Sending an email to this address creates a comment that contains the email body.
 
 For more information about creating comments by sending an email and the necessary configuration, see
-[Reply to a comment by sending email](../../discussions/_index.md#reply-to-a-comment-by-sending-email).
+[Reply to a comment by sending email](../../discussions/index.md#reply-to-a-comment-by-sending-email).
 
 To copy the issue's email address:
 
@@ -733,7 +734,7 @@ Up to five similar issues, sorted by most recently updated, are displayed below 
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/218618) in GitLab 15.4: health status is visible on issue cards in issue boards.
 
@@ -778,7 +779,7 @@ You can also set and clear health statuses using the `/health_status` and `/clea
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 If a status page application is associated with the project, you can use the `/publish`
 [quick action](../quick_actions.md) to publish the issue.

@@ -2,8 +2,9 @@
 stage: Fulfillment
 group: Provision
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Assign GitLab Duo seats by using GraphQL
 ---
+
+# Assign GitLab Duo seats by using GraphQL
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -88,5 +89,5 @@ You can use [GraphiQL](https://gitlab.com/-/graphql-explorer) to assign seats to
 
 ## Related topics
 
-- [GraphQL API Resources](reference/_index.md)
+- [GraphQL API Resources](reference/index.md)
 - [GraphQL specific entities, like fragments and interfaces](https://graphql.org/learn/)

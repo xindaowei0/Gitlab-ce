@@ -387,7 +387,7 @@
         flex-direction: column;
 
         .reference {
-          @apply gl-text-disabled;
+          color: $gray-300;
           margin-top: $gl-padding-4;
         }
       }
@@ -826,7 +826,7 @@
       color: $dropdown-title-btn-color;
 
       &:hover {
-        @apply gl-text-disabled;
+        color: $gray-300;
       }
     }
   }

@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: REST API deprecations and removals
 ---
+
+# REST API deprecations and removals
 
 The following API changes will occur between REST API v4 and v5.
 No date is set for this upgrade.
@@ -132,7 +133,7 @@ The `default_branch_protection` field is deprecated in GitLab 17.0 for the follo
 
 - [New group API](../groups.md#create-a-group).
 - [Update group API](../groups.md#update-group-attributes).
-- [Application Settings API](../settings.md#update-application-settings)
+- [Application API](../settings.md#change-application-settings)
 
 You should use the `default_branch_protection_defaults` field instead, which provides more finer grained control
 over the default branch protections.

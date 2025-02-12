@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Tooling
 ---
+
+# Tooling
 
 ## ESLint
 
@@ -118,7 +119,7 @@ We can use the [`import/no-deprecated`](https://github.com/benmosher/eslint-plug
  * @param {Boolean} options.gatherArrays - gather array values into an Array
  * @returns {Object}
  *
- *For example: "?one=1&two=2" into {one: 1, two: 2}
+ * ex: "?one=1&two=2" into {one: 1, two: 2}
  * @deprecated Please use `queryToObject` instead. See https://gitlab.com/gitlab-org/gitlab/-/issues/283982 for more information
  */
 export function queryToObject(query, options = {}) {

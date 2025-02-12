@@ -1,9 +1,10 @@
 ---
-stage: none
-group: unassigned
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: ClickHouse within GitLab
 ---
+
+# ClickHouse within GitLab
 
 This document gives a high-level overview of how to develop features using ClickHouse in the GitLab Rails application.
 
@@ -48,7 +49,6 @@ Most of the tooling and APIs are considered unstable.
 
    ```sql
    create database gitlab_clickhouse_development;
-   create database gitlab_clickhouse_test;
    ```
 
 ### Validate your setup

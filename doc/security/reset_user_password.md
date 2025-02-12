@@ -2,19 +2,20 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Reset user passwords
 ---
+
+# Reset user passwords
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 You can reset user passwords by using the UI, a Rake task, a Rails console, or the
 [Users API](../api/users.md#modify-a-user).
 
 ## Prerequisites
 
-- You must be an administrator of GitLab Self-Managed.
+- You must be an administrator of a self-managed GitLab instance.
 - The new password must meet all [password requirements](../user/profile/user_passwords.md#password-requirements).
 
 ## Use the UI

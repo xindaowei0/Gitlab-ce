@@ -21,7 +21,7 @@ module Pages
     private
 
     def update_pages_project_settings!
-      pages_project_settings = params.slice(:pages_unique_domain_enabled, :pages_primary_domain)
+      pages_project_settings = params.slice(:pages_unique_domain_enabled, :pages_default_domain_redirect)
       return if pages_project_settings.empty?
 
       project.project_setting.update!(pages_project_settings)
@@ -34,7 +34,7 @@ module Pages
     end
 
     def can_update_page_settings?
-      can?(current_user, :update_pages, project)
+      current_user&.can_read_all_resources? && can?(current_user, :update_pages, project)
     end
   end
 end

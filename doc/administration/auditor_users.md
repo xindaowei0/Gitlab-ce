@@ -2,16 +2,17 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Auditor users
 ---
+
+# Auditor users
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Users with auditor access have read-only access to all groups, projects, and other resources except:
 
-- The [**Admin** area](admin_area.md).
+- The [**Admin** area](../administration/admin_area.md).
 - Project and group settings.
 
 For more information, see [Auditor user permissions and restrictions](#auditor-user-permissions-and-restrictions)
@@ -61,7 +62,7 @@ If you are signed in with auditor access, you:
   you can push commits or comment on issues.
 - Can access the same resources using the GitLab UI or API.
 - Can't view the **Admin** area, or perform any administration actions.
-- Can't view job logs when [debug logging](../ci/variables/_index.md#enable-debug-logging) is enabled.
+- Can't view job logs when [debug logging](../ci/variables/index.md#enable-debug-logging) is enabled.
 
 ## Maintain auditor users using API
 

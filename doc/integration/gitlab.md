@@ -2,12 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Integrate your server with GitLab.com
 ---
+
+# Integrate your server with GitLab.com
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Import projects from GitLab.com and login to your GitLab instance with your GitLab.com account.
 

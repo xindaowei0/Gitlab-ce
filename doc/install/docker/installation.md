@@ -2,12 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Install GitLab in a Docker container
 ---
+
+# Install GitLab in a Docker container
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 To install GitLab in a Docker container, use Docker Compose, Docker Engine, or Docker Swarm mode.
 

@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Migration Style Guide
 ---
+
+# Migration Style Guide
 
 When writing migrations for GitLab, you have to take into account that
 these are run by hundreds of thousands of organizations of all sizes, some with
@@ -42,7 +43,7 @@ work it needs to perform and how long it takes to complete:
    This means that they should be relatively fast, no more than a few minutes, so as not to unnecessarily delay a deployment.
 
    One exception is a migration that takes longer but is absolutely critical for the application to operate correctly.
-   For example, you might have indices that enforce unique tuples, or that are needed for query performance in critical parts of the application. In cases where the migration would be unacceptably slow, however, a better option might be to guard the feature with a [feature flag](feature_flags/_index.md)
+   For example, you might have indices that enforce unique tuples, or that are needed for query performance in critical parts of the application. In cases where the migration would be unacceptably slow, however, a better option might be to guard the feature with a [feature flag](feature_flags/index.md)
    and perform a post-deployment migration instead. The feature can then be turned on after the migration finishes.
 
    Migrations used to add new models are also part of these regular schema migrations. The only differences are the Rails command used to generate the migrations and the additional generated files, one for the model and one for the model's spec.
@@ -239,7 +240,7 @@ Your migration **must be** reversible. This is very important, as it should
 be possible to downgrade in case of a vulnerability or bugs.
 
 **Note**: On GitLab production environments, if a problem occurs, a roll-forward strategy is used instead of rolling back migrations using `db:rollback`.
-On GitLab Self-Managed, we advise users to restore the backup which was created before the upgrade process started.
+On self-managed instances we advise users to restore the backup which was created before the upgrade process started.
 The `down` method is used primarily in the development environment, for example, when a developer wants to ensure
 their local copy of `structure.sql` file and database are in a consistent state when switching between commits or branches.
 
@@ -1544,7 +1545,7 @@ Any table which has some high read operation compared to current [high-traffic t
 
 As a general rule, we discourage adding columns to high-traffic tables that are purely for
 analytics or reporting of GitLab.com. This can have negative performance impacts for all
-GitLab Self-Managed instances without providing direct feature value to them.
+self-managed instances without providing direct feature value to them.
 
 ## Milestone
 

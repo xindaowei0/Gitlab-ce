@@ -1691,10 +1691,10 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
           it 'contains the expected errors', :aggregate_failures do
             expect(pipeline.builds).to be_empty
 
-            error_message = "'test_a' job needs 'build_a' job, but 'build_a' does not exist in the pipeline"
-            expect(pipeline.yaml_errors).to include(error_message)
-            expect(pipeline.error_messages.map(&:content).first).to include(error_message)
-            expect(pipeline.errors[:base].first).to include(error_message)
+            error_message = "'test_a' job needs 'build_a' job, but 'build_a' is not in any previous stage"
+            expect(pipeline.yaml_errors).to eq(error_message)
+            expect(pipeline.error_messages.map(&:content)).to contain_exactly(error_message)
+            expect(pipeline.errors[:base]).to contain_exactly(error_message)
           end
         end
 
@@ -1704,11 +1704,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
 
           it 'does create a pipeline as test_a depends on build_a', :aggregate_failures do
             expect(response).to be_error
-
-            expect(response.message).to include(
-              "'test_a' job needs 'build_a' job, but 'build_a' does not exist in the pipeline"
-            )
-
+            expect(response.message).to eq("'test_a' job needs 'build_a' job, but 'build_a' is not in any previous stage")
             expect(pipeline).to be_persisted
           end
 
@@ -2143,28 +2139,6 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
       step1_index = described_class::SEQUENCE.find_index(step1)
       step2_index = described_class::SEQUENCE.find_index(step2)
       [step1_index, step2_index]
-    end
-  end
-
-  describe '#execute_async' do
-    it 'queues a worker for pipeline creation' do
-      allow(SecureRandom).to receive(:uuid).and_return('test-id')
-
-      expect(CreatePipelineWorker).to receive(:perform_async).with(
-        project.id, user.id, project.default_branch, 'web', { 'save_on_errors' => false },
-        {
-          'pipeline_creation_request' => {
-            'key' => Ci::PipelineCreation::Requests.request_key(project, 'test-id'),
-            'id' => 'test-id'
-          }
-        }
-      )
-
-      service = described_class.new(project, user, ref: project.default_branch)
-      response = service.execute_async('web', { save_on_errors: false })
-
-      expect(response).to be_success
-      expect(response.payload).to eq('test-id')
     end
   end
 end

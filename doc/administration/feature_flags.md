@@ -3,14 +3,15 @@ stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "GitLab administrator: enable and disable GitLab features deployed behind feature flags"
-title: Enable and disable GitLab features deployed behind feature flags
 ---
+
+# Enable and disable GitLab features deployed behind feature flags
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
-GitLab adopted [feature flags strategies](../development/feature_flags/_index.md)
+GitLab adopted [feature flags strategies](../development/feature_flags/index.md)
 to deploy features in an early stage of development so that they can be
 incrementally rolled out.
 

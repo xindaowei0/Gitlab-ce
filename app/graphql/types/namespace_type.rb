@@ -55,13 +55,6 @@ module Types
       null: true,
       description: 'Package settings for the namespace.'
 
-    field :ci_cd_settings,
-      Types::Ci::NamespaceSettingsType,
-      null: true,
-      experiment: { milestone: '17.9' },
-      description: 'Namespace CI/CD settings for the namespace.',
-      method: :namespace_settings
-
     field :shared_runners_setting,
       Types::Namespace::SharedRunnersSettingEnum,
       null: true,
@@ -125,12 +118,7 @@ module Types
       Types::WorkItems::DescriptionTemplateType.connection_type,
       resolver: Resolvers::WorkItems::DescriptionTemplatesResolver,
       null: true, experiment: { milestone: '17.6' },
-      calls_gitaly: true,
       description: 'Work item description templates available to the namespace.'
-
-    field :allowed_custom_statuses, Types::WorkItems::Widgets::CustomStatusType.connection_type,
-      null: true, description: 'Allowed custom statuses for the namespace.',
-      experiment: { milestone: '17.8' }, resolver: Resolvers::WorkItems::Widgets::CustomStatusResolver
 
     markdown_field :description_html, null: true
 

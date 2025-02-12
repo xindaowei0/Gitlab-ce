@@ -3,12 +3,13 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Suggest improvements to the code in a merge request, and commit those improvements to the merge request directly from your browser."
-title: Suggest changes
 ---
+
+# Suggest changes
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Reviewers can suggest code changes with a Markdown syntax in merge request diff threads.
 The merge request author (or other users with the appropriate role) can apply any or
@@ -41,7 +42,7 @@ merge request, authored by the user who suggested the changes.
 1. To add your comment immediately, select **Add comment now**, or use the keyboard shortcut:
    - macOS: <kbd>Shift</kbd> + <kbd>Command</kbd> + <kbd>Enter</kbd>
    - All other OSes: <kbd>Shift</kbd> + <kbd>Control</kbd> + <kbd>Enter</kbd>
-1. To leave your comment unpublished until you finish a [review](_index.md), select
+1. To leave your comment unpublished until you finish a [review](index.md), select
    **Start a review**, or use the keyboard shortcut:
    - macOS: <kbd>Command</kbd> + <kbd>Enter</kbd>
    - All other OSes: <kbd>Control</kbd> + <kbd>Enter</kbd>
@@ -85,7 +86,7 @@ Multi-line comments display the comment's line numbers above the body of the com
 #### Using the rich text editor
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/388449) in GitLab 16.1 [with a flag](../../../../administration/feature_flags.md) named `content_editor_on_issues`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375172) in GitLab 16.2.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375172) in GitLab 16.2.
 > - Feature flag `content_editor_on_issues` removed in GitLab 16.5.
 
 When you insert suggestions, use the WYSIWYG [rich text editor](../../../rich_text_editor.md) to move

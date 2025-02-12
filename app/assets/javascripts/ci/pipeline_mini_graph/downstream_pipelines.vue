@@ -1,8 +1,7 @@
 <script>
 import { GlTooltipDirective } from '@gitlab/ui';
 import { sprintf, s__ } from '~/locale';
-import DownstreamPipelineDropdown from './downstream_pipeline_dropdown.vue';
-
+import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 /**
  * Renders the downstream portion of the pipeline mini graph.
  */
@@ -12,7 +11,7 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   components: {
-    DownstreamPipelineDropdown,
+    CiIcon,
   },
   props: {
     pipelines: {
@@ -52,16 +51,24 @@ export default {
       });
     },
   },
+  methods: {
+    pipelineTooltipText(pipeline) {
+      return `${pipeline?.project?.name} - ${pipeline?.detailedStatus?.label}`;
+    },
+  },
 };
 </script>
 
 <template>
   <span v-if="pipelines" class="gl-inline-flex gl-gap-2 gl-align-middle">
-    <downstream-pipeline-dropdown
+    <ci-icon
       v-for="pipeline in pipelinesTrimmed"
       :key="pipeline.id"
-      :pipeline="pipeline"
-      @jobActionExecuted="$emit('jobActionExecuted')"
+      v-gl-tooltip.hover
+      :title="pipelineTooltipText(pipeline)"
+      :status="pipeline.detailedStatus"
+      :show-tooltip="false"
+      data-testid="downstream-pipelines"
     />
 
     <a
@@ -69,7 +76,7 @@ export default {
       v-gl-tooltip="{ title: counterTooltipText }"
       :title="counterTooltipText"
       :href="pipelinePath"
-      class="gl-inline-flex gl-h-6 gl-w-7 gl-items-center gl-justify-center gl-rounded-pill gl-bg-strong gl-text-sm gl-text-subtle gl-no-underline"
+      class="gl-inline-flex gl-h-6 gl-w-7 gl-items-center gl-justify-center gl-rounded-pill gl-bg-gray-50 gl-text-sm gl-text-subtle gl-no-underline"
       data-testid="downstream-pipeline-counter"
     >
       {{ counterLabel }}

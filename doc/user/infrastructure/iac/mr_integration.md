@@ -2,12 +2,13 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: OpenTofu integration in merge requests
 ---
+
+# OpenTofu integration in merge requests
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Collaborating around Infrastructure as Code (IaC) changes requires both code changes and expected infrastructure changes to be checked and approved. GitLab provides a solution to help collaboration around OpenTofu code changes and their expected effects using the merge request pages. This way users don't have to build custom tools or rely on third-party solutions to streamline their IaC workflows.
 
@@ -24,12 +25,12 @@ Neither OpenTofu nor GitLab encrypts the plan file by default. If your OpenTofu 
 files include sensitive data like passwords, access tokens, or certificates, you should
 encrypt the plan output or modify the project visibility settings. You should also **disable**
 [public pipelines](../../../ci/pipelines/settings.md#change-pipeline-visibility-for-non-project-members-in-public-projects)
-and set the [artifact's public flag to false](../../../ci/yaml/_index.md#artifactspublic) (`public: false`).
+and set the [artifact's public flag to false](../../../ci/yaml/index.md#artifactspublic) (`public: false`).
 This setting ensures artifacts are accessible only to GitLab administrators and project members with at least the Reporter role.
 
 ## Configure OpenTofu report artifacts
 
-GitLab [integrates with OpenTofu](_index.md#quickstart-an-opentofu-project-in-pipelines)
+GitLab [integrates with OpenTofu](index.md#quickstart-an-opentofu-project-in-pipelines)
 through the OpenTofu CI/CD component. This component uses GitLab-managed OpenTofu state to display OpenTofu changes on merge requests.
 
 ### Automatically configure OpenTofu report artifacts

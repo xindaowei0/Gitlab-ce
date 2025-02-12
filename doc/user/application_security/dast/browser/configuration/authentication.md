@@ -3,8 +3,9 @@ stage: Application Security Testing
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 type: reference, howto
-title: Authentication
 ---
+
+# Authentication
 
 For complete coverage, the DAST analyzer must authenticate with the application being tested. This
 requires configuring the authentication credentials and authentication method in the DAST CI/CD job.
@@ -124,7 +125,7 @@ dast:
 ```
 
 Do **not** define `DAST_AUTH_USERNAME` and `DAST_AUTH_PASSWORD` in the YAML job definition file as this could present a security risk. Instead, create them as masked CI/CD variables using the GitLab UI.
-See [Custom CI/CD variables](../../../../../ci/variables/_index.md#for-a-project) for more information.
+See [Custom CI/CD variables](../../../../../ci/variables/index.md#for-a-project) for more information.
 
 ### Configuration for a single-step login form
 
@@ -147,7 +148,7 @@ dast:
 ```
 
 Do **not** define `DAST_AUTH_USERNAME` and `DAST_AUTH_PASSWORD` in the YAML job definition file as this could present a security risk. Instead, create them as masked CI/CD variables using the GitLab UI.
-See [Custom CI/CD variables](../../../../../ci/variables/_index.md#for-a-project) for more information.
+See [Custom CI/CD variables](../../../../../ci/variables/index.md#for-a-project) for more information.
 
 ### Configuration for a multi-step login form
 
@@ -181,7 +182,7 @@ dast:
 ```
 
 Do **not** define `DAST_AUTH_USERNAME` and `DAST_AUTH_PASSWORD` in the YAML job definition file as this could present a security risk. Instead, create them as masked CI/CD variables using the GitLab UI.
-See [Custom CI/CD variables](../../../../../ci/variables/_index.md#for-a-project) for more information.
+See [Custom CI/CD variables](../../../../../ci/variables/index.md#for-a-project) for more information.
 
 ### Configuration for Single Sign-On (SSO)
 

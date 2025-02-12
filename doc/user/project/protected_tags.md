@@ -3,14 +3,15 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Use protected tags in Git to control who can create tags, and prevent accidental tag updates or deletion."
-title: Protected tags
 ---
+
+# Protected tags
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Protected [tags](repository/tags/_index.md):
+Protected [tags](repository/tags/index.md):
 
 - Allow control over who has permission to create tags.
 - Prevent accidental update or deletion once created.
@@ -22,8 +23,12 @@ Each rule allows you to match either:
 
 This feature evolved out of [protected branches](repository/branches/protected.md).
 
-NOTE:
-To create or delete a protected tag, you must be in the **Allowed to create or delete** list for that protected tag.
+## Who can modify a protected tag
+
+By default:
+
+- To create or delete tags, you must have the Maintainer role.
+- Protected tags [can only be deleted](#delete-a-protected-tag) using the UI or API.
 
 ## Configuring protected tags
 
@@ -160,15 +165,15 @@ Users can still create branches, but not tags, with the protected names.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/325415) in GitLab 15.11.
 
-You can permit a [deploy key](deploy_keys/_index.md) to create protected tags.
+You can permit a [deploy key](deploy_keys/index.md) to create protected tags.
 
 Prerequisites:
 
 - The deploy key must be enabled for your project. A project deploy key is enabled by default when
   it is created. However, a public deploy key must be
-  [granted](deploy_keys/_index.md#grant-project-access-to-a-public-deploy-key) access to the
+  [granted](deploy_keys/index.md#grant-project-access-to-a-public-deploy-key) access to the
   project.
-- The deploy key must have [write access](deploy_keys/_index.md#permissions) to your project
+- The deploy key must have [write access](deploy_keys/index.md#permissions) to your project
   repository.
 - The owner of the deploy key must have at least read access to the project.
 - The owner of the deploy key must also be a member of the project.
@@ -199,7 +204,7 @@ GitLab user interface.
 
 Prerequisites:
 
-- You must be in the **Allowed to create or delete** list.
+- You must have at least the Maintainer role in your project.
 
 To do this:
 

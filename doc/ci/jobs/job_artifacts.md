@@ -2,12 +2,13 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Job artifacts
 ---
+
+# Job artifacts
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Jobs can output an archive of files and directories. This output is known as a job artifact.
 
@@ -21,7 +22,7 @@ For administrator information about job artifact storage, see [administering job
 
 ## Create job artifacts
 
-To create job artifacts, use the [`artifacts`](../yaml/_index.md#artifacts) keyword in your `.gitlab-ci.yml` file:
+To create job artifacts, use the [`artifacts`](../yaml/index.md#artifacts) keyword in your `.gitlab-ci.yml` file:
 
 ```yaml
 pdf:
@@ -34,7 +35,7 @@ pdf:
 In this example, a job named `pdf` calls the `xelatex` command to build a PDF file from the
 LaTeX source file, `mycv.tex`.
 
-The [`paths`](../yaml/_index.md#artifactspaths) keyword determines which files to add to the job artifacts.
+The [`paths`](../yaml/index.md#artifactspaths) keyword determines which files to add to the job artifacts.
 All paths to files and directories are relative to the repository where the job was created.
 
 ### With wildcards
@@ -52,7 +53,7 @@ job:
 
 ### With an expiry
 
-The [`expire_in`](../yaml/_index.md#artifactsexpire_in) keyword determines how long
+The [`expire_in`](../yaml/index.md#artifactsexpire_in) keyword determines how long
 GitLab keeps the artifacts defined in `artifacts:paths`. For example:
 
 ```yaml
@@ -72,21 +73,61 @@ The option is not available when an artifact has no expiry set.
 
 By default, the [latest artifacts are always kept](#keep-artifacts-from-most-recent-successful-jobs).
 
-### With an explicitly defined artifact name
+### With a dynamically defined name
 
-You can explicitly customize artifact names using the [`artifacts:name`](../yaml/_index.md#artifactsname) configuration:
+You can use [CI/CD variables](../variables/index.md) to dynamically define the
+artifacts file's name.
+
+For example, to create an archive with a name of the current job:
 
 ```yaml
 job:
   artifacts:
-    name: "job1-artifacts-file"
+    name: "$CI_JOB_NAME"
+    paths:
+      - binaries/
+```
+
+To create an archive with a name of the current branch or tag including only
+the binaries directory:
+
+```yaml
+job:
+  artifacts:
+    name: "$CI_COMMIT_REF_NAME"
+    paths:
+      - binaries/
+```
+
+If your branch-name contains forward slashes
+(for example `feature/my-feature`) use `$CI_COMMIT_REF_SLUG`
+instead of `$CI_COMMIT_REF_NAME` for proper naming of the artifact.
+
+### With a Windows runner or shell executor
+
+If you use Windows Batch to run your shell scripts you must replace `$` with `%`:
+
+```yaml
+job:
+  artifacts:
+    name: "%CI_JOB_STAGE%-%CI_COMMIT_REF_NAME%"
+    paths:
+      - binaries/
+```
+
+If you use Windows PowerShell to run your shell scripts you must replace `$` with `$env:`:
+
+```yaml
+job:
+  artifacts:
+    name: "$env:CI_JOB_STAGE-$env:CI_COMMIT_REF_NAME"
     paths:
       - binaries/
 ```
 
 ### Without excluded files
 
-Use [`artifacts:exclude`](../yaml/_index.md#artifactsexclude) to prevent files from
+Use [`artifacts:exclude`](../yaml/index.md#artifactsexclude) to prevent files from
 being added to an artifacts archive.
 
 For example, to store all files in `binaries/`, but not `*.o` files located in
@@ -100,7 +141,7 @@ artifacts:
     - binaries/**/*.o
 ```
 
-Unlike [`artifacts:paths`](../yaml/_index.md#artifactspaths), `exclude` paths are not recursive.
+Unlike [`artifacts:paths`](../yaml/index.md#artifactspaths), `exclude` paths are not recursive.
 To exclude all of the contents of a directory, match them explicitly rather
 than matching the directory itself.
 
@@ -116,8 +157,8 @@ artifacts:
 
 ### With untracked files
 
-Use [`artifacts:untracked`](../yaml/_index.md#artifactsuntracked) to add all Git untracked
-files as artifacts (along with the paths defined in [`artifacts:paths`](../yaml/_index.md#artifactspaths)). Untracked
+Use [`artifacts:untracked`](../yaml/index.md#artifactsuntracked) to add all Git untracked
+files as artifacts (along with the paths defined in [`artifacts:paths`](../yaml/index.md#artifactspaths)). Untracked
 files are those that haven't been added to the repository but exist in the repository checkout.
 
 For example, to save all Git untracked files and files in `binaries`:
@@ -129,7 +170,7 @@ artifacts:
     - binaries/
 ```
 
-For example, to save all untracked files but [exclude](../yaml/_index.md#artifactsexclude) `*.txt` files:
+For example, to save all untracked files but [exclude](../yaml/index.md#artifactsexclude) `*.txt` files:
 
 ```yaml
 artifacts:
@@ -138,50 +179,11 @@ artifacts:
     - "*.txt"
 ```
 
-### With variable expansion
+## Prevent a job from fetching artifacts
 
-Variable expansion is supported for:
-
-- [`artifacts:name`](../yaml/_index.md#artifactsname)
-- [`artifacts:paths`](../yaml/_index.md#artifactspaths)
-- [`artifacts:exclude`](../yaml/_index.md#artifactsexclude)
-
-Instead of using shell, GitLab Runner uses its
-[internal variable expansion mechanism](../variables/where_variables_can_be_used.md#gitlab-runner-internal-variable-expansion-mechanism).
-Only [CI/CD variables](../variables/_index.md) are supported in this context.
-
-For example, to create an archive using the current branch or tag name
-including only files from a directory named after the current project:
-
-```yaml
-job:
-  artifacts:
-    name: "$CI_COMMIT_REF_NAME"
-    paths:
-      - binaries/${CI_PROJECT_NAME}/"
-```
-
-When your branch name contains forward slashes (for example, `feature/my-feature`),
-use `$CI_COMMIT_REF_SLUG` instead of `$CI_COMMIT_REF_NAME` to ensure proper artifact naming.
-
-Variables are expanded before [globs](https://en.wikipedia.org/wiki/Glob_(programming)).
-
-## Fetching artifacts
-
-By default, jobs fetch all artifacts from jobs defined in previous stages. These artifacts are downloaded into the job's working directory.
-
-You can control which artifacts to download by using these keywords:
-
-- [`dependencies`](../yaml/_index.md#dependencies): Specify which jobs to download artifacts from.
-- [`needs`](../yaml/_index.md#needs): Define relationships between jobs and specify which artifacts to download.
-
-When you use these keywords, the default behavior changes and artifacts are fetched from only the jobs you specify.
-
-### Prevent a job from fetching artifacts
-
-To prevent a job from downloading any artifacts, set
-[`dependencies`](../yaml/_index.md#dependencies) to an empty array
-(`[]`):
+Jobs download all artifacts from the completed jobs in previous stages by default.
+To prevent a job from downloading any artifacts, set [`dependencies`](../yaml/index.md#dependencies)
+to an empty array (`[]`):
 
 ```yaml
 job:
@@ -192,8 +194,8 @@ job:
 
 ## View all job artifacts in a project
 
-> - Interface improvements [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/33418) in GitLab 15.6.
-> - Performance improvements [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387765) in GitLab 15.9.
+> - [Improved look](https://gitlab.com/gitlab-org/gitlab/-/issues/33418) in GitLab 15.6.
+> - [Improved performance](https://gitlab.com/gitlab-org/gitlab/-/issues/387765) in GitLab 15.9.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/407475) in GitLab 16.0. Feature flag `artifacts_management_page` removed.
 
 You can view all artifacts stored in a project from the **Build > Artifacts** page.
@@ -257,7 +259,7 @@ child pipelines have a job with the same name, the job artifacts from the parent
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can use a [CI/CD job token](ci_job_token.md) to authenticate with the [jobs artifacts API endpoint](../../api/job_artifacts.md)
 and fetch artifacts from a different pipeline. You must specify which job to retrieve artifacts from,
@@ -281,9 +283,9 @@ from:
 - A job's detail page. On the right of the page, select **Browse**.
 - The **Artifacts** page. On the right of the job, select **Browse** (**{folder-open}**).
 
-If [GitLab Pages](../../administration/pages/_index.md) is enabled globally, even if it is disabled in the project settings,
+If [GitLab Pages](../../administration/pages/index.md) is enabled globally, even if it is disabled in the project settings,
 you can preview some artifacts file extensions directly in your browser. If the project is internal or private,
-you must enable [GitLab Pages access control](../../administration/pages/_index.md#access-control) to enable the preview.
+you must enable [GitLab Pages access control](../../administration/pages/index.md#access-control) to enable the preview.
 
 The following extensions are supported:
 
@@ -342,8 +344,8 @@ You can delete multiple artifacts at the same time:
 
 ## Link to job artifacts in the merge request UI
 
-Use the [`artifacts:expose_as`](../yaml/_index.md#artifactsexpose_as) keyword to display
-a link to job artifacts in the [merge request](../../user/project/merge_requests/_index.md) UI.
+Use the [`artifacts:expose_as`](../yaml/index.md#artifactsexpose_as) keyword to display
+a link to job artifacts in the [merge request](../../user/project/merge_requests/index.md) UI.
 
 For example, for an artifact with a single file:
 
@@ -389,5 +391,5 @@ After disabling this setting, all new artifacts expire according to the `expire_
 Artifacts in old pipelines continue to be kept until a new pipeline runs for the same ref.
 Then the artifacts in the earlier pipeline for that ref are allowed to expire too.
 
-You can disable this behavior for all projects on GitLab Self-Managed in the
+You can disable this behavior for all projects on a self-managed instance in the
 [instance's CI/CD settings](../../administration/settings/continuous_integration.md#keep-the-latest-artifacts-for-all-jobs-in-the-latest-successful-pipelines).

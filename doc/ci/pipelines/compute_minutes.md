@@ -3,12 +3,13 @@ stage: Verify
 group: Pipeline Execution
 description: Calculations, quotas, purchase information.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Compute minutes
 ---
+
+# Compute minutes
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Renamed](https://gitlab.com/groups/gitlab-com/-/epics/2150) from "CI/CD minutes" to "compute quota" or "compute minutes" in GitLab 16.1.
 
@@ -24,12 +25,12 @@ On GitLab.com:
 
 - Compute quotas are enabled for all projects, but certain
   projects [consume compute minutes at a slower rate](#cost-factor).
-- The base monthly compute quota for a GitLab.com [namespace](../../user/namespace/_index.md)
+- The base monthly compute quota for a GitLab.com [namespace](../../user/namespace/index.md)
   is determined by its [license tier](https://about.gitlab.com/pricing/).
 - You can [purchase additional compute minutes](../../subscriptions/gitlab_com/compute_minutes.md)
   if you need more than the amount of compute in your monthly quota.
 
-Compute quotas [are disabled by default on GitLab Self-Managed](../../administration/cicd/compute_minutes.md).
+Compute quotas [are disabled by default on self-managed instances](../../administration/cicd/compute_minutes.md).
 
 ## View compute usage
 
@@ -78,7 +79,7 @@ with compute usage or instance runners usage in the current month only.
 On GitLab.com an in-app banner is displayed and an email notification sent to the
 namespace owners when the remaining compute minutes is:
 
-- Less than 25% of the quota.
+- Less than 30% of the quota.
 - Less than 5% of the quota.
 - Completely used (zero minutes remaining).
 
@@ -90,7 +91,7 @@ In pipelines that have already started:
   by 1,000 compute minutes. After the 1,000 compute minute grace period, any remaining running jobs
   are also dropped.
 
-If you're using GitLab.com, you can [purchase additional packs of compute minutes](../../subscriptions/gitlab_com/_index.md)
+If you're using GitLab.com, you can [purchase additional packs of compute minutes](../../subscriptions/gitlab_com/index.md)
 to continue running CI/CD pipelines on instance runners.
 
 Project runners are not affected by the compute quota and continue processing jobs.
@@ -121,8 +122,8 @@ The compute used by one pipeline is the total compute minutes used by all the jo
 that ran in the pipeline. Jobs can run concurrently, so the total compute usage
 can be higher than the end-to-end duration of a pipeline.
 
-[Trigger jobs](../yaml/_index.md#trigger) do not execute on runners, so they do not
-consume compute minutes, even when using [`strategy:depend`](../yaml/_index.md#triggerstrategy)
+[Trigger jobs](../../ci/yaml/index.md#trigger) do not execute on runners, so they do not
+consume compute minutes, even when using [`strategy:depend`](../yaml/index.md#triggerstrategy)
 to wait for the [downstream pipeline](../pipelines/downstream_pipelines.md) status.
 The triggered downstream pipeline consumes compute minutes the same as other pipelines.
 
@@ -139,7 +140,7 @@ The default cost factors for jobs running on instance runners on GitLab.com are:
 - Discounted dynamically for [community contributions to GitLab projects](#community-contributions-to-gitlab-projects).
 - Increased if you use [different types of instance runners](#gitlab-hosted-runner-cost-factors).
 
-The cost factors on GitLab Self-Managed [are different](../../administration/cicd/compute_minutes.md).
+The cost factors on self-managed instances [are different](../../administration/cicd/compute_minutes.md).
 
 #### Community contributions to GitLab projects
 
@@ -178,12 +179,10 @@ GitLab-hosted runners have different cost factors depending on the runner type
 | Linux x86-64               | `xlarge`               | `6`         |
 | Linux x86-64               | `2xlarge`              | `12`        |
 | Linux x86-64 + GPU-enabled | `medium`, GPU standard | `7`         |
-| Linux Arm64                | `small`                | `1`         |
 | Linux Arm64                | `medium`               | `2`         |
 | Linux Arm64                | `large`                | `3`         |
-| macOS M1                   | `medium`               | `6` (**Status:** Beta)  |
-| macOS M2 Pro               | `large`                | `12` (**Status:** Beta) |
-| Windows                    | `medium`               | `1` (**Status:** Beta)  |
+| macOS M1                   | `medium`               | `6` (**Status:** Beta) |
+| Windows                    | `medium`               | `1` (**Status:** Beta) |
 
 ### Monthly reset of compute usage
 
@@ -207,8 +206,8 @@ use to reduce your usage:
 - If you are using project mirrors, ensure that [pipelines for mirror updates](../../user/project/repository/mirror/pull.md#trigger-pipelines-for-mirror-updates)
   is disabled.
 - Reduce the frequency of [scheduled pipelines](schedules.md).
-- [Skip pipelines](_index.md#skip-a-pipeline) when not needed.
-- Use [interruptible](../yaml/_index.md#interruptible) jobs which can be auto-canceled
+- [Skip pipelines](index.md#skip-a-pipeline) when not needed.
+- Use [interruptible](../yaml/index.md#interruptible) jobs which can be auto-canceled
   if a new pipeline starts.
 - If a job doesn't have to run in every pipeline, use [`rules`](../jobs/job_control.md)
   to make it only run when it's needed.

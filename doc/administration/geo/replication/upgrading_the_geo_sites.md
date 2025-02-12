@@ -2,12 +2,13 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Upgrading the Geo sites
 ---
+
+# Upgrading the Geo sites
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 WARNING:
 Read these sections carefully before updating your Geo sites. Not following
@@ -37,13 +38,13 @@ and all **secondary** sites:
 1. Optional. [Pause replication on each **secondary** site](../replication/pause_resume_replication.md)
    to protect the disaster recovery (DR) capability of the **secondary** sites.
 1. SSH into each node of the **primary** site.
-1. [Upgrade GitLab on the **primary** site](../../../update/package/_index.md#by-using-the-official-repositories-recommended).
+1. [Upgrade GitLab on the **primary** site](../../../update/package/index.md#by-using-the-official-repositories-recommended).
 1. Perform testing on the **primary** site, particularly if you paused replication in step 1 to protect DR.
-   [There are some suggestions for post-upgrade testing](../../../update/_index.md#pre-upgrade-and-post-upgrade-checks) in the upgrade documentation.
+   [There are some suggestions for post-upgrade testing](../../../update/index.md#pre-upgrade-and-post-upgrade-checks) in the upgrade documentation.
 1. Ensure that the secrets in the `/etc/gitlab/gitlab-secrets.json` file of both the primary site and the secondary site are the same. The file must be the same on all of a site's nodes.
 1. SSH into each node of **secondary** sites.
-1. [Upgrade GitLab on each **secondary** site](../../../update/package/_index.md#by-using-the-official-repositories-recommended).
-1. If you paused replication in step 1, [resume replication on each **secondary**](../_index.md#pausing-and-resuming-replication).
+1. [Upgrade GitLab on each **secondary** site](../../../update/package/index.md#by-using-the-official-repositories-recommended).
+1. If you paused replication in step 1, [resume replication on each **secondary**](../index.md#pausing-and-resuming-replication).
    Then, restart Puma and Sidekiq on each **secondary** site. This is to ensure they
    are initialized against the newer database schema that is now replicated from
    the previously upgraded **primary** site.
@@ -70,4 +71,4 @@ everything is working correctly:
 1. Test the data replication by pushing code to the **primary** site and see if it
    is received by **secondary** sites.
 
-If you encounter any issues, see the [Geo troubleshooting guide](troubleshooting/_index.md).
+If you encounter any issues, see the [Geo troubleshooting guide](troubleshooting/index.md).

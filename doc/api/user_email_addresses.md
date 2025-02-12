@@ -2,14 +2,15 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: User email addresses API
 ---
+
+# User email addresses API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Use this API to interact with email addresses for user accounts. For more information, see [User account](../user/profile/_index.md).
+Use this API to interact with email addresses for user accounts. For more information, see [User account](../user/profile/index.md).
 
 ## List all email addresses
 
@@ -44,7 +45,7 @@ Example response:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 Lists all email addresses for a given user account.
 
@@ -125,7 +126,7 @@ error occurs a `400 Bad Request` is returned with a message explaining the error
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 Adds an email address for a given user account.
 
@@ -174,7 +175,7 @@ Returns:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 Deletes an email address for a given user account. You cannot delete a primary email address.
 

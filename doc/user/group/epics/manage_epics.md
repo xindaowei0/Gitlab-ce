@@ -2,14 +2,15 @@
 stage: Plan
 group: Product Planning
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Manage epics
 ---
+
+# Manage epics
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-This page collects instructions for all the things you can do with [epics](_index.md) or in relation
+This page collects instructions for all the things you can do with [epics](index.md) or in relation
 to them.
 
 ## Create an epic
@@ -26,7 +27,7 @@ To create an epic in the group you're in:
    - Go to your group and from the left sidebar select **Epics**. Then select **New epic**.
    - From an epic in your group, select **Epic actions** (**{ellipsis_v}**). Then select **New epic**.
    - From anywhere, in the top menu, select **New** (**{plus-square}**). Then select **New epic**.
-   - In an empty [roadmap](../roadmap/_index.md), select **New epic**.
+   - In an empty [roadmap](../roadmap/index.md), select **New epic**.
 
 1. Enter a title.
 1. Complete the fields.
@@ -133,7 +134,7 @@ To update multiple epics at the same time:
 ### Open epics in a drawer
 
 DETAILS:
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/464063) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `issues_list_drawer`. Disabled by default.
 > - Feature flag [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/170066) from `issues_list_drawer` to `epics_list_drawer` in GitLab 17.6.
@@ -159,7 +160,7 @@ To open the epic in full view, either:
 
 DETAILS:
 **Status:** Beta
-**Offering:** GitLab.com, GitLab Self-Managed
+**Offering:** GitLab.com, Self-managed
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/4231) in GitLab 17.4 [with a flag](../../../administration/feature_flags.md) named `work_items_beta`. Disabled by default. This feature is in [beta](../../../policy/development_stages_support.md#beta).
 
@@ -216,7 +217,7 @@ Use colors to:
 - Indicate levels in the epic hierarchy.
 - Group related epics together.
 
-Epic colors are visible in [roadmaps](../roadmap/_index.md) and [epic boards](epic_boards.md).
+Epic colors are visible in [roadmaps](../roadmap/index.md) and [epic boards](epic_boards.md).
 
 On roadmaps, the timeline bars match the epic's color:
 
@@ -362,7 +363,7 @@ To filter:
 ### Filter with the OR operator
 
 > - OR filtering for labels and authors was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/382969) in GitLab 15.9 [with a flag](../../../administration/feature_flags.md) named `or_issuable_queries`. Disabled by default.
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104292) in GitLab 15.9.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/104292) in GitLab 15.9.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/296031) in GitLab 17.0. Feature flag `or_issuable_queries` removed.
 
 You can use the OR operator (**is one of: `||`**) when you [filter the list of epics](#filter-the-list-of-epics) by:
@@ -383,7 +384,7 @@ You can sort the epics list by:
 
 Each option contains a button that can toggle the order between **Ascending** and **Descending**.
 The sort option and order is saved and used wherever you browse epics, including the
-[Roadmap](../roadmap/_index.md).
+[Roadmap](../roadmap/index.md).
 
 ![epics sort](img/epics_sort_v14_7.png)
 
@@ -420,11 +421,11 @@ To make an epic confidential:
 - **In an existing epic:** on the right sidebar, select **Edit** next to **Confidentiality**, and then
   select **Turn on**.
 
-In GitLab 15.6 and later, you can also use the `/confidential` [quick action](../../project/quick_actions.md).
+In GitLab 15.6 and later, you can also use the `/confidential` [quick action](../../../user/project/quick_actions.md).
 
 ## Manage issues assigned to an epic
 
-This section collects instructions for all the things you can do with [issues](../../project/issues/_index.md)
+This section collects instructions for all the things you can do with [issues](../../project/issues/index.md)
 in relation to epics.
 
 ### View issues assigned to an epic
@@ -436,8 +437,7 @@ You can always view the issues assigned to the epic if they are in the group's c
 It's possible because the visibility setting of a project must be the same as or less restrictive than
 of its parent group.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -456,8 +456,7 @@ To see the number of open and closed epics and issues:
 The numbers reflect all child issues and epics associated with the epic, including those you might
 not have permission to view.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -476,8 +475,7 @@ To see the completed and total weight of child issues:
 The weights and progress reflect all issues associated with the epic, including issues you might
 not have permission to view.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -541,7 +539,7 @@ The maximum number of direct child issues and epics is 5000.
 
 > - Minimum required role for the project [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/382506) from Reporter to Guest in GitLab 15.8.
 
-You can add existing issues to an epic, including issues in a project from a [different group hierarchy](_index.md#child-issues-from-different-group-hierarchies).
+You can add existing issues to an epic, including issues in a project from a [different group hierarchy](index.md#child-issues-from-different-group-hierarchies).
 Newly added issues appear at the top of the list of issues in the **Child issues and epics** section.
 
 An epic contains a list of issues and an issue can be set as a child item of at most one epic.
@@ -565,8 +563,7 @@ To add an existing issue to an epic:
    If there are multiple issues to be added, press <kbd>Space</kbd> and repeat this step.
 1. Select **Add**.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -598,8 +595,7 @@ To create an issue from an epic:
 
 The new issue is assigned to the epic.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -639,8 +635,7 @@ To reorder issues assigned to an epic:
 1. Go to the **Child issues and epics** section.
 1. Drag issues into the desired order.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -649,7 +644,7 @@ If your administrator [enabled the new look for epics](epic_work_items.md), this
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Minimum required role for the project [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/382506) from Reporter to Guest in GitLab 15.8.
 
@@ -665,8 +660,7 @@ To move an issue to another epic:
 1. Go to the **Child issues and epics** section.
 1. Drag issues into the desired parent epic in the visible hierarchy.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -684,12 +678,11 @@ For more on epic templates, see [Epic Templates - Repeatable sets of issues](htt
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can add any epic that belongs to a group or subgroup of the parent epic's group.
 New child epics appear at the top of the list of epics in the **Child issues and epics** section.
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
 
@@ -725,7 +718,7 @@ The parent epic is added.
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/8502) in GitLab 15.6 [with a flag](../../../administration/feature_flags.md) named `child_epics_from_different_hierarchies`. Disabled by default.
 > - Minimum required role for the group [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/382503) from Reporter to Guest in GitLab 15.7.
-> - Cross-group child epics [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375622) in GitLab 15.9. Enabled by default.
+> - Cross-group child epics [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/375622) in GitLab 15.9. Enabled by default.
 > - [Feature flag `child_epics_from_different_hierarchies`](https://gitlab.com/gitlab-org/gitlab/-/issues/382719) removed in GitLab 15.10.
 
 Add a child epic that belongs to a group that is different from the parent epic's group.
@@ -739,7 +732,7 @@ To add a child epic from another group, paste the epic's URL when [adding an exi
 
 ### View child epics on a roadmap
 
-From an epic, view its child epics and related milestones on the [roadmap](../roadmap/_index.md).
+From an epic, view its child epics and related milestones on the [roadmap](../roadmap/index.md).
 
 Prerequisites:
 
@@ -749,8 +742,7 @@ To view child epics from the parent:
 
 - In an epic, in the **Child issues and epics** section, select **Roadmap view**.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -772,8 +764,7 @@ To add a new epic as child epic:
 1. Enter a title for the new epic.
 1. Select **Create epic**.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -790,8 +781,7 @@ To add an existing epic as child epic:
    If there are multiple epics to be added, press <kbd>Space</kbd> and repeat this step.
 1. Select **Add**.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -814,8 +804,7 @@ To move child epics to another epic:
 1. Go to the **Child issues and epics** section.
 1. Drag epics into the desired parent epic.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.
@@ -836,8 +825,7 @@ To reorder child epics assigned to an epic:
 1. Go to the **Child issues and epics** section.
 1. Drag epics into the desired order.
 
-<!-- When epics as work items are generally available and feature flag `work_item_epics` is removed,
-use the info below in the main body. -->
+<!-- When epics as work items are GA, use the info below in the main body. -->
 
 If your administrator [enabled the new look for epics](epic_work_items.md), this section is named
 **Child items**.

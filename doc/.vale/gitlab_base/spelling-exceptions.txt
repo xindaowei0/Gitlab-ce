@@ -221,9 +221,7 @@ CTAs
 CTEs
 CUnit
 customappsso
-CVE
 CVEs
-CVSS
 CWEs
 cybersecurity
 CycloneDX
@@ -333,7 +331,6 @@ Entra
 enum
 enums
 Enviroments
-EPSS
 ESLint
 ESXi
 ETag
@@ -415,7 +412,6 @@ GLQL's
 Gmail
 Godep
 Golang
-Goldmark
 Gollum
 Google
 goroutine
@@ -515,7 +511,6 @@ Karma
 Kata
 KCachegrind
 Kerberos
-KEV
 Keycloak
 keyless
 keyset
@@ -913,8 +908,6 @@ SHAs
 shfmt
 Shippo
 Shopify
-shortcode
-shortcodes
 Sidekiq
 Sigstore
 Silverlight
