@@ -2,8 +2,9 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure GitLab running in a Docker container
 ---
+
+# Configure GitLab running in a Docker container
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -38,7 +39,7 @@ context of a running container.
       [SMTP settings](https://docs.gitlab.com/omnibus/settings/smtp.html). The GitLab Docker image
       doesn't have an SMTP server pre-installed.
 
-   1. If desired [enable HTTPS](https://docs.gitlab.com/omnibus/settings/ssl/).
+   1. If desired [enable HTTPS](https://docs.gitlab.com/omnibus/settings/ssl/index.html).
 
 1. Save the file and restart the container to reconfigure GitLab:
 

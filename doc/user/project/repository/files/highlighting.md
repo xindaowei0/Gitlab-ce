@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Syntax highlighting helps you read files in your GitLab project more easily, and identify what files contain."
-title: Syntax Highlighting
 ---
+
+# Syntax Highlighting
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -17,7 +18,7 @@ to use based on the file extension, which most of the time is sufficient.
 The paths here use the [`.gitattributes` interface](https://git-scm.com/docs/gitattributes) in Git.
 
 NOTE:
-The [Web IDE](../../web_ide/_index.md) and [Snippets](../../../snippets.md) use [Monaco Editor](https://microsoft.github.io/monaco-editor/)
+The [Web IDE](../../web_ide/index.md) and [Snippets](../../../snippets.md) use [Monaco Editor](https://microsoft.github.io/monaco-editor/)
 for text editing, which internally uses the [Monarch](https://microsoft.github.io/monaco-editor/monarch.html)
 library for syntax highlighting.
 

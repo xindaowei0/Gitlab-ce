@@ -3,8 +3,9 @@ stage: CI
 group: Runner
 description: Runner Fleet.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Design and configure a GitLab Runner fleet on Google Kubernetes Engine
 ---
+
+# Design and configure a GitLab Runner fleet on Google Kubernetes Engine
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -522,7 +523,7 @@ As a final step in the deployment phase, you must establish a solution to monito
   - Network utilization
   - Disk utilization
 
-See the [Dedicated GitLab Runner monitoring page](https://docs.gitlab.com/runner/monitoring/) for more details on how to proceed.
+See the [Dedicated GitLab Runner monitoring page](https://docs.gitlab.com/runner/monitoring/index.html) for more details on how to proceed.
 
 ## Optimize
 

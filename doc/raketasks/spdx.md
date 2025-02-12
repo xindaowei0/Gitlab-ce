@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: SPDX license list import Rake task
 ---
+
+# SPDX license list import Rake task
 
 DETAILS:
 **Tier:** Ultimate
@@ -22,6 +23,6 @@ sudo gitlab-rake gitlab:spdx:import
 bundle exec rake gitlab:spdx:import RAILS_ENV=production
 ```
 
-To perform this task in the [offline environment](../user/application_security/offline_deployments/_index.md#defining-offline-environments),
+To perform this task in the [offline environment](../user/application_security/offline_deployments/index.md#defining-offline-environments),
 an outbound connection to [`licenses.json`](https://spdx.org/licenses/licenses.json) should be
 allowed.

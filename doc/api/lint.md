@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI Lint API
 ---
+
+# CI Lint API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -95,7 +96,7 @@ curl "https://gitlab.example.com/api/v4/projects/:id/ci/lint"
 
 Example responses:
 
-- Valid configuration, with `include.yml` as an [included file](../ci/yaml/_index.md#include)
+- Valid configuration, with `include.yml` as an [included file](../ci/yaml/index.md#include)
   and `include_jobs` set to `true`:
 
   ```json

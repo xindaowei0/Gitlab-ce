@@ -2,8 +2,9 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Dashboard for Kubernetes
 ---
+
+# Dashboard for Kubernetes
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -19,7 +20,7 @@ Use the dashboard for Kubernetes to understand the status of your clusters with 
 The dashboard works with every connected Kubernetes cluster, whether you deployed them
 with CI/CD or GitOps.
 
-![Dashboard showing the status of Kubernetes pods and services.](img/kubernetes_summary_ui_v17_2.png)
+![Kubernetes summary UI](img/kubernetes_summary_ui_v17_2.png)
 
 ## Configure a dashboard
 
@@ -34,7 +35,7 @@ add one when you create an environment.
 
 Prerequisites:
 
-- A GitLab agent for Kubernetes is [installed](../../user/clusters/agent/install/_index.md) and [`user_access`](../../user/clusters/agent/user_access.md) is configured for the environment's project or its parent group.
+- A GitLab agent for Kubernetes is [installed](../../user/clusters/agent/install/index.md) and [`user_access`](../../user/clusters/agent/user_access.md) is configured for the environment's project or its parent group.
 
 ::Tabs
 
@@ -83,7 +84,7 @@ deploy_review_app:
       agent: path/to/agent/project:agent-name
 ```
 
-For more information, see the [CI/CD YAML syntax reference](../yaml/_index.md#environmentkubernetes).
+For more information, see the [CI/CD YAML syntax reference](../yaml/index.md#environmentkubernetes).
 
 ## View a dashboard
 
@@ -199,7 +200,7 @@ Each dashboard displays a list of resources with their statuses, namespaces, and
 You can select a resource to open a drawer with more information, including labels
 and YAML-formatted status, annotations, and spec.
 
-![Dashboard with detailed information about the connected cluster.](img/kubernetes_dashboard_deployments_v16_9.png)
+![Kubernetes dashboard UI](img/kubernetes_dashboard_deployments_v16_9.png)
 
 Because of the focus shift described in [this issue](https://gitlab.com/gitlab-org/ci-cd/deploy-stage/environments-group/general/-/issues/53#note_1720060812), work on the detailed dashboard is paused.
 
@@ -209,7 +210,7 @@ To provide feedback on the detailed dashboard, see [issue 460279](https://gitlab
 
 Prerequisites:
 
-- A GitLab agent for Kubernetes is [configured](../../user/clusters/agent/install/_index.md) and shared with the environment's project, or its parent group, using the [`user_access`](../../user/clusters/agent/user_access.md) keyword.
+- A GitLab agent for Kubernetes is [configured](../../user/clusters/agent/install/index.md) and shared with the environment's project, or its parent group, using the [`user_access`](../../user/clusters/agent/user_access.md) keyword.
 
 The detailed dashboard is not linked from the sidebar navigation.
 To view a detailed dashboard:

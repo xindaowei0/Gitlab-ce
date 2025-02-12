@@ -48,8 +48,7 @@ if Gitlab.ee?
       Analytics::ValueStreamDashboard::Count,
       Ci::FinishedBuildChSyncEvent,
       Search::Zoekt::Task,
-      Ai::CodeSuggestionEvent,
-      Ai::DuoChatEvent
+      Ai::CodeSuggestionEvent
     ])
 else
   Gitlab::Database::Partitioning.register_tables(

@@ -85,8 +85,7 @@ module QA
     "registry_with_cdn" => "RegistryWithCDN",
     "fips" => "FIPS",
     "ci_cd_settings" => "CICDSettings",
-    "cli" => "CLI",
-    "import_with_smtp" => "ImportWithSMTP"
+    "cli" => "CLI"
   )
 
   loader.setup

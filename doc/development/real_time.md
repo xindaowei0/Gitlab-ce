@@ -2,8 +2,9 @@
 stage: Systems
 group: Cloud Connector
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Build and deploy real-time view components
 ---
+
+# Build and deploy real-time view components
 
 GitLab provides an interactive user experience through individual view components that accept
 user input and reflect state changes back to the user. For example, on the Merge Request
@@ -522,7 +523,7 @@ subscribe.
 ### GraphQL subscriptions: Backend
 
 GitLab supports [GraphQL](https://graphql.org) for clients to request structured data from the server
-using GraphQL queries. Refer to the [GitLab GraphQL overview](../api/graphql/_index.md) to learn about why we adopted GraphQL.
+using GraphQL queries. Refer to the [GitLab GraphQL overview](../api/graphql/index.md) to learn about why we adopted GraphQL.
 GraphQL support in the GitLab backend is provided by the [`graphql-ruby`](https://graphql-ruby.org) gem.
 
 Ordinarily, GraphQL queries are client-initiated HTTP POST requests that follow the standard request-response cycle.
