@@ -19,7 +19,7 @@
 %li.project-row
   - if avatar
     .project-cell.gl-w-11
-      = link_to project_path(project), class: dom_class(project) do
+      = link_to project_path(project), class: dom_class(project), aria: { label: _("View %{project}") % { project: project.name } } do
         - if project.creator && use_creator_avatar
           = render Pajamas::AvatarComponent.new(project.creator, size: 48, alt: '')
         - else
