@@ -4,7 +4,6 @@ import { GlSearchBoxByType, GlModal } from '@gitlab/ui';
 import { mapState, mapActions, mapGetters } from 'vuex';
 import { debounce, clamp } from 'lodash';
 import { InternalEvents } from '~/tracking';
-import { Mousetrap, addStopCallback } from '~/lib/mousetrap';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { s__, sprintf } from '~/locale';
@@ -45,8 +44,7 @@ import {
   SEARCH_RESULTS_DESCRIPTION,
   SEARCH_SHORTCUTS_MIN_CHARACTERS,
   SEARCH_MODAL_ID,
-  KEY_N,
-  KEY_P,
+  KEY_K,
   SEARCH_INPUT_SELECTOR,
   SEARCH_RESULTS_ITEM_SELECTOR,
 } from '../constants';
@@ -62,7 +60,6 @@ import {
   MODAL_CLOSE_ESC,
   MODAL_CLOSE_BACKGROUND,
   MODAL_CLOSE_HEADERCLOSE,
-  COMMANDS_TOGGLE_KEYBINDING,
 } from '../command_palette/constants';
 import CommandPaletteLottery from '../command_palette/command_palette_lottery.vue';
 import CommandsOverviewDropdown from '../command_palette/command_overview_dropdown.vue';
@@ -105,8 +102,6 @@ export default {
       nextFocusedItemIndex: null,
       commandPaletteDropdownItems,
       commandPaletteDropdownOpen: false,
-      focusIndex: -1,
-      childListItems: [],
     };
   },
   computed: {
@@ -163,16 +158,13 @@ export default {
       return '';
     },
     commandHighlightClass() {
-      return darkModeEnabled() ? '!gl-bg-subtle' : '!gl-bg-strong';
+      return darkModeEnabled() ? '!gl-bg-gray-10' : '!gl-bg-gray-50';
     },
   },
   watch: {
     nextFocusedItemIndex() {
       this.highlightFirstCommand();
     },
-  },
-  created() {
-    addStopCallback(this.allowMousetrapBindingOnSearchInput);
   },
   methods: {
     ...mapActions(['setSearch', 'setCommand', 'fetchAutocompleteOptions', 'clearAutocomplete']),
@@ -196,25 +188,11 @@ export default {
       event.stopPropagation();
       event.preventDefault();
     },
-    getListItemsAndFocusIndex() {
-      const childItems = this.$refs.resultsList?.querySelectorAll('.gl-new-dropdown-item') || [];
-      if (childItems.length !== this.childListItems.length) {
-        this.childListItems = childItems;
-
-        Array.from(childItems).forEach((item, index) => {
-          if (item === document.activeElement) {
-            this.focusIndex = index;
-          }
-        });
-      }
-    },
     onKeydown(event) {
-      const { code, ctrlKey, target } = event;
-
+      const { code, target } = event;
       let stop = true;
       const isSearchInput = target && target?.matches(SEARCH_INPUT_SELECTOR);
       const elements = this.getFocusableOptions();
-      this.getListItemsAndFocusIndex();
 
       switch (code) {
         case ENTER_KEY:
@@ -255,26 +233,6 @@ export default {
           this.focusNextItem(event, elements, 1);
           break;
 
-        case KEY_P:
-          if (!ctrlKey) {
-            return;
-          }
-
-          this.focusIndex =
-            this.focusIndex > 0 ? this.focusIndex - 1 : this.childListItems.length - 1;
-          this.childListItems[this.focusIndex]?.focus();
-          break;
-
-        case KEY_N:
-          if (!ctrlKey) {
-            return;
-          }
-
-          this.focusIndex =
-            this.focusIndex < this.childListItems.length - 1 ? this.focusIndex + 1 : 0;
-          this.childListItems[this.focusIndex]?.focus();
-          break;
-
         case ESC_KEY:
           this.$refs.modal.close();
           break;
@@ -288,36 +246,23 @@ export default {
         event.preventDefault();
       }
     },
-    onKeyComboToggleDropdown(event) {
-      if (event.preventDefault) {
-        event.preventDefault();
+    onKeyComboDown(event) {
+      const { code, metaKey } = event;
+      if (code === KEY_K && metaKey) {
+        if (!this.commandPaletteDropdownOpen) {
+          this.$refs.commandDropdown.open();
+          this.commandPaletteDropdownOpen = true;
+        } else {
+          this.$refs.commandDropdown.close();
+          this.commandPaletteDropdownOpen = false;
+        }
       }
-
-      if (!this.commandPaletteDropdownOpen) {
-        this.$refs.commandDropdown.open();
-        this.commandPaletteDropdownOpen = true;
-      } else {
-        this.$refs.commandDropdown.close();
-        this.commandPaletteDropdownOpen = false;
-      }
-    },
-    allowMousetrapBindingOnSearchInput(event, element, combo) {
-      if (combo !== COMMANDS_TOGGLE_KEYBINDING) {
-        return undefined;
-      }
-
-      const search = this.$refs.searchInput.$el;
-      if (search?.contains(element)) {
-        return false;
-      }
-
-      return undefined;
     },
     handleClosing() {
       this.commandPaletteDropdownOpen = false;
     },
     focusSearchInput() {
-      this.$refs?.searchInput?.$el?.querySelector('input')?.focus();
+      this.$refs.searchInput.$el.querySelector('input')?.focus();
     },
     focusNextItem(event, elements, offset) {
       const { target } = event;
@@ -347,13 +292,13 @@ export default {
     onSearchModalShown() {
       this.$emit('shown');
 
-      Mousetrap.bind(COMMANDS_TOGGLE_KEYBINDING, this.onKeyComboToggleDropdown);
+      window.addEventListener('keydown', this.onKeyComboDown);
     },
     onSearchModalHidden({ trigger } = {}) {
       this.searchText = '';
       this.$emit('hidden');
 
-      Mousetrap.unbind(COMMANDS_TOGGLE_KEYBINDING);
+      window.removeEventListener('keydown', this.onKeyComboDown);
 
       switch (trigger) {
         case this.$options.MODAL_CLOSE_ESC:
@@ -454,7 +399,7 @@ export default {
       :aria-label="$options.i18n.SEARCH_OR_COMMAND_MODE_PLACEHOLDER"
       class="gl-relative gl-w-full gl-rounded-lg gl-pb-0"
     >
-      <div class="input-box-wrapper gl-border-b -gl-mb-1 gl-bg-default gl-p-2">
+      <div class="input-box-wrapper gl-border-b -gl-mb-1 gl-bg-white gl-p-2">
         <gl-search-box-by-type
           id="search"
           ref="searchInput"
@@ -533,8 +478,8 @@ export default {
       </template>
     </form>
     <template #modal-footer>
-      <div class="gl-m-0 gl-flex gl-grow gl-items-center gl-justify-between">
-        <span class="gl-text-subtle"
+      <div class="gl-m-0 gl-flex gl-grow gl-justify-between gl-align-middle">
+        <span class="gl-text-gray-500"
           >{{ $options.i18n.COMMAND_PALETTE_TIP }} <command-palette-lottery
         /></span>
         <span

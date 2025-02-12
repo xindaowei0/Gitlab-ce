@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Create', product_group: :remote_development, feature_category: :web_ide do
+  RSpec.describe 'Create', product_group: :remote_development do
     describe 'Closing Web IDE' do
       include_context "Web IDE test prep"
       let(:file_name) { 'file.txt' }
@@ -11,7 +11,7 @@ module QA
         load_web_ide
       end
 
-      it 'shows an alert when there are unsaved changes',
+      it 'shows an alert when there are unsaved changes', :blocking,
         testcase: 'https://gitlab.com/gitlab-org/gitlab/-/quality/test_cases/411298' do
         Page::Project::WebIDE::VSCode.perform do |ide|
           ide.create_new_file(file_name)

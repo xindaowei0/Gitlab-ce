@@ -112,6 +112,7 @@ ul.content-list {
       > .btn-group,
       > .dropdown.inline {
         margin-right: $grid-size;
+        display: inline-block;
 
         &.has-tooltip,
         &:last-child {
@@ -167,6 +168,7 @@ ul.content-list {
 
 ul.content-list.content-list-items-padding > li,
 ul.content-list.issuable-list > li,
+ul.content-list.todos-list > li,
 .card > .content-list > li {
   padding: $gl-padding-top $gl-padding;
 }

@@ -26,8 +26,7 @@ RSpec.describe 'Projects tree', :js, feature_category: :web_ide do
     wait_for_requests
 
     expect(page).to be_axe_clean.within('.project-last-commit')
-    expect(page).to be_axe_clean.within('.tree-ref-container')
-    expect(page).to be_axe_clean.within('.tree-controls')
+    expect(page).to be_axe_clean.within('.nav-block')
     expect(page).to be_axe_clean.within('.tree-content-holder').skipping :'link-in-text-block'
   end
 
@@ -81,7 +80,7 @@ RSpec.describe 'Projects tree', :js, feature_category: :web_ide do
 
       # Check last commit
       expect(find('.commit-content').text).to include(message)
-      expect(find_by_testid('last-commit-id-label').text).to eq(short_newrev)
+      expect(find('.js-commit-sha-group').text).to eq(short_newrev)
     end
   end
 

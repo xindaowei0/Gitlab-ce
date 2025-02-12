@@ -28,10 +28,6 @@ $diff-file-header: 41px;
       cursor: auto;
     }
 
-    &:has(.dropdown-menu.show) {
-      z-index: $zindex-dropdown-menu;
-    }
-
     @media (max-width: map-get($grid-breakpoints, sm)-1) {
       .file-header-content {
         width: 0;
@@ -78,7 +74,7 @@ $diff-file-header: 41px;
   }
 
   .diff-content {
-    @apply gl-bg-default gl-text-default;
+    @apply gl-bg-default gl-text-primary;
 
     .unfold {
       cursor: pointer;
@@ -122,17 +118,17 @@ $diff-file-header: 41px;
       img {
         border: 1px solid $white;
         background-image: linear-gradient(45deg,
-        var(--gl-border-color-default) 25%,
+        $border-color 25%,
         transparent 25%,
         transparent 75%,
-        var(--gl-border-color-default) 75%,
-        var(--gl-border-color-default) 100%),
+        $border-color 75%,
+        $border-color 100%),
           linear-gradient(45deg,
-        var(--gl-border-color-default) 25%,
+        $border-color 25%,
         transparent 25%,
         transparent 75%,
-        var(--gl-border-color-default) 75%,
-        var(--gl-border-color-default) 100%);
+        $border-color 75%,
+        $border-color 100%);
         background-size: 10px 10px;
         background-position: 0 0, 5px 5px;
         max-width: 100%;
@@ -150,7 +146,7 @@ $diff-file-header: 41px;
     .image-info {
       font-size: 12px;
       margin: 5px 0 0;
-      @apply gl-text-subtle;
+      color: $diff-image-info-color;
     }
 
     .view.swipe {
@@ -318,7 +314,8 @@ $diff-file-header: 41px;
     }
 
     li {
-      @apply gl-text-subtle gl-border-l;
+      color: $diff-view-modes-color;
+      border-left: 1px solid $diff-view-modes-border;
       padding: 0 12px 0 16px;
       cursor: pointer;
 
@@ -332,7 +329,7 @@ $diff-file-header: 41px;
 
       &.active {
         cursor: default;
-        @apply gl-text-default;
+        @apply gl-text-primary;
 
         &:hover {
           text-decoration: none;
@@ -602,7 +599,6 @@ table.code {
 }
 
 .diff-wrap-lines .line_content {
-  font-size: $code-font-size-fixed;
   white-space: pre-wrap;
 }
 

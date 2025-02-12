@@ -2,12 +2,13 @@
 stage: Application Security Testing
 group: Secret Detection
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Automatic response to leaked secrets
 ---
+
+# Automatic response to leaked secrets
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab Secret Detection automatically responds when it finds certain types of leaked secrets.
 Automatic responses can:

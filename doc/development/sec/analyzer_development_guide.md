@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Static Analysis
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Sec section analyzer development
 ---
+
+# Sec section analyzer development
 
 Analyzers are shipped as Docker images to execute within a CI pipeline context. This guide describes development and testing
 practices across analyzers.
@@ -38,7 +39,7 @@ Analyzers are shipped as Docker images. For example, to run the
        registry.gitlab.com/gitlab-org/security-products/analyzers/semgrep:latest /analyzer run
    ```
 
-1. The Docker container generates a report in the mounted project directory with a report filename corresponding to the analyzer category. For example, [SAST](../../user/application_security/sast/_index.md) generates a file named `gl-sast-report.json`.
+1. The Docker container generates a report in the mounted project directory with a report filename corresponding to the analyzer category. For example, [SAST](../../user/application_security/sast/index.md) generates a file named `gl-sast-report.json`.
 
 ## Analyzers development
 
@@ -79,13 +80,13 @@ go build -o analyzer
 
 ### Execution criteria
 
-[Enabling SAST](../../user/application_security/sast/_index.md#configure-sast-in-your-cicd-yaml) requires including a pre-defined [template](https://gitlab.com/gitlab-org/gitlab/-/blob/ee4d473eb9a39f2f84b719aa0ca13d2b8e11dc7e/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml) to your GitLab CI/CD configuration.
+[Enabling SAST](../../user/application_security/sast/index.md#configure-sast-in-your-cicd-yaml) requires including a pre-defined [template](https://gitlab.com/gitlab-org/gitlab/-/blob/ee4d473eb9a39f2f84b719aa0ca13d2b8e11dc7e/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml) to your GitLab CI/CD configuration.
 
 The following independent criteria determine which analyzer needs to be run on a project:
 
-1. The SAST template uses [`rules:exists`](../../ci/yaml/_index.md#rulesexists) to determine which analyzer will be run based on the presence of certain files. For example, the Brakeman analyzer [runs when there are](https://gitlab.com/gitlab-org/gitlab/-/blob/ee4d473eb9a39f2f84b719aa0ca13d2b8e11dc7e/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml#L60) `.rb` files and a `Gemfile`.
+1. The SAST template uses [`rules:exists`](../../ci/yaml/index.md#rulesexists) to determine which analyzer will be run based on the presence of certain files. For example, the Brakeman analyzer [runs when there are](https://gitlab.com/gitlab-org/gitlab/-/blob/ee4d473eb9a39f2f84b719aa0ca13d2b8e11dc7e/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml#L60) `.rb` files and a `Gemfile`.
 1. Each analyzer runs a customizable [match interface](https://gitlab.com/gitlab-org/security-products/analyzers/common/-/blob/master/search/search.go) before it performs the actual analysis. For example: [Flawfinder checks for C/C++ files](https://gitlab.com/gitlab-org/security-products/analyzers/flawfinder/-/blob/f972ac786268fb649553056a94cda05cdc1248b2/plugin/plugin.go#L14).
-1. For some analyzers that run on generic file extensions, there is a check based on a CI/CD variable. For example: Kubernetes manifests are written in YAML, so [Kubesec](https://gitlab.com/gitlab-org/security-products/analyzers/kubesec) runs only when [`SCAN_KUBERNETES_MANIFESTS` is set to true](../../user/application_security/sast/_index.md#enabling-kubesec-analyzer).
+1. For some analyzers that run on generic file extensions, there is a check based on a CI/CD variable. For example: Kubernetes manifests are written in YAML, so [Kubesec](https://gitlab.com/gitlab-org/security-products/analyzers/kubesec) runs only when [`SCAN_KUBERNETES_MANIFESTS` is set to true](../../user/application_security/sast/index.md#enabling-kubesec-analyzer).
 
 Step 1 helps prevent wastage of compute quota that would be spent running analyzers not suitable for the project. However, due to [technical limitations](https://gitlab.com/gitlab-org/gitlab/-/issues/227632), it cannot be used for large projects. Therefore, step 2 acts as final check to ensure a mismatched analyzer is able to exit early.
 
@@ -139,7 +140,7 @@ For more information, refer to the [project README](https://gitlab.com/gitlab-or
 
 GitLab Security Products use an independent versioning system from GitLab `MAJOR.MINOR`. All products use a variation of [Semantic Versioning](https://semver.org) and are available as Docker images.
 
-`Major` is bumped with every new major release of GitLab, when [breaking changes are allowed](../deprecation_guidelines/_index.md). `Minor` is bumped for new functionality, and `Patch` is reserved for bugfixes.
+`Major` is bumped with every new major release of GitLab, when [breaking changes are allowed](../deprecation_guidelines/index.md). `Minor` is bumped for new functionality, and `Patch` is reserved for bugfixes.
 
 The analyzers are released as Docker images following this scheme:
 
@@ -212,62 +213,16 @@ can't decide, then ask for other's input.
 
 The following must be performed before the automatic release process can be used:
 
-1. Configure `CREATE_GIT_TAG: true` as a [`CI/CD` environment variable](../../ci/variables/_index.md).
-1. Check the `Variables` in the CI/CD project settings:
-
-   - If the project is located under the `gitlab-org/security-products/analyzers` namespace, then it automatically inherits the `GITLAB_TOKEN` environment variable and nothing else needs to be done.
-   - If the project is _not_ located under the `gitlab-org/security-products/analyzers` namespace, then you'll need to create a new [masked and hidden](../../ci/variables/_index.md#hide-a-cicd-variable) `GITLAB_TOKEN` [`CI/CD` environment variable](../../ci/variables/_index.md) and set its value to the Personal Access Token for the [@gl-service-dev-secure-analyzers-automation](https://gitlab.com/gl-service-dev-secure-analyzers-automation) account described in the [Service account used in the automatic release process](#service-account-used-in-the-automatic-release-process) section below.
+1. Configure `CREATE_GIT_TAG: true` as a [`CI/CD` environment variable](../../ci/variables/index.md).
+1. Check the `Variables` in the CI/CD project settings. Unless the project already inherits the `GITLAB_TOKEN` environment variable from the project group, create a [project access token](../../user/project/settings/project_access_tokens.md) with `complete read/write access to the API` and configure `GITLAB_TOKEN` as a [`CI/CD` environment variable](../../ci/variables/index.md) which refers to this token.
 
 After the above steps have been completed, the automatic release process executes as follows:
 
 1. A project maintainer merges an MR into the default branch.
 1. The default pipeline is triggered, and the `upsert git tag` job is executed.
    - If the most recent version in the `CHANGELOG.md` matches one of the Git tags, the job is a no-op.
-   - Else, this job automatically creates a new release and Git tag using the [releases API](../../api/releases/_index.md#create-a-release). The version and message is obtained from the most recent entry in the `CHANGELOG.md` file for the project.
+   - Else, this job automatically creates a new release and Git tag using the [releases API](../../api/releases/index.md#create-a-release). The version and message is obtained from the most recent entry in the `CHANGELOG.md` file for the project.
 1. A pipeline is automatically triggered for the new Git tag. This pipeline releases the `latest`, `major`, `minor` and `patch` Docker images of the analyzer.
-
-### Service account used in the automatic release process
-
-| Key                                    | Value                                                                                                                             |
-|----------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------|
-| Account name                           | [@gl-service-dev-secure-analyzers-automation](https://gitlab.com/gl-service-dev-secure-analyzers-automation)                      |
-| Purpose                                | Used for creating releases/tags                                                                                                   |
-| Member of                              | [`gitlab-org/security-products`](https://gitlab.com/groups/gitlab-org/security-products/-/group_members?search=gl-service-dev-secure-analyzers-automation) |
-| Maximum role                           | `Developer`                                                                                                                       |
-| Scope of the associated `GITLAB_TOKEN` | `api`                                                                                                                             |
-| Expiry date of `GITLAB_TOKEN`          | `December 3, 2025`                                                                                                              |
-
-### Token rotation for service account
-
-The `GITLAB_TOKEN` for the [@gl-service-dev-secure-analyzers-automation](https://gitlab.com/gl-service-dev-secure-analyzers-automation) service account **must** be rotated before the `Expiry Date` listed [above](#service-account-used-in-the-automatic-release-process) by doing the following:
-
-1. Log in as the `gl-service-dev-secure-analyzers-automation` user.
-
-   The list of administrators who have credentials for this account can be found in the [service account access request](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/29538#admin-users).
-
-   Administrators can find the login credentials in the shared GitLab `1password` vault.
-
-1. Create a new [Personal Access Token](../../user/profile/personal_access_tokens.md) with `api` scope for the `gl-service-dev-secure-analyzers-automation` service account.
-1. Update the `password` field of the `GitLab API Token - gl-service-dev-secure-analyzers-automation` account in the shared GitLab `1password` vault to the new Personal Access Token created in step 2 (above), and set the `Expires at` field to indicate when the token expires.
-1. Update the expiry date of the `GITLAB_TOKEN` field in the [Service account used in the automatic release process](#service-account-used-in-the-automatic-release-process) table.
-1. Set the following variables to the new Personal Access Token created in step 2 above:
-
-   NOTE:
-   It's crucial to [mask and hide](../../ci/variables/_index.md#hide-a-cicd-variable) the following variables.
-
-   1. `GITLAB_TOKEN` CI/CD variable for the [`gitlab-org/security-products/analyzers`](https://gitlab.com/groups/gitlab-org/security-products/analyzers/-/settings/ci_cd#js-cicd-variables-settings) group.
-
-      This allows all projects under the `gitlab-org/security-products/analyzers` namespace to inherit this `GITLAB_TOKEN` value.
-
-   1. `GITLAB_TOKEN` CI/CD variable for the [`gitlab-org/security-products/ci-templates`](https://gitlab.com/gitlab-org/security-products/ci-templates/-/settings/ci_cd#js-cicd-variables-settings) project.
-
-      This must be explicitly configured because the `ci-templates` project is not nested under the `gitlab-org/security-products/analyzers` namespace, and therefore _does not inherit_ the `GITLAB_TOKEN` value.
-
-      The `ci-templates` project requires the `GITLAB_TOKEN` to allow certain scripts to execute API calls. This step can be removed after [allow JOB-TOKEN access to CI/lint endpoint](https://gitlab.com/gitlab-org/gitlab/-/issues/438781) has been completed.
-
-   1. `SEC_REGISTRY_PASSWORD` CI/CD variable for [`gitlab-advanced-sast`](https://gitlab.com/gitlab-org/security-products/analyzers/gitlab-advanced-sast/-/settings/ci_cd#js-cicd-variables-settings).
-
-      This allows our [tagging script](https://gitlab.com/gitlab-org/security-products/ci-templates/blob/cfe285a/scripts/tag_image.sh) to pull from the private container registry in the development project `registry.gitlab.com/gitlab-org/security-products/analyzers/<analyzer-name>/tmp`, and push to the publicly accessible container registry `registry.gitlab.com/security-products/<analyzer-name>`.
 
 ### Steps to perform after releasing an analyzer
 
@@ -296,7 +251,7 @@ To backport a critical fix or patch to an earlier version, follow the steps belo
 
 We occasionally need to build out new analyzer projects to support new frameworks and tools.
 In doing so we should follow [our engineering Open Source guidelines](https://handbook.gitlab.com/handbook/engineering/open-source/),
-including licensing and [code standards](../go_guide/_index.md).
+including licensing and [code standards](../../development/go_guide/index.md).
 
 In addition, to write a custom analyzer that will integrate into the GitLab application
 a minimal feature set is required:
@@ -329,7 +284,7 @@ The [security-report-schema](https://gitlab.com/gitlab-org/security-products/sec
 
 #### Compatibility with report schema
 
-Security reports uploaded as artifacts to
+Security reports uploaded as [artifacts](../../user/application_security/index.md#all-tiers) to
 GitLab are [validated](../integrations/secure.md#report-validation) before being
 [ingested](security_report_ingestion_overview.md).
 
@@ -337,7 +292,7 @@ Security report schemas are versioned using SchemaVer: `MODEL-REVISION-ADDITION`
 is responsible for the
 [`security-report-schemas` project](https://gitlab.com/gitlab-org/security-products/security-report-schemas),
 including the compatibility of GitLab and the schema versions. Schema changes must follow the
-product-wide [deprecation guidelines](../deprecation_guidelines/_index.md).
+product-wide [deprecation guidelines](../deprecation_guidelines/index.md).
 
 When a new `MODEL` version is introduced, analyzers that adopt the new schema are responsible for
 ensuring that GitLab deployments that do not vendor this new schema version continue to ingest
@@ -364,110 +319,28 @@ If you are unsure which path to follow, reach-out to the
 
 ### Location of Container Images
 
-Container images for secure analyzers are published in two places:
-
-- [Officially supported images](#officially-supported-images) in the `registry.gitlab.com/security-products` namespace, for example:
-
-  ```shell
-  registry.gitlab.com/security-products/semgrep:5
-  ```
-
-- [Temporary development images](#temporary-development-images) in the project namespace, for example:
-
-  ```shell
-  registry.gitlab.com/gitlab-org/security-products/analyzers/semgrep/tmp:d27d44a9b33cacff0c54870a40515ec5f2698475
-  ```
-
-#### Officially supported images
-
-The location of officially supported images, as referenced by our secure templates is:
-
-```shell
-registry.gitlab.com/security-products/<ANALYZER-NAME>:<TAG>
-```
-
-For example, the [`semgrep-sast`](https://gitlab.com/gitlab-org/gitlab/blob/v17.7.0-ee/lib/gitlab/ci/templates/Jobs/SAST.gitlab-ci.yml#L172) job in the `SAST.gitlab-ci.yml` template references the container image `registry.gitlab.com/security-products/semgrep:5`.
-
-In order to push images to this location:
-
-1. Create a new project in `https://gitlab.com/security-products/<ANALYZER-NAME>`.
-
-   For example: `https://gitlab.com/security-products/semgrep`
-
-   Images for this project will be published to `registry.gitlab.com/security-products/<ANALYZER-NAME>:<TAG>`.
-
-   For example: `registry.gitlab.com/security-products/semgrep:5`
-
-1. Configure the project `https://gitlab.com/security-products/<ANALYZER-NAME>` as follows:
-
-   1. Add the following permissions:
-
-      - Maintainer: `@gitlab-org/secure/managers`, `@gitlab-org/govern/managers`
-      - Developer: [@gl-service-dev-secure-analyzers-automation](https://gitlab.com/gl-service-dev-secure-analyzers-automation)
-
-         This is necessary to allow the [service account used in the automatic release process](#service-account-used-in-the-automatic-release-process) to push images to `registry.gitlab.com/security-products/<ANALYZER-NAME>:<TAG>`.
-
-   1. Configure the following project settings:
-
-      - `Settings -> General -> Visibility, project features, permissions`
-         - `Project visibility`
-            - `Public`
-         - `Additional options`
-            - `Users can request access`
-               - `Disabled`
-         - `Issues`
-            - `Disabled`
-         - `Repository`
-            - `Only Project Members`
-            - `Merge Requests`
-               - `Disabled`
-            - `Forks`
-               - `Disabled`
-            - `Git Large File Storage (LFS)`
-               - `Disabled`
-            - `CI/CD`
-               - `Disabled`
-         - `Container Registry`
-            - `Everyone with access`
-         - `Analytics`, `Requirements`, `Security and compliance`, `Wiki`, `Snippets`, `Package registry`, `Model experiments`, `Model registry`, `Pages`, `Monitor`, `Environments`, `Feature flags`, `Infrastructure`, `Releases`, `GitLab Duo`
-            - `Disabled`
-
-1. Configure the following [`CI/CD` environment variables](../../ci/variables/_index.md) for the _analyzer project_, located at `https://gitlab.com/gitlab-org/security-products/analyzers/<ANALYZER_NAME>`:
-
-   NOTE:
-   It's crucial to [mask and hide](../../ci/variables/_index.md#hide-a-cicd-variable) the `SEC_REGISTRY_PASSWORD` variable.
-
-   | Key                     | Value                                                                       |
-   |-------------------------|-----------------------------------------------------------------------------|
-   | `SEC_REGISTRY_IMAGE`    | `registry.gitlab.com/security-products/$CI_PROJECT_NAME`                    |
-   | `SEC_REGISTRY_USER`     | `gl-service-dev-secure-analyzers-automation`                                |
-   | `SEC_REGISTRY_PASSWORD` | Personal Access Token for `gl-service-dev-secure-analyzers-automation` user. Request an [administrator](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/29538#admin-users) to configure this token value. |
-
-   The above variables are used by the [tag_image.sh](https://gitlab.com/gitlab-org/security-products/ci-templates/blob/a784f5d/scripts/tag_image.sh#L21-26) script in the `ci-templates` project to push the container image to `registry.gitlab.com/security-products/<ANALYZER-NAME>:<TAG>`.
-
-   See the [semgrep CI/CD Variables](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep/-/settings/ci_cd#js-cicd-variables-settings) for an example.
-
-#### Temporary development images
-
-The location of temporary development images is:
-
-```shell
-registry.gitlab.com/gitlab-org/security-products/analyzers/<ANALYZER-NAME>/tmp:<TAG>
-```
-
-For example, one of the development images for the [`semgrep`](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep) analyzer is:
-
-```shell
-registry.gitlab.com/gitlab-org/security-products/analyzers/semgrep/tmp:7580d6b037d93646774de601be5f39c46707bf04
-```
-
 In order to
 [restrict the number of people who have write access to the container registry](https://gitlab.com/gitlab-org/gitlab/-/issues/297525),
-the container registry in the development project must be [made private](https://gitlab.com/gitlab-org/gitlab/-/issues/470641) by configuring the following [project features and permissions](../../user/project/settings/_index.md) settings for the project located at `https://gitlab.com/gitlab-org/security-products/analyzers/<ANALYZER-NAME>`:
+all images are to be published to the location below. The container registry in the development
+project must be [made private](https://gitlab.com/gitlab-org/gitlab/-/issues/470641).
 
-- `Settings -> General -> Visibility, project features, permissions`
-  - `Container Registry`
-    - `Only Project Members`
+- Group: [`https://gitlab.com/security-products/`](https://gitlab.com/security-products/)
+- Project path: `https://gitlab.com/security-products/<NAME>` ([example](https://gitlab.com/security-products/container-scanning))
+- Registry address: `registry.gitlab.com/security-products/<NAME>[/<IMAGE_NAME>]:[TAG]`
+- Permissions
+  - Top-level group
+    - Maintainer: `@gitlab-org/secure/managers`, `@gitlab-org/govern/managers`
+  - Project level
+    - A deploy token with `read_registry` and `write_registry` access is used to push images.
+    - The token will be entered by its creator as a [**protected** and **masked** variable](../../ci/variables/index.md#for-a-project) on the
+      originating project (i.e. the project under [`security-products` namespace](https://gitlab.com/gitlab-org/security-products/))
+- Project Settings
+  - Visibility, project features, permissions.
+    - Project visibility: Public. Uncheck "Users can request access".
+    - Issues: disable.
+    - Repository: set to "Only Project Members". Disable: Merge requests, Forks, Git LFS, Packages, CI/CD.
+    - Disable remaining items: Analytics, Requirements, Wiki, Snippets, Pages, Operations.
+  - Service Desk: disable
 
 Each group in the Sec Section is responsible for:
 
@@ -487,7 +360,7 @@ This process only applies to the images used in versions of GitLab matching the 
 - the `MAJOR` image tag (e.g.: `4`)
 - the `latest` image tag
 
-The implementation of the rebuild process may vary [depending on the project](../../user/application_security/_index.md#vulnerability-scanner-maintenance), though a shared CI configuration is available in our [development ci-templates project](https://gitlab.com/gitlab-org/security-products/ci-templates/-/blob/master/includes-dev/docker.yml) to help achieving this.
+The implementation of the rebuild process may vary [depending on the project](../../user/application_security/index.md#vulnerability-scanner-maintenance), though a shared CI configuration is available in our [development ci-templates project](https://gitlab.com/gitlab-org/security-products/ci-templates/-/blob/master/includes-dev/docker.yml) to help achieving this.
 
 ## Security and Build fixes of Go
 
@@ -564,9 +437,9 @@ First, create an new issue for a release with a script from this repo: `./script
 This issue will guide you through the whole release process. In general, you have to perform the following tasks:
 
 - Check the list of supported technologies in GitLab documentation.
-  - [Supported languages in SAST](../../user/application_security/sast/_index.md#supported-languages-and-frameworks)
-  - [Supported languages in DS](../../user/application_security/dependency_scanning/_index.md#supported-languages-and-package-managers)
-  - [Supported languages in LS](../../user/compliance/license_scanning_of_cyclonedx_files/_index.md#supported-languages-and-package-managers)
+  - [Supported languages in SAST](../../user/application_security/sast/index.md#supported-languages-and-frameworks)
+  - [Supported languages in DS](../../user/application_security/dependency_scanning/index.md#supported-languages-and-package-managers)
+  - [Supported languages in LS](../../user/compliance/license_scanning_of_cyclonedx_files/index.md#supported-languages-and-package-managers)
 
 - Check that CI **_job definitions are still accurate_** in vendored CI/CD templates and **_all of the ENV vars are propagated_** to the Docker containers upon `docker run` per tool.
 
@@ -576,6 +449,14 @@ This issue will guide you through the whole release process. In general, you hav
 
   If needed, go to the pipeline corresponding to the last Git tag,
   and trigger the manual job that controls the build of this image.
+
+- Current bot accounts used in the pipeline
+  - Account name: [`@group_2452873_bot`](https://gitlab.com/group_2452873_bot)
+    - Use: Used for creating releases/tags
+    - Member of: Group [`gitlab-org/security-products`](https://gitlab.com/groups/gitlab-org/security-products/-/group_members?search=group_2452873_bot)
+    - Max role: `Developer`
+    - Scope of the associated `GITLAB_TOKEN`:
+    - Expiry Date of the associated `GITLAB_TOKEN`:
 
 #### Dependency updates
 

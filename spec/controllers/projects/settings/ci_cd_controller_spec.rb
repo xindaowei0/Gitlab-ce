@@ -112,30 +112,6 @@ RSpec.describe Projects::Settings::CiCdController, feature_category: :continuous
           expect { show }.not_to exceed_query_limit(control)
         end
       end
-
-      context 'when user is authorized to access this action' do
-        before do
-          project.add_maintainer(user)
-        end
-
-        it 'returns a success header' do
-          subject
-
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-      end
-
-      context 'when the user is not authorized to access this action' do
-        before do
-          project.add_guest(user)
-        end
-
-        it 'returns not found' do
-          subject
-
-          expect(response).to have_gitlab_http_status(:not_found)
-        end
-      end
     end
 
     describe '#reset_cache' do
@@ -372,30 +348,6 @@ RSpec.describe Projects::Settings::CiCdController, feature_category: :continuous
           end
         end
 
-        context 'when delete_pipelines_in_human_readable is specified' do
-          let(:params) { { ci_cd_settings_attributes: { delete_pipelines_in_human_readable: '1 week' } } }
-
-          context 'and user is a maintainer' do
-            it 'does not set delete_pipelines_in_human_readable' do
-              subject
-
-              project.reload
-              expect(project.ci_delete_pipelines_in_seconds).to be_nil
-            end
-          end
-
-          context 'and user is an owner' do
-            it 'sets delete_pipelines_in_human_readable' do
-              project.add_owner(user)
-
-              subject
-
-              project.reload
-              expect(project.ci_delete_pipelines_in_seconds).to eq(1.week)
-            end
-          end
-        end
-
         context 'when max_artifacts_size is specified' do
           let(:params) { { max_artifacts_size: 10 } }
 
@@ -429,30 +381,6 @@ RSpec.describe Projects::Settings::CiCdController, feature_category: :continuous
               end
             end
           end
-        end
-      end
-
-      context 'when user is authorized to access this action' do
-        before do
-          project.add_maintainer(user)
-        end
-
-        it 'returns a success header' do
-          subject
-
-          expect(response).to redirect_to(project_settings_ci_cd_path(project))
-        end
-      end
-
-      context 'when the user is not authorized to access this action' do
-        before do
-          project.add_guest(user)
-        end
-
-        it 'returns not found' do
-          subject
-
-          expect(response).to have_gitlab_http_status(:not_found)
         end
       end
     end

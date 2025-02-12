@@ -158,10 +158,7 @@ export default {
       return Object.values(this.failedState).some((item) => item);
     },
     fluxResourceStatus() {
-      const conditions = this.fluxKustomization.conditions || this.fluxHelmRelease.conditions || [];
-      const spec = this.fluxKustomization.spec || this.fluxHelmRelease.spec || false;
-
-      return { conditions, suspend: spec?.suspend };
+      return this.fluxKustomization.conditions || this.fluxHelmRelease.conditions;
     },
     fluxNamespace() {
       return (
@@ -188,7 +185,7 @@ export default {
       return {
         name: item.metadata.name,
         namespace: item.metadata.namespace,
-        status: fluxSyncStatus({ conditions: item.status.conditions }).status,
+        status: fluxSyncStatus(item.status.conditions).status,
         labels: item.metadata.labels,
         annotations: item.metadata.annotations,
         kind: item.kind,
@@ -200,16 +197,16 @@ export default {
         ],
       };
     },
-    showFluxResourceDetails(section) {
+    showFluxResourceDetails() {
       const fluxResource = !isEmpty(this.fluxKustomization)
         ? this.fluxKustomization
         : this.fluxHelmRelease;
       const fluxResourceTransformed = this.transformFluxResourceData(fluxResource);
 
-      this.toggleDetailsDrawer(fluxResourceTransformed, section);
+      this.toggleDetailsDrawer(fluxResourceTransformed);
     },
-    toggleDetailsDrawer(item, section) {
-      this.$refs.detailsDrawer?.toggle(item, section);
+    toggleDetailsDrawer(item) {
+      this.$refs.detailsDrawer?.toggle(item);
     },
     closeDetailsDrawer() {
       this.$refs.detailsDrawer?.close();
@@ -276,14 +273,14 @@ export default {
     actions: __('Actions'),
     error: __('Error: '),
   },
-  learnMoreLink: helpPagePath('user/clusters/agent/_index'),
+  learnMoreLink: helpPagePath('user/clusters/agent/index'),
   getStartedLink: helpPagePath('ci/environments/kubernetes_dashboard'),
   CLUSTER_EMPTY_SVG,
   CONNECT_MODAL_ID,
 };
 </script>
 <template>
-  <div v-if="clusterAgent" class="-gl-mt-3 gl-bg-subtle gl-p-5">
+  <div v-if="clusterAgent" class="-gl-mt-3 gl-bg-gray-10 gl-p-5">
     <div class="gl-flex gl-flex-wrap gl-items-center gl-justify-between">
       <kubernetes-agent-info :cluster-agent="clusterAgent" class="gl-mb-2 gl-mr-5 gl-grow" />
       <kubernetes-status-bar

@@ -132,7 +132,7 @@ export default {
 
 <template>
   <div>
-    <p class="gl-mt-3 gl-whitespace-nowrap gl-text-default">
+    <p class="gl-mt-3 gl-whitespace-nowrap gl-text-gray-900">
       {{ s__('ImportProjects|Select the repositories you want to import') }}
     </p>
     <template v-if="hasIncompatibleRepos">

@@ -3,12 +3,13 @@ data_category: optional
 key_path: object_store.artifacts.object_store.provider
 description: What Object Storage provider has been configured for Artifacts
 product_group: cloud_connector
-product_categories:
-- build
 value_type: string
 status: active
 time_frame: none
 data_source: system
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

@@ -100,28 +100,6 @@ export const graphQLEmptyGroupImageListMock = {
   },
 };
 
-export const graphQLImageListNullContainerRepositoriesMock = {
-  data: {
-    project: {
-      __typename: 'Project',
-      id: '1',
-      containerRepositoriesCount: 0,
-      containerRepositories: null,
-    },
-  },
-};
-
-export const graphQLGroupImageListNullContainerRepositoriesMock = {
-  data: {
-    group: {
-      __typename: 'Group',
-      id: '1',
-      containerRepositoriesCount: 0,
-      containerRepositories: null,
-    },
-  },
-};
-
 export const deletedContainerRepository = {
   id: 'gid://gitlab/ContainerRepository/11',
   status: 'DELETE_SCHEDULED',
@@ -200,10 +178,6 @@ export const tagsMock = [
     userPermissions: {
       destroyContainerRepositoryTag: true,
     },
-    protection: {
-      minimumAccessLevelForPush: null,
-      minimumAccessLevelForDelete: null,
-    },
     __typename: 'ContainerRepositoryTag',
   },
   {
@@ -220,10 +194,6 @@ export const tagsMock = [
     mediaType: null,
     userPermissions: {
       destroyContainerRepositoryTag: true,
-    },
-    protection: {
-      minimumAccessLevelForPush: null,
-      minimumAccessLevelForDelete: null,
     },
     __typename: 'ContainerRepositoryTag',
   },
@@ -242,10 +212,6 @@ export const tagsMock = [
     userPermissions: {
       destroyContainerRepositoryTag: true,
     },
-    protection: {
-      minimumAccessLevelForPush: null,
-      minimumAccessLevelForDelete: null,
-    },
     __typename: 'ContainerRepositoryTag',
   },
   {
@@ -262,10 +228,6 @@ export const tagsMock = [
     mediaType: 'application/vnd.docker.distribution.manifest.list.v2+json',
     userPermissions: {
       destroyContainerRepositoryTag: true,
-    },
-    protection: {
-      minimumAccessLevelForPush: null,
-      minimumAccessLevelForDelete: null,
     },
     __typename: 'ContainerRepositoryTag',
   },

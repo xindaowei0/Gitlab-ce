@@ -43,7 +43,6 @@
 .commit-content {
   padding-right: 10px;
   white-space: normal;
-  min-width: 0;
 
   .commit-title {
     display: flex;
@@ -68,6 +67,17 @@
   }
 }
 
+.commit-actions {
+  .ci-status-icon svg {
+    vertical-align: text-bottom;
+  }
+
+  > .btn,
+  > .commit-sha-group {
+    margin-left: $gl-padding;
+  }
+}
+
 .commit-nav-buttons {
   margin: 0 0.5rem;
 
@@ -78,6 +88,48 @@
       margin-left: 0.25rem;
       margin-right: 0;
     }
+  }
+}
+
+
+.clipboard-group,
+.commit-sha-group {
+  display: inline-flex;
+
+  // stylelint-disable-next-line gitlab/no-gl-class
+  .label,
+  .btn:not(.gl-button) {
+    padding: $gl-vert-padding $gl-btn-padding;
+    border: 1px $gray-200 solid;
+    font-size: $gl-font-size;
+    line-height: $line-height-base;
+    border-radius: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .label-monospace {
+    user-select: text;
+    @apply gl-text-default;
+    background-color: $gray-10;
+  }
+
+  .btn svg {
+    top: auto;
+  }
+
+  :first-child {
+    border-bottom-left-radius: $gl-border-radius-base;
+    border-top-left-radius: $gl-border-radius-base;
+  }
+
+  :not(:first-child) {
+    border-left: 0;
+  }
+
+  :last-child {
+    border-bottom-right-radius: $gl-border-radius-base;
+    border-top-right-radius: $gl-border-radius-base;
   }
 }
 
@@ -98,7 +150,7 @@
 
   &.inline-commit {
     .commit-row-title {
-      font-size: $code-font-size-fixed;
+      font-size: 13px;
     }
   }
 }
@@ -121,7 +173,7 @@
 .generic-commit-status,
 .branch-commit {
   .commit-sha {
-    @apply gl-text-link;
+    color: $blue-600;
   }
 }
 

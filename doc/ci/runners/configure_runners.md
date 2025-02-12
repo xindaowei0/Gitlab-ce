@@ -2,12 +2,13 @@
 stage: Verify
 group: Runner
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configuring runners
 ---
+
+# Configuring runners
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This document describes how to configure runners in the GitLab UI.
 
@@ -28,7 +29,7 @@ Prerequisites:
 
 - You must be an administrator.
 
-You can override the job timeout for instance runners on GitLab Self-Managed.
+You can override the job timeout for instance runners on self-managed GitLab installations only.
 
 On GitLab.com, you cannot override the job timeout for GitLab hosted instance runners and must use the [project defined timeout](../pipelines/settings.md#set-a-limit-for-how-long-jobs-can-run) instead.
 
@@ -99,8 +100,7 @@ To set the maximum job timeout:
 To control the amount of time `script` and `after_script` runs before it terminates, specify a timeout value in the `.gitlab-ci.yml` file.
 
 For example, you can specify a timeout to terminate a long-running `script` early. This ensures artifacts and caches can still be uploaded
-before the [job timeout](../pipelines/settings.md#set-a-limit-for-how-long-jobs-can-run) is exceeded.
-The timeout values for `script` and `after_script` must be less than the job timeout.
+before the job timeout is exceeded.
 
 - To set a timeout for `script`, use the job variable `RUNNER_SCRIPT_TIMEOUT`.
 - To set a timeout for `after_script`, and override the default of 5 minutes, use the job variable `RUNNER_AFTER_SCRIPT_TIMEOUT`.
@@ -217,8 +217,6 @@ To reset the runner configuration authentication token:
    - [Create a project runner](runners_scope.md#create-a-project-runner-with-a-runner-authentication-token).
 1. Optional. To verify that the previous runner authentication token has been revoked, use the [Runners API](../../api/runners.md#verify-authentication-for-a-registered-runner).
 
-To reset runner configuration authentication tokens, you can also use the [Runners API](../../api/runners.md).
-
 ### Automatically rotate runner authentication tokens
 
 You can specify an interval to rotate runner authentication tokens.
@@ -287,7 +285,7 @@ Prerequisites:
 
 ## Control jobs that a runner can run
 
-You can use [tags](../yaml/_index.md#tags) to control the jobs a runner can run.
+You can use [tags](../yaml/index.md#tags) to control the jobs a runner can run.
 For example, you can specify the `rails` tag for runners that have the dependencies to run
 Rails test suites.
 
@@ -431,7 +429,7 @@ osx job:
 
 ### Use CI/CD variables in tags
 
-In the `.gitlab-ci.yml` file, use [CI/CD variables](../variables/_index.md) with `tags` for dynamic runner selection:
+In the `.gitlab-ci.yml` file, use [CI/CD variables](../variables/index.md) with `tags` for dynamic runner selection:
 
 ```yaml
 variables:
@@ -447,7 +445,7 @@ variables:
 
 ## Configure runner behavior with variables
 
-You can use [CI/CD variables](../variables/_index.md) to configure runner Git behavior
+You can use [CI/CD variables](../variables/index.md) to configure runner Git behavior
 globally or for individual jobs:
 
 - [`GIT_STRATEGY`](#git-strategy)
@@ -472,13 +470,13 @@ You can also use variables to configure how many times a runner
 [attempts certain stages of job execution](#job-stages-attempts).
 
 When using the Kubernetes executor, you can use variables to
-[override Kubernetes CPU and memory allocations for requests and limits](https://docs.gitlab.com/runner/executors/kubernetes/#overwrite-container-resources).
+[override Kubernetes CPU and memory allocations for requests and limits](https://docs.gitlab.com/runner/executors/kubernetes/index.html#overwrite-container-resources).
 
 ### Git strategy
 
 The `GIT_STRATEGY` variable configures how the build directory is prepared and
 repository content is fetched. You can set this variable globally or per job
-in the [`variables`](../yaml/_index.md#variables) section.
+in the [`variables`](../yaml/index.md#variables) section.
 
 ```yaml
 variables:
@@ -505,7 +503,7 @@ This has limitations when using the [Docker Machine executor](https://docs.gitla
 A Git strategy of `none` also re-uses the local working copy, but skips all Git
 operations usually done by GitLab. GitLab Runner pre-clone scripts are also skipped,
 if present. This strategy could mean you need to add `fetch` and `checkout` commands
-to [your `.gitlab-ci.yml` script](../yaml/_index.md#script).
+to [your `.gitlab-ci.yml` script](../yaml/index.md#script).
 
 It can be used for jobs that operate exclusively on artifacts, like a deployment job.
 Git repository data may be present, but it's likely out of date. You should only
@@ -525,7 +523,7 @@ Use the `empty` Git strategy when:
 
 The `GIT_SUBMODULE_STRATEGY` variable is used to control if / how
 [Git submodules](https://git-scm.com/book/en/v2/Git-Tools-Submodules) are included when fetching the code before a build. You can set them
-globally or per-job in the [`variables`](../yaml/_index.md#variables) section.
+globally or per-job in the [`variables`](../yaml/index.md#variables) section.
 
 The three possible values are `none`, `normal`, and `recursive`:
 
@@ -555,7 +553,7 @@ For this feature to work correctly, the submodules must be configured
 
 - the HTTP(S) URL of a publicly-accessible repository, or
 - a relative path to another repository on the same GitLab server. See the
-  [Git submodules](git_submodules.md) documentation.
+  [Git submodules](../git_submodules.md) documentation.
 
 You can provide additional flags to control advanced behavior using [`GIT_SUBMODULE_UPDATE_FLAGS`](#git-submodule-update-flags).
 
@@ -564,7 +562,7 @@ You can provide additional flags to control advanced behavior using [`GIT_SUBMOD
 The `GIT_CHECKOUT` variable can be used when the `GIT_STRATEGY` is set to either
 `clone` or `fetch` to specify whether a `git checkout` should be run. If not
 specified, it defaults to true. You can set them globally or per-job in the
-[`variables`](../yaml/_index.md#variables) section.
+[`variables`](../yaml/index.md#variables) section.
 
 If set to `false`, the runner:
 
@@ -590,7 +588,7 @@ script:
 
 The `GIT_CLEAN_FLAGS` variable is used to control the default behavior of
 `git clean` after checking out the sources. You can set it globally or per-job in the
-[`variables`](../yaml/_index.md#variables) section.
+[`variables`](../yaml/index.md#variables) section.
 
 `GIT_CLEAN_FLAGS` accepts all possible options of the [`git clean`](https://git-scm.com/docs/git-clean)
 command.
@@ -614,7 +612,7 @@ script:
 ### Git fetch extra flags
 
 Use the `GIT_FETCH_EXTRA_FLAGS` variable to control the behavior of
-`git fetch`. You can set it globally or per-job in the [`variables`](../yaml/_index.md#variables) section.
+`git fetch`. You can set it globally or per-job in the [`variables`](../yaml/index.md#variables) section.
 
 `GIT_FETCH_EXTRA_FLAGS` accepts all options of the [`git fetch`](https://git-scm.com/docs/git-fetch) command. However, `GIT_FETCH_EXTRA_FLAGS` flags are appended after the default flags that can't be modified.
 
@@ -651,7 +649,7 @@ Where `$REFSPECS` is a value provided to the runner internally by GitLab.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab-runner/-/merge_requests/2249) in GitLab Runner 14.0.
 
 Use the `GIT_SUBMODULE_PATHS` variable to control which submodules have to be synced or updated.
-You can set it globally or per-job in the [`variables`](../yaml/_index.md#variables) section.
+You can set it globally or per-job in the [`variables`](../yaml/index.md#variables) section.
 
 The path syntax is the same as [`git submodule`](https://git-scm.com/docs/git-submodule#Documentation/git-submodule.txt-ltpathgt82308203):
 
@@ -666,7 +664,7 @@ The path syntax is the same as [`git submodule`](https://git-scm.com/docs/git-su
 
   ```yaml
   variables:
-     GIT_SUBMODULE_PATHS: ":(exclude)submoduleA :(exclude)submoduleB"
+     GIT_SUBMODULE_PATHS: :(exclude)submoduleA :(exclude)submoduleB
   ```
 
 WARNING:
@@ -679,7 +677,7 @@ to wrap the string in single quotes so the YAML can be parsed successfully.
 
 Use the `GIT_SUBMODULE_UPDATE_FLAGS` variable to control the behavior of `git submodule update`
 when [`GIT_SUBMODULE_STRATEGY`](#git-submodule-strategy) is set to either `normal` or `recursive`.
-You can set it globally or per-job in the [`variables`](../yaml/_index.md#variables) section.
+You can set it globally or per-job in the [`variables`](../yaml/index.md#variables) section.
 
 `GIT_SUBMODULE_UPDATE_FLAGS` accepts all options of the
 [`git submodule update`](https://git-scm.com/docs/git-submodule#Documentation/git-submodule.txt-update--init--remote-N--no-fetch--no-recommend-shallow-f--force--checkout--rebase--merge--referenceltrepositorygt--depthltdepthgt--recursive--jobsltngt--no-single-branch--ltpathgt82308203)
@@ -761,7 +759,7 @@ variables:
   GIT_DEPTH: "3"
 ```
 
-You can set it globally or per-job in the [`variables`](../yaml/_index.md#variables) section.
+You can set it globally or per-job in the [`variables`](../yaml/index.md#variables) section.
 
 ### Git submodule depth
 
@@ -769,7 +767,7 @@ You can set it globally or per-job in the [`variables`](../yaml/_index.md#variab
 
 Use the `GIT_SUBMODULE_DEPTH` variable to specify the depth of fetching and cloning submodules
 when [`GIT_SUBMODULE_STRATEGY`](#git-submodule-strategy) is set to either `normal` or `recursive`.
-You can set it globally or for a specific job in the [`variables`](../yaml/_index.md#variables) section.
+You can set it globally or for a specific job in the [`variables`](../yaml/index.md#variables) section.
 
 When you set the `GIT_SUBMODULE_DEPTH` variable, it overwrites the [`GIT_DEPTH`](#shallow-cloning) setting
 for the submodules only.
@@ -865,7 +863,7 @@ because `$CI_BUILDS_DIR` is not expanded.
 
 ### Ignore errors in `after_script`
 
-You can use [`after_script`](../yaml/_index.md#after_script) in a job to define an array of commands
+You can use [`after_script`](../yaml/index.md#after_script) in a job to define an array of commands
 that should run after the job's `before_script` and `script` sections. The `after_script` commands
 run regardless of the script termination status (failure or success).
 
@@ -899,7 +897,7 @@ variables:
   GET_SOURCES_ATTEMPTS: 3
 ```
 
-You can set them globally or per-job in the [`variables`](../yaml/_index.md#variables) section.
+You can set them globally or per-job in the [`variables`](../yaml/index.md#variables) section.
 
 ## System calls not available on GitLab.com instance runners
 
@@ -913,7 +911,7 @@ Use these settings to specify the size of the archive produced by a job.
 - On a slow network, uploads might be faster for smaller archives.
 - On a fast network where bandwidth and storage are not a concern, uploads might be faster using the fastest compression ratio, despite the archive produced being larger.
 
-For [GitLab Pages](../../user/project/pages/_index.md) to serve
+For [GitLab Pages](../../user/project/pages/index.md) to serve
 [HTTP Range requests](https://developer.mozilla.org/en-US/docs/Web/HTTP/Range_requests), artifacts
 should use the `ARTIFACT_COMPRESSION_LEVEL: fastest` setting, as only uncompressed zip archives
 support this feature.
@@ -965,7 +963,7 @@ job1:
 
 The metadata renders in a plain text `.json` file stored with the artifact. The
 filename is `{ARTIFACT_NAME}-metadata.json`. `ARTIFACT_NAME` is the
-[name for the artifact](../jobs/job_artifacts.md#with-an-explicitly-defined-artifact-name)
+[name for the artifact](../jobs/job_artifacts.md#with-a-dynamically-defined-name)
 defined in the `.gitlab-ci.yml` file. If the name is not defined, the default filename is
 `artifacts-metadata.json`.
 

@@ -2,12 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Two-factor authentication
 ---
+
+# Two-factor authentication
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed
+**Offering:** GitLab.com, Self-managed
 
 Two-factor authentication (2FA) provides an additional level of security to your GitLab account. For others to access
 your account, they would need your username and password _and_ access to your second factor of authentication.
@@ -24,7 +25,7 @@ If you set up a device, also set up an OTP so you can still access your account 
 
 ## Use personal access tokens with two-factor authentication
 
-When 2FA is enabled, you can't use your password to authenticate with Git over HTTPS or the [GitLab API](../../../api/rest/_index.md).
+When 2FA is enabled, you can't use your password to authenticate with Git over HTTPS or the [GitLab API](../../../api/rest/index.md).
 You can use a [personal access token](../personal_access_tokens.md) instead.
 
 ## OAuth credential helpers
@@ -33,7 +34,7 @@ The following Git credential helpers authenticate to GitLab using OAuth. This is
 
 ### Git Credential Manager
 
-[Git Credential Manager](https://github.com/GitCredentialManager/git-credential-manager) (GCM) authenticates by default using OAuth. GCM supports GitLab.com without any manual configuration. To use GCM with GitLab Self-Managed, see [GitLab support](https://github.com/GitCredentialManager/git-credential-manager/blob/main/docs/gitlab.md).
+[Git Credential Manager](https://github.com/GitCredentialManager/git-credential-manager) (GCM) authenticates by default using OAuth. GCM supports GitLab.com without any manual configuration. To use GCM with self-managed GitLab, see [GitLab support](https://github.com/GitCredentialManager/git-credential-manager/blob/main/docs/gitlab.md).
 
 So you do not need to re-authenticate on every push, GCM supports caching as well as a variety of platform-specific credential stores that persist between sessions. This feature is useful whether you use personal access tokens or OAuth.
 
@@ -43,7 +44,7 @@ Git Credential Manager is developed primarily by GitHub, Inc. It is an open-sour
 
 ### git-credential-oauth
 
-[git-credential-oauth](https://github.com/hickford/git-credential-oauth) supports GitLab.com and several popular public hosts without any manual configuration needed. To use with GitLab Self-Managed, see the [git-credential-oauth custom hosts documentation](https://github.com/hickford/git-credential-oauth#custom-hosts).
+[git-credential-oauth](https://github.com/hickford/git-credential-oauth) supports GitLab.com and several popular public hosts without any manual configuration needed. To use with self-managed GitLab, see the [git-credential-oauth custom hosts documentation](https://github.com/hickford/git-credential-oauth#custom-hosts).
 
 Many Linux distributions include git-credential-oauth as a package.
 
@@ -63,7 +64,7 @@ Your account email must be confirmed to enable 2FA.
 To enable 2FA with an OTP authenticator:
 
 1. **In GitLab:**
-   1. Access your [**User settings**](../_index.md#access-your-user-settings).
+   1. Access your [**User settings**](../index.md#access-your-user-settings).
    1. Select **Account**.
    1. Select **Enable Two-factor Authentication**.
 1. **On your device (usually your phone):**
@@ -90,11 +91,7 @@ in a safe place.
 
 ### Enable a one-time password authenticator using FortiAuthenticator
 
-DETAILS:
-**Offering:** GitLab Self-Managed
-
-FLAG:
-On GitLab Self-Managed, by default this feature is not available. To make it available per user, an administrator can
+On self-managed GitLab, by default this feature is not available. To make it available per user, an administrator can
 [enable the feature flag](../../../administration/feature_flags.md) named `forti_authenticator`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 
@@ -155,10 +152,10 @@ Configure FortiAuthenticator in GitLab. On your GitLab server:
 
 ### Enable a one-time password authenticator using Cisco Duo
 
-DETAILS:
-**Offering:** GitLab Self-Managed
-
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/15760) in GitLab 15.10.
+
+FLAG:
+On self-managed GitLab, by default this feature is available. On GitLab.com this feature is not available.
 
 You can use Cisco Duo as an OTP provider in GitLab.
 
@@ -222,10 +219,10 @@ On your GitLab server:
 ### Enable a one-time password authenticator using FortiToken Cloud
 
 DETAILS:
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 FLAG:
-On GitLab Self-Managed, by default this feature is not available. To make it available per user, an administrator can
+On self-managed GitLab, by default this feature is not available. To make it available per user, an administrator can
 [enable the feature flag](../../../administration/feature_flags.md) named `forti_token_cloud`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 This feature is not ready for production use.
@@ -299,7 +296,7 @@ WebAuthn is [supported by](https://caniuse.com/#search=webauthn) the following:
 To set up 2FA with a WebAuthn-compatible device:
 
 1. Optional. [Set up an OTP authenticator](#enable-a-one-time-password-authenticator).
-1. Access your [**User settings**](../_index.md#access-your-user-settings).
+1. Access your [**User settings**](../index.md#access-your-user-settings).
 1. Select **Account**.
 1. Select **Enable Two-Factor Authentication**.
 1. Plug in your WebAuthn device.
@@ -347,7 +344,7 @@ If you lose the recovery codes, or want to generate new ones, you can use either
 
 To regenerate 2FA recovery codes, you need access to a desktop browser:
 
-1. Access your [**User settings**](../_index.md#access-your-user-settings).
+1. Access your [**User settings**](../index.md#access-your-user-settings).
 1. Select **Account > Two-Factor Authentication (2FA)**.
 1. If you've already configured 2FA, select **Manage two-factor authentication**.
 1. In the **Disable two-factor authentication** section, select **Regenerate recovery codes**.
@@ -379,7 +376,7 @@ in.
 
 You can disable the OTP authenticator and WebAuthn devices individually or simultaneously. To disable them simultaneously:
 
-1. Access your [**User settings**](../_index.md#access-your-user-settings).
+1. Access your [**User settings**](../index.md#access-your-user-settings).
 1. Select **Account**.
 1. Select **Manage two-factor authentication**.
 1. In the **Disable two-factor authentication** section, select **Disable two-factor authentication**.
@@ -391,9 +388,9 @@ This clears all your 2FA registrations, including mobile applications and WebAut
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
-- Take care that 2FA keeps working after [restoring a GitLab backup](../../../administration/backup_restore/_index.md).
+- Take care that 2FA keeps working after [restoring a GitLab backup](../../../administration/backup_restore/index.md).
 - To ensure 2FA authorizes correctly with an OTP server, synchronize your GitLab
   server's time using a service like NTP. Otherwise, authorization can always fail because of time differences.
 - The GitLab WebAuthn implementation does _not_ work when the GitLab instance is accessed from multiple hostnames

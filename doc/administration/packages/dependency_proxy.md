@@ -2,12 +2,13 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Dependency Proxy administration
 ---
+
+# GitLab Dependency Proxy administration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/7934) in [GitLab Premium](https://about.gitlab.com/pricing/) 11.11.
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/273655) from GitLab Premium to GitLab Free in 13.6.
@@ -15,7 +16,7 @@ DETAILS:
 GitLab can be used as a dependency proxy for your frequently-accessed upstream images.
 
 This is the administration documentation. If you want to learn how to use the
-dependency proxies, see the [user guide](../../user/packages/dependency_proxy/_index.md).
+dependency proxies, see the [user guide](../../user/packages/dependency_proxy/index.md).
 
 The GitLab Dependency Proxy:
 

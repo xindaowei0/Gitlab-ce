@@ -3,8 +3,6 @@ import Vue, { nextTick } from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
 import MockAdapter from 'axios-mock-adapter';
-import { PiniaVuePlugin } from 'pinia';
-import { createTestingPinia } from '@pinia/testing';
 import discussionWithTwoUnresolvedNotes from 'test_fixtures/merge_requests/resolved_diff_discussion.json';
 import waitForPromises from 'helpers/wait_for_promises';
 import axios from '~/lib/utils/axios_utils';
@@ -21,10 +19,7 @@ import { COMMENT_FORM } from '~/notes/i18n';
 import notesModule from '~/notes/stores/modules';
 import { sprintf } from '~/locale';
 import { createAlert } from '~/alert';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
-import { useBatchComments } from '~/batch_comments/store';
+
 import {
   noteableDataMock,
   discussionMock,
@@ -35,14 +30,12 @@ import {
 import { useLocalStorageSpy } from '../../__helpers__/local_storage_helper';
 
 Vue.use(Vuex);
-Vue.use(PiniaVuePlugin);
 
 jest.mock('~/behaviors/markdown/render_gfm');
 jest.mock('~/alert');
 
 describe('noteable_discussion component', () => {
   let store;
-  let pinia;
   let wrapper;
   let axiosMock;
 
@@ -65,16 +58,11 @@ describe('noteable_discussion component', () => {
 
     wrapper = mountExtended(NoteableDiscussion, {
       store,
-      pinia,
       propsData: { discussion },
     });
   };
 
   beforeEach(() => {
-    pinia = createTestingPinia({ plugins: [globalAccessorPlugin] });
-    useLegacyDiffs();
-    useNotes();
-    useBatchComments();
     axiosMock = new MockAdapter(axios);
     createComponent();
   });
@@ -99,23 +87,16 @@ describe('noteable_discussion component', () => {
     expect(wrapper.find('.discussion-header').exists()).toBe(true);
   });
 
-  describe('when diff discussion does not have a diff_file', () => {
-    it.each`
-      positionType
-      ${'file'}
-      ${'image'}
-    `('should show reply actions when position_type is $positionType', async ({ positionType }) => {
-      const discussion = { ...discussionMock, original_position: { position_type: positionType } };
-      discussion.diff_file = { ...getDiffFileMock(), diff_refs: null };
-      discussion.diff_discussion = true;
+  it('should hide actions when diff refs do not exists', async () => {
+    const discussion = { ...discussionMock };
+    discussion.diff_file = { ...getDiffFileMock(), diff_refs: null };
+    discussion.diff_discussion = true;
+    discussion.expanded = false;
 
-      wrapper.setProps({ discussion });
-      await nextTick();
+    wrapper.setProps({ discussion });
+    await nextTick();
 
-      const replyWrapper = wrapper.find('[data-testid="reply-wrapper"]');
-
-      expect(replyWrapper.exists()).toBe(true);
-    });
+    expect(wrapper.vm.canShowReplyActions).toBe(false);
   });
 
   describe('drafts', () => {
@@ -139,7 +120,6 @@ describe('noteable_discussion component', () => {
         store.dispatch('setUserData', userDataMock);
         wrapper = mount(NoteableDiscussion, {
           store,
-          pinia,
           propsData: { discussion: discussionMock },
         });
         expect(wrapper.find('.note-edit-form').exists()).toBe(hasDraft);
@@ -303,7 +283,6 @@ describe('noteable_discussion component', () => {
 
         wrapper = mount(NoteableDiscussion, {
           store,
-          pinia,
           propsData: { discussion: discussionMock },
         });
       });
@@ -322,7 +301,6 @@ describe('noteable_discussion component', () => {
 
         wrapper = mount(NoteableDiscussion, {
           store,
-          pinia,
           propsData: { discussion: discussionMock },
         });
       });
@@ -339,7 +317,6 @@ describe('noteable_discussion component', () => {
     const mock = jest.fn();
     wrapper = mount(NoteableDiscussion, {
       store,
-      pinia,
       propsData: { discussion: discussionMock },
       stubs: { NoteForm: { methods: { append: mock }, render() {} } },
     });

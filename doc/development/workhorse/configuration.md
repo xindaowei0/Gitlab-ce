@@ -2,8 +2,9 @@
 stage: Create
 group: Source Code
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Workhorse configuration
 ---
+
+# Workhorse configuration
 
 For historical reasons, Workhorse uses:
 
@@ -144,7 +145,7 @@ addr = "localhost:3443"
 ```
 
 The `certificate` file should contain the concatenation
-of the server's certificate, any intermediates, and the certificate authority's certificate.
+of the server's certificate, any intermediates, and the CA's certificate.
 
 Metrics endpoints can be configured similarly:
 

@@ -36,11 +36,11 @@ export default {
 </script>
 <template>
   <div
-    class="gl-rounded gl-relative gl-z-1 gl-flex gl-w-28 gl-border-1 gl-border-solid gl-border-strong gl-bg-white gl-p-3"
+    class="gl-rounded gl-relative gl-z-1 gl-flex gl-w-28 gl-border-1 gl-border-solid gl-border-gray-200 gl-bg-white gl-p-3"
   >
     <gl-icon :name="kindIcon" data-testid="resource-kind-icon" />
     <div class="gl-ml-4">
-      <span class="gl-mb-2 gl-block gl-text-subtle">{{ kind }}:</span>
+      <span class="gl-mb-2 gl-block gl-text-secondary">{{ kind }}:</span>
       <div class="gl-flex gl-items-center">
         <span class="gl-line-clamp-1 gl-break-all" :title="name">{{ name }}</span>
         <gl-icon
@@ -49,7 +49,7 @@ export default {
           :title="status"
           :name="statusBadge.icon"
           :size="12"
-          :variant="statusBadge.variant"
+          :class="statusBadge.class"
           class="gl-ml-2"
           data-testid="resource-status-icon"
         />

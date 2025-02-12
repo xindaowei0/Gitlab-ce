@@ -87,11 +87,6 @@ export default {
     timeTrackingDocsPath() {
       return joinPaths(gon.relative_url_root || '', '/help/user/project/time_tracking.md');
     },
-    createTimelogModalId() {
-      return this.workItemId
-        ? `${CREATE_TIMELOG_MODAL_ID}-${this.workItemId}`
-        : CREATE_TIMELOG_MODAL_ID;
-    },
   },
   methods: {
     resetModal() {
@@ -187,6 +182,7 @@ export default {
       return convertToGraphQLId(this.getGraphQLEntityType(), this.issuableId);
     },
   },
+  CREATE_TIMELOG_MODAL_ID,
 };
 </script>
 
@@ -194,7 +190,7 @@ export default {
   <gl-modal
     ref="modal"
     :title="s__('CreateTimelogForm|Add time entry')"
-    :modal-id="createTimelogModalId"
+    :modal-id="$options.CREATE_TIMELOG_MODAL_ID"
     size="sm"
     data-testid="create-timelog-modal"
     :action-primary="primaryProps"
@@ -226,7 +222,6 @@ export default {
         <gl-form-group
           key="spent-at"
           optional
-          :optional-text="__('(optional)')"
           label-for="spent-at"
           :label="s__(`CreateTimelogForm|Spent at`)"
         >
@@ -241,12 +236,7 @@ export default {
           />
         </gl-form-group>
       </div>
-      <gl-form-group
-        :label="s__('CreateTimelogForm|Summary')"
-        optional
-        :optional-text="__('(optional)')"
-        label-for="summary"
-      >
+      <gl-form-group :label="s__('CreateTimelogForm|Summary')" optional label-for="summary">
         <gl-form-textarea id="summary" v-model="summary" rows="3" no-resize />
       </gl-form-group>
       <gl-alert v-if="saveError" variant="danger" class="gl-mb-3" :dismissible="false">

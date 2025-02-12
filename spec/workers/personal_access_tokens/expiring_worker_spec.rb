@@ -172,6 +172,22 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
         expect(expiring_token.thirty_days_notification_sent_at).to eq(Time.current)
         expect(expiring_token.sixty_days_notification_sent_at).to be_nil
       end
+
+      context 'when expiring_pats_30d_60d_notifications feature flag is disabled' do
+        before do
+          stub_feature_flags(expiring_pats_30d_60d_notifications: false)
+        end
+
+        it 'does not call notification services' do
+          expect(worker).not_to receive(:notification_service)
+
+          worker.perform
+        end
+
+        it 'does not change the notification delivered of the token' do
+          expect { worker.perform }.not_to change { expiring_token.reload.thirty_days_notification_sent_at }
+        end
+      end
     end
 
     context 'when tokens expire within 60 days' do
@@ -201,6 +217,22 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
         expect(expiring_token.seven_days_notification_sent_at).to be_nil
         expect(expiring_token.thirty_days_notification_sent_at).to be_nil
         expect(expiring_token.sixty_days_notification_sent_at).to eq(Time.current)
+      end
+
+      context 'when expiring_pats_30d_60d_notifications feature flag is disabled' do
+        before do
+          stub_feature_flags(expiring_pats_30d_60d_notifications: false)
+        end
+
+        it 'does not call notification services' do
+          expect(worker).not_to receive(:notification_service)
+
+          worker.perform
+        end
+
+        it 'does not change the notification delivered of the token' do
+          expect { worker.perform }.not_to change { expiring_token.reload.sixty_days_notification_sent_at }
+        end
       end
     end
 
@@ -235,7 +267,6 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
     context 'when a token is owned by a project bot' do
       let_it_be(:project_bot) { create(:user, :project_bot) }
       let_it_be(:project) { create(:project) }
-      let_it_be(:namespace_settings) { create(:namespace_settings, namespace: project.namespace) }
       let(:fake_wh_service) { double }
 
       before_all do
@@ -248,36 +279,14 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
         let_it_be(:expiring_token) { create(:personal_access_token, user: project_bot, expires_at: 5.days.from_now) }
 
         it 'executes access token webhook' do
-          hook_data = { interval: :seven_days }
+          hook_data = {}
           project_hook = create(:project_hook, project: project, resource_access_token_events: true)
 
-          expect(Gitlab::DataBuilder::ResourceAccessTokenPayload).to receive(:build).and_return(hook_data)
+          expect(Gitlab::DataBuilder::ResourceAccessToken).to receive(:build).and_return(hook_data)
           expect(fake_wh_service).to receive(:async_execute).once
 
           expect(WebHookService)
             .to receive(:new)
-            .with(
-              project_hook,
-              { interval: :seven_days },
-              'resource_access_token_hooks',
-              idempotency_key: anything
-            ) { fake_wh_service }
-
-          worker.perform
-        end
-
-        context 'when feature flag extended_expiry_webhook_execution_setting is disabled' do
-          before do
-            stub_feature_flags(extended_expiry_webhook_execution_setting: false)
-          end
-
-          it "does not call execute_web_hooks for interval 30 days" do
-            expiring_token.update!(expires_at: 30.days.from_now)
-            project_hook = create(:project_hook, project: project, resource_access_token_events: true)
-
-            expect(Gitlab::DataBuilder::ResourceAccessTokenPayload).not_to receive(:build)
-            expect(WebHookService)
-            .not_to receive(:new)
             .with(
               project_hook,
               {},
@@ -285,8 +294,19 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
               idempotency_key: anything
             ) { fake_wh_service }
 
-            worker.perform
-          end
+          worker.perform
+        end
+
+        it 'avoids N+1 queries', :use_sql_query_cache do
+          control = ActiveRecord::QueryRecorder.new(skip_cached: false) { worker.perform }
+
+          user1 = create(:user, :project_bot, developer_of: project)
+          create(:personal_access_token, user: user1, expires_at: 5.days.from_now)
+
+          user2 = create(:user, :project_bot, developer_of: project)
+          create(:personal_access_token, user: user2, expires_at: 5.days.from_now)
+
+          expect { worker.perform }.not_to exceed_all_query_limit(control)
         end
 
         context 'with multiple batches of tokens' do
@@ -312,7 +332,6 @@ RSpec.describe PersonalAccessTokens::ExpiringWorker, type: :worker, feature_cate
 
             it 'updates all tokens in accessible batches' do
               expect(described_class).to receive(:perform_in).with(described_class::REQUEUE_DELAY)
-              expect(worker).not_to receive(:log_exception)
 
               perform
 

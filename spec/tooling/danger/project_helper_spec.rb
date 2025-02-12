@@ -30,23 +30,10 @@ RSpec.describe Tooling::Danger::ProjectHelper, feature_category: :tooling do
     end
 
     where(:path, :expected_categories) do
-      'doc/api/graphql/reference/_index.md'              | [:docs, :backend]
+      'doc/api/graphql/reference/index.md'               | [:docs, :backend]
       'doc/api/graphql/reference/some_other_file.txt'    | [:docs, :backend]
       'doc/api/openapi/openapi.yaml'                     | [:docs, :backend]
       'doc/api/openapi/any_other_file.yaml'              | [:docs, :backend]
-
-      'config/feature_flags/flag_config.yml' | [:feature_flag]
-      'config/feature_flags/nested/flag_config.yaml' | [:feature_flag]
-      'ee/config/feature_flags/flag_config.yml' | [:feature_flag]
-      'ee/config/feature_flags/nested/flag_config.yaml' | [:feature_flag]
-      'jh/config/feature_flags/flag_config.yml' | [:feature_flag]
-      'jh/config/feature_flags/nested/flag_config.yaml' | [:feature_flag]
-      'config/feature_flags/flag_config.patch' | [:backend]
-      'config/feature_flags/nested/flag_config.patch' | [:backend]
-      'ee/config/feature_flags/flag_config.patch' | [:backend]
-      'ee/config/feature_flags/nested/flag_config.patch' | [:backend]
-      'jh/config/feature_flags/flag_config.patch' | [:backend]
-      'jh/config/feature_flags/nested/flag_config.patch' | [:backend]
 
       'usage_data.rb'   | [:database, :backend, :analytics_instrumentation]
       'doc/foo.md'      | [:docs]

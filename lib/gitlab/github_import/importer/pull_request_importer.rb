@@ -35,16 +35,14 @@ module Gitlab
             insert_git_data(mr, already_exists)
 
             if mapper.user_mapping_enabled?
-              push_with_record(mr, :author_id, pull_request.author&.id, mapper.user_mapper)
+              push_with_record(mr, :author_id, pull_request.author.id, mapper.user_mapper)
 
               # we only import one PR assignee
               assignee = mr.merge_request_assignees.first
-              push_with_record(assignee, :user_id, pull_request.assignee&.id, mapper.user_mapper) if assignee
+              push_with_record(assignee, :user_id, pull_request.assignee[:id], mapper.user_mapper) if assignee
             end
           end
         end
-
-        private
 
         # Creates the merge request and returns its ID.
         #
@@ -83,9 +81,7 @@ module Gitlab
         end
 
         def set_merge_request_assignees(merge_request)
-          assignee_id = user_finder.user_id_for(pull_request[:assignee], ghost: false)
-
-          merge_request.assignee_ids = [assignee_id] if assignee_id
+          merge_request.assignee_ids = [user_finder.assignee_id_for(pull_request)]
         end
 
         def insert_git_data(merge_request, already_exists)

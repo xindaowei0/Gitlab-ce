@@ -3,12 +3,13 @@ stage: Foundations
 group: Import and Integrate
 description: Custom HTTP callbacks, used to send events.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Webhooks
 ---
+
+# Webhooks
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Webhooks are custom HTTP callbacks that send JSON data about events in GitLab to a configured URI.
 
@@ -33,13 +34,13 @@ For a complete list of events and the JSON data sent in the webhook payload, see
 
 ## Webhook limits
 
-GitLab.com enforces [webhook limits](../../gitlab_com/_index.md#webhooks), including:
+GitLab.com enforces [webhook limits](../../../user/gitlab_com/index.md#webhooks), including:
 
 - Maximum number of webhooks per project or group.
 - Number of webhook calls per minute.
 - Webhook timeout duration.
 
-For GitLab Self-Managed, administrators can modify these limits.
+For GitLab self-managed instances, administrators can modify these limits.
 
 ## Group webhooks
 
@@ -90,7 +91,7 @@ To create a webhook:
 1. Optional. Enter a **Name** and **Description** for the webhook.
 1. Optional. In **Secret token**, enter a token to validate requests.
 1. In the **Trigger** section, select the [events](webhook_events.md) to trigger the webhook.
-1. Optional. To disable [SSL verification](_index.md#ssl-verification), clear the **Enable SSL verification** checkbox.
+1. Optional. To disable [SSL verification](index.md#ssl-verification), clear the **Enable SSL verification** checkbox.
 1. Select **Add webhook**.
 
 The secret token is sent with the webhook request in the `X-Gitlab-Token` HTTP header.
@@ -223,7 +224,7 @@ For example, to exclude the `main` branch, use:
 ### Configure webhooks to support mutual TLS
 
 DETAILS:
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/27450) in GitLab 16.9.
 
@@ -422,7 +423,7 @@ To optimize your webhook receivers:
 1. Respond quickly with a `200` or `201` status:
    - Avoid processing webhooks in the same request.
    - Use a queue to handle webhooks after receiving them.
-   - Respond before the [timeout limit](../../gitlab_com/_index.md#other-limits) to prevent automatic disabling on GitLab.com.
+   - Respond before the [timeout limit](../../../user/gitlab_com/index.md#other-limits) to prevent automatic disabling on GitLab.com.
 1. Handle potential duplicate events:
    - Prepare for duplicate events if a webhook times out.
    - Ensure your endpoint is consistently fast and stable.
@@ -439,7 +440,7 @@ To optimize your webhook receivers:
 
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/329849) for project webhooks in GitLab 15.7. Feature flag `web_hooks_disable_failed` removed.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/385902) for group webhooks in GitLab 15.10.
-> - [Disabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/390157) in GitLab 15.10 [with a flag](../../../administration/feature_flags.md) named `auto_disabling_web_hooks`.
+> - [Disabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/390157) in GitLab 15.10 [with a flag](../../../administration/feature_flags.md) named `auto_disabling_web_hooks`.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -464,7 +465,7 @@ In the webhook list, auto-disabled webhooks display as:
 Webhooks are temporarily disabled if they:
 
 - Return response codes in the `5xx` range.
-- Experience a [timeout](../../gitlab_com/_index.md#webhooks).
+- Experience a [timeout](../../../user/gitlab_com/index.md#webhooks).
 - Encounter other HTTP errors.
 
 These webhooks are initially disabled for one minute, with the duration extending on subsequent failures up to 24 hours.

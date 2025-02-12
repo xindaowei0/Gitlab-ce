@@ -42,10 +42,7 @@ RSpec.describe Gitlab::Cng::Deployment::DefaultValues do
           }
         },
         appConfig: {
-          applicationSettingsCacheSeconds: 0,
-          dependencyProxy: {
-            enabled: true
-          }
+          applicationSettingsCacheSeconds: 0
         }
       },
       gitlab: { "gitlab-exporter": { enabled: false } },

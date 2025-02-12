@@ -3,12 +3,13 @@ stage: CI
 group: Runner
 description: Runner Fleet.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Design and configure a GitLab Runner fleet on Google Kubernetes Engine
 ---
+
+# Design and configure a GitLab Runner fleet on Google Kubernetes Engine
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed
+**Offering:** Available on GitLab.com, Self-managed
 
 This page describes how to analyze your CI/CD build requirements to design, configure,
 and validate a GitLab Runner fleet hosted on Google Kubernetes Engine (GKE).
@@ -50,8 +51,9 @@ The job in this example uses a Python image, downloads the project's requirement
 The `.gitlab-ci.yml` for the job is as follows:
 
 ```yaml
+image: python:3.11.10-bookworm
+
 tests:
-  image: python:3.11.10-bookworm
   parallel: 25
   script:
   - pip install -r requirements.txt
@@ -176,7 +178,7 @@ To plan runner scope, consider the following questions:
 
 - Does your organization have security or other policies that require segmenting access to certain types of runners to specific groups or projects?
 
-The most straightforward way to deploy a runner in a GitLab Self-Managed environments is to create it for an instance. Runners scoped for an instance are available to all groups and projects by default.
+The most straightforward way to deploy a runner in a self-managed GitLab environments is to create it for an instance. Runners scoped for an instance are available to all groups and projects by default.
 
 If you are able to meet all your organization's needs with instance runners, then this deployment pattern is the most efficient pattern. It ensures that you can operate a CI/CD build fleet at scale efficiently and cost effectively.
 
@@ -468,6 +470,8 @@ The `.gitlab-ci.yml` file looks similar to this:
 - For medium jobs:
 
 ```yaml
+image: some-image:latest
+
 variables:
   KUBERNETES_CPU_LIMIT: "200m"
   KUBERNETES_MEMORY_LIMIT: "100Mi"
@@ -475,7 +479,6 @@ variables:
   KUBERNETES_HELPER_MEMORY_LIMIT: "100Mi"
 
 tests:
-  image: some-image:latest
   script:
   - command_1
   - command_2
@@ -488,6 +491,8 @@ tests:
 - For CPU-intensive jobs:
 
 ```yaml
+image: custom-cpu-intensive-image:latest
+
 variables:
   KUBERNETES_CPU_LIMIT: "0.75"
   KUBERNETES_MEMORY_LIMIT: "900Mi"
@@ -495,7 +500,6 @@ variables:
   KUBERNETES_HELPER_MEMORY_LIMIT: "100Mi"
 
 tests:
-  image: custom-cpu-intensive-image:latest
   script:
   - cpu_intensive_command_1
   - cpu_intensive_command_2
@@ -522,7 +526,7 @@ As a final step in the deployment phase, you must establish a solution to monito
   - Network utilization
   - Disk utilization
 
-See the [Dedicated GitLab Runner monitoring page](https://docs.gitlab.com/runner/monitoring/) for more details on how to proceed.
+See the [Dedicated GitLab Runner monitoring page](https://docs.gitlab.com/runner/monitoring/index.html) for more details on how to proceed.
 
 ## Optimize
 

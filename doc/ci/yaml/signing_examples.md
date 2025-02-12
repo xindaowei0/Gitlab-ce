@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Pipeline Security
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use Sigstore for keyless signing and verification
 ---
+
+# Use Sigstore for keyless signing and verification
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -155,7 +156,7 @@ You can use Sigstore and npm, together with GitLab CI/CD, to digitally sign buil
 CLI provenance generation allows users to trust and verify that the package they are downloading and using is from you and the
 build system that built it.
 
-For more information on how to publish npm packages, see [GitLab npm package registry](../../user/packages/npm_registry/_index.md).
+For more information on how to publish npm packages, see [GitLab npm package registry](../../user/packages/npm_registry/index.md).
 
 ### Sigstore
 
@@ -183,8 +184,9 @@ generate and sign provenance for your npm packages in a GitLab CI/CD pipeline.
 Example content to be added to `.gitlab-ci.yml` file:
 
 ```yaml
+image: node:latest
+
 build:
-  image: node:latest
   id_tokens:
     SIGSTORE_ID_TOKEN:
       aud: sigstore

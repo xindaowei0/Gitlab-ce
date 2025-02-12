@@ -27,7 +27,7 @@ module Ci
           has_length: false,
           maximum_size: max_size(artifact_type),
           use_final_store_path: true,
-          final_store_path_config: { root_hash: project.id }
+          final_store_path_root_id: project.id
         )
 
         if lsif?(artifact_type)
@@ -77,7 +77,11 @@ module Ci
       end
 
       def max_size(type)
-        Ci::JobArtifact.max_artifact_size(type: type, project: project)
+        if Feature.enabled?(:increase_lsif_artifacts_limit, project) && lsif?(type)
+          200.megabytes.to_i
+        else
+          Ci::JobArtifact.max_artifact_size(type: type, project: project)
+        end
       end
 
       def too_large_error

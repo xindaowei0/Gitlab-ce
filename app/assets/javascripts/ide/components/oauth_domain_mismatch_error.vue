@@ -37,7 +37,7 @@ export default {
         });
     },
     helpPageUrl() {
-      return helpPagePath('user/project/web_ide/_index', {
+      return helpPagePath('user/project/web_ide/index', {
         anchor: 'update-the-oauth-callback-url',
       });
     },

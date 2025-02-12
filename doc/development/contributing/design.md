@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Design and user interface changes
 ---
+
+# Design and user interface changes
 
 Follow these guidelines when contributing or reviewing design and user interface
 (UI) changes. Refer to our [code review guide](../code_review.md) for broader
@@ -41,7 +42,7 @@ Check these aspects both when _designing_ and _reviewing_ UI changes.
 ### Writing
 
 - Follow [Pajamas](https://design.gitlab.com/content/ui-text/) as the primary
-  guidelines for UI text and [documentation style guide](../documentation/styleguide/_index.md)
+  guidelines for UI text and [documentation style guide](../documentation/styleguide/index.md)
   as the secondary.
 - Use clear and consistent terminology.
 - Check grammar and spelling.
@@ -73,7 +74,7 @@ Check visual design properties using your browser's elements inspector ([Chrome]
 
 ### Dark Mode
 
-You're not required to design for dark mode while the feature is an [experiment](../../policy/development_stages_support.md#experiment). The [Design System team](https://about.gitlab.com/direction/foundations/design_system/) plans to improve the dark mode in the future. Until we integrate [Pajamas](https://design.gitlab.com/) components into the product and the underlying design strategy is in place to support dark mode, we cannot guarantee that we won't introduce bugs and debt to this mode. At your discretion, evaluate the need to create dark mode patches.
+You're not required to design for dark mode while the feature is an [experiment](../../policy/experiment-beta-support.md#experiment). The [Design System team](https://about.gitlab.com/direction/foundations/design_system/) plans to improve the dark mode in the future. Until we integrate [Pajamas](https://design.gitlab.com/) components into the product and the underlying design strategy is in place to support dark mode, we cannot guarantee that we won't introduce bugs and debt to this mode. At your discretion, evaluate the need to create dark mode patches.
 
 ### States
 
@@ -128,7 +129,7 @@ At any moment, but usually _during_ or _after_ the design's implementation:
 
 - Contribute [issues to Pajamas](https://design.gitlab.com/get-started/contributing#contribute-an-issue)
   for additions or enhancements to the design system.
-- Create issues with the [`~Deferred UX`](../labels/_index.md#technical-debt-and-deferred-ux)
+- Create issues with the [`~Deferred UX`](../labels/index.md#technical-debt-and-deferred-ux)
   label for intentional deviations from the agreed-upon UX requirements due to
   time or feasibility challenges, linking back to the corresponding issues or
   merge requests.

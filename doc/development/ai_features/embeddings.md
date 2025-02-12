@@ -1,9 +1,10 @@
 ---
-stage: Foundations
+stage: Data Stores
 group: Global Search
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Embeddings
 ---
+
+# Embeddings
 
 Embeddings are a way of representing data in a vectorised format, making it easy and efficient to find similar documents.
 
@@ -27,7 +28,7 @@ graph LR
   E[cron worker every minute] <-->|pull from queue| N
   E --> G[deserialize reference]
   G --> H[generate embedding]
-  H <--> I[AI gateway]
+  H <--> I[AI Gateway]
   I <--> J[Vertex API]
   H --> K[upsert document with embedding]
   K --> L[Elasticsearch]
@@ -55,7 +56,7 @@ graph LR
   D -->|no| E[fetch 19 references from queue]
   E ..->|each reference| F[increment endpoint]
   F --> G{endpoint throttled?}
-  G -->|no| H[call AI gateway to generate embedding]
+  G -->|no| H[call AI Gateway to generate embedding]
 ```
 
 Therefore we always make sure that we don't exceed the rate limit setting of 450 embeddings per minute even with 16 concurrent processes generating embeddings at the same time.
@@ -87,7 +88,7 @@ The following process outlines the steps to get embeddings generated and stored 
    Elastic::MigrationWorker.new.perform
    ```
 
-1. Make sure you can run [GitLab Duo features on your local environment](../ai_features/_index.md#instructions-for-setting-up-gitlab-duo-features-in-the-local-development-environment).
+1. Make sure you can run [GitLab Duo features on your local environment](../ai_features/index.md#instructions-for-setting-up-gitlab-duo-features-in-the-local-development-environment).
 1. Ensure running the following in a rails console outputs an embedding (a vector of 768 dimensions). If not, there is a problem with the AI setup.
 
    ```ruby

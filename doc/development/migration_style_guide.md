@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Migration Style Guide
 ---
+
+# Migration Style Guide
 
 When writing migrations for GitLab, you have to take into account that
 these are run by hundreds of thousands of organizations of all sizes, some with
@@ -42,7 +43,7 @@ work it needs to perform and how long it takes to complete:
    This means that they should be relatively fast, no more than a few minutes, so as not to unnecessarily delay a deployment.
 
    One exception is a migration that takes longer but is absolutely critical for the application to operate correctly.
-   For example, you might have indices that enforce unique tuples, or that are needed for query performance in critical parts of the application. In cases where the migration would be unacceptably slow, however, a better option might be to guard the feature with a [feature flag](feature_flags/_index.md)
+   For example, you might have indices that enforce unique tuples, or that are needed for query performance in critical parts of the application. In cases where the migration would be unacceptably slow, however, a better option might be to guard the feature with a [feature flag](feature_flags/index.md)
    and perform a post-deployment migration instead. The feature can then be turned on after the migration finishes.
 
    Migrations used to add new models are also part of these regular schema migrations. The only differences are the Rails command used to generate the migrations and the additional generated files, one for the model and one for the model's spec.
@@ -110,10 +111,6 @@ includes the timing information for migrations.
 | Regular migrations | `<= 3 minutes` | A valid exception are changes without which application functionality or performance would be severely degraded and which cannot be delayed. |
 | Post-deployment migrations | `<= 10 minutes` | A valid exception are schema changes, since they must not happen in background migrations. |
 | Background migrations | `> 10 minutes` | Since these are suitable for larger tables, it's not possible to set a precise timing guideline, however, any single query must stay below [`1 second` execution time](database/query_performance.md#timing-guidelines-for-queries) with cold caches. |
-
-## Large Tables Limitations
-
-For tables exceeding size thresholds, read our [large tables limitations](database/large_tables_limitations.md) before adding new columns or indexes.
 
 ## Decide which database to target
 
@@ -188,7 +185,7 @@ part of the migration file.
 git rebase master
 
 # Rollback changes
-VERSION=<migration ID> bundle exec rails db:migrate:down:main
+VERSION=<migration ID> bundle exec rails db:rollback:main
 
 # Checkout db/structure.sql from master
 git checkout origin/master db/structure.sql
@@ -239,7 +236,7 @@ Your migration **must be** reversible. This is very important, as it should
 be possible to downgrade in case of a vulnerability or bugs.
 
 **Note**: On GitLab production environments, if a problem occurs, a roll-forward strategy is used instead of rolling back migrations using `db:rollback`.
-On GitLab Self-Managed, we advise users to restore the backup which was created before the upgrade process started.
+On self-managed instances we advise users to restore the backup which was created before the upgrade process started.
 The `down` method is used primarily in the development environment, for example, when a developer wants to ensure
 their local copy of `structure.sql` file and database are in a consistent state when switching between commits or branches.
 
@@ -464,22 +461,6 @@ To update a migration timestamp:
 
 1. Delete the migration file.
 1. Recreate the migration following the [migration style guide](#choose-an-appropriate-migration-type).
-
-Alternatively, you can use this script to refresh all migration timestamps:
-
-```shell
-scripts/refresh-migrations-timestamps
-```
-
-This script:
-
-1. Updates all migration timestamps to be current
-1. Maintains the relative order of the migrations
-1. Updates both the filename and the timestamp within the migration class
-1. Handles both regular and post-deployment migrations
-
-NOTE:
-Run this script before merging if your migrations have been in review for a long time (_> 3 weeks_) or when rebasing old migration branches.
 
 ## Migration helpers and versioning
 
@@ -1262,7 +1243,7 @@ By default hash keys will be strings. Optionally you can add a custom data type 
 
 ```ruby
 class BuildMetadata
-  attribute :config_options, ::Gitlab::Database::Type::IndifferentJsonb.new # for indifferent accesss or ::Gitlab::Database::Type::SymbolizedJsonb.new if you need symbols only as keys.
+  attribute :config_options, :ind_jsonb # for indifferent accesss or :sym_jsonb if you need symbols only as keys.
 end
 ```
 
@@ -1544,7 +1525,7 @@ Any table which has some high read operation compared to current [high-traffic t
 
 As a general rule, we discourage adding columns to high-traffic tables that are purely for
 analytics or reporting of GitLab.com. This can have negative performance impacts for all
-GitLab Self-Managed instances without providing direct feature value to them.
+self-managed instances without providing direct feature value to them.
 
 ## Milestone
 

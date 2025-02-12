@@ -2,12 +2,13 @@
 stage: Application Security Testing
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Customize rulesets
 ---
+
+# Customize rulesets
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Enabled](https://gitlab.com/gitlab-org/security-products/analyzers/ruleset/-/merge_requests/18) support for specifying ambiguous passthrough refs in GitLab 16.2.
 
@@ -16,11 +17,11 @@ repository being scanned. There are two kinds of customization:
 
 - Modifying the behavior of **predefined rules**. This includes:
   - [Disabling predefined rules](#disable-predefined-rules). Available for all analyzers.
-  - [Overriding metadata of predefined rules](#override-metadata-of-predefined-rules). Available for all analyzers.
+  - [Overriding predefined rules](#override-predefined-rules). Available for all analyzers.
 - Replacing predefined rules by [building a custom configuration](#build-a-custom-configuration)
   using **passthroughs**. Available only for the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep).
 
-GitLab Advanced SAST supports only modifying the behavior of **predefined rules**, not replacing predefined rules.
+Advanced SAST supports only modifying the behavior of **predefined rules**, not replacing predefined rules.
 
 ## Disable predefined rules
 
@@ -28,21 +29,21 @@ You can disable predefined rules for any SAST analyzer.
 
 When you disable a rule:
 
-- Most analyzers still scan for the vulnerability. The results are removed as a processing step after the scan completes, and they don't appear in the [`gl-sast-report.json` artifact](_index.md#download-a-sast-report).
-- Findings for the disabled rule no longer appear in the [pipeline security tab](../vulnerability_report/pipeline.md).
-- Existing findings for the disabled rule on the default branch are marked as [`No longer detected`](../vulnerability_report/_index.md#activity-filter) in the [vulnerability report](../vulnerability_report/_index.md).
+- Most analyzers still scan for the vulnerability. The results are removed as a processing step after the scan completes, and they don't appear in the [`gl-sast-report.json` artifact](index.md#output).
+- Findings for the disabled rule no longer appear in the [pipeline security tab](../index.md#pipeline-security-tab).
+- Existing findings for the disabled rule on the default branch are marked as [`No longer detected`](../vulnerability_report/index.md#activity-filter) in the [vulnerability report](../index.md#vulnerability-report).
 
 The Semgrep-based analyzer handles disabled rules differently:
 
 - To improve performance, the Semgrep-based analyzer doesn't scan for disabled rules at all.
-- If you disable a rule in the Semgrep-based analyzer, existing vulnerability findings for that rule are [automatically resolved](_index.md#automatic-vulnerability-resolution) after you merge the `sast-ruleset.toml` file to the default branch.
+- If you disable a rule in the Semgrep-based analyzer, existing vulnerability findings for that rule are [automatically resolved](index.md#automatic-vulnerability-resolution) after you merge the `sast-ruleset.toml` file to the default branch.
 
 See the [Schema](#schema) and [Examples](#examples) sections for information on how
 to configure this behavior.
 
-## Override metadata of predefined rules
+## Override predefined rules
 
-You can override certain attributes of predefined rules for any SAST analyzer. This
+Certain attributes of predefined rules can be overridden for any SAST analyzer. This
 can be useful when adapting SAST to your existing workflow or tools. For example, you
 might want to override the severity of a vulnerability based on organizational policy,
 or choose a different message to display in the Vulnerability Report.
@@ -77,7 +78,7 @@ To create the ruleset configuration file:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/393452) in 16.1.
 
-You can set a [CI/CD variable](../../../ci/variables/_index.md) to use a ruleset configuration file that's stored outside of the current repository.
+You can set a [CI/CD variable](../../../ci/variables/index.md) to use a ruleset configuration file that's stored outside of the current repository.
 This can help you apply the same rules across multiple projects.
 
 The `SAST_RULESET_GIT_REFERENCE` variable uses a format similar to
@@ -91,7 +92,7 @@ optional authentication, and optional Git SHA. The variable uses the following f
 NOTE:
 If a project has a `.gitlab/sast-ruleset.toml` file committed, that local configuration takes precedence and the file from `SAST_RULESET_GIT_REFERENCE` isn't used.
 
-The following example [enables SAST](_index.md#configure-sast-in-your-cicd-yaml) and uses a shared ruleset customization file.
+The following example [enables SAST](index.md#configure-sast-in-your-cicd-yaml) and uses a shared ruleset customization file.
 In this example, the file is committed on the default branch of `example-ruleset-project` at the path `.gitlab/sast-ruleset.toml`.
 
 ```yaml
@@ -110,7 +111,7 @@ If remote configuration file doesn't seem to be applying customizations correctl
 
 1. Your repository has a local `.gitlab/sast-ruleset.toml` file.
    - By default, a local file is used if it's present, even if a remote configuration is set as a variable.
-   - You can set the [SECURE_ENABLE_LOCAL_CONFIGURATION CI/CD variable](../../../ci/variables/_index.md) to `false` to ignore the local configuration file.
+   - You can set the [SECURE_ENABLE_LOCAL_CONFIGURATION CI/CD variable](../../../ci/variables/index.md) to `false` to ignore the local configuration file.
 1. There is a problem with authentication.
    - To check whether this is the cause of the problem, try referencing a configuration file from a repository location that doesn't require authentication.
 
@@ -122,7 +123,7 @@ The top-level section contains one or more _configuration sections_, defined as 
 
 | Setting | Description |
 | --------| ----------- |
-| `[$analyzer]` | Declares a configuration section for an analyzer. The name follows the names defined in the list of [SAST analyzers](analyzers.md#official-analyzers). |
+| `[$analyzer]` | Declares a configuration section for an analyzer. The name follows the snake-case names defined in the list of [SAST analyzers](analyzers.md#sast-analyzers). |
 
 Configuration example:
 
@@ -144,7 +145,7 @@ differ based on the kind of configuration you're making.
 | `[[$analyzer.ruleset]]` | Predefined rules | Defines modifications to an existing rule. |
 | `interpolate` | All | If set to `true`, you can use `$VAR` in the configuration to evaluate environment variables. Use this feature with caution, so you don't leak secrets or tokens. (Default: `false`) |
 | `description` | Passthroughs | Description of the custom ruleset. |
-| `targetdir`   | Passthroughs | The directory where the final configuration should be persisted. If empty, a directory with a random name is created. The directory can contain up to 100 MB of files. In case the SAST job is running with non-root user privileges, ensure that the [active user](../../../development/integrations/secure.md#permissions) has read and write permissions for this directory. |
+| `targetdir`   | Passthroughs | The directory where the final configuration should be persisted. If empty, a directory with a random name is created. The directory can contain up to 100 MB of files. |
 | `validate`    | Passthroughs | If set to `true`, the content of each passthrough is validated. The validation works for `yaml`, `xml`, `json` and `toml` content. The proper validator is identified based on the extension used in the `target` parameter of the `[[$analyzer.passthrough]]` section. (Default: `false`) |
 | `timeout`     | Passthroughs | The maximum time to spend to evaluate the passthrough chain, before timing out. The timeout cannot exceed 300 seconds. (Default: 60) |
 
@@ -199,7 +200,7 @@ rule that you wish to modify.
 | `value` | The value of the identifier used by the predefined rule. |
 
 You can look up the correct values for `type` and `value` by viewing the
-[`gl-sast-report.json`](_index.md#download-a-sast-report) produced by the analyzer.
+[`gl-sast-report.json`](index.md#output) produced by the analyzer.
 You can download this file as a job artifact from the analyzer's CI job.
 
 For example, the snippet below shows a finding from a `semgrep` rule with three
@@ -318,40 +319,7 @@ analyzer fails to parse your custom ruleset unless the indentation is represente
 
 ## Examples
 
-### Disable predefined GitLab Advanced SAST rules
-
-You can disable GitLab Advanced SAST rules or edit their metadata.
-The following example disables rules based on different criteria:
-
-- A CWE identifier, which identifies an entire class of vulnerabilities.
-- An GitLab Advanced SAST rule ID, which identifies a specific detection strategy used in GitLab Advanced SAST.
-- An associated Semgrep rule ID, which is included in GitLab Advanced SAST findings for compatibility. This additional metadata allows findings to be automatically transitioned when both analyzers create similar findings in the same location.
-
-These identifiers are shown in the [vulnerability details](../vulnerabilities/_index.md) of each vulnerability.
-You can also see each identifier and its associated `type` in the [downloadable SAST report artifact](_index.md#download-a-sast-report).
-
-```toml
-[gitlab-advanced-sast]
-  [[gitlab-advanced-sast.ruleset]]
-    disable = true
-    [gitlab-advanced-sast.ruleset.identifier]
-      type = "cwe"
-      value = "89"
-
-  [[gitlab-advanced-sast.ruleset]]
-    disable = true
-    [gitlab-advanced-sast.ruleset.identifier]
-      type = "gitlab-advanced-sast_id"
-      value = "java-spring-csrf-unrestricted-requestmapping-atomic"
-
-  [[gitlab-advanced-sast.ruleset]]
-    disable = true
-    [gitlab-advanced-sast.ruleset.identifier]
-      type = "semgrep_id"
-      value = "java_cookie_rule-CookieHTTPOnly"
-```
-
-### Disable predefined rules of other SAST analyzers
+### Disable predefined rules of SAST analyzers
 
 With the following custom ruleset configuration, the following rules are omitted from the report:
 
@@ -388,7 +356,7 @@ With the following custom ruleset configuration, the following rules are omitted
       value = "memcpy"
 ```
 
-### Override predefined rule metadata
+### Override predefined rules of SAST analyzers
 
 With the following custom ruleset configuration, vulnerabilities found with
 `semgrep` with a type `CWE` and a value `322` have their severity overridden to `Critical`.
@@ -590,7 +558,7 @@ rules:
 
 ### Specify a private remote configuration
 
-The following example [enables SAST](_index.md#configure-sast-in-your-cicd-yaml) and uses a shared ruleset customization file. The file is:
+The following example [enables SAST](index.md#configure-sast-in-your-cicd-yaml) and uses a shared ruleset customization file. The file is:
 
 - Downloaded from a private project that requires authentication, by using a [Group Access Token](../../group/settings/group_access_tokens.md) securely stored within a CI variable.
 - Checked out at a specific Git commit SHA instead of the default branch.

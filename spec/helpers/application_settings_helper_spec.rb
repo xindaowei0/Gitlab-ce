@@ -5,7 +5,7 @@ require 'spec_helper'
 RSpec.describe ApplicationSettingsHelper do
   include Devise::Test::ControllerHelpers
 
-  let_it_be(:current_user) { build_stubbed(:admin) }
+  let_it_be(:current_user) { create(:admin) }
 
   before do
     allow(helper).to receive(:current_user).and_return(current_user)
@@ -47,12 +47,7 @@ RSpec.describe ApplicationSettingsHelper do
 
   describe '.visible_attributes' do
     it 'contains tracking parameters' do
-      expect(helper.visible_attributes)
-        .to include(*%i[snowplow_collector_hostname snowplow_cookie_domain snowplow_enabled snowplow_app_id])
-    end
-
-    it 'contains :resource_usage_limits' do
-      expect(helper.visible_attributes).to include(:resource_usage_limits)
+      expect(helper.visible_attributes).to include(*%i[snowplow_collector_hostname snowplow_cookie_domain snowplow_enabled snowplow_app_id])
     end
 
     it 'contains :deactivate_dormant_users' do
@@ -61,10 +56,6 @@ RSpec.describe ApplicationSettingsHelper do
 
     it 'contains :deactivate_dormant_users_period' do
       expect(helper.visible_attributes).to include(:deactivate_dormant_users_period)
-    end
-
-    it 'contains :can_create_organization' do
-      expect(helper.visible_attributes).to include(:can_create_organization)
     end
 
     it 'contains rate limit parameters' do
@@ -82,16 +73,6 @@ RSpec.describe ApplicationSettingsHelper do
           project_invited_groups_api_limit
           create_organization_api_limit
         ])
-    end
-
-    it 'contains search parameters' do
-      expected_fields = %i[
-        global_search_snippet_titles_enabled
-        global_search_users_enabled
-        global_search_issues_enabled
-        global_search_merge_requests_enabled
-      ]
-      expect(helper.visible_attributes).to include(*expected_fields)
     end
 
     it 'contains GitLab for Slack app parameters' do
@@ -114,7 +95,6 @@ RSpec.describe ApplicationSettingsHelper do
     it 'contains sign_in_restrictions values' do
       expect(visible_attributes).to include(*%i[
         disable_password_authentication_for_users_with_sso_identities
-        root_moved_permanently_redirection
       ])
     end
 
@@ -153,9 +133,8 @@ RSpec.describe ApplicationSettingsHelper do
 
     before do
       helper.instance_variable_set(:@application_setting, application_setting)
-      stub_storage_settings({ default: {}, storage_1: {}, storage_2: {} })
-      stub_application_setting(
-        repository_storages_weighted: { 'default' => 100, 'storage_1' => 50, 'storage_2' => nil })
+      stub_storage_settings({ 'default': {}, 'storage_1': {}, 'storage_2': {} })
+      stub_application_setting(repository_storages_weighted: { 'default' => 100, 'storage_1' => 50, 'storage_2' => nil })
     end
 
     it 'returns storage objects with assigned weights' do
@@ -354,13 +333,12 @@ RSpec.describe ApplicationSettingsHelper do
     subject { helper.instance_clusters_enabled? }
 
     before do
-      allow(helper).to receive(:can?)
-        .with(current_user, :read_cluster, instance_of(Clusters::Instance)).and_return(true)
+      allow(helper).to receive(:can?).with(current_user, :read_cluster, instance_of(Clusters::Instance)).and_return(true)
     end
 
     it { is_expected.to be_truthy }
 
-    context 'when certificate_based_clusters feature flag is disabled' do
+    context ':certificate_based_clusters feature flag is disabled' do
       before do
         stub_feature_flags(certificate_based_clusters: false)
       end
@@ -369,30 +347,8 @@ RSpec.describe ApplicationSettingsHelper do
     end
   end
 
-  describe '#global_search_settings_checkboxes', feature_category: :global_search do
-    let_it_be(:application_setting) { build(:application_setting) }
-
-    before do
-      application_setting.global_search_issues_enabled = true
-      application_setting.global_search_merge_requests_enabled = false
-      application_setting.global_search_users_enabled = false
-      application_setting.global_search_snippet_titles_enabled = true
-      helper.instance_variable_set(:@application_setting, application_setting)
-    end
-
-    it 'returns correctly checked checkboxes' do
-      helper.gitlab_ui_form_for(application_setting, url: search_admin_application_settings_path) do |form|
-        result = helper.global_search_settings_checkboxes(form)
-        expect(result[0]).to have_checked_field('Enable issues tab in global search results', with: 1)
-        expect(result[1]).not_to have_checked_field('Enable merge requests tab in global search results', with: 1)
-        expect(result[2]).to have_checked_field('Enable snippet tab in global search results', with: 1)
-        expect(result[3]).not_to have_checked_field('Enable users tab in global search results', with: 1)
-      end
-    end
-  end
-
   describe '#restricted_level_checkboxes' do
-    let_it_be(:application_setting) { build_stubbed(:application_setting) }
+    let_it_be(:application_setting) { create(:application_setting) }
 
     before do
       allow(current_user).to receive(:can_admin_all_resources?).and_return(true)
@@ -414,7 +370,7 @@ RSpec.describe ApplicationSettingsHelper do
         expect(result[0]).to have_content(
           s_(
             'AdminSettings|If selected, only administrators are able to create private groups, projects, and ' \
-              'snippets.'
+            'snippets.'
           )
         )
 
@@ -423,7 +379,7 @@ RSpec.describe ApplicationSettingsHelper do
         expect(result[1]).to have_content(
           s_(
             'AdminSettings|If selected, only administrators are able to create internal groups, projects, and ' \
-              'snippets.'
+            'snippets.'
           )
         )
 
@@ -432,7 +388,7 @@ RSpec.describe ApplicationSettingsHelper do
         expect(result[2]).to have_content(
           s_(
             'AdminSettings|If selected, only administrators are able to create public groups, projects, ' \
-              'and snippets. Also, profiles are only visible to authenticated users.'
+            'and snippets. Also, profiles are only visible to authenticated users.'
           )
         )
       end

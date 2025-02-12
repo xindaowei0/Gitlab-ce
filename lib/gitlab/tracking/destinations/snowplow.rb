@@ -70,22 +70,13 @@ module Gitlab
         end
 
         def emitter
-          emitter_options = {
-            protocol: protocol,
-            on_success: method(:increment_successful_events_emissions),
-            on_failure: method(:failure_callback)
-          }
-
-          if Feature.enabled?(:snowplow_tracking_post_method, :instance, type: :gitlab_com_derisk)
-            # By default, Snowplow uses `get` method with buffer_size set to `1`.
-            # However, setting method to `post` changes default buffer_size to `10`
-            emitter_options[:method] = 'post'
-            emitter_options[:buffer_size] = 1
-          end
-
           SnowplowTracker::AsyncEmitter.new(
             endpoint: hostname,
-            options: emitter_options
+            options: {
+              protocol: protocol,
+              on_success: method(:increment_successful_events_emissions),
+              on_failure: method(:failure_callback)
+            }
           )
         end
 
@@ -118,7 +109,7 @@ module Gitlab
 
         def log_failures(failures)
           failures.each do |failure|
-            Gitlab::AppLogger.error("#{failure['se_ca']} #{failure['se_ac']} failed to be reported to collector at #{hostname}")
+            Gitlab::AppLogger.error("#{failure["se_ca"]} #{failure["se_ac"]} failed to be reported to collector at #{hostname}")
           end
         end
       end

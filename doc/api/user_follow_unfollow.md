@@ -2,18 +2,20 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: User follow and unfollow API
 ---
+
+# User follow and unfollow API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Use this API to perform follower actions for user accounts. For more information, see [Follow users](../user/profile/_index.md#follow-users).
+You can [follow and unfollow a user](../user/profile/index.md#follow-users) by using the REST API. You can also get the
+details of who a user is following, and who is following them.
 
 ## Follow a user
 
-Follow a given user account.
+Follow a user.
 
 ```plaintext
 POST /users/:id/follow
@@ -23,7 +25,7 @@ Supported attributes:
 
 | Attribute | Type    | Required | Description |
 |:----------|:--------|:---------|:------------|
-| `id`      | integer | yes      | ID of user account |
+| `id`      | integer | yes      | ID of the user to follow |
 
 Example request:
 
@@ -47,7 +49,7 @@ Example response:
 
 ## Unfollow a user
 
-Unfollow a given user account.
+Unfollow a user.
 
 ```plaintext
 POST /users/:id/unfollow
@@ -57,7 +59,7 @@ Supported attributes:
 
 | Attribute | Type    | Required | Description |
 |:----------|:--------|:---------|:------------|
-| `id`      | integer | yes      | ID of user account |
+| `id`      | integer | yes      | ID of the user to unfollow |
 
 Example request:
 
@@ -65,9 +67,9 @@ Example request:
 curl --request POST --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/users/3/unfollow"
 ```
 
-## List all accounts that follow a user
+## Get the followers of a user
 
-Lists all users accounts that follow a given user.
+Get the followers of a user.
 
 ```plaintext
 GET /users/:id/followers
@@ -77,7 +79,7 @@ Supported attributes:
 
 | Attribute | Type    | Required | Description |
 |:----------|:--------|:---------|:------------|
-| `id`      | integer | yes      | ID of user account |
+| `id`      | integer | yes      | ID of the user |
 
 Example request:
 
@@ -110,9 +112,9 @@ Example response:
 ]
 ```
 
-## List all accounts followed by a user
+## Get the users that a user is following
 
-Lists all users accounts being followed by a given user.
+Get the list of users being followed by a user.
 
 ```plaintext
 GET /users/:id/following
@@ -122,7 +124,7 @@ Supported attributes:
 
 | Attribute | Type    | Required | Description |
 |:----------|:--------|:---------|:------------|
-| `id`      | integer | yes      | ID of user account |
+| `id`      | integer | yes      | ID of the user |
 
 Example request:
 

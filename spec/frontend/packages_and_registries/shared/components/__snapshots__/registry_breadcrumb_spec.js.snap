@@ -10,29 +10,25 @@ exports[`Registry Breadcrumb when is not rootRoute renders 1`] = `
     class="breadcrumb gl-breadcrumb-list"
   >
     <li
-      class="gl-breadcrumb-item gl-breadcrumb-item-sm"
+      class="gl-breadcrumb-item"
     >
       <a
         target="_self"
       >
-        <span
-          class="gl-align-middle"
-        >
+        <span>
           mock name
         </span>
       </a>
     </li>
     <li
-      class="gl-breadcrumb-item gl-breadcrumb-item-sm"
+      class="gl-breadcrumb-item"
     >
       <a
         aria-current="page"
         href="#"
         target="_self"
       >
-        <span
-          class="gl-align-middle"
-        >
+        <span>
           mock name
         </span>
       </a>
@@ -51,16 +47,14 @@ exports[`Registry Breadcrumb when is rootRoute renders 1`] = `
     class="breadcrumb gl-breadcrumb-list"
   >
     <li
-      class="gl-breadcrumb-item gl-breadcrumb-item-sm"
+      class="gl-breadcrumb-item"
       style="flex-shrink: 1; text-overflow: ellipsis; overflow-x: hidden; text-wrap: nowrap;"
     >
       <a
         aria-current="page"
         target="_self"
       >
-        <span
-          class="gl-align-middle"
-        >
+        <span>
           mock name
         </span>
       </a>

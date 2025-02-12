@@ -2,12 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Back up GitLab running in a Docker container
 ---
+
+# Back up GitLab running in a Docker container
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can create a GitLab backup with:
 
@@ -15,7 +16,7 @@ You can create a GitLab backup with:
 docker exec -t <container name> gitlab-backup create
 ```
 
-For more information, see [Back up and restore GitLab](../../administration/backup_restore/_index.md).
+For more information, see [Back up and restore GitLab](../../administration/backup_restore/index.md).
 
 NOTE:
 If your GitLab configuration is provided entirely using the `GITLAB_OMNIBUS_CONFIG` environment variable

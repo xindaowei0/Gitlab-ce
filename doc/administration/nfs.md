@@ -2,12 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Using NFS with GitLab
 ---
+
+# Using NFS with GitLab
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 NFS can be used as an alternative for object storage but this isn't typically
 recommended for performance reasons.
@@ -246,7 +247,7 @@ NFS mount point is `/gitlab-nfs`. Then, add the following bind mounts in
 
 Using bind mounts requires you to manually make sure the data directories
 are empty before attempting a restore. Read more about the
-[restore prerequisites](backup_restore/_index.md).
+[restore prerequisites](../administration/backup_restore/index.md).
 
 ### Multiple NFS mounts
 
@@ -267,7 +268,7 @@ provides configuration for [UDP log shipping](https://docs.gitlab.com/omnibus/se
 
 Having multiple NFS mounts requires you to manually make sure the data directories
 are empty before attempting a restore. Read more about the
-[restore prerequisites](backup_restore/_index.md).
+[restore prerequisites](../administration/backup_restore/index.md).
 
 ## Testing NFS
 

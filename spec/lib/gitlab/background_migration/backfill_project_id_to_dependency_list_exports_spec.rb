@@ -5,7 +5,6 @@ require 'spec_helper'
 RSpec.describe Gitlab::BackgroundMigration::BackfillProjectIdToDependencyListExports, feature_category: :dependency_management do
   let(:dependency_list_exports) { table(:dependency_list_exports) }
   let(:pipelines) { partitioned_table(:p_ci_pipelines, database: :ci) }
-  let(:organizations) { table(:organizations) }
   let(:projects) { table(:projects) }
   let(:namespaces) { table(:namespaces) }
 
@@ -73,19 +72,11 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillProjectIdToDependencyListExp
   end
 
   def create_ci_pipeline(name)
-    organization = organizations.create!(name: "organization-#{name}", path: "organization-#{name}")
-    namespace = namespaces.create!(name: "group-#{name}", path: "group-#{name}", organization_id: organization.id)
-
-    project_namespace = namespaces.create!(
-      name: "project-#{name}",
-      path: "project-#{name}",
-      organization_id: organization.id
-    )
-
+    namespace = namespaces.create!(name: "group-#{name}", path: "group-#{name}")
+    project_namespace = namespaces.create!(name: "project-#{name}", path: "project-#{name}")
     project = projects.create!(
       namespace_id: namespace.id,
       project_namespace_id: project_namespace.id,
-      organization_id: organization.id,
       name: "project-#{name}",
       path: "project-#{name}"
     )

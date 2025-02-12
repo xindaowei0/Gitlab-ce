@@ -31,8 +31,7 @@ module Integrations::Actions
       format.html do
         if saved
           PropagateIntegrationWorker.perform_async(integration.id)
-          redirect_to scoped_edit_integration_path(integration, project: integration.project, group: integration.group),
-            notice: success_message
+          redirect_to scoped_edit_integration_path(integration, project: integration.project, group: integration.group), notice: success_message
         else
           render 'shared/integrations/edit'
         end
@@ -91,8 +90,6 @@ module Integrations::Actions
   end
 
   def integration_test_response
-    integration.assign_attributes(integration_params[:integration])
-
     result = if integration.project_level?
                ::Integrations::Test::ProjectService.new(integration, current_user, params[:event]).execute
              elsif integration.group_level?

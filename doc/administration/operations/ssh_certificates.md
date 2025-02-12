@@ -2,12 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: User lookup via OpenSSH's AuthorizedPrincipalsCommand
 ---
+
+# User lookup via OpenSSH's AuthorizedPrincipalsCommand
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 The default SSH authentication for GitLab requires users to upload their SSH
 public keys before they can use the SSH transport.

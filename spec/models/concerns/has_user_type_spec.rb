@@ -51,12 +51,6 @@ RSpec.describe User, feature_category: :system_access do
       end
     end
 
-    describe '.with_duo_code_review_bot' do
-      it 'includes all non_internal and duo_code_review_bot users' do
-        expect(described_class.with_duo_code_review_bot).to match_array(non_internal + [duo_code_review_bot])
-      end
-    end
-
     describe '.without_ghosts' do
       it 'includes everyone except ghosts' do
         expect(described_class.without_ghosts).to match_array(everyone - [ghost])
@@ -176,7 +170,7 @@ RSpec.describe User, feature_category: :system_access do
         subject(:owners_and_maintainers) { project_bot.resource_bot_owners_and_maintainers }
 
         it 'returns an empty array when there is no owning resource' do
-          expect(owners_and_maintainers).to be_empty
+          expect(owners_and_maintainers).to match_array([])
         end
 
         it 'returns group owners when owned by a group' do

@@ -6,8 +6,6 @@ module API
     include PaginationParams
     include Helpers::Unidiff
 
-    helpers ::API::Helpers::NotesHelpers
-
     feature_category :source_code_management
 
     before do
@@ -349,7 +347,7 @@ module API
         ]
       end
       params do
-        requires :sha, type: String, desc: 'A commit sha, or the name of a branch or tag to be cherry-picked'
+        requires :sha, type: String, desc: 'A commit sha, or the name of a branch or tag to be cherry picked'
         requires :branch,
           type: String,
           desc: 'The name of the branch',
@@ -532,8 +530,10 @@ module API
 
         note = ::Notes::CreateService.new(user_project, current_user, opts).execute
 
-        process_note_creation_result(note) do
+        if note.save
           present note, with: Entities::CommitNote
+        else
+          render_api_error!("Failed to save note #{note.errors.messages}", 400)
         end
       end
 

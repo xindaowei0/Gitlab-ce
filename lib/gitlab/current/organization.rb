@@ -43,7 +43,7 @@ module Gitlab
       end
 
       def fallback_organization
-        Gitlab::Organizations::FallbackOrganizationTracker.enable
+        Gitlab::SafeRequestStore.write(:fallback_organization_used, true)
 
         ::Organizations::Organization.default_organization
       end

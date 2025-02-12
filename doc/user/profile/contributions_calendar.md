@@ -1,13 +1,14 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Contributions calendar
 ---
+
+# Contributions calendar
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 The contributions calendar displays a [user's events](#user-contribution-events) from the past 12 months.
 This includes contributions made in forked and [private](#show-private-contributions-on-your-user-profile-page) repositories.
@@ -26,7 +27,7 @@ GitLab tracks the following contribution events:
 | Event | Contribution |
 | ----- | ------------ |
 | `approved` | Merge request |
-| `closed` | [Epic](../group/epics/_index.md), Issue, Merge request, Milestone, Work item |
+| `closed` | [Epic](../group/epics/index.md), Issue, Merge request, Milestone, Work item |
 | `commented` on any `Noteable` record. | Alert, Commit, Design, Issue, Merge request, Snippet |
 | `created` | Design, Epic, Issue, Merge request, Milestone, Project, Wiki page, Work item |
 | `destroyed` | Design, Milestone, Wiki page |
@@ -84,7 +85,7 @@ To view the activity of users you follow:
 GitLab provides RSS feeds of user activity. To subscribe to the
 RSS feed of a user's activity:
 
-1. Go to the [user's profile](_index.md#access-your-user-profile).
+1. Go to the [user's profile](index.md#access-your-user-profile).
 1. In the upper-right corner, select the feed symbol (**{rss}**) to display the results as an RSS feed in Atom format.
 
 The URL of the result contains both a feed token, and
@@ -106,7 +107,3 @@ To reset your feed token:
 1. On the confirmation dialog, select **OK**.
 
 A new token is generated.
-
-### Event time period limit
-
-GitLab removes user activity events older than 3 years from the events table for performance reasons.

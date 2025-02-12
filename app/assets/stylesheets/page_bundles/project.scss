@@ -116,7 +116,7 @@
 
     .stat-link {
       border-bottom: 0;
-      @apply gl-text-default;
+      color: var(--black, $black);
 
       &:hover,
       &:focus {
@@ -124,7 +124,7 @@
       }
 
       .project-stat-value {
-        @apply gl-text-default;
+        color: var(--gl-text-color-default);
       }
 
       .icon {

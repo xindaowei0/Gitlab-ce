@@ -79,19 +79,17 @@ export default {
         </gl-button>
       </div>
       <div class="gl-grow">
-        <button
-          class="gl-w-full gl-border-0 gl-bg-transparent gl-p-0 gl-text-left"
+        <h2
+          role="button"
           tabindex="-1"
-          type="button"
+          class="gl-heading-2 !gl-mb-2 gl-cursor-pointer"
           :aria-expanded="ariaExpanded"
           :aria-controls="collapseId"
           data-testid="settings-block-title"
           @click="toggleExpanded"
         >
-          <h2 class="gl-heading-2 !gl-mb-2" data-event-tracking="settings-block-title">
-            {{ title }}
-          </h2>
-        </button>
+          {{ title }}
+        </h2>
         <p class="gl-m-0 gl-text-subtle"><slot name="description"></slot></p>
       </div>
     </div>

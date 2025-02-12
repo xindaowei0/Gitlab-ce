@@ -2,12 +2,13 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Housekeeping
 ---
+
+# Housekeeping
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab supports and automates housekeeping tasks in Git repositories to ensure
 that they can be served as efficiently as possible. Housekeeping tasks include:
@@ -230,7 +231,7 @@ gitaly['configuration'] = {
 ::EndTabs
 
 When the scheduled housekeeping is executed, you can see the following entries in
-your [Gitaly log](logs/_index.md#gitaly-logs):
+your [Gitaly log](logs/index.md#gitaly-logs):
 
 ```json
 # When the scheduled housekeeping starts

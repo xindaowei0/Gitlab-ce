@@ -19,16 +19,13 @@ export default {
   },
   computed: {
     dueDate() {
-      if (!this.todo?.targetEntity?.dueDate) {
-        return null;
-      }
       return newDate(this.todo.targetEntity.dueDate);
     },
     formattedCreatedAt() {
       return this.timeFormatted(this.todo.createdAt);
     },
     formattedDueDate() {
-      if (!this.dueDate) {
+      if (!this.todo?.targetEntity?.dueDate) {
         return null;
       }
 
@@ -41,10 +38,10 @@ export default {
       });
     },
     showDueDateAsError() {
-      return this.dueDate && isInPast(this.dueDate);
+      return this.formattedDueDate && isInPast(this.dueDate);
     },
     showDueDateAsWarning() {
-      return this.dueDate && isToday(this.dueDate);
+      return this.formattedDueDate && isToday(this.dueDate);
     },
   },
 };
@@ -55,8 +52,8 @@ export default {
     <span
       v-if="formattedDueDate"
       :class="{
-        'gl-text-danger': showDueDateAsError,
-        'gl-text-warning': showDueDateAsWarning,
+        'gl-text-red-500': showDueDateAsError,
+        'gl-text-orange-500': showDueDateAsWarning,
       }"
       >{{ formattedDueDate }}</span
     >

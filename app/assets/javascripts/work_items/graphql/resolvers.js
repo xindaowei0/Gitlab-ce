@@ -3,7 +3,6 @@ import { produce } from 'immer';
 import { findWidget } from '~/issues/list/utils';
 import { newDate, toISODateFormat } from '~/lib/utils/datetime_utility';
 import { updateDraft } from '~/lib/utils/autosave';
-import { getParameterByName } from '~/lib/utils/url_utility';
 import { getNewWorkItemAutoSaveKey, newWorkItemFullPath } from '../utils';
 import {
   WIDGET_TYPE_ASSIGNEES,
@@ -17,7 +16,6 @@ import {
   WIDGET_TYPE_START_AND_DUE_DATE,
   NEW_WORK_ITEM_IID,
   WIDGET_TYPE_MILESTONE,
-  WIDGET_TYPE_HIERARCHY,
 } from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 
@@ -65,7 +63,6 @@ export const updateNewWorkItemCache = (input, cache) => {
     iteration,
     weight,
     milestone,
-    parent,
   } = input;
 
   const query = workItemByIidQuery;
@@ -122,11 +119,6 @@ export const updateNewWorkItemCache = (input, cache) => {
           newData: milestone,
           nodePath: 'milestone',
         },
-        {
-          widgetType: WIDGET_TYPE_HIERARCHY,
-          newData: parent,
-          nodePath: 'parent',
-        },
       ];
 
       widgetUpdates.forEach(({ widgetType, newData, nodePath }) => {
@@ -135,10 +127,7 @@ export const updateNewWorkItemCache = (input, cache) => {
 
       updateDatesWidget(draftData, rolledUpDates);
 
-      // We want to allow users to delete a title for an in-progress work item draft
-      // as we check for the title being valid when submitting the form
-      if (title !== undefined) draftData.workspace.workItem.title = title;
-
+      if (title) draftData.workspace.workItem.title = title;
       if (confidential !== undefined) draftData.workspace.workItem.confidential = confidential;
     }),
   );
@@ -149,11 +138,7 @@ export const updateNewWorkItemCache = (input, cache) => {
 
   const isQueryDataValid = !isEmpty(newData) && newData?.workspace?.workItem;
 
-  const isWorkItemToResolveDiscussion = getParameterByName(
-    'merge_request_to_resolve_discussions_of',
-  );
-
-  if (isQueryDataValid && autosaveKey && !isWorkItemToResolveDiscussion) {
+  if (isQueryDataValid && autosaveKey) {
     updateDraft(autosaveKey, JSON.stringify(newData));
   }
 };

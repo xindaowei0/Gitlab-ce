@@ -8,7 +8,6 @@ module VirtualRegistries
 
         TIMEOUT = 5
         DIGEST_EXTENSIONS = %w[.sha1 .md5].freeze
-        PERMISSIONS_CACHE_TTL = 5.minutes
 
         ERRORS = {
           path_not_present: ServiceResponse.error(message: 'Path not present', reason: :path_not_present),
@@ -19,8 +18,8 @@ module VirtualRegistries
             reason: :file_not_found_on_upstreams
           ),
           digest_not_found: ServiceResponse.error(
-            message: 'File of the requested digest not found in cache entries',
-            reason: :digest_not_found_in_cache_entries
+            message: 'File of the requested digest not found in cached responses',
+            reason: :digest_not_found_in_cached_responses
           ),
           fips_unsupported_md5: ServiceResponse.error(
             message: 'MD5 digest is not supported when FIPS is enabled',
@@ -42,40 +41,43 @@ module VirtualRegistries
           return ERRORS[:no_upstreams] unless registry.upstream.present?
 
           if digest_request?
-            download_cache_entry_digest
+            download_cached_response_digest
           elsif cache_response_still_valid?
-            download_cache_entry
+            download_cached_response
           else
             check_upstream(registry.upstream)
           end
 
         rescue *::Gitlab::HTTP::HTTP_ERRORS
-          return download_cache_entry if cache_entry
+          return download_cached_response if cached_response
 
           ERRORS[:upstream_not_available]
         end
 
         private
 
-        def cache_entry
+        def cached_response
           # TODO change this to support multiple upstreams
           # https://gitlab.com/gitlab-org/gitlab/-/issues/480461
-          registry.upstream.default_cache_entries.find_by_relative_path(relative_path)
+          registry.upstream.cached_responses.default.find_by_relative_path(relative_path)
         end
-        strong_memoize_attr :cache_entry
+        strong_memoize_attr :cached_response
 
         def cache_response_still_valid?
-          return false unless cache_entry
-          return true unless cache_entry.stale?
+          return false unless cached_response
 
-          # cache entry with no etag can't be checked
-          return false if cache_entry.upstream_etag.blank?
+          unless cached_response.stale?
+            cached_response.bump_statistics
+            return true
+          end
+          # cached response with no etag can't be checked
+          return false if cached_response.upstream_etag.blank?
 
-          response = head_upstream(upstream: cache_entry.upstream)
+          response = head_upstream(upstream: cached_response.upstream)
 
-          return false unless cache_entry.upstream_etag == response.headers['etag']
+          return false unless cached_response.upstream_etag == response.headers['etag']
 
-          cache_entry.update_column(:upstream_checked_at, Time.current)
+          cached_response.bump_statistics(include_upstream_checked_at: true)
           true
         end
 
@@ -96,8 +98,8 @@ module VirtualRegistries
           end
         end
 
-        def download_cache_entry_digest
-          return ERRORS[:digest_not_found] unless cache_entry
+        def download_cached_response_digest
+          return ERRORS[:digest_not_found] unless cached_response
 
           digest_format = File.extname(path)[1..] # file extension without the leading dot
           return ERRORS[:fips_unsupported_md5] if digest_format == 'md5' && Gitlab::FIPS.enabled?
@@ -105,7 +107,7 @@ module VirtualRegistries
           ServiceResponse.success(
             payload: {
               action: :download_digest,
-              action_params: { digest: cache_entry["file_#{digest_format}"] }
+              action_params: { digest: cached_response["file_#{digest_format}"] }
             }
           )
         end
@@ -116,22 +118,7 @@ module VirtualRegistries
         strong_memoize_attr :digest_request?
 
         def allowed?
-          return false unless current_user # anonymous users can't access virtual registries
-
-          Rails.cache.fetch(permissions_cache_key, expires_in: PERMISSIONS_CACHE_TTL) do
-            can?(current_user, :read_virtual_registry, registry)
-          end
-        end
-
-        def permissions_cache_key
-          [
-            'virtual_registries',
-            current_user.model_name.cache_key,
-            current_user.id,
-            'read_virtual_registry',
-            'maven',
-            registry.id
-          ]
+          can?(current_user, :read_virtual_registry, registry)
         end
 
         def path
@@ -146,16 +133,11 @@ module VirtualRegistries
           end
         end
 
-        def download_cache_entry
+        def download_cached_response
           ServiceResponse.success(
             payload: {
               action: :download_file,
-              action_params: {
-                file: cache_entry.file,
-                file_sha1: cache_entry.file_sha1,
-                file_md5: cache_entry.file_md5,
-                content_type: cache_entry.content_type
-              }
+              action_params: { file: cached_response.file, content_type: cached_response.content_type }
             }
           )
         end
