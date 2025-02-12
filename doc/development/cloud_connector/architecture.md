@@ -215,8 +215,8 @@ sequenceDiagram
 
 ### GitLab Dedicated/Self-Managed
 
-For Dedicated and self-managed instances the key problem is one of trust delegation:
-we cannot trust any individual self-managed instance and let them issue tokens, but
+For Dedicated and GitLab Self-Managed instances the key problem is one of trust delegation:
+we cannot trust any individual GitLab Self-Managed instance and let them issue tokens, but
 we can delegate trust by letting an instance regularly authorize itself with CustomersDot,
 which is controlled by GitLab Inc. While we do control GitLab Dedicated instances, for simplicity
 we currently consider them "self-managed" from a Cloud Connector standpoint.
@@ -257,7 +257,7 @@ sequenceDiagram
 Cloud Connector access data is structured JSON data that is stored in the instance's local database.
 On top of the IJWT, it contains additional information about the services made available
 such as whether the service is considered fully launched or in beta stage. This information is particularly
-useful for self-managed instances whose upgrade cadence we do not control, because it allows us to
+useful for GitLab Self-Managed instances whose upgrade cadence we do not control, because it allows us to
 sync in data that are subject to change and control access to some GitLab features remotely.
 
 ### AI gateway

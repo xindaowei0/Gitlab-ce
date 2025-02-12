@@ -102,7 +102,7 @@ As an example, the feature is delivered as a stand-alone service called `new_fea
        - For Duo Chat, the **JWT** would include the `documentation_search` and `duo_chat` scopes.
    - On self-managed, it will always return `::CloudConnector::ServiceAccessToken` **JWT** token.
      - Provided parameters such as user, namespace or extra claims would be ignored for Self managed instances.
-       Refer to [this section](#the-new-feature-is-introduced-through-the-existing-backend-service) to see how custom claims are handled for self-managed instances.
+       Refer to [this section](#the-new-feature-is-introduced-through-the-existing-backend-service) to see how custom claims are handled for GitLab Self-Managed instances.
 
    The **backend service** (AI gateway) must validate this token and any scopes it carries when receiving the request.
 
