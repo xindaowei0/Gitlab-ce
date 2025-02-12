@@ -143,6 +143,7 @@ export default {
       <gl-form-group
         :label="$options.i18n.minSizeMbLabel"
         :label-description="$options.i18n.minSizeMbDescription"
+        label-for="min-size-input"
         :state="isMinSizeMbValid"
         data-testid="min-size-group"
       >
@@ -151,6 +152,7 @@ export default {
         </template>
         <gl-form-input-group>
           <gl-form-input
+            id="min-size-input"
             ref="minSizeMbInput"
             v-model="minSizeMb"
             :state="isMinSizeMbValid"

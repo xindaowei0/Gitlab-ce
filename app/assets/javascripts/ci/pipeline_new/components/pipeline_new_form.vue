@@ -469,8 +469,12 @@ export default {
         </p>
       </details>
     </gl-alert>
-    <gl-form-group :label="s__('Pipeline|Run for branch name or tag')">
+    <gl-form-group
+      :label="s__('Pipeline|Run for branch name or tag')"
+      label-for="pipeline-ref-dropdown"
+    >
       <refs-dropdown
+        id="pipeline-ref-dropdown"
         v-model="refValue"
         :project-id="projectId"
         @loadingError="onRefsLoadingError"

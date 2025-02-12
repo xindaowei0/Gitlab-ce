@@ -185,7 +185,7 @@ export default {
     >
       <p>{{ $options.i18n.modalBody }}</p>
 
-      <gl-form-group>
+      <gl-form-group :label-for="`${modalId}-delete-confirm`">
         <template #label>
           <gl-sprintf :message="$options.i18n.modalInputLabel">
             <template #name>
@@ -193,7 +193,11 @@ export default {
             </template>
           </gl-sprintf>
         </template>
-        <gl-form-input v-model="deleteConfirmText" @keydown.enter="deleteAgent" />
+        <gl-form-input
+          :id="`${modalId}-delete-confirm`"
+          v-model="deleteConfirmText"
+          @keydown.enter="deleteAgent"
+        />
       </gl-form-group>
     </gl-modal>
   </div>

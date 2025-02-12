@@ -37,7 +37,8 @@ export default {
       :items="databases"
       placement="bottom-end"
       :toggle-text="selectedDatabase"
-      toggle-aria-labelled-by="label"
+      toggle-aria-labelled-by="database-selector-label"
+      :aria-label="__('Select database')"
       @select="selectDatabase"
     />
   </div>

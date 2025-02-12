@@ -41,7 +41,7 @@ export default {
 </script>
 
 <template>
-  <gl-form-group :label="$options.i18n.label">
+  <gl-form-group :label="$options.i18n.label" :label-for="$options.inputId">
     <gl-collapsible-listbox
       v-model="accessLevel"
       block

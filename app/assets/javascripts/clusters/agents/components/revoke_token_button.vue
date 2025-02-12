@@ -186,7 +186,7 @@ export default {
     >
       <p>{{ $options.i18n.modalBody }}</p>
 
-      <gl-form-group>
+      <gl-form-group :label-for="`${modalId}-revoke-confirm`">
         <template #label>
           <gl-sprintf :message="$options.i18n.modalInputLabel">
             <template #name>
@@ -194,7 +194,11 @@ export default {
             </template>
           </gl-sprintf>
         </template>
-        <gl-form-input v-model="revokeConfirmText" @keydown.enter="revokeToken" />
+        <gl-form-input
+          :id="`${modalId}-revoke-confirm`"
+          v-model="revokeConfirmText"
+          @keydown.enter="revokeToken"
+        />
       </gl-form-group>
     </gl-modal>
   </div>

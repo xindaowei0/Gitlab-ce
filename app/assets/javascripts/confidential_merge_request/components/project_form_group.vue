@@ -109,10 +109,11 @@ export default {
 
 <template>
   <div class="confidential-merge-request-fork-group form-group">
-    <label>{{ $options.i18n.project }}</label>
+    <label for="project-fork-dropdown">{{ $options.i18n.project }}</label>
     <div>
       <dropdown
         v-if="projects.length"
+        id="project-fork-dropdown"
         :projects="projects"
         :selected-project="selectedProject"
         @select="selectProject"

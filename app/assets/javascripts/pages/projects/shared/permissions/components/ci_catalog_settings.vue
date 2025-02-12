@@ -153,7 +153,7 @@ export default {
     <gl-loading-icon v-if="isLoading" />
     <div v-else data-testid="ci-catalog-settings">
       <div class="gl-flex">
-        <label class="gl-mb-1 gl-mr-3">
+        <label class="gl-mb-1 gl-mr-3" for="ci-catalog-toggle">
           {{ $options.i18n.ciCatalogLabel }}
         </label>
       </div>
@@ -163,6 +163,7 @@ export default {
         </template>
       </gl-sprintf>
       <gl-toggle
+        id="ci-catalog-toggle"
         class="gl-my-2"
         :value="isCatalogResource"
         :label="$options.i18n.ciCatalogLabel"

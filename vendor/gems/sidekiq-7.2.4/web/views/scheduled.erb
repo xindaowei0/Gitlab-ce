@@ -14,8 +14,8 @@
         <thead>
           <tr>
             <th class="table-checkbox checkbox-column">
-              <label>
-                <input type="checkbox" class="check_all" />
+              <label for="check_all_scheduled">
+                <input type="checkbox" class="check_all" id="check_all_scheduled" />
               </label>
             </th>
             <th><%= t('When') %></th>
@@ -27,8 +27,8 @@
         <% @scheduled.each do |entry| %>
           <tr>
             <td class="table-checkbox">
-              <label>
-                <input type='checkbox' name='key[]' value='<%= job_params(entry.item, entry.score) %>' class='shift_clickable' />
+              <label for="scheduled_job_<%= entry.item['jid'] %>">
+                <input type='checkbox' name='key[]' value='<%= job_params(entry.item, entry.score) %>' class='shift_clickable' id="scheduled_job_<%= entry.item['jid'] %>" />
               </label>
             </td>
             <td>

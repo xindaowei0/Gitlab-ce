@@ -621,13 +621,14 @@ export default {
           <label
             v-if="visibilityLevel !== $options.VISIBILITY_LEVEL_PRIVATE_INTEGER"
             class="gl-mb-0 gl-font-normal gl-leading-28"
+            for="request-access-enabled"
           >
             <input
               :value="requestAccessEnabled"
               type="hidden"
               name="project[request_access_enabled]"
             />
-            <input v-model="requestAccessEnabled" type="checkbox" />
+            <input id="request-access-enabled" v-model="requestAccessEnabled" type="checkbox" />
             {{ s__('ProjectSettings|Users can request access') }}
           </label>
           <label

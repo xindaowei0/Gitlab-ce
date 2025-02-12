@@ -16,7 +16,7 @@ export default {
 };
 </script>
 <template>
-  <gl-form-group :label-for="inputId" v-bind="$attrs">
+  <gl-form-group :label-for="inputId" :label="$attrs.label" v-bind="$attrs">
     <slot v-bind="{ inputId }"></slot>
   </gl-form-group>
 </template>

@@ -490,6 +490,7 @@ export default {
         }"
       >
         <gl-collapsible-listbox
+          id="ci-variable-type"
           v-model="variable.variableType"
           :items="$options.variableOptions"
           block
@@ -533,6 +534,7 @@ export default {
         </template>
         <ci-environments-dropdown
           v-if="areScopedVariablesAvailable"
+          id="ci-variable-env"
           class="gl-mb-5"
           :are-environments-loading="areEnvironmentsLoading"
           :environments="environments"

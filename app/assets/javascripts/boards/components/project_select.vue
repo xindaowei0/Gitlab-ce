@@ -137,10 +137,11 @@ export default {
 
 <template>
   <div>
-    <label class="gl-mt-3 gl-font-bold" data-testid="header-label">{{
+    <label class="gl-mt-3 gl-font-bold" data-testid="header-label" for="project-select-listbox">{{
       $options.i18n.headerTitle
     }}</label>
     <gl-collapsible-listbox
+      id="project-select-listbox"
       v-model="selectedProjectId"
       block
       searchable

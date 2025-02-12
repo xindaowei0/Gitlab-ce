@@ -372,7 +372,11 @@ export default {
         />
       </gl-form-group>
       <!--Variable List-->
-      <gl-form-group class="gl-mb-0" :label="$options.i18n.variables">
+      <gl-form-group
+        class="gl-mb-0"
+        :label="$options.i18n.variables"
+        label-for="pipeline-variables"
+      >
         <div v-for="(variable, index) in variables" :key="`var-${index}`">
           <div
             v-if="!variable.destroy"

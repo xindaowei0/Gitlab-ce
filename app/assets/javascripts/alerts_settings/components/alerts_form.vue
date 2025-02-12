@@ -71,8 +71,17 @@ export default {
       </gl-sprintf>
     </p>
     <form ref="settingsForm" @submit.prevent="updateAlertsIntegrationSettings">
-      <gl-form-group class="gl-pl-0">
-        <gl-form-checkbox v-model="createIssueEnabled" data-testid="create-incident-checkbox">
+      <gl-form-group
+        label-class="gl-hidden"
+        label-for="create-incident-checkbox"
+        :label="$options.i18n.createIncident.label"
+        class="gl-pl-0"
+      >
+        <gl-form-checkbox
+          id="create-incident-checkbox"
+          v-model="createIssueEnabled"
+          data-testid="create-incident-checkbox"
+        >
           <span>{{ $options.i18n.createIncident.label }}</span>
         </gl-form-checkbox>
       </gl-form-group>
