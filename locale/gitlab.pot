@@ -9958,6 +9958,9 @@ msgstr ""
 msgid "Boards|Failed to fetch blocking %{issuableType}s"
 msgstr ""
 
+msgid "Boards|Items"
+msgstr ""
+
 msgid "Boards|Load more epics"
 msgstr ""
 
@@ -9992,6 +9995,9 @@ msgid "Boards|Switch board"
 msgstr ""
 
 msgid "Boards|View all blocking %{issuableType}s"
+msgstr ""
+
+msgid "Boards|Weight"
 msgstr ""
 
 msgid "Bold (%{modifierKey}B)"
@@ -31615,6 +31621,11 @@ msgstr ""
 
 msgid "Italic text"
 msgstr ""
+
+msgid "Item - %d"
+msgid_plural "Items - %d"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Item with ID: %{id} cannot be added. You don't have permission to perform this action."
 msgstr ""
@@ -64477,6 +64488,9 @@ msgid "Weight"
 msgstr ""
 
 msgid "Weight %{weight}"
+msgstr ""
+
+msgid "Weight - %{maxIssueWeight}"
 msgstr ""
 
 msgid "Welcome back! Your account had been deactivated due to inactivity but is now reactivated."
