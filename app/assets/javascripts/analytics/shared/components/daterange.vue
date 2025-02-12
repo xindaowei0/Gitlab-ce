@@ -85,13 +85,13 @@ export default {
       :default-max-date="maxDate"
       :same-day-selection="includeSelectedDate"
       :tooltip="maxDateRangeTooltip"
-      :from-label="__('From')"
-      :to-label="__('To')"
+      :from-label="__('From date')"
+      :to-label="__('To date')"
       theme="animate-picker"
       width="xl"
       start-picker-class="js-daterange-picker-from gl-flex gl-flex-col md:gl-flex-row md:gl-items-center gl-grow"
       end-picker-class="js-daterange-picker-to gl-flex gl-flex-col md:gl-flex-row md:gl-items-center gl-grow"
-      label-class="gl-mb-3 sm:gl-mb-0"
+      label-class="gl-mb-3 sm:gl-mb-0 gl-shrink-0"
     >
       <template #default="{ daysSelected }">
         <div class="gl-text-right">

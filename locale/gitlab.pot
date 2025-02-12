@@ -25266,6 +25266,9 @@ msgstr ""
 msgid "From %{providerTitle}"
 msgstr ""
 
+msgid "From date"
+msgstr ""
+
 msgid "From issue creation until deploy to production"
 msgstr ""
 
@@ -59565,6 +59568,9 @@ msgid "To continue, please update your password. After you update, you'll be dir
 msgstr ""
 
 msgid "To continue, you need to select the link in the confirmation email we sent to verify your email address. If you didn't get our email, select %{strongStart}Resend confirmation email.%{strongEnd}"
+msgstr ""
+
+msgid "To date"
 msgstr ""
 
 msgid "To define internal users, first enable new users set to external"

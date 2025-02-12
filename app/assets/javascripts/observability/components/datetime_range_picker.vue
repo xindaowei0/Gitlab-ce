@@ -106,6 +106,9 @@ export default {
     :same-day-selection="true"
     :start-picker-state="state"
     :end-picker-state="state"
+    from-label="__('From date')"
+    to-label="__('To date')"
+    label-class="gl-shrink-0"
     @input="onDateRangeChange"
   >
     <template #after-start>
