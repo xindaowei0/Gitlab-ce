@@ -2,12 +2,13 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Multiple assignees for issues
 ---
+
+# Multiple assignees for issues
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 In large teams with shared ownership, it can be difficult
 to track who is working on an issue, who's already done, or who hasn't started yet.
@@ -23,4 +24,4 @@ would as single assignees), simplifying communication and ownership.
 After an assignee completes their work, they remove themselves as an assignee, making
 it clear that their task is complete.
 
-![multiple assignees for issues](img/multiple_assignees_for_issues_v9_4.png)
+![multiple assignees for issues](img/multiple_assignees_for_issues.png)

@@ -46,8 +46,8 @@ export const initSecurityConfiguration = (el) => {
       containerScanningForRegistryEnabled,
       secretDetectionConfigurationPath,
       ...parseBooleanDataAttributes(el, [
-        'secretPushProtectionAvailable',
-        'secretPushProtectionEnabled',
+        'preReceiveSecretDetectionAvailable',
+        'preReceiveSecretDetectionEnabled',
         'userIsProjectAdmin',
       ]),
     },

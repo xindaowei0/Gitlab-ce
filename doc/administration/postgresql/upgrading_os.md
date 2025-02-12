@@ -1,12 +1,13 @@
 ---
-stage: Data Access
-group: Database Operations
+stage: Data Stores
+group: Database
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Upgrading operating systems for PostgreSQL
 ---
 
+# Upgrading operating systems for PostgreSQL
+
 WARNING:
-[Geo](../geo/_index.md) cannot be used to migrate a PostgreSQL database from one operating system to another. If you attempt to do so, the secondary site may appear to be 100% replicated when in fact some data is not replicated, leading to data loss. This is because Geo depends on PostgreSQL streaming replication, which suffers from the limitations described in this document. Also see [Geo Troubleshooting - Check OS locale data compatibility](../geo/replication/troubleshooting/common.md#check-os-locale-data-compatibility).
+[Geo](../geo/index.md) cannot be used to migrate a PostgreSQL database from one operating system to another. If you attempt to do so, the secondary site may appear to be 100% replicated when in fact some data is not replicated, leading to data loss. This is because Geo depends on PostgreSQL streaming replication, which suffers from the limitations described in this document. Also see [Geo Troubleshooting - Check OS locale data compatibility](../geo/replication/troubleshooting/common.md#check-os-locale-data-compatibility).
 
 If you upgrade the operating system on which PostgreSQL runs, any
 [changes to locale data might corrupt your database indexes](https://wiki.postgresql.org/wiki/Locale_data_changes).
@@ -102,16 +103,8 @@ Backup and restore recreates the entire database, including the indexes.
 1. In all PostgreSQL nodes, install the new GitLab package of the same GitLab version.
 1. In a [database console](../troubleshooting/postgresql.md#start-a-database-console), rebuild all indexes:
 
-   ```sql
-   SET statement_timeout = 0;
-   REINDEX DATABASE gitlabhq_production;
-   ```
-
-1. After reindexing the database, the version must be refreshed for all affected collations.
-   To update the system catalog to record the current collation version:
-
-   ```sql
-   ALTER COLLATION <collation_name> REFRESH VERSION;
+   ```shell
+   REINDEX DATABASE gitlabhq_production
    ```
 
 1. In all nodes, start GitLab.
@@ -142,16 +135,8 @@ Backup and restore recreates the entire database, including the indexes.
 1. In the primary site, in a
    [database console](../troubleshooting/postgresql.md#start-a-database-console), rebuild all indexes:
 
-   ```sql
-   SET statement_timeout = 0;
-   REINDEX DATABASE gitlabhq_production;
-   ```
-
-1. After reindexing the database, the version must be refreshed for all affected collations.
-   To update the system catalog to record the current collation version:
-
-   ```sql
-   ALTER COLLATION <collation_name> REFRESH VERSION;
+   ```shell
+   REINDEX DATABASE gitlabhq_production
    ```
 
 1. If the secondary sites receive traffic from users, then let the read-replica databases catch up
@@ -178,16 +163,15 @@ different types of indexes were handled, see the blog post about
 1. [Determine which indexes are affected](https://wiki.postgresql.org/wiki/Locale_data_changes#What_indexes_are_affected).
 1. In a [database console](../troubleshooting/postgresql.md#start-a-database-console), reindex each affected index:
 
-   ```sql
-   SET statement_timeout = 0;
-   REINDEX INDEX <index name> CONCURRENTLY;
+   ```shell
+   REINDEX INDEX <index name> CONCURRENTLY
    ```
 
 1. After reindexing bad indexes, the collation must be refreshed. To update the system catalog to
    record the current collation version:
 
-   ```sql
-   ALTER COLLATION <collation_name> REFRESH VERSION;
+   ```shell
+   ALTER COLLATION <collation_name> REFRESH VERSION
    ```
 
 1. In all nodes, start GitLab.
@@ -219,16 +203,15 @@ different types of indexes were handled, see the blog post about
 1. In the primary site, in a
    [database console](../troubleshooting/postgresql.md#start-a-database-console), reindex each affected index:
 
-   ```sql
-   SET statement_timeout = 0;
-   REINDEX INDEX <index name> CONCURRENTLY;
+   ```shell
+   REINDEX INDEX <index name> CONCURRENTLY
    ```
 
 1. After reindexing bad indexes, the collation must be refreshed. To update the system catalog to
    record the current collation version:
 
-   ```sql
-   ALTER COLLATION <collation_name> REFRESH VERSION;
+   ```shell
+   ALTER COLLATION <collation_name> REFRESH VERSION
    ```
 
 1. The existing PostgreSQL streaming replication should replicate the reindex changes to the
@@ -238,6 +221,8 @@ different types of indexes were handled, see the blog post about
 ## Checking `glibc` versions
 
 To see what version of `glibc` is used, run `ldd --version`.
+
+You can compare the behavior of `glibc` on your servers [using shell commands](../geo/replication/troubleshooting/common.md#check-os-locale-data-compatibility).
 
 The following table shows the `glibc` versions shipped for different operating systems:
 
@@ -345,7 +330,7 @@ primary site and the other secondary site:
 
 To provide users with read-only access to GitLab during the OS upgrade (partial downtime):
 
-1. Enable [Maintenance Mode](../maintenance_mode/_index.md) on the primary site instead of stopping
+1. Enable [Maintenance Mode](../maintenance_mode/index.md) on the primary site instead of stopping
    it.
 1. Promote the secondary site but do not route users to it yet.
 1. Perform the OS upgrade on the promoted site.

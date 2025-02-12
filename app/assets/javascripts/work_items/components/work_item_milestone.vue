@@ -2,15 +2,11 @@
 import { GlLink } from '@gitlab/ui';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import Tracking from '~/tracking';
-import { newWorkItemId } from '~/work_items/utils';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { s__, __ } from '~/locale';
 import { MILESTONE_STATE } from '~/sidebar/constants';
 import WorkItemSidebarDropdownWidget from '~/work_items/components/shared/work_item_sidebar_dropdown_widget.vue';
 import projectMilestonesQuery from '~/sidebar/queries/project_milestones.query.graphql';
-import groupMilestonesQuery from '~/sidebar/queries/group_milestones.query.graphql';
 import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutation.graphql';
-import updateNewWorkItemMutation from '~/work_items/graphql/update_new_work_item.mutation.graphql';
 import {
   I18N_WORK_ITEM_ERROR_UPDATING,
   sprintfWorkItem,
@@ -39,10 +35,6 @@ export default {
     },
     workItemId: {
       type: String,
-      required: true,
-    },
-    isGroup: {
-      type: Boolean,
       required: true,
     },
     workItemMilestone: {
@@ -102,9 +94,6 @@ export default {
     localMilestoneId() {
       return this.localMilestone?.id;
     },
-    localMilestoneNumericId() {
-      return this.localMilestoneId ? getIdFromGraphQLId(this.localMilestoneId) : '';
-    },
   },
   watch: {
     workItemMilestone(newVal) {
@@ -114,9 +103,7 @@ export default {
   },
   apollo: {
     milestones: {
-      query() {
-        return this.isGroup ? groupMilestonesQuery : projectMilestonesQuery;
-      },
+      query: projectMilestonesQuery,
       variables() {
         return {
           fullPath: this.fullPath,
@@ -159,35 +146,6 @@ export default {
 
       this.track('updated_milestone');
       this.updateInProgress = true;
-
-      if (this.workItemId === newWorkItemId(this.workItemType)) {
-        this.$apollo
-          .mutate({
-            mutation: updateNewWorkItemMutation,
-            variables: {
-              input: {
-                fullPath: this.fullPath,
-                milestone: this.localMilestone
-                  ? {
-                      ...this.localMilestone,
-                      webPath: this.localMilestone.webUrl,
-                      startDate: '',
-                    }
-                  : null,
-                workItemType: this.workItemType,
-              },
-            },
-          })
-          .catch((error) => {
-            Sentry.captureException(error);
-          })
-          .finally(() => {
-            this.updateInProgress = false;
-            this.searchTerm = '';
-            this.shouldFetch = false;
-          });
-        return;
-      }
 
       this.$apollo
         .mutate({
@@ -245,13 +203,7 @@ export default {
       <div v-if="item.title">{{ item.title }}</div>
     </template>
     <template #readonly>
-      <gl-link
-        class="has-popover !gl-text-default"
-        :data-milestone="localMilestoneNumericId"
-        data-reference-type="milestone"
-        data-placement="left"
-        :href="localMilestone.webPath"
-      >
+      <gl-link class="!gl-text-gray-900" :href="localMilestone.webPath">
         {{ localMilestone.title }}{{ expired }}
       </gl-link>
     </template>

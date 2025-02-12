@@ -2,12 +2,13 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Associate a Zoom meeting with an issue
 ---
+
+# Associate a Zoom meeting with an issue
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 To communicate synchronously for incidents management,
 you can associate a Zoom meeting with an issue.

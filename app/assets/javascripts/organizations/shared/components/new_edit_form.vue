@@ -3,7 +3,7 @@ import { GlForm, GlFormFields, GlButton } from '@gitlab/ui';
 import { formValidators } from '@gitlab/ui/dist/utils';
 import { n__, s__, __ } from '~/locale';
 import { slugify } from '~/lib/utils/text_utility';
-import AvatarUploadDropzone from '~/organizations/shared/components/avatar_upload_dropzone.vue';
+import AvatarUploadDropzone from '~/vue_shared/components/upload_dropzone/avatar_upload_dropzone.vue';
 import MarkdownField from '~/vue_shared/components/markdown/field.vue';
 import { RESTRICTED_TOOLBAR_ITEMS_BASIC_EDITING_ONLY } from '~/vue_shared/components/markdown/constants';
 import { helpPagePath } from '~/helpers/help_page_helper';
@@ -44,7 +44,7 @@ export default {
     charactersOverLimit: (char) => n__('%d character over limit', '%d characters over limit', char),
   },
   formId: 'organization-form',
-  markdownDocsPath: helpPagePath('user/organization/_index', {
+  markdownDocsPath: helpPagePath('user/organization/index', {
     anchor: 'supported-markdown-for-organization-description',
   }),
   restrictedToolBarItems: RESTRICTED_TOOLBAR_ITEMS_BASIC_EDITING_ONLY,
@@ -176,7 +176,7 @@ export default {
 
       if (remainingCharacters >= 0) {
         return {
-          class: 'gl-text-subtle',
+          class: 'gl-text-gray-500',
           text: this.$options.i18n.charactersRemaining(remainingCharacters),
         };
       }
@@ -263,7 +263,7 @@ export default {
       <template #group(visibilityLevel)-label-description>
         {{ fields.visibilityLevel.labelDescription.text }}
         <help-page-link
-          href="user/organization/_index"
+          href="user/organization/index"
           anchor="view-an-organizations-visibility-level"
           >{{ fields.visibilityLevel.labelDescription.linkText }}</help-page-link
         >.

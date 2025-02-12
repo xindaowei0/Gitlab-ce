@@ -5,15 +5,9 @@ require 'spec_helper'
 RSpec.describe PersonalAccessTokens::RevokeService, feature_category: :system_access do
   shared_examples_for 'a successfully revoked token' do
     it { expect(subject.success?).to be true }
-
-    it 'revokes the token' do
-      subject
-      expect(service.token.revoked?).to be true
-    end
+    it { expect(service.token.revoked?).to be true }
 
     it 'logs the event' do
-      allow(Gitlab::AppLogger).to receive(:info)
-
       expect(Gitlab::AppLogger).to receive(:info).with(
         class: described_class.to_s,
         message: 'PAT Revoked',
@@ -77,18 +71,11 @@ RSpec.describe PersonalAccessTokens::RevokeService, feature_category: :system_ac
       let_it_be(:current_user) { nil }
 
       context 'when source is valid' do
-        where(:source) do
-          [:secret_detection,
-            :group_token_revocation_service,
-            :api_admin_token]
-        end
+        let_it_be(:source) { :secret_detection }
+        let_it_be(:token) { create(:personal_access_token) }
 
-        with_them do
-          let(:token) { create(:personal_access_token) }
-
-          it_behaves_like 'a successfully revoked token' do
-            let(:revoked_by) { source }
-          end
+        it_behaves_like 'a successfully revoked token' do
+          let(:revoked_by) { :secret_detection }
         end
       end
 
@@ -109,17 +96,6 @@ RSpec.describe PersonalAccessTokens::RevokeService, feature_category: :system_ac
           expect { subject }.to raise_error ArgumentError
         end
       end
-    end
-
-    context 'when revoking the token fails' do
-      let_it_be(:current_user) { create(:user) }
-      let_it_be(:token) { create(:personal_access_token, user: current_user) }
-
-      before do
-        allow(token).to receive(:revoke!).and_return(false)
-      end
-
-      it_behaves_like 'an unsuccessfully revoked token'
     end
   end
 end

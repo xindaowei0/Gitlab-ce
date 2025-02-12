@@ -11,7 +11,10 @@ events:
   - name: delete_wiki_page
     filter:
       label: template
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

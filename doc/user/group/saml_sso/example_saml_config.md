@@ -1,9 +1,10 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Example group SAML and SCIM configurations
 ---
+
+# Example group SAML and SCIM configurations
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -11,15 +12,15 @@ DETAILS:
 
 These are notes and screenshots regarding Group SAML and SCIM that the GitLab Support Team sometimes uses while troubleshooting, but which do not fit into the official documentation. GitLab is making this public, so that anyone can make use of the Support team's collected knowledge.
 
-Refer to the GitLab [Group SAML](_index.md) documentation for information on the feature and how to set it up.
+Refer to the GitLab [Group SAML](index.md) documentation for information on the feature and how to set it up.
 
-When troubleshooting a SAML configuration, GitLab team members will frequently start with the [SAML troubleshooting section](_index.md#troubleshooting).
+When troubleshooting a SAML configuration, GitLab team members will frequently start with the [SAML troubleshooting section](index.md#troubleshooting).
 
 They may then set up a test configuration of the desired identity provider. We include example screenshots in this section.
 
 ## SAML and SCIM screenshots
 
-This section includes relevant screenshots of the following example configurations of [Group SAML](_index.md) and [Group SCIM](scim_setup.md):
+This section includes relevant screenshots of the following example configurations of [Group SAML](index.md) and [Group SCIM](scim_setup.md):
 
 - [Azure Active Directory](#azure-active-directory)
 - [Google Workspace](#google-workspace)
@@ -37,25 +38,25 @@ This section has screenshots for the elements of Azure Active Directory configur
 
 ### Basic SAML app configuration
 
-![Azure AD basic SAML](img/AzureAD-basic_SAML_v14_1.png)
+![Azure AD basic SAML](img/AzureAD-basic_SAML.png)
 
 ### User claims and attributes
 
-![Azure AD user claims](img/AzureAD-claims_v14_1.png)
+![Azure AD user claims](img/AzureAD-claims.png)
 
 ### SCIM mapping
 
 Provisioning:
 
-![Azure AD SCIM Provisioning](img/AzureAD-scim_provisioning_v14_8.png)
+![Azure AD SCIM Provisioning](img/AzureAD-scim_provisioning.png)
 
 ### Attribute mapping
 
-![Azure AD SCIM Attribute Mapping](img/AzureAD-scim_attribute_mapping_v12_2.png)
+![Azure AD SCIM Attribute Mapping](img/AzureAD-scim_attribute_mapping.png)
 
 ### Group Sync
 
-![Azure Group Claims](img/azure_configure_group_claim_v14_0.png)
+![Azure Group Claims](img/azure_configure_group_claim.png)
 
 Using the **Group ID** source attribute requires users to enter the group ID or object ID when configuring SAML group links.
 
@@ -89,55 +90,55 @@ fingerprint.
 
 ### Basic SAML app configuration for GitLab.com groups
 
-![Okta basic SAML](img/Okta-GroupSAML_v15_3.png)
+![Okta basic SAML](img/Okta-GroupSAML.png)
 
-### Basic SAML app configuration for GitLab Self-Managed
+### Basic SAML app configuration for GitLab self-managed
 
-![Okta admin panel view](img/Okta-SM_v15_3.png)
+![Okta admin panel view](img/Okta-SM.png)
 
 ### User claims and attributes
 
-![Okta Attributes](img/Okta-attributes_v15_3.png)
+![Okta Attributes](img/Okta-attributes.png)
 
 ### Group Sync
 
-![Okta Group attribute](img/Okta-GroupAttribute_v15_3.png)
+![Okta Group attribute](img/Okta-GroupAttribute.png)
 
 ### Advanced SAML app settings (defaults)
 
-![Okta Advanced Settings](img/Okta-advancedsettings_v15_3.png)
+![Okta Advanced Settings](img/Okta-advancedsettings.png)
 
 ### IdP links and certificate
 
-![Okta Links and Certificate](img/Okta-linkscert_v15_3.png)
+![Okta Links and Certificate](img/Okta-linkscert.png)
 
 ### SAML sign on settings
 
-![Okta SAML settings](img/okta_saml_settings_v15_3.png)
+![Okta SAML settings](img/okta_saml_settings.png)
 
 ### SCIM settings
 
 Setting the username for the newly provisioned users when assigning them the SCIM app:
 
-![Assigning SCIM app to users on Okta](img/okta_setting_username_v14_6.png)
+![Assigning SCIM app to users on Okta](img/okta_setting_username.png)
 
 ## OneLogin
 
 ### Basic SAML app configuration
 
-![OneLogin application details](img/OneLogin-app_details_v12.png)
+![OneLogin application details](img/OneLogin-app_details.png)
 
 ### Parameters
 
-![OneLogin application details](img/OneLogin-parameters_v12.png)
+![OneLogin application details](img/OneLogin-parameters.png)
 
 ### Adding a user
 
-![OneLogin user add](img/OneLogin-userAdd_v12.png)
+![OneLogin user add](img/OneLogin-userAdd.png)
 
 ### SSO settings
 
-![OneLogin SSO settings](img/OneLogin-SSOsettings_v12.png)
+![OneLogin SSO settings](img/OneLogin-SSOsettings.png)
 
 ## SAML response example
 

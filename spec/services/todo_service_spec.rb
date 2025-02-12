@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe TodoService, feature_category: :notifications do
+RSpec.describe TodoService, feature_category: :team_planning do
   include AfterNextHelpers
 
   let_it_be(:group) { create(:group) }
@@ -381,12 +381,6 @@ RSpec.describe TodoService, feature_category: :notifications do
 
         expect(first_todo.reload).to be_done
         expect(second_todo.reload).to be_done
-      end
-
-      it 'calls GraphQL.issuable_todo_updated' do
-        expect(GraphqlTriggers).to receive(:issuable_todo_updated).with(issue)
-
-        service.resolve_todos_for_target(issue, john_doe)
       end
 
       describe 'cached counts' do
@@ -1121,74 +1115,6 @@ RSpec.describe TodoService, feature_category: :notifications do
       end
     end
 
-    describe '#ssh_key_expiring_soon' do
-      let_it_be(:ssh_key) { create(:key, user: author) }
-
-      context 'when given a single key' do
-        it 'creates a pending todo for the user' do
-          service.ssh_key_expiring_soon(ssh_key)
-
-          should_create_todo(user: author, author: author, target: ssh_key, project: nil, action: Todo::SSH_KEY_EXPIRING_SOON)
-        end
-      end
-
-      context 'when given an array of keys' do
-        let_it_be(:ssh_key_of_member) { create(:key, user: member) }
-        let_it_be(:ssh_key_of_guest) { create(:key, user: guest) }
-
-        it 'creates a pending todo for each key with the correct user' do
-          service.ssh_key_expiring_soon([ssh_key, ssh_key_of_member, ssh_key_of_guest])
-
-          should_create_todo(user: author, author: author, target: ssh_key, project: nil, action: Todo::SSH_KEY_EXPIRING_SOON)
-          should_create_todo(user: member, author: member, target: ssh_key_of_member, project: nil, action: Todo::SSH_KEY_EXPIRING_SOON)
-          should_create_todo(user: guest, author: guest, target: ssh_key_of_guest, project: nil, action: Todo::SSH_KEY_EXPIRING_SOON)
-        end
-      end
-    end
-
-    describe '#ssh_key_expired' do
-      let_it_be(:ssh_key) { create(:key, user: author) }
-
-      context 'when given a single key' do
-        it 'creates a pending todo for the user' do
-          service.ssh_key_expired(ssh_key)
-
-          should_create_todo(user: author, author: author, target: ssh_key, project: nil, action: Todo::SSH_KEY_EXPIRED)
-        end
-      end
-
-      context 'when given an array of keys' do
-        let_it_be(:ssh_key_of_member) { create(:key, user: member) }
-        let_it_be(:ssh_key_of_guest) { create(:key, user: guest) }
-
-        it 'creates a pending todo for each key with the correct user' do
-          service.ssh_key_expired([ssh_key, ssh_key_of_member, ssh_key_of_guest])
-
-          should_create_todo(user: author, author: author, target: ssh_key, project: nil, action: Todo::SSH_KEY_EXPIRED)
-          should_create_todo(user: member, author: member, target: ssh_key_of_member, project: nil, action: Todo::SSH_KEY_EXPIRED)
-          should_create_todo(user: guest, author: guest, target: ssh_key_of_guest, project: nil, action: Todo::SSH_KEY_EXPIRED)
-        end
-      end
-
-      describe 'auto-resolve behavior' do
-        let_it_be(:ssh_key_2) { create(:key, user: author) }
-        let_it_be(:todo_for_expiring_key_1) { create(:todo, target: ssh_key, action: Todo::SSH_KEY_EXPIRING_SOON, user: author) }
-        let_it_be(:todo_for_expiring_key_2) { create(:todo, target: ssh_key_2, action: Todo::SSH_KEY_EXPIRING_SOON, user: author) }
-
-        it 'resolves the "expiring soon" todo for the same key' do
-          service.ssh_key_expired(ssh_key)
-
-          expect(todo_for_expiring_key_1.reload.state).to eq 'done'
-        end
-
-        it 'does not resolve "expiring soon" todos of other keys' do
-          service.ssh_key_expired(ssh_key)
-
-          expect(todo_for_expiring_key_2.state).to eq 'pending'
-        end
-      end
-    end
-
     describe '#merge_request_build_failed' do
       let(:merge_participants) { [unassigned_mr.author, admin] }
 
@@ -1283,32 +1209,6 @@ RSpec.describe TodoService, feature_category: :notifications do
         service.new_note(note_on_merge_request, author)
 
         should_not_create_todo(user: guest, target: mentioned_mr, action: Todo::MENTIONED)
-      end
-    end
-
-    describe '#new_review' do
-      it 'marks related pending todos to the target MR for the user as done' do
-        first_todo = create(:todo, :pending, :assigned, user: john_doe, project: project, target: mentioned_mr, author: author)
-        second_todo = create(:todo, :pending, :review_requested, user: john_doe, project: project, target: mentioned_mr, author: author)
-        third_todo = create(:todo, :pending, :mentioned, user: john_doe, project: project, target: mentioned_mr, author: author)
-
-        review = Review.new(merge_request: mentioned_mr)
-        service.new_review(review, john_doe)
-
-        expect(first_todo.reload).to be_done
-        expect(second_todo.reload).to be_done
-        expect(third_todo.reload).to be_done
-      end
-
-      it 'marks related pending todo to the target MR for the user as done when the multiple_todos feature is off' do
-        stub_feature_flags(multiple_todos: false)
-
-        only_todo = create(:todo, :pending, :assigned, user: john_doe, project: project, target: mentioned_mr, author: author)
-
-        review = Review.new(merge_request: mentioned_mr)
-        service.new_review(review, john_doe)
-
-        expect(only_todo.reload).to be_done
       end
     end
   end
@@ -1488,20 +1388,6 @@ RSpec.describe TodoService, feature_category: :notifications do
         service.resolve_todos(collection, john_doe, resolution: :done, resolved_by_action: :mark_done)
       end
     end
-
-    context 'when some to-dos were snoozed' do
-      let!(:todo1) { create(:todo, :pending, user: john_doe) }
-      let!(:todo2) { create(:todo, :pending, user: john_doe, snoozed_until: 1.hour.ago) }
-      let!(:todo3) { create(:todo, :pending, user: john_doe, snoozed_until: 1.day.from_now) }
-
-      it 'nullifies the `snoozed_until` column' do
-        service.resolve_todos(Todo.all, john_doe, resolution: :done, resolved_by_action: :mark_done)
-
-        expect(todo1.reload.snoozed_until).to be_nil
-        expect(todo2.reload.snoozed_until).to be_nil
-        expect(todo3.reload.snoozed_until).to be_nil
-      end
-    end
   end
 
   describe '#restore_todos' do
@@ -1514,7 +1400,6 @@ RSpec.describe TodoService, feature_category: :notifications do
 
   describe '#resolve_todo' do
     let!(:todo) { create(:todo, :assigned, user: john_doe) }
-    let!(:snoozed_todo) { create(:todo, :assigned, user: john_doe, snoozed_until: 1.day.from_now) }
 
     it 'marks pending todo as done' do
       expect do
@@ -1523,24 +1408,11 @@ RSpec.describe TodoService, feature_category: :notifications do
       end.to change { todo.done? }.to(true)
     end
 
-    it 'marks snoozed todo as done and nullifies `snoozed_until` column' do
-      service.resolve_todo(snoozed_todo, john_doe)
-      snoozed_todo.reload
-      expect(snoozed_todo.done?).to be true
-      expect(snoozed_todo.snoozed_until).to be_nil
-    end
-
     it 'saves resolution mechanism' do
       expect do
         service.resolve_todo(todo, john_doe, resolved_by_action: :mark_done)
         todo.reload
       end.to change { todo.resolved_by_mark_done? }.to(true)
-    end
-
-    it 'calls GraphQL.issuable_todo_updated' do
-      expect(GraphqlTriggers).to receive(:issuable_todo_updated).with(todo.target)
-
-      service.resolve_todo(todo, john_doe)
     end
 
     context 'cached counts' do

@@ -2,10 +2,11 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Backend GraphQL API guide
 ---
 
-This document contains style and technical guidance for engineers implementing the backend of the [GitLab GraphQL API](../api/graphql/_index.md).
+# Backend GraphQL API guide
+
+This document contains style and technical guidance for engineers implementing the backend of the [GitLab GraphQL API](../api/graphql/index.md).
 
 ## Relation to REST API
 
@@ -21,13 +22,13 @@ Backend engineers who wish to learn GraphQL at GitLab should read this guide in 
 [guides for the GraphQL Ruby gem](https://graphql-ruby.org/guides).
 Those guides teach you the features of the gem, and the information in it is generally not reproduced here.
 
-To learn about the design and features of GraphQL itself read [the guide on `graphql.org`](https://graphql.org/learn/)
+To learn about the design and features of GraphQL itself read [the guide on `graphql.org`](https://graphql.org/learn)
 which is an accessible but shortened version of information in the [GraphQL spec](https://spec.graphql.org).
 
 ### Deep Dive
 
 In March 2019, Nick Thomas hosted a Deep Dive (GitLab team members only: `https://gitlab.com/gitlab-org/create-stage/issues/1`)
-on the GitLab [GraphQL API](../api/graphql/_index.md) to share domain-specific knowledge
+on the GitLab [GraphQL API](../api/graphql/index.md) to share domain-specific knowledge
 with anyone who may work in this part of the codebase in the future. You can find the
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [recording on YouTube](https://www.youtube.com/watch?v=-9L_1MWrjkg), and the slides on
@@ -93,7 +94,7 @@ a connection.
 
 ### Max complexity
 
-Complexity is explained [on our client-facing API page](../api/graphql/_index.md#maximum-query-complexity).
+Complexity is explained [on our client-facing API page](../api/graphql/index.md#maximum-query-complexity).
 
 Fields default to adding `1` to a query's complexity score, but developers can
 [specify a custom complexity](#field-complexity) when defining a field.
@@ -164,7 +165,7 @@ field :environments,
 ## Breaking changes
 
 The GitLab GraphQL API is [versionless](https://graphql.org/learn/best-practices/#versioning) which means
-developers must familiarize themselves with our [Deprecation and Removal process](../api/graphql/_index.md#deprecation-and-removal-process).
+developers must familiarize themselves with our [Deprecation and Removal process](../api/graphql/index.md#deprecation-and-removal-process).
 
 Breaking changes are:
 
@@ -190,7 +191,7 @@ See the [deprecating schema items](#deprecating-schema-items) section for how to
 ### Breaking change exemptions
 
 See the
-[GraphQL API breaking change exemptions documentation](../api/graphql/_index.md#breaking-change-exemptions).
+[GraphQL API breaking change exemptions documentation](../api/graphql/index.md#breaking-change-exemptions).
 
 ## Global IDs
 
@@ -205,7 +206,7 @@ See also:
 - [Exposing Global IDs](#exposing-global-ids).
 - [Mutation arguments](#object-identifier-arguments).
 - [Deprecating Global IDs](#deprecate-global-ids).
-- [Customer-facing Global ID documentation](../api/graphql/_index.md#global-ids).
+- [Customer-facing Global ID documentation](../api/graphql/index.md#global-ids).
 
 We have a custom scalar type (`Types::GlobalIDType`) which should be used as the
 type of input and output arguments when the value is a `GlobalID`. The benefits
@@ -244,7 +245,7 @@ The following are a list of tools to help you to optimize your GraphQL code:
 N+1 problems can be discovered during development of a feature by:
 
 - Tailing `development.log` while you execute GraphQL queries that return collections of data.
-  [Bullet](profiling.md#bullet) may help.
+  [Bullet](../development/profiling.md#bullet) may help.
 - Observing the [performance bar](../administration/monitoring/performance/performance_bar.md) if
   executing queries in the GitLab UI.
 - Adding a [request spec](#testing-tips-and-tricks) that asserts there are no (or limited) N+1
@@ -539,7 +540,7 @@ For example:
 
 ```ruby
 field :tags,
-  Types::ContainerRegistry::ContainerRepositoryTagType.connection_type,
+  Types::ContainerRepositoryTagType.connection_type,
   null: true,
   description: 'Tags of the container repository',
   max_page_size: 20
@@ -548,7 +549,7 @@ field :tags,
 ### Field complexity
 
 The GitLab GraphQL API uses a _complexity_ score to limit performing overly complex queries.
-Complexity is described in [our client documentation](../api/graphql/_index.md#maximum-query-complexity) on the topic.
+Complexity is described in [our client documentation](../api/graphql/index.md#maximum-query-complexity) on the topic.
 
 Complexity limits are defined in [`app/graphql/gitlab_schema.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/graphql/gitlab_schema.rb).
 
@@ -561,7 +562,7 @@ with little-to-no _work_, for example in most cases; `id` or `title`, can be giv
 
 ### `calls_gitaly`
 
-Fields that have the potential to perform a [Gitaly](../administration/gitaly/_index.md) call when resolving _must_ be marked as
+Fields that have the potential to perform a [Gitaly](../administration/gitaly/index.md) call when resolving _must_ be marked as
 such by passing `calls_gitaly: true` to `field` when defining it.
 
 For example:
@@ -644,7 +645,7 @@ end
 
 ## Feature flags
 
-You can implement [feature flags](feature_flags/_index.md) in GraphQL to toggle:
+You can implement [feature flags](../development/feature_flags/index.md) in GraphQL to toggle:
 
 - The return value of a field.
 - The behavior of an argument or mutation.
@@ -654,12 +655,12 @@ type, or even in a model method, depending on your preference and
 situation.
 
 NOTE:
-It's recommended that you also [mark the item as an experiment](#mark-schema-items-as-experiments) while it is behind a feature flag.
+It's recommended that you also [mark the item as Alpha](#mark-schema-items-as-alpha) while it is behind a feature flag.
 This signals to consumers of the public GraphQL API that the field is not
 meant to be used yet.
 You can also
-[change or remove experimental items at any time](#breaking-change-exemptions) without needing to deprecate them. When the flag is removed, "release"
-the schema item by removing its `experiment` property to make it public.
+[change or remove Alpha items at any time](#breaking-change-exemptions) without needing to deprecate them. When the flag is removed, "release"
+the schema item by removing its Alpha property to make it public.
 
 ### Descriptions for feature-flagged items
 
@@ -679,7 +680,7 @@ A field value is toggled based on the feature flag state. A common use is to ret
 
 ```ruby
 field :foo, GraphQL::Types::String, null: true,
-      experiment: { milestone: '10.0' },
+      alpha: { milestone: '10.0' },
       description: 'Some test field. Returns `null`' \
                    'if `my_feature_flag` feature flag is disabled.'
 
@@ -695,7 +696,7 @@ A common use is to ignore the argument when a feature flag is disabled:
 
 ```ruby
 argument :foo, type: GraphQL::Types::String, required: false,
-         experiment: { milestone: '10.0' },
+         alpha: { milestone: '10.0' },
          description: 'Some test argument. Is ignored if ' \
                       '`my_feature_flag` feature flag is disabled.'
 
@@ -732,7 +733,7 @@ Rather than removing fields, arguments, [enum values](#enums), or [mutations](#m
 they must be _deprecated_ instead.
 
 The deprecated parts of the schema can then be removed in a future release
-in accordance with the [GitLab deprecation process](../api/graphql/_index.md#deprecation-and-removal-process).
+in accordance with the [GitLab deprecation process](../api/graphql/index.md#deprecation-and-removal-process).
 
 To deprecate a schema item in GraphQL:
 
@@ -742,7 +743,7 @@ To deprecate a schema item in GraphQL:
 See also:
 
 - [Aliasing and deprecating mutations](#aliasing-and-deprecating-mutations).
-- [Marking schema items as experiments](#mark-schema-items-as-experiments).
+- [Marking schema items as Alpha](#mark-schema-items-as-alpha).
 - [How to filter Kibana for queries that used deprecated fields](graphql_guide/monitoring.md#queries-that-used-a-deprecated-field).
 
 ### Create a deprecation issue
@@ -876,7 +877,7 @@ DEPRECATIONS = [
 ].freeze
 ```
 
-Then follow our regular [deprecation process](../api/graphql/_index.md#deprecation-and-removal-process). To later remove
+Then follow our regular [deprecation process](../api/graphql/index.md#deprecation-and-removal-process). To later remove
 support for the former argument style, remove the `Deprecation`:
 
 ```ruby
@@ -902,43 +903,43 @@ aware of the support.
 
 The documentation mentions that the old Global ID style is now deprecated.
 
-## Mark schema items as experiments
+## Mark schema items as Alpha
 
 You can mark GraphQL schema items (fields, arguments, enum values, and mutations) as
-[experiments](../policy/development_stages_support.md#experiment).
+[Alpha](../policy/experiment-beta-support.md#experiment).
 
-An item marked as an experiment is
-[exempt from the deprecation process](../api/graphql/_index.md#breaking-change-exemptions) and can be
-removed at any time without notice. Mark an item as an experiment when it is subject to
+An item marked as Alpha is
+[exempt from the deprecation process](../api/graphql/index.md#breaking-change-exemptions) and can be
+removed at any time without notice. Mark an item as Alpha when it is subject to
 change and not ready for public use.
 
 NOTE:
-Only mark new items as an experiment. Never mark existing items
-as an experiment because they're already public.
+Only mark new items as Alpha. Never mark existing items
+as Alpha because they're already public.
 
-To mark a schema item as an experiment, use the `experiment:` keyword.
-You must provide the `milestone:` that introduced the experimental item.
+To mark a schema item as Alpha, use the `alpha:` keyword.
+You must provide the `milestone:` that introduced the Alpha item.
 
 For example:
 
 ```ruby
 field :token, GraphQL::Types::String, null: true,
-      experiment: { milestone: '10.0' },
+      alpha: { milestone: '10.0' },
       description: 'Token for login.'
 ```
 
-Similarly, you can also mark an entire mutation as an experiment by updating where the mutation is mounted in `app/graphql/types/mutation_type.rb`:
+Similarly, you can also mark an entire mutation as Alpha by updating where the mutation is mounted in `app/graphql/types/mutation_type.rb`:
 
 ```ruby
-mount_mutation Mutations::Ci::JobArtifact::BulkDestroy, experiment: { milestone: '15.10' }
+mount_mutation Mutations::Ci::JobArtifact::BulkDestroy, alpha: { milestone: '15.10' }
 ```
 
-Experimental GraphQL items is a custom GitLab feature that leverages GraphQL deprecations. An experimental item
+Alpha GraphQL items is a custom GitLab feature that leverages GraphQL deprecations. An Alpha item
 appears as deprecated in the GraphQL schema. Like all deprecated schema items, you can test an
-experimental field in the [interactive GraphQL explorer](../api/graphql/_index.md#interactive-graphql-explorer) (GraphiQL).
+Alpha field in the [interactive GraphQL explorer](../api/graphql/index.md#interactive-graphql-explorer) (GraphiQL).
 However, be aware that the GraphiQL autocomplete editor doesn't suggest deprecated fields.
 
-The item shows as `experiment` in our generated GraphQL documentation and its GraphQL schema description.
+The item shows as Alpha in our generated GraphQL documentation and its GraphQL schema description.
 
 ## Enums
 
@@ -1072,7 +1073,7 @@ field :closed_at, Types::TimeType, description: 'Timestamp of when the issue was
 You can view descriptions of fields and arguments in:
 
 - The [GraphiQL explorer](#graphiql).
-- The [static GraphQL API reference](../api/graphql/reference/_index.md).
+- The [static GraphQL API reference](../api/graphql/reference/index.md).
 
 ### Description style guide
 
@@ -1207,7 +1208,7 @@ To limit the amount of queries performed, we can use [BatchLoader](graphql_guide
 
 ### Writing resolvers
 
-Our code should aim to be thin declarative wrappers around finders and [services](reusing_abstractions.md#service-classes). You can
+Our code should aim to be thin declarative wrappers around finders and [services](../development/reusing_abstractions.md#service-classes). You can
 repeat lists of arguments, or extract them to concerns. Composition is preferred over
 inheritance in most cases. Treat resolvers like controllers: resolvers should be a DSL
 that compose other application abstractions.
@@ -1232,7 +1233,7 @@ end
 
 While you can use the same resolver class in two different places,
 such as in two different fields where the same object is exposed,
-you should never re-use resolver objects directly. Resolvers have a complex lifecycle, with
+you should never re-use resolver objects directly. Resolvers have a complex life-cycle, with
 authorization, readiness and resolution orchestrated by the framework, and at
 each stage [lazy values](#laziness) can be returned to take advantage of batching
 opportunities. Never instantiate a resolver or a mutation in application code.
@@ -1718,7 +1719,7 @@ single mutation when multiple are performed in a single request.
 
 Similar to [writing resolvers](#writing-resolvers), the `resolve` method of a mutation
 should aim to be a thin declarative wrapper around a
-[service](reusing_abstractions.md#service-classes).
+[service](../development/reusing_abstractions.md#service-classes).
 
 The `resolve` method receives the mutation's arguments as keyword arguments.
 From here, we can call the service that modifies the resource.
@@ -1927,7 +1928,7 @@ needs of the _user_ from the needs of the _client_.
 If the user does need to know about it, communicate with frontend developers
 to make sure the error information we are passing back is relevant and serves a purpose.
 
-See also the [frontend GraphQL guide](fe_guide/graphql.md#handling-errors).
+See also the [frontend GraphQL guide](../development/fe_guide/graphql.md#handling-errors).
 
 ### Aliasing and deprecating mutations
 
@@ -2200,21 +2201,19 @@ Also see the [description style guide for sort enums](#sort-enums).
 Example from [`ContainerRepositoriesResolver`](https://gitlab.com/gitlab-org/gitlab/-/blob/dad474605a06c8ed5404978b0a9bd187e9fded80/app/graphql/resolvers/container_repositories_resolver.rb#L13-16):
 
 ```ruby
-# Types::ContainerRegistry::ContainerRepositorySortEnum:
+# Types::ContainerRepositorySortEnum:
 module Types
-  module ContainerRegistry
-    class ContainerRepositorySortEnum < SortEnum
-      graphql_name 'ContainerRepositorySort'
-      description 'Values for sorting container repositories'
+  class ContainerRepositorySortEnum < SortEnum
+    graphql_name 'ContainerRepositorySort'
+    description 'Values for sorting container repositories'
 
-      value 'NAME_ASC', 'Name by ascending order.', value: :name_asc
-      value 'NAME_DESC', 'Name by descending order.', value: :name_desc
-    end
+    value 'NAME_ASC', 'Name by ascending order.', value: :name_asc
+    value 'NAME_DESC', 'Name by descending order.', value: :name_desc
   end
 end
 
 # Resolvers::ContainerRepositoriesResolver:
-argument :sort, Types::ContainerRegistry::ContainerRepositorySortEnum,
+argument :sort, Types::ContainerRepositorySortEnum,
           description: 'Sort container repositories by this criteria.',
           required: false,
           default_value: :created_desc
@@ -2553,13 +2552,13 @@ More about complexity:
 ## Documentation and schema
 
 Our schema is located at `app/graphql/gitlab_schema.rb`.
-See the [schema reference](../api/graphql/reference/_index.md) for details.
+See the [schema reference](../api/graphql/reference/index.md) for details.
 
 This generated GraphQL documentation needs to be updated when the schema changes.
 For information on generating GraphQL documentation and schema files, see
 [updating the schema documentation](rake_tasks.md#update-graphql-documentation-and-schema-definitions).
 
-To help our readers, you should also add a new page to our [GraphQL API](../api/graphql/_index.md) documentation.
+To help our readers, you should also add a new page to our [GraphQL API](../api/graphql/index.md) documentation.
 For guidance, see the [GraphQL API](documentation/graphql_styleguide.md) page.
 
 ## Include a changelog entry

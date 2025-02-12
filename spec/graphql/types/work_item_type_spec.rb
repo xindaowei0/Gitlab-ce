@@ -3,6 +3,10 @@
 require 'spec_helper'
 
 RSpec.describe GitlabSchema.types['WorkItem'], feature_category: :team_planning do
+  before do
+    stub_feature_flags(enforce_check_group_level_work_items_license: true)
+  end
+
   specify { expect(described_class.graphql_name).to eq('WorkItem') }
 
   specify { expect(described_class).to require_graphql_authorizations(:read_work_item) }
@@ -35,11 +39,9 @@ RSpec.describe GitlabSchema.types['WorkItem'], feature_category: :team_planning 
       reference
       archived
       name
-      duplicatedToWorkItemUrl
-      movedToWorkItemUrl
     ]
 
-    expect(described_class).to have_graphql_fields(*fields).at_least
+    expect(described_class).to have_graphql_fields(*fields)
   end
 
   describe 'pagination and count' do

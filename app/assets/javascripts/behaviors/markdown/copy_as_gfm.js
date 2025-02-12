@@ -11,7 +11,7 @@ export class CopyAsGFM {
     const isIOS = /\b(iPad|iPhone|iPod)(?=;)/.test(userAgent);
     if (isIOS) return;
 
-    $(document).on('copy', '.md, .duo-chat-message', (e) => {
+    $(document).on('copy', '.md', (e) => {
       CopyAsGFM.copyAsGFM(e, CopyAsGFM.transformGFMSelection);
     });
     $(document).on('copy', 'pre.code.highlight, table.code td.line_content', (e) => {
@@ -63,10 +63,6 @@ export class CopyAsGFM {
     if (!gfm && !gfmHtml) return;
 
     e.preventDefault();
-    if (gon?.features?.markdownPasteUrl) {
-      // See: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178942#note_2325656736
-      e.stopImmediatePropagation();
-    }
 
     // We have the original selection already converted to gfm
     if (gfm) {

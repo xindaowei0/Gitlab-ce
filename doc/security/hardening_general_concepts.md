@@ -1,9 +1,10 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Hardening - General Concepts
 ---
+
+# Hardening - General Concepts
 
 General hardening guidelines are outlined in the [main hardening documentation](hardening.md).
 

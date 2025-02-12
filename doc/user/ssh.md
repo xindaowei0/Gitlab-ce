@@ -1,13 +1,14 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use SSH keys to communicate with GitLab
 ---
+
+# Use SSH keys to communicate with GitLab
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Git is a distributed version control system, which means you can work locally,
 then share or *push* your changes to a server. In this case, the server you push to is GitLab.
@@ -131,7 +132,7 @@ If you do not have an existing SSH key pair, generate a new one:
    Enter file in which to save the key (/home/user/.ssh/id_ed25519):
    ```
 
-1. Accept the suggested filename and directory, unless you are generating a [deploy key](project/deploy_keys/_index.md)
+1. Accept the suggested filename and directory, unless you are generating a [deploy key](project/deploy_keys/index.md)
    or want to save in a specific directory where you store other keys.
 
    You can also dedicate the SSH key pair to a [specific host](#configure-ssh-to-point-to-a-different-directory).
@@ -352,7 +353,7 @@ The following commands use the example hostname `gitlab.example.com`. Replace th
 By default, GitLab uses `git` username to authenticate. It can be different if it was [changed by the administrator](https://docs.gitlab.com/omnibus/settings/configuration.html#change-the-name-of-the-git-user-or-group).
 
 1. To ensure you're connecting to the correct server, check the server's SSH host keys fingerprint. For:
-   - GitLab.com, see the [SSH host keys fingerprints](gitlab_com/_index.md#ssh-host-keys-fingerprints) documentation.
+   - GitLab.com, see the [SSH host keys fingerprints](gitlab_com/index.md#ssh-host-keys-fingerprints) documentation.
    - GitLab.com or another GitLab instance, see `gitlab.example.com/help/instance_configuration#ssh-host-keys-fingerprints` where `gitlab.example.com` is `gitlab.com` (for
      GitLab.com) or the address of the GitLab instance.
 1. Open a terminal and run this command, replacing `gitlab.example.com` with your
@@ -396,7 +397,7 @@ git config core.sshCommand "ssh -o IdentitiesOnly=yes -i ~/.ssh/private-key-file
 This command does not use the SSH Agent and requires Git 2.10 or later. For more information
 on `ssh` command options, see the `man` pages for both `ssh` and `ssh_config`.
 
-## View your SSH keys
+## View your account's SSH keys
 
 To view the SSH keys for your account:
 
@@ -406,40 +407,16 @@ To view the SSH keys for your account:
 
 Your existing SSH keys are listed at the bottom of the page. The information includes:
 
-- The title for the key
-- Public fingerprint
-- Permitted usage types
-- Creation date
-- Last used date
-- Expiry date
+- The key's:
+  - Name.
+  - Public fingerprint.
+  - Expiry date.
+  - Permitted usage types.
+- The time a key was last used.
 
-## Remove an SSH key
+## Delete an SSH key
 
-You can revoke or delete your SSH key to permanently remove it from your account.
-
-Removing your SSH key has additional implications if you sign your commits with the key. For more information, see [Signed commits with removed SSH keys](project/repository/signed_commits/ssh.md#signed-commits-with-removed-ssh-keys).
-
-### Revoke an SSH key
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108344) in GitLab 15.9.
-
-If your SSH key becomes compromised, revoke the key.
-
-Prerequisites:
-
-- The SSH key must have the `Signing` or `Authentication & Signing` usage type.
-
-To revoke an SSH key:
-
-1. On the left sidebar, select your avatar.
-1. Select **Edit profile**.
-1. On the left sidebar, select **SSH Keys**.
-1. Next to the SSH key you want to revoke, select **Revoke**.
-1. Select **Revoke**.
-
-### Delete an SSH key
-
-To delete an SSH key:
+To permanently delete an SSH key:
 
 1. On the left sidebar, select your avatar.
 1. Select **Edit profile**.
@@ -500,7 +477,7 @@ You can set up two-factor authentication (2FA) for
 
 ## Use EGit on Eclipse
 
-If you are using [EGit](https://projects.eclipse.org/projects/technology.egit), you can [add your SSH key to Eclipse](https://wiki.eclipse.org/EGit/User_Guide/#Eclipse_SSH_Configuration).
+If you are using [EGit](https://eclipse.dev/egit/), you can [add your SSH key to Eclipse](https://wiki.eclipse.org/EGit/User_Guide#Eclipse_SSH_Configuration).
 
 ## Use SSH on Microsoft Windows
 
@@ -517,7 +494,7 @@ as both have a different home directory:
 
 You can either copy over the `.ssh/` directory to use the same key, or generate a key in each environment.
 
-If you're running Windows 11 and using [OpenSSH for Windows](https://learn.microsoft.com/en-us/windows-server/administration/OpenSSH/openssh-overview), ensure the `HOME`
+If you're running Windows 11 and using [OpenSSH for Windows](https://learn.microsoft.com/en-us/windows-server/administration/openssh/openssh_overview), ensure the `HOME`
 environment variable is set correctly. Otherwise, your private SSH key might not be found.
 
 Alternative tools include:

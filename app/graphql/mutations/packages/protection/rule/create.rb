@@ -6,7 +6,8 @@ module Mutations
       module Rule
         class Create < ::Mutations::BaseMutation
           graphql_name 'CreatePackagesProtectionRule'
-          description 'Creates a protection rule to restrict access to project packages.'
+          description 'Creates a protection rule to restrict access to project packages. ' \
+                      'Available only when feature flag `packages_protected_packages` is enabled.'
 
           include FindsProject
 
@@ -20,12 +21,14 @@ module Mutations
           argument :package_name_pattern,
             GraphQL::Types::String,
             required: true,
-            description: copy_field_description(Types::Packages::Protection::RuleType, :package_name_pattern)
+            description:
+              'Package name protected by the protection rule. For example `@my-scope/my-package-*`. ' \
+              'Wildcard character `*` allowed.'
 
           argument :package_type,
             Types::Packages::Protection::RulePackageTypeEnum,
             required: true,
-            description: copy_field_description(Types::Packages::Protection::RuleType, :package_type)
+            description: 'Package type protected by the protection rule. For example `NPM`.'
 
           argument :minimum_access_level_for_push,
             Types::Packages::Protection::RuleAccessLevelEnum,
@@ -35,10 +38,15 @@ module Mutations
           field :package_protection_rule,
             Types::Packages::Protection::RuleType,
             null: true,
+            alpha: { milestone: '16.5' },
             description: 'Packages protection rule after mutation.'
 
           def resolve(project_path:, **kwargs)
             project = authorized_find!(project_path)
+
+            if Feature.disabled?(:packages_protected_packages, project)
+              raise_resource_not_available_error!("'packages_protected_packages' feature flag is disabled")
+            end
 
             response = ::Packages::Protection::CreateRuleService.new(project: project, current_user: current_user,
               params: kwargs).execute

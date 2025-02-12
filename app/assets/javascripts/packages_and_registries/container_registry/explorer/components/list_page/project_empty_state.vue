@@ -2,7 +2,6 @@
 import { GlEmptyState, GlSprintf, GlLink, GlFormInputGroup, GlFormInput } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import { helpPagePath } from '~/helpers/help_page_helper';
 import {
   COPY_LOGIN_TITLE,
   COPY_BUILD_TITLE,
@@ -36,9 +35,6 @@ export default {
       'ContainerRegistry|You can add an image to this registry with the following commands:',
     ),
   },
-  containerRegistryHelpUrl: helpPagePath('user/packages/container_registry/_index'),
-  twoFactorAuthHelpUrl: helpPagePath('user/profile/account/two_factor_authentication'),
-  personalAccessTokensHelpUrl: helpPagePath('user/profile/personal_access_tokens'),
 };
 </script>
 <template>
@@ -48,23 +44,21 @@ export default {
     :svg-height="null"
   >
     <template #description>
-      <p data-testid="project-empty-state-intro">
+      <p>
         <gl-sprintf :message="$options.i18n.introText">
           <template #docLink="{ content }">
-            <gl-link :href="$options.containerRegistryHelpUrl" target="_blank">{{
-              content
-            }}</gl-link>
+            <gl-link :href="config.helpPagePath" target="_blank">{{ content }}</gl-link>
           </template>
         </gl-sprintf>
       </p>
       <h5>{{ $options.i18n.quickStart }}</h5>
-      <p data-testid="project-empty-state-authentication">
+      <p>
         <gl-sprintf :message="$options.i18n.notLoggedInMessage">
           <template #twofaDocLink="{ content }">
-            <gl-link :href="$options.twoFactorAuthHelpUrl" target="_blank">{{ content }}</gl-link>
+            <gl-link :href="config.twoFactorAuthHelpLink" target="_blank">{{ content }}</gl-link>
           </template>
           <template #personalAccessTokensDocLink="{ content }">
-            <gl-link :href="$options.personalAccessTokensHelpUrl" target="_blank">{{
+            <gl-link :href="config.personalAccessTokensHelpLink" target="_blank">{{
               content
             }}</gl-link>
           </template>
@@ -75,7 +69,6 @@ export default {
           :value="dockerLoginCommand"
           readonly
           type="text"
-          :aria-label="s__('ContainerRegistry|Docker login command')"
           class="!gl-font-monospace"
         />
         <template #append>
@@ -94,7 +87,6 @@ export default {
           :value="dockerBuildCommand"
           readonly
           type="text"
-          :aria-label="s__('ContainerRegistry|Docker build command')"
           class="!gl-font-monospace"
         />
         <template #append>
@@ -106,13 +98,7 @@ export default {
         </template>
       </gl-form-input-group>
       <gl-form-input-group>
-        <gl-form-input
-          :value="dockerPushCommand"
-          readonly
-          type="text"
-          :aria-label="s__('ContainerRegistry|Docker push command')"
-          class="!gl-font-monospace"
-        />
+        <gl-form-input :value="dockerPushCommand" readonly type="text" class="!gl-font-monospace" />
         <template #append>
           <clipboard-button
             :text="dockerPushCommand"

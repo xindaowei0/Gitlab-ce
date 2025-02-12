@@ -15,16 +15,13 @@ import {
   WIDGET_TYPE_PROGRESS,
   WIDGET_TYPE_START_AND_DUE_DATE,
   WIDGET_TYPE_TIME_TRACKING,
+  WIDGET_TYPE_ROLLEDUP_DATES,
   WIDGET_TYPE_WEIGHT,
   WIDGET_TYPE_COLOR,
   WIDGET_TYPE_CRM_CONTACTS,
   WORK_ITEM_TYPE_VALUE_EPIC,
-  WIDGET_TYPE_CUSTOM_FIELDS,
-  WORK_ITEM_TYPE_VALUE_MAP,
 } from '../constants';
-import { findHierarchyWidgetDefinition } from '../utils';
 import workItemParticipantsQuery from '../graphql/work_item_participants.query.graphql';
-import workItemAllowedParentTypesQuery from '../graphql/work_item_allowed_parent_types.query.graphql';
 
 import WorkItemAssignees from './work_item_assignees.vue';
 import WorkItemDueDate from './work_item_due_date.vue';
@@ -32,6 +29,7 @@ import WorkItemLabels from './work_item_labels.vue';
 import WorkItemMilestone from './work_item_milestone.vue';
 import WorkItemParent from './work_item_parent.vue';
 import WorkItemTimeTracking from './work_item_time_tracking.vue';
+import WorkItemDevelopment from './work_item_development/work_item_development.vue';
 import WorkItemCrmContacts from './work_item_crm_contacts.vue';
 
 export default {
@@ -44,6 +42,7 @@ export default {
     WorkItemDueDate,
     WorkItemParent,
     WorkItemTimeTracking,
+    WorkItemDevelopment,
     WorkItemCrmContacts,
     WorkItemWeight: () => import('ee_component/work_items/components/work_item_weight.vue'),
     WorkItemProgress: () => import('ee_component/work_items/components/work_item_progress.vue'),
@@ -53,8 +52,6 @@ export default {
     WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
     WorkItemRolledupDates: () =>
       import('ee_component/work_items/components/work_item_rolledup_dates.vue'),
-    WorkItemCustomFields: () =>
-      import('ee_component/work_items/components/work_item_custom_fields.vue'),
   },
   mixins: [glFeatureFlagMixin()],
   inject: ['hasSubepicsFeature'],
@@ -80,7 +77,6 @@ export default {
   data() {
     return {
       workItemParticipants: [],
-      allowedParentTypes: [],
     };
   },
   apollo: {
@@ -107,24 +103,6 @@ export default {
         Sentry.captureException(e);
       },
     },
-    allowedParentTypes: {
-      query: workItemAllowedParentTypesQuery,
-      variables() {
-        return {
-          id: this.workItem.id,
-        };
-      },
-      update(data) {
-        return (
-          findHierarchyWidgetDefinition(data.workItem)?.allowedParentTypes?.nodes.map(
-            (el) => WORK_ITEM_TYPE_VALUE_MAP[el.name],
-          ) || []
-        );
-      },
-      error(e) {
-        Sentry.captureException(e);
-      },
-    },
   },
   computed: {
     workItemType() {
@@ -142,14 +120,17 @@ export default {
     workItemLabels() {
       return this.isWidgetPresent(WIDGET_TYPE_LABELS);
     },
-    workItemStartAndDueDate() {
+    workItemDueDate() {
       return this.isWidgetPresent(WIDGET_TYPE_START_AND_DUE_DATE);
     },
-    canWorkItemRollUp() {
-      return this.workItemStartAndDueDate?.rollUp;
+    workItemRolledupDates() {
+      return this.isWidgetPresent(WIDGET_TYPE_ROLLEDUP_DATES);
     },
     workItemWeight() {
       return this.isWidgetPresent(WIDGET_TYPE_WEIGHT);
+    },
+    isWorkItemWeightEditable() {
+      return this.workItemWeight?.widgetDefinition?.editable;
     },
     workItemProgress() {
       return this.isWidgetPresent(WIDGET_TYPE_PROGRESS);
@@ -167,16 +148,15 @@ export default {
       return this.isWidgetPresent(WIDGET_TYPE_MILESTONE);
     },
     showRolledupDates() {
-      return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC;
+      return (
+        this.glFeatures.workItemsRolledupDates && this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
+      );
     },
-    isParentEnabled() {
+    showParent() {
       return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC ? this.hasSubepicsFeature : true;
     },
     workItemParent() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
-    },
-    showParent() {
-      return this.allowedParentTypes.length > 0 && this.workItemHierarchy && this.isParentEnabled;
     },
     workItemTimeTracking() {
       return this.isWidgetPresent(WIDGET_TYPE_TIME_TRACKING);
@@ -192,23 +172,6 @@ export default {
     },
     workItemCrmContacts() {
       return this.isWidgetPresent(WIDGET_TYPE_CRM_CONTACTS) && this.glFeatures.workItemsAlpha;
-    },
-    showWorkItemCustomFields() {
-      // Making sure we have mocks only for flightjs (local) and gitlab-org (prod)
-      const isValidGroup = this.groupPath === 'flightjs' || this.groupPath === 'gitlab-org';
-
-      // @todo: Added flag and mocked CUSTOM_FIELDS widget while not suported by backend
-      return (
-        this.glFeatures.customFieldsFeature &&
-        this.workItem?.mockWidgets?.find((widget) => widget.type === WIDGET_TYPE_CUSTOM_FIELDS) &&
-        isValidGroup
-      );
-    },
-    workItemCustomFields() {
-      // @todo: Mocking CUSTOM_FIELDS widget while not suported by backend
-      return this.workItem?.mockWidgets?.find(
-        (widget) => widget.type === WIDGET_TYPE_CUSTOM_FIELDS,
-      );
     },
   },
   methods: {
@@ -253,27 +216,28 @@ export default {
         @labelsUpdated="$emit('attributesUpdated', { type: $options.ListType.label, ids: $event })"
       />
     </template>
-    <template v-if="workItemWeight">
+    <template v-if="isWorkItemWeightEditable">
       <work-item-weight
         class="work-item-attributes-item"
         :can-update="canUpdate"
-        :full-path="fullPath"
-        :widget="workItemWeight"
+        :weight="workItemWeight.weight"
         :work-item-id="workItem.id"
         :work-item-iid="workItem.iid"
         :work-item-type="workItemType"
         @error="$emit('error', $event)"
       />
     </template>
-    <template v-if="canWorkItemRollUp && showRolledupDates">
+    <template v-if="workItemRolledupDates && showRolledupDates">
       <work-item-rolledup-dates
         class="work-item-attributes-item"
         :can-update="canUpdate"
         :full-path="fullPath"
-        :start-date="workItemStartAndDueDate.startDate"
-        :due-date="workItemStartAndDueDate.dueDate"
-        :is-fixed="workItemStartAndDueDate.isFixed"
-        :should-roll-up="canWorkItemRollUp"
+        :due-date-is-fixed="workItemRolledupDates.dueDateIsFixed"
+        :due-date-fixed="workItemRolledupDates.dueDateFixed"
+        :due-date-inherited="workItemRolledupDates.dueDate"
+        :start-date-is-fixed="workItemRolledupDates.startDateIsFixed"
+        :start-date-fixed="workItemRolledupDates.startDateFixed"
+        :start-date-inherited="workItemRolledupDates.startDate"
         :work-item-type="workItemType"
         :work-item="workItem"
         @error="$emit('error', $event)"
@@ -282,7 +246,6 @@ export default {
     <template v-if="workItemMilestone">
       <work-item-milestone
         class="js-milestone work-item-attributes-item"
-        :is-group="isGroup"
         :full-path="fullPath"
         :work-item-id="workItem.id"
         :work-item-milestone="workItemMilestone.milestone"
@@ -298,7 +261,6 @@ export default {
       <work-item-iteration
         class="work-item-attributes-item"
         :full-path="fullPath"
-        :is-group="isGroup"
         :iteration="workItemIteration.iteration"
         :can-update="canUpdate"
         :work-item-id="workItem.id"
@@ -310,12 +272,12 @@ export default {
         "
       />
     </template>
-    <template v-if="workItemStartAndDueDate && !showRolledupDates">
+    <template v-if="workItemDueDate && !showRolledupDates">
       <work-item-due-date
         class="work-item-attributes-item"
         :can-update="canUpdate"
-        :due-date="workItemStartAndDueDate.dueDate"
-        :start-date="workItemStartAndDueDate.startDate"
+        :due-date="workItemDueDate.dueDate"
+        :start-date="workItemDueDate.startDate"
         :work-item-type="workItemType"
         :full-path="fullPath"
         :work-item="workItem"
@@ -351,14 +313,7 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <work-item-custom-fields
-      v-if="showWorkItemCustomFields"
-      :custom-field-values="workItemCustomFields.customFieldValues"
-      :work-item-type="workItemType"
-      :full-path="fullPath"
-      :can-update="canUpdate"
-    />
-    <template v-if="showParent">
+    <template v-if="workItemHierarchy && showParent">
       <work-item-parent
         class="work-item-attributes-item"
         :can-update="canUpdate"
@@ -371,6 +326,12 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
+    <work-item-development
+      :work-item-iid="workItem.iid"
+      :work-item-id="workItem.id"
+      :work-item-full-path="fullPath"
+      @error="$emit('error', $event)"
+    />
     <work-item-time-tracking
       v-if="workItemTimeTracking"
       class="work-item-attributes-item"
@@ -384,7 +345,7 @@ export default {
     />
     <template v-if="workItemCrmContacts">
       <work-item-crm-contacts
-        class="gl-border-t gl-mb-5 gl-border-subtle gl-pt-5"
+        class="gl-border-t gl-mb-5 gl-border-gray-50 gl-pt-5"
         :full-path="fullPath"
         :work-item-id="workItem.id"
         :work-item-iid="workItem.iid"

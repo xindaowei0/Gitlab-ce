@@ -1,13 +1,14 @@
-import { GlAlert } from '@gitlab/ui';
+import { GlAlert, GlSprintf } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
-import PackagesCleanupPolicy from '~/packages_and_registries/settings/project/components/packages_cleanup_policy.vue';
+import component from '~/packages_and_registries/settings/project/components/packages_cleanup_policy.vue';
 import PackagesCleanupPolicyForm from '~/packages_and_registries/settings/project/components/packages_cleanup_policy_form.vue';
 import { FETCH_SETTINGS_ERROR_MESSAGE } from '~/packages_and_registries/settings/project/constants';
 import packagesCleanupPolicyQuery from '~/packages_and_registries/settings/project/graphql/queries/get_packages_cleanup_policy.query.graphql';
+import SettingsSection from '~/vue_shared/components/settings/settings_section.vue';
 
 import { packagesCleanupPolicyPayload, packagesCleanupPolicyData } from '../mock_data';
 
@@ -23,10 +24,13 @@ describe('Packages cleanup policy project settings', () => {
 
   const findAlert = () => wrapper.findComponent(GlAlert);
   const findFormComponent = () => wrapper.findComponent(PackagesCleanupPolicyForm);
-  const findHeader = () => wrapper.find('h2');
+  const findSettingsBlock = () => wrapper.findComponent(SettingsSection);
 
   const mountComponent = (provide = defaultProvidedValues, config) => {
-    wrapper = shallowMount(PackagesCleanupPolicy, {
+    wrapper = shallowMount(component, {
+      stubs: {
+        GlSprintf,
+      },
       provide,
       ...config,
     });
@@ -51,9 +55,9 @@ describe('Packages cleanup policy project settings', () => {
     });
     await waitForPromises();
 
-    expect(findHeader().text()).toBe('Manage storage used by package assets');
     expect(findFormComponent().exists()).toBe(true);
     expect(findFormComponent().props('value')).toEqual(packagesCleanupPolicyData);
+    expect(findSettingsBlock().exists()).toBe(true);
   });
 
   describe('fetchSettingsError', () => {

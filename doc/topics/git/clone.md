@@ -2,8 +2,9 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Clone a Git repository to your local computer
 ---
+
+# Clone a Git repository to your local computer
 
 When you clone a repository, a connection is created with a server and the files from the remote repository are downloaded to your computer.
 
@@ -75,7 +76,7 @@ Clone with HTTPS using a token if:
 You can use any of these tokens to authenticate when cloning over HTTPS:
 
 - [Personal access tokens](../../user/profile/personal_access_tokens.md).
-- [Deploy tokens](../../user/project/deploy_tokens/_index.md).
+- [Deploy tokens](../../user/project/deploy_tokens/index.md).
 - [Project access tokens](../../user/project/settings/project_access_tokens.md).
 - [Group access tokens](../../user/group/settings/group_access_tokens.md).
 
@@ -100,7 +101,7 @@ prompted to open Xcode.
 ## Clone and open in Visual Studio Code
 
 All projects can be cloned into Visual Studio Code from the GitLab user interface, but you
-can also install the [GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/_index.md) to clone from
+can also install the [GitLab Workflow extension for VS Code](../../editor_extensions/visual_studio_code/index.md) to clone from
 Visual Studio Code:
 
 - From the GitLab interface:
@@ -110,7 +111,7 @@ Visual Studio Code:
   1. Select a folder to clone the project into.
 
      After Visual Studio Code clones your project, it opens the folder.
-- From Visual Studio Code, with the [extension](../../editor_extensions/visual_studio_code/_index.md) installed, use the
+- From Visual Studio Code, with the [extension](../../editor_extensions/visual_studio_code/index.md) installed, use the
   extension's [`Git: Clone` command](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#clone-gitlab-projects).
 
 ## Clone and open in IntelliJ IDEA
@@ -234,7 +235,7 @@ Deeper integration between partial clone and sparse checkout is possible through
 
 WARNING:
 Partial clone using `sparse` filters is still experimental. It might be slow and significantly increase
-[Gitaly](../../administration/gitaly/_index.md) resource utilization when cloning and fetching.
+[Gitaly](../../administration/gitaly/index.md) resource utilization when cloning and fetching.
 [Filter all blobs and use sparse-checkout](#filter-by-object-type) instead, because
 [`git-sparse-checkout`](https://git-scm.com/docs/git-sparse-checkout) simplifies
 this type of partial clone use and overcomes its limitations.

@@ -75,7 +75,7 @@ module Projects
       @relations_block&.call(@project)
       yield(@project) if block_given?
 
-      validate_classification_label_param!(@project, :external_authorization_classification_label)
+      validate_classification_label(@project, :external_authorization_classification_label)
 
       # If the block added errors, don't try to save the project
       return @project if @project.errors.any?
@@ -92,7 +92,7 @@ module Projects
 
       @project
     rescue ActiveRecord::RecordInvalid => e
-      message = "Unable to save #{e.inspect}: #{e.record.errors.full_messages.join(', ')}"
+      message = "Unable to save #{e.inspect}: #{e.record.errors.full_messages.join(", ")}"
       fail(error: message)
     rescue ImportSourceDisabledError => e
       @project.errors.add(:import_source_disabled, e.message) if @project
@@ -136,7 +136,7 @@ module Projects
       yield if block_given?
 
       event_service.create_project(@project, current_user)
-      execute_hooks
+      system_hook_service.execute_hooks_for(@project, :create)
 
       setup_authorizations
 
@@ -217,10 +217,6 @@ module Projects
 
     def create_sast_commit
       ::Security::CiConfiguration::SastCreateService.new(@project, current_user, { initialize_with_sast: true }, commit_on_default: true).execute
-    end
-
-    def execute_hooks
-      system_hook_service.execute_hooks_for(@project, :create)
     end
 
     def repository_object_format
@@ -327,6 +323,9 @@ module Projects
       return if @import_export_upload.present? && import_type == 'gitlab_project'
 
       unless ::Gitlab::CurrentSettings.import_sources&.include?(import_type)
+        return if import_type == 'github' && Feature.enabled?(:override_github_disabled, current_user, type: :ops)
+        return if import_type == 'bitbucket_server' && Feature.enabled?(:override_bitbucket_server_disabled, current_user, type: :ops)
+
         raise ImportSourceDisabledError, "#{import_type} import source is disabled"
       end
     end

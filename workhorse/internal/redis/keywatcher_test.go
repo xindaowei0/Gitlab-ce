@@ -118,6 +118,7 @@ func TestKeyChangesInstantReturn(t *testing.T) {
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
+
 			// setup
 			if !tc.isKeyMissing {
 				rdb.Set(ctx, runnerKey, tc.returnValue, 0)
@@ -294,43 +295,4 @@ func TestShutdown(t *testing.T) {
 	case <-time.After(100 * time.Millisecond):
 		t.Fatal("timeout waiting for WatchKey")
 	}
-}
-
-func TestLazySubscribeInit(t *testing.T) {
-	rdb := initRdb(t)
-	kw := NewKeyWatcher(rdb)
-	require.True(t, kw.firstRun)
-
-	kw.firstRun = false
-	defer kw.Shutdown()
-
-	go kw.Process()
-
-	require.Equal(t, 0, kw.getNumSubscribers())
-	require.False(t, kw.connected())
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
-
-	notify := make(chan string)
-	// Add a subscription to initiate a Redis connection
-	kw.addSubscription(ctx, "test_key", notify)
-
-	require.Eventually(t, func() bool {
-		return kw.connected()
-	}, time.Second, time.Millisecond)
-
-	// Add another one just to ensure there is at least one subscriber
-	err := kw.addSubscription(ctx, "test_key2", notify)
-	require.NoError(t, err)
-
-	require.Eventually(t, func() bool {
-		return kw.getNumSubscribers() > 0
-	}, time.Second, time.Millisecond, "Subscription was not added")
-
-	require.Eventually(t, func() bool {
-		return kw.connected()
-	}, time.Second, time.Millisecond)
-
-	kw.delSubscription(ctx, "test_key", notify)
-	kw.delSubscription(ctx, "test_key2", notify)
 }

@@ -1,13 +1,14 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use Shibboleth as an authentication provider
 ---
+
+# Use Shibboleth as an authentication provider
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 NOTE:
 Use the [GitLab SAML integration](saml.md) to integrate specific Shibboleth identity providers (IdPs). For Shibboleth federation support (Discovery Service), use this document.
@@ -18,7 +19,7 @@ You can use the bundled NGINX provided in the Linux package to run a Shibboleth 
 
 To enable the Shibboleth OmniAuth provider, you must:
 
-- [Install the Apache module](https://shibboleth.atlassian.net/wiki/spaces/SP3/pages/2065335062/Apache).
+- [Install the Apache module](https://wiki.shibboleth.net/confluence/display/SP3/Apache).
 - [Configure the Apache module](https://gitlab.com/gitlab-org/gitlab-recipes/tree/master/web-server/apache).
 
 To enable Shibboleth:

@@ -2,12 +2,13 @@
 stage: Systems
 group: Cloud Connector
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Performance bar
 ---
+
+# Performance bar
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can display the performance bar to see statistics for the performance of a GitLab UI page.
 For example:
@@ -36,7 +37,7 @@ From left to right, the performance bar displays:
     GitLab features. The name shown is the same name used to configure database
     connections in GitLab.
 - **Gitaly calls**: the time taken (in milliseconds) and the total number of
-  [Gitaly](../../gitaly/_index.md) calls. Select to display a modal window with more
+  [Gitaly](../../gitaly/index.md) calls. Select to display a modal window with more
   details.
 - **Redis calls**: the time taken (in milliseconds) and the total number of
   Redis calls. Select to display a modal window with more details.
@@ -96,7 +97,7 @@ Requests that exceed predefined limits display a warning **{warning}** icon and
 explanation next to the metric. In this example, the Gitaly call duration
 exceeded the threshold.
 
-![Gitaly call duration exceeded threshold](img/performance_bar_gitaly_threshold_v12_4.png)
+![Gitaly call duration exceeded threshold](img/performance_bar_gitaly_threshold.png)
 
 ## Enable the performance bar for non-administrators
 

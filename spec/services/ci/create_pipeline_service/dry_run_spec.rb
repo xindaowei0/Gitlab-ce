@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::CreatePipelineService,
+RSpec.describe Ci::CreatePipelineService, :ci_config_feature_flag_correctness,
   feature_category: :continuous_integration do
   let_it_be(:project) { create(:project, :repository) }
   let_it_be(:user) { project.first_owner }
@@ -110,9 +110,9 @@ RSpec.describe Ci::CreatePipelineService,
         it_behaves_like 'returns a non persisted pipeline'
 
         it 'returns a pipeline with errors', :aggregate_failures do
-          error_message = "'test' job needs 'build' job, but 'build' does not exist in the pipeline"
+          error_message = "'test' job needs 'build' job, but 'build' is not in any previous stage"
 
-          expect(subject.error_messages.map(&:content).first).to include(error_message)
+          expect(subject.error_messages.map(&:content)).to eq([error_message])
           expect(subject.errors).not_to be_empty
         end
       end

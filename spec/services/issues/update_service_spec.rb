@@ -23,9 +23,7 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
       description: "for #{user2.to_reference}",
       assignee_ids: [user3.id],
       project: project,
-      author: create(:user),
-      created_at: Time.current - 1.day,
-      updated_at: Time.current - 1.day
+      author: create(:user)
     )
   end
 
@@ -103,37 +101,6 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
         expect(issue.confidential).to be_falsey
         expect(issue.milestone).to eq milestone
         expect(issue.issue_customer_relations_contacts.last.contact).to eq contact
-      end
-
-      context 'with lock_version' do
-        let(:opts) do
-          {
-            description: 'Also please fix',
-            label_ids: [label.id]
-          }
-        end
-
-        context 'when given lock_version is valid' do
-          before do
-            opts[:lock_version] = issue.lock_version
-          end
-
-          it 'updates the issue successfully' do
-            update_issue(opts)
-
-            expect(issue).to be_valid
-          end
-        end
-
-        context 'when given lock_version is stale' do
-          before do
-            opts[:lock_version] = issue.lock_version - 1
-          end
-
-          it 'raises a stale object error' do
-            expect { update_issue(opts) }.to raise_error ActiveRecord::StaleObjectError
-          end
-        end
       end
 
       it_behaves_like 'update service that triggers GraphQL work_item_updated subscription' do
@@ -566,22 +533,6 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
             expect(issue.referenced_users).to be_empty
             expect(issue.valid?).to be false
           end
-        end
-      end
-
-      context 'when issue does not have due date' do
-        let(:due_date) { Time.zone.today }
-        let(:update_params) { { due_date: due_date } }
-
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/517311
-        it 'updates the issue dates with fixed start and due date', :sidekiq_inline do
-          expect { update_issue(update_params) }
-            .to change { issue.due_date }.to(due_date)
-
-          expect(issue.dates_source).not_to be_nil
-          expect(issue.dates_source.due_date).to be(due_date)
-          expect(issue.dates_source.due_date_is_fixed).to be(true)
-          expect(issue.dates_source.start_date_is_fixed).to be(true)
         end
       end
     end

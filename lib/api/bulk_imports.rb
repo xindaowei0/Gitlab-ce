@@ -33,7 +33,8 @@ module API
     end
 
     before do
-      not_found! unless Gitlab::CurrentSettings.bulk_import_enabled?
+      not_found! unless Gitlab::CurrentSettings.bulk_import_enabled? ||
+        Feature.enabled?(:override_bulk_import_disabled, current_user, type: :ops)
 
       authenticate!
     end
@@ -85,10 +86,6 @@ module API
             type: Boolean,
             default: true,
             desc: 'Indicates group migration should include nested projects'
-          optional :migrate_memberships,
-            type: Boolean,
-            default: true,
-            desc: 'The option to migrate memberships or not'
 
           mutually_exclusive :destination_slug, :destination_name
           at_least_one_of :destination_slug, :destination_name
@@ -104,12 +101,11 @@ module API
           end
         end
 
-        set_current_organization
         response = ::BulkImports::CreateService.new(
           current_user,
           params[:entities],
-          params[:configuration].slice(:url, :access_token),
-          fallback_organization: Current.organization
+          url: params[:configuration][:url],
+          access_token: params[:configuration][:access_token]
         ).execute
 
         if response.success?

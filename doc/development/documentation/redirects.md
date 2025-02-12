@@ -3,7 +3,6 @@ stage: none
 group: Documentation Guidelines
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
 description: Learn how to contribute to GitLab Documentation.
-title: Redirects in GitLab documentation
 ---
 
 <!--
@@ -13,6 +12,8 @@ title: Redirects in GitLab documentation
 
   https://gitlab.com/gitlab-org/gitlab-docs/-/blob/1979f985708d64558bb487fbe9ed5273729c01b7/Rakefile#L306
 -->
+
+# Redirects in GitLab documentation
 
 When you move, rename, or delete a page, you must add a redirect. Redirects reduce
 how often users get 404s when they visit the documentation site from out-of-date links.
@@ -41,7 +42,7 @@ so you can ensure the new page name is as accurate as possible.
 There are two types of redirects:
 
 - [Redirects added into the documentation files themselves](#redirect-to-a-page-that-already-exists), for users who
-  view the docs in `/help` on GitLab Self-Managed instances. For example,
+  view the docs in `/help` on self-managed instances. For example,
   [`/help` on GitLab.com](https://gitlab.com/help). These must be added in the same
   MR that renames or moves a doc. Redirects to internal pages expire after three months
   and redirects to external pages (starting with `https:`) expire after a year.
@@ -52,7 +53,7 @@ There are two types of redirects:
 
 Expired redirect files are removed from the documentation projects by the
 [`clean_redirects` Rake task](https://gitlab.com/gitlab-org/gitlab-docs/-/blob/main/doc/raketasks.md#clean-up-redirects),
-as part of the Technical Writing team's [monthly tasks](https://gitlab.com/gitlab-org/technical-writing/team-tasks/-/blob/main/.gitlab/issue_templates/tw-monthly-tasks.md).
+as part of the Technical Writing team's [monthly tasks](https://gitlab.com/gitlab-org/technical-writing/-/blob/main/.gitlab/issue_templates/tw-monthly-tasks.md).
 
 ## Redirect to a page that already exists
 
@@ -69,8 +70,6 @@ To redirect a page to another page in the same repository:
      remove_date: 'YYYY-MM-DD'
      ---
 
-     <!-- markdownlint-disable -->
-
      This document was moved to [another location](../newpath/to/file/index.md).
 
      <!-- This redirect file can be deleted after <YYYY-MM-DD>. -->
@@ -84,43 +83,34 @@ To redirect a page to another page in the same repository:
 
 1. If the page had images that aren't used on any other pages, delete them.
 
-### Update links in other repositories
+After your changes are committed, search for and update all links that point to the old file:
 
-After your changes are committed, search for and update all other repositories that
-might link to the old file:
+- In <https://gitlab.com/gitlab-com/www-gitlab-com>, search for full URLs:
 
-1. In <https://gitlab.com/gitlab-com/www-gitlab-com>, search for full URLs:
+  ```shell
+  grep -r "docs.gitlab.com/ee/path/to/file.html" .
+  ```
 
-   ```shell
-   grep -r "docs.gitlab.com/ee/path/to/file.html" .
+- In <https://gitlab.com/gitlab-org/gitlab-docs/-/tree/main/content/_data>,
+  search the navigation bar configuration files for the path with `.html`:
+
+  ```shell
+  grep -r "path/to/file.html" .
    ```
 
-1. In <https://gitlab.com/gitlab-org/gitlab-docs/-/tree/main/content/_data>,
-   search the navigation bar configuration files for the path with `.html`:
+- In [all of the doc projects](site_architecture/index.md#source-files), search for links in the docs
+  and codebase. Search for all variations, including full URL and just the path.
+  For example, go to the root directory of the `gitlab` project and run:
 
-   ```shell
-   grep -r "path/to/file.html" .
-    ```
+  ```shell
+  grep -r "docs.gitlab.com/ee/path/to/file.html" .
+  grep -r "path/to/file.html" .
+  grep -r "path/to/file.md" .
+  grep -r "path/to/file" .
+  ```
 
-1. In [all of the doc projects](site_architecture/_index.md#source-files), search for links in the docs
-   and codebase. Search for all variations, including full URL and just the path.
-   For example, go to the root directory of the `gitlab` project and run:
-
-   ```shell
-   grep -r "docs.gitlab.com/ee/path/to/file.html" .
-   grep -r "path/to/file.html" .
-   grep -r "path/to/file.md" .
-   grep -r "path/to/file" .
-   ```
-
-   You might need to try variations of relative links, such as `../path/to/file` or
-   `../file` to find every case.
-
-1. In <https://gitlab.com/gitlab-org/customers-gitlab-com>, search for full URLs:
-
-   ```shell
-   grep -r "docs.gitlab.com/ee/path/to/file.html" .
-   ```
+  You might need to try variations of relative links, such as `../path/to/file` or
+  `../file` to find every case.
 
 ### Move a file's location
 
@@ -175,6 +165,6 @@ must have already been removed from (or never existed in) the navigation, and on
 of the following must be true:
 
 - The page was added and removed in the same release, so it was never included in
-  a GitLab Self-Managed release.
+  a self-managed release.
 - The page does not contain any content of value, like a placeholder page or a page
   with extremely low usage statistics.

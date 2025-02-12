@@ -1,18 +1,21 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 description: Third-party authorization to GitLab.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: OAuth 2.0 identity provider API
 ---
+
+# OAuth 2.0 identity provider API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Use this API to allow third-party services to access GitLab resources for a user
+GitLab provides an API to allow third-party services to access GitLab resources on a user's behalf
 with the [OAuth 2.0](https://oauth.net/2/) protocol.
-For more information, see [Configure GitLab as an OAuth 2.0 authentication identity provider](../integration/oauth_provider.md).
+
+To configure GitLab for this, see
+[Configure GitLab as an OAuth 2.0 authentication identity provider](../integration/oauth_provider.md).
 
 This functionality is based on the [doorkeeper Ruby gem](https://github.com/doorkeeper-gem/doorkeeper).
 
@@ -260,7 +263,10 @@ You can now make requests to the API with the access token returned.
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/332682) in GitLab 17.2 [with a flag](../administration/feature_flags.md) named `oauth2_device_grant_flow`.
 > - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/468479) by default in 17.3.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/505557) in GitLab 17.9. Feature flag `oauth2_device_grant_flow` removed.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
 
 NOTE:
 Check the [RFC spec](https://datatracker.ietf.org/doc/html/rfc8628#section-3.1) for a detailed
@@ -544,6 +550,6 @@ registries, as they:
 
 - Do not allow users to authenticate to:
   - The GitLab [container registry](../user/packages/container_registry/authenticate_with_container_registry.md).
-  - Packages listed in the GitLab [Package registry](../user/packages/package_registry/_index.md).
+  - Packages listed in the GitLab [Package registry](../user/packages/package_registry/index.md).
 - Allow users to get, list, and delete registries through
   the [container registry API](container_registry.md).

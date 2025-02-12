@@ -13,7 +13,10 @@ events:
   - name: create_wiki_page
     filter:
       property: org
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

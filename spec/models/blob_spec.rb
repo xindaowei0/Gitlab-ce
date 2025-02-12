@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Blob, feature_category: :source_code_management do
+RSpec.describe Blob do
   include FakeBlobHelpers
 
   using RSpec::Parameterized::TableSyntax
@@ -68,36 +68,68 @@ RSpec.describe Blob, feature_category: :source_code_management do
       end
     end
 
-    context 'with project' do
-      let_it_be(:container) { create(:project, :repository) }
-      let_it_be(:same_container) { Project.find(container.id) }
-      let_it_be(:other_container) { create(:project, :repository) }
+    context 'when increase_diff_file_performance is turned off' do
+      before do
+        stub_feature_flags(increase_diff_file_performance: false)
+      end
 
-      it_behaves_like '.lazy checks'
+      context 'with project' do
+        let_it_be(:container) { create(:project, :repository) }
+        let_it_be(:same_container) { Project.find(container.id) }
+        let_it_be(:other_container) { create(:project, :repository) }
 
-      context 'when the blob size limit is different' do
-        it 'fetches all blobs for the same repository and same blob size limit when one is accessed' do
-          expect(container.repository).to receive(:blobs_at)
-            .with([[commit_id, 'CHANGELOG']], blob_size_limit: 10)
-            .once.and_call_original
+        it_behaves_like '.lazy checks'
+      end
 
-          expect(same_container.repository).to receive(:blobs_at)
-            .with([[commit_id, 'CONTRIBUTING.md'], [commit_id, 'README.md']], blob_size_limit: 20)
-            .once.and_call_original
+      context 'with personal snippet' do
+        let_it_be(:container) { create(:personal_snippet, :repository) }
+        let_it_be(:same_container) { PersonalSnippet.find(container.id) }
+        let_it_be(:other_container) { create(:personal_snippet, :repository) }
 
-          expect(other_container.repository).not_to receive(:blobs_at)
+        it_behaves_like '.lazy checks'
+      end
 
-          changelog = described_class.lazy(container.repository, commit_id, 'CHANGELOG', blob_size_limit: 10)
-          contributing = described_class.lazy(same_container.repository, commit_id, 'CONTRIBUTING.md',
-            blob_size_limit: 20)
-          described_class.lazy(same_container.repository, commit_id, 'README.md',
-            blob_size_limit: 20)
+      context 'with project snippet' do
+        let_it_be(:container) { create(:project_snippet, :repository) }
+        let_it_be(:same_container) { ProjectSnippet.find(container.id) }
+        let_it_be(:other_container) { create(:project_snippet, :repository) }
 
-          described_class.lazy(other_container.repository, commit_id, 'CHANGELOG', blob_size_limit: 30)
+        it_behaves_like '.lazy checks'
+      end
+    end
 
-          # Access property so the values are loaded
-          changelog.id
-          contributing.id
+    context 'when increase_diff_file_performance is turned on' do
+      context 'with project' do
+        let_it_be(:container) { create(:project, :repository) }
+        let_it_be(:same_container) { Project.find(container.id) }
+        let_it_be(:other_container) { create(:project, :repository) }
+
+        it_behaves_like '.lazy checks'
+
+        context 'when the blob size limit is different' do
+          it 'fetches all blobs for the same repository and same blob size limit when one is accessed' do
+            expect(container.repository).to receive(:blobs_at)
+              .with([[commit_id, 'CHANGELOG']], blob_size_limit: 10)
+              .once.and_call_original
+
+            expect(same_container.repository).to receive(:blobs_at)
+              .with([[commit_id, 'CONTRIBUTING.md'], [commit_id, 'README.md']], blob_size_limit: 20)
+              .once.and_call_original
+
+            expect(other_container.repository).not_to receive(:blobs_at)
+
+            changelog = described_class.lazy(container.repository, commit_id, 'CHANGELOG', blob_size_limit: 10)
+            contributing = described_class.lazy(same_container.repository, commit_id, 'CONTRIBUTING.md',
+              blob_size_limit: 20)
+            described_class.lazy(same_container.repository, commit_id, 'README.md',
+              blob_size_limit: 20)
+
+            described_class.lazy(other_container.repository, commit_id, 'CHANGELOG', blob_size_limit: 30)
+
+            # Access property so the values are loaded
+            changelog.id
+            contributing.id
+          end
         end
       end
 
@@ -285,14 +317,6 @@ RSpec.describe Blob, feature_category: :source_code_management do
     end
   end
 
-  describe '#file_hash' do
-    it 'returns the file hash' do
-      blob = fake_blob(path: 'README.md')
-
-      expect(blob.file_hash).to include('b3356305')
-    end
-  end
-
   describe '#simple_viewer' do
     context 'when the blob is empty' do
       it 'returns an empty viewer' do
@@ -375,66 +399,6 @@ RSpec.describe Blob, feature_category: :source_code_management do
         blob = fake_blob(path: 'file.wav', binary: true)
 
         expect(blob.rich_viewer).to be_a(BlobViewer::Audio)
-      end
-    end
-
-    context 'when the blob is a graph' do
-      context 'and PlantUML is enabled' do
-        it 'returns a matching viewer for PlantUML' do
-          blob = fake_blob(path: 'file.puml')
-          stub_application_setting(plantuml_enabled: true)
-
-          expect(blob.rich_viewer).to be_a(BlobViewer::Graph)
-        end
-      end
-
-      context 'and Kroki is enabled' do
-        it 'returns a matching viewer for PlantUML' do
-          blob = fake_blob(path: 'file.puml')
-          stub_application_setting(kroki_enabled: true)
-
-          expect(blob.rich_viewer).to be_a(BlobViewer::Graph)
-        end
-
-        it 'returns a matching viewer for GraphViz' do
-          blob = fake_blob(path: 'file.dot')
-          stub_application_setting(kroki_enabled: true)
-
-          expect(blob.rich_viewer).to be_a(BlobViewer::Graph)
-        end
-
-        it 'returns a matching viewer for Nomnoml' do
-          blob = fake_blob(path: 'file.noml')
-          stub_application_setting(kroki_enabled: true)
-
-          expect(blob.rich_viewer).to be_a(BlobViewer::Graph)
-        end
-      end
-
-      context 'default' do
-        it 'returns viewer for Mermaid' do
-          blob = fake_blob(path: 'file.mermaid')
-
-          expect(blob.rich_viewer).to be_a(BlobViewer::Graph)
-        end
-
-        it 'returns nil for PlantUML' do
-          blob = fake_blob(path: 'file.puml')
-
-          expect(blob.rich_viewer).to be_nil
-        end
-
-        it 'returns nil for GraphViz' do
-          blob = fake_blob(path: 'file.dot')
-
-          expect(blob.rich_viewer).to be_nil
-        end
-
-        it 'returns nil for GraphViz' do
-          blob = fake_blob(path: 'file.noml')
-
-          expect(blob.rich_viewer).to be_nil
-        end
       end
     end
   end

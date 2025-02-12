@@ -1,13 +1,14 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Restrict allowed SSH key technologies and minimum length
 ---
+
+# Restrict allowed SSH key technologies and minimum length
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 `ssh-keygen` allows users to create RSA keys with as few as 768 bits, which
 falls well below recommendations from certain standards groups (such as the US
@@ -24,21 +25,19 @@ the minimum key length for each technology:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General** .
-1. Expand **Visibility and access controls** and set your desired values for each key type:
-   - **RSA SSH keys**.
-   - **DSA SSH keys**.
-   - **ECDSA SSH keys**.
-   - **ED25519 SSH keys**.
-   - **ECDSA_SK SSH keys**.
-   - **ED25519_SK SSH keys**.
-1. Select **Save changes**.
+1. Expand **Visibility and access controls**:
+
+   ![SSH keys restriction **Admin** area settings](img/ssh_keys_restrictions_settings.png)
 
 If a restriction is imposed on any key type, users cannot upload new SSH keys that don't meet the
 requirement. Any existing keys that don't meet it are disabled but not removed and users cannot
 pull or push code using them.
 
-If you have a restricted key, a warning icon (**{warning}**) is visible to you in the **SSH keys** section of your profile.
-To learn why that key is restricted, hover over the icon.
+An icon is visible to the user of a restricted key in the SSH keys section of their profile:
+
+![Restricted SSH key icon](img/ssh_keys_restricted_key_icon.png)
+
+Hovering over this icon tells you why the key is restricted.
 
 ## Default settings
 
@@ -56,7 +55,7 @@ By default, the GitLab.com and self-managed settings for the
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/24614) in GitLab 15.1 [with a flag](../administration/feature_flags.md) named `ssh_banned_key`. Enabled by default.
 > - Generally available in GitLab 15.2. [Feature flag `ssh_banned_key`](https://gitlab.com/gitlab-org/gitlab/-/issues/363410) removed.

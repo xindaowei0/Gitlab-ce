@@ -7,10 +7,7 @@ module ProfilesHelper
 
     [
       [s_('Use primary email (%{email})') % { email: user.email }, ''],
-      [
-        safe_format(s_("Profiles|Use a private email - %{email}"), email: private_email),
-        Gitlab::PrivateCommitEmail::TOKEN
-      ],
+      [s_("Profiles|Use a private email - %{email}").html_safe % { email: private_email }, Gitlab::PrivateCommitEmail::TOKEN],
       *verified_emails
     ]
   end
@@ -28,6 +25,21 @@ module ProfilesHelper
 
   def user_profile?
     params[:controller] == 'users'
+  end
+
+  def middle_dot_divider_classes(stacking, breakpoint)
+    ['gl-mb-3'].tap do |classes|
+      if stacking
+        classes.concat(%w[middle-dot-divider-sm gl-block sm:gl-inline-block])
+      else
+        classes << 'gl-inline-block'
+        classes << if breakpoint.nil?
+                     'middle-dot-divider'
+                   else
+                     "middle-dot-divider-#{breakpoint}"
+                   end
+      end
+    end
   end
 
   def ssh_key_usage_types
@@ -66,13 +78,7 @@ module ProfilesHelper
       has_avatar: user.avatar?.to_s,
       gravatar_enabled: gravatar_enabled?.to_s,
       gravatar_link: { hostname: Gitlab.config.gravatar.host, url: "https://#{Gitlab.config.gravatar.host}" }.to_json,
-
-      brand_profile_image_guidelines: if current_appearance&.profile_image_guidelines?
-                                        brand_profile_image_guidelines
-                                      else
-                                        ''
-                                      end,
-
+      brand_profile_image_guidelines: current_appearance&.profile_image_guidelines? ? brand_profile_image_guidelines : '',
       cropper_css_path: ActionController::Base.helpers.stylesheet_path('lazy_bundles/cropper.css'),
       user_path: user_path(current_user),
       timezones: timezone_data_with_unique_identifiers.to_json,

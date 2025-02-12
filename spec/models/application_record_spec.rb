@@ -6,7 +6,7 @@ RSpec.describe ApplicationRecord do
   describe '#id_in' do
     let(:records) { create_list(:user, 3) }
 
-    it 'returns records of the ids', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/448906' do
+    it 'returns records of the ids' do
       expect(User.id_in(records.last(2).map(&:id))).to eq(records.last(2))
     end
   end
@@ -207,8 +207,7 @@ RSpec.describe ApplicationRecord do
       let(:session) { Gitlab::Database::LoadBalancing::Session.new }
 
       before do
-        allow(::Gitlab::Database::LoadBalancing::SessionMap)
-          .to receive(:current).with(described_class.load_balancer).and_return(session)
+        allow(::Gitlab::Database::LoadBalancing::Session).to receive(:current).and_return(session)
         allow(session).to receive(:fallback_to_replicas_for_ambiguous_queries).and_yield
       end
 
@@ -325,6 +324,7 @@ RSpec.describe ApplicationRecord do
     context 'with an ignored column' do
       let(:test_model) do
         Class.new(ApplicationRecord) do
+          include IgnorableColumns
           self.table_name = :_test_tests
 
           ignore_columns :ignore_me, remove_after: '2100-01-01', remove_with: '99.12'

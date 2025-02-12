@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe API::GroupVariables, feature_category: :ci_variables do
+RSpec.describe API::GroupVariables, feature_category: :secrets_management do
   let_it_be(:group) { create(:group) }
   let_it_be(:user) { create(:user) }
 
@@ -61,6 +61,24 @@ RSpec.describe API::GroupVariables, feature_category: :ci_variables do
           expect(json_response['environment_scope']).to eq(variable.environment_scope)
           expect(json_response['description']).to be_nil
         end
+
+        context 'and feature flag `ci_hidden_variables is disabled`' do
+          before do
+            stub_feature_flags(ci_hidden_variables: false)
+          end
+
+          it 'returns group variable details without changes' do
+            get api("/groups/#{group.id}/variables/#{variable.key}", user)
+
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(json_response['value']).to eq(variable.value)
+            expect(json_response['protected']).to eq(variable.protected?)
+            expect(json_response['hidden']).to eq(true)
+            expect(json_response['variable_type']).to eq(variable.variable_type)
+            expect(json_response['environment_scope']).to eq(variable.environment_scope)
+            expect(json_response['description']).to be_nil
+          end
+        end
       end
 
       context 'when variable is not hidden' do
@@ -76,6 +94,24 @@ RSpec.describe API::GroupVariables, feature_category: :ci_variables do
           expect(json_response['variable_type']).to eq(variable.variable_type)
           expect(json_response['environment_scope']).to eq(variable.environment_scope)
           expect(json_response['description']).to be_nil
+        end
+
+        context 'and feature flag `ci_hidden_variables is disabled`' do
+          before do
+            stub_feature_flags(ci_hidden_variables: false)
+          end
+
+          it 'returns group variable details' do
+            get api("/groups/#{group.id}/variables/#{variable.key}", user)
+
+            expect(response).to have_gitlab_http_status(:ok)
+            expect(json_response['value']).to eq(variable.value)
+            expect(json_response['protected']).to eq(variable.protected?)
+            expect(json_response['hidden']).to eq(false)
+            expect(json_response['variable_type']).to eq(variable.variable_type)
+            expect(json_response['environment_scope']).to eq(variable.environment_scope)
+            expect(json_response['description']).to be_nil
+          end
         end
       end
 
@@ -278,7 +314,7 @@ RSpec.describe API::GroupVariables, feature_category: :ci_variables do
 
           expect(response).to have_gitlab_http_status(:bad_request)
 
-          expected_error_message = 'The visibility setting cannot be changed for masked and hidden variables.'
+          expected_error_message = 'Updating masked attribute is not allowed on updates for hidden variables.'
 
           expect(json_response['message']['base']).to contain_exactly(expected_error_message)
           expect(updated_variable).to be_masked

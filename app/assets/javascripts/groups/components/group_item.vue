@@ -11,7 +11,7 @@ import SafeHtml from '~/vue_shared/directives/safe_html';
 import { visitUrl } from '~/lib/utils/url_utility';
 import ProjectAvatar from '~/vue_shared/components/project_avatar.vue';
 import UserAccessRoleBadge from '~/vue_shared/components/user_access_role_badge.vue';
-import VisibilityIconButton from '~/vue_shared/components/visibility_icon_button.vue';
+import VisibilityIcon from '~/vue_shared/components/visibility_icon.vue';
 import { helpPagePath } from '~/helpers/help_page_helper';
 import { __ } from '~/locale';
 import { VISIBILITY_LEVELS_STRING_TO_INTEGER } from '~/visibility_level/constants';
@@ -39,7 +39,7 @@ export default {
     ItemActions,
     ItemStats,
     ProjectAvatar,
-    VisibilityIconButton,
+    VisibilityIcon,
   },
   inject: {
     currentGroupVisibility: {
@@ -78,7 +78,7 @@ export default {
       };
     },
     hasChildren() {
-      return this.group.hasChildren;
+      return this.group.childrenCount > 0;
     },
     hasAvatar() {
       return this.group.avatarUrl !== null;
@@ -152,9 +152,9 @@ export default {
   >
     <div
       :class="{ 'project-row-contents': !isGroup }"
-      class="group-row-contents gl-flex gl-items-center gl-py-3 gl-pr-5"
+      class="group-row-contents py-2 pr-3 gl-flex gl-items-center"
     >
-      <div class="folder-toggle-wrap gl-mr-2 gl-flex gl-items-center">
+      <div class="folder-toggle-wrap gl-mr-2 !gl-flex gl-items-center">
         <gl-button
           v-if="hasChildren"
           :aria-label="toggleAriaLabel"
@@ -170,7 +170,7 @@ export default {
       <gl-loading-icon
         v-if="group.isChildrenLoading"
         size="lg"
-        class="gl-mr-3 gl-hidden gl-shrink-0 sm:gl-inline-flex"
+        class="flex-shrink-0 gl-mr-3 gl-hidden sm:gl-inline-flex"
       />
       <a
         :class="{ 'sm:gl-flex': !group.isChildrenLoading }"
@@ -186,33 +186,34 @@ export default {
           :project-name="group.name"
         />
       </a>
-      <div class="group-text-container gl-flex gl-flex-auto gl-items-center">
-        <div class="group-text gl-shrink gl-grow">
+      <div class="group-text-container flex-fill !gl-flex gl-items-center">
+        <div class="group-text flex-grow-1 flex-shrink-1">
           <div
-            class="title namespace-title gl-mr-3 gl-flex gl-flex-wrap gl-items-center gl-gap-3 gl-font-bold"
+            class="title namespace-title gl-mr-3 gl-flex gl-flex-wrap gl-items-center gl-font-bold"
           >
             <a
               v-gl-tooltip.bottom
               data-testid="group-name"
               :href="group.relativePath"
               :title="group.fullName"
-              class="no-expand !gl-text-default gl-break-anywhere"
+              class="no-expand gl-mr-3 !gl-text-gray-900 gl-break-anywhere"
               :itemprop="microdata.nameItemprop"
             >
               <!-- ending bracket must be by closing tag to prevent -->
               <!-- link hover text-decoration from over-extending -->
               {{ group.name }}
             </a>
-            <visibility-icon-button
+            <visibility-icon
               :is-group="isGroup"
               :visibility-level="group.visibility"
+              class="gl-mr-3"
               data-testid="group-visibility-icon"
               tooltip-placement="bottom"
             />
             <template v-if="shouldShowVisibilityWarning">
               <gl-button
                 ref="visibilityWarningButton"
-                class="!gl-bg-transparent !gl-p-1"
+                class="gl-mr-3 !gl-bg-transparent !gl-p-1"
                 category="tertiary"
                 icon="warning"
                 :aria-label="$options.i18n.popoverTitle"
@@ -252,7 +253,7 @@ export default {
         <div v-else-if="group.archived">
           <gl-badge variant="info">{{ __('Archived') }}</gl-badge>
         </div>
-        <div class="metadata gl-flex gl-shrink-0 gl-grow gl-flex-wrap md:gl-justify-between">
+        <div class="metadata justify-content-md-between gl-flex gl-shrink-0 gl-grow gl-flex-wrap">
           <item-stats :item="group" class="group-stats gl-hidden gl-items-center md:gl-flex" />
           <item-actions
             v-if="showActionsMenu"

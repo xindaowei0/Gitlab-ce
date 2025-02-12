@@ -2,12 +2,13 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Jira issue management
 ---
+
+# Jira issue management
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can [manage Jira issues directly in GitLab](configure.md).
 You can then refer to Jira issues by ID in GitLab commits and merge requests.
@@ -54,7 +55,7 @@ You can [disable comments](#disable-comments-on-jira-issues) on issues.
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 With this integration, you can prevent merge requests from being merged if they do not refer to a Jira issue.
 To enable this feature:
@@ -82,8 +83,6 @@ When you do not configure custom rules, the
 
 ### Define a regex pattern
 
-> - Integration name [updated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166555) to **Jira issues** in GitLab 17.6.
-
 You can use a regular expression (regex) to match Jira issue keys.
 The regex pattern must follow the [RE2 syntax](https://github.com/google/re2/wiki/Syntax).
 
@@ -91,7 +90,7 @@ To define a regex pattern for Jira issue keys:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Integrations**.
-1. Select **Jira issues**.
+1. Select **Jira**.
 1. Go to the **Jira issue matching** section.
 1. In the **Jira issue regex** text box, enter a regex pattern.
 1. Select **Save changes**.
@@ -101,8 +100,6 @@ For more information, see the
 
 ### Define a prefix
 
-> - Integration name [updated](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/166555) to **Jira issues** in GitLab 17.6.
-
 You can use a prefix to match Jira issue keys.
 For example, if your Jira issue key is `ALPHA-1` and you define a `JIRA#` prefix,
 GitLab matches `JIRA#ALPHA-1` rather than `ALPHA-1`.
@@ -111,7 +108,7 @@ To define a prefix for Jira issue keys:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Integrations**.
-1. Select **Jira issues**.
+1. Select **Jira**.
 1. Go to the **Jira issue matching** section.
 1. In the **Jira issue prefix** text box, enter a prefix.
 1. Select **Save changes**.

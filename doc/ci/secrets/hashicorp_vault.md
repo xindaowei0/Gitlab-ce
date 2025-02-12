@@ -1,17 +1,19 @@
 ---
-stage: Software Supply Chain Security
+stage: Verify
 group: Pipeline Security
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use HashiCorp Vault secrets in GitLab CI/CD
 ---
+
+# Use HashiCorp Vault secrets in GitLab CI/CD
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 WARNING:
-Authenticating with `CI_JOB_JWT` was [deprecated in GitLab 15.9 and removed in GitLab 17.0](../../update/deprecations.md#old-versions-of-json-web-tokens-are-deprecated).
-Use [ID tokens to authenticate with HashiCorp Vault](hashicorp_vault.md#example)
+Authenticating with `CI_JOB_JWT` was [deprecated in GitLab 15.9](../../update/deprecations.md#old-versions-of-json-web-tokens-are-deprecated)
+and the token is scheduled to be removed in GitLab 18.0. Use
+[ID tokens to authenticate with HashiCorp Vault](id_token_authentication.md#automatic-id-token-authentication-with-hashicorp-vault)
 instead, as demonstrated on this page.
 
 NOTE:
@@ -67,8 +69,8 @@ The following fields are included in the JWT:
 | `environment`           | Job specifies an environment               | Environment this job specifies |
 | `groups_direct`         | User is a direct member of 0 to 200 groups | The paths of the user's direct membership groups. Omitted if the user is a direct member of more than 200 groups. ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435848) in GitLab 16.11). |
 | `environment_protected` | Job specifies an environment               | `true` if specified environment is protected, `false` otherwise |
-| `deployment_tier`       | Job specifies an environment               | [Deployment tier](../environments/_index.md#deployment-tier-of-environments) of environment this job specifies ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363590) in GitLab 15.2) |
-| `environment_action`    | Job specifies an environment               | [Environment action (`environment:action`)](../environments/_index.md) specified in the job. ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/) in GitLab 16.5) |
+| `deployment_tier`       | Job specifies an environment               | [Deployment tier](../environments/index.md#deployment-tier-of-environments) of environment this job specifies ([introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/363590) in GitLab 15.2) |
+| `environment_action`    | Job specifies an environment               | [Environment action (`environment:action`)](../environments/index.md) specified in the job. ([Introduced](https://gitlab.com/gitlab-org/gitlab/-/) in GitLab 16.5) |
 
 Example JWT payload:
 
@@ -166,8 +168,7 @@ Success! Uploaded policy: myproject-production
 
 You also need roles that link the JWT with these policies.
 
-For example, one role for staging named `myproject-staging`. The [bound claims](https://developer.hashicorp.com/vault/api-docs/auth/jwt#bound_claims)
-is configured to only allow the policy to be used for the `main` branch in the project with ID `22`:
+One for staging named `myproject-staging`:
 
 ```shell
 $ vault write auth/jwt/role/myproject-staging - <<EOF
@@ -179,15 +180,14 @@ $ vault write auth/jwt/role/myproject-staging - <<EOF
   "bound_audiences": "https://vault.example.com",
   "bound_claims": {
     "project_id": "22",
-    "ref": "main",
+    "ref": "master",
     "ref_type": "branch"
   }
 }
 EOF
 ```
 
-And one role for production named `myproject-production`. The `bound_claims` section
-for this role only allows protected branches that match the `auto-deploy-*` pattern to access the secrets.
+And one for production named `myproject-production`:
 
 ```shell
 $ vault write auth/jwt/role/myproject-production - <<EOF
@@ -207,6 +207,9 @@ $ vault write auth/jwt/role/myproject-production - <<EOF
 }
 EOF
 ```
+
+This example uses [bound claims](https://developer.hashicorp.com/vault/api-docs/auth/jwt#bound_claims)
+to specify that only a JWT with matching values for the specified claims is allowed to authenticate.
 
 Combined with [protected branches](../../user/project/repository/branches/protected.md),
 you can restrict who is able to authenticate and read the secrets.
@@ -297,7 +300,7 @@ should be used to validate the token.
 
 For the full list of available configuration options, see Vault's [API documentation](https://developer.hashicorp.com/vault/api-docs/auth/jwt#configure).
 
-In GitLab, create the following [CI/CD variables](../variables/_index.md#for-a-project)
+In GitLab, create the following [CI/CD variables](../variables/index.md#for-a-project)
 to provide details about your Vault server:
 
 - `VAULT_SERVER_URL` - The URL of your Vault server, for example `https://vault.example.com:8200`.
@@ -309,8 +312,6 @@ to provide details about your Vault server:
 - `VAULT_NAMESPACE` - Optional. The [Vault Enterprise namespace](https://developer.hashicorp.com/vault/docs/enterprise/namespaces)
   to use for reading secrets and authentication. If no namespace is specified, Vault uses the root (`/`) namespace.
   The setting is ignored by Vault Open Source.
-
-### Automatic ID token authentication with Hashicorp Vault
 
 The following job, when run for the default branch, can read secrets under `secret/myproject/staging/`,
 but not the secrets under `secret/myproject/production/`:
@@ -335,45 +336,6 @@ In this example:
 - `secret/myproject/staging/db` - The path location of the secret in Vault.
 - `password` The field to be fetched in the referenced secret.
 
-If more than one ID token is defined, use the `token` keyword to specify which token should be used. For example:
-
-```yaml
-job_with_secrets:
-  id_tokens:
-    FIRST_ID_TOKEN:
-      aud: https://first.service.com
-    SECOND_ID_TOKEN:
-      aud: https://second.service.com
-  secrets:
-    FIRST_DB_PASSWORD:
-      vault: first/db/password
-      token: $FIRST_ID_TOKEN
-    SECOND_DB_PASSWORD:
-      vault: second/db/password
-      token: $SECOND_ID_TOKEN
-  script:
-    - access-first-db.sh --token $FIRST_DB_PASSWORD
-    - access-second-db.sh --token $SECOND_DB_PASSWORD
-```
-
-### Manual ID Token authentication
-
-You can use ID tokens to authenticate with HashiCorp Vault manually. For example:
-
-```yaml
-manual_authentication:
-  variables:
-    VAULT_ADDR: http://vault.example.com:8200
-  image: vault:latest
-  id_tokens:
-    VAULT_ID_TOKEN:
-      aud: http://vault.example.com
-  script:
-    - export VAULT_TOKEN="$(vault write -field=token auth/jwt/login role=myproject-example jwt=$VAULT_ID_TOKEN)"
-    - export PASSWORD="$(vault kv get -field=password secret/myproject/example/db)"
-    - my-authentication-script.sh $VAULT_TOKEN $PASSWORD
-```
-
 ### Limit token access to Vault secrets
 
 You can control ID token access to Vault secrets by using Vault protections
@@ -391,17 +353,3 @@ and GitLab features. For example, restrict the token by:
   that are restricted to a subset of project users.
 - Scoping the JWT to [GitLab protected tags](../../user/project/protected_tags.md),
   that are restricted to a subset of project users.
-
-## Troubleshooting
-
-### `The secrets provider can not be found. Check your CI/CD variables and try again.` message
-
-You might receive this error when attempting to start a job configured to access HashiCorp Vault:
-
-```plaintext
-The secrets provider can not be found. Check your CI/CD variables and try again.
-```
-
-The job can't be created because the required variable is not defined:
-
-- `VAULT_SERVER_URL`

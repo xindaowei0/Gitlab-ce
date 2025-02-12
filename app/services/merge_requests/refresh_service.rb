@@ -194,7 +194,7 @@ module MergeRequests
       return unless abort_auto_merges?(merge_request)
 
       learn_more_url = Rails.application.routes.url_helpers.help_page_url(
-        'ci/pipelines/merge_trains.md',
+        'ci/pipelines/merge_trains',
         anchor: 'merge-request-dropped-from-the-merge-train'
       )
 
@@ -309,7 +309,7 @@ module MergeRequests
     # `MergeRequestsClosingIssues` model (as a performance optimization).
     # rubocop: disable CodeReuse/ActiveRecord
     def cache_merge_requests_closing_issues
-      @project.merge_requests.where(source_branch: @push.branch_name).find_each do |merge_request|
+      @project.merge_requests.where(source_branch: @push.branch_name).each do |merge_request|
         merge_request.cache_merge_request_closes_issues!(@current_user)
       end
     end

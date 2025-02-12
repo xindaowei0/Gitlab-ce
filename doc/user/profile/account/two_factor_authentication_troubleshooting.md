@@ -1,20 +1,22 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting two-factor authentication
 ---
+
+# Troubleshooting two-factor authentication
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed
+**Offering:** GitLab.com, Self-managed
 
-## Error: `HTTP Basic: Access denied. If a password was provided for Git authentication ...`
+## Error: `HTTP Basic: Access denied. The provided password or token ...`
 
 When making a request, you can receive the following error:
 
 ```plaintext
-HTTP Basic: Access denied. If a password was provided for Git authentication, the password was incorrect or you're required to use a token instead of a password. If a token was provided, it was either incorrect, expired, or improperly scoped.
+HTTP Basic: Access denied. The provided password or token is incorrect or your account has 2FA enabled and you must use a personal
+access token instead of a password.
 ```
 
 This error occurs in the following scenarios:
@@ -35,9 +37,9 @@ Instead you can authenticate:
   - For Git requests over HTTP(S), a PAT with `read_repository` or `write_repository` scope is required.
   - For [GitLab container registry](../../packages/container_registry/authenticate_with_container_registry.md) requests, a PAT
     with `read_registry` or `write_registry` scope is required.
-  - For [dependency proxy](../../packages/dependency_proxy/_index.md#authenticate-with-the-dependency-proxy-for-container-images) requests, a PAT with
+  - For [Dependency Proxy](../../packages/dependency_proxy/index.md#authenticate-with-the-dependency-proxy) requests, a PAT with
     `read_registry` and `write_registry` scopes is required.
-- If you have configured LDAP, using an [LDAP password](../../../administration/auth/ldap/_index.md)
+- If you have configured LDAP, using an [LDAP password](../../../administration/auth/ldap/index.md)
 - Using an [OAuth credential helper](../../profile/account/two_factor_authentication.md#oauth-credential-helpers).
 
 ## Error: "invalid pin code"
@@ -150,4 +152,4 @@ You should sign in and re-enable 2FA as soon as possible.
 
 If you are a top-level Owner of a namespace on a paid plan, you can disable 2FA for enterprise users.
 For more information, see
-[Disable two-factor-authentication](../../enterprise_user/_index.md#disable-two-factor-authentication).
+[Disable two-factor-authentication](../../enterprise_user/index.md#disable-two-factor-authentication).

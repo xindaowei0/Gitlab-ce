@@ -3,12 +3,13 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Sign commits in your GitLab repository with GPG (GNU Privacy Guard) keys."
-title: Sign commits with GPG
 ---
+
+# Sign commits with GPG
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can sign the commits you make in a GitLab repository with a
 GPG ([GNU Privacy Guard](https://gnupg.org/)) key.
@@ -23,7 +24,7 @@ For GitLab to consider a commit verified:
 - The committer's public key must be uploaded to their GitLab account.
 - One of the email addresses in the GPG public key must match a **verified** email address
   used by the committer in GitLab. To keep this address private, use the automatically generated
-  [private commit email address](../../../profile/_index.md#use-an-automatically-generated-private-commit-email)
+  [private commit email address](../../../profile/index.md#use-an-automatically-generated-private-commit-email)
   GitLab provides in your profile.
 - The committer's email address must match the verified email address from the
   GPG key.
@@ -80,7 +81,7 @@ If you don't already have a GPG key, create one:
 1. To confirm your answers, enter `y`.
 1. Enter your name.
 1. Enter your email address. It must match a
-   [verified email address](../../../profile/_index.md#change-the-email-displayed-on-your-commits)
+   [verified email address](../../../profile/index.md#change-the-email-displayed-on-your-commits)
    in your GitLab account.
 1. Optional. Enter a comment to display in parentheses after your name.
 1. GPG displays the information you've entered so far. Edit the information or press
@@ -126,7 +127,7 @@ To add a GPG key to your user settings:
 1. To add the key to your account, select **Add key**. GitLab shows the key's
    fingerprint, email address, and creation date:
 
-   ![GPG key single page](img/profile_settings_gpg_keys_single_key_v9_5.png)
+   ![GPG key single page](img/profile_settings_gpg_keys_single_key.png)
 
 After you add a key, you cannot edit it. Instead, remove the offending key and re-add it.
 
@@ -173,7 +174,7 @@ you can sign individual commits manually, or configure Git to default to signed 
      ```
 
   1. Enter the passphrase of your GPG key when asked.
-  1. Push to GitLab and check that your commits [are verified](../signed_commits/_index.md#verify-commits).
+  1. Push to GitLab and check that your commits [are verified](../signed_commits/index.md#verify-commits).
 - Sign all Git commits by default by running this command:
 
   ```shell
@@ -277,30 +278,14 @@ git config --global gpg.program gpg2
 If your GPG key is password protected and the password entry prompt does not appear,
 add `export GPG_TTY=$(tty)` to your shell's `rc` file (commonly `~/.bashrc` or `~/.zshrc`)
 
-### GPG fails to sign data
+### GPG failed to sign the data
 
-If your GPG key is password protected, and you receive one of the following errors:
+If your GPG key is password protected and you receive the error:
 
-```plaintext
+```shell
 error: gpg failed to sign the data
 fatal: failed to write commit object
-gpg: signing failed: Inappropriate ioctl for device
 ```
 
-If the password entry prompt doesn't appear:
-
-1. Open your shell's configuration file, commonly `~/.bashrc` or `~/.zshrc`, in a text editor.
-1. Add the following line to the file:
-
-   ```shell
-   export GPG_TTY=$(tty)
-   ```
-
-1. Save the file and exit the text editor.
-1. Apply the changes. Choose one of the following:
-
-   - Restart your terminal.
-   - Run `source ~/.bashrc` or `source ~/.zshrc`.
-
-NOTE:
-The exact steps may vary depending on your operating system and shell configuration.
+If the password entry prompt does not appear, add `export GPG_TTY=$(tty)` to your shell's `rc` file
+(commonly `~/.bashrc` or `~/.zshrc`) and restart your terminal.

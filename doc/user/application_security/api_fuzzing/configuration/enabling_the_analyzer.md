@@ -1,9 +1,10 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Enabling the analyzer
 ---
+
+# Enabling the analyzer
 
 Prerequisites:
 
@@ -97,7 +98,7 @@ To configure API fuzzing in GitLab with an OpenAPI Specification:
 
 1. Add the `fuzz` stage to your `.gitlab-ci.yml` file.
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Fuzzing.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml)
    in your `.gitlab-ci.yml` file.
 
@@ -128,7 +129,7 @@ Example `.gitlab-ci.yml` file using an OpenAPI Specification:
      - fuzz
 
    include:
-     - template: Security/API-Fuzzing.gitlab-ci.yml
+     - template: API-Fuzzing.gitlab-ci.yml
 
    variables:
      FUZZAPI_PROFILE: Quick-10
@@ -163,7 +164,7 @@ To configure API fuzzing to use a HAR file:
 
 1. Add the `fuzz` stage to your `.gitlab-ci.yml` file.
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Fuzzing.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml)
    in your `.gitlab-ci.yml` file.
 
@@ -194,7 +195,7 @@ Example `.gitlab-ci.yml` file using a HAR file:
      - fuzz
 
    include:
-     - template: Security/API-Fuzzing.gitlab-ci.yml
+     - template: API-Fuzzing.gitlab-ci.yml
 
    variables:
      FUZZAPI_PROFILE: Quick-10
@@ -234,7 +235,7 @@ The GraphQL endpoint must support introspection queries for this method to work 
 
 To configure API Fuzzing to use an GraphQL endpoint URL that provides information about the target API to test:
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Fuzzing.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml) in your `.gitlab-ci.yml` file.
 
 1. Provide the GraphQL endpoint path, for example `/api/graphql`. Specify the path by adding the `FUZZAPI_GRAPHQL` variable.
@@ -252,7 +253,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 apifuzzer_fuzz:
   variables:
@@ -272,7 +273,7 @@ API Fuzzing can use a GraphQL schema file to understand and test a GraphQL endpo
 
 To configure API Fuzzing to use a GraphQl schema file that provides information about the target API to test:
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Fuzzing.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml) in your `.gitlab-ci.yml` file.
 
 1. Provide the GraphQL endpoint path, for example `/api/graphql`. Specify the path by adding the `FUZZAPI_GRAPHQL` variable.
@@ -293,7 +294,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 apifuzzer_fuzz:
   variables:
@@ -309,7 +310,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 apifuzzer_fuzz:
   variables:
@@ -347,7 +348,7 @@ To configure API fuzzing to use a Postman Collection file:
 
 1. Add the `fuzz` stage to your `.gitlab-ci.yml` file.
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Fuzzing.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Fuzzing.gitlab-ci.yml)
    in your `.gitlab-ci.yml` file.
 
@@ -379,7 +380,7 @@ Example `.gitlab-ci.yml` file using a Postman Collection file:
      - fuzz
 
    include:
-     - template: Security/API-Fuzzing.gitlab-ci.yml
+     - template: API-Fuzzing.gitlab-ci.yml
 
    variables:
      FUZZAPI_PROFILE: Quick-10
@@ -408,15 +409,15 @@ requests. These placeholders are called variables, as explained in [using variab
 You can use variables to store and reuse values in your requests and scripts. For example, you can
 edit the collection to add variables to the document:
 
-![Edit collection variable tab View](../img/api_fuzzing_postman_collection_edit_variable_v13_9.png)
+![Edit collection variable tab View](../img/api_fuzzing_postman_collection_edit_variable.png)
 
 Or alternatively, you can add variables in an environment:
 
-![Edit environment variables View](../img/api_fuzzing_postman_environment_edit_variable_v13_9.png)
+![Edit environment variables View](../img/api_fuzzing_postman_environment_edit_variable.png)
 
 You can then use the variables in sections such as URL, headers, and others:
 
-![Edit request using variables View](../img/api_fuzzing_postman_request_edit_v13_9.png)
+![Edit request using variables View](../img/api_fuzzing_postman_request_edit.png)
 
 Postman has grown from a basic client tool with a nice UX experience to a more complex ecosystem that allows testing APIs with scripts, creating complex collections that trigger secondary requests, and setting variables along the way. Not every feature in the Postman ecosystem is supported. For example, scripts are not supported. The main focus of the Postman support is to ingest Postman Collection definitions that are used by the Postman Client and their related variables defined in the workspace, environments, and the collections themselves.
 
@@ -663,7 +664,7 @@ stages:
      - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick-10
@@ -683,7 +684,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -703,7 +704,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -723,7 +724,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -757,7 +758,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -789,7 +790,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -824,7 +825,7 @@ stages:
   - fuzz
 
 include:
-  - template: Security/API-Fuzzing.gitlab-ci.yml
+  - template: API-Fuzzing.gitlab-ci.yml
 
 variables:
   FUZZAPI_PROFILE: Quick
@@ -897,13 +898,13 @@ Follow these steps to view details of a fuzzing fault:
 
 Fuzzing faults show up as vulnerabilities with a severity of Unknown. The Security Dashboard is a
 good place to get an overview of all the security vulnerabilities in your groups, projects and
-pipelines. For more information, see the [Security Dashboard documentation](../../security_dashboard/_index.md).
+pipelines. For more information, see the [Security Dashboard documentation](../../security_dashboard/index.md).
 
 ### Interacting with the vulnerabilities
 
 Fuzzing faults show up as vulnerabilities with a severity of Unknown.
 Once a fault is found, you can interact with it. Read more on how to
-[address the vulnerabilities](../../vulnerabilities/_index.md).
+[address the vulnerabilities](../../vulnerabilities/index.md).
 
 ## Handling False Positives
 

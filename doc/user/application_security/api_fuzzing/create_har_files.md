@@ -1,20 +1,21 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Create HAR Files
 ---
+
+# Create HAR Files
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 HTTP Archive (HAR) format files are an industry standard for exchanging information about HTTP
 requests and HTTP responses. A HAR file's content is JSON formatted, containing browser interactions
 with a web site. The file extension `.har` is commonly used.
 
 The HAR files can be used to perform [web API Fuzz Testing](configuration/enabling_the_analyzer.md#http-archive-har) as part of
-your [GitLab CI/CD](../../../ci/_index.md) pipelines.
+your [GitLab CI/CD](../../../ci/index.md) pipelines.
 
 WARNING:
 A HAR file stores information exchanged between web client and web server. It could also
@@ -235,4 +236,4 @@ intact.
 The following example demonstrates use of [Visual Studio Code](https://code.visualstudio.com/) text
 editor to edit an Authorization token found in a header.
 
-![Authorization token edited in Visual Studio Code](img/vscode_har_edit_auth_header_v13_12.png)
+![Authorization token edited in Visual Studio Code](img/vscode_har_edit_auth_header.png)

@@ -4,7 +4,7 @@ require 'spec_helper'
 require_migration!
 
 RSpec.describe SyncFkReferencingPCiPipelines, migration: :gitlab_ci, feature_category: :continuous_integration do
-  let!(:all_tmp_fk_names) do
+  let(:all_tmp_fk_names) do
     (described_class::FOREIGN_KEYS + described_class::P_FOREIGN_KEYS).pluck(:name)
   end
 

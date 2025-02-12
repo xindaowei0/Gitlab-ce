@@ -102,7 +102,7 @@ class SyncFkReferencingPCiPipelines < Gitlab::Database::Migration[2.2]
       next unless foreign_key_exists?(options[:source_table], name: options[:name])
 
       with_lock_retries do
-        validate_foreign_key(options[:source_table], options[:column], name: options[:name])
+        validate_foreign_key(options[:source_table], options[:column], name: options[:name]) # rubocop:disable Migration/WithLockRetriesDisallowedMethod -- this method should be added to the allowlist
       end
       replace_foreign_key_for_new_referencing_table(options)
     end

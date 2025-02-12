@@ -4,14 +4,6 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
   module Models
     module Ci
       class FinishedPipelinesBase < ClickHouse::Models::BaseModel
-        def self.time_window_valid?(from_time, to_time)
-          raise NotImplementedError, "subclasses of #{self.class.name} must implement #{__method__}"
-        end
-
-        def self.validate_time_window(from_time, to_time)
-          raise NotImplementedError, "subclasses of #{self.class.name} must implement #{__method__}"
-        end
-
         def self.for_project(project)
           new.for_project(project)
         end
@@ -26,14 +18,6 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
 
         def for_project(project)
           where(path: project.project_namespace.traversal_path)
-        end
-
-        def for_source(source)
-          where(source: source)
-        end
-
-        def for_ref(ref)
-          where(ref: ref)
         end
 
         def within_dates(from_time, to_time)
@@ -53,32 +37,11 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
         end
 
         def group_by_status
-          group(@query_builder.table[:status])
-        end
-
-        def group_by_timestamp_bin
-          group(timestamp_alias)
-        end
-
-        def timestamp_bin_function(time_series_period)
-          Arel::Nodes::NamedFunction.new(
-            'dateTrunc',
-            [
-              Arel::Nodes.build_quoted(time_series_period.to_s),
-              @query_builder.table[:started_at_bucket],
-              timezone
-            ]
-          ).as(timestamp_alias)
+          group([@query_builder.table[:status]])
         end
 
         def count_pipelines_function
           Arel::Nodes::NamedFunction.new('countMerge', [@query_builder.table[:count_pipelines]])
-        end
-
-        def duration_quantile_function(quantile)
-          Arel::Nodes::NamedFunction
-            .new("quantileMerge(#{quantile / 100.0})", [@query_builder.table[:duration_quantile]])
-            .as("p#{quantile}")
         end
 
         private
@@ -87,16 +50,8 @@ module ClickHouse # rubocop:disable Gitlab/BoundedContexts -- Existing module
           Arel::Nodes::NamedFunction.new('toDateTime64', [
             Arel::Nodes::SqlLiteral.new(date.utc.strftime("'%Y-%m-%d %H:%M:%S'")),
             6,
-            timezone
+            Arel::Nodes.build_quoted('UTC')
           ])
-        end
-
-        def timestamp_alias
-          Arel.sql('timestamp')
-        end
-
-        def timezone
-          Arel::Nodes.build_quoted('UTC')
         end
       end
     end

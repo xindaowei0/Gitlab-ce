@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Todo, feature_category: :notifications do
+RSpec.describe Todo, feature_category: :team_planning do
   let(:issue) { create(:issue) }
 
   describe 'relationships' do
@@ -10,7 +10,7 @@ RSpec.describe Todo, feature_category: :notifications do
     it { is_expected.to belong_to(:note) }
     it { is_expected.to belong_to(:project) }
     it { is_expected.to belong_to(:group) }
-    it { is_expected.to belong_to(:target).touch(false) }
+    it { is_expected.to belong_to(:target).touch(true) }
     it { is_expected.to belong_to(:user) }
   end
 
@@ -304,27 +304,6 @@ RSpec.describe Todo, feature_category: :notifications do
       end
     end
 
-    context 'when the todo is coming from a wiki page' do
-      let_it_be(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, project: project) }
-
-      context 'when coming from the wiki page itself' do
-        let_it_be(:todo) { create(:todo, project: project, user: current_user, target: wiki_page_meta) }
-
-        it 'returns the wiki page web path' do
-          is_expected.to eq("http://localhost/#{project.full_path}/-/wikis/#{wiki_page_meta.canonical_slug}")
-        end
-      end
-
-      context 'when coming from a note on the wiki page' do
-        let_it_be(:note) { create(:note, project: project, noteable: wiki_page_meta) }
-        let_it_be(:todo) { create(:todo, project: project, user: current_user, note: note, target: wiki_page_meta) }
-
-        it 'returns the wiki page web path with an anchor to the note' do
-          is_expected.to eq("http://localhost/#{project.full_path}/-/wikis/#{wiki_page_meta.canonical_slug}#note_#{note.id}")
-        end
-      end
-    end
-
     context 'when the todo is coming from an alert' do
       let_it_be(:alert) { create(:alert_management_alert, project: project) }
       let_it_be(:todo) { create(:todo, project: project, user: current_user, target: alert) }
@@ -351,13 +330,6 @@ RSpec.describe Todo, feature_category: :notifications do
           is_expected.to eq("http://localhost/groups/#{group.full_path}/-/group_members?tab=access_requests")
         end
       end
-    end
-
-    context 'when todo is for an expired SSH key' do
-      let_it_be(:key) { create(:key, user: current_user) }
-      let_it_be(:todo) { build(:todo, target: key, project: nil, group: nil, user: current_user) }
-
-      it { is_expected.to eq("http://localhost/-/user_settings/ssh_keys/#{key.id}") }
     end
   end
 
@@ -573,18 +545,6 @@ RSpec.describe Todo, feature_category: :notifications do
     end
   end
 
-  describe '.pending_for_expiring_ssh_keys' do
-    it 'returns only todos matching the given key ids' do
-      todo1 = create(:todo, target_type: Key, target_id: 1, action: described_class::SSH_KEY_EXPIRING_SOON, state: :pending)
-      todo2 = create(:todo, target_type: Key, target_id: 2, action: described_class::SSH_KEY_EXPIRING_SOON, state: :pending)
-      create(:todo, target_type: Key, target_id: 3, action: described_class::SSH_KEY_EXPIRING_SOON, state: :done)
-      create(:todo, target_type: Issue, target_id: 1, action: described_class::ASSIGNED, state: :pending)
-      todos = described_class.pending_for_expiring_ssh_keys([1, 2, 3])
-
-      expect(todos).to contain_exactly(todo1, todo2)
-    end
-  end
-
   describe '.for_user' do
     it 'returns the expected todos' do
       user1 = create(:user)
@@ -683,24 +643,6 @@ RSpec.describe Todo, feature_category: :notifications do
 
         expect(Todo.where(id: ids).map(&:updated_at)).to all(be_like_time(expected_update_date))
       end
-    end
-  end
-
-  describe '.sort_by_snoozed_and_creation_dates' do
-    let_it_be(:todo1) { create(:todo) }
-    let_it_be(:todo2) { create(:todo, created_at: 3.hours.ago) }
-    let_it_be(:todo3) { create(:todo, snoozed_until: 1.hour.ago) }
-
-    context 'when sorting by ascending date' do
-      subject { described_class.sort_by_snoozed_and_creation_dates(direction: :asc) }
-
-      it { is_expected.to eq([todo2, todo3, todo1]) }
-    end
-
-    context 'when sorting by descending date' do
-      subject { described_class.sort_by_snoozed_and_creation_dates }
-
-      it { is_expected.to eq([todo1, todo3, todo2]) }
     end
   end
 

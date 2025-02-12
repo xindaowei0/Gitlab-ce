@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Int range partitioning
 ---
+
+# Int range partitioning
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/132148) in GitLab 16.8.
 
@@ -141,7 +142,7 @@ This step [queues a batched background migration](../batched_background_migratio
 
 This step must occur at least one release after the release that
 includes step (2). This gives time for the background
-migration to execute properly in GitLab Self-Managed instances. In this step,
+migration to execute properly in self-managed installations. In this step,
 add another post-deployment migration that cleans up after the
 background migration. This includes forcing any remaining jobs to
 execute, and copying data that may have been missed, due to dropped or

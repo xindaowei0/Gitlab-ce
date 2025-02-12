@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::PipelineSchedules::VariablesUpdateService, feature_category: :ci_variables do
+RSpec.describe Ci::PipelineSchedules::VariablesUpdateService, feature_category: :continuous_integration do
   let_it_be(:reporter) { create(:user) }
   let_it_be_with_reload(:user) { create(:user) }
   let_it_be_with_reload(:developer) { create(:user) }
@@ -14,10 +14,6 @@ RSpec.describe Ci::PipelineSchedules::VariablesUpdateService, feature_category: 
   let(:pipeline_schedule_variable) { create(:ci_pipeline_schedule_variable, pipeline_schedule: pipeline_schedule) }
 
   subject(:service) { described_class.new(pipeline_schedule_variable, user, params) }
-
-  before do
-    project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
-  end
 
   describe 'execute' do
     context 'when user does not have permission' do

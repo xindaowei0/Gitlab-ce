@@ -9,7 +9,10 @@ time_frame: all
 data_source: internal_events
 events:
   - name: usage_data_download_payload_clicked
-tiers:
+distribution:
+  - ce
+  - ee
+tier:
   - free
   - premium
   - ultimate

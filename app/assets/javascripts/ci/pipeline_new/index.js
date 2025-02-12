@@ -2,6 +2,7 @@ import Vue from 'vue';
 import VueApollo from 'vue-apollo';
 import createDefaultClient from '~/lib/graphql';
 import PipelineNewForm from './components/pipeline_new_form.vue';
+import { resolvers } from './graphql/resolvers';
 
 const mountPipelineNewForm = (el) => {
   const {
@@ -21,7 +22,6 @@ const mountPipelineNewForm = (el) => {
     refParam,
     settingsLink,
     varParam,
-    isMaintainer,
   } = el.dataset;
 
   const variableParams = JSON.parse(varParam);
@@ -30,7 +30,7 @@ const mountPipelineNewForm = (el) => {
   Vue.use(VueApollo);
 
   const apolloProvider = new VueApollo({
-    defaultClient: createDefaultClient(),
+    defaultClient: createDefaultClient(resolvers),
   });
 
   return new Vue({
@@ -59,7 +59,6 @@ const mountPipelineNewForm = (el) => {
           refParam,
           settingsLink,
           variableParams,
-          isMaintainer,
         },
       });
     },

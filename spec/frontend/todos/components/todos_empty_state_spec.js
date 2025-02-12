@@ -1,15 +1,15 @@
+import { mount } from '@vue/test-utils';
 import { GlEmptyState, GlLink, GlSprintf } from '@gitlab/ui';
 import emptyTodosAllDoneSvg from '@gitlab/svgs/dist/illustrations/empty-todos-all-done-md.svg';
 import emptyTodosSvg from '@gitlab/svgs/dist/illustrations/empty-todos-md.svg';
-import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import TodosEmptyState from '~/todos/components/todos_empty_state.vue';
-import { TODO_EMPTY_TITLE_POOL, TABS_INDICES } from '~/todos/constants';
+import { TODO_EMPTY_TITLE_POOL } from '~/todos/constants';
 
 describe('TodosEmptyState', () => {
   let wrapper;
 
-  const createComponent = (props = {}, currentTab = TABS_INDICES.pending) => {
-    wrapper = shallowMountExtended(TodosEmptyState, {
+  const createComponent = (props = {}) => {
+    wrapper = mount(TodosEmptyState, {
       propsData: {
         isFiltered: false,
         ...props,
@@ -17,15 +17,9 @@ describe('TodosEmptyState', () => {
       provide: {
         issuesDashboardPath: '/dashboard/issues',
         mergeRequestsDashboardPath: '/dashboard/merge_requests',
-        currentTab,
-      },
-      stubs: {
-        GlSprintf,
       },
     });
   };
-
-  const findDocLink = () => wrapper.findByTestId('doc-link');
 
   it('renders the empty state component', () => {
     createComponent();
@@ -57,7 +51,7 @@ describe('TodosEmptyState', () => {
     });
 
     it('renders a link to the documentation', () => {
-      const docLink = findDocLink();
+      const docLink = wrapper.findAll('a').at(2);
       expect(docLink.attributes('href')).toBe(TodosEmptyState.docsPath);
       expect(docLink.text()).toBe('What actions create to-do items?');
     });
@@ -71,48 +65,6 @@ describe('TodosEmptyState', () => {
     it('renders the correct title', () => {
       expect(wrapper.findComponent(GlEmptyState).props('title')).toBe(
         'Sorry, your filter produced no results',
-      );
-    });
-
-    it('does not render a description', () => {
-      expect(wrapper.findComponent(GlSprintf).exists()).toBe(false);
-    });
-
-    it('uses the correct illustration', () => {
-      expect(wrapper.findComponent(GlEmptyState).props('svgPath')).toBe(emptyTodosSvg);
-    });
-  });
-
-  describe('when on "Snoozed" tab', () => {
-    beforeEach(() => {
-      createComponent({ isFiltered: false }, TABS_INDICES.snoozed);
-    });
-
-    it('renders the correct title', () => {
-      expect(wrapper.findComponent(GlEmptyState).props('title')).toBe(
-        'There are no snoozed to-do items yet.',
-      );
-    });
-
-    it('renders the correct a description', () => {
-      expect(wrapper.findComponent(GlEmptyState).text()).toContain(
-        'When to-do items are snoozed, they will appear here.',
-      );
-    });
-
-    it('uses the correct illustration', () => {
-      expect(wrapper.findComponent(GlEmptyState).props('svgPath')).toBe(emptyTodosSvg);
-    });
-  });
-
-  describe('when on "Done" tab', () => {
-    beforeEach(() => {
-      createComponent({ isFiltered: false }, TABS_INDICES.done);
-    });
-
-    it('renders the correct title', () => {
-      expect(wrapper.findComponent(GlEmptyState).props('title')).toBe(
-        'There are no done to-do items yet.',
       );
     });
 

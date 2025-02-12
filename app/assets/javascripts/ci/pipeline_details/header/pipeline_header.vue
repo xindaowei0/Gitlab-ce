@@ -333,7 +333,7 @@ export default {
             <gl-link
               v-if="user"
               :href="user.webUrl"
-              class="js-user-link gl-inline-block gl-font-bold gl-text-default"
+              class="js-user-link gl-inline-block gl-font-bold gl-text-gray-900"
               :data-user-id="userId"
               :data-username="user.username"
               data-testid="pipeline-user-link"

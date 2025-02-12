@@ -23,7 +23,10 @@ events:
   unique: user.id
 performance_indicator_type:
 - gmau
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

@@ -3,8 +3,9 @@ info: For assistance with this Style Guide page, see https://handbook.gitlab.com
 stage: none
 group: unassigned
 description: 'Writing styles, markup, formatting, and other standards for GitLab Documentation.'
-title: Product availability details
 ---
+
+# Product availability details
 
 Product availability details provide information about a feature and are displayed under the topic title.
 
@@ -17,7 +18,7 @@ The Markdown for availability details should look like the following:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 **Status:** Experiment
 
 > - [Introduced](https://link-to-issue) in GitLab 16.3.
@@ -33,15 +34,15 @@ Use the following text for the tier, offering, status, and version history.
 For offering, use any combination of these words, in this order, separated by commas:
 
 - `GitLab.com`
-- `GitLab Self-Managed`
+- `Self-managed`
 - `GitLab Dedicated`
 
 For example:
 
 - `GitLab.com`
-- `GitLab.com, GitLab Self-Managed`
-- `GitLab Self-Managed`
-- `GitLab Self-Managed, GitLab Dedicated`
+- `GitLab.com, Self-managed`
+- `Self-managed`
+- `Self-managed, GitLab Dedicated`
 
 ### Tier
 
@@ -56,12 +57,21 @@ For tier, choose one:
 Document add-ons by using the phrase `with` and the add-on.
 For example, `with GitLab Duo Pro`.
 
+As of August, 2024, all GitLab Duo features except Code Suggestions have
+forward-looking tier statements. Use these type of statements until further notice.
+
 The possibilities are:
 
 ```markdown
-**Tier:** Premium with GitLab Duo Pro, Ultimate with GitLab Duo Pro or Enterprise
-**Tier:** Ultimate with GitLab Duo Pro or Enterprise
-**Tier:** Ultimate with GitLab Duo Enterprise
+**Tier:** For a limited time, Premium or Ultimate. In the future, Premium with GitLab Duo Pro or Ultimate with [GitLab Duo Pro or Enterprise](../../subscriptions/subscription-add-ons.md).
+**Tier:** For a limited time, Ultimate. In the future, Ultimate with [GitLab Duo Pro or Enterprise](../../subscriptions/subscription-add-ons.md).
+**Tier:** For a limited time, Ultimate. In the future, Ultimate with [GitLab Duo Enterprise](../../subscriptions/subscription-add-ons.md).
+```
+
+You might have to differentiate which add-on applies for each offering (GitLab.com, Dedicated, self-managed). If you have to differentiate, use this format:
+
+```markdown
+**Tier: GitLab.com and Self-managed:** For a limited time, Premium or Ultimate. In the future, Premium with GitLab Duo Pro or Ultimate with [GitLab Duo Pro or Enterprise](../../subscriptions/subscription-add-ons.md). **GitLab Dedicated:** GitLab Duo Pro or Enterprise.
 ```
 
 NOTE:
@@ -73,7 +83,6 @@ For status, choose one:
 
 - `Beta`
 - `Experiment`
-- `Limited availability`
 
 Generally available features should not have a status.
 
@@ -91,8 +100,7 @@ In addition:
 
 - Ensure that the output generates properly.
 - Ensure the version history begins with `> -`.
-- If possible, include a link to the related issue. If there is no related issue, link to a merge request, or epic.
-- Do not link to [confidential issues](../styleguide/_index.md#confidential-or-restricted-access-links).
+- If possible, include a link to the related issue, merge request, or epic.
 - Do not link to the pricing page. Do not include the subscription tier.
 
 #### Updated features
@@ -128,15 +136,8 @@ For features that move to another subscription tier, use `moved`:
 For a feature status change from experiment to beta, use `changed`:
 
 ```markdown
-> - [Introduced](https://issue-link) as an [experiment](../../policy/development_stages_support.md) in GitLab 15.7.
-> - [Changed](https://issue-link) from experiment to beta in GitLab 16.0.
-```
-
-For a feature status change from beta to limited availability, use `changed`:
-
-```markdown
-> - [Changed](https://issue-link) from experiment to beta in GitLab 16.0.
-> - [Changed](https://issue-link) from beta to limited availability in GitLab 16.3.
+> - [Introduced](https://issue-link) as an [experiment](../../policy/experiment-beta-support.md) in GitLab 15.7.
+> - [Changed](https://issue-link) to beta in GitLab 16.0.
 ```
 
 For a change to generally available, use:
@@ -163,8 +164,8 @@ For features introduced behind feature flags, add details about the feature flag
 Remove history items and inline text that refer to unsupported versions.
 
 GitLab supports the current major version and two previous major versions.
-For example, if 17.0 is the current major version, all major and minor releases of
-GitLab 17.0, 16.0, and 15.0 are supported.
+For example, if 16.0 is the current major version, all major and minor releases of
+GitLab 16.0, 15.0, and 14.0 are supported.
 
 For the list of current supported versions, see [Version support](https://about.gitlab.com/support/statement-of-support/#version-support).
 
@@ -198,8 +199,8 @@ for the features on the page. For example:
 
 - If some sections apply to Premium and Ultimate, and others apply to just Ultimate,
   the H1 `Tier:` should be `Premium, Ultimate`.
-- If some sections apply to all instances, and others apply to only `GitLab Self-Managed`,
-  the `Offering:` should be `GitLab.com, GitLab Self-Managed, GitLab Dedicated`.
+- If some sections apply to all instances, and others apply to only `Self-managed`,
+  the `Offering:` should be `GitLab.com, Self-managed, GitLab Dedicated`.
 - If some sections are beta, and others are experiment, the H1 `Status:` should be `Beta`.
   If some sections are beta, and others are generally available, then there should
   be no `Status:` for the H1.
@@ -214,11 +215,11 @@ Do not assign availability details to the following pages:
 - Pages in the `/solutions` folder. These pages are automatically assigned a `Solutions` badge.
 
 Also, do not assign them when a feature does not have one obvious subscription tier or offering.
-For example, if a feature applies to one tier for GitLab.com and a different availability for GitLab Self-Managed.
+For example, if a feature applies to one tier for GitLab.com and a different availability for self-managed.
 
 In this case, do any or all of the following:
 
-- Use a [`NOTE`](_index.md#note) alert box to describe the availability details.
+- Use a [`NOTE`](index.md#note) alert box to describe the availability details.
 - Add availability details under other topic titles where this information makes more sense.
 - Do not add availability details under the H1.
 
@@ -275,7 +276,7 @@ voters to agree.
 
 ## Administrator documentation for availability details
 
-Topics that are only for instance administrators should have the `GitLab Self-Managed` tier.
+Topics that are only for instance administrators should have the `Self-managed` tier.
 Instance administrator documentation often includes sections that mention:
 
 - Changing the `gitlab.rb` or `gitlab.yml` files.

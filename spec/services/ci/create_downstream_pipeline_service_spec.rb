@@ -431,8 +431,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
           before do
             bridge.yaml_variables = [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }]
 
-            upstream_pipeline.project.update!(restrict_user_defined_variables: true,
-              ci_pipeline_variables_minimum_override_role: :maintainer)
+            upstream_pipeline.project.update!(restrict_user_defined_variables: true)
           end
 
           it 'creates a new pipeline allowing variables to be passed downstream' do
@@ -627,7 +626,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     context 'when bridge job has YAML variables defined' do
       before do
         bridge.yaml_variables = [{ key: 'BRIDGE', value: 'var', public: true }]
-        downstream_project.update!(ci_pipeline_variables_minimum_override_role: :developer)
       end
 
       it 'passes bridge variables to downstream pipeline' do
@@ -650,7 +648,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
       context 'when using YAML variables interpolation' do
         before do
           bridge.yaml_variables = [{ key: 'BRIDGE', value: '$PIPELINE_VARIABLE-var', public: true }]
-          downstream_project.update!(ci_pipeline_variables_minimum_override_role: :developer)
         end
 
         it 'makes it possible to pass pipeline variable downstream' do
@@ -661,8 +658,7 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
 
         context 'when downstream project does not allow user-defined variables for multi-project pipelines' do
           before do
-            downstream_project.update!(restrict_user_defined_variables: true,
-              ci_pipeline_variables_minimum_override_role: :maintainer)
+            downstream_project.update!(restrict_user_defined_variables: true)
           end
 
           it 'does not create a new pipeline' do
@@ -808,13 +804,13 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
         expect { subject }.to change(downstream_project.ci_pipelines, :count).by(1)
         expect(subject).to be_error
         expect(subject.message).to eq(
-          ["test job: chosen stage testx does not exist; available stages are .pre, build, test, deploy, .post"]
+          ["test job: chosen stage does not exist; available stages are .pre, build, test, deploy, .post"]
         )
 
         expect(bridge.reload).to be_failed
         expect(bridge.failure_reason).to eq('downstream_pipeline_creation_failed')
         expect(bridge.options[:downstream_errors]).to eq(
-          ['test job: chosen stage testx does not exist; available stages are .pre, build, test, deploy, .post']
+          ['test job: chosen stage does not exist; available stages are .pre, build, test, deploy, .post']
         )
       end
     end
@@ -822,7 +818,6 @@ RSpec.describe Ci::CreateDownstreamPipelineService, '#execute', feature_category
     context 'when downstream pipeline has workflow rule' do
       before do
         stub_ci_pipeline_yaml_file(config)
-        downstream_project.update!(ci_pipeline_variables_minimum_override_role: :developer)
       end
 
       let(:config) do

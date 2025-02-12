@@ -3,12 +3,13 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Cherry-pick a Git commit when you want to add a single commit from one branch to another."
-title: Cherry-pick changes
 ---
+
+# Cherry-pick changes
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 In Git, *cherry-picking* is taking a single commit from one branch and adding it
 as the latest commit on another branch. The rest of the commits in the source branch
@@ -53,7 +54,7 @@ Prerequisites:
 
 - You must have a role for the project that allows you to edit merge requests, and add
   code to the repository.
-- Your project must use the [merge method](methods/_index.md#fast-forward-merge) **Merge Commit**,
+- Your project must use the [merge method](methods/index.md#fast-forward-merge) **Merge Commit**,
   which is set in the project's **Settings > Merge requests**.
 
   [In GitLab 16.9 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/142152), fast-forwarded
@@ -104,6 +105,60 @@ when you view that file in your project's Git repository:
 1. Optional. Select **Start a new merge request with these changes**.
 1. Select **Cherry-pick**.
 
+### From the command line
+
+You can cherry-pick commits from one branch to another using the `git` command-line interface.
+
+In this example, you cherry-pick a commit from a feature branch (`feature`) into a different branch (`develop`).
+
+1. Check out the default branch, then check out a new `develop` branch based on it:
+
+   ```shell
+   git checkout main
+   git checkout -b develop
+   ```
+
+1. Change back to the feature branch:
+
+   ```shell
+   git checkout feature
+   ```
+
+1. Make your changes, then commit them:
+
+   ```shell
+   git add changed_file.rb
+   git commit -m 'Fix bugs in changed_file.rb'
+   ```
+
+1. Display the commit log:
+
+   ```shell
+   $ git log
+
+   commit 0000011111222223333344444555556666677777
+   Merge: 88888999999 aaaaabbbbbb
+   Author: user@example.com
+   Date:   Tue Aug 31 21:19:41 2021 +0000
+   ```
+
+1. Identify the `commit` line, and copy the string of letters and numbers on that line.
+   This information is the SHA (Secure Hash Algorithm) of the commit. The SHA is
+   a unique identifier for this commit, and you need it in a future step.
+
+1. Now that you know the SHA, check out the `develop` branch again:
+
+   ```shell
+   git checkout develop
+   ```
+
+1. Cherry-pick the commit into the `develop` branch, and change `SHA` to your commit
+   SHA:
+
+   ```shell
+   git cherry-pick SHA
+   ```
+
 ## View system notes for cherry-picked commits
 
 When you cherry-pick a merge commit in the GitLab UI or API, GitLab adds a [system note](../system_notes.md)
@@ -113,17 +168,25 @@ to the related merge request thread. The format is **{cherry-pick-commit}**
 ![Cherry-pick tracking in merge request timeline](img/cherry_pick_mr_timeline_v15_4.png)
 
 The system note crosslinks the new commit and the existing merge request.
-Each deployment's [list of associated merge requests](../../../api/deployments.md#list-of-merge-requests-associated-with-a-deployment)
-includes cherry-picked merge commits.
+Each deployment's [list of associated merge requests](../../../api/deployments.md#list-of-merge-requests-associated-with-a-deployment) includes cherry-picked merge commits.
 
 Commits cherry-picked outside the GitLab UI or API do not add a system note.
 
-## Select a different parent commit
-
-When you cherry-pick a merge commit in the GitLab UI, the mainline is always the
-first parent. Use the command line to cherry-pick with a different mainline. For more information, see [Cherry-pick a merge commit with Git](../../../topics/git/cherry_pick.md#cherry-pick-a-merge-commit).
-
 ## Related topics
 
-- [Commits API](../../../api/commits.md#cherry-pick-a-commit)
-- [Cheery-pick changes with Git](../../../topics/git/cherry_pick.md)
+- [Commits API](../../../api/commits.md)
+- Git documentation [for cherry-picks](https://git-scm.com/docs/git-cherry-pick)
+
+## Troubleshooting
+
+### Selecting a different parent commit when cherry-picking
+
+When you cherry-pick a merge commit in the GitLab UI, the mainline is always the
+first parent. Use the command line to cherry-pick with a different mainline.
+
+Here's a quick example to cherry-pick a merge commit using the second parent as the
+mainline:
+
+```shell
+git cherry-pick -m 2 7a39eb0
+```

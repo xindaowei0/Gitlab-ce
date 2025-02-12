@@ -2,7 +2,6 @@
 // eslint-disable-next-line no-restricted-imports
 import { mapState, mapGetters } from 'vuex';
 import { __ } from '~/locale';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import ScopeSidebarNavigation from '~/search/sidebar/components/scope_sidebar_navigation.vue';
 import SidebarPortal from '~/super_sidebar/components/sidebar_portal.vue';
 import { toggleSuperSidebarCollapsed } from '~/super_sidebar/super_sidebar_collapsed_state_manager';
@@ -84,11 +83,6 @@ export default {
     showWikiBlobsFilters() {
       return this.currentScope === SCOPE_WIKI_BLOBS;
     },
-  },
-  beforeCreate() {
-    if (!this.$store) {
-      Sentry.captureException('GlobalSearchSidebar was not provided a Vuex store');
-    }
   },
   methods: {
     toggleFiltersFromSidebar() {

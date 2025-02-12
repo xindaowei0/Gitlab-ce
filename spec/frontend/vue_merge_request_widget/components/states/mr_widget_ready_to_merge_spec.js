@@ -4,7 +4,6 @@ import VueApollo from 'vue-apollo';
 import produce from 'immer';
 import { createMockSubscription as createMockApolloSubscription } from 'mock-apollo-client';
 import readyToMergeResponse from 'test_fixtures/graphql/merge_requests/states/ready_to_merge.query.graphql.json';
-import axios from '~/lib/utils/axios_utils';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
@@ -18,7 +17,6 @@ import MergeFailedPipelineConfirmationDialog from '~/vue_merge_request_widget/co
 import { MWPS_MERGE_STRATEGY, MWCP_MERGE_STRATEGY } from '~/vue_merge_request_widget/constants';
 import eventHub from '~/vue_merge_request_widget/event_hub';
 import readyToMergeSubscription from '~/vue_merge_request_widget/queries/states/ready_to_merge.subscription.graphql';
-import { joinPaths } from '~/lib/utils/url_utility';
 
 jest.mock('~/lib/utils/simple_poll', () =>
   jest.fn().mockImplementation(jest.requireActual('~/lib/utils/simple_poll').default),
@@ -159,7 +157,7 @@ const triggerApprovalUpdated = () => eventHub.$emit('ApprovalUpdated');
 const triggerEditCommitInput = () =>
   wrapper.find('[data-testid="widget_edit_commit_message"]').vm.$emit('input', true);
 const triggerEditSquashInput = (text) =>
-  findCommitEditWithInputId('squash-message-edit').vm.$emit('input', text);
+  wrapper.find('[data-testid="squash-commit-message"]').vm.$emit('input', text);
 const triggerEditMergeInput = (text) =>
   wrapper.find('[data-testid="merge-commit-message"]').vm.$emit('input', text);
 const findMergeHelperText = () => wrapper.find('[data-testid="auto-merge-helper-text"]');
@@ -419,35 +417,54 @@ describe('ReadyToMerge', () => {
       describe('with squashing', () => {
         const NEW_SQUASH_MESSAGE = 'updated squash message';
 
-        beforeEach(async () => {
+        it('sends the user-updated squash message', async () => {
           createComponent({
             mr: { shouldRemoveSourceBranch: false, enableSquashBeforeMerge: true },
           });
 
+          jest.spyOn(eventHub, '$emit').mockImplementation(() => {});
           jest.spyOn(service, 'merge').mockResolvedValue(response('merge_when_pipeline_succeeds'));
 
           await triggerEditCommitInput();
           await findCheckboxElement().vm.$emit('input', true);
-        });
-
-        it('sends the user-updated squash message', async () => {
           await triggerEditSquashInput(NEW_SQUASH_MESSAGE);
-          await findMergeButton().vm.$emit('click');
 
-          expect(service.merge).toHaveBeenCalledWith(
+          findMergeButton().vm.$emit('click');
+
+          await waitForPromises();
+
+          const params = service.merge.mock.calls[0][0];
+
+          expect(params).toEqual(
             expect.objectContaining({
+              sha: '12345678',
+              should_remove_source_branch: false,
+              auto_merge_strategy: 'merge_when_pipeline_succeeds',
               squash_commit_message: NEW_SQUASH_MESSAGE,
             }),
           );
         });
 
         it('does not send the squash message if the user has not updated it', async () => {
-          await findMergeButton().vm.$emit('click');
+          createComponent({
+            mr: { shouldRemoveSourceBranch: false, enableSquashBeforeMerge: true },
+          });
 
-          expect(service.merge).toHaveBeenCalledTimes(1);
-          expect(service.merge).toHaveBeenCalledWith(
+          jest.spyOn(eventHub, '$emit').mockImplementation(() => {});
+          jest.spyOn(service, 'merge').mockResolvedValue(response('merge_when_pipeline_succeeds'));
+
+          await triggerEditCommitInput();
+          await findCheckboxElement().vm.$emit('input', true);
+
+          findMergeButton().vm.$emit('click');
+
+          await waitForPromises();
+
+          const params = service.merge.mock.calls[0][0];
+
+          expect(params).toEqual(
             expect.not.objectContaining({
-              squash_commit_message: expect.anything(),
+              squash_commit_message: expect.any(String),
             }),
           );
         });
@@ -456,31 +473,49 @@ describe('ReadyToMerge', () => {
       describe('without squashing', () => {
         const NEW_COMMIT_MESSAGE = 'updated commit message';
 
-        beforeEach(async () => {
+        it('sends the user-updated commit message', async () => {
           createComponent({ mr: { shouldRemoveSourceBranch: false } });
 
+          jest.spyOn(eventHub, '$emit').mockImplementation(() => {});
           jest.spyOn(service, 'merge').mockResolvedValue(response('merge_when_pipeline_succeeds'));
-          await triggerEditCommitInput(); // Note this is intentional: `commit_message` shouldn't send until they actually edit it, even if they check the box
-        });
 
-        it('sends the user-updated commit message', async () => {
+          await triggerEditCommitInput();
           await triggerEditMergeInput(NEW_COMMIT_MESSAGE);
-          await findMergeButton().vm.$emit('click');
 
-          expect(service.merge).toHaveBeenCalledWith(
+          findMergeButton().vm.$emit('click');
+
+          await waitForPromises();
+
+          const params = service.merge.mock.calls[0][0];
+
+          expect(params).toEqual(
             expect.objectContaining({
+              sha: '12345678',
+              should_remove_source_branch: false,
+              auto_merge_strategy: 'merge_when_pipeline_succeeds',
               commit_message: NEW_COMMIT_MESSAGE,
+              squash: false,
+              skip_merge_train: false,
             }),
           );
         });
 
         it('does not send the commit message if the user has not updated it', async () => {
-          await findMergeButton().vm.$emit('click');
+          createComponent({ mr: { shouldRemoveSourceBranch: false } });
 
-          expect(service.merge).toHaveBeenCalledTimes(1);
-          expect(service.merge).toHaveBeenCalledWith(
+          jest.spyOn(eventHub, '$emit').mockImplementation(() => {});
+          jest.spyOn(service, 'merge').mockResolvedValue(response('merge_when_pipeline_succeeds'));
+
+          await triggerEditCommitInput(); // Note this is intentional: `commit_message` shouldn't send until they actually edit it, even if they check the box
+          findMergeButton().vm.$emit('click');
+
+          await waitForPromises();
+
+          const params = service.merge.mock.calls[0][0];
+
+          expect(params).toEqual(
             expect.not.objectContaining({
-              commit_message: expect.anything(),
+              commit_message: expect.any(String),
             }),
           );
         });
@@ -1003,74 +1038,6 @@ describe('ReadyToMerge', () => {
     it("doesn't show auto-merge hint when auto merge is not set", () => {
       createComponent({ mr: { autoMergeEnabled: false } });
       expect(wrapper.text()).not.toContain('Auto-merge enabled');
-    });
-  });
-
-  describe('rebase button', () => {
-    describe('when rebasing', () => {
-      let axiosSpy;
-      const rebaseModalHide = jest.fn();
-
-      const MockGlModal = {
-        template: `
-          <div>
-            <slot></slot>
-            <slot name="modal-footer"></slot>
-          </div>
-        `,
-        methods: {
-          hide: rebaseModalHide,
-        },
-      };
-
-      beforeEach(() => {
-        axiosSpy = jest.spyOn(axios, 'post').mockResolvedValue({});
-        createComponent(
-          {
-            mr: {
-              divergedCommitsCount: 2,
-              targetProjectFullPath: 'namespace/project',
-              iid: 123,
-              sourceBranch: 'feature-branch',
-              state: 'readyToMerge',
-              userPermissions: { canMerge: true },
-              availableAutoMergeStrategies: [],
-            },
-          },
-          true,
-          shallowMountExtended,
-          {},
-          {
-            stubs: {
-              GlModal: MockGlModal,
-              RebaseConfirmationDialog: true,
-            },
-          },
-        );
-      });
-
-      afterEach(() => {
-        rebaseModalHide.mockReset();
-      });
-
-      it('shows confirmation dialog when clicking rebase', async () => {
-        await wrapper.findByTestId('rebase-button').trigger('click');
-        await nextTick();
-
-        expect(wrapper.findComponent({ name: 'RebaseConfirmationDialog' }).exists()).toBe(true);
-      });
-
-      it('calls rebase endpoint when confirmed', async () => {
-        const expectedPath = joinPaths('/', 'namespace/project/-/merge_requests/123/rebase');
-
-        await wrapper.findByTestId('rebase-button').trigger('click');
-        await nextTick();
-
-        wrapper.findComponent({ name: 'RebaseConfirmationDialog' }).vm.$emit('rebase-confirmed');
-        await waitForPromises();
-
-        expect(axiosSpy).toHaveBeenCalledWith(expectedPath);
-      });
     });
   });
 

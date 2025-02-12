@@ -62,18 +62,18 @@ export default {
     </div>
     <div v-else class="diff-stats-contents">
       <div v-if="hasDiffFiles" class="diff-stats-group">
-        <gl-icon name="doc-code" class="diff-stats-icon" variant="subtle" />
-        <span class="gl-font-bold gl-text-subtle">{{ diffsCount }} {{ filesText }}</span>
+        <gl-icon name="doc-code" class="diff-stats-icon gl-text-gray-500" />
+        <span class="gl-font-bold gl-text-gray-500">{{ diffsCount }} {{ filesText }}</span>
       </div>
       <div
-        class="diff-stats-group gl-flex gl-items-center gl-text-success"
+        class="diff-stats-group gl-flex gl-items-center gl-text-green-600"
         :class="{ 'gl-font-bold': isCompareVersionsHeader }"
       >
         <span>+</span>
         <span data-testid="js-file-addition-line">{{ addedLines }}</span>
       </div>
       <div
-        class="diff-stats-group gl-flex gl-items-center gl-text-danger"
+        class="diff-stats-group gl-flex gl-items-center gl-text-red-500"
         :class="{ 'gl-font-bold': isCompareVersionsHeader }"
       >
         <span>−</span>

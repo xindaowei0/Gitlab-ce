@@ -2,12 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: How to set up Consul
 ---
+
+# How to set up Consul
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 A Consul cluster consists of both
 [server and client agents](https://developer.hashicorp.com/consul/docs/agent).
@@ -21,7 +22,7 @@ a service networking solution that you can manage by using `/etc/gitlab/gitlab.r
 
 Before configuring Consul:
 
-1. Review the [reference architecture](reference_architectures/_index.md#available-reference-architectures)
+1. Review the [reference architecture](reference_architectures/index.md#available-reference-architectures)
    documentation to determine the number of Consul server nodes you should have.
 1. If necessary, ensure the [appropriate ports are open](package_information/defaults.md#ports) in your firewall.
 
@@ -317,7 +318,7 @@ To enable the gossip protocol:
    sudo gitlab-ctl reconfigure
    ```
 
-To [enable encryption in an existing datacenter](https://developer.hashicorp.com/consul/docs/security/encryption#enable-on-an-existing-consul-datacenter),
+To [enable encryption in an existing datacenter](https://learn.hashicorp.com/tutorials/consul/gossip-encryption-secure#enable-on-an-existing-consul-datacenter),
 manually set these options for a rolling update.
 
 ## Upgrade the Consul nodes

@@ -3,16 +3,15 @@
 import { mapGetters, mapActions } from 'vuex';
 import { v4 as uuidv4 } from 'uuid';
 import { InternalEvents } from '~/tracking';
-import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
-import { TYPENAME_NOTE } from '~/graphql_shared/constants';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { getDraft, getAutoSaveKeyFromDiscussion } from '~/lib/utils/autosave';
 import highlightCurrentUser from '~/behaviors/markdown/highlight_current_user';
 import { scrollToTargetOnResize } from '~/lib/utils/resize_observer';
 import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item.vue';
+import OrderedLayout from '~/vue_shared/components/ordered_layout.vue';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import DraftNote from '~/batch_comments/components/draft_note.vue';
 import { getLocationHash } from '~/lib/utils/url_utility';
+import NotePreview from '~/notes/components/note_preview.vue';
 import PlaceholderNote from '~/vue_shared/components/notes/placeholder_note.vue';
 import PlaceholderSystemNote from '~/vue_shared/components/notes/placeholder_system_note.vue';
 import SkeletonLoadingContainer from '~/vue_shared/components/notes/skeleton_note.vue';
@@ -22,18 +21,17 @@ import { ISSUABLE_COMMENT_OR_REPLY, keysFor } from '~/behaviors/shortcuts/keybin
 import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
 import * as constants from '../constants';
 import eventHub from '../event_hub';
-import noteQuery from '../graphql/note.query.graphql';
 import CommentForm from './comment_form.vue';
 import DiscussionFilterNote from './discussion_filter_note.vue';
 import NoteableDiscussion from './noteable_discussion.vue';
 import NoteableNote from './noteable_note.vue';
-import OrderedLayout from './ordered_layout.vue';
 import SidebarSubscription from './sidebar_subscription.vue';
 import NotesActivityHeader from './notes_activity_header.vue';
 
 export default {
   name: 'NotesApp',
   components: {
+    NotePreview,
     NotesActivityHeader,
     NoteableNote,
     NoteableDiscussion,
@@ -90,58 +88,7 @@ export default {
       renderSkeleton: !this.shouldShow,
       aiLoading: null,
       isInitialEventTriggered: false,
-      previewNote: null,
     };
-  },
-  apollo: {
-    previewNote: {
-      skip() {
-        const notCommentId = Boolean(this.previewNoteId?.match(/([a-f0-9]{40})/));
-        return !this.previewNoteId || notCommentId;
-      },
-      query: noteQuery,
-      variables() {
-        return {
-          id: convertToGraphQLId(TYPENAME_NOTE, this.previewNoteId),
-        };
-      },
-      update(data) {
-        if (!data?.note?.discussion) return null;
-        return {
-          id: `${getIdFromGraphQLId(data.note.discussion.id)}`,
-          expanded: true,
-          notes: data.note.discussion.notes.nodes.map((note) => ({
-            ...note,
-            id: `${getIdFromGraphQLId(note.id)}`,
-            author: {
-              ...note.author,
-              id: getIdFromGraphQLId(note.author.id),
-            },
-            award_emoji: note.award_emoji.nodes.map((emoji) => ({
-              ...emoji,
-              id: getIdFromGraphQLId(emoji.id),
-              user: {
-                ...emoji.user,
-                id: getIdFromGraphQLId(emoji.user.id),
-              },
-            })),
-            current_user: {
-              can_award_emoji: note.userPermissions.awardEmoji,
-              can_edit: note.userPermissions.adminNote,
-              can_resolve_discussions: note.userPermissions.resolveNote,
-            },
-            last_edited_by: {
-              ...note.last_edited_by,
-              id: getIdFromGraphQLId(note.last_edited_by?.id),
-            },
-            toggle_award_path: '',
-          })),
-        };
-      },
-      error(error) {
-        Sentry.captureException(error);
-      },
-    },
   },
   computed: {
     ...mapGetters([
@@ -165,7 +112,7 @@ export default {
       return this.noteableData.noteableType;
     },
     previewNoteId() {
-      if (!this.isLoading || !this.targetNoteHash?.startsWith('note_')) return null;
+      if (!this.isLoading || !this.targetNoteHash) return null;
       return this.targetNoteHash.replace('note_', '');
     },
     allDiscussions() {
@@ -179,12 +126,17 @@ export default {
         });
 
         if (
-          this.previewNote &&
+          this.previewNoteId &&
           !this.discussions.find((d) => d.notes[0].id === this.previewNoteId)
         ) {
-          skeletonNotes.splice(prerenderedNotesCount / 2, 0, this.previewNote);
+          const previewNote = {
+            id: this.previewNoteId,
+            isPreviewNote: true,
+          };
+          skeletonNotes.splice(prerenderedNotesCount / 2, 0, previewNote);
         }
       }
+
       if (this.sortDirDesc) {
         return skeletonNotes.concat(this.discussions);
       }
@@ -223,7 +175,6 @@ export default {
         if (!isReady) return;
         this.$nextTick(() => {
           window.mrTabs?.eventHub.$emit('NotesAppReady');
-          this.cleanup?.();
         });
       },
       immediate: true,
@@ -244,11 +195,11 @@ export default {
     window.addEventListener('hashchange', this.handleHashChanged);
 
     if (this.targetNoteHash && this.targetNoteHash.startsWith('note_')) {
-      this.cleanup = scrollToTargetOnResize();
+      scrollToTargetOnResize();
     }
 
     eventHub.$on('notesApp.updateIssuableConfidentiality', this.setConfidentiality);
-    Mousetrap.bind(keysFor(ISSUABLE_COMMENT_OR_REPLY), (e) => this.quoteReply(e));
+    Mousetrap.bind(keysFor(ISSUABLE_COMMENT_OR_REPLY), this.quoteReply);
   },
   updated() {
     this.$nextTick(() => {
@@ -282,15 +233,9 @@ export default {
       const node = el.nodeType === Node.TEXT_NODE ? el.parentNode : el;
       return node.closest('.js-noteable-discussion');
     },
-    async quoteReply(e) {
+    async quoteReply() {
       const discussionEl = this.getDiscussionInSelection();
       const text = await CopyAsGFM.selectionToGfm();
-
-      // Prevent 'r' being written.
-      if (e && typeof e.preventDefault === 'function') {
-        e.preventDefault();
-      }
-
       if (!discussionEl) {
         this.replyInMainEditor(text);
       } else {
@@ -386,6 +331,13 @@ export default {
               :key="discussion.id"
               class="note-skeleton"
             />
+            <timeline-entry-item
+              v-else-if="discussion.isPreviewNote"
+              :key="discussion.id"
+              class="target note note-wrapper note-comment"
+            >
+              <note-preview :note-id="previewNoteId" />
+            </timeline-entry-item>
             <timeline-entry-item v-else-if="discussion.isDraft" :key="discussion.id">
               <draft-note :draft="discussion" />
             </timeline-entry-item>

@@ -3,19 +3,20 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Create bidirectional mirrors to push and pull changes between two Git repositories."
-title: Bidirectional mirroring
 ---
+
+# Bidirectional mirroring
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Moved to GitLab Premium in 13.9.
 
 WARNING:
 Bidirectional mirroring may cause conflicts.
 
-Bidirectional [mirroring](_index.md) configures two repositories to both pull from,
+Bidirectional [mirroring](index.md) configures two repositories to both pull from,
 and push to, each other. There is no guarantee that either repository can update
 without errors.
 
@@ -24,7 +25,7 @@ without errors.
 If you configure bidirectional mirroring, prepare your repositories for
 conflicts. Configure them to reduce conflicts, and how to settle them when they occur:
 
-- [Mirror only protected branches](_index.md#mirror-only-protected-branches). Rewriting
+- [Mirror only protected branches](index.md#mirror-only-protected-branches). Rewriting
   any mirrored commit on either remote causes conflicts and mirroring to fail.
 - [Protect the branches](../branches/protected.md) you want to mirror on both
   remotes to prevent conflicts caused by rewriting history.
@@ -43,7 +44,7 @@ instance can help reduce race conditions by syncing changes more frequently.
 Prerequisites:
 
 - You have configured the [push](push.md#set-up-a-push-mirror-to-another-gitlab-instance-with-2fa-activated)
-  and [pull](pull.md) mirrors in the upstream GitLab instance.
+  and [pull](pull.md#pull-from-a-remote-repository) mirrors in the upstream GitLab instance.
 
 To create the webhook in the downstream instance:
 
@@ -51,7 +52,7 @@ To create the webhook in the downstream instance:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > Webhooks**.
 1. Add the webhook **URL**, which (in this case) uses the
-   [Pull Mirror API](../../../../api/project_pull_mirroring.md#start-the-pull-mirroring-process-for-a-project)
+   [Pull Mirror API](../../../../api/projects.md#start-the-pull-mirroring-process-for-a-project)
    request to trigger an immediate pull after a repository update:
 
    ```plaintext
@@ -146,7 +147,7 @@ This sample has a few limitations:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Moved to GitLab Premium in 13.9.
 

@@ -26,9 +26,9 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
   let_it_be(:pending_4) { create(:on_commit_todo, project: project_1, author: author_2, user: john_doe, commit_id: 'invalid_id') }
   let_it_be(:pending_5) { create(:todo, :mentioned, project: project_1, author: author_1, user: john_doe, target: work_item, target_type: WorkItem.name) }
   let_it_be(:done) { create(:todo, :done, project: project_1, author: author_1, user: john_doe, target: issue) }
-  let_it_be(:award_emoji_1) { create(:award_emoji, awardable: merge_request, user: author_1, name: AwardEmoji::THUMBS_UP) }
-  let_it_be(:award_emoji_2) { create(:award_emoji, awardable: pending_1.target, user: author_1, name: AwardEmoji::THUMBS_UP) }
-  let_it_be(:award_emoji_3) { create(:award_emoji, awardable: pending_2.target, user: author_2, name: AwardEmoji::THUMBS_DOWN) }
+  let_it_be(:award_emoji_1) { create(:award_emoji, awardable: merge_request, user: author_1, name: 'thumbsup') }
+  let_it_be(:award_emoji_2) { create(:award_emoji, awardable: pending_1.target, user: author_1, name: 'thumbsup') }
+  let_it_be(:award_emoji_3) { create(:award_emoji, awardable: pending_2.target, user: author_2, name: 'thumbsdown') }
 
   describe 'GET /todos' do
     context 'when unauthenticated' do
@@ -388,14 +388,9 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
     end
   end
 
-  shared_examples 'an issuable' do |param|
-    let(:issuable_type) { param }
-    def create_todo_for_issuable(user, iid = issuable.iid)
-      post api("/projects/#{project_1.id}/#{issuable_type}/#{iid}/todo", user)
-    end
-
+  shared_examples 'an issuable' do |issuable_type|
     it 'creates a todo on an issuable' do
-      create_todo_for_issuable(john_doe)
+      post api("/projects/#{project_1.id}/#{issuable_type}/#{issuable.iid}/todo", john_doe)
 
       expect(response).to have_gitlab_http_status(:created)
       expect(json_response['project']).to be_a Hash
@@ -411,9 +406,11 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
     end
 
     it 'returns 304 there already exist a todo on that issuable' do
-      create_todo_for_issuable(john_doe)
+      stub_feature_flags(multiple_todos: false)
 
-      create_todo_for_issuable(john_doe)
+      create(:todo, project: project_1, author: author_1, user: john_doe, target: issuable)
+
+      post api("/projects/#{project_1.id}/#{issuable_type}/#{issuable.iid}/todo", john_doe)
 
       expect(response).to have_gitlab_http_status(:not_modified)
     end
@@ -421,7 +418,7 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
     it 'returns 404 if the issuable is not found' do
       unknown_id = 0
 
-      create_todo_for_issuable(john_doe, unknown_id)
+      post api("/projects/#{project_1.id}/#{issuable_type}/#{unknown_id}/todo", john_doe)
 
       expect(response).to have_gitlab_http_status(:not_found)
     end
@@ -430,7 +427,7 @@ RSpec.describe API::Todos, feature_category: :source_code_management do
       guest = create(:user)
       project_1.add_guest(guest)
 
-      create_todo_for_issuable(guest)
+      post api("/projects/#{project_1.id}/#{issuable_type}/#{issuable.iid}/todo", guest)
 
       if issuable_type == 'merge_requests'
         expect(response).to have_gitlab_http_status(:forbidden)

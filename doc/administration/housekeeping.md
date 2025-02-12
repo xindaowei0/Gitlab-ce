@@ -2,12 +2,13 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Housekeeping
 ---
+
+# Housekeeping
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab supports and automates housekeeping tasks in Git repositories to ensure
 that they can be served as efficiently as possible. Housekeeping tasks include:
@@ -176,7 +177,7 @@ staggered across Gitaly nodes so the scheduled housekeeping is not running
 simultaneously on multiple nodes.
 
 If a scheduled housekeeping run reaches the `duration` specified, the running tasks are
-gracefully canceled. On subsequent scheduled housekeeping runs, Gitaly randomly shuffles
+gracefully cancelled. On subsequent scheduled housekeeping runs, Gitaly randomly shuffles
 the repository list to process.
 
 The following snippet enables daily background repository maintenance starting at
@@ -230,7 +231,7 @@ gitaly['configuration'] = {
 ::EndTabs
 
 When the scheduled housekeeping is executed, you can see the following entries in
-your [Gitaly log](logs/_index.md#gitaly-logs):
+your [Gitaly log](logs/index.md#gitaly-logs):
 
 ```json
 # When the scheduled housekeeping starts
@@ -251,7 +252,7 @@ of a repository. When creating the first fork, we:
 
 1. Create an object pool repository that contains all objects of the repository
    that is about to be forked.
-1. Link the repository to this new object pool by using the alternates mechanism of Git.
+1. Link the repository to this new object pool via the alternates mechanism of Git.
 1. Repack the repository so that it uses objects from the object pool. It thus
    can drop its own copy of the objects.
 

@@ -1,12 +1,13 @@
 <script>
-import { localeDateFormat, newDate, timeFor } from '~/lib/utils/datetime_utility';
+import { GlTooltip, GlIcon } from '@gitlab/ui';
+import { timeFor, parsePikadayDate, dateInWords } from '~/lib/utils/datetime_utility';
 import { __, sprintf } from '~/locale';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
-import WorkItemAttribute from '~/vue_shared/components/work_item_attribute.vue';
 
 export default {
   components: {
-    WorkItemAttribute,
+    GlIcon,
+    GlTooltip,
   },
   mixins: [timeagoMixin],
   props: {
@@ -19,12 +20,12 @@ export default {
     milestoneDue() {
       const dueDate = this.milestone.due_date || this.milestone.dueDate;
 
-      return dueDate ? newDate(dueDate) : null;
+      return dueDate ? parsePikadayDate(dueDate) : null;
     },
     milestoneStart() {
       const startDate = this.milestone.start_date || this.milestone.startDate;
 
-      return startDate ? newDate(startDate) : null;
+      return startDate ? parsePikadayDate(startDate) : null;
     },
     isMilestoneStarted() {
       if (!this.milestoneStart) {
@@ -40,10 +41,10 @@ export default {
     },
     milestoneDatesAbsolute() {
       if (this.milestoneDue) {
-        return `(${localeDateFormat.asDate.format(this.milestoneDue)})`;
+        return `(${dateInWords(this.milestoneDue)})`;
       }
       if (this.milestoneStart) {
-        return `(${localeDateFormat.asDate.format(this.milestoneStart)})`;
+        return `(${dateInWords(this.milestoneStart)})`;
       }
       return '';
     },
@@ -71,16 +72,10 @@ export default {
 };
 </script>
 <template>
-  <work-item-attribute
-    anchor-id="board-card-milestone"
-    wrapper-component="div"
-    wrapper-component-class="issue-milestone-details gl-flex gl-max-w-15 gl-gap-2 gl-items-center"
-    icon-name="milestone"
-    icon-class="flex-shrink-0"
-    :title="milestone.title"
-    title-component-class="milestone-title gl-inline-block gl-truncate"
-  >
-    <template #tooltip-text>
+  <div ref="milestoneDetails" class="issue-milestone-details gl-flex gl-max-w-15 gl-gap-2">
+    <gl-icon :size="16" class="flex-shrink-0" name="milestone" />
+    <span class="milestone-title gl-inline-block gl-truncate">{{ milestone.title }}</span>
+    <gl-tooltip :target="() => $refs.milestoneDetails" placement="bottom" class="js-item-milestone">
       <span class="gl-font-bold">{{ __('Milestone') }}</span> <br />
       <span>{{ milestone.title }}</span> <br />
       <span
@@ -92,6 +87,6 @@ export default {
         ><span>{{ milestoneDatesHuman }}</span
         ><br /><span>{{ milestoneDatesAbsolute }}</span>
       </span>
-    </template>
-  </work-item-attribute>
+    </gl-tooltip>
+  </div>
 </template>

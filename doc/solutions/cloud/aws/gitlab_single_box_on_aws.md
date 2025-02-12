@@ -2,12 +2,15 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-title: Provision GitLab on a single EC2 instance in AWS
 ---
+
+{::options parse_block_html="true" /}
+
+# Provision GitLab on a single EC2 instance in AWS
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 If you want to provision a single GitLab instance on AWS, you have two options:
 

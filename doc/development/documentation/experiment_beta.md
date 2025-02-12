@@ -2,10 +2,11 @@
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects
 stage: none
 group: unassigned
-title: Documenting experimental and beta features
 ---
 
-When you document an [experiment or beta](../../policy/development_stages_support.md) feature:
+# Documenting experimental and beta features
+
+When you document an [experiment or beta](../../policy/experiment-beta-support.md) feature:
 
 - Include the status in the [product availability details](styleguide/availability_details.md#status).
 - Include [feature flag details](feature_flags.md) if behind a feature flag.
@@ -32,7 +33,7 @@ For example:
 DETAILS:
 **Status:** Experiment
 
-> - [Introduced](https://issue-link) in GitLab 15.10. This feature is an [experiment](<link_to>/policy/development_stages_support.md).
+> - [Introduced](https://issue-link) in GitLab 15.10. This feature is an [experiment](<link_to>/policy/experiment-beta-support.md).
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -41,7 +42,7 @@ This feature is available for testing, but not ready for production use.
 
 Use this new feature when you need to do this new thing.
 
-This feature is an [experiment](<link_to>/policy/development_stages_support.md). To join
+This feature is an [experiment](<link_to>/policy/experiment-beta-support.md). To join
 the list of users testing this feature, do this thing. If you find a bug,
 [open an issue](https://link).
 ```
@@ -54,12 +55,12 @@ Follow these guidelines when you document GitLab Duo features.
 
 When documenting a GitLab Duo experiment:
 
-- On the [top-level GitLab Duo page](../../user/gitlab_duo/_index.md), add a topic to the
+- On the [top-level GitLab Duo page](../../user/gitlab_duo/index.md), add a topic to the
   `Experimental features` section.
-- Document the feature near other similar features.
+- Document the feature on the [GitLab Duo experiments page](../../user/gitlab_duo/experiments.md).
 - Make sure you add history and status values, including any
   [add-on information](styleguide/availability_details.md#gitlab-duo-pro-or-enterprise-add-on).
-- For features that are part of the [Early Access Program](../../policy/early_access_program/_index.md#add-a-feature-to-the-program)
+- For features that are part of the [Early Access Program](../../policy/early_access_program/index.md#add-a-feature-to-the-program)
   in the `#developer-relations-early-access-program` Slack channel,
   post a comment that mentions the feature and its status.
 
@@ -67,11 +68,13 @@ When documenting a GitLab Duo experiment:
 
 When a GitLab Duo experiment moves to beta:
 
-- On the [top-level GitLab Duo page](../../user/gitlab_duo/_index.md), move the topic from the
+- On the [top-level GitLab Duo page](../../user/gitlab_duo/index.md), move the topic from the
   `Experimental features` to the `Beta features` section.
+- If the feature is documented on the [GitLab Duo experiments page](../../user/gitlab_duo/experiments.md),
+  move the content somewhere more appropriate (near other related features).
 - Make sure you update the history and status values, including any
   [add-on information](styleguide/availability_details.md#gitlab-duo-pro-or-enterprise-add-on).
-- For features that are part of the [Early Access Program](../../policy/early_access_program/_index.md#add-a-feature-to-the-program)
+- For features that are part of the [Early Access Program](../../policy/early_access_program/index.md#add-a-feature-to-the-program)
   in the `#developer-relations-early-access-program` Slack channel,
   post a comment that mentions the feature and its status.
 
@@ -79,10 +82,12 @@ When a GitLab Duo experiment moves to beta:
 
 When a GitLab Duo feature becomes generally available:
 
-- On the [top-level GitLab Duo page](../../user/gitlab_duo/_index.md), move the topic from the
+- On the [top-level GitLab Duo page](../../user/gitlab_duo/index.md), move the topic from the
   `Beta features` or `Experimental features` section to the `Generally available features` section.
+- If the feature is documented on the [GitLab Duo experiments page](../../user/gitlab_duo/experiments.md),
+  move the content somewhere more appropriate (near other related features).
 - Make sure you update the history and status values, including any
   [add-on information](styleguide/availability_details.md#gitlab-duo-pro-or-enterprise-add-on).
-- For features that are part of the [Early Access Program](../../policy/early_access_program/_index.md#add-a-feature-to-the-program)
+- For features that are part of the [Early Access Program](../../policy/early_access_program/index.md#add-a-feature-to-the-program)
   in the `#developer-relations-early-access-program` Slack channel,
   post a comment that mentions the feature and its status.

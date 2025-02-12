@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import { GlPopover, GlButton, GlTooltipDirective, GlFormInput } from '@gitlab/ui';
+import { GlPopover, GlButton, GlTooltipDirective } from '@gitlab/ui';
 import $ from 'jquery';
 import {
   keysFor,
@@ -10,7 +10,6 @@ import {
   LINK_TEXT,
   INDENT_LINE,
   OUTDENT_LINE,
-  FIND_AND_REPLACE,
 } from '~/behaviors/shortcuts/keybindings';
 import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { getModifierKey } from '~/constants';
@@ -18,8 +17,7 @@ import { getSelectedFragment } from '~/lib/utils/common_utils';
 import { truncateSha } from '~/lib/utils/text_utility';
 import { s__, __, sprintf } from '~/locale';
 import { CopyAsGFM } from '~/behaviors/markdown/copy_as_gfm';
-import { updateText, repeatCodeBackticks } from '~/lib/utils/text_markdown';
-import ToolbarTableButton from '~/content_editor/components/toolbar_table_button.vue';
+import { updateText } from '~/lib/utils/text_markdown';
 import ToolbarButton from './toolbar_button.vue';
 import DrawioToolbarButton from './drawio_toolbar_button.vue';
 import CommentTemplatesModal from './comment_templates_modal.vue';
@@ -28,16 +26,12 @@ import HeaderDivider from './header_divider.vue';
 export default {
   components: {
     ToolbarButton,
-    ToolbarTableButton,
     GlPopover,
     GlButton,
-    GlFormInput,
     DrawioToolbarButton,
     CommentTemplatesModal,
     AiActionsDropdown: () => import('ee_component/ai/components/ai_actions_dropdown.vue'),
     HeaderDivider,
-    SummarizeCodeChanges: () =>
-      import('ee_component/merge_requests/components/summarize_code_changes.vue'),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -49,7 +43,6 @@ export default {
     },
     editorAiActions: { default: () => [] },
     mrGeneratedContent: { default: null },
-    canSummarizeChanges: { default: false },
   },
   props: {
     previewMarkdown: {
@@ -96,11 +89,6 @@ export default {
       required: false,
       default: '',
     },
-    newCommentTemplatePathsProp: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
     drawioEnabled: {
       type: Boolean,
       required: false,
@@ -117,21 +105,11 @@ export default {
     return {
       tag: '> ',
       suggestPopoverVisible: false,
-      shouldShowFindAndReplaceBar: false,
-      findAndReplace: {
-        find: '',
-        replace: '',
-      },
       modifierKey,
       shiftKey: modifierKey === '⌘' ? '⇧' : 'Shift+',
     };
   },
   computed: {
-    commentTemplatePaths() {
-      return this.newCommentTemplatePaths.length > 0
-        ? this.newCommentTemplatePaths
-        : this.newCommentTemplatePathsProp;
-    },
     mdTable() {
       const header = s__('MarkdownEditor|header');
       const divider = '-'.repeat(header.length);
@@ -145,13 +123,9 @@ export default {
       ].join('\n');
     },
     mdSuggestion() {
-      const codeblockChars = repeatCodeBackticks(this.lineContent);
-
-      return [
-        `${codeblockChars}suggestion:-${this.suggestionStartIndex}+0`,
-        `{text}`,
-        codeblockChars,
-      ].join('\n');
+      return [['```', `suggestion:-${this.suggestionStartIndex}+0`].join(''), `{text}`, '```'].join(
+        '\n',
+      );
     },
     mdCollapsibleSection() {
       const expandText = s__('MarkdownEditor|Click to expand');
@@ -167,11 +141,6 @@ export default {
           !this.newCommentTemplatePath)
       );
     },
-    showFindAndReplaceButton() {
-      return (
-        this.glFeatures.findAndReplace && !this.restrictedToolBarItems.includes('find-and-replace')
-      );
-    },
   },
   watch: {
     showSuggestPopover() {
@@ -181,14 +150,12 @@ export default {
   mounted() {
     $(document).on('markdown-preview:show.vue', this.showMarkdownPreview);
     $(document).on('markdown-preview:hide.vue', this.hideMarkdownPreview);
-    $(document).on('markdown-editor:find-and-replace:show', this.showFindAndReplaceBar);
 
     this.updateSuggestPopoverVisibility();
   },
   beforeDestroy() {
     $(document).off('markdown-preview:show.vue', this.showMarkdownPreview);
     $(document).off('markdown-preview:hide.vue', this.hideMarkdownPreview);
-    $(document).off('markdown-editor:find-and-replace:show', this.showFindAndReplaceBar);
   },
   methods: {
     async updateSuggestPopoverVisibility() {
@@ -244,22 +211,6 @@ export default {
         });
       }
     },
-    insertTable({ rows, cols }) {
-      const headerContent = s__('MarkdownEditor|header');
-      const dividerContent = '-'.repeat(headerContent.length);
-      const cellContent = ' '.repeat(headerContent.length);
-
-      const table = [
-        `|${` ${headerContent} |`.repeat(cols)}`,
-        `|${` ${dividerContent} |`.repeat(cols)}`,
-      ];
-      const createRow = (content, colCount) => `|${` ${content} |`.repeat(colCount)}`;
-      for (let i = 0; i < rows; i += 1) {
-        table.push(createRow(cellContent, cols));
-      }
-
-      this.insertIntoTextarea(table.join('\n'));
-    },
     replaceTextarea(text) {
       const { description, descriptionForSha } = this.$options.i18n;
       const headSha = document.getElementById('merge_request_diff_head_sha').value;
@@ -289,21 +240,6 @@ export default {
         this.$el.closest('.md-area')?.querySelector('textarea')?.focus();
       }, 500);
     },
-    showFindAndReplaceBar(_, form) {
-      if (!this.isValid(form)) return;
-
-      this.shouldShowFindAndReplaceBar = true;
-    },
-    handleKeyDown(e) {
-      if (e.key === 'Enter') {
-        e.preventDefault();
-        return;
-      }
-
-      if (e.key === 'Escape') {
-        this.shouldShowFindAndReplaceBar = false;
-      }
-    },
   },
   shortcuts: {
     bold: keysFor(BOLD_TEXT),
@@ -312,7 +248,6 @@ export default {
     link: keysFor(LINK_TEXT),
     indent: keysFor(INDENT_LINE),
     outdent: keysFor(OUTDENT_LINE),
-    findAndReplace: keysFor(FIND_AND_REPLACE),
   },
   i18n: {
     comment: __('This comment was generated by AI'),
@@ -322,14 +257,13 @@ export default {
     ),
     hidePreview: __('Continue editing'),
     preview: __('Preview'),
-    editorToolbar: __('Editor toolbar'),
   },
 };
 </script>
 
 <template>
   <div
-    class="md-header gl-border-b gl-z-2 gl-rounded-lg gl-rounded-b-none gl-border-default gl-px-3"
+    class="md-header gl-border-b gl-z-2 gl-rounded-lg gl-rounded-bl-none gl-rounded-br-none gl-border-gray-100 gl-bg-white gl-px-3"
     :class="{ 'md-header-preview': previewMarkdown }"
   >
     <div class="gl-flex gl-flex-wrap gl-items-center">
@@ -337,11 +271,7 @@ export default {
         data-testid="md-header-toolbar"
         class="md-header-toolbar gl-flex gl-grow gl-items-start gl-gap-y-2 gl-py-3"
       >
-        <div
-          class="gl-flex gl-flex-wrap gl-gap-y-2"
-          role="toolbar"
-          :aria-label="$options.i18n.editorToolbar"
-        >
+        <div class="gl-flex gl-flex-wrap gl-gap-y-2">
           <gl-button
             v-if="enablePreview"
             data-testid="preview-toggle"
@@ -555,10 +485,14 @@ export default {
             />
             <header-divider v-if="!hideDividerBeforeTable" />
           </div>
-          <toolbar-table-button
-            v-show="!previewMarkdown"
+          <toolbar-button
             v-if="!restrictedToolBarItems.includes('table')"
-            @insert-table="insertTable"
+            v-show="!previewMarkdown"
+            :tag="mdTable"
+            :prepend="true"
+            :button-title="__('Add a table')"
+            icon="table"
+            tracking-property="table"
           />
           <!--
             The attach file button's click behavior is added by
@@ -589,15 +523,10 @@ export default {
             tracking-property="quickAction"
           />
           <comment-templates-modal
-            v-if="!previewMarkdown && commentTemplatePaths.length"
-            :new-comment-template-paths="commentTemplatePaths"
+            v-if="!previewMarkdown && newCommentTemplatePaths.length"
+            :new-comment-template-paths="newCommentTemplatePaths"
             @select="insertSavedReply"
           />
-          <template v-if="!previewMarkdown && canSummarizeChanges">
-            <header-divider />
-            <summarize-code-changes />
-          </template>
-          <slot v-if="!previewMarkdown" name="header-buttons"></slot>
         </div>
         <div v-if="!previewMarkdown" class="full-screen gl-flex gl-grow gl-justify-end">
           <toolbar-button
@@ -609,28 +538,7 @@ export default {
             tracking-property="fullScreen"
           />
         </div>
-        <toolbar-button
-          v-if="showFindAndReplaceButton"
-          v-show="!previewMarkdown"
-          class="gl-hidden"
-          :button-title="s__('MarkdownEditor|Find and replace')"
-          :shortcuts="$options.shortcuts.findAndReplace"
-          icon="retry"
-        />
       </div>
-    </div>
-    <div
-      v-if="shouldShowFindAndReplaceBar"
-      class="gl-border gl-absolute gl-right-0 gl-z-1 gl-flex gl-w-34 gl-rounded-bl-base gl-border-r-0 gl-bg-section gl-p-3 gl-shadow-sm"
-      data-testid="find-and-replace"
-    >
-      <gl-form-input
-        v-model="findAndReplace.find"
-        :placeholder="__('Find')"
-        autofocus
-        data-testid="find-btn"
-        @keydown="handleKeyDown"
-      />
     </div>
   </div>
 </template>

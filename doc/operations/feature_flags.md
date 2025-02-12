@@ -2,12 +2,13 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Feature flags
 ---
+
+# Feature flags
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 With feature flags, you can deploy your application's new features to production in smaller batches.
 You can toggle a feature on and off to subsets of users, helping you achieve Continuous Delivery.
@@ -18,12 +19,12 @@ delivery from customer launch.
 For an example of feature flags in action, see [Eliminating risk with feature flags](https://www.youtube.com/watch?v=U9WqoK9froI).
 <!-- Video published on 2024-02-01 -->
 
-For a click-through demo, see [Feature Flags](https://tech-marketing.gitlab.io/static-demos/feature-flags/feature-flags-html.html).
+For a click-through demo, see [Feature Flags](https://go.gitlab.com/YKuzLt).
 <!-- Demo published on 2023-07-13 -->
 
 NOTE:
 To contribute to the development of the GitLab product, view
-[this feature flag content](../development/feature_flags/_index.md) instead.
+[this feature flag content](../development/feature_flags/index.md) instead.
 
 ## How it works
 
@@ -56,10 +57,10 @@ next to any feature flag in the list.
 
 ## Maximum number of feature flags
 
-The maximum number of feature flags per project on GitLab Self-Managed
-is 200. For GitLab.com, the maximum number is determined by [tier](https://about.gitlab.com/pricing/):
+The maximum number of feature flags per project on self-managed GitLab instances
+is 200. For GitLab SaaS, the maximum number is determined by [tier](https://about.gitlab.com/pricing/):
 
-| Tier     | Feature flags per project (GitLab.com) | Feature flags per project (GitLab Self-Managed) |
+| Tier     | Feature flags per project (SaaS) | Feature flags per project (self-managed) |
 |----------|----------------------------------|------------------------------------------|
 | Free     | 50                               | 200                                      |
 | Premium  | 150                              | 200                                      |
@@ -199,7 +200,7 @@ To remove users from a user list:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 To remove the feature flag from the code during cleanup, find any project references to it.
 
@@ -381,7 +382,7 @@ this to GitLab on behalf of the client, which means the client can't override it
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can link related issues to a feature flag. In the feature flag **Linked issues** section,
 select the `+` button and input the issue reference number or the full URL of the issue.
@@ -399,7 +400,7 @@ Read [How it works](#how-it-works) section before diving into the details.
 ### Maximum supported clients in application nodes
 
 GitLab accepts as many client requests as possible until it hits the [rate limit](../security/rate_limits.md).
-The feature flag API is considered **Unauthenticated traffic (from a given IP address)**. For GitLab.com, see the [GitLab.com specific limits](../user/gitlab_com/_index.md).
+The feature flag API is considered **Unauthenticated traffic (from a given IP address)**. For GitLab.com, see the [GitLab.com specific limits](../user/gitlab_com/index.md).
 
 The polling rate is configurable in SDKs. Provided that all clients are requesting from the same IP:
 
@@ -423,11 +424,11 @@ application can keep running in the current state.
 
 Read the documentation in a SDK project for more information.
 
-### GitLab Self-Managed
+### Self-managed GitLab
 
-Functionality-wise, there are no differences. Both GitLab.com and GitLab Self-Managed behave the same.
+Functionality-wise, there are no differences. Both SaaS and self-managed behave the same.
 
 In terms of scalability, it's up to the spec of the GitLab instance.
-For example, GitLab.com uses HA architecture so it can handle many concurrent requests. However, GitLab Self-Managed instances on underpowered machines won't deliver comparable performance.
-See [Reference architectures](../administration/reference_architectures/_index.md)
+For example, GitLab.com uses HA architecture so it can handle many concurrent requests. However, self-managed instances on underpowered machines won't deliver comparable performance.
+See [Reference architectures](../administration/reference_architectures/index.md)
 for more information.

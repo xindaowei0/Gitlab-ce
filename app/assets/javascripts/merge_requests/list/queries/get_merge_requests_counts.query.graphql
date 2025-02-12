@@ -1,0 +1,52 @@
+query getMergeRequestsCount(
+  $fullPath: ID!
+  $assigneeWildcardId: AssigneeWildcardId
+  $assigneeUsernames: String
+  $milestoneTitle: String
+  $milestoneWildcardId: MilestoneWildcardId
+  $not: MergeRequestsResolverNegatedParams
+) {
+  project(fullPath: $fullPath) {
+    id
+    openedMergeRequests: mergeRequests(
+      state: opened
+      assigneeUsername: $assigneeUsernames
+      assigneeWildcardId: $assigneeWildcardId
+      milestoneTitle: $milestoneTitle
+      milestoneWildcardId: $milestoneWildcardId
+      not: $not
+    ) {
+      count
+    }
+    mergedMergeRequests: mergeRequests(
+      state: merged
+      assigneeUsername: $assigneeUsernames
+      assigneeWildcardId: $assigneeWildcardId
+      milestoneTitle: $milestoneTitle
+      milestoneWildcardId: $milestoneWildcardId
+      not: $not
+    ) {
+      count
+    }
+    closedMergeRequests: mergeRequests(
+      state: closed
+      assigneeUsername: $assigneeUsernames
+      assigneeWildcardId: $assigneeWildcardId
+      milestoneTitle: $milestoneTitle
+      milestoneWildcardId: $milestoneWildcardId
+      not: $not
+    ) {
+      count
+    }
+    allMergeRequests: mergeRequests(
+      state: all
+      assigneeUsername: $assigneeUsernames
+      assigneeWildcardId: $assigneeWildcardId
+      milestoneTitle: $milestoneTitle
+      milestoneWildcardId: $milestoneWildcardId
+      not: $not
+    ) {
+      count
+    }
+  }
+}

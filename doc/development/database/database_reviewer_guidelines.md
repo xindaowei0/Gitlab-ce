@@ -1,9 +1,10 @@
 ---
-stage: Data Access
-group: Database Frameworks
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Database Reviewer Guidelines
 ---
+
+# Database Reviewer Guidelines
 
 This page includes introductory material for new database reviewers.
 
@@ -70,7 +71,7 @@ The following guides provide a quick introduction and links to follow on more ad
 We also have licensed access to The Art of PostgreSQL. If you are interested in getting access, GitLab team
 members can check out the issue here: `https://gitlab.com/gitlab-org/database-team/team-tasks/-/issues/23`.
 
-Finally, you can find various guides in the [Database guides](_index.md) page that cover more specific
+Finally, you can find various guides in the [Database guides](index.md) page that cover more specific
 topics and use cases. The most frequently required during database reviewing are the following:
 
 - [Migrations style guide](../migration_style_guide.md) for creating safe SQL migrations.
@@ -80,7 +81,7 @@ topics and use cases. The most frequently required during database reviewing are
 
 ## How to apply to become a database maintainer
 
-Becoming a database maintainer uses the same process as the other projects.
+Database maintainership uses the same process as other projects for identifying maintainers.
 [Follow the general process documented here](https://handbook.gitlab.com/handbook/engineering/workflow/code-review/#how-to-become-a-project-maintainer).
 
 For database specific requirements, see [`Project maintainer process for gitlab-database`](https://handbook.gitlab.com/handbook/engineering/workflow/code-review/#project-maintainer-process-for-gitlab-database)

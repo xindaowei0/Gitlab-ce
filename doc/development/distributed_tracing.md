@@ -1,9 +1,10 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Respond
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Distributed tracing development guidelines
 ---
+
+# Distributed tracing development guidelines
 
 GitLab is instrumented for distributed tracing. Distributed tracing in GitLab is currently considered **experimental**, as it has not yet been tested at scale on GitLab.com.
 
@@ -13,7 +14,7 @@ According to [Open Tracing](https://opentracing.io/docs/overview/what-is-tracing
 > monitor applications, especially those built using a microservices architecture. Distributed
 > tracing helps to pinpoint where failures occur and what causes poor performance.
 
-Distributed tracing is especially helpful in understanding the lifecycle of a request as it passes
+Distributed tracing is especially helpful in understanding the life cycle of a request as it passes
 through the different components of the GitLab application. At present, Workhorse, Rails, Sidekiq,
 and Gitaly support tracing instrumentation.
 
@@ -112,7 +113,7 @@ tracer:
   jaeger:
     enabled: true
     listen_address: 127.0.0.1
-    version: 1.66.0
+    version: 1.43.0
 ```
 
 After modifying the `gdk.yml` file, reconfigure your GDK by running
@@ -142,7 +143,7 @@ The Jaeger search UI returns a query for the `Correlation-ID` of the current req
 This search should return a single trace result. Selecting this result shows the detail of the
 trace in a hierarchical time-line.
 
-![Jaeger Search UI](img/distributed_tracing_jaeger_ui_v11_9.png)
+![Jaeger Search UI](img/distributed_tracing_jaeger_ui.png)
 
 ## Using Jaeger without the GitLab Developer Kit
 

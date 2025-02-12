@@ -12,7 +12,10 @@ data_source: database
 data_category: optional
 instrumentation_class: CertBasedClustersFfMetric
 performance_indicator_type: []
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

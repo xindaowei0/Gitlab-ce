@@ -123,8 +123,6 @@ module QuickActions
     end
 
     def find_milestones(project, params = {})
-      return [] unless project
-
       group_ids = project.group.self_and_ancestors.select(:id) if project.group
 
       MilestonesFinder.new(params.merge(project_ids: [project.id], group_ids: group_ids)).execute
@@ -233,8 +231,7 @@ module QuickActions
       Gitlab::UsageDataCounters::QuickActionActivityUniqueCounter.track_unique_action(
         quick_action_name.to_s,
         args: arg&.strip,
-        user: current_user,
-        project: project
+        user: current_user
       )
     end
 

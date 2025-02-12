@@ -28,25 +28,22 @@ class Projects::BlobController < Projects::ApplicationController
 
   before_action :authorize_edit_tree!, only: [:new, :create, :update, :destroy]
 
-  before_action :require_commit, except: [:new, :create]
+  before_action :commit, except: [:new, :create]
   before_action :set_is_ambiguous_ref, only: [:show]
   before_action :check_for_ambiguous_ref, only: [:show]
-  before_action :require_blob, except: [:new, :create]
+  before_action :blob, except: [:new, :create]
   before_action :require_branch_head, only: [:edit, :update]
   before_action :editor_variables, except: [:show, :preview, :diff]
   before_action :validate_diff_params, only: :diff
-
   before_action :set_last_commit_sha, only: [:edit, :update]
 
   track_internal_event :create, :update, name: 'g_edit_by_sfe'
 
   feature_category :source_code_management
-  urgency :low, [:create, :show, :edit, :update, :diff, :diff_lines]
+  urgency :low, [:create, :show, :edit, :update, :diff]
 
   before_action do
-    push_frontend_feature_flag(:inline_blame, @project)
-    push_frontend_feature_flag(:blob_overflow_menu, current_user)
-    push_frontend_feature_flag(:blob_repository_vue_header_app, @project)
+    push_frontend_feature_flag(:explain_code_chat, current_user)
     push_licensed_feature(:file_locks) if @project.licensed_feature_available?(:file_locks)
   end
 
@@ -65,7 +62,7 @@ class Projects::BlobController < Projects::ApplicationController
   end
 
   def show
-    conditionally_expand_blob(blob)
+    conditionally_expand_blob(@blob)
 
     respond_to do |format|
       format.html do
@@ -73,8 +70,8 @@ class Projects::BlobController < Projects::ApplicationController
       end
 
       format.json do
-        page_title blob.path, @ref, @project.full_name
-        set_last_commit_sha
+        page_title @blob.path, @ref, @project.full_name
+
         show_json
       end
     end
@@ -105,8 +102,8 @@ class Projects::BlobController < Projects::ApplicationController
 
   def preview
     @content = params[:content]
-    blob.load_all_data!
-    diffy = Diffy::Diff.new(blob.data, @content, diff: '-U 3', include_diff_info: true)
+    @blob.load_all_data!
+    diffy = Diffy::Diff.new(@blob.data, @content, diff: '-U 3', include_diff_info: true)
     diff_lines = diffy.diff.scan(/.*\n/)[2..]
     diff_lines = Gitlab::Diff::Parser.new.parse(diff_lines).to_a
     @diff_lines = Gitlab::Diff::Highlight.new(diff_lines, repository: @repository).highlight
@@ -137,60 +134,22 @@ class Projects::BlobController < Projects::ApplicationController
     end
   end
 
-  def diff_lines
-    return render_404 unless rapid_diffs_enabled?
-
-    params.require([:since, :to, :offset])
-
-    bottom = diff_lines_params[:bottom] == 'true'
-    closest_line_number = diff_lines_params[:closest_line_number]&.to_i
-
-    presenter = Blobs::UnfoldPresenter.new(blob, diff_params.merge({ unfold: !!closest_line_number }))
-    diff_hunks = Gitlab::Diff::ViewerHunk.init_from_expanded_lines(
-      presenter.diff_lines(with_positions_and_indent: true),
-      bottom,
-      closest_line_number
-    )
-    return render_404 if diff_hunks.empty?
-
-    hunk_presenter = if diff_view == :inline
-                       RapidDiffs::Viewers::Text::InlineHunkComponent
-                     else
-                       RapidDiffs::Viewers::Text::ParallelHunkComponent
-                     end
-
-    render hunk_presenter.with_collection(
-      diff_hunks,
-      file_hash: blob.file_hash,
-      file_path: blob.path
-    ), layout: false
-  end
-
   private
 
   attr_reader :branch_name
 
-  def rapid_diffs_enabled?
-    ::Feature.enabled?(:rapid_diffs, current_user, type: :wip)
-  end
-
   def blob
-    return unless commit
+    @blob ||= @repository.blob_at(@commit.id, @path)
 
-    @blob = @repository.blob_at(commit.id, @path)
-  end
-  strong_memoize_attr :blob
+    if @blob
+      @blob
+    else
+      if tree = @repository.tree(@commit.id, @path)
+        return redirect_to project_tree_path(@project, File.join(@ref, @path)) if tree.entries.any?
+      end
 
-  def require_blob
-    redirect_to_project_tree_path unless blob
-  end
-
-  def redirect_to_project_tree_path
-    if @repository.tree(commit.id, @path).entries.any?
-      return redirect_to(project_tree_path(@project, File.join(@ref, @path)))
+      redirect_to_tree_root_for_missing_path(@project, @ref, @path)
     end
-
-    redirect_to_tree_root_for_missing_path(@project, @ref, @path)
   end
 
   def check_for_ambiguous_ref
@@ -198,12 +157,9 @@ class Projects::BlobController < Projects::ApplicationController
   end
 
   def commit
-    @commit = @repository.commit(@ref)
-  end
-  strong_memoize_attr :commit
+    @commit ||= @repository.commit(@ref)
 
-  def require_commit
-    render_404 unless commit
+    render_404 unless @commit
   end
 
   def redirect_renamed_default_branch?
@@ -221,11 +177,7 @@ class Projects::BlobController < Projects::ApplicationController
 
   # rubocop: disable CodeReuse/ActiveRecord
   def after_edit_path
-    from_merge_request = MergeRequestsFinder.new(
-      current_user,
-      project_id: @project.id
-    ).find_by(iid: params[:from_merge_request_iid])
-
+    from_merge_request = MergeRequestsFinder.new(current_user, project_id: @project.id).find_by(iid: params[:from_merge_request_iid])
     if from_merge_request && @branch_name == @ref
       diffs_project_merge_request_path(from_merge_request.target_project, from_merge_request) +
         "##{hexdigest(@path)}"
@@ -289,22 +241,20 @@ class Projects::BlobController < Projects::ApplicationController
   end
 
   def show_html
-    environment_params = @repository.branch_exists?(@ref) ? { ref: @ref } : { commit: commit }
+    environment_params = @repository.branch_exists?(@ref) ? { ref: @ref } : { commit: @commit }
     environment_params[:find_latest] = true
-    @environment = ::Environments::EnvironmentsByDeploymentsFinder.new(
-      @project,
-      current_user,
-      environment_params
-    ).execute.last
-    @last_commit = @repository.last_commit_for_path(commit.id, blob.path, literal_pathspec: true)
-    @code_navigation_path = Gitlab::CodeNavigationPath.new(@project, blob.commit_id).full_json_path_for(blob.path)
+    @environment = ::Environments::EnvironmentsByDeploymentsFinder.new(@project, current_user, environment_params).execute.last
+    @last_commit = @repository.last_commit_for_path(@commit.id, @blob.path, literal_pathspec: true)
+    @code_navigation_path = Gitlab::CodeNavigationPath.new(@project, @blob.commit_id).full_json_path_for(@blob.path)
 
     render 'show'
   end
 
   def show_json
-    json = blob_viewer_json(blob).merge(
-      id: blob.id,
+    set_last_commit_sha
+
+    json = {
+      id: @blob.id,
       last_commit_sha: @last_commit_sha,
       path: blob.path,
       name: blob.name,
@@ -320,8 +270,10 @@ class Projects::BlobController < Projects::ApplicationController
       blame_path: project_blame_path(project, @id),
       commits_path: project_commits_path(project, @id),
       tree_path: project_tree_path(project, File.join(@ref, tree_path)),
-      permalink: project_blob_path(project, File.join(commit.id, @path))
-    )
+      permalink: project_blob_path(project, File.join(@commit.id, @path))
+    }
+
+    json.merge!(blob_json(@blob) || {}) unless params[:viewer] == 'none'
 
     render json: json
   end
@@ -332,10 +284,6 @@ class Projects::BlobController < Projects::ApplicationController
 
   def diff_params
     params.permit(:full, :since, :to, :bottom, :unfold, :offset, :indent)
-  end
-
-  def diff_lines_params
-    params.permit(:full, :bottom, :since, :to, :offset, :closest_line_number)
   end
 
   override :visitor_id

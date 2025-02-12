@@ -5,15 +5,14 @@ import { useLocalStorageSpy } from 'helpers/local_storage_helper';
 import { makeMockUserCalloutDismisser } from 'helpers/mock_user_callout_dismisser';
 import stubChildren from 'helpers/stub_children';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
-import PageHeading from '~/vue_shared/components/page_heading.vue';
 import SecurityConfigurationApp from '~/security_configuration/components/app.vue';
 import AutoDevopsAlert from '~/security_configuration/components/auto_dev_ops_alert.vue';
 import AutoDevopsEnabledAlert from '~/security_configuration/components/auto_dev_ops_enabled_alert.vue';
 import { AUTO_DEVOPS_ENABLED_ALERT_DISMISSED_STORAGE_KEY } from '~/security_configuration/constants';
 import FeatureCard from '~/security_configuration/components/feature_card.vue';
-import SecretPushProtectionFeatureCard from '~/security_configuration/components/secret_push_protection_feature_card.vue';
+import PreReceiveSecretDetectionFeatureCard from '~/security_configuration/components/pre_receive_secret_detection_feature_card.vue';
 import TrainingProviderList from '~/security_configuration/components/training_provider_list.vue';
-import { securityFeaturesMock, provideMock, secretPushProtectionMock } from '../mock_data';
+import { securityFeaturesMock, provideMock, preReceiveSecretDetectionMock } from '../mock_data';
 
 const gitlabCiHistoryPath = 'test/historyPath';
 const { vulnerabilityTrainingDocsPath, projectFullPath } = provideMock;
@@ -47,18 +46,18 @@ describe('~/security_configuration/components/app', () => {
           dismiss: userCalloutDismissSpy,
           shouldShowCallout,
         }),
-        PageHeading,
       },
     });
   };
 
-  const findMainHeading = () => wrapper.findByTestId('page-heading');
+  const findMainHeading = () => wrapper.find('h1');
   const findTab = () => wrapper.findComponent(GlTab);
   const findTabs = () => wrapper.findAllComponents(GlTab);
   const findGlTabs = () => wrapper.findComponent(GlTabs);
   const findByTestId = (id) => wrapper.findByTestId(id);
   const findFeatureCards = () => wrapper.findAllComponents(FeatureCard);
-  const findSecretPushProtection = () => wrapper.findComponent(SecretPushProtectionFeatureCard);
+  const findPreReceiveSecretDetection = () =>
+    wrapper.findComponent(PreReceiveSecretDetectionFeatureCard);
   const findTrainingProviderList = () => wrapper.findComponent(TrainingProviderList);
   const findManageViaMRErrorAlert = () => wrapper.findByTestId('manage-via-mr-error-alert');
   const findLink = ({ href, text, container = wrapper }) => {
@@ -284,10 +283,10 @@ describe('~/security_configuration/components/app', () => {
     });
   });
 
-  describe('With secret push protection', () => {
+  describe('With pre receive secret detection', () => {
     beforeEach(() => {
       createComponent({
-        augmentedSecurityFeatures: [secretPushProtectionMock],
+        augmentedSecurityFeatures: [preReceiveSecretDetectionMock],
       });
     });
 
@@ -295,8 +294,10 @@ describe('~/security_configuration/components/app', () => {
       expect(findFeatureCards().length).toBe(0);
     });
     it('renders component with correct props', () => {
-      expect(findSecretPushProtection().exists()).toBe(true);
-      expect(findSecretPushProtection().props('feature')).toEqual(secretPushProtectionMock);
+      expect(findPreReceiveSecretDetection().exists()).toBe(true);
+      expect(findPreReceiveSecretDetection().props('feature')).toEqual(
+        preReceiveSecretDetectionMock,
+      );
     });
   });
 

@@ -51,13 +51,20 @@ module API
       end
 
       def required_permission
-        :read_package_within_public_registries
+        if allow_anyone_to_pull_public_packages?
+          :read_package_within_public_registries
+        else
+          :read_group
+        end
+      end
+
+      def allow_anyone_to_pull_public_packages?
+        ::Feature.enabled?(:allow_anyone_to_pull_public_nuget_packages_on_group_level, project_or_group_without_auth)
       end
     end
 
     params do
-      requires :id, types: [Integer, String], desc: 'The group ID or full group path.',
-        regexp: ::API::Concerns::Packages::Nuget::PrivateEndpoints::POSITIVE_INTEGER_REGEX
+      requires :id, types: [Integer, String], desc: 'The group ID or full group path.', regexp: ::API::Concerns::Packages::Nuget::PrivateEndpoints::POSITIVE_INTEGER_REGEX
     end
 
     resource :groups, requirements: API::NAMESPACE_OR_PROJECT_REQUIREMENTS do
@@ -67,11 +74,8 @@ module API
         end
 
         authenticate_with do |accept|
-          accept.token_types(
-            :personal_access_token_with_username,
-            :deploy_token_with_username,
-            :job_token_with_username
-          ).sent_through(:http_basic_auth)
+          accept.token_types(:personal_access_token_with_username, :deploy_token_with_username, :job_token_with_username)
+                .sent_through(:http_basic_auth)
         end
 
         namespace '/nuget' do

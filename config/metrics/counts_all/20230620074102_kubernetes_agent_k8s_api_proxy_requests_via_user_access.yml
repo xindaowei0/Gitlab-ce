@@ -12,7 +12,10 @@ data_category: optional
 performance_indicator_type: []
 events:
   - name: request_api_proxy_access_via_user
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

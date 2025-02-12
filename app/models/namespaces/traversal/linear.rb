@@ -44,17 +44,9 @@ module Namespaces
       included do
         before_update :lock_both_roots, if: -> { parent_id_changed? }
         after_update :sync_traversal_ids, if: -> { saved_change_to_parent_id? }
-
-        # Update the traversal_ids for this namespace in a process safe way.
-        #
         # This uses rails internal before_commit API to sync traversal_ids on namespace create, right before transaction is committed.
         # This helps reduce the time during which the root namespace record is locked to ensure updated traversal_ids are valid
-        before_commit :sync_traversal_ids, if: -> { Feature.disabled?(:shared_namespace_locks, root_ancestor) }, on: [:create]
-        # We are taking less aggressive shared locks here so we do not have to use the unofficial before_commit API.
-        # The before_commit behaves in unexpected ways for something like:
-        # build(:issue, spam: true).project.update_attributes(:visibility_level, Gitlab::VisibilityLevel::PUBLIC)
-        after_create :sync_traversal_ids_on_create, -> { Feature.enabled?(:shared_namespace_locks, root_ancestor) }
-
+        before_commit :sync_traversal_ids, on: [:create]
         after_commit :set_traversal_ids,
           if: -> { traversal_ids.empty? || saved_change_to_parent_id? },
           on: [:create, :update]
@@ -87,6 +79,15 @@ module Namespaces
         end
       end
 
+      def traversal_ids=(ids)
+        super(ids)
+        self.transient_traversal_ids = nil
+      end
+
+      def traversal_ids
+        read_attribute(:traversal_ids).presence || transient_traversal_ids || []
+      end
+
       def traversal_path
         "#{traversal_ids.join('/')}/"
       end
@@ -95,17 +96,11 @@ module Namespaces
         traversal_ids.present?
       end
 
-      # Return the top most ancestor of this namespace.
-      # This method aims to minimize the number of queries by trying to re-use data that has already been loaded.
       def root_ancestor
         strong_memoize(:root_ancestor) do
-          if parent_loaded_and_present?
+          if association(:parent).loaded? && parent.present?
+            # This case is possible when parent has not been persisted or we're inside a transaction.
             parent.root_ancestor
-          elsif parent_id_present_and_traversal_ids_empty?
-            # Parent is in the database, so find our root ancestor using our parent's traversal_ids.
-            parent = Namespace.where(id: parent_id).select(:traversal_ids)
-            Namespace.from("(#{parent.to_sql}) AS parent_namespace, namespaces")
-                     .find_by('namespaces.id = parent_namespace.traversal_ids[1]')
           elsif parent_id.nil?
             # There is no parent, so we are the root ancestor.
             self
@@ -119,16 +114,16 @@ module Namespaces
         all_projects.select(:id)
       end
 
-      def self_and_descendants(skope: self.class)
+      def self_and_descendants
         return super unless use_traversal_ids?
 
-        lineage(top: self, skope: skope)
+        lineage(top: self)
       end
 
-      def self_and_descendant_ids(skope: self.class)
+      def self_and_descendant_ids
         return super unless use_traversal_ids?
 
-        self_and_descendants(skope: skope).as_ids
+        self_and_descendants.as_ids
       end
 
       def descendants
@@ -211,6 +206,8 @@ module Namespaces
 
       private
 
+      attr_accessor :transient_traversal_ids
+
       # Update the traversal_ids for the full hierarchy.
       #
       # NOTE: self.traversal_ids will be stale. Reload for a fresh record.
@@ -223,34 +220,22 @@ module Namespaces
         end
       end
 
-      def sync_traversal_ids_on_create
-        run_callbacks :sync_traversal_ids do
-          # Clear any previously memoized root_ancestor as our ancestors have changed.
-          clear_memoization(:root_ancestor)
-
-          # When the FF is enabled we sync the traversal ids from the node itself. In this case the ancestors are locked
-          # FOR SHARE while the node is locked with FOR NO KEY UPDATE.
-          # When the FF is diabled we sync the traversal ids from the node's root ancestor which is locked with FOR NO
-          # KEY UPDATE.
-          if Feature.enabled?(:shared_namespace_locks, root_ancestor)
-            Namespace::TraversalHierarchy.sync_traversal_ids!(self)
-          else
-            Namespace::TraversalHierarchy.for_namespace(self).sync_traversal_ids!
-          end
-        end
-      end
-
       def set_traversal_ids
         return if id.blank?
 
         # This is a temporary guard and will be removed.
         return if is_a?(Namespaces::ProjectNamespace)
 
-        # Update our traversal_ids state to match the database.
-        self.traversal_ids = self.class.where(id: self).pick(:traversal_ids)
-        clear_traversal_ids_change
+        self.transient_traversal_ids = if parent_id
+                                         parent.traversal_ids + [id]
+                                       else
+                                         [id]
+                                       end
 
-        clear_memoization(:root_ancestor)
+        # Clear root_ancestor memo if changed.
+        if read_attribute(:traversal_ids)&.first != transient_traversal_ids.first
+          clear_memoization(:root_ancestor)
+        end
 
         # Update traversal_ids for any associated child objects.
         children.each(&:reload) if children.loaded?
@@ -268,14 +253,16 @@ module Namespaces
           .new(Namespace.where(id: parent_ids))
           .base_and_ancestors
           .reorder(nil)
-          .top_level
+          .where(parent_id: nil)
 
-        Namespace.lock('FOR NO KEY UPDATE').select(:id).where(id: roots).order(id: :asc).load
+        Namespace.lock.select(:id).where(id: roots).order(id: :asc).load
       end
 
       # Search this namespace's lineage. Bound inclusively by top node.
-      def lineage(top: nil, bottom: nil, hierarchy_order: nil, skope: self.class)
+      def lineage(top: nil, bottom: nil, hierarchy_order: nil)
         raise UnboundedSearch, 'Must bound search by either top or bottom' unless top || bottom
+
+        skope = self.class
 
         if top
           skope = skope.where("traversal_ids @> ('{?}')", top.id)
@@ -312,16 +299,6 @@ module Namespaces
         else
           index + 1
         end
-      end
-
-      # This case is possible when parent has not been persisted or we're inside a transaction.
-      def parent_loaded_and_present?
-        association(:parent).loaded? && parent.present?
-      end
-
-      # This case occurs when parent is persisted but we are not.
-      def parent_id_present_and_traversal_ids_empty?
-        parent_id.present? && traversal_ids.empty?
       end
     end
   end

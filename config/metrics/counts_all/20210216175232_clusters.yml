@@ -3,13 +3,15 @@ data_category: optional
 key_path: counts.clusters
 description: Total GitLab Managed clusters both enabled and disabled
 product_group: environments
-product_categories:
-- deployment_management
+product_category: deployment_management
 value_type: number
 status: active
 time_frame: all
 data_source: database
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

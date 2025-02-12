@@ -2,17 +2,18 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Crosslinking issues
 ---
+
+# Crosslinking issues
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-There are several ways to mention an issue or make [issues](_index.md) appear in each other's
+There are several ways to mention an issue or make [issues](index.md) appear in each other's
 [Linked issues](related_issues.md) section.
 
-For more information on GitLab Issues, read the [issues documentation](_index.md).
+For more information on GitLab Issues, read the [issues documentation](index.md).
 
 ## From commit messages
 
@@ -66,7 +67,7 @@ When mentioning issue `#111` in issue `#222`, issue `#111` also displays a notif
 in its tracker. That is, you only need to mention the relationship once for it to
 display in both issues. The same is valid when mentioning issues in [merge requests](#from-merge-requests).
 
-![issue mentioned in issue](img/mention_in_issue_v9_3.png)
+![issue mentioned in issue](img/mention_in_issue.png)
 
 ## From merge requests
 
@@ -78,11 +79,11 @@ When you mention an issue in a merge request description, it
 you can also [set an issue to close automatically](managing_issues.md#closing-issues-automatically)
 as soon as the merge request is merged.
 
-![issue mentioned in MR](img/mention_in_merge_request_v9_3.png)
+![issue mentioned in MR](img/mention_in_merge_request.png)
 
 ## From branch names
 
 When you create a branch in the same project as an issue and start the branch name with the issue
 number, followed by a hyphen, the issue and MR you create are linked.
 For more information, see
-[Prefix branch names with issue numbers](../repository/branches/_index.md#prefix-branch-names-with-issue-numbers).
+[Prefix branch names with issue numbers](../repository/branches/index.md#prefix-branch-names-with-issue-numbers).

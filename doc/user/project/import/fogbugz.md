@@ -2,17 +2,18 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Import your project from FogBugz to GitLab
 ---
+
+# Import your project from FogBugz to GitLab
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - Ability to re-import projects [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/23905) in GitLab 15.9.
 
 Using the importer, you can import your FogBugz project to GitLab.com
-or to GitLab Self-Managed.
+or to your self-managed GitLab instance.
 
 The importer imports all of your cases and comments with the original
 case numbers and timestamps. You can also map FogBugz users to GitLab
@@ -37,9 +38,9 @@ To import your project from FogBugz:
 1. Select **FogBugz**.
 1. Enter your FogBugz URL, email address, and password.
 1. Create a mapping from FogBugz users to GitLab users.
-   ![User Map](img/fogbugz_import_user_map_v8.png)
+   ![User Map](img/fogbugz_import_user_map.png)
 1. For the projects you want to import, select **Import**.
-   ![Import Project](img/fogbugz_import_select_project_v8.png)
+   ![Import Project](img/fogbugz_import_select_project.png)
 1. After the import finishes, select the link to go to the project
    dashboard. Follow the directions to push your existing repository.
 1. To import a project:

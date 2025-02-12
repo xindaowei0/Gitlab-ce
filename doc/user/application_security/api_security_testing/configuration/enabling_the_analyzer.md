@@ -1,9 +1,10 @@
 ---
-stage: Application Security Testing
+stage: Secure
 group: Dynamic Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Enabling the analyzer
 ---
+
+# Enabling the analyzer
 
 You can specify the API you want to scan by using:
 
@@ -48,7 +49,7 @@ The environment variables `APISEC_OPENAPI_ALL_MEDIA_TYPES` and `APISEC_OPENAPI_M
 
 To configure API security testing scanning with an OpenAPI Specification:
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Security.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Security.gitlab-ci.yml) in your `.gitlab-ci.yml` file.
 
 1. The [configuration file](variables.md#configuration-files) has several testing profiles defined with different checks enabled. We recommend that you start with the `Quick` profile.
@@ -74,7 +75,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 variables:
   APISEC_PROFILE: Quick
@@ -111,7 +112,7 @@ cookies. We recommend that you review the HAR file contents before adding them t
 
 To configure API security testing to use a HAR file that provides information about the target API to test:
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Security.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Security.gitlab-ci.yml) in your `.gitlab-ci.yml` file.
 
 1. The [configuration file](variables.md#configuration-files) has several testing profiles defined with different checks enabled. We recommend that you start with the `Quick` profile.
@@ -138,7 +139,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 variables:
   APISEC_PROFILE: Quick
@@ -177,7 +178,7 @@ The GraphQL endpoint must support introspection queries for this method to work 
 
 To configure API security testing to use a GraphQL endpoint URL that provides information about the target API to test:
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Security.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Security.gitlab-ci.yml) in your `.gitlab-ci.yml` file.
 
 1. Provide the path to the GraphQL endpoint, for example `/api/graphql`. Specify the location by adding the `APISEC_GRAPHQL` variable.
@@ -195,7 +196,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 api_security:
   variables:
@@ -215,7 +216,7 @@ API security testing can use a GraphQL schema file to understand and test a Grap
 
 To configure API security testing to use a GraphQL schema file that provides information about the target API to test:
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Security.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Security.gitlab-ci.yml) in your `.gitlab-ci.yml` file.
 
 1. Provide the GraphQL endpoint path, for example `/api/graphql`. Specify the path by adding the `APISEC_GRAPHQL` variable.
@@ -236,7 +237,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 api_security:
   variables:
@@ -252,7 +253,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 api_security:
   variables:
@@ -289,7 +290,7 @@ them to a repository.
 To configure API security testing to use a Postman Collection file that provides information about the target
 API to test:
 
-1. [Include](../../../../ci/yaml/_index.md#includetemplate)
+1. [Include](../../../../ci/yaml/index.md#includetemplate)
    the [`API-Security.gitlab-ci.yml` template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/API-Security.gitlab-ci.yml).
 
 1. The [configuration file](variables.md#configuration-files) has several testing profiles defined with different checks enabled. We recommend that you start with the `Quick` profile.
@@ -315,7 +316,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 variables:
   APISEC_PROFILE: Quick
@@ -342,15 +343,15 @@ requests. These placeholders are called variables, as explained in [using variab
 You can use variables to store and reuse values in your requests and scripts. For example, you can
 edit the collection to add variables to the document:
 
-![Edit collection variable tab View](../img/dast_api_postman_collection_edit_variable_v13_9.png)
+![Edit collection variable tab View](../img/dast_api_postman_collection_edit_variable.png)
 
 Or alternatively, you can add variables in an environment:
 
-![Edit environment variables View](../img/dast_api_postman_environment_edit_variable_v13_9.png)
+![Edit environment variables View](../img/dast_api_postman_environment_edit_variable.png)
 
 You can then use the variables in sections such as URL, headers, and others:
 
-![Edit request using variables View](../img/dast_api_postman_request_edit_v13_9.png)
+![Edit request using variables View](../img/dast_api_postman_request_edit.png)
 
 Postman has grown from a basic client tool with a nice UX experience to a more complex ecosystem that allows testing APIs with scripts, creating complex collections that trigger secondary requests, and setting variables along the way. Not every feature in the Postman ecosystem is supported. For example, scripts are not supported. The main focus of the Postman support is to ingest Postman Collection definitions that are used by the Postman Client and their related variables defined in the workspace, environments, and the collections themselves.
 
@@ -597,7 +598,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 variables:
   APISEC_PROFILE: Quick
@@ -617,7 +618,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 variables:
   APISEC_PROFILE: Quick
@@ -637,7 +638,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 variables:
   APISEC_PROFILE: Quick
@@ -656,7 +657,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 variables:
   APISEC_PROFILE: Quick
@@ -690,7 +691,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 variables:
   APISEC_PROFILE: Quick
@@ -722,7 +723,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 variables:
   APISEC_PROFILE: Quick
@@ -757,7 +758,7 @@ stages:
   - dast
 
 include:
-  - template: Security/API-Security.gitlab-ci.yml
+  - template: API-Security.gitlab-ci.yml
 
 variables:
   APISEC_PROFILE: Quick
@@ -813,12 +814,12 @@ Follow these steps to view details of a vulnerability:
 ### Security Dashboard
 
 The Security Dashboard is a good place to get an overview of all the security vulnerabilities in your groups, projects and
-pipelines. For more information, see the [Security Dashboard documentation](../../security_dashboard/_index.md).
+pipelines. For more information, see the [Security Dashboard documentation](../../security_dashboard/index.md).
 
 ### Interacting with the vulnerabilities
 
 Once a vulnerability is found, you can interact with it. Read more on how to
-[address the vulnerabilities](../../vulnerabilities/_index.md).
+[address the vulnerabilities](../../vulnerabilities/index.md).
 
 ### Handling False Positives
 

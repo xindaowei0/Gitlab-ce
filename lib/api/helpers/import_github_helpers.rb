@@ -4,8 +4,7 @@ module API
   module Helpers
     module ImportGithubHelpers
       def client
-        @client ||= Gitlab::GithubImport::Client.new(params[:personal_access_token], host: params[:github_hostname],
-          per_page: params[:pagination_limit])
+        @client ||= Gitlab::GithubImport::Client.new(params[:personal_access_token], host: params[:github_hostname])
       end
 
       def access_params

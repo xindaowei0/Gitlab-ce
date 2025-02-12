@@ -2,13 +2,14 @@
 stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-description: "Control project visibility, creation, retention, and deletion on GitLab Self-Managed."
-title: Control access and visibility
+description: "Control project visibility, creation, retention, and deletion on your self-managed GitLab instance."
 ---
+
+# Control access and visibility
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab enables users with administrator access to enforce
 specific controls on branches, projects, snippets, groups, and more.
@@ -26,7 +27,7 @@ To access the visibility and access control options:
 ## Define which roles can create projects
 
 You can add project creation protections to your instance. These protections define which roles can
-[add projects to a group](../../user/group/_index.md#specify-who-can-add-projects-to-a-group)
+[add projects to a group](../../user/group/index.md#specify-who-can-add-projects-to-a-group)
 on the instance. To alter which roles have permission to create projects:
 
 Prerequisites:
@@ -38,21 +39,15 @@ Prerequisites:
 1. Expand **Visibility and access controls**.
 1. For **Default project creation protection**, select the desired roles:
    - No one.
-   - Administrators.
-   - Owners.
    - Maintainers.
    - Developers and Maintainers.
 1. Select **Save changes**.
-
-NOTE:
-If you select **Administrators** and [Admin Mode](sign_in_restrictions.md#admin-mode)
-is turned on, administrators must enter Admin Mode to create new projects.
 
 ## Restrict project deletion to administrators
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - User interface [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/352960) in GitLab 15.1.
 
@@ -70,22 +65,17 @@ To restrict project deletion to only administrators:
    - (GitLab 15.0 and earlier) **Default project deletion protection**, and select **Only admins can delete project**.
 1. Select **Save changes**.
 
-To disable the restriction:
-
-1. Select **Owners and administrators**.
-1. Select **Save changes**.
-
 ## Deletion protection
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Renamed](https://gitlab.com/gitlab-org/gitlab/-/issues/352960) from default delayed project deletion in GitLab 15.1.
 > - [Enabled for projects in personal namespaces](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89466) in GitLab 15.1.
 > - [Disabled for projects in personal namespaces](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95495) in GitLab 15.3.
 > - [Removed option to delete immediately](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) in GitLab 15.11 [with a flag](../feature_flags.md) named `always_perform_delayed_deletion`. Disabled by default.
-> - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
+> - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
 
 These protections help guard against accidental deletion of groups and projects on your instance.
 
@@ -107,7 +97,7 @@ any application setting, GitLab:
 ### Delayed project deletion
 
 > - User interface [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/352960) in GitLab 15.1.
-> - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
+> - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
 
 Prerequisites:
 
@@ -223,7 +213,7 @@ Prerequisites:
 1. Select **Save changes**.
 
 For more details on group visibility, see
-[Group visibility](../../user/group/_index.md#group-visibility).
+[Group visibility](../../user/group/index.md#group-visibility).
 
 ## Restrict visibility levels
 
@@ -234,10 +224,6 @@ For more details on group visibility, see
 When restricting visibility levels, consider how these restrictions interact
 with permissions for subgroups and projects that inherit their visibility from
 the item you're changing.
-
-This setting does not apply to groups and projects created under a personal namespace.
-There is a [feature request](https://gitlab.com/gitlab-org/gitlab/-/issues/382749) to extend this
-functionality to [enterprise users](../../user/enterprise_user/_index.md).
 
 To restrict visibility levels for groups, projects, snippets, and selected pages:
 
@@ -262,8 +248,7 @@ Prerequisites:
 1. Select **Save changes**.
 
 NOTE:
-You cannot restrict a visibility level that is set as the default for new projects or groups.
-Conversely, you cannot set a restricted visibility level as the default for new projects or groups.
+You cannot select the restricted default visibility level for new projects and groups.
 
 ## Configure enabled Git access protocols
 

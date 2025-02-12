@@ -13,7 +13,10 @@ events:
   - name: update_wiki_page
     filter:
       property: markdown
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

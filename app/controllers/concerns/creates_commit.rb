@@ -53,12 +53,7 @@ module CreatesCommit
             redirect_to failure_path
           end
         end
-        format.json do
-          render json: {
-            error: result[:message],
-            filePath: failure_path
-          }, status: :unprocessable_entity
-        end
+        format.json { render json: { message: _("failed"), filePath: failure_path } }
       end
     end
   end
@@ -132,15 +127,16 @@ module CreatesCommit
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
   # rubocop: disable CodeReuse/ActiveRecord
   def merge_request_exists?
-    MergeRequestsFinder.new(current_user, project_id: @project.id)
+    strong_memoize(:merge_request) do
+      MergeRequestsFinder.new(current_user, project_id: @project.id)
         .execute
         .opened
         .find_by(
           source_project_id: @project_to_commit_into,
           source_branch: @branch_name,
           target_branch: @start_branch)
+    end
   end
-  strong_memoize_attr :merge_request_exists?
   # rubocop: enable CodeReuse/ActiveRecord
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 

@@ -2,15 +2,16 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Merge trains
 ---
+
+# Merge trains
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [In GitLab 16.0 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/359057), the **Start merge train** and **Start merge train when pipeline succeeds** buttons became **Set to auto-merge**. **Remove from merge train** became **Cancel auto-merge**.
-> - Support for [fast-forward](../../user/project/merge_requests/methods/_index.md#fast-forward-merge) and [semi-linear](../../user/project/merge_requests/methods/_index.md#merge-commit-with-semi-linear-history) merge methods [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/282442) in GitLab 16.5 [with a flag](../../administration/feature_flags.md) named `fast_forward_merge_trains_support`. Enabled by default.
+> - Support for [fast-forward](../../user/project/merge_requests/methods/index.md#fast-forward-merge) and [semi-linear](../../user/project/merge_requests/methods/index.md#merge-commit-with-semi-linear-history) merge methods [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/282442) in GitLab 16.5 [with a flag](../../administration/feature_flags.md) named `fast_forward_merge_trains_support`. Enabled by default.
 > - [Feature flag `fast_forward_merge_trains_support` removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148964#note_1855981445) in GitLab 16.11.
 
 In projects with frequent merges to the default branch, changes in different merge requests
@@ -61,7 +62,7 @@ If the pipeline for `B` fails:
 
 - The first pipeline (`A`) continues to run.
 - `B` is removed from the train.
-- The pipeline for `C` [is canceled](#automatic-pipeline-cancellation), and a new pipeline
+- The pipeline for `C` [is cancelled](#automatic-pipeline-cancellation), and a new pipeline
   starts for the changes from `A` and `C` combined with the target branch (without the `B` changes).
 
 If `A` then completes successfully, it merges into the target branch, and `C` continues
@@ -84,7 +85,7 @@ Redundant merge train pipelines happen when:
 In these cases, GitLab must create new merge train pipelines for some or all of the
 merge requests on the train. The old pipelines were comparing against the previous
 combined changes in the merge train, which are no longer valid, so these old pipelines
-are canceled.
+are cancelled.
 
 ## Enable merge trains
 
@@ -93,7 +94,7 @@ are canceled.
 Prerequisites:
 
 - You must have the Maintainer role.
-- Your repository must be a GitLab repository, not an [external repository](../ci_cd_for_external_repos/_index.md).
+- Your repository must be a GitLab repository, not an [external repository](../ci_cd_for_external_repos/index.md).
 - Your pipeline must be [configured to use merge request pipelines](merge_request_pipelines.md#prerequisites).
   Otherwise your merge requests may become stuck in an unresolved state or your pipelines
   might be dropped.
@@ -154,7 +155,6 @@ You can also remove (**{close}**) a merge request from the merge train details v
 > - Auto-merge for merge trains [introduced](https://gitlab.com/groups/gitlab-org/-/epics/10874) in GitLab 17.2 [with a flag](../../administration/feature_flags.md) named `merge_when_checks_pass_merge_train`. Disabled by default.
 > - Auto-merge for merge trains [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/470667) on GitLab.com in GitLab 17.2.
 > - Auto-merge for merge trains [enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/470667) by default in GitLab 17.4.
-> - Auto-merge for merge trains [generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/174357) in GitLab 17.7. Feature flag `merge_when_checks_pass_merge_train` removed.
 
 Prerequisites:
 
@@ -180,7 +180,7 @@ waiting to join the merge train.
 When you remove a merge request from a merge train:
 
 - All pipelines for merge requests queued after the removed merge request restart.
-- Redundant pipelines [are canceled](#automatic-pipeline-cancellation).
+- Redundant pipelines [are cancelled](#automatic-pipeline-cancellation).
 
 You can add the merge request to a merge train again later.
 
@@ -192,12 +192,12 @@ To remove a merge request from a merge train:
 ## Skip the merge train and merge immediately
 
 If you have a high-priority merge request, like a critical patch that must
-be merged urgently, you can select **Merge immediately**.
+be merged urgently, you can select **Merge Immediately**.
 
 When you merge a merge request immediately:
 
 - The commits from the merge request are merged, ignoring the status of the merge train.
-- The merge train pipelines for all other merge requests on the train [are canceled](#automatic-pipeline-cancellation).
+- The merge train pipelines for all other merge requests on the train [are cancelled](#automatic-pipeline-cancellation).
 - A new merge train starts and all the merge requests from the original merge train are added to this new merge train,
   with a new merge train pipeline for each. These new merge train pipelines now contain
   the commits added by the merge request that was merged immediately.
@@ -207,7 +207,7 @@ Merging immediately can use a lot of CI/CD resources. Use this option
 only in critical situations.
 
 NOTE:
-The **merge immediately** option may not be available if your project uses the [fast-forward](../../user/project/merge_requests/methods/_index.md#fast-forward-merge)
+The **merge immediately** option may not be available if your project uses the [fast-forward](../../user/project/merge_requests/methods/index.md#fast-forward-merge)
 merge method and the source branch is behind the target branch. See [issue 434070](https://gitlab.com/gitlab-org/gitlab/-/issues/434070) for more details.
 
 ### Allow merge trains to be skipped to merge immediately without restarting merge train pipelines
@@ -216,10 +216,10 @@ DETAILS:
 **Status:** Experiment
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/414505) in GitLab 16.5 [with a flag](../../administration/feature_flags.md) named `merge_trains_skip_train`. Disabled by default.
-> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/422111) as an [experiment feature](../../policy/development_stages_support.md) in GitLab 16.10.
+> - [Enabled](https://gitlab.com/gitlab-org/gitlab/-/issues/422111) as an [experiment feature](../../policy/experiment-beta-support.md) in GitLab 16.10.
 
 FLAG:
-On GitLab Self-Managed, by default this feature is available. To hide the feature,
+On self-managed GitLab, by default this feature is available. To hide the feature,
 an administrator can [disable the feature flag](../../administration/feature_flags.md)
 named `merge_trains_skip_train`. On GitLab.com and GitLab Dedicated, this feature is available.
 
@@ -255,7 +255,7 @@ To enable skipping the train without pipeline restarts:
 To merge a merge request by skipping the merge train, use the [merge requests merge API endpoint](../../api/merge_requests.md#merge-a-merge-request)
 to merge with the attribute `skip_merge_train` set to `true`.
 
-The merge request merges, and the existing merge train pipelines are not canceled
+The merge request merges, and the existing merge train pipelines are not cancelled
 or restarted.
 
 ## Troubleshooting
@@ -267,7 +267,7 @@ the merge train drops your merge request automatically. For example, this could 
 
 - Changing the merge request to a [draft](../../user/project/merge_requests/drafts.md).
 - A merge conflict.
-- A new conversation thread that is unresolved, when [all threads must be resolved](../../user/project/merge_requests/_index.md#prevent-merge-unless-all-threads-are-resolved)
+- A new conversation thread that is unresolved, when [all threads must be resolved](../../user/project/merge_requests/index.md#prevent-merge-unless-all-threads-are-resolved)
   is enabled.
 
 You can find reason the merge request was dropped from the merge train in the system
@@ -282,7 +282,7 @@ See [issue 12267](https://gitlab.com/gitlab-org/gitlab/-/issues/12267) for more 
 
 ### Cannot retry merge train pipeline
 
-When a merge train pipeline fails, the merge request is dropped from the train and the pipeline can't be retried after it fails.
+When a merge train pipeline fails, the merge request is dropped from the train so the pipeline can't be retried after it fails.
 Merge train pipelines run on the merged result of the changes in the merge request and
 changes from other merge requests already on the train. If the merge request is dropped from the train,
 the merged result is out of date and the pipeline can't be retried.
@@ -291,10 +291,10 @@ You can:
 
 - [Add the merge request to the train](#add-a-merge-request-to-a-merge-train) again,
   which triggers a new pipeline.
-- Add the [`retry`](../yaml/_index.md#retry) keyword to the job if it fails intermittently.
+- Add the [`retry`](../yaml/index.md#retry) keyword to the job if it fails intermittently.
   If it succeeds after a retry, the merge request is not removed from the merge train.
 
-### Cannot add a merge request to the merge train
+### Unable to add to the merge train
 
 When [**Pipelines must succeed**](../../user/project/merge_requests/auto_merge.md#require-a-successful-pipeline-for-merge)
 is enabled, but the latest pipeline failed:

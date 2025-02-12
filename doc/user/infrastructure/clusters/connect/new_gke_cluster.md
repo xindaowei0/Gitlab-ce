@@ -2,11 +2,12 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Create a Google GKE cluster
 ---
 
+# Create a Google GKE cluster
+
 Learn how to create a new cluster on Google Kubernetes Engine (GKE) through
-[Infrastructure as Code (IaC)](../../_index.md). This process uses the Google
+[Infrastructure as Code (IaC)](../../index.md). This process uses the Google
 and Kubernetes Terraform providers create GKE clusters. You connect the clusters to GitLab
 by using the GitLab agent for Kubernetes.
 
@@ -17,7 +18,7 @@ GCP accounts to get started with the GitLab integration with Google Kubernetes E
 [Follow this link](https://cloud.google.com/partners?pcn_code=0014M00001h35gDQAQ&hl=en#contact-form)
 and apply for credit.
 
-**Before you begin:**
+**Prerequisites:**
 
 - A [Google Cloud Platform (GCP) service account](https://cloud.google.com/docs/authentication#service-accounts).
 - [A runner](https://docs.gitlab.com/runner/install/) you can use to run the GitLab CI/CD pipeline.
@@ -56,7 +57,8 @@ This project provides you with:
 
 ## Register the agent
 
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/81054) in GitLab 14.9: A [flag](../../../../administration/feature_flags.md) named `certificate_based_clusters` changed the **Actions** menu to focus on the agent rather than certificates. Disabled by default.
+FLAG:
+A [flag](../../../../administration/feature_flags.md) named `certificate_based_clusters` changed the **Actions** menu to focus on the agent rather than certificates. The flag is [enabled on GitLab.com, GitLab Dedicated, and self-managed](https://gitlab.com/groups/gitlab-org/configure/-/epics/8).
 
 To create a GitLab agent for Kubernetes:
 
@@ -132,7 +134,7 @@ From the Google Cloud console, enable the [Kubernetes Engine API](https://consol
 After configuring your project, manually trigger the provisioning of your cluster. In GitLab:
 
 1. On the left sidebar, select **Build > Pipelines**.
-1. Select **New pipeline**.
+1. Select **Run pipeline**.
 1. Next to **Play** (**{play}**), select the dropdown list icon (**{chevron-lg-down}**).
 1. Select **Deploy** to manually trigger the deployment job.
 
@@ -148,7 +150,7 @@ After you provision the cluster, it is connected to GitLab and is ready for depl
 1. On the left sidebar, select **Operate > Kubernetes clusters**.
 1. In the list, view the **Connection status** column.
 
-For more information about the capabilities of the connection, see [the GitLab agent for Kubernetes documentation](../_index.md).
+For more information about the capabilities of the connection, see [the GitLab agent for Kubernetes documentation](../index.md).
 
 ## Remove the cluster
 

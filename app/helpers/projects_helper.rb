@@ -13,9 +13,7 @@ module ProjectsHelper
   end
 
   def link_to_project(project)
-    link_to namespace_project_path(namespace_id: project.namespace, id: project),
-      title: h(project.name),
-      class: 'gl-link' do
+    link_to namespace_project_path(namespace_id: project.namespace, id: project), title: h(project.name), class: 'gl-link gl-truncate' do
       title = content_tag(:span, project.name, class: 'project-name')
 
       if project.namespace
@@ -67,8 +65,7 @@ module ProjectsHelper
     data_attrs = {
       user_id: author.id,
       username: author.username,
-      name: author.name,
-      testid: "author-link"
+      name: author.name
     }
 
     inject_classes = ["author-link", opts[:extra_class]]
@@ -93,13 +90,7 @@ module ProjectsHelper
       link_to(author_html, user_path(author), class: inject_classes, data: data_attrs).html_safe
     else
       title = opts[:title].sub(":name", sanitize(author.name))
-      link_to(
-        author_html,
-        user_path(author),
-        class: inject_classes,
-        title: title,
-        data: { container: 'body' }
-      ).html_safe
+      link_to(author_html, user_path(author), class: inject_classes, title: title, data: { container: 'body' }).html_safe
     end
   end
 
@@ -114,33 +105,21 @@ module ProjectsHelper
   end
 
   def remove_project_message(project)
-    _(
-      "You are going to delete %{project_full_name}. Deleted projects " \
-        "CANNOT be restored! Are you ABSOLUTELY sure?"
-    ) % { project_full_name: project.full_name }
+    _("You are going to delete %{project_full_name}. Deleted projects CANNOT be restored! Are you ABSOLUTELY sure?") %
+      { project_full_name: project.full_name }
   end
 
   def link_to_namespace_change_doc
-    link_to _('project\'s path'),
-      help_page_path('user/group/manage.md', anchor: 'change-a-groups-path'),
-      target: '_blank',
-      rel: 'noopener'
+    link_to _('project\'s path'), help_page_path('user/group/manage.html', anchor: 'change-a-groups-path'), target: '_blank', rel: 'noopener'
   end
 
   def link_to_data_loss_doc
-    link_to _('data loss'), help_page_path('user/project/repository/_index.md', anchor: 'repository-path-changes'),
-      target: '_blank', rel: 'noopener'
+    link_to _('data loss'), help_page_path('user/project/repository/index.html', anchor: 'what-happens-when-a-repository-path-changes'), target: '_blank', rel: 'noopener'
   end
 
   def transfer_project_message(project)
-    _("You are about to transfer %{code_start}%{project_full_name}%{code_end} to another namespace. This action " \
-      "changes the %{link_to_namespace_change_doc} and can lead to %{link_to_data_loss_doc}.") % {
-        project_full_name: project.full_name,
-        code_start: '<code>',
-        code_end: '</code>',
-        link_to_namespace_change_doc: link_to_namespace_change_doc,
-        link_to_data_loss_doc: link_to_data_loss_doc
-      }
+    _("You are about to transfer %{code_start}%{project_full_name}%{code_end} to another namespace. This action changes the %{link_to_namespace_change_doc} and can lead to %{link_to_data_loss_doc}.") %
+      { project_full_name: project.full_name, code_start: '<code>', code_end: '</code>', link_to_namespace_change_doc: link_to_namespace_change_doc, link_to_data_loss_doc: link_to_data_loss_doc }
   end
 
   def transfer_project_confirm_button
@@ -151,9 +130,8 @@ module ProjectsHelper
     source = visible_fork_source(project)
 
     if source
-      msg = _('This will remove the fork relationship between this project and %{fork_source}.') % {
-        fork_source: link_to(source.full_name, project_path(source))
-      }
+      msg = _('This will remove the fork relationship between this project and %{fork_source}.') %
+        { fork_source: link_to(source.full_name, project_path(source)) }
 
       msg.html_safe
     else
@@ -191,9 +169,8 @@ module ProjectsHelper
   end
 
   def remove_fork_project_warning_message(project)
-    _("You are going to remove the fork relationship from %{project_full_name}. Are you ABSOLUTELY sure?") % {
-      project_full_name: project.full_name
-    }
+    _("You are going to remove the fork relationship from %{project_full_name}. Are you ABSOLUTELY sure?") %
+      { project_full_name: project.full_name }
   end
 
   def remove_fork_project_confirm_json(project, remove_form_id)
@@ -230,20 +207,12 @@ module ProjectsHelper
   end
 
   def link_to_autodeploy_doc
-    link_to _('About auto deploy'),
-      help_page_path('topics/autodevops/stages.md', anchor: 'auto-deploy'),
-      target: '_blank',
-      rel: 'noopener'
+    link_to _('About auto deploy'), help_page_path('topics/autodevops/stages', anchor: 'auto-deploy'), target: '_blank', rel: 'noopener'
   end
 
   def autodeploy_flash_notice(branch_name)
-    ERB::Util.html_escape(
-      _("Branch %{branch_name} was created. To set up auto deploy, choose a GitLab CI " \
-        "Yaml template and commit your changes. %{link_to_autodeploy_doc}")
-    ) % {
-      branch_name: tag.strong(truncate(sanitize(branch_name))),
-      link_to_autodeploy_doc: link_to_autodeploy_doc
-    }
+    ERB::Util.html_escape(_("Branch %{branch_name} was created. To set up auto deploy, choose a GitLab CI Yaml template and commit your changes. %{link_to_autodeploy_doc}")) %
+      { branch_name: tag.strong(truncate(sanitize(branch_name))), link_to_autodeploy_doc: link_to_autodeploy_doc }
   end
 
   def load_pipeline_status(projects)
@@ -303,17 +272,9 @@ module ProjectsHelper
     set_up_pat_link_start = '<a href="%{url}">'.html_safe % { url: user_settings_personal_access_tokens_path }
 
     message = if current_user.require_password_creation_for_git?
-                _(
-                  'Your account is authenticated with SSO or SAML. To push and pull over %{protocol} ' \
-                    'with Git using this account, you must %{set_password_link_start}set a password%{link_end} ' \
-                    'or %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password.'
-                )
+                _('Your account is authenticated with SSO or SAML. To push and pull over %{protocol} with Git using this account, you must %{set_password_link_start}set a password%{link_end} or %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password.')
               else
-                _(
-                  'Your account is authenticated with SSO or SAML. To push and pull over %{protocol} with Git using ' \
-                    'this account, you must %{set_up_pat_link_start}set up a personal access token%{link_end} to use ' \
-                    'instead of a password.'
-                )
+                _('Your account is authenticated with SSO or SAML. To push and pull over %{protocol} with Git using this account, you must %{set_up_pat_link_start}set up a personal access token%{link_end} to use instead of a password.')
               end
 
     ERB::Util.html_escape(message) % {
@@ -360,8 +321,7 @@ module ProjectsHelper
         Gitlab.config.gitlab_shell.ssh_path_prefix + user.username
       end
 
-    "git push --set-upstream #{repository_url}/$(git rev-parse --show-toplevel | xargs basename).git " \
-      "$(git rev-parse --abbrev-ref HEAD)"
+    "git push --set-upstream #{repository_url}/$(git rev-parse --show-toplevel | xargs basename).git $(git rev-parse --abbrev-ref HEAD)"
   end
 
   def show_xcode_link?(project = @project)
@@ -440,42 +400,42 @@ module ProjectsHelper
   end
 
   def show_lfs_misconfiguration_banner?(project)
-    return false unless Feature.enabled?(:lfs_misconfiguration_banner, project)
-    return false unless project.repository && project.lfs_enabled?
+    return false unless Feature.enabled?(:lfs_misconfiguration_banner)
+    return false unless project.repository
+    return false unless project.lfs_enabled?
 
     Rails.cache.fetch("show_lfs_misconfiguration_banner_#{project.id}", expires_in: 5.minutes) do
-      project.lfs_objects_projects.project_repository_type.any? && !project.repository.has_gitattributes?
+      project.lfs_objects.any? && !project.repository.has_gitattributes?
     end
   end
 
   def project_permissions_panel_data(project)
     {
       packagesAvailable: ::Gitlab.config.packages.enabled,
-      packagesHelpPath: help_page_path('user/packages/_index.md'),
+      packagesHelpPath: help_page_path('user/packages/index'),
       currentSettings: project_permissions_settings(project),
       canAddCatalogResource: can_add_catalog_resource?(project),
       canSetDiffPreviewInEmail: can_set_diff_preview_in_email?(project, current_user),
       canChangeVisibilityLevel: can_change_visibility_level?(project, current_user),
       canDisableEmails: can_disable_emails?(project, current_user),
       allowedVisibilityOptions: project_allowed_visibility_levels(project),
-      visibilityHelpPath: help_page_path('user/public_access.md'),
+      visibilityHelpPath: help_page_path('user/public_access'),
       registryAvailable: Gitlab.config.registry.enabled,
-      registryHelpPath: help_page_path('user/packages/container_registry/_index.md'),
+      registryHelpPath: help_page_path('user/packages/container_registry/index'),
       lfsAvailable: Gitlab.config.lfs.enabled,
-      lfsHelpPath: help_page_path('topics/git/lfs/_index.md'),
+      lfsHelpPath: help_page_path('topics/git/lfs/index'),
       lfsObjectsExist: project.lfs_objects.exists?,
-      lfsObjectsRemovalHelpPath: help_page_path('topics/git/lfs/_index.md',
-        anchor: 'delete-a-git-lfs-file-from-repository-history'),
+      lfsObjectsRemovalHelpPath: help_page_path('topics/git/lfs/index', anchor: 'removing-objects-from-lfs'),
       pagesAvailable: Gitlab.config.pages.enabled,
       pagesAccessControlEnabled: Gitlab.config.pages.access_control,
-      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?(project.group),
-      pagesHelpPath: help_page_path('user/project/pages/pages_access_control.md'),
-      issuesHelpPath: help_page_path('user/project/issues/_index.md'),
+      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?,
+      pagesHelpPath: help_page_path('user/project/pages/introduction', anchor: 'gitlab-pages-access-control'),
+      issuesHelpPath: help_page_path('user/project/issues/index'),
       membersPagePath: project_project_members_path(project),
-      environmentsHelpPath: help_page_path('ci/environments/_index.md'),
-      featureFlagsHelpPath: help_page_path('operations/feature_flags.md'),
-      releasesHelpPath: help_page_path('user/project/releases/_index.md'),
-      infrastructureHelpPath: help_page_path('user/infrastructure/_index.md')
+      environmentsHelpPath: help_page_path('ci/environments/index'),
+      featureFlagsHelpPath: help_page_path('operations/feature_flags'),
+      releasesHelpPath: help_page_path('user/project/releases/index'),
+      infrastructureHelpPath: help_page_path('user/infrastructure/index')
     }
   end
 
@@ -510,11 +470,12 @@ module ProjectsHelper
     return unless current_user
     return if project.empty_repo?
 
-    if current_user.already_forked?(project) && !current_user.has_forkable_groups?
+    if current_user.already_forked?(project) && current_user.forkable_namespaces.size < 2
       user_fork_url = namespace_project_path(current_user, current_user.fork_of(project))
     end
 
     {
+      can_create_fork: can?(current_user, :create_fork).to_s,
       can_fork_project: can?(current_user, :fork_project, project).to_s,
       can_read_code: can?(current_user, :read_code, project).to_s,
       forks_count: project.forks_count,
@@ -547,7 +508,7 @@ module ProjectsHelper
     {
       emails_disabled: project.emails_disabled?.to_s,
       notification_dropdown_items: dropdown_items,
-      notification_help_page_path: help_page_path('user/profile/notifications.md'),
+      notification_help_page_path: help_page_path('user/profile/notifications'),
       notification_level: notification_level
     }
   end
@@ -580,7 +541,7 @@ module ProjectsHelper
   end
 
   def import_from_bitbucket_message
-    configure_oauth_import_message('Bitbucket', help_page_path("integration/bitbucket.md"))
+    configure_oauth_import_message('Bitbucket', help_page_path("integration/bitbucket"))
   end
 
   def show_archived_project_banner?(project)
@@ -606,19 +567,9 @@ module ProjectsHelper
 
   def clusters_deprecation_alert_message
     if has_active_license?
-      s_(
-        'ClusterIntegration|The certificate-based Kubernetes integration is deprecated and ' \
-          'will be removed in the future. You should %{linkStart}migrate to the GitLab agent ' \
-          'for Kubernetes%{linkEnd}. For more information, see the %{deprecationLinkStart}' \
-          'deprecation epic%{deprecationLinkEnd}, or contact GitLab support.'
-      )
+      s_('ClusterIntegration|The certificate-based Kubernetes integration is deprecated and will be removed in the future. You should %{linkStart}migrate to the GitLab agent for Kubernetes%{linkEnd}. For more information, see the %{deprecationLinkStart}deprecation epic%{deprecationLinkEnd}, or contact GitLab support.')
     else
-      s_(
-        'ClusterIntegration|The certificate-based Kubernetes integration is deprecated and ' \
-          'will be removed in the future. You should %{linkStart}migrate to the GitLab agent ' \
-          'for Kubernetes%{linkEnd}. For more information, see the %{deprecationLinkStart}' \
-          'deprecation epic%{deprecationLinkEnd}.'
-      )
+      s_('ClusterIntegration|The certificate-based Kubernetes integration is deprecated and will be removed in the future. You should %{linkStart}migrate to the GitLab agent for Kubernetes%{linkEnd}. For more information, see the %{deprecationLinkStart}deprecation epic%{deprecationLinkEnd}.')
     end
   end
 
@@ -674,19 +625,10 @@ module ProjectsHelper
     end
 
     title = visibility_icon_description(project)
-    container_class = [
-      'has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit',
-      css_class
-    ].compact.join(' ')
+    container_class = ['has-tooltip', css_class].compact.join(' ')
     data = { container: 'body', placement: 'top' }
 
-    content_tag(
-      :button,
-      class: container_class,
-      data: data,
-      title: title,
-      type: 'button',
-      aria: { label: title }) do
+    content_tag(:span, class: container_class, data: data, title: title) do
       visibility_level_icon(project.visibility_level, options: { class: icon_css_class })
     end
   end
@@ -718,77 +660,7 @@ module ProjectsHelper
     }.to_json
   end
 
-  def dashboard_projects_app_data
-    {
-      initial_sort: project_list_sort_by,
-      programming_languages: programming_languages,
-      empty_state_projects_svg_path: image_path('illustrations/empty-state/empty-projects-md.svg'),
-      empty_state_search_svg_path: image_path('illustrations/empty-state/empty-search-md.svg')
-    }.to_json
-  end
-
-  def show_dashboard_projects_welcome_page?
-    dashboard_projects_landing_paths = [
-      root_path,
-      root_dashboard_path,
-      dashboard_projects_path,
-      contributed_dashboard_projects_path
-    ]
-
-    dashboard_projects_landing_paths.include?(request.path) && !current_user.authorized_projects.exists?
-  end
-
-  def delete_immediately_message(project)
-    _('This action will permanently delete this project, including all its resources.')
-  end
-
-  def project_delete_immediately_button_data(project, button_text = nil)
-    project_delete_button_shared_data(project, button_text).merge({
-      form_path: project_path(project, permanently_delete: true)
-    })
-  end
-
-  def project_pages_domain_choices
-    pages_url = build_pages_url(@project)
-    blank_option = [[s_('GitLabPages|Don’t enforce a primary domain'), '']]
-    gitlab_default_option = [[pages_url, pages_url]]
-
-    domain_options = @project.pages_domains.map { |domain| [domain.url, domain.url] } || []
-    options_for_select(
-      blank_option + domain_options + gitlab_default_option,
-      selected: @project.project_setting.pages_primary_domain
-    )
-  end
-
   private
-
-  def delete_message_data(project)
-    {
-      project_path_with_namespace: project.path_with_namespace,
-      project: project.path,
-      strongOpen: '<strong>'.html_safe,
-      strongClose: '</strong>'.html_safe,
-      codeOpen: '<code>'.html_safe,
-      codeClose: '</code>'.html_safe
-    }
-  end
-
-  def project_delete_button_shared_data(project, button_text = nil)
-    merge_requests_count = Projects::AllMergeRequestsCountService.new(project).count
-    issues_count = Projects::AllIssuesCountService.new(project).count
-    forks_count = Projects::ForksCountService.new(project).count
-
-    {
-      confirm_phrase: delete_confirm_phrase(project),
-      name_with_namespace: project.name_with_namespace,
-      is_fork: project.forked? ? 'true' : 'false',
-      issues_count: number_with_delimiter(issues_count),
-      merge_requests_count: number_with_delimiter(merge_requests_count),
-      forks_count: number_with_delimiter(forks_count),
-      stars_count: number_with_delimiter(project.star_count),
-      button_text: button_text.presence || _('Delete project')
-    }
-  end
 
   def visibility_level_name(project)
     if project.created_and_owned_by_banned_user? && Feature.enabled?(:hide_projects_of_banned_users)
@@ -829,7 +701,6 @@ module ProjectsHelper
       Gitlab::Access::NO_ACCESS => _('No access'),
       Gitlab::Access::MINIMAL_ACCESS => _("Minimal Access"),
       Gitlab::Access::GUEST => _('Guest'),
-      Gitlab::Access::PLANNER => _('Planner'),
       Gitlab::Access::REPORTER => _('Reporter'),
       Gitlab::Access::DEVELOPER => _('Developer'),
       Gitlab::Access::MAINTAINER => _('Maintainer'),
@@ -839,15 +710,13 @@ module ProjectsHelper
 
   def configure_oauth_import_message(provider, help_url)
     str = if current_user.can_admin_all_resources?
-            'ImportProjects|To enable importing projects from %{provider}, as administrator you need to ' \
-              'configure %{link_start}OAuth integration%{link_end}'
+            'ImportProjects|To enable importing projects from %{provider}, as administrator you need to configure %{link_start}OAuth integration%{link_end}'
           else
-            'ImportProjects|To enable importing projects from %{provider}, ask your GitLab administrator to ' \
-              'configure %{link_start}OAuth integration%{link_end}'
+            'ImportProjects|To enable importing projects from %{provider}, ask your GitLab administrator to configure %{link_start}OAuth integration%{link_end}'
           end
 
     link_start = '<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe % { url: help_url }
-    safe_format(s_(str), provider: provider, link_start: link_start, link_end: '</a>'.html_safe)
+    s_(str).html_safe % { provider: provider, link_start: link_start, link_end: '</a>'.html_safe }
   end
 
   def project_lfs_status(project)
@@ -949,7 +818,6 @@ module ProjectsHelper
       containerRegistryEnabled: !!project.container_registry_enabled,
       lfsEnabled: !!project.lfs_enabled,
       emailsEnabled: project.emails_enabled?,
-      extendedPratExpiryWebhooksExecute: project.extended_prat_expiry_webhooks_execute?,
       showDiffPreviewInEmail: project.show_diff_preview_in_email?,
       monitorAccessLevel: feature.monitor_access_level,
       showDefaultAwardEmojis: project.show_default_award_emojis?,
@@ -970,6 +838,15 @@ module ProjectsHelper
     Gitlab::VisibilityLevel.values.select do |level|
       project.visibility_level_allowed?(level) && restricted_levels.exclude?(level)
     end
+  end
+
+  def find_file_path(ref_type: nil)
+    return unless @project && !@project.empty_repo?
+    return unless can?(current_user, :read_code, @project)
+
+    ref = @ref || @project.repository.root_ref
+
+    project_find_file_path(@project, ref, ref_type: ref_type)
   end
 
   def can_show_last_commit_in_list?(project)
@@ -1030,27 +907,15 @@ module ProjectsHelper
     message = _("You're about to reduce the visibility of the project %{strong_start}%{project_name}%{strong_end}.")
 
     if project.group
-      message = _(
-        "You're about to reduce the visibility of the project " \
-          "%{strong_start}%{project_name}%{strong_end} in %{strong_start}%{group_name}%{strong_end}."
-      )
+      message = _("You're about to reduce the visibility of the project %{strong_start}%{project_name}%{strong_end} in %{strong_start}%{group_name}%{strong_end}.")
     end
 
-    ERB::Util.html_escape(message) % {
-      strong_start: strong_start,
-      strong_end: strong_end,
-      project_name: project.name,
-      group_name: project.group ? project.group.name : nil
-    }
+    ERB::Util.html_escape(message) % { strong_start: strong_start, strong_end: strong_end, project_name: project.name, group_name: project.group ? project.group.name : nil }
   end
 
   def project_permissions_data(project, target_form_id = nil)
     data = visibility_confirm_modal_data(project, target_form_id)
-    cascading_settings_data = project_cascading_namespace_settings_tooltip_data(
-      :duo_features_enabled,
-      project,
-      method(:edit_group_path)
-    ).to_json
+    cascading_settings_data = project_cascading_namespace_settings_tooltip_data(:duo_features_enabled, project, method(:edit_group_path))
     data.merge!(
       {
         cascading_settings_data: cascading_settings_data
@@ -1077,15 +942,7 @@ module ProjectsHelper
     push_to_schema_breadcrumb(project_name, project_path(project), project.try(:avatar_url))
 
     link_to project_path(project), class: '!gl-inline-flex' do
-      if project.avatar_url && !Rails.env.test?
-        icon = render Pajamas::AvatarComponent.new(
-          project,
-          alt: project.name,
-          size: 16,
-          class: 'avatar-tile'
-        )
-      end
-
+      icon = render Pajamas::AvatarComponent.new(project, alt: project.name, size: 16, class: 'avatar-tile') if project.avatar_url && !Rails.env.test?
       [icon, content_tag("span", project_name, class: "js-breadcrumb-item-text")].join.html_safe
     end
   end

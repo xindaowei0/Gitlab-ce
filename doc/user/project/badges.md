@@ -1,13 +1,14 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Badges
 ---
+
+# Badges
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Badges are a unified way to present condensed pieces of information about your projects.
 A badge consists of a small image and a URL that the image points to.
@@ -63,7 +64,7 @@ You can access a test coverage report badge image by using the following link:
 https://gitlab.example.com/<namespace>/<project>/badges/<branch>/coverage.svg
 ```
 
-You can define the regular expression for the [code coverage](../../ci/testing/code_coverage/_index.md#configure-coverage-reporting)
+You can define the regular expression for the [coverage report](../../ci/testing/code_coverage.md#view-code-coverage-results-in-the-merge-request)
 that each job log is matched against.
 This means that each job in the pipeline can have the test coverage percentage value defined.
 
@@ -75,41 +76,28 @@ For example, you can use code similar to the following to add the test coverage 
 ![coverage](https://gitlab.example.com/<namespace>/<project>/badges/<branch>/coverage.svg?job=coverage)
 ```
 
-### Test coverage limits and badge colors
+### Test coverage report badge colors and limits
 
-The following table shows the default test coverage limits and badge colors:
+The default colors and limits for the badge are as follows:
 
-| Test coverage | Percentage limits | Badge color |
-|---|---|---|
-| Good | 95 up to and including 100% | <span style="color: #4c1">■</span> `#4c1` |
-| Acceptable | 90 up to 95% | <span style="color:#a3c51c"> ■</span> `#a3c51c` |
-| Medium | 75 up to 90% | <span style="color: #dfb317">■</span> `#dfb317` |
-| Low | 0 up to 75%  | <span style="color: #e05d44">■</span> `#e05d44` |
-| Unknown | No coverage | <span style="color: #9f9f9f">■</span> `#9f9f9f` |
+- 95 up to and including 100% - good (`#4c1`)
+- 90 up to 95% - acceptable (`#a3c51c`)
+- 75 up to 90% - medium (`#dfb317`)
+- 0 up to 75% - low (`#e05d44`)
+- no coverage - unknown (`#9f9f9f`)
 
 NOTE:
 *Up to* means up to, but not including, the upper bound.
 
-### Change the default limits
+You can overwrite the limits by using the following additional parameters:
 
-You can override the default limits by passing the following query parameters in the coverage report badge URL:
+- `min_good` (default 95, can use any value between 3 and 100)
+- `min_acceptable` (default 90, can use any value between 2 and min_good-1)
+- `min_medium` (default 75, can use any value between 1 and min_acceptable-1)
 
-| Query parameter | Acceptable values | Default |
-|---|---|---|
-| `min_good` | Any value between 3 and 100 | 95 |
-| `min_acceptable` | Any value between 2 and `min_good`−1 | 90 |
-| `min_medium` | Any value between 1 and `min_acceptable`−1 | 75 |
-
-For example:
-
-```plaintext
-https://gitlab.example.com/<namespace>/<project>/badges/<branch>/coverage.svg?min_good=98&min_acceptable=75
-```
-
-If you set an invalid boundary, GitLab automatically adjusts it to be valid. For example,
-if you set `min_good` to `80` and `min_acceptable` to `85`, GitLab sets `min_acceptable`
-to `79` (`min_good - 1`) because the minimum acceptable value cannot be higher than
-the minimum good value.
+If an invalid boundary is set, GitLab automatically adjusts it to be valid. For example,
+if `min_good` is set `80`, and `min_acceptable` is set to `85` (too high), GitLab automatically
+sets `min_acceptable` to `79` (`min_good` - `1`).
 
 ## Latest release badges
 
@@ -122,7 +110,7 @@ You can access a latest release badge image by using the following link:
 https://gitlab.example.com/<namespace>/<project>/-/badges/release.svg
 ```
 
-By default, the badge fetches the release sorted using the [`released_at`](../../api/releases/_index.md#create-a-release)
+By default, the badge fetches the release sorted using the [`released_at`](../../api/releases/index.md#create-a-release)
 time with the `?order_by` query parameter.
 
 ```plaintext
@@ -200,9 +188,6 @@ Then you can use the link to embed the badge in your HTML or Markdown pages.
 1. Select **Settings > CI/CD**.
 1. Expand **General pipelines**.
 1. In the **Pipeline status**, **Coverage report**, or **Latest release** sections, view the URLs for the images.
-
-NOTE:
-The pipeline status badge is based on specific Git revisions (branches). Ensure you select the appropriate branch to view the correct pipeline status.
 
 ## Customize badges
 
@@ -312,7 +297,7 @@ The following placeholders are available:
 - `%{project_namespace}`: Project namespace of a project
 - `%{group_name}`: Group of a project
 - `%{gitlab_server}`: Server of a project
-- `%{gitlab_pages_domain}`: Domain hosting GitLab Pages
+- `%{gitlab_pages_domain}`: Domain of a project
 - `%{default_branch}`: Default branch name configured for a project's repository
 - `%{commit_sha}`: ID of the most recent commit to the default branch of a
   project's repository

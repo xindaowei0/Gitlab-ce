@@ -2,16 +2,17 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Using GitLab CI/CD with a Bitbucket Cloud repository
 ---
+
+# Using GitLab CI/CD with a Bitbucket Cloud repository
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab CI/CD can be used with Bitbucket Cloud by:
 
-1. Creating a [CI/CD project](_index.md).
+1. Creating a [CI/CD project](index.md).
 1. Connecting your Git repository by URL.
 
 To use GitLab CI/CD with a Bitbucket Cloud repository:
@@ -20,7 +21,7 @@ To use GitLab CI/CD with a Bitbucket Cloud repository:
    the script that sets commit build
    statuses in Bitbucket. Repository write permissions are required.
 
-   ![Bitbucket Cloud webhook](img/bitbucket_app_password_v10_6.png)
+   ![Bitbucket Cloud webhook](img/bitbucket_app_password.png)
 
 1. In Bitbucket, from your repository, select **Clone**, then copy the URL that starts after `git clone`.
 
@@ -54,7 +55,7 @@ To use GitLab CI/CD with a Bitbucket Cloud repository:
 
    The webhook trigger should be set to **Repository Push**.
 
-   ![Bitbucket Cloud webhook](img/bitbucket_webhook_v10_6.png)
+   ![Bitbucket Cloud webhook](img/bitbucket_webhook.png)
 
    After saving, test the webhook by pushing a change to your Bitbucket
    repository.
@@ -62,7 +63,7 @@ To use GitLab CI/CD with a Bitbucket Cloud repository:
 1. In GitLab, from **Settings > CI/CD > Variables**, add variables to allow
    communication with Bitbucket through the Bitbucket API:
 
-   - `BITBUCKET_ACCESS_TOKEN`: The Bitbucket app password created above. This variable should be [masked](../variables/_index.md#mask-a-cicd-variable).
+   - `BITBUCKET_ACCESS_TOKEN`: The Bitbucket app password created above. This variable should be [masked](../variables/index.md#mask-a-cicd-variable).
    - `BITBUCKET_USERNAME`: The username of the Bitbucket account.
    - `BITBUCKET_NAMESPACE`: Set this variable if your GitLab and Bitbucket namespaces differ.
    - `BITBUCKET_REPOSITORY`: Set this variable if your GitLab and Bitbucket project names differ.

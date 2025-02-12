@@ -1,15 +1,16 @@
 ---
-stage: Software Supply Chain Security
+stage: Govern
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: LDAP synchronization
 ---
+
+# LDAP synchronization
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
-If you have [configured LDAP to work with GitLab](_index.md), GitLab can automatically synchronize
+If you have [configured LDAP to work with GitLab](index.md), GitLab can automatically synchronize
 users and groups.
 
 LDAP synchronization updates user and group information for existing GitLab users that have an LDAP identity assigned. It does not create new GitLab users through LDAP.
@@ -61,7 +62,7 @@ For more information, see [Bitmask Searches in LDAP](https://ctovswild.com/2009/
 The process also updates the following user information:
 
 - Name. Because of a [sync issue](https://gitlab.com/gitlab-org/gitlab/-/issues/342598), `name` is not synchronized if
-  [**Prevent users from changing their profile name**](../../settings/account_and_limit_settings.md#disable-user-profile-name-changes) is enabled or `sync_name` is set to `false`.
+  [**Prevent users from changing their profile name**](../../../administration/settings/account_and_limit_settings.md#disable-user-profile-name-changes) is enabled or `sync_name` is set to `false`.
 - Email address.
 - SSH public keys if `sync_ssh_keys` is set.
 - Kerberos identity if Kerberos is enabled.
@@ -300,7 +301,7 @@ If your LDAP server has a rate limit, that limit might be reached during the gro
 ::EndTabs
 
 To take advantage of group sync, group Owners or users with the [Maintainer role](../../../user/permissions.md) must
-[create one or more LDAP group links](../../../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
+[create one or more LDAP group links](../../../user/group/access_and_permissions.md#manage-group-memberships-via-ldap).
 
 NOTE:
 If you frequently experience connection issues between your LDAP server and GitLab instance, try reducing the frequency with which GitLab performs an LDAP group sync by
@@ -309,7 +310,7 @@ If you frequently experience connection issues between your LDAP server and GitL
 ### Add group links
 
 For information on adding group links by using CNs and filters, refer to the
-[GitLab groups documentation](../../../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
+[GitLab groups documentation](../../../user/group/access_and_permissions.md#manage-group-memberships-via-ldap).
 
 ### Administrator sync
 
@@ -436,7 +437,7 @@ When global group memberships lock is enabled:
 
 To enable global group memberships lock:
 
-1. [Configure LDAP](_index.md#configure-ldap).
+1. [Configure LDAP](index.md#configure-ldap).
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
@@ -444,11 +445,11 @@ To enable global group memberships lock:
 
 ### Change LDAP group synchronization settings management
 
-By default, group members with the Owner role can manage [LDAP group synchronization settings](../../../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
+By default, group members with the Owner role can manage [LDAP group synchronization settings](../../../user/group/access_and_permissions.md#manage-group-memberships-via-ldap).
 
 GitLab administrators can remove this permission from group Owners:
 
-1. [Configure LDAP](_index.md#configure-ldap).
+1. [Configure LDAP](index.md#configure-ldap).
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > General**.
 1. Expand **Visibility and access controls**.
@@ -462,7 +463,7 @@ When **Allow group owners to manage LDAP-related settings** is disabled:
 ### External groups
 
 Using the `external_groups` setting allows you to mark all users belonging
-to these groups as [external users](../../external_users.md).
+to these groups as [external users](../../../administration/external_users.md).
 Group membership is checked periodically through the `LdapGroupSync` background
 task.
 
@@ -558,104 +559,6 @@ task.
 
 ::EndTabs
 
-### GitLab Duo add-on for groups
-
-The `duo_add_on_groups` setting automatically [manages Duo add-on seats](../../duo_add_on_seat_management_with_ldap.md) for users who authenticate through LDAP. This feature helps organizations to streamline their **GitLab Duo** seat allocation process based on LDAP group memberships.
-
-To enable add-on seat management for groups, you must configure the `duo_add_on_groups` setting in your GitLab instance:
-
-::Tabs
-
-:::TabTitle Linux package (Omnibus)
-
-1. Edit `/etc/gitlab/gitlab.rb`:
-
-   ```ruby
-   gitlab_rails['ldap_servers'] = {
-     'main' => {
-       'duo_add_on_groups' => ['duo_group_1', 'duo_group_2'],
-       }
-   }
-   ```
-
-1. Save the file and reconfigure GitLab:
-
-   ```shell
-   sudo gitlab-ctl reconfigure
-   ```
-
-:::TabTitle Helm chart (Kubernetes)
-
-1. Export the Helm values:
-
-   ```shell
-   helm get values gitlab > gitlab_values.yaml
-   ```
-
-1. Edit `gitlab_values.yaml`:
-
-   ```yaml
-   global:
-     appConfig:
-       ldap:
-         servers:
-           main:
-           duo_add_on_groups: => ['duo_group_1', 'duo_group_2'],
-   ```
-
-1. Save the file and apply the new values:
-
-   ```shell
-   helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
-   ```
-
-:::TabTitle Docker
-
-1. Edit `docker-compose.yml`:
-
-   ```yaml
-   version: "3.6"
-   services:
-     gitlab:
-       environment:
-         GITLAB_OMNIBUS_CONFIG: |
-           gitlab_rails['ldap_servers'] = {
-             'main' => {
-                 'duo_add_on_groups' => ['duo_group_1', 'duo_group_2'],
-             }
-           }
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   docker compose up -d
-   ```
-
-:::TabTitle Self-compiled (source)
-
-1. Edit `/home/git/gitlab/config/gitlab.yml`:
-
-   ```yaml
-   production: &base
-     ldap:
-       servers:
-         main:
-           duo_add_on_groups: ['duo_group_1', 'duo_group_2']
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   # For systems running systemd
-   sudo systemctl restart gitlab.target
-
-   # For systems running SysV init
-   sudo service gitlab restart
-   ```
-
-::EndTabs
-
 ### Group sync technical details
 
 This section outlines what LDAP queries are executed and what behavior you
@@ -732,7 +635,7 @@ By default, GitLab runs a worker once per day at 01:30 a.m. server time to
 check and update GitLab users against LDAP.
 
 WARNING:
-Do not run the sync process too frequently as this could lead to multiple syncs running concurrently. Most installations do not need to modify the sync schedule. For more information, see the [LDAP Security documentation](_index.md#security).
+Do not run the sync process too frequently as this could lead to multiple syncs running concurrently. Most installations do not need to modify the sync schedule. For more information, see the [LDAP Security documentation](index.md#security).
 
 You can manually configure LDAP user sync times by setting the
 following configuration values, in cron format. If needed, you can

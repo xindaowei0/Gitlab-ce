@@ -28,7 +28,7 @@ RSpec.shared_examples 'issuable record that does not supports quick actions' do 
       }
     end
 
-    it 'does not attach labels to issuable' do
+    it 'attaches labels to issuable' do
       expect(issuable.label_ids).to be_empty
       expect(issuable.description).to eq new_descr
     end
@@ -42,8 +42,8 @@ RSpec.shared_examples 'issuable record that does not supports quick actions' do 
       }
     end
 
-    it 'does not attach labels to issuable' do
-      expect(issuable.label_ids).to be_empty
+    it 'attaches all labels to issuable' do
+      expect(issuable.label_ids).to match_array([labels.second.id])
       expect(issuable.description).to eq new_descr
     end
   end
@@ -55,7 +55,7 @@ RSpec.shared_examples 'issuable record that does not supports quick actions' do 
       }
     end
 
-    it 'does not assign and set milestone to issuable' do
+    it 'assigns and sets milestone to issuable' do
       expect(issuable.assignees).to be_empty
       expect(issuable.milestone).to be_nil
       expect(issuable.description).to eq new_descr
@@ -118,7 +118,9 @@ RSpec.shared_examples 'issuable record that supports quick actions' do |with_wid
     it 'assigns and sets milestone to issuable' do
       expect(issuable.assignees).to eq([assignee])
       expect(issuable.description).to eq new_descr
-      expect(issuable.milestone).to eq(milestone)
+      # WorkItem milestone widget does not support quick the action yet
+      expect(issuable.milestone).to eq(milestone) unless issuable.is_a?(WorkItem)
+      expect(issuable.milestone).to be_nil if issuable.is_a?(WorkItem)
     end
   end
 end

@@ -2,12 +2,13 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Geo for multiple nodes
 ---
+
+# Geo for multiple nodes
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 This document describes a minimal reference architecture for running Geo
 in a multi-node configuration. If your multi-node setup differs from the one
@@ -15,7 +16,7 @@ described, it is possible to adapt these instructions to your needs.
 
 ## Architecture overview
 
-![Architecture for running Geo in a multi-node configuration with primary and secondary backend services](img/geo-ha-diagram_v12.png)
+![Geo multi-node diagram](img/geo-ha-diagram.png)
 
 _[diagram source - GitLab employees only](https://docs.google.com/drawings/d/1z0VlizKiLNXVVVaERFwgsIOuEgjcUqDTWPdQYsE7Z4c/edit)_
 
@@ -48,13 +49,13 @@ It is possible to use cloud hosted services for PostgreSQL and Redis, but this i
 ## Prerequisites: Two independently working GitLab multi-node sites
 
 One GitLab site serves as the Geo **primary** site. Use the
-[GitLab reference architectures documentation](../../reference_architectures/_index.md)
+[GitLab reference architectures documentation](../../reference_architectures/index.md)
 to set this up. You can use different reference architecture sizes for each Geo site. If
 you already have a working GitLab instance that is in-use, it can be used as a
 **primary** site.
 
 The second GitLab site serves as the Geo **secondary** site. Again, use the
-[GitLab reference architectures documentation](../../reference_architectures/_index.md) to set this up.
+[GitLab reference architectures documentation](../../reference_architectures/index.md) to set this up.
 It's a good idea to sign in and test it. However, be aware that its data is
 wiped out as part of the process of replicating from the **primary** site.
 
@@ -110,7 +111,7 @@ major differences:
 - There is an additional PostgreSQL database for each Geo **secondary** site,
   called the "Geo tracking database", which tracks the replication and verification
   state of various resources.
-- There is an additional GitLab service [`geo-logcursor`](../_index.md#geo-log-cursor)
+- There is an additional GitLab service [`geo-logcursor`](../index.md#geo-log-cursor)
 
 Therefore, we set up the multi-node components one by one and include deviations
 from the typical multi-node setup. However, we highly recommend configuring a
@@ -125,7 +126,7 @@ Configure the following services, again using the non-Geo multi-node
 documentation:
 
 - [Configuring Redis for GitLab](../../redis/replication_and_failover.md#example-configuration-for-the-gitlab-application) for multiple nodes.
-- [Gitaly](../../gitaly/_index.md), which stores data that is
+- [Gitaly](../../gitaly/index.md), which stores data that is
   synchronized from the Geo **primary** site.
 
 NOTE:
@@ -200,7 +201,7 @@ machines running the GitLab application services. These services are enabled
 selectively in the configuration.
 
 Configure the GitLab Rails application nodes following the relevant steps
-outlined in the [reference architectures](../../reference_architectures/_index.md),
+outlined in the [reference architectures](../../reference_architectures/index.md),
 then make the following modifications:
 
 1. Edit `/etc/gitlab/gitlab.rb` on each application node in the Geo **secondary**
@@ -310,7 +311,7 @@ more information.
 
 The minimal [architecture diagram](#architecture-overview) above shows all application services
 running together on the same machines. However, for multiple nodes we
-[strongly recommend running all services separately](../../reference_architectures/_index.md).
+[strongly recommend running all services separately](../../reference_architectures/index.md).
 
 For example, a Sidekiq node could be configured similarly to the frontend
 application nodes above, with some changes to run only the `sidekiq` service:

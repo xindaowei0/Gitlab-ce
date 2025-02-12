@@ -1,9 +1,10 @@
 ---
-stage: Foundations
+stage: Data Stores
 group: Global Search
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Advanced search migration style guide
 ---
+
+# Advanced search migration style guide
 
 ## Create a new advanced search migration
 
@@ -69,43 +70,13 @@ class MigrationName < Elastic::Migration
 The migration is executed only if the condition is `false`. Skipped migrations will not be shown as part of pending migrations.
 
 Skipped migrations can be marked as obsolete, but the `skip_if` condition must be kept so that these migrations are always skipped.
-Once a skipped migration is obsolete, the only way to apply the change is by [recreating the index from scratch](../../integration/elasticsearch/troubleshooting/indexing.md#last-resort-to-recreate-an-index).
+Once a skipped migration is obsolete, the only way to apply the change is by [recreating the index from scratch](../../integration/advanced_search/elasticsearch_troubleshooting.md#last-resort-to-recreate-an-index).
 
 Update the skipped migration's documentation file with the following attributes:
 
 ```yaml
 skippable: true
 skip_condition: '<description>'
-```
-
-### Migrations for index settings and mappings changes
-
-Changes to index settings and mappings are not immediately available to an existing index but are applied to newly created indices.
-
-To apply setting changes, for example adding an analyzer, either:
-
-- Use a [zero-downtime reindexing migration](#zero-downtime-reindex-migration)
-- Add release notes to the feature issue, alerting users to apply the changes by either using [zero-downtime reindexing](../../integration/advanced_search/elasticsearch.md#zero-downtime-reindexing) or [re-create the index](../../integration/advanced_search/elasticsearch.md#index-the-instance).
-
-To apply mapping changes, either:
-
-- Use a [zero-downtime reindexing migration](#zero-downtime-reindex-migration).
-- Use an [update mapping migration](#elasticmigrationupdatemappingshelper) to change the mapping for the existing index and optionally a follow-up [backfill migration](#elasticmigrationbackfillhelper) to ensure all documents in the index has this field populated.
-
-#### Zero-downtime reindex migration
-
-Creates a new index for the targeted index and copies existing documents over.
-
-```ruby
-class MigrationName < Elastic::Migration
-  def migrate
-    Elastic::ReindexingTask.create!(targets: %w[Issue], options: { skip_pending_migrations_check: true })
-  end
-
-  def completed?
-    true
-  end
-end
 ```
 
 ### Migration helpers
@@ -261,10 +232,7 @@ end
 Reindexes all documents in the index that stores the specified document type and updates `schema_version`.
 
 Requires the `DOCUMENT_TYPE` and `NEW_SCHEMA_VERSION` constants.
-The index mapping must have a `schema_version` integer field in a `YYWW` (year/week) format.
-
-NOTE:
-Previously index mapping `schema_version` used `YYMM` format. New versions should use the `YYWW` format.
+The index mapping must have a `schema_version` integer field in a `YYMM` format.
 
 ```ruby
 class MigrationName < Elastic::Migration
@@ -275,7 +243,7 @@ class MigrationName < Elastic::Migration
   throttle_delay 1.minute
 
   DOCUMENT_TYPE = WorkItem
-  NEW_SCHEMA_VERSION = 24_46
+  NEW_SCHEMA_VERSION = 23_08
   UPDATE_BATCH_SIZE = 100
 end
 ```
@@ -285,10 +253,7 @@ end
 Deletes all documents in the index that stores the specified document type and has `schema_version` less than the given value.
 
 Requires the `DOCUMENT_TYPE` constant and `schema_version` method.
-The index mapping must have a `schema_version` integer field in a `YYWW` (year/week) format.
-
-NOTE:
-Previously index mapping `schema_version` used `YYMM` format. New versions should use the `YYWW` format.
+The index mapping must have a `schema_version` integer field in a `YYMM` format.
 
 ```ruby
 class MigrationName < Elastic::Migration
@@ -477,7 +442,7 @@ safely can.
 
 We choose to use GitLab [required stops](../database/required_stops.md) as a safe time to remove
 backwards compatibility for indices that have not been fully migrated. We
-[document this in our upgrade documentation](../../update/plan_your_upgrade.md).
+[document this in our upgrade documentation](../../update/index.md#upgrading-to-a-new-major-version).
 
 [GitLab Housekeeper](https://gitlab.com/gitlab-org/gitlab/-/blob/master/gems/gitlab-housekeeper/README.md)
 is used to automate the cleanup process. This process includes
@@ -544,6 +509,5 @@ recent obsolete migration.
 
 The MR assignee must:
 
-1. Backup migrations from the default branch to the [migration graveyard](https://gitlab.com/gitlab-org/search-team/migration-graveyard)
 1. Verify that no references to the migration or spec files exist in the `.rubocop_todo/` directory.
 1. Push any required changes to the merge request.

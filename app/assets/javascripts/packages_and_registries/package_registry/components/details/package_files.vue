@@ -437,7 +437,7 @@ export default {
           />
           <gl-link
             :href="item.downloadPath"
-            class="gl-text-subtle"
+            class="gl-text-secondary"
             data-testid="download-link"
             @click="track($options.trackingActions.DOWNLOAD_PACKAGE_ASSET_TRACKING_ACTION)"
           >
@@ -477,7 +477,7 @@ export default {
 
         <template #row-details="{ item }">
           <div
-            class="gl-flex gl-grow gl-flex-col gl-rounded-base gl-bg-subtle gl-shadow-inner-1-gray-100"
+            class="gl-flex gl-grow gl-flex-col gl-rounded-base gl-bg-gray-10 gl-shadow-inner-1-gray-100"
           >
             <file-sha
               v-if="item.fileSha256"

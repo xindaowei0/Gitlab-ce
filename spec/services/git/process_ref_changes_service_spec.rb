@@ -41,21 +41,6 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
       subject.execute
     end
 
-    context 'when BranchPushService' do
-      it 'calls BranchPushService with process_commit_worker_pool' do
-        next unless push_service_class == Git::BranchPushService
-
-        expect(push_service_class)
-          .to receive(:new)
-          .with(anything, anything, hash_including(
-            process_commit_worker_pool: a_kind_of(Gitlab::Git::ProcessCommitWorkerPool)
-          )).exactly(changes.count).times
-            .and_return(service)
-
-        subject.execute
-      end
-    end
-
     context 'changes exceed push_event_hooks_limit' do
       let(:push_event_hooks_limit) { 3 }
 
@@ -89,9 +74,9 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
           { oldrev: Gitlab::Git::SHA1_BLANK_SHA, newrev: '789012', ref: "#{ref_prefix}/create" },
           { oldrev: '123456', newrev: '789012', ref: "#{ref_prefix}/update" },
           { oldrev: '123456', newrev: Gitlab::Git::SHA1_BLANK_SHA, ref: "#{ref_prefix}/delete" }
-        ].flat_map do |change|
+        ].map do |change|
           multiple_changes(change, push_event_activities_limit + 1)
-        end
+        end.flatten
       end
 
       before do
@@ -143,8 +128,7 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
           it 'creates pipeline for branches and tags' do
             subject.execute
 
-            # We don't run a pipeline for a deletion
-            expect(Ci::Pipeline.pluck(:ref)).to contain_exactly('create', 'update')
+            expect(Ci::Pipeline.pluck(:ref)).to contain_exactly('create', 'update', 'delete')
           end
 
           it "creates exactly #{described_class::PIPELINE_PROCESS_LIMIT} pipelines" do
@@ -166,8 +150,7 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
           end
 
           it 'creates all pipelines' do
-            # We don't run a pipeline for a deletion
-            expect { subject.execute }.to change { Ci::Pipeline.count }.by(changes.count - 1)
+            expect { subject.execute }.to change { Ci::Pipeline.count }.by(changes.count)
           end
         end
       end
@@ -186,10 +169,10 @@ RSpec.describe Git::ProcessRefChangesService, feature_category: :source_code_man
     end
 
     describe "housekeeping", :clean_gitlab_redis_cache, :clean_gitlab_redis_queues, :clean_gitlab_redis_shared_state do
-      let(:housekeeping) { ::Repositories::HousekeepingService.new(project) }
+      let(:housekeeping) { Repositories::HousekeepingService.new(project) }
 
       before do
-        allow(::Repositories::HousekeepingService).to receive(:new).and_return(housekeeping)
+        allow(Repositories::HousekeepingService).to receive(:new).and_return(housekeeping)
 
         allow(push_service_class)
           .to receive(:new)

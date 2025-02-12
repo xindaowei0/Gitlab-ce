@@ -1,6 +1,6 @@
 <script>
 import { debounce } from 'lodash';
-import { GlCollapsibleListbox, GlButton, GlAvatar, GlIcon } from '@gitlab/ui';
+import { GlCollapsibleListbox, GlAvatar, GlIcon } from '@gitlab/ui';
 import { __ } from '~/locale';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
 import { TYPENAME_MERGE_REQUEST } from '~/graphql_shared/constants';
@@ -12,6 +12,7 @@ import userPermissionsQuery from './queries/user_permissions.query.graphql';
 
 export default {
   apollo: {
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     userPermissions: {
       query: userPermissionsQuery,
       variables() {
@@ -25,7 +26,6 @@ export default {
   },
   components: {
     GlCollapsibleListbox,
-    GlButton,
     GlAvatar,
     GlIcon,
     UpdateReviewers,
@@ -43,11 +43,6 @@ export default {
       required: false,
       default: () => [],
     },
-    visibleReviewers: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -55,7 +50,6 @@ export default {
       searching: false,
       fetchedUsers: [],
       currentSelectedReviewers: this.selectedReviewers.map((r) => r.username),
-      userPermissions: {},
     };
   },
   computed: {
@@ -63,10 +57,10 @@ export default {
       const items = [];
       let users;
 
-      if (this.selectedReviewersToShow.length && !this.search) {
+      if (this.selectedReviewers.length && !this.search) {
         items.push({
           text: __('Reviewers'),
-          options: this.selectedReviewersToShow.map((user) => this.mapUser(user)),
+          options: this.selectedReviewers.map((user) => this.mapUser(user)),
         });
       }
 
@@ -87,11 +81,6 @@ export default {
       });
 
       return items;
-    },
-    selectedReviewersToShow() {
-      return this.selectedReviewers.filter((user) =>
-        this.visibleReviewers.map((gqlUser) => gqlUser.id).includes(user.id),
-      );
     },
   },
   watch: {
@@ -152,14 +141,21 @@ export default {
 
 <template>
   <update-reviewers
-    v-if="userPermissions.adminMergeRequest"
+    v-if="userPermissions && userPermissions.adminMergeRequest"
     :selected-reviewers="currentSelectedReviewers"
   >
     <template #default="{ loading, updateReviewers }">
       <gl-collapsible-listbox
         v-model="currentSelectedReviewers"
+        icon="plus"
+        :toggle-text="$options.i18n.selectReviewer"
+        toggle-class="!gl-text-primary"
         :header-text="$options.i18n.selectReviewer"
         :reset-button-label="$options.i18n.unassign"
+        text-sr-only
+        category="tertiary"
+        no-caret
+        size="small"
         searchable
         multiple
         placement="bottom-end"
@@ -173,20 +169,6 @@ export default {
         @hidden="updateReviewers"
         @reset="removeAllReviewers"
       >
-        <template #toggle>
-          <gl-button
-            class="js-sidebar-dropdown-toggle *:!gl-text-default"
-            size="small"
-            category="tertiary"
-            :loading="loading"
-            data-track-action="click_edit_button"
-            data-track-label="right_sidebar"
-            data-track-property="reviewer"
-            data-testid="reviewers-edit-button"
-          >
-            {{ __('Edit') }}
-          </gl-button>
-        </template>
         <template #list-item="{ item }">
           <span class="gl-flex gl-items-center">
             <div class="gl-relative gl-mr-3">
@@ -207,7 +189,7 @@ export default {
 
         <template v-if="directlyInviteMembers" #footer>
           <div
-            class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-dropdown !gl-p-2 !gl-pt-0 gl-border-t-solid"
+            class="gl-flex gl-flex-col gl-border-t-1 gl-border-t-gray-200 !gl-p-2 !gl-pt-0 gl-border-t-solid"
           >
             <invite-members-trigger
               trigger-element="button"

@@ -57,23 +57,15 @@ type routeOptions struct {
 
 const (
 	apiPattern           = `^/api/`
-	gitProjectPattern    = `^/([^/]|[^-]/)+\.git/` // Prevent matching web routes by checking for the presence of /-/
-	geoGitProjectPattern = `^/[^-].+\.git/`        // Prevent matching routes like /-/push_from_secondary
+	gitProjectPattern    = `^/.+\.git/`
+	geoGitProjectPattern = `^/[^-].+\.git/` // Prevent matching routes like /-/push_from_secondary
 	projectPattern       = `^/([^/]+/){1,}[^/]+/`
-	groupPattern         = `^/groups/([^/]+/){0,}[^/]+/`
 	apiProjectPattern    = apiPattern + `v4/projects/[^/]+` // API: Projects can be encoded via group%2Fsubgroup%2Fproject
 	apiGroupPattern      = apiPattern + `v4/groups/[^/]+`
 	apiTopicPattern      = apiPattern + `v4/topics`
 	snippetUploadPattern = `^/uploads/personal_snippet`
 	userUploadPattern    = `^/uploads/user`
 	importPattern        = `^/import/`
-
-	gitInfoRefsPattern    = gitProjectPattern + `info/refs\z`
-	gitUploadPackPattern  = gitProjectPattern + `git-upload-pack\z`
-	gitReceivePackPattern = gitProjectPattern + `git-receive-pack\z`
-	gitLfsObjectsPattern  = gitProjectPattern + `gitlab-lfs/objects/([0-9a-f]{64})/([0-9]+)\z`
-	sshUploadPackPattern  = gitProjectPattern + `ssh-upload-pack\z`
-	sshReceivePackPattern = gitProjectPattern + `ssh-receive-pack\z`
 
 	selfBackend       routeBackend = "self"
 	railsBackend      routeBackend = "rails"
@@ -279,22 +271,22 @@ func configureRoutes(u *upstream) {
 	u.Routes = []routeEntry{
 		// Git Clone
 		u.route("GET",
-			newRoute(gitInfoRefsPattern, "git_info_refs", gitalyBackend),
+			newRoute(gitProjectPattern+`info/refs\z`, "git_info_refs", gitalyBackend),
 			git.GetInfoRefsHandler(api)),
 		u.route("POST",
-			newRoute(gitUploadPackPattern, "git_upload_pack", gitalyBackend),
+			newRoute(gitProjectPattern+`git-upload-pack\z`, "git_upload_pack", gitalyBackend),
 			contentEncodingHandler(git.UploadPack(api)), withMatcher(isContentType("application/x-git-upload-pack-request"))),
 		u.route("POST",
-			newRoute(gitReceivePackPattern, "git_receive_pack", gitalyBackend),
+			newRoute(gitProjectPattern+`git-receive-pack\z`, "git_receive_pack", gitalyBackend),
 			contentEncodingHandler(git.ReceivePack(api)), withMatcher(isContentType("application/x-git-receive-pack-request"))),
 		u.route("PUT",
-			newRoute(gitLfsObjectsPattern, "git_lfs_objects", railsBackend),
+			newRoute(gitProjectPattern+`gitlab-lfs/objects/([0-9a-f]{64})/([0-9]+)\z`, "git_lfs_objects", railsBackend),
 			requestBodyUploader, withMatcher(isContentType("application/octet-stream"))),
 		u.route("POST",
-			newRoute(sshUploadPackPattern, "ssh_upload_pack", gitalyBackend),
+			newRoute(gitProjectPattern+`ssh-upload-pack\z`, "ssh_upload_pack", gitalyBackend),
 			git.SSHUploadPack(api)),
 		u.route("POST",
-			newRoute(sshReceivePackPattern, "ssh_receive_pack", gitalyBackend),
+			newRoute(gitProjectPattern+`ssh-receive-pack\z`, "ssh_receive_pack", gitalyBackend),
 			git.SSHReceivePack(api)),
 
 		// CI Artifacts
@@ -398,8 +390,7 @@ func configureRoutes(u *upstream) {
 			newRoute(apiPattern+`v4/projects/import`, "api_projects_import", railsBackend), mimeMultipartUploader),
 		u.route("POST",
 			newRoute(apiPattern+`v4/projects/import-relation`, "api_projects_import_relation", railsBackend), mimeMultipartUploader),
-		u.route("POST",
-			newRoute(groupPattern+`-/group_members/bulk_reassignment_file`, "group_placeholder_assignment", railsBackend), mimeMultipartUploader),
+
 		// Project Import via UI upload acceleration
 		u.route("POST",
 			newRoute(importPattern+`gitlab_project`, "import_gitlab_project", railsBackend), mimeMultipartUploader),
@@ -438,12 +429,6 @@ func configureRoutes(u *upstream) {
 			newRoute(apiPattern+`v4/groups\z`, "api_groups", railsBackend), tempfileMultipartProxy),
 		u.route("PUT",
 			newRoute(apiPattern+`v4/groups/[^/]+\z`, "api_groups", railsBackend), tempfileMultipartProxy),
-
-		// Organization Avatar
-		u.route("POST",
-			newRoute(apiPattern+`v4/organizations\z`, "api_organizations", railsBackend), tempfileMultipartProxy),
-		u.route("PUT",
-			newRoute(apiPattern+`v4/organizations/[0-9]+\z`, "api_organizations", railsBackend), tempfileMultipartProxy),
 
 		// User Avatar
 		u.route("PUT",

@@ -6,8 +6,7 @@ class Projects::AutocompleteSourcesController < Projects::ApplicationController
   before_action :authorize_read_milestone!, only: :milestones
   before_action :authorize_read_crm_contact!, only: :contacts
 
-  feature_category :team_planning, [:issues, :labels, :milestones, :commands, :contacts]
-  feature_category :wiki, [:wikis]
+  feature_category :team_planning, [:issues, :labels, :milestones, :commands, :contacts, :wikis]
   feature_category :code_review_workflow, [:merge_requests]
   feature_category :groups_and_projects, [:members]
   feature_category :source_code_management, [:snippets]
@@ -69,7 +68,7 @@ class Projects::AutocompleteSourcesController < Projects::ApplicationController
   end
 
   def authorize_read_crm_contact!
-    render_404 unless can?(current_user, :read_crm_contact, project.crm_group)
+    render_404 unless can?(current_user, :read_crm_contact, project.root_ancestor)
   end
 end
 

@@ -6,10 +6,8 @@ query assigneeOrReviewer(
   $assignedReviewStates: [MergeRequestReviewState!]
   $reviewerReviewStates: [MergeRequestReviewState!]
   $mergedAfter: Time
-  $not: MergeRequestsResolverNegatedParams
   $perPage: Int!
   $afterCursor: String
-  $sort: MergeRequestSort = UPDATED_DESC
 ) {
   currentUser {
     id
@@ -18,10 +16,9 @@ query assigneeOrReviewer(
       assignedReviewStates: $assignedReviewStates
       reviewerReviewStates: $reviewerReviewStates
       mergedAfter: $mergedAfter
-      not: $not
       first: $perPage
       after: $afterCursor
-      sort: $sort
+      sort: UPDATED_DESC
     ) {
       pageInfo {
         ...PageInfo

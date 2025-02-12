@@ -17,7 +17,9 @@ options:
   - i_testing_metrics_report_artifact_uploaders
   - users_expanding_testing_code_quality_report
   - users_expanding_testing_accessibility_report
-tiers:
+distribution:
+- ce
+tier:
 - free
 performance_indicator_type: []
 milestone: "<13.9"

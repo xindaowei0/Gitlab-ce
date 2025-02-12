@@ -2,18 +2,19 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Connect existing clusters through cluster certificates (deprecated)
 ---
+
+# Connect existing clusters through cluster certificates (deprecated)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed
+**Offering:** GitLab.com, Self-managed
 
 > - [Deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 
 WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-To connect your cluster to GitLab, use the [GitLab agent](../../clusters/agent/_index.md)
+To connect your cluster to GitLab, use the [GitLab agent](../../clusters/agent/index.md)
 instead.
 
 If you have an existing Kubernetes cluster, you can add it to a project, group,
@@ -27,7 +28,7 @@ See the prerequisites below to add existing clusters to GitLab.
 
 To add any cluster to GitLab, you need:
 
-- An account on a GitLab.com or GitLab Self-Managed instance.
+- Either a GitLab.com account or an account for a self-managed installation
 - The Maintainer role for group-level and project-level clusters.
 - Access to the **Admin** area for instance-level clusters.
 - A Kubernetes cluster.
@@ -208,7 +209,7 @@ After about 10 minutes, your cluster is ready.
 
 ## Disable Role-Based Access Control (RBAC) (optional)
 
-When connecting a cluster through GitLab integration, you may specify whether the
+When connecting a cluster via GitLab integration, you may specify whether the
 cluster is RBAC-enabled or not. This affects how GitLab interacts with the
 cluster for certain operations. If you did *not* check the **RBAC-enabled cluster**
 checkbox at creation time, GitLab assumes RBAC is disabled for your cluster
@@ -220,7 +221,7 @@ integration to work properly.
 WARNING:
 Disabling RBAC means that any application running in the cluster,
 or user who can authenticate to the cluster, has full API access. This is a
-[security concern](../../infrastructure/clusters/connect/_index.md#security-implications-for-clusters-connected-with-certificates),
+[security concern](../../infrastructure/clusters/connect/index.md#security-implications-for-clusters-connected-with-certificates),
 and may not be desirable.
 
 To effectively disable RBAC, global permissions can be applied granting full access:

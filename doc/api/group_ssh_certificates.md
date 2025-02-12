@@ -2,8 +2,9 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Group SSH certificates API
 ---
+
+# Group SSH certificates API
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -11,16 +12,18 @@ DETAILS:
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/421915) in GitLab 16.4 [with a flag](../user/feature_flags.md) named `ssh_certificates_rest_endpoints`. Disabled by default.
 > - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 16.9.
-> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/424501) in GitLab 17.7. Feature flag `ssh_certificates_rest_endpoints` removed.
+
+FLAG:
+On GitLab.com, this feature is available. On GitLab Dedicated, this feature is not available.
 
 Use this API to create, read and delete SSH certificates for a group.
 Only top-level groups can store SSH certificates.
-To use this API, you must [authenticate yourself](rest/authentication.md) as user assigned the Owner role.
+To use this API, you must [authenticate yourself](rest/index.md#authentication) as user assigned the Owner role.
 
 ## Get all SSH certificates for a particular group
 
 ```plaintext
-GET /groups/:id/ssh_certificates
+GET groups/:id/ssh_certificates
 ```
 
 Parameters:
@@ -30,13 +33,12 @@ Parameters:
 | `id`      | integer | Yes       | The ID of the group. |
 
 By default, `GET` requests return 20 results at a time because the API results are paginated.
-Read more on [pagination](rest/_index.md#pagination).
+Read more on [pagination](rest/index.md#pagination).
 
 Example request:
 
 ```shell
-curl --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://primary.example.com/api/v4/groups/90/ssh_certificates"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://primary.example.com/api/v4/groups/90/ssh_certificates"
 ```
 
 Example response:

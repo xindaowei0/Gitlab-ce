@@ -3,17 +3,12 @@
 module RapidDiffs
   module Viewers
     module Text
-      class InlineHunkComponent < ViewComponent::Base
-        with_collection_parameter :diff_hunk
+      class InlineHunkComponent < DiffHunkComponent
+        def line_count_between
+          prev = @diff_hunk[:prev]
+          return 0 if !prev || @diff_hunk[:lines].empty? || prev[:lines].empty?
 
-        def initialize(diff_hunk:, file_hash:, file_path:)
-          @diff_hunk = diff_hunk
-          @file_hash = file_hash
-          @file_path = file_path
-        end
-
-        def testid
-          'hunk-lines-inline'
+          @diff_hunk[:lines].first.old_pos - prev[:lines].last.old_pos
         end
       end
     end

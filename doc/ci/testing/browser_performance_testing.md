@@ -2,19 +2,20 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Browser Performance Testing
 ---
+
+# Browser Performance Testing
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 If your application offers a web interface and you're using
-[GitLab CI/CD](../_index.md), you can quickly determine the rendering performance
+[GitLab CI/CD](../index.md), you can quickly determine the rendering performance
 impact of pending code changes in the browser.
 
 NOTE:
-You can automate this feature in your applications by using [Auto DevOps](../../topics/autodevops/_index.md).
+You can automate this feature in your applications by using [Auto DevOps](../../topics/autodevops/index.md).
 
 ## Overview
 
@@ -55,7 +56,7 @@ once on the target branch (`main`, for example), before it displays in a
 merge request targeting that branch. Additionally, the widget only displays if the
 job ran in the latest pipeline for the Merge request.
 
-![Browser Performance Widget](img/browser_performance_testing_v13_4.png)
+![Browser Performance Widget](img/browser_performance_testing.png)
 
 ## Configuring Browser Performance Testing
 
@@ -89,7 +90,7 @@ The above example:
 The template uses the [GitLab plugin for sitespeed.io](https://gitlab.com/gitlab-org/gl-performance),
 and it saves the full HTML sitespeed.io report as a [Browser Performance report artifact](../yaml/artifacts_reports.md#artifactsreportsbrowser_performance)
 that you can later download and analyze. This implementation always takes the latest
-Browser Performance artifact available. If [GitLab Pages](../../user/project/pages/_index.md) is enabled,
+Browser Performance artifact available. If [GitLab Pages](../../user/project/pages/index.md) is enabled,
 you can view the report directly in your browser.
 
 You can also customize the jobs with CI/CD variables:

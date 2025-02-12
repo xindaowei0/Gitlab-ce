@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::CreatePipelineService,
+RSpec.describe Ci::CreatePipelineService, :ci_config_feature_flag_correctness,
   feature_category: :pipeline_composition do
   context 'needs' do
     let_it_be(:project) { create(:project, :repository) }
@@ -258,7 +258,7 @@ RSpec.describe Ci::CreatePipelineService,
 
       it 'returns error' do
         expect(pipeline.yaml_errors)
-          .to include("'test' job needs 'build' job, but 'build' does not exist in the pipeline")
+          .to eq("'test' job needs 'build' job, but 'build' is not in any previous stage")
       end
 
       context 'when need is optional' do

@@ -12,7 +12,10 @@ instrumentation_class: RedisHLLMetric
 options:
   events:
   - i_quickactions_award
-tiers:
+distribution:
+- ce
+- ee
+tier:
 - free
 - premium
 - ultimate

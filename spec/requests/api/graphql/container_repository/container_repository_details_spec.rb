@@ -42,7 +42,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
   let(:user) { project.first_owner }
   let(:tags) { %w[latest tag1 tag2 tag3 tag4 tag5] }
   let(:container_repository_global_id) { container_repository.to_global_id.to_s }
-  let(:container_repository_details_response) { graphql_data['containerRepository'] }
+  let(:container_repository_details_response) { graphql_data.dig('containerRepository') }
 
   before do
     stub_container_registry_config(enabled: true)
@@ -55,7 +55,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
     it 'returns an error' do
       subject
 
-      expect(graphql_errors.first['message']).to match(/invalid value/)
+      expect(graphql_errors.first.dig('message')).to match(/invalid value/)
     end
   end
 
@@ -130,6 +130,8 @@ RSpec.describe 'container repository details', feature_category: :container_regi
       expect(container_repository_details_response).to match_schema('graphql/container_repository_details')
     end
   end
+
+  it_behaves_like 'returning proper responses with different permissions', raw_tags: -> { tags }
 
   context 'with a giant size tag' do
     let(:tags) { %w[latest] }
@@ -215,10 +217,6 @@ RSpec.describe 'container repository details', feature_category: :container_regi
       GQL
     end
 
-    before do
-      stub_container_registry_gitlab_api_support(supported: false)
-    end
-
     it 'sorts the tags', :aggregate_failures do
       subject
 
@@ -271,7 +269,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
   end
 
   context 'size field' do
-    let(:size_response) { container_repository_details_response['size'] }
+    let(:size_response) { container_repository_details_response.dig('size') }
     let(:variables) do
       { id: container_repository_global_id }
     end
@@ -318,7 +316,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
   end
 
   context 'lastPublishedAt field' do
-    let(:last_published_at_response) { container_repository_details_response['lastPublishedAt'] }
+    let(:last_published_at_response) { container_repository_details_response.dig('lastPublishedAt') }
     let(:variables) do
       { id: container_repository_global_id }
     end
@@ -371,7 +369,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
 
   context 'with tags with a manifest containing nil fields' do
     let(:tags_response) { container_repository_details_response.dig('tags', 'nodes') }
-    let(:errors) { container_repository_details_response['errors'] }
+    let(:errors) { container_repository_details_response.dig('errors') }
 
     %i[digest revision short_revision total_size created_at].each do |nilable_field|
       it "returns a list of tags with a nil #{nilable_field}" do
@@ -387,21 +385,12 @@ RSpec.describe 'container repository details', feature_category: :container_regi
 
   it_behaves_like 'handling graphql network errors with the container registry'
 
-  context 'when the Gitlab API is not supported' do
-    before do
-      stub_container_registry_gitlab_api_support(supported: false)
-    end
-
-    it_behaves_like 'returning proper responses with different permissions', raw_tags: -> { tags }
-  end
-
-  context 'when the Gitlab API is supported' do
+  context 'when list tags API is enabled' do
     before do
       stub_container_registry_config(enabled: true)
       allow_next_instances_of(ContainerRegistry::GitlabApiClient, nil) do |client|
         allow(client).to receive(:supports_gitlab_api?).and_return(true)
         allow(client).to receive(:tags).and_return(response_body)
-        stub_container_registry_gitlab_api_repository_details(client, path: container_repository.path, sizing: :self)
       end
     end
 
@@ -428,13 +417,15 @@ RSpec.describe 'container repository details', feature_category: :container_regi
       }
     end
 
-    it_behaves_like 'a working graphql query' do
-      before do
-        subject
-      end
+    context 'quarantine', quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/439529' do
+      it_behaves_like 'a working graphql query' do # OK
+        before do
+          subject
+        end
 
-      it 'matches the JSON schema' do
-        expect(container_repository_details_response).to match_schema('graphql/container_repository_details')
+        it 'matches the JSON schema' do
+          expect(container_repository_details_response).to match_schema('graphql/container_repository_details')
+        end
       end
     end
 
@@ -571,7 +562,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
     end
 
     let(:reference) { 'latest' }
-    let(:manifest_response) { container_repository_details_response['manifest'] }
+    let(:manifest_response) { container_repository_details_response.dig('manifest') }
     let(:variables) do
       { id: container_repository_global_id, n: reference }
     end
@@ -637,7 +628,7 @@ RSpec.describe 'container repository details', feature_category: :container_regi
   end
 
   context 'migration_state field' do
-    let(:migration_state_response) { container_repository_details_response['migrationState'] }
+    let(:migration_state_response) { container_repository_details_response.dig('migrationState') }
     let(:variables) do
       { id: container_repository_global_id }
     end
@@ -656,81 +647,6 @@ RSpec.describe 'container repository details', feature_category: :container_regi
       subject
 
       expect(migration_state_response).to eq('')
-    end
-  end
-
-  context 'protection field' do
-    let(:raw_tags_response) { [{ name: 'latest', digest: 'sha256:123' }] }
-    let(:response_body) { { response_body: ::Gitlab::Json.parse(raw_tags_response.to_json) } }
-
-    let(:query) do
-      <<~GQL
-        query($id: ContainerRepositoryID!) {
-          containerRepository(id: $id) {
-            tags(first: 5) {
-              nodes {
-                protection {
-                  minimumAccessLevelForPush
-                  minimumAccessLevelForDelete
-                }
-              }
-            }
-          }
-        }
-      GQL
-    end
-
-    let(:tag_permissions_response) do
-      container_repository_details_response.dig('tags', 'nodes')[0]['protection']
-    end
-
-    before_all do
-      create(
-        :container_registry_protection_tag_rule,
-        project: project,
-        tag_name_pattern: 'latest',
-        minimum_access_level_for_push: 'maintainer',
-        minimum_access_level_for_delete: 'owner'
-      )
-
-      create(
-        :container_registry_protection_tag_rule,
-        project: project,
-        tag_name_pattern: '.*',
-        minimum_access_level_for_push: 'owner',
-        minimum_access_level_for_delete: 'maintainer'
-      )
-
-      create(
-        :container_registry_protection_tag_rule,
-        project: project,
-        tag_name_pattern: 'non-matching-pattern',
-        minimum_access_level_for_push: 'admin',
-        minimum_access_level_for_delete: 'admin'
-      )
-    end
-
-    it 'returns the maximum access fields from the matching protection rules' do
-      subject
-
-      expect(tag_permissions_response).to eq(
-        {
-          'minimumAccessLevelForPush' => 'OWNER',
-          'minimumAccessLevelForDelete' => 'OWNER'
-        }
-      )
-    end
-
-    context 'when the feature container_registry_protected_tags is disabled' do
-      before do
-        stub_feature_flags(container_registry_protected_tags: false)
-      end
-
-      it 'returns nil' do
-        subject
-
-        expect(tag_permissions_response).to be_nil
-      end
     end
   end
 end

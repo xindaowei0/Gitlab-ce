@@ -2,11 +2,11 @@
   flex: 1;
   min-width: 0;
   align-self: center;
-  @apply gl-text-subtle;
+  color: $gl-text-color-secondary;
 
   .avatar-tile {
     margin-right: 4px;
-    @apply gl-border;
+    border: 1px solid $border-color;
     border-radius: 50%;
     vertical-align: sub;
   }

@@ -90,10 +90,10 @@ export default {
         v-gl-tooltip
         name="eye-slash"
         :title="__('Confidential')"
+        class="gl-text-orange-500"
         :aria-label="__('Confidential')"
-        variant="warning"
       />
-      <span class="gl-text-subtle">
+      <span class="gl-text-secondary">
         {{ __('Opened') }} <time :datetime="issue.createdAt">{{ formattedTime }}</time>
       </span>
     </div>
@@ -101,11 +101,11 @@ export default {
     <!-- eslint-disable @gitlab/vue-require-i18n-strings -->
     <div>
       <work-item-type-icon v-if="!$apollo.queries.issue.loading" :work-item-type="issue.type" />
-      <span class="gl-text-subtle">{{ `${namespacePath}#${iid}` }}</span>
+      <span class="gl-text-secondary">{{ `${namespacePath}#${iid}` }}</span>
     </div>
     <!-- eslint-enable @gitlab/vue-require-i18n-strings -->
 
-    <div v-if="!$apollo.queries.issue.loading" class="gl-mt-2 gl-flex gl-text-subtle">
+    <div v-if="!$apollo.queries.issue.loading" class="gl-mt-2 gl-flex gl-text-secondary">
       <issue-due-date
         v-if="issue.dueDate"
         :date="issue.dueDate.toString()"

@@ -1,13 +1,9 @@
-import { openTag } from '../serialization_helpers';
+import { preserveUnchanged } from '../serialization_helpers';
 import { isInTable } from './table';
 
 // eslint-disable-next-line max-params
 function renderHardBreak(state, node, parent, index) {
-  let br = '\\\n';
-  const { sourceMarkdown, sourceTagName } = node.attrs;
-
-  if (typeof sourceMarkdown === 'string') br = sourceMarkdown.includes('\\') ? '\\\n' : '  \n';
-  else if (isInTable(parent) || sourceTagName) br = openTag('br');
+  const br = isInTable(parent) ? '<br>' : '\\\n';
 
   for (let i = index + 1; i < parent.childCount; i += 1) {
     if (parent.child(i).type !== node.type) {
@@ -17,6 +13,6 @@ function renderHardBreak(state, node, parent, index) {
   }
 }
 
-const hardBreak = renderHardBreak;
+const hardBreak = preserveUnchanged(renderHardBreak);
 
 export default hardBreak;

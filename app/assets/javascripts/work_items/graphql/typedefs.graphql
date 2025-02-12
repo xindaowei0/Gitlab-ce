@@ -1,6 +1,5 @@
 enum LocalWidgetType {
   ASSIGNEES
-  CUSTOM_FIELDS
 }
 
 interface LocalWorkItemWidget {
@@ -10,58 +9,6 @@ interface LocalWorkItemWidget {
 type LocalWorkItemAssignees implements LocalWorkItemWidget {
   type: LocalWidgetType!
   nodes: [UserCore]
-}
-
-enum LocalCustomFieldType {
-  CUSTOM_FIELDS_TYPE_NUMBER
-  CUSTOM_FIELDS_TYPE_TEXT
-  CUSTOM_FIELDS_TYPE_SINGLE_SELECT
-  CUSTOM_FIELDS_TYPE_MULTI_SELECT
-}
-
-type CustomFieldIdValue {
-  id: String
-  value: String
-}
-
-interface LocalWorkItemCustomField {
-  id: String
-  fieldType: LocalCustomFieldType
-  name: String
-}
-
-type LocalWorkItemCustomFieldSelect implements LocalWorkItemCustomField {
-  id: String
-  fieldType: LocalCustomFieldType
-  name: String
-  selectOptions: [CustomFieldIdValue]
-}
-
-interface LocalWorkItemCustomFieldValues {
-  id: String
-}
-
-type LocalWorkItemNumberFieldValue implements LocalWorkItemCustomFieldValues {
-  id: String
-  customField: LocalWorkItemCustomField
-  value: Int
-}
-
-type LocalWorkItemTextFieldValue implements LocalWorkItemCustomFieldValues {
-  id: String
-  customField: LocalWorkItemCustomField
-  value: String
-}
-
-type LocalWorkItemSelectFieldValue implements LocalWorkItemCustomFieldValues {
-  id: String
-  customField: LocalWorkItemCustomFieldSelect
-  selectedOptions: [CustomFieldIdValue]
-}
-
-type LocalWorkItemCustomFields implements LocalWorkItemWidget {
-  type: LocalWidgetType!
-  customFieldValues: [LocalWorkItemCustomFieldValues]
 }
 
 extend type WorkItem {
@@ -84,33 +31,6 @@ input LocalLabelInput {
   title: String
 }
 
-input LocalIterationCadence {
-  id: ID!
-  title: String
-}
-
-input LocalIterationInput {
-  description: String
-  id: ID!
-  iid: String
-  title: String
-  startDate: String
-  dueDate: String
-  webUrl: String
-  updatedAt: String
-  iterationCadence: [LocalIterationCadence]
-}
-
-input LocalMilestoneInput {
-  expired: Boolean
-  id: ID!
-  title: String
-  state: String
-  dueDate: String
-  webUrl: String
-  webPath: String
-}
-
 input LocalCrmContactsInput {
   firstName: String
   lastName: String
@@ -124,10 +44,10 @@ input LocalUpdateWorkItemInput {
 }
 
 input LocalRolledUpDatesInput {
-  isFixed: Boolean!
-  rollUp: Boolean!
-  dueDate: String
-  startDate: String
+  dueDateIsFixed: Boolean!
+  startDateIsFixed: Boolean!
+  dueDateFixed: String
+  startDateFixed: String
 }
 
 type LocalWorkItemPayload {
@@ -145,11 +65,8 @@ input LocalUpdateNewWorkItemInput {
   description: String
   confidential: Boolean
   labels: [LocalLabelInput]
-  iteration: [LocalIterationInput]
-  milestone: [LocalMilestoneInput]
   rolledUpDates: [LocalRolledUpDatesInput]
   crmContacts: [LocalCrmContactsInput]
-  weight: Int
 }
 
 extend type Mutation {

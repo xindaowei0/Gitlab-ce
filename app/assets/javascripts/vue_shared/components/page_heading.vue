@@ -12,25 +12,23 @@ export default {
 
 <template>
   <div>
-    <div class="gl-my-5 gl-flex gl-flex-wrap gl-items-center gl-justify-between gl-gap-y-3">
+    <div
+      class="gl-my-5 gl-flex gl-flex-wrap gl-items-center gl-justify-between gl-gap-x-5 gl-gap-y-2"
+    >
+      <h1 class="gl-heading-1 !gl-m-0" data-testid="page-heading">
+        <slot name="heading"></slot>
+        <template v-if="!$scopedSlots.heading">{{ heading }}</template>
+      </h1>
       <div
-        class="gl-flex gl-w-full gl-flex-wrap gl-justify-between gl-gap-x-5 gl-gap-y-3 md:gl-flex-nowrap"
+        v-if="$scopedSlots.actions"
+        class="gl-flex gl-items-center gl-gap-3"
+        data-testid="page-heading-actions"
       >
-        <h1 class="gl-heading-1 !gl-m-0" data-testid="page-heading">
-          <slot name="heading"></slot>
-          <template v-if="!$scopedSlots.heading">{{ heading }}</template>
-        </h1>
-        <div
-          v-if="$scopedSlots.actions"
-          class="page-heading-actions gl-flex gl-w-full gl-shrink-0 gl-flex-wrap gl-items-center gl-gap-3 sm:gl-w-auto md:gl-mt-1 lg:gl-mt-2"
-          data-testid="page-heading-actions"
-        >
-          <slot name="actions"></slot>
-        </div>
+        <slot name="actions"></slot>
       </div>
       <div
         v-if="$scopedSlots.description"
-        class="gl-w-full gl-text-subtle"
+        class="gl-mt-2 gl-w-full gl-text-secondary"
         data-testid="page-heading-description"
       >
         <slot name="description"></slot>

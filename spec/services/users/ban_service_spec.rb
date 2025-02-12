@@ -34,8 +34,6 @@ RSpec.describe Users::BanService, feature_category: :user_management do
       end
 
       it 'logs ban in application logs' do
-        allow(Gitlab::AppLogger).to receive(:info)
-
         expect(Gitlab::AppLogger).to receive(:info).with(
           message: "User ban",
           username: user.username.to_s,
@@ -44,12 +42,6 @@ RSpec.describe Users::BanService, feature_category: :user_management do
           ban_by: current_user.username.to_s,
           ip_address: current_user.current_sign_in_ip.to_s
         )
-
-        ban_user
-      end
-
-      it 'bans duplicate users' do
-        expect(AntiAbuse::BanDuplicateUsersWorker).to receive(:perform_async).with(user.id)
 
         ban_user
       end

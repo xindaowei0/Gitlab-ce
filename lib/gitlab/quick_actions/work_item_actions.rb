@@ -23,9 +23,7 @@ module Gitlab
           format(_("Promotes item to %{type}."), type: type_name)
         end
         types WorkItem
-        params do
-          promote_to_map[current_type.base_type].join(' | ')
-        end
+        params 'issue | objective'
         condition { supports_promotion? }
         command :promote_to do |type_name|
           @execution_message[:promote_to] = update_type(type_name, :promote_to)
@@ -84,13 +82,18 @@ module Gitlab
 
       private
 
+      # rubocop:disable Gitlab/ModuleWithInstanceVariables
       def update_type(type_name, command)
         new_type = ::WorkItems::Type.find_by_name(type_name.titleize)
         error_message = command == :type ? validate_type(new_type) : validate_promote_to(new_type)
         return error_message if error_message.present?
 
-        apply_type_commands(new_type, command)
+        @updates[:issue_type] = new_type.base_type
+        @updates[:work_item_type] = new_type
+
+        success_msg[command]
       end
+      # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
       def validate_type(type)
         return error_msg(:not_found) unless type.present?
@@ -100,14 +103,17 @@ module Gitlab
         nil
       end
 
+      # rubocop: disable CodeReuse/ActiveRecord
       def extract_work_items(params)
         return if params.nil?
 
-        issues = extract_references(params, :issue)
-        work_items = extract_references(params, :work_item)
+        issuable_type = params.include?('work_items') ? :work_item : :issue
+        issuables = extract_references(params, issuable_type)
+        return unless issuables
 
-        ::WorkItem.id_in(issues) + work_items
+        WorkItem.find(issuables.pluck(:id))
       end
+      # rubocop: enable CodeReuse/ActiveRecord
 
       def validate_promote_to(type)
         return error_msg(:not_found, action: 'promote') unless type && supports_promote_to?(type.name)
@@ -134,11 +140,11 @@ module Gitlab
       end
 
       def supports_promote_to?(type_name)
-        promote_to_map[current_type.base_type].include?(type_name)
+        type_name == promote_to_map[current_type.base_type]
       end
 
       def promote_to_map
-        { issue: ['Incident'], task: ['Issue'] }.with_indifferent_access
+        { issue: 'Incident', task: 'Issue' }.with_indifferent_access
       end
 
       def error_msg(reason, action: 'convert')
@@ -181,16 +187,6 @@ module Gitlab
       def can_admin_link?
         current_user.can?(:admin_issue_link, quick_action_target)
       end
-
-      # rubocop:disable Gitlab/ModuleWithInstanceVariables -- @updates is already defined and part of
-      # Gitlab::QuickActions::Dsl implementation
-      def apply_type_commands(new_type, command)
-        @updates[:issue_type] = new_type.base_type
-        @updates[:work_item_type] = new_type
-
-        success_msg[command]
-      end
-      # rubocop:enable Gitlab/ModuleWithInstanceVariables
     end
   end
 end

@@ -20,7 +20,7 @@ describe('GLQL Query Parser', () => {
       const result = await parseQuery(query, config);
 
       expect(prettify(result)).toMatchInlineSnapshot(`
-"query GLQL {
+"{
   issues(assigneeUsernames: "foobar", first: 50) {
     nodes {
       id
@@ -29,6 +29,7 @@ describe('GLQL Query Parser', () => {
       webUrl
       reference
       state
+      type
       author {
         id
         avatarUrl
@@ -56,7 +57,7 @@ describe('GLQL Query Parser', () => {
       const result = await parseQuery(query, config);
 
       expect(prettify(result)).toMatchInlineSnapshot(`
-"query GLQL {
+"{
   issues(
     assigneeUsernames: "foobar"
     or: {labelNames: ["bug", "feature"]}
@@ -69,6 +70,7 @@ describe('GLQL Query Parser', () => {
       webUrl
       reference
       state
+      type
       author {
         id
         avatarUrl
@@ -95,7 +97,7 @@ describe('GLQL Query Parser', () => {
       const config = { fields: MOCK_FIELDS, limit: 100 };
 
       await expect(parseQuery(query, config)).rejects.toThrow(
-        'Unexpected `query syntax`, expected operator (one of IN, =, !=, >, or <)',
+        'Unexpected `q`, expected operator (one of IN, =, !=, >, or <)',
       );
     });
   });

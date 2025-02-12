@@ -27,11 +27,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    error: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   computed: {
     ...mapState(['query', 'groupInitialJson', 'projectInitialJson', 'repositoryRef']),
@@ -80,9 +75,6 @@ export default {
         this?.resultsTotal ?? 0,
       );
     },
-    hasError() {
-      return Boolean(this.error);
-    },
   },
   methods: {
     handleInput(selected) {
@@ -106,7 +98,7 @@ export default {
       <template #term
         ><code>{{ query.search }}</code></template
       ><template #groupNameLink
-        ><gl-link :href="`${getBaseURL}/${groupInitialJson.full_path}`">{{
+        ><gl-link :href="`${getBaseURL}/${groupInitialJson.name}`">{{
           groupInitialJson.full_name
         }}</gl-link></template
       >
@@ -121,12 +113,12 @@ export default {
         <ref-selector
           :project-id="String(projectInitialJson.id)"
           :value="repositoryRef"
-          class="gl-inline-block"
+          class="gl-inline"
           @input="handleInput"
         />
       </template>
       <template #ProjectWithGroupPathLink
-        ><gl-link :href="`${getBaseURL}/${projectInitialJson.full_path}`">{{
+        ><gl-link :href="`${getBaseURL}/${groupInitialJson.name}/${projectInitialJson.name}`">{{
           projectInitialJson.name_with_namespace
         }}</gl-link></template
       >

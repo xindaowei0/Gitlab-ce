@@ -3,8 +3,6 @@
 require 'spec_helper'
 
 RSpec.describe ProfilesHelper, feature_category: :user_profile do
-  include SafeFormatHelper
-
   describe '#commit_email_select_options' do
     it 'returns an array with private commit email along with all the verified emails' do
       user = create(:user)
@@ -16,7 +14,7 @@ RSpec.describe ProfilesHelper, feature_category: :user_profile do
 
       emails = [
         [s_('Use primary email (%{email})') % { email: user.email }, ''],
-        [safe_format(s_("Profiles|Use a private email - %{email}"), email: private_email), Gitlab::PrivateCommitEmail::TOKEN],
+        [s_("Profiles|Use a private email - %{email}").html_safe % { email: private_email }, Gitlab::PrivateCommitEmail::TOKEN],
         user.email,
         confirmed_email1.email,
         confirmed_email2.email
@@ -102,6 +100,22 @@ RSpec.describe ProfilesHelper, feature_category: :user_profile do
     subject { helper.ssh_key_expires_field_description }
 
     it { is_expected.to eq(s_('Profiles|Optional but recommended. If set, key becomes invalid on the specified date.')) }
+  end
+
+  describe '#middle_dot_divider_classes' do
+    using RSpec::Parameterized::TableSyntax
+
+    where(:stacking, :breakpoint, :expected) do
+      nil  | nil | %w[gl-mb-3 gl-inline-block middle-dot-divider]
+      true | nil | %w[gl-mb-3 middle-dot-divider-sm gl-block sm:gl-inline-block]
+      nil  | :sm | %w[gl-mb-3 gl-inline-block middle-dot-divider-sm]
+    end
+
+    with_them do
+      it 'returns CSS classes needed to render the middle dot divider' do
+        expect(helper.middle_dot_divider_classes(stacking, breakpoint)).to eq expected
+      end
+    end
   end
 
   describe '#prevent_delete_account?' do

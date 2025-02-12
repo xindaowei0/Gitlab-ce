@@ -1,13 +1,14 @@
 ---
 stage: Monitor
-group: Platform Insights
+group: Respond
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Escalation policies
 ---
+
+# Escalation policies
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Escalation policies protect your company from missed critical alerts. Escalation policies contain
 time-boxed steps that automatically page the next responder in the escalation step if the responder

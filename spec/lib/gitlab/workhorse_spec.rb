@@ -25,29 +25,15 @@ RSpec.describe Gitlab::Workhorse, feature_category: :shared do
     let(:format) { 'zip' }
     let(:storage_path) { Gitlab.config.gitlab.repository_downloads_path }
     let(:path) { 'some/path' }
-    let(:include_lfs_blobs) { true }
     let(:metadata) { repository.archive_metadata(ref, storage_path, format, append_sha: nil, path: path) }
     let(:cache_disabled) { false }
 
     subject do
-      described_class.send_git_archive(repository, ref: ref, format: format, append_sha: nil, path: path, include_lfs_blobs: include_lfs_blobs)
+      described_class.send_git_archive(repository, ref: ref, format: format, append_sha: nil, path: path)
     end
 
     before do
       allow(described_class).to receive(:git_archive_cache_disabled?).and_return(cache_disabled)
-    end
-
-    def expected_archive_request(repository, metadata, path, include_lfs_blobs)
-      Base64.encode64(
-        Gitaly::GetArchiveRequest.new(
-          repository: repository.gitaly_repository,
-          commit_id: metadata['CommitId'],
-          prefix: metadata['ArchivePrefix'],
-          format: Gitaly::GetArchiveRequest::Format::ZIP,
-          path: path,
-          include_lfs_blobs: include_lfs_blobs
-        ).to_proto
-      )
     end
 
     it 'sets the header correctly' do
@@ -62,18 +48,17 @@ RSpec.describe Gitlab::Workhorse, feature_category: :shared do
           token: Gitlab::GitalyClient.token(project.repository_storage)
         },
         'ArchivePath' => metadata['ArchivePath'],
-        'GetArchiveRequest' => expected_archive_request(repository, metadata, path, include_lfs_blobs)
+        'GetArchiveRequest' => Base64.encode64(
+          Gitaly::GetArchiveRequest.new(
+            repository: repository.gitaly_repository,
+            commit_id: metadata['CommitId'],
+            prefix: metadata['ArchivePrefix'],
+            format: Gitaly::GetArchiveRequest::Format::ZIP,
+            path: path,
+            include_lfs_blobs: true
+          ).to_proto
+        )
       }.deep_stringify_keys)
-    end
-
-    context 'when include_lfs_blobs is disabled' do
-      let(:include_lfs_blobs) { false }
-
-      it 'sets the GetArchiveRequest header correctly' do
-        _, _, params = decode_workhorse_header(subject)
-
-        expect(params).to include({ 'GetArchiveRequest' => expected_archive_request(repository, metadata, path, include_lfs_blobs) })
-      end
     end
 
     context 'when archive caching is disabled' do
@@ -645,8 +630,7 @@ RSpec.describe Gitlab::Workhorse, feature_category: :shared do
     let(:upload_method) { nil }
     let(:upload_url) { nil }
     let(:upload_headers) { {} }
-    let(:authorized_upload_response) { {} }
-    let(:upload_config) { { method: upload_method, headers: upload_headers, url: upload_url, authorized_upload_response: authorized_upload_response }.compact_blank! }
+    let(:upload_config) { { method: upload_method, headers: upload_headers, url: upload_url }.compact_blank! }
     let(:ssrf_filter) { false }
     let(:allow_localhost) { true }
     let(:allowed_uris) { [] }
@@ -669,8 +653,7 @@ RSpec.describe Gitlab::Workhorse, feature_category: :shared do
           'UploadConfig' => {
             'Method' => upload_method,
             'Url' => upload_url,
-            'Headers' => upload_headers.transform_values { |v| Array.wrap(v) },
-            'AuthorizedUploadResponse' => authorized_upload_response
+            'Headers' => upload_headers.transform_values { |v| Array.wrap(v) }
           }.compact_blank!
         }
         expected_params.compact_blank!
@@ -701,12 +684,6 @@ RSpec.describe Gitlab::Workhorse, feature_category: :shared do
       let(:upload_headers) { { 'Private-Token' => '1234567890' } }
 
       it_behaves_like 'setting the header correctly', ensure_upload_config_field: 'Headers'
-    end
-
-    context 'with authorized upload response set' do
-      let(:authorized_upload_response) { { 'TempPath' => '/dev/null' } }
-
-      it_behaves_like 'setting the header correctly', ensure_upload_config_field: 'AuthorizedUploadResponse'
     end
 
     context 'when `ssrf_filter` parameter is set' do

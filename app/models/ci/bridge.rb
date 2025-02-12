@@ -59,18 +59,6 @@ module Ci
       event :finish_cancel do
         transition CANCELABLE_STATUSES.map(&:to_sym) + [:manual, :canceling] => :canceled
       end
-
-      event :inherit_success do
-        transition all => :success
-      end
-
-      event :inherit_finish_cancel do
-        transition all => :canceled
-      end
-
-      event :inherit_failed do
-        transition all => :failed
-      end
     end
 
     def retryable?
@@ -90,7 +78,7 @@ module Ci
 
     def self.clone_accessors
       %i[pipeline project ref tag options name
-        allow_failure stage_idx
+        allow_failure stage stage_idx
         yaml_variables when environment description needs_attributes
         scheduling_type ci_stage partition_id].freeze
     end
@@ -98,11 +86,11 @@ module Ci
     def inherit_status_from_downstream!(pipeline)
       case pipeline.status
       when 'success'
-        inherit_success!
+        success!
       when 'canceled'
-        inherit_finish_cancel!
+        finish_cancel!
       when 'failed', 'skipped'
-        inherit_failed!
+        drop!
       else
         false
       end
@@ -134,7 +122,7 @@ module Ci
         project = options&.dig(:trigger, :project)
         next unless project
 
-        scoped_variables.to_hash_variables.then do |all_variables|
+        scoped_variables.to_runner_variables.then do |all_variables|
           ::ExpandVariables.expand(project, all_variables)
         end
       end
@@ -235,7 +223,7 @@ module Ci
       branch = options&.dig(:trigger, :branch)
       return unless branch
 
-      scoped_variables.to_hash_variables.then do |all_variables|
+      scoped_variables.to_runner_variables.then do |all_variables|
         ::ExpandVariables.expand(branch, all_variables)
       end
     end

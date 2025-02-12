@@ -1,13 +1,12 @@
 import { GlLabel, GlLink, GlButton, GlAvatarsInline } from '@gitlab/ui';
 import Vue from 'vue';
 import VueApollo from 'vue-apollo';
-import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 
 import WorkItemLinkChildMetadata from 'ee_else_ce/work_items/components/shared/work_item_link_child_metadata.vue';
 
 import { createAlert } from '~/alert';
-import RichTimestampTooltip from '~/work_items/components/rich_timestamp_tooltip.vue';
+import RichTimestampTooltip from '~/vue_shared/components/rich_timestamp_tooltip.vue';
 import WorkItemStateBadge from '~/work_items/components/work_item_state_badge.vue';
 import WorkItemLinkChildContents from '~/work_items/components/shared/work_item_link_child_contents.vue';
 import { WORK_ITEM_TYPE_VALUE_OBJECTIVE } from '~/work_items/constants';
@@ -15,7 +14,6 @@ import WorkItemRelationshipIcons from '~/work_items/components/shared/work_item_
 
 import {
   workItemTask,
-  workItemEpic,
   workItemObjectiveWithChild,
   confidentialWorkItemTask,
   closedWorkItemTask,
@@ -34,9 +32,6 @@ describe('WorkItemLinkChildContents', () => {
   const mockAssignees = ASSIGNEES.assignees.nodes;
   const mockLabels = LABELS.labels.nodes;
 
-  const mockRouterPush = jest.fn();
-
-  const findLinkChild = () => wrapper.findByTestId('links-child');
   const findStatusBadgeComponent = () =>
     wrapper.findByTestId('item-status-icon').findComponent(WorkItemStateBadge);
   const findConfidentialIconComponent = () => wrapper.findByTestId('confidential-icon');
@@ -53,23 +48,13 @@ describe('WorkItemLinkChildContents', () => {
     canUpdate = true,
     childItem = workItemTask,
     showLabels = true,
-    workItemFullPath = 'test-project-path',
-    isGroup = false,
   } = {}) => {
     wrapper = shallowMountExtended(WorkItemLinkChildContents, {
       propsData: {
         canUpdate,
         childItem,
         showLabels,
-        workItemFullPath,
-      },
-      provide: {
-        isGroup,
-      },
-      mocks: {
-        $router: {
-          push: mockRouterPush,
-        },
+        workItemFullPath: 'test-project-path',
       },
     });
   };
@@ -100,14 +85,6 @@ describe('WorkItemLinkChildContents', () => {
     expect(findConfidentialIconComponent().attributes('title')).toBe('Confidential');
   });
 
-  it('emits click event with correct parameters on clicking child', () => {
-    createComponent();
-    findLinkChild().trigger('click');
-
-    expect(wrapper.emitted('click')).toHaveLength(1);
-    expect(mockRouterPush).not.toHaveBeenCalled();
-  });
-
   it('renders avatars for assignees', () => {
     createComponent();
 
@@ -122,14 +99,6 @@ describe('WorkItemLinkChildContents', () => {
       badgeTooltipProp: 'name',
       badgeSrOnlyText: '',
     });
-  });
-
-  it('renders link with unique id', () => {
-    createComponent();
-
-    expect(findTitleEl().attributes().id).toBe(
-      `listItem-${workItemTask.namespace.fullPath}/${getIdFromGraphQLId(workItemTask.id)}`,
-    );
   });
 
   describe('item title', () => {
@@ -152,24 +121,13 @@ describe('WorkItemLinkChildContents', () => {
       expect(wrapper.emitted(emittedEvent)).toEqual([[]]);
     });
 
-    describe('when the linked item can be navigated to via Vue Router', () => {
-      beforeEach(() => {
-        createComponent({
-          childItem: workItemEpic,
-          isGroup: true,
-          workItemFullPath: 'gitlab-org/gitlab-test',
-        });
+    it('emits click event with correct parameters on clicking title', () => {
+      const eventObj = {
+        preventDefault: jest.fn(),
+      };
+      findTitleEl().vm.$emit('click', eventObj);
 
-        findLinkChild().trigger('click');
-      });
-
-      it('pushes a new router state', () => {
-        expect(mockRouterPush).toHaveBeenCalled();
-      });
-
-      it('does not emit a click event', () => {
-        expect(wrapper.emitted('click')).not.toBeDefined();
-      });
+      expect(wrapper.emitted('click')).toEqual([[eventObj]]);
     });
   });
 
@@ -224,7 +182,7 @@ describe('WorkItemLinkChildContents', () => {
     });
 
     it('removeChild event on menu triggers `click-remove-child` event', () => {
-      findRemoveButton().vm.$emit('click', { stopPropagation: jest.fn() });
+      findRemoveButton().vm.$emit('click');
 
       expect(wrapper.emitted('removeChild')).toEqual([[workItemTask]]);
     });

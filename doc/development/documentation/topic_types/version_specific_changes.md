@@ -3,11 +3,12 @@ info: For assistance with this Style Guide page, see https://about.gitlab.com/ha
 stage: none
 group: unassigned
 description: 'Learn how to document version-specific changes'
-title: Version-specific changes
 ---
 
+# Version-specific changes
+
 A version-specific page contains upgrade notes a GitLab administrator
-should follow when upgrading their GitLab Self-Managed instance.
+should follow when upgrading their self-managed instance.
 
 It contains information like:
 
@@ -26,7 +27,7 @@ The version-specific changes page should use the following format:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 This page contains upgrade information for minor and patch versions of GitLab X.
 Ensure you review these instructions for:
@@ -45,17 +46,17 @@ For more information about upgrading GitLab Helm Chart, see [the release notes f
 - General upgrade notes and issues.
 - ...
 
-### Linux package installations X.Y.1
+### Linux package installations
 
 - Information specific to Linux package installations.
 - ...
 
-### Self-compiled installations X.Y.1
+### Self-compiled installations
 
 - Information specific to self-compiled installations.
 - ...
 
-### Geo installations X.Y.1
+### Geo installations
 
  - Information specific to Geo.
  - ...

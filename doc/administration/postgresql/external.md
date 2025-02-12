@@ -1,13 +1,14 @@
 ---
-stage: Data Access
-group: Database Operations
+stage: Data Stores
+group: Database
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure GitLab using an external PostgreSQL service
 ---
+
+# Configure GitLab using an external PostgreSQL service
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 If you're hosting GitLab on a cloud provider, you can optionally use a
 managed service for PostgreSQL. For example, AWS offers a managed Relational
@@ -19,7 +20,7 @@ separate from the Linux package.
 If you use a cloud-managed service, or provide your own PostgreSQL instance:
 
 1. Set up PostgreSQL according to the
-   [database requirements document](../../install/requirements.md#postgresql).
+   [database requirements document](../../install/requirements.md#database).
 1. Set up a `gitlab` user with a password of your choice, create the `gitlabhq_production` database, and make the user an
    owner of the database. You can see an example of this setup in the
    [self-compiled installation documentation](../../install/installation.md#7-database).
@@ -46,7 +47,7 @@ If you use a cloud-managed service, or provide your own PostgreSQL instance:
    gitlab_rails['db_password'] = 'DB password'
    ```
 
-   For more information on GitLab multi-node setups, refer to the [reference architectures](../reference_architectures/_index.md).
+   For more information on GitLab multi-node setups, refer to the [reference architectures](../reference_architectures/index.md).
 
 1. Reconfigure for the changes to take effect:
 
@@ -72,6 +73,6 @@ pg_dump: error: Error message from server: SSL SYSCALL error: EOF detected
 
 To resolve this error, ensure that you are meeting the
 [minimum PostgreSQL requirements](../../install/requirements.md#postgresql). After
-upgrading your RDS instance to a [supported version](../../install/requirements.md#postgresql),
+upgrading your RDS instance to a [supported version](../../install/requirements.md#database),
 you should be able to perform a backup without this error.
 See [issue 64763](https://gitlab.com/gitlab-org/gitlab/-/issues/364763) for more information.

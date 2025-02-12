@@ -6,7 +6,7 @@ import { WORKSPACE_PROJECT } from '~/issues/constants';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
-import { findNotesWidget } from '../utils';
+import { isNotesWidget } from '../utils';
 import WorkItemStateBadge from './work_item_state_badge.vue';
 import WorkItemTypeIcon from './work_item_type_icon.vue';
 
@@ -57,13 +57,10 @@ export default {
       return this.workItem?.workItemType?.iconName;
     },
     isDiscussionLocked() {
-      return findNotesWidget(this.workItem)?.discussionLocked;
+      return this.workItem?.widgets?.find(isNotesWidget)?.discussionLocked;
     },
     isWorkItemConfidential() {
       return this.workItem?.confidential;
-    },
-    isLoading() {
-      return this.$apollo.queries.workItem.loading;
     },
   },
   apollo: {
@@ -89,10 +86,7 @@ export default {
 </script>
 
 <template>
-  <div v-if="isLoading">
-    <gl-loading-icon inline />
-  </div>
-  <div v-else class="gl-mb-3 gl-mt-3 gl-text-subtle">
+  <div class="gl-mb-3 gl-mt-3 gl-text-gray-700">
     <work-item-state-badge v-if="workItemState" :work-item-state="workItemState" />
     <gl-loading-icon v-if="updateInProgress" inline />
     <confidentiality-badge
@@ -108,7 +102,6 @@ export default {
       :work-item-icon-name="workItemIconName"
       :work-item-type="workItemType"
       show-text
-      icon-class="gl-fill-icon-subtle"
     />
     <span data-testid="work-item-created" class="gl-align-middle">
       <gl-sprintf v-if="author.name" :message="__('created %{timeAgo} by %{author}')">
@@ -117,7 +110,7 @@ export default {
         </template>
         <template #author>
           <gl-avatar-link
-            class="js-user-link gl-font-bold gl-text-default"
+            class="js-user-link gl-font-bold gl-text-primary"
             :title="author.name"
             :data-user-id="authorId"
             :href="author.webUrl"

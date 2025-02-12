@@ -8,18 +8,15 @@ const initIndexMlExperiments = () => {
     return undefined;
   }
 
-  const { experiments, pageInfo, emptyStateSvgPath, mlflowTrackingUrl, count } = element.dataset;
+  const { experiments, pageInfo, emptyStateSvgPath } = element.dataset;
   const props = {
     experiments: JSON.parse(experiments),
     pageInfo: convertObjectPropsToCamelCase(JSON.parse(pageInfo)),
     emptyStateSvgPath,
-    mlflowTrackingUrl,
-    count: parseInt(count, 10),
   };
 
   return new Vue({
     el: element,
-    name: 'MlExperimentsIndexApp',
     render(h) {
       return h(MlExperimentsIndex, { props });
     },

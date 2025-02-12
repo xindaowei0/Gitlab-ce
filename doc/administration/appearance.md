@@ -2,14 +2,15 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Appearance
 ---
+
+# GitLab Appearance
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
-You can update your settings to change the look and feel of your instance.
+You can update your settings to change the look and feel of your GitLab self-managed instance.
 
 To open the **Appearance** settings:
 
@@ -98,7 +99,7 @@ You can add also add a [customized help message](settings/help_page.md) below th
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/144484) in GitLab 16.10.
 
 FLAG:
-On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](feature_flags.md) named `disable_preferred_language_cookie`.
+On self-managed GitLab, by default this feature is not available. To make it available, an administrator can [enable the feature flag](feature_flags.md) named `disable_preferred_language_cookie`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 
 You can remove the cookie-based language selector from the footer of the sign-in and register pages by enabling the `disable_preferred_language_cookie` feature flag.
@@ -172,34 +173,7 @@ Add guidelines for profile images.
 
 ## Libravatar
 
-GitLab supports [Libravatar](https://www.libravatar.org) is for avatar images, but you must manually enable Libravatar support on the GitLab instance. For more information, see [Libravatar](libravatar.md) to use the service.
-
-## Change the color theme for all new users
-
-To [change the default color theme](../user/profile/preferences.md#change-the-color-theme) for all new users:
-
-1. Add `gitlab_rails['gitlab_default_theme']` to your GitLab configuration file at `/etc/gitlab/gitlab.rb`:
-
-   ```ruby
-   gitlab_rails['gitlab_default_theme'] = 2
-   ```
-
-1. [Reconfigure and restart GitLab](restart_gitlab.md#reconfigure-a-linux-package-installation).
-
-As of GitLab 17.8, `gitlab_default_theme` can specify [a value from 1 to 10](https://gitlab.com/gitlab-org/omnibus-gitlab/-/blob/17.8.0+ee.0/files/gitlab-config-template/gitlab.rb.template?ref_type=tags#L137) to set the default theme. 
-
-| Value | Color |
-| ------ | ------  |
-| 1       | Indigo |
-| 2       | Dark |
-| 3       | Light |
-| 4       | Blue |
-| 5       |Green|
-| 6       |Light Indigo|
-| 7       |Light Blue|
-| 8       |Light Green|
-| 9       |Red|
-| 10       |Light Red|
+GitLab supports [Libravatar](https://www.libravatar.org) is for avatar images, but you must manually enable Libravatar support on the GitLab instance. For more information, see [Libravatar](../administration/libravatar.md) to use the service.
 
 <!-- ## Troubleshooting
 

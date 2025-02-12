@@ -7,7 +7,7 @@ import createMockApollo from 'helpers/mock_apollo_helper';
 import waitForPromises from 'helpers/wait_for_promises';
 import { createAlert } from '~/alert';
 import { DEFAULT_PER_PAGE } from '~/api';
-import organizationsQuery from '~/organizations/shared/graphql/queries/organizations.query.graphql';
+import organizationsQuery from '~/admin/organizations/index/graphql/queries/organizations.query.graphql';
 import OrganizationsIndexApp from '~/admin/organizations/index/components/app.vue';
 import OrganizationsView from '~/organizations/shared/components/organizations_view.vue';
 import { MOCK_NEW_ORG_URL } from 'jest/organizations/shared/mock_data';
@@ -22,7 +22,9 @@ describe('AdminOrganizationsIndexApp', () => {
   let mockApollo;
 
   const {
-    data: { organizations },
+    data: {
+      currentUser: { organizations },
+    },
   } = organizationsGraphQlResponse;
 
   const organizationEmpty = {
@@ -30,17 +32,19 @@ describe('AdminOrganizationsIndexApp', () => {
     pageInfo: pageInfoEmpty,
   };
 
-  const successHandler = jest.fn().mockResolvedValue(organizationsGraphQlResponse);
+  const successHandler = jest.fn().mockResolvedValue({
+    data: {
+      organizations,
+    },
+  });
 
-  const createComponent = ({ handler = successHandler, provide = {} } = {}) => {
+  const createComponent = (handler = successHandler) => {
     mockApollo = createMockApollo([[organizationsQuery, handler]]);
 
     wrapper = shallowMountExtended(OrganizationsIndexApp, {
       apolloProvider: mockApollo,
       provide: {
         newOrganizationUrl: MOCK_NEW_ORG_URL,
-        canCreateOrganization: true,
-        ...provide,
       },
     });
   };
@@ -91,7 +95,7 @@ describe('AdminOrganizationsIndexApp', () => {
 
   describe('when API call is loading', () => {
     beforeEach(() => {
-      createComponent({ handler: jest.fn().mockReturnValue(new Promise(() => {})) });
+      createComponent(jest.fn().mockReturnValue(new Promise(() => {})));
     });
 
     itRendersHeaderText();
@@ -121,9 +125,11 @@ describe('AdminOrganizationsIndexApp', () => {
     });
   });
 
-  describe('when `canCreateOrganization` is false', () => {
+  describe('when `allowOrganizationCreation` feature flag is disabled', () => {
     beforeEach(() => {
-      createComponent({ provide: { canCreateOrganization: false } });
+      gon.features = { allowOrganizationCreation: false };
+
+      createComponent();
       return waitForPromises();
     });
 
@@ -132,13 +138,13 @@ describe('AdminOrganizationsIndexApp', () => {
 
   describe('when API call is successful and returns no organizations', () => {
     beforeEach(async () => {
-      createComponent({
-        handler: jest.fn().mockResolvedValue({
+      createComponent(
+        jest.fn().mockResolvedValue({
           data: {
             organizations: organizationEmpty,
           },
         }),
-      });
+      );
       await waitForPromises();
     });
 
@@ -158,7 +164,7 @@ describe('AdminOrganizationsIndexApp', () => {
     const error = new Error();
 
     beforeEach(async () => {
-      createComponent({ handler: jest.fn().mockRejectedValue(error) });
+      createComponent(jest.fn().mockRejectedValue(error));
       await waitForPromises();
     });
 

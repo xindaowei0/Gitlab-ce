@@ -59,9 +59,6 @@ export default {
     };
   },
   computed: {
-    themeClass() {
-      return window.gon?.user_color_scheme;
-    },
     isCodeSuggestion() {
       return (
         this.node.attrs.isCodeSuggestion &&
@@ -175,7 +172,7 @@ export default {
         v-if="node.attrs.showPreview"
         :contenteditable="false"
         data-testid="sandbox-preview"
-        class="!-gl-ml-4 !-gl-mr-4 !-gl-mt-3 gl-mb-3 gl-border-b-1 gl-border-b-default !gl-bg-white gl-p-4 gl-border-b-solid"
+        class="!-gl-ml-4 !-gl-mr-4 !-gl-mt-3 gl-mb-3 gl-border-b-1 gl-border-b-gray-100 !gl-bg-white gl-p-4 gl-border-b-solid"
       >
         <sandboxed-mermaid v-if="node.attrs.language === 'mermaid'" :source="diagramSource" />
         <img v-else ref="diagramContainer" :src="diagramUrl" />
@@ -203,7 +200,7 @@ export default {
           <div class="gl-flex gl-flex-wrap gl-items-center gl-gap-2 gl-whitespace-nowrap gl-pl-3">
             <gl-sprintf :message="__('From line %{line1} to %{line2}')">
               <template #line1>
-                <div class="gl-mx-1 gl-flex gl-rounded-base gl-bg-strong">
+                <div class="gl-mx-1 gl-flex gl-rounded-base gl-bg-gray-50">
                   <gl-button
                     size="small"
                     icon="dash"
@@ -230,7 +227,7 @@ export default {
                 </div>
               </template>
               <template #line2>
-                <div class="gl-ml-1 gl-flex gl-rounded-base gl-bg-strong">
+                <div class="gl-ml-1 gl-flex gl-rounded-base gl-bg-gray-50">
                   <gl-button
                     size="small"
                     icon="dash"
@@ -260,30 +257,20 @@ export default {
           </div>
         </div>
 
-        <div class="suggestion-deleted code" :class="themeClass" data-testid="suggestion-deleted">
+        <div class="suggestion-deleted" data-testid="suggestion-deleted">
           <code
             v-for="(line, i) in deletedLines"
             :key="i"
             :data-line-number="absoluteLineOffset[0] + i"
-            class="diff-line-num !gl-border-transparent"
-            ><span class="line_holder"
-              ><span class="line_content old">{{ line }}</span></span
-            ></code
+            >{{ line }}</code
           >
         </div>
-        <div
-          class="suggestion-added code gl-absolute"
-          :class="themeClass"
-          data-testid="suggestion-added"
-        >
+        <div class="suggestion-added gl-absolute" data-testid="suggestion-added">
           <code
             v-for="(line, i) in addedLines"
             :key="i"
             :data-line-number="absoluteLineOffset[0] + i"
-            class="diff-line-num !gl-border-transparent"
-            ><span class="line_holder"
-              ><span class="line_content new !gl-text-transparent">{{ line }}</span></span
-            ></code
+            >{{ line }}</code
           >
         </div>
       </div>
@@ -291,12 +278,6 @@ export default {
         ref="nodeViewContent"
         as="code"
         class="gl-relative gl-z-1 !gl-break-words"
-        :class="{
-          'line_content new code': isCodeSuggestion,
-          [themeClass]: isCodeSuggestion,
-        }"
-        spellcheck="false"
-        data-testid="suggestion-field"
       />
     </node-view-wrapper>
   </editor-state-observer>

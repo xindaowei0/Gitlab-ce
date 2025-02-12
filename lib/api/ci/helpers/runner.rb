@@ -16,11 +16,6 @@ module API
           track_runner_authentication
           forbidden! unless current_runner
 
-          # TODO: Remove in https://gitlab.com/gitlab-org/gitlab/-/issues/504963 (when ci_runners is swapped)
-          # This is because the new table will have check constraints for these scenarios, and therefore
-          # any orphaned runners will be missing
-          forbidden!('Runner is orphaned') if current_runner.sharding_key_id.nil? && !current_runner.instance_type?
-
           current_runner.heartbeat if update_contacted_at
           return unless ensure_runner_manager
 
@@ -85,12 +80,6 @@ module API
 
           forbidden! unless job.valid_token?(job_token)
 
-          # Make sure that composite identity is propagated to `PipelineProcessWorker`
-          # when the build's status change.
-          # TODO: Once https://gitlab.com/gitlab-org/gitlab/-/issues/490992 is done we should
-          # remove this because it will be embedded in `Ci::AuthJobFinder`.
-          ::Gitlab::Auth::Identity.link_from_job(job)
-
           forbidden!('Project has been deleted!') if job.project.nil? || job.project.pending_delete?
           forbidden!('Job has been erased!') if job.erased?
           job_forbidden!(job, 'Job is not processing on runner') unless processing_on_runner?(job)
@@ -112,10 +101,7 @@ module API
         end
 
         def authenticate_job_via_dependent_job!
-          # Use primary for both main and ci database as authenticating in the scope of runners will load
-          # Ci::Build model and other standard authn related models like License, Project and User.
-          ::Gitlab::Database::LoadBalancing::SessionMap
-            .with_sessions([::ApplicationRecord, ::Ci::ApplicationRecord]).use_primary { authenticate! }
+          ::Gitlab::Database::LoadBalancing::Session.current.use_primary { authenticate! }
 
           forbidden! unless current_job
           forbidden! unless can?(current_user, :read_build, current_job)
@@ -151,7 +137,7 @@ module API
           Gitlab::ApplicationContext.push(job: current_job, runner: current_runner)
         end
 
-        def track_ci_minutes_usage!(_build)
+        def track_ci_minutes_usage!(_build, _runner)
           # noop: overridden in EE
         end
 

@@ -47,8 +47,8 @@ export const ENVIRONMENT_DETAILS_TABLE_FIELDS = [
     thClass: '!gl-border-t-0',
   },
   {
-    key: 'finished',
-    label: __('Finished'),
+    key: 'deployed',
+    label: __('Deployed'),
     columnClass: 'gl-w-2/20',
     tdClass: '!gl-align-middle gl-whitespace-nowrap',
     thClass: '!gl-border-t-0',
@@ -72,19 +72,5 @@ export const translations = {
   rollbackButtonTitle: s__('Environments|Rollback environment'),
 };
 
-export const environmentsLearnMorePath = helpPagePath('ci/environments/_index');
-export const environmentsHelpPagePath = helpPagePath('ci/yaml/_index', { anchor: 'environment' });
-
-export const DEPLOYMENTS_SORT_OPTIONS = [
-  {
-    value: 'createdAt',
-    text: s__('Environment|Created on'),
-  },
-  {
-    value: 'finishedAt',
-    text: s__('Environment|Finished on'),
-  },
-];
-
-export const DIRECTION_DESCENDING = 'DESC';
-export const DIRECTION_ASCENDING = 'ASC';
+export const environmentsLearnMorePath = helpPagePath('ci/environments/index');
+export const environmentsHelpPagePath = helpPagePath('ci/yaml/index', { anchor: 'environment' });

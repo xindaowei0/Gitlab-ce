@@ -23,9 +23,6 @@
     "tier": {
       "type": "string"
     },
-    "description": {
-      "$ref": "../../types/nullable_string.json"
-    },
     "external_url": {
       "$ref": "../../types/nullable_string.json"
     },
@@ -79,9 +76,6 @@
     },
     "flux_resource_path": {
       "$ref": "../../types/nullable_string.json"
-    },
-    "auto_stop_setting": {
-      "type": "string"
     }
   },
   "additionalProperties": false

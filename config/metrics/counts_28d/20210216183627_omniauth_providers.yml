@@ -7,7 +7,9 @@ value_type: object
 status: active
 time_frame: 28d
 data_source: system
-tiers:
+distribution:
+- ce
+tier:
 - free
 - premium
 - ultimate

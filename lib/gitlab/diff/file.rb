@@ -71,7 +71,17 @@ module Gitlab
       end
 
       def line_code(line)
-        line.legacy_id(file_path)
+        return if line.meta?
+
+        Gitlab::Git.diff_line_code(file_path, line.new_pos, line.old_pos)
+      end
+
+      def line_side_code(line, position)
+        return if line.meta?
+
+        prefix = position == :old ? "L" : "R"
+        number = position == :old ? line.old_pos : line.new_pos
+        "line_#{file_hash}_#{prefix}#{number}"
       end
 
       def line_for_line_code(code)
@@ -232,10 +242,6 @@ module Gitlab
         end
       end
 
-      def viewer_hunks
-        ViewerHunk.init_from_diff_lines(diff_lines_with_match_tail)
-      end
-
       # Changes diff_lines according to the given position. That is,
       # it checks whether the position requires blob lines into the diff
       # in order to be presented.
@@ -266,6 +272,10 @@ module Gitlab
       # Array[<Hash>] with right/left keys that contains Gitlab::Diff::Line objects which text is highlighted
       def parallel_diff_lines
         @parallel_diff_lines ||= Gitlab::Diff::ParallelDiff.new(self).parallelize
+      end
+
+      def parallel_diff_lines_with_match_tail
+        @parallel_diff_lines_with_match_tail ||= Gitlab::Diff::ParallelDiff.new(self).parallelize(diff_lines_with_match_tail)
       end
 
       def raw_diff
@@ -338,12 +348,7 @@ module Gitlab
       end
 
       def content_changed?
-        if Feature.enabled?(:show_diff_if_head_sha_commit_is_missing, self.repository.project)
-          return blobs_changed? if diff_refs && new_blob
-        else
-          return blobs_changed? if diff_refs # rubocop:disable Style/IfInsideElse -- Disabling this for the duration of the flag for better readability
-        end
-
+        return blobs_changed? if diff_refs
         return false if new_file? || deleted_file? || renamed_file?
 
         text? && diff_lines.any?
@@ -353,13 +358,17 @@ module Gitlab
         old_blob && new_blob && old_blob.binary? != new_blob.binary?
       end
 
+      # rubocop: disable CodeReuse/ActiveRecord
       def size
         valid_blobs.sum(&:size)
       end
+      # rubocop: enable CodeReuse/ActiveRecord
 
+      # rubocop: disable CodeReuse/ActiveRecord
       def raw_size
         valid_blobs.sum(&:raw_size)
       end
+      # rubocop: enable CodeReuse/ActiveRecord
 
       def empty?
         valid_blobs.map(&:empty?).all?
@@ -454,12 +463,8 @@ module Gitlab
         diffable? && !deleted_file?
       end
 
-      def modified_file?
-        new_file? || deleted_file? || content_changed?
-      end
-
-      def diffable_text?
-        !too_large? && diffable? && text?
+      def text_diff?
+        modified_file? && text?
       end
 
       private
@@ -489,6 +494,10 @@ module Gitlab
           line_count -= 1 if line_count > 0 && blob.lines.last.blank?
           line_count
         end
+      end
+
+      def modified_file?
+        new_file? || deleted_file? || content_changed?
       end
 
       # We can't use Object#try because Blob doesn't inherit from Object, but

@@ -78,12 +78,6 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
         let(:action) { result }
       end
 
-      it 'triggers GraphQL subscription userMergeRequestUpdated' do
-        expect(GraphqlTriggers).to receive(:user_merge_request_updated).with(current_user, merge_request)
-
-        result
-      end
-
       context 'when merge_request_dashboard feature flag is enabled' do
         before do
           stub_feature_flags(merge_request_dashboard: true)
@@ -105,25 +99,6 @@ RSpec.describe MergeRequests::UpdateReviewerStateService, feature_category: :cod
       context 'when reviewer has approved' do
         before do
           create(:approval, user: current_user, merge_request: merge_request)
-        end
-
-        describe 'updating state of reviewer' do
-          where(:initial_state, :new_state, :status) do
-            'approved'       | 'reviewed'          | :error
-            'approved'       | 'review_started'    | :error
-            'approved'       | 'requested_changes' | :success
-            'approved'       | 'unapproved'        | :success
-          end
-
-          with_them do
-            it do
-              reviewer.update!(state: initial_state)
-
-              result = service.execute(merge_request, new_state)
-
-              expect(result[:status]).to eq status
-            end
-          end
         end
 
         it 'removes approval when state is requested_changes' do

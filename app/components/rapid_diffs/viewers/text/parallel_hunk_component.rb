@@ -3,32 +3,16 @@
 module RapidDiffs
   module Viewers
     module Text
-      class ParallelHunkComponent < ViewComponent::Base
-        with_collection_parameter :diff_hunk
+      class ParallelHunkComponent < DiffHunkComponent
+        def line_count_between
+          prev = @diff_hunk[:prev]
+          return 0 if !prev || @diff_hunk[:lines].empty? || prev[:lines].empty?
 
-        def initialize(diff_hunk:, file_hash:, file_path:)
-          @diff_hunk = diff_hunk
-          @file_hash = file_hash
-          @file_path = file_path
-        end
-
-        def sides(line_pair)
-          [
-            {
-              line: line_pair[:left],
-              position: :old,
-              border: :right
-            },
-            {
-              line: line_pair[:right],
-              position: :new,
-              border: :both
-            }
-          ]
-        end
-
-        def testid
-          'hunk-lines-parallel'
+          first_pair = @diff_hunk[:lines].first
+          first_line = first_pair[:left] || first_pair[:right]
+          prev_pair = prev[:lines].last
+          prev_line = prev_pair[:left] || prev_pair[:right]
+          first_line.old_pos - prev_line.old_pos
         end
       end
     end

@@ -29,8 +29,8 @@ module Gitlab
             #{blob_id_size_msg}
             To resolve this error, you must either reduce the size of the above blobs, or utilize LFS.
             You may use "git ls-tree -r HEAD | grep $BLOB_ID" to see the file path.
-            Please refer to #{Rails.application.routes.url_helpers.help_page_url('user/free_push_limit.md')} and
-            #{Rails.application.routes.url_helpers.help_page_url('administration/settings/account_and_limit_settings.md')}
+            Please refer to #{Rails.application.routes.url_helpers.help_page_url('user/free_push_limit')} and
+            #{Rails.application.routes.url_helpers.help_page_url('administration/settings/account_and_limit_settings')}
             for further information.
             OVERSIZE_ERR_MSG
 
@@ -39,7 +39,7 @@ module Gitlab
               blob_details: oversized_blobs.map { |blob| { "id" => blob.id, "size" => blob.size } }
             )
 
-            raise ::Gitlab::GitAccess::ForbiddenError, oversize_err_msg
+            raise ::Gitlab::GitAccess::ForbiddenError, oversize_err_msg if enforce_global_file_size_limit?
           end
         end
 
@@ -50,6 +50,10 @@ module Gitlab
 
       def file_size_limit
         project.actual_limits.file_size_limit_mb
+      end
+
+      def enforce_global_file_size_limit?
+        Feature.enabled?(:enforce_global_file_size_limit, project)
       end
     end
   end

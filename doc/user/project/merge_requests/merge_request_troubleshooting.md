@@ -3,12 +3,13 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Troubleshooting help for merge requests."
-title: Merge request troubleshooting
 ---
+
+# Merge request troubleshooting
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 When working with merge requests, you might encounter the following issues.
 
@@ -59,7 +60,7 @@ MergeRequests::RebaseService.new(project: m.target_project, current_user: u).exe
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 If a merge request remains **Open** after its changes are merged,
 users with access to the [Rails console](../../../administration/operations/rails_console.md)
@@ -85,10 +86,9 @@ merge request to display an incorrect message: `merged into <branch-name>`.
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
-If closing a merge request doesn't work through the UI or API, try closing it in a
-[Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
+If closing a merge request doesn't work through the UI or API, you might want to attempt to close it in a [Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
 
 WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
@@ -104,10 +104,9 @@ MergeRequests::CloseService.new(project: p, current_user: u).execute(m)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
-If deleting a merge request doesn't work through the UI or API, try deleting it in a
-[Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
+If deleting a merge request doesn't work through the UI or API, you might want to attempt to delete it in a [Rails console session](../../../administration/operations/rails_console.md#starting-a-rails-console-session):
 
 WARNING:
 Any command that changes data directly could be damaging if not run correctly,
@@ -146,18 +145,18 @@ This error can happen if your merge request:
 - Is many commits behind the target branch.
 - References a Git LFS file that is locked.
 
-Users on GitLab Self-Managed can request an administrator review server logs
+Users in self-managed installations can request an administrator review server logs
 to determine the cause of the error. GitLab SaaS users should
 [contact Support](https://about.gitlab.com/support/#contact-support) for help.
 
 ## Cached merge request count
 
-In a group, the sidebar displays the total count of open merge requests. This value is cached if it's
-greater than 1000. The cached value is rounded to thousands (or millions) and updated every 24 hours.
+In a group, the sidebar displays the total count of open merge requests. This value is cached if it's greater than
+than 1000. The cached value is rounded to thousands (or millions) and updated every 24 hours.
 
 ## Check out merge requests locally through the `head` ref
 
-> - Deleting `head` refs 14 days after a merge request closes or merges [enabled on GitLab Self-Managed and GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130098) in GitLab 16.4.
+> - Deleting `head` refs 14 days after a merge request closes or merges [enabled on self-managed and GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130098) in GitLab 16.4.
 > - Deleting `head` refs 14 days after a merge request closes or merges [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/336070) in GitLab 16.6. Feature flag `merge_request_refs_cleanup` removed.
 
 A merge request contains all the history from a repository, plus the additional
@@ -183,7 +182,7 @@ exists, you can still check out the branch, as it isn't affected.
 glab mr checkout <merge_request_iid>
 ```
 
-More information on the [GitLab terminal client](../../../editor_extensions/gitlab_cli/_index.md).
+More information on the [GitLab terminal client](../../../editor_extensions/gitlab_cli/index.md).
 
 ### Check out locally by adding a Git alias
 
@@ -262,7 +261,7 @@ All the above can be done with the [`git-mr`](https://gitlab.com/glensc/git-mr) 
 This error can happen if the GitLab cache does not reflect the actual state of the
 Git repository. This can happen if the Git data folder is mounted with `noexec` flag.
 
-Prerequisites:
+Prerequisite:
 
 - You must be an administrator.
 

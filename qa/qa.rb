@@ -86,7 +86,7 @@ module QA
     "fips" => "FIPS",
     "ci_cd_settings" => "CICDSettings",
     "cli" => "CLI",
-    "import_with_smtp" => "ImportWithSMTP"
+    "webgoat" => "Webgoat"
   )
 
   loader.setup

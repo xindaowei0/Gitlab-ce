@@ -5,6 +5,7 @@ import Vuex from 'vuex';
 import VueApollo from 'vue-apollo';
 import { GlToast } from '@gitlab/ui';
 import PipelineTabs from 'ee_else_ce/ci/pipeline_details/tabs/pipeline_tabs.vue';
+import { reportToSentry } from '~/ci/utils';
 import { parseBoolean } from '~/lib/utils/common_utils';
 import createTestReportsStore from './stores/test_reports';
 import { getPipelineDefaultTab } from './utils';
@@ -42,6 +43,7 @@ export const createAppOptions = (selector, apolloProvider, router) => {
     suiteEndpoint,
     blobPath,
     hasTestReport,
+    emptyDagSvgPath,
     emptyStateImagePath,
     artifactsExpiredImagePath,
     isFullCodequalityReportAvailable,
@@ -93,6 +95,7 @@ export const createAppOptions = (selector, apolloProvider, router) => {
       suiteEndpoint,
       blobPath,
       hasTestReport,
+      emptyDagSvgPath,
       emptyStateImagePath,
       artifactsExpiredImagePath,
       securityPoliciesPath,
@@ -100,8 +103,11 @@ export const createAppOptions = (selector, apolloProvider, router) => {
       manualVariablesCount: Number.parseInt(manualVariablesCount, 10),
       canReadVariables: parseBoolean(canReadVariables),
     },
-    render(createElement, props = {}) {
-      return createElement(PipelineTabs, { props });
+    errorCaptured(err, _vm, info) {
+      reportToSentry('pipeline_tabs', `error: ${err}, info: ${info}`);
+    },
+    render(createElement) {
+      return createElement(PipelineTabs);
     },
   };
 };
