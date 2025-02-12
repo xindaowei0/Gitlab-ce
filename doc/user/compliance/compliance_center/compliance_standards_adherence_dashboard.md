@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Compliance standards adherence dashboard
 ---
+
+# Compliance standards adherence dashboard
 
 DETAILS:
 **Tier:** Ultimate
@@ -84,7 +85,7 @@ information, see [Merge request approval rules](../../project/merge_requests/app
 ### SAST scanner artifact
 
 To comply with the GitLab standard, you must have the SAST scanner enabled, configured, and producing an artifact in the project's pipeline. For more
-information, see [Static Application Security Testing (SAST)](../../application_security/sast/_index.md).
+information, see [Static Application Security Testing (SAST)](../../application_security/sast/index.md).
 
 ### DAST scanner artifact
 

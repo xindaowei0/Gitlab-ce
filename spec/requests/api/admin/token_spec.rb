@@ -70,7 +70,6 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
             [ref(:group_deploy_token), lazy { group_deploy_token.token }],
             [ref(:project_deploy_token), lazy { project_deploy_token.token }],
             [ref(:user), lazy { user.feed_token }],
-            [ref(:user), lazy { user.incoming_email_token }],
             [ref(:oauth_application), lazy { oauth_application.plaintext_secret }],
             [ref(:cluster_agent_token), lazy { cluster_agent_token.token }],
             [ref(:runner_authentication_token), lazy { runner_authentication_token.token }],
@@ -150,7 +149,6 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
           [
             [ref(:personal_access_token), lazy { personal_access_token.token }],
             [ref(:project_access_token), lazy { project_access_token.token }],
-            [ref(:impersonation_token), lazy { impersonation_token.token }],
             [ref(:group_access_token), lazy { group_access_token.token }],
             [ref(:group_deploy_token), lazy { group_deploy_token.token }],
             [ref(:project_deploy_token), lazy { project_deploy_token.token }],
@@ -176,25 +174,6 @@ RSpec.describe API::Admin::Token, :aggregate_failures, feature_category: :system
 
           expect(response).to have_gitlab_http_status(:no_content)
           expect(user.reload.feed_token).not_to eq(plaintext)
-        end
-      end
-
-      context 'when the token is a runner authentication token' do
-        let(:plaintext) { runner_authentication_token.token }
-
-        it 'resets the runner token' do
-          expect { delete_token }.to change { runner_authentication_token.reload.token }
-          expect(response).to have_gitlab_http_status(:no_content)
-        end
-      end
-
-      context 'when the token is an oauth application token' do
-        let(:plaintext) { oauth_application.plaintext_secret }
-
-        it 'resets the token' do
-          expect { delete_token }.to change { oauth_application.reload.secret }
-
-          expect(response).to have_gitlab_http_status(:no_content)
         end
       end
 

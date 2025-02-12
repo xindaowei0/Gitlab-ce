@@ -214,8 +214,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   rule { can?(:owner_access) }.policy do
     enable :destroy_user_achievement
-    enable :set_issue_created_at
-    enable :set_issue_updated_at
   end
 
   rule { ~public_group & ~has_access }.prevent :read_counts
@@ -285,7 +283,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_package
     enable :admin_runner
     enable :admin_integrations
-    enable :admin_protected_environments
     enable :change_visibility_level
 
     enable :read_usage_quotas
@@ -408,7 +405,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   rule { can?(:admin_group_member) }.policy do
     # ability to read, approve or reject member access requests of other users
     enable :admin_member_access_request
-    enable :read_member_access_request
   end
 
   rule { support_bot & has_project_with_service_desk_enabled }.policy do

@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure Service Desk
 ---
+
+# Configure Service Desk
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -20,7 +21,7 @@ Prerequisites:
   [email sub-addressing](../../../administration/incoming_email.md#email-sub-addressing),
   but you can also use [catch-all mailboxes](../../../administration/incoming_email.md#catch-all-mailbox).
   To do this, you must have administrator access.
-- You must have enabled [issue](../settings/_index.md#configure-project-features-and-permissions)
+- You must have enabled [issue](../settings/index.md#configure-project-features-and-permissions)
   tracker for the project.
 
 To enable Service Desk in your project:
@@ -164,7 +165,7 @@ To use a custom description template with Service Desk:
 ## Support Bot user
 
 Behind the scenes, Service Desk works by the special Support Bot user creating issues.
-This user isn't a [billable user](../../../subscriptions/self_managed/_index.md#billable-users),
+This user isn't a [billable user](../../../subscriptions/self_managed/index.md#billable-users),
 so it does not count toward the license limit count.
 
 In GitLab 16.0 and earlier, comments generated from Service Desk emails show `GitLab Support Bot`
@@ -1097,7 +1098,7 @@ from the `incoming_email` and `service_desk_email` mailboxes.
 ### Helm chart (Kubernetes)
 
 The [GitLab Helm chart](https://docs.gitlab.com/charts/) is made up of multiple subcharts, and one of them is
-the [Mailroom subchart](https://docs.gitlab.com/charts/charts/gitlab/mailroom/). Configure the
+the [Mailroom subchart](https://docs.gitlab.com/charts/charts/gitlab/mailroom/index.html). Configure the
 [common settings for `incoming_email`](https://docs.gitlab.com/charts/installation/command-line-options.html#incoming-email-configuration)
 and the [common settings for `service_desk_email`](https://docs.gitlab.com/charts/installation/command-line-options.html#service-desk-email-configuration).
 

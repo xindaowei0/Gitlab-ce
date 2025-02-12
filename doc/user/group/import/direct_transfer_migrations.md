@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Migrate groups and projects by using direct transfer
 ---
+
+# Migrate groups and projects by using direct transfer
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -40,7 +41,7 @@ To maximize the chance of a successful and performant migration, you should:
   For more information, see [epic 9036](https://gitlab.com/groups/gitlab-org/-/epics/9036).
 - Migrate between versions that are as new as possible. Update the source and destination instances to as late a version
   as possible to take advantage of bug fixes and improvements added over time.
-- [Configure Sidekiq](../../project/import/_index.md#sidekiq-configuration) properly.
+- [Configure Sidekiq](../../project/import/index.md#sidekiq-configuration) properly.
 
 We have successfully tested migrations between a source instance running GitLab 16.2 and a destination instance running
 GitLab 16.8.
@@ -51,7 +52,7 @@ GitLab 16.8.
   [enabled in application settings](../../../administration/settings/import_and_export_settings.md#enable-migration-of-groups-and-projects-by-direct-transfer)
   by an instance administrator.
 - You must have a
-  [personal access token](../../profile/personal_access_tokens.md) for
+  [personal access token](../../../user/profile/personal_access_tokens.md) for
   the source GitLab instance:
   - For GitLab 15.1 and later source instances, the personal access token must
     have the `api` scope.
@@ -59,7 +60,7 @@ GitLab 16.8.
     have both the `api` and `read_repository` scopes.
 - You must have the Owner role on the source group to migrate from.
 - You must have a role in the destination namespace that enables you to
-  [create a subgroup](../subgroups/_index.md#create-a-subgroup) in that
+  [create a subgroup](../../group/subgroups/index.md#create-a-subgroup) in that
   namespace.
 - To import project snippets, ensure snippets are
   [enabled in the source project](../../snippets.md#change-default-visibility-of-snippets).
@@ -69,7 +70,7 @@ GitLab 16.8.
 - You cannot import groups with projects when the source instance or group has **Default project creation protection** set
   to **No one**. If required, this setting can be changed:
   - For [a whole instance](../../../administration/settings/visibility_and_access_controls.md#define-which-roles-can-create-projects).
-  - For [specific groups](../_index.md#specify-who-can-add-projects-to-a-group).
+  - For [specific groups](../index.md#specify-who-can-add-projects-to-a-group).
 
 ## User contribution and membership mapping
 
@@ -79,18 +80,18 @@ DETAILS:
 > - Mapping of shared and inherited shared members as direct members was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/129017) in GitLab 16.3.
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/148220) in GitLab 16.11, shared and inherited shared members are no longer mapped as direct members if they are already shared or inherited shared members of the imported group or project.
 > - Full support for mapping inherited membership [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/458834) in GitLab 17.1.
-> - Removed from direct transfer on GitLab.com in GitLab 17.5 in favor of [the alternative](../../project/import/_index.md#user-contribution-and-membership-mapping).
-> - Removed as the default direct transfer method on GitLab Self-Managed and GitLab Dedicated in GitLab 17.7 in favor of [the alternative](../../project/import/_index.md#user-contribution-and-membership-mapping).
+> - Removed from direct transfer on GitLab.com in GitLab 17.5 in favor of [the alternative](../../project/import/index.md#user-contribution-and-membership-mapping).
+> - Removed as the default direct transfer method on GitLab Self-Managed and GitLab Dedicated in GitLab 17.7 in favor of [the alternative](../../project/import/index.md#user-contribution-and-membership-mapping).
 
 This method of user contribution and membership mapping is available for
 GitLab Self-Managed when `importer_user_mapping` and `bulk_import_importer_user_mapping` are disabled.
 These feature flags are enabled by default.
 For information on the default method available for GitLab Self-Managed and GitLab.com,
-see [user contribution and membership mapping](../../project/import/_index.md#user-contribution-and-membership-mapping).
+see [user contribution and membership mapping](../../project/import/index.md#user-contribution-and-membership-mapping).
 
 Users are never created during a migration. Instead, contributions and membership of users on the source instance are
 mapped to users on the destination instance. The type of mapping of a user's membership depends on the
-[membership type](../../project/members/_index.md#membership-types) on source instance:
+[membership type](../../../user/project/members/index.md#membership-types) on source instance:
 
 - Direct memberships are mapped as direct memberships on the destination instance.
 - Inherited memberships are mapped as inherited memberships on the destination instance.
@@ -98,13 +99,13 @@ mapped to users on the destination instance. The type of mapping of a user's mem
   membership. Full support for mapping shared memberships is proposed in
   [issue 458345](https://gitlab.com/gitlab-org/gitlab/-/issues/458345).
 
-When mapping [inherited and shared](../../project/members/_index.md#membership-types) memberships, if the user
-has an existing membership in the destination namespace with a [higher role](../../permissions.md#roles) than
+When mapping [inherited and shared](../../../user/project/members/index.md#membership-types) memberships, if the user
+has an existing membership in the destination namespace with a [higher role](../../../user/permissions.md#roles) than
 the one being mapped, the membership is mapped as a direct membership instead. This ensures the member does not get
 elevated permissions.
 
 NOTE:
-There is a [known issue](_index.md#known-issues) affecting the mapping of shared memberships.
+There is a [known issue](index.md#known-issues) affecting the mapping of shared memberships.
 
 ### Configure users on destination instance
 
@@ -113,13 +114,13 @@ To ensure GitLab maps users and their contributions correctly between the source
 1. Create the required users on the destination GitLab instance. You can create users with the API only on self-managed instances because it requires
    administrator access. When migrating to GitLab.com or GitLab Self-Managed you can:
    - Create users manually.
-   - Set up or use your existing [SAML SSO provider](../saml_sso/_index.md) and leverage user synchronization of SAML SSO groups supported through
-     [SCIM](../saml_sso/scim_setup.md). You can
-     [bypass the GitLab user account verification with verified email domains](../saml_sso/_index.md#bypass-user-email-confirmation-with-verified-domains).
-1. Ensure that users have a [public email](../../profile/_index.md#set-your-public-email) on the source GitLab instance that matches any confirmed email address on the destination GitLab instance. Most
+   - Set up or use your existing [SAML SSO provider](../saml_sso/index.md) and leverage user synchronization of SAML SSO groups supported through
+     [SCIM](../../group/saml_sso/scim_setup.md). You can
+     [bypass the GitLab user account verification with verified email domains](../saml_sso/index.md#bypass-user-email-confirmation-with-verified-domains).
+1. Ensure that users have a [public email](../../profile/index.md#set-your-public-email) on the source GitLab instance that matches any confirmed email address on the destination GitLab instance. Most
    users receive an email asking them to confirm their email address.
-1. If users already exist on the destination instance and you use [SAML SSO for GitLab.com groups](../saml_sso/_index.md), all users must
-   [link their SAML identity to their GitLab.com account](../saml_sso/_index.md#link-saml-to-your-existing-gitlabcom-account).
+1. If users already exist on the destination instance and you use [SAML SSO for GitLab.com groups](../../group/saml_sso/index.md), all users must
+   [link their SAML identity to their GitLab.com account](../../group/saml_sso/index.md#link-saml-to-your-existing-gitlabcom-account).
 
 There is no way in the GitLab UI or API to automatically set public email addresses for users. If you need to set
 a lot of user accounts to have public email addresses, see
@@ -135,7 +136,7 @@ On the destination GitLab instance, create the group you want to import to and c
      - Select **New subgroup**.
      - On the left sidebar, at the top, select **Create new** (**{plus}**) and **New subgroup**. Then select the **import an existing group** link.
 1. Enter the base URL of a GitLab instance.
-1. Enter the [personal access token](../../profile/personal_access_tokens.md) for your source GitLab instance.
+1. Enter the [personal access token](../../../user/profile/personal_access_tokens.md) for your source GitLab instance.
 1. Select **Connect instance**.
 
 ## Select the groups and projects to import

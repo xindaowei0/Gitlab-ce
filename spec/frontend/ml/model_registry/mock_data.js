@@ -1,4 +1,4 @@
-export const newCandidate = (withModel = true) => ({
+export const newCandidate = () => ({
   params: [
     { name: 'Algorithm', value: 'Decision Tree' },
     { name: 'MaxDepth', value: '3' },
@@ -48,9 +48,8 @@ export const newCandidate = (withModel = true) => ({
   canWriteModelRegistry: true,
   canWriteModelExperiments: true,
   markdownPreviewPath: '/markdown-preview',
-  modelGid: withModel ? 'gid://gitlab/Ml::Model/1' : undefined,
-  modelName: withModel ? 'CoolModel' : undefined,
-  latestVersion: withModel ? '1.0.2' : undefined,
+  modelGid: 'gid://gitlab/Ml::Model/1',
+  latestVersion: '1.0.2',
 });
 
 const LATEST_VERSION = {

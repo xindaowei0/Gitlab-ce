@@ -984,9 +984,6 @@ Gitlab.ee do
   Settings.cron_jobs['delete_expired_dependency_exports_worker'] ||= {}
   Settings.cron_jobs['delete_expired_dependency_exports_worker']['cron'] ||= '0 4 * * *'
   Settings.cron_jobs['delete_expired_dependency_exports_worker']['job_class'] = 'Sbom::DeleteExpiredExportsWorker'
-  Settings.cron_jobs['analytics_dump_ai_user_metrics_database_write_buffer_cron_worker'] ||= {}
-  Settings.cron_jobs['analytics_dump_ai_user_metrics_database_write_buffer_cron_worker']['cron'] ||= "*/10 * * * *"
-  Settings.cron_jobs['analytics_dump_ai_user_metrics_database_write_buffer_cron_worker']['job_class'] = 'Analytics::DumpAiUserMetricsWriteBufferCronWorker'
 
   Gitlab.com do
     Settings.cron_jobs['disable_legacy_open_source_license_for_inactive_projects'] ||= {}
@@ -1104,18 +1101,9 @@ end
 Gitlab.ee do
   Settings['duo_workflow'] ||= {}
   executor_version = Rails.root.join('DUO_WORKFLOW_EXECUTOR_VERSION').read.chomp
-  # The os/arch for which duo-workflow-executor binary is build: https://gitlab.com/gitlab-org/duo-workflow/duo-workflow-executor/-/packages/35054593
-  executor_binary_urls = %w[
-    linux/arm linux/amd64 linux/arm64 linux/386 linux/ppc64le darwin/arm64 darwin/amd64
-    freebsd/arm freebsd/386 freebsd/amd64 windows/amd64 windows/386
-  ].index_with do |os_info|
-    "https://gitlab.com/api/v4/projects/58711783/packages/generic/duo-workflow-executor/#{executor_version}/#{os_info.sub('/', '-')}-duo-workflow-executor.tar.gz"
-  end
-
   Settings.duo_workflow.reverse_merge!(
     secure: true,
     executor_binary_url: "https://gitlab.com/api/v4/projects/58711783/packages/generic/duo-workflow-executor/#{executor_version}/duo-workflow-executor.tar.gz",
-    executor_binary_urls: executor_binary_urls,
     executor_version: executor_version
   )
 

@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Define custom Git attributes for your GitLab project to set options for file handling, display, locking, and storage."
-title: Git attributes
 ---
+
+# Git attributes
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -18,8 +19,8 @@ to file handling and display, such as:
 - Create [custom merge drivers](#custom-merge-drivers).
 - Create [exclusive lock files](../../file_lock.md) to mark files as read-only.
 - Change [syntax highlighting](highlighting.md) in diffs.
-- Declare binary file handling with [Git LFS](../../../../topics/git/lfs/_index.md).
-- Declare [languages used in your repository](../_index.md#add-repository-languages).
+- Declare binary file handling with [Git LFS](../../../../topics/git/lfs/index.md).
+- Declare [languages used in your repository](../index.md#add-repository-languages).
 
 ## Encoding requirements
 
@@ -66,7 +67,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab Self-Managed, GitLab Dedicated
 
-> - Configuring custom merge drivers through GitLab introduced in GitLab 15.10.
+> - Ability to configure custom merge drivers through GitLab introduced in GitLab 15.10.
 
 GitLab Self-Managed administrators can define [custom merge drivers](https://git-scm.com/docs/gitattributes#_defining_a_custom_merge_driver)
 in a GitLab configuration file, then use the custom merge drivers in a Git `.gitattributes` file. Custom merge drivers are not supported on GitLab.com.

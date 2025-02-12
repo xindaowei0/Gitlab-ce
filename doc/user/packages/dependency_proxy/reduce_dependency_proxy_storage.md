@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Reduce dependency proxy storage for container images
 ---
+
+# Reduce dependency proxy storage for container images
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -42,7 +43,7 @@ freeing up additional storage space. The policies use time-to-live (TTL) logic:
 - The number of days is configured.
 - All cached dependency proxy files that have not been pulled in that many days are deleted.
 
-Use the [GraphQL API](../../../api/graphql/reference/_index.md#mutationupdatedependencyproxyimagettlgrouppolicy)
+Use the [GraphQL API](../../../api/graphql/reference/index.md#mutationupdatedependencyproxyimagettlgrouppolicy)
 to enable and configure cleanup policies:
 
 ```graphql

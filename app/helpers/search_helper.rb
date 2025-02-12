@@ -306,11 +306,11 @@ module SearchHelper
   # Autocomplete results for internal help pages
   def help_autocomplete
     [
-      { category: "Help", label: _("API Help"),                     url: help_page_path("api/_index.md") },
+      { category: "Help", label: _("API Help"),                     url: help_page_path("api/index.md") },
       { category: "Help", label: _("Markdown Help"),                url: help_page_path("user/markdown.md") },
       { category: "Help", label: _("Permissions Help"),             url: help_page_path("user/permissions.md") },
       { category: "Help", label: _("Public Access Help"),           url: help_page_path("user/public_access.md") },
-      { category: "Help", label: _("Rake Tasks Help"),              url: help_page_path("raketasks/_index.md") },
+      { category: "Help", label: _("Rake Tasks Help"),              url: help_page_path("raketasks/index.md") },
       { category: "Help", label: _("SSH Keys Help"),                url: help_page_path("user/ssh.md") },
       {
         category: "Help",
@@ -319,7 +319,7 @@ module SearchHelper
       },
       {
         category: "Help",
-        label: _("Webhooks help"),
+        label: _("Webhooks Help"),
         url: help_page_path("user/project/integrations/webhooks.md")
       }
     ]
@@ -428,7 +428,7 @@ module SearchHelper
   def users_autocomplete(term, limit = 5)
     unless current_user &&
         Ability.allowed?(current_user, :read_users_list) &&
-        ::Gitlab::CurrentSettings.global_search_users_enabled?
+        Feature.enabled?(:global_search_users_tab, current_user, type: :ops)
       return []
     end
 

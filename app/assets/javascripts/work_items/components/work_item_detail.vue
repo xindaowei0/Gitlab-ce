@@ -10,8 +10,8 @@ import {
 import noAccessSvg from '@gitlab/svgs/dist/illustrations/empty-state/empty-search-md.svg';
 import DesignDropzone from '~/vue_shared/components/upload_dropzone/upload_dropzone.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
-import { s__, __ } from '~/locale';
-import { getParameterByName, updateHistory, removeParams } from '~/lib/utils/url_utility';
+import { s__ } from '~/locale';
+import { getParameterByName } from '~/lib/utils/url_utility';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
@@ -29,6 +29,7 @@ import {
   WIDGET_TYPE_NOTES,
   WIDGET_TYPE_LINKED_ITEMS,
   WIDGET_TYPE_DESIGNS,
+  LINKED_ITEMS_ANCHOR,
   WORK_ITEM_REFERENCE_CHAR,
   WORK_ITEM_TYPE_VALUE_EPIC,
   WIDGET_TYPE_WEIGHT,
@@ -36,7 +37,6 @@ import {
   STATE_OPEN,
   WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_MILESTONE,
-  WORK_ITEM_TYPE_VALUE_INCIDENT,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
@@ -192,7 +192,6 @@ export default {
       isDesignUploadButtonInViewport: false,
       isDragDataValid: false,
       isAddingNotes: false,
-      info: getParameterByName('resolves_discussion'),
     };
   },
   apollo: {
@@ -416,12 +415,6 @@ export default {
         'gl-pt-5': !this.updateError && !this.isModal,
       };
     },
-    flashNoticeMessage() {
-      const numberOfDiscussionsResolved = getParameterByName('resolves_discussion');
-      return numberOfDiscussionsResolved === 'all'
-        ? __('Resolved all discussions.')
-        : __('Resolved 1 discussion.');
-    },
     showIntersectionObserver() {
       return !this.isModal && !this.editMode && !this.isDrawer;
     },
@@ -502,9 +495,6 @@ export default {
     hasChildren() {
       return this.workItemHierarchy?.hasChildren;
     },
-    isModalOrDrawer() {
-      return this.isModal || this.isDrawer;
-    },
   },
   methods: {
     handleWorkItemCreated() {
@@ -555,12 +545,8 @@ export default {
       this.error = this.$options.i18n.fetchError;
       document.title = s__('404|Not found');
     },
-    openContextualView({ event, modalWorkItem }) {
-      if (
-        !this.contextualViewEnabled ||
-        modalWorkItem.workItemType?.name === WORK_ITEM_TYPE_VALUE_INCIDENT ||
-        this.isDrawer
-      ) {
+    openContextualView({ event, modalWorkItem, context }) {
+      if (!this.contextualViewEnabled || context === LINKED_ITEMS_ANCHOR || this.isDrawer) {
         return;
       }
       if (event) {
@@ -761,10 +747,6 @@ export default {
       this.dragCounter = 0; // Reset drag state
       this.isEmptyStateVisible = false; // Hide dropzone after drop
     },
-    dismissInfo() {
-      this.info = undefined;
-      updateHistory({ url: removeParams(['resolves_discussion']) });
-    },
   },
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
   WORKSPACE_PROJECT,
@@ -812,18 +794,6 @@ export default {
       @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
     />
     <section class="work-item-view">
-      <component :is="isModalOrDrawer ? 'h2' : 'h1'" v-if="editMode" class="gl-sr-only">{{
-        s__('WorkItem|Edit work item')
-      }}</component>
-      <gl-alert
-        v-if="info"
-        class="gl-mb-3"
-        variant="info"
-        data-testid="info-alert"
-        @dismiss="dismissInfo"
-      >
-        {{ flashNoticeMessage }}
-      </gl-alert>
       <section v-if="updateError" class="flash-container flash-container-page sticky">
         <gl-alert class="gl-mb-3" variant="danger" @dismiss="updateError = undefined">
           {{ updateError }}
@@ -856,7 +826,6 @@ export default {
                 v-if="workItem.title"
                 ref="title"
                 :is-editing="editMode"
-                :is-modal="isModalOrDrawer"
                 :title="workItem.title"
                 @updateWorkItem="updateWorkItem"
                 @updateDraft="updateDraft('title', $event)"
@@ -907,7 +876,7 @@ export default {
                 :work-item-reference="workItem.reference"
                 :work-item-web-url="workItem.webUrl"
                 :work-item-create-note-email="workItem.createNoteEmail"
-                :is-modal="isModalOrDrawer"
+                :is-modal="isModal"
                 :work-item-state="workItem.state"
                 :has-children="hasChildren"
                 :has-parent="shouldShowAncestors"
@@ -943,7 +912,6 @@ export default {
               v-if="workItem.title && shouldShowAncestors"
               ref="title"
               :is-editing="editMode"
-              :is-modal="isModalOrDrawer"
               :class="titleClassComponent"
               :title="workItem.title"
               @error="updateError = $event"
@@ -972,7 +940,7 @@ export default {
                 @cancelEditing="cancelEditing"
                 @error="updateError = $event"
               />
-              <div class="gl-mt-3 gl-flex gl-flex-wrap gl-justify-between gl-gap-y-3">
+              <div class="gl-flex gl-flex-wrap gl-justify-between">
                 <work-item-award-emoji
                   v-if="workItemAwardEmoji"
                   :work-item-id="workItem.id"
@@ -982,7 +950,7 @@ export default {
                   @error="updateError = $event"
                   @emoji-updated="$emit('work-item-emoji-updated', $event)"
                 />
-                <div class="gl-mt-2 gl-flex gl-flex-wrap gl-gap-3 gl-gap-y-3">
+                <div class="gl-flex gl-gap-3">
                   <gl-intersection-observer
                     v-if="showUploadDesign"
                     @appear="isDesignUploadButtonInViewport = true"
@@ -1081,7 +1049,6 @@ export default {
               :work-item-full-path="workItemFullPath"
               :work-item-type="workItem.workItemType.name"
               :can-admin-work-item-link="canAdminWorkItemLink"
-              :active-child-item-id="activeChildItemId"
               @showModal="openContextualView"
             />
 
@@ -1107,8 +1074,7 @@ export default {
               :is-work-item-confidential="workItem.confidential"
               :new-comment-template-paths="newCommentTemplatePaths"
               class="gl-pt-5"
-              :use-h2="!isModalOrDrawer"
-              :small-header-style="isModal"
+              :use-h2="!isModal"
               :parent-id="parentWorkItemId"
               @error="updateError = $event"
               @openReportAbuse="openReportAbuseModal"
@@ -1124,7 +1090,6 @@ export default {
       :active-item="activeChildItem"
       :open="isItemSelected"
       :issuable-type="activeChildItemType"
-      :new-comment-template-paths="newCommentTemplatePaths"
       click-outside-exclude-selector=".issuable-list"
       @close="activeChildItem = null"
       @workItemDeleted="deleteChildItem"

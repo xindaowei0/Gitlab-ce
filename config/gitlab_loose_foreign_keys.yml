@@ -202,9 +202,6 @@ ci_variables:
     column: project_id
     on_delete: async_delete
 clusters_managed_resources:
-  - table: p_ci_builds
-    column: build_id
-    on_delete: async_delete  
   - table: ci_builds
     column: build_id
     on_delete: async_delete
@@ -621,14 +618,6 @@ vulnerabilities:
   - table: users
     column: author_id
     on_delete: async_delete
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_archived_records:
-  - table: projects
-    column: project_id
-    on_delete: async_delete
-vulnerability_archives:
   - table: projects
     column: project_id
     on_delete: async_delete

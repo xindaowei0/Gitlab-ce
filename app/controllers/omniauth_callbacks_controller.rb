@@ -298,7 +298,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
       redirect_path = new_user_registration_path
       doc_pair = tag_pair(view_context.link_to(
         '',
-        help_page_path('user/profile/_index.md', anchor: 'sign-in-services')),
+        help_page_path('user/profile/index.md', anchor: 'sign-in-services')),
         :doc_start,
         :doc_end
       )
@@ -449,7 +449,11 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def store_idp_two_factor_status(bypass_2fa)
-    session[:provider_2FA] = true if bypass_2fa
+    if Feature.enabled?(:by_pass_two_factor_for_current_session)
+      session[:provider_2FA] = true if bypass_2fa
+    else
+      session.delete(:provider_2FA)
+    end
   end
 
   def log_saml_response

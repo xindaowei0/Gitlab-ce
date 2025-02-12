@@ -1449,10 +1449,10 @@ export const workItemResponseFactory = ({
                       id: '1-number',
                       fieldType: CUSTOM_FIELDS_TYPE_NUMBER,
                       name: 'Number custom field label',
-                      __typename: 'LocalWorkItemCustomField',
+                      selectOptions: null,
+                      __typename: 'CustomField',
                     },
                     value: 5,
-                    __typename: 'LocalWorkItemNumberFieldValue',
                   },
                 ],
               },
@@ -1915,7 +1915,6 @@ export const workItemHierarchyNoUpdatePermissionResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
-          hasParent: false,
           depthLimitReachedByType: [],
           rolledUpCountsByType: [],
           children: {
@@ -2355,7 +2354,6 @@ export const workItemHierarchyResponse = {
             type: 'HIERARCHY',
             parent: null,
             hasChildren: true,
-            hasParent: false,
             rolledUpCountsByType: [],
             children: {
               nodes: childrenWorkItems,
@@ -2562,7 +2560,6 @@ export const workItemHierarchyTreeEmptyResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
-          hasParent: false,
           depthLimitReachedByType: [],
           rolledUpCountsByType: [],
           children: {
@@ -2636,7 +2633,6 @@ export const mockHierarchyWidget = {
   type: 'HIERARCHY',
   parent: null,
   hasChildren: true,
-  hasParent: false,
   depthLimitReachedByType: mockDepthLimitReachedByType,
   rolledUpCountsByType: mockRolledUpCountsByType,
   children: {
@@ -2873,7 +2869,6 @@ export const workItemHierarchyTreeSingleClosedItemResponse = {
           type: 'HIERARCHY',
           parent: null,
           hasChildren: true,
-          hasParent: false,
           depthLimitReachedByType: mockDepthLimitReachedByType,
           rolledUpCountsByType: mockRolledUpCountsByType,
           children: {
@@ -5350,43 +5345,19 @@ export const allowedParentTypesResponse = {
     workItem: {
       id: 'gid://gitlab/WorkItem/1',
       workItemType: {
-        id: 'gid://gitlab/WorkItems::Type/1',
-        name: 'Issue',
+        id: 'gid://gitlab/WorkItems::Type/6',
+        name: 'Objective',
         widgetDefinitions: [
           {
             type: 'HIERARCHY',
             allowedParentTypes: {
               nodes: [
                 {
-                  id: 'gid://gitlab/WorkItems::Type/8',
-                  name: 'Epic',
+                  id: 'gid://gitlab/WorkItems::Type/6',
+                  name: 'Objective',
                   __typename: 'WorkItemType',
                 },
               ],
-              __typename: 'WorkItemTypeConnection',
-            },
-            __typename: 'WorkItemWidgetDefinitionHierarchy',
-          },
-        ],
-        __typename: 'WorkItemType',
-      },
-      __typename: 'WorkItem',
-    },
-  },
-};
-
-export const allowedParentTypesEmptyResponse = {
-  data: {
-    workItem: {
-      id: 'gid://gitlab/WorkItem/1',
-      workItemType: {
-        id: 'gid://gitlab/WorkItems::Type/1',
-        name: 'Issue',
-        widgetDefinitions: [
-          {
-            type: 'HIERARCHY',
-            allowedParentTypes: {
-              nodes: [],
               __typename: 'WorkItemTypeConnection',
             },
             __typename: 'WorkItemWidgetDefinitionHierarchy',

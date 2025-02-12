@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Authenticate with the container registry
 ---
+
+# Authenticate with the container registry
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -12,7 +13,7 @@ DETAILS:
 To authenticate with the container registry, you can use a:
 
 - [Personal access token](../../profile/personal_access_tokens.md).
-- [Deploy token](../../project/deploy_tokens/_index.md).
+- [Deploy token](../../project/deploy_tokens/index.md).
 - [Project access token](../../project/settings/project_access_tokens.md).
 - [Group access token](../../group/settings/group_access_tokens.md).
 
@@ -37,7 +38,7 @@ echo "$TOKEN" | docker login registry.example.com -u <username> --password-stdin
 After authentication, the client caches the credentials. Later operations make authorization
 requests that return JWT tokens, authorized to do only the specified operation.
 Tokens remain valid for [5 minutes by default](../../../administration/packages/container_registry.md#increase-token-duration),
-and [15 minutes on GitLab.com](../../gitlab_com/_index.md#gitlab-container-registry).
+and [15 minutes on GitLab.com](../../gitlab_com/index.md#gitlab-container-registry).
 
 ## Use GitLab CI/CD to authenticate
 
@@ -58,7 +59,7 @@ To use CI/CD to authenticate with the container registry, you can use:
   echo "$CI_JOB_TOKEN" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
   ```
 
-- A [deploy token](../../project/deploy_tokens/_index.md#gitlab-deploy-token) with the minimum scope of:
+- A [deploy token](../../project/deploy_tokens/index.md#gitlab-deploy-token) with the minimum scope of:
   - For read (pull) access, `read_registry`.
   - For write (push) access, `read_registry` and `write_registry`.
 

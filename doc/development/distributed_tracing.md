@@ -2,8 +2,9 @@
 stage: Monitor
 group: Platform Insights
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Distributed tracing development guidelines
 ---
+
+# Distributed tracing development guidelines
 
 GitLab is instrumented for distributed tracing. Distributed tracing in GitLab is currently considered **experimental**, as it has not yet been tested at scale on GitLab.com.
 
@@ -112,7 +113,7 @@ tracer:
   jaeger:
     enabled: true
     listen_address: 127.0.0.1
-    version: 1.66.0
+    version: 1.43.0
 ```
 
 After modifying the `gdk.yml` file, reconfigure your GDK by running

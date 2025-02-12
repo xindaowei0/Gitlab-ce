@@ -63,7 +63,6 @@ export default {
         bulletList: __('Add a bullet list'),
         numberedList: __('Add a numbered list'),
         taskList: __('Add a checklist'),
-        editorToolbar: __('Editor toolbar'),
       },
     };
   },
@@ -84,17 +83,6 @@ export default {
     insertSavedReply(savedReply) {
       this.tiptapEditor.chain().focus().pasteContent(savedReply).run();
     },
-    insertTable({ rows, cols }) {
-      this.tiptapEditor
-        .chain()
-        .focus()
-        .insertTable({
-          rows,
-          cols,
-          withHeaderRow: true,
-        })
-        .run();
-    },
   },
 };
 </script>
@@ -102,8 +90,6 @@ export default {
   <div
     class="gl-border-b gl-flex gl-w-full gl-flex-wrap gl-items-center gl-gap-y-2 gl-rounded-t-base gl-border-default gl-px-3 gl-py-3"
     data-testid="formatting-toolbar"
-    role="toolbar"
-    :aria-label="i18n.editorToolbar"
   >
     <div class="gl-flex">
       <toolbar-text-style-dropdown
@@ -208,11 +194,7 @@ export default {
         <header-divider />
       </div>
     </div>
-    <toolbar-table-button
-      data-testid="table"
-      @execute="trackToolbarControlExecution"
-      @insert-table="insertTable"
-    />
+    <toolbar-table-button data-testid="table" @execute="trackToolbarControlExecution" />
     <div class="gl-flex">
       <toolbar-attachment-button
         v-if="!hideAttachmentButton"

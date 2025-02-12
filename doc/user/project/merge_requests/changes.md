@@ -3,14 +3,15 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Understand how to read the changes proposed in a merge request."
-title: Changes in merge requests
 ---
+
+# Changes in merge requests
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-A [merge request](_index.md) proposes a set of changes to files in a branch in your repository. GitLab
+A [merge request](index.md) proposes a set of changes to files in a branch in your repository. GitLab
 shows these changes as a _diff_ (difference) between the current state and the proposed
 changes. By default, the diff compares your proposed changes (the source branch) with
 the target branch. By default, GitLab shows only the changed portions of the files.
@@ -233,7 +234,7 @@ you can ask GitLab Duo to explain the code to you.
 Prerequisites:
 
 - You must belong to at least one group with the
-  [experiment and beta features setting](../../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features) enabled.
+  [experiment and beta features setting](../../../user/gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features) enabled.
 - You must have access to view the project.
 
 To explain the code in a merge request:
@@ -258,8 +259,8 @@ We cannot guarantee that the large language model produces results that are corr
 
 You can also explain code in:
 
-- A [file](../repository/code_explain.md).
-- The [IDE](../../gitlab_duo_chat/examples.md#explain-selected-code).
+- A [file](../../../user/project/repository/code_explain.md).
+- The [IDE](../../../user/gitlab_duo_chat/examples.md#explain-selected-code).
 
 ## Expand or collapse comments
 
@@ -331,7 +332,7 @@ DETAILS:
 You can show scanner findings in the diff. For details, see:
 
 - [Code Quality findings](../../../ci/testing/code_quality.md#merge-request-changes-view)
-- [Static Analysis findings](../../application_security/sast/_index.md#merge-request-changes-view)
+- [Static Analysis findings](../../application_security/sast/index.md#merge-request-changes-view)
 
 ## Add a comment to a merge request file
 
@@ -361,4 +362,4 @@ GitLab shows an icon and a comment field on the image.
 ## Resources
 
 - For technical details on how GitLab calculates the diff between the two revisions,
-  see [Working with diffs](../../../development/merge_request_concepts/diffs/_index.md).
+  see [Working with diffs](../../../development/merge_request_concepts/diffs/index.md).

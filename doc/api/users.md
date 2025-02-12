@@ -2,21 +2,22 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Users API
 ---
+
+# Users API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-You can [manage your account](../user/profile/_index.md) and
+You can [manage your account](../user/profile/index.md) and
 [manage other users](../user/profile/account/create_accounts.md) by using the REST API.
 
 ## List users
 
 Get a list of users.
 
-Takes [pagination parameters](rest/_index.md#offset-based-pagination) `page` and `per_page` to restrict the list of users.
+Takes [pagination parameters](rest/index.md#offset-based-pagination) `page` and `per_page` to restrict the list of users.
 
 ### As a regular user
 
@@ -69,7 +70,7 @@ Example response:
 ]
 ```
 
-This endpoint supports [keyset pagination](rest/_index.md#keyset-based-pagination). In GitLab 17.0 and later, keyset pagination is required for responses of 50,000 and above.
+This endpoint supports [keyset pagination](rest/index.md#keyset-based-pagination). In GitLab 17.0 and later, keyset pagination is required for responses of 50,000 and above.
 
 You can also use `?search=` to search for users by name, username, or public email. For example, `/users?search=John`. When you search for a:
 
@@ -111,7 +112,7 @@ GET /users?external=true
 
 GitLab supports bot users such as the [alert bot](../operations/incident_management/integrations.md)
 or the [support bot](../user/project/service_desk/configure.md#support-bot-user).
-You can exclude the following types of [internal users](../administration/internal_users.md)
+You can exclude the following types of [internal users](../administration/internal_users.md#internal-users)
 from the users' list with the `exclude_internal=true` parameter:
 
 - Alert bot

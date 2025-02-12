@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Deleting a user account
 ---
+
+# Deleting a user account
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -57,11 +58,11 @@ you cannot create a new account with the same email address or username.
 
 To create a new account with the same email address, before you delete your account:
 
-1. [Add a secondary email address](../_index.md#add-emails-to-your-user-profile)
+1. [Add a secondary email address](../index.md#add-emails-to-your-user-profile)
    to your account.
-1. [Change your primary email](../_index.md#change-your-primary-email) to this
+1. [Change your primary email](../index.md#change-your-primary-email) to this
    new secondary email address.
-1. [Remove the now-secondary email address](../_index.md#delete-email-addresses-from-your-user-profile)
+1. [Remove the now-secondary email address](../index.md#delete-email-addresses-from-your-user-profile)
    from your account.
 1. [Delete your own account](#delete-your-own-account).
 
@@ -106,14 +107,14 @@ When deleting users, you can either:
   - Merge requests.
   - Snippets.
   - [Notes and comments](../../../api/notes.md)
-    on other users' [commits](../../project/repository/_index.md#commit-changes-to-a-repository),
-    [epics](../../group/epics/_index.md),
-    [issues](../../project/issues/_index.md),
-    [merge requests](../../project/merge_requests/_index.md)
+    on other users' [commits](../../project/repository/index.md#commit-changes-to-a-repository),
+    [epics](../../group/epics/index.md),
+    [issues](../../project/issues/index.md),
+    [merge requests](../../project/merge_requests/index.md)
     and [snippets](../../snippets.md).
 
 In both cases, commits retain [user information](https://git-scm.com/book/en/v2/Git-Internals-Git-Objects#_git_commit_objects)
-and therefore data integrity within a [Git repository](../../project/repository/_index.md).
+and therefore data integrity within a [Git repository](../../project/repository/index.md).
 
 An alternative to deleting is [blocking a user](../../../administration/moderate_users.md#block-a-user).
 
@@ -211,10 +212,10 @@ in users not being deleted, and the following error generated:
 ERROR: null value in column "user_id" violates not-null constraint
 ```
 
-The error can be found in the [PostgreSQL log](../../../administration/logs/_index.md#postgresql-logs) and
+The error can be found in the [PostgreSQL log](../../../administration/logs/index.md#postgresql-logs) and
 in the **Retries** section of the [background jobs view](../../../administration/admin_area.md#background-jobs) in the **Admin** area.
 
-If the user being deleted used the [iterations](../../group/iterations/_index.md) feature, such
+If the user being deleted used the [iterations](../../group/iterations/index.md) feature, such
 as adding an issue to an iteration, you must use
 [the workaround documented in the issue](https://gitlab.com/gitlab-org/gitlab/-/issues/349411#workaround)
 to delete the user.

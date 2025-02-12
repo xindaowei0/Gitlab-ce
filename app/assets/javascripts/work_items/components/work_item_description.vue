@@ -94,11 +94,6 @@ export default {
       required: false,
       default: false,
     },
-    isCreateFlow: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
@@ -117,7 +112,7 @@ export default {
         id: 'work-item-description',
         name: 'work-item-description',
       },
-      selectedTemplate: null,
+      selectedTemplate: '',
       descriptionTemplate: null,
       appliedTemplate: '',
       showTemplateApplyWarning: false,
@@ -181,9 +176,10 @@ export default {
     markdownPreviewPath() {
       const {
         fullPath,
+        isGroup,
         workItem: { iid },
       } = this;
-      return markdownPreviewPath({ fullPath, iid, isGroup: this.isGroupWorkItem });
+      return markdownPreviewPath({ fullPath, iid, isGroup });
     },
     autocompleteDataSources() {
       const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
@@ -206,10 +202,10 @@ export default {
       return (this.taskCompletionStatus || this.lastEditedAt) && !this.editMode;
     },
     canShowDescriptionTemplateSelector() {
-      return this.glFeatures.workItemDescriptionTemplates;
+      return this.glFeatures.workItemsAlpha;
     },
     descriptionTemplateContent() {
-      return this.descriptionTemplate || '';
+      return this.descriptionTemplate?.content || '';
     },
     canResetTemplate() {
       const hasAppliedTemplate = this.appliedTemplate !== '';
@@ -226,7 +222,7 @@ export default {
     },
     editMode(newValue) {
       this.isEditing = newValue;
-      this.selectedTemplate = null;
+      this.selectedTemplate = '';
       this.appliedTemplate = '';
       this.showTemplateApplyWarning = false;
       if (newValue) {
@@ -235,19 +231,9 @@ export default {
     },
   },
   mounted() {
-    const DEFAULT_TEMPLATE_NAME = 'default';
-    if (this.isCreateFlow) {
-      const templateName = !this.isNewWorkItemRoute
-        ? DEFAULT_TEMPLATE_NAME
-        : this.$route.query[paramName] ||
-          this.$route.query[oldParamNameFromPreWorkItems] ||
-          DEFAULT_TEMPLATE_NAME;
-
-      this.selectedTemplate = {
-        name: templateName,
-        projectId: null,
-        category: null,
-      };
+    if (this.isNewWorkItemRoute) {
+      this.selectedTemplate =
+        this.$route.query[paramName] || this.$route.query[oldParamNameFromPreWorkItems];
     }
   },
   apollo: {
@@ -280,16 +266,16 @@ export default {
     descriptionTemplate: {
       query: workItemDescriptionTemplateQuery,
       skip() {
-        return !this.selectedTemplate?.projectId;
+        return !this.selectedTemplate;
       },
       variables() {
         return {
-          name: this.selectedTemplate.name,
-          projectId: this.selectedTemplate.projectId,
+          fullPath: this.fullPath,
+          name: this.selectedTemplate,
         };
       },
       update(data) {
-        return data.workItemDescriptionTemplateContent.content;
+        return data.namespace.workItemDescriptionTemplates.nodes[0] || {};
       },
       result() {
         const isDirty = this.descriptionText !== this.workItemDescription?.description;
@@ -378,8 +364,8 @@ export default {
       this.$emit('updateDraft', this.descriptionText);
       this.updateWorkItem();
     },
-    handleSelectTemplate(templateData) {
-      this.selectedTemplate = templateData;
+    handleSelectTemplate(templateName) {
+      this.selectedTemplate = templateName;
     },
     resetQueryParams() {
       if (!this.isNewWorkItemRoute) {
@@ -389,8 +375,8 @@ export default {
       const params = new URLSearchParams(this.$route.query);
       params.delete(paramName);
       params.delete(oldParamNameFromPreWorkItems);
-      if (this.selectedTemplate && this.isNewWorkItemRoute) {
-        params.set(paramName, this.selectedTemplate.name);
+      if (this.selectedTemplate) {
+        params.set(paramName, this.selectedTemplate);
       }
 
       this.$router.replace({
@@ -405,7 +391,7 @@ export default {
       this.resetQueryParams();
     },
     cancelApplyTemplate() {
-      this.selectedTemplate = null;
+      this.selectedTemplate = '';
       this.descriptionTemplate = null;
       this.showTemplateApplyWarning = false;
       this.resetQueryParams();
@@ -413,7 +399,7 @@ export default {
     handleClearTemplate() {
       if (this.appliedTemplate) {
         this.setDescriptionText('');
-        this.selectedTemplate = null;
+        this.selectedTemplate = '';
         this.descriptionTemplate = null;
         this.appliedTemplate = '';
       }
@@ -434,8 +420,8 @@ export default {
       <gl-form-group
         :class="formGroupClass"
         :label="__('Description')"
-        label-for="work-item-description"
         :label-sr-only="!canShowDescriptionTemplateSelector"
+        label-for="work-item-description"
       >
         <work-item-description-template-listbox
           v-if="canShowDescriptionTemplateSelector"

@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Configure `gitlab-sshd`, a lightweight alternative to OpenSSH, for your GitLab instance."
-title: '`gitlab-sshd`'
 ---
+
+# `gitlab-sshd`
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -81,7 +82,7 @@ generation and copy the existing OpenSSH host keys into
 The following instructions switch OpenSSH in favor of `gitlab-sshd`:
 
 1. Set the `gitlab-shell` charts `sshDaemon` option to
-   [`gitlab-sshd`](https://docs.gitlab.com/charts/charts/gitlab/gitlab-shell/#installation-command-line-options).
+   [`gitlab-sshd`](https://docs.gitlab.com/charts/charts/gitlab/gitlab-shell/index.html#installation-command-line-options).
    For example:
 
    ```yaml
@@ -133,7 +134,7 @@ To enable the PROXY protocol:
 
 :::TabTitle Helm chart (Kubernetes)
 
-1. Set the [`gitlab.gitlab-shell.config` options](https://docs.gitlab.com/charts/charts/gitlab/gitlab-shell/#installation-command-line-options). For example:
+1. Set the [`gitlab.gitlab-shell.config` options](https://docs.gitlab.com/charts/charts/gitlab/gitlab-shell/index.html#installation-command-line-options). For example:
 
    ```yaml
    gitlab:

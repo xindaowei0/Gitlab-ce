@@ -84,7 +84,7 @@ yourself as a reviewer if it's not ready for merge yet.
   - All links must be full URLs, as the deprecation YAML files are used in two different projects. Do not use relative links. The generated doc is an exception to the relative link rule and currently uses absolute links only.
   - Make sure all links and anchors are correct. Do not link to the H1 (top) anchor on a docs page.
 - [ ] Code. Make sure any included code is wrapped in code blocks.
-- [ ] Capitalization. Make sure to capitalize feature names. Stay consistent with the Documentation Style Guidance on [Capitalization](https://docs.gitlab.com/ee/development/documentation/styleguide/#capitalization).
+- [ ] Capitalization. Make sure to capitalize feature names. Stay consistent with the Documentation Style Guidance on [Capitalization](https://docs.gitlab.com/ee/development/documentation/styleguide/index.html#capitalization).
 
 </details>
 
@@ -103,11 +103,7 @@ Remove unnecessary spaces and text, and update the [deprecations doc's `.md` fil
    1. To double check that it worked, you can run `bin/rake gitlab:docs:check_deprecations`
       to verify that the doc is up to date.
 
-1. Update the `breaking_windows.md` file:
-
-   1. From the command line (in the branch), run `bin/rake gitlab:docs:compile_windows`.
-
-1. Commit the updated files and push the changes.
+1. Commit the updated file and push the changes.
 1. Set the merge request to auto-merge, or if the pipeline is already complete, merge.
 
 If you have trouble running the Rake task, check the [troubleshooting steps](https://handbook.gitlab.com/handbook/marketing/blog/release-posts/#deprecation-rake-task-troubleshooting).

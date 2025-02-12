@@ -4,8 +4,9 @@ common static site generators'
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Pages public folder
 ---
+
+# GitLab Pages public folder
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -125,7 +126,7 @@ deploy-pages:
       - public
 ```
 
-The previous YAML example uses [user-defined job names](_index.md#user-defined-job-names).
+The previous YAML example uses [user-defined job names](index.md#user-defined-job-names).
 
 ## Nuxt.js
 

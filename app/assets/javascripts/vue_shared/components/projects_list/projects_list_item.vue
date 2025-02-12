@@ -307,8 +307,7 @@ export default {
       <delete-modal
         v-if="hasActionDelete"
         v-model="isDeleteModalVisible"
-        :confirm-phrase="project.fullPath"
-        :name-with-namespace="project.nameWithNamespace"
+        :confirm-phrase="project.name"
         :is-fork="project.isForked"
         :confirm-loading="isDeleteLoading"
         :merge-requests-count="openMergeRequestsCount"

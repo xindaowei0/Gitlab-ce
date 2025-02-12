@@ -3,6 +3,7 @@
 module ContainerRegistry
   class Event
     include Gitlab::Utils::StrongMemoize
+    include Gitlab::InternalEventsTracking
 
     ALLOWED_ACTIONS = %w[push delete].freeze
     PUSH_ACTION = 'push'
@@ -52,7 +53,9 @@ module ContainerRegistry
         ::Gitlab::UsageDataCounters::ContainerRegistryEventCounter.count("#{EVENT_PREFIX}_delete_manifest")
       else
         event = usage_data_event_for(tracking_action)
-        ::Gitlab::UsageDataCounters::HLLRedisCounter.track_event(event, values: originator.id) if event
+        return unless event
+
+        track_internal_event(event, additional_properties: { property: originator.id.to_s })
       end
     end
 

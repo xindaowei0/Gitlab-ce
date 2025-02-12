@@ -127,13 +127,15 @@ RSpec.describe ContainerRegistry::Event, feature_category: :container_registry d
 
     subject { described_class.new(raw_event).track! }
 
-    shared_examples 'tracking event is sent to HLLRedisCounter with event and originator ID' do |originator_type|
-      it 'sends a tracking event to HLLRedisCounter' do
-        expect(::Gitlab::UsageDataCounters::HLLRedisCounter)
-        .to receive(:track_event).with("i_container_registry_#{event}_#{originator_type}", values: originator.id)
-        .exactly(count).time
-
-        subject
+    shared_examples 'tracking event is sent with event and originator ID' do |originator_type|
+      it 'sends a tracking event' do
+        event_name = "i_container_registry_#{event}_#{originator_type}"
+        if count >= 1
+          expect { subject }
+           .to trigger_internal_events(event_name)
+           .with(additional_properties: { property: originator.id.to_s })
+           .exactly(count).time
+        end
       end
     end
 
@@ -147,7 +149,7 @@ RSpec.describe ContainerRegistry::Event, feature_category: :container_registry d
       end
     end
 
-    context 'with a respository target' do
+    context 'with a repository target' do
       let(:target) do
         {
           'mediaType' => ContainerRegistry::Client::DOCKER_DISTRIBUTION_MANIFEST_V2_TYPE,
@@ -199,13 +201,12 @@ RSpec.describe ContainerRegistry::Event, feature_category: :container_registry d
     context 'with a deploy token as the actor' do
       let!(:originator) { create(:deploy_token, username: 'username', id: 3) }
 
-      shared_examples 'no tracking of a deploy token is sent to HLLRedisCounter' do
-        it 'does not send a tracking event to HLLRedisCounter' do
+      shared_examples 'no tracking of a deploy token is sent' do
+        it 'does not send a tracking event' do
           expect(DeployToken).not_to receive(:find)
           expect(DeployToken).not_to receive(:find_by_username)
-          expect(::Gitlab::UsageDataCounters::HLLRedisCounter).not_to receive(:track_event)
 
-          expect { subject }.not_to raise_error
+          expect { subject }.not_to trigger_internal_events
         end
       end
 
@@ -218,13 +219,13 @@ RSpec.describe ContainerRegistry::Event, feature_category: :container_registry d
           }
         end
 
-        it_behaves_like 'no tracking of a deploy token is sent to HLLRedisCounter'
+        it_behaves_like 'no tracking of a deploy token is sent'
       end
 
       context 'when no username or deploy_token_id is given' do
         let(:raw_event) { { 'action' => 'push', 'target' => {}, 'actor' => { 'user_type' => 'deploy_token' } } }
 
-        it_behaves_like 'no tracking of a deploy token is sent to HLLRedisCounter'
+        it_behaves_like 'no tracking of a deploy token is sent'
       end
 
       context 'when deploy_token_id is given' do
@@ -260,7 +261,7 @@ RSpec.describe ContainerRegistry::Event, feature_category: :container_registry d
 
         with_them do
           it_behaves_like 'event originator is fetched based on ID', DeployToken
-          it_behaves_like 'tracking event is sent to HLLRedisCounter with event and originator ID', :deploy_token
+          it_behaves_like 'tracking event is sent with event and originator ID', :deploy_token
         end
 
         context "when there are errors" do
@@ -273,7 +274,7 @@ RSpec.describe ContainerRegistry::Event, feature_category: :container_registry d
               allow(File).to receive(:read).with(key_file.path).and_raise(Errno::ENOENT)
             end
 
-            it_behaves_like 'no tracking of a deploy token is sent to HLLRedisCounter'
+            it_behaves_like 'no tracking of a deploy token is sent'
           end
 
           [JWT::VerificationError, JWT::DecodeError, JWT::ExpiredSignature, JWT::ImmatureSignature].each do |error|
@@ -284,7 +285,7 @@ RSpec.describe ContainerRegistry::Event, feature_category: :container_registry d
                 .and_raise(error)
               end
 
-              it_behaves_like 'no tracking of a deploy token is sent to HLLRedisCounter'
+              it_behaves_like 'no tracking of a deploy token is sent'
             end
           end
         end
@@ -329,7 +330,7 @@ RSpec.describe ContainerRegistry::Event, feature_category: :container_registry d
 
         with_them do
           it_behaves_like 'event originator is fetched based on ID', User
-          it_behaves_like 'tracking event is sent to HLLRedisCounter with event and originator ID', :user
+          it_behaves_like 'tracking event is sent with event and originator ID', :user
         end
       end
 
@@ -342,20 +343,16 @@ RSpec.describe ContainerRegistry::Event, feature_category: :container_registry d
           }
         end
 
-        it 'does not send a tracking event to HLLRedisCounter' do
-          expect(::Gitlab::UsageDataCounters::HLLRedisCounter).not_to receive(:track_event)
-
-          subject
+        it 'does not send a tracking event' do
+          expect { subject }.not_to trigger_internal_events
         end
       end
 
       context 'when no username or id is given' do
         let(:raw_event) { { 'action' => 'push', 'target' => {}, 'actor' => { 'user_type' => 'build' } } }
 
-        it 'does not send a tracking event to HLLRedisCounter' do
-          expect(::Gitlab::UsageDataCounters::HLLRedisCounter).not_to receive(:track_event)
-
-          subject
+        it 'does not send a tracking event' do
+          expect { subject }.not_to trigger_internal_events
         end
       end
     end

@@ -2,8 +2,9 @@
 stage: Mobile
 group: Mobile Devops
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Build iOS apps with GitLab Mobile DevOps'
 ---
+
+# Tutorial: Build iOS apps with GitLab Mobile DevOps
 
 In this tutorial, you'll create a pipeline by using GitLab CI/CD that builds your iOS mobile app,
 signs it with your credentials, and distributes it to app stores.
@@ -25,7 +26,7 @@ Before you start this tutorial, make sure you have:
 
 ## Set up your build environment
 
-Use [GitLab-hosted runners](../runners/_index.md),
+Use [GitLab-hosted runners](../runners/index.md),
 or set up [self-managed runners](https://docs.gitlab.com/runner/#use-self-managed-runners)
 for complete control over the build environment.
 
@@ -44,34 +45,36 @@ for complete control over the build environment.
 
 ## Configure code signing with fastlane
 
-To set up code signing for iOS, upload signed certificates to GitLab by using fastlane:
+To set up code signing for iOS:
 
-1. Initialize fastlane:
+1. Install fastlane locally to upload signed certificates to GitLab:
 
-   ```shell
-   fastlane init
-   ```
+   1. Initialize fastlane:
 
-1. Generate a `Matchfile` with the configuration:
+      ```shell
+      fastlane init
+      ```
 
-   ```shell
-   fastlane match init
-   ```
+   1. Generate a `Matchfile` with the configuration:
 
-1. Generate certificates and profiles in the Apple Developer portal and upload those files to GitLab:
+      ```shell
+      fastlane match init
+      ```
 
-   ```shell
-   PRIVATE_TOKEN=YOUR-TOKEN bundle exec fastlane match development
-   ```
+   1. Generate certificates and profiles in the Apple Developer portal and upload those files to GitLab:
 
-1. Optional. If you have already created signing certificates and provisioning profiles for your project, use `fastlane match import` to load your existing files into GitLab:
+      ```shell
+      PRIVATE_TOKEN=YOUR-TOKEN bundle exec fastlane match development
+      ```
 
-   ```shell
-   PRIVATE_TOKEN=YOUR-TOKEN bundle exec fastlane match import
-   ```
+   1. Optional. If you have already created signing certificates and provisioning profiles for your project, use `fastlane match import` to load your existing files into GitLab:
 
-You are prompted to input the path to your files. After you provide those details, your files are uploaded and visible in your project's CI/CD settings.
-If prompted for the `git_url` during the import, it is safe to leave it blank and press <kbd>enter</kbd>.
+      ```shell
+      PRIVATE_TOKEN=YOUR-TOKEN bundle exec fastlane match import
+      ```
+
+      You are prompted to input the path to your files. After you provide those details, your files are uploaded and visible in your project’s CI/CD settings.
+      If prompted for the `git_url` during the import, it is safe to leave it blank and press <kbd>enter</kbd>.
 
 The following are sample `fastlane/Fastfile` and `.gitlab-ci.yml` files with this configuration:
 

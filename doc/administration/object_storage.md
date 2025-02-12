@@ -2,8 +2,9 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Object storage
 ---
+
+# Object storage
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -63,7 +64,7 @@ Configuring the object storage using the consolidated form has a number of advan
 - It [uploads files to S3 with proper `Content-MD5` headers](https://gitlab.com/gitlab-org/gitlab-workhorse/-/issues/222).
 
 When the consolidated form is used,
-[direct upload](../development/uploads/_index.md#direct-upload) is enabled
+[direct upload](../development/uploads/index.md#direct-upload) is enabled
 automatically. Thus, only the following providers can be used:
 
 - [Amazon S3-compatible providers](#amazon-s3)
@@ -72,7 +73,7 @@ automatically. Thus, only the following providers can be used:
 
 The consolidated form configuration can't be used for backups or
 Mattermost. Backups can be configured with
-[server side encryption](backup_restore/backup_gitlab.md#s3-encrypted-buckets)
+[server side encryption](../administration/backup_restore/backup_gitlab.md#s3-encrypted-buckets)
 separately. See the
 [table for a complete list](#configure-each-object-type-to-define-its-own-storage-connection-storage-specific-form)
 of supported object storage types.
@@ -113,11 +114,11 @@ The following table lists the valid `objects` that can be used:
 | `artifacts`        | [CI/CD job artifacts](cicd/job_artifacts.md) |
 | `external_diffs`   | [Merge request diffs](merge_request_diffs.md) |
 | `uploads`          | [User uploads](uploads.md) |
-| `lfs`              | [Git Large File Storage objects](lfs/_index.md) |
-| `packages`         | [Project packages (for example, PyPI, Maven, or NuGet)](packages/_index.md) |
+| `lfs`              | [Git Large File Storage objects](lfs/index.md) |
+| `packages`         | [Project packages (for example, PyPI, Maven, or NuGet)](packages/index.md) |
 | `dependency_proxy` | [Dependency Proxy](packages/dependency_proxy.md) |
 | `terraform_state`  | [Terraform state files](terraform_state.md) |
-| `pages`            | [Pages](pages/_index.md) |
+| `pages`            | [Pages](pages/index.md) |
 | `ci_secure_files`  | [Secure files](cicd/secure_files.md) |
 
 Within each object type, three parameters can be defined:
@@ -166,19 +167,19 @@ supported by the consolidated form, refer to the following guides:
 
 | Object storage type | Supported by consolidated form? |
 |---------------------|------------------------------------------|
-| [Backups](backup_restore/backup_gitlab.md#upload-backups-to-a-remote-cloud-storage) | **{dotted-circle}** No |
+| [Backups](../administration/backup_restore/backup_gitlab.md#upload-backups-to-a-remote-cloud-storage) | **{dotted-circle}** No |
 | [Container registry](packages/container_registry.md#use-object-storage) (optional feature) | **{dotted-circle}** No |
 | [Mattermost](https://docs.mattermost.com/configure/file-storage-configuration-settings.html)| **{dotted-circle}** No |
 | [Autoscale runner caching](https://docs.gitlab.com/runner/configuration/autoscale.html#distributed-runners-caching) (optional for improved performance) | **{dotted-circle}** No |
 | [Secure Files](cicd/secure_files.md#using-object-storage) | **{check-circle}** Yes |
 | [Job artifacts](cicd/job_artifacts.md#using-object-storage) including archived job logs | **{check-circle}** Yes |
-| [LFS objects](lfs/_index.md#storing-lfs-objects-in-remote-object-storage) | **{check-circle}** Yes |
+| [LFS objects](lfs/index.md#storing-lfs-objects-in-remote-object-storage) | **{check-circle}** Yes |
 | [Uploads](uploads.md#using-object-storage) | **{check-circle}** Yes |
 | [Merge request diffs](merge_request_diffs.md#using-object-storage) | **{check-circle}** Yes |
-| [Packages](packages/_index.md#use-object-storage) (optional feature) | **{check-circle}** Yes |
+| [Packages](packages/index.md#use-object-storage) (optional feature) | **{check-circle}** Yes |
 | [Dependency Proxy](packages/dependency_proxy.md#using-object-storage) (optional feature) | **{check-circle}** Yes |
 | [Terraform state files](terraform_state.md#using-object-storage) | **{check-circle}** Yes |
-| [Pages content](pages/_index.md#object-storage-settings) | **{check-circle}** Yes |
+| [Pages content](pages/index.md#object-storage-settings) | **{check-circle}** Yes |
 
 ## Configure the connection settings
 
@@ -256,7 +257,7 @@ To set up an instance profile:
 
 When configured either with an instance profile or with the consolidated
 form, GitLab Workhorse properly uploads files to S3
-buckets that have [SSE-S3 or SSE-KMS encryption enabled by default](https://docs.aws.amazon.com/kms/latest/developerguide/overview.html).
+buckets that have [SSE-S3 or SSE-KMS encryption enabled by default](https://docs.aws.amazon.com/kms/latest/developerguide/services-s3.html).
 AWS KMS keys and SSE-C encryption are
 [not supported since this requires sending the encryption keys in every request](https://gitlab.com/gitlab-org/gitlab/-/issues/226006).
 
@@ -271,7 +272,7 @@ in the `storage_options` configuration section:
 | Setting                             | Description                              |
 |-------------------------------------|------------------------------------------|
 | `server_side_encryption`            | Encryption mode (`AES256` or `aws:kms`). |
-| `server_side_encryption_kms_key_id` | Amazon Resource Name. Only needed when `aws:kms` is used in `server_side_encryption`. See the [Amazon documentation on using KMS encryption](https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html). |
+| `server_side_encryption_kms_key_id` | Amazon Resource Name. Only needed when `aws:kms` is used in `server_side_encryption`. See the [Amazon documentation on using KMS encryption](https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingKMSEncryption.html). |
 
 As with the case for default encryption, these options only work when
 the Workhorse S3 client is enabled. One of the following two conditions
@@ -375,205 +376,25 @@ The following are the valid connection parameters for Azure. For more informatio
 |------------------------------|----------------|-----------|
 | `provider`                   | Provider name. | `AzureRM` |
 | `azure_storage_account_name` | Name of the Azure Blob Storage account used to access the storage. | `azuretest` |
-| `azure_storage_access_key`   | Storage account access key used to access the container. This is typically a secret, 512-bit encryption key encoded in base64. This is optional for [Azure workload and managed identities](#azure-workload-and-managed-identities). | `czV2OHkvQj9FKEgrTWJRZVRoV21ZcTN0Nnc5eiRDJkYpSkBOY1JmVWpYbjJy\nNHU3eCFBJUQqRy1LYVBkU2dWaw==\n` |
+| `azure_storage_access_key`   | Storage account access key used to access the container. This is typically a secret, 512-bit encryption key encoded in base64. | `czV2OHkvQj9FKEgrTWJRZVRoV21ZcTN0Nnc5eiRDJkYpSkBOY1JmVWpYbjJy\nNHU3eCFBJUQqRy1LYVBkU2dWaw==\n` |
 | `azure_storage_domain`       | Domain name used to contact the Azure Blob Storage API (optional). Defaults to `blob.core.windows.net`. Set this if you are using Azure China, Azure Germany, Azure US Government, or some other custom Azure domain. | `blob.core.windows.net` |
 
-::Tabs
+- For Linux package installations, this is an example of the `connection` setting in the consolidated form:
 
-:::TabTitle Linux package (Omnibus)
+  ```ruby
+  gitlab_rails['object_store']['connection'] = {
+    'provider' => 'AzureRM',
+    'azure_storage_account_name' => '<AZURE STORAGE ACCOUNT NAME>',
+    'azure_storage_access_key' => '<AZURE STORAGE ACCESS KEY>',
+    'azure_storage_domain' => '<AZURE STORAGE DOMAIN>'
+  }
+  ```
 
-1. Edit `/etc/gitlab/gitlab.rb` and add the following lines, substituting
-   the values you want:
+- For self-compiled installations, Workhorse also needs to be configured with Azure
+  credentials. This isn't needed in Linux package installations because the Workhorse
+  settings are populated from the previous settings.
 
-   ```ruby
-   gitlab_rails['object_store']['connection'] = {
-     'provider' => 'AzureRM',
-     'azure_storage_account_name' => '<AZURE STORAGE ACCOUNT NAME>',
-     'azure_storage_access_key' => '<AZURE STORAGE ACCESS KEY>',
-     'azure_storage_domain' => '<AZURE STORAGE DOMAIN>'
-   }
-   gitlab_rails['object_store']['objects']['artifacts']['bucket'] = 'gitlab-artifacts'
-   gitlab_rails['object_store']['objects']['external_diffs']['bucket'] = 'gitlab-mr-diffs'
-   gitlab_rails['object_store']['objects']['lfs']['bucket'] = 'gitlab-lfs'
-   gitlab_rails['object_store']['objects']['uploads']['bucket'] = 'gitlab-uploads'
-   gitlab_rails['object_store']['objects']['packages']['bucket'] = 'gitlab-packages'
-   gitlab_rails['object_store']['objects']['dependency_proxy']['bucket'] = 'gitlab-dependency-proxy'
-   gitlab_rails['object_store']['objects']['terraform_state']['bucket'] = 'gitlab-terraform-state'
-   gitlab_rails['object_store']['objects']['ci_secure_files']['bucket'] = 'gitlab-ci-secure-files'
-   gitlab_rails['object_store']['objects']['pages']['bucket'] = 'gitlab-pages'
-   ```
-
-   If you are using [a workload identity](#azure-workload-and-managed-identities), omit `azure_storage_access_key`:
-
-   ```ruby
-   gitlab_rails['object_store']['connection'] = {
-     'provider' => 'AzureRM',
-     'azure_storage_account_name' => '<AZURE STORAGE ACCOUNT NAME>',
-     'azure_storage_domain' => '<AZURE STORAGE DOMAIN>'
-   }
-   ```
-
-1. Save the file and reconfigure GitLab:
-
-   ```shell
-   sudo gitlab-ctl reconfigure
-   ```
-
-:::TabTitle Helm chart (Kubernetes)
-
-1. Put the following content in a file named `object_storage.yaml` to be used as a
-   [Kubernetes Secret](https://docs.gitlab.com/charts/charts/globals.html#connection):
-
-   ```yaml
-   provider: AzureRM
-   azure_storage_account_name: <YOUR_AZURE_STORAGE_ACCOUNT_NAME>
-   azure_storage_access_key: <YOUR_AZURE_STORAGE_ACCOUNT_KEY>
-   azure_storage_domain: blob.core.windows.net
-   ```
-
-   If you are using [a workload or managed identity](#azure-workload-and-managed-identities), omit `azure_storage_access_key`:
-
-   ```yaml
-   provider: AzureRM
-   azure_storage_account_name: <YOUR_AZURE_STORAGE_ACCOUNT_NAME>
-   azure_storage_domain: blob.core.windows.net
-   ```
-
-1. Create the Kubernetes Secret:
-
-   ```shell
-   kubectl create secret generic -n <namespace> gitlab-object-storage --from-file=connection=object_storage.yaml
-   ```
-
-1. Export the Helm values:
-
-   ```shell
-   helm get values gitlab > gitlab_values.yaml
-   ```
-
-1. Edit `gitlab_values.yaml`:
-
-   ```yaml
-   global:
-     appConfig:
-        artifacts:
-          bucket: gitlab-artifacts
-        ciSecureFiles:
-          bucket: gitlab-ci-secure-files
-          enabled: true
-        dependencyProxy:
-          bucket: gitlab-dependency-proxy
-          enabled: true
-        externalDiffs:
-          bucket: gitlab-mr-diffs
-          enabled: true
-        lfs:
-          bucket: gitlab-lfs
-        object_store:
-          connection:
-            secret: gitlab-object-storage
-          enabled: true
-          proxy_download: false
-        packages:
-          bucket: gitlab-packages
-        terraformState:
-          bucket: gitlab-terraform-state
-          enabled: true
-        uploads:
-          bucket: gitlab-uploads
-   ```
-
-1. Save the file and apply the new values:
-
-   ```shell
-   helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
-   ```
-
-:::TabTitle Docker
-
-1. Edit `docker-compose.yml`:
-
-   ```yaml
-   version: "3.6"
-   services:
-     gitlab:
-       environment:
-         GITLAB_OMNIBUS_CONFIG: |
-           # Consolidated object storage configuration
-           gitlab_rails['object_store']['enabled'] = true
-           gitlab_rails['object_store']['proxy_download'] = false
-           gitlab_rails['object_store']['connection'] = {
-             'provider' => 'AzureRM',
-             'azure_storage_account_name' => '<AZURE STORAGE ACCOUNT NAME>',
-             'azure_storage_access_key' => '<AZURE STORAGE ACCESS KEY>',
-             'azure_storage_domain' => '<AZURE STORAGE DOMAIN>'
-           }
-           gitlab_rails['object_store']['objects']['artifacts']['bucket'] = 'gitlab-artifacts'
-           gitlab_rails['object_store']['objects']['external_diffs']['bucket'] = 'gitlab-mr-diffs'
-           gitlab_rails['object_store']['objects']['lfs']['bucket'] = 'gitlab-lfs'
-           gitlab_rails['object_store']['objects']['uploads']['bucket'] = 'gitlab-uploads'
-           gitlab_rails['object_store']['objects']['packages']['bucket'] = 'gitlab-packages'
-           gitlab_rails['object_store']['objects']['dependency_proxy']['bucket'] = 'gitlab-dependency-proxy'
-           gitlab_rails['object_store']['objects']['terraform_state']['bucket'] = 'gitlab-terraform-state'
-           gitlab_rails['object_store']['objects']['ci_secure_files']['bucket'] = 'gitlab-ci-secure-files'
-           gitlab_rails['object_store']['objects']['pages']['bucket'] = 'gitlab-pages'
-   ```
-
-    If you are using [a managed identity](#azure-workload-and-managed-identities), omit `azure_storage_access_key`.
-
-   ```ruby
-   gitlab_rails['object_store']['connection'] = {
-     'provider' => 'AzureRM',
-     'azure_storage_account_name' => '<AZURE STORAGE ACCOUNT NAME>',
-     'azure_storage_domain' => '<AZURE STORAGE DOMAIN>'
-   }
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   docker compose up -d
-   ```
-
-:::TabTitle Self-compiled (source)
-
-For self-compiled installations, Workhorse also needs to be configured with Azure
-credentials. This isn't needed in Linux package installations because the Workhorse
-settings are populated from the previous settings.
-
-1. Edit `/home/git/gitlab/config/gitlab.yml` and add or amend the following lines:
-
-   ```yaml
-   production: &base
-     object_store:
-       enabled: true
-       proxy_download: false
-       connection:
-         provider: AzureRM
-         azure_storage_account_name: '<AZURE STORAGE ACCOUNT NAME>'
-         azure_storage_access_key: '<AZURE STORAGE ACCESS KEY>'
-       objects:
-         artifacts:
-           bucket: gitlab-artifacts
-         external_diffs:
-           bucket: gitlab-mr-diffs
-         lfs:
-           bucket: gitlab-lfs
-         uploads:
-           bucket: gitlab-uploads
-         packages:
-           bucket: gitlab-packages
-         dependency_proxy:
-           bucket: gitlab-dependency-proxy
-         terraform_state:
-           bucket: gitlab-terraform-state
-         ci_secure_files:
-           bucket: gitlab-ci-secure-files
-         pages:
-           bucket: gitlab-pages
-   ```
-
-1. Edit `/home/git/gitlab-workhorse/config.toml` and add or amend the following lines:
+  1. Edit `/home/git/gitlab-workhorse/config.toml` and add or amend the following lines:
 
      ```toml
      [object_storage]
@@ -584,38 +405,10 @@ settings are populated from the previous settings.
        azure_storage_access_key = "<AZURE STORAGE ACCESS KEY>"
      ```
 
-   If you are using a custom Azure storage domain, `azure_storage_domain`
-   does **not** have to be set in the Workhorse configuration. This
-   information is exchanged in an API call between GitLab Rails and
-   Workhorse.
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   # For systems running systemd
-   sudo systemctl restart gitlab.target
-
-   # For systems running SysV init
-   sudo service gitlab restart
-   ```
-
-::EndTabs
-
-#### Azure workload and managed identities
-
-> - [Introduced in GitLab 17.9](https://gitlab.com/gitlab-org/gitlab/-/issues/242245)
-
-To use [Azure workload identities](https://azure.github.io/azure-workload-identity/docs/) or [managed identities](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/), omit
-`azure_storage_access_key` from the configuration. When
-`azure_storage_access_key` is blank, GitLab attempts to:
-
-1. Obtain temporary credentials with [a workload identity](https://learn.microsoft.com/en-us/entra/workload-id/workload-identities-overview). `AZURE_TENANT_ID`, `AZURE_CLIENT_ID`, and `AZURE_FEDERATED_TOKEN_FILE` should be in the environment.
-1. If a workload identity is not available, request credentials from the [Azure Instance Metadata Service](https://learn.microsoft.com/en-us/entra/identity/managed-identities-azure-resources/how-to-use-vm-token).
-1. Get a [User Delegation Key](https://learn.microsoft.com/en-us/rest/api/storageservices/get-user-delegation-key).
-1. Generate a SAS token with that key to access a Storage Account blob.
-
-Ensure that the identity has the `Storage Blob Data Contributor` role
-assigned to it.
+  If you are using a custom Azure storage domain,
+  `azure_storage_domain` does **not** have to be set in the Workhorse
+  configuration. This information is exchanged in an API call between
+  GitLab Rails and Workhorse.
 
 ### Storj Gateway (SJ)
 
@@ -678,7 +471,7 @@ The following example uses AWS S3 to enable object storage for all supported ser
    ```ruby
    # Consolidated object storage configuration
    gitlab_rails['object_store']['enabled'] = true
-   gitlab_rails['object_store']['proxy_download'] = false
+   gitlab_rails['object_store']['proxy_download'] = true
    gitlab_rails['object_store']['connection'] = {
      'provider' => 'AWS',
      'region' => 'eu-central-1',
@@ -756,31 +549,59 @@ The following example uses AWS S3 to enable object storage for all supported ser
    ```yaml
    global:
      appConfig:
-        artifacts:
-          bucket: gitlab-artifacts
-        ciSecureFiles:
-          bucket: gitlab-ci-secure-files
-          enabled: true
-        dependencyProxy:
-          bucket: gitlab-dependency-proxy
-          enabled: true
-        externalDiffs:
-          bucket: gitlab-mr-diffs
-          enabled: true
-        lfs:
-          bucket: gitlab-lfs
-        object_store:
-          connection:
-            secret: gitlab-object-storage
-          enabled: true
-          proxy_download: false
-        packages:
-          bucket: gitlab-packages
-        terraformState:
-          bucket: gitlab-terraform-state
-          enabled: true
-        uploads:
-          bucket: gitlab-uploads
+       object_store:
+         enabled: false
+         proxy_download: true
+         storage_options: {}
+           # server_side_encryption:
+           # server_side_encryption_kms_key_id
+         connection:
+           secret: gitlab-object-storage
+       lfs:
+         enabled: true
+         proxy_download: true
+         bucket: gitlab-lfs
+         connection: {}
+           # secret:
+           # key:
+       artifacts:
+         enabled: true
+         proxy_download: true
+         bucket: gitlab-artifacts
+         connection: {}
+           # secret:
+           # key:
+       uploads:
+         enabled: true
+         proxy_download: true
+         bucket: gitlab-uploads
+         connection: {}
+           # secret:
+           # key:
+       packages:
+         enabled: true
+         proxy_download: true
+         bucket: gitlab-packages
+         connection: {}
+       externalDiffs:
+         enabled: true
+         when:
+         proxy_download: true
+         bucket: gitlab-mr-diffs
+         connection: {}
+       terraformState:
+         enabled: true
+         bucket: gitlab-terraform-state
+         connection: {}
+       ciSecureFiles:
+         enabled: true
+         bucket: gitlab-ci-secure-files
+         connection: {}
+       dependencyProxy:
+         enabled: true
+         proxy_download: true
+         bucket: gitlab-dependency-proxy
+         connection: {}
    ```
 
 1. Save the file and apply the new values:
@@ -801,7 +622,7 @@ The following example uses AWS S3 to enable object storage for all supported ser
          GITLAB_OMNIBUS_CONFIG: |
            # Consolidated object storage configuration
            gitlab_rails['object_store']['enabled'] = true
-           gitlab_rails['object_store']['proxy_download'] = false
+           gitlab_rails['object_store']['proxy_download'] = true
            gitlab_rails['object_store']['connection'] = {
              'provider' => 'AWS',
              'region' => 'eu-central-1',
@@ -849,7 +670,7 @@ The following example uses AWS S3 to enable object storage for all supported ser
    production: &base
      object_store:
        enabled: true
-       proxy_download: false
+       proxy_download: true
        connection:
          provider: AWS
          aws_access_key_id: <AWS_ACCESS_KEY_ID>
@@ -925,13 +746,13 @@ The following example uses AWS S3 to enable object storage for all supported ser
 To migrate existing local data to object storage see the following guides:
 
 - [Job artifacts](cicd/job_artifacts.md#migrating-to-object-storage) including archived job logs
-- [LFS objects](lfs/_index.md#migrating-to-object-storage)
+- [LFS objects](lfs/index.md#migrating-to-object-storage)
 - [Uploads](raketasks/uploads/migrate.md#migrate-to-object-storage)
 - [Merge request diffs](merge_request_diffs.md#using-object-storage)
-- [Packages](packages/_index.md#migrate-local-packages-to-object-storage) (optional feature)
+- [Packages](packages/index.md#migrate-local-packages-to-object-storage) (optional feature)
 - [Dependency Proxy](packages/dependency_proxy.md#migrate-local-dependency-proxy-blobs-and-manifests-to-object-storage)
 - [Terraform state files](terraform_state.md#migrate-to-object-storage)
-- [Pages content](pages/_index.md#migrate-pages-deployments-to-object-storage)
+- [Pages content](pages/index.md#migrate-pages-deployments-to-object-storage)
 - [Project-level Secure Files](cicd/secure_files.md#migrate-to-object-storage)
 
 ## Transition to consolidated form
@@ -948,12 +769,12 @@ For example, a Linux package installation might have the following configuration
 # Original object storage configuration
 gitlab_rails['artifacts_object_store_enabled'] = true
 gitlab_rails['artifacts_object_store_direct_upload'] = true
-gitlab_rails['artifacts_object_store_proxy_download'] = false
+gitlab_rails['artifacts_object_store_proxy_download'] = true
 gitlab_rails['artifacts_object_store_remote_directory'] = 'artifacts'
 gitlab_rails['artifacts_object_store_connection'] = { 'provider' => 'AWS', 'aws_access_key_id' => 'access_key', 'aws_secret_access_key' => 'secret' }
 gitlab_rails['uploads_object_store_enabled'] = true
 gitlab_rails['uploads_object_store_direct_upload'] = true
-gitlab_rails['uploads_object_store_proxy_download'] = false
+gitlab_rails['uploads_object_store_proxy_download'] = true
 gitlab_rails['uploads_object_store_remote_directory'] = 'uploads'
 gitlab_rails['uploads_object_store_connection'] = { 'provider' => 'AWS', 'aws_access_key_id' => 'access_key', 'aws_secret_access_key' => 'secret' }
 ```
@@ -1014,7 +835,7 @@ After you have done at least one successful Rclone copy from the old location to
 
 ## Alternatives to file system storage
 
-If you're working to [scale out](reference_architectures/_index.md) your GitLab implementation,
+If you're working to [scale out](reference_architectures/index.md) your GitLab implementation,
 or add fault tolerance and redundancy, you may be
 looking at removing dependencies on block or network file systems.
 See the following additional guides:
@@ -1023,13 +844,13 @@ See the following additional guides:
 1. Configure [database lookup of SSH keys](operations/fast_ssh_key_lookup.md)
    to eliminate the need for a shared `authorized_keys` file.
 1. [Prevent local disk usage for job logs](cicd/job_logs.md#prevent-local-disk-usage).
-1. [Disable Pages local storage](pages/_index.md#disable-pages-local-storage).
+1. [Disable Pages local storage](pages/index.md#disable-pages-local-storage).
 
 ## Troubleshooting
 
 ### Objects are not included in GitLab backups
 
-As noted in [the backup documentation](backup_restore/backup_gitlab.md#object-storage),
+As noted in [the backup documentation](../administration/backup_restore/backup_gitlab.md#object-storage),
 objects are not included in GitLab backups. You can enable backups with
 your object storage provider instead.
 
@@ -1052,7 +873,7 @@ Helm-based installs require separate buckets to
 
 ### S3 API compatibility issues
 
-Not all S3 providers [are fully compatible](backup_restore/backup_gitlab.md#other-s3-providers)
+Not all S3 providers [are fully compatible](../administration/backup_restore/backup_gitlab.md#other-s3-providers)
 with the Fog library that GitLab uses. Symptoms include an error in `production.log`:
 
 ```plaintext
@@ -1076,13 +897,11 @@ needs to process.
 When the files are stored on local block storage or NFS, GitLab has to act as a proxy.
 This is not the default behavior with object storage.
 
-The `proxy_download` setting controls this behavior: the default is `false`.
-Verify this in the documentation for each use case.
+The `proxy_download` setting controls this behavior: the default is generally `false`.
+Verify this in the documentation for each use case. Set it to `true` if you want
+GitLab to proxy the files.
 
-Set `proxy_download` to `true` if you want GitLab to proxy the files.
-There can be a large performance hit to the GitLab server if `proxy_download` is set to `true`. The server deployments of GitLab have `proxy_download` set to `false`.
-
-When `proxy_download` to `false`, GitLab returns an
+When not proxying files, GitLab returns an
 [HTTP 302 redirect with a pre-signed, time-limited object storage URL](https://gitlab.com/gitlab-org/gitlab/-/issues/32117#note_218532298).
 This can result in some of the following problems:
 
@@ -1118,7 +937,7 @@ This can result in some of the following problems:
   An error occurred while loading the file. Please try again later.
   ```
 
-  See [the LFS documentation](lfs/_index.md#error-viewing-a-pdf-file) for more details.
+  See [the LFS documentation](lfs/index.md#error-viewing-a-pdf-file) for more details.
 
 Additionally for a short time period users could share pre-signed, time-limited object storage URLs
 with others without authentication. Also bandwidth charges may be incurred

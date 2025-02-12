@@ -128,7 +128,7 @@ module ProjectsHelper
   end
 
   def link_to_data_loss_doc
-    link_to _('data loss'), help_page_path('user/project/repository/_index.md', anchor: 'repository-path-changes'),
+    link_to _('data loss'), help_page_path('user/project/repository/index.md', anchor: 'repository-path-changes'),
       target: '_blank', rel: 'noopener'
   end
 
@@ -451,7 +451,7 @@ module ProjectsHelper
   def project_permissions_panel_data(project)
     {
       packagesAvailable: ::Gitlab.config.packages.enabled,
-      packagesHelpPath: help_page_path('user/packages/_index.md'),
+      packagesHelpPath: help_page_path('user/packages/index.md'),
       currentSettings: project_permissions_settings(project),
       canAddCatalogResource: can_add_catalog_resource?(project),
       canSetDiffPreviewInEmail: can_set_diff_preview_in_email?(project, current_user),
@@ -460,22 +460,22 @@ module ProjectsHelper
       allowedVisibilityOptions: project_allowed_visibility_levels(project),
       visibilityHelpPath: help_page_path('user/public_access.md'),
       registryAvailable: Gitlab.config.registry.enabled,
-      registryHelpPath: help_page_path('user/packages/container_registry/_index.md'),
+      registryHelpPath: help_page_path('user/packages/container_registry/index.md'),
       lfsAvailable: Gitlab.config.lfs.enabled,
-      lfsHelpPath: help_page_path('topics/git/lfs/_index.md'),
+      lfsHelpPath: help_page_path('topics/git/lfs/index.md'),
       lfsObjectsExist: project.lfs_objects.exists?,
-      lfsObjectsRemovalHelpPath: help_page_path('topics/git/lfs/_index.md',
+      lfsObjectsRemovalHelpPath: help_page_path('topics/git/lfs/index.md',
         anchor: 'delete-a-git-lfs-file-from-repository-history'),
       pagesAvailable: Gitlab.config.pages.enabled,
       pagesAccessControlEnabled: Gitlab.config.pages.access_control,
-      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?(project.group),
+      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?,
       pagesHelpPath: help_page_path('user/project/pages/pages_access_control.md'),
-      issuesHelpPath: help_page_path('user/project/issues/_index.md'),
+      issuesHelpPath: help_page_path('user/project/issues/index.md'),
       membersPagePath: project_project_members_path(project),
-      environmentsHelpPath: help_page_path('ci/environments/_index.md'),
+      environmentsHelpPath: help_page_path('ci/environments/index.md'),
       featureFlagsHelpPath: help_page_path('operations/feature_flags.md'),
-      releasesHelpPath: help_page_path('user/project/releases/_index.md'),
-      infrastructureHelpPath: help_page_path('user/infrastructure/_index.md')
+      releasesHelpPath: help_page_path('user/project/releases/index.md'),
+      infrastructureHelpPath: help_page_path('user/infrastructure/index.md')
     }
   end
 
@@ -674,19 +674,10 @@ module ProjectsHelper
     end
 
     title = visibility_icon_description(project)
-    container_class = [
-      'has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit',
-      css_class
-    ].compact.join(' ')
+    container_class = ['has-tooltip', css_class].compact.join(' ')
     data = { container: 'body', placement: 'top' }
 
-    content_tag(
-      :button,
-      class: container_class,
-      data: data,
-      title: title,
-      type: 'button',
-      aria: { label: title }) do
+    content_tag(:span, class: container_class, data: data, title: title) do
       visibility_level_icon(project.visibility_level, options: { class: icon_css_class })
     end
   end
@@ -780,7 +771,6 @@ module ProjectsHelper
 
     {
       confirm_phrase: delete_confirm_phrase(project),
-      name_with_namespace: project.name_with_namespace,
       is_fork: project.forked? ? 'true' : 'false',
       issues_count: number_with_delimiter(issues_count),
       merge_requests_count: number_with_delimiter(merge_requests_count),
@@ -949,7 +939,6 @@ module ProjectsHelper
       containerRegistryEnabled: !!project.container_registry_enabled,
       lfsEnabled: !!project.lfs_enabled,
       emailsEnabled: project.emails_enabled?,
-      extendedPratExpiryWebhooksExecute: project.extended_prat_expiry_webhooks_execute?,
       showDiffPreviewInEmail: project.show_diff_preview_in_email?,
       monitorAccessLevel: feature.monitor_access_level,
       showDefaultAwardEmojis: project.show_default_award_emojis?,

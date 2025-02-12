@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Install the GDK development environment
 ---
+
+# Install the GDK development environment
 
 If you want to contribute to the GitLab codebase and want a development environment in which to test
 your changes, you can use [the GitLab Development Kit (GDK)](https://gitlab.com/gitlab-org/gitlab-development-kit),
@@ -37,7 +38,7 @@ To install the GDK:
 
 1. Ensure you're on
    [one of the supported platforms](https://gitlab.com/gitlab-org/gitlab-development-kit/-/tree/main/#supported-platforms).
-1. Confirm that [Git](../../../topics/git/how_to_install_git/_index.md) is installed,
+1. Confirm that [Git](../../../topics/git/how_to_install_git/index.md) is installed,
    and that you have a source code editor.
 1. Choose the directory where you want to install the GDK.
    The installation script installs the application to a new subdirectory called `gitlab-development-kit`.

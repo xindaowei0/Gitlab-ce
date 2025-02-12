@@ -6,23 +6,21 @@ export default {
   props: {
     checked: {
       type: String,
-      required: false,
-      default: undefined,
+      required: true,
     },
   },
-  methods: {
-    onChange(value) {
-      this.$emit('change', value);
-    },
+  data() {
+    return {
+      checkedOptions: this.checked,
+    };
   },
 };
 </script>
 
 <template>
   <gl-form-radio-group
-    :checked="checked"
+    v-model="checkedOptions"
     class="multiple-choice-selector gl-border gl-block gl-rounded-base"
-    @change="onChange"
   >
     <slot></slot>
   </gl-form-radio-group>
