@@ -19,7 +19,7 @@ module Ci
     belongs_to :tag, class_name: 'Ci::Tag', optional: false
 
     validates :runner_type, presence: true
-    validates :sharding_key_id, presence: true
+    validates :sharding_key_id, presence: true, if: -> { runner_type != 'instance_type' }
 
     scope :scoped_runners, -> do
       where(arel_table[:runner_id].eq(Ci::Runner.arel_table[Ci::Runner.primary_key]))
