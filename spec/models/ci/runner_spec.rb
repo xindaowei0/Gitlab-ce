@@ -1147,6 +1147,50 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
       end
     end
 
+    describe '#token_expires_at' do
+      let_it_be(:runner) { create(:ci_runner) }
+
+      subject { runner.token_expires_at }
+
+      context 'when token expiration is not set' do
+        it { is_expected.to be_nil }
+      end
+
+      context 'when token expiration is set' do
+        let_it_be(:expiration_date) { 5.days.from_now }
+
+        before do
+          runner.update!(token_expires_at: expiration_date)
+        end
+
+        it { is_expected.to eq(expiration_date) }
+      end
+
+      context 'when token is expired' do
+        let_it_be(:expiration_date) { 5.days.ago }
+
+        before do
+          runner.update!(token_expires_at: expiration_date)
+        end
+
+        it { is_expected.to eq(expiration_date) }
+      end
+
+      context 'when token expiration is updated' do
+        let_it_be(:original_date) { 5.days.from_now }
+        let_it_be(:new_date) { 10.days.from_now }
+
+        it 'changes the expiration date' do
+          runner.update!(token_expires_at: original_date)
+
+          expect { runner.update!(token_expires_at: new_date) }
+            .to change { runner.token_expires_at }
+            .from(original_date)
+            .to(new_date)
+        end
+      end
+    end
+
     def does_db_update
       expect { heartbeat }.to change { runner.reload.read_attribute(:contacted_at) }
     end

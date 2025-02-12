@@ -18,6 +18,7 @@ module API
         expose(:architecture) { |runner, _options| latest_runner_manager(runner)&.architecture }
         expose :contacted_at
         expose :maintenance_note
+        expose :token_expires_at
 
         expose :projects, with: Entities::BasicProjectDetails do |runner, options|
           if options[:current_user].can_read_all_resources?

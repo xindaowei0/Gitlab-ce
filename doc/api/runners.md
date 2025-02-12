@@ -105,7 +105,8 @@ Example response:
         "runner_type": "project_type",
         "name": null,
         "online": true,
-        "status": "online"
+        "status": "online",
+        "token_expires_at": "2025-06-22T16:45:56.000Z"
     },
     {
         "active": true,
@@ -117,7 +118,8 @@ Example response:
         "runner_type": "group_type",
         "name": null,
         "online": false,
-        "status": "offline"
+        "status": "offline",
+        "token_expires_at": "2025-07-01T00:25:14.000Z"
     }
 ]
 ```
@@ -188,7 +190,8 @@ Example response:
         "runner_type": "instance_type",
         "name": null,
         "online": true,
-        "status": "online"
+        "status": "online",
+        "token_expires_at": "2025-06-22T16:45:56.000Z"
     },
     {
         "active": true,
@@ -200,7 +203,8 @@ Example response:
         "runner_type": "instance_type",
         "name": null,
         "online": false,
-        "status": "offline"
+        "status": "offline",
+        "token_expires_at": "2025-06-22T16:45:56.000Z"
     },
     {
         "active": true,
@@ -212,7 +216,8 @@ Example response:
         "runner_type": "project_type",
         "name": null,
         "online": true,
-        "status": "paused"
+        "status": "paused",
+        "token_expires_at": "2025-06-22T16:45:56.000Z"
     },
     {
         "active": true,
@@ -224,7 +229,8 @@ Example response:
         "runner_type": "group_type",
         "name": null,
         "online": false,
-        "status": "offline"
+        "status": "offline",
+        "token_expires_at": "2025-06-22T16:45:56.000Z"
     }
 ]
 ```
@@ -312,7 +318,8 @@ Example response:
     ],
     "version": null,
     "access_level": "ref_protected",
-    "maximum_timeout": 3600
+    "maximum_timeout": 3600,
+    "token_expires_at": "2025-06-22T16:45:56.000Z"
 }
 ```
 
@@ -400,7 +407,8 @@ Example response:
     ],
     "version": null,
     "access_level": "ref_protected",
-    "maximum_timeout": null
+    "maximum_timeout": null,
+    "token_expires_at": "2025-06-22T16:45:56.000Z"
 }
 ```
 
@@ -645,7 +653,8 @@ Example response:
         "runner_type": "project_type",
         "name": null,
         "online": false,
-        "status": "offline"
+        "status": "offline",
+        "token_expires_at": "2025-06-22T16:45:56.000Z"
     },
     {
         "active": true,
@@ -657,7 +666,8 @@ Example response:
         "runner_type": "instance_type",
         "name": null,
         "online": true,
-        "status": "online"
+        "status": "online",
+        "token_expires_at": "2025-06-22T16:45:56.000Z"
     }
 ]
 ```
@@ -706,7 +716,8 @@ Example response:
     "runner_type": "project_type",
     "name": null,
     "online": true,
-    "status": "online"
+    "status": "online",
+    "token_expires_at": "2025-06-22T16:45:56.000Z"
 }
 ```
 
@@ -794,7 +805,8 @@ Example response:
     "runner_type": "instance_type",
     "name": "gitlab-runner",
     "online": null,
-    "status": "never_contacted"
+    "status": "never_contacted",
+    "token_expires_at": "2025-06-22T16:45:56.000Z"
   },
   {
     "id": 6,
@@ -806,7 +818,8 @@ Example response:
     "runner_type": "instance_type",
     "name": "gitlab-runner",
     "online": false,
-    "status": "offline"
+    "status": "offline",
+    "token_expires_at": "2025-06-22T16:45:56.000Z"
   },
   {
     "id": 8,
@@ -818,7 +831,8 @@ Example response:
     "runner_type": "group_type",
     "name": "gitlab-runner",
     "online": null,
-    "status": "never_contacted"
+    "status": "never_contacted",
+    "token_expires_at": "2025-06-22T16:45:56.000Z"
   }
 ]
 ```

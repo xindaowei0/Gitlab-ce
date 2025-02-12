@@ -21,6 +21,7 @@ module API
         # DEPRECATED
         # TODO Remove in v5 in favor of `status` for REST calls, see https://gitlab.com/gitlab-org/gitlab/-/issues/375709
         expose :deprecated_rest_status, as: :status, documentation: { type: 'string', example: 'online' }
+        expose :token_expires_at, documentation: { type: 'dateTime', example: '2025-06-22T16:45:56.000Z' }
       end
     end
   end
