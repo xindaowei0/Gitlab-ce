@@ -48571,10 +48571,16 @@ msgstr ""
 msgid "Reveal values"
 msgstr ""
 
+msgid "Revert commit"
+msgstr ""
+
 msgid "Revert this commit"
 msgstr ""
 
 msgid "Revert this merge request"
+msgstr ""
+
+msgid "Reverted with commit %{sha}"
 msgstr ""
 
 msgid "Review"

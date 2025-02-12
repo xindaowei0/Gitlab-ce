@@ -2,7 +2,7 @@
 import { GlTooltipDirective } from '@gitlab/ui';
 import api from '~/api';
 import { createAlert } from '~/alert';
-import { s__, __ } from '~/locale';
+import { s__, __, sprintf } from '~/locale';
 import { OPEN_REVERT_MODAL, OPEN_CHERRY_PICK_MODAL } from '~/projects/commit/constants';
 import modalEventHub from '~/projects/commit/event_hub';
 import eventHub from '../../event_hub';
@@ -77,6 +77,12 @@ export default {
           href: this.mr.revertInForkPath,
           testId: 'revert-button',
           dataMethod: 'post',
+        });
+      } else if (this.mr.revert) {
+        actions.push({
+          text: __('Revert commit'),
+          tooltipText: sprintf(__('Reverted with commit %{sha}'), { sha: this.mr.revert.sha }),
+          href: this.mr.revert.path,
         });
       }
 

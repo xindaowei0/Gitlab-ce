@@ -180,6 +180,7 @@ export default class MergeRequestStore {
     this.canCreateIssue = currentUser.can_create_issue || false;
     this.canCherryPickInCurrentMR = currentUser.can_cherry_pick_on_current_merge_request || false;
     this.canRevertInCurrentMR = currentUser.can_revert_on_current_merge_request || false;
+    this.revert = data.revert;
 
     this.setState();
   }

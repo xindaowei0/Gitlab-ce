@@ -153,6 +153,16 @@ class MergeRequestPollCachedWidgetEntity < IssuableEntity
     end
   end
 
+  expose :revert, if: ->(mr, _) { mr.commit_to_revert } do
+    expose :sha do |merge_request|
+      merge_request.commit_to_revert.sha
+    end
+
+    expose :path do |merge_request|
+      project_commit_path(merge_request.project, merge_request.commit_to_revert)
+    end
+  end
+
   expose :favicon_overlay_path,
     documentation: { type: 'string',
                      example: '/assets/ci_favicons/favicon_status_success.png' } do |merge_request|
