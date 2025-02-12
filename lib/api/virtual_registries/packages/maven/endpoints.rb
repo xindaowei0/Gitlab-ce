@@ -26,6 +26,8 @@ module API
             ).sent_through(:http_basic_auth)
           end
 
+          ::API::API.allow_access_with_scope :read_virtual_registry
+
           helpers do
             include ::Gitlab::Utils::StrongMemoize
 
