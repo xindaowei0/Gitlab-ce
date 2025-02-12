@@ -94,7 +94,7 @@ module Clusters
     end
 
     def resource_management_enabled?
-      false # Overridden in EE
+      ::Feature.enabled?(:gitlab_managed_cluster_resources, project)
     end
 
     private

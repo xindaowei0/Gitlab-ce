@@ -319,6 +319,18 @@ RSpec.describe Clusters::Agent, feature_category: :deployment_management do
   end
 
   describe '#resource_management_enabled?' do
-    it { expect(subject.resource_management_enabled?).to be_falsey }
+    let_it_be(:agent) { create(:cluster_agent) }
+
+    subject { agent.resource_management_enabled? }
+
+    context 'when feature flag is disabled' do
+      before do
+        stub_feature_flags(gitlab_managed_cluster_resources: false)
+      end
+
+      it { is_expected.to be_falsey }
+    end
+
+    it { is_expected.to be_truthy }
   end
 end
