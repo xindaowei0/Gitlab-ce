@@ -36191,6 +36191,9 @@ msgstr ""
 msgid "Minimum role required to cancel a pipeline or job"
 msgstr ""
 
+msgid "Minimum role to use pipeline variables"
+msgstr ""
+
 msgid "Minute"
 msgstr ""
 
@@ -38103,6 +38106,9 @@ msgid "No more than %{max_work_items} work items can be modified at the same tim
 msgstr ""
 
 msgid "No more than %{max_work_items} work items can be updated at the same time"
+msgstr ""
+
+msgid "No one allowed"
 msgstr ""
 
 msgid "No open merge requests"
@@ -41827,6 +41833,9 @@ msgid "Pipeline trigger tokens"
 msgstr ""
 
 msgid "Pipeline triggers"
+msgstr ""
+
+msgid "Pipeline variables cannot be used."
 msgstr ""
 
 msgid "PipelineCharts|An error has occurred when retrieving the analytics data"
@@ -48334,6 +48343,9 @@ msgstr ""
 msgid "Required approvals (%{approvals_given} of %{required} given, you've approved)"
 msgstr ""
 
+msgid "Required in this branch."
+msgstr ""
+
 msgid "Required in this project."
 msgstr ""
 
@@ -53403,6 +53415,9 @@ msgstr ""
 msgid "Select target project"
 msgstr ""
 
+msgid "Select the minimum role that is allowed to run a new pipeline with pipeline variables."
+msgstr ""
+
 msgid "Select timezone"
 msgstr ""
 
@@ -58196,6 +58211,9 @@ msgstr ""
 msgid "There was a problem fetching the pipeline summary."
 msgstr ""
 
+msgid "There was a problem fetching the pipeline variables minimum role."
+msgstr ""
+
 msgid "There was a problem fetching the projects"
 msgstr ""
 
@@ -58209,6 +58227,9 @@ msgid "There was a problem sending the confirmation email"
 msgstr ""
 
 msgid "There was a problem updating the keep latest artifacts setting."
+msgstr ""
+
+msgid "There was a problem updating the pipeline variables minimum role setting."
 msgstr ""
 
 msgid "There was an error fetching configuration for charts"

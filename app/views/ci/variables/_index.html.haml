@@ -1,6 +1,10 @@
 - save_endpoint = local_assigns.fetch(:save_endpoint, nil)
 - is_group = !@group.nil?
 - is_project = !@project.nil?
+- is_top_level_group = @group && @group.parent.nil?
+
+- if is_top_level_group
+  #js-pipeline-variables-default-role{ data: { full_path: @group&.full_path } }
 
 = render 'ci/variables/attributes'
 
