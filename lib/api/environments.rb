@@ -200,9 +200,10 @@ module API
       end
 
       desc 'Stop an environment' do
-        detail 'It returns 200 if the environment was successfully stopped, and 404 if the environment does not exist.'
+        detail 'It returns 200 if the environment was successfully stopped.'
         success Entities::Environment
         failure [
+          { code: 400, message: 'Bad request' },
           { code: 401, message: 'Unauthorized' },
           { code: 404, message: 'Not found' }
         ]
@@ -221,10 +222,15 @@ module API
 
         authorize! :stop_environment, environment
 
-        ::Environments::StopService.new(user_project, current_user, declared_params(include_missing: false))
+        service_response = ::Environments::StopService.new(user_project, current_user, declared_params(include_missing: false))
                                  .execute(environment)
 
-        status 200
+        if service_response.error?
+          status 400
+        else
+          status 200
+        end
+
         present environment, with: Entities::Environment, current_user: current_user
       end
 
