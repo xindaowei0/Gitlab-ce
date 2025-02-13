@@ -244,7 +244,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3.2.0",
     "@eslint/js": "^9.15.0",
-    "@gitlab/eslint-plugin": "20.6.0",
+    "@gitlab/eslint-plugin": "20.7.1",
     "@gitlab/noop": "^1.0.1",
     "@gitlab/stylelint-config": "6.2.2",
     "@graphql-eslint/eslint-plugin": "3.20.1",
@@ -313,7 +313,7 @@
     "yarn-deduplicate": "^6.0.2"
   },
   "resolutions": {
-    "**/glob/jackspeak": "npm:@gitlab/noop@1.0.0",
+    "**/glob/jackspeak": "npm:@gitlab/noop@1.0.1",
     "**/simple-update-notifier/semver": "^7.0.0",
     "@types/node": "14.17.5",
     "chokidar": "^3.5.3",
