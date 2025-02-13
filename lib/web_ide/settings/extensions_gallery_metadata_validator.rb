@@ -8,14 +8,14 @@ module WebIde
       # @param [Hash] context
       # @return [Gitlab::Fp::Result]
       def self.validate(context)
-        unless context.fetch(:requested_setting_names).include?(:vscode_extension_marketplace_metadata)
+        unless context.fetch(:requested_setting_names).include?(:vscode_extensions_gallery_metadata)
           return Gitlab::Fp::Result.ok(context)
         end
 
         context => { settings: Hash => settings }
-        settings => { vscode_extension_marketplace_metadata: Hash => extension_marketplace_metadata }
+        settings => { vscode_extensions_gallery_metadata: Hash => extensions_gallery_metadata }
 
-        validatable_hash = make_hash_validatable_by_json_schemer(extension_marketplace_metadata)
+        validatable_hash = make_hash_validatable_by_json_schemer(extensions_gallery_metadata)
         errors = validate_against_schema(validatable_hash)
 
         if errors.none?
