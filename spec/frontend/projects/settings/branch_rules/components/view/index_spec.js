@@ -192,6 +192,26 @@ describe('View branch rules', () => {
       },
     );
 
+    it.each`
+      allowEditSquashSetting | branch            | expectedIsEditAvailable | description
+      ${true}                | ${'main'}         | ${true}                 | ${'allowEditSquashSetting is true and branch is main'}
+      ${false}               | ${'main'}         | ${false}                | ${'allowEditSquashSetting is false and branch is main'}
+      ${false}               | ${'All branches'} | ${true}                 | ${'allowEditSquashSetting is false and target is All branches'}
+    `(
+      'expectedIsEditAvailable: $expectedIsEditAvailable when $description',
+      async ({ allowEditSquashSetting, branch, expectedIsEditAvailable }) => {
+        jest.spyOn(util, 'getParameterByName').mockReturnValueOnce(branch);
+
+        await createComponent({
+          glFeatures: { branchRuleSquashSettings: true },
+          canAdminProtectedBranches: true,
+          allowEditSquashSetting,
+        });
+
+        expect(findSquashSettingSection().props('isEditAvailable')).toBe(expectedIsEditAvailable);
+      },
+    );
+
     it('opens squash settings drawer when edit is clicked', async () => {
       await createComponent();
 
