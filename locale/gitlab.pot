@@ -17711,9 +17711,6 @@ msgstr ""
 msgid "CycleAnalyticsEvent|Merge request reviewer first assigned"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request was last approved at"
-msgstr ""
-
 msgid "CycleAnalyticsStage|Code"
 msgstr ""
 
@@ -20238,9 +20235,6 @@ msgid "Deployment|What would you like to see here?"
 msgstr ""
 
 msgid "Deployment|You"
-msgstr ""
-
-msgid "Deprecated"
 msgstr ""
 
 msgid "Deprecated API rate limits"
@@ -22809,9 +22803,6 @@ msgid "Environments|Stop environments that have not been updated since the speci
 msgstr ""
 
 msgid "Environments|Stop unused environments"
-msgstr ""
-
-msgid "Environments|Stopping environment"
 msgstr ""
 
 msgid "Environments|Synced"
@@ -26752,9 +26743,6 @@ msgstr ""
 msgid "GlobalSearch|Projects"
 msgstr ""
 
-msgid "GlobalSearch|Projects not indexed"
-msgstr ""
-
 msgid "GlobalSearch|Recent epics"
 msgstr ""
 
@@ -26915,6 +26903,9 @@ msgid "GlobalSearch|all GitLab"
 msgstr ""
 
 msgid "GlobalSearch|in %{scope}"
+msgstr ""
+
+msgid "GlobalSearch|projects not indexed"
 msgstr ""
 
 msgid "GlobalShortcuts|Copied reference to clipboard."
@@ -33556,7 +33547,7 @@ msgstr ""
 msgid "Learn more about seats owed"
 msgstr ""
 
-msgid "Learn more about shards and replicas in the %{configuration_link_start}advanced search configuration%{configuration_link_end} documentation. Changes don't take place until you %{recreated_link_start}recreate%{recreated_link_end} the index."
+msgid "Learn more about shards and replicas in the %{configuration_link_start}Advanced Search configuration%{configuration_link_end} documentation. Changes don't take place until you %{recreated_link_start}recreate%{recreated_link_end} the index."
 msgstr ""
 
 msgid "Learn more."
@@ -34309,9 +34300,6 @@ msgid "Manage comment templates"
 msgstr ""
 
 msgid "Manage configuration"
-msgstr ""
-
-msgid "Manage deployments"
 msgstr ""
 
 msgid "Manage framework"
@@ -36600,9 +36588,6 @@ msgid "MlModelRegistry|Experiment"
 msgstr ""
 
 msgid "MlModelRegistry|Failed to delete model with error: %{message}"
-msgstr ""
-
-msgid "MlModelRegistry|Failed to load experiments with error: %{error}"
 msgstr ""
 
 msgid "MlModelRegistry|Failed to load model runs with error: %{message}"
@@ -39066,7 +39051,7 @@ msgstr ""
 msgid "Now, personalize your GitLab experience"
 msgstr ""
 
-msgid "Number of Elasticsearch shards and replicas per index"
+msgid "Number of Elasticsearch shards and replicas per index:"
 msgstr ""
 
 msgid "Number of Git pushes after which Gitaly is asked to optimize a repository."
@@ -48346,9 +48331,6 @@ msgstr ""
 msgid "Required approvals (%{approvals_given} of %{required} given, you've approved)"
 msgstr ""
 
-msgid "Required in this branch."
-msgstr ""
-
 msgid "Required in this project."
 msgstr ""
 
@@ -50160,9 +50142,6 @@ msgstr ""
 msgid "Scan pushed document contents for policy breaks. %{docs_link}"
 msgstr ""
 
-msgid "ScanExecutionPolicy|%{boldStart}inject_ci%{boldEnd} strategy was deprecated. It was replaced by %{boldStart}inject_policy%{boldEnd} which enforces custom stages. %{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "ScanExecutionPolicy|%{hostname}'s timezone"
 msgstr ""
 
@@ -50232,9 +50211,6 @@ msgstr ""
 msgid "ScanExecutionPolicy|Inject"
 msgstr ""
 
-msgid "ScanExecutionPolicy|Inject without custom stages"
-msgstr ""
-
 msgid "ScanExecutionPolicy|Key"
 msgstr ""
 
@@ -50302,9 +50278,6 @@ msgid "ScanExecutionPolicy|Select timezone"
 msgstr ""
 
 msgid "ScanExecutionPolicy|The content of this pipeline execution YAML file is injected into the .gitlab-ci.yml file of the target project. All GitLab CI/CD features are supported."
-msgstr ""
-
-msgid "ScanExecutionPolicy|The content of this pipeline execution YAML file is injected into the .gitlab-ci.yml file of the target project. Custom stages used in the pipeline execution YAML are ignored, unless they are defined in the `.gitlab-ci.yml` file of the target project. All GitLab CI/CD features are supported."
 msgstr ""
 
 msgid "ScanExecutionPolicy|The content of this pipeline execution YAML file overrides the .gitlab-ci.yml file of the target project. All GitLab CI/CD features are supported."
@@ -52771,9 +52744,6 @@ msgstr ""
 msgid "SecurityReports|All projects"
 msgstr ""
 
-msgid "SecurityReports|All scanners"
-msgstr ""
-
 msgid "SecurityReports|All severities"
 msgstr ""
 
@@ -53030,9 +53000,6 @@ msgid "SecurityReports|Results show vulnerability findings from the latest succe
 msgstr ""
 
 msgid "SecurityReports|Scan details"
-msgstr ""
-
-msgid "SecurityReports|Scanner"
 msgstr ""
 
 msgid "SecurityReports|Security dashboard"
@@ -53572,33 +53539,6 @@ msgid "Service account token expiration"
 msgstr ""
 
 msgid "Service accounts"
-msgstr ""
-
-msgid "ServiceAccounts|Add Service Account"
-msgstr ""
-
-msgid "ServiceAccounts|An error occurred while fetching the service accounts."
-msgstr ""
-
-msgid "ServiceAccounts|Delete Account"
-msgstr ""
-
-msgid "ServiceAccounts|Delete Account and Contributions"
-msgstr ""
-
-msgid "ServiceAccounts|Edit"
-msgstr ""
-
-msgid "ServiceAccounts|Manage Access Tokens"
-msgstr ""
-
-msgid "ServiceAccounts|Name"
-msgstr ""
-
-msgid "ServiceAccounts|Service Accounts"
-msgstr ""
-
-msgid "ServiceAccounts|Service accounts are non-human accounts that allow interactions between software applications, systems, or services. %{learnMore}"
 msgstr ""
 
 msgid "ServiceAccount|No more seats are available to create Service Account User"
@@ -66253,9 +66193,6 @@ msgstr ""
 msgid "You are about to transfer %{code_start}%{project_full_name}%{code_end} to another namespace. This action changes the %{link_to_namespace_change_doc} and can lead to %{link_to_data_loss_doc}."
 msgstr ""
 
-msgid "You are almost out of Pages parallel deployments. Delete some deployments or you will be unable to create new ones soon. %{link}."
-msgstr ""
-
 msgid "You are already a member of this %{member_source}."
 msgstr ""
 
@@ -66332,9 +66269,6 @@ msgid "You are now impersonating %{username}"
 msgstr ""
 
 msgid "You are on a read-only GitLab instance."
-msgstr ""
-
-msgid "You are out of Pages parallel deployments. Delete some existing deployments to be able to create new ones. %{link}."
 msgstr ""
 
 msgid "You are receiving this email because you are an Owner of the Group."
@@ -66503,9 +66437,6 @@ msgid "You can view the source or %{linkStart}%{cloneIcon} clone the repository%
 msgstr ""
 
 msgid "You can't approve because you added one or more commits to this merge request."
-msgstr ""
-
-msgid "You can't edit files directly in this project. Fork this project and submit a merge request with your changes."
 msgstr ""
 
 msgid "You can't follow more than %{limit} users. To follow more users, unfollow some others."
