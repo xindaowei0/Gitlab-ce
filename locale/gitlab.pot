@@ -17711,6 +17711,9 @@ msgstr ""
 msgid "CycleAnalyticsEvent|Merge request reviewer first assigned"
 msgstr ""
 
+msgid "CycleAnalyticsEvent|Merge request was last approved at"
+msgstr ""
+
 msgid "CycleAnalyticsStage|Code"
 msgstr ""
 
@@ -28048,6 +28051,12 @@ msgid "GroupSettings|Disable personal access tokens"
 msgstr ""
 
 msgid "GroupSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
+msgstr ""
+
+msgid "GroupSettings|Enable JWT format for CI/CD job tokens"
+msgstr ""
+
+msgid "GroupSettings|Enable JWT format for the CI_JOB_TOKEN variable. When disabled, it uses the legacy database format."
 msgstr ""
 
 msgid "GroupSettings|Enable caching of hierarchical objects (subgroups and projects) to improve the performance of group-level features within a large group."
@@ -52768,6 +52777,9 @@ msgstr ""
 msgid "SecurityReports|All projects"
 msgstr ""
 
+msgid "SecurityReports|All scanners"
+msgstr ""
+
 msgid "SecurityReports|All severities"
 msgstr ""
 
@@ -53024,6 +53036,9 @@ msgid "SecurityReports|Results show vulnerability findings from the latest succe
 msgstr ""
 
 msgid "SecurityReports|Scan details"
+msgstr ""
+
+msgid "SecurityReports|Scanner"
 msgstr ""
 
 msgid "SecurityReports|Security dashboard"
