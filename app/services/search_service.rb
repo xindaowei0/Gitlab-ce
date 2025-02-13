@@ -78,7 +78,7 @@ class SearchService
   end
 
   def abuse_detected?
-    params.abusive?
+    params.abusive? || abusive_pipes?
   end
   strong_memoize_attr :abuse_detected?
 
@@ -122,6 +122,10 @@ class SearchService
   end
 
   private
+
+  def abusive_pipes?
+    params.abuse_detection.abusive_pipes?
+  end
 
   def page
     [1, params[:page].to_i].max
