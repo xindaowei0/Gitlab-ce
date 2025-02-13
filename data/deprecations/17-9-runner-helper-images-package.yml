@@ -1,0 +1,25 @@
+- title: Make the `gitlab-runner-helper-images` Linux OS package an optional dependency of `gitlab-runner`
+  # The milestones for the deprecation announcement, and the removal.
+  removal_milestone: "18.0"
+  announcement_milestone: "17.9"
+  # Change breaking_change to false if needed.
+  breaking_change: true
+  window: # Can be 1, 2, or 3 - The window when the breaking change will be deployed on GitLab.com
+  reporter: deastman # The GitLab username of the person reporting the change
+  stage: verify
+  issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/517765
+  # Use the impact calculator https://gitlab-com.gitlab.io/gl-infra/breaking-change-impact-calculator/?
+  impact: medium # Can be one of: [critical, high, medium, low]
+  scope: instance, group, project # Can be one or a combination of: [instance, group, project]
+  resolution_role: Maintainer # Can be one of: [Admin, Owner, Maintainer, Developer]
+  manual_task: true # Can be true or false. Use this to denote whether a resolution action must be performed manually (true), or if it can be automated by using the API or other automation (false).
+  body: | # (required) Don't change this line.
+    Currently, the `gitlab-runner` OS package depends on the `gitlab-runner-helper-images` package. The
+    `gitlab-runner-helper-images` package provides an exported archive of the `gitlab-runner-helper` Docker images for
+    several OS architectures. The archive is approximately 500MB and is only needed by some users. However, the dependency
+    requires all users to install the `gitlab-runner-helper-images` package even when they don't need the exported runner
+    helper images.
+
+    In GitLab 18.0, the `gitlab-runner-helper-images` package will become an optional dependency.
+    Users who need the exported helper images must install them explicitly. This change could cause
+    CI/CD jobs to fail if they attempt to pull the helper Docker image without installing the package.

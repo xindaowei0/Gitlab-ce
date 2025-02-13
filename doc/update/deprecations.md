@@ -1210,6 +1210,30 @@ for more information.
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
+### Make the `gitlab-runner-helper-images` Linux OS package an optional dependency of `gitlab-runner`
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.9</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/ee/update/terminology.html#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/517765).
+
+</div>
+
+Currently, the `gitlab-runner` OS package depends on the `gitlab-runner-helper-images` package. The
+`gitlab-runner-helper-images` package provides an exported archive of the `gitlab-runner-helper` Docker images for
+several OS architectures. The archive is approximately 500MB and is only needed by some users. However, the dependency
+requires all users to install the `gitlab-runner-helper-images` package even when they don't need the exported runner
+helper images.
+
+In GitLab 18.0, the `gitlab-runner-helper-images` package will become an optional dependency.
+Users who need the exported helper images must install them explicitly. This change could cause
+CI/CD jobs to fail if they attempt to pull the helper Docker image without installing the package.
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
 ### OpenTofu CI/CD template
 
 <div class="deprecation-notes">
