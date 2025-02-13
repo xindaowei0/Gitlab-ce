@@ -37,20 +37,28 @@ export const syncWithVuex = (context) => {
     /** @type {{ store: VuexStore, namespace: string }} */ config;
   const getVuexState = namespace ? () => vuexStore.state[namespace] : () => vuexStore.state;
   context.store.$patch(getVuexState());
+
+  let commiting = false;
+
   vuexStore.subscribe(
-    () => {
-      context.store.$patch(getVuexState());
+    (mutation) => {
+      if (commiting) return;
+      const { payload, type } = mutation;
+      const [prefixOrName, name] = type.split('/');
+      commiting = true;
+      context.store[namespace ? name : prefixOrName](payload);
+      commiting = false;
     },
     { prepend: true },
   );
-  context.store.$subscribe(
-    namespace
-      ? () => {
-          vuexStore.state[namespace] = context.store.$state;
-        }
-      : () => {
-          vuexStore.replaceState(context.store.$state);
-        },
-    { flush: 'sync' },
-  );
+
+  context.store.$onAction(({ name, args }) => {
+    if (commiting) return;
+    const mutationName = namespace ? `${namespace}/${name}` : name;
+    // eslint-disable-next-line no-underscore-dangle
+    if (!(mutationName in vuexStore._mutations)) return;
+    commiting = true;
+    vuexStore.commit(mutationName, ...args);
+    commiting = false;
+  });
 };
