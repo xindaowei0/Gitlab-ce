@@ -1,7 +1,15 @@
 <script>
-import { GlIcon, GlLink, GlDisclosureDropdown, GlDisclosureDropdownItem } from '@gitlab/ui';
+import {
+  GlIcon,
+  GlLink,
+  GlDisclosureDropdown,
+  GlDisclosureDropdownItem,
+  GlDropdownDivider,
+} from '@gitlab/ui';
 import TooltipOnTruncate from '~/vue_shared/directives/tooltip_on_truncate';
 import toast from '~/vue_shared/plugins/global_toast';
+import { visitUrl } from '~/lib/utils/url_utility';
+import { createBranchMRApiPathHelper } from '~/work_items/utils';
 
 export default {
   components: {
@@ -9,6 +17,7 @@ export default {
     GlLink,
     GlDisclosureDropdown,
     GlDisclosureDropdownItem,
+    GlDropdownDivider,
   },
   directives: {
     TooltipOnTruncate,
@@ -22,6 +31,19 @@ export default {
       type: Boolean,
       required: false,
       default: false,
+    },
+    canCreateMergeRequest: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
+    workItemFullPath: {
+      type: String,
+      required: true,
+    },
+    workItemIid: {
+      type: String,
+      required: true,
     },
   },
   computed: {
@@ -42,6 +64,16 @@ export default {
     },
     closeDropdown() {
       this.$refs.branchMoreActions.close();
+    },
+    createMergeRequest() {
+      const path = createBranchMRApiPathHelper.createMR({
+        fullPath: this.workItemFullPath,
+        workItemIid: this.workItemIid,
+        sourceBranch: this.branchName,
+      });
+
+      /** open the merge request once we have it created */
+      visitUrl(path);
     },
   },
 };
@@ -72,6 +104,14 @@ export default {
       no-caret
       placement="bottom-end"
     >
+      <gl-disclosure-dropdown-item
+        v-if="canCreateMergeRequest"
+        data-testid="branch-create-merge-request"
+        @action="createMergeRequest()"
+      >
+        <template #list-item>{{ __('Create merge request') }}</template>
+      </gl-disclosure-dropdown-item>
+      <gl-dropdown-divider v-if="canCreateMergeRequest" />
       <gl-disclosure-dropdown-item
         data-testid="branch-copy-name"
         :data-clipboard-text="branchName"
