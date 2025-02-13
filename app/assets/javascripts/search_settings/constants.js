@@ -5,7 +5,7 @@ export const EXCLUDED_NODES = ['OPTION'];
 export const HIDE_CLASS = 'gl-hidden';
 
 // used to highlight the text that matches the * search term
-export const HIGHLIGHT_CLASS = 'gl-bg-orange-100';
+export const HIGHLIGHT_CLASS = 'gl-bg-feedback-info gl-text-feedback-info';
 
 // used to remove padding for text that matches the * search term
 export const NONE_PADDING_CLASS = 'gl-p-0';
