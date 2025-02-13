@@ -152,11 +152,16 @@ RSpec.describe Integrations::Datadog, feature_category: :integrations do
     end
   end
 
-  describe '#help' do
-    subject { instance.help }
+  describe '.help' do
+    subject(:help) { described_class.help }
 
-    it { is_expected.to be_a(String) }
-    it { is_expected.not_to be_empty }
+    it 'links to the correct path' do
+      expect(help).to include('help/integration/datadog.md')
+    end
+
+    it 'contains custom link text' do
+      expect(help).to include('How do I set up this integration?')
+    end
   end
 
   describe 'upgrade from previous version' do
