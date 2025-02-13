@@ -223,6 +223,30 @@ RSpec.describe 'Database schema',
       timelogs: %w[user_id],
       todos: %w[target_id commit_id],
       uploads: %w[model_id organization_id namespace_id project_id],
+      uploads_9ba88c4165: %w[model_id],
+      abuse_report_uploads: %w[model_id],
+      achievement_uploads: %w[model_id],
+      ai_vectorizable_file_uploads: %w[model_id],
+      alert_management_alert_metric_image_uploads: %w[model_id],
+      appearance_uploads: %w[model_id],
+      bulk_import_export_upload_uploads: %w[model_id],
+      dependency_list_export_part_uploads: %w[model_id],
+      dependency_list_export_uploads: %w[model_id],
+      design_management_action_uploads: %w[model_id],
+      import_export_upload_uploads: %w[model_id],
+      issuable_metric_image_uploads: %w[model_id],
+      namespace_uploads: %w[model_id],
+      note_uploads: %w[model_id],
+      organization_detail_uploads: %w[model_id],
+      project_import_export_relation_export_upload_uploads: %w[model_id],
+      project_topic_uploads: %w[model_id],
+      project_uploads: %w[model_id],
+      snippet_uploads: %w[model_id],
+      user_permission_export_upload_uploads: %w[model_id],
+      user_uploads: %w[model_id],
+      vulnerability_export_part_uploads: %w[model_id],
+      vulnerability_export_uploads: %w[model_id],
+      vulnerability_remediation_uploads: %w[model_id],
       user_agent_details: %w[subject_id],
       users: %w[color_mode_id color_scheme_id created_by_id theme_id managing_group_id],
       users_star_projects: %w[user_id],
@@ -276,7 +300,7 @@ RSpec.describe 'Database schema',
       events: 16,
       group_type_ci_runners_e59bb2812d: 17,
       instance_type_ci_runners_e59bb2812d: 17,
-      issues: 39,
+      issues: 40,
       members: 21,
       merge_requests: 33,
       namespaces: 26,
@@ -456,68 +480,39 @@ RSpec.describe 'Database schema',
     let(:ignored_jsonb_columns_map) do
       {
         "Ai::Conversation::Message" => %w[extras error_details],
-        "Ai::DuoWorkflows::Checkpoint" => %w[checkpoint metadata], # https://gitlab.com/gitlab-org/gitlab/-/issues/468632
-        "ApplicationSetting" => %w[repository_storages_weighted oauth_provider rate_limits_unauthenticated_git_http],
+        "ApplicationSetting" => %w[repository_storages_weighted],
         "AlertManagement::Alert" => %w[payload],
-        "AlertManagement::HttpIntegration" => %w[payload_example],
-        "Ci::BuildMetadata" => %w[config_options config_variables runtime_runner_features],
+        "Ci::BuildMetadata" => %w[config_options config_variables],
         "Ci::Runner" => %w[config],
         "ExperimentSubject" => %w[context],
         "ExperimentUser" => %w[context],
         "Geo::Event" => %w[payload],
         "GeoNodeStatus" => %w[status],
-        "GitlabSubscriptions::UserAddOnAssignmentVersion" => %w[object], # Managed by paper_trail gem
         "Operations::FeatureFlagScope" => %w[strategies],
         "Operations::FeatureFlags::Strategy" => %w[parameters],
         "Organizations::OrganizationSetting" => %w[settings], # Custom validations
         "Packages::Composer::Metadatum" => %w[composer_json],
         "RawUsageData" => %w[payload], # Usage data payload changes often, we cannot use one schema
-        "Sbom::Occurrence" => %w[ancestors],
-        "Security::ApprovalPolicyRule" => %w[content],
-        "Security::Policy" => %w[metadata],
         "ServicePing::NonSqlServicePing" => %w[payload], # Usage data payload changes often, we cannot use one schema
         "ServicePing::QueriesServicePing" => %w[payload], # Usage data payload changes often, we cannot use one schema
-        "Security::ScanExecutionPolicyRule" => %w[content],
-        "Security::VulnerabilityManagementPolicyRule" => %w[content],
         "Releases::Evidence" => %w[summary],
+        "Vulnerabilities::Finding::Evidence" => %w[data], # Validation work in progress
+        "Ai::DuoWorkflows::Checkpoint" => %w[checkpoint metadata], # https://gitlab.com/gitlab-org/gitlab/-/issues/468632
         "RemoteDevelopment::WorkspacesAgentConfigVersion" => %w[object object_changes], # Managed by paper_trail gem
-        "RemoteDevelopment::WorkspacesAgentConfig" => %w[annotations labels],
-        "RemoteDevelopment::RemoteDevelopmentAgentConfig" => %w[annotations image_pull_secrets labels],
-        "Vulnerabilities::Finding" => %w[location],
-        "Vulnerabilities::Finding::Evidence" => %w[data] # Validation work in progress
+        "GitlabSubscriptions::UserAddOnAssignmentVersion" => %w[object] # Managed by paper_trail gem
       }.freeze
     end
 
-    def failure_message(model, column)
-      <<~FAILURE_MESSAGE
-              Expected #{model.name} to validate the schema of #{column}.
+    it 'uses json schema validator', :eager_load, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500903' do
+      columns_name_with_jsonb.each do |hash|
+        next if models_by_table_name[hash["table_name"]].nil?
 
-              Use JsonSchemaValidator in your model when using a jsonb column.
-              See doc/development/migration_style_guide.html#storing-json-in-database for more information.
-
-              To fix this, please add `validates :#{column}, json_schema: { filename: "filename" }` in your model file, for example:
-
-              class #{model.name}
-                validates :#{column}, json_schema: { filename: "filename" }
-              end
-      FAILURE_MESSAGE
-    end
-
-    it 'uses json schema validator', :eager_load, :aggregate_failures, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500903' do
-      columns_name_with_jsonb.each do |jsonb_column|
-        column_name = jsonb_column["column_name"]
-        models = models_by_table_name[jsonb_column["table_name"]] || []
-
-        models.each do |model|
+        models_by_table_name[hash["table_name"]].each do |model|
           # Skip migration models
           next if model.name.include?('Gitlab::BackgroundMigration')
-          next if ignored_jsonb_columns(model.name).include?(column_name)
 
-          has_validator = model.validators.any? do |v|
-            v.is_a?(JsonSchemaValidator) && v.attributes.include?(column_name.to_sym)
-          end
-
-          expect(has_validator).to be(true), failure_message(model, column_name)
+          jsonb_columns = [hash["column_name"]] - ignored_jsonb_columns(model.name)
+          expect(model).to validate_jsonb_schema(jsonb_columns)
         end
       end
     end

@@ -49,8 +49,10 @@ RSpec.describe Upload do
     end
 
     context 'before_save' do
+      let_it_be(:namespace) { create(:namespace) }
+      let(:project) { build_stubbed(:project, namespace: namespace) }
+
       it 'sets sharding key on create' do
-        project = build_stubbed(:project)
         upload = build(:upload, model: project)
 
         expect { upload.save! }
@@ -59,9 +61,8 @@ RSpec.describe Upload do
       end
 
       it 'sets sharding key on update' do
-        project = build_stubbed(:project)
         upload = create(:upload, model: project)
-        other_project = build_stubbed(:project)
+        other_project = build_stubbed(:project, namespace: create(:namespace))
 
         expect { upload.update!(model: other_project) }
           .to change { upload.namespace_id }.from(project.uploads_sharding_key.each_value.first)

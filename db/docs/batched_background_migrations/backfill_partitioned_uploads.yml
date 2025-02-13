@@ -1,0 +1,8 @@
+---
+migration_job_name: BackfillPartitionedUploads
+description: # Please capture what BackfillPartitionedUploads does
+feature_category: database
+introduced_by_url: # URL of the MR (or issue/commit) that introduced the migration
+milestone: '17.9'
+queued_migration_version: 20250212034216
+finalized_by: # version of the migration that finalized this BBM

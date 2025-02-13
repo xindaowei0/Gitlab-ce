@@ -319,7 +319,7 @@ module SearchHelper
       },
       {
         category: "Help",
-        label: _("Webhooks help"),
+        label: _("Webhooks Help"),
         url: help_page_path("user/project/integrations/webhooks.md")
       }
     ]
