@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Credentials inventory for GitLab.com
 ---
+
+# Credentials inventory for GitLab.com
 
 DETAILS:
 **Tier:** Ultimate
@@ -18,7 +19,7 @@ This page describes how to manage the credentials inventory for GitLab.com. To m
 
 In the credentials inventory, you can view:
 
-- For [enterprise users](../enterprise_user/_index.md):
+- For [enterprise users](../enterprise_user/index.md):
   - Personal access tokens (PATs).
   - SSH keys.
 

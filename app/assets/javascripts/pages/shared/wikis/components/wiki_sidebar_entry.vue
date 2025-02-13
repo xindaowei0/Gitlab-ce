@@ -52,19 +52,15 @@ export default {
       this.isCollapsed = !this.isCollapsed;
     },
     highlight(text) {
-      if (!this.searchTerm) {
-        return escape(text);
-      }
-
-      const escapedText = escape(text);
-      const regex = new RegExp(`(${this.searchTerm})`, 'i');
-      return `${escapedText.replace(
-        regex,
-        (match) => `<span class="gl-bg-status-warning">${match}</span>`,
-      )}`;
+      return this.searchTerm
+        ? String(escape(text)).replace(
+            new RegExp(this.searchTerm, 'i'),
+            (match) => `<strong>${match}</strong>`,
+          )
+        : escape(text);
     },
   },
-  safeHtmlConfig: { ALLOWED_TAGS: ['span'] },
+  safeHtmlConfig: { ALLOWED_TAGS: ['strong'] },
 };
 </script>
 <template>

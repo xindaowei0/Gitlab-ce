@@ -3,8 +3,9 @@ stage: Create
 group: Code Creation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Set up Code Suggestions."
-title: Set up Code Suggestions
 ---
+
+# Set up Code Suggestions
 
 You can use Code Suggestions in several different IDEs.
 To set up Code Suggestions, follow the instructions for your IDE.
@@ -19,7 +20,7 @@ To use Code Suggestions, you need:
 
 ## Configure editor extension
 
-Code Suggestions is part of an editor extension. To use Code Suggestions:
+Code Suggestions is part of an editor extension. To use Code Suggestions, you will:
 
 1. Install the extension in your IDE.
 1. Authenticate with GitLab from the IDE. You can use either OAuth or a personal access token.
@@ -103,7 +104,7 @@ Code Suggestions provides a LSP (Language Server Protocol) server, to support th
 | Mode     | Key mappings                          | Type      | Description |
 |----------|---------------------------------------|-----------|-------------|
 | `INSERT` | <kbd>Control</kbd>+<kbd>x</kbd>, <kbd>Control</kbd>+<kbd>o</kbd> | Built-in | Requests completions from GitLab Duo Code Suggestions through the language server. |
-| `NORMAL` | `<Plug>(GitLabToggleCodeSuggestions)` | `<Plug>`  | Toggles Code Suggestions on or off for the current buffer. Requires [configuration](../../../../editor_extensions/neovim/_index.md#configure-plug-key-mappings). |
+| `NORMAL` | `<Plug>(GitLabToggleCodeSuggestions)` | `<Plug>`  | Toggles Code Suggestions on or off for the current buffer. Requires [configuration](../../../../editor_extensions/neovim/index.md#configure-plug-key-mappings). |
 
 ## Verify that Code Suggestions is on
 
@@ -168,4 +169,4 @@ For more information, see the [JetBrains product documentation](https://www.jetb
 
 ### Turn off GitLab Duo
 
-Alternatively, you can [turn off GitLab Duo](../../../gitlab_duo/turn_on_off.md#turn-off-gitlab-duo-features) (which includes Code Suggestions) completely for a group, project, or instance.
+Alternatively, you can [turn off GitLab Duo](../../../../user/gitlab_duo/turn_on_off.md#turn-off-gitlab-duo-features) (which includes Code Suggestions) completely for a group, project, or instance.

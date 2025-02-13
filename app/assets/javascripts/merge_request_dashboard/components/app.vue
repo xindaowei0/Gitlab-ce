@@ -1,8 +1,5 @@
 <script>
-import { GlButton, GlAlert, GlTabs, GlTab, GlLink, GlBanner } from '@gitlab/ui';
-import mergeRequestIllustration from '@gitlab/svgs/dist/illustrations/merge-requests-sm.svg';
-import { helpPagePath } from '~/helpers/help_page_helper';
-import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser.vue';
+import { GlButton, GlAlert, GlTabs, GlTab, GlLink } from '@gitlab/ui';
 import TabTitle from './tab_title.vue';
 import MergeRequestsQuery from './merge_requests_query.vue';
 import CollapsibleSection from './collapsible_section.vue';
@@ -15,8 +12,6 @@ export default {
     GlTabs,
     GlTab,
     GlLink,
-    GlBanner,
-    UserCalloutDismisser,
     TabTitle,
     MergeRequestsQuery,
     CollapsibleSection,
@@ -46,34 +41,11 @@ export default {
         .map((list) => ({ query: list.query, variables: list.variables }));
     },
   },
-  mergeRequestIllustration,
-  docsPath: helpPagePath('/tutorials/merge_requests/homepage.html'),
 };
 </script>
 
 <template>
   <div>
-    <user-callout-dismisser feature-name="new_merge_request_dashboard_welcome">
-      <template #default="{ shouldShowCallout, dismiss }">
-        <gl-banner
-          v-if="shouldShowCallout"
-          :title="__('New, streamlined merge request homepage!')"
-          variant="introduction"
-          :button-text="__('See how it works')"
-          :button-link="$options.docsPath"
-          :svg-path="$options.mergeRequestIllustration"
-          @close="dismiss"
-        >
-          <p>
-            {{
-              __(
-                "Welcome to the new merge request homepage! This page gives you a centralized view of all the merge requests you're working on. Know at a glance what merge requests need your attention first so you can spend less time checking in, and more time reviewing and responding to feedback.",
-              )
-            }}
-          </p>
-        </gl-banner>
-      </template>
-    </user-callout-dismisser>
     <gl-tabs no-key-nav>
       <gl-tab
         v-for="tab in tabs"
@@ -88,7 +60,7 @@ export default {
         <div v-for="(lists, i) in tab.lists" :key="`lists_${i}`">
           <div
             v-if="i === 1"
-            class="gl-mb-5 gl-mt-8 gl-rounded-base gl-bg-strong gl-px-4 gl-py-2 gl-font-bold gl-text-subtle"
+            class="gl-mb-5 gl-mt-8 gl-rounded-base gl-bg-gray-50 gl-px-4 gl-py-2 gl-font-bold gl-text-subtle"
             data-testid="merge-request-count-explanation"
           >
             {{ __('Items below are excluded from the active count') }}
@@ -201,12 +173,8 @@ export default {
       </template>
     </gl-tabs>
     <div class="gl-mt-6 gl-text-center">
-      <gl-link href="https://gitlab.com/gitlab-org/gitlab/-/issues/515912">
+      <gl-link href="https://gitlab.com/gitlab-org/gitlab/-/issues/512314">
         {{ __('Leave feedback') }}
-      </gl-link>
-      <span class="gl-mx-2">|</span>
-      <gl-link :href="$options.docsPath">
-        {{ __('Documentation') }}
       </gl-link>
     </div>
   </div>

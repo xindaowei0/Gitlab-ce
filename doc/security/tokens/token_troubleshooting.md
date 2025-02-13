@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting GitLab tokens
 ---
+
+# Troubleshooting GitLab tokens
 
 When working with GitLab tokens, you might encounter the following issues.
 
@@ -19,7 +20,7 @@ Requests made using this token return a `401 Unauthorized` response. Too many
 unauthorized requests in a short period of time from the same IP address
 result in `403 Forbidden` responses from GitLab.com.
 
-For more information on authentication request limits, see [Git and container registry failed authentication ban](../../user/gitlab_com/_index.md#git-and-container-registry-failed-authentication-ban).
+For more information on authentication request limits, see [Git and container registry failed authentication ban](../../user/gitlab_com/index.md#git-and-container-registry-failed-authentication-ban).
 
 ### Identify expired access tokens from logs
 
@@ -30,7 +31,7 @@ Prerequisites:
 You must:
 
 - Be an administrator.
-- Have access to the [`api_json.log`](../../administration/logs/_index.md#api_jsonlog) file.
+- Have access to the [`api_json.log`](../../administration/logs/index.md#api_jsonlog) file.
 
 To identify which `401 Unauthorized` requests are failing due to
 expired access tokens, use the following fields in the `api_json.log` file:
@@ -57,7 +58,7 @@ entry:
 
 `meta.auth_fail_token_id` indicates that an access token of ID 12 was used.
 
-To find more information about this token, use the [personal access token API](../../api/personal_access_tokens.md#get-details-on-a-personal-access-token).
+To find more information about this token, use the [personal access token API](../../api/personal_access_tokens.md#get-single-personal-access-token).
 You can also use the API to [rotate the token](../../api/personal_access_tokens.md#rotate-a-personal-access-token).
 
 ### Replace expired access tokens
@@ -66,7 +67,7 @@ To replace the token:
 
 1. Check where this token may have been used previously, and remove it from any
    automation might still use the token.
-   - For personal access tokens, use the [API](../../api/personal_access_tokens.md#list-all-personal-access-tokens)
+   - For personal access tokens, use the [API](../../api/personal_access_tokens.md#list-personal-access-tokens)
      to list tokens that have expired recently. For example, go to `https://gitlab.com/api/v4/personal_access_tokens`,
      and locate tokens with a specific `expires_at` date.
    - For project access tokens, use the
@@ -80,7 +81,7 @@ To replace the token:
      or [User tokens API](../../api/user_tokens.md#create-a-personal-access-token).
    - For a project access token, [use the UI](../../user/project/settings/project_access_tokens.md#create-a-project-access-token)
      or [project access tokens API](../../api/project_access_tokens.md#create-a-project-access-token).
-   - For a group access token, [use the UI](../../user/group/settings/group_access_tokens.md#create-a-group-access-token)
+   - For a group access token, [use the UI](../../user/group/settings/group_access_tokens.md#create-a-group-access-token-using-ui)
      or [group access tokens API](../../api/group_access_tokens.md#create-a-group-access-token).
 1. Replace the old access token with the new access token. This process varies
    depending on how you use the token, for example if configured as a secret or
@@ -171,7 +172,7 @@ you might have unexpected authentication failures when trying to sign into GitLa
 on that date.
 
 To manage this issue, you should upgrade to GitLab 17.2 or later, because these versions
-contain a [tool that assists with analyzing, extending, or remove token expiration dates](../../administration/raketasks/tokens/_index.md).
+contain a [tool that assists with analyzing, extending, or remove token expiration dates](../../administration/raketasks/tokens/index.md).
 
 If you cannot run the tool, you can also run scripts in self-managed instances to identify
 tokens that either:

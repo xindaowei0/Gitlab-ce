@@ -2,8 +2,9 @@
 stage: Plan
 group: Optimize
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: DevOps adoption by instance
 ---
+
+# DevOps adoption by instance
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -12,7 +13,7 @@ DETAILS:
 DevOps Reports give you an overview of your entire instance's adoption of
 development, security, and operations features, along with a DevOps score.
 
-For more information about this feature, see also [DevOps adoption by group](../../user/group/devops_adoption/_index.md).
+For more information about this feature, see also [DevOps adoption by group](../../user/group/devops_adoption/index.md).
 
 ## DevOps score
 

@@ -363,10 +363,6 @@ module MergeRequestsHelper
       show_new_mr_dashboard_banner?
   end
 
-  def merge_request_squash_option?(merge_request)
-    merge_request.persisted? ? merge_request.squash : merge_request.squash_enabled_by_default?
-  end
-
   private
 
   def review_requested_merge_requests_count
@@ -489,7 +485,7 @@ module MergeRequestsHelper
     {
       tabs: [
         {
-          title: s_('MergeRequestsTab|Active'),
+          title: 'Active',
           key: '',
           lists: [
             [
@@ -578,7 +574,7 @@ module MergeRequestsHelper
           ]
         },
         {
-          title: s_('MergeRequestsTab|Merged'),
+          title: 'Merged',
           key: 'merged',
           lists: [
             [{

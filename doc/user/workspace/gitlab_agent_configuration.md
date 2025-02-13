@@ -3,8 +3,9 @@ stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Configure the GitLab agent for workspaces."
-title: GitLab agent configuration
 ---
+
+# GitLab agent configuration
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -72,7 +73,7 @@ To allow a cluster agent for workspaces in a group:
 
 GitLab updates the status of the selected agent to **Allowed**, and displays the agent in the **Allowed agents** tab.
 
-## Remove an allowed cluster agent for workspaces in a group
+## Remove an allowed cluster agent for workspaces within a group
 
 Prerequisites:
 
@@ -115,11 +116,10 @@ The `remote_development` clusters manage user credentials (such as personal acce
 Any misconfiguration in `user_access` might cause this private data to be accessible over the Kubernetes API.
 
 For more information about configuring `user_access`, see
-[Configure Kubernetes access](../clusters/agent/user_access.md#configure-kubernetes-access).
+[Configure Kubernetes access](../../user/clusters/agent/user_access.md#configure-kubernetes-access).
 
 ## Related topics
 
 - [Tutorial: Set up GitLab agent and proxies](set_up_gitlab_agent_and_proxies.md)
 - [Workspace settings](settings.md)
 - [Workspace configuration](configuration.md)
-- [Troubleshooting Workspaces](workspaces_troubleshooting.md)

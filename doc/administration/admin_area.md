@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GitLab Admin area
 ---
+
+# GitLab Admin area
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -195,7 +196,7 @@ The following totals are also included:
 - Blocked users
 - Total users
 
-GitLab billing is based on the number of [**Billable users**](../subscriptions/self_managed/_index.md#billable-users).
+GitLab billing is based on the number of [**Billable users**](../subscriptions/self_managed/index.md#billable-users).
 
 ### Add email to user
 
@@ -224,7 +225,7 @@ By default, users can create top-level groups. To prevent a user from creating a
 1. Clear the **Can create top-level group** checkbox.
 1. Select **Save changes**.
 
-It is also possible to [limit which roles can create a subgroup within a group](../user/group/subgroups/_index.md#change-who-can-create-subgroups).
+It is also possible to [limit which roles can create a subgroup within a group](../user/group/subgroups/index.md#change-who-can-create-subgroups).
 
 ## Administering groups
 
@@ -251,7 +252,7 @@ and Large File Storage (LFS) for all projects in the group. For more information
 To search for groups by name, enter your criteria in the search field. The group search is case
 insensitive, and applies partial matching.
 
-To [Create a new group](../user/group/_index.md#create-a-group) select **New group**.
+To [Create a new group](../user/group/index.md#create-a-group) select **New group**.
 
 ## Administering topics
 
@@ -331,7 +332,7 @@ To merge topics:
 ## Administering Gitaly servers
 
 You can list all Gitaly servers in the GitLab instance from the **Admin** area's **Gitaly servers**
-page. For more details, see [Gitaly](gitaly/_index.md).
+page. For more details, see [Gitaly](gitaly/index.md).
 
 To access the **Gitaly servers** page:
 
@@ -489,7 +490,7 @@ For multi-node systems we recommend ingesting the logs into services like Elasti
 
 The contents of these log files can be useful when troubleshooting a problem.
 
-For details of these log files and their contents, see [Log system](logs/_index.md).
+For details of these log files and their contents, see [Log system](logs/index.md).
 
 The content of each log file is listed in chronological order. To minimize performance issues, a maximum 2000 lines of each log file are shown.
 

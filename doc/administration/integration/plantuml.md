@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Configure PlantUML integration with GitLab Self-Managed."
-title: PlantUML
 ---
+
+# PlantUML
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -295,7 +296,7 @@ following:
 - `http://plantuml:8005/`
 - `http://localhost:8005/plantuml/`
 
-If you're running [GitLab with TLS](https://docs.gitlab.com/omnibus/settings/ssl/)
+If you're running [GitLab with TLS](https://docs.gitlab.com/omnibus/settings/ssl/index.html)
 you must configure this redirection, because PlantUML uses the insecure HTTP protocol.
 Newer browsers, such as [Google Chrome 86+](https://www.chromestatus.com/feature/4926989725073408),
 don't load insecure HTTP resources on pages served over HTTPS.

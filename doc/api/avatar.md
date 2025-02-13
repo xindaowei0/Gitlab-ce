@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Avatar API
 ---
+
+# Avatar API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -13,7 +14,7 @@ Use this API to interact with user avatars.
 
 ## Get details on an account avatar
 
-Gets the URL of an account [avatar](../user/profile/_index.md#access-your-user-settings) associated with a given public email address. This endpoint does not require authentication.
+Gets the URL of an account [avatar](../user/profile/index.md#access-your-user-settings) associated with a given public email address. This endpoint does not require authentication.
 
 - If successful, returns the URL of the avatar.
 - If no account is associated with the given email address, returns results from external avatar services.

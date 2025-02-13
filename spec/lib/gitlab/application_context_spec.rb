@@ -191,24 +191,23 @@ RSpec.describe Gitlab::ApplicationContext, feature_category: :shared do
     end
 
     context 'when using a runner project' do
-      let_it_be(:owner_project) { create(:project) }
-      let_it_be_with_reload(:runner) { create(:ci_runner, :project, projects: [owner_project]) }
+      let_it_be_with_reload(:runner) { create(:ci_runner, :project, projects: [project]) }
 
-      it 'sets project path from owner project' do
+      it 'sets project path from runner project' do
         context = described_class.new(runner: runner)
 
-        expect(result(context)).to include(project: runner.owner.full_path)
+        expect(result(context)).to include(project: runner.runner_projects.first.project.full_path)
       end
 
       context 'when the runner serves multiple projects' do
         before do
-          create(:ci_runner_project, runner: runner, project: project)
+          create(:ci_runner_project, runner: runner, project: create(:project))
         end
 
-        it 'sets project path from owner project' do
+        it 'does not set project path' do
           context = described_class.new(runner: runner)
 
-          expect(result(context)).to include(project: runner.owner.full_path)
+          expect(result(context)).to include(project: nil)
         end
       end
     end

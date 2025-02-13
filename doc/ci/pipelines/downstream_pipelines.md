@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Downstream pipelines
 ---
+
+# Downstream pipelines
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -32,8 +33,8 @@ Child pipelines:
 - Do not directly affect the overall status of the ref the pipeline runs against. For example,
   if a pipeline fails for the main branch, it's common to say that "main is broken".
   The status of child pipelines only affects the status of the ref if the child
-  pipeline is triggered with [`strategy:depend`](../yaml/_index.md#triggerstrategy).
-- Are automatically canceled if the pipeline is configured with [`interruptible`](../yaml/_index.md#interruptible)
+  pipeline is triggered with [`strategy:depend`](../yaml/index.md#triggerstrategy).
+- Are automatically canceled if the pipeline is configured with [`interruptible`](../yaml/index.md#interruptible)
   when a new pipeline is created for the same ref.
 - Are not displayed in the project's pipeline list. You can only view child pipelines on
   their parent pipeline's details page.
@@ -61,8 +62,8 @@ Multi-project pipelines:
   choose the ref of the downstream pipeline, and pass CI/CD variables to it.
 - Affect the overall status of the ref of the project it runs in, but does not
   affect the status of the triggering pipeline's ref, unless it was triggered with
-  [`strategy:depend`](../yaml/_index.md#triggerstrategy).
-- Are not automatically canceled in the downstream project when using [`interruptible`](../yaml/_index.md#interruptible)
+  [`strategy:depend`](../yaml/index.md#triggerstrategy).
+- Are not automatically canceled in the downstream project when using [`interruptible`](../yaml/index.md#interruptible)
   if a new pipeline runs for the same ref in the upstream pipeline. They can be
   automatically canceled if a new pipeline is triggered for the same ref on the downstream project.
 - Are visible in the downstream project's pipeline list.
@@ -77,7 +78,7 @@ always displays:
 
 ## Trigger a downstream pipeline from a job in the `.gitlab-ci.yml` file
 
-Use the [`trigger`](../yaml/_index.md#trigger) keyword in your `.gitlab-ci.yml` file
+Use the [`trigger`](../yaml/index.md#trigger) keyword in your `.gitlab-ci.yml` file
 to create a job that triggers a downstream pipeline. This job is called a trigger job.
 
 For example:
@@ -111,10 +112,10 @@ instead.
 
 ### Use `rules` to control downstream pipeline jobs
 
-Use CI/CD variables or the [`rules`](../yaml/_index.md#rulesif) keyword to
+Use CI/CD variables or the [`rules`](../yaml/index.md#rulesif) keyword to
 [control job behavior](../jobs/job_control.md) in downstream pipelines.
 
-When you trigger a downstream pipeline with the [`trigger`](../yaml/_index.md#trigger) keyword,
+When you trigger a downstream pipeline with the [`trigger`](../yaml/index.md#trigger) keyword,
 the value of the [`$CI_PIPELINE_SOURCE` predefined variable](../variables/predefined_variables.md)
 for all jobs is:
 
@@ -144,7 +145,7 @@ job3:
 
 ### Use a child pipeline configuration file in a different project
 
-You can use [`include:project`](../yaml/_index.md#includeproject) in a trigger job
+You can use [`include:project`](../yaml/index.md#includeproject) in a trigger job
 to trigger child pipelines with a configuration file in a different project:
 
 ```yaml
@@ -193,7 +194,7 @@ You can use a similar process for other templating languages like
 
 To trigger a child pipeline from a dynamically generated configuration file:
 
-1. Generate the configuration file in a job and save it as an [artifact](../yaml/_index.md#artifactspaths):
+1. Generate the configuration file in a job and save it as an [artifact](../yaml/index.md#artifactspaths):
 
    ```yaml
    generate-config:
@@ -232,7 +233,7 @@ this issue.
 ### Run child pipelines with merge request pipelines
 
 Pipelines, including child pipelines, run as branch pipelines by default when not using
-[`rules`](../yaml/_index.md#rules) or [`workflow:rules`](../yaml/_index.md#workflowrules).
+[`rules`](../yaml/index.md#rules) or [`workflow:rules`](../yaml/index.md#workflowrules).
 To configure child pipelines to run when triggered from a [merge request (parent) pipeline](merge_request_pipelines.md), use `rules` or `workflow:rules`.
 For example, using `rules`:
 
@@ -287,7 +288,7 @@ Use:
 - The `project` keyword to specify the full path to the downstream project.
   In [GitLab 15.3 and later](https://gitlab.com/gitlab-org/gitlab/-/issues/367660),
   you can use [variable expansion](../variables/where_variables_can_be_used.md#gitlab-ciyml-file).
-- The `branch` keyword to specify the name of a branch or [tag](../../user/project/repository/tags/_index.md)
+- The `branch` keyword to specify the name of a branch or [tag](../../user/project/repository/tags/index.md)
   in the project specified by `project`. You can use variable expansion.
 
 ## Trigger a multi-project pipeline by using the API
@@ -312,7 +313,7 @@ trigger_pipeline:
 
 ## View a downstream pipeline
 
-In the [pipeline details page](_index.md#pipeline-details), downstream pipelines display
+In the [pipeline details page](index.md#pipeline-details), downstream pipelines display
 as a list of cards on the right of the graph. From this view, you can:
 
 - Select a trigger job to see the triggered downstream pipeline's jobs.
@@ -353,13 +354,13 @@ To cancel a downstream pipeline that is still running, select **Cancel** (**{can
 
 ### Auto-cancel the parent pipeline from a downstream pipeline
 
-You can configure a child pipeline to [auto-cancel](../yaml/_index.md#workflowauto_cancelon_job_failure)
+You can configure a child pipeline to [auto-cancel](../yaml/index.md#workflowauto_cancelon_job_failure)
 as soon as one of its jobs fail.
 
 The parent pipeline only auto-cancels when a job in the child pipeline fails if:
 
 - The parent pipeline is also set up to auto-cancel on job failure.
-- The trigger job is configured with [`strategy: depend`](../yaml/_index.md#triggerstrategy).
+- The trigger job is configured with [`strategy: depend`](../yaml/index.md#triggerstrategy).
 
 For example:
 
@@ -406,7 +407,7 @@ In this example:
 ### Mirror the status of a downstream pipeline in the trigger job
 
 You can mirror the status of the downstream pipeline in the trigger job
-by using [`strategy: depend`](../yaml/_index.md#triggerstrategy):
+by using [`strategy: depend`](../yaml/index.md#triggerstrategy):
 
 ::Tabs
 
@@ -436,9 +437,9 @@ trigger_job:
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/422282) from GitLab Premium to GitLab Free in 16.8.
 
 After you trigger a multi-project pipeline, the downstream pipeline displays
-to the right of the [pipeline graph](_index.md#view-pipelines).
+to the right of the [pipeline graph](index.md#view-pipelines).
 
-In [pipeline mini graphs](_index.md#pipeline-mini-graphs), the downstream pipeline
+In [pipeline mini graphs](index.md#pipeline-mini-graphs), the downstream pipeline
 displays to the right of the mini graph.
 
 ## Fetch artifacts from an upstream pipeline
@@ -451,10 +452,10 @@ DETAILS:
 
 :::TabTitle Parent-child pipeline
 
-Use [`needs:pipeline:job`](../yaml/_index.md#needspipelinejob) to fetch artifacts from an
+Use [`needs:pipeline:job`](../yaml/index.md#needspipelinejob) to fetch artifacts from an
 upstream pipeline:
 
-1. In the upstream pipeline, save the artifacts in a job with the [`artifacts`](../yaml/_index.md#artifacts)
+1. In the upstream pipeline, save the artifacts in a job with the [`artifacts`](../yaml/index.md#artifacts)
    keyword, then trigger the downstream pipeline with a trigger job:
 
    ```yaml
@@ -491,11 +492,11 @@ upstream pipeline:
 
 :::TabTitle Multi-project pipeline
 
-Use [`needs:project`](../yaml/_index.md#needsproject) to fetch artifacts from an
+Use [`needs:project`](../yaml/index.md#needsproject) to fetch artifacts from an
 upstream pipeline:
 
 1. In GitLab 15.9 and later, [add the downstream project to the job token scope allowlist](../jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist) of the upstream project.
-1. In the upstream pipeline, save the artifacts in a job with the [`artifacts`](../yaml/_index.md#artifacts)
+1. In the upstream pipeline, save the artifacts in a job with the [`artifacts`](../yaml/index.md#artifacts)
    keyword, then trigger the downstream pipeline with a trigger job:
 
    ```yaml
@@ -548,7 +549,7 @@ To fetch the artifacts from the upstream `merge request` pipeline instead of the
 pass `CI_MERGE_REQUEST_REF_PATH` to the downstream pipeline using [variable inheritance](#pass-yaml-defined-cicd-variables):
 
 1. In GitLab 15.9 and later, [add the downstream project to the job token scope allowlist](../jobs/ci_job_token.md#add-a-group-or-project-to-the-job-token-allowlist) of the upstream project.
-1. In a job in the upstream pipeline, save the artifacts using the [`artifacts`](../yaml/_index.md#artifacts) keyword.
+1. In a job in the upstream pipeline, save the artifacts using the [`artifacts`](../yaml/index.md#artifacts) keyword.
 1. In the job that triggers the downstream pipeline, pass the `$CI_MERGE_REQUEST_REF_PATH` variable:
 
    ```yaml
@@ -592,13 +593,13 @@ but not from [merged results pipelines](merged_results_pipelines.md).
 
 ## Pass CI/CD variables to a downstream pipeline
 
-You can pass [CI/CD variables](../variables/_index.md) to a downstream pipeline with
+You can pass [CI/CD variables](../variables/index.md) to a downstream pipeline with
 a few different methods, based on where the variable is created or defined.
 
 ### Pass YAML-defined CI/CD variables
 
 You can use the `variables` keyword to pass CI/CD variables to a downstream pipeline.
-These variables are "trigger variables" for [variable precedence](../variables/_index.md#cicd-variable-precedence).
+These variables are "trigger variables" for [variable precedence](../variables/index.md#cicd-variable-precedence).
 
 For example:
 
@@ -637,12 +638,12 @@ staging:
 The `ENVIRONMENT` variable is available in every job defined in the downstream pipeline.
 
 The `VERSION` default variable is also available in the downstream pipeline, because
-all jobs in a pipeline, including trigger jobs, inherit [default `variables`](../yaml/_index.md#default-variables).
+all jobs in a pipeline, including trigger jobs, inherit [default `variables`](../yaml/index.md#default-variables).
 
 #### Prevent default variables from being passed
 
 You can stop default CI/CD variables from reaching the downstream pipeline with
-[`inherit:variables:false`](../yaml/_index.md#inheritvariables).
+[`inherit:variables:false`](../yaml/index.md#inheritvariables).
 
 For example:
 
@@ -716,7 +717,7 @@ trigger-job:
 The `UPSTREAM_BRANCH` variable, which contains the value of the upstream pipeline's `$CI_COMMIT_REF_NAME`
 predefined CI/CD variable, is available in the downstream pipeline.
 
-Do not use this method to pass [masked variables](../variables/_index.md#mask-a-cicd-variable)
+Do not use this method to pass [masked variables](../variables/index.md#mask-a-cicd-variable)
 to a multi-project pipeline. The CI/CD masking configuration is not passed to the
 downstream pipeline and the variable could be unmasked in job logs in the downstream project.
 
@@ -733,7 +734,7 @@ DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-You can pass variables to a downstream pipeline with [`dotenv` variable inheritance](../variables/_index.md#pass-an-environment-variable-to-another-job).
+You can pass variables to a downstream pipeline with [`dotenv` variable inheritance](../variables/index.md#pass-an-environment-variable-to-another-job).
 
 For example, in a [multi-project pipeline](#multi-project-pipelines):
 
@@ -773,15 +774,15 @@ For example, in a [multi-project pipeline](#multi-project-pipelines):
 
 ### Control what type of variables to forward to downstream pipelines
 
-Use the [`trigger:forward` keyword](../yaml/_index.md#triggerforward) to specify
+Use the [`trigger:forward` keyword](../yaml/index.md#triggerforward) to specify
 what type of variables to forward to the downstream pipeline. Forwarded variables
-are considered trigger variables, which have the [highest precedence](../variables/_index.md#cicd-variable-precedence).
+are considered trigger variables, which have the [highest precedence](../variables/index.md#cicd-variable-precedence).
 
 ## Downstream pipelines for deployments
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369061) in GitLab 16.4.
 
-You can use the [`environment`](../yaml/_index.md#environment) keyword with [`trigger`](../yaml/_index.md#trigger).
+You can use the [`environment`](../yaml/index.md#environment) keyword with [`trigger`](../yaml/index.md#trigger).
 You might want to use `environment` from a trigger job if your deployment and application projects are separately managed.
 
 ```yaml
@@ -794,7 +795,7 @@ deploy:
 A downstream pipeline can provision infrastructure, deploy to a designated environment, and return the deployment status
 to the upstream project.
 
-You can [view the environment and deployment](../environments/_index.md#view-environments-and-deployments)
+You can [view the environment and deployment](../environments/index.md#view-environments-and-deployments)
 from the upstream project.
 
 ### Advanced example

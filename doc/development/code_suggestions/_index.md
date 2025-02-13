@@ -54,7 +54,7 @@ with the deployed staging AI gateway. To do this:
    ```
 
 1. Restart the GDK.
-1. Ensure you followed the necessary [steps to enable the Code Suggestions feature](../../user/project/repository/code_suggestions/_index.md).
+1. Ensure you followed the necessary [steps to enable the Code Suggestions feature](../../user/project/repository/code_suggestions/index.md).
 1. Test out the Code Suggestions feature by opening the Web IDE for a project.
 
 ### Setup instructions to use GDK with the Code Suggestions Add-on
@@ -103,7 +103,7 @@ with the deployed staging AI gateway. To do this:
 After purchasing the Duo add-on, existing eligible users can be assigned/un-assigned to the Duo `add_on_purchase` in bulk. There are a few ways to perform this action, that apply for both SaaS and Self-managed instances,
 
 1. [Duo users management UI](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats)
-1. [GraphQL endpoint](../../api/graphql/assign_gitlab_duo_seats.md)
+1. [GraphQL endpoint](../../api/graphql/assign_gitlab_duo_seats.md#assign-gitlab-duo-seats-by-using-graphql)
 1. [Rake task](../../raketasks/user_management.md#bulk-assign-users-to-gitlab-duo-pro)
 
 The above methods make use of the [BulkAssignService](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/services/gitlab_subscriptions/duo/bulk_assign_service.rb)/[BulkUnassignService](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/services/gitlab_subscriptions/duo/bulk_unassign_service.rb), which evaluates eligibility criteria preliminarily before assigning/un-assigning the passed users in a single SQL operation.
@@ -111,7 +111,7 @@ The above methods make use of the [BulkAssignService](https://gitlab.com/gitlab-
 ### Setup instructions to use the Duo Pro add-on with a **staging** GitLab.com account
 
 1. Have your account ready at <https://staging.gitlab.com>.
-1. [Create a new group](../../user/group/_index.md#create-a-group) or use an existing one as the namespace which will receive the Duo Pro access.
+1. [Create a new group](../../user/group/index.md#create-a-group) or use an existing one as the namespace which will receive the Duo Pro access.
 1. Navigate to `Settings > Billing`.
 1. Initiate the purchase flow for the Ultimate plan by clicking on `Upgrade to Ultimate`.
 1. After being redirected to <https://customers.staging.gitlab.com>, click on `Continue with your Gitlab.com account`.

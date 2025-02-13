@@ -2,8 +2,9 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Jobs artifacts administration
 ---
+
+# Jobs artifacts administration
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -103,10 +104,10 @@ To disable artifacts site-wide:
 
 GitLab Runner can upload an archive containing the job artifacts to GitLab. By default,
 this is done when the job succeeds, but can also be done on failure, or always, with the
-[`artifacts:when`](../../ci/yaml/_index.md#artifactswhen) parameter.
+[`artifacts:when`](../../ci/yaml/index.md#artifactswhen) parameter.
 
 Most artifacts are compressed by GitLab Runner before being sent to the coordinator. The exception to this is
-[reports artifacts](../../ci/yaml/_index.md#artifactsreports), which are compressed after uploading.
+[reports artifacts](../../ci/yaml/index.md#artifactsreports), which are compressed after uploading.
 
 ### Using local storage
 
@@ -272,7 +273,7 @@ processing is done in a background worker and requires **no downtime**.
 
    ::EndTabs
 
-1. If [Geo](../geo/_index.md) is enabled, [reverify all job artifacts](../geo/replication/troubleshooting/synchronization_verification.md#reverify-one-component-on-all-sites).
+1. If [Geo](../geo/index.md) is enabled, [reverify all job artifacts](../geo/replication/troubleshooting/synchronization_verification.md#reverify-all-components-or-any-ssf-data-type-which-supports-verification).
 
 In some cases, you need to run the [orphan artifact file cleanup Rake task](../../raketasks/cleanup.md#remove-orphan-artifact-files)
 to clean up orphaned artifacts.
@@ -287,12 +288,12 @@ To migrate artifacts back to local storage:
 
 ## Expiring artifacts
 
-If [`artifacts:expire_in`](../../ci/yaml/_index.md#artifactsexpire_in) is used to set
+If [`artifacts:expire_in`](../../ci/yaml/index.md#artifactsexpire_in) is used to set
 an expiry for the artifacts, they are marked for deletion right after that date passes.
 Otherwise, they expire per the [default artifacts expiration setting](../settings/continuous_integration.md#default-artifacts-expiration).
 
 Artifacts are deleted by the `expire_build_artifacts_worker` cron job which Sidekiq
-runs every 7 minutes (`*/7 * * * *` in [Cron](../../topics/cron/_index.md) syntax).
+runs every 7 minutes (`*/7 * * * *` in [Cron](../../topics/cron/index.md) syntax).
 
 To change the default schedule on which expired artifacts are deleted:
 

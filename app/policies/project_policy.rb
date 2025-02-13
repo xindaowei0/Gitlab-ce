@@ -54,7 +54,9 @@ class ProjectPolicy < BasePolicy
   end
 
   desc "User owns the project's organization"
-  condition(:organization_owner) { owns_organization?(@subject.organization) }
+  condition(:organization_owner) do
+    owns_project_organization?
+  end
 
   rule { admin | organization_owner }.enable :read_all_organization_resources
 
@@ -663,14 +665,6 @@ class ProjectPolicy < BasePolicy
     enable :change_restrict_user_defined_variables
     enable :create_protected_branch
     enable :admin_protected_branch
-    enable :admin_protected_environments
-  end
-
-  rule { can?(:manage_protected_tags) }.policy do
-    enable :read_protected_tags
-    enable :create_protected_tags
-    enable :update_protected_tags
-    enable :destroy_protected_tags
   end
 
   rule { can?(:admin_build) }.enable :manage_trigger
@@ -1048,7 +1042,6 @@ class ProjectPolicy < BasePolicy
     enable :import_project_members_from_another_project
     # ability to read, approve or reject member access requests of other users
     enable :admin_member_access_request
-    enable :read_member_access_request
   end
 
   rule { registry_enabled & can?(:admin_container_image) }.policy do
@@ -1158,6 +1151,21 @@ class ProjectPolicy < BasePolicy
     project.group && project.group.requesters.exists?(user_id: @user.id)
   end
   # rubocop: enable CodeReuse/ActiveRecord
+
+  # rubocop:disable Cop/UserAdmin -- specifically check the admin attribute
+  def owns_project_organization?
+    return false unless @user
+    return false unless user_is_user?
+    return false unless @subject.organization
+    # Ensure admins can't bypass admin mode.
+    return false if @user.admin? && !can?(:admin)
+
+    # Load the owners with a single query.
+    @subject.organization
+            .owner_user_ids
+            .include?(@user.id)
+  end
+  # rubocop:enable Cop/UserAdmin
 
   def team_access_level
     return -1 if @user.nil?

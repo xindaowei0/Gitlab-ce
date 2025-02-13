@@ -65,7 +65,7 @@ Consult these topics for information on contributing to specific GitLab features
 
 - [API style guide](api_styleguide.md) for contributing to the API
 - [GraphQL API style guide](api_graphql_styleguide.md) for contributing to the
-  [GraphQL API](../api/graphql/_index.md)
+  [GraphQL API](../api/graphql/index.md)
 
 ### GitLab components and features
 
@@ -98,7 +98,6 @@ Consult these topics for information on contributing to specific GitLab features
 - [Application settings](application_settings.md)
 - [Remote Development](remote_development/_index.md)
 - [Markdown (GLFM) development guide](gitlab_flavored_markdown/_index.md)
-- [Webhooks development guide](webhooks.md)
 
 ### Import and Export
 

@@ -471,7 +471,6 @@ module Ci
 
     def pages_generator?
       return false unless Gitlab.config.pages.enabled
-      return false unless options.present?
       return true if options[:pages].is_a?(Hash) || options[:pages] == true
 
       options[:pages] != false && name == 'pages' # Legacy behaviour
@@ -480,7 +479,11 @@ module Ci
     def pages
       return {} unless pages_generator? && publish_path_available?
 
-      { publish: expanded_publish_path }
+      {}.tap do |result|
+        result[:publish] = ExpandVariables.expand(options[:publish].to_s, -> {
+          base_variables.sort_and_expand_all
+        })
+      end
     end
     strong_memoize_attr :pages
 
@@ -646,6 +649,8 @@ module Ci
 
     def pages_variables
       ::Gitlab::Ci::Variables::Collection.new.tap do |variables|
+        next variables unless Feature.enabled?(:fix_pages_ci_variables, project)
+
         variables
           .append(key: 'CI_PAGES_HOSTNAME', value: project.pages_hostname)
           .append(key: 'CI_PAGES_URL', value: project.pages_url(pages))
@@ -802,9 +807,14 @@ module Ci
       return unless project
       return if user&.blocked?
 
-      return unless project.has_active_hooks?(:job_hooks) || project.has_active_integrations?(:job_hooks)
+      if Feature.enabled?(:ci_async_build_hooks_execution, project)
+        return unless project.has_active_hooks?(:job_hooks) || project.has_active_integrations?(:job_hooks)
 
-      Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
+        Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
+      else
+        project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
+        project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
+      end
     end
 
     def browsable_artifacts?
@@ -985,19 +995,8 @@ module Ci
       options&.dig(:artifacts, :exclude)&.any?
     end
 
-    def publish_path
-      return unless options.present?
-      return options[:publish] unless options[:pages].is_a?(Hash)
-
-      options.dig(:pages, :publish) || options[:publish]
-    end
-
     def publish_path_available?
-      publish_path.present?
-    end
-
-    def expanded_publish_path
-      ExpandVariables.expand(publish_path.to_s, -> { base_variables.sort_and_expand_all })
+      options&.dig(:publish).present?
     end
 
     def multi_build_steps?

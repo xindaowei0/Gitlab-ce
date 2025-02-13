@@ -271,7 +271,7 @@ turn can be handled by defining foreign keys with cascading deletes.
 
 Finalizing a batched background migration is done by calling
 `ensure_batched_background_migration_is_finished`, after at-least, one required stop from queuing it.
-This ensures a smooth upgrade process for GitLab Self-Managed instances.
+This ensures a smooth upgrade process for self-managed instances.
 
 It is important to finalize all batched background migrations when it is safe
 to do so. Leaving around old batched background migration is a form of
@@ -318,9 +318,9 @@ the finalization.
 
 Here is an example scenario:
 
-- 17.3 and 17.5 are required stops.
-- In 17.1 the batched background migration is queued.
-- In 17.4 the migration may be finalized, provided that it's completed in GitLab.com.
+- 17.2 and 17.5 are required stops.
+- In 17.0 the batched background migration is queued.
+- In 17.3 the migration may be finalized, provided that it's completed in GitLab.com.
 - In 17.6 the code related to the migration may be deleted.
 
 Batched background migration code is routinely deleted when migrations are squashed.

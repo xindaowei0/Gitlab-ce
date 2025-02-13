@@ -3,8 +3,9 @@ stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Configure your GitLab workspaces to manage your GitLab development environments."
-title: Configure workspaces
 ---
+
+# Configure workspaces
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -14,7 +15,7 @@ DETAILS:
 > - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/391543) in GitLab 16.0.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/136744) in GitLab 16.7. Feature flag `remote_development_feature_flag` removed.
 
-You can use [workspaces](_index.md) to create and manage isolated development environments for your GitLab projects.
+You can use [workspaces](index.md) to create and manage isolated development environments for your GitLab projects.
 Each workspace includes its own set of dependencies, libraries, and tools,
 which you can customize to meet the specific needs of each project.
 
@@ -24,13 +25,13 @@ Before you [create a workspace](#create-a-workspace), you must set up your infra
 To set up infrastructure for workspaces:
 
 1. Set up a Kubernetes cluster that the GitLab agent supports.
-   See the [supported Kubernetes versions](../clusters/agent/_index.md#supported-kubernetes-versions-for-gitlab-features).
+   See the [supported Kubernetes versions](../clusters/agent/index.md#supported-kubernetes-versions-for-gitlab-features).
 1. Ensure autoscaling for the Kubernetes cluster is enabled.
 1. In the Kubernetes cluster:
    1. Verify that a [default storage class](https://kubernetes.io/docs/concepts/storage/storage-classes/)
       is defined so that volumes can be dynamically provisioned for each workspace.
    1. Install an Ingress controller of your choice (for example, `ingress-nginx`).
-   1. [Install](../clusters/agent/install/_index.md) and [configure](gitlab_agent_configuration.md) the GitLab agent.
+   1. [Install](../clusters/agent/install/index.md) and [configure](gitlab_agent_configuration.md) the GitLab agent.
    1. Point [`dns_zone`](settings.md#dns_zone) and `*.<dns_zone>`
       to the load balancer exposed by the Ingress controller.
       This load balancer must support WebSockets.
@@ -51,6 +52,11 @@ Prerequisites:
 
 - You must [set up workspace infrastructure](#set-up-workspace-infrastructure).
 - You must have at least the Developer role for the workspace and agent projects.
+- In each project where you want to create a workspace, create a [devfile](index.md#devfile):
+  1. On the left sidebar, select **Search or go to** and find your project.
+  1. In the root directory of your project, create a file named `devfile`.
+     You can use one of the [example configurations](index.md#example-configurations).
+- Ensure the container images used in the devfile support [arbitrary user IDs](index.md#arbitrary-user-ids).
 
 To create a workspace:
 
@@ -59,11 +65,8 @@ To create a workspace:
 1. From the **Cluster agent** dropdown list, select a cluster agent owned by the group the project belongs to.
 1. From the **Git reference** dropdown list, select the branch, tag, or commit hash
    GitLab uses to create the workspace.
-1. From the **Devfile** dropdown list, select one of the following:
-
-   - [GitLab default devfile](_index.md#gitlab-default-devfile).
-   - [Custom devfile](_index.md#custom-devfile).
-
+1. In **Devfile location**, enter the path to the devfile you use to configure the workspace.
+   If your devfile is not in the root directory of your project, specify a relative path.
 1. In **Variables**, enter the keys and values of the environment variables you want to inject into the workspace.
    To add a new variable, select **Add variable**.
 1. Select **Create workspace**.
@@ -89,9 +92,9 @@ For more information, see [`image_pull_secrets`](settings.md#image_pull_secrets)
 
 Prerequisites:
 
-- Ensure the container images used in the devfile support [arbitrary user IDs](_index.md#arbitrary-user-ids).
+- Ensure the container images used in the devfile support [arbitrary user IDs](index.md#arbitrary-user-ids).
   Sudo access for a workspace does not mean that the container image used
-  in a [devfile](_index.md#devfile) can run with a user ID of `0`.
+  in a [devfile](index.md#devfile) can run with a user ID of `0`.
 
 A development environment often requires sudo permissions to
 install, configure, and use dependencies during runtime.
@@ -152,7 +155,7 @@ To build and run containers in a workspace, see [configure sudo access for a wor
 
 Prerequisites:
 
-- You must enable SSH access for the images specified in your [devfile](_index.md#devfile).
+- You must enable SSH access for the images specified in your [devfile](index.md#devfile).
   For more information, see [update your workspace container image](#update-your-workspace-container-image).
 - You must configure a TCP load balancer that points to the GitLab workspaces proxy.
   For more information, see [update your DNS records](set_up_gitlab_agent_and_proxies.md#update-your-dns-records).
@@ -227,9 +230,38 @@ USER gitlab-workspaces
 
 ## Related topics
 
-- [Tutorial: Set up GitLab agent and proxies](set_up_gitlab_agent_and_proxies.md)
-- [Workspace settings](settings.md)
-- [Workspace configuration](configuration.md)
-- [Troubleshooting Workspaces](workspaces_troubleshooting.md)
 - [Quickstart guide for GitLab remote development workspaces](https://go.gitlab.com/AVKFvy)
 - [Set up your infrastructure for on-demand, cloud-based development environments in GitLab](https://go.gitlab.com/dp75xo)
+
+## Troubleshooting
+
+When working with workspaces, you might encounter the following issues.
+
+### Error: `Failed to renew lease`
+
+Creating a workspace can fail due to a known issue in the GitLab agent for Kubernetes.
+The following error message might appear in the agent's log:
+
+```plaintext
+{"level":"info","time":"2023-01-01T00:00:00.000Z","msg":"failed to renew lease gitlab-agent-remote-dev-dev/agent-123XX-lock: timed out waiting for the condition\n","agent_id":XXXX}
+```
+
+This issue occurs when an agent instance cannot renew its leadership lease, which results
+in the shutdown of leader-only modules including the `remote_development` module.
+To resolve this issue, restart the agent instance.
+
+### Error: `No agents available to create workspaces`
+
+When you create a workspace in a project, you might get the following error:
+
+```plaintext
+No agents available to create workspaces. Please consult Workspaces documentation for troubleshooting.
+```
+
+To resolve this issue:
+
+- If you do not have at least the Developer role for the workspace and agent projects, contact your administrator.
+- If the ancestor groups of the project do not have an allowed agent,
+  [allow an agent](gitlab_agent_configuration.md#allow-a-cluster-agent-for-workspaces-in-a-group) for any of these groups.
+- If the `remote_development` module is disabled for the GitLab agent,
+  set [`enabled`](settings.md#enabled) to `true`.

@@ -46,14 +46,14 @@
     id: 'syntax-highlighting-theme',
     options: { class: 'js-preferences-form' }) do |c|
     - c.with_description do
-      = s_('Preferences|Choose the syntax highlighting theme used when viewing or editing code in GitLab.')
+      = s_('Preferences|Customize the appearance of the syntax.')
       = succeed '.' do
         = link_to _('Learn more'), help_page_path('user/profile/preferences.md', anchor: 'change-the-syntax-highlighting-theme'), target: '_blank', rel: 'noopener noreferrer'
     - c.with_body do
       .syntax-theme.row
         - Gitlab::ColorSchemes.each do |scheme|
           %label.col-6.col-sm-4.col-md-3.col-lg-auto.gl-mb-5
-            .preview= image_tag "#{scheme.css_class}-scheme-preview.png", alt: "#{scheme.css_class} scheme preview"
+            .preview= image_tag "#{scheme.css_class}-scheme-preview.png", alt: "#{scheme.css_class}-scheme-preview.png"
             = f.gitlab_ui_radio_component :color_scheme_id, scheme.id,
               scheme.name,
               radio_options: { checked: user_color_schema_id == scheme.id }
@@ -187,7 +187,7 @@
     - c.with_description do
       = s_('Preferences|Turns on or off the ability to follow or be followed by other users.')
       = succeed '.' do
-        = link_to _('Learn more'), help_page_path('user/profile/_index.md', anchor: 'follow-users'), target: '_blank', rel: 'noopener noreferrer'
+        = link_to _('Learn more'), help_page_path('user/profile/index.md', anchor: 'follow-users'), target: '_blank', rel: 'noopener noreferrer'
     - c.with_body do
       .form-group
         = f.gitlab_ui_checkbox_component :enabled_following,

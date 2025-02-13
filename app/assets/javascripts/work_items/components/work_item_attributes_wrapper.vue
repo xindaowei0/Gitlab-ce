@@ -19,12 +19,8 @@ import {
   WIDGET_TYPE_COLOR,
   WIDGET_TYPE_CRM_CONTACTS,
   WORK_ITEM_TYPE_VALUE_EPIC,
-  WIDGET_TYPE_CUSTOM_FIELDS,
-  WORK_ITEM_TYPE_VALUE_MAP,
 } from '../constants';
-import { findHierarchyWidgetDefinition } from '../utils';
 import workItemParticipantsQuery from '../graphql/work_item_participants.query.graphql';
-import workItemAllowedParentTypesQuery from '../graphql/work_item_allowed_parent_types.query.graphql';
 
 import WorkItemAssignees from './work_item_assignees.vue';
 import WorkItemDueDate from './work_item_due_date.vue';
@@ -53,8 +49,6 @@ export default {
     WorkItemColor: () => import('ee_component/work_items/components/work_item_color.vue'),
     WorkItemRolledupDates: () =>
       import('ee_component/work_items/components/work_item_rolledup_dates.vue'),
-    WorkItemCustomFields: () =>
-      import('ee_component/work_items/components/work_item_custom_fields.vue'),
   },
   mixins: [glFeatureFlagMixin()],
   inject: ['hasSubepicsFeature'],
@@ -80,7 +74,6 @@ export default {
   data() {
     return {
       workItemParticipants: [],
-      allowedParentTypes: [],
     };
   },
   apollo: {
@@ -101,24 +94,6 @@ export default {
         return (
           this.isWidgetPresent(WIDGET_TYPE_PARTICIPANTS, workspace.workItem)?.participants?.nodes ||
           []
-        );
-      },
-      error(e) {
-        Sentry.captureException(e);
-      },
-    },
-    allowedParentTypes: {
-      query: workItemAllowedParentTypesQuery,
-      variables() {
-        return {
-          id: this.workItem.id,
-        };
-      },
-      update(data) {
-        return (
-          findHierarchyWidgetDefinition(data.workItem)?.allowedParentTypes?.nodes.map(
-            (el) => WORK_ITEM_TYPE_VALUE_MAP[el.name],
-          ) || []
         );
       },
       error(e) {
@@ -169,14 +144,11 @@ export default {
     showRolledupDates() {
       return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC;
     },
-    isParentEnabled() {
+    showParent() {
       return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC ? this.hasSubepicsFeature : true;
     },
     workItemParent() {
       return this.isWidgetPresent(WIDGET_TYPE_HIERARCHY)?.parent;
-    },
-    showParent() {
-      return this.allowedParentTypes.length > 0 && this.workItemHierarchy && this.isParentEnabled;
     },
     workItemTimeTracking() {
       return this.isWidgetPresent(WIDGET_TYPE_TIME_TRACKING);
@@ -192,23 +164,6 @@ export default {
     },
     workItemCrmContacts() {
       return this.isWidgetPresent(WIDGET_TYPE_CRM_CONTACTS) && this.glFeatures.workItemsAlpha;
-    },
-    showWorkItemCustomFields() {
-      // Making sure we have mocks only for flightjs (local) and gitlab-org (prod)
-      const isValidGroup = this.groupPath === 'flightjs' || this.groupPath === 'gitlab-org';
-
-      // @todo: Added flag and mocked CUSTOM_FIELDS widget while not suported by backend
-      return (
-        this.glFeatures.customFieldsFeature &&
-        this.workItem?.mockWidgets?.find((widget) => widget.type === WIDGET_TYPE_CUSTOM_FIELDS) &&
-        isValidGroup
-      );
-    },
-    workItemCustomFields() {
-      // @todo: Mocking CUSTOM_FIELDS widget while not suported by backend
-      return this.workItem?.mockWidgets?.find(
-        (widget) => widget.type === WIDGET_TYPE_CUSTOM_FIELDS,
-      );
     },
   },
   methods: {
@@ -351,14 +306,7 @@ export default {
         @error="$emit('error', $event)"
       />
     </template>
-    <work-item-custom-fields
-      v-if="showWorkItemCustomFields"
-      :custom-field-values="workItemCustomFields.customFieldValues"
-      :work-item-type="workItemType"
-      :full-path="fullPath"
-      :can-update="canUpdate"
-    />
-    <template v-if="showParent">
+    <template v-if="workItemHierarchy && showParent">
       <work-item-parent
         class="work-item-attributes-item"
         :can-update="canUpdate"

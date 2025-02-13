@@ -300,7 +300,6 @@
   - "scripts/lint/check_mermaid.mjs"
 
 .docs-deprecations-and-removals-patterns: &docs-deprecations-and-removals-patterns
-  - "doc/update/breaking_windows.md"
   - "doc/update/deprecations.md"
   - "data/deprecations/**/*"
   - "tooling/docs/**/*"
@@ -401,7 +400,7 @@
   - "scripts/rspec_helpers.sh"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
 
 .search-backend-patterns: &search-backend-patterns
@@ -508,7 +507,7 @@
   - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
 
 # .code-patterns + .backstage-patterns
@@ -537,7 +536,7 @@
   - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
   # Backstage changes
   - "Dangerfile"
@@ -574,7 +573,7 @@
   - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
   # QA changes
   - ".dockerignore"
@@ -617,7 +616,7 @@
   - "{,jh/}qa/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
 
 # .code-backstage-qa-patterns + .workhorse-patterns
@@ -649,7 +648,7 @@
   - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
   # Backstage changes
   - "Dangerfile"

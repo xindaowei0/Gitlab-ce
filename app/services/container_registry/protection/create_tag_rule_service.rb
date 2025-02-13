@@ -2,7 +2,7 @@
 
 module ContainerRegistry
   module Protection
-    class CreateTagRuleService < BaseProjectService
+    class CreateTagRuleService < BaseService
       ALLOWED_ATTRIBUTES = %i[
         tag_name_pattern
         minimum_access_level_for_push

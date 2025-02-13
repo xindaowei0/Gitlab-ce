@@ -17,7 +17,7 @@ There are several options for developing and debugging GitLab Observability:
 
 ### Run GDK and connect to the staging instance of GitLab Observability Backend
 
-This method takes advantage of our Cloud Connected Observability Backend. Your GitLab instance will require a valid Cloud License and will be treated as a GitLab Self-Managed instance, connected to a multi-tenant GitLab-hosted instance of the GitLab Observability Backend. See [this design document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/observability_for_self_managed/) for more details on how this works.
+This method takes advantage of our Cloud Connected Observability Backend. Your GitLab instance will require a valid Cloud License and will be treated as a self-managed instance, connected to a multi-tenant GitLab-hosted instance of the GitLab Observability Backend. See [this design document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/observability_for_self_managed/) for more details on how this works.
 
 How to enable:
 
@@ -61,7 +61,7 @@ How to enable:
 1. Restart your instance (e.g. `gdk restart`).
 1. Follow the [instructions to activate your new license](../../administration/license.md#activate-gitlab-ee).
 1. Test out the GitLab Observability feature by navigating to a project and selecting Tracing, Metrics, or Logs from the Monitor section of the navigation menu.
-1. If you are seeing 404 errors you might need to manually [refresh](../../subscriptions/self_managed/_index.md#manually-synchronize-subscription-data) your license data.
+1. If you are seeing 404 errors you might need to manually [refresh](../../subscriptions/self_managed/index.md#manually-synchronize-subscription-data) your license data.
 
 ### Use the purpose built `devvm`
 

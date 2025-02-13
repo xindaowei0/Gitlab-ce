@@ -192,7 +192,7 @@ deactivate B
 ```
 
 In addition to recording to the database, we also write these events to
-[a log file](../../administration/logs/_index.md#audit_jsonlog).
+[a log file](../../administration/logs/index.md#audit_jsonlog).
 
 ## Event type definitions
 
@@ -248,7 +248,7 @@ bundle exec rake gitlab:audit_event_types:check_docs
 ## Event streaming
 
 All events where the entity is a `Group` or `Project` are recorded in the audit log, and also streamed to one or more
-[event streaming destinations](../../administration/audit_event_streaming/_index.md). When the entity is a:
+[event streaming destinations](../../administration/audit_event_streaming/index.md). When the entity is a:
 
 - `Group`, events are streamed to the group's root ancestor's event streaming destinations.
 - `Project`, events are streamed to the project's root ancestor's event streaming destinations.

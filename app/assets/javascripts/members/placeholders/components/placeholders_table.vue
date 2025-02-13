@@ -194,7 +194,7 @@ export default {
       this.$emit('confirm', item);
     },
   },
-  placeholderUsersHelpPath: helpPagePath('user/project/import/_index', {
+  placeholderUsersHelpPath: helpPagePath('user/project/import/index', {
     anchor: 'placeholder-users',
   }),
 };

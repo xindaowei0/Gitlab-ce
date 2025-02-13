@@ -195,7 +195,7 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
 
       it 'sends use_final_store_path with true' do
         expect(::Packages::PackageFileUploader).to receive(:workhorse_authorize).with(
-          hash_including(use_final_store_path: true, final_store_path_config: { root_hash: project.id })
+          hash_including(use_final_store_path: true, final_store_path_root_id: project.id)
         ).and_call_original
 
         authorize_upload_file(workhorse_headers.merge(personal_access_token_header))
@@ -562,6 +562,44 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
 
             it_behaves_like 'returns a bad request'
           end
+
+          context 'with packages_allow_duplicate_exceptions disabled' do
+            before do
+              stub_feature_flags(packages_allow_duplicate_exceptions: false)
+            end
+
+            it_behaves_like 'returns a bad request'
+
+            context 'when regex matches package name' do
+              before do
+                package_settings.update_column(
+                  :generic_duplicate_exception_regex,
+                  ".*#{existing_package.name.last(3)}.*"
+                )
+              end
+
+              it_behaves_like 'creates a new package'
+            end
+
+            context 'when regex matches package version' do
+              before do
+                package_settings.update_column(
+                  :generic_duplicate_exception_regex,
+                  ".*#{existing_package.version.last(3)}.*"
+                )
+              end
+
+              it_behaves_like 'creates a new package'
+            end
+
+            context 'when regex does not match package name or version' do
+              before do
+                package_settings.update_column(:generic_duplicate_exception_regex, ".*zzz.*")
+              end
+
+              it_behaves_like 'returns a bad request'
+            end
+          end
         end
 
         context 'when package duplicates are allowed' do
@@ -599,6 +637,44 @@ RSpec.describe API::GenericPackages, feature_category: :package_registry do
             end
 
             it_behaves_like 'creates a new package'
+          end
+
+          context 'with packages_allow_duplicate_exceptions disabled' do
+            before do
+              stub_feature_flags(packages_allow_duplicate_exceptions: false)
+            end
+
+            it_behaves_like 'creates a new package'
+
+            context 'when regex matches package name' do
+              before do
+                package_settings.update_column(
+                  :generic_duplicate_exception_regex,
+                  ".*#{existing_package.name.last(3)}.*"
+                )
+              end
+
+              it_behaves_like 'creates a new package'
+            end
+
+            context 'when regex matches package version' do
+              before do
+                package_settings.update_column(
+                  :generic_duplicate_exception_regex,
+                  ".*#{existing_package.version.last(3)}.*"
+                )
+              end
+
+              it_behaves_like 'creates a new package'
+            end
+
+            context 'when regex does not match package name or version' do
+              before do
+                package_settings.update_column(:generic_duplicate_exception_regex, ".*zzz.*")
+              end
+
+              it_behaves_like 'creates a new package'
+            end
           end
         end
 

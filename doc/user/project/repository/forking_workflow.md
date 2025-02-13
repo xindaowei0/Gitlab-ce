@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Fork a Git repository when you want to contribute changes back to an upstream repository you don't have permission to contribute to directly."
-title: Forks
 ---
+
+# Forks
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -33,7 +34,7 @@ To fork an existing project in GitLab:
 
 1. On the project's homepage, in the upper-right corner, select **Fork** (**{fork}**).
 1. Optional. Edit the **Project name**.
-1. For **Project URL**, select the [namespace](../../namespace/_index.md)
+1. For **Project URL**, select the [namespace](../../namespace/index.md)
    your fork should belong to.
 1. Add a **Project slug**. This value becomes part of the URL to your fork.
    It must be unique in the namespace.
@@ -75,7 +76,7 @@ or the command line. GitLab Premium and Ultimate tiers can also automate updates
 
 Prerequisites:
 
-- You must create your fork from an [unprotected branch](branches/protected.md) in upstream repository.
+- You must create your fork from an [unprotected branch](../repository/branches/protected.md) in upstream repository.
 
 To update your fork from the GitLab UI:
 
@@ -106,11 +107,11 @@ You can also choose to update your fork from the command line.
 
 Prerequisites:
 
-- You must [download and install the Git client](../../../topics/git/how_to_install_git/_index.md) on your local machine.
+- You must [download and install the Git client](../../../topics/git/how_to_install_git/index.md) on your local machine.
 - You must [create a fork](#create-a-fork) of the repository you want to update.
 
 To update your fork from the command line, follow the instruction in
-[use Git to update a fork](../../../topics/git/forks.md).
+[use Git to update a fork](../../../topics/git/forks.md#update-a-fork).
 
 ### With repository mirroring
 
@@ -125,7 +126,7 @@ A fork can be configured as a mirror of the upstream if all these conditions are
 1. You do not work on [merge requests for confidential issues](../merge_requests/confidential.md),
    which requires changes to `main`.
 
-[Repository mirroring](mirror/_index.md) keeps your fork synced with the original repository.
+[Repository mirroring](mirror/index.md) keeps your fork synced with the original repository.
 This method updates your fork once per hour, with no manual `git pull` required.
 For instructions, read [Configure pull mirroring](mirror/pull.md#configure-pull-mirroring).
 
@@ -178,7 +179,7 @@ For more information and to check the storage use, see [View project fork storag
 
 - GitLab community forum: [Refreshing a fork](https://forum.gitlab.com/t/refreshing-a-fork/32469)
 - [Prevent project forking outside group](../../group/access_and_permissions.md#prevent-project-forking-outside-group)
-- [Understand how Git LFS works with forks](../../../topics/git/lfs/_index.md#understand-how-git-lfs-works-with-forks)
+- [Understand how Git LFS works with forks](../../../topics/git/lfs/index.md#understand-how-git-lfs-works-with-forks)
 
 ## Troubleshooting
 

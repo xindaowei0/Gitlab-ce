@@ -2,8 +2,9 @@
 stage: Foundations
 group: Personal Productivity
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: To-Do List
 ---
+
+# To-Do List
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -45,8 +46,8 @@ Many to-do items are created automatically.
 Some of the actions that add a to-do item to your To-Do List:
 
 - An issue or merge request is assigned to you.
-- A [merge request review](project/merge_requests/reviews/_index.md) is requested.
-- You're [mentioned](discussions/_index.md#mentions) in the description or
+- A [merge request review](project/merge_requests/reviews/index.md) is requested.
+- You're [mentioned](discussions/index.md#mentions) in the description or
   comment of an issue, merge request, or epic.
 - You're mentioned in a comment on a commit or design.
 - The CI/CD pipeline for your merge request fails.
@@ -75,12 +76,12 @@ You can manually add an item to your To-Do List.
 
 1. Go to your:
 
-   - [Issue](project/issues/_index.md)
-   - [Merge request](project/merge_requests/_index.md)
-   - [Epic](group/epics/_index.md)
+   - [Issue](project/issues/index.md)
+   - [Merge request](project/merge_requests/index.md)
+   - [Epic](group/epics/index.md)
    - [Design](project/issues/design_management.md)
    - [Incident](../operations/incident_management/incidents.md)
-   - [Objective or key result](okrs.md)
+   - [Objective or key result](../user/okrs.md)
    - [Task](tasks.md)
 
 1. In the upper-right corner, select **Add a to-do item** (**{todo-add}**).
@@ -166,8 +167,7 @@ You can snooze to-do items to temporarily hide them from your main To-Do List. T
 To snooze a to-do item:
 
 1. In your To-Do List, next to the to-do item you want to snooze, select Snooze (**{clock}**).
-1. If you wish to snooze the to-do item until a specific time and date, select the
-   `Until a specific time and date` option. Otherwise, choose one of the preset snooze durations:
+1. Choose one of the preset snooze durations:
    - For one hour
    - Until later today (4 hours later)
    - Until tomorrow (tomorrow at 8 AM local time)

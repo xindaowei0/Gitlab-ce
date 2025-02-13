@@ -2,8 +2,9 @@
 stage: Application Security Testing
 group: Composition Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Vulnerability risk assessment data
 ---
+
+# Vulnerability risk assessment data
 
 Use vulnerability risk data to help assess the potential impact to your environment.
 
@@ -45,7 +46,7 @@ score, and KEV status for the vulnerability. EPSS scores are rounded to the seco
 
 For example, the following GraphQL API query returns all vulnerabilities in a given project and
 their CVE ID, EPSS score, and KEV status (`isKnownExploit`). Run the query in the
-[GraphQL explorer](../../../api/graphql/_index.md#interactive-graphql-explorer) or any other GraphQL
+[GraphQL explorer](../../../api/graphql/index.md#interactive-graphql-explorer) or any other GraphQL
 client.
 
 ```graphql
@@ -126,6 +127,6 @@ Vulnerabilities are listed in the following order:
 1. Higher EPSS scores (closer to 1) are prioritized.
 1. Severities are ordered from `Critical` to `Low`.
 
-Only vulnerabilities detected by [dependency scanning](../dependency_scanning/_index.md) and [container scanning](../container_scanning/_index.md) are included because the Vulnerability Prioritizer CI/CD component requires data only available in Common Vulnerabilities and Exposures (CVE) records. Moreover, only [detected (**Needs triage**) and confirmed](../vulnerabilities/_index.md#vulnerability-status-values) vulnerabilities are shown.
+Only vulnerabilities detected by [dependency scanning](../dependency_scanning/index.md) and [container scanning](../container_scanning/index.md) are included because the Vulnerability Prioritizer CI/CD component requires data only available in Common Vulnerabilities and Exposures (CVE) records. Moreover, only [detected (**Needs triage**) and confirmed](../vulnerabilities/index.md#vulnerability-status-values) vulnerabilities are shown.
 
 To add the Vulnerability Prioritizer CI/CD component to your project's CI/CD pipeline, see the [Vulnerability Prioritizer documentation](https://gitlab.com/components/vulnerability-prioritizer).

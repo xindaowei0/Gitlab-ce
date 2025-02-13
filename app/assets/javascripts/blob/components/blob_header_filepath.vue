@@ -3,7 +3,6 @@ import { GlBadge, GlLink } from '@gitlab/ui';
 import { numberToHumanSize } from '~/lib/utils/number_utils';
 import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
-import featureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 
 export default {
   components: {
@@ -12,7 +11,6 @@ export default {
     GlBadge,
     GlLink,
   },
-  mixins: [featureFlagMixin()],
   props: {
     blob: {
       type: Object,
@@ -62,13 +60,7 @@ export default {
     <slot name="filepath-prepend"></slot>
 
     <template v-if="fileName">
-      <file-icon
-        :file-name="fileName"
-        :language="blob.language"
-        :size="16"
-        aria-hidden="true"
-        css-classes="gl-mr-3"
-      />
+      <file-icon :file-name="fileName" :size="16" aria-hidden="true" css-classes="gl-mr-3" />
       <component
         :is="showAsLink ? 'gl-link' : 'strong'"
         v-bind="linkHref"
@@ -80,7 +72,6 @@ export default {
     </template>
 
     <clipboard-button
-      v-if="!glFeatures.blobOverflowMenu"
       :text="blob.path"
       :gfm="gfmCopyText"
       :title="__('Copy file path')"
