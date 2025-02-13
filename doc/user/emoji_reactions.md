@@ -2,8 +2,9 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Emoji reactions
 ---
+
+# Emoji reactions
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -16,10 +17,10 @@ DETAILS:
 When you're collaborating online, you get fewer opportunities for high-fives
 and thumbs-ups. React with emoji on:
 
-- [Issues](project/issues/_index.md).
+- [Issues](project/issues/index.md).
 - [Tasks](tasks.md).
-- [Merge requests](project/merge_requests/_index.md), [snippets](snippets.md).
-- [Epics](group/epics/_index.md).
+- [Merge requests](project/merge_requests/index.md), [snippets](snippets.md).
+- [Epics](../user/group/epics/index.md).
 - [Objectives and key results](okrs.md).
 - Anywhere else you can have a comment thread.
 
@@ -50,7 +51,7 @@ To remove an emoji reaction, select the emoji again.
 > - [Introduced for GraphQL API](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/37911) in GitLab 13.6 [with a flag](../administration/feature_flags.md) named `custom_emoji`. Disabled by default.
 > - Enabled on GitLab.com in GitLab 14.0.
 > - UI to add emoji [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/333095) in GitLab 16.2.
-> - [Enabled on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138969) in GitLab 16.7.
+> - [Enabled on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/138969) in GitLab 16.7.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/) in GitLab 16.9. Feature flag `custom_emoji` removed.
 
 Custom emoji show in the emoji picker everywhere you can react with emoji.

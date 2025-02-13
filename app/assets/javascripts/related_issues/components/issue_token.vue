@@ -92,13 +92,12 @@ export default {
         <gl-icon
           v-if="hasState"
           v-gl-tooltip
-          class="issue-token-state-icon"
+          :class="iconClass"
           :name="iconName"
           :size="12"
           :title="stateTitle"
           :aria-label="state"
           data-testid="referenceIcon"
-          :variant="iconVariant"
         />
         {{ displayReference }}
       </component>

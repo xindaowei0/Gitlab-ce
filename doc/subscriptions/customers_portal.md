@@ -3,13 +3,14 @@ stage: Fulfillment
 group: Subscription Management
 description: Payment and company details.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: The Customers Portal
 ---
+
+# The Customers Portal
 
 For some management tasks for your subscription and account, such as purchasing additional seats or storage and viewing invoices, you use the Customers Portal. See the following pages for specific instructions on managing your subscription:
 
-- [GitLab SaaS subscription](gitlab_com/_index.md)
-- [Self-managed subscription](self_managed/_index.md)
+- [GitLab SaaS subscription](gitlab_com/index.md)
+- [Self-managed subscription](self_managed/index.md)
 
 If you made your purchase through an authorized reseller, you must contact them directly to make changes to your subscription.
 For more information, see [Customers that purchased through a reseller](#customers-that-purchased-through-a-reseller).
@@ -144,7 +145,7 @@ multiple credit cards to your account, so that purchases for different products 
 correct card.
 
 If you would like to use an alternative method to pay,
-[contact our Sales team](https://customers.gitlab.com/contact_us).
+[contact our Sales team](https://about.gitlab.com/sales/).
 
 To change your payment method:
 
@@ -200,7 +201,7 @@ To change the GitLab.com account linked to your Customers Portal profile:
 If you purchased a subscription through an authorized reseller (including GCP and AWS marketplaces), you have access to the Customers Portal to:
 
 - View your subscription.
-- Associate your subscription with the relevant group (GitLab.com) or download the license (GitLab Self-Managed).
+- Associate your subscription with the relevant group (GitLab SaaS) or download the license (GitLab self-managed).
 - Manage contact information.
 
 Other changes and requests must be done through the reseller, including:

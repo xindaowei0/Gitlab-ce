@@ -2,14 +2,15 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: User email addresses API
 ---
+
+# User email addresses API
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-Use this API to interact with email addresses for user accounts. For more information, see [User account](../user/profile/_index.md).
+Use this API to interact with email addresses for user accounts. For more information, see [User account](../user/profile/index.md).
 
 ## List all email addresses
 

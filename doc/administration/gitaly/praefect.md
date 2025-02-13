@@ -2,8 +2,9 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure Gitaly Cluster
 ---
+
+# Configure Gitaly Cluster
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -12,7 +13,7 @@ DETAILS:
 Configure Gitaly Cluster using either:
 
 - Gitaly Cluster configuration instructions available as part of
-  [reference architectures](../reference_architectures/_index.md) for installations of up to:
+  [reference architectures](../reference_architectures/index.md) for installations of up to:
   - [60 RPS or 3,000 users](../reference_architectures/3k_users.md#configure-gitaly-cluster).
   - [100 RPS or 5,000 users](../reference_architectures/5k_users.md#configure-gitaly-cluster).
   - [200 RPS or 10,000 users](../reference_architectures/10k_users.md#configure-gitaly-cluster).
@@ -20,7 +21,7 @@ Configure Gitaly Cluster using either:
   - [1000 RPS or 50,000 users](../reference_architectures/50k_users.md#configure-gitaly-cluster).
 - The custom configuration instructions that follow on this page.
 
-Smaller GitLab installations may need only [Gitaly itself](_index.md).
+Smaller GitLab installations may need only [Gitaly itself](index.md).
 
 NOTE:
 Gitaly Cluster is not yet supported in Kubernetes, Amazon ECS, or similar container environments. For more information, see
@@ -36,7 +37,7 @@ The minimum recommended configuration for a Gitaly Cluster requires:
 - 3 Gitaly nodes (1 primary, 2 secondary)
 
 NOTE:
-[Disk requirements](_index.md#disk-requirements) apply to Gitaly nodes.
+[Disk requirements](index.md#disk-requirements) apply to Gitaly nodes.
 
 You should configure an odd number of Gitaly nodes so that transactions have a tie-breaker in case one of the
 Gitaly nodes fails in a mutating RPC call.
@@ -54,7 +55,7 @@ Network latency for Gitaly Cluster should ideally be measurable in single-digit 
 important for:
 
 - Gitaly node health checks. Nodes must be able to respond within 1 second.
-- Reference transactions that enforce [strong consistency](_index.md#strong-consistency). Lower latencies mean Gitaly
+- Reference transactions that enforce [strong consistency](index.md#strong-consistency). Lower latencies mean Gitaly
   nodes can agree on changes faster.
 
 Achieving acceptable latency between Gitaly nodes:
@@ -64,9 +65,9 @@ Achieving acceptable latency between Gitaly nodes:
   are designed for this type of synchronization. Latency of less than 2 ms should be sufficient for Gitaly Cluster.
 
 If you can't provide low network latencies for replication (for example, between distant locations), consider Geo. For
-more information, see [Comparison to Geo](_index.md#comparison-to-geo).
+more information, see [Comparison to Geo](index.md#comparison-to-geo).
 
-Gitaly Cluster [components](_index.md#components) communicate with each other over many routes. Your firewall rules must
+Gitaly Cluster [components](index.md#components) communicate with each other over many routes. Your firewall rules must
 allow the following for Gitaly Cluster to function properly:
 
 | From                   | To                     | Default port | TLS port |
@@ -180,7 +181,7 @@ following to `gitlab.rb` on each node:
 
 NOTE:
 Do not store the GitLab application database and the Praefect
-database on the same PostgreSQL server if using [Geo](../geo/_index.md).
+database on the same PostgreSQL server if using [Geo](../geo/index.md).
 The replication state is internal to each instance of GitLab and should
 not be replicated.
 
@@ -192,7 +193,7 @@ Clustered database support for other databases (for example, Praefect and Geo da
 The following options are available:
 
 - For non-Geo installations, either:
-  - Use one of the documented [PostgreSQL setups](../postgresql/_index.md).
+  - Use one of the documented [PostgreSQL setups](../postgresql/index.md).
   - Use your own third-party database setup. This requires [manual setup](#manual-database-setup).
 - For Geo instances, either:
   - Set up a separate [PostgreSQL instance](https://www.postgresql.org/docs/11/high-availability.html).
@@ -624,7 +625,7 @@ Updates to example must be made at:
    WARNING:
    If you have data on an already existing storage called
    `default`, you should configure the virtual storage with another name and
-   [migrate the data to the Gitaly Cluster storage](_index.md#migrate-to-gitaly-cluster)
+   [migrate the data to the Gitaly Cluster storage](index.md#migrate-to-gitaly-cluster)
    afterwards.
 
    Replace `PRAEFECT_INTERNAL_TOKEN` with a strong secret, which is used by
@@ -733,7 +734,7 @@ for secure connections, you must:
 
 Additionally the certificate, or its certificate authority, must be installed on all Gitaly servers
 and on all Praefect clients that communicate with it following the procedure described in
-[GitLab custom certificate configuration](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates) (and repeated below).
+[GitLab custom certificate configuration](https://docs.gitlab.com/omnibus/settings/ssl/index.html#install-custom-public-certificates) (and repeated below).
 
 Note the following:
 
@@ -1036,7 +1037,7 @@ To complete this section you need:
   These should be dedicated nodes, do not run other services on these nodes.
 
 Every Gitaly server assigned to the Praefect cluster needs to be configured. The
-configuration is the same as a standard [standalone Gitaly server](_index.md),
+configuration is the same as a standard [standalone Gitaly server](index.md),
 except:
 
 - The storage names are exposed to Praefect, not GitLab
@@ -1214,62 +1215,10 @@ example, clones) keep some connections open for extended periods.
 | 2305    | 2305         | TCP      |
 
 You must use a TCP load balancer. Using an HTTP/2 or gRPC load balancer
-with Praefect does not work because of [Gitaly sidechannels](https://gitlab.com/gitlab-org/gitaly/-/blob/master/doc/sidechannel.md).
-This optimization intercepts the gRPC handshaking process. It redirects all heavy Git operations to a more efficient "channel" than gRPC,
-but HTTP/2 or gRPC load balancers do not handle such requests properly.
-
-If TLS is enabled, [some versions of Praefect](#alpn-enforcement) require that the Application-Layer Protocol Negotiation (ALPN) extension is used per [RFC 7540](https://datatracker.ietf.org/doc/html/rfc7540#section-3.3).
-TCP load balancers pass ALPN directly without additional configuration:
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Client as Client
-    participant LB as TCP Load Balancer
-    participant Praefect as Praefect
-
-    Client->>LB: Establish TLS Session (w/ ALPN Extension)
-    LB->>Praefect: Establish TLS Session (w/ ALPN Extension)
-    Client->>LB: Encrypted TCP packets
-    LB->>Praefect: Encrypted TCP packets
-    Praefect->>LB: Encrypted Response
-    LB->>Client: Encrypted Response
-```
-
-Some TCP load balancers can be configured to accept a TLS client connection and
-proxy the connection to Praefect with a new TLS connection. However, this only works
-if ALPN is supported on both connections.
-
-For this reason, NGINX's [`ngx_stream_proxy_module`](https://nginx.org/en/docs/stream/ngx_stream_proxy_module.html)
-does not work when the `proxy_ssl` configuration option is enabled:
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant Client as Client
-    participant NGINX as NGINX Stream Proxy
-    participant Praefect as Praefect
-
-    Client->>NGINX: Establish TLS Session (w/ ALPN Extension)
-    NGINX->>Praefect: Establish New TLS Session
-    Praefect->>NGINX: Connection failed: missing selected ALPN property
-```
-
-On step 2, ALPN is not used because [NGINX does not support this](https://mailman.nginx.org/pipermail/nginx-devel/2017-July/010307.html).
-For more information, [follow NGINX issue 406](https://github.com/nginx/nginx/issues/406) for more details.
-
-#### ALPN enforcement
-
-ALPN enforcement was enabled in some versions of GitLab. However, ALPN enforcement broke deployments and so is disabled
-[to provide a path to migrate](https://github.com/grpc/grpc-go/issues/7922). The following versions of GitLab have ALPN enforcement enabled:
-
-- GitLab 17.7.0
-- GitLab 17.6.0 - 17.6.2
-- GitLab 17.5.0 - 17.5.4
-- GitLab 17.4.x
-
-With [GitLab 17.5.5, 17.6.3, and 17.7.1](https://about.gitlab.com/releases/2025/01/08/patch-release-gitlab-17-7-1-released/),
-ALPN enforcement is disabled again. GitLab 17.4 and earlier never had ALPN enforcement enabled.
+with Praefect is not supported. If TLS is enabled, Praefect requires
+that the Application-Layer Protocol Negotiation (ALPN) extension is used per [RFC 7540](https://datatracker.ietf.org/doc/html/rfc7540#section-3.3).
+TCP load balancers pass ALPN directly without additional configuration. With a HTTP/2 or gRPC load balancer, ensuring that the ALPN is used
+[can be difficult](https://github.com/grpc/grpc-go/issues/7922).
 
 ### GitLab
 
@@ -1309,7 +1258,7 @@ Particular attention should be shown to:
 
    WARNING:
    If you have existing data stored on the default Gitaly storage,
-   you should [migrate the data to your Gitaly Cluster storage](_index.md#migrate-to-gitaly-cluster)
+   you should [migrate the data to your Gitaly Cluster storage](index.md#migrate-to-gitaly-cluster)
    first.
 
    ```ruby
@@ -1443,7 +1392,7 @@ running multiple Gitaly storages.
 ### Grafana
 
 Grafana is included with GitLab, and can be used to monitor your Praefect
-cluster. See [Grafana Dashboard Service](../monitoring/performance/grafana_configuration.md)
+cluster. See [Grafana Dashboard Service](../../administration/monitoring/performance/grafana_configuration.md)
 for detailed documentation.
 
 To get started quickly:
@@ -1554,7 +1503,7 @@ current assignments: gitaly-1, gitaly-2
 ### Repository storage recommendations
 
 The size of the required storage can vary between instances and depends on the set
-[replication factor](_index.md#replication-factor). You might want to include implementing
+[replication factor](index.md#replication-factor). You might want to include implementing
 repository storage redundancy.
 
 For a replication factor:
@@ -1643,7 +1592,7 @@ praefect['configuration'] = {
 WARNING:
 Deletions were disabled by default prior to GitLab 15.9 due to a race condition with repository renames
 that can cause incorrect deletions, which is especially prominent in Geo instances as Geo performs more renames
-than instances without Geo. In GitLab 15.0 to 15.5, you should enable deletions only if the [`gitaly_praefect_generated_replica_paths` feature flag](_index.md#praefect-generated-replica-paths) is enabled. The feature flag was removed in GitLab 15.6 making deletions always safe to enable.
+than instances without Geo. In GitLab 15.0 to 15.5, you should enable deletions only if the [`gitaly_praefect_generated_replica_paths` feature flag](index.md#praefect-generated-replica-paths) is enabled. The feature flag was removed in GitLab 15.6 making deletions always safe to enable.
 
 By default, the worker deletes invalid metadata records. It also logs the deleted records and outputs Prometheus
 metrics.

@@ -186,7 +186,7 @@ export default {
       });
     },
     issuesHelpPagePath() {
-      return helpPagePath('user/project/settings/_index', {
+      return helpPagePath('user/project/settings/index', {
         anchor: 'configure-project-features-and-permissions',
       });
     },

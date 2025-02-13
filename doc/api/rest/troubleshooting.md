@@ -3,8 +3,9 @@ stage: Foundations
 group: Import and Integrate
 description: Programmatic interaction with GitLab.
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: REST API troubleshooting
 ---
+
+# REST API troubleshooting
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -168,7 +169,7 @@ REST API requests can be detected as spam. If a request is detected as spam and:
 ## Error: `404 Not Found` when using a reverse proxy
 
 If your GitLab instance uses a reverse proxy, you might see `404 Not Found` errors when
-using a GitLab [editor extension](../../editor_extensions/_index.md), the GitLab CLI, or
+using a GitLab [editor extension](../../editor_extensions/index.md), the GitLab CLI, or
 API calls with URL-encoded parameters.
 
 This problem occurs when your reverse proxy decodes characters like `/`, `?`, and `@`

@@ -34,7 +34,7 @@
   }
 
   .shared_runners_limit_over_quota {
-    @apply gl-text-danger;
+    color: $red-500;
   }
 }
 

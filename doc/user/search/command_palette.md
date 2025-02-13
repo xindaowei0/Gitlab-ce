@@ -2,8 +2,9 @@
 stage: Foundations
 group: Personal Productivity
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: Command palette
 ---
+
+# Command palette
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -25,4 +26,4 @@ To open the command palette:
    - <kbd>></kbd> - Create a new object or find a menu item.
    - <kbd>@</kbd> - Search for a user.
    - <kbd>:</kbd> - Search for a project.
-   - <kbd>~</kbd> - Search for project files in the default repository branch.
+   - <kbd>/</kbd> - Search for project files in the default repository branch.

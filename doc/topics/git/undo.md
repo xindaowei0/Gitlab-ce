@@ -2,8 +2,9 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Revert and undo changes
 ---
+
+# Revert and undo changes
 
 Git provides options for undoing changes at any point in the
 [Git workflow](get_started.md#understand-the-git-workflow).
@@ -273,7 +274,7 @@ git revert B
 You can undo remote changes and change history.
 
 Even with an updated history, old commits can still be
-accessed by commit SHA, at least until all the automated cleanup
+accessed by commit SHA. This is the case at least until all the automated cleanup
 of detached commits is performed, or a cleanup is run manually. Even the cleanup might not remove old commits if there are still refs pointing to them.
 
 ![Modifying history causes problems on remote branch](img/rebase_reset_v10_0.png)
@@ -385,7 +386,7 @@ Permanently delete sensitive or confidential information that was accidentally c
 it's no longer accessible in your repository's history. This process replaces a list of strings with `***REMOVED***`.
 
 Alternatively, to completely delete specific files from a repository, see
-[Remove blobs](../../user/project/repository/repository_size.md#remove-blobs).
+[Remove files](../../user/project/repository/repository_size.md#remove-files).
 
 To redact text from your repository, see [Redact text from repository](../../user/project/merge_requests/revert_changes.md#redact-text-from-repository).
 
@@ -529,7 +530,7 @@ git revert <commit-sha>
 
 These commands remove the file from current branches, but do not expunge it from your repository's history.
 To completely remove all traces of the file, past and present, from your repository, see
-[Remove blobs](../../user/project/repository/repository_size.md#remove-blobs).
+[Remove blobs](../../user/project/repository/repository_size.md#remove-files).
 
 ## Compare `git revert` and `git reset`
 
