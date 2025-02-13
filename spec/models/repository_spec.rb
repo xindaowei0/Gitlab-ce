@@ -4373,7 +4373,7 @@ RSpec.describe Repository, feature_category: :source_code_management do
 
     context 'with an empty branch' do
       let_it_be(:project) { create(:project, :empty_repo) }
-      let(:target_sha) { nil }
+      let(:target_sha) { repository.blank_ref }
 
       it 'calls UserCommitFiles RPC' do
         expect_next_instance_of(Gitlab::GitalyClient::OperationService) do |client|

@@ -889,10 +889,7 @@ class Repository
       options[:start_repository] = start_project.repository.raw_repository
     end
 
-    skip_target_sha = options.delete(:skip_target_sha)
-    unless skip_target_sha
-      options[:target_sha] = self.commit(options[:branch_name])&.sha
-    end
+    options[:target_sha] = self.commit(options[:branch_name])&.sha || blank_ref
 
     with_cache_hooks { raw.commit_files(user, **options) }
   end
