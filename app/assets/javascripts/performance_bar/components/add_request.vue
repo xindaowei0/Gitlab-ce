@@ -38,10 +38,10 @@ export default {
 </script>
 <template>
   <div id="peek-view-add-request" class="view gl-flex">
-    <gl-form class="gl-flex gl-items-center" @submit.prevent>
+    <gl-form class="gl-flex gl-items-center gl-gap-4" @submit.prevent>
       <gl-button
         v-gl-tooltip.viewport
-        class="gl-mr-2"
+        class="!gl-text-neutral-0"
         category="tertiary"
         variant="link"
         icon="plus"
@@ -56,7 +56,7 @@ export default {
         type="text"
         :placeholder="$options.i18n.inputLabel"
         :aria-label="$options.i18n.inputLabel"
-        class="gl-ml-2 !gl-px-3 !gl-py-2"
+        class="gl-w-20 !gl-bg-alpha-light-24 !gl-text-neutral-0 !gl-placeholder-neutral-0"
         @keyup.enter="addRequest"
         @keyup.esc="clearForm"
       />
