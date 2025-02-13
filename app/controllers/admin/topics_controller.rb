@@ -10,8 +10,9 @@ class Admin::TopicsController < Admin::ApplicationController
 
   def index
     @topics = Projects::TopicsFinder.new(
-      params: params.permit(:search),
-      organization_id: organization_id
+      current_user,
+      organization_id: organization_id,
+      params: params.permit(:search)
     ).execute.page(pagination_params[:page]).without_count
   end
 

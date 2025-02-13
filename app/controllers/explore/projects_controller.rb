@@ -119,8 +119,9 @@ class Explore::ProjectsController < Explore::ApplicationController
 
   def load_topics
     @topics = Projects::TopicsFinder.new(
-      params: params.permit(:search),
-      organization_id: organization_id
+      current_user,
+      organization_id: organization_id,
+      params: params.permit(:search).merge(visible_projects_only: true)
     ).execute.page(pagination_params[:page]).without_count
   end
 
@@ -131,7 +132,10 @@ class Explore::ProjectsController < Explore::ApplicationController
                    params[:topic_name]
                  end
 
-    @topic = Projects::Topic.for_organization(organization_id).find_by_name_case_insensitive(topic_name)
+    @topic = Projects::Topic
+      .for_organization(organization_id)
+      .with_visibility_aware_projects_count
+      .find_by_name_case_insensitive(topic_name)
   end
 
   # rubocop: disable CodeReuse/ActiveRecord

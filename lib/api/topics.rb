@@ -12,7 +12,9 @@ module API
 
     helpers do
       def find_topic!(id)
-        topic = ::Projects::Topic.find(id)
+        topic = ::Projects::Topic
+          .with_visibility_aware_projects_count(current_user)
+          .find(id)
 
         find_organization!(topic.organization_id)
 
@@ -37,8 +39,9 @@ module API
       organization = find_organization!(params[:organization_id])
 
       topics = ::Projects::TopicsFinder.new(
-        params: declared_params(include_missing: false),
-        organization_id: organization.id
+        current_user,
+        organization_id: organization.id,
+        params: declared_params(include_missing: false).merge(visible_projects_only: true)
       ).execute
 
       present paginate(topics), with: Entities::Projects::Topic

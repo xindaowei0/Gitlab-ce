@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Projects::Topic do
+RSpec.describe Projects::Topic, feature_category: :groups_and_projects do
   let_it_be(:organization) { create(:organization) }
   let_it_be(:topic, reload: true) { create(:topic, name: 'topic', organization: organization) }
 
@@ -91,6 +91,47 @@ RSpec.describe Projects::Topic do
         topics = described_class.reorder_by_similarity('topic')
 
         expect(topics.map(&:name)).to eq(%w[topic my-topic topic2 other])
+      end
+    end
+
+    describe '#with_visibility_aware_projects_count' do
+      let_it_be(:topic) { create(:topic) }
+      let_it_be(:public_project) { create(:project, :public, topics: [topic]) }
+      let_it_be(:private_project) { create(:project, :private, topics: [topic]) }
+
+      let(:current_user) { nil }
+
+      subject { described_class.with_visibility_aware_projects_count(current_user).find(topic.id) }
+
+      shared_examples 'counts only public projects' do
+        it 'returns count of public projects only' do
+          is_expected.to have_attributes(total_projects_count: 1)
+        end
+      end
+
+      context 'when user is not provided' do
+        it_behaves_like 'counts only public projects'
+      end
+
+      context 'when user is provided' do
+        let_it_be(:user) { create(:user) }
+        let(:current_user) { user }
+
+        context 'without access to private projects' do
+          it_behaves_like 'counts only public projects'
+        end
+
+        context 'with access to private projects' do
+          let_it_be(:visible_private_project) { create(:project, :private, topics: [topic]) }
+
+          before_all do
+            create(:project_member, :developer, user: user, project: visible_private_project)
+          end
+
+          it 'counts public and user-visible private projects' do
+            is_expected.to have_attributes(total_projects_count: 2)
+          end
+        end
       end
     end
   end

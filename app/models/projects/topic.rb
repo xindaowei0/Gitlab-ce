@@ -43,6 +43,25 @@ module Projects
       reorder(order_expression.desc, arel_table['non_private_projects_count'].desc, arel_table['id'])
     end
 
+    scope :with_visibility_aware_projects_count, ->(user) do
+      return select('topics.*, topics.non_private_projects_count as total_projects_count') if user.nil?
+
+      private_project_topics = ProjectTopic
+          .select('project_topics.topic_id, COUNT(*) as count')
+          .joins(project: :project_authorizations)
+          .where(
+            projects: { visibility_level: Gitlab::VisibilityLevel::PRIVATE },
+            project_authorizations: { user_id: user.id }
+          )
+          .group(:topic_id)
+
+      private_project_topics_cte = Gitlab::SQL::CTE.new(:private_project_topics, private_project_topics)
+
+      Projects::Topic.with(private_project_topics_cte.to_arel)
+        .select('topics.*, (topics.non_private_projects_count + COALESCE(private_project_topics.count, 0)) as total_projects_count')
+        .joins('LEFT JOIN private_project_topics ON topics.id = private_project_topics.topic_id')
+    end
+
     def title_or_name
       title || name
     end
