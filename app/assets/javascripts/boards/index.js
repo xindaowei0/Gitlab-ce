@@ -140,6 +140,7 @@ function mountBoardApp(el) {
       hasIssuableHealthStatusFeature: parseBoolean(el.dataset.healthStatusFeatureAvailable),
       hasSubepicsFeature: parseBoolean(el.dataset.subEpicsFeatureAvailable),
       hasLinkedItemsEpicsFeature: parseBoolean(el.dataset.hasLinkedItemsEpicsFeature),
+      hasBlockedWorkItemsFeature: parseBoolean(el.dataset.hasBlockedWorkItemsFeature),
       hasOkrsFeature: parseBoolean(el.dataset.hasOkrsFeature),
       commentTemplatePaths: JSON.parse(wiNewCommentTemplatePaths),
     },

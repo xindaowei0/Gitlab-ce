@@ -15,6 +15,6 @@
 - if @project&.work_items_alpha_feature_flag_enabled? && current_user&.user_preference&.use_work_items_view
   #js-work-items{ data: work_items_show_data(@project, current_user) }
 - else
-  .js-issues-list-root{ data: project_issues_list_data(@project, current_user) }
+  .js-issues-list-root{ data: project_issues_list_data(@project, current_user).merge(has_blocked_work_items_feature: @project.licensed_feature_available?(:blocked_work_items).to_s) }
   - if can?(current_user, :admin_issue, @project)
     = render 'shared/issuable/bulk_update_sidebar', type: :issues

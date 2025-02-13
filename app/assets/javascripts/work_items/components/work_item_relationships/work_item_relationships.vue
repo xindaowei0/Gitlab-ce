@@ -78,6 +78,11 @@ export default {
       required: false,
       default: null,
     },
+    hasBlockedWorkItemsFeature: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   apollo: {
     linkedWorkItems: {
@@ -371,6 +376,7 @@ export default {
         :work-item-full-path="workItemFullPath"
         :children-ids="childrenIds"
         :work-item-type="workItemType"
+        :has-blocked-work-items-feature="hasBlockedWorkItemsFeature"
         @submitted="hideLinkItemForm"
         @cancel="hideLinkItemForm"
       />

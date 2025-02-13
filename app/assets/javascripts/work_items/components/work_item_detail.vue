@@ -129,6 +129,7 @@ export default {
     'groupPath',
     'hasSubepicsFeature',
     'hasLinkedItemsEpicsFeature',
+    'hasBlockedWorkItemsFeature',
   ],
   props: {
     isModal: {
@@ -1085,6 +1086,7 @@ export default {
               :work-item-type="workItem.workItemType.name"
               :can-admin-work-item-link="canAdminWorkItemLink"
               :active-child-item-id="activeChildItemId"
+              :has-blocked-work-items-feature="hasBlockedWorkItemsFeature"
               @showModal="openContextualView"
             />
 

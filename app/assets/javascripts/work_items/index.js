@@ -57,6 +57,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
     groupIssuesPath,
     labelsFetchPath,
     hasLinkedItemsEpicsFeature,
+    hasBlockedWorkItemsFeature,
     canCreateProjects,
     newProjectPath,
   } = el.dataset;
@@ -130,6 +131,7 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
       groupIssuesPath,
       labelsFetchPath,
       hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
+      hasBlockedWorkItemsFeature: parseBoolean(hasBlockedWorkItemsFeature),
       canCreateProjects: parseBoolean(canCreateProjects),
       newIssuePath: '',
       newProjectPath,

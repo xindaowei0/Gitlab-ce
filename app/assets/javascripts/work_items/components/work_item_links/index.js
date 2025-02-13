@@ -26,6 +26,7 @@ export default function initWorkItemLinks() {
     wiLabelsManagePath,
     wiNewCommentTemplatePaths,
     wiReportAbusePath,
+    wiHasBlockedWorkItemsFeature,
     hasLinkedItemsEpicsFeature,
   } = workItemLinksRoot.dataset;
 
@@ -43,6 +44,7 @@ export default function initWorkItemLinks() {
       hasIssueWeightsFeature: wiHasIssueWeightsFeature,
       hasIterationsFeature: wiHasIterationsFeature,
       hasIssuableHealthStatusFeature: wiHasIssuableHealthStatusFeature,
+      hasBlockedWorkItemsFeature: wiHasBlockedWorkItemsFeature,
       issuesListPath: wiIssuesListPath,
       labelsManagePath: wiLabelsManagePath,
       newCommentTemplatePaths: JSON.parse(wiNewCommentTemplatePaths),

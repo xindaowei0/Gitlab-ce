@@ -120,6 +120,7 @@ export async function mountIssuesListApp() {
     wiReportAbusePath,
     wiNewCommentTemplatePaths,
     hasLinkedItemsEpicsFeature,
+    hasBlockedWorkItemsFeature,
   } = el.dataset;
 
   return new Vue({
@@ -205,6 +206,7 @@ export async function mountIssuesListApp() {
       reportAbusePath: wiReportAbusePath,
       hasSubepicsFeature: false,
       hasLinkedItemsEpicsFeature: parseBoolean(hasLinkedItemsEpicsFeature),
+      hasBlockedWorkItemsFeature: parseBoolean(hasBlockedWorkItemsFeature),
       commentTemplatePaths: JSON.parse(wiNewCommentTemplatePaths),
     },
     render: (createComponent) => createComponent(IssuesListApp),
