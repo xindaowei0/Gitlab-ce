@@ -19,7 +19,6 @@ module QA
 
         it "has owner role and permissions", testcase: testcase do
           Page::Dashboard::Projects.perform do |projects|
-            projects.click_member_tab
             expect(projects).to have_filtered_project_with_access_role(project.name, 'Owner')
           end
 
@@ -45,7 +44,6 @@ module QA
 
         it "has maintainer role without owner permissions", testcase: testcase do
           Page::Dashboard::Projects.perform do |projects|
-            projects.click_member_tab
             expect(projects).to have_filtered_project_with_access_role(project.name, 'Maintainer')
           end
 

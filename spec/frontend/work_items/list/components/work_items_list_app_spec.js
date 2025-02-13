@@ -7,7 +7,6 @@ import VueRouter from 'vue-router';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import IssueCardStatistics from 'ee_else_ce/issues/list/components/issue_card_statistics.vue';
 import IssueCardTimeInfo from 'ee_else_ce/issues/list/components/issue_card_time_info.vue';
-import WorkItemHealthStatus from '~/work_items/components/work_item_health_status.vue';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -35,7 +34,6 @@ import {
   TOKEN_TYPE_MY_REACTION,
   TOKEN_TYPE_SEARCH_WITHIN,
   TOKEN_TYPE_TYPE,
-  TOKEN_TYPE_STATE,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import WorkItemsListApp from '~/work_items/pages/work_items_list_app.vue';
@@ -78,7 +76,6 @@ describeSkipVue3(skipReason, () => {
   const findIssuableList = () => wrapper.findComponent(IssuableList);
   const findIssueCardStatistics = () => wrapper.findComponent(IssueCardStatistics);
   const findIssueCardTimeInfo = () => wrapper.findComponent(IssueCardTimeInfo);
-  const findWorkItemHealthStatus = () => wrapper.findComponent(WorkItemHealthStatus);
   const findDrawer = () => wrapper.findComponent(WorkItemDrawer);
 
   const mountComponent = ({
@@ -86,15 +83,13 @@ describeSkipVue3(skipReason, () => {
     queryHandler = defaultQueryHandler,
     sortPreferenceMutationResponse = mutationHandler,
     workItemsViewPreference = false,
-    workItemsToggleEnabled = true,
-    props = {},
   } = {}) => {
     window.gon = {
       ...window.gon,
       features: {
         workItemsViewPreference,
       },
-      current_user_use_work_items_view: workItemsToggleEnabled,
+      current_user_use_work_items_view: true,
     };
     wrapper = shallowMount(WorkItemsListApp, {
       router: createRouter({ fullPath: '/work_item' }),
@@ -114,9 +109,6 @@ describeSkipVue3(skipReason, () => {
         isSignedIn: true,
         workItemType: null,
         ...provide,
-      },
-      propsData: {
-        ...props,
       },
     });
   };
@@ -160,11 +152,6 @@ describeSkipVue3(skipReason, () => {
 
     it('renders IssueCardTimeInfo component', () => {
       expect(findIssueCardTimeInfo().exists()).toBe(true);
-      expect(findIssueCardTimeInfo().props('isWorkItemList')).toBe(true);
-    });
-
-    it('renders IssueHealthStatus component', () => {
-      expect(findWorkItemHealthStatus().exists()).toBe(true);
     });
 
     it('renders work items', () => {
@@ -482,7 +469,6 @@ describeSkipVue3(skipReason, () => {
       describe('when issues_list_drawer feature is disabled', () => {
         it('is not rendered when feature is disabled', async () => {
           mountComponent({
-            workItemsToggleEnabled: false,
             provide: {
               glFeatures: {
                 issuesListDrawer: false,
@@ -577,7 +563,6 @@ describeSkipVue3(skipReason, () => {
       describe('when epics_list_drawer feature is disabled', () => {
         it('is not rendered when feature is disabled', async () => {
           mountComponent({
-            workItemsToggleEnabled: false,
             provide: {
               glFeatures: {
                 issuesListDrawer: true,
@@ -660,23 +645,6 @@ describeSkipVue3(skipReason, () => {
       it('calls `removeParams` to remove the `show` param', () => {
         expect(removeParams).toHaveBeenCalledWith([DETAIL_VIEW_QUERY_PARAM_NAME]);
       });
-    });
-  });
-
-  describe('when withTabs is false', () => {
-    beforeEach(async () => {
-      mountComponent({ props: { withTabs: false } });
-      await waitForPromises();
-    });
-    it('includes "State", in searchTokens', () => {
-      expect(
-        findIssuableList()
-          .props('searchTokens')
-          .map((token) => token.type),
-      ).toContain(TOKEN_TYPE_STATE);
-    });
-    it('passes empty array in the tabs props', () => {
-      expect(findIssuableList().props('tabs')).toEqual([]);
     });
   });
 });

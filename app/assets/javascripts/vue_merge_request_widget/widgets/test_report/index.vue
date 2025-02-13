@@ -120,7 +120,6 @@ export default {
         target: '_blank',
         trackFullReportClicked: true,
         testId: 'full-report-link',
-        tooltipText: this.shouldShowLoading ? this.$options.i18n.partialReportTooltipText : '',
       });
 
       return actionButtons;
@@ -151,7 +150,6 @@ export default {
           },
         };
         this.suites = this.prepareSuites(this.collapsedData);
-        this.$emit('loaded', summary.failed || 0);
 
         return response;
       });

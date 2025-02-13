@@ -3,8 +3,9 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Use merge request reviews to discuss and improve code before it is merged into your project."
-title: Manage merge requests
 ---
+
+# Manage merge requests
 
 GitLab provides tools for managing merge requests for your project and group.
 
@@ -56,7 +57,7 @@ To do this:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 These attributes are editable when you bulk edit merge requests for a group:
 

@@ -2,12 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Redis replication and failover with the Linux package
 ---
+
+# Redis replication and failover with the Linux package
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 This documentation is for the Linux package. To use your own
 non-bundled Redis, see [Redis replication and failover providing your own instance](replication_and_failover_external.md).
@@ -831,7 +832,7 @@ See the [Redis troubleshooting guide](troubleshooting.md).
 
 Read more:
 
-1. [Reference architectures](../reference_architectures/_index.md)
+1. [Reference architectures](../reference_architectures/index.md)
 1. [Configure the database](../postgresql/replication_and_failover.md)
 1. [Configure NFS](../nfs.md)
 1. [Configure the load balancers](../load_balancer.md)

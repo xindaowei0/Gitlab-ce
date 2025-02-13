@@ -2,12 +2,13 @@
 stage: Application Security Testing
 group: Secret Detection
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Secret detection exclusions
 ---
+
+# Secret detection exclusions
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14878) as an [experiment](../../../policy/development_stages_support.md) in GitLab 17.5 [with a flag](../../feature_flags.md) named `secret_detection_project_level_exclusions`. Enabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/499059) in GitLab 17.7. Feature flag `secret_detection_project_level_exclusions` removed.
@@ -28,7 +29,7 @@ You can define multiple exclusions for a project.
 The following restrictions apply:
 
 - Exclusions can only be defined for each project.
-- Exclusions apply only to [secret push protection](secret_push_protection/_index.md).
+- Exclusions apply only to [secret push protection](secret_push_protection/index.md).
 - The maximum number of path-based exclusions per project is 10.
 - The maximum depth for path-based exclusions is 20.
 

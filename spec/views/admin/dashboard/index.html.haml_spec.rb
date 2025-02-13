@@ -8,8 +8,6 @@ RSpec.describe 'admin/dashboard/index.html.haml' do
 
   let(:kas_enabled) { false }
 
-  let_it_be(:user) { create(:admin) }
-
   before do
     counts = Admin::DashboardController::COUNTED_ITEMS.index_with { 100 }
 
@@ -21,7 +19,6 @@ RSpec.describe 'admin/dashboard/index.html.haml' do
     allow(Gitlab::Kas).to receive(:enabled?).and_return(kas_enabled)
     allow(view).to receive(:admin?).and_return(true)
     allow(view).to receive(:current_application_settings).and_return(Gitlab::CurrentSettings.current_application_settings)
-    allow(view).to receive(:current_user).and_return(user)
   end
 
   it "shows version of GitLab Workhorse" do
@@ -84,14 +81,13 @@ RSpec.describe 'admin/dashboard/index.html.haml' do
 
       before do
         server_info = instance_double(
-          Gitlab::Kas::ServerInfo,
+          Gitlab::Kas::ServerInfoPresenter,
           retrieved_server_info?: retrieved_server_info?,
-          version: '17.4.0-rc1'
+          version: '17.4.0-rc1',
+          git_ref_for_display: '6a0281c6896',
+          git_ref_url: 'some/url'
         )
-        presenter = Gitlab::Kas::ServerInfoPresenter.new(server_info)
-        allow(presenter).to receive(:git_ref_for_display).and_return('6a0281c6896')
-        allow(presenter).to receive(:git_ref_url).and_return('some/url')
-        assign(:kas_server_info, presenter)
+        assign(:kas_server_info, server_info)
       end
 
       context 'when successfully fetched KAS version' do

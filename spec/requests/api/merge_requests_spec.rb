@@ -2027,46 +2027,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
     end
   end
 
-  describe 'GET /projects/:id/merge_requests/:merge_request_iid/raw_diffs' do
-    let_it_be(:merge_request) do
-      create(
-        :merge_request,
-        :simple,
-        author: user,
-        assignees: [user],
-        source_project: project,
-        target_project: project,
-        source_branch: 'markdown',
-        title: "Test",
-        created_at: base_time
-      )
-    end
-
-    it 'returns a 404 when merge_request_iid not found' do
-      get api("/projects/#{project.id}/merge_requests/0/raw_diffs", user)
-      expect(response).to have_gitlab_http_status(:not_found)
-    end
-
-    it 'returns a 404 when merge_request id is used instead of iid' do
-      get api("/projects/#{project.id}/merge_requests/#{merge_request.id}/raw_diffs", user)
-
-      expect(response).to have_gitlab_http_status(:not_found)
-    end
-
-    context 'when merge request author has only guest access' do
-      it_behaves_like 'rejects user from accessing merge request info' do
-        let(:url) { "/projects/#{project.id}/merge_requests/#{merge_request.iid}/raw_diffs" }
-      end
-    end
-
-    it 'returns the a workhorse git-diff url' do
-      get api("/projects/#{project.id}/merge_requests/#{merge_request.iid}/raw_diffs", user)
-
-      expect(response).to have_gitlab_http_status(:ok)
-      expect(response.headers[Gitlab::Workhorse::SEND_DATA_HEADER]).to start_with("git-diff:")
-    end
-  end
-
   describe 'GET /projects/:id/merge_requests/:merge_request_iid/pipelines' do
     let_it_be(:merge_request) { create(:merge_request, :simple, author: user, assignees: [user], source_project: project, target_project: project, source_branch: 'markdown', title: "Test", created_at: base_time) }
 
@@ -2702,11 +2662,11 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
     end
 
     context 'when user is using a composite identity', :request_store, :sidekiq_inline do
-      let(:user) { create(:user, username: 'user-with-composite-identity') }
+      let(:user) { create(:user, username: 'gitlab-duo') }
 
       before do
-        allow_any_instance_of(::User).to receive(:composite_identity_enforced) do |user|
-          user.username == 'user-with-composite-identity'
+        allow_any_instance_of(::User).to receive(:has_composite_identity?) do |user|
+          user.username == 'gitlab-duo'
         end
       end
 
@@ -2907,17 +2867,6 @@ RSpec.describe API::MergeRequests, :aggregate_failures, feature_category: :sourc
         expect(response).to have_gitlab_http_status(:ok)
         expect(json_response['title']).to eq('Updated merge request')
         expect(json_response['reviewers']).to be_empty
-      end
-    end
-
-    context 'accepts merge_after' do
-      let(:params) { { merge_after: '2025-01-09T20:47+0100' } }
-
-      it 'sets merge_after on the MR' do
-        put api("/projects/#{project.id}/merge_requests/#{merge_request.iid}", user), params: params
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(json_response['merge_after']).to eq('2025-01-09T19:47:00.000Z')
       end
     end
 

@@ -1,13 +1,14 @@
 ---
-stage: Data Access
-group: Database Operations
+stage: Data Stores
+group: Database
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: PostgreSQL
 ---
+
+# PostgreSQL
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 This page contains information about PostgreSQL the GitLab Support team uses
 when troubleshooting. GitLab makes this information public, so that anyone can
@@ -98,7 +99,7 @@ This section is for links to information elsewhere in the GitLab documentation.
 - Managing PostgreSQL versions on Linux package installations [from the development docs](https://docs.gitlab.com/omnibus/development/managing-postgresql-versions.html).
 
 - [PostgreSQL scaling](../postgresql/replication_and_failover.md)
-  - Including [troubleshooting](../postgresql/replication_and_failover_troubleshooting.md)
+  - Including [troubleshooting](../../administration/postgresql/replication_and_failover_troubleshooting.md)
     `gitlab-ctl patroni check-leader` and PgBouncer errors.
 
 - [Developer database documentation](../../development/feature_development.md#database-guides),
@@ -201,14 +202,14 @@ without having to [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-
 which in this case would restart Puma and Sidekiq.
 
 For example, a backup may fail with the following errors in the output of the
-[backup command](../backup_restore/_index.md#back-up-gitlab)
+[backup command](../../administration/backup_restore/index.md#back-up-gitlab)
 because the statement timeout was too short:
 
 ```plaintext
 pg_dump: error: Error message from server: server closed the connection unexpectedly
 ```
 
-You may also see errors in the [PostgreSQL logs](../logs/_index.md#postgresql-logs):
+You may also see errors in the [PostgreSQL logs](../logs/index.md#postgresql-logs):
 
 ```plaintext
 canceling statement due to statement timeout
@@ -322,7 +323,7 @@ PANIC: could not write to file 'pg_xlog/xlogtemp.123': No space left on device
 When troubleshooting problems with Geo, you should:
 
 - Review [common Geo errors](../geo/replication/troubleshooting/common.md#fixing-common-errors).
-- [Review your Geo configuration](../geo/replication/troubleshooting/_index.md), including:
+- [Review your Geo configuration](../geo/replication/troubleshooting/index.md), including:
   - Reconfiguring hosts and ports.
   - Reviewing and fixing the user and password mappings.
 

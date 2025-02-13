@@ -3,8 +3,9 @@ stage: none
 group: unassigned
 info: "See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines"
 description: "GitLab development guidelines - testing best practices."
-title: Testing best practices
 ---
+
+# Testing best practices
 
 ## Test Design
 
@@ -137,7 +138,7 @@ If the specs fail the check they must be fixed before than can run in random ord
 
 ### Test slowness
 
-GitLab has a massive test suite that, without [parallelization](../pipelines/_index.md#test-suite-parallelization), can take hours
+GitLab has a massive test suite that, without [parallelization](../pipelines/index.md#test-suite-parallelization), can take hours
 to run. It's important that we make an effort to write tests that are accurate
 and effective _as well as_ fast.
 
@@ -536,7 +537,7 @@ To find people that could help, search for `backend testing performance` on the 
 
 ### Feature category metadata
 
-You must [set feature category metadata for each RSpec example](../feature_categorization/_index.md#rspec-examples).
+You must [set feature category metadata for each RSpec example](../feature_categorization/index.md#rspec-examples).
 
 ### Tests depending on EE license
 
@@ -968,32 +969,6 @@ allow stubs in `before(:all)`.
 See this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/340487) for more details.
 To resolve, use `let`, or change the factory to not use stubs.
 
-### `let_it_be` must not depend on a before block
-
-When using `let_it_be` in the middle of a spec, make sure that it does not depend on a `before` block, since the `let_it_be` will be executed first during `before(:all)`.
-
-In [this example](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/179302#note_2323774955), `create(:bar)` ran a callback which depended on the stub:
-
-```ruby
-let_it_be(:node) { create(:geo_node, :secondary) }
-
-before do
-  stub_current_geo_node(node)
-end
-
-context 'foo' do
-  let_it_be(:bar) { create(:bar) }
-
-  ...
-end
-```
-
-The stub isn't set when `create(:bar)` executes, so the tests are flaky.
-
-In this example, `before` cannot be replaced with `before_all` because you cannot use doubles or partial doubles from RSpec-mocks outside of the per-test lifecycle.
-
-Therefore, the solution is to use `let` or `let!` instead of `let_it_be(:bar)`.
-
 ### Time-sensitive tests
 
 [`ActiveSupport::Testing::TimeHelpers`](https://api.rubyonrails.org/classes/ActiveSupport/Testing/TimeHelpers.html)
@@ -1070,7 +1045,7 @@ and as the docs state, may include fractional seconds.
 
 When Rails models are saved to the database,
 any timestamps they have are stored using a type in PostgreSQL called `timestamp without time zone`,
-which has microsecond resolution—that is six digits after the decimal.
+which has microsecond resolution—i.e., six digits after the decimal.
 So if `1577987974.6472975` is sent to PostgreSQL,
 it truncates the last digit of the fractional part and instead saves `1577987974.647297`.
 
@@ -1115,7 +1090,7 @@ where it was discussed.
 
 ### Feature flags in tests
 
-This section was moved to [developing with feature flags](../feature_flags/_index.md).
+This section was moved to [developing with feature flags](../feature_flags/index.md).
 
 ### Pristine test environments
 
@@ -1779,7 +1754,7 @@ end
 In critical cases where an error on a constant could have a catastrophic impact,
 testing the constant values might be useful as an added safeguard. For example,
 if it could bring down the entire GitLab service, cause a customer to be billed more than they should be,
-or [cause the universe to implode](../contributing/verify/_index.md#do-not-cause-our-universe-to-implode).
+or [cause the universe to implode](../contributing/verify/index.md#do-not-cause-our-universe-to-implode).
 
 ### Factories
 
@@ -1946,4 +1921,4 @@ GITLAB_TESTING_LOG_LEVEL=debug
 
 ---
 
-[Return to Testing documentation](_index.md)
+[Return to Testing documentation](index.md)

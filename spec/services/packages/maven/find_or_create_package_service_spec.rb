@@ -55,6 +55,14 @@ RSpec.describe Packages::Maven::FindOrCreatePackageService, feature_category: :p
       end
     end
 
+    shared_examples 'reuse existing package when packages_allow_duplicate_exceptions is disabled' do
+      before do
+        stub_feature_flags(packages_allow_duplicate_exceptions: false)
+      end
+
+      it_behaves_like 'reuse existing package'
+    end
+
     context 'with path including version' do
       # Note that "path with version" and "file type maven metadata xml" only exists for snapshot versions
       # In other words, we will never have an metadata xml upload on a path with version for a non snapshot version
@@ -229,6 +237,8 @@ RSpec.describe Packages::Maven::FindOrCreatePackageService, feature_category: :p
         end
 
         it_behaves_like 'returning an error', with_message: 'Duplicate package is not allowed'
+
+        it_behaves_like 'reuse existing package when packages_allow_duplicate_exceptions is disabled'
       end
 
       context 'when the package version matches the exception regex' do
@@ -237,6 +247,8 @@ RSpec.describe Packages::Maven::FindOrCreatePackageService, feature_category: :p
         end
 
         it_behaves_like 'returning an error', with_message: 'Duplicate package is not allowed'
+
+        it_behaves_like 'reuse existing package when packages_allow_duplicate_exceptions is disabled'
       end
 
       context 'when the exception regex is blank' do
@@ -275,7 +287,7 @@ RSpec.describe Packages::Maven::FindOrCreatePackageService, feature_category: :p
       it 'only creates one package' do
         expect do
           with_threads { described_class.new(project, user, params).execute }
-        end.to change { Packages::Maven::Package.count }.by(1)
+        end.to change { Packages::Package.maven.count }.by(1)
       end
 
       context 'when CreatePackageService responds with a name_taken error' do

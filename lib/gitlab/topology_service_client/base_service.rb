@@ -19,10 +19,7 @@ module Gitlab
       end
 
       def cell_name
-        # This should be removed in
-        # https://gitlab.com/gitlab-com/gl-infra/tenant-scale/cells-infrastructure/team/-/issues/60
-        # then we should pass cell.id instead
-        @cell_name ||= "cell-#{Gitlab.config.cell.id}"
+        @cell_name ||= Gitlab.config.cell.name
       end
 
       def service_credentials
@@ -31,11 +28,11 @@ module Gitlab
       end
 
       def topology_service_address
-        Gitlab.config.cell.topology_service.address
+        Gitlab.config.topology_service.address
       end
 
       def enabled?
-        Gitlab.config.topology_service_enabled?
+        Gitlab.config.topology_service_enabled? && Gitlab.config.has_configured_cell?
       end
     end
   end

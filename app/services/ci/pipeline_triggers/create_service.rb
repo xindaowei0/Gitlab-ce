@@ -5,13 +5,12 @@ module Ci
     class CreateService
       include Gitlab::Allowable
 
-      attr_reader :project, :current_user, :description, :expires_at
+      attr_reader :project, :current_user, :description
 
-      def initialize(project:, user:, description:, expires_at: nil)
+      def initialize(project:, user:, description:)
         @project = project
         @current_user = user
         @description = description
-        @expires_at = expires_at
       end
 
       def execute
@@ -41,9 +40,7 @@ module Ci
       private
 
       def create_params
-        data = { description: description, owner: current_user }
-        data[:expires_at] = expires_at if Feature.enabled?(:trigger_token_expiration, project)
-        data
+        { description: description, owner: current_user }
       end
     end
   end

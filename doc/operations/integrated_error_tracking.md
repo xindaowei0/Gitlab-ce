@@ -2,8 +2,9 @@
 stage: Monitor
 group: Platform Insights
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Integrated error tracking
 ---
+
+# Integrated error tracking
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -25,7 +26,7 @@ for your GitLab project. This guide uses the `GitLab.com` instance.
 Prerequisites:
 
 - You must have a project for which you want to enable error tracking.
-  See how to [create a project](../user/project/_index.md).
+  See how to [create a project](../user/project/index.md).
 
 To enable error tracking with GitLab as the backend:
 
@@ -49,7 +50,7 @@ For example, if you use
 you can identify a user by email:
 
 ```python
-sentry_sdk.set_user({ email: "john.doe@example.com" });
+Sentry.setUser({ email: "john.doe@example.com" });
 ```
 
 For more information about user identification, see the [Sentry documentation](https://docs.sentry.io/).

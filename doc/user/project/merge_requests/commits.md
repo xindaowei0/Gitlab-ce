@@ -3,14 +3,15 @@ stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Understand how to read the display of commits in a merge request."
-title: Commits
 ---
+
+# Commits
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-A commit records and sends the source code changes to the [repository](../repository/_index.md).
+A commit records and sends the source code changes to the [repository](../repository/index.md).
 For more information, see [Recording Changes to the Repository](https://git-scm.com/book/en/v2/Git-Basics-Recording-Changes-to-the-Repository).
 
 ## Commit changes using the command line
@@ -25,12 +26,12 @@ You can add multiple commits before pushing your changes.
 
   - **Trigger a GitLab CI/CD pipeline:**
 
-    If the project is configured with [GitLab CI/CD](../../../ci/_index.md),
+    If the project is configured with [GitLab CI/CD](../../../ci/index.md),
     you trigger a pipeline per push, not per commit.
 
   - **Skip pipelines:**
 
-    Add the [`ci skip`](../../../ci/pipelines/_index.md#skip-a-pipeline) keyword to
+    Add the [`ci skip`](../../../ci/pipelines/index.md#skip-a-pipeline) keyword to
     your commit message to make GitLab CI/CD skip the pipeline.
 
   - **Cross-link issues and merge requests:**
@@ -42,17 +43,17 @@ You can add multiple commits before pushing your changes.
 
 - **Cherry-pick a commit:**
 
-  In GitLab, you can [cherry-pick a commit](cherry_pick_changes.md#cherry-pick-a-single-commit)
+  In GitLab, you can [cherry-pick a commit](../merge_requests/cherry_pick_changes.md#cherry-pick-a-single-commit)
   from the UI.
 
 - **Revert a commit:**
 
-  [Revert a commit](revert_changes.md#revert-a-commit)
+  [Revert a commit](../merge_requests/revert_changes.md#revert-a-commit)
   from the UI to a selected branch.
 
 - **Sign a commit:**
 
-  Add extra security by [signing your commits](../repository/signed_commits/_index.md).
+  Add extra security by [signing your commits](../repository/signed_commits/index.md).
 
 For additional information, see [Stage, commit, and push changes](../../../topics/git/commit.md).
 

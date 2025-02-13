@@ -3,12 +3,13 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Autocomplete characters in Markdown fields."
-title: Autocomplete characters
 ---
+
+# Autocomplete characters
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 The autocomplete characters provide a quick way of entering field values into
 Markdown fields. When you start typing a word in a Markdown field with one of
@@ -30,7 +31,7 @@ matching values. The string matching is not case sensitive.
 When you select an item from the list, the value is entered in the field.
 The more characters you enter, the more precise the matches are.
 
-You can use autocomplete characters in combination with [Quick Actions](quick_actions.md).
+Autocomplete characters are useful when combined with [Quick Actions](quick_actions.md).
 
 ## User autocomplete
 

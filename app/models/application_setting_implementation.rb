@@ -74,7 +74,6 @@ module ApplicationSettingImplementation
         disabled_direct_code_suggestions: false,
         disabled_oauth_sign_in_sources: [],
         disable_password_authentication_for_users_with_sso_identities: false,
-        root_moved_permanently_redirection: false,
         dns_rebinding_protection_enabled: Settings.gitlab['dns_rebinding_protection_enabled'],
         domain_allowlist: Settings.gitlab['domain_allowlist'],
         dsa_key_restriction: default_min_key_size(:dsa),
@@ -94,7 +93,6 @@ module ApplicationSettingImplementation
         external_pipeline_validation_service_token: nil,
         external_pipeline_validation_service_url: nil,
         failed_login_attempts_unlock_period_in_minutes: nil,
-        fetch_observability_alerts_from_cloud: true,
         first_day_of_week: 0,
         floc_enabled: false,
         gitaly_timeout_default: 55,
@@ -306,8 +304,7 @@ module ApplicationSettingImplementation
         pages_extra_deployments_default_expiry_seconds: 86400,
         scan_execution_policies_action_limit: 10,
         seat_control: 0,
-        show_migrate_from_jenkins_banner: true,
-        ropc_without_client_credentials: true
+        show_migrate_from_jenkins_banner: true
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end

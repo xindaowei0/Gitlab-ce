@@ -2,12 +2,13 @@
 stage: Systems
 group: Gitaly
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Example configuration files
 ---
+
+# Example configuration files
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 Gitaly and Gitaly Cluster are configured by using configuration files. The default location of the configuration files
 depends on the type of installation you have:

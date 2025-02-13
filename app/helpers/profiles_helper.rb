@@ -8,7 +8,7 @@ module ProfilesHelper
     [
       [s_('Use primary email (%{email})') % { email: user.email }, ''],
       [
-        safe_format(s_("Profiles|Use a private email - %{email}"), email: private_email),
+        s_("Profiles|Use a private email - %{email}").html_safe % { email: private_email },
         Gitlab::PrivateCommitEmail::TOKEN
       ],
       *verified_emails
@@ -28,6 +28,21 @@ module ProfilesHelper
 
   def user_profile?
     params[:controller] == 'users'
+  end
+
+  def middle_dot_divider_classes(stacking, breakpoint)
+    ['gl-mb-3'].tap do |classes|
+      if stacking
+        classes.concat(%w[middle-dot-divider-sm gl-block sm:gl-inline-block])
+      else
+        classes << 'gl-inline-block'
+        classes << if breakpoint.nil?
+                     'middle-dot-divider'
+                   else
+                     "middle-dot-divider-#{breakpoint}"
+                   end
+      end
+    end
   end
 
   def ssh_key_usage_types

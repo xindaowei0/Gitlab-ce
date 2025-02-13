@@ -2,12 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Convert a Linux package CE instance to EE
 ---
+
+# Convert a Linux package CE instance to EE
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can convert an existing Linux package instance from Community Edition (CE) to Enterprise Edition (EE).
 To convert the instance, you install the EE Linux package on top of the CE instance.
@@ -17,7 +18,7 @@ version (for example, CE 17.1 to EE 17.1) is **recommended**.
 
 WARNING:
 After you convert from EE from CE, don't revert back to CE if you plan to go to EE again. Reverting back to CE can cause
-[database issues](package_troubleshooting.md#500-error-when-accessing-project-repository-settings) that may require
+[database issues](package_troubleshooting.md#500-error-when-accessing-project--settings--repository) that may require
 Support intervention.
 
 ## Convert from CE to EE
@@ -68,7 +69,7 @@ To convert a Linux package CE instance to EE:
    ::EndTabs
 
    To use `dpkg` or `rpm` instead of using `apt-get` or `yum` follow
-   [Upgrade using a manually downloaded package](_index.md#by-using-a-downloaded-package).
+   [Upgrade using a manually downloaded package](index.md#by-using-a-downloaded-package).
 
 1. Install the `gitlab-ee` Linux package. The install automatically uninstalls the `gitlab-ce` package on your GitLab.
 
@@ -122,4 +123,4 @@ To convert a Linux package CE instance to EE:
    [advanced search](../../user/search/advanced_search.md).
 
 That's it! You can now use GitLab Enterprise Edition! To upgrade to a newer
-version, follow [Upgrading Linux package instances](_index.md).
+version, follow [Upgrading Linux package instances](index.md).

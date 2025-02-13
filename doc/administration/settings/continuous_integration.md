@@ -2,19 +2,20 @@
 stage: Verify
 group: Pipeline Execution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI/CD Admin area settings
 ---
+
+# CI/CD Admin area settings
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
-The [**Admin** area](_index.md) has the instance settings for CI/CD-related features,
+The [**Admin** area](index.md) has the instance settings for CI/CD-related features,
 including runners, job artifacts, and the package registry.
 
 ## Auto DevOps
 
-To enable (or disable) [Auto DevOps](../../topics/autodevops/_index.md)
+To enable (or disable) [Auto DevOps](../../topics/autodevops/index.md)
 for all projects:
 
 1. On the left sidebar, at the bottom, select **Admin**.
@@ -89,7 +90,7 @@ To disable your instance fetching this data:
 
 ### Restrict runner registration by all users in an instance
 
-> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/368008) in GitLab 15.5.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/368008) in GitLab 15.5.
 
 GitLab administrators can adjust who is allowed to register runners, by showing and hiding areas of the UI.
 This setting does not affect the ability to create a runner from the UI or through an authenticated API call.
@@ -152,13 +153,13 @@ you can allow runner registration tokens. This setting and support for runner re
 ### Maximum artifacts size
 
 An administrator can set the maximum size of the
-[job artifacts](../cicd/job_artifacts.md) for:
+[job artifacts](../../administration/cicd/job_artifacts.md) for:
 
 - The entire instance
 - Each project
 - Each group
 
-For the setting on GitLab.com, see [Artifacts maximum size](../../user/gitlab_com/_index.md#gitlab-cicd).
+For the setting on GitLab.com, see [Artifacts maximum size](../../user/gitlab_com/index.md#gitlab-cicd).
 
 The value is in MB, and the default value is 100 MB per job. An administrator can change the default value for the:
 
@@ -183,9 +184,9 @@ The value is in MB, and the default value is 100 MB per job. An administrator ca
 
 ### Default artifacts expiration
 
-The default expiration time of the [job artifacts](../cicd/job_artifacts.md)
+The default expiration time of the [job artifacts](../../administration/cicd/job_artifacts.md)
 can be set in the **Admin** area of your GitLab instance. The syntax of duration is
-described in [`artifacts:expire_in`](../../ci/yaml/_index.md#artifactsexpire_in)
+described in [`artifacts:expire_in`](../../ci/yaml/index.md#artifactsexpire_in)
 and the default value is `30 days`.
 
 1. On the left sidebar, at the bottom, select **Admin**.
@@ -194,14 +195,14 @@ and the default value is `30 days`.
 1. Select **Save changes** for the changes to take effect.
 
 This setting is set per job and can be overridden in
-[`.gitlab-ci.yml`](../../ci/yaml/_index.md#artifactsexpire_in).
+[`.gitlab-ci.yml`](../../ci/yaml/index.md#artifactsexpire_in).
 To disable the expiration, set it to `0`. The default unit is in seconds.
 
 NOTE:
 Any changes to this setting applies to new artifacts only. The expiration time is not
 be updated for artifacts created before this setting was changed.
 The administrator may need to manually search for and expire previously-created
-artifacts, as described in the [troubleshooting documentation](../cicd/job_artifacts_troubleshooting.md#delete-old-builds-and-artifacts).
+artifacts, as described in the [troubleshooting documentation](../../administration/cicd/job_artifacts_troubleshooting.md#delete-old-builds-and-artifacts).
 
 ### Keep the latest artifacts for all jobs in the latest successful pipelines
 
@@ -227,7 +228,7 @@ When you disable the feature, the latest artifacts do not immediately expire.
 A new pipeline must run before the latest artifacts can expire and be deleted.
 
 NOTE:
-All application settings have a [customizable cache expiry interval](../application_settings_cache.md) which can delay the settings affect.
+All application settings have a [customizable cache expiry interval](../../administration/application_settings_cache.md) which can delay the settings affect.
 
 ### Disable the external redirect page for job artifacts
 
@@ -236,13 +237,13 @@ a job artifact served by GitLab Pages. This page warns about the potential for
 malicious user-generated content, as described in
 [issue 352611](https://gitlab.com/gitlab-org/gitlab/-/issues/352611).
 
-GitLab Self-Managed administrators can disable the external redirect warning page,
+Self-managed administrators can disable the external redirect warning page,
 so you can view job artifact pages directly:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
 1. Expand **Continuous Integration and Deployment**.
-1. Clear **Enable the external redirect page for job artifacts**.
+1. Deselect **Enable the external redirect page for job artifacts**.
 
 ## Archive jobs
 
@@ -261,12 +262,12 @@ After that time passes, the jobs are archived in the background and no longer ab
 retried. Make it empty to never expire jobs. It has to be no less than 1 day,
 for example: <code>15 days</code>, <code>1 month</code>, <code>2 years</code>.
 
-For the value set for GitLab.com, see [Scheduled job archiving](../../user/gitlab_com/_index.md#gitlab-cicd).
+For the value set for GitLab.com, see [Scheduled job archiving](../../user/gitlab_com/index.md#gitlab-cicd).
 
 ## Protect CI/CD variables by default
 
-To set all new [CI/CD variables](../../ci/variables/_index.md) as
-[protected](../../ci/variables/_index.md#protect-a-cicd-variable) by default:
+To set all new [CI/CD variables](../../ci/variables/index.md) as
+[protected](../../ci/variables/index.md#protect-a-cicd-variable) by default:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
@@ -313,29 +314,25 @@ It is also possible to specify a [custom CI/CD configuration file for a specific
 
 > - **Maximum number of active pipelines per project** setting [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/368195) in GitLab 16.0.
 > - **Maximum number of instance-level CI/CD variables** setting [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/456845) in GitLab 17.1.
-> - **Maximum size of a dotenv artifact in bytes** setting [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155791) in GitLab 17.1.
-> - **Maximum number of variables in a dotenv artifact** setting [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/155791) in GitLab 17.1.
 > - **Maximum number of jobs in a single pipeline** setting [moved](https://gitlab.com/gitlab-org/gitlab/-/issues/287669) from GitLab Enterprise Edition to GitLab Community Edition in 17.6.
 
-You can configure some [CI/CD limits](../instance_limits.md#cicd-limits)
+You can configure some [CI/CD limits](../../administration/instance_limits.md#cicd-limits)
 from the **Admin** area:
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
-1. Expand **Continuous Integration and Deployment**.
+1. Expand the **Continuous Integration and Deployment** section.
 <!-- vale gitlab_base.CurrentStatus = NO -->
 1. In the **CI/CD limits** section, you can set the following limits:
-   - **Maximum number of instance-level CI/CD variables**
-   - **Maximum size of a dotenv artifact in bytes**
-   - **Maximum number of variables in a dotenv artifact**
    - **Maximum number of jobs in a single pipeline**
    - **Total number of jobs in currently active pipelines**
    - **Maximum number of pipeline subscriptions to and from a project**
    - **Maximum number of pipeline schedules**
    - **Maximum number of needs dependencies that a job can have**
-   - **Maximum number of runners created or active in a group during the past seven days**
-   - **Maximum number of runners created or active in a project during the past seven days**
+   - **Maximum number of runners registered per group**
+   - **Maximum number of runners registered per project**
    - **Maximum number of downstream pipelines in a pipeline's hierarchy tree**
+   - **Maximum number of instance-level CI/CD variables**
 <!-- vale gitlab_base.CurrentStatus = YES -->
 
 ## Job token permissions
@@ -347,7 +344,7 @@ for all projects from the **Admin** area.
 
 1. On the left sidebar, at the bottom, select **Admin**.
 1. Select **Settings > CI/CD**.
-1. Expand the **Job token permissions** section.
+1. Expand the **Continuous Integration and Deployment** section.
 1. Enable **Enable and enforce job token allowlist for all projects** setting to
    require all projects to control job token access with the allowlist.
 
@@ -384,7 +381,7 @@ To disable the banner:
 
 DETAILS:
 **Tier:** Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Moved](https://gitlab.com/gitlab-org/gitlab/-/issues/352316) from GitLab Premium to GitLab Ultimate in 15.0.
 > - [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/389467) in GitLab 15.9.
@@ -396,7 +393,7 @@ This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/3894
 and was removed in 17.0. From 17.4, it is available only behind the feature flag `required_pipelines`, disabled by default.
 Use [compliance pipelines](../../user/group/compliance_pipelines.md) instead. This change is a breaking change.
 
-You can set a [CI/CD template](../../ci/examples/_index.md#cicd-templates)
+You can set a [CI/CD template](../../ci/examples/index.md#cicd-templates)
 as a required pipeline configuration for all projects on a GitLab instance. You can
 use a template from:
 
@@ -405,14 +402,14 @@ use a template from:
 
   NOTE:
   When you use a configuration defined in an instance template repository,
-  nested [`include:`](../../ci/yaml/_index.md#include) keywords
+  nested [`include:`](../../ci/yaml/index.md#include) keywords
   (including `include:file`, `include:local`, `include:remote`, and `include:template`)
   [do not work](https://gitlab.com/gitlab-org/gitlab/-/issues/35345).
 
 The project CI/CD configuration merges into the required pipeline configuration when
 a pipeline runs. The merged configuration is the same as if the required pipeline configuration
-added the project configuration with the [`include` keyword](../../ci/yaml/_index.md#include).
-To view a project's full merged configuration, [View full configuration](../../ci/pipeline_editor/_index.md#view-full-configuration)
+added the project configuration with the [`include` keyword](../../ci/yaml/index.md#include).
+To view a project's full merged configuration, [View full configuration](../../ci/pipeline_editor/index.md#view-full-configuration)
 in the pipeline editor.
 
 To select a CI/CD template for the required pipeline configuration:
@@ -429,7 +426,7 @@ To select a CI/CD template for the required pipeline configuration:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab administrators can disable the forwarding of Maven requests to [Maven Central](https://search.maven.org/).
 
@@ -445,7 +442,7 @@ To disable forwarding Maven requests:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab administrators can disable the forwarding of npm requests to [npmjs.com](https://www.npmjs.com/).
 
@@ -461,7 +458,7 @@ To disable it:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 GitLab administrators can disable the forwarding of PyPI requests to [pypi.org](https://pypi.org/).
 

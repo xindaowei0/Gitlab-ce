@@ -2,14 +2,14 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Slack notifications (deprecated)
 ---
-
 <!--- start_remove The following content will be removed on remove_date: '2025-05-15' -->
+
+# Slack notifications (deprecated)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 WARNING:
 This feature was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/435909) in GitLab 15.9
@@ -83,7 +83,7 @@ The following triggers are available for Slack notifications:
 | **Alert**                                                                | A new, unique alert is recorded.                     |
 | **[Group mention](#trigger-notifications-for-group-mentions) in public**                                              | A group is mentioned in a public context.            |
 | **[Group mention](#trigger-notifications-for-group-mentions) in private**                                             | A group is mentioned in a confidential context.      |
-| [**Vulnerability**](../../application_security/vulnerabilities/_index.md) | A new, unique vulnerability is recorded.             |
+| [**Vulnerability**](../../application_security/vulnerabilities/index.md) | A new, unique vulnerability is recorded.             |
 
 ## Trigger notifications for group mentions
 
@@ -97,13 +97,13 @@ To trigger a [notification event](#triggers-for-slack-notifications) for a group
 ## Troubleshooting
 
 If your Slack integration is not working, start troubleshooting by
-searching through the [Sidekiq logs](../../../administration/logs/_index.md#sidekiqlog)
+searching through the [Sidekiq logs](../../../administration/logs/index.md#sidekiqlog)
 for errors relating to your Slack service.
 
 ### Error: `Something went wrong on our end`
 
 You might get this generic error message in the GitLab UI.
-Review [the logs](../../../administration/logs/_index.md#productionlog) to find
+Review [the logs](../../../administration/logs/index.md#productionlog) to find
 the error message and keep troubleshooting from there.
 
 ### Error: `certificate verify failed`
@@ -140,7 +140,7 @@ To view which of these problems is the cause of the issue:
    ```
 
 If GitLab does not trust HTTPS connections to itself,
-[add your certificate to the GitLab trusted certificates](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates).
+[add your certificate to the GitLab trusted certificates](https://docs.gitlab.com/omnibus/settings/ssl/index.html#install-custom-public-certificates).
 
 If GitLab does not trust connections to Slack,
 the GitLab OpenSSL trust store is incorrect. Typical causes are:

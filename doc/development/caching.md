@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Caching guidelines
 ---
+
+# Caching guidelines
 
 This document describes the various caching strategies in use at GitLab, how to implement
 them effectively, and various gotchas. This material was extracted from the excellent
@@ -66,7 +67,7 @@ The goal for every web page should be to return in under 100 ms:
 
 Despite downsides to Redis caching, you should still feel free to make good use of the
 caching setup inside the GitLab application and on GitLab.com. Our
-[forecasting for cache utilization](https://gitlab-com.gitlab.io/gl-infra/tamland/forecasting/)
+[forecasting for cache utilization](https://gitlab-com.gitlab.io/gl-infra/tamland/saturation.html)
 indicates we have plenty of headroom.
 
 ## Workflow
@@ -209,7 +210,7 @@ Use conditional GET caching when the entire response is cacheable:
 
 - No privacy risk when you aren't using public caches. You're only caching what
   the user sees, for that user, in their browser.
-- Particularly useful on [endpoints that get polled](polling.md).
+- Particularly useful on [endpoints that get polled](polling.md#polling-with-etag-caching).
 - Good examples:
   - A list of discussions that we poll for updates. Use the last created entry's `updated_at` value for the `etag`.
   - API endpoints.

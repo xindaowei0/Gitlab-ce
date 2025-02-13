@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: GitLab EventStore
 ---
+
+# GitLab EventStore
 
 ## Background
 
@@ -301,8 +302,8 @@ end
 To subscribe the worker to a specific event in `lib/gitlab/event_store.rb`,
 add a line like this to the `Gitlab::EventStore.configure!` method:
 
-WARNING:
-New workers are recommended to be introduced with a feature flag in order to
+NOTE:
+New workers should be introduced with a feature flag in order to
 [ensure compatibility with canary deployments](sidekiq/compatibility_across_updates.md#adding-new-workers).
 
 ```ruby

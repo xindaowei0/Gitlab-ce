@@ -126,10 +126,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     @subject.allow_runner_registration_token?
   end
 
-  condition(:allow_guest_plus_roles_to_pull_packages_enabled, scope: :subject) do
-    Feature.enabled?(:allow_guest_plus_roles_to_pull_packages, @subject.root_ancestor)
-  end
-
   rule { can?(:read_group) & design_management_enabled }.policy do
     enable :read_design_activity
   end
@@ -157,7 +153,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_issue_board
     enable :admin_issue_board_list
     enable :admin_issue
-    enable :admin_work_item
     enable :update_issue
     enable :destroy_issue
     enable :read_confidential_issues
@@ -214,8 +209,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
 
   rule { can?(:owner_access) }.policy do
     enable :destroy_user_achievement
-    enable :set_issue_created_at
-    enable :set_issue_updated_at
   end
 
   rule { ~public_group & ~has_access }.prevent :read_counts
@@ -251,7 +244,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_milestone
     enable :admin_issue_board_list
     enable :admin_issue
-    enable :admin_work_item
     enable :update_issue
     enable :read_prometheus
     enable :read_package
@@ -285,7 +277,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
     enable :admin_package
     enable :admin_runner
     enable :admin_integrations
-    enable :admin_protected_environments
     enable :change_visibility_level
 
     enable :read_usage_quotas
@@ -408,7 +399,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   rule { can?(:admin_group_member) }.policy do
     # ability to read, approve or reject member access requests of other users
     enable :admin_member_access_request
-    enable :read_member_access_request
   end
 
   rule { support_bot & has_project_with_service_desk_enabled }.policy do
@@ -443,11 +433,6 @@ class GroupPolicy < Namespaces::GroupProjectNamespaceSharedPolicy
   rule { admin | reporter | planner }.enable :read_internal_note
 
   rule { can?(:remove_group) }.enable :view_edit_page
-
-  # TODO: Remove this rule and move :read_package permission from reporter to guest
-  # with the rollout of the FF allow_guest_plus_roles_to_pull_packages
-  # https://gitlab.com/gitlab-org/gitlab/-/issues/512210
-  rule { guest & allow_guest_plus_roles_to_pull_packages_enabled }.enable :read_package
 
   def access_level(for_any_session: false)
     return GroupMember::NO_ACCESS if @user.nil?

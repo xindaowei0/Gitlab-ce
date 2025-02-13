@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting the container registry
 ---
+
+# Troubleshooting the container registry
 
 Before diving in to the following sections, here's some basic troubleshooting:
 
@@ -347,7 +348,7 @@ diagnose a problem with the S3 setup.
 ### Investigate a cleanup policy
 
 If you're unsure why your cleanup policy did or didn't delete a tag, execute the policy line by line
-by running the below script from the [Rails console](../operations/rails_console.md).
+by running the below script from the [Rails console](../../administration/operations/rails_console.md).
 This can help diagnose problems with the policy.
 
 ```ruby
