@@ -37,6 +37,11 @@ export default {
       type: Object,
       required: true,
     },
+    showInfoSection: {
+      type: Boolean,
+      required: false,
+      default: true,
+    },
   },
   i18n: {
     INFO_LABEL,
@@ -103,6 +108,32 @@ export default {
 
 <template>
   <div>
+    <section v-if="showInfoSection" class="gl-mb-6">
+      <table class="candidate-details">
+        <tbody>
+          <detail-row :label="$options.i18n.ID_LABEL">
+            {{ info.iid }}
+          </detail-row>
+
+          <detail-row :label="$options.i18n.MLFLOW_ID_LABEL">{{ info.eid }}</detail-row>
+
+          <detail-row :label="$options.i18n.STATUS_LABEL">{{ info.status }}</detail-row>
+
+          <detail-row :label="$options.i18n.EXPERIMENT_LABEL">
+            <gl-link :href="info.pathToExperiment">
+              {{ info.experimentName }}
+            </gl-link>
+          </detail-row>
+
+          <detail-row v-if="info.pathToArtifact" :label="$options.i18n.ARTIFACTS_LABEL">
+            <gl-link :href="info.pathToArtifact">
+              {{ $options.i18n.ARTIFACTS_LABEL }}
+            </gl-link>
+          </detail-row>
+        </tbody>
+      </table>
+    </section>
+
     <section class="gl-mb-6">
       <h3 :class="$options.HEADER_CLASSES">{{ $options.i18n.CI_SECTION_LABEL }}</h3>
 
@@ -133,7 +164,7 @@ export default {
         </tbody>
       </table>
 
-      <div v-else class="gl-text-subtle">{{ $options.i18n.NO_CI_MESSAGE }}</div>
+      <div v-else class="gl-text-secondary">{{ $options.i18n.NO_CI_MESSAGE }}</div>
     </section>
 
     <section class="gl-mb-6">
@@ -147,7 +178,7 @@ export default {
         </tbody>
       </table>
 
-      <div v-else class="gl-text-subtle">{{ $options.i18n.NO_PARAMETERS_MESSAGE }}</div>
+      <div v-else class="gl-text-secondary">{{ $options.i18n.NO_PARAMETERS_MESSAGE }}</div>
     </section>
 
     <section class="gl-mb-6">
@@ -161,7 +192,7 @@ export default {
         </tbody>
       </table>
 
-      <div v-else class="gl-text-subtle">{{ $options.i18n.NO_METADATA_MESSAGE }}</div>
+      <div v-else class="gl-text-secondary">{{ $options.i18n.NO_METADATA_MESSAGE }}</div>
     </section>
 
     <section class="gl-mb-6">
@@ -176,7 +207,7 @@ export default {
         />
       </div>
 
-      <div v-else class="gl-text-subtle">{{ $options.i18n.NO_METRICS_MESSAGE }}</div>
+      <div v-else class="gl-text-secondary">{{ $options.i18n.NO_METRICS_MESSAGE }}</div>
     </section>
   </div>
 </template>

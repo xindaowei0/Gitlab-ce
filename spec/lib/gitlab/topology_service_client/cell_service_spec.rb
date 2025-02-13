@@ -18,7 +18,14 @@ RSpec.describe Gitlab::TopologyServiceClient::CellService, feature_category: :ce
   describe '#get_cell_info' do
     context 'when topology service is disabled' do
       it 'raises an error when topology service is not enabled' do
-        expect(Gitlab.config.cell.topology_service).to receive(:enabled).and_return(false)
+        expect(Gitlab.config.topology_service).to receive(:enabled).and_return(false)
+
+        expect { cell_service }.to raise_error(NotImplementedError)
+      end
+
+      it 'raises an error when no cell is configured' do
+        allow(Gitlab.config.topology_service).to receive(:enabled).and_return(true)
+        expect(Gitlab.config.cell).to receive(:name).once.and_return(nil)
 
         expect { cell_service }.to raise_error(NotImplementedError)
       end
@@ -26,8 +33,8 @@ RSpec.describe Gitlab::TopologyServiceClient::CellService, feature_category: :ce
 
     context 'when topology service is enabled' do
       before do
-        allow(Gitlab.config.cell).to receive(:id).twice.and_return(1)
-        allow(Gitlab.config.cell.topology_service).to receive(:enabled).once.and_return(true)
+        allow(Gitlab.config.topology_service).to receive(:enabled).once.and_return(true)
+        allow(Gitlab.config.cell).to receive(:name).twice.and_return("cell-1")
       end
 
       it 'returns the cell information' do
@@ -57,8 +64,8 @@ RSpec.describe Gitlab::TopologyServiceClient::CellService, feature_category: :ce
   describe '#cell_sequence_range' do
     context 'when topology service is enabled' do
       before do
-        allow(Gitlab.config.cell).to receive(:id).twice.and_return(1)
-        allow(Gitlab.config.cell.topology_service).to receive(:enabled).once.and_return(true)
+        allow(Gitlab.config.topology_service).to receive(:enabled).once.and_return(true)
+        allow(Gitlab.config.cell).to receive(:name).twice.and_return("cell-1")
       end
 
       context 'when a cell exists in topology service' do

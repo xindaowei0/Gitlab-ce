@@ -17,9 +17,9 @@ RSpec.describe 'Updating the container registry protection rule', :aggregate_fai
   end
 
   let(:mutation) do
-    graphql_mutation(:update_container_protection_repository_rule, input,
+    graphql_mutation(:update_container_registry_protection_rule, input,
       <<~QUERY
-      containerProtectionRepositoryRule {
+      containerRegistryProtectionRule {
         repositoryPathPattern
         minimumAccessLevelForDelete
         minimumAccessLevelForPush
@@ -39,7 +39,7 @@ RSpec.describe 'Updating the container registry protection rule', :aggregate_fai
     }
   end
 
-  let(:mutation_response) { graphql_mutation_response(:update_container_protection_repository_rule) }
+  let(:mutation_response) { graphql_mutation_response(:update_container_registry_protection_rule) }
 
   subject(:post_graphql_mutation_update_container_registry_protection_rule) do
     post_graphql_mutation(mutation, current_user: current_user)
@@ -52,7 +52,7 @@ RSpec.describe 'Updating the container registry protection rule', :aggregate_fai
       subject
 
       expect(mutation_response).to include(
-        'containerProtectionRepositoryRule' => {
+        'containerRegistryProtectionRule' => {
           'repositoryPathPattern' => input[:repository_path_pattern],
           'minimumAccessLevelForDelete' => input[:minimum_access_level_for_delete],
           'minimumAccessLevelForPush' => input[:minimum_access_level_for_push]
@@ -90,7 +90,7 @@ RSpec.describe 'Updating the container registry protection rule', :aggregate_fai
     it { is_expected.tap { expect_graphql_errors_to_be_empty } }
 
     it 'returns a blank container registry protection rule' do
-      is_expected.tap { expect(mutation_response['containerProtectionRepositoryRule']).to be_blank }
+      is_expected.tap { expect(mutation_response['containerRegistryProtectionRule']).to be_blank }
     end
 
     it 'includes error message in response' do
@@ -141,6 +141,20 @@ RSpec.describe 'Updating the container registry protection rule', :aggregate_fai
 
     with_them do
       it { is_expected.tap { expect_graphql_errors_to_include(/you don't have permission to perform this action/) } }
+    end
+  end
+
+  context "when feature flag ':container_registry_protected_containers' disabled" do
+    before do
+      stub_feature_flags(container_registry_protected_containers: false)
+    end
+
+    it_behaves_like 'an erroneous response'
+
+    it 'returns error of disabled feature flag' do
+      is_expected.tap do
+        expect_graphql_errors_to_include(/'container_registry_protected_containers' feature flag is disabled/)
+      end
     end
   end
 end

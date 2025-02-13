@@ -12,7 +12,6 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
   let(:ref_name) { 'refs/heads/master' }
 
   before do
-    project.update!(ci_pipeline_variables_minimum_override_role: :maintainer)
     stub_ci_pipeline_to_return_yaml_file
   end
 
@@ -118,7 +117,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
         expect(pipeline.iid).not_to be_nil
         expect(pipeline.repository_source?).to be true
         expect(pipeline.builds.first).to be_kind_of(Ci::Build)
-        expect(pipeline.error_messages).to be_empty
+        expect(pipeline.yaml_errors).not_to be_present
       end
 
       it 'increments the prometheus counter' do
@@ -453,7 +452,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
         expect(pipeline).to be_persisted
         expect(pipeline.builds.any?).to be false
         expect(pipeline.status).to eq('failed')
-        expect(pipeline.error_messages).not_to be_empty
+        expect(pipeline.yaml_errors).not_to be_nil
       end
     end
 
@@ -508,7 +507,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
         it 'saves error in pipeline' do
           pipeline = execute_service.payload
 
-          expect(pipeline.error_messages[0].content).to include('Undefined error')
+          expect(pipeline.yaml_errors).to include('Undefined error')
         end
 
         it 'logs error' do
@@ -600,7 +599,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
       it 'saves error in pipeline' do
         pipeline = execute_service.payload
 
-        expect(pipeline.error_messages[0].content).to include('Undefined error')
+        expect(pipeline.yaml_errors).to include('Undefined error')
       end
 
       it 'logs error' do
@@ -910,7 +909,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
           build = pipeline.builds.first
           expect(pipeline).to be_kind_of(Ci::Pipeline)
           expect(pipeline).to be_valid
-          expect(pipeline.error_messages).to be_empty
+          expect(pipeline.yaml_errors).not_to be_present
           expect(pipeline).to be_persisted
           expect(build).to be_kind_of(Ci::Build)
           expect(build.options).to eq(config[:release].except(:stage, :only))
@@ -1690,9 +1689,11 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
         shared_examples 'has errors' do
           it 'contains the expected errors', :aggregate_failures do
             expect(pipeline.builds).to be_empty
-            error_message = "'test_a' job needs 'build_a' job, but 'build_a' does not exist in the pipeline"
-            expect(pipeline.error_messages.map(&:content).first).to include(error_message)
-            expect(pipeline.errors[:base].first).to include(error_message)
+
+            error_message = "'test_a' job needs 'build_a' job, but 'build_a' is not in any previous stage"
+            expect(pipeline.yaml_errors).to eq(error_message)
+            expect(pipeline.error_messages.map(&:content)).to contain_exactly(error_message)
+            expect(pipeline.errors[:base]).to contain_exactly(error_message)
           end
         end
 
@@ -1702,11 +1703,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
 
           it 'does create a pipeline as test_a depends on build_a', :aggregate_failures do
             expect(response).to be_error
-
-            expect(response.message).to include(
-              "'test_a' job needs 'build_a' job, but 'build_a' does not exist in the pipeline"
-            )
-
+            expect(response.message).to eq("'test_a' job needs 'build_a' job, but 'build_a' is not in any previous stage")
             expect(pipeline).to be_persisted
           end
 
@@ -1800,7 +1797,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
           pipeline = response.payload
 
           expect(pipeline).to be_persisted
-          expect(pipeline.error_messages[0].content)
+          expect(pipeline.yaml_errors)
             .to include "my-component@v0.1' - content not found"
         end
       end
@@ -1817,7 +1814,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
             pipeline = response.payload
 
             expect(pipeline).to be_persisted
-            expect(pipeline.error_messages).to be_empty
+            expect(pipeline.yaml_errors).to be_blank
             expect(pipeline.statuses.count).to eq 2
             expect(pipeline.statuses.map(&:name)).to match_array %w[test-1 test-my-job]
           end
@@ -1842,7 +1839,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
             pipeline = response.payload
 
             expect(pipeline).to be_persisted
-            expect(pipeline.error_messages[0].content)
+            expect(pipeline.yaml_errors)
               .to include 'unknown interpolation key: `suite`'
           end
         end
@@ -1865,7 +1862,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
             pipeline = response.payload
 
             expect(pipeline).to be_persisted
-            expect(pipeline.error_messages[0].content)
+            expect(pipeline.yaml_errors)
               .to include 'mapping values are not allowed'
           end
         end
@@ -1937,7 +1934,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
           pipeline = response.payload
 
           expect(pipeline).to be_persisted
-          expect(pipeline.error_messages[0].content)
+          expect(pipeline.yaml_errors)
             .to include "my-component@v0.1' - content not found"
         end
       end
@@ -1954,7 +1951,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
             pipeline = response.payload
 
             expect(pipeline).to be_persisted
-            expect(pipeline.error_messages).to be_empty
+            expect(pipeline.yaml_errors).to be_blank
             expect(pipeline.statuses.count).to eq 2
             expect(pipeline.statuses.map(&:name)).to match_array %w[test-1 test-my-job]
           end
@@ -1981,7 +1978,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
               pipeline = response.payload
 
               expect(pipeline).to be_persisted
-              expect(pipeline.error_messages).to be_empty
+              expect(pipeline.yaml_errors).to be_blank
             end
           end
         end
@@ -2005,7 +2002,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
             pipeline = response.payload
 
             expect(pipeline).to be_persisted
-            expect(pipeline.error_messages[0].content)
+            expect(pipeline.yaml_errors)
               .to include 'unknown interpolation key: `suite`'
           end
         end
@@ -2028,7 +2025,7 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
             pipeline = response.payload
 
             expect(pipeline).to be_persisted
-            expect(pipeline.error_messages[0].content)
+            expect(pipeline.yaml_errors)
               .to include 'mapping values are not allowed'
           end
         end
@@ -2095,41 +2092,41 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
   end
 
   describe 'SEQUENCE ordering' do
-    it 'has AssignPartition before EvaluatePolicies to be able to set consistent partition_id for policy jobs' do
+    it 'has AssignPartition before FindConfigs to be able to set consistent partition_id for policy jobs' do
       assign_partition_index, find_configs_index = indexes_in_sequence(
         Gitlab::Ci::Pipeline::Chain::AssignPartition,
-        Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::EvaluatePolicies
+        Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::FindConfigs
       )
       expect(assign_partition_index).to be < find_configs_index
     end
 
-    it 'has EvaluatePolicies before Skip to disallow pipeline skipping with enforced policy jobs' do
+    it 'has FindConfigs before Skip to disallow pipeline skipping with enforced policy jobs' do
       find_configs_index, skip_index = indexes_in_sequence(
-        Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::EvaluatePolicies,
+        Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::FindConfigs,
         Gitlab::Ci::Pipeline::Chain::Skip
       )
       expect(find_configs_index).to be < skip_index
     end
 
-    it 'has EvaluatePolicies before Config::Content to force the pipeline creation without project CI config' do
+    it 'has FindConfigs before Config::Content to force the pipeline creation without project CI config' do
       find_configs_index, config_content_index = indexes_in_sequence(
-        Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::EvaluatePolicies,
+        Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::FindConfigs,
         Gitlab::Ci::Pipeline::Chain::Config::Content
       )
       expect(find_configs_index).to be < config_content_index
     end
 
-    it 'has ApplyPolicies after Populate to ensure that pipeline stages are set' do
+    it 'has MergeJobs after Populate to ensure that pipeline stages are set' do
       merge_jobs_index, populate_index = indexes_in_sequence(
-        Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::ApplyPolicies,
+        Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::MergeJobs,
         Gitlab::Ci::Pipeline::Chain::Populate
       )
       expect(merge_jobs_index).to be > populate_index
     end
 
-    it 'has ApplyPolicies before StopDryRun to make policy jobs visible in dry run' do
+    it 'has MergeJobs before StopDryRun to make policy jobs visible in dry run' do
       merge_jobs_index, stop_dry_run_index = indexes_in_sequence(
-        Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::ApplyPolicies,
+        Gitlab::Ci::Pipeline::Chain::PipelineExecutionPolicies::MergeJobs,
         Gitlab::Ci::Pipeline::Chain::StopDryRun
       )
       expect(merge_jobs_index).to be < stop_dry_run_index
@@ -2141,28 +2138,6 @@ RSpec.describe Ci::CreatePipelineService, :clean_gitlab_redis_cache, feature_cat
       step1_index = described_class::SEQUENCE.find_index(step1)
       step2_index = described_class::SEQUENCE.find_index(step2)
       [step1_index, step2_index]
-    end
-  end
-
-  describe '#execute_async' do
-    it 'queues a worker for pipeline creation' do
-      allow(SecureRandom).to receive(:uuid).and_return('test-id')
-
-      expect(CreatePipelineWorker).to receive(:perform_async).with(
-        project.id, user.id, project.default_branch, 'web', { 'save_on_errors' => false },
-        {
-          'pipeline_creation_request' => {
-            'key' => Ci::PipelineCreation::Requests.request_key(project, 'test-id'),
-            'id' => 'test-id'
-          }
-        }
-      )
-
-      service = described_class.new(project, user, ref: project.default_branch)
-      response = service.execute_async('web', { save_on_errors: false })
-
-      expect(response).to be_success
-      expect(response.payload).to eq('test-id')
     end
   end
 end

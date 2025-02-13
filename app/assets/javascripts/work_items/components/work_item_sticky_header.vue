@@ -4,7 +4,7 @@ import LockedBadge from '~/issuable/components/locked_badge.vue';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { findNotesWidget } from '../utils';
+import { isNotesWidget } from '../utils';
 import WorkItemActions from './work_item_actions.vue';
 import TodosToggle from './shared/todos_toggle.vue';
 import WorkItemStateBadge from './work_item_state_badge.vue';
@@ -51,11 +51,6 @@ export default {
       required: false,
       default: false,
     },
-    parentId: {
-      type: String,
-      required: false,
-      default: null,
-    },
     showWorkItemCurrentUserTodos: {
       type: Boolean,
       required: false,
@@ -76,25 +71,6 @@ export default {
       required: false,
       default: 0,
     },
-    isGroup: {
-      type: Boolean,
-      required: true,
-    },
-    allowedChildTypes: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    namespaceFullName: {
-      type: String,
-      required: false,
-      default: '',
-    },
-    hasChildren: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   computed: {
     canUpdate() {
@@ -103,11 +79,8 @@ export default {
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
     },
-    canReportSpam() {
-      return this.workItem.userPermissions?.reportSpam;
-    },
     isDiscussionLocked() {
-      return findNotesWidget(this.workItem)?.discussionLocked;
+      return this.workItem.widgets?.find(isNotesWidget)?.discussionLocked;
     },
     workItemType() {
       return this.workItem.workItemType?.name;
@@ -123,9 +96,6 @@ export default {
     },
     newTodoAndNotificationsEnabled() {
       return this.glFeatures.notificationsTodosButtons;
-    },
-    widgets() {
-      return this.workItem.widgets;
     },
   },
   WORKSPACE_PROJECT,
@@ -156,7 +126,7 @@ export default {
           />
           <locked-badge v-if="isDiscussionLocked" :issuable-type="workItemType" />
           <gl-link
-            class="gl-mr-auto gl-block gl-truncate gl-pr-3 gl-font-bold gl-text-strong"
+            class="gl-mr-auto gl-block gl-truncate gl-pr-3 gl-font-bold gl-text-black"
             href="#top"
             :title="workItem.title"
           >
@@ -196,7 +166,6 @@ export default {
             :work-item-type="workItemType"
             :work-item-type-id="workItemTypeId"
             :can-delete="canDelete"
-            :can-report-spam="canReportSpam"
             :can-update="canUpdate"
             :is-confidential="workItem.confidential"
             :is-discussion-locked="isDiscussionLocked"
@@ -204,22 +173,14 @@ export default {
             :work-item-reference="workItem.reference"
             :work-item-create-note-email="workItem.createNoteEmail"
             :work-item-state="workItem.state"
-            :work-item-web-url="workItem.webUrl"
             :is-modal="isModal"
             :work-item-author-id="workItemAuthorId"
-            :is-group="isGroup"
-            :widgets="widgets"
-            :allowed-child-types="allowedChildTypes"
-            :parent-id="parentId"
-            :namespace-full-name="namespaceFullName"
-            :has-children="hasChildren"
             @deleteWorkItem="$emit('deleteWorkItem')"
             @toggleWorkItemConfidentiality="
               $emit('toggleWorkItemConfidentiality', !workItem.confidential)
             "
             @error="$emit('error')"
             @promotedToObjective="$emit('promotedToObjective')"
-            @workItemTypeChanged="$emit('workItemTypeChanged')"
             @workItemStateUpdated="$emit('workItemStateUpdated')"
             @toggleReportAbuseModal="$emit('toggleReportAbuseModal', true)"
           />

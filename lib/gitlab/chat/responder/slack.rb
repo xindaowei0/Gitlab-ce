@@ -16,33 +16,20 @@ module Gitlab
         #
         # output - The output to send back to Slack, as a Hash.
         def send_response(output)
-          response = Gitlab::HTTP.post(
+          Gitlab::HTTP.post(
             pipeline.chat_data.response_url,
             {
               headers: { Accept: 'application/json' },
               body: output.to_json
             }
           )
-
-          unless response.success?
-            Gitlab::AppLogger.warn(
-              message: 'Posting chat response failed',
-              error_message: response.message,
-              code: response.code
-            )
-          end
-
-          response
         end
 
         # Sends the output for a build that completed successfully.
         #
         # output - The output produced by the chat command.
         def success(output)
-          if output.empty?
-            Gitlab::AppLogger.info(message: 'Chat pipeline successful, but output is empty')
-            return
-          end
+          return if output.empty?
 
           send_response(
             text: message_text(limit_output(output)),

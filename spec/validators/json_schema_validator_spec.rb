@@ -169,7 +169,7 @@ RSpec.describe JsonSchemaValidator, feature_category: :shared do
 
           expect(job.errors).not_to be_empty
           expect("#{job.errors.first.attribute} #{job.errors.first.type}").to eq(
-            "run value at `/0` is not an object"
+            "run value at /0 should use only one of: step, script"
           )
         end
       end
@@ -225,14 +225,6 @@ RSpec.describe JsonSchemaValidator, feature_category: :shared do
           expect("#{job.errors.first.attribute} #{job.errors.first.type}").to eq("run should use only one of: step, script")
         end
       end
-    end
-  end
-
-  describe '#schema' do
-    let(:validator) { described_class.new(attributes: [:data], filename: "build_report_result_data") }
-
-    it 'is instance of JSONSchemer schema' do
-      expect(validator.schema).to be_a(JSONSchemer::Schema)
     end
   end
 end

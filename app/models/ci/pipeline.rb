@@ -33,8 +33,6 @@ module Ci
 
     CANCELABLE_STATUSES = (Ci::HasStatus::CANCELABLE_STATUSES + ['manual']).freeze
     UNLOCKABLE_STATUSES = (Ci::Pipeline.completed_statuses + [:manual]).freeze
-    # UI only shows 100+. TODO: pass constant to UI for SSoT
-    COUNT_FAILED_JOBS_LIMIT = 101
 
     paginates_per 15
 
@@ -62,7 +60,6 @@ module Ci
     belongs_to :merge_request, class_name: 'MergeRequest'
     belongs_to :external_pull_request, class_name: 'Ci::ExternalPullRequest'
     belongs_to :ci_ref, class_name: 'Ci::Ref', foreign_key: :ci_ref_id, inverse_of: :pipelines
-    belongs_to :trigger, class_name: 'Ci::Trigger', inverse_of: :pipelines
 
     has_internal_id :iid, scope: :project, presence: false,
       track_if: -> { !importing? },
@@ -120,8 +117,6 @@ module Ci
 
     has_many :pending_builds, ->(pipeline) { in_partition(pipeline).pending }, foreign_key: :commit_id, class_name: 'Ci::Build', inverse_of: :pipeline
     has_many :failed_builds, ->(pipeline) { in_partition(pipeline).latest.failed }, foreign_key: :commit_id, class_name: 'Ci::Build',
-      inverse_of: :pipeline
-    has_many :limited_failed_builds, ->(pipeline) { in_partition(pipeline).latest.failed.limit(COUNT_FAILED_JOBS_LIMIT) }, foreign_key: :commit_id, class_name: 'Ci::Build',
       inverse_of: :pipeline
     has_many :retryable_builds, ->(pipeline) { in_partition(pipeline).latest.failed_or_canceled.includes(:project) }, foreign_key: :commit_id, class_name: 'Ci::Build', inverse_of: :pipeline
     has_many :cancelable_statuses, ->(pipeline) { in_partition(pipeline).cancelable }, foreign_key: :commit_id, class_name: 'CommitStatus',
@@ -329,7 +324,13 @@ module Ci
 
       after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
-          AutoMergeProcessWorker.perform_async({ 'pipeline_id' => self.id })
+          if Feature.enabled?(:auto_merge_process_worker_pipeline, pipeline.project)
+            AutoMergeProcessWorker.perform_async({ 'pipeline_id' => self.id })
+          else
+            pipeline.all_merge_requests.with_auto_merge_enabled.each do |merge_request|
+              AutoMergeProcessWorker.perform_async(merge_request.id)
+            end
+          end
 
           if pipeline.auto_devops_source?
             self.class.auto_devops_pipelines_completed_total.increment(status: pipeline.status)
@@ -440,7 +441,6 @@ module Ci
     end
     scope :for_status, ->(status) { where(status: status) }
     scope :created_after, ->(time) { where(arel_table[:created_at].gt(time)) }
-    scope :created_before, ->(time) { where(arel_table[:created_at].lt(time)) }
     scope :created_before_id, ->(id) { where(arel_table[:id].lt(id)) }
     scope :before_pipeline, ->(pipeline) { created_before_id(pipeline.id).outside_pipeline_family(pipeline) }
     scope :with_pipeline_source, ->(source) { where(source: source) }
@@ -602,7 +602,7 @@ module Ci
     end
 
     def stages_count
-      stages.count
+      statuses.select(:stage).distinct.count
     end
 
     def total_size
@@ -610,15 +610,16 @@ module Ci
     end
 
     def tags_count
-      Ci::BuildTag.in_partition(self).where(build: builds).count
+      Ci::Tagging.where(taggable: builds).count
     end
 
     def distinct_tags_count
-      Ci::BuildTag.in_partition(self).where(build: builds).count('distinct(tag_id)')
+      Ci::Tagging.where(taggable: builds).count('distinct(tag_id)')
     end
 
     def stages_names
-      stages.order(:position).pluck(:name)
+      statuses.order(:stage_idx).distinct
+        .pluck(:stage, :stage_idx).map(&:first)
     end
 
     def ref_exists?
@@ -708,7 +709,7 @@ module Ci
     end
 
     def cancelable?
-      cancelable_statuses.any? && internal_pipeline?
+      cancelable_statuses.any?
     end
 
     def auto_canceled?
@@ -1276,24 +1277,6 @@ module Ci
 
     def merged_result_pipeline?
       merge_request? && target_sha.present?
-    end
-
-    def tag_pipeline?
-      tag?
-    end
-
-    def type
-      if merge_train_pipeline?
-        'merge_train'
-      elsif merged_result_pipeline?
-        'merged_result'
-      elsif merge_request?
-        'merge_request'
-      elsif tag_pipeline?
-        'tag'
-      else
-        'branch'
-      end
     end
 
     def merge_request_ref?

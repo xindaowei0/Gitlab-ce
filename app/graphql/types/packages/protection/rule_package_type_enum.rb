@@ -19,7 +19,9 @@ module Types
 
         value 'PYPI',
           value: 'pypi',
-          description: 'Packages of the PyPI format.'
+          experiment: { milestone: '17.6' },
+          description: 'Packages of the PyPI format. ' \
+            'Available only when feature flag `packages_protected_packages_pypi` is enabled.'
       end
     end
   end

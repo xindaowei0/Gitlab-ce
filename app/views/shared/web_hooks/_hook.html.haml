@@ -1,13 +1,13 @@
 - sslStatus = hook.enable_ssl_verification ? _('enabled') : _('disabled')
 - sslBadgeText = _('SSL Verification:') + ' ' + sslStatus
 
-%li.gl-border-b
+%li.gl-border-b.gl-last-of-type-border-b-0
   .gl-flex.gl-flex-wrap.sm:gl-flex-nowrap.gl-justify-between.gl-gap-x-5.gl-gap-y-3
     .gl-basis-full.gl-flex.gl-flex-col
       - if hook.name?
         %p.gl-font-semibold.gl-mb-0
           = hook.name
-      %p.gl-mb-2{ class: hook.name ? 'gl-text-subtle' : 'gl-font-semibold' }
+      %p.gl-mb-2{ class: hook.name ? 'gl-text-secondary' : 'gl-font-semibold' }
         = hook.url
 
         - if hook.rate_limited?

@@ -2,8 +2,9 @@
 stage: Monitor
 group: Analytics Instrumentation
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Metric lifecycle
 ---
+
+# Metric lifecycle
 
 The following guidelines explain the steps to follow at each stage of a metric's lifecycle.
 
@@ -53,7 +54,7 @@ Currently, the [Metrics Dictionary](https://metrics.gitlab.com/) is built automa
    - Set `milestone_removed:` to the number of the
      milestone in which the metric was removed.
 
-   Do not remove the metric's YAML definition altogether. Some GitLab Self-Managed instances might not immediately update to the latest version of GitLab, and
+   Do not remove the metric's YAML definition altogether. Some self-managed instances might not immediately update to the latest version of GitLab, and
    therefore continue to report the removed metric. The Analytics Instrumentation team requires a record of all removed metrics to identify and filter them.
 
 ## Group name changes

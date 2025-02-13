@@ -56,22 +56,6 @@ module QA
             find_element('input[type="file"]', visible: false).send_keys(file)
           end
 
-          def search_command_palette(text)
-            mod = page.driver.browser.capabilities.platform_name.include?("mac") ? :command : :control
-            send_keys([mod, :shift, 'p'])
-            within_vscode_editor do
-              enter_text_for_input(text)
-            end
-          end
-
-          def has_opened_file?(file_name)
-            within_vscode_editor do
-              within_element('.monaco-scrollable-element > .tabs-container') do
-                has_element?("div[data-resource-name='#{file_name}'][aria-selected='true']")
-              end
-            end
-          end
-
           def has_commit_pending_tab?(wait: Capybara.default_max_wait_time)
             has_element?('.scm-viewlet-label', wait: wait)
           end
@@ -252,27 +236,14 @@ module QA
             within_vscode_editor do
               # VSCode eagerly removes the input[type='file'] from click on Upload.
               # We need to execute a script on the iframe to stub out the iframes body.removeChild to add it back in.
-              page.execute_script(
-                <<~JAVASCRIPT
-                window.__gl_old_remove = HTMLInputElement.prototype.remove;
-                HTMLInputElement.prototype.remove = function(){};
-                JAVASCRIPT
-              )
+              page.execute_script("document.body.removeChild = function(){};")
 
-              begin
-                # under some conditions the page may not be fully loaded and the right click
-                # context menu can get closed prior to hitting 'upload' leading to failures
-                Support::Retrier.retry_until(retry_on_exception: true, message: "Uploading a file in vscode") do
-                  right_click_file_explorer
-                  click_upload_menu_item
-                  enter_file_input(file_path)
-                end
-              ensure
-                page.execute_script(
-                  <<~JAVASCRIPT
-                  HTMLInputElement.prototype.remove = window.__gl_old_remove;
-                  JAVASCRIPT
-                )
+              # under some conditions the page may not be fully loaded and the right click
+              # context menu can get closed prior to hitting 'upload' leading to failures
+              Support::Retrier.retry_until(retry_on_exception: true, message: "Uploading a file in vscode") do
+                right_click_file_explorer
+                click_upload_menu_item
+                enter_file_input(file_path)
               end
             end
           end
@@ -352,12 +323,6 @@ module QA
           end
 
           def right_click_file_explorer
-            # NOTE: Web IDE prompts for clipboard permission to open the file explorer context menu
-            # https://gitlab.com/gitlab-org/gitlab/-/merge_requests/177778#note_2295036716
-            # https://gitlab.com/gitlab-org/gitlab-web-ide/-/issues/433
-            page.driver.browser.add_permission("clipboard-read", "granted")
-            page.driver.browser.add_permission("clipboard-write", "granted")
-
             page.find('.explorer-folders-view', visible: true).right_click
           end
 

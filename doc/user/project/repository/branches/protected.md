@@ -3,12 +3,13 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Protected branches in GitLab restrict who can push to, merge, or modify a Git branch."
-title: Protected branches
 ---
+
+# Protected branches
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 In GitLab, [permissions](../../../permissions.md) are fundamentally defined around the
 idea of having read or write permission to the repository and branches. To impose
@@ -97,7 +98,7 @@ Prerequisites:
 - You must have at least the Maintainer role.
 - When granting a group **Allowed to merge** or **Allowed to push and merge** permissions
   on a protected branch, the project must be accessible and shared with the group.
-  For more information, see [Shared projects](../../members/sharing_projects_groups.md).
+  For more information, see [Shared projects](../../members/share_project_with_groups.md).
 
 To protect a branch:
 
@@ -121,7 +122,7 @@ The protected branch displays in the list of protected branches.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 > - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/106532) in GitLab 15.9 [with a flag](../../../../administration/feature_flags.md) named `group_protected_branches`. Disabled by default.
 > - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/500250) in GitLab 17.6. Feature flag `group_protected_branches` removed.
@@ -141,7 +142,7 @@ To protect a branch for all the projects in a group:
 1. Expand **Protected branches**.
 1. Select **Add protected branch**.
 1. In the **Branch** text box, type the branch name or a wildcard.
-   Branch names and wildcards [are case-sensitive](_index.md#name-your-branch).
+   Branch names and wildcards [are case-sensitive](index.md#name-your-branch).
 1. From the **Allowed to merge** list, select a role that can merge into this branch.
 1. From the **Allowed to push and merge** list, select a role that can push to this branch.
 1. Select **Protect**.
@@ -237,7 +238,7 @@ To protect multiple branches at the same time:
 1. Expand **Protected branches**.
 1. Select **Add protected branch**.
 1. From the **Branch** dropdown list, type the branch name and a wildcard.
-   Branch names and wildcards [are case-sensitive](_index.md#name-your-branch). For example:
+   Branch names and wildcards [are case-sensitive](index.md#name-your-branch). For example:
 
    | Wildcard protected branch | Matching branches                                      |
    |---------------------------|--------------------------------------------------------|
@@ -293,15 +294,15 @@ Alternatively, you can [create](branch_rules.md#create-a-branch-rule) or [edit](
 
 ## Allow deploy keys to push to a protected branch
 
-You can push to a protected branch with a [deploy key](../../deploy_keys/_index.md).
+You can push to a protected branch with a [deploy key](../../deploy_keys/index.md).
 
 Prerequisites:
 
 - The deploy key must be enabled for your project. A project deploy key is enabled by default when
   it is created. However, a public deploy key must be
-  [granted](../../deploy_keys/_index.md#grant-project-access-to-a-public-deploy-key) access to the
+  [granted](../../deploy_keys/index.md#grant-project-access-to-a-public-deploy-key) access to the
   project.
-- The deploy key must have [write access](../../deploy_keys/_index.md#permissions) to your project
+- The deploy key must have [write access](../../deploy_keys/index.md#permissions) to your project
   repository.
 - The owner of the deploy key must have at least read access to the project.
 - The owner of the deploy key must also be a member of the project.
@@ -371,9 +372,9 @@ As the most permissive option determines the behavior, the resulting permissions
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-For a protected branch, you can require at least one approval by a [Code Owner](../../codeowners/_index.md).
+For a protected branch, you can require at least one approval by a [Code Owner](../../codeowners/index.md).
 If a branch is protected by multiple rules, code owner approval is required if _any_ of
 the applicable rules have **Required approval from code owners** enabled.
 
@@ -423,7 +424,7 @@ Because [merge request pipelines](../../../../ci/pipelines/merge_request_pipelin
 branch, a pipeline isn't created if the user opening a merge request does not have permission to merge
 or push to the source branch.
 
-See [Security on protected branches](../../../../ci/pipelines/_index.md#pipeline-security-on-protected-branches)
+See [Security on protected branches](../../../../ci/pipelines/index.md#pipeline-security-on-protected-branches)
 for details about the pipelines security model.
 
 ## Create a new branch with protections
@@ -456,7 +457,7 @@ branches by using the GitLab web interface:
 1. Select **Code > Branches**.
 1. Next to the branch you want to delete, select **Delete** (**{remove}**).
 1. On the confirmation dialog, enter the branch name and select **Yes, delete protected branch**.
-   Branch names [are case-sensitive](_index.md#name-your-branch).
+   Branch names [are case-sensitive](index.md#name-your-branch).
 
 Protected branches can only be deleted by using GitLab either from the UI or API.
 This prevents accidentally deleting a branch through local Git commands or
@@ -465,7 +466,7 @@ third-party Git clients.
 ## Related topics
 
 - [Protected branches API](../../../../api/protected_branches.md)
-- [Branches](_index.md)
+- [Branches](index.md)
 - [Branches API](../../../../api/branches.md)
 
 ## Troubleshooting
@@ -473,5 +474,5 @@ third-party Git clients.
 ### Branch names are case-sensitive
 
 Branch names in `git` are case-sensitive. When configuring your protected branch,
-or your [target branch workflow](_index.md#configure-workflows-for-target-branches),
+or your [target branch workflow](index.md#configure-workflows-for-target-branches),
 `dev` is not the same `DEV` or `Dev`.

@@ -2,8 +2,9 @@
 stage: none
 group: Documentation Guidelines
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-title: GitLab /help
 ---
+
+# GitLab /help
 
 Every GitLab instance includes documentation at `/help` (`https://gitlab.example.com/help`)
 that matches the version of the instance. For example, <https://gitlab.com/help>.
@@ -13,8 +14,8 @@ hour from the default branch of GitLab, Omnibus, Runner, Charts, and Operator.
 After a merge request that updates documentation is merged, it is available online
 in an hour or less.
 
-However, it's only available at `/help` on GitLab Self-Managed instances in the next released
-version. The date an update is merged can impact which GitLab Self-Managed release the update
+However, it's only available at `/help` on self-managed instances in the next released
+version. The date an update is merged can impact which self-managed release the update
 is present in.
 
 For example:
@@ -24,7 +25,7 @@ For example:
 1. It is merged on 2021-10-19 and available online the same day at <https://docs.gitlab.com>.
 1. GitLab 14.4 is released on 2021-10-22, based on the `gitlab` codebase from 2021-10-18
    (one day *before* the update was merged).
-1. The change shows up in the 14.5 GitLab Self-Managed release, due to missing the release cutoff
+1. The change shows up in the 14.5 self-managed release, due to missing the release cutoff
    for 14.4.
 
 If it is important that a documentation update is present in that month's release,
@@ -115,7 +116,7 @@ is inside `_()` so it can be translated:
   the rest of the page layout:
 
   ```haml
-  = render Pajamas::ButtonComponent.new(href: help_page_path('user/group/import/index.md'), target: '_blank') do
+  = render Pajamas::ButtonComponent.new(variant: :default, href: help_page_path('user/group/import/index.md'), target: '_blank') do
       = _('Learn more')
   ```
 
@@ -156,5 +157,5 @@ Do not use `include ActionView::Helpers::UrlHelper` just to make the `link_to` m
 ## `/help` tests
 
 Several [RSpec tests](https://gitlab.com/gitlab-org/gitlab/-/blob/master/spec/features/help_pages_spec.rb)
-are run to ensure GitLab documentation renders and works correctly. In particular, that [main docs landing page](../../_index.md) works correctly from `/help`.
+are run to ensure GitLab documentation renders and works correctly. In particular, that [main docs landing page](../../index.md) works correctly from `/help`.
 For example, [GitLab.com's `/help`](https://gitlab.com/help).

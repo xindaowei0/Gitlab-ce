@@ -8,12 +8,10 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   include AdminModeHelper
   using RSpec::Parameterized::TableSyntax
 
-  let_it_be(:organization) { create(:organization) }
   let!(:group) { create(:group) }
 
   let(:developer_access) { Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS }
   let(:maintainer_access) { Gitlab::Access::MAINTAINER_PROJECT_ACCESS }
-  let(:owner_access) { Gitlab::Access::OWNER_PROJECT_ACCESS }
   let(:admin_access) { Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS }
   let(:no_one_access) { Gitlab::Access::NO_ONE_PROJECT_ACCESS }
 
@@ -262,9 +260,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   end
 
   describe 'validations' do
-    let_it_be(:private_organization) { create(:organization, :private) }
-    let_it_be(:public_organization) { create(:organization, :public) }
-
     it { is_expected.to validate_presence_of :name }
     it { is_expected.not_to allow_value('colon:in:path').for(:path) } # This is to validate that a specially crafted name cannot bypass a pattern match. See !72555
     it { is_expected.to allow_value('group test_4').for(:name) }
@@ -300,7 +295,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
         it 'does not allow a subgroup to have the same name as an existing subgroup' do
           sub_group1 = create(:group, parent: group, name: "SG", path: 'api')
-          sub_group2 = described_class.new(parent: group, name: "SG", path: 'api2', organization: organization)
+          sub_group2 = described_class.new(parent: group, name: "SG", path: 'api2', organization: sub_group1.organization)
 
           expect(sub_group1).to be_valid
           expect(sub_group2).not_to be_valid
@@ -525,81 +520,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         end
       end
     end
-
-    describe '#visibility_level_allowed_by_organization?' do
-      let(:group) { build(:group) }
-
-      subject(:visibility_level_allowed_by_organization) { group.visibility_level_allowed_by_organization? }
-
-      context 'without an organization' do
-        before do
-          group.organization = nil
-        end
-
-        it 'return true but the record is invalid' do
-          expect(group.visibility_level_allowed_by_organization?).to eq(true)
-          expect(group.valid?).to eq(false)
-        end
-      end
-
-      context 'with different visibilities' do
-        where(:organization, :group_visibility, :visibility_level_allowed_by_organization) do
-          lazy { private_organization } | Gitlab::VisibilityLevel::PRIVATE  | true
-          lazy { private_organization } | Gitlab::VisibilityLevel::INTERNAL | false
-          lazy { private_organization } | Gitlab::VisibilityLevel::PUBLIC   | false
-          lazy { public_organization }  | Gitlab::VisibilityLevel::PRIVATE  | true
-          lazy { public_organization }  | Gitlab::VisibilityLevel::INTERNAL | true
-          lazy { public_organization }  | Gitlab::VisibilityLevel::PUBLIC   | true
-        end
-
-        with_them do
-          let(:group) { build(:group, organization: organization, visibility_level: group_visibility) }
-
-          it { is_expected.to eq(visibility_level_allowed_by_organization) }
-        end
-      end
-    end
-
-    describe '#visibility_level_allowed_by_organization' do
-      it 'validates visibility level with visibility changes' do
-        group = create(:group)
-
-        group.visibility_level = Gitlab::VisibilityLevel::PRIVATE
-
-        expect(group).to receive(:visibility_level_allowed_by_organization)
-
-        group.valid?
-      end
-
-      it 'validates visibility level for new records' do
-        group = build(:group)
-
-        expect(group).to receive(:visibility_level_allowed_by_organization)
-
-        group.valid?
-      end
-
-      context 'with different organization and group visibilities' do
-        where(:organization, :group_visibility, :valid?) do
-          lazy { private_organization } | :private  | true
-          lazy { private_organization } | :internal | false
-          lazy { private_organization } | :public   | false
-          lazy { public_organization }  | :private  | true
-          lazy { public_organization }  | :internal | true
-          lazy { public_organization }  | :public   | true
-        end
-
-        with_them do
-          let(:group) { build(:group, group_visibility, organization: organization) }
-          let(:error) { "#{group_visibility} is not allowed since the organization has a private visibility." }
-
-          it 'returns the visibility error' do
-            expect(group.valid?).to eq(valid?)
-            expect(group.errors[:visibility_level]).to include(error) unless valid?
-          end
-        end
-      end
-    end
   end
 
   it_behaves_like 'a BulkUsersByEmailLoad model'
@@ -611,32 +531,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
   context 'after initialized' do
     it 'has a group_feature' do
       expect(described_class.new.group_feature).to be_present
-    end
-  end
-
-  context 'on create' do
-    let!(:root) { create(:group) }
-    let!(:parent) { create(:group, parent: root) }
-    let(:group) { build(:group, parent: parent) }
-
-    subject { group.save! }
-
-    it 'locks self and ancestors', :lock_recorder do
-      expect { subject }.to lock_rows(
-        root => 'FOR SHARE',
-        parent => 'FOR SHARE',
-        group => 'FOR NO KEY UPDATE'
-      )
-    end
-
-    context 'when shared_namespace_locks is disabled' do
-      before do
-        stub_feature_flags(shared_namespace_locks: false)
-      end
-
-      it 'locks root ancestor', :lock_recorder do
-        expect { subject }.to lock_rows(root => 'FOR NO KEY UPDATE')
-      end
     end
   end
 
@@ -742,16 +636,19 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:old_parent) { create(:group, parent: root) }
         let!(:new_parent) { create(:group, parent: root) }
 
-        it 'updates traversal_ids' do
-          subject
+        context 'with FOR NO KEY UPDATE lock' do
+          before do
+            subject
+          end
 
-          expect(group.traversal_ids).to eq [root.id, new_parent.id, group.id]
-        end
+          it 'updates traversal_ids' do
+            expect(group.traversal_ids).to eq [root.id, new_parent.id, group.id]
+          end
 
-        it_behaves_like 'hierarchy with traversal_ids'
-
-        it 'locks root ancestor', :lock_recorder do
-          expect { subject }.to lock_rows(root => 'FOR NO KEY UPDATE')
+          it_behaves_like 'hierarchy with traversal_ids'
+          it_behaves_like 'locked row' do
+            let(:row) { root }
+          end
         end
       end
 
@@ -760,17 +657,16 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:new_parent) { create(:group) }
         let!(:group) { create(:group, parent: old_parent) }
 
-        it 'updates traversal_ids' do
+        before do
           subject
+        end
 
+        it 'updates traversal_ids' do
           expect(group.traversal_ids).to eq [new_parent.id, group.id]
         end
 
-        it 'locks both root ancestors', :lock_recorder do
-          expect { subject }.to lock_rows(
-            old_parent => 'FOR NO KEY UPDATE',
-            new_parent => 'FOR NO KEY UPDATE'
-          )
+        it_behaves_like 'locked rows' do
+          let(:rows) { [old_parent, new_parent] }
         end
 
         context 'old hierarchy' do
@@ -790,17 +686,16 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:old_parent) { nil }
         let!(:new_parent) { create(:group) }
 
-        it 'updates traversal_ids' do
+        before do
           subject
+        end
 
+        it 'updates traversal_ids' do
           expect(group.traversal_ids).to eq [new_parent.id, group.id]
         end
 
-        it 'locks rows', :lock_recorder do
-          expect { subject }.to lock_rows(
-            group => 'FOR NO KEY UPDATE',
-            new_parent => 'FOR NO KEY UPDATE'
-          )
+        it_behaves_like 'locked rows' do
+          let(:rows) { [group, new_parent] }
         end
 
         it_behaves_like 'hierarchy with traversal_ids' do
@@ -812,25 +707,20 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         let!(:old_parent) { create(:group) }
         let!(:new_parent) { nil }
 
-        it 'updates traversal_ids' do
+        before do
           subject
+        end
 
+        it 'updates traversal_ids' do
           expect(group.traversal_ids).to eq [group.id]
         end
 
-        it 'locks rows', :lock_recorder do
-          expect { subject }.to lock_rows(
-            group => 'FOR NO KEY UPDATE',
-            old_parent => 'FOR NO KEY UPDATE'
-          )
+        it_behaves_like 'locked rows' do
+          let(:rows) { [old_parent, group] }
         end
 
         it_behaves_like 'hierarchy with traversal_ids' do
           let(:root) { group }
-
-          before do
-            subject
-          end
         end
       end
     end
@@ -1310,8 +1200,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       let_it_be(:group_1) { create(:group, project_creation_level: Gitlab::Access::NO_ONE_PROJECT_ACCESS) }
       let_it_be(:group_2) { create(:group, project_creation_level: Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS) }
       let_it_be(:group_3) { create(:group, project_creation_level: Gitlab::Access::MAINTAINER_PROJECT_ACCESS) }
-      let_it_be(:group_4) { create(:group, project_creation_level: Gitlab::Access::OWNER_PROJECT_ACCESS) }
-      let_it_be(:group_5) { create(:group, project_creation_level: nil) }
+      let_it_be(:group_4) { create(:group, project_creation_level: nil) }
 
       it 'returns groups with the specified project creation levels' do
         result = described_class.with_project_creation_levels([
@@ -1320,7 +1209,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
         ])
 
         expect(result).to include(group_1, group_3)
-        expect(result).not_to include(group_2, group_4, group_5)
+        expect(result).not_to include(group_2, group_4)
       end
     end
 
@@ -1366,27 +1255,23 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       let_it_be(:group_1) { create(:group, project_creation_level: Gitlab::Access::NO_ONE_PROJECT_ACCESS) }
       let_it_be(:group_2) { create(:group, project_creation_level: Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS) }
       let_it_be(:group_3) { create(:group, project_creation_level: Gitlab::Access::MAINTAINER_PROJECT_ACCESS) }
-      let_it_be(:group_4) { create(:group, project_creation_level: Gitlab::Access::OWNER_PROJECT_ACCESS) }
-      let_it_be(:group_5) { create(:group, project_creation_level: Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS) }
-      let_it_be(:group_6) { create(:group, project_creation_level: nil) } # `nil` inherits `default_project_creation`
-      let_it_be(:all_groups) { described_class.id_in([group_1, group_2, group_3, group_4, group_5, group_6]) }
+      let_it_be(:group_4) { create(:group, project_creation_level: Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS) }
+      let_it_be(:group_5) { create(:group, project_creation_level: nil) } # `nil` inherits `default_project_creation`
+      let_it_be(:all_groups) { described_class.id_in([group_1, group_2, group_3, group_4, group_5]) }
 
       where(:admin_user?, :admin_mode, :default_project_creation, :expected_groups) do
-        false | false | Gitlab::Access::NO_ONE_PROJECT_ACCESS               | lazy { [group_2, group_3, group_4] }
-        false | false | Gitlab::Access::OWNER_PROJECT_ACCESS                | lazy { [group_2, group_3, group_4, group_6] }
-        false | false | Gitlab::Access::MAINTAINER_PROJECT_ACCESS           | lazy { [group_2, group_3, group_4, group_6] }
-        false | false | Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS | lazy { [group_2, group_3, group_4, group_6] }
-        false | false | Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS        | lazy { [group_2, group_3, group_4] }
-        true  | false | Gitlab::Access::NO_ONE_PROJECT_ACCESS               | lazy { [group_2, group_3, group_4] }
-        true  | false | Gitlab::Access::OWNER_PROJECT_ACCESS                | lazy { [group_2, group_3, group_4, group_6] }
-        true  | false | Gitlab::Access::MAINTAINER_PROJECT_ACCESS           | lazy { [group_2, group_3, group_4, group_6] }
-        true  | false | Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS | lazy { [group_2, group_3, group_4, group_6] }
-        true  | false | Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS        | lazy { [group_2, group_3, group_4] }
-        true  | true  | Gitlab::Access::NO_ONE_PROJECT_ACCESS               | lazy { [group_2, group_3, group_4, group_5] }
-        true  | true  | Gitlab::Access::OWNER_PROJECT_ACCESS                | lazy { [group_2, group_3, group_4, group_5, group_6] }
-        true  | true  | Gitlab::Access::MAINTAINER_PROJECT_ACCESS           | lazy { [group_2, group_3, group_4, group_5, group_6] }
-        true  | true  | Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS | lazy { [group_2, group_3, group_4, group_5, group_6] }
-        true  | true  | Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS        | lazy { [group_2, group_3, group_4, group_5, group_6] }
+        false | false | Gitlab::Access::NO_ONE_PROJECT_ACCESS               | lazy { [group_2, group_3] }
+        false | false | Gitlab::Access::MAINTAINER_PROJECT_ACCESS           | lazy { [group_2, group_3, group_5] }
+        false | false | Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS | lazy { [group_2, group_3, group_5] }
+        false | false | Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS        | lazy { [group_2, group_3] }
+        true  | false | Gitlab::Access::NO_ONE_PROJECT_ACCESS               | lazy { [group_2, group_3] }
+        true  | false | Gitlab::Access::MAINTAINER_PROJECT_ACCESS           | lazy { [group_2, group_3, group_5] }
+        true  | false | Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS | lazy { [group_2, group_3, group_5] }
+        true  | false | Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS        | lazy { [group_2, group_3] }
+        true  | true  | Gitlab::Access::NO_ONE_PROJECT_ACCESS               | lazy { [group_2, group_3, group_4] }
+        true  | true  | Gitlab::Access::MAINTAINER_PROJECT_ACCESS           | lazy { [group_2, group_3, group_4, group_5] }
+        true  | true  | Gitlab::Access::DEVELOPER_MAINTAINER_PROJECT_ACCESS | lazy { [group_2, group_3, group_4, group_5] }
+        true  | true  | Gitlab::Access::ADMINISTRATOR_PROJECT_ACCESS        | lazy { [group_2, group_3, group_4, group_5] }
       end
 
       with_them do
@@ -1509,15 +1394,14 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     describe '.in_organization' do
-      let_it_be(:org1) { create(:organization) }
-      let_it_be(:org2) { create(:organization) }
-      let_it_be(:groups) { create_pair(:group, organization: org1) }
+      let_it_be(:organization) { create(:organization) }
+      let_it_be(:groups) { create_pair(:group, organization: organization) }
 
       before do
-        create(:group, organization: org2)
+        create(:group)
       end
 
-      subject { described_class.in_organization(org1) }
+      subject { described_class.in_organization(organization) }
 
       it { is_expected.to match_array(groups) }
     end
@@ -1582,21 +1466,18 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
   describe '.project_creation_levels_for_user' do
     where(:admin_user?, :admin_mode, :default_project_creation, :expected_levels) do
-      false | false | no_one_access     | lazy { [developer_access, maintainer_access, owner_access] }
-      false | false | admin_access      | lazy { [developer_access, maintainer_access, owner_access] }
-      false | false | maintainer_access | lazy { [developer_access, maintainer_access, owner_access, nil] }
-      false | false | owner_access      | lazy { [developer_access, maintainer_access, owner_access, nil] }
-      false | false | developer_access  | lazy { [developer_access, maintainer_access, owner_access, nil] }
-      true  | false | no_one_access     | lazy { [developer_access, maintainer_access, owner_access] }
-      true  | false | admin_access      | lazy { [developer_access, maintainer_access, owner_access] }
-      true  | false | maintainer_access | lazy { [developer_access, maintainer_access, owner_access, nil] }
-      true  | false | owner_access      | lazy { [developer_access, maintainer_access, owner_access, nil] }
-      true  | false | developer_access  | lazy { [developer_access, maintainer_access, owner_access, nil] }
-      true  | true  | no_one_access     | lazy { [developer_access, maintainer_access, owner_access, admin_access] }
-      true  | true  | admin_access      | lazy { [developer_access, maintainer_access, owner_access, admin_access, nil] }
-      true  | true  | maintainer_access | lazy { [developer_access, maintainer_access, owner_access, admin_access, nil] }
-      true  | true  | owner_access      | lazy { [developer_access, maintainer_access, owner_access, admin_access, nil] }
-      true  | true  | developer_access  | lazy { [developer_access, maintainer_access, owner_access, admin_access, nil] }
+      false | false | no_one_access     | lazy { [developer_access, maintainer_access] }
+      false | false | admin_access      | lazy { [developer_access, maintainer_access] }
+      false | false | maintainer_access | lazy { [developer_access, maintainer_access, nil] }
+      false | false | developer_access  | lazy { [developer_access, maintainer_access, nil] }
+      true  | false | no_one_access     | lazy { [developer_access, maintainer_access] }
+      true  | false | admin_access      | lazy { [developer_access, maintainer_access] }
+      true  | false | maintainer_access | lazy { [developer_access, maintainer_access, nil] }
+      true  | false | developer_access  | lazy { [developer_access, maintainer_access, nil] }
+      true  | true  | no_one_access     | lazy { [developer_access, maintainer_access, admin_access] }
+      true  | true  | admin_access      | lazy { [developer_access, maintainer_access, admin_access, nil] }
+      true  | true  | maintainer_access | lazy { [developer_access, maintainer_access, admin_access, nil] }
+      true  | true  | developer_access  | lazy { [developer_access, maintainer_access, admin_access, nil] }
     end
 
     with_them do
@@ -1617,17 +1498,14 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     where(:admin_user?, :admin_mode, :project_creation_setting, :expected_result) do
       false | false | lazy { no_one_access }     | true
       false | false | lazy { admin_access }      | true
-      false | false | lazy { owner_access }      | false
       false | false | lazy { maintainer_access } | false
       false | false | lazy { developer_access }  | false
       true  | false | lazy { no_one_access }     | true
       true  | false | lazy { admin_access }      | true
-      true  | false | lazy { owner_access }      | false
       true  | false | lazy { maintainer_access } | false
       true  | false | lazy { developer_access }  | false
       true  | true  | lazy { no_one_access }     | true
       true  | true  | lazy { admin_access }      | false
-      true  | true  | lazy { owner_access }      | false
       true  | true  | lazy { maintainer_access } | false
       true  | true  | lazy { developer_access }  | false
     end
@@ -1660,13 +1538,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
   describe '#human_name' do
     it { expect(group.human_name).to eq(group.name) }
-  end
-
-  describe '#to_human_reference' do
-    let_it_be(:new_group) { create(:group) }
-
-    it { expect(group.to_human_reference).to be_nil }
-    it { expect(group.to_human_reference(new_group)).to eq(group.full_name) }
   end
 
   describe '#add_user' do
@@ -2223,7 +2094,8 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
 
     context 'when organization owner' do
-      let_it_be(:group) { create(:group) }
+      let_it_be(:organization) { create(:organization) }
+      let_it_be(:group) { create(:group, organization: organization) }
       let_it_be(:org_owner) do
         create(:organization_owner, organization: organization).user
       end
@@ -3347,7 +3219,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       expect(group.access_level_roles).to eq(
         {
           'Guest' => 10,
-          'Planner' => 15,
           'Reporter' => 20,
           'Developer' => 30,
           'Maintainer' => 40,
@@ -3433,7 +3304,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     subject { group.has_project_with_service_desk_enabled? }
 
     before do
-      allow(::ServiceDesk).to receive(:supported?).and_return(true)
+      allow(Gitlab::ServiceDesk).to receive(:supported?).and_return(true)
     end
 
     context 'when service desk is enabled' do
@@ -3444,7 +3315,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
         context 'when service desk is not supported' do
           before do
-            allow(::ServiceDesk).to receive(:supported?).and_return(false)
+            allow(Gitlab::ServiceDesk).to receive(:supported?).and_return(false)
           end
 
           it { is_expected.to eq(false) }
@@ -4063,13 +3934,6 @@ RSpec.describe Group, feature_category: :groups_and_projects do
     end
   end
 
-  describe '#continue_indented_text_feature_flag_enabled?' do
-    it_behaves_like 'checks self and root ancestor feature flag' do
-      let(:feature_flag) { :continue_indented_text }
-      let(:feature_flag_method) { :continue_indented_text_feature_flag_enabled? }
-    end
-  end
-
   describe '#glql_integration_feature_flag_enabled?' do
     it_behaves_like 'checks self and root ancestor feature flag' do
       let(:feature_flag) { :glql_integration }
@@ -4104,7 +3968,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
       sub_sub_group.shared_with_groups << shared_group_3
     end
 
-    describe '#shared_with_groups_of_ancestors' do
+    describe '#shared_with_group_links.of_ancestors' do
       where(:subject_group, :result) do
         ref(:group)         | []
         ref(:sub_group)     | lazy { [shared_group_1].map(&:id) }
@@ -4113,12 +3977,12 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
       with_them do
         it 'returns correct group shares' do
-          expect(subject_group.shared_with_groups_of_ancestors.ids).to match_array(result)
+          expect(subject_group.shared_with_group_links.of_ancestors.map(&:shared_with_group_id)).to match_array(result)
         end
       end
     end
 
-    describe '#shared_with_groups_of_ancestors_and_self' do
+    describe '#shared_with_group_links.of_ancestors_and_self' do
       where(:subject_group, :result) do
         ref(:group)         | lazy { [shared_group_1].map(&:id) }
         ref(:sub_group)     | lazy { [shared_group_1, shared_group_2].map(&:id) }
@@ -4127,7 +3991,7 @@ RSpec.describe Group, feature_category: :groups_and_projects do
 
       with_them do
         it 'returns correct group shares' do
-          expect(subject_group.shared_with_groups_of_ancestors_and_self.ids).to match_array(result)
+          expect(subject_group.shared_with_group_links.of_ancestors_and_self.map(&:shared_with_group_id)).to match_array(result)
         end
       end
     end

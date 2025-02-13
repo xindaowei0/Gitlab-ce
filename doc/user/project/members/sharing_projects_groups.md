@@ -1,16 +1,17 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Sharing projects and groups
 ---
+
+# Sharing projects and groups
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
-> - Feature flag `webui_members_inherited_users` was [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
+> - Feature flag `webui_members_inherited_users` was [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
 > - Feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163627) in GitLab 17.4. Members of invited groups displayed by default.
 
 You can share by invitation:
@@ -21,7 +22,7 @@ You can share by invitation:
 ## Sharing projects
 
 When you want a group to have access to your project,
-you can invite the [group](../../group/_index.md) to the project.
+you can invite the [group](../../group/index.md) to the project.
 The group's direct and inherited members get access to the project, which becomes a **shared project**.
 
 In this case, inherited members are members that are inherited from parent groups into the groups that are invited.
@@ -48,7 +49,7 @@ For example, you can invite:
 - A **public** group to a **public** project.
 
 If the project's top-level group does not allow the project to be shared outside the hierarchy,
-the invited group or subgroup must be in the project's [namespace](../../namespace/_index.md).
+the invited group or subgroup must be in the project's [namespace](../../namespace/index.md).
 
 ### Member access and roles
 
@@ -104,8 +105,12 @@ For a project that was created by `Group 1`:
 ### Invite a group to a project
 
 > - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) to display invited group members on the Members tab of the Members page in GitLab 16.10 [with a flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`. Disabled by default.
-> - Feature flag `webui_members_inherited_users` [enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
-> - Access expiration date for direct members of subgroups and projects [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/471051), and feature flag `webui_members_inherited_users` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/364078) in GitLab 17.4.
+> - Feature flag `webui_members_inherited_users` [enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/219230) in GitLab 17.0.
+> - Access expiration date for direct members of subgroups and projects [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/471051) in GitLab 17.4.
+
+FLAG:
+On self-managed GitLab, by default this feature is available. To hide the feature per user, an administrator can [disable the feature flag](../../../administration/feature_flags.md) named `webui_members_inherited_users`.
+On GitLab.com and GitLab Dedicated, this feature is available.
 
 Prerequisites:
 
@@ -119,7 +124,7 @@ To invite a group to a project:
 1. Select **Manage > Members**.
 1. Select **Invite a group**.
 1. In the **Select a group to invite** list, select the group you want to invite.
-1. From the **Select maximum role** list, select the highest [role](../../permissions.md) the invited group's members can have in the project. Group members with a higher role are limited to this role, while members with a lower role keep their existing role.
+1. Select the highest [role](../../permissions.md) for users in the group.
 1. Optional. Select an **Access expiration date**.
    From that date onward, the invited group can no longer access the project.
 1. Select **Invite**.
@@ -135,38 +140,9 @@ Private groups are:
 The **Members** tab shows:
 
 - Members who were directly added to the project.
-- Inherited members of the group [namespace](../../namespace/_index.md) that the project was added to.
+- Inherited members of the group [namespace](../../namespace/index.md) that the project was added to.
 
 The members of the invited group are not displayed on the **Members** tab unless the `webui_members_inherited_users` feature flag is enabled.
-
-#### Examples
-
-A project with the name `project-01` has the following direct members:
-
-- User A, Owner
-- User B, Maintainer
-
-A group with the name `group-01` has the following direct members:
-
-- User C, Owner
-- User D, Maintainer
-- User E, Reporter
-
-When `group-01` is invited to `project-01` with `Developer` permissions, users have the following roles:
-
-- User A, Owner
-- User B, Maintainer
-- User C, Developer
-- User D, Developer
-- User E, Reporter
-
-When `group-01` is invited to `project-01` with `Owner` permissions, users have the following roles:
-
-- User A, Owner
-- User B, Maintainer
-- User C, Owner
-- User D, Maintainer
-- User E, Reporter
 
 ### View a group's shared projects
 
@@ -205,7 +181,7 @@ After you [specify a user cap for the group](../../group/manage.md#specify-a-use
 ## Sharing groups
 
 When you want a group to have access to your group,
-you can invite another [group](../../group/_index.md) to the group.
+you can invite another [group](../../group/index.md) to the group.
 The invited group's direct members get access to the group.
 
 After you invite a group to your group:

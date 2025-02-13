@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Guidelines for implementing Enterprise Edition features
 ---
+
+# Guidelines for implementing Enterprise Edition features
 
 - **Place code in `ee/`**: Put all Enterprise Edition (EE) inside the `ee/` top-level directory. The
   rest of the code must be as close to the Community Edition (CE) files as possible.
@@ -193,7 +194,7 @@ Use the following questions to guide you:
    - Based on the plan you choose to use the feature in, add the feature identifier to `PREMIUM_FEATURES`
      or `ULTIMATE_FEATURES`.
 1. Will this feature be available globally (system-wide for the GitLab instance)?
-   - Features such as [Geo](../administration/geo/_index.md) and
+   - Features such as [Geo](../administration/geo/index.md) and
      [Database Load Balancing](../administration/postgresql/database_load_balancing.md) are used by the entire instance
      and cannot be restricted to individual user namespaces. These features are defined in the instance license.
      Add these features to `GLOBAL_FEATURES`.
@@ -301,7 +302,7 @@ FOSS context as well.
 
 To run pipelines in both contexts, add the `~"pipeline:run-as-if-foss"` label to the merge request.
 
-See the [As-if-FOSS jobs and cross project downstream pipeline](pipelines/_index.md#as-if-foss-jobs-and-cross-project-downstream-pipeline) pipelines documentation for more information.
+See the [As-if-FOSS jobs and cross project downstream pipeline](pipelines/index.md#as-if-foss-jobs-and-cross-project-downstream-pipeline) pipelines documentation for more information.
 
 ## Separation of EE code in the backend
 
@@ -1547,33 +1548,6 @@ describe('ComponentUnderTest', () => {
   });
 });
 
-```
-
-### Running EE vs CE tests
-
-Whenever you create tests for both CE and EE environments, you need to take some steps to ensure that both tests pass locally and on the pipeline when run.
-
-- By default, tests run in the EE environment, executing both EE and CE tests.
-- If you want to test only the CE file in the FOSS environment, you need to run the following command:
-
-```shell
-FOSS_ONLY=1 yarn jest path/to/spec/file.spec.js
-```
-
-As for CE tests we only add CE features, it may fail in the EE environment if EE-specific mock data is missing. To ensure CE tests work in both environments:
-
-- Use the `ee_else_ce_jest` alias when importing mock data. For example:
-
-```javascript
-import { sidebarDataCountResponse } from 'ee_else_ce_jest/super_sidebar/mock_data';
-```
-
-- Make sure that you have a CE and an EE `mock_data` file with an object (in the example above, `sidebarDataCountResponse`) with the corresponding data. One with only CE features data for the CE file and another with both CE and EE features data.
-
-- In the CE file `expect` blocks, if you need to compare an object, use `toMatchObject` instead of `toEqual`, so it doesn't expect that EE data to exist in the CE data. For example:
-
-```javascript
-expect(findPinnedSection().props('asyncCount')).toMatchObject(asyncCountData);
 ```
 
 #### SCSS code in `assets/stylesheets`

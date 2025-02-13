@@ -22,7 +22,7 @@ export const transformStagesForPathNavigation = ({
   const formattedStages = stages.map((stage) => {
     return {
       metric: medians[stage?.id],
-      selected: stage?.id && stage?.id === selectedStage?.id,
+      selected: stage?.id === selectedStage?.id, // Also could null === null cause an issue here?
       stageCount: stageCounts && stageCounts[stage?.id],
       icon: null,
       ...stage,
@@ -77,16 +77,14 @@ export const buildCycleAnalyticsInitialData = ({
   createdAfter,
   createdBefore,
   namespaceName,
-  namespacePath,
-  namespaceRestApiRequestPath,
+  namespaceFullPath,
 } = {}) => {
   return {
     projectId: parseInt(projectId, 10),
     groupPath,
     namespace: {
       name: namespaceName,
-      path: namespacePath,
-      restApiRequestPath: namespaceRestApiRequestPath,
+      fullPath: namespaceFullPath,
     },
     createdAfter: newDate(createdAfter),
     createdBefore: newDate(createdBefore),
@@ -95,5 +93,5 @@ export const buildCycleAnalyticsInitialData = ({
   };
 };
 
-export const constructPathWithNamespace = ({ restApiRequestPath }, endpoint) =>
-  joinPaths('/', restApiRequestPath, endpoint);
+export const constructPathWithNamespace = ({ fullPath }, endpoint) =>
+  joinPaths('/', fullPath, endpoint);

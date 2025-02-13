@@ -12,4 +12,3 @@ milestone: '17.6'
 gitlab_schema: gitlab_ci
 exempt_from_sharding: true
 sharding_key_issue_url: https://gitlab.com/gitlab-org/gitlab/-/issues/467664
-table_size: small

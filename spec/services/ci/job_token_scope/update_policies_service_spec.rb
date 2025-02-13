@@ -9,7 +9,7 @@ RSpec.describe Ci::JobTokenScope::UpdatePoliciesService, feature_category: :cont
   let_it_be(:target_group) { create(:group, :private) }
 
   subject(:execute) do
-    described_class.new(project, current_user).execute(target, default_permissions, policies)
+    described_class.new(project, current_user).execute(target, policies)
   end
 
   describe '#execute' do
@@ -78,14 +78,12 @@ RSpec.describe Ci::JobTokenScope::UpdatePoliciesService, feature_category: :cont
           :ci_job_token_project_scope_link,
           source_project: project,
           target_project: target_project,
-          default_permissions: true,
-          job_token_policies: %w[read_containers],
+          job_token_policies: %w[read_project],
           direction: :inbound
         )
       end
 
-      let(:default_permissions) { false }
-      let(:policies) { %w[read_containers read_packages] }
+      let(:policies) { %w[read_project read_package] }
 
       it_behaves_like 'when user is not logged in'
 
@@ -108,8 +106,7 @@ RSpec.describe Ci::JobTokenScope::UpdatePoliciesService, feature_category: :cont
 
             expect(project_link.source_project).to eq(project)
             expect(project_link.target_project).to eq(target_project)
-            expect(project_link.default_permissions).to be(false)
-            expect(project_link.job_token_policies).to eq(%w[read_containers read_packages])
+            expect(project_link.job_token_policies).to eq(%w[read_project read_package])
           end
 
           context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
@@ -120,7 +117,7 @@ RSpec.describe Ci::JobTokenScope::UpdatePoliciesService, feature_category: :cont
             it 'does not update the policies' do
               project_link = Ci::JobToken::ProjectScopeLink.last
 
-              expect(project_link.job_token_policies).to eq(%w[read_containers])
+              expect(project_link.job_token_policies).to eq(%w[read_project])
             end
           end
         end
@@ -135,13 +132,11 @@ RSpec.describe Ci::JobTokenScope::UpdatePoliciesService, feature_category: :cont
           :ci_job_token_group_scope_link,
           source_project: project,
           target_group: target_group,
-          default_permissions: true,
-          job_token_policies: %w[read_containers]
+          job_token_policies: %w[read_group]
         )
       end
 
-      let(:default_permissions) { false }
-      let(:policies) { %w[read_containers read_packages] }
+      let(:policies) { %w[read_group read_package] }
 
       it_behaves_like 'when user is not logged in'
 
@@ -164,8 +159,7 @@ RSpec.describe Ci::JobTokenScope::UpdatePoliciesService, feature_category: :cont
 
             expect(group_link.source_project).to eq(project)
             expect(group_link.target_group).to eq(target_group)
-            expect(group_link.default_permissions).to be(false)
-            expect(group_link.job_token_policies).to eq(%w[read_containers read_packages])
+            expect(group_link.job_token_policies).to eq(%w[read_group read_package])
           end
 
           context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
@@ -176,7 +170,7 @@ RSpec.describe Ci::JobTokenScope::UpdatePoliciesService, feature_category: :cont
             it 'does not update the policies' do
               group_link = Ci::JobToken::GroupScopeLink.last
 
-              expect(group_link.job_token_policies).to eq(%w[read_containers])
+              expect(group_link.job_token_policies).to eq(%w[read_group])
             end
           end
         end

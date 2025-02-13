@@ -2,12 +2,13 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Labels
 ---
+
+# Labels
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Labels are a way to categorize and filter issues, merge requests, and epics in GitLab.
 
@@ -18,7 +19,7 @@ you're interested in.
 
 Labels are a key part of [issue boards](issue_board.md).
 
-Use labels on [epics](../group/epics/_index.md), issues, and merge requests to:
+Use labels on [epics](../group/epics/index.md), issues, and merge requests to:
 
 - Categorize items using colors and descriptive titles like `bug`, `feature request`, or `docs`.
 - Dynamically filter and manage items to view work that's in progress or completed.
@@ -30,7 +31,7 @@ Use labels on [epics](../group/epics/_index.md), issues, and merge requests to:
 You can use two types of labels in GitLab:
 
 - **Project labels** can be assigned to issues and merge requests in that project only.
-- **Group labels** can be assigned to issues, merge requests, and [epics](../group/epics/_index.md)
+- **Group labels** can be assigned to issues, merge requests, and [epics](../group/epics/index.md)
   in any project in the selected group or its subgroups.
 
 ## Assign and unassign labels
@@ -104,11 +105,9 @@ the group's projects.
 
 ## Create a label
 
-> - Minimum role to create a label [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
-
 Prerequisites:
 
-- You must have at least the Planner role for the project or group.
+- You must have at least the Reporter role for the project or group.
 
 ### Create a project label
 
@@ -127,14 +126,12 @@ To create a project label:
 
 ### Create a project label from an issue or merge request
 
-> - Minimum role to create a label [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
-
 You can also create a new project label from an issue or merge request.
 Labels you create this way belong to the same project as the issue or merge request.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 To do so:
 
@@ -165,16 +162,14 @@ To create a group label:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-> - Minimum role to create a group label [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can also create a new group label from an epic.
 Labels you create this way belong to the same group as the epic.
 
 Prerequisites:
 
-- You must have at least the Planner role for the group.
+- You must have at least the Reporter role for the group.
 
 To do so:
 
@@ -188,11 +183,9 @@ To do so:
 
 ## Edit a label
 
-> - Minimum role to edit a label [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
-
 Prerequisites:
 
-- You must have at least the Planner role for the project or group.
+- You must have at least the Reporter role for the project or group.
 
 ### Edit a project label
 
@@ -214,15 +207,13 @@ To edit a **group** label:
 
 ## Delete a label
 
-> - Minimum role to delete a label [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
-
 WARNING:
 If you delete a label, it is permanently deleted. All references to the label are removed from the
 system and you cannot undo the deletion.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 ### Delete a project label
 
@@ -247,8 +238,6 @@ To delete a **group** label:
 
 ## Promote a project label to a group label
 
-> - Minimum role to promote a label [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
-
 You might want to make a project label available for other
 projects in the same group. Then, you can promote the label to a group label.
 
@@ -261,8 +250,8 @@ Promoting a label is a permanent action and cannot be reversed.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
-- You must have at least the Planner role for the project's parent group.
+- You must have at least the Reporter role for the project.
+- You must have at least the Reporter role for the project's parent group.
 
 To promote a project label to a group label:
 
@@ -278,8 +267,6 @@ The new group label has the same ID as the previous project label.
 
 ## Promote a subgroup label to the parent group
 
-> - Minimum role to promote a label [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
-
 It's not possible to directly promote a group label to the parent group.
 To achieve this, use the following workaround.
 
@@ -287,7 +274,7 @@ Prerequisites:
 
 - There must be a group that contains subgroups ("parent group").
 - There must be a subgroup in the parent group, that has a label you want to promote.
-- You must have at least the Planner role for both groups.
+- You must have at least the Reporter role for both groups.
 
 To "promote" the label to the parent group:
 
@@ -309,14 +296,12 @@ to the same issues, MRs, and epics.
 
 ## Generate default project labels
 
-> - Minimum role to generate default labels [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
-
 If a project or its parent group has no labels, you can generate a default set of project
 labels from the label list page.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 - The project must have no labels present.
 
 To add the default labels to the project:
@@ -340,7 +325,7 @@ The following labels are created:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Teams can use scoped labels to annotate issues, merge requests, and epics with mutually exclusive
 labels. By preventing certain labels from being used together, you can create more complex workflows.
@@ -450,8 +435,6 @@ To subscribe to a label:
 
 ## Set label priority
 
-> - Minimum role to set label priority [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
-
 Labels can have relative priorities, which are used when you sort issue and merge request lists
 by [label priority](issues/sorting_issue_lists.md#sorting-by-label-priority) and [priority](issues/sorting_issue_lists.md#sorting-by-priority).
 
@@ -464,7 +447,7 @@ Priority sorting is based on the highest priority label only.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project.
+- You must have at least the Reporter role for the project.
 
 To prioritize a label:
 
@@ -486,11 +469,10 @@ To learn what happens when you sort by priority or label priority, see
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 **Status:** Beta
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/408676) in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `enforce_locked_labels_on_merge`. This feature is [beta](../../policy/development_stages_support.md). Disabled by default.
-> - Minimum role to lock labels [changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/169256) from Reporter to Planner in GitLab 17.7.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/408676) in GitLab 16.3 [with a flag](../../administration/feature_flags.md) named `enforce_locked_labels_on_merge`. This feature is [beta](../../policy/experiment-beta-support.md). Disabled by default.
 
 FLAG:
 The availability of this feature is controlled by a feature flag.
@@ -504,7 +486,7 @@ When you add locked labels to issues or epics, they behave like regular labels.
 
 Prerequisites:
 
-- You must have at least the Planner role for the project or group.
+- You must have at least the Reporter role for the project or group.
 
 WARNING:
 After you set a label as locked, nobody can undo it or delete the label.
@@ -521,5 +503,5 @@ To set a label to get locked on merge:
 
 Practice working with labels in the following tutorials:
 
-- [Set up a single project for issue triage](../../tutorials/issue_triage/_index.md)
-- [Set up issue boards for team hand-off](../../tutorials/boards_for_teams/_index.md)
+- [Set up a single project for issue triage](../../tutorials/issue_triage/index.md)
+- [Set up issue boards for team hand-off](../../tutorials/boards_for_teams/index.md)

@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, feature_category: :ci_variables do
+RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, feature_category: :secrets_management do
   include Ci::TemplateHelpers
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, namespace: group) }
@@ -93,6 +93,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         value: project.ci_config_path_or_default },
       { key: 'CI_PAGES_DOMAIN',
         value: Gitlab.config.pages.host },
+      { key: 'CI_PAGES_URL',
+        value: Gitlab::Pages::UrlBuilder.new(project).pages_url },
       { key: 'CI_API_V4_URL',
         value: API::Helpers::Version.new('v4').root_url },
       { key: 'CI_API_GRAPHQL_URL',
@@ -583,7 +585,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
     end
   end
 
-  describe '#kubernetes_variables' do
+  # Move this to `describe` when the FF ci_variables_optimize_kubernetes_variables is removed
+  shared_examples 'kubernetes variables' do
     let(:service) { double(execute: template) }
     let(:template) { double(to_yaml: 'example-kubeconfig', valid?: template_valid) }
     let(:template_valid) { true }
@@ -638,6 +641,18 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         expect(subject['KUBECONFIG'].value).to eq('example-kubeconfig')
         expect(subject['OTHER'].value).to eq('some value')
       end
+    end
+  end
+
+  describe '#kubernetes_variables' do
+    it_behaves_like 'kubernetes variables'
+
+    context 'when the FF ci_variables_optimize_kubernetes_variables is disabled' do
+      before do
+        stub_feature_flags(ci_variables_optimize_kubernetes_variables: false)
+      end
+
+      it_behaves_like 'kubernetes variables'
     end
   end
 

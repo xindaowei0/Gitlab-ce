@@ -68,7 +68,7 @@ describe('Delete tag modal', () => {
     });
 
     it('submits the form when the delete button is clicked', () => {
-      findDeleteButton().vm.$emit('click');
+      findDeleteButton().trigger('click');
 
       expect(findForm().attributes('action')).toBe(path);
       expect(formSubmitSpy).toHaveBeenCalledTimes(1);
@@ -85,7 +85,7 @@ describe('Delete tag modal', () => {
     });
 
     it('calls hide on the modal when cancel button is clicked', () => {
-      findCancelButton().vm.$emit('click');
+      findCancelButton().trigger('click');
 
       expect(modalHideSpy).toHaveBeenCalled();
     });

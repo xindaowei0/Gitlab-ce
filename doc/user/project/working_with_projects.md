@@ -1,15 +1,16 @@
 ---
-stage: Tenant Scale
-group: Organizations
+stage: Data Stores
+group: Tenant Scale
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: Manage projects
 ---
+
+# Manage projects
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-Most work in GitLab is done in a [project](_index.md). Files and
+Most work in GitLab is done in a [project](../../user/project/index.md). Files and
 code are saved in projects, and most features are in the scope of projects.
 
 ## Project overview
@@ -40,7 +41,7 @@ For public projects, and members of internal and private projects
 with [permissions to view the project's code](../permissions.md#project-members-permissions),
 the project overview page shows:
 
-- A [`README` or index file](repository/files/_index.md#readme-and-index-files).
+- A [`README` or index file](repository/files/index.md#readme-and-index-files).
 - A list of directories in the project's repository.
 
 For users without permission to view the project's code, the overview page shows:
@@ -59,7 +60,7 @@ you can access the project either at `https://gitlab.example.com/alex/my-project
 NOTE:
 In GitLab 17.5 and later, you can also use `https://gitlab.example.com/-/p/<id>` for this endpoint.
 
-You might also need the project ID if you want to interact with the project using the [GitLab API](../../api/_index.md).
+You might also need the project ID if you want to interact with the project using the [GitLab API](../../api/index.md).
 
 To copy the project ID:
 
@@ -79,40 +80,15 @@ A list of all projects for the instance is displayed.
 
 If you are not authenticated, the list shows public projects only.
 
-## View projects you have contributed to
-
-> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/13066) in GitLab 17.9 [with a flag](../../administration/feature_flags.md) named `your_work_projects_vue`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-The **Contributed** tab displays projects where you have:
-
-- Created issues, merge requests, or epics
-- Commented on issues, merge requests, or epics
-- Closed issues, merge requests, or epics
-- Pushed commits
-- Approved merge requests
-- Merged merge requests
-
-To view projects you have contributed to:
-
-1. On the left sidebar, select **Search or go to**.
-1. Select **View all my projects**.
-1. Select the **Contributed** tab.
-
 ## View projects you are a member of
-
-> - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/13066) tab label from "Yours" to "Member" in GitLab 17.9 [with a flag](../../administration/feature_flags.md) named `your_work_projects_vue`. Disabled by default.
 
 To view projects you are a member of:
 
 1. On the left sidebar, select **Search or go to**.
 1. Select **View all my projects**.
-1. Select the **Yours** tab.
 
-NOTE:
-This tab appears as **Member** when the `your_work_projects_vue` feature flag is enabled.
+On the left sidebar, **Projects** is selected. On the list, on the **Yours** tab,
+all the projects you are a member of are displayed.
 
 ## View personal projects
 
@@ -155,7 +131,7 @@ Prerequisites:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > General**.
-1. In the **Project name** text box, enter your project name. See the [limitations on project names](../reserved_names.md).
+1. In the **Project name** text box, enter your project name. See the [limitations on project names](../../user/reserved_names.md).
 1. Optional. In the **Project description** text box, enter your project description. The description is limited to 2,000 characters.
 Components published in the CI/CD catalog require a project description.
 1. Select **Save changes**.
@@ -218,7 +194,7 @@ To star a project:
 ## Delete a project
 
 > - Default deletion behavior for projects on the Premium and Ultimate tier changed to [delayed project deletion](https://gitlab.com/gitlab-org/gitlab/-/issues/389557) in GitLab 16.0.
-> - Default deletion behavior changed to delayed deletion on the Premium and Ultimate tier [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
+> - Default deletion behavior changed to delayed deletion on the Premium and Ultimate tier [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
 
 You can mark a project to be deleted.
 After you delete a project:
@@ -247,11 +223,11 @@ You can also [delete projects using the Rails console](troubleshooting.md#delete
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 > - [Enabled for projects in personal namespaces](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/89466) in GitLab 15.1.
 > - [Disabled for projects in personal namespaces](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/95495) in GitLab 15.3.
-> - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
+> - Enabled delayed deletion by default and removed the option to delete immediately [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
 
 Prerequisites:
 
@@ -276,9 +252,9 @@ the deletion job will instead restore and unarchive the project, so the project 
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-> - Option to delete projects immediately from the **Admin** area and as a group setting removed [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
+> - Option to delete projects immediately from the **Admin** area and as a group setting removed [on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/393622) and [on self-managed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/119606) in GitLab 16.0.
 
 If you don't want to wait for delayed deletion, you can delete a project immediately. To do this, perform the steps for [deleting a projects](#delete-a-project) again.
 
@@ -302,9 +278,7 @@ To immediately delete a project marked for deletion:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-> - [Changed](https://gitlab.com/groups/gitlab-org/-/epics/13066) tab label from "Pending deletion" to "Inactive" in GitLab 17.9 [with a flag](../../administration/feature_flags.md) named `your_work_projects_vue`. Disabled by default.
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 To view a list of all projects that are pending deletion:
 
@@ -312,21 +286,17 @@ To view a list of all projects that are pending deletion:
 1. Select **View all my projects**.
 1. Select the **Pending deletion** tab.
 
-NOTE:
-This tab appears as **Inactive** when the `your_work_projects_vue` feature flag is enabled.
-
 Each project in the list shows:
 
-- A badge indicating that the project has been marked for deletion.
 - The time the project was marked for deletion.
 - The time the project is scheduled for final deletion.
-- A **Restore** action to stop the project being eventually deleted.
+- A **Restore** link to stop the project being eventually deleted.
 
 ## Restore a project
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 Prerequisites:
 
@@ -352,7 +322,6 @@ These features are still accessible, but not writable.
 - Issues
 - Merge requests
 - Feature flags
-- Pull mirroring
 - All other project features
 
 Active pipeline schedules of archived projects don't become read-only.
@@ -402,8 +371,6 @@ Prerequisites:
 
 The deployed Pages are not restored and you must rerun the pipeline.
 
-When a project is unarchived, its pull mirroring process will automatically resume.
-
 ## View project activity
 
 To view the activity of a project:
@@ -419,10 +386,6 @@ To view the activity of a project:
    - **Comments**: Comments posted by project members.
    - **Designs**: Designs added, updated, and removed in the project.
    - **Team**: Members who joined and left the project.
-
-### Event time period limit
-
-GitLab removes project activity events older than 3 years from the events table for performance reasons.
 
 ## Search in projects
 
@@ -479,7 +442,7 @@ Prerequisites:
 
 NOTE:
 When you change the repository path, users may experience issues if they push to, or pull from, the old URL. For more information, see
-[redirects when renaming repositories](repository/_index.md#repository-path-changes).
+[redirects when renaming repositories](../project/repository/index.md#repository-path-changes).
 
 To rename a repository:
 
@@ -501,8 +464,8 @@ When you leave a project:
 
 Prerequisites:
 
-- You can leave a project this way only when a project is part of a group under a [group namespace](../namespace/_index.md).
-- You must be a [direct member](members/_index.md#membership-types) of the project.
+- You can leave a project this way only when a project is part of a group under a [group namespace](../namespace/index.md).
+- You must be a [direct member](members/index.md#membership-types) of the project.
 
 To leave a project:
 
@@ -514,7 +477,7 @@ To leave a project:
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can add compliance frameworks to projects in a group that has a [compliance framework](../group/compliance_frameworks.md).
 
@@ -526,10 +489,10 @@ You cannot use LDAP groups to manage project access, but you can use the followi
 
 Prerequisites:
 
-- You must [integrate LDAP with GitLab](../../administration/auth/ldap/_index.md).
+- You must [integrate LDAP with GitLab](../../administration/auth/ldap/index.md).
 - You must be an administrator.
 
-1. [Create a group](../group/_index.md#create-a-group) to track membership of your project.
+1. [Create a group](../group/index.md#create-a-group) to track membership of your project.
 1. [Set up LDAP synchronization](../../administration/auth/ldap/ldap_synchronization.md) for that group.
 1. To use LDAP groups to manage access to a project,
    [add the LDAP-synchronized group as a member](../group/manage.md) to the project.
@@ -538,7 +501,7 @@ Prerequisites:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 GitLab repositories are usually accessed with a namespace and a project name. When migrating
 frequently accessed repositories to GitLab, however, you can use project aliases to access those
@@ -556,8 +519,8 @@ repository. For example, if an administrator creates the alias `gitlab` for the 
 
 ## Related topics
 
-- [Import a project](import/_index.md).
-- [Connect an external repository to GitLab CI/CD](../../ci/ci_cd_for_external_repos/_index.md).
+- [Import a project](../../user/project/import/index.md).
+- [Connect an external repository to GitLab CI/CD](../../ci/ci_cd_for_external_repos/index.md).
 - [Fork a project](repository/forking_workflow.md#create-a-fork).
-- Adjust [project visibility](../public_access.md#change-project-visibility) and [permissions](settings/_index.md#configure-project-features-and-permissions).
-- [Rules for project and group names](../reserved_names.md#rules-for-usernames-project-and-group-names-and-slugs)
+- Adjust [project visibility](../../user/public_access.md#change-project-visibility) and [permissions](settings/index.md#configure-project-features-and-permissions).
+- [Limitations on project and group names](../../user/reserved_names.md#limitations-on-usernames-project-and-group-names-and-slugs)

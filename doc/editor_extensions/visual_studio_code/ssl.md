@@ -2,8 +2,9 @@
 stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Using the VS Code extension with self-signed certificates
 ---
+
+# Using the VS Code extension with self-signed certificates
 
 You can still use the GitLab Workflow extension for VS Code even if your GitLab instance uses a self-signed SSL certificate.
 
@@ -57,7 +58,7 @@ These instructions were tested on Arch Linux `5.14.3-arch1-1` and VS Code 1.60.0
 ### MacOS
 
 NOTE:
-These instructions are untested, but should work as intended. If you can confirm this setup,
+These instructions are untested, but likely work as intended. If you can confirm this setup,
 create a documentation issue with more information.
 
 Make sure you see the self-signed CA in your keychain:

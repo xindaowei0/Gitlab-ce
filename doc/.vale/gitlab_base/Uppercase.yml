@@ -7,7 +7,6 @@
 extends: conditional
 message: "Instead of uppercase for '%s', use lowercase or backticks (`) if possible. Otherwise, ask a Technical Writer to add this word or acronym to the rule's exception list."
 link: https://docs.gitlab.com/ee/development/documentation/testing/vale.html#vale-uppercase-acronym-test
-vocab: false
 level: suggestion
 ignorecase: false
 # Ensures that the existence of 'first' implies the existence of 'second'.
@@ -22,8 +21,8 @@ exceptions:
   - ANSI
   - APAC
   - API
-  - APM
   - ARIA
+  - APM
   - ARM
   - ARN
   - ASCII
@@ -60,13 +59,13 @@ exceptions:
   - DHCP
   - DML
   - DNS
+  - DSN
   - DOM
   - DORA
   - DSA
   - DSL
-  - DSN
-  - DUOENT
   - DUOPRO
+  - DUOENT
   - DVCS
   - DVD
   - EBS
@@ -128,7 +127,6 @@ exceptions:
   - JPEG
   - JPG
   - JSON
-  - JSONB
   - JVM
   - JWT
   - KICS
@@ -141,7 +139,6 @@ exceptions:
   - LSIF
   - LTM
   - LTS
-  - LTSS
   - LVM
   - MIME
   - MIT
@@ -183,6 +180,7 @@ exceptions:
   - RBAC
   - RDP
   - RDS
+  - RDS
   - REST
   - RFC
   - RHEL
@@ -216,7 +214,6 @@ exceptions:
   - SLA
   - SLI
   - SLO
-  - SLSA
   - SMS
   - SMTP
   - SOAP
@@ -228,7 +225,6 @@ exceptions:
   - SQL
   - SRE
   - SSD
-  - SSF
   - SSG
   - SSH
   - SSL
@@ -249,6 +245,7 @@ exceptions:
   - TTL
   - UBI
   - UDP
+  - UID
   - UID
   - UNIX
   - URI

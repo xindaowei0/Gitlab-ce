@@ -25,11 +25,6 @@ module Types
       description: 'Use work item view instead of legacy issue view.',
       null: true
 
-    field :projects_sort,
-      Types::Projects::ProjectSortEnum,
-      description: 'Sort order for projects.',
-      null: true
-
     field :organization_groups_projects_sort,
       Types::Organizations::GroupsProjectsSortEnum,
       description: 'Sort order for organization groups and projects.',
@@ -43,18 +38,8 @@ module Types
       experiment: { milestone: '17.2' }
     # rubocop:enable GraphQL/ExtractType
 
-    field :timezone,
-      GraphQL::Types::String,
-      null: true,
-      description: 'Timezone of the user.',
-      experiment: { milestone: '17.7' }
-
     def issues_sort
       user_preference.issues_sort&.to_sym
-    end
-
-    def projects_sort
-      user_preference.projects_sort&.to_sym
     end
 
     def organization_groups_projects_sort

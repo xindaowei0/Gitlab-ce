@@ -186,7 +186,7 @@ export default {
       });
     },
     issuesHelpPagePath() {
-      return helpPagePath('user/project/settings/_index', {
+      return helpPagePath('user/project/settings/index', {
         anchor: 'configure-project-features-and-permissions',
       });
     },
@@ -325,7 +325,7 @@ export default {
             </gl-sprintf>
           </template>
           <template v-else #description>
-            <span class="gl-text-default">
+            <span class="gl-text-gray-900">
               <gl-sprintf
                 :message="
                   __(

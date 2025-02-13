@@ -2,18 +2,19 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: 'Tutorial: Create a GitLab Pages website from scratch'
 ---
+
+# Tutorial: Create a GitLab Pages website from scratch
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 This tutorial shows you how to create a Pages site from scratch using
 the [Jekyll](https://jekyllrb.com/) Static Site Generator (SSG). You start with
 a blank project and create your own CI/CD configuration file, which gives
 instructions to a [runner](https://docs.gitlab.com/runner/). When your CI/CD
-[pipeline](../../../../ci/pipelines/_index.md) runs, the Pages site is created.
+[pipeline](../../../../ci/pipelines/index.md) runs, the Pages site is created.
 
 This example uses Jekyll, but other SSGs follow similar steps.
 You do not need to be familiar with Jekyll or SSGs
@@ -30,7 +31,7 @@ To create a GitLab Pages website:
 
 ## Prerequisites
 
-You must have a [blank project](../../_index.md#create-a-blank-project) in GitLab.
+You must have a [blank project](../../index.md#create-a-blank-project) in GitLab.
 
 ## Create the project files
 
@@ -70,11 +71,10 @@ to run scripts and deploy the site.
 
 This specific Ruby image is maintained on [DockerHub](https://hub.docker.com/_/ruby).
 
-Add a default image to your pipeline by adding this CI/CD configuration to the beginning of your `.gitlab-ci.yml` file:
+Edit your `.gitlab-ci.yml` file and add this text as the first line:
 
 ```yaml
-default:
-  image: ruby:3.2
+image: ruby:3.2
 ```
 
 If your SSG needs [NodeJS](https://nodejs.org/) to build, you must specify an
@@ -107,9 +107,9 @@ task.
 ```yaml
 job:
   script:
-    - gem install bundler
-    - bundle install
-    - bundle exec jekyll build
+  - gem install bundler
+  - bundle install
+  - bundle exec jekyll build
 ```
 
 For GitLab Pages, this `job` has to include a property, called `pages`.
@@ -125,7 +125,7 @@ deploy-pages:
   pages: true  # specifies that this is a Pages job
 ```
 
-The example in this page uses [user-defined job names](../_index.md#user-defined-job-names).
+The example in this page uses [user-defined job names](../index.md#user-defined-job-names).
 
 ## Specify the `public` directory for output
 
@@ -165,8 +165,7 @@ deploy-pages:
 Your `.gitlab-ci.yml` file should now look like this:
 
 ```yaml
-default:
-  image: ruby:3.2
+image: ruby:3.2
 
 deploy-pages:
   script:
@@ -196,8 +195,8 @@ GitLab Pages daemon. GitLab runs it in the background and doesn't use a runner.
 ## Other options for your CI/CD file
 
 If you want to do more advanced tasks, you can update your `.gitlab-ci.yml` file
-with [other CI/CD YAML keywords](../../../../ci/yaml/_index.md). You can validate
-your `.gitlab-ci.yml` file with the [CI Lint](../../../../ci/yaml/lint.md) tool that's included with GitLab.
+with [other CI/CD YAML keywords](../../../../ci/yaml/index.md). You can validate
+your `.gitlab-ci.yml` file with the [CI Lint](../../../../ci/lint.md) tool that's included with GitLab.
 
 The following topics show other examples of other options you can add to your CI/CD file.
 
@@ -209,8 +208,7 @@ First, add a `workflow` section to force the pipeline to run only when changes a
 pushed to branches:
 
 ```yaml
-default:
-  image: ruby:3.2
+image: ruby:3.2
 
 workflow:
   rules:
@@ -231,8 +229,7 @@ Then configure the pipeline to run the job for the
 [default branch](../../repository/branches/default.md) (here, `main`) only.
 
 ```yaml
-default:
-  image: ruby:3.2
+image: ruby:3.2
 
 workflow:
   rules:
@@ -264,8 +261,7 @@ To specify a stage for your job to run in,
 add a `stage` line to your CI file:
 
 ```yaml
-default:
-  image: ruby:3.2
+image: ruby:3.2
 
 workflow:
   rules:
@@ -290,8 +286,7 @@ Now add another job to the CI file, telling it to
 test every push to every branch **except** the `main` branch:
 
 ```yaml
-default:
-  image: ruby:3.2
+image: ruby:3.2
 
 workflow:
   rules:
@@ -335,24 +330,24 @@ same time.
 
 ### Remove duplicate commands
 
-To avoid duplicating the same `before_script` commands in every job, you can add them
-to the default section.
+To avoid duplicating the same scripts in every job, you can add them
+to a `before_script` section.
 
 In the example, `gem install bundler` and `bundle install` were running
 for both jobs, `pages` and `test`.
 
-Move these commands to the `default` section:
+Move these commands to a `before_script` section:
 
 ```yaml
-default:
-  image: ruby:3.2
-  before_script:
-    - gem install bundler
-    - bundle install
+image: ruby:3.2
 
 workflow:
   rules:
     - if: $CI_COMMIT_BRANCH
+
+before_script:
+  - gem install bundler
+  - bundle install
 
 deploy-pages:
   stage: deploy
@@ -386,19 +381,19 @@ This example caches Jekyll dependencies in a `vendor` directory
 when you run `bundle install`:
 
 ```yaml
-default:
-  image: ruby:3.2
-  before_script:
-    - gem install bundler
-    - bundle install --path vendor
-  cache:
-    paths:
-      - vendor/
+image: ruby:3.2
 
 workflow:
   rules:
     - if: $CI_COMMIT_BRANCH
 
+cache:
+  paths:
+    - vendor/
+
+before_script:
+  - gem install bundler
+  - bundle install --path vendor
 
 deploy-pages:
   stage: deploy
@@ -444,7 +439,7 @@ Now GitLab CI/CD not only builds the website, but also:
 To view the HTML and other assets that were created for the site,
 [download the job artifacts](../../../../ci/jobs/job_artifacts.md#download-job-artifacts).
 
-The example in this page uses [user-defined job names](../_index.md#user-defined-job-names).
+The example in this page uses [user-defined job names](../index.md#user-defined-job-names).
 
 ## Related topics
 

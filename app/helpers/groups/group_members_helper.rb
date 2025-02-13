@@ -30,7 +30,7 @@ module Groups::GroupMembersHelper
       can_approve_access_requests: true, # true for CE, overridden in EE
       placeholder: placeholder_users,
       available_roles: available_group_roles(group),
-      reassignment_csv_path: group_bulk_reassignment_file_path(group)
+      reassignment_csv_path: bulk_reassignment_file_group_group_members_path(group)
     }
   end
   # rubocop:enable Metrics/ParameterLists
@@ -67,9 +67,9 @@ module Groups::GroupMembersHelper
                   when [:direct]
                     group.shared_with_group_links
                   when [:inherited]
-                    group.shared_with_group_links_of_ancestors
+                    group.shared_with_group_links.of_ancestors
                   else
-                    group.shared_with_group_links_of_ancestors_and_self
+                    group.shared_with_group_links.of_ancestors_and_self
                   end
 
     group_links.distinct_on_shared_with_group_id_with_group_access

@@ -1,23 +1,9 @@
-# This name is specifically needed for backend logic
-mutation internalPipelineCreate($input: PipelineCreateInput!) {
-  pipelineCreate(input: $input) {
-    clientMutationId
+mutation createPipeline($endpoint: String, $ref: String, $variablesAttributes: Array) {
+  createPipeline(endpoint: $endpoint, ref: $ref, variablesAttributes: $variablesAttributes)
+    @client {
+    id
     errors
-    pipeline {
-      id
-      path
-      errorMessages {
-        nodes {
-          id
-          content
-        }
-      }
-      warningMessages {
-        nodes {
-          id
-          content
-        }
-      }
-    }
+    totalWarnings
+    warnings
   }
 }

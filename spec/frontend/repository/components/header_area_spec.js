@@ -3,20 +3,13 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import RefSelector from '~/ref/components/ref_selector.vue';
 import HeaderArea from '~/repository/components/header_area.vue';
 import Breadcrumbs from '~/repository/components/header_area/breadcrumbs.vue';
-import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
-import CompactCodeDropdown from '~/repository/components/code_dropdown/compact_code_dropdown.vue';
-import SourceCodeDownloadDropdown from '~/vue_shared/components/download_dropdown/download_dropdown.vue';
-import FileIcon from '~/vue_shared/components/file_icon.vue';
-import CloneCodeDropdown from '~/vue_shared/components/code_dropdown/clone_code_dropdown.vue';
-import RepositoryOverflowMenu from '~/repository/components/header_area/repository_overflow_menu.vue';
 import BlobControls from '~/repository/components/header_area/blob_controls.vue';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
-import { headerAppInjected } from 'ee_else_ce_jest/repository/mock_data';
 
 const defaultMockRoute = {
   params: {
-    path: 'index.js',
+    path: '',
   },
   meta: {
     refType: '',
@@ -26,27 +19,39 @@ const defaultMockRoute = {
   },
 };
 
+const defaultProvided = {
+  canCollaborate: true,
+  canEditTree: true,
+  canPushCode: true,
+  originalBranch: 'main',
+  selectedBranch: 'feature/new-ui',
+  newBranchPath: '/project/new-branch',
+  newTagPath: '/project/new-tag',
+  newBlobPath: '/project/new-file',
+  forkNewBlobPath: '/project/fork/new-file',
+  forkNewDirectoryPath: '/project/fork/new-directory',
+  forkUploadBlobPath: '/project/fork/upload',
+  uploadPath: '/project/upload',
+  newDirPath: '/project/new-directory',
+  projectRootPath: '/project/root/path',
+  comparePath: undefined,
+  isReadmeView: false,
+};
+
 describe('HeaderArea', () => {
   let wrapper;
 
   const findBreadcrumbs = () => wrapper.findComponent(Breadcrumbs);
   const findRefSelector = () => wrapper.findComponent(RefSelector);
+  const findHistoryButton = () => wrapper.findByTestId('tree-history-control');
   const findFindFileButton = () => wrapper.findByTestId('tree-find-file-control');
-  const findWebIdeButton = () => wrapper.findByTestId('js-tree-web-ide-link');
-  const findCodeDropdown = () => wrapper.findComponent(CodeDropdown);
-  const findCompactCodeDropdown = () => wrapper.findComponent(CompactCodeDropdown);
-  const findSourceCodeDownloadDropdown = () => wrapper.findComponent(SourceCodeDownloadDropdown);
-  const findCloneCodeDropdown = () => wrapper.findComponent(CloneCodeDropdown);
-  const findPageHeading = () => wrapper.findByTestId('repository-heading');
-  const findFileIcon = () => wrapper.findComponent(FileIcon);
-  const findRepositoryOverflowMenu = () => wrapper.findComponent(RepositoryOverflowMenu);
-
+  const findCompareButton = () => wrapper.findByTestId('tree-compare-control');
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
-  const createComponent = (props = {}, route = { name: 'blobPathDecoded' }, provided = {}) => {
+  const createComponent = (props = {}, routeName = 'blobPathDecoded', provided = {}) => {
     return shallowMountExtended(HeaderArea, {
       provide: {
-        ...headerAppInjected,
+        ...defaultProvided,
         ...provided,
       },
       propsData: {
@@ -63,7 +68,7 @@ describe('HeaderArea', () => {
       mocks: {
         $route: {
           ...defaultMockRoute,
-          ...route,
+          name: routeName,
         },
       },
     });
@@ -85,21 +90,15 @@ describe('HeaderArea', () => {
     expect(findBreadcrumbs().exists()).toBe(true);
   });
 
-  it('renders PageHeading component', () => {
-    expect(findPageHeading().exists()).toBe(true);
-  });
-
   describe('when rendered for tree view', () => {
     beforeEach(() => {
-      wrapper = createComponent({}, { name: 'treePathDecoded', params: { path: 'project' } });
+      wrapper = createComponent({}, 'treePathDecoded');
     });
 
-    describe('PageHeading', () => {
-      it('displays correct directory name', () => {
-        expect(findPageHeading().text()).toContain('project');
-        expect(findFileIcon().props('fileName')).toBe('folder-open');
-        expect(findFileIcon().props('folder')).toBe(true);
-        expect(findFileIcon().classes('gl-text-gray-700')).toBe(true);
+    describe('History button', () => {
+      it('renders History button with correct href', () => {
+        expect(findHistoryButton().exists()).toBe(true);
+        expect(findHistoryButton().attributes('href')).toContain('/history');
       });
     });
 
@@ -125,63 +124,14 @@ describe('HeaderArea', () => {
       });
     });
 
-    describe('Edit button', () => {
-      it('renders WebIdeLink component', () => {
-        expect(findWebIdeButton().exists()).toBe(true);
-      });
-    });
-
-    describe('when `directory_code_dropdown_updates` flag is `false`', () => {
-      describe('CodeDropdown', () => {
-        it('renders CodeDropdown component with correct props for desktop layout', () => {
-          expect(findCodeDropdown().exists()).toBe(true);
-          expect(findCodeDropdown().props('sshUrl')).toBe(headerAppInjected.sshUrl);
-          expect(findCodeDropdown().props('httpUrl')).toBe(headerAppInjected.httpUrl);
-        });
-
-        describe('SourceCodeDownloadDropdown', () => {
-          it('renders SourceCodeDownloadDropdown and CloneCodeDropdown component with correct props for mobile layout', () => {
-            expect(findSourceCodeDownloadDropdown().exists()).toBe(true);
-            expect(findSourceCodeDownloadDropdown().props('downloadLinks')).toEqual(
-              headerAppInjected.downloadLinks,
-            );
-            expect(findSourceCodeDownloadDropdown().props('downloadArtifacts')).toEqual(
-              headerAppInjected.downloadArtifacts,
-            );
-            expect(findCloneCodeDropdown().exists()).toBe(true);
-            expect(findCloneCodeDropdown().props('sshUrl')).toBe(headerAppInjected.sshUrl);
-            expect(findCloneCodeDropdown().props('httpUrl')).toBe(headerAppInjected.httpUrl);
-          });
-        });
-      });
-    });
-  });
-
-  describe('when rendered for tree view and directory_code_dropdown_updates flag is true', () => {
-    it('renders CompactCodeDropdown with correct props', () => {
-      wrapper = createComponent({}, {}, { glFeatures: { directoryCodeDropdownUpdates: true } });
-      expect(findCompactCodeDropdown().exists()).toBe(true);
-      expect(findCompactCodeDropdown().props()).toMatchObject({
-        sshUrl: headerAppInjected.sshUrl,
-        httpUrl: headerAppInjected.httpUrl,
-        kerberosUrl: headerAppInjected.kerberosUrl,
-        xcodeUrl: headerAppInjected.xcodeUrl,
-        currentPath: defaultMockRoute.params.path,
-        directoryDownloadLinks: headerAppInjected.downloadLinks,
-      });
-    });
-
-    describe('RepositoryOverflowMenu', () => {
-      it('does not render RepositoryOverflowMenu component on default ref', () => {
-        expect(findRepositoryOverflowMenu().exists()).toBe(false);
+    describe('Compare button', () => {
+      it('does not render Compare button for root ref', () => {
+        expect(findCompareButton().exists()).not.toBe(true);
       });
 
-      it('renders RepositoryOverflowMenu component with correct props when on ref different than default branch', () => {
+      it('renders Compare button for non-root ref', () => {
         wrapper = createComponent({}, 'treePathDecoded', { comparePath: 'test/project/compare' });
-        expect(findRepositoryOverflowMenu().exists()).toBe(true);
-        expect(findRepositoryOverflowMenu().props('comparePath')).toBe(
-          headerAppInjected.comparePath,
-        );
+        expect(findCompareButton().exists()).toBe(true);
       });
     });
   });
@@ -194,57 +144,17 @@ describe('HeaderArea', () => {
       expect(blobControls.props('projectPath')).toBe('test/project');
       expect(blobControls.props('refType')).toBe('');
     });
-
-    it('does not render CodeDropdown and SourceCodeDownloadDropdown', () => {
-      expect(findCodeDropdown().exists()).toBe(false);
-      expect(findSourceCodeDownloadDropdown().exists()).toBe(false);
-    });
-
-    it('displays correct file name and icon', () => {
-      expect(findPageHeading().text()).toContain('index.js');
-      expect(findFileIcon().props('fileName')).toBe('index.js');
-      expect(findFileIcon().props('folder')).toBe(false);
-      expect(findFileIcon().classes('gl-text-gray-700')).toBe(false);
-    });
   });
 
-  describe('when rendered for readme project overview', () => {
+  describe('when isReadmeView is true', () => {
     beforeEach(() => {
-      wrapper = createComponent({}, { name: 'treePathDecoded' }, { isReadmeView: true });
+      wrapper = createComponent({}, 'treePathDecoded', { isReadmeView: true });
     });
 
-    it('does not render directory name and icon', () => {
-      expect(findPageHeading().exists()).toBe(false);
-      expect(findFileIcon().exists()).toBe(false);
-    });
-
-    it('does not render RefSelector or Breadcrumbs', () => {
+    it('does not render RefSelector, Breadcrumbs and History button', () => {
       expect(findRefSelector().exists()).toBe(false);
       expect(findBreadcrumbs().exists()).toBe(false);
-    });
-
-    it('does not render CodeDropdown and SourceCodeDownloadDropdown', () => {
-      expect(findCodeDropdown().exists()).toBe(false);
-      expect(findSourceCodeDownloadDropdown().exists()).toBe(false);
-    });
-  });
-
-  describe('when rendered for full project overview', () => {
-    beforeEach(() => {
-      wrapper = createComponent({}, { name: 'projectRoot' });
-    });
-
-    it('does not render directory name and icon', () => {
-      expect(findPageHeading().exists()).toBe(false);
-      expect(findFileIcon().exists()).toBe(false);
-    });
-
-    it('renders refSelector, breadcrumbs and tree controls with correct layout', () => {
-      expect(wrapper.find('section').classes()).toEqual([
-        'gl-items-center',
-        'gl-justify-between',
-        'sm:gl-flex',
-      ]);
+      expect(findHistoryButton().exists()).toBe(false);
     });
   });
 });

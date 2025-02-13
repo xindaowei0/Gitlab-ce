@@ -46,9 +46,11 @@ export const createNodeDict = (nodes, { needsKey = NEEDS_PROPERTY } = {}) => {
       needs: node.jobs.map((job) => job[needsKey] || []).flat(),
     };
 
-    node.jobs.forEach((job) => {
-      acc[job.name] = newNode;
-    });
+    if (node.size > 1) {
+      node.jobs.forEach((job) => {
+        acc[job.name] = newNode;
+      });
+    }
 
     acc[node.name] = newNode;
     return acc;

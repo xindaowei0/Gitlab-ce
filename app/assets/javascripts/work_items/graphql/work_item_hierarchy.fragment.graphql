@@ -17,14 +17,12 @@ fragment WorkItemHierarchy on WorkItem {
     setWorkItemMetadata
     createNote
     adminWorkItemLink
-    markNoteAsInternal
   }
   widgets {
     type
     ... on WorkItemWidgetHierarchy {
       type
       hasChildren
-      hasParent
       depthLimitReachedByType {
         workItemType {
           id

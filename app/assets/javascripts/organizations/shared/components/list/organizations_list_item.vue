@@ -56,7 +56,7 @@ export default {
         <div
           v-safe-html:[$options.safeHtmlConfig]="organization.descriptionHtml"
           data-testid="organization-description-html"
-          class="md gl-text-sm gl-text-subtle"
+          class="md gl-text-sm gl-text-secondary"
         ></div>
       </gl-truncate-text>
     </gl-avatar-labeled>

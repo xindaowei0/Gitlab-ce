@@ -3,11 +3,12 @@ stage: Create
 group: Code Review
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 description: "Developer documentation explaining the design and workflow of merge request approval rules."
-title: Approval rules development guidelines
 ---
 
+# Approval rules development guidelines
+
 This document explains the backend design and flow of all related functionality
-about [merge request approval rules](../../user/project/merge_requests/approvals/_index.md).
+about [merge request approval rules](../../user/project/merge_requests/approvals/index.md).
 
 This should help contributors to understand the code design easier and to also
 help see if there are parts to improve as the feature and its implementation

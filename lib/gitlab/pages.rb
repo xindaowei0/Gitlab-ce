@@ -26,21 +26,9 @@ module Gitlab
         Gitlab.config.pages.secret_file
       end
 
-      def access_control_is_forced?(group = nil)
-        return false unless ::Gitlab.config.pages.access_control
-
-        instance_level_enforcement = ::Gitlab::CurrentSettings.current_application_settings.force_pages_access_control
-
-        return true if instance_level_enforcement
-
-        group_level_enforcement?(group)
-      end
-
-      def group_level_enforcement?(group)
-        return false unless group
-        return false unless ::Gitlab.config.pages.access_control
-
-        group.self_and_ancestors.any?(&:force_pages_access_control)
+      def access_control_is_forced?
+        ::Gitlab.config.pages.access_control &&
+          ::Gitlab::CurrentSettings.current_application_settings.force_pages_access_control
       end
 
       def enabled?
@@ -56,24 +44,19 @@ module Gitlab
         project.project_setting.pages_unique_domain = generate_unique_domain(project)
       end
 
-      def update_primary_domain(project, primary_domain)
-        return unless enabled?
-
-        project.project_setting.pages_primary_domain = primary_domain.presence
-      end
-
       def multiple_versions_enabled_for?(project)
         return false if project.blank?
 
-        project.licensed_feature_available?(:pages_multiple_versions)
+        ::Feature.enabled?(:pages_multiple_versions_setting, project) &&
+          project.licensed_feature_available?(:pages_multiple_versions) &&
+          project.project_setting.pages_multiple_versions_enabled
       end
+
+      private
 
       def generate_unique_domain(project)
         10.times do
           pages_unique_domain = Gitlab::Pages::RandomDomain.generate(project_path: project.path)
-
-          return false if pages_unique_domain.blank?
-
           return pages_unique_domain unless
             ProjectSetting.unique_domain_exists?(pages_unique_domain) ||
               Namespace.top_level.by_path(pages_unique_domain).present?

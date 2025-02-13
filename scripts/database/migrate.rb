@@ -24,6 +24,7 @@
 # and executes the selected migrations for both the main and CI databases.
 
 require 'optparse'
+require 'set'
 
 SCRIPT_NAME = File.basename($PROGRAM_NAME)
 MIGRATIONS_DIR = 'db/migrate'
@@ -46,7 +47,7 @@ def parse_options
     opts.on('--debug', 'Enable debug mode') do |v|
       options[:debug] = v
     end
-    opts.on('-t', '--task=[up|down]', 'Set task - "up" to migrate forward, "down" to rollback') do |v|
+    opts.on('-t', '--task=TASK', 'Set task') do |v|
       options[:task] = v
     end
   end.parse!
@@ -125,9 +126,6 @@ def execute
       puts "$ #{cmd}"
       raise "Migration #{version} failed" unless system(cmd)
     end
-  else
-    puts 'Invalid task. Use --task=[up|down]'
-    exit 1
   end
 end
 # rubocop:enable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity

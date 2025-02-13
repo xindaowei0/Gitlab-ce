@@ -2,12 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Integrate your GitLab server with Bitbucket Cloud
 ---
+
+# Integrate your GitLab server with Bitbucket Cloud
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab Self-Managed
+**Offering:** Self-managed
 
 You can set up Bitbucket.org as an OAuth 2.0 provider to use your Bitbucket.org
 account credentials to sign in to GitLab. You can also import your projects from
@@ -124,9 +125,6 @@ On the sign-in page there should now be a Bitbucket icon below the regular
 sign-in form. Select the icon to begin the authentication process. Bitbucket asks
 the user to sign in and authorize the GitLab application. If successful, the user
 is returned to GitLab and signed in.
-
-NOTE:
-For multi-node architectures, the Bitbucket provider configuration must also be included on the Sidekiq nodes to be able to import projects.
 
 ## Bitbucket project import
 

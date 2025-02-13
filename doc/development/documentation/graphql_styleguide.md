@@ -3,11 +3,12 @@ stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
 description: "Writing styles, markup, formatting, and other standards for GraphQL API's GitLab Documentation."
-title: Creating a GraphQL example page
 ---
 
+# Creating a GraphQL example page
+
 GraphQL APIs are different from [RESTful APIs](restful_api_styleguide.md). Reference
-information is generated in our [GraphQL API resources](../../api/graphql/reference/_index.md) page.
+information is generated in our [GraphQL API resources](../../api/graphql/reference/index.md) page.
 
 However, it's helpful to include examples for how to use GraphQL for different
 use cases, with samples that readers can use directly in the GraphQL explorer, called
@@ -37,7 +38,7 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 ```
 
 For help editing this content for your use case, ask a technical writer.
@@ -59,7 +60,7 @@ You can use GraphiQL to list the branch rules for a project.
 
 1. Open GraphiQL:
    - For GitLab.com, use: `https://gitlab.com/-/graphql-explorer`
-   - For GitLab Self-Managed, use: `https://gitlab.example.com/-/graphql-explorer`
+   - For self-managed GitLab, use: `https://gitlab.example.com/-/graphql-explorer`
 1. Copy the following text and paste it in the left window.
 
    <graphql codeblock here>

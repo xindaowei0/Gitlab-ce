@@ -439,6 +439,11 @@ export default {
 
       <div class="col-12">
         <gl-form-group :label="$options.i18n.path.label" label-for="wiki_path">
+          <template #description>
+            <gl-form-checkbox v-model="generatePathFromTitle" class="gl-pt-2">{{
+              __('Generate page path from title')
+            }}</gl-form-checkbox>
+          </template>
           <gl-form-input
             id="wiki_path"
             v-model="path"
@@ -450,9 +455,6 @@ export default {
             :readonly="generatePathFromTitle"
             :placeholder="$options.i18n.path.placeholder"
           />
-          <gl-form-checkbox v-model="generatePathFromTitle" class="gl-mt-3 gl-pt-2">{{
-            __('Generate page path from title')
-          }}</gl-form-checkbox>
         </gl-form-group>
       </div>
     </div>
@@ -473,7 +475,7 @@ export default {
           </gl-form-select>
         </gl-form-group>
       </div>
-      <div v-if="!isTemplate" class="col-sm-6">
+      <div v-if="!isTemplate && templates.length" class="col-sm-6">
         <gl-form-group :label="$options.i18n.template.label" label-for="wiki_template">
           <wiki-template :format="format" :templates="templates" @input="setTemplate" />
         </gl-form-group>

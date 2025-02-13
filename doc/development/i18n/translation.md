@@ -2,8 +2,9 @@
 stage: Foundations
 group: Import and Integrate
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Translating GitLab
 ---
+
+# Translating GitLab
 
 For managing the translation process, we use [Crowdin](https://crowdin.com).
 To contribute translations at [`translate.gitlab.com`](https://translate.gitlab.com),
@@ -47,7 +48,7 @@ DETAILS:
 **Status:** Beta
 
 WARNING:
-This feature is in [beta](../../policy/development_stages_support.md#beta).
+This feature is in [beta](../../policy/experiment-beta-support.md#beta).
 You might get a string similar to the one you want to translate,
 so be sure to select the correct string and line of code.
 If you cannot find a string with code search, post a comment in Crowdin with that string.
@@ -58,7 +59,7 @@ When you translate a string, you can go to the relevant commit or merge request 
 ![Crowdin Editor showing a string with a link for more translation context](img/crowdin-editor-string-context.png)
 
 When you select the link, code search results appear for that string.
-You can [view Git blame from code search](../../user/search/_index.md#view-git-blame-from-code-search)
+You can [view Git blame from code search](../../user/search/index.md#view-git-blame-from-code-search)
 to see the commits that added the string.
 For a list of relevant merge requests, select a commit.
 

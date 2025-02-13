@@ -29,17 +29,17 @@ export default {
     {
       key: 'packageFormat',
       label: PACKAGE_FORMATS_TABLE_HEADER,
-      thClass: '!gl-bg-subtle',
+      thClass: '!gl-bg-gray-10',
     },
     {
       key: 'allowDuplicates',
       label: DUPLICATES_TOGGLE_LABEL,
-      thClass: '!gl-bg-subtle',
+      thClass: '!gl-bg-gray-10',
     },
     {
       key: 'exceptions',
       label: DUPLICATES_SETTING_EXCEPTION_TITLE,
-      thClass: '!gl-bg-subtle',
+      thClass: '!gl-bg-gray-10',
     },
   ],
   components: {
@@ -195,6 +195,7 @@ export default {
         <template #cell(exceptions)="{ item }">
           <exceptions-input
             :id="item.id"
+            :duplicates-allowed="item.duplicatesAllowed"
             :duplicate-exception-regex="item.duplicateExceptionRegex"
             :duplicate-exception-regex-error="item.duplicateExceptionRegexError"
             :name="item.modelNames.exception"

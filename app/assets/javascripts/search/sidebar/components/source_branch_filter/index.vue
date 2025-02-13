@@ -2,12 +2,11 @@
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState } from 'vuex';
 import { GlFormCheckbox, GlTooltipDirective } from '@gitlab/ui';
-import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { s__ } from '~/locale';
 import AjaxCache from '~/lib/utils/ajax_cache';
 import { mergeUrlParams } from '~/lib/utils/url_utility';
 import { InternalEvents } from '~/tracking';
-import FilterDropdown from '~/search/sidebar/components/shared/filter_dropdown.vue';
+import BranchDropdown from '~/search/sidebar/components/shared/branch_dropdown.vue';
 import { BRANCH_REF_TYPE_ICON } from '~/ref/constants';
 import {
   SEARCH_ICON,
@@ -22,7 +21,7 @@ const trackingMixin = InternalEvents.mixin();
 export default {
   name: 'SourceBranchFilter',
   components: {
-    FilterDropdown,
+    BranchDropdown,
     GlFormCheckbox,
   },
   directives: {
@@ -32,7 +31,7 @@ export default {
   data() {
     return {
       sourceBranches: [],
-      error: '',
+      errors: [],
       toggleState: false,
       selectedBranch: '',
       isLoading: false,
@@ -75,13 +74,12 @@ export default {
       this.isLoading = true;
       try {
         const data = await AjaxCache.retrieve(this.getMergeRequestSourceBranchesEndpoint());
-        this.error = '';
+        this.errors = [];
         this.isLoading = false;
         this.sourceBranches = this.convertToListboxItems(data);
-      } catch (error) {
-        Sentry.captureException(error);
+      } catch (e) {
         this.isLoading = false;
-        this.error = error.message;
+        this.errors.push(e.message);
       }
     },
     handleSelected(ref) {
@@ -122,12 +120,12 @@ export default {
     <div class="gl-mb-2 gl-text-sm gl-font-bold" data-testid="source-branch-filter-title">
       {{ s__('GlobalSearch|Source branch') }}
     </div>
-    <filter-dropdown
-      :list-data="sourceBranches"
-      :error="error"
+    <branch-dropdown
+      :source-branches="sourceBranches"
+      :errors="errors"
       :header-text="s__('GlobalSearch|Source branch')"
-      :search-text="showDropdownPlaceholderText"
-      :selected-item="selectedBranch"
+      :search-branch-text="showDropdownPlaceholderText"
+      :selected-branch="selectedBranch"
       :icon="showDropdownPlaceholderIcon"
       :is-loading="isLoading"
       @selected="handleSelected"
@@ -136,7 +134,7 @@ export default {
     />
     <gl-form-checkbox
       v-model="toggleState"
-      class="gl-inline-flex gl-w-full gl-grow gl-justify-between gl-pt-4"
+      class="gl-inline-flex gl-w-full gl-grow gl-justify-between"
       @input="changeCheckboxInput"
     >
       <span v-gl-tooltip="$options.i18n.toggleTooltip" data-testid="branch">

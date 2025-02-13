@@ -13,7 +13,16 @@ module Gitlab
 
         def find(timeout: nil)
           if ignore_alternate_directories?
-            oversized_blobs(timeout: timeout)
+            return oversized_blobs(timeout: timeout) if Feature.enabled?(
+              :check_oversized_blobs_without_blob_stitcher, project)
+
+            blobs = repository.list_all_blobs(bytes_limit: 0, dynamic_timeout: timeout,
+              ignore_alternate_object_directories: true).to_a
+
+            blobs.select! do |blob|
+              ::Gitlab::Utils.bytes_to_megabytes(blob.size) > file_size_limit_megabytes
+            end
+            filter_existing(blobs)
           else
             any_oversize_blobs.find(timeout: timeout)
           end
@@ -39,6 +48,8 @@ module Gitlab
         end
 
         def ignore_alternate_directories?
+          return false if Feature.enabled?(:dont_ignore_alternate_directories, project)
+
           git_env = ::Gitlab::Git::HookEnv.all(repository.gl_repository)
 
           git_env['GIT_OBJECT_DIRECTORY_RELATIVE'].present?

@@ -2,15 +2,16 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Description templates
 ---
+
+# Description templates
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can define templates to use as descriptions
-for your [issues](issues/_index.md) and [merge requests](merge_requests/_index.md).
+for your [issues](issues/index.md) and [merge requests](merge_requests/index.md).
 
 You can define these templates in a project, group, or instance. Projects
 inherit the templates defined at a higher level.
@@ -111,7 +112,7 @@ your merge request template with their values:
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab Self-Managed, GitLab Dedicated
+**Offering:** Self-managed, GitLab Dedicated
 
 You can set a description template at the **instance level** for issues
 and merge requests by using an [instance template repository](../../administration/settings/instance_template_repository.md).
@@ -124,7 +125,7 @@ that you can use when creating a new project in the instance.
 
 DETAILS:
 **Tier:** Premium, Ultimate
-**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 With **group-level** description templates, you can select a project within the group to store
 your templates. Then, you can access these templates in other projects in the group.
@@ -135,7 +136,7 @@ Prerequisites:
 - You must have the Owner role for the group.
 - The project must be a direct child of the group.
 
-To re-use templates [you've created](description_templates.md#create-an-issue-template):
+To re-use templates [you've created](../project/description_templates.md#create-an-issue-template):
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > General**.

@@ -219,7 +219,7 @@ module.exports = (path, options = {}) => {
     'monaco-marker-data-provider',
     'monaco-worker-manager',
     'fast-mersenne-twister',
-    'pdfjs-dist',
+    'pdfjs-dist-v4',
     'prosemirror-markdown',
     'marked',
     'fault',
