@@ -36596,6 +36596,9 @@ msgstr ""
 msgid "MlModelRegistry|Failed to delete model with error: %{message}"
 msgstr ""
 
+msgid "MlModelRegistry|Failed to load experiments with error: %{error}"
+msgstr ""
+
 msgid "MlModelRegistry|Failed to load model runs with error: %{message}"
 msgstr ""
 
@@ -66482,6 +66485,9 @@ msgid "You can view the source or %{linkStart}%{cloneIcon} clone the repository%
 msgstr ""
 
 msgid "You can't approve because you added one or more commits to this merge request."
+msgstr ""
+
+msgid "You can't edit files directly in this project. Fork this project and submit a merge request with your changes."
 msgstr ""
 
 msgid "You can't follow more than %{limit} users. To follow more users, unfollow some others."
