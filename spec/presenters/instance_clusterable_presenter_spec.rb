@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe InstanceClusterablePresenter, feature_category: :environment_management do
+RSpec.describe InstanceClusterablePresenter do
   include Gitlab::Routing.url_helpers
 
   let(:presenter) { described_class.new(instance) }
@@ -19,12 +19,6 @@ RSpec.describe InstanceClusterablePresenter, feature_category: :environment_mana
     subject { presenter.clear_cluster_cache_path(cluster) }
 
     it { is_expected.to eq(clear_cache_admin_cluster_path(cluster)) }
-  end
-
-  describe '#create_cluster_migration_path' do
-    subject { presenter.create_cluster_migration_path(cluster) }
-
-    it { is_expected.to eq(migrate_admin_cluster_path(cluster)) }
   end
 
   describe '#learn_more_link' do
