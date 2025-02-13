@@ -19,8 +19,8 @@ RSpec.describe Gitlab::DoorkeeperSecretStoring::Token::Pbkdf2Sha512 do
   end
 
   describe 'SALT' do
-    it 'is empty' do
-      expect(described_class::SALT).to be_empty
+    it 'is nil' do
+      expect(described_class::SALT).to be_nil
     end
   end
 end
