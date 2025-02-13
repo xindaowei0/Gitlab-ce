@@ -41457,22 +41457,34 @@ msgstr ""
 msgid "Passwords should be unique and not used for any other sites or services."
 msgstr ""
 
+msgid "Password|Cannot include your name, username, or email"
+msgstr ""
+
+msgid "Password|Cannot use common phrases (e.g. \"password\")"
+msgstr ""
+
+msgid "Password|Must be between 8-128 characters"
+msgstr ""
+
 msgid "Password|Not satisfied"
+msgstr ""
+
+msgid "Password|Requires at least one lowercase letter"
+msgstr ""
+
+msgid "Password|Requires at least one number"
+msgstr ""
+
+msgid "Password|Requires at least one symbol character"
+msgstr ""
+
+msgid "Password|Requires at least one uppercase letter"
 msgstr ""
 
 msgid "Password|Satisfied"
 msgstr ""
 
 msgid "Password|To be satisfied"
-msgstr ""
-
-msgid "Password|cannot include your name, username, or email"
-msgstr ""
-
-msgid "Password|cannot use common phrases (e.g. \"password\")"
-msgstr ""
-
-msgid "Password|must be between 8-128 characters"
 msgstr ""
 
 msgid "Password|requires at least one lowercase letter"
