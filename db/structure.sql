@@ -31954,6 +31954,8 @@ CREATE INDEX p_ci_builds_runner_id_id_idx ON ONLY p_ci_builds USING btree (runne
 
 CREATE INDEX index_ci_builds_on_runner_id_and_id_desc ON ci_builds USING btree (runner_id, id DESC);
 
+CREATE INDEX index_ci_builds_on_some_column ON notes USING btree (noteable_id, noteable_type, id);
+
 CREATE INDEX p_ci_builds_stage_id_idx ON ONLY p_ci_builds USING btree (stage_id);
 
 CREATE INDEX index_ci_builds_on_stage_id ON ci_builds USING btree (stage_id);
