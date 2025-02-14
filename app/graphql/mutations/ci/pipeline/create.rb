@@ -44,10 +44,14 @@ module Mutations
 
         def resolve(project_path:, ref:, async: false, variables: {})
           project = authorized_find!(project_path)
-          creation_params = { ref: ref, variables_attributes: variables.map(&:to_h) }
+          inputs = variables.to_h do |var|
+            [var[:key], var[:value]]
+          end
+          creation_params = { ref: ref }
+          execute_params = { inputs: inputs }
           service = ::Ci::CreatePipelineService.new(project, current_user, creation_params)
 
-          response = execute_service(service, source, async)
+          response = execute_service(service, source, execute_params, async)
 
           if response.success?
             if async
@@ -62,11 +66,11 @@ module Mutations
 
         private
 
-        def execute_service(service, source, async)
+        def execute_service(service, source, execute_params, async)
           if async
-            service.execute_async(source, EXECUTE_OPTIONS)
+            service.execute_async(source, EXECUTE_OPTIONS.merge(execute_params))
           else
-            service.execute(source, **EXECUTE_OPTIONS)
+            service.execute(source, **EXECUTE_OPTIONS.merge(execute_params))
           end
         end
 

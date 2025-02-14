@@ -35,8 +35,8 @@ module Gitlab
               include ::Gitlab::Config::Entry::Attributable
               include ::Gitlab::Config::Entry::Configurable
 
-              ALLOWED_KEYS = %i[project branch strategy forward].freeze
-              attributes :project, :branch, :strategy
+              ALLOWED_KEYS = %i[project branch strategy forward inputs].freeze
+              attributes :project, :branch, :strategy, :inputs
 
               validations do
                 validates :config, presence: true
@@ -53,7 +53,8 @@ module Gitlab
                 { project: project,
                   branch: branch,
                   strategy: strategy,
-                  forward: forward_value }.compact
+                  forward: forward_value,
+                  inputs: inputs }.compact
               end
             end
 

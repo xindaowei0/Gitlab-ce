@@ -2,59 +2,36 @@
 
 module Ci
   class ListConfigVariablesService < ::BaseService
-    include ReactiveCaching
-
-    self.reactive_cache_key = ->(service) { [service.class.name, service.id] }
-    self.reactive_cache_work_type = :external_dependency
-    self.reactive_cache_worker_finder = ->(id, *_args) { from_cache(id) }
-
-    def self.from_cache(id)
-      project_id, user_id = id.split('-')
-
-      project = Project.find(project_id)
-      user = User.find(user_id)
-
-      new(project, user)
-    end
-
     def execute(ref)
-      # "ref" is not a enough for a cache key because the name is static but that branch can be changed any time
       sha = project.commit(ref).try(:sha)
-
-      with_reactive_cache(sha, ref) { |result| result }
-    end
-
-    def calculate_reactive_cache(sha, ref)
       config = ::Gitlab::Ci::ProjectConfig.new(project: project, sha: sha)
 
-      return {} unless config.exists?
+      return {} if !config.project_setting? || !config.exists?
 
-      result = execute_yaml_processor(sha, ref, config)
+      result = spec(config, sha)
 
-      result.valid? ? result.root_variables_with_prefill_data : {}
-    end
-
-    # Required for ReactiveCaching, it is also used in `reactive_cache_worker_finder`
-    def id
-      "#{project.id}-#{current_user.id}"
+      result[:inputs].transform_values do |details|
+        { value: details[:default], description: details[:description] }
+      end
     end
 
     private
 
-    def execute_yaml_processor(sha, ref, config)
-      # The `ref` parameter should be branch or tag name. However, the API also accepts a commit SHA and we can't
-      # change it to not introduce breaking changes. Instead, here we're checking if a commit SHA is passed
-      # as `ref`. If so, we should verify the sha whether it belongs to the project in YamlProcessor.
-      sha_passed_as_ref_parameter = !project.repository.branch_or_tag?(ref)
+    def spec(config, sha)
+      context = ::Gitlab::Ci::Config::External::Context.new(project: project, user: current_user, sha: sha)
+      yaml_content = ::Gitlab::Ci::Config::Yaml.load!(config.content)
+      locations = yaml_content[:include]
+      files = ::Gitlab::Ci::Config::External::Mapper::Matcher.new(context).process(locations)
 
-      Gitlab::Ci::YamlProcessor.new(
-        config.content,
-        project: project,
-        user: current_user,
-        sha: sha,
-        ref: ref,
-        verify_project_sha: sha_passed_as_ref_parameter
-      ).execute
+      file = files.first
+
+      file.validate_location!
+      file.preload_context if file.valid?
+      file.validate_context! if file.valid?
+      file.preload_content if file.valid?
+      file.validate_content! if file.valid?
+
+      Gitlab::Ci::Config::Yaml::Loader.new(file.content).load_uninterpolated_yaml.spec
     end
   end
 end

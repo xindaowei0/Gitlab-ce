@@ -78,7 +78,7 @@ module Gitlab
         end
 
         def ci_yaml_include(config)
-          YAML.dump('include' => [config])
+          YAML.dump('include' => [config.merge('inputs' => inputs)])
         end
       end
     end

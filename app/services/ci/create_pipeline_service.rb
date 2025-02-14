@@ -154,8 +154,8 @@ module Ci
     # :nocov:
     # rubocop:enable Gitlab/NoCodeCoverageComment
 
-    def extra_options(content: nil, dry_run: false)
-      { content: content, dry_run: dry_run }
+    def extra_options(content: nil, dry_run: false, inputs: {})
+      { content: content, dry_run: dry_run, inputs: inputs }
     end
 
     def build_logger
