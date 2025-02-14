@@ -43,6 +43,10 @@ module ClickHouse
         condition.left.gt(Arel.sql(bind_manager.next_bind_str))
       when Arel::Nodes::GreaterThanOrEqual
         condition.left.gteq(Arel.sql(bind_manager.next_bind_str))
+      when Arel::Nodes::NamedFunction
+        expressions = condition.expressions.map { Arel.sql(bind_manager.next_bind_str) }
+        # TODO - would it be possible to redact only expressions and leave attribute names?
+        Arel::Nodes::NamedFunction.new(condition.name, expressions)
       else
         raise ArgumentError, "Unsupported Arel node type for Redactor: #{condition.class}"
       end

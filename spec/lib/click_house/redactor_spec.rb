@@ -107,6 +107,22 @@ RSpec.describe ClickHouse::Redactor, feature_category: :database do
 
         expect(redacted_query).to eq(expected_redacted_sql)
       end
+
+      it 'redacts a query using functions' do
+        expressions = [Arel.sql("'id'"), Arel.sql('42')]
+        function_node = Arel::Nodes::NamedFunction.new(
+          'some_function',
+          expressions
+        )
+        new_builder = builder.where(function_node)
+        redacted_query = described_class.redact(new_builder)
+
+        expected_redacted_sql = <<~SQL.lines(chomp: true).join(' ')
+          SELECT * FROM "test_table" WHERE some_function($1, $2)
+        SQL
+
+        expect(redacted_query).to eq(expected_redacted_sql)
+      end
     end
 
     context 'with unsupported arel nodes' do

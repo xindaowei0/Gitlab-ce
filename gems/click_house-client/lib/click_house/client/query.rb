@@ -10,7 +10,7 @@ module ClickHouse
       def self.build(query)
         return query if query.is_a?(ClickHouse::Client::QueryLike)
 
-        new(raw_query: query)
+        new(raw_query: query) # Any reason to have this? If we always ClickHouse::Client::QueryLike there won't be non redactions
       end
 
       def initialize(raw_query:, placeholders: {})
