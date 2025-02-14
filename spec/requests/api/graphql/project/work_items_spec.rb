@@ -683,6 +683,123 @@ RSpec.describe 'getting a work item list for a project', feature_category: :team
     end
   end
 
+  context 'with error tracking widget' do
+    let_it_be(:sentry_issue) { create(:sentry_issue, issue: item1) }
+
+    let(:work_items_data) { graphql_data['project']['workItems']['nodes'] }
+    let(:item1_data) { work_items_data.find { |data| data['id'] == item1.to_gid.to_s } }
+    let(:widget_data) { item1_data['widgets'].find { |widget| widget['type'] == 'ERROR_TRACKING' } }
+
+    let(:issue_latest_event_service) do
+      instance_double(ErrorTracking::IssueLatestEventService, :issue_latest_event_service)
+    end
+
+    let(:latest_event) do
+      instance_double(Gitlab::ErrorTracking::ErrorEvent,
+        issue_id: sentry_issue.sentry_issue_identifier,
+        date_received: 1.day.ago,
+        stack_trace_entries: [
+          {
+            "filename" => "test.rb",
+            "lineNo" => 54,
+            "absPath" => "test.rb",
+            "function" => "<main>",
+            "colNo" => nil,
+            "context" => [[51, "  end\n"], [52, "end\n"], [53, "\n"], [54, "yes"], [55, ""], [56, ""], [57, ""]]
+          }
+        ]
+      )
+    end
+
+    let(:expected_response) do
+      {
+        "absPath" => "test.rb",
+        "colNo" => nil,
+        "context" => [
+          { "line" => "<span id=\"LC1\" class=\"line\" lang=\"ruby\">  <span class=\"k\">end</span></span>",
+            "lineNumber" => 51 },
+          { "line" => "<span id=\"LC1\" class=\"line\" lang=\"ruby\"><span class=\"k\">end</span></span>",
+            "lineNumber" => 52 },
+          { "line" => "<span id=\"LC1\" class=\"line\" lang=\"ruby\"></span>", "lineNumber" => 53 },
+          { "line" => "<span id=\"LC1\" class=\"line\" lang=\"ruby\"><span class=\"n\">yes</span></span>",
+            "lineNumber" => 54 },
+          { "line" => "", "lineNumber" => 55 },
+          { "line" => "", "lineNumber" => 56 },
+          { "line" => "", "lineNumber" => 57 }
+        ],
+        "filename" => "test.rb",
+        "function" => "<main>",
+        "lineNo" => 54
+      }
+    end
+
+    let(:fields) do
+      <<~QUERY
+        nodes {
+          id
+          widgets {
+            type
+            ... on WorkItemWidgetErrorTracking {
+              identifier
+              status
+              stackTrace {
+                edges {
+                  node {
+                    filename
+                    colNo
+                    function
+                    lineNo
+                    absPath
+                    context {
+                      line
+                      lineNumber
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      QUERY
+    end
+
+    before do
+      allow(ErrorTracking::IssueLatestEventService).to receive(:new).with(item1.project, current_user,
+        issue_id: sentry_issue.sentry_issue_identifier).and_return(issue_latest_event_service)
+      allow(issue_latest_event_service).to receive(:execute).and_return(service_response)
+    end
+
+    context "when service reply with success" do
+      let(:service_response) { { status: :success, latest_event: latest_event } }
+
+      it 'returns the stack trace' do
+        post_graphql(query, current_user: current_user)
+        expect(widget_data.fetch("status")).to eq("success")
+        expect(widget_data["stackTrace"]["edges"].first["node"]).to match_array(expected_response)
+      end
+    end
+
+    context "when service reply with error with bad request" do
+      let(:service_response) { { status: :error, http_status: :bad_request } }
+
+      it 'returns the stack trace' do
+        post_graphql(query, current_user: current_user)
+        expect(widget_data.fetch("status")).to eq("error")
+        expect(widget_data["stackTrace"]["edges"]).to be_empty
+      end
+    end
+
+    context "when service reply with error with no content" do
+      let(:service_response) { { status: :error, http_status: :no_content } }
+
+      it 'returns the stack trace' do
+        post_graphql(query, current_user: current_user)
+        expect(widget_data.fetch("status")).to eq("retry")
+        expect(widget_data["stackTrace"]["edges"]).to be_empty
+      end
+    end
+  end
+
   describe 'filters' do
     before_all do
       project.add_developer(current_user)
