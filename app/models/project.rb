@@ -196,6 +196,7 @@ class Project < ApplicationRecord
   alias_method :parent, :namespace
   alias_attribute :parent_id, :namespace_id
 
+  has_one :route, autosave: true, dependent: :destroy, inverse_of: :namespace, foreign_key: :project_namespace_id # rubocop:disable Cop/ActiveRecordDependent -- no foreign key constraint
   has_one :catalog_resource, class_name: 'Ci::Catalog::Resource', inverse_of: :project
   has_many :ci_components, class_name: 'Ci::Catalog::Resources::Component', inverse_of: :project
   # These are usages of the ci_components owned (not used) by the project

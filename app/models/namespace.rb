@@ -62,6 +62,7 @@ class Namespace < ApplicationRecord
   has_many :projects, dependent: :destroy # rubocop:disable Cop/ActiveRecordDependent
   has_many :non_archived_projects, -> { where.not(archived: true) }, class_name: 'Project'
   has_many :project_statistics
+  has_one :route, autosave: true, dependent: :destroy, inverse_of: :namespace # rubocop:disable Cop/ActiveRecordDependent -- no foreign key constraint
   has_one :namespace_settings, inverse_of: :namespace, class_name: 'NamespaceSetting', autosave: true
   has_one :ci_cd_settings, inverse_of: :namespace, class_name: 'NamespaceCiCdSetting', autosave: true
   has_one :namespace_details, inverse_of: :namespace, class_name: 'Namespace::Detail', autosave: true
