@@ -245,12 +245,14 @@ export function addLineReferences(lines, lineNumbers, bottom, isExpandDown, next
       targetLine = linesWithNumbers[matchLineIndex + 1];
     }
 
-    Object.assign(line, {
-      meta_data: {
-        old_pos: targetLine.old_line,
-        new_pos: targetLine.new_line,
-      },
-    });
+    if (targetLine) {
+      Object.assign(line, {
+        meta_data: {
+          old_pos: targetLine.old_line,
+          new_pos: targetLine.new_line,
+        },
+      });
+    }
   }
   return linesWithNumbers;
 }
