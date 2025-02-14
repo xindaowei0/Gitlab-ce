@@ -84,18 +84,20 @@ For more information about our solution to mitigate this timeout risk, see [issu
 
 ## Change the default branch protection of a group
 
-The administrator of a GitLab instance can configure default branch protections for
-[all projects in an instance](../project/repository/branches/default.md#for-all-projects-in-an-instance).
-Groups in that instance inherit the branch protection set at the global level. Group owners can
-[override the instance settings](../project/repository/branches/default.md#for-all-projects-in-a-group)
-for projects in a group. In [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/), the administrator
-of the instance can disable this privilege.
+By default, every group inherits the branch protection set at the global level.
+
+To change this setting for a specific group, see [group level default branch protection](../project/repository/branches/default.md#group-level-default-branch-protection).
+
+To change this setting globally, see [initial default branch protection](../project/repository/branches/default.md#instance-level-default-branch-protection).
+
+NOTE:
+In [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/), GitLab administrators can choose to [disable group Owners from updating the default branch protection](../project/repository/branches/default.md#prevent-overrides-of-default-branch-protection).
 
 ## Use a custom name for the initial branch
 
 When you create a new project in GitLab, a default branch is created with the
 first push. The group Owner can
-[customize the initial branch](../project/repository/branches/default.md#change-the-default-branch-name-for-new-projects-in-a-group)
+[customize the initial branch](../project/repository/branches/default.md#group-level-custom-initial-branch-name)
 for the group's projects to meet your group's needs.
 
 ## Transfer a group
@@ -197,23 +199,6 @@ For more information, see:
 
 - For groups, the [group access tokens documentation](settings/group_access_tokens.md#group-access-token-expiry-emails).
 - For projects, the [project access tokens documentation](../project/settings/project_access_tokens.md#project-access-token-expiry-emails).
-
-## Add additional webhook triggers for group access token expiration
-
-> - [Added](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) 60 day and 30 days triggers to project and group access tokens webhooks in GitLab 17.9 [with a flag](../../administration/feature_flags.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
-
-FLAG:
-The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-GitLab sends multiple [expiry emails](../group/settings/group_access_tokens.md#group-access-token-expiry-emails) and triggers a related [webhook](../project/integrations/webhook_events.md#project-and-group-access-token-events) before a group token expires. By default, GitLab only triggers these webhooks 7 days before the token expires. When this feature is enabled, GitLab also can trigger these webhooks 60 days and 30 days before the token expires.
-
-To enable additional triggers for these webhooks:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > General**.
-1. Expand the **Permissions and group features** section.
-1. Select the **Extended Group Access Tokens Expiry Webhook execution** checkbox.
-1. Select **Save changes**.
 
 ## Disable group mentions
 

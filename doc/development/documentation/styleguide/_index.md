@@ -758,10 +758,10 @@ page), use these phrases:
 
 | Option | Markdown                 | Displayed result       |
 |--------|--------------------------|------------------------|
-| No     | `**{dash-circle}** No` | **{dash-circle}** No |
-| Yes    | `**{check-circle-filled}** Yes` | **{check-circle-filled}** Yes |
+| No     | `**{dotted-circle}** No` | **{dotted-circle}** No |
+| Yes    | `**{check-circle}** Yes` | **{check-circle}** Yes |
 
-Do not use these SVG icons in API documentation.
+Don't use `**{dotted-circle}**` and `**{check-circle}**` in API documentation.
 Instead, follow the [API topic template](../restful_api_styleguide.md#api-topic-template).
 
 ### Footnotes
@@ -846,26 +846,6 @@ However, you should avoid putting too many links on any page. Too many links can
 - On any one page, try not to use more than 15 links to other pages.
 - Consider using [Related topics](../topic_types/_index.md#related-topics) to reduce links that interrupt the flow of a task.
 - Try to avoid anchor links to sections on the same page. Let users rely on the right navigation instead.
-
-### Inline links
-
-Use inline links instead of reference links. Inline links are easier to parse
-and edit.
-([Vale](../testing/vale.md) rule: [`ReferenceLinks.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/doc/.vale/gitlab_docs/ReferenceLinks.yml))
-
-- Do:
-
-  ```markdown
-  For more information, see [merge requests](path/to/merge_requests.md)
-  ```
-
-- Don't:
-
-  ```markdown
-  For more information, see [merge requests][1].
-
-  [1]: path/to/merge_requests.md
-  ```
 
 ### Links in the same repository
 

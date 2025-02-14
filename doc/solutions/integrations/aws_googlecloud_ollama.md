@@ -2,7 +2,7 @@
 stage: Solutions Architecture
 group: Solutions Architecture
 info: This page is owned by the Solutions Architecture team.
-title: 'GitLab Duo Self-Hosted: Complete AWS/Google Cloud Deployment Guide with Ollama Integration'
+title: 'Self-Hosted Model: Complete AWS/Google Cloud Deployment Guide with Ollama Integration'
 ---
 
 DETAILS:
@@ -15,7 +15,7 @@ virtual machines and can be easily followed along on AWS or GCP. Of course, the 
 This guide is a comprehensive, end-to-end set of instructions for getting the desired setup working. It calls out references to the many areas of GitLab documentation that were used to support the creation of the final configuration. The referenced docs are important when more background is needed to adjust the implementation to a specific scenario.
 <!-- TOC -->
 
-- GitLab Duo Self-Hosted: Complete AWS/Google Cloud Deployment Guide with Ollama Integration
+- Self-Hosted Model: Complete AWS/Google Cloud Deployment Guide with Ollama Integration
   - [Prerequisites](#prerequisites)
     - [Virtual Machines](#virtual-machines)
       - [Resources & Operating System](#resources--operating-system)
@@ -31,7 +31,7 @@ This guide is a comprehensive, end-to-end set of instructions for getting the de
       - [Model Deployment](#model-deployment)
   - [Integration](#integration)
     - [Enable GitLab Duo for Root User](#enable-gitlab-duo-for-root-user)
-    - [Configure Self-Hosted Model in GitLab](#configure-gitlab-duo-self-hosted-in-gitlab)
+    - [Configure Self-Hosted Model in GitLab](#configure-self-hosted-model-in-gitlab)
   - [Verification](#verification)
 
 <!-- /TOC -->
@@ -85,7 +85,7 @@ The rest of this guide assumes you already have a instance of GitLab up and runn
 
 #### Licensing
 
-Operating GitLab Duo Self-Hosted requires both a GitLab Ultimate license and a GitLab Duo Enterprise license. The GitLab Ultimate license works with either online or offline licensing options. This documentation assumes that both licenses have been previously obtained and are available for implementation.
+Operating the Self-Hosted Model requires both a GitLab Ultimate license and a GitLab Duo Enterprise license. The GitLab Ultimate license works with either online or offline licensing options. This documentation assumes that both licenses have been previously obtained and are available for implementation.
 
 ![License screenshot](img/self_hosted_model/license_ultimate_onlinelicense.png)
 
@@ -119,7 +119,7 @@ For details, refer to the [documentation](https://docs.gitlab.com/omnibus/settin
 
 ## Introduction
 
-Before setting up GitLab Duo Self-Hosted, it's important to understand how AI works. AI model is the AI's brain trained with data. This brain needs a framework to operate, which is called an LLM Serving Platform or simply "Serving Platform." In AWS, this is "Amazon Bedrock," in Azure, it's "Azure OpenAI Service," and for ChatGPT, it's their platform. For Anthropic, it's "Claude.". For self-hosing models, Ollama is a common choice.
+Before setting up a Self-Hosted Model, it's important to understand how AI works. AI model is the AI's brain trained with data. This brain needs a framework to operate, which is called an LLM Serving Platform or simply "Serving Platform." In AWS, this is "Amazon Bedrock," in Azure, it's "Azure OpenAI Service," and for ChatGPT, it's their platform. For Anthropic, it's "Claude.". For self-hosing models, Ollama is a common choice.
 
 For example:
 
@@ -267,9 +267,9 @@ During the initial setup and testing phase, you can set AIGW_AUTH__BYPASS_EXTERN
 NOTE:
 Enabling Duo for just the root user is sufficient for initial setup and testing. Additional users can be granted Duo access later if needed, within your seat license limitations.
 
-### Configure GitLab Duo Self-Hosted in GitLab
+### Configure Self-Hosted Model in GitLab
 
-1. Access GitLab Duo Self-Hosted Configuration
+1. Access Self-Hosted Models Configuration
 
    - Navigate to Admin Area > GitLab Duo > "Self-hosted models"
    - Click "Add self-hosted model" button

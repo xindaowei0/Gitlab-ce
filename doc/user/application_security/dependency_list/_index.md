@@ -98,12 +98,6 @@ The dependency list shows only dependencies that match your filters.
 
 ## Vulnerabilities
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/500551) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `update_sbom_occurrences_vulnerabilities_on_cvs`. Disabled by default.
-
-FLAG:
-The availability of support for vulnerabilities associated with [SBOM-based dependency scanning](../dependency_scanning/dependency_scanning_sbom/_index.md) is controlled by a feature flag.
-For more information, see the history.
-
 If a dependency has known vulnerabilities, view them by selecting the arrow next to the
 dependency's name or the badge that indicates how many known vulnerabilities exist. For each
 vulnerability, its severity and description appears below it. To view more details of a vulnerability,
@@ -125,19 +119,23 @@ The dependency path is only displayed for dependencies that have vulnerabilities
 Dependency paths are supported for the following package managers:
 
 - [Conan](https://conan.io)
+- [Gradle](https://gradle.org/)&nbsp;<sup><strong><a href="#notes-regarding-dependency-path-support">1</a></strong></sup>
+- [Maven](https://maven.apache.org/)&nbsp;<sup><strong><a href="#notes-regarding-dependency-path-support">1</a></strong></sup>
+- [NPM](https://www.npmjs.com/)&nbsp;<sup><strong><a href="#notes-regarding-dependency-path-support">1</a></strong></sup>
 - [NuGet](https://www.nuget.org/)
+- [Pipenv](https://pipenv.pypa.io/en/latest/)&nbsp;<sup><strong><a href="#notes-regarding-dependency-path-support">1</a></strong></sup>
+- [pip-tools](https://pip-tools.readthedocs.io/en/latest/)&nbsp;<sup><strong><a href="#notes-regarding-dependency-path-support">1</a></strong></sup>
+- [pnpm](https://pnpm.io/)&nbsp;<sup><strong><a href="#notes-regarding-dependency-path-support">1</a></strong></sup>
+- [Poetry](https://python-poetry.org/)&nbsp;<sup><strong><a href="#notes-regarding-dependency-path-support">1</a></strong></sup>
 - [sbt](https://www.scala-sbt.org)
 - [Yarn 1.x](https://classic.yarnpkg.com/lang/en/)
 
-Dependency paths are supported for the following package managers only when using the [`dependency-scanning`](https://gitlab.com/components/dependency-scanning/-/tree/main/templates/main) component:
-
-- [Gradle](https://gradle.org/)
-- [Maven](https://maven.apache.org/)
-- [NPM](https://www.npmjs.com/)
-- [Pipenv](https://pipenv.pypa.io/en/latest/)
-- [pip-tools](https://pip-tools.readthedocs.io/en/latest/)
-- [pnpm](https://pnpm.io/)
-- [Poetry](https://python-poetry.org/)
+<ol>
+  <li>
+    <a id="notes-regarding-dependency-path-support"></a>
+    <p>Supported only when using the <a href="https://gitlab.com/components/dependency-scanning/-/tree/main/templates/main">`dependency-scanning` component</a>.</p>
+  </li>
+</ol>
 
 ### Licenses
 

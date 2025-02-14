@@ -16,9 +16,9 @@ module Types
       method: :itself
 
     field :id,
-      type: Types::GlobalIDType[::User],
+      type: GraphQL::Types::ID,
       null: false,
-      description: 'Global ID of the user.'
+      description: 'ID of the user.'
     field :bot,
       type: GraphQL::Types::Boolean,
       null: false,

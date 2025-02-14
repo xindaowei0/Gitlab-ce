@@ -55,7 +55,7 @@ In the GitLab UI, GitLab Duo Chat knows about these areas:
 |----------------|-----------------|
 | Epics          | From the epic, ask about `this epic`, `this`, or the URL. From any UI area, ask about the URL. |
 | Issues         | From the issue, ask about `this issue`, `this`, or the URL. From any UI area, ask about the URL. |
-| Code files     | From the single file, ask about `this code` or `this file`. |
+| Code files     | From the single file, ask about `this code` or `this file`. From any UI area, ask about the URL. |
 | Merge requests | From the merge request, ask about `this merge request`, `this`, or the URL. For more information, see [Ask about a specific merge request](examples.md#ask-about-a-specific-merge-request). |
 | Commits        | From the commit, ask about `this commit` or `this`. From any UI area, ask about the URL. |
 | Pipeline jobs  | From the pipeline job, ask about `this pipeline job` or `this`. From any UI area, ask about the URL. |
@@ -94,13 +94,6 @@ This applies to files added via `/include`, and all generation commands.
 ## Use GitLab Duo Chat in the GitLab UI
 
 1. In the upper-right corner, select **GitLab Duo Chat**. A drawer opens on the right side of your screen.
-
-   > The **GitLab Duo Chat** button is **not visible** in the following sections:
-   >
-   > - Any of the **Your work** pages such as your [To-Do List](../todos.md).
-   > - Your [**user profile**](../profile/_index.md).
-   > - **Help**.
-
 1. Enter your question in the chat input box and press **Enter** or select **Send**. It may take a few seconds for the interactive AI chat to produce an answer.
 1. Optional. Ask a follow-up question.
 

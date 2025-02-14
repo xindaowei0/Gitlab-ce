@@ -53,9 +53,7 @@ module QA
           end
 
           def has_no_runner?(runner)
-            retry_until(reload: true, sleep_interval: 2, max_attempts: 6, message: "Retry for runner removal") do
-              has_no_element?("runner-row-#{runner.id}")
-            end
+            has_no_element?("runner-row-#{runner.id}")
           end
 
           def go_to_runner_managers_page(runner)

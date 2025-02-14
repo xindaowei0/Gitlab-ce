@@ -18,7 +18,7 @@ and sales teams understand how GitLab is used. The data helps to:
 Service Ping information is not anonymous. It's linked to the instance's hostname, but does
 not contain project names, usernames, or any other specific data.
 
-Service Ping is enabled by default. However, you can [disable](../../../administration/settings/usage_statistics.md#enable-or-disable-service-ping) certain metrics on any GitLab Self-Managed instance. When Service Ping is enabled, GitLab gathers data from the other instances and can show your instance's usage statistics to your users.
+Service Ping is enabled by default. However, you can [disable](../../../administration/settings/usage_statistics.md#enable-or-disable-service-ping) certain metrics on any self-managed instance. When Service Ping is enabled, GitLab gathers data from the other instances and can show your instance's usage statistics to your users.
 
 ## Service Ping terminology
 
@@ -39,7 +39,7 @@ We use the following terminology to describe the Service Ping components:
 
 ## Service Ping request flow
 
-The following example shows a basic request/response flow between a GitLab instance, the Versions Application, the License Application, Salesforce, the GitLab GCP Bucket, the GitLab Snowflake Data Warehouse, and Tableau:
+The following example shows a basic request/response flow between a GitLab instance, the Versions Application, the License Application, Salesforce, the GitLab S3 Bucket, the GitLab Snowflake Data Warehouse, and Tableau:
 
 ```mermaid
 sequenceDiagram
@@ -47,7 +47,7 @@ sequenceDiagram
     participant Versions Application
     participant Licenses Application
     participant Salesforce
-    participant GCP Bucket
+    participant S3 Bucket
     participant Snowflake DW
     participant Tableau Dashboards
     GitLab Instance->>Versions Application: Send Service Ping
@@ -63,8 +63,8 @@ sequenceDiagram
         Salesforce-xVersions Application: Zuora account id
         Versions Application-xSalesforce: Usage data for the Zuora account
     end
-    Versions Application->>GCP Bucket: Export Versions database
-    GCP Bucket->>Snowflake DW: Import data
+    Versions Application->>S3 Bucket: Export Versions database
+    S3 Bucket->>Snowflake DW: Import data
     Snowflake DW->>Snowflake DW: Transform data using dbt
     Snowflake DW->>Tableau Dashboards: Data available for querying
     Versions Application->>GitLab Instance: DevOps Score (Conversational Development Index)
