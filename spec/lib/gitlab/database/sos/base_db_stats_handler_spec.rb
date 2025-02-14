@@ -5,7 +5,6 @@ require 'spec_helper'
 RSpec.describe Gitlab::Database::Sos::BaseDbStatsHandler, feature_category: :database do
   let(:temp_directory) { Dir.mktmpdir }
   let(:output_file_path) { temp_directory }
-  let(:expected_file_path) { File.join(output_file_path, db_name, "#{query.each_key.first}.csv") }
   let(:output) { Gitlab::Database::Sos::Output.new(output_file_path, mode: :directory) }
   let(:db_name) { 'test_db' }
   let(:connection) { ApplicationRecord.connection }
@@ -55,46 +54,80 @@ RSpec.describe Gitlab::Database::Sos::BaseDbStatsHandler, feature_category: :dat
   end
 
   describe '#write_to_csv' do
+    let(:timestamp) { Time.zone.now.strftime("%Y%m%d_%H%M%S") }
+    let(:file_path_with_timestamp) do
+      File.join(output_file_path, db_name, query.each_key.first.to_s, "#{timestamp}.csv")
+    end
+
+    let(:file_path_without_timestamp) { File.join(output_file_path, db_name, "#{query.each_key.first}.csv") }
+
+    before do
+      allow(Time.zone).to receive(:now).and_return(Time.zone.parse('2023-01-01 12:00:00 UTC'))
+    end
+
     context 'when result exists' do
-      it 'creates a CSV file with the correct headers and data (if applicable)' do
+      it 'creates a CSV file with the correct headers and data (if applicable) without timestamps' do
         handler.write_to_csv(query.each_key.first, result)
         output.finish
 
-        expect(File.exist?(expected_file_path)).to be true
+        expect(File.exist?(file_path_without_timestamp)).to be true
 
-        csv_content = CSV.read(expected_file_path)
+        csv_content = CSV.read(file_path_without_timestamp)
 
         expect(csv_content.first).to eq(%w[name setting description])
 
         block_size_row = csv_content.find { |row| row[0] == 'block_size' }
 
         expect(block_size_row).not_to be_nil
-        # NOTE: 8192 bytes is the default value for the block size in Postgres so
-        # it's safe to say this value will not change for us.
         expect(block_size_row[1]).to eq('8192')
+      end
+
+      it 'creates a CSV file with the correct headers and data (if applicable) with timestamps' do
+        handler.write_to_csv(query.each_key.first, result, include_timestamp: true)
+        output.finish
+
+        expect(File.exist?(file_path_with_timestamp)).to be true
+
+        csv_content = CSV.read(file_path_with_timestamp)
+
+        expect(csv_content.first).to eq(%w[timestamp name setting description])
+
+        block_size_row = csv_content.find { |row| row[1] == 'block_size' }
+
+        expect(block_size_row).not_to be_nil
+        expect(block_size_row[0]).to eq('2023-01-01 12:00:00 UTC')
+        expect(block_size_row[2]).to eq('8192')
       end
     end
 
     context 'when result is empty' do
       let(:empty_result) { [] }
 
-      it 'creates an empty CSV file' do
+      it 'creates an empty CSV file without timestamp' do
         handler.write_to_csv(query.each_key.first, empty_result)
         output.finish
 
-        expect(File.exist?(expected_file_path)).to be true
-        expect(File.zero?(expected_file_path)).to be true
+        expect(File.exist?(file_path_without_timestamp)).to be true
+        expect(File.zero?(file_path_without_timestamp)).to be true
+      end
+
+      it 'creates an empty CSV file with timestamp' do
+        handler.write_to_csv(query.each_key.first, empty_result, include_timestamp: true)
+        output.finish
+
+        expect(File.exist?(file_path_with_timestamp)).to be true
+        expect(File.zero?(file_path_with_timestamp)).to be true
       end
     end
 
     context 'when an error occurs' do
       before do
-        allow(output).to receive(:write_file).and_raise(StandardError.new('Something when wrong'))
+        allow(output).to receive(:write_file).and_raise(StandardError.new('Something went wrong'))
       end
 
       it 'logs the error' do
         expect(Gitlab::AppLogger).to receive(:error) do |message|
-          expect(message).to include("Error writing CSV for DB:#{db_name} query:#{query.each_key.first} error message")
+          expect(message).to include("Error writing CSV for DB:#{db_name} query:#{query.each_key.first} ")
         end
         handler.write_to_csv(query.each_key.first, result)
       end
