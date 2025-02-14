@@ -504,11 +504,6 @@ msgid_plural "%d stars"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d subgroup"
-msgid_plural "%d subgroups"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d tag"
 msgid_plural "%d tags"
 msgstr[0] ""
@@ -13960,9 +13955,6 @@ msgid "CodeownersValidation|Contains %d syntax error."
 msgid_plural "CodeownersValidation|Contains %d syntax errors."
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "CodeownersValidation|Contains owners without permission to approve merge requests"
-msgstr ""
 
 msgid "CodeownersValidation|Entries with spaces"
 msgstr ""
@@ -29801,12 +29793,6 @@ msgstr ""
 msgid "Import|An error occurred while fetching import details."
 msgstr ""
 
-msgid "Import|Complete"
-msgstr ""
-
-msgid "Import|Failed"
-msgstr ""
-
 msgid "Import|Failures for %{id}"
 msgstr ""
 
@@ -29820,9 +29806,6 @@ msgid "Import|Import from %{hostname} completed"
 msgstr ""
 
 msgid "Import|Import source user has an invalid status for this operation"
-msgstr ""
-
-msgid "Import|In progress"
 msgstr ""
 
 msgid "Import|Maximum decompressed file size for archives from imports (MiB)"
@@ -29850,9 +29833,6 @@ msgid "Import|Must only contain the base URL of the source GitLab instance."
 msgstr ""
 
 msgid "Import|No import details"
-msgstr ""
-
-msgid "Import|Not started"
 msgstr ""
 
 msgid "Import|Partially completed"
@@ -33556,9 +33536,6 @@ msgid "Learn more about group-level project templates"
 msgstr ""
 
 msgid "Learn more about groups."
-msgstr ""
-
-msgid "Learn more about importing GitLab projects"
 msgstr ""
 
 msgid "Learn more about issues."
@@ -44479,9 +44456,6 @@ msgstr ""
 msgid "Profiles|Your email address was automatically set based on your %{provider_label} account"
 msgstr ""
 
-msgid "Profiles|Your job title was automatically set based on your %{provider_label} account"
-msgstr ""
-
 msgid "Profiles|Your location was automatically set based on your %{provider_label} account"
 msgstr ""
 
@@ -44489,9 +44463,6 @@ msgid "Profiles|Your name was automatically set based on your %{provider_label} 
 msgstr ""
 
 msgid "Profiles|Your name was automatically set based on your %{provider_label} account, so people you know can recognize you."
-msgstr ""
-
-msgid "Profiles|Your organization was automatically set based on your %{provider_label} account"
 msgstr ""
 
 msgid "Profiles|https://website.com"
@@ -47732,6 +47703,9 @@ msgstr ""
 msgid "Remove user from project"
 msgstr ""
 
+msgid "Remove value"
+msgstr ""
+
 msgid "Remove variable"
 msgstr ""
 
@@ -48286,27 +48260,6 @@ msgid "Repository usage recalculation started"
 msgstr ""
 
 msgid "Repository: %{counter_repositories} / Wikis: %{counter_wikis} / Build Artifacts: %{counter_build_artifacts} / Pipeline Artifacts: %{counter_pipeline_artifacts} / LFS: %{counter_lfs_objects} / Snippets: %{counter_snippets} / Packages: %{counter_packages} / Uploads: %{counter_uploads}"
-msgstr ""
-
-msgid "Repository|New branch"
-msgstr ""
-
-msgid "Repository|New directory"
-msgstr ""
-
-msgid "Repository|New file"
-msgstr ""
-
-msgid "Repository|New tag"
-msgstr ""
-
-msgid "Repository|This directory"
-msgstr ""
-
-msgid "Repository|This repository"
-msgstr ""
-
-msgid "Repository|Upload file"
 msgstr ""
 
 msgid "Request"
@@ -52818,9 +52771,6 @@ msgstr ""
 msgid "SecurityReports|All projects"
 msgstr ""
 
-msgid "SecurityReports|All scanners"
-msgstr ""
-
 msgid "SecurityReports|All severities"
 msgstr ""
 
@@ -53077,9 +53027,6 @@ msgid "SecurityReports|Results show vulnerability findings from the latest succe
 msgstr ""
 
 msgid "SecurityReports|Scan details"
-msgstr ""
-
-msgid "SecurityReports|Scanner"
 msgstr ""
 
 msgid "SecurityReports|Security dashboard"
@@ -63312,9 +63259,6 @@ msgstr ""
 msgid "Versions"
 msgstr ""
 
-msgid "View %{project} project"
-msgstr ""
-
 msgid "View File Metadata"
 msgstr ""
 
@@ -63355,12 +63299,6 @@ msgid "View card matches"
 msgstr ""
 
 msgid "View changed file"
-msgstr ""
-
-msgid "View commit %{commit_id}"
-msgstr ""
-
-msgid "View commits for tag %{tag}"
 msgstr ""
 
 msgid "View dependency details for your project"
@@ -65672,9 +65610,6 @@ msgid "WorkItem|Single select"
 msgstr ""
 
 msgid "WorkItem|Some fields are not present in %{workItemType}. If you change type now, this information will be lost."
-msgstr ""
-
-msgid "WorkItem|Some fields could not be loaded. Refresh the page to try again."
 msgstr ""
 
 msgid "WorkItem|Someone edited the description at the same time you did. If you save it will overwrite their changes. Please confirm you'd like to save your edits."
