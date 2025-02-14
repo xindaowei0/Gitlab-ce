@@ -1,5 +1,5 @@
 <script>
-import { GlLink, GlSprintf, GlIcon, GlTooltipDirective } from '@gitlab/ui';
+import { GlLink, GlSprintf, GlIcon, GlTooltipDirective, GlLabel } from '@gitlab/ui';
 import ApprovalCount from 'ee_else_ce/merge_requests/components/approval_count.vue';
 import { __, n__, sprintf } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
@@ -7,14 +7,23 @@ import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import CiIcon from '~/vue_shared/components/ci_icon/ci_icon.vue';
 import UserAvatarImage from '~/vue_shared/components/user_avatar/user_avatar_image.vue';
 import DiscussionsBadge from '~/merge_requests/list/components/discussions_badge.vue';
+import { isScopedLabel } from '~/lib/utils/common_utils';
+import currentUserPreferencesQuery from '../queries/current_user_preferences.query.graphql';
 import AssignedUsers from './assigned_users.vue';
 import StatusBadge from './status_badge.vue';
 
 export default {
+  apollo: {
+    preferences: {
+      query: currentUserPreferencesQuery,
+      update: (data) => data.currentUser.mergeRequestDashboardPreferences,
+    },
+  },
   components: {
     GlLink,
     GlSprintf,
     GlIcon,
+    GlLabel,
     UserAvatarImage,
     CiIcon,
     TimeAgoTooltip,
@@ -27,6 +36,7 @@ export default {
     SafeHtml,
     GlTooltip: GlTooltipDirective,
   },
+  inject: ['showLabels'],
   props: {
     mergeRequest: {
       type: Object,
@@ -40,6 +50,11 @@ export default {
       type: Boolean,
       required: false,
     },
+  },
+  data() {
+    return {
+      preferences: { showLabels: this.showLabels },
+    };
   },
   computed: {
     statsAriaLabel() {
@@ -69,6 +84,9 @@ export default {
           this.mergeRequest.conflicts)
       );
     },
+  },
+  methods: {
+    isScopedLabel,
   },
 };
 </script>
@@ -130,6 +148,22 @@ export default {
             </div>
           </template>
         </gl-sprintf>
+      </div>
+      <div
+        v-if="preferences.showLabels && mergeRequest.labels.nodes.length"
+        class="gl-mt-3"
+        data-testid="labels-container"
+      >
+        <gl-label
+          v-for="label in mergeRequest.labels.nodes"
+          :key="label.id"
+          :background-color="label.color"
+          :title="label.title"
+          :description="label.description"
+          size="sm"
+          :scoped="isScopedLabel(label)"
+          class="gl-mr-2"
+        />
       </div>
     </td>
     <td class="gl-px-3 gl-py-4 gl-align-top">

@@ -186,6 +186,7 @@ class User < ApplicationRecord
   has_many :saved_replies, class_name: '::Users::SavedReply'
   has_one :user_synced_attributes_metadata, autosave: true
   has_one :aws_role, class_name: 'Aws::Role'
+  has_one :merge_request_dashboard_preferences, class_name: '::Users::MergeRequestDashboardPreferences'
 
   # Ghost User Migration
   has_one :ghost_user_migration, class_name: 'Users::GhostUserMigration'
@@ -721,6 +722,10 @@ class User < ApplicationRecord
   end
 
   strip_attributes! :name
+
+  def merge_request_dashboard_preferences
+    super || build_merge_request_dashboard_preferences
+  end
 
   def preferred_language
     read_attribute('preferred_language').presence || Gitlab::CurrentSettings.default_preferred_language

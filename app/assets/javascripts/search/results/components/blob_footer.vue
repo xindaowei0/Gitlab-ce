@@ -38,7 +38,7 @@ export default {
       showMore: false,
       filePath: this.file?.path,
       projectPath: this.file?.projectPath,
-      fileLink: this.file.fileUrl,
+      fileLink: this.file.url,
       fileMatchCountTotal: this.file.matchCountTotal,
     };
   },

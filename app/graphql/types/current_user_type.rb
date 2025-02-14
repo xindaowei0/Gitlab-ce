@@ -16,6 +16,9 @@ module Types
       resolver: Resolvers::Users::RecentlyViewedIssuesResolver,
       description: 'Most-recently viewed issues for the current user.',
       experiment: { milestone: '17.9' }
+
+    field :merge_request_dashboard_preferences, ::Types::MergeRequestDashboardPreferencesType,
+      description: '.'
   end
   # rubocop:enable Graphql/AuthorizeTypes
 end

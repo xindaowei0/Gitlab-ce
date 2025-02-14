@@ -1,0 +1,10 @@
+mutation updatePreferences($showLabels: Boolean) {
+  currentUserUpdateMergeRequestDashboardPreferences(input: { showLabels: $showLabels }) {
+    currentUser {
+      id
+      mergeRequestDashboardPreferences {
+        showLabels
+      }
+    }
+  }
+}
