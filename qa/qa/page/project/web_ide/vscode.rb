@@ -228,7 +228,7 @@ module QA
               message: 'The secret detection scan encountered one or more findings.')
           end
 
-          def push_to_existing_branch(message)
+          def push_to_existing_branch(message: 'Success! Your changes have been committed.')
             within_vscode_editor do
               click_continue_with_existing_branch
             end
