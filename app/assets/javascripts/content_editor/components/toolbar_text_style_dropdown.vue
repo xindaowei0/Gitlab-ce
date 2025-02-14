@@ -70,6 +70,7 @@ export default {
   <editor-state-observer @transaction="updateActiveItem">
     <gl-collapsible-listbox
       v-gl-tooltip.hover="$options.i18n.placeholder"
+      :header-text="$options.i18n.placeholder"
       :items="listboxItems"
       :toggle-text="activeItemLabel"
       :selected="activeItemLabel"

@@ -120,13 +120,20 @@ export default {
   },
   i18n: {
     daysSelected: NUMBER_OF_DAYS_SELECTED,
+    label: __('Date range'),
   },
 };
 </script>
 
 <template>
   <div class="gl-flex gl-items-center gl-gap-3">
-    <gl-collapsible-listbox v-model="selectedValue" :items="items" @select="onSelect" />
+    <gl-collapsible-listbox
+      v-model="selectedValue"
+      v-gl-tooltip="$options.i18n.label"
+      :items="items"
+      :header-text="$options.i18n.label"
+      @select="onSelect"
+    />
     <div v-if="showDateRangeString || showTooltip" class="gl-text-subtle">
       <span v-if="showDateRangeString" data-testid="predefined-date-range-string">{{
         dateRangeString

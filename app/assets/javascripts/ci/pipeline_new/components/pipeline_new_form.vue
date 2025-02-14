@@ -11,6 +11,7 @@ import {
   GlLink,
   GlSprintf,
   GlLoadingIcon,
+  GlTooltipDirective,
 } from '@gitlab/ui';
 import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import { uniqueId } from 'lodash';
@@ -51,6 +52,7 @@ const i18n = {
   removeVariableLabel: s__('CiVariables|Remove variable'),
   learnMore: __('Learn more'),
   pipelineAriaLabel: s__('Pipeline|Variable'),
+  variableTypeLabel: s__('Pipeline|Variable type'),
 };
 
 export default {
@@ -76,7 +78,7 @@ export default {
     PipelineAccountVerificationAlert: () =>
       import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
   },
-  directives: { SafeHtml },
+  directives: { SafeHtml, GlTooltip: GlTooltipDirective },
   props: {
     pipelinesPath: {
       type: String,
@@ -488,8 +490,10 @@ export default {
       >
         <div class="gl-flex gl-flex-col gl-items-stretch gl-gap-4 md:gl-flex-row">
           <gl-collapsible-listbox
+            v-gl-tooltip="$options.i18n.variableTypeLabel"
             :items="variableTypeListboxItems"
             :selected="variable.variable_type"
+            :header-text="$options.i18n.variableTypeLabel"
             block
             fluid-width
             :aria-label="getPipelineAriaLabel(index)"
