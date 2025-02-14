@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: OmniAuth
 ---
+
+# OmniAuth
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -46,7 +47,7 @@ configure the settings that are common for all providers.
 | ------ | ----------- |
 | `allow_bypass_two_factor`    | Allows users to sign in with the specified providers without two-factor authentication (2FA). Can be set to `true`, `false`, or an array of providers. For more information, see [Bypass two-factor authentication](#bypass-two-factor-authentication). |
 | `allow_single_sign_on`       | Enables the automatic creation of accounts when signing in with OmniAuth. Can be set to `true`, `false` or an array of providers. For provider names, see the [supported providers table](#supported-providers). When `false`, signing in using your OmniAuth provider account without a pre-existing GitLab account is not allowed. You must create a GitLab account first, and then connect it to your OmniAuth provider account through your profile settings. |
-| `auto_link_ldap_user`        | Creates an LDAP identity in GitLab for users that are created through an OmniAuth provider. To enable this setting, you must have [LDAP integration](../administration/auth/ldap/_index.md) enabled. Requires the `uid` of the user to be the same in both LDAP and the OmniAuth provider. |
+| `auto_link_ldap_user`        | Creates an LDAP identity in GitLab for users that are created through an OmniAuth provider. To enable this setting, you must have [LDAP integration](../administration/auth/ldap/index.md) enabled. Requires the `uid` of the user to be the same in both LDAP and the OmniAuth provider. |
 | `auto_link_saml_user`        | Allows users authenticating through a SAML provider to be automatically linked to a current GitLab user if their emails match. To enable this setting, you must have SAML integration enabled. |
 | `auto_link_user`             | Allows users authenticating through an OmniAuth provider to be automatically linked to a current GitLab user if their emails match. Can be set to `true`, `false`, or an array of providers. For provider names, see the [supported providers table](#supported-providers). |
 | `auto_sign_in_with_provider` | Enables users to use a single provider name to automatically sign in. This must match the name of the provider, such as `saml` or `google_oauth2`. To prevent an infinite sign-in loop, users must sign out of their identity provider accounts before signing out of GitLab. There are ongoing feature enhancements like [SAML](https://gitlab.com/gitlab-org/gitlab/-/issues/14414) to implement federated sign out for supported OmniAuth providers. |
@@ -356,19 +357,12 @@ omniauth:
 
 ## Keep OmniAuth user profiles up to date
 
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/505575) `job_title` and `organization` attributes in GitLab 17.8.
-
-NOTE:
-Some providers require additional configuration to synchronize these attributes. For example, SAML providers require [mapping profile attributes](saml.md#map-profile-attributes).
-
 You can enable profile syncing from selected OmniAuth providers.
 You can sync any combination of the following user attributes:
 
 - `name`
 - `email`
-- `job_title`
 - `location`
-- `organization`
 
 When authenticating using LDAP, the user's name and email are always synced.
 
@@ -376,83 +370,18 @@ When authenticating using LDAP, the user's name and email are always synced.
 
 :::TabTitle Linux package (Omnibus)
 
-1. Edit `/etc/gitlab/gitlab.rb`:
-
-   ```ruby
-   gitlab_rails['omniauth_sync_profile_from_provider'] = ['saml', 'google_oauth2']
-   gitlab_rails['omniauth_sync_profile_attributes'] = ['name', 'email', 'job_title', 'location', 'organization']
-   ```
-
-1. Save the file and reconfigure GitLab:
-
-   ```shell
-   sudo gitlab-ctl reconfigure
-   ```
-
-:::TabTitle Helm chart (Kubernetes)
-
-1. Export the Helm values:
-
-   ```shell
-   helm get values gitlab > values.yaml
-   ```
-
-1. Edit `values.yaml`:
-
-   ```yaml
-   global:
-     appConfig:
-       omniauth:
-         syncProfileFromProvider: ['saml', 'google_oauth2']
-         syncProfileAttributes: ['name', 'email', 'job_title', 'location', 'organization']
-   ```
-
-1. Save the file and apply the new values:
-
-   ```shell
-   helm upgrade -f values.yaml gitlab gitlab/gitlab
-   ```
-
-:::TabTitle Docker
-
-1. Edit `docker-compose.yml`:
-
-   ```yaml
-   version: "3.6"
-   services:
-     gitlab:
-       environment:
-         GITLAB_OMNIBUS_CONFIG: |
-           gitlab_rails['omniauth_sync_profile_from_provider'] = ['saml', 'google_oauth2']
-           gitlab_rails['omniauth_sync_profile_attributes'] = ['name', 'email', 'job_title', 'location', 'organization']
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   docker compose up -d
-   ```
+```ruby
+gitlab_rails['omniauth_sync_profile_from_provider'] = ['saml', 'google_oauth2']
+gitlab_rails['omniauth_sync_profile_attributes'] = ['name', 'email', 'location']
+```
 
 :::TabTitle Self-compiled (source)
 
-1. Edit `/home/git/gitlab/config/gitlab.yml`:
-
-   ```yaml
-   production: &base
-     omniauth:
-       sync_profile_from_provider: ['saml', 'google_oauth2']
-       sync_profile_attributes: ['name', 'email', 'job_title', 'location', 'organization']
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   # For systems running systemd
-   sudo systemctl restart gitlab.target
-
-   # For systems running SysV init
-   sudo service gitlab restart
-   ```
+```yaml
+omniauth:
+  sync_profile_from_provider: ['saml', 'google_oauth2']
+  sync_profile_attributes: ['email', 'location']
+```
 
 ::EndTabs
 

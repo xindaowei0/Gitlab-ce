@@ -12,9 +12,7 @@ module ActiveContext
     # - Unquoted identifiers (column names)
     # - Direct interpolation of arrays and limits
     class ProcessorExample
-      include ActiveContext::Databases::Concerns::Processor
-
-      def self.transform(node)
+      def self.to_sql(node)
         new.process(node)
       end
 

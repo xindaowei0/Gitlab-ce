@@ -2,8 +2,9 @@
 stage: none
 group: Documentation Guidelines
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-title: Troubleshooting topic type
 ---
+
+# Troubleshooting topic type
 
 Troubleshooting topics should be the final topics on a page.
 
@@ -21,7 +22,7 @@ This kind of content can be helpful to others, and the benefits outweigh the ris
 If you think you have an exception to this rule, contact the Technical Writing team.
 
 GitLab Support maintains their own
-[troubleshooting content](../../../administration/troubleshooting/_index.md).
+[troubleshooting content](../../../administration/troubleshooting/index.md).
 
 ## Format
 

@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: "Configure merge request approvals for your GitLab instance."
-title: Merge request approvals
 ---
+
+# Merge request approvals
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -39,5 +40,5 @@ Merge request approval settings that can be set for the instance are:
 
 The following are also affected by rules for the entire instance:
 
-- [Project merge request approval rules](../user/project/merge_requests/approvals/_index.md).
+- [Project merge request approval rules](../user/project/merge_requests/approvals/index.md).
 - [Group merge request approval settings](../user/group/manage.md#group-merge-request-approval-settings).

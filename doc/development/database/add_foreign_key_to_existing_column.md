@@ -2,8 +2,9 @@
 stage: Data Access
 group: Database Frameworks
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Add a foreign key constraint to an existing column
 ---
+
+# Add a foreign key constraint to an existing column
 
 Foreign keys ensure consistency between related database tables. The current database review process **always** encourages you to add [foreign keys](foreign_keys.md) when creating tables that reference records from other tables.
 
@@ -69,8 +70,6 @@ Migration file for adding `NOT VALID` foreign key:
 
 ```ruby
 class AddNotValidForeignKeyToEmailsUser < Gitlab::Database::Migration[2.1]
-  disable_ddl_transaction!
-
   def up
     add_concurrent_foreign_key :emails, :users, column: :user_id, on_delete: :cascade, validate: false
   end
@@ -85,6 +84,10 @@ Adding a foreign key without validating it is a fast operation. It only requires
 short lock on the table before being able to enforce the constraint on new data.
 We do still want to enable lock retries for high traffic and large tables.
 `add_concurrent_foreign_key` does this for us, and also checks if the foreign key already exists.
+
+WARNING:
+Avoid using `add_foreign_key` or `add_concurrent_foreign_key` constraints more than
+once per migration file, unless the source and target tables are identical.
 
 #### Data migration to fix existing records
 

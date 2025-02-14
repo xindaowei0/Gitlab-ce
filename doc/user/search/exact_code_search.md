@@ -2,8 +2,9 @@
 stage: Foundations
 group: Global Search
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
-title: Exact code search
 ---
+
+# Exact code search
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -26,9 +27,9 @@ and is used by default in groups where the feature is enabled.
 
 ## Enable exact code search
 
-- For [GitLab.com](../../subscriptions/gitlab_com/_index.md),
+- For [GitLab.com](../../subscriptions/gitlab_com/index.md),
   exact code search is enabled in paid subscriptions.
-- For [GitLab Self-Managed](../../subscriptions/self_managed/_index.md), an administrator must
+- For [GitLab Self-Managed](../../subscriptions/self_managed/index.md), an administrator must
   [install Zoekt](../../integration/exact_code_search/zoekt.md#install-zoekt) and
   [enable exact code search](../../integration/exact_code_search/zoekt.md#enable-exact-code-search).
 
@@ -46,7 +47,7 @@ This feature is available for testing, but not ready for production use.
 
 With the Zoekt search API, you can use the [search API](../../api/search.md) for exact code search.
 If you want to use [advanced search](advanced_search.md) or basic search instead, see
-[specify a search type](_index.md#specify-a-search-type).
+[specify a search type](index.md#specify-a-search-type).
 
 By default, the Zoekt search API is disabled on GitLab.com to avoid breaking changes.
 To request access to this feature, contact GitLab.

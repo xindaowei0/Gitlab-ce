@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: SAML SSO for GitLab Self-Managed
 ---
+
+# SAML SSO for GitLab Self-Managed
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -16,7 +17,7 @@ You can configure GitLab to act as a SAML service provider (SP). This allows
 GitLab to consume assertions from a SAML identity provider (IdP), such as
 Okta, to authenticate users.
 
-To set up SAML on GitLab.com, see [SAML SSO for GitLab.com groups](../user/group/saml_sso/_index.md).
+To set up SAML on GitLab.com, see [SAML SSO for GitLab.com groups](../user/group/saml_sso/index.md).
 
 For more information on:
 
@@ -55,7 +56,7 @@ For more information on:
 
 1. Configure the following attributes so your SAML users cannot change them:
 
-   - [`NameID`](../user/group/saml_sso/_index.md#manage-user-saml-identity).
+   - [`NameID`](../user/group/saml_sso/index.md#manage-user-saml-identity).
    - `Email` when used with `omniauth_auto_link_saml_user`.
 
    If users can change these attributes, they can sign in as other authorized users.
@@ -138,7 +139,7 @@ For more information on:
 
 1. Configure the following attributes so your SAML users cannot change them:
 
-   - [`NameID`](../user/group/saml_sso/_index.md#manage-user-saml-identity).
+   - [`NameID`](../user/group/saml_sso/index.md#manage-user-saml-identity).
    - `Email` when used with `omniauth_auto_link_saml_user`.
 
    If users can change these attributes, they can sign in as other authorized users.
@@ -230,7 +231,7 @@ For more information on:
 
 1. Configure the following attributes so your SAML users cannot change them:
 
-   - [`NameID`](../user/group/saml_sso/_index.md#manage-user-saml-identity).
+   - [`NameID`](../user/group/saml_sso/index.md#manage-user-saml-identity).
    - `Email` when used with `omniauth_auto_link_saml_user`.
 
    If users can change these attributes, they can sign in as other authorized users.
@@ -310,7 +311,7 @@ For more information on:
 
 1. Configure the following attributes so your SAML users cannot change them:
 
-   - [`NameID`](../user/group/saml_sso/_index.md#manage-user-saml-identity).
+   - [`NameID`](../user/group/saml_sso/index.md#manage-user-saml-identity).
    - `Email` when used with `omniauth_auto_link_saml_user`.
 
    If users can change these attributes, they can sign in as other authorized users.
@@ -386,7 +387,7 @@ To configure a SAML application on your IdP, you need at least the following inf
 
 - Assertion consumer service URL.
 - Issuer.
-- [`NameID`](../user/group/saml_sso/_index.md#manage-user-saml-identity).
+- [`NameID`](../user/group/saml_sso/index.md#manage-user-saml-identity).
 - [Email address claim](#configure-assertions).
 
 For an example configuration, see [set up identity providers](#set-up-identity-providers).
@@ -653,7 +654,7 @@ IdPs, contact your provider's support.
 1. Complete the SAML general configuration. Enter:
    - `"Single sign-on URL"`: Use the assertion consumer service URL.
    - `"Audience URI"`: Use the issuer.
-   - [`NameID`](../user/group/saml_sso/_index.md#manage-user-saml-identity).
+   - [`NameID`](../user/group/saml_sso/index.md#manage-user-saml-identity).
    - [Assertions](#configure-assertions).
 1. In the feedback section, enter that you're a customer and creating an
    app for internal use.
@@ -724,7 +725,7 @@ Google Workspace SAML application.
 
 1. Set the following attributes:
    - **Unique User Identifier (Name ID)** to `user.objectID`.
-      - **Name identifier format** to `persistent`. For more information, see how to [manage user SAML identity](../user/group/saml_sso/_index.md#manage-user-saml-identity).
+      - **Name identifier format** to `persistent`. For more information, see how to [manage user SAML identity](../user/group/saml_sso/index.md#manage-user-saml-identity).
    - **Additional claims** to [supported attributes](#configure-assertions).
 
 For more information, see an [example configuration page](../user/group/saml_sso/example_saml_config.md#azure-active-directory).
@@ -734,7 +735,7 @@ For more information, see an [example configuration page](../user/group/saml_sso
 Some IdPs have documentation on how to use them as the IdP in SAML configurations.
 For example:
 
-- [Active Directory Federation Services (ADFS)](https://learn.microsoft.com/en-us/previous-versions/windows-server/it-pro/windows-server-2012/identity/ad-fs/operations/Create-a-Relying-Party-Trust)
+- [Active Directory Federation Services (ADFS)](https://learn.microsoft.com/en-us/windows-server/identity/ad-fs/operations/create-a-relying-party-trust)
 - [Auth0](https://auth0.com/docs/authenticate/single-sign-on/outbound-single-sign-on/configure-auth0-saml-identity-provider)
 
 If you have any questions on configuring your IdP in a SAML configuration, contact
@@ -742,13 +743,10 @@ your provider's support.
 
 ### Configure assertions
 
-DETAILS:
-**Offering:** GitLab.com, GitLab Self-Managed
-
 > - Microsoft Azure/Entra ID attribute support [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/420766) in GitLab 16.7.
 
 NOTE:
-These attributes are case-sensitive.
+The attributes are case-sensitive.
 
 | Field           | Supported default keys                                                                                                                                                         |
 |-----------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -843,7 +841,7 @@ You can:
 
 GitLab checks these groups on each SAML sign in and updates user attributes as necessary.
 This feature **does not** allow you to automatically add users to GitLab
-[Groups](../user/group/_index.md).
+[Groups](../user/group/index.md).
 
 Support for these groups depends on:
 
@@ -2399,171 +2397,6 @@ Configure [`username` or `nickname`](omniauth.md#per-provider-configuration) in 
 
 This also sets the `username` attribute in your SAML Response to the username in GitLab.
 
-#### Map profile attributes
-
-> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/505575) `job_title` and `organization` attributes in GitLab 17.8.
-
-To sync profile information from your SAML provider, you must configure `attribute_statements` to map these attributes.
-
-The supported profile attributes are:
-
-- `job_title`
-- `organization`
-
-These attributes have no default mappings and do not sync unless explicitly configured.
-
-::Tabs
-
-:::TabTitle Linux package (Omnibus)
-
-1. [Configure OmniAuth to sync the desired attributes](omniauth.md#keep-omniauth-user-profiles-up-to-date).
-1. Edit `/etc/gitlab/gitlab.rb`:
-
-   ```ruby
-   gitlab_rails['omniauth_providers'] = [
-     { name: 'saml',
-       label: 'Our SAML Provider',
-       args: {
-               assertion_consumer_service_url: 'https://gitlab.example.com/users/auth/saml/callback',
-               idp_cert_fingerprint: '43:51:43:a1:b5:fc:8b:b7:0a:3a:a9:b1:0f:66:73:a8',
-               idp_sso_target_url: 'https://login.example.com/idp',
-               issuer: 'https://gitlab.example.com',
-               name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent',
-               attribute_statements: {
-                 organization: ['organization'],
-                 job_title: ['job_title']
-               }
-       }
-     }
-   ]
-   ```
-
-1. Save the file and reconfigure GitLab:
-
-   ```shell
-   sudo gitlab-ctl reconfigure
-   ```
-
-:::TabTitle Helm chart (Kubernetes)
-
-1. [Configure OmniAuth to sync the desired attributes](omniauth.md#keep-omniauth-user-profiles-up-to-date).
-1. Save the following YAML content in a file named `saml.yaml` to be used as a
-   [Kubernetes Secret](https://docs.gitlab.com/charts/charts/globals.html#providers):
-
-   ```yaml
-   name: 'saml'
-   label: 'Our SAML Provider'
-   args:
-     assertion_consumer_service_url: 'https://gitlab.example.com/users/auth/saml/callback'
-     idp_cert_fingerprint: '43:51:43:a1:b5:fc:8b:b7:0a:3a:a9:b1:0f:66:73:a8'
-     idp_sso_target_url: 'https://login.example.com/idp'
-     issuer: 'https://gitlab.example.com'
-     name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent'
-     attribute_statements:
-       organization: ['organization']
-       job_title: ['job_title']
-   ```
-
-1. Create the Kubernetes Secret:
-
-   ```shell
-   kubectl create secret generic -n <namespace> gitlab-saml --from-file=provider=saml.yaml
-   ```
-
-1. Export the Helm values:
-
-   ```shell
-   helm get values gitlab > gitlab_values.yaml
-   ```
-
-1. Edit `gitlab_values.yaml`:
-
-   ```yaml
-   global:
-     appConfig:
-       omniauth:
-         providers:
-           - secret: gitlab-saml
-   ```
-
-1. Save the file and apply the new values:
-
-   ```shell
-   helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
-   ```
-
-:::TabTitle Docker
-
-1. [Configure OmniAuth to sync the desired attributes](omniauth.md#keep-omniauth-user-profiles-up-to-date).
-1. Edit `docker-compose.yml`:
-
-   ```yaml
-   version: "3.6"
-   services:
-     gitlab:
-       environment:
-         GITLAB_OMNIBUS_CONFIG: |
-           gitlab_rails['omniauth_providers'] = [
-              { name: 'saml',
-                label: 'Our SAML Provider',
-                args: {
-                        assertion_consumer_service_url: 'https://gitlab.example.com/users/auth/saml/callback',
-                        idp_cert_fingerprint: '43:51:43:a1:b5:fc:8b:b7:0a:3a:a9:b1:0f:66:73:a8',
-                        idp_sso_target_url: 'https://login.example.com/idp',
-                        issuer: 'https://gitlab.example.com',
-                        name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent',
-                        attribute_statements: {
-                          organization: ['organization'],
-                          job_title: ['job_title']
-                        }
-                }
-              }
-           ]
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   docker compose up -d
-   ```
-
-:::TabTitle Self-compiled (source)
-
-1. [Configure OmniAuth to sync the desired attributes](omniauth.md#keep-omniauth-user-profiles-up-to-date).
-1. Edit `/home/git/gitlab/config/gitlab.yml`:
-
-   ```yaml
-   production: &base
-     omniauth:
-       providers:
-         - { name: 'saml',
-             label: 'Our SAML Provider',
-             args: {
-                     assertion_consumer_service_url: 'https://gitlab.example.com/users/auth/saml/callback',
-                     idp_cert_fingerprint: '43:51:43:a1:b5:fc:8b:b7:0a:3a:a9:b1:0f:66:73:a8',
-                     idp_sso_target_url: 'https://login.example.com/idp',
-                     issuer: 'https://gitlab.example.com',
-                     name_identifier_format: 'urn:oasis:names:tc:SAML:2.0:nameid-format:persistent',
-                     attribute_statements: {
-                       organization: ['organization'],
-                       job_title: ['job_title']
-                     }
-             }
-           }
-   ```
-
-1. Save the file and restart GitLab:
-
-   ```shell
-   # For systems running systemd
-   sudo systemctl restart gitlab.target
-
-   # For systems running SysV init
-   sudo service gitlab restart
-   ```
-
-::EndTabs
-
 ### Allow for clock drift
 
 The clock of the IdP may drift slightly ahead of your system clocks.
@@ -2724,7 +2557,7 @@ a different attribute for the `uid`, you can set the `uid_attribute`.
 Before setting the `uid` to a unique attribute, make sure that you have configured
 the following attributes so your SAML users cannot change them:
 
-- [`NameID`](../user/group/saml_sso/_index.md#manage-user-saml-identity).
+- [`NameID`](../user/group/saml_sso/index.md#manage-user-saml-identity).
 - `Email` when used with `omniauth_auto_link_saml_user`.
 
 If users can change these attributes, they can sign in as other authorized users.
@@ -3239,7 +3072,7 @@ GitLab then:
   to validate the signature of the received request with.
 
 For more information on this option, see the
-[Ruby SAML gem documentation](https://github.com/SAML-Toolkits/ruby-saml/tree/v1.7.0).
+[Ruby SAML gem documentation](https://github.com/onelogin/ruby-saml/tree/v1.7.0).
 
 The Ruby SAML gem is used by the
 [OmniAuth SAML gem](https://github.com/omniauth/omniauth-saml) to implement the
@@ -3267,14 +3100,14 @@ For more information, see [Configure SAML support in GitLab](#configure-saml-sup
 A user can manually link their SAML identity to an existing GitLab account. For more information,
 see [Enable OmniAuth for an existing user](omniauth.md#enable-omniauth-for-an-existing-user).
 
-## Configure group SAML SSO on GitLab Self-Managed
+## Configure group SAML SSO on a self-managed instance
 
 DETAILS:
 **Tier:** Premium, Ultimate
 **Offering:** GitLab Self-Managed, GitLab Dedicated
 
 Use group SAML SSO if you have to allow access through multiple SAML IdPs on your
-GitLab Self-Managed instance.
+self-managed instance.
 
 To configure group SAML SSO:
 
@@ -3381,11 +3214,11 @@ To configure group SAML SSO:
 
 ::EndTabs
 
-As a multi-tenant solution, group SAML on GitLab Self-Managed is limited compared
-to the recommended [instance-wide SAML](saml.md). Use
+As a multi-tenant solution, group SAML on a self-managed instance is limited compared
+to the recommended [instance-wide SAML](../integration/saml.md). Use
 instance-wide SAML to take advantage of:
 
-- [LDAP compatibility](../administration/auth/ldap/_index.md).
+- [LDAP compatibility](../administration/auth/ldap/index.md).
 - [LDAP Group Sync](../user/group/access_and_permissions.md#manage-group-memberships-with-ldap).
 - [Required groups](#required-groups).
 - [Administrator groups](#administrator-groups).
@@ -3409,7 +3242,7 @@ such as the following:
 | Sign SAML assertion | Optional | Validates the integrity of a SAML assertion. When active, signs the whole response. |
 | Check SAML request signature | Optional | Checks the signature on the SAML response. |
 | Default RelayState | Optional | Specifies the sub-paths of the base URL that users should end up on after successfully signing in through SAML at your IdP. |
-| NameID format | Persistent | See [NameID format details](../user/group/saml_sso/_index.md#manage-user-saml-identity). |
+| NameID format | Persistent | See [NameID format details](../user/group/saml_sso/index.md#manage-user-saml-identity). |
 | Additional URLs | Optional | May include the issuer, identifier, or assertion consumer service URL in other fields on some providers. |
 
 For example configurations, see the [notes on specific providers](#set-up-identity-providers).

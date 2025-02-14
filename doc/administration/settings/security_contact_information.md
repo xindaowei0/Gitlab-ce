@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Compliance
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Provide public security contact information
 ---
+
+# Provide public security contact information
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -16,7 +17,7 @@ providing public contact information. GitLab supports using a
 [`security.txt`](https://securitytxt.org/) file for this purpose.
 
 Administrators can add a `security.txt` file using the GitLab UI or the
-[REST API](../../api/settings.md#update-application-settings).
+[REST API](../../api/settings.md#change-application-settings).
 Any content added is made available at
 `https://gitlab.example.com/.well-known/security.txt`. Authentication is not
 required to view this file.

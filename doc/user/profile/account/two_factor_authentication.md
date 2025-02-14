@@ -2,8 +2,9 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Two-factor authentication
 ---
+
+# Two-factor authentication
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -24,7 +25,7 @@ If you set up a device, also set up an OTP so you can still access your account 
 
 ## Use personal access tokens with two-factor authentication
 
-When 2FA is enabled, you can't use your password to authenticate with Git over HTTPS or the [GitLab API](../../../api/rest/_index.md).
+When 2FA is enabled, you can't use your password to authenticate with Git over HTTPS or the [GitLab API](../../../api/rest/index.md).
 You can use a [personal access token](../personal_access_tokens.md) instead.
 
 ## OAuth credential helpers
@@ -63,7 +64,7 @@ Your account email must be confirmed to enable 2FA.
 To enable 2FA with an OTP authenticator:
 
 1. **In GitLab:**
-   1. Access your [**User settings**](../_index.md#access-your-user-settings).
+   1. Access your [**User settings**](../index.md#access-your-user-settings).
    1. Select **Account**.
    1. Select **Enable Two-factor Authentication**.
 1. **On your device (usually your phone):**
@@ -299,7 +300,7 @@ WebAuthn is [supported by](https://caniuse.com/#search=webauthn) the following:
 To set up 2FA with a WebAuthn-compatible device:
 
 1. Optional. [Set up an OTP authenticator](#enable-a-one-time-password-authenticator).
-1. Access your [**User settings**](../_index.md#access-your-user-settings).
+1. Access your [**User settings**](../index.md#access-your-user-settings).
 1. Select **Account**.
 1. Select **Enable Two-Factor Authentication**.
 1. Plug in your WebAuthn device.
@@ -347,7 +348,7 @@ If you lose the recovery codes, or want to generate new ones, you can use either
 
 To regenerate 2FA recovery codes, you need access to a desktop browser:
 
-1. Access your [**User settings**](../_index.md#access-your-user-settings).
+1. Access your [**User settings**](../index.md#access-your-user-settings).
 1. Select **Account > Two-Factor Authentication (2FA)**.
 1. If you've already configured 2FA, select **Manage two-factor authentication**.
 1. In the **Disable two-factor authentication** section, select **Regenerate recovery codes**.
@@ -379,7 +380,7 @@ in.
 
 You can disable the OTP authenticator and WebAuthn devices individually or simultaneously. To disable them simultaneously:
 
-1. Access your [**User settings**](../_index.md#access-your-user-settings).
+1. Access your [**User settings**](../index.md#access-your-user-settings).
 1. Select **Account**.
 1. Select **Manage two-factor authentication**.
 1. In the **Disable two-factor authentication** section, select **Disable two-factor authentication**.
@@ -393,7 +394,7 @@ DETAILS:
 **Tier:** Free, Premium, Ultimate
 **Offering:** GitLab Self-Managed
 
-- Take care that 2FA keeps working after [restoring a GitLab backup](../../../administration/backup_restore/_index.md).
+- Take care that 2FA keeps working after [restoring a GitLab backup](../../../administration/backup_restore/index.md).
 - To ensure 2FA authorizes correctly with an OTP server, synchronize your GitLab
   server's time using a service like NTP. Otherwise, authorization can always fail because of time differences.
 - The GitLab WebAuthn implementation does _not_ work when the GitLab instance is accessed from multiple hostnames

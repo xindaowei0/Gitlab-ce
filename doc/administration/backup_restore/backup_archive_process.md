@@ -2,8 +2,9 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Backup archive process
 ---
+
+# Backup archive process
 
 When you run the [backup command](backup_gitlab.md#backup-command), a backup script creates a backup archive file to store your GitLab data.
 
@@ -184,7 +185,7 @@ The backup information file includes the following:
 
 ## Backup staging directory
 
-The backup staging directory is a temporary storage location used during the backup and restore processes.
+The backup staging directory is a temporary storage location used during the back up and restore processes.
 This directory:
 
 - Stores backup artifacts before creating the GitLab backup archive.

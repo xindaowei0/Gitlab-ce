@@ -2,8 +2,9 @@
 stage: Data Access
 group: Database Frameworks
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Iterating tables in batches
 ---
+
+# Iterating tables in batches
 
 Rails provides a method called `in_batches` that can be used to iterate over
 rows in batches. For example:
@@ -264,7 +265,7 @@ In this particular example, the database had to read 10 rows (regardless of our 
 to determine the first `id` value. In a "real-world" application it's hard to predict whether the
 filtering causes problems or not. In the case of GitLab, verifying the data on a
 production replica is a good start, but keep in mind that data distribution on GitLab.com can be
-different from GitLab Self-Managed instances.
+different from self-managed instances.
 
 #### Improve filtering with `each_batch`
 

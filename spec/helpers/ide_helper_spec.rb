@@ -11,7 +11,7 @@ RSpec.describe IdeHelper, feature_category: :web_ide do
   let_it_be(:disabled_vscode_settings) { { enabled: false } }
   let_it_be(:enabled_vscode_settings) do
     { enabled: true,
-      vscode_settings: { service_url: 'https://example.com', item_url: 'https://example.com', resource_url_template: 'https://example.com' } }
+      vscode_settings: { service_url: 'https://example.com', item_url: 'https://example.com', resource_template_url: 'https://example.com' } }
   end
 
   before do
@@ -76,7 +76,7 @@ RSpec.describe IdeHelper, feature_category: :web_ide do
           'user-preferences-path' => profile_preferences_path,
           'sign-in-path' => 'test-sign-in-path',
           'new-web-ide-help-page-path' =>
-            help_page_path('user/project/web_ide/_index.md'),
+            help_page_path('user/project/web_ide/index.md'),
           'csp-nonce' => 'test-csp-nonce'
         }
       end

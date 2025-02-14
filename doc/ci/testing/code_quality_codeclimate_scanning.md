@@ -2,10 +2,10 @@
 stage: Secure
 group: Static Analysis
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure CodeClimate-based Code Quality scanning (deprecated)
 ---
 
 <!--- start_remove The following content will be removed on remove_date: '2025-08-15' -->
+# Configure CodeClimate-based Code Quality scanning (deprecated)
 
 DETAILS:
 **Tier:** Free, Premium, Ultimate
@@ -39,7 +39,7 @@ Prerequisites:
 
 To enable Code Quality, either:
 
-- Enable [Auto DevOps](../../topics/autodevops/_index.md), which includes
+- Enable [Auto DevOps](../../topics/autodevops/index.md), which includes
   [Auto Code Quality](../../topics/autodevops/stages.md#auto-code-quality).
 
 - Include the [Code Quality template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Jobs/Code-Quality.gitlab-ci.yml) in your
@@ -55,7 +55,7 @@ To enable Code Quality, either:
   Code Quality now runs in pipelines.
 
 WARNING:
-On GitLab Self-Managed, if a malicious actor compromises the Code Quality job definition they
+On self-managed instances, if a malicious actor compromises the Code Quality job definition they
 could execute privileged Docker commands on the runner host. Having proper access control policies
 mitigates this attack vector by allowing access only to trusted actors.
 
@@ -63,12 +63,12 @@ mitigates this attack vector by allowing access only to trusted actors.
 
 The `code_quality` job doesn't run if the `$CODE_QUALITY_DISABLED` CI/CD variable
 is present. For more information about how to define a variable, see
-[GitLab CI/CD variables](../variables/_index.md).
+[GitLab CI/CD variables](../variables/index.md).
 
 To disable Code Quality, create a custom CI/CD variable named `CODE_QUALITY_DISABLED`, for either:
 
-- [The whole project](../variables/_index.md#for-a-project).
-- [A single pipeline](../pipelines/_index.md#run-a-pipeline-manually).
+- [The whole project](../variables/index.md#for-a-project).
+- [A single pipeline](../pipelines/index.md#run-a-pipeline-manually).
 
 ## Configure CodeClimate analysis plugins
 
@@ -191,7 +191,7 @@ The default Code Quality configuration does not allow the `code_quality` job to 
 [merge request pipelines](../pipelines/merge_request_pipelines.md).
 
 To enable Code Quality to run on merge request pipelines, overwrite the code quality `rules`,
-or [`workflow: rules`](../yaml/_index.md#workflow), so that they match your current `rules`.
+or [`workflow: rules`](../yaml/index.md#workflow), so that they match your current `rules`.
 
 For example:
 
@@ -220,7 +220,7 @@ You can use a Dependency Proxy to reduce the time taken to download dependencies
 
 Prerequisites:
 
-- [Dependency Proxy](../../user/packages/dependency_proxy/_index.md) enabled in the project's
+- [Dependency Proxy](../../user/packages/dependency_proxy/index.md) enabled in the project's
   group.
 
 To reference the Dependency Proxy, configure the following variables in the `.gitlab-ci.yml` file:
@@ -250,7 +250,7 @@ You can use Docker Hub as an alternate source of the Code Quality images.
 
 Prerequisites:
 
-- Add the username and password as [protected CI/CD variables](../variables/_index.md#for-a-project) in the project.
+- Add the username and password as [protected CI/CD variables](../variables/index.md#for-a-project) in the project.
 
 To use DockerHub, configure the following variables in the `.gitlab-ci.yml` file:
 
@@ -471,11 +471,11 @@ The same configuration is required if your goal is to [use rootless Podman to ru
 
 ### Configure Kubernetes or OpenShift runners
 
-You must set up Docker in a Docker container (Docker-in-Docker) to use Code Quality. The Kubernetes executor [supports Docker-in-Docker](https://docs.gitlab.com/runner/executors/kubernetes/#using-dockerdind).
+You must set up Docker in a Docker container (Docker-in-Docker) to use Code Quality. The Kubernetes executor [supports Docker-in-Docker](https://docs.gitlab.com/runner/executors/kubernetes/index.html#using-dockerdind).
 
 To ensure Code Quality jobs can run on a Kubernetes executor:
 
-- If you're using TLS to communicate with the Docker daemon, the executor [must be running in privileged mode](https://docs.gitlab.com/runner/executors/kubernetes/#other-configtoml-settings). Additionally, the certificate directory must be [specified as a volume mount](../docker/using_docker_build.md#docker-in-docker-with-tls-enabled-in-kubernetes).
+- If you're using TLS to communicate with the Docker daemon, the executor [must be running in privileged mode](https://docs.gitlab.com/runner/executors/kubernetes/index.html#other-configtoml-settings). Additionally, the certificate directory must be [specified as a volume mount](../docker/using_docker_build.md#docker-in-docker-with-tls-enabled-in-kubernetes).
 - It is possible that the DinD service doesn't start up fully before the Code Quality job starts. This is a limitation documented in
   [Troubleshooting the Kubernetes executor](https://docs.gitlab.com/runner/executors/kubernetes/troubleshooting.html#docker-cannot-connect-to-the-docker-daemon-at-tcpdocker2375-is-the-docker-daemon-running). To resolve the issue, use `before_script` to wait for the Docker daemon to fully boot up. For an example, see the configuration in the `.gitlab-ci.yml` file below.
 
@@ -524,7 +524,7 @@ To ensure that you use the `overlay2` [storage driver](https://docs.docker.com/s
 - Specify the `DOCKER_HOST` that the Docker CLI communicates with.
 - Set the `DOCKER_DRIVER` variable to empty.
 
-Use the `before_script` section to wait for the Docker daemon to fully boot up. Since GitLab Runner v16.9, this can also be done [by just setting the `HEALTHCHECK_TCP_PORT` variable](https://docs.gitlab.com/runner/executors/kubernetes/#define-a-list-of-services).
+Use the `before_script` section to wait for the Docker daemon to fully boot up. Since GitLab Runner v16.9, this can also be done [by just setting the `HEALTHCHECK_TCP_PORT` variable](https://docs.gitlab.com/runner/executors/kubernetes/index.html#define-a-list-of-services).
 
 ```yaml
 include:
@@ -595,7 +595,7 @@ name = "docker:20.10.12-dind"
    oc adm policy add-scc-to-user -z dind-sa privileged
    ```
 
-1. Set the permissions in the [`[runners.kubernetes]` section](https://docs.gitlab.com/runner/executors/kubernetes/#other-configtoml-settings).
+1. Set the permissions in the [`[runners.kubernetes]` section](https://docs.gitlab.com/runner/executors/kubernetes/index.html#other-configtoml-settings).
 1. Set the job definition stays the same as in Kubernetes case:
 
    ```yaml

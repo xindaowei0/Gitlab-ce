@@ -3,8 +3,9 @@ stage: Create
 group: Source Code
 info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 description: "Use push rules to control the content and format of Git commits your repository will accept. Set standards for commit messages, and block secrets or credentials from being added accidentally."
-title: Push rules
 ---
+
+# Push rules
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -15,11 +16,11 @@ DETAILS:
 Push rules are [`pre-receive` Git hooks](https://git-scm.com/book/en/v2/Customizing-Git-Git-Hooks#:~:text=pre%2Dreceive,with%20the%20push.) you
 can enable in a user-friendly interface. Push rules give you more control over what
 can and can't be pushed to your repository. While GitLab offers
-[protected branches](branches/protected.md), you may need more specific rules, such as:
+[protected branches](../repository/branches/protected.md), you may need more specific rules, such as:
 
 - Evaluating the contents of a commit.
 - Confirming commit messages match expected formats.
-- Enforcing [branch name rules](branches/_index.md#name-your-branch).
+- Enforcing [branch name rules](branches/index.md#name-your-branch).
 - Evaluating the details of files.
 - Preventing Git tag removal.
 
@@ -66,7 +67,7 @@ for an existing project to match new global push rules:
 Use these rules to validate users who make commits.
 
 NOTE:
-These push rules apply only to commits and not [tags](tags/_index.md).
+These push rules apply only to commits and not [tags](tags/index.md).
 
 - **Reject unverified users**: Users must have a [confirmed email address](../../../security/user_email_confirmation.md).
 - **Check whether the commit author is a GitLab user**: The commit author and committer must have an email address that's been verified by GitLab.
@@ -145,7 +146,7 @@ Some validation examples:
 
 Use these rules to prevent unintended consequences.
 
-- **Reject unsigned commits**: Commit [must be signed](signed_commits/_index.md). This rule
+- **Reject unsigned commits**: Commit [must be signed](signed_commits/index.md). This rule
   can block some legitimate commits [created in the Web IDE](#reject-unsigned-commits-push-rule-disables-web-ide),
   and allow [unsigned commits created in the GitLab UI](#unsigned-commits-created-in-the-gitlab-ui).
 - **Do not allow users to remove Git tags with `git push`**: Users cannot use `git push` to remove Git tags.
@@ -240,10 +241,6 @@ In Git, filenames include both the file's name, and all directories preceding th
 When you `git push`, each filename in the push is compared to the regular expression
 in **Prohibited filenames**.
 
-NOTE:
-This feature uses [RE2 syntax](https://github.com/google/re2/wiki/Syntax),
-which does not support positive or negative lookaheads.
-
 The regular expression can:
 
 - Match file names in any location in your repository.
@@ -251,6 +248,7 @@ The regular expression can:
 - Match partial file names.
 - Exclude specific file types by extension.
 - Combine multiple expressions to exclude several patterns.
+- Allow only specific file types, and act as an allow list.
 
 #### Regular expression examples
 
@@ -299,14 +297,25 @@ You can combine multiple patterns into one expression. This example combines all
 (\.exe|^config\.yml|^directory-name\/config\.yml|(^|\/)install\.exe)$
 ```
 
+##### Allow specific file types
+
+You can use the prohibited file names feature as an allow list. This example allows only `.sh` and `.exe` files,
+regardless of their location or the operating system's directory format:
+
+```plaintext
+^.*\.(?!(exe|sh)$)[^.]+$
+```
+
+To prevent these file types instead of allowing them, change `!` to `=`.
+
 ## Related topics
 
 - [Git server hooks](../../../administration/server_hooks.md) (previously called server hooks), to create complex custom push rules
 - [Signing commits with GPG](signed_commits/gpg.md)
 - [Signing commits with SSH](signed_commits/ssh.md)
 - [Signing commits with X.509](signed_commits/x509.md)
-- [Protected branches](branches/protected.md)
-- [Secret detection](../../application_security/secret_detection/_index.md)
+- [Protected branches](../repository/branches/protected.md)
+- [Secret detection](../../application_security/secret_detection/index.md)
 
 ## Troubleshooting
 

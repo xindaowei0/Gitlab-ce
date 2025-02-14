@@ -3,8 +3,9 @@ stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ignore_in_report: true
-title: Disaster Recovery (Geo) promotion runbooks
 ---
+
+# Disaster Recovery (Geo) promotion runbooks
 
 DETAILS:
 **Tier:** Premium, Ultimate
@@ -15,7 +16,7 @@ Disaster Recovery (Geo) promotion runbooks.
 
 WARNING:
 This runbook is an [experiment](../../../../policy/development_stages_support.md#experiment). For complete, production-ready documentation, see the
-[disaster recovery documentation](../_index.md).
+[disaster recovery documentation](../index.md).
 
 ## Geo planned failover for a multi-node configuration
 
@@ -26,7 +27,7 @@ This runbook is an [experiment](../../../../policy/development_stages_support.md
 | Secondaries | One                          |
 
 This runbook guides you through a planned failover of a multi-node Geo site
-with one secondary. The following [40 RPS / 2,000 user reference architecture](../../../reference_architectures/2k_users.md) is assumed:
+with one secondary. The following [40 RPS / 2,000 user reference architecture](../../../../administration/reference_architectures/2k_users.md) is assumed:
 
 ```mermaid
 graph TD
@@ -95,8 +96,8 @@ ensure these processes are close to 100% as possible during active use.
 If the **secondary** site is still replicating data from the **primary** site,
 follow these steps to avoid unnecessary data loss:
 
-1. Enable [maintenance mode](../../../maintenance_mode/_index.md) on the **primary** site,
-   and make sure to stop any [background jobs](../../../maintenance_mode/_index.md#background-jobs).
+1. Enable [maintenance mode](../../../maintenance_mode/index.md) on the **primary** site,
+   and make sure to stop any [background jobs](../../../maintenance_mode/index.md#background-jobs).
 1. Finish replicating and verifying all data:
 
    WARNING:
@@ -140,7 +141,7 @@ follow these steps to avoid unnecessary data loss:
    as lost if you proceed.
 
    NOTE:
-   If you plan to [update the **primary** domain DNS record](../_index.md#step-4-optional-updating-the-primary-domain-dns-record),
+   If you plan to [update the **primary** domain DNS record](../index.md#step-4-optional-updating-the-primary-domain-dns-record),
    you may wish to lower the TTL now to speed up propagation.
 
    When performing a failover, we want to avoid a split-brain situation where
@@ -220,6 +221,6 @@ follow these steps to avoid unnecessary data loss:
 ### Next steps
 
 To regain geographic redundancy as quickly as possible, you should
-[add a new **secondary** site](../../setup/_index.md). To
+[add a new **secondary** site](../../setup/index.md). To
 do that, you can re-add the old **primary** as a new secondary and bring it back
 online.
