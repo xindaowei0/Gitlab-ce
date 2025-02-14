@@ -651,20 +651,22 @@ export default [
   },
 
   // Circular dependencies overrides
-  {
-    files: [
-      // https://gitlab.com/gitlab-org/gitlab/issues/37987
-      'ee/app/assets/javascripts/vue_shared/**/*.{js,vue}',
-      // https://gitlab.com/gitlab-org/gitlab/issues/28716
-      '{,ee/}app/assets/javascripts/filtered_search/**/*.js',
-      // https://gitlab.com/gitlab-org/gitlab/issues/28719
-      'app/assets/javascripts/image_diff/**/*.js',
-    ],
-
-    rules: {
-      'import/no-cycle': 'off',
-    },
-  },
+  // TODO: Test if eslint is properly linting circular dependencies on CI
+  // On local, disabling this didn't throw any errors!
+  // {
+  //   files: [
+  //     // https://gitlab.com/gitlab-org/gitlab/issues/37987
+  //     'ee/app/assets/javascripts/vue_shared/**/*.{js,vue}',
+  //     // https://gitlab.com/gitlab-org/gitlab/issues/28716
+  //     '{,ee/}app/assets/javascripts/filtered_search/**/*.js',
+  //     // https://gitlab.com/gitlab-org/gitlab/issues/28719
+  //     'app/assets/javascripts/image_diff/**/*.js',
+  //   ],
+  //
+  //   rules: {
+  //     'import/no-cycle': 'off',
+  //   },
+  // },
 
   // Web IDE config
   {
@@ -672,7 +674,8 @@ export default [
 
     rules: {
       // https://gitlab.com/gitlab-org/gitlab/issues/28717
-      'import/no-cycle': 'off',
+      // TODO: Disable to check if eslint is properly linting circular dependencies on CI
+      // 'import/no-cycle': 'off',
       // https://gitlab.com/gitlab-org/gitlab/issues/33024
       'promise/no-nesting': 'off',
     },
