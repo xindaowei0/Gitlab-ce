@@ -64264,6 +64264,9 @@ msgstr ""
 msgid "WebIDE|You need permission to edit files directly in this project."
 msgstr ""
 
+msgid "WebIdeOAuthCallback|An error occurred while authorizing access to the GitLab Web IDE. For more information, see the developer console."
+msgstr ""
+
 msgid "WebexTeamsService|Send notifications about project events to Webex Teams."
 msgstr ""
 
