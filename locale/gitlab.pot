@@ -9599,6 +9599,12 @@ msgstr ""
 msgid "Billing|Your group recently changed to use the Free plan. %{over_limit_message} You can free up space for new members by removing those who no longer need access or toggling them to over-limit. To get an unlimited number of members, you can %{link_start}upgrade%{link_end} to a paid tier."
 msgstr ""
 
+msgid "Bitbucket Cloud"
+msgstr ""
+
+msgid "Bitbucket Server"
+msgstr ""
+
 msgid "Bitbucket Server Import"
 msgstr ""
 
@@ -16910,6 +16916,9 @@ msgid "Create epic"
 msgstr ""
 
 msgid "Create file"
+msgstr ""
+
+msgid "Create form"
 msgstr ""
 
 msgid "Create from"
@@ -24936,6 +24945,9 @@ msgstr ""
 msgid "Focus filter bar"
 msgstr ""
 
+msgid "FogBugz"
+msgstr ""
+
 msgid "FogBugz Email"
 msgstr ""
 
@@ -26004,6 +26016,9 @@ msgstr ""
 msgid "GitGuardian|Scan pushed document contents for policy breaks."
 msgstr ""
 
+msgid "GitHub"
+msgstr ""
+
 msgid "GitHub API rate limit exceeded. Try again after %{reset_time}"
 msgstr ""
 
@@ -26350,6 +26365,9 @@ msgid "Gitaly timeouts"
 msgstr ""
 
 msgid "Gitaly|Address"
+msgstr ""
+
+msgid "Gitea"
 msgstr ""
 
 msgid "Gitea host URL"
@@ -29656,6 +29674,9 @@ msgid "Import repositories from GitHub"
 msgstr ""
 
 msgid "Import repository"
+msgstr ""
+
+msgid "Import repository by URL"
 msgstr ""
 
 msgid "Import requirements"
@@ -45952,6 +45973,9 @@ msgid "ProjectsNew|Import"
 msgstr ""
 
 msgid "ProjectsNew|Import project"
+msgstr ""
+
+msgid "ProjectsNew|Import project from"
 msgstr ""
 
 msgid "ProjectsNew|Include a Getting Started README"

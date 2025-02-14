@@ -29,14 +29,18 @@ export default {
   directives: {
     SafeHtml,
   },
-  inject: ['userNamespaceId', 'canCreateProject'],
-  props: {
+  inject: {
     rootPath: {
       type: String,
       required: false,
       default: '/',
     },
     projectsUrl: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    userNamespaceId: {
       type: String,
       required: false,
       default: null,
@@ -57,6 +61,11 @@ export default {
       default: false,
     },
     isCiCdAvailable: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    canCreateProject: {
       type: Boolean,
       required: false,
       default: false,
@@ -82,7 +91,7 @@ export default {
       default: null,
     },
     namespaceId: {
-      type: String,
+      type: Number,
       required: false,
       default: null,
     },
@@ -261,6 +270,7 @@ export default {
       v-if="currentStep === 2"
       :key="selectedProjectOption.key"
       :option="selectedProjectOption"
+      :namespace-id="selectedNamespace"
       data-testid="new-project-step2"
       @back="onBack"
     />
