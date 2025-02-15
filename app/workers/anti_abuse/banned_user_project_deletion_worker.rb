@@ -21,10 +21,14 @@ module AntiAbuse
     private
 
     def candidate_for_deletion?(project)
+      return false if Feature.disabled?(:delete_banned_user_projects, :instance, type: :gitlab_com_derisk)
       return false unless project
       return false if project.pending_delete
 
-      project.creator.banned?
+      # Make sure project is still created and owned by a banned user
+      Project.by_ids(project.id).with_created_and_owned_by_banned_user.present?
     end
   end
 end
+
+::AntiAbuse::BannedUserProjectDeletionWorker.prepend_mod
