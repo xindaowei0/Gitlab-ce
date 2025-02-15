@@ -1,11 +1,10 @@
 ---
 stage: none
 group: none
-info: "See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines"
+info: 'See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines'
 toc: false
+title: Deprecations and removals by version
 ---
-
-# Deprecations and removals by version
 
 The following GitLab features are deprecated and no longer recommended for use.
 
@@ -20,7 +19,7 @@ For advanced searching and filtering of this deprecation information, try
 
 [REST API deprecations](https://docs.gitlab.com/ee/api/rest/deprecations.html) are documented separately.
 
-**{rss}** **To be notified of upcoming breaking changes**,
+{{< icon name="rss" >}} **To be notified of upcoming breaking changes**,
 add this URL to your RSS feed reader: `https://about.gitlab.com/breaking-changes.xml`
 
 <!-- vale off -->
@@ -3944,12 +3943,15 @@ If your self-hosted Sentry version is 21.4.1 or earlier, you may not be able to 
 To continue sending errors from your GitLab instance to your Sentry instance, upgrade Sentry to version 21.5.0 or later. For more information,
 see [Sentry documentation](https://develop.sentry.dev/self-hosted/releases/).
 
-NOTE:
+{{< alert type="note" >}}
+
 The deprecated support is for
 [GitLab instance error tracking features](https://docs.gitlab.com/omnibus/settings/configuration.html#error-reporting-and-logging-with-sentry)
 for administrators. The deprecated support does not relate to
 [GitLab error tracking](https://docs.gitlab.com/ee/operations/error_tracking.html#sentry-error-tracking) for
 developers' own deployed applications.
+
+{{< /alert >}}
 
 </div>
 
@@ -6367,8 +6369,11 @@ In GitLab 15.4, GitLab SAST will no longer use the following analyzers:
 - [Gosec](https://gitlab.com/gitlab-org/security-products/analyzers/gosec) (Go)
 - [Bandit](https://gitlab.com/gitlab-org/security-products/analyzers/bandit) (Python)
 
-NOTE:
+{{< alert type="note" >}}
+
 This change was originally planned for GitLab 15.0 and was postponed to GitLab 15.4.
+
+{{< /alert >}}
 
 These analyzers will be removed from the [GitLab-managed SAST CI/CD template](https://gitlab.com/gitlab-org/gitlab/-/blob/master/lib/gitlab/ci/templates/Security/SAST.gitlab-ci.yml) and replaced with the [Semgrep-based analyzer](https://gitlab.com/gitlab-org/security-products/analyzers/semgrep).
 Effective immediately, they will receive only security updates; other routine improvements or updates are not guaranteed.
