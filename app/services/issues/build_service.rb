@@ -17,6 +17,7 @@ module Issues
                         end
 
       @issue = model_klass.new(issue_params.merge(container_param)).tap do |issue|
+        assign_description_from_template(issue)
         set_work_item_type(issue)
         initialize_callbacks!(issue) if initialize_callbacks
       end

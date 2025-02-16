@@ -125,34 +125,34 @@ module Issues
       set_crm_contacts(issue, contacts)
     end
 
-    def assign_description_from_template(issue)
-      return if issue.description.present?
+    # def assign_description_from_template(issue)
+    #   return if issue.description.present?
 
-      # Find the exact name for the default template (if the project has one).
-      # Since there are multiple possibilities regarding the capitalization(s) that the
-      # default template file name can have, getting the exact template name here will
-      # allow us to extract the contents later, and bail early if the project does not have
-      # a default template
-      templates = TemplateFinder.all_template_names(project, :issues)
-      template = templates.values.flatten.find { |tmpl| tmpl[:name].casecmp?('default') }
+    #   # Find the exact name for the default template (if the project has one).
+    #   # Since there are multiple possibilities regarding the capitalization(s) that the
+    #   # default template file name can have, getting the exact template name here will
+    #   # allow us to extract the contents later, and bail early if the project does not have
+    #   # a default template
+    #   templates = TemplateFinder.all_template_names(project, :issues)
+    #   template = templates.values.flatten.find { |tmpl| tmpl[:name].casecmp?('default') }
 
-      return unless template
+    #   return unless template
 
-      begin
-        default_template = TemplateFinder.build(
-          :issues,
-          project,
-          {
-            name: template[:name],
-            source_template_project_id: template[:project_id]
-          }
-        ).execute
-      rescue ::Gitlab::Template::Finders::RepoTemplateFinder::FileNotFoundError
-        nil
-      end
+    #   begin
+    #     default_template = TemplateFinder.build(
+    #       :issues,
+    #       project,
+    #       {
+    #         name: template[:name],
+    #         source_template_project_id: template[:project_id]
+    #       }
+    #     ).execute
+    #   rescue ::Gitlab::Template::Finders::RepoTemplateFinder::FileNotFoundError
+    #     nil
+    #   end
 
-      issue.description = default_template.content if default_template.present?
-    end
+    #   issue.description = default_template.content if default_template.present?
+    # end
 
     def after_commit_tasks(user, issue)
       issue.run_after_commit do

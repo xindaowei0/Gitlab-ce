@@ -57,6 +57,35 @@ module Issues
       { container: value }
     end
 
+    def assign_description_from_template(issue)
+      return if issue.description.present?
+
+      # Find the exact name for the default template (if the project has one).
+      # Since there are multiple possibilities regarding the capitalization(s) that the
+      # default template file name can have, getting the exact template name here will
+      # allow us to extract the contents later, and bail early if the project does not have
+      # a default template
+      templates = TemplateFinder.all_template_names(project, :issues)
+      template = templates.values.flatten.find { |tmpl| tmpl[:name].casecmp?('default') }
+
+      return unless template
+
+      begin
+        default_template = TemplateFinder.build(
+          :issues,
+          project,
+          {
+            name: template[:name],
+            source_template_project_id: template[:project_id]
+          }
+        ).execute
+      rescue ::Gitlab::Template::Finders::RepoTemplateFinder::FileNotFoundError
+        nil
+      end
+
+      issue.description = default_template.content if default_template.present?
+    end
+
     def find_work_item_type_id(issue_type)
       work_item_type = WorkItems::Type.default_by_type(issue_type)
       work_item_type ||= WorkItems::Type.default_issue_type
