@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting GitLab for Jira Cloud app administration
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 When administering the GitLab for Jira Cloud app, you might encounter the following issues.
 
@@ -201,11 +198,8 @@ GitLab Support can then investigate the issue in the GitLab.com server logs.
 
 #### GitLab Support
 
-{{< alert type="note" >}}
-
+NOTE:
 These steps can only be completed by GitLab Support.
-
-{{< /alert >}}
 
 Each `GET` request made to the Jira Connect Proxy URL `https://gitlab.com/-/jira_connect/installations` generates two log entries.
 

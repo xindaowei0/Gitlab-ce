@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Project import and export Rake tasks
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 GitLab provides Rake tasks for [project import and export](../../user/project/settings/import_export.md).
 
@@ -33,25 +30,21 @@ Parameters:
 | `project_path` | string | yes | Project path |
 | `archive_path` | string | yes | Path to the exported project tarball you want to import |
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 gitlab-rake "gitlab:import_export:import[root, group/subgroup, testingprojectimport, /path/to/file.tar.gz]"
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```shell
 bundle exec rake "gitlab:import_export:import[root, group/subgroup, testingprojectimport, /path/to/file.tar.gz]" RAILS_ENV=production
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Export large projects
 

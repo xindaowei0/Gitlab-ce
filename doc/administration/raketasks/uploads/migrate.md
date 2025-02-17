@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Uploads migrate Rake tasks
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 There is a Rake task for migrating uploads between different storage types.
 
@@ -83,13 +80,10 @@ The Rake task uses three parameters to find uploads to migrate:
 | `model_class`    | string        | Type of the model to migrate from.                     |
 | `mount_point`    | string/symbol | Name of the model's column the uploader is mounted on. |
 
-{{< alert type="note" >}}
-
+NOTE:
 These parameters are mainly internal to the structure of GitLab, you may want to refer to the task list
 instead below. After running these individual tasks, we recommend that you run the [all-in-one Rake task](#all-in-one-rake-task)
 to migrate any uploads not included in the listed types.
-
-{{< /alert >}}
 
 This task also accepts an environment variable which you can use to override
 the default batch size:
@@ -100,9 +94,9 @@ the default batch size:
 
 The following shows how to run `gitlab:uploads:migrate` for individual types of uploads.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 # gitlab-rake gitlab:uploads:migrate[uploader_class, model_class, mount_point]
@@ -130,9 +124,7 @@ gitlab-rake "gitlab:uploads:migrate[FileUploader, MergeRequest]"
 gitlab-rake "gitlab:uploads:migrate[DesignManagement::DesignV432x230Uploader, DesignManagement::Action, :image_v432x230]"
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 Use `RAILS_ENV=production` for every task.
 
@@ -162,23 +154,18 @@ sudo -u git -H bundle exec rake "gitlab:uploads:migrate[FileUploader, MergeReque
 sudo -u git -H bundle exec rake "gitlab:uploads:migrate[DesignManagement::DesignV432x230Uploader, DesignManagement::Action]"
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Migrate to local storage
 
 If you need to disable [object storage](../../object_storage.md) for any reason, you must first
 migrate your data out of object storage and back into your local storage.
 
-{{< alert type="warning" >}}
-
+WARNING:
 **Extended downtime is required** so no new files are created in object storage during
 the migration. A configuration setting to allow migrating
 from object storage to local files with only a brief moment of downtime for configuration changes
 is tracked [in this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/30979).
-
-{{< /alert >}}
 
 ### All-in-one Rake task
 

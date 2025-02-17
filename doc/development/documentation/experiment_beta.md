@@ -1,7 +1,7 @@
 ---
+info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects
 stage: none
 group: unassigned
-info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects
 title: Documenting experimental and beta features
 ---
 
@@ -22,39 +22,28 @@ When the feature changes from experiment or beta to generally available:
 ## Features that require user enrollment or feedback
 
 To include details about how users should enroll or leave feedback,
-add it below the `type=flag` alert.
+add it below the `FLAG:` note.
 
 For example:
 
 ```markdown
 ## Great new feature
 
-{{</* details */>}}
+DETAILS:
+**Status:** Experiment
 
-Status: Experiment
+> - [Introduced](https://issue-link) in GitLab 15.10. This feature is an [experiment](<link_to>/policy/development_stages_support.md).
 
-{{</* /details */>}}
-
-{{</* history */>}}
-
-- [Introduced](https://issue-link) in GitLab 15.10. This feature is an [experiment](<link_to>/policy/development_stages_support.md).
-
-{{</* /history */>}}
-
-{{</* alert type="flag" */>}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is available for testing, but not ready for production use.
-
-{{</* /alert */>}}
 
 Use this new feature when you need to do this new thing.
 
 This feature is an [experiment](<link_to>/policy/development_stages_support.md). To join
 the list of users testing this feature, do this thing. If you find a bug,
 [open an issue](https://link).
-
 ```
 
 ## GitLab Duo features

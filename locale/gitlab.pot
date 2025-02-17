@@ -3038,9 +3038,6 @@ msgstr ""
 msgid "AccessTokens|Your static object token authenticates you when repository static objects (such as archives or blobs) are served from an external storage."
 msgstr ""
 
-msgid "Accessibility"
-msgstr ""
-
 msgid "AccessibilityReport|Message: %{message}"
 msgstr ""
 
@@ -16402,12 +16399,6 @@ msgstr ""
 msgid "Contributor analytics"
 msgstr ""
 
-msgid "Control + M"
-msgstr ""
-
-msgid "Control + Shift + M"
-msgstr ""
-
 msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
 msgstr ""
 
@@ -21952,9 +21943,6 @@ msgstr ""
 msgid "Editor toolbar"
 msgstr ""
 
-msgid "Editor|Code Editor. Press %{keyCombo} to toggle tab key behavior between indentation and navigation. Editing %{blobPath}."
-msgstr ""
-
 msgid "Edits"
 msgstr ""
 
@@ -23890,12 +23878,6 @@ msgstr ""
 msgid "Explain why you're reporting the user."
 msgstr ""
 
-msgid "Explicitly subscribed"
-msgstr ""
-
-msgid "Explicitly unsubscribed"
-msgstr ""
-
 msgid "Explore"
 msgstr ""
 
@@ -25075,6 +25057,9 @@ msgid "For the GitLab Team to keep your subscription data up to date, this is a 
 msgstr ""
 
 msgid "Forbidden"
+msgstr ""
+
+msgid "Forecast horizon must be positive and %{max_horizon} days at the most."
 msgstr ""
 
 msgid "Forgot your password?"
@@ -28304,28 +28289,19 @@ msgstr ""
 msgid "GroupsEmptyState|No public or internal groups"
 msgstr ""
 
-msgid "GroupsEmptyState|Other groups this group has been %{linkStart}invited to%{linkEnd} will appear here."
-msgstr ""
-
 msgid "GroupsEmptyState|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
 msgstr ""
 
 msgid "GroupsEmptyState|Projects that are no longer used are displayed here."
 msgstr ""
 
-msgid "GroupsEmptyState|Projects this group has been %{linkStart}invited to%{linkEnd} will appear here."
-msgstr ""
-
 msgid "GroupsEmptyState|There are no inactive projects in this group"
 msgstr ""
 
+msgid "GroupsEmptyState|There are no shared projects in this group"
+msgstr ""
+
 msgid "GroupsEmptyState|There are no subgroups or projects in this group"
-msgstr ""
-
-msgid "GroupsEmptyState|This group has not been invited to any other groups."
-msgstr ""
-
-msgid "GroupsEmptyState|This group has not been invited to any other projects."
 msgstr ""
 
 msgid "GroupsEmptyState|Use groups to manage multiple projects and members."
@@ -28335,6 +28311,9 @@ msgid "GroupsEmptyState|Use projects to store and access issues, wiki pages, and
 msgstr ""
 
 msgid "GroupsEmptyState|You do not have necessary permissions to create a subgroup or project in this group. Please contact an owner of this group to create a new subgroup or project."
+msgstr ""
+
+msgid "GroupsEmptyState|You will see here all the projects shared with other groups and projects."
 msgstr ""
 
 msgid "GroupsNew|%{groupsLinkStart}Groups%{groupsLinkEnd} and %{subgroupsLinkStart}subgroups%{subgroupsLinkEnd} allow you to manage and collaborate across multiple projects. Members of a group have access to all of its projects."
@@ -30969,6 +30948,9 @@ msgid "Invalid URL: %{url}"
 msgstr ""
 
 msgid "Invalid access credentials. %{cta}"
+msgstr ""
+
+msgid "Invalid context type. %{type} is expected."
 msgstr ""
 
 msgid "Invalid date"
@@ -37093,6 +37075,9 @@ msgstr ""
 msgid "MrReports|Blockers"
 msgstr ""
 
+msgid "MrReports|Code quality"
+msgstr ""
+
 msgid "MrReports|Reports"
 msgstr ""
 
@@ -38383,9 +38368,6 @@ msgid "Not found"
 msgstr ""
 
 msgid "Not found."
-msgstr ""
-
-msgid "Not in use"
 msgstr ""
 
 msgid "Not permitted to create compliance control"
@@ -40612,6 +40594,9 @@ msgid "Package type must be Debian"
 msgstr ""
 
 msgid "Package type must be Helm"
+msgstr ""
+
+msgid "Package type must be Maven"
 msgstr ""
 
 msgid "Package type must be NuGet"
@@ -54278,9 +54263,6 @@ msgstr ""
 msgid "Share the %{strong_open}GitLab single sign-on URL%{strong_close} with members so they can sign in to your group through your identity provider"
 msgstr ""
 
-msgid "Shared groups"
-msgstr ""
-
 msgid "Shared projects"
 msgstr ""
 
@@ -57081,9 +57063,6 @@ msgid "Terms of Service and Privacy Policy"
 msgstr ""
 
 msgid "Terms of service"
-msgstr ""
-
-msgid "Terraform"
 msgstr ""
 
 msgid "Terraform Module Registry"
@@ -61540,6 +61519,9 @@ msgstr ""
 msgid "Unsubscribes from notifications."
 msgstr ""
 
+msgid "Unsupported forecast type."
+msgstr ""
+
 msgid "Unsupported signature"
 msgstr ""
 
@@ -62576,9 +62558,6 @@ msgstr ""
 msgid "UserMapping|Kept as placeholder"
 msgstr ""
 
-msgid "UserMapping|No matching user for provided information."
-msgstr ""
-
 msgid "UserMapping|Notification email could not be sent again."
 msgstr ""
 
@@ -62717,19 +62696,10 @@ msgstr ""
 msgid "UserMapping|The file is being processed and you will receive an email when completed."
 msgstr ""
 
-msgid "UserMapping|The following errors are preventing the sheet from being processed: %{errors}"
-msgstr ""
-
 msgid "UserMapping|The invitation could not be accepted."
 msgstr ""
 
 msgid "UserMapping|The invitation could not be declined."
-msgstr ""
-
-msgid "UserMapping|The provided CSV was not correctly formatted."
-msgstr ""
-
-msgid "UserMapping|The provided spreadsheet contains duplicate email addresses or usernames."
 msgstr ""
 
 msgid "UserMapping|Upload the completed CSV file."
@@ -65144,6 +65114,9 @@ msgstr ""
 msgid "WorkItemCustomField|An error occurred while loading the custom field"
 msgstr ""
 
+msgid "WorkItemCustomField|An error occurred while saving the custom field"
+msgstr ""
+
 msgid "WorkItemCustomField|At least one option is required."
 msgstr ""
 
@@ -65160,9 +65133,6 @@ msgid "WorkItemCustomField|Remove"
 msgstr ""
 
 msgid "WorkItemCustomField|Type"
-msgstr ""
-
-msgid "WorkItemCustomField|Use on"
 msgstr ""
 
 msgid "WorkItems|An error occurred while fetching children"
@@ -65249,9 +65219,6 @@ msgid "WorkItem|All activity"
 msgstr ""
 
 msgid "WorkItem|An error occurred while getting work item counts."
-msgstr ""
-
-msgid "WorkItem|An error occurred while saving the custom field."
 msgstr ""
 
 msgid "WorkItem|Ancestor"
@@ -65450,9 +65417,6 @@ msgid "WorkItem|Epic"
 msgstr ""
 
 msgid "WorkItem|Epic will be moved to parent group %{groupName}."
-msgstr ""
-
-msgid "WorkItem|Error loading work item types"
 msgstr ""
 
 msgid "WorkItem|Existing %{workItemName}"
@@ -65705,9 +65669,6 @@ msgid "WorkItem|Select template"
 msgstr ""
 
 msgid "WorkItem|Select type"
-msgstr ""
-
-msgid "WorkItem|Select types"
 msgstr ""
 
 msgid "WorkItem|Select which type you would like to change this item to."

@@ -242,12 +242,9 @@ return new Vue({
 });
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 When adding an `id` attribute to mount a Vue application, make sure this `id` is unique
 across the codebase.
-
-{{< /alert >}}
 
 For more information on why we explicitly declare the data being passed into the Vue app,
 refer to our [Vue style guide](style/vue.md#basic-rules).
@@ -925,11 +922,7 @@ You should only apply to be a Vue.js expert when your own merge requests and you
 
 ## Vue 2 -> Vue 3 Migration
 
-{{< history >}}
-
-- This section is added temporarily to support the efforts to migrate the codebase from Vue 2.x to Vue 3.x
-
-{{< /history >}}
+> - This section is added temporarily to support the efforts to migrate the codebase from Vue 2.x to Vue 3.x
 
 We recommend to minimize adding certain features to the codebase to prevent increasing
 the tech debt for the eventual migration:

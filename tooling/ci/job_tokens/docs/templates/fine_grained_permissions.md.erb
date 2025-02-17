@@ -15,13 +15,10 @@ title: Fine-grained permissions for CI/CD job tokens
   edit `tooling/ci/job_tokens/docs/templates/fine_grained_permissions.md.erb`.
 -->
 
-{{< details >}}
-
-Tier: Free, Premium, Ultimate
-Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-Status: Experiment
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Status:** Experiment
 
 ## Available API endpoints
 

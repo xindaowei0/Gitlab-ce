@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Migrate to the GitLab agent for Kubernetes
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 To connect your Kubernetes cluster with GitLab, you can use:
 
@@ -34,12 +31,9 @@ This workflow uses an agent to connect to your cluster. The agent:
 - Is not exposed to the internet.
 - Does not require full [`cluster-admin`](https://kubernetes.io/docs/reference/access-authn-authz/rbac/#user-facing-roles) access to GitLab.
 
-{{< alert type="note" >}}
-
+NOTE:
 The certificate-based integration was used for popular GitLab features like
 GitLab-managed Apps, GitLab-managed clusters, and Auto DevOps.
-
-{{< /alert >}}
 
 ## Find certificate-based clusters
 
@@ -49,11 +43,8 @@ Clusters defined in parent groups are not returned in this case. This behavior h
 
 Disabled clusters are returned as well to avoid accidentally leaving clusters behind.
 
-{{< alert type="note" >}}
-
+NOTE:
 The cluster discovery API does not work for personal namespaces.
-
-{{< /alert >}}
 
 ## Migrate generic deployments
 
@@ -67,11 +58,8 @@ To migrate generic deployments:
 
 ## Migrate from GitLab-managed clusters to Kubernetes resources
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 With GitLab-managed clusters, GitLab creates separate service accounts and namespaces for every branch and deploys by using these resources.
 
@@ -92,7 +80,6 @@ Prerequisites:
 
 To migrate from GitLab-managed clusters to GitLab-managed Kubernetes resources:
 
-1. If you're migrating an existing environment, configure an agent for the environment either through the [dashboard for Kubernetes](../../../ci/environments/kubernetes_dashboard.md#configure-a-dashboard) or the [Environments API](../../../api/environments.md).
 1. Configure the agent to turn on resource management in your agent configuration file:
 
    ```yaml

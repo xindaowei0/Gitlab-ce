@@ -5,11 +5,8 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: ClickHouse integration guidelines
 ---
 
-{{< details >}}
-
-- Status: Experiment
-
-{{< /details >}}
+DETAILS:
+**Status:** Experiment
 
 This feature is an [experiment](../policy/development_stages_support.md).
 
@@ -33,11 +30,8 @@ When you run ClickHouse on a hosted server, various data points might impact the
 of builds that run on your instance each month, the selected hardware, the data center choice to host ClickHouse, and more.
 Regardless, the cost should not be significant.
 
-{{< alert type="note" >}}
-
+NOTE:
 ClickHouse is a secondary data store for GitLab. Only specific data is stored in ClickHouse for analytics purposes.
-
-{{< /alert >}}
 
 To create necessary user and database objects:
 
@@ -56,9 +50,9 @@ To create necessary user and database objects:
 
 ### Configure the GitLab connection to ClickHouse
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package" >}}
+:::TabTitle Linux package
 
 To provide GitLab with ClickHouse credentials:
 
@@ -77,9 +71,7 @@ To provide GitLab with ClickHouse credentials:
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Save the ClickHouse password as a Kubernetes Secret:
 
@@ -114,9 +106,7 @@ To provide GitLab with ClickHouse credentials:
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 To verify that your connection is set up successfully:
 

@@ -5,18 +5,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Agents API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Agent Tokens API [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347046) in GitLab 15.0.
-
-{{< /history >}}
+> - Agent Tokens API [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347046) in GitLab 15.0.
 
 Use the Agents API to work with the GitLab agent for Kubernetes.
 
@@ -249,11 +242,7 @@ curl --request DELETE --header "Private-Token: <your_access_token>" "https://git
 
 ## List tokens for an agent
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347046) in GitLab 15.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347046) in GitLab 15.0.
 
 Returns a list of active tokens for an agent.
 
@@ -315,19 +304,12 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The `last_used_at` field for a token is only returned when getting a single agent token.
-
-{{< /alert >}}
 
 ## Get a single agent token
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347046) in GitLab 15.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347046) in GitLab 15.0.
 
 Gets a single agent token.
 
@@ -385,13 +367,9 @@ Example response:
 
 ## Create an agent token
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347046) in GitLab 15.0.
-- Two-token limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/361030/) in GitLab 16.1 with a [flag](../administration/feature_flags.md) named `cluster_agents_limit_tokens_created`.
-- Two-token limit [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/412399) in GitLab 16.2. Feature flag `cluster_agents_limit_tokens_created` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347046) in GitLab 15.0.
+> - Two-token limit [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/361030/) in GitLab 16.1 with a [flag](../administration/feature_flags.md) named `cluster_agents_limit_tokens_created`.
+> - Two-token limit [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/412399) in GitLab 16.2. Feature flag `cluster_agents_limit_tokens_created` removed.
 
 Creates a new token for an agent.
 
@@ -428,11 +406,8 @@ The response is the new token with the following fields:
 | `last_used_at`       | string or null | ISO8601 datetime when the token was last used.                    |
 | `token`              | string         | The secret token value.                                           |
 
-{{< alert type="note" >}}
-
+NOTE:
 The `token` is only returned in the response of the `POST` endpoint and cannot be retrieved afterwards.
-
-{{< /alert >}}
 
 Example request:
 
@@ -460,11 +435,7 @@ Example response:
 
 ## Revoke an agent token
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347046) in GitLab 15.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/347046) in GitLab 15.0.
 
 Revokes an agent token.
 
@@ -490,18 +461,11 @@ curl --request DELETE --header "Private-Token: <your_access_token>" "https://git
 
 ## Receptive agents
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12180) in GitLab 17.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12180) in GitLab 17.4.
 
 [Receptive agents](../user/clusters/agent/_index.md#receptive-agents) allow GitLab to integrate with Kubernetes clusters
 that cannot establish a network connection to the GitLab instance, but can be connected to by GitLab.
@@ -556,11 +520,8 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Either `public_key` or `client_cert` is set, but never both.
-
-{{< /alert >}}
 
 ### Get a single agent URL configuration
 
@@ -611,11 +572,8 @@ Example response:
 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Either `public_key` or `client_cert` is set, but never both.
-
-{{< /alert >}}
 
 ### Create an agent URL configuration
 
@@ -693,11 +651,8 @@ Example response for mTLS:
 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 If the `client_cert` and `client_key` are not provided, a private-public key pair is generated and JWT authentication is used instead of mTLS.
-
-{{< /alert >}}
 
 ### Delete an agent URL configuration
 
