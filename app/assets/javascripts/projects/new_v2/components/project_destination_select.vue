@@ -155,6 +155,10 @@ export default {
         this.shouldSkipQuery = false;
       }
     },
+    handleDropdownItemClick(namespaceId) {
+      const namespace = this.allItems.find((item) => item.id === namespaceId);
+      this.setNamespace(namespace);
+    },
     handleSelectTemplate(id, fullPath) {
       this.groupPathToFilterBy = fullPath.split(PATH_SEPARATOR).shift();
       this.setNamespace({ id, fullPath });

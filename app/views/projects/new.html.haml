@@ -7,7 +7,7 @@
 
 - if Feature.enabled?(:new_project_creation_form, @user)
   #js-vue-new-project-app{ data: {
-    namespace_full_path: GroupFinder.new(current_user).execute(id: namespace_id_from(params))&.full_path || @current_user_group&.full_path,
+    namespace_full_path: GroupFinder.new(current_user).execute(id: namespace_id_from(params))&.full_path || @current_user_group&.full_path || current_user.namespace.full_path,
     namespace_id: namespace_id_from(params) || @current_user_group&.id,
     user_namespace_id: current_user.namespace_id,
     has_errors: @project.errors.any?.to_s,
@@ -18,13 +18,17 @@
     parent_group_url: @project.parent && group_url(@project.parent),
     parent_group_name: @project.parent&.name,
     project_help_path: help_page_path("user/project/_index.md"),
+    deplyment_target: Gitlab::CurrentSettings.current_application_settings.hide_third_party_offers? || !Gitlab.com?,
+    display_sha256_repository: Feature.enabled?(:support_sha256_repositories, current_user),
     is_ci_cd_available: remote_mirror_setting_enabled?.to_s,
     can_import_projects: params[:namespace_id].presence ? current_user.can?(:import_projects, @namespace).to_s : 'true',
     import_sources_enabled: import_sources_enabled?.to_s,
     track_label: local_assigns.fetch(:track_label, 'blank_project'),
     can_select_namespace: current_user.can_select_namespace?.to_s,
     can_create_project: current_user.can_create_project?.to_s,
-    user_project_limit: current_user.projects_limit } }
+    user_project_limit: current_user.projects_limit,
+    visibility_level: selected_visibility_level(@project, params.dig(:project, :visibility_level)),
+    available_visibility_levels: available_visibility_levels(@project) } }
 - else
   .project-edit-container
     .project-edit-errors

@@ -16402,6 +16402,12 @@ msgstr ""
 msgid "Contributor analytics"
 msgstr ""
 
+msgid "Control + M"
+msgstr ""
+
+msgid "Control + Shift + M"
+msgstr ""
+
 msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
 msgstr ""
 
@@ -21946,6 +21952,9 @@ msgstr ""
 msgid "Editor toolbar"
 msgstr ""
 
+msgid "Editor|Code Editor. Press %{keyCombo} to toggle tab key behavior between indentation and navigation. Editing %{blobPath}."
+msgstr ""
+
 msgid "Edits"
 msgstr ""
 
@@ -23879,6 +23888,12 @@ msgid "Explain current vulnerability."
 msgstr ""
 
 msgid "Explain why you're reporting the user."
+msgstr ""
+
+msgid "Explicitly subscribed"
+msgstr ""
+
+msgid "Explicitly unsubscribed"
 msgstr ""
 
 msgid "Explore"
@@ -45906,6 +45921,9 @@ msgstr ""
 msgid "ProjectsNew|Analyze your source code for known security vulnerabilities."
 msgstr ""
 
+msgid "ProjectsNew|Analyze your source code for known security vulnerabilities. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
 msgid "ProjectsNew|Available only for projects within groups"
 msgstr ""
 
@@ -45969,6 +45987,9 @@ msgstr ""
 msgid "ProjectsNew|Initialize repository with a README"
 msgstr ""
 
+msgid "ProjectsNew|Might break existing functionality with other repositories or APIs. It is not possible to change SHA-256 repositories back to the default SHA-1 hashing algorithm."
+msgstr ""
+
 msgid "ProjectsNew|Might break existing functionality with other repositories or APIs. It's not possible to change SHA-256 repositories back to the default SHA-1 hashing algorithm."
 msgstr ""
 
@@ -45982,6 +46003,9 @@ msgid "ProjectsNew|More templates are available after sign-up."
 msgstr ""
 
 msgid "ProjectsNew|Must start with a lowercase or uppercase letter, digit, emoji, or underscore. Can also contain dots, pluses, dashes, or spaces."
+msgstr ""
+
+msgid "ProjectsNew|My awesome project"
 msgstr ""
 
 msgid "ProjectsNew|New project"
@@ -46003,6 +46027,9 @@ msgid "ProjectsNew|Project description %{tag_start}(optional)%{tag_end}"
 msgstr ""
 
 msgid "ProjectsNew|Project name"
+msgstr ""
+
+msgid "ProjectsNew|Project slug"
 msgstr ""
 
 msgid "ProjectsNew|Projects"
@@ -46042,6 +46069,9 @@ msgid "ProjectsNew|You've reached your limit of %{limit} projects created. Conta
 msgstr ""
 
 msgid "ProjectsNew|Your project will be created at:"
+msgstr ""
+
+msgid "ProjectsNew|my-awesome-project"
 msgstr ""
 
 msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."

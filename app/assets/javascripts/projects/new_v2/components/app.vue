@@ -261,6 +261,8 @@ export default {
       v-if="currentStep === 2"
       :key="selectedProjectOption.key"
       :option="selectedProjectOption"
+      :namespace-id="selectedNamespace"
+      :namespace-full-path="namespaceFullPath"
       data-testid="new-project-step2"
       @back="onBack"
     />

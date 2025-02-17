@@ -44,12 +44,16 @@ export default {
           {{ title }}
         </slot>
       </div>
-      <p v-if="disabled && disabledMessage" class="help-text !gl-text-warning">
-        {{ disabledMessage }}
-      </p>
-      <p v-if="description" class="help-text">
-        {{ description }}
-      </p>
+      <slot name="disabled-message">
+        <p v-if="disabled && disabledMessage" class="help-text !gl-text-warning">
+          {{ disabledMessage }}
+        </p>
+      </slot>
+      <slot name="description">
+        <p v-if="description" class="help-text">
+          {{ description }}
+        </p>
+      </slot>
     </gl-form-checkbox>
   </div>
 </template>

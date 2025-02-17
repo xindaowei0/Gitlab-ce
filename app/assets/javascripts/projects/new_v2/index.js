@@ -30,6 +30,10 @@ export function initNewProjectForm() {
     canCreateProject,
     userProjectLimit,
     newProjectGuidelines,
+    deplymentTarget,
+    displaySha256Repository,
+    visibilityLevel,
+    availableVisibilityLevels,
   } = el.dataset;
 
   const props = {
@@ -59,6 +63,10 @@ export function initNewProjectForm() {
     parentGroupUrl,
     parentGroupName,
     projectsUrl,
+    deplymentTarget: parseBoolean(deplymentTarget),
+    displaySha256Repository: parseBoolean(displaySha256Repository),
+    visibilityLevel,
+    availableVisibilityLevels,
   };
 
   return new Vue({

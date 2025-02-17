@@ -6,7 +6,8 @@ export default {
   props: {
     selected: {
       type: Array,
-      required: true,
+      required: false,
+      default: () => [],
     },
   },
   data() {
