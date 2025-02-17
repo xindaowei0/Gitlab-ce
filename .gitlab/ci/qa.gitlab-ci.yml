@@ -29,6 +29,13 @@
     WORKING_DIR: qa/gems/gitlab-cng
   cache: *qa-ruby-cng-gems-cache
 
+.qa-omnibus-job-base:
+  extends:
+    - .qa-job-base
+  variables:
+    WORKING_DIR: qa/gems/gitlab-omnibus
+  cache: *qa-ruby-cng-gems-cache
+
 .e2e-trigger-base:
   extends: .production  # this makes sure GITLAB_ALLOW_SEPARATE_CI_DATABASE is passed to the child pipeline
   stage: qa
@@ -126,6 +133,13 @@ qa:rspec-cng:
   extends:
     - .qa-cng-job-base
     - .qa:rules:gitlab-cng
+  script:
+    - bundle exec rspec --force-color
+
+qa:rspec-omnibus:
+  extends:
+    - .qa-omnibus-job-base
+    - .qa:rules:gitlab-omnibus
   script:
     - bundle exec rspec --force-color
 

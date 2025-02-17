@@ -1,0 +1,148 @@
+#!/usr/bin/env bash
+
+# Check for required tools
+function check_required_tools() {
+  local missing_tools=()
+
+  # Check for gum
+  if ! command -v gum &> /dev/null; then
+    missing_tools+=("gum")
+  fi
+
+  # Check for fzf
+  if ! command -v fzf &> /dev/null; then
+    missing_tools+=("fzf")
+  fi
+
+  if [ ${#missing_tools[@]} -ne 0 ]; then
+    echo "The following required tools are missing: ${missing_tools[*]}"
+    echo "Please install them before proceeding."
+    echo "For example, you can install them using Homebrew on macOS:"
+    echo "  brew install ${missing_tools[*]}"
+    exit 1
+  fi
+}
+
+check_required_tools
+
+# Function to display a styled welcome message
+function display_welcome_message() {
+  gum style --border double --margin "1" --padding "2" --align center -- \
+  "Welcome to the E2E Framework Onboarding
+
+This tool will guide you through setting up your environment,
+running tests, adding new tests, and accessing documentation
+on the E2E QA Framework.
+
+Please select an option to get started. 🚀"
+}
+
+function onboarding_menu() {
+  while true; do
+    CHOICE=$(gum choose "🧫 Setup Test Environment" "▶️ Run Tests" "+ Add New Tests" "📚 View Documentation" "👋 Exit")
+
+    case $CHOICE in
+      "🧫 Setup Test Environment")
+        setup_test_environment_steps
+        ;;
+      "▶️ Run Tests")
+        run_tests_steps
+        ;;
+      "+ Add New Tests")
+        add_new_tests_steps
+        ;;
+      "📚 View Documentation")
+        view_documentation_steps
+        ;;
+      "👋 Exit")
+        break
+        ;;
+      *)
+        echo "Invalid option. Please try again."
+        ;;
+    esac
+  done
+}
+
+function setup_test_environment_steps() {
+  while true; do
+    ENVIRONMENT=$(gum choose "Test against a local GDK installation" "Test against an Omnibus (Self-managed) installation" "Test against GitLab Cloud Native (CNG) installation" "Back")
+
+    case $ENVIRONMENT in
+      "Test against a local GDK installation")
+        display_markdown "guides/gdk_setup.md"
+        ;;
+      "Test against an Omnibus (Self-managed) installation")
+        display_markdown "guides/omnibus_setup.md"
+        ;;
+      "Test against GitLab Cloud Native (CNG) installation")
+        display_markdown "guides/cng_setup.md"
+        ;;
+      "Back")
+        break
+        ;;
+      *)
+        echo "Invalid option. Please try again."
+        ;;
+    esac
+  done
+}
+
+function display_markdown() {
+  local file_path="$1"
+  if [ -f "$file_path" ]; then
+    gum style --border normal --margin "1" --padding "1" -- "$(cat "$file_path")"
+  else
+    echo "Guide not found: $file_path"
+  fi
+}
+
+function run_tests_steps() {
+  # Directly display the markdown for running tests
+  display_markdown "guides/running_tests.md"
+}
+
+function add_new_tests_steps() {
+  while true; do
+    CHOICE=$(gum choose "Add unit test" "Add integration test" "Back")
+
+    case $CHOICE in
+      "Add unit test")
+        echo "Adding a unit test..."
+        ;;
+      "Add integration test")
+        echo "Adding an integration test..."
+        ;;
+      "Back")
+        break
+        ;;
+      *)
+        echo "Invalid option. Please try again."
+        ;;
+    esac
+  done
+}
+
+function view_documentation_steps() {
+  while true; do
+    CHOICE=$(gum choose "View user guide" "View developer guide" "Back")
+
+    case $CHOICE in
+      "View user guide")
+        echo "Displaying user guide..."
+        ;;
+      "View developer guide")
+        echo "Displaying developer guide..."
+        ;;
+      "Back")
+        break
+        ;;
+      *)
+        echo "Invalid option. Please try again."
+        ;;
+    esac
+  done
+}
+
+display_welcome_message
+onboarding_menu
