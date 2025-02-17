@@ -2,3 +2,11 @@ include:
   - local: gems/gem.gitlab-ci.yml
     inputs:
       gem_name: "gitlab-housekeeper"
+
+gitlab-housekeeper-integration-test:
+  script:
+    - mkdir -p keeps
+    - cp spec/fixtures/pretty_useless_keep.rb keeps/
+    - bundle exec gitlab-housekeeper -k Keeps::PrettyUselessKeep -d
+    - bundle exec gitlab-housekeeper -k Keeps::PrettyUselessKeep -d -m 3
+    - bundle exec gitlab-housekeeper -k Keeps::PrettyUselessKeep -d -m 3 --filter-identifiers=2
