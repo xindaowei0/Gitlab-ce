@@ -58,22 +58,14 @@ module Ci
         if preview_mode?
           "Would have migrated project id: #{project.id}."
         else
-          result = perform_migration!(project)
+          perform_migration!(project)
+          @success_count += 1
 
-          if result.success?
-            @success_count += 1
-            "Migrated project id: #{project.id}."
-          else
-            log_error(project, result.message)
-          end
+          "Migrated project id: #{project.id}."
         end
       rescue StandardError => error
-        log_error(project, error.message)
-      end
-
-      def log_error(project, message)
         @failed_projects << project
-        "Error migrating project id: #{project.id}, error: #{message}"
+        "Error migrating project id: #{project.id}, error: #{error.message}"
       end
 
       def perform_migration!(project)

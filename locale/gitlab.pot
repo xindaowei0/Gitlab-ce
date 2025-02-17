@@ -9479,6 +9479,9 @@ msgstr ""
 msgid "Billing|Awaiting member signup"
 msgstr ""
 
+msgid "Billing|Cannot remove the last owner."
+msgstr ""
+
 msgid "Billing|Cannot remove user"
 msgstr ""
 
@@ -40597,6 +40600,9 @@ msgid "Package type must be Debian"
 msgstr ""
 
 msgid "Package type must be Helm"
+msgstr ""
+
+msgid "Package type must be Maven"
 msgstr ""
 
 msgid "Package type must be NuGet"
