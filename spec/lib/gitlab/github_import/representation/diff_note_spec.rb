@@ -34,6 +34,14 @@ RSpec.describe Gitlab::GithubImport::Representation::DiffNote, feature_category:
   let(:updated_at) { Time.new(2017, 1, 1, 12, 15) }
 
   shared_examples 'a DiffNote representation' do
+    context 'when note body is present' do
+      it 'formats the note body using MarkdownText' do
+        expect(Gitlab::GithubImport::MarkdownText).to receive(:format).with(note_body)
+
+        subject
+      end
+    end
+
     it 'returns an instance of DiffNote' do
       expect(note).to be_an_instance_of(described_class)
     end
