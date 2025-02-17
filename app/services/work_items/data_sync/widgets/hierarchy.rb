@@ -6,7 +6,7 @@ module WorkItems
       class Hierarchy < Base
         ALLOWED_PARAMS = %i[parent_work_item_id].freeze
 
-        def after_save_commit
+        def after_create
           return unless target_work_item.get_widget(:hierarchy)
 
           handle_parent

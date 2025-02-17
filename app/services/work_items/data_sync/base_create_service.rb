@@ -49,6 +49,42 @@ module WorkItems
 
         @callbacks
       end
+
+      private
+
+      # Make sure to update the moved_to field on the original work item within work item creation transaction.
+      # Otherwise if there is a Runtime error within after_save_commit callbacks, the new work item is created but
+      # original work item is not marked as moved to new work item.
+      def transaction_create(new_work_item)
+        super.tap do |save_result|
+          break save_result unless save_result
+
+          original_work_item.update(moved_to: new_work_item)
+
+          close_service = Issues::CloseService.new(container: original_work_item.namespace, current_user: current_user)
+          close_service.execute(original_work_item, notifications: false, system_note: true)
+
+          move_system_notes(new_work_item)
+        end
+      end
+
+      def move_system_notes(new_work_item)
+        SystemNoteService.noteable_moved(
+          new_work_item,
+          new_work_item.project,
+          work_item,
+          current_user,
+          direction: :from
+        )
+
+        SystemNoteService.noteable_moved(
+          work_item,
+          work_item.project,
+          new_work_item,
+          current_user,
+          direction: :to
+        )
+      end
     end
   end
 end

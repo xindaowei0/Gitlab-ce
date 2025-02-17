@@ -29,7 +29,7 @@ RSpec.describe WorkItems::DataSync::Widgets::Hierarchy, feature_category: :team_
       target_work_item.project.add_developer(current_user)
     end
 
-    describe "#after_save_commit" do
+    describe "#after_create" do
       context 'when target work item has hierarchy widget' do
         before do
           allow(target_work_item).to receive(:get_widget).with(:hierarchy).and_return(true)
@@ -41,7 +41,7 @@ RSpec.describe WorkItems::DataSync::Widgets::Hierarchy, feature_category: :team_
 
           expected_child_items_titles = work_item.work_item_children.map(&:title)
 
-          callback.after_save_commit
+          callback.after_create
 
           # these are the newly copied child records
           new_children = target_work_item.reload.work_item_children.where(moved_to_id: nil)
@@ -62,7 +62,7 @@ RSpec.describe WorkItems::DataSync::Widgets::Hierarchy, feature_category: :team_
           # new target work item and its 2 child tasks are located within new namespace
           expect(target_work_item.namespace.work_items.count).to eq(3)
 
-          # child items are relinked in `after_save_commit`
+          # child items are relinked in `after_create`
           expect(work_item.reload.work_item_children).to be_empty
         end
       end
@@ -90,38 +90,38 @@ RSpec.describe WorkItems::DataSync::Widgets::Hierarchy, feature_category: :team_
     let_it_be_with_reload(:work_item) { create(:work_item, :task) }
     let_it_be_with_reload(:target_work_item) { create(:work_item, :task) }
 
-    describe "#after_save_commit" do
+    describe "#after_create" do
       context "when the work item does not have the hierarchy widget" do
         before do
           allow(target_work_item).to receive(:get_widget).with(:hierarchy).and_return(false)
         end
 
         it "does not copy the parent" do
-          expect { callback.after_save_commit }.not_to change { target_work_item.parent_link }
+          expect { callback.after_create }.not_to change { target_work_item.parent_link }
         end
       end
 
       it "does not copy the parent when there is no parent_link record" do
-        expect { callback.after_save_commit }.not_to change { target_work_item.parent_link }
+        expect { callback.after_create }.not_to change { target_work_item.parent_link }
       end
 
       context "when there is a parent_link record" do
         let_it_be(:parent_link) { create(:parent_link, work_item: work_item, work_item_parent: parent) }
 
         it "copies the parent to the target_work_item" do
-          expect { callback.after_save_commit }.to change {
+          expect { callback.after_create }.to change {
             target_work_item.reload.work_item_parent
           }.from(nil).to(parent)
         end
 
         it "created a new work_item_parent_link record" do
-          expect { callback.after_save_commit }.to change { WorkItems::ParentLink.count }.by(1)
+          expect { callback.after_create }.to change { WorkItems::ParentLink.count }.by(1)
         end
 
         it "sets the parent_link namespace_id correctly" do
           expect(target_work_item.parent_link).to be_nil
 
-          callback.after_save_commit
+          callback.after_create
 
           expect(target_work_item.reload.parent_link.namespace_id).to eq(target_work_item.namespace_id)
         end
