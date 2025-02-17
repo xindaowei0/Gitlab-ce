@@ -10,6 +10,13 @@ query getPipelineAnalytics($fullPath: ID!, $fromTime: Time!, $toTime: Time!) {
           p50
         }
       }
+
+      timeSeries(period: DAY) {
+        successCount: count(status: SUCCESS)
+        failedCount: count(status: FAILED)
+        otherCount: count(status: OTHER)
+        label
+      }
     }
   }
 }

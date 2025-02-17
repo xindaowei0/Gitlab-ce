@@ -1,5 +1,7 @@
 <script>
 import { GlCollapsibleListbox, GlFormGroup, GlSkeletonLoader } from '@gitlab/ui';
+import { GlStackedColumnChart } from '@gitlab/ui/dist/charts';
+
 import { s__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { getDateInPast } from '~/lib/utils/datetime_utility';
@@ -16,6 +18,7 @@ export default {
   components: {
     GlCollapsibleListbox,
     GlFormGroup,
+    GlStackedColumnChart,
     GlSkeletonLoader,
     StatisticsList,
   },
@@ -29,12 +32,15 @@ export default {
     return {
       dateRange: DATE_RANGE_LAST_WEEK,
       pipelineAnalytics: {
-        count: null,
-        successCount: null,
-        failedCount: null,
-        durationStatistics: {
-          p50: null,
+        aggregate: {
+          count: null,
+          successCount: null,
+          failedCount: null,
+          durationStatistics: {
+            p50: null,
+          },
         },
+        timeSeries: [],
       },
     };
   },
@@ -49,7 +55,7 @@ export default {
         };
       },
       update(data) {
-        return data?.project?.pipelineAnalytics?.aggregate;
+        return data?.project?.pipelineAnalytics;
       },
       error() {
         createAlert({
@@ -63,13 +69,31 @@ export default {
       return this.$apollo.queries.pipelineAnalytics.loading;
     },
     formattedCounts() {
-      const { count, successCount, failedCount, durationStatistics } = this.pipelineAnalytics;
+      const { count, successCount, failedCount, durationStatistics } =
+        this.pipelineAnalytics.aggregate;
       return {
         total: count === null ? '-' : count,
         meanDuration: durationStatistics.p50,
         successRatio: Number(count) ? (successCount / count) * 100 : 0,
         failureRatio: Number(count) ? (failedCount / count) * 100 : 0,
       };
+    },
+    piplineStatusChart() {
+      const groupBy = [];
+      const bars = [
+        { name: s__('Pipeline|Successful'), data: [] },
+        { name: s__('Pipeline|Failed'), data: [] },
+        { name: s__('Pipeline|Other'), data: [] },
+      ];
+
+      this.pipelineAnalytics.timeSeries.forEach((d) => {
+        groupBy.push(d.label);
+        bars[0].data.push(d.successCount);
+        bars[1].data.push(d.failedCount);
+        bars[2].data.push(d.otherCount);
+      });
+
+      return { groupBy, bars };
     },
   },
   dateRangeItems: [
@@ -111,5 +135,12 @@ export default {
       <rect x="150" width="45" height="18" rx="4" />
     </gl-skeleton-loader>
     <statistics-list v-else :counts="formattedCounts" />
+    <gl-stacked-column-chart
+      x-axis-title="X Axis"
+      y-axis-title="Y Axis"
+      x-axis-type="category"
+      :group-by="piplineStatusChart.groupBy"
+      :bars="piplineStatusChart.bars"
+    />
   </div>
 </template>

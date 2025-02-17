@@ -40599,9 +40599,6 @@ msgstr ""
 msgid "Package type must be Helm"
 msgstr ""
 
-msgid "Package type must be Maven"
-msgstr ""
-
 msgid "Package type must be NuGet"
 msgstr ""
 
@@ -42812,6 +42809,9 @@ msgstr ""
 msgid "Pipeline|Only the first 100 jobs per stage are displayed"
 msgstr ""
 
+msgid "Pipeline|Other"
+msgstr ""
+
 msgid "Pipeline|Passed"
 msgstr ""
 
@@ -42870,6 +42870,9 @@ msgid "Pipeline|Stop pipeline"
 msgstr ""
 
 msgid "Pipeline|Stop pipeline #%{pipelineId}?"
+msgstr ""
+
+msgid "Pipeline|Successful"
 msgstr ""
 
 msgid "Pipeline|Tag name"
