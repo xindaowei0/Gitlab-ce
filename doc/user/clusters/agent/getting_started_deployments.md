@@ -190,12 +190,9 @@ In this section, you'll build a simple Kubernetes manifest as an OCI artifact, t
 
 ## Secure the GitLab pipeline access
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The previously deployed agent is configured using the `.gitlab/agents/testing/config.yaml` file.
 By default, the configuration enables access to the clusters configured in the project where the GitLab pipelines run.

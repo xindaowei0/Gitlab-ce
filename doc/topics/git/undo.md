@@ -216,12 +216,9 @@ The commits are now `A-B-C-D-E`.
 Alternatively, [cherry-pick](../../user/project/merge_requests/cherry_pick_changes.md#cherry-pick-a-single-commit)
 that commit into a new merge request.
 
-{{< alert type="note" >}}
-
+NOTE:
 Another solution is to reset to `B` and commit `E`. However, this solution results in `A-B-E`,
 which clashes with what others have locally. Don't use this solution if your branch is shared.
-
-{{< /alert >}}
 
 ### Recover undone commits
 
@@ -284,11 +281,8 @@ of detached commits is performed, or a cleanup is run manually. Even the cleanup
 You should not change the history when you're working in a public branch
 or a branch that might be used by others.
 
-{{< alert type="note" >}}
-
+NOTE:
 Never modify the commit history of your [default branch](../../user/project/repository/branches/default.md) or shared branch.
-
-{{< /alert >}}
 
 ### Modify history with `git rebase`
 
@@ -320,12 +314,9 @@ and delete commits.
 # Empty commits are commented out
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 If you decide to stop a rebase, do not close your editor.
 Instead, remove all uncommented lines and save.
-
-{{< /alert >}}
 
 Use `git rebase` carefully on shared and remote branches.
 Experiment locally before you push to the remote repository.

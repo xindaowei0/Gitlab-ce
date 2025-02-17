@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Badges
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Badges are a unified way to present condensed pieces of information about your projects.
 A badge consists of a small image and a URL that the image points to.
@@ -90,11 +87,8 @@ The following table shows the default test coverage limits and badge colors:
 | Low | 0 up to 75%  | <span style="color: #e05d44">■</span> `#e05d44` |
 | Unknown | No coverage | <span style="color: #9f9f9f">■</span> `#9f9f9f` |
 
-{{< alert type="note" >}}
-
+NOTE:
 *Up to* means up to, but not including, the upper bound.
-
-{{< /alert >}}
 
 ### Change the default limits
 
@@ -167,12 +161,9 @@ page of any project that belongs to the group.
 By adding a badge to a group, you add and enforce a project-level badge
 for all projects in the group.
 
-{{< alert type="note" >}}
-
+NOTE:
 While these badges appear as project-level badges in the codebase, they
 cannot be edited or deleted at the project level.
-
-{{< /alert >}}
 
 If you need individual badges for each project, either:
 
@@ -210,11 +201,8 @@ Then you can use the link to embed the badge in your HTML or Markdown pages.
 1. Expand **General pipelines**.
 1. In the **Pipeline status**, **Coverage report**, or **Latest release** sections, view the URLs for the images.
 
-{{< alert type="note" >}}
-
+NOTE:
 The pipeline status badge is based on specific Git revisions (branches). Ensure you select the appropriate branch to view the correct pipeline status.
-
-{{< /alert >}}
 
 ## Customize badges
 
@@ -294,7 +282,7 @@ To edit a badge in a project or group:
 1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Settings > General**.
 1. Expand **Badges**.
-1. Next to the badge you want to edit, select **Edit** ({{< icon name="pencil" >}}).
+1. Next to the badge you want to edit, select **Edit** (**{pencil}**).
 1. Edit the **Name**, **Link**, or **Badge image URL**.
 1. Select **Save changes**.
 
@@ -305,14 +293,11 @@ To delete a badge in a project or group:
 1. On the left sidebar, select **Search or go to** and find your project or group.
 1. Select **Settings > General**.
 1. Expand **Badges**.
-1. Next to the badge you want to delete, select **Delete** ({{< icon name="remove" >}}).
+1. Next to the badge you want to delete, select **Delete** (**{remove}**).
 1. On the confirmation dialog, select **Delete badge**.
 
-{{< alert type="note" >}}
-
+NOTE:
 Badges associated with a group can be edited or deleted only at the [group level](#group-badges).
-
-{{< /alert >}}
 
 ## Placeholders
 
@@ -333,11 +318,8 @@ The following placeholders are available:
   project's repository
 - `%{latest_tag}`: Latest tag added to the project's repository
 
-{{< alert type="note" >}}
-
+NOTE:
 Placeholders allow badges to expose otherwise-private information, such as the
 default branch or commit SHA when the project is configured to have a private
 repository. This behavior is intentional, as badges are intended to be used publicly. Avoid
 using these placeholders if the information is sensitive.
-
-{{< /alert >}}

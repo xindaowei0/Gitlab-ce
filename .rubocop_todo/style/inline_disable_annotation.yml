@@ -1,6 +1,7 @@
 ---
 Style/InlineDisableAnnotation:
   Exclude:
+    - 'Gemfile'
     - 'Guardfile'
     - 'app/channels/graphql_channel.rb'
     - 'app/controllers/abuse_reports_controller.rb'
@@ -1101,6 +1102,8 @@ Style/InlineDisableAnnotation:
     - 'ee/app/graphql/types/epic_health_status_type.rb'
     - 'ee/app/graphql/types/epic_issue_type.rb'
     - 'ee/app/graphql/types/external_issue_type.rb'
+    - 'ee/app/graphql/types/forecasting/datapoint_type.rb'
+    - 'ee/app/graphql/types/forecasting/forecast_type.rb'
     - 'ee/app/graphql/types/geo/registry_class_enum.rb'
     - 'ee/app/graphql/types/gitlab_subscriptions/preview_billable_user_change_type.rb'
     - 'ee/app/graphql/types/incident_management/escalation_rule_input_type.rb'
@@ -1673,10 +1676,12 @@ Style/InlineDisableAnnotation:
     - 'lib/api/deploy_keys.rb'
     - 'lib/api/discussions.rb'
     - 'lib/api/entities/basic_project_details.rb'
+    - 'lib/api/entities/ci/runner_details.rb'
     - 'lib/api/entities/feature.rb'
     - 'lib/api/entities/ml/mlflow/search_runs.rb'
     - 'lib/api/entities/project.rb'
     - 'lib/api/entities/project_details.rb'
+    - 'lib/api/entities/project_integration.rb'
     - 'lib/api/entities/project_with_access.rb'
     - 'lib/api/group_boards.rb'
     - 'lib/api/groups.rb'
