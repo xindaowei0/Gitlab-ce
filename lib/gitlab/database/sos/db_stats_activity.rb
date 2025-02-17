@@ -49,7 +49,7 @@ module Gitlab
               c.relname, con.conname;
           SQL
 
-          platform_info: <<~SQL
+          platform_info: <<~SQL,
             SELECT
               name AS key,
               setting AS value
@@ -57,6 +57,14 @@ module Gitlab
             WHERE name IN ('server_version', 'data_directory', 'rds.extensions', 'cloudsql.supported_extensions')
             UNION ALL
             SELECT 'System information', version();
+          SQL
+
+          collation_check: <<~SQL
+            SELECT collname AS COLLATION_NAME,
+              collversion AS VERSION,
+              pg_collation_actual_version(oid) AS actual_version
+            FROM pg_collation
+            WHERE collprovider = 'c';
           SQL
         }.freeze
 
