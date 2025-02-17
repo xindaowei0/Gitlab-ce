@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting Geo synchronization and verification errors
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 If you notice replication or verification failures in `Admin > Geo > Sites` or the [Sync status Rake task](common.md#sync-status-rake-task), you can try to resolve the failures with the following general steps:
 
@@ -40,12 +37,9 @@ replication or verification for individual records synchronously or asynchronous
 
 #### Obtaining a Replicator instance
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions.
 Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 Before you can perform any sync or verify operations, you need to obtain a Replicator instance.
 
@@ -247,18 +241,11 @@ models that correspond to Geo registry tables that can be queried are:
 
 ### Resync and reverify multiple components
 
-{{< history >}}
+> - Bulk resync and reverify [added](https://gitlab.com/gitlab-org/gitlab/-/issues/364729) in GitLab 16.5.
 
-- Bulk resync and reverify [added](https://gitlab.com/gitlab-org/gitlab/-/issues/364729) in GitLab 16.5.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions.
 Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 The following sections describe how to use internal application commands in the
 [Rails console](../../../operations/rails_console.md#starting-a-rails-console-session) to cause bulk
@@ -278,12 +265,9 @@ Alternatively,
 **on the secondary Geo site** to gather more information, or execute these operations manually using
 the snippets below.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions.
 Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 ##### Sync all resources of one component that failed to sync
 
@@ -425,11 +409,8 @@ If you encounter these errors in your primary site `geo.log`, they're also refle
 1. In a Puma or Sidekiq node in the primary site, [open a Rails console](../../../operations/rails_console.md#starting-a-rails-console-session).
 1. Run the following snippet to find the affected artifacts containing the `File is not checksummable` message:
 
-{{< alert type="note" >}}
-
+NOTE:
 The example provided below uses `JobArtifact` blob type; however, the same solution applies to any blob type that Geo uses.
-
-{{< /alert >}}
 
 ```ruby
 
@@ -561,13 +542,10 @@ is [enabled on the secondary site](../../../packages/container_registry.md#enabl
 
 ### Message: `Synchronization failed - Error syncing repository`
 
-{{< alert type="warning" >}}
-
+WARNING:
 If large repositories are affected by this problem,
 their resync may take a long time and cause significant load on your Geo sites,
 storage and network systems.
-
-{{< /alert >}}
 
 The following error message indicates a consistency check error when syncing the repository:
 
@@ -726,11 +704,8 @@ to transfer each affected repository from the primary to the secondary site.
 
 ## Find repository check failures in a Geo secondary site
 
-{{< alert type="note" >}}
-
+NOTE:
 All repositories data types have been migrated to the Geo Self-Service Framework in GitLab 16.3. There is an [issue to implement this functionality back in the Geo Self-Service Framework](https://gitlab.com/gitlab-org/gitlab/-/issues/426659).
-
-{{< /alert >}}
 
 For GitLab 16.2 and earlier:
 
@@ -748,11 +723,8 @@ Repository check failures on a Geo secondary site do not necessarily imply a rep
 [Start a Rails console session](../../../operations/rails_console.md#starting-a-rails-console-session)
 to enact the following, basic troubleshooting steps.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 ### Get the number of repositories that failed the repository check
 
@@ -796,18 +768,16 @@ to start again from scratch, there are a few steps that can help you:
 
 1. Clear Gitaly/Gitaly Cluster data.
 
-   {{< tabs >}}
+   ::Tabs
 
-   {{< tab title="Gitaly" >}}
+   :::TabTitle Gitaly
 
    ```shell
    mv /var/opt/gitlab/git-data/repositories /var/opt/gitlab/git-data/repositories.old
    sudo gitlab-ctl reconfigure
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="Gitaly Cluster" >}}
+   :::TabTitle Gitaly Cluster
 
    1. Optional. Disable the Praefect internal load balancer.
    1. Stop Praefect on each Praefect server:
@@ -844,25 +814,17 @@ to start again from scratch, there are a few steps that can help you:
 
    1. Optional. If you disabled it, reactivate the Praefect internal load balancer.
 
-      {{< /tab >}}
+   ::EndTabs
 
-   {{< /tabs >}}
-
-   {{< alert type="note" >}}
-
-You may want to remove the `/var/opt/gitlab/git-data/repositories.old` in the future
+   NOTE:
+   You may want to remove the `/var/opt/gitlab/git-data/repositories.old` in the future
    as soon as you confirmed that you don't need it anymore, to save disk space.
-
-   {{< /alert >}}
 
 1. Optional. Rename other data folders and create new ones.
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    You may still have files on the **secondary** site that have been removed from the **primary** site, but this
    removal has not been reflected. If you skip this step, these files are not removed from the Geo **secondary** site.
-
-   {{< /alert >}}
 
    Any uploaded content (like file attachments, avatars, or LFS objects) is stored in a
    subfolder in one of these paths:
@@ -894,11 +856,8 @@ You may want to remove the `/var/opt/gitlab/git-data/repositories.old` in the fu
 
 1. Reset the Tracking Database.
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    If you skipped the optional step 3, be sure both `geo-postgresql` and `postgresql` services are running.
-
-   {{< /alert >}}
 
    ```shell
    gitlab-rake db:drop:geo DISABLE_DATABASE_ENVIRONMENT_CHECK=1   # on a secondary app node

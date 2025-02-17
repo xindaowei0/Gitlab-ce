@@ -463,8 +463,6 @@
   - 1
 - - import_refresh_import_jid
   - 1
-- - import_user_mapping_assignment_from_csv
-  - 1
 - - incident_management
   - 2
 - - incident_management_apply_incident_sla_exceeded_label
@@ -854,8 +852,6 @@
 - - security_orchestration_configuration_create_bot
   - 1
 - - security_orchestration_configuration_remove_bot
-  - 1
-- - security_orchestration_configuration_remove_bot_for_namespace
   - 1
 - - security_orchestration_policy_rule_schedule_namespace
   - 1

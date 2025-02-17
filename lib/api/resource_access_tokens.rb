@@ -111,7 +111,7 @@ module API
             type: Date,
             desc: "The expiration date of the token",
             default: PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS.days.from_now,
-            documentation: { example: '"2021-01-31' }
+            documentation: { example: '"2021-01-31', default: "Current time + #{PersonalAccessToken::MAX_PERSONAL_ACCESS_TOKEN_LIFETIME_IN_DAYS} days." }
           optional :description,
             type: String,
             desc: "Resource access token description",

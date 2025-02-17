@@ -28,5 +28,23 @@ namespace :gitlab do
     end
 
     task generate_and_check: [:generate, :validate]
+
+    desc 'GitLab | OpenAPI | Check if OpenAPI doc are up to date'
+    task check_doc: [:environment, :enable_feature_flags] do
+      ENV['store'] = 'tmp/openapi.json'
+      Rake::Task["oapi:fetch"].invoke(['openapi.json'])
+
+      current_doc = YAML.load_file('doc/api/openapi/openapi_v2.yaml')
+      generated_doc = Gitlab::Json.parse(File.read('tmp/openapi_swagger_doc.json'))
+
+      if current_doc == generated_doc
+        puts "OpenAPI documentation is up to date"
+      else
+        format_output(
+          'OpenAPI documentation is outdated! Please update it by running `bin/rake gitlab:openapi:generate`.'
+        )
+        abort
+      end
+    end
   end
 end

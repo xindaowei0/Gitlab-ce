@@ -1,28 +1,19 @@
 ---
+
 stage: Tenant Scale
 group: Organizations
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Multiple Databases
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/6168) in GitLab 15.7.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/6168) in GitLab 15.7.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature is not ready for production use
-
-{{< /alert >}}
 
 By default, GitLab uses a single application database, referred to as the `main` database.
 
@@ -53,11 +44,7 @@ databases. Some examples:
 
 ## Migrate existing installations using a script
 
-{{< history >}}
-
-- A script for migrating existing Linux package installations was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368729) in GitLab 16.8.
-
-{{< /history >}}
+> - A script for migrating existing Linux package installations was [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368729) in GitLab 16.8.
 
 ### Existing Linux package installations
 
@@ -146,11 +133,8 @@ sudo gitlab-rake gitlab:db:truncate_legacy_tables:ci
 To migrate existing data from the `main` database to the `ci` database, you can
 copy the database across.
 
-{{< alert type="note" >}}
-
+NOTE:
 If something unexpected happens during the migration, it is safe to start over.
-
-{{< /alert >}}
 
 ### Existing self-compiled installation
 
@@ -239,13 +223,10 @@ see [PostgreSQL replication and failover for Linux package installations](replic
 
 To configure GitLab to use multiple application databases, follow the instructions below for your installation type.
 
-{{< alert type="warning" >}}
-
+WARNING:
 You must stop GitLab before setting up multiple databases. This prevents
 split-brain situations, where `main` data is written to the `ci` database, and
 the other way around.
-
-{{< /alert >}}
 
 ### Self-compiled installations
 
