@@ -210,3 +210,36 @@ export function getBaseAdditionalProperties(additionalProperties) {
     Object.keys(BASE_ADDITIONAL_PROPERTIES).includes(key),
   );
 }
+
+export function getBrowserInfo() {
+  const { client } = window.gl;
+  const { userAgent } = window.navigator;
+  let name = 'unknown';
+  let version = 'unknown';
+
+  switch (true) {
+    case client.isChrome:
+      /* eslint-disable @gitlab/require-i18n-strings */
+      name = 'Chrome';
+      version = userAgent.match(/Chrome\/([\d.]+)/)?.[1] || 'unknown';
+      break;
+    case client.isFirefox:
+      name = 'Firefox';
+      version = userAgent.match(/Firefox\/([\d.]+)/)?.[1] || 'unknown';
+      break;
+    case client.isSafari:
+      name = 'Safari';
+      version = userAgent.match(/Version\/([\d.]+)/)?.[1] || 'unknown';
+      break;
+    case client.isEdge:
+      name = 'Edge';
+      /* eslint-enable @gitlab/require-i18n-strings */
+      version = userAgent.match(/Edg\/([\d.]+)/)?.[1] || 'unknown';
+      break;
+    default:
+      name = 'unknown';
+      version = 'unknown';
+  }
+
+  return { name, version };
+}

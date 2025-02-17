@@ -9,6 +9,7 @@ import {
   validateAdditionalProperties,
   getCustomAdditionalProperties,
   getBaseAdditionalProperties,
+  getBrowserInfo,
 } from '~/tracking/utils';
 import { TRACKING_CONTEXT_SCHEMA } from '~/experimentation/constants';
 import { REFERRER_TTL, URLS_CACHE_STORAGE_KEY } from '~/tracking/constants';
@@ -255,6 +256,86 @@ describe('~/tracking/utils', () => {
         label: 'value',
         property: 'property',
         value: 123,
+      });
+    });
+  });
+
+  describe('getBrowserInfo', () => {
+    const mockUserAgent = (agent) => {
+      Object.defineProperty(window.navigator, 'userAgent', {
+        value: agent,
+        configurable: true,
+      });
+    };
+
+    beforeEach(() => {
+      window.gl = window.gl || {};
+      window.gl.client = {};
+    });
+
+    it.each([
+      [
+        'Chrome',
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        '120.0.0.0',
+      ],
+      [
+        'Firefox',
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:120.0) Gecko/20100101 Firefox/120.0',
+        '120.0',
+      ],
+      [
+        'Safari',
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.1 Safari/605.1.15',
+        '16.1',
+      ],
+      [
+        'Edge',
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Safari/537.36 Edg/113.0.1774.3',
+        '113.0.1774.3',
+      ],
+    ])('detects %s browser and version', (browser, userAgent, version) => {
+      window.gl.client[`is${browser}`] = true;
+      mockUserAgent(userAgent);
+
+      expect(getBrowserInfo()).toEqual({
+        name: browser,
+        version,
+      });
+    });
+
+    it.each([
+      {
+        name: 'Chrome',
+        userAgent:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        version: '120.0.0.0',
+      },
+      {
+        name: 'Firefox',
+        userAgent:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:120.0) Gecko/20100101 Firefox/120.0',
+        version: '120.0',
+      },
+      {
+        name: 'Safari',
+        userAgent:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.1 Safari/605.1.15',
+        version: '16.1',
+      },
+      {
+        name: 'Edge',
+        userAgent:
+          'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/113.0.0.0 Safari/537.36 Edg/113.0.1774.3',
+        version: '113.0.1774.3',
+      },
+    ])('detects $name browser and version', ({ name, userAgent, version }) => {
+      window.gl.client[`is${name}`] = true;
+      mockUserAgent(userAgent);
+
+      expect(getBrowserInfo()).toEqual({
+        name,
+        version,
       });
     });
   });
