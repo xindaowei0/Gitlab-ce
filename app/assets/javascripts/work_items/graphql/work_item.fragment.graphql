@@ -32,14 +32,15 @@ fragment WorkItem on WorkItem {
     iconName
   }
   userPermissions {
-    deleteWorkItem
-    updateWorkItem
     adminParentLink
-    setWorkItemMetadata
-    createNote
     adminWorkItemLink
+    createNote
+    deleteWorkItem
     markNoteAsInternal
     reportSpam
+    setWorkItemMetadata
+    summarizeComments
+    updateWorkItem
   }
   widgets {
     ...WorkItemWidgets

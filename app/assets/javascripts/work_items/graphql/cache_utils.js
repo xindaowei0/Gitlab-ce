@@ -596,14 +596,15 @@ export const setNewWorkItemCache = async (
             __typename: 'WorkItemType',
           },
           userPermissions: {
-            deleteWorkItem: true,
-            updateWorkItem: true,
             adminParentLink: true,
-            setWorkItemMetadata: true,
-            createNote: true,
             adminWorkItemLink: true,
+            createNote: true,
+            deleteWorkItem: true,
             markNoteAsInternal: true,
             reportSpam: true,
+            setWorkItemMetadata: true,
+            summarizeComments: true,
+            updateWorkItem: true,
             __typename: 'WorkItemPermissions',
           },
           widgets,
@@ -616,14 +617,15 @@ export const setNewWorkItemCache = async (
 };
 
 export const optimisticUserPermissions = {
-  deleteWorkItem: false,
-  updateWorkItem: false,
   adminParentLink: false,
-  setWorkItemMetadata: false,
-  createNote: false,
   adminWorkItemLink: false,
+  createNote: false,
+  deleteWorkItem: false,
   markNoteAsInternal: false,
   reportSpam: false,
+  setWorkItemMetadata: false,
+  summarizeComments: false,
+  updateWorkItem: false,
   __typename: 'WorkItemPermissions',
 };
 
