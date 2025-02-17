@@ -40599,9 +40599,6 @@ msgstr ""
 msgid "Package type must be Helm"
 msgstr ""
 
-msgid "Package type must be Maven"
-msgstr ""
-
 msgid "Package type must be NuGet"
 msgstr ""
 
@@ -59892,6 +59889,9 @@ msgid "Todos|%{day}, %{time}"
 msgstr ""
 
 msgid "Todos|(removed)"
+msgstr ""
+
+msgid "Todos|Action failed. Try again later."
 msgstr ""
 
 msgid "Todos|Added approver"
