@@ -41,7 +41,7 @@ module Gitlab
       def with_type_filter(conditions, cte)
         return conditions unless options[:same_type]
 
-        type_column_name = :"#{::Gitlab::Issues::TypeAssociationGetter.call}_id"
+        type_column_name = :"#{:work_item_type}_id"
 
         conditions.and(objects_table[type_column_name].eq(cte.table[type_column_name]))
       end

@@ -103,7 +103,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
   end
 
   describe 'scopes' do
-    describe 'with_correct_id_and_fallback' do
+    describe 'with_id_and_fallback' do
       let_it_be(:type1) do
         create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10, id: -type.id) }
       end
@@ -116,7 +116,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
         create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type2.correct_id, id: -type.id) }
       end
 
-      subject { described_class.with_correct_id_and_fallback(ids_for_scope) }
+      subject { described_class.with_id_and_fallback(ids_for_scope) }
 
       context 'when ids are null' do
         let(:ids_for_scope) { nil }
@@ -207,7 +207,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
     it { is_expected.not_to allow_value('s' * 256).for(:icon_name) }
   end
 
-  describe '.find_by_correct_id_with_fallback' do
+  describe '.find_by_id_with_fallback' do
     let_it_be(:type1) do
       create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10, id: -type.id) }
     end
@@ -220,7 +220,7 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type2.correct_id, id: -type.id) }
     end
 
-    subject { described_class.find_by_correct_id_with_fallback(id_input) }
+    subject { described_class.find_by_id_with_fallback(id_input) }
 
     context 'when fetching by correct_id' do
       let(:id_input) { type1.correct_id }
