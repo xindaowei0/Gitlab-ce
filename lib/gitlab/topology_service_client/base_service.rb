@@ -32,7 +32,7 @@ module Gitlab
       end
 
       def enabled?
-        Gitlab.config.topology_service_enabled?
+        Gitlab.config.cell.enabled
       end
     end
   end
