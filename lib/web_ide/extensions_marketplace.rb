@@ -19,6 +19,14 @@ module WebIde
         Feature.enabled?(:vscode_web_ide, user)
     end
 
+    # This returns true if the admin settings feature for Extension Marketplace is enabled
+    #
+    # @return [Boolean]
+    def self.admin_settings_feature_enabled?
+      # NOTE: This is intentionally not scoped to a specific actor since it effects instance-level settings.
+      Feature.enabled?(:vscode_extension_marketplace_settings, nil)
+    end
+
     # This value is used when the end-user is accepting the third-party extension marketplace integration.
     #
     # @return [String] URL of the VSCode Extension Marketplace home

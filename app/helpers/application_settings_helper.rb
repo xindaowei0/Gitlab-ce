@@ -672,6 +672,20 @@ module ApplicationSettingsHelper
       pending_user_count: pending_user_count
     }
   end
+
+  def vscode_extension_marketplace_settings_view
+    return unless ::WebIde::ExtensionMarketplace.admin_settings_feature_enabled?
+
+    {
+      title: _('VS Code Extension Marketplace'),
+      # NOTE: description is overridden in EE
+      description: _('Enable VS Code Extension Marketplace and configure the extensions registry for Web IDE.'),
+      view_model: {
+        submitPath: general_admin_application_settings_path(format: :json),
+        initialValues: @application_setting.vscode_extensions_marketplace || {}
+      }
+    }
+  end
 end
 
 ApplicationSettingsHelper.prepend_mod_with('ApplicationSettingsHelper')
