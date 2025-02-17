@@ -184,9 +184,6 @@ describe('getSinglePolicySchema', () => {
     'returns schema with policy type wrapper when ff is enabled for $policyType',
     async ({ policyType }) => {
       mock.onGet().reply(HTTP_STATUS_OK, mockSchema);
-      window.gon.features = {
-        securityPoliciesNewYamlFormat: true,
-      };
 
       await expect(
         getSinglePolicySchema({
