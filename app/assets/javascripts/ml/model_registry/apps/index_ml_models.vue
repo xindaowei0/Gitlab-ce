@@ -141,7 +141,7 @@ export default {
     },
   },
   i18n: {
-    create_import_title: s__('MlModelRegistry|Create/Import'),
+    create_import_title: s__('MlModelRegistry|Create/Import model'),
     create_new_model: s__('MlModelRegistry|Create new model'),
     import_mlflow: s__('MlModelRegistry|Import model using MLflow'),
     ...i18n,
