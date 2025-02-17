@@ -9,7 +9,7 @@
       - stuck_or_timeout_failure
       - unknown_failure
     exit_codes:
-      # https://docs.gitlab.com/ee/development/pipelines/internals.html#custom-exit-codes
+      # https://docs.gitlab.com/development/pipelines/internals/#custom-exit-codes
       - 110  # network connection error
       - 111  # low free disk space
       - 160  # failed to upload/download job artifact
