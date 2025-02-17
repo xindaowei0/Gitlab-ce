@@ -19,7 +19,7 @@ module Integrations
 
       # Integrations that can only be enabled on the instance-level
       INSTANCE_LEVEL_ONLY_INTEGRATION_NAMES = %w[
-        beyond_identity
+        amazon_q beyond_identity
       ].freeze
 
       # Integrations that can only be enabled on the project-level

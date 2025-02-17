@@ -1,7 +1,7 @@
 ---
 table_name: instance_integrations
 classes:
-- Integrations::Instance::Integration
+- Integrations::Instance::AmazonQ
 - Integrations::Instance::Asana
 - Integrations::Instance::Assembla
 - Integrations::Instance::Bamboo
@@ -21,16 +21,15 @@ classes:
 - Integrations::Instance::GitGuardian
 - Integrations::Instance::HangoutsChat
 - Integrations::Instance::Harbor
+- Integrations::Instance::Integration
 - Integrations::Instance::Irker
-- Integrations::Instance::Teamcity
-- Integrations::Instance::Youtrack
 - Integrations::Instance::Jira
 - Integrations::Instance::Matrix
 - Integrations::Instance::Mattermost
 - Integrations::Instance::MattermostSlashCommands
 - Integrations::Instance::MicrosoftTeams
-- Integrations::Instance::MockMonitoring
 - Integrations::Instance::MockCi
+- Integrations::Instance::MockMonitoring
 - Integrations::Instance::Packagist
 - Integrations::Instance::Phorge
 - Integrations::Instance::PipelinesEmail
@@ -41,9 +40,11 @@ classes:
 - Integrations::Instance::Slack
 - Integrations::Instance::SlackSlashCommands
 - Integrations::Instance::SquashTm
+- Integrations::Instance::Teamcity
 - Integrations::Instance::Telegram
 - Integrations::Instance::UnifyCircuit
 - Integrations::Instance::WebexTeams
+- Integrations::Instance::Youtrack
 - Integrations::Instance::Zentao
 feature_categories:
 - integrations

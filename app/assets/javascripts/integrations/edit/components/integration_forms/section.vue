@@ -51,6 +51,10 @@ export default {
       import(
         /* webpackChunkName: 'IntegrationSectionGoogleCloudIAM' */ 'ee_component/integrations/edit/components/sections/google_cloud_iam.vue'
       ),
+    IntegrationSectionAmazonQ: () =>
+      import(
+        /* webpackChunkName: 'IntegrationSectionAmazonQ' */ 'ee_component/amazon_q_settings/components/app.vue'
+      ),
   },
   directives: {
     SafeHtml,

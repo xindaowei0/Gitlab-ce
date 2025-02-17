@@ -12,6 +12,7 @@ module Integrations
       :app_store_protected_refs,
       :active,
       :alert_events,
+      :amazon_q,
       :api_key,
       :api_token,
       :api_url,
