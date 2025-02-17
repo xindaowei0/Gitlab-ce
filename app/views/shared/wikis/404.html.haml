@@ -12,11 +12,5 @@
       %ul.gl-pl-4
         = @error
 
-= render Pajamas::EmptyStateComponent.new(svg_path: 'illustrations/empty-state/empty-wiki-md.svg',
-  title: _('Sorry, this page doesn\'t exist'),
-  empty_state_options: { data: { testid: 'wiki-404' } }) do |c|
-
-  - c.with_description do
-    = s_('Wiki|Use the sidebar to find a different page.')
-
+= render 'shared/empty_states/404', hide_create: @error.present?
 = render 'shared/wikis/sidebar'

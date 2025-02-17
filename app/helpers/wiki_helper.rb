@@ -78,6 +78,22 @@ module WikiHelper
     )
   end
 
+  def wiki_404_messages(wiki)
+    title = s_('This page doesn\'t exist')
+    writable_body = s_(
+      "Wiki404|The wiki page you're looking for cannot be found. " \
+        "You can create it if needed.." \
+    )
+    readonly_body = s_('Wiki404|Use the sidebar to find a different page.')
+
+    raise NotImplementedError, "Unknown wiki container type #{wiki.container.class.name}" unless Project || Group
+
+    {
+      writable: { title: title, body: writable_body },
+      readonly: { title: title, body: readonly_body }
+    }
+  end
+
   def wiki_empty_state_messages(wiki)
     case wiki.container
     when Project
