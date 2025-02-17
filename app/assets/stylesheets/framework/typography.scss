@@ -176,16 +176,32 @@
   }
 
   table:not(.code) {
+    --table-background-shadow: var(--gl-color-alpha-dark-8);
+
+    .gl-dark & {
+      --table-background-shadow: var(--gl-color-neutral-1000);
+    }
+
     margin: 16px 0;
     @apply gl-text-default;
     border: 0;
     width: auto;
     display: block;
     overflow-x: auto;
+    background-image:
+      linear-gradient(to right, var(--gl-background-color-default), var(--gl-background-color-default)),
+      linear-gradient(to right, var(--gl-background-color-default), var(--gl-background-color-default)),
+      linear-gradient(to right, var(--gl-border-color-default), var(--table-background-shadow) 1px, rgba(255, 255, 255, 0)),
+      linear-gradient(to left, var(--gl-border-color-default), var(--table-background-shadow) 1px, rgba(255, 255, 255, 0));
+
+    background-position: left center, right center, left center, right center;
+    background-repeat: no-repeat;
+    @apply gl-bg-default;
+    background-size: $gl-spacing-scale-5 100%, $gl-spacing-scale-5 100%, $gl-spacing-scale-4 100%, $gl-spacing-scale-4 100%;
+    background-attachment: local, local, scroll, scroll;
 
     tbody {
-      background-color: $white;
-
+      @apply gl-bg-transparent;
     }
 
     td,
@@ -195,7 +211,7 @@
 
     tr {
       th {
-        border-bottom: solid 2px $gray-200;
+        @apply gl-border-b;
       }
     }
 
