@@ -108,7 +108,8 @@ class User < ApplicationRecord
     algorithm: 'aes-256-cbc'
 
   devise :two_factor_authenticatable,
-    otp_secret_encryption_key: Gitlab::Application.credentials.otp_key_base
+    otp_secret_encryption_key: Gitlab::Application.credentials.otp_key_base,
+    otp_secret_length: 26
 
   devise :two_factor_backupable, otp_number_of_backup_codes: 10
   devise :two_factor_backupable_pbkdf2

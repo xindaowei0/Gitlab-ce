@@ -2802,6 +2802,12 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
+  describe ".generate_otp_secret" do
+    it 'has the length of 26 characters' do
+      expect(described_class.generate_otp_secret.length).to be(26)
+    end
+  end
+
   describe 'projects' do
     before do
       @user = create(:user)
