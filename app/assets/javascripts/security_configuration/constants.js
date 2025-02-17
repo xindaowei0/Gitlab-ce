@@ -161,4 +161,11 @@ export const i18n = {
     'SecurityConfiguration|Enable security training to help your developers learn how to fix vulnerabilities. Developers can view security training from selected educational providers, relevant to the detected vulnerability. Please note that security training is not accessible in an environment that is offline.',
   ),
   securityTrainingDoc: s__('SecurityConfiguration|Learn more about vulnerability training'),
+  vulnerabilityArchives: s__('SecurityConfiguration|Vulnerability archives'),
+  vulnerabilityArchivesDescription: s__(
+    'SecurityConfiguration|Vulnerabilities will be retained in the database for one year from the date of detection. They are then archived after the first of each month. Archives are stored for five years until being removed.',
+  ),
+  vulnerabilityArchivesDoc: s__(
+    'SecurityConfiguration|Learn more about our vulnerability data retention policies',
+  ),
 };

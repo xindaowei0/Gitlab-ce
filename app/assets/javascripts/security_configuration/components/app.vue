@@ -244,6 +244,22 @@ export default {
             <training-provider-list :security-training-enabled="securityTrainingEnabled" />
           </template>
         </section-layout>
+
+        <section-layout :heading="$options.i18n.vulnerabilityArchives">
+          <template #description>
+            <p>
+              {{ $options.i18n.vulnerabilityArchivesDescription }}
+            </p>
+            <p>
+              <gl-link :href="vulnerabilityTrainingDocsPath">{{
+                $options.i18n.securityTrainingDoc
+              }}</gl-link>
+            </p>
+          </template>
+          <template #features>
+            <training-provider-list :security-training-enabled="securityTrainingEnabled" />
+          </template>
+        </section-layout>
       </gl-tab>
     </gl-tabs>
   </article>
