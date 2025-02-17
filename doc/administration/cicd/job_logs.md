@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Job logs
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Job logs are sent by a runner while it's processing a job. You can see
 logs in places like job pages, pipelines, and email notifications.
@@ -33,18 +30,15 @@ The `ROOT_PATH` varies per environment:
 
 ## Changing the job logs local location
 
-{{< alert type="note" >}}
-
+NOTE:
 For Docker installations, you can change the path where your data is mounted.
 For the Helm chart, use object storage.
 
-{{< /alert >}}
-
 To change the location where the job logs are stored:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Optional. If you have existing job logs, pause continuous integration data
    processing by temporarily stopping Sidekiq:
@@ -86,9 +80,7 @@ To change the location where the job logs are stored:
    sudo rm -rf /var/opt/gitlab/gitlab-ci/builds
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Optional. If you have existing job logs, pause continuous integration data
    processing by temporarily stopping Sidekiq:
@@ -144,9 +136,7 @@ To change the location where the job logs are stored:
    sudo rm -rf /home/git/gitlab/builds
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Uploading logs to object storage
 
@@ -183,30 +173,22 @@ see [Delete job logs](../../user/storage_management_automation.md#delete-job-log
 Alternatively, you can delete job logs with shell commands. For example, to delete all job logs older than 60 days, run the following
 command from a shell in your GitLab instance.
 
-{{< alert type="note" >}}
-
+NOTE:
 For the Helm chart, use the storage management tools provided with your object
 storage.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 The following command permanently deletes the log files and is irreversible.
 
-{{< /alert >}}
+::Tabs
 
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 find /var/opt/gitlab/gitlab-rails/shared/artifacts -name "job.log" -mtime +60 -delete
 ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 Assuming you mounted `/var/opt/gitlab` to `/srv/gitlab`:
 
@@ -214,17 +196,13 @@ Assuming you mounted `/var/opt/gitlab` to `/srv/gitlab`:
 find /srv/gitlab/gitlab-rails/shared/artifacts -name "job.log" -mtime +60 -delete
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```shell
 find /home/git/gitlab/shared/artifacts -name "job.log" -mtime +60 -delete
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 After the logs are deleted, you can find any broken file references by running
 the Rake task that checks the

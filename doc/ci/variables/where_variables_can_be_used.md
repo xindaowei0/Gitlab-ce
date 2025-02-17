@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Where variables can be used
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 As it's described in the [CI/CD variables](_index.md) documentation, you can
 define many different variables. Some of them can be used for all GitLab CI/CD
@@ -27,11 +24,7 @@ There are two places defined variables can be used. On the:
 
 ### `.gitlab-ci.yml` file
 
-{{< history >}}
-
-- Support for `CI_ENVIRONMENT_*` variables except `CI_ENVIRONMENT_SLUG` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128694) in GitLab 16.4.
-
-{{< /history >}}
+> - Support for `CI_ENVIRONMENT_*` variables except `CI_ENVIRONMENT_SLUG` [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128694) in GitLab 16.4.
 
 | Definition                                                            | Can be expanded? | Expansion place        | Description |
 |:----------------------------------------------------------------------|:-----------------|:-----------------------|:------------|

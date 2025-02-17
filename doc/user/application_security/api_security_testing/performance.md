@@ -105,11 +105,8 @@ api_security:
     APISEC_EXCLUDE_PATHS: /api/large_response_json
 ```
 
-{{< alert type="warning" >}}
-
+WARNING:
 Excluding operations from testing could allow some vulnerabilities to go undetected.
-
-{{< /alert >}}
 
 ### Splitting a test into multiple jobs
 

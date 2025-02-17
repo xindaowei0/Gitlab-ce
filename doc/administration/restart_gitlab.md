@@ -5,21 +5,15 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: How to restart GitLab
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Depending on how you installed GitLab, there are different methods to restart
 its services.
 
-{{< alert type="note" >}}
-
+NOTE:
 A short downtime is expected for all methods.
-
-{{< /alert >}}
 
 ## Linux package installations
 

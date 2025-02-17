@@ -463,11 +463,6 @@ Gitlab/DocumentationLinks/HardcodedUrl:
     - spec/**/*
     - tooling/**/*
 
-Gitlab/DocumentationLinks/Link:
-  Enabled: true
-  Exclude:
-    - '**/*.haml'
-
 GitlabSecurity/PublicSend:
   Enabled: true
   Exclude:
