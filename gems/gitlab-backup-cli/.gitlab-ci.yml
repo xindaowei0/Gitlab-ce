@@ -24,6 +24,7 @@ rspec:
     - apt update && apt install -y postgresql-client
     - psql -h postgres -U $POSTGRES_USER -c 'create database gitlabhq_test;'
     - psql -h postgres -U $POSTGRES_USER -c 'create database gitlabhq_ci_test;'
+    - gem install rake # we need rake installed at system level for rake wrapper specs to work
     - !reference [.default, before_script]
   script:
     - RAILS_ENV=test bundle exec rspec
