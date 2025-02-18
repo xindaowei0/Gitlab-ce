@@ -5,19 +5,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Define inputs for configuration added with `include`
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a beta feature.
-- [Made generally available](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/134062) in GitLab 17.0.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/391331) in GitLab 15.11 as a beta feature.
+> - [Made generally available](https://gitlab.com/gitlab-com/www-gitlab-com/-/merge_requests/134062) in GitLab 17.0.
 
 Use inputs to increase the flexibility of CI/CD configuration files that are designed
 to be reused.
@@ -174,11 +167,7 @@ test_job:
 
 #### Array type
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407176) in GitLab 16.11.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/407176) in GitLab 16.11.
 
 The content of the items in an array type can be any valid YAML map, sequence, or scalar. More complex YAML features
 like [`!reference`](yaml_optimization.md#reference-tags) cannot be used.
@@ -218,11 +207,7 @@ spec:
 
 ## Set input values when using `include`
 
-{{< history >}}
-
-- `include:with` [renamed to `include:inputs`](https://gitlab.com/gitlab-org/gitlab/-/issues/406780) in GitLab 16.0.
-
-{{< /history >}}
+> - `include:with` [renamed to `include:inputs`](https://gitlab.com/gitlab-org/gitlab/-/issues/406780) in GitLab 16.0.
 
 Use [`include:inputs`](_index.md#includeinputs) to set the values for the parameters
 when the included configuration is added to the pipeline.
@@ -272,9 +257,9 @@ You can pass inputs to [downstream pipelines](../pipelines/downstream_pipelines.
 if the downstream pipeline's configuration file uses [`spec:inputs`](#define-input-parameters-with-specinputs).
 For example:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Parent-child pipeline" >}}
+:::TabTitle Parent-child pipeline
 
 ```yaml
 trigger-job:
@@ -288,9 +273,7 @@ trigger-job:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 ```
 
-{{< /tab >}}
-
-{{< tab title="Multi-project pipeline" >}}
+:::TabTitle Multi-project pipeline
 
 ```yaml
 trigger-job:
@@ -305,9 +288,7 @@ trigger-job:
     - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Include the same file multiple times
 
@@ -503,11 +484,7 @@ my-other-job:
 
 ## Specify functions to manipulate input values
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/409462) in GitLab 16.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/409462) in GitLab 16.3.
 
 You can specify predefined functions in the interpolation block to manipulate the input value.
 The format supported is the following:
@@ -543,11 +520,7 @@ In this example, assuming the input uses the default value and `$MY_VAR` is an u
 
 #### `expand_vars`
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387632) in GitLab 16.5.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/387632) in GitLab 16.5.
 
 Use `expand_vars` to expand [CI/CD variables](../variables/_index.md) in the input value.
 
@@ -573,11 +546,7 @@ would expand to `test my value`.
 
 #### `truncate`
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/409462) in GitLab 16.3.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/409462) in GitLab 16.3.
 
 Use `truncate` to shorten the interpolated value. For example:
 

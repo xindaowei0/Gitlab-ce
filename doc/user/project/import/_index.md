@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Import and migrate groups and projects
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 To bring existing projects to GitLab, or copy GitLab groups and projects to a different location, you can:
 
@@ -29,11 +26,7 @@ You can also copy GitLab projects by using a GitLab file export, which is a supp
 
 ## Supported import sources
 
-{{< history >}}
-
-- All importers default to disabled for GitLab Self-Managed installations. This change was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
-
-{{< /history >}}
+> - All importers default to disabled for GitLab Self-Managed installations. This change was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118970) in GitLab 16.0.
 
 The import sources that are available to you by default depend on which GitLab you use:
 
@@ -91,35 +84,22 @@ difficult, but several tools exist including:
 
 ## User contribution and membership mapping
 
-{{< details >}}
+DETAILS:
+**Offering:** GitLab.com, GitLab Self-Managed
 
-- Offering: GitLab.com, GitLab Self-Managed
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443557) in GitLab 17.4 for direct transfer [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bulk_import_importer_user_mapping`. Disabled by default.
+> - Introduced in GitLab 17.6 for [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/467084) [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `gitea_user_mapping`, and for [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/466355) with flags named `importer_user_mapping` and `github_user_mapping`. Disabled by default.
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/466356) in GitLab 17.7 for Bitbucket Server [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bitbucket_server_user_mapping`. Disabled by default.
+> - [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/472735) in GitLab 17.7 for direct transfer.
+> - Enabled on GitLab.com in GitLab 17.7 for [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897), [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390), and [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993).
+> - Enabled on GitLab Self-Managed in GitLab 17.8 for [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897), [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390), and [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993).
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/443557) in GitLab 17.4 for direct transfer [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bulk_import_importer_user_mapping`. Disabled by default.
-- Introduced in GitLab 17.6 for [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/467084) [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `gitea_user_mapping`, and for [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/466355) with flags named `importer_user_mapping` and `github_user_mapping`. Disabled by default.
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/466356) in GitLab 17.7 for Bitbucket Server [with flags](../../../administration/feature_flags.md) named `importer_user_mapping` and `bitbucket_server_user_mapping`. Disabled by default.
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/472735) in GitLab 17.7 for direct transfer.
-- Enabled on GitLab.com in GitLab 17.7 for [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897), [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390), and [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993).
-- Enabled on GitLab Self-Managed in GitLab 17.8 for [Bitbucket Server](https://gitlab.com/gitlab-org/gitlab/-/issues/509897), [Gitea](https://gitlab.com/gitlab-org/gitlab/-/issues/498390), and [GitHub](https://gitlab.com/gitlab-org/gitlab/-/issues/499993).
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by feature flags.
 For more information, see the history.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 To leave feedback about this feature, add a comment to [issue 502565](https://gitlab.com/gitlab-org/gitlab/-/issues/502565).
-
-{{< /alert >}}
 
 This method of user contribution and membership mapping is available by default for
 [direct transfer](../../group/import/_index.md), [GitHub importer](github.md),
@@ -256,10 +236,13 @@ Users with the Owner role for a top-level group can reassign contributions and m
 from placeholder users to existing active (non-bot) users.
 On the destination instance, users with the Owner role for a top-level group can:
 
-- Request users to accept reassignment of contributions and membership [in the UI](#request-reassignment-in-ui).
-  The reassignment process starts only after the selected user [accepts the reassignment request](#accept-contribution-reassignment),
-  which is sent to them by email.
-- Choose not to reassign contributions and memberships, and [keep them with placeholder users](#keep-as-placeholder).
+- Request users to review reassignment of contributions and memberships [in the UI](#request-reassignment-in-ui)
+  or [through a CSV file](#request-reassignment-by-using-a-csv-file).
+  For a large number of placeholder users, you should use a CSV file.
+  In both cases, users receive a request by email to accept or reject the reassignment.
+  The reassignment starts only after the selected user
+  [accepts the reassignment request](#accept-contribution-reassignment).
+- Choose not to reassign contributions and memberships and [keep them assigned to placeholder users](#keep-as-placeholder).
 
 All the contributions initially assigned to a single placeholder user can only be reassigned to a single active regular
 user on the destination instance. The contributions assigned to a single placeholder user cannot be split among multiple
@@ -335,6 +318,50 @@ Contributions of only one placeholder user can be reassigned to an active non-bo
 
 Before a user accepts the reassignment, you can [cancel the request](#cancel-reassignment-request).
 
+#### Request reassignment by using a CSV file
+
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/455901) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `importer_user_mapping_reassignment_csv`. Disabled by default.
+
+FLAG:
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+Prerequisites:
+
+- You must have the Owner role for the group.
+
+For a large number of placeholder users, you might want to
+reassign contributions and memberships by using a CSV file.
+If placeholder users are awaiting reassignment, you can download
+a prefilled CSV template with the following information.
+For example:
+
+| Source host          | Import type | Source user identifier | Source user name | Source username |
+|----------------------|-------------|------------------------|------------------|-----------------|
+| `gitlab.example.com` | `gitlab`    | `alice`                | `Alice Coder`    | `a.coer`        |
+
+Do not update **Source host**, **Import type**, or **Source user identifier**.
+This information locates the corresponding database record
+after you've uploaded the completed CSV file.
+**Source user name** and **Source username** identify the source user
+and are not used after you've uploaded the CSV file.
+
+To request reassignment of contributions and memberships by using a CSV file:
+
+1. On the left sidebar, select **Search or go to** and find your group.
+1. Select **Manage > Members**.
+1. Select the **Placeholders** tab.
+1. Select **Reassign with CSV**.
+1. Download the prefilled CSV template.
+1. In **GitLab username** or **GitLab public email**, enter the username or email address
+   of the GitLab user on the destination instance.
+   You can use only public email addresses for reassignment.
+1. Upload the completed CSV file.
+1. Select **Reassign**.
+
+Users receive an email to review and accept any contributions reassigned to them.
+
 #### Keep as placeholder
 
 You might not want to reassign contributions and memberships to users on the destination instance. For example, you
@@ -370,7 +397,7 @@ To keep placeholder users in bulk:
    This group must be at the top level.
 1. Select **Manage > Members**.
 1. Select the **Placeholders** tab.
-1. Above the list, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}) > **Keep all as placeholders**.
+1. Above the list, select the vertical ellipsis (**{ellipsis_v}**) > **Keep all as placeholders**.
 1. On the confirmation dialog, select **Confirm**.
 
 #### Cancel reassignment request
@@ -483,7 +510,7 @@ You can view all project imports created by you. This list includes the followin
 To view project import history:
 
 1. Sign in to GitLab.
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Import project**.
 1. In the upper-right corner, select the **History** link.
 1. If there are any errors for a particular import, select **Details** to see them.

@@ -1,33 +1,26 @@
 ---
 stage: AI-Powered
 group: Custom Models
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Troubleshooting tips for deploying GitLab Duo Self-Hosted
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Troubleshooting GitLab Duo Self-Hosted
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
+**Offering:** GitLab Self-Managed
 
-- Tier: Ultimate with GitLab Duo Enterprise - [Start a trial](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?type=free-trial)
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
-- [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
-- Changed to require GitLab Duo add-on in GitLab 17.6 and later.
-- Feature flag `ai_custom_model` removed in GitLab 17.8
-- Generally available in GitLab 17.9
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/12972) in GitLab 17.1 [with a flag](../feature_flags.md) named `ai_custom_model`. Disabled by default.
+> - [Enabled on GitLab Self-Managed](https://gitlab.com/groups/gitlab-org/-/epics/15176) in GitLab 17.6.
+> - Changed to require GitLab Duo add-on in GitLab 17.6 and later.
+> - Feature flag `ai_custom_model` removed in GitLab 17.8
+> - Generally available in GitLab 17.9
 
 When working with GitLab Duo Self-Hosted, you might encounter issues.
 
 Before you begin troubleshooting, you should:
 
-- Be able to access the [`gitlab-rails` console](../operations/rails_console.md).
+- Be able to access open the [`gitlab-rails` console](../operations/rails_console.md).
 - Open a shell in the AI gateway Docker image.
 - Know the endpoint where your:
   - AI gateway is hosted.
@@ -42,7 +35,8 @@ Before you begin troubleshooting, you should:
 
 ## Use debugging scripts
 
-We provide two debugging scripts to help administrators verify their self-hosted model configuration.
+We provide two debugging scripts to help administrators verify their self-hosted
+model configuration.
 
 1. Debug the GitLab to AI gateway connection. From your GitLab instance, run the
    [Rake task](../../raketasks/_index.md):
@@ -103,11 +97,8 @@ We provide two debugging scripts to help administrators verify their self-hosted
 
 After troubleshooting is complete, stop and restart the AI gateway container **without** `AIGW_AUTH__BYPASS_EXTERNAL=true`.
 
-{{< alert type="warning" >}}
-
+WARNING:
 You must not bypass authentication in production.
-
-{{< /alert >}}
 
 Verify the output of the commands, and fix accordingly.
 
@@ -164,7 +155,7 @@ This missing configuration might be because of either of the following:
 - The license is not valid. To resolve, [check or update your license](../license_file.md#see-current-license-information).
 - GitLab Duo was not configured to use a self-hosted model. To resolve, [check if the GitLab instance is configured to use self-hosted models](#check-if-gitlab-instance-is-configured-to-use-self-hosted-models).
 
-## Check if GitLab instance is configured to use self-hosted models
+## Check if GitLab instance is configured to use self-hosted-models
 
 To check if GitLab Duo was configured correctly:
 

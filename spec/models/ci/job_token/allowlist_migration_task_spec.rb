@@ -53,7 +53,7 @@ RSpec.describe Ci::JobToken::AllowlistMigrationTask, :silence_stdout, feature_ca
         accessed_projects.each do |accessed_project|
           messages << "\nWould have migrated project id: #{accessed_project.id}."
         end
-        messages << "\n\nMigration complete in preview mode.\n\n\n"
+        messages << "\n\nMigration complete in preview mode.\n\n"
 
         task.execute
 
@@ -72,49 +72,23 @@ RSpec.describe Ci::JobToken::AllowlistMigrationTask, :silence_stdout, feature_ca
 
       it 'logs the expected messages' do
         messages = []
-        messages << "Migrating project(s)..."
+        messages << "\nMigrating project(s)...\n"
         accessed_projects.each do |accessed_project|
-          messages << "Migrated project id: #{accessed_project.id}."
+          messages << "\nMigrated project id: #{accessed_project.id}."
         end
-        messages << "Migration complete."
+        messages << "\n\nMigration complete.\n\n"
 
         task.execute
-        messages.each do |message|
-          expect(output_stream.string).to include(message)
-        end
-        expect(output_stream.string).to include("3 project(s) successfully migrated, 0 error(s) reported.")
-        expect(output_stream.string).not_to include("project id(s) failed to migrate:")
+
+        expect(output_stream.string).to eq(messages.join)
       end
 
-      context "when a handled exception is raised" do
+      context "when an exception is raised" do
         let(:project) { create(:project) }
         let(:only_ids) { project.id.to_s }
 
         it 'logs the error' do
-          message = "Gitlab::Utils::TraversalIdCompactor::CompactionLimitCannotBeAchievedError"
-          error = ServiceResponse.error(message: message)
-          message = "Error migrating project id: #{project.id}, error: #{error.message}\n"
-
-          expect_next_instance_of(::Ci::JobToken::AutopopulateAllowlistService) do |instance|
-            expect(instance).to receive(:unsafe_execute!).and_return(error)
-          end
-
-          task.execute
-
-          expect(output_stream.string).to include(message)
-          expect(output_stream.string).to include("  0 project(s) successfully migrated, 1 error(s) reported.\n")
-          expect(output_stream.string).to include("The following 1 project id(s) failed to migrate:")
-          expect(output_stream.string).to include("  #{project.id}")
-        end
-      end
-
-      context "when an unhandled exception is raised" do
-        let(:project) { create(:project) }
-        let(:only_ids) { project.id.to_s }
-        let(:some_error) { Class.new(StandardError) }
-
-        it 'logs the error' do
-          exception = some_error
+          exception = Gitlab::Utils::TraversalIdCompactor::CompactionLimitCannotBeAchievedError
           message = "Error migrating project id: #{project.id}, error: #{exception}\n"
 
           expect_next_instance_of(::Ci::JobToken::AutopopulateAllowlistService) do |instance|
@@ -124,9 +98,6 @@ RSpec.describe Ci::JobToken::AllowlistMigrationTask, :silence_stdout, feature_ca
           task.execute
 
           expect(output_stream.string).to include(message)
-          expect(output_stream.string).to include("  0 project(s) successfully migrated, 1 error(s) reported.\n")
-          expect(output_stream.string).to include("The following 1 project id(s) failed to migrate:")
-          expect(output_stream.string).to include("  #{project.id}")
         end
       end
     end

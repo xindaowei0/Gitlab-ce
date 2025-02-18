@@ -51,11 +51,8 @@ yarn run lint:eslint:all:fix
 
 If manual changes are required, a list of changes are sent to the console.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Limit use to global rule updates. Otherwise, the changes can lead to huge Merge Requests.
-
-{{< /alert >}}
 
 ### Disabling ESLint in new files
 
@@ -134,11 +131,8 @@ It is strongly encouraged that you:
 - Put in an **alternative path for developers** looking to use this function.
 - **Provide a link to the issue** that tracks the migration process.
 
-{{< alert type="note" >}}
-
+NOTE:
 Uses are detected if you import the deprecated function into another file. They are not detected when the function is used in the same file.
-
-{{< /alert >}}
 
 Running `$ yarn eslint` after this will give us the list of deprecated usages:
 

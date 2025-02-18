@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Search API
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Every API call to search must be authenticated.
 
@@ -141,11 +138,8 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The `assignee` column is deprecated. It is shown as a single-sized array `assignees` to conform to the GitLab EE API.
-
-{{< /alert >}}
 
 ### Scope: `merge_requests`
 
@@ -305,11 +299,8 @@ Example response:
 
 ### Scope: `wiki_blobs`
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#enable-advanced-search).
 
@@ -336,19 +327,13 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 `filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
-
-{{< /alert >}}
 
 ### Scope: `commits`
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#enable-advanced-search).
 
@@ -383,11 +368,8 @@ Example response:
 
 ### Scope: `blobs`
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#enable-advanced-search).
 
@@ -818,19 +800,13 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 `filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
-
-{{< /alert >}}
 
 ### Scope: `notes`
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#enable-advanced-search).
 
@@ -951,11 +927,8 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 `assignee` column is deprecated, now we show it as a single-sized array `assignees` to conform to the GitLab EE API.
-
-{{< /alert >}}
 
 ### Scope: `merge_requests`
 
@@ -1084,11 +1057,8 @@ Example response:
 
 ### Scope: `wiki_blobs`
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#enable-advanced-search).
 
@@ -1132,19 +1102,13 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 `filename` is deprecated in favor of `path`. Both return the full path of the file inside the repository, but in the future `filename` is intended to be only the filename and not the full path. For details, see [issue 34521](https://gitlab.com/gitlab-org/gitlab/-/issues/34521).
-
-{{< /alert >}}
 
 ### Scope: `commits`
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#enable-advanced-search).
 
@@ -1179,11 +1143,8 @@ Example response:
 
 ### Scope: `blobs`
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
 This scope is available only when [advanced search is enabled](../user/search/advanced_search.md#enable-advanced-search).
 
