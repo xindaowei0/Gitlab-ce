@@ -7,7 +7,6 @@ RSpec.describe 'Projects > Files > Project owner creates a license file', :js, f
   let_it_be(:project) { create(:project, :repository, namespace: project_maintainer.namespace) }
 
   before do
-    stub_feature_flags(blob_overflow_menu: false)
     project.repository.delete_file(project_maintainer, 'LICENSE',
       message: 'Remove LICENSE', branch_name: 'master')
     sign_in(project_maintainer)
@@ -27,11 +26,8 @@ RSpec.describe 'Projects > Files > Project owner creates a license file', :js, f
     expect(file_content).to have_content('MIT License')
     expect(file_content).to have_content("Copyright (c) #{Time.zone.now.year} #{project.namespace.human_name}")
 
-    click_button 'Commit changes'
     fill_in :commit_message, with: 'Add a LICENSE file', visible: true
-    within_testid('commit-change-modal') do
-      click_button 'Commit changes'
-    end
+    click_button 'Commit changes'
 
     expect(page).to have_current_path(
       project_blob_path(project, 'master/LICENSE'), ignore_query: true)
@@ -53,11 +49,8 @@ RSpec.describe 'Projects > Files > Project owner creates a license file', :js, f
     expect(file_content).to have_content('MIT License')
     expect(file_content).to have_content("Copyright (c) #{Time.zone.now.year} #{project.namespace.human_name}")
 
-    click_button 'Commit changes'
     fill_in :commit_message, with: 'Add a LICENSE file', visible: true
-    within_testid('commit-change-modal') do
-      click_button 'Commit changes'
-    end
+    click_button 'Commit changes'
 
     expect(page).to have_current_path(
       project_blob_path(project, 'master/LICENSE'), ignore_query: true)

@@ -6,11 +6,7 @@ describe QA::Support::Formatters::AllureMetadataFormatter do
   let(:formatter) { described_class.new(StringIO.new) }
 
   let(:rspec_example_notification) do
-    instance_double(
-      RSpec::Core::Notifications::FailedExampleNotification,
-      example: rspec_example,
-      message_lines: ["Some failure", "message"]
-    )
+    instance_double(RSpec::Core::Notifications::ExampleNotification, example: rspec_example)
   end
 
   # rubocop:disable RSpec/VerifiedDoubles
@@ -28,8 +24,7 @@ describe QA::Support::Formatters::AllureMetadataFormatter do
       metadata: {
         testcase: 'testcase',
         quarantine: { issue: 'issue' }
-      },
-      exception: RSpec::Expectations::ExpectationNotMetError.new("Some failure message")
+      }
     )
   end
   # rubocop:enable RSpec/VerifiedDoubles
@@ -52,29 +47,8 @@ describe QA::Support::Formatters::AllureMetadataFormatter do
       expect(rspec_example).to have_received(:add_link).with(name: "Job(#{ci_job})", url: ci_job_url)
       expect(rspec_example).to have_received(:issue).with(
         'Failure issues',
-        'https://gitlab.com/gitlab-org/gitlab/-/issues?sort=updated_desc&scope=all&state=opened&' \
-          'search=spec.rb&search=Some%20failure%0Amessage'
+        'https://gitlab.com/gitlab-org/gitlab/-/issues?scope=all&state=opened&type=issue&search=spec.rb'
       )
-    end
-
-    context 'when message_lines is empty' do
-      let(:rspec_example_notification) do
-        instance_double(
-          RSpec::Core::Notifications::FailedExampleNotification,
-          example: rspec_example,
-          message_lines: []
-        )
-      end
-
-      it 'uses exception message for the search URL', :aggregate_failures do
-        formatter.example_finished(rspec_example_notification)
-
-        expect(rspec_example).to have_received(:issue).with(
-          'Failure issues',
-          'https://gitlab.com/gitlab-org/gitlab/-/issues?sort=updated_desc&scope=all&state=opened&' \
-            'search=spec.rb&search=Some%20failure%20message'
-        )
-      end
     end
   end
 

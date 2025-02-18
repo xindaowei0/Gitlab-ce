@@ -179,6 +179,19 @@ class NotifyPreview < ActionMailer::Preview
     Notify.member_access_requested_email(member.source_type, member.id, user.id).message
   end
 
+  def member_invite_accepted_email
+    Notify.member_invite_accepted_email(member.source_type, member.id).message
+  end
+
+  def member_invite_declined_email
+    Notify.member_invite_declined_email(
+      'project',
+      project.id,
+      'invite@example.com',
+      user.id
+    ).message
+  end
+
   def member_about_to_expire_email
     cleanup do
       member = project.add_member(user, Gitlab::Access::GUEST, expires_at: 7.days.from_now.to_date)
@@ -374,14 +387,6 @@ class NotifyPreview < ActionMailer::Preview
       user.id,
       { '12345' => 'Snippet maximum file count exceeded', '67890' => 'error message 2' }
     ).message
-  end
-
-  def project_import_complete
-    project_id = ProjectImportState.last.project_id
-    project = Project.find(project_id)
-    creator_id = project.creator_id
-
-    Notify.project_import_complete(project_id, creator_id, true, project.safe_import_url(masked: false)).message
   end
 
   def bulk_import_complete

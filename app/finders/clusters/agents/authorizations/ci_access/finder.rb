@@ -5,9 +5,8 @@ module Clusters
     module Authorizations
       module CiAccess
         class Finder
-          def initialize(project, agent: nil)
+          def initialize(project)
             @project = project
-            @agent = agent
           end
 
           def execute
@@ -18,12 +17,10 @@ module Clusters
 
           private
 
-          attr_reader :project, :agent
+          attr_reader :project
 
           def implicit_authorizations
-            agents = agent&.project_id == project.id ? [agent] : project.cluster_agents
-
-            agents.map do |agent|
+            project.cluster_agents.map do |agent|
               Clusters::Agents::Authorizations::CiAccess::ImplicitAuthorization.new(agent: agent)
             end
           end
@@ -32,15 +29,13 @@ module Clusters
           def project_authorizations
             namespace_ids = project.group ? all_namespace_ids : project.namespace_id
 
-            query = Clusters::Agents::Authorizations::CiAccess::ProjectAuthorization
+            Clusters::Agents::Authorizations::CiAccess::ProjectAuthorization
               .where(project_id: project.id)
               .joins(agent: :project)
               .preload(agent: :project)
               .where(cluster_agents: { projects: { namespace_id: namespace_ids } })
               .with_available_ci_access_fields(project)
-
-            query = query.where(agent_id: agent.id) if agent
-            query.to_a
+              .to_a
           end
 
           def group_authorizations
@@ -57,7 +52,7 @@ module Clusters
               authorizations[:group_id].eq(ordered_ancestors_cte.table[:id])
             ).join_sources
 
-            query = Clusters::Agents::Authorizations::CiAccess::GroupAuthorization
+            Clusters::Agents::Authorizations::CiAccess::GroupAuthorization
               .with(ordered_ancestors_cte.to_arel)
               .joins(cte_join_sources)
               .joins(agent: :project)
@@ -71,9 +66,7 @@ module Clusters
               )
               .select('DISTINCT ON (agent_id) agent_group_authorizations.*')
               .preload(agent: :project)
-
-            query = query.where(agent_id: agent.id) if agent
-            query.to_a
+              .to_a
           end
           # rubocop: enable CodeReuse/ActiveRecord
 

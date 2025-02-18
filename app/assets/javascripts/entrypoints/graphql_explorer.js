@@ -68,7 +68,7 @@ const GraphiQLLogo = React.createElement(
 
 const graphiqlContainer = document.getElementById('graphiql-container');
 
-function apolloFetcher(graphQLParams, { headers }) {
+function apolloFetcher(graphQLParams) {
   let query = gql(graphQLParams.query);
 
   /*
@@ -89,19 +89,11 @@ function apolloFetcher(graphQLParams, { headers }) {
     };
   }
 
-  const apolloObject = {
+  return apolloClient.subscribe({
     query,
     variables: graphQLParams.variables,
     operationName: graphQLParams.operationName,
-  };
-
-  if (headers?.REQUEST_PATH) {
-    apolloObject.context = {
-      uri: headers?.REQUEST_PATH,
-    };
-  }
-
-  return apolloClient.subscribe(apolloObject);
+  });
 }
 
 createRoot(graphiqlContainer).render(

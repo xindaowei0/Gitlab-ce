@@ -9,9 +9,6 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { SET_LINKED_FILE_HASH, SET_TREE_DATA, SET_DIFF_FILES } from '~/diffs/store/mutation_types';
 import { generateTreeList } from '~/diffs/utils/tree_worker_utils';
 import { sortTree } from '~/ide/stores/utils';
-import { isElementClipped } from '~/lib/utils/common_utils';
-
-jest.mock('~/lib/utils/common_utils');
 
 describe('Diffs tree list component', () => {
   let wrapper;
@@ -66,12 +63,10 @@ describe('Diffs tree list component', () => {
             allBlobs: getters.allBlobs,
             flatBlobsList: getters.flatBlobsList,
             linkedFile: getters.linkedFile,
-            fileTree: getters.fileTree,
           },
           mutations: { ...mutations },
           actions: {
             toggleTreeOpen: actions.toggleTreeOpen,
-            setTreeOpen: actions.setTreeOpen,
             goToFile: actions.goToFile,
             setRenderTreeList: setRenderTreeListMock,
           },
@@ -88,31 +83,6 @@ describe('Diffs tree list component', () => {
         name: 'app',
         type: 'tree',
         tree: [],
-        opened: true,
-      },
-      javascript: {
-        key: 'appjavascript',
-        path: 'app/javascript',
-        name: 'javascript',
-        type: 'tree',
-        tree: [
-          {
-            addedLines: 0,
-            changed: true,
-            deleted: false,
-            fileHash: 'appjavascriptfile',
-            key: 'file.js',
-            name: 'file.js',
-            path: 'app/javascript/file.rb',
-            removedLines: 0,
-            tempFile: true,
-            type: 'blob',
-            parentPath: 'app/javascript',
-            tree: [],
-            file_path: 'app/javascript/file.js',
-            file_hash: 'appjavascriptfile',
-          },
-        ],
         opened: true,
       },
       'index.js': {
@@ -135,7 +105,7 @@ describe('Diffs tree list component', () => {
         addedLines: 0,
         changed: true,
         deleted: false,
-        fileHash: 'apptest',
+        fileHash: 'test',
         key: 'test.rb',
         name: 'test.rb',
         path: 'app/test.rb',
@@ -171,7 +141,7 @@ describe('Diffs tree list component', () => {
         treeEntries.LICENSE,
         {
           ...treeEntries.app,
-          tree: [treeEntries.javascript, treeEntries['index.js'], treeEntries['test.rb']],
+          tree: [treeEntries['index.js'], treeEntries['test.rb']],
         },
       ],
     });
@@ -231,13 +201,7 @@ describe('Diffs tree list component', () => {
     });
 
     it('renders tree', () => {
-      expect(getScroller().props('items')).toHaveLength(6);
-    });
-
-    it('re-emits clickFile event', () => {
-      const obj = {};
-      wrapper.findComponent(DiffFileRow).vm.$emit('clickFile', obj);
-      expect(wrapper.emitted('clickFile')).toStrictEqual([[obj]]);
+      expect(getScroller().props('items')).toHaveLength(4);
     });
 
     it('hides file stats', () => {
@@ -258,23 +222,6 @@ describe('Diffs tree list component', () => {
 
       await nextTick();
       expect(getScroller().props('items')).toHaveLength(5);
-    });
-
-    it('dispatches setTreeOpen with all paths for the current diff file', async () => {
-      jest.spyOn(store, 'dispatch').mockReturnValue(undefined);
-
-      store.state.diffs.currentDiffFileId = 'appjavascriptfile';
-
-      await nextTick();
-
-      expect(store.dispatch).toHaveBeenCalledWith('diffs/setTreeOpen', {
-        opened: true,
-        path: 'app',
-      });
-      expect(store.dispatch).toHaveBeenCalledWith('diffs/setTreeOpen', {
-        opened: true,
-        path: 'app/javascript',
-      });
     });
   });
 
@@ -323,8 +270,6 @@ describe('Diffs tree list component', () => {
     });
 
     it('auto scroll', async () => {
-      wrapper.element.insertAdjacentHTML('afterbegin', `<div data-file-row="05.txt"><div>`);
-      isElementClipped.mockReturnValueOnce(true);
       wrapper.vm.$refs.scroller.scrollToItem = jest.fn();
       store.state.diffs.currentDiffFileId = '05.txt';
       await nextTick();
