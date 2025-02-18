@@ -180,7 +180,6 @@ RSpec.describe 'Group', :with_current_organization, feature_category: :groups_an
 
     describe 'not showing recaptcha on group creation when it is disabled' do
       before do
-        stub_feature_flags(recaptcha_on_top_level_group_creation: false)
         stub_application_setting(recaptcha_enabled: true)
         visit new_group_path
         click_link 'Create group'
