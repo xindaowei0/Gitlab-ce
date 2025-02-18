@@ -49,6 +49,23 @@ module WorkItems
 
         @callbacks
       end
+
+      private
+
+      # Make sure to update the moved_to field on the original work item within work item creation transaction.
+      # Otherwise if there is a Runtime error within after_save_commit callbacks, the new work item is created but
+      # original work item is not marked as moved to new work item.
+      def transaction_create(new_work_item)
+        super.tap do |save_result|
+          break save_result unless save_result
+
+          if operation == :move
+            ::WorkItems::DataSync::MoveService.move_system_notes(new_work_item, original_work_item, current_user)
+          else
+            ::WorkItems::DataSync::CloneService.clone_system_notes(new_work_item, original_work_item, current_user)
+          end
+        end
+      end
     end
   end
 end
