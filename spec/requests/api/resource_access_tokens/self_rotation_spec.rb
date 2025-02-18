@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe API::ResourceAccessTokens::SelfRotation, feature_category: :system_access do
-  let(:token) { create(:personal_access_token, user: current_user) }
+  let(:token) { create(:personal_access_token, user: current_user, bot_namespace: resource) }
   let(:expiry_date) { Time.zone.today + 1.week }
   let(:params) { {} }
 
