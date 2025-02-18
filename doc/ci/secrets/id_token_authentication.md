@@ -5,18 +5,11 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: OpenID Connect (OIDC) Authentication Using ID Tokens
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356986) in GitLab 15.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/356986) in GitLab 15.7.
 
 You can authenticate with third party services using GitLab CI/CD's
 [ID tokens](../yaml/_index.md#id_tokens).

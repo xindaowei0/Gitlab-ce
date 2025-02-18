@@ -1,17 +1,14 @@
 ---
 stage: SaaS Platforms
 group: GitLab Dedicated
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Get to know the GitLab Dedicated architecture through a series of diagrams.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Dedicated architecture
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Dedicated
 
 This page provides a set of architectural documents and diagrams for GitLab Dedicated.
 

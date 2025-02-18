@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Configuring PostgreSQL for scaling
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 In this section, you are guided through configuring a PostgreSQL database to
 be used with GitLab in one of our [reference architectures](../reference_architectures/_index.md).
@@ -42,12 +39,9 @@ Read more about [monitoring and logging setup for external Databases](external_m
 
 ### PostgreSQL replication and failover for Linux package installations
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 This setup is for when you have installed GitLab using the
 [Linux **Enterprise Edition** (EE) package](https://about.gitlab.com/install/?version=ee).

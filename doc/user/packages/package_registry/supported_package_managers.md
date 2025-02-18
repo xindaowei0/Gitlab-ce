@@ -5,18 +5,12 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Supported package managers
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 Not all package manager formats are ready for production use.
-
-{{< /alert >}}
 
 The package registry supports the following package manager types:
 

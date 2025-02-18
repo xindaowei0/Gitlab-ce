@@ -1,8 +1,8 @@
 ---
 stage: GitLab Dedicated
 group: US Public Sector Services
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Available features and benefits.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: GitLab Dedicated for Government
 ---
 
@@ -23,11 +23,8 @@ GitLab Dedicated for Government is available in AWS GovCloud and meets US data r
 
 ### Advanced search
 
-{{< details >}}
-
-- Status: Beta
-
-{{< /details >}}
+DETAILS:
+**Status:** Beta
 
 GitLab Dedicated for Government uses [advanced search](../../user/search/advanced_search.md).
 
@@ -35,11 +32,8 @@ GitLab Dedicated for Government uses [advanced search](../../user/search/advance
 
 GitLab Dedicated for Government leverages modified versions of the [cloud native hybrid reference architectures](../../administration/reference_architectures/_index.md#cloud-native-hybrid) with high availability enabled. When [onboarding](../../administration/dedicated/create_instance.md#step-2-create-your-gitlab-dedicated-instance), GitLab matches you to the closest reference architecture size based on your number of users.
 
-{{< alert type="note" >}}
-
+NOTE:
 The published [reference architectures](../../administration/reference_architectures/_index.md) act as a starting point in defining the cloud resources deployed inside GitLab Dedicated for Government environments, but they are not comprehensive. GitLab Dedicated leverages additional Cloud Provider services beyond what's included in the standard reference architectures for enhanced security and stability of the environment. Therefore, GitLab Dedicated for Government costs differ from standard reference architecture costs.
-
-{{< /alert >}}
 
 #### Disaster recovery
 
@@ -49,11 +43,8 @@ GitLab Dedicated regularly backs up all datastores, including databases and Git 
 
 #### Authentication and authorization
 
-{{< details >}}
-
-- Status: Beta
-
-{{< /details >}}
+DETAILS:
+**Status:** Beta
 
 GitLab Dedicated for Government supports instance-level [SAML OmniAuth](../../integration/saml.md). Your GitLab Dedicated instance acts as the service provider, and you must provide the necessary [configuration](../../integration/saml.md#configure-saml-support-in-gitlab) for GitLab to communicate with your IdP.
 
@@ -65,11 +56,8 @@ Data is encrypted at rest and in transit using the latest encryption standards.
 
 #### SMTP
 
-{{< details >}}
-
-- Status: Beta
-
-{{< /details >}}
+DETAILS:
+**Status:** Beta
 
 Email sent from GitLab Dedicated uses [Amazon Simple Email Service (Amazon SES)](https://aws.amazon.com/ses/). The connection to Amazon SES is encrypted.
 

@@ -5,12 +5,9 @@ info: This page is maintained by Developer Relations, author @dnsmichi, see http
 title: CI/CD component examples
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 ## Test a component
 
@@ -244,12 +241,9 @@ compile:
       - mybinaries
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 You can also start with migrating one job, instead of all jobs. Follow the instructions below,
 and only migrate the `build` CI/CD job in the first iteration.
-
-{{< /alert >}}
 
 The CI/CD template migration involves the following steps:
 

@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Interactive web terminals
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Interactive web terminals give the user access to a terminal in GitLab for
 running one-off commands for their CI pipeline. You can think of it like a method for
@@ -19,15 +16,12 @@ shell access to the environment where [GitLab Runner](https://docs.gitlab.com/ru
 is deployed, some [security precautions](../../administration/integration/terminal.md#security) were
 taken to protect the users.
 
-{{< alert type="note" >}}
-
+NOTE:
 [Instance runners on GitLab.com](../runners/_index.md) do not
 provide an interactive web terminal. Follow
 [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/24674) for progress on
 adding support. For groups and projects hosted on GitLab.com, interactive web
 terminals are available when using your own group or project runner.
-
-{{< /alert >}}
 
 ## Configuration
 
@@ -53,25 +47,20 @@ Support for fixing these limitations is tracked in the following issues:
 
 ## Debugging a running job
 
-{{< alert type="note" >}}
-
+NOTE:
 Not all executors are
 [supported](https://docs.gitlab.com/runner/executors/#compatibility-chart).
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 The `docker` executor does not keep running
 after the build script is finished. At that point, the terminal automatically
 disconnects and does not wait for the user to finish. Follow
 [this issue](https://gitlab.com/gitlab-org/gitlab-runner/-/issues/3605) for updates on
 improving this behavior.
-{{< /alert >}}
 
 Sometimes, when a job is running, things don't go as you would expect, and it
 would be helpful if one can have a shell to aid debugging. When a job is
-running, on the right panel, you can see a `debug` button ({{< icon name="external-link" >}}) that opens the terminal
+running, on the right panel, you can see a `debug` button (**{external-link}**) that opens the terminal
 for the current job. Only the person who started a job can debug it.
 
 ![Example of job running with terminal available](img/interactive_web_terminal_running_job_v17_3.png)
