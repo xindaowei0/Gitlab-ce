@@ -22,7 +22,7 @@ RSpec.shared_examples 'conan ping endpoint' do
   end
 end
 
-RSpec.shared_examples 'conan search endpoint' do |scope: :project|
+RSpec.shared_examples 'conan search endpoint' do
   using RSpec::Parameterized::TableSyntax
 
   subject { json_response['results'] }
@@ -43,14 +43,10 @@ RSpec.shared_examples 'conan search endpoint' do |scope: :project|
       it { is_expected.to contain_exactly(package.conan_recipe) }
     end
 
-    context 'when using a * wildcard' do
+    context 'returns packages using a * wildcard' do
       let(:params) { { q: "#{package.name[0, 3]}*" } }
 
-      if scope == :project
-        it { is_expected.to contain_exactly(package.conan_recipe) }
-      else
-        it { is_expected.to be_blank }
-      end
+      it { is_expected.to contain_exactly(package.conan_recipe) }
     end
 
     context 'does not return non-matching packages' do
@@ -91,29 +87,25 @@ RSpec.shared_examples 'conan search endpoint' do |scope: :project|
   context 'with a private project' do
     let(:params) { { q: "#{package.name[0, 3]}*" } }
 
-    before do
-      project.update!(visibility: 'private')
+    where(:role, :packages_visible) do
+      :maintainer | true
+      :developer  | true
+      :reporter   | true
+      :guest      | true
+      :anonymous  | false
     end
 
-    context 'with anonymous access' do
+    with_them do
       before do
+        project.update!(visibility: 'private')
         project.team.truncate
         user.project_authorizations.delete_all
+        project.add_member(user, role) unless role == :anonymous
 
         get api(url), params: params, headers: headers
       end
 
-      it { is_expected.to be_blank }
-    end
-
-    context 'with a guest role' do
-      before do
-        project.add_guest(user)
-
-        get api(url), params: params, headers: headers
-      end
-
-      if scope == :project
+      if params[:packages_visible]
         it { is_expected.to contain_exactly(package.conan_recipe) }
       else
         it { is_expected.to be_blank }

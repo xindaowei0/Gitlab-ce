@@ -9121,6 +9121,16 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe '#wiki_comments_feature_flag_enabled?' do
+    let_it_be(:group_project) { create(:project, :in_subgroup) }
+
+    it_behaves_like 'checks parent group and self feature flag' do
+      let(:feature_flag_method) { :wiki_comments_feature_flag_enabled? }
+      let(:feature_flag) { :wiki_comments }
+      let(:subject_project) { group_project }
+    end
+  end
+
   describe '#work_items_beta_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
@@ -9467,86 +9477,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       context 'when project creator is not an owner' do
         it 'includes the project' do
           expect(results).to match_array([other_project, project_of_banned_user])
-        end
-      end
-    end
-  end
-
-  describe '.with_created_and_owned_by_banned_user' do
-    let_it_be(:other_project) { create(:project) }
-
-    subject(:results) { described_class.with_created_and_owned_by_banned_user }
-
-    context 'when project creator is not banned' do
-      let_it_be(:project_of_active_user) { create(:project, creator: create(:user)) }
-
-      it 'does not include the project' do
-        expect(results).to be_empty
-      end
-    end
-
-    context 'when project creator is banned' do
-      let_it_be(:banned_user) { create(:user, :banned) }
-      let_it_be(:project_of_banned_user) { create(:project, creator: banned_user) }
-
-      context 'when project creator is also an owner' do
-        let_it_be(:project_auth) do
-          project = project_of_banned_user
-          create(:project_authorization, :owner, user: project.creator, project: project)
-        end
-
-        it 'includes the banned user project' do
-          expect(results).to match_array([project_of_banned_user])
-        end
-      end
-
-      context 'when project creator is not an owner' do
-        it 'does not include the project' do
-          expect(results).not_to be_present
-        end
-      end
-    end
-  end
-
-  describe '.with_active_owners' do
-    subject(:results) { described_class.with_active_owners }
-
-    context 'when the project owner is active' do
-      let_it_be(:project) { create(:project) }
-
-      it 'includes the project' do
-        expect(results).to match_array([project])
-      end
-    end
-
-    context 'when the project owner is banned' do
-      let_it_be(:project) { create(:project) }
-
-      before_all do
-        project.owners.first.ban!
-      end
-
-      it 'does not include the project' do
-        expect(results).not_to be_present
-      end
-
-      context 'when the project has another active owner' do
-        before do
-          project.add_owner(create(:user))
-        end
-
-        it 'includes the project' do
-          expect(results).to match_array([project])
-        end
-      end
-
-      context 'when the project has an active owner that is not human' do
-        before do
-          project.add_owner(create(:user, :project_bot))
-        end
-
-        it 'does not include the project' do
-          expect(results).not_to be_present
         end
       end
     end

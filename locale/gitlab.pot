@@ -2909,9 +2909,6 @@ msgstr ""
 msgid "AccessTokens|Access tokens"
 msgstr ""
 
-msgid "AccessTokens|Active"
-msgstr ""
-
 msgid "AccessTokens|Add a %{type}"
 msgstr ""
 
@@ -2948,21 +2945,6 @@ msgstr ""
 msgid "AccessTokens|Created"
 msgstr ""
 
-msgid "AccessTokens|Created date"
-msgstr ""
-
-msgid "AccessTokens|Expiration date"
-msgstr ""
-
-msgid "AccessTokens|Expired"
-msgstr ""
-
-msgid "AccessTokens|Expires"
-msgstr ""
-
-msgid "AccessTokens|Expiring"
-msgstr ""
-
 msgid "AccessTokens|Failed to revoke token"
 msgstr ""
 
@@ -2973,14 +2955,6 @@ msgid "AccessTokens|For example, the application using the token or the purpose 
 msgstr ""
 
 msgid "AccessTokens|For example, the application using the token or the purpose of the token. Do not give sensitive information for the name of the token, as it will be visible to all %{resource_type} members."
-msgstr ""
-
-msgid "AccessTokens|IP: %{ips}"
-msgid_plural "AccessTokens|IPs: %{ips}"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "AccessTokens|Inactive"
 msgstr ""
 
 msgid "AccessTokens|Incoming email token"
@@ -2998,24 +2972,6 @@ msgstr ""
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
 msgstr ""
 
-msgid "AccessTokens|Last used date"
-msgstr ""
-
-msgid "AccessTokens|Last used:"
-msgstr ""
-
-msgid "AccessTokens|Lifetime"
-msgstr ""
-
-msgid "AccessTokens|Name"
-msgstr ""
-
-msgid "AccessTokens|Never until revoked"
-msgstr ""
-
-msgid "AccessTokens|No access tokens"
-msgstr ""
-
 msgid "AccessTokens|Not eligible to rotate token with access level higher than the user"
 msgstr ""
 
@@ -3028,19 +2984,10 @@ msgstr ""
 msgid "AccessTokens|Revoke"
 msgstr ""
 
-msgid "AccessTokens|Revoked"
-msgstr ""
-
 msgid "AccessTokens|Rotate"
 msgstr ""
 
-msgid "AccessTokens|Scopes"
-msgstr ""
-
 msgid "AccessTokens|Scopes set the permission levels granted to the token."
-msgstr ""
-
-msgid "AccessTokens|Search or filter access tokens..."
 msgstr ""
 
 msgid "AccessTokens|Select a role"
@@ -3049,13 +2996,7 @@ msgstr ""
 msgid "AccessTokens|Select scopes"
 msgstr ""
 
-msgid "AccessTokens|State"
-msgstr ""
-
 msgid "AccessTokens|Static object token"
-msgstr ""
-
-msgid "AccessTokens|Status"
 msgstr ""
 
 msgid "AccessTokens|The last five distinct IP addresses from where the token was used"
@@ -3073,16 +3014,7 @@ msgstr ""
 msgid "AccessTokens|Token description"
 msgstr ""
 
-msgid "AccessTokens|Token expires in less than two weeks."
-msgstr ""
-
 msgid "AccessTokens|Token name"
-msgstr ""
-
-msgid "AccessTokens|Usage"
-msgstr ""
-
-msgid "AccessTokens|View token usage information"
 msgstr ""
 
 msgid "AccessTokens|When enabled, a user will be required to enter in an expiration date when creating an access token. Changes will not affect existing token expiration dates. This setting overrides the group-level %{link_start}service account token expiration%{link_end} setting."
@@ -16470,12 +16402,6 @@ msgstr ""
 msgid "Contributor analytics"
 msgstr ""
 
-msgid "Control + M"
-msgstr ""
-
-msgid "Control + Shift + M"
-msgstr ""
-
 msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
 msgstr ""
 
@@ -19529,10 +19455,10 @@ msgid_plural "Dependencies|%{projectCount} projects"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Dependencies|(top level)"
+msgid "Dependencies|%{remainingLicensesCount} more"
 msgstr ""
 
-msgid "Dependencies|+%{remainingLicensesCount} more"
+msgid "Dependencies|(top level)"
 msgstr ""
 
 msgid "Dependencies|All"
@@ -22020,9 +21946,6 @@ msgstr ""
 msgid "Editor toolbar"
 msgstr ""
 
-msgid "Editor|Code Editor. Press %{keyCombo} to toggle tab key behavior between indentation and navigation. Editing %{blobPath}."
-msgstr ""
-
 msgid "Edits"
 msgstr ""
 
@@ -23956,12 +23879,6 @@ msgid "Explain current vulnerability."
 msgstr ""
 
 msgid "Explain why you're reporting the user."
-msgstr ""
-
-msgid "Explicitly subscribed"
-msgstr ""
-
-msgid "Explicitly unsubscribed"
 msgstr ""
 
 msgid "Explore"
@@ -26541,9 +26458,6 @@ msgid "GithubImport|Create and provide your GitHub %{link_start}personal access 
 msgstr ""
 
 msgid "GithubImport|Import failed because of a GitHub error: %{original} (HTTP %{code})"
-msgstr ""
-
-msgid "GithubImport|Learn more about %{linkStart}Gitea personal access tokens%{linkEnd}."
 msgstr ""
 
 msgid "GithubImport|Namespace or group to import repository into does not exist."
@@ -33988,11 +33902,6 @@ msgstr ""
 
 msgid "Licenses|The file could not be uploaded."
 msgstr ""
-
-msgid "Licenses|This package also includes a license which was not identified by the scanner."
-msgid_plural "Licenses|This package also includes %{count} licenses which were not identified by the scanner."
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Limit display of time tracking units to hours."
 msgstr ""
@@ -46042,13 +45951,7 @@ msgstr ""
 msgid "ProjectsNew|Experimental settings"
 msgstr ""
 
-msgid "ProjectsNew|FogBugz URL"
-msgstr ""
-
 msgid "ProjectsNew|Get started with one of our popular project templates."
-msgstr ""
-
-msgid "ProjectsNew|Gitea host URL"
 msgstr ""
 
 msgid "ProjectsNew|Group name"
@@ -46058,12 +45961,6 @@ msgid "ProjectsNew|Import"
 msgstr ""
 
 msgid "ProjectsNew|Import project"
-msgstr ""
-
-msgid "ProjectsNew|Import projects from FogBugz"
-msgstr ""
-
-msgid "ProjectsNew|Import projects from Gitea"
 msgstr ""
 
 msgid "ProjectsNew|Include a Getting Started README"
@@ -46097,12 +45994,6 @@ msgid "ProjectsNew|Pick a group or namespace"
 msgstr ""
 
 msgid "ProjectsNew|Pick a group or namespace where you want to create this project."
-msgstr ""
-
-msgid "ProjectsNew|Please enter a valid Gitea host URL."
-msgstr ""
-
-msgid "ProjectsNew|Please enter a valid personal access token."
 msgstr ""
 
 msgid "ProjectsNew|Project Configuration"
@@ -46151,9 +46042,6 @@ msgid "ProjectsNew|You've reached your limit of %{limit} projects created. Conta
 msgstr ""
 
 msgid "ProjectsNew|Your project will be created at:"
-msgstr ""
-
-msgid "ProjectsNew|https://mycompany.fogbugz.com"
 msgstr ""
 
 msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."
@@ -67456,9 +67344,6 @@ msgid "Your device is not compatible with GitLab. Please try another device"
 msgstr ""
 
 msgid "Your device was successfully set up! Give it a name and register it with the GitLab server."
-msgstr ""
-
-msgid "Your email"
 msgstr ""
 
 msgid "Your feedback is important to us 👋"
