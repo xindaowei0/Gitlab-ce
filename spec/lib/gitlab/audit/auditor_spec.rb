@@ -28,6 +28,7 @@ RSpec.describe Gitlab::Audit::Auditor, feature_category: :audit_events do
     before do
       allow(Gitlab::Audit::Type::Definition).to receive(:defined?).and_call_original
       allow(Gitlab::Audit::Type::Definition).to receive(:defined?).with(name).and_return(true)
+      stub_feature_flags(stream_audit_events_from_new_tables: false)
     end
 
     context 'when yaml definition is not defined' do
@@ -339,6 +340,120 @@ RSpec.describe Gitlab::Audit::Auditor, feature_category: :audit_events do
 
       it 'does not throw exception' do
         expect { auditor.audit(context) }.not_to raise_exception
+      end
+    end
+
+    describe '#log_events_and_stream' do
+      let(:audit_event) { create(:audit_event, entity_id: group.id, entity_type: 'Group', author_id: author.id) }
+      let(:events) { [audit_event] }
+      let(:saved_events) { [audit_event] }
+      let(:group_audit_event) do
+        create(:audit_events_group_audit_event,
+          author_id: author.id,
+          target_group: group,
+          group_id: group.id
+        )
+      end
+
+      let(:new_audit_events) { [group_audit_event] }
+
+      subject(:auditor) { described_class.new(context) }
+
+      before do
+        allow(Gitlab::Audit::Type::Definition).to receive(:defined?).with(name).and_return(true)
+        allow(auditor).to receive(:log_authentication_event)
+        allow(auditor).to receive(:log_to_new_tables).and_return(new_audit_events)
+        allow(auditor).to receive(:log_to_file)
+      end
+
+      context 'when new audit events are present' do
+        context 'when feature flag is enabled for all entities' do
+          before do
+            stub_feature_flags(stream_audit_events_from_new_tables: true)
+          end
+
+          it 'uses new audit events for streaming' do
+            expect(auditor).to receive(:send_to_stream).with(new_audit_events)
+
+            auditor.log_events_and_stream(events)
+          end
+        end
+
+        context 'when feature flag is enabled for specific entities' do
+          before do
+            stub_feature_flags(stream_audit_events_from_new_tables: group)
+          end
+
+          it 'uses new audit events for streaming when entity matches' do
+            expect(auditor).to receive(:send_to_stream).with(new_audit_events)
+
+            auditor.log_events_and_stream(events)
+          end
+
+          it 'uses saved events for streaming when entity does not match' do
+            different_group = create(:group)
+            different_event = create(:audit_events_group_audit_event,
+              author_id: author.id,
+              target_group: different_group,
+              group_id: different_group.id
+            )
+
+            allow(auditor).to receive_messages(log_to_new_tables: [different_event], log_to_database: saved_events)
+
+            expect(auditor).to receive(:send_to_stream).with(saved_events)
+
+            auditor.log_events_and_stream(events)
+          end
+        end
+
+        context 'when feature flag is disabled' do
+          before do
+            stub_feature_flags(stream_audit_events_from_new_tables: false)
+          end
+
+          it 'uses saved events for streaming' do
+            allow(auditor).to receive(:log_to_database).and_return(saved_events)
+            expect(auditor).to receive(:send_to_stream).with(saved_events)
+
+            auditor.log_events_and_stream(events)
+          end
+        end
+      end
+
+      context 'when new audit events are not present but saved events exist' do
+        before do
+          allow(auditor).to receive_messages(log_to_new_tables: [], log_to_database: saved_events)
+        end
+
+        it 'uses saved events for streaming' do
+          expect(auditor).to receive(:send_to_stream).with(saved_events)
+
+          auditor.log_events_and_stream(events)
+        end
+      end
+
+      context 'when neither new audit events nor saved events are present' do
+        before do
+          allow(auditor).to receive_messages(log_to_new_tables: [], log_to_database: [])
+        end
+
+        it 'uses original events for streaming' do
+          expect(auditor).to receive(:send_to_stream).with(events)
+
+          auditor.log_events_and_stream(events)
+        end
+      end
+
+      context 'when database write fails' do
+        before do
+          allow(auditor).to receive_messages(log_to_database: nil, log_to_new_tables: [])
+        end
+
+        it 'uses original events for streaming' do
+          expect(auditor).to receive(:send_to_stream).with(events)
+
+          auditor.log_events_and_stream(events)
+        end
       end
     end
   end

@@ -106,11 +106,22 @@ module Gitlab
       def log_events_and_stream(events)
         log_authentication_event
         saved_events = log_to_database(events)
-        log_to_new_tables(saved_events, @name)
+        new_audit_events = log_to_new_tables(saved_events, @name)
 
+        # When feature flag is enabled, use the new audit event tables for streaming
         # we only want to override events with saved_events when it successfully saves into database.
         # we are doing so to ensure events in memory reflects events saved in database and have id column.
-        events = saved_events if saved_events.present?
+        events = if new_audit_events.present?
+                   filtered_events = new_audit_events.select do |event|
+                     Feature.enabled?(:stream_audit_events_from_new_tables, event.entity)
+                   end
+
+                   filtered_events.presence || saved_events
+                 elsif saved_events.present?
+                   saved_events
+                 else
+                   events
+                 end
 
         log_to_file_and_stream(events)
       end

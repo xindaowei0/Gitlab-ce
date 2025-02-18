@@ -11,13 +11,13 @@ module Gitlab
       }.freeze
 
       def log_to_new_tables(events, audit_operation)
-        return if events.blank?
+        return [] if events.blank?
 
-        events.each { |event| log_event(event) }
+        events.filter_map { |event| log_event(event) }
+
       rescue ActiveRecord::RecordInvalid => e
         ::Gitlab::ErrorTracking.track_exception(e, audit_operation: audit_operation)
-
-        nil
+        []
       end
 
       private
