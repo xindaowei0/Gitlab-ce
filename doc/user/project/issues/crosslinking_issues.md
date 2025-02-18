@@ -2,31 +2,18 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Crosslinking issues
 ---
 
-{{< details >}}
+# Crosslinking issues
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-{{< /details >}}
+There are several ways to mention an issue or make [issues](index.md) appear in each other's
+[Linked issues](related_issues.md) section.
 
-Crosslinking creates relationships between issues in GitLab.
-Crosslinking:
-
-- Connects related issues for better tracking and visibility.
-- Links issues to their related commits and merge requests.
-- Creates references through commit messages, branch names, and descriptions.
-- Works across projects and groups.
-- Shows relationships in each issue's **Linked items** section.
-
-You can create crosslinks through:
-
-- [Commit messages](#from-commit-messages)
-- [Linked issues](#from-linked-issues)
-- [Merge requests](#from-merge-requests)
-- [Branch names](#from-branch-names)
+For more information on GitLab Issues, read the [issues documentation](index.md).
 
 ## From commit messages
 
@@ -99,4 +86,4 @@ as soon as the merge request is merged.
 When you create a branch in the same project as an issue and start the branch name with the issue
 number, followed by a hyphen, the issue and MR you create are linked.
 For more information, see
-[Prefix branch names with issue numbers](../repository/branches/_index.md#prefix-branch-names-with-issue-numbers).
+[Prefix branch names with issue numbers](../repository/branches/index.md#prefix-branch-names-with-issue-numbers).

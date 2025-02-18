@@ -27,10 +27,10 @@ RSpec.describe 'CiJobTokenScopeUpdatePolicies', feature_category: :continuous_in
             fullPath
           }
           target {
-            ... on CiJobTokenAccessibleProject {
+            ... on Project {
               fullPath
             }
-            ... on CiJobTokenAccessibleGroup {
+            ... on Group {
               fullPath
             }
           }

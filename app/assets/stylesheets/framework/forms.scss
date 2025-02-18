@@ -33,7 +33,11 @@ input[type='search'] {
 /* stylelint-enable property-no-vendor-prefix */
 
 .form-actions {
-  @apply gl-mt-0 -gl-mb-5 gl-p-5 gl-bg-subtle gl-border-t;
+  margin-top: 0;
+  margin-bottom: -$gl-padding;
+  padding: $gl-padding;
+  background-color: $gray-10;
+  border-top: 1px solid $border-color;
 }
 
 label {
@@ -159,7 +163,7 @@ label {
 
 .gl-field-error,
 .invalid-feedback {
-  @apply gl-text-danger;
+  color: $red-500;
   font-size: $gl-font-size;
 }
 
@@ -189,11 +193,11 @@ label {
   }
 
   .gl-field-success-message {
-    @apply gl-text-success;
+    color: $green-600;
   }
 
   .gl-field-error-message {
-    @apply gl-text-danger;
+    color: $red-500;
   }
 }
 
