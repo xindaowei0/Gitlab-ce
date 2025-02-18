@@ -3,7 +3,7 @@
 module Gitlab
   module Backup
     module Cli
-      module Services
+      module Targets
         class GitalyBackup
           # Backup and restores repositories using gitaly-backup
           #

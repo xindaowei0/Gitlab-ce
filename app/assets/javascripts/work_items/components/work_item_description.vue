@@ -99,11 +99,6 @@ export default {
       required: false,
       default: false,
     },
-    hideFullscreenMarkdownButton: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
@@ -184,17 +179,11 @@ export default {
       return this.workItem?.namespace?.id || '';
     },
     markdownPreviewPath() {
-      const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
       const {
         fullPath,
         workItem: { iid },
       } = this;
-
-      return markdownPreviewPath({
-        fullPath,
-        iid,
-        isGroup: this.isGroupWorkItem || isNewWorkItemInGroup,
-      });
+      return markdownPreviewPath({ fullPath, iid, isGroup: this.isGroupWorkItem });
     },
     autocompleteDataSources() {
       const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
@@ -229,12 +218,6 @@ export default {
     },
     isNewWorkItemRoute() {
       return this.$route?.name === ROUTES.new;
-    },
-    restrictedToolBarItems() {
-      if (this.hideFullscreenMarkdownButton) {
-        return ['full-screen'];
-      }
-      return [];
     },
   },
   watch: {
@@ -496,7 +479,6 @@ export default {
           :form-field-props="formFieldProps"
           :quick-actions-docs-path="$options.quickActionsDocsPath"
           :autocomplete-data-sources="autocompleteDataSources"
-          :restricted-tool-bar-items="restrictedToolBarItems"
           enable-autocomplete
           supports-quick-actions
           :autofocus="autofocus"

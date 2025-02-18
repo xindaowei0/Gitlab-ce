@@ -7133,29 +7133,6 @@ CREATE SEQUENCE ai_active_context_collections_id_seq
 
 ALTER SEQUENCE ai_active_context_collections_id_seq OWNED BY ai_active_context_collections.id;
 
-CREATE TABLE ai_active_context_connections (
-    id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    active boolean DEFAULT false NOT NULL,
-    name text NOT NULL,
-    prefix text,
-    adapter_class text NOT NULL,
-    options jsonb NOT NULL,
-    CONSTRAINT check_7bb86d51bc CHECK ((char_length(name) <= 255)),
-    CONSTRAINT check_b1c9c4af95 CHECK ((char_length(adapter_class) <= 255)),
-    CONSTRAINT check_ffbd5301a3 CHECK ((char_length(prefix) <= 255))
-);
-
-CREATE SEQUENCE ai_active_context_connections_id_seq
-    START WITH 1
-    INCREMENT BY 1
-    NO MINVALUE
-    NO MAXVALUE
-    CACHE 1;
-
-ALTER SEQUENCE ai_active_context_connections_id_seq OWNED BY ai_active_context_connections.id;
-
 CREATE TABLE ai_agent_version_attachments (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -10396,12 +10373,6 @@ CREATE SEQUENCE ci_group_variables_id_seq
 
 ALTER SEQUENCE ci_group_variables_id_seq OWNED BY ci_group_variables.id;
 
-CREATE TABLE ci_hosted_runners (
-    runner_id bigint NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL
-);
-
 CREATE TABLE ci_instance_runner_monthly_usages (
     id bigint NOT NULL,
     runner_id bigint,
@@ -13458,8 +13429,7 @@ CREATE TABLE epic_user_mentions (
     mentioned_projects_ids bigint[],
     mentioned_groups_ids bigint[],
     note_id bigint,
-    group_id bigint,
-    CONSTRAINT check_4865a37c73 CHECK ((group_id IS NOT NULL))
+    group_id bigint
 );
 
 CREATE SEQUENCE epic_user_mentions_id_seq
@@ -15914,8 +15884,7 @@ CREATE TABLE merge_request_assignees (
     user_id bigint NOT NULL,
     merge_request_id bigint NOT NULL,
     created_at timestamp with time zone,
-    project_id bigint,
-    CONSTRAINT check_1442f79624 CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE merge_request_assignees_id_seq
@@ -23484,8 +23453,7 @@ CREATE TABLE vulnerability_merge_request_links (
     merge_request_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
     updated_at timestamp with time zone NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_341035683b CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE vulnerability_merge_request_links_id_seq
@@ -24956,8 +24924,6 @@ ALTER TABLE ONLY agent_user_access_group_authorizations ALTER COLUMN id SET DEFA
 ALTER TABLE ONLY agent_user_access_project_authorizations ALTER COLUMN id SET DEFAULT nextval('agent_user_access_project_authorizations_id_seq'::regclass);
 
 ALTER TABLE ONLY ai_active_context_collections ALTER COLUMN id SET DEFAULT nextval('ai_active_context_collections_id_seq'::regclass);
-
-ALTER TABLE ONLY ai_active_context_connections ALTER COLUMN id SET DEFAULT nextval('ai_active_context_connections_id_seq'::regclass);
 
 ALTER TABLE ONLY ai_agent_version_attachments ALTER COLUMN id SET DEFAULT nextval('ai_agent_version_attachments_id_seq'::regclass);
 
@@ -26891,9 +26857,6 @@ ALTER TABLE ONLY agent_user_access_project_authorizations
 ALTER TABLE ONLY ai_active_context_collections
     ADD CONSTRAINT ai_active_context_collections_pkey PRIMARY KEY (id);
 
-ALTER TABLE ONLY ai_active_context_connections
-    ADD CONSTRAINT ai_active_context_connections_pkey PRIMARY KEY (id);
-
 ALTER TABLE ONLY ai_agent_version_attachments
     ADD CONSTRAINT ai_agent_version_attachments_pkey PRIMARY KEY (id);
 
@@ -27227,6 +27190,9 @@ ALTER TABLE ONLY chat_names
 ALTER TABLE ONLY chat_teams
     ADD CONSTRAINT chat_teams_pkey PRIMARY KEY (id);
 
+ALTER TABLE merge_request_assignees
+    ADD CONSTRAINT check_1442f79624 CHECK ((project_id IS NOT NULL)) NOT VALID;
+
 ALTER TABLE status_check_responses
     ADD CONSTRAINT check_29114cce9c CHECK ((project_id IS NOT NULL)) NOT VALID;
 
@@ -27244,6 +27210,9 @@ ALTER TABLE vulnerability_scanners
 
 ALTER TABLE vulnerability_finding_links
     ADD CONSTRAINT check_3dd0293472 CHECK ((project_id IS NOT NULL)) NOT VALID;
+
+ALTER TABLE epic_user_mentions
+    ADD CONSTRAINT check_4865a37c73 CHECK ((group_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE ONLY instance_type_ci_runners_e59bb2812d
     ADD CONSTRAINT check_5c34a3c1db UNIQUE (id);
@@ -27337,9 +27306,6 @@ ALTER TABLE ONLY ci_gitlab_hosted_runner_monthly_usages
 
 ALTER TABLE ONLY ci_group_variables
     ADD CONSTRAINT ci_group_variables_pkey PRIMARY KEY (id);
-
-ALTER TABLE ONLY ci_hosted_runners
-    ADD CONSTRAINT ci_hosted_runners_pkey PRIMARY KEY (runner_id);
 
 ALTER TABLE ONLY ci_instance_runner_monthly_usages
     ADD CONSTRAINT ci_instance_runner_monthly_usages_pkey PRIMARY KEY (id);
@@ -31401,8 +31367,6 @@ CREATE INDEX index_ac3541b851 ON ci_pipelines USING btree (trigger_id);
 
 CREATE UNIQUE INDEX "index_achievements_on_namespace_id_LOWER_name" ON achievements USING btree (namespace_id, lower(name));
 
-CREATE UNIQUE INDEX index_active_context_connections_single_active ON ai_active_context_connections USING btree (active) WHERE (active = true);
-
 CREATE UNIQUE INDEX index_activity_pub_releases_sub_on_project_id_inbox_url ON activity_pub_releases_subscriptions USING btree (project_id, lower(subscriber_inbox_url));
 
 CREATE UNIQUE INDEX index_activity_pub_releases_sub_on_project_id_sub_url ON activity_pub_releases_subscriptions USING btree (project_id, lower(subscriber_url));
@@ -31440,8 +31404,6 @@ CREATE UNIQUE INDEX index_agent_user_access_on_agent_id_and_project_id ON agent_
 CREATE INDEX index_agent_user_access_on_group_id ON agent_user_access_group_authorizations USING btree (group_id);
 
 CREATE INDEX index_agent_user_access_on_project_id ON agent_user_access_project_authorizations USING btree (project_id);
-
-CREATE UNIQUE INDEX index_ai_active_context_connections_on_name ON ai_active_context_connections USING btree (name);
 
 CREATE INDEX index_ai_agent_version_attachments_on_ai_agent_version_id ON ai_agent_version_attachments USING btree (ai_agent_version_id);
 
@@ -42149,9 +42111,6 @@ ALTER TABLE ONLY boards_epic_board_recent_visits
 
 ALTER TABLE p_ci_job_artifacts
     ADD CONSTRAINT fk_rails_c5137cb2c1_p FOREIGN KEY (partition_id, job_id) REFERENCES p_ci_builds(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
-
-ALTER TABLE ONLY ci_hosted_runners
-    ADD CONSTRAINT fk_rails_c550bc493e FOREIGN KEY (runner_id) REFERENCES instance_type_ci_runners_e59bb2812d(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY organization_settings
     ADD CONSTRAINT fk_rails_c56e4690c0 FOREIGN KEY (organization_id) REFERENCES organizations(id) ON DELETE CASCADE;
