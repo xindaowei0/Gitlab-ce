@@ -7,9 +7,12 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
   include RedisHelpers
   include WorkhorseHelpers
 
+  let(:registration_token) { 'abcdefg123456' }
+
   before do
     stub_feature_flags(ci_enable_live_trace: true)
     stub_gitlab_calls
+    stub_application_setting(runners_registration_token: registration_token)
     allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
     allow(Ci::Build).to receive(:find_by!).and_call_original
     allow(Ci::Build).to receive(:find_by!).with(partition_id: instance_of(Integer), id: job.id).and_return(job)
@@ -199,6 +202,19 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
                   expect { request }.not_to change { Ci::RunnerManager.count }.from(0)
                   expect(response).to have_gitlab_http_status(:forbidden)
                   expect(response.body).to eq({ message: '403 Forbidden - Runner is orphaned' }.to_json)
+                end
+
+                # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/516929 is closed.
+                context 'with reject_orphaned_runners FF disabled' do
+                  before do
+                    stub_feature_flags(reject_orphaned_runners: false)
+                  end
+
+                  it 'returns unprocessable entity status code', :aggregate_failures do
+                    expect { request }.not_to change { Ci::RunnerManager.count }.from(0)
+                    expect(response).to have_gitlab_http_status(:unprocessable_entity)
+                    expect(response.body).to eq({ message: 'Runner is orphaned' }.to_json)
+                  end
                 end
               end
 

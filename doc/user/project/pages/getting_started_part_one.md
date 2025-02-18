@@ -5,23 +5,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Pages default domain names and URLs
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 On this document, learn how to name your project for GitLab Pages
 according to your intended website's URL.
 
 ## GitLab Pages default domain names
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163523) unique domain URLs to be shorter in GitLab 17.4.
-
-{{< /history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163523) unique domain URLs to be shorter in GitLab 17.4.
 
 If you use your own GitLab instance to deploy your site with GitLab Pages, verify your Pages
 wildcard domain with your sysadmin. This guide is valid for any GitLab instance, provided that you
@@ -61,21 +54,15 @@ redirecting the browser to these unique domain URLs. Browsers might cache this r
 For example, if the unique ID is `f85695`, the last example is
 `http(s)://product-manual-f85695.example.io/`.
 
-{{< alert type="warning" >}}
-
+WARNING:
 There are some known [limitations](introduction.md#subdomains-of-subdomains)
 regarding namespaces served under the general domain name and HTTPS.
 Make sure to read that section.
 
-{{< /alert >}}
-
 To understand Pages domains clearly, read the examples below.
 
-{{< alert type="note" >}}
-
+NOTE:
 The following examples imply you disabled the **Use unique domain** setting. If you did not, refer to the previous table, replacing `example.io` by `gitlab.io`.
-
-{{< /alert >}}
 
 ### Project website examples
 
@@ -117,11 +104,8 @@ The following examples imply you disabled the **Use unique domain** setting. If 
 
 ## URLs and base URLs
 
-{{< alert type="note" >}}
-
+NOTE:
 The `baseurl` option might be named differently in some static site generators.
-
-{{< /alert >}}
 
 Every Static Site Generator (SSG) default configuration expects
 to find your website under a (sub)domain (`example.com`), not
@@ -155,4 +139,4 @@ you don't need to set a `baseurl`.
 ## Custom domains
 
 GitLab Pages supports custom domains and subdomains, served under HTTP or HTTPS.
-See [GitLab Pages custom domains and SSL/TLS Certificates](custom_domains_ssl_tls_certification/_index.md) for more information.
+See [GitLab Pages custom domains and SSL/TLS Certificates](custom_domains_ssl_tls_certification/index.md) for more information.

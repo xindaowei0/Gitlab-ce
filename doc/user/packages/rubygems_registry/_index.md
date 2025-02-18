@@ -5,27 +5,17 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Ruby gems in the package registry
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Status:** Experiment
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Experiment
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/52147) in GitLab 13.9 [with a flag](../../../administration/feature_flags.md) named `rubygem_packages`. Disabled by default. This feature is an [experiment](../../../policy/development_stages_support.md).
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/52147) in GitLab 13.9 [with a flag](../../../administration/feature_flags.md) named `rubygem_packages`. Disabled by default. This feature is an [experiment](../../../policy/development_stages_support.md).
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
 
 You can publish Ruby gems to your project's package registry. Then, you can download them from the UI or with the API.
 
@@ -40,15 +30,15 @@ To do this, you can use:
 
 - A [personal access token](../../profile/personal_access_tokens.md)
   with the scope set to `api`.
-- A [deploy token](../../project/deploy_tokens/_index.md) with the scope set to
+- A [deploy token](../../project/deploy_tokens/index.md) with the scope set to
   `read_package_registry`, `write_package_registry`, or both.
 - A [CI/CD job token](../../../ci/jobs/ci_job_token.md).
 
 For example:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="With an access token" >}}
+:::TabTitle With an access token
 
 To authenticate with an access token:
 
@@ -64,9 +54,7 @@ In this example:
 - `<token>` must be the token value of either your personal access token or deploy token.
 - `<project_id>` is displayed on the [project overview page](../../project/working_with_projects.md#access-a-project-by-using-the-project-id).
 
-{{< /tab >}}
-
-{{< tab title="With a CI/CD job token" >}}
+:::TabTitle With a CI/CD job token
 
 To authenticate with a CI/CD job token:
 
@@ -95,9 +83,7 @@ To authenticate with a CI/CD job token:
   https://gitlab.example.com/api/v4/projects/${env.CI_PROJECT_ID}/packages/rubygems: '${env.CI_JOB_TOKEN}'
   ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Push a Ruby gem
 

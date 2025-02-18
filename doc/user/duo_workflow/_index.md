@@ -5,36 +5,28 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Duo Workflow
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com
+**Status:** Experiment
+**LLM:** Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
 
-- Tier: Ultimate
-- Offering: GitLab.com
-- Status: Experiment
-- LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14153) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `duo_workflow`. Enabled for GitLab team members only. This feature is an [experiment](../../policy/development_stages_support.md).
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14153) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `duo_workflow`. Enabled for GitLab team members only. This feature is an [experiment](../../policy/development_stages_support.md).
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is available for internal GitLab team members for testing, but not ready for production use.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature is considered [experimental](../../policy/development_stages_support.md) and is not intended for customer usage outside of initial design partners. We expect major changes to this feature.
 
-{{< /alert >}}
-
-{{< alert type="disclaimer" />}}
+DISCLAIMER:
+This page contains information related to upcoming products, features, and functionality.
+It is important to note that the information presented is for informational purposes only.
+Please do not rely on this information for purchasing or planning purposes.
+The development, release, and timing of any products, features, or functionality may be
+subject to change or delay and remain at the sole discretion of GitLab Inc.
 
 GitLab Duo Workflow is an AI-powered coding agent in the Visual Studio Code (VS Code) IDE.
 
@@ -116,7 +108,7 @@ Before you can use Workflow:
    - You must have at least the Developer role for the project.
    - Your project must belong to a [group namespace](../namespace/_index.md)
      with an **Ultimate** subscription and [experimental features turned on](../gitlab_duo/turn_on_off.md#turn-on-beta-and-experimental-features).
-   - The project must have [GitLab Duo turned on](../gitlab_duo/_index.md).
+   - The project must have [GitLab Duo turned on](../gitlab_duo/index.md).
 1. [Install Visual Studio Code](https://code.visualstudio.com/download) (VS Code).
 1. [Install and set up](https://marketplace.visualstudio.com/items?itemName=GitLab.gitlab-workflow#setup) the GitLab Workflow extension for VS Code.
    Minimum version 5.16.0.
@@ -144,17 +136,12 @@ The automated setup script:
 You can run the script with the `--dry-run` flag to check the dependencies
 that get installed with the script.
 
-1. Download the [setup script](https://gitlab.com/gitlab-org/duo-workflow/duo-workflow-executor/-/blob/main/scripts/install-runtime).
-
-   ```shell
-   wget https://gitlab.com/gitlab-org/duo-workflow/duo-workflow-executor/-/raw/main/scripts/install-runtime
-   ```
-
+1. Download the [setup script](https://gitlab.com/-/snippets/3745948).
 1. Run the script.
 
    ```shell
-   chmod +x install-runtime
-   ./install-runtime
+   chmod +x duo_workflow_runtime.sh
+   ./duo_workflow_runtime.sh
    ```
 
 #### Manual setup

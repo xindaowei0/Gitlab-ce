@@ -7,18 +7,15 @@ title: Manage groups
 
 Use groups to manage one or more related projects at the same time.
 
-{{< alert type="note" >}}
-
+NOTE:
 On GitLab Self-Managed, if you want to see an overview of your entire organization, you should create one top-level group.
 For more information about efforts to create an organization view of all groups,
 [see epic 9266](https://gitlab.com/groups/gitlab-org/-/epics/9266).
 A top-level group offers insights in your entire organization through a complete
-[Security Dashboard and Center](../application_security/security_dashboard/_index.md),
-[Vulnerability Report](../application_security/vulnerability_report/_index.md),
+[Security Dashboard and Center](../application_security/security_dashboard/index.md),
+[Vulnerability Report](../application_security/vulnerability_report/index.md),
 [compliance center](../compliance/compliance_center/_index.md), and
 [value stream analytics](value_stream_analytics/_index.md).
-
-{{< /alert >}}
 
 ## Add a group README
 
@@ -75,35 +72,32 @@ To change your group path (group URL):
 1. Under **Change group URL**, enter a new name.
 1. Select **Change group URL**.
 
-{{< alert type="warning" >}}
-
+WARNING:
 It is not possible to rename a namespace if it contains a
 project with [Container Registry](../packages/container_registry/_index.md) tags,
 because the project cannot be moved.
 
-{{< /alert >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 To ensure that groups with thousands of subgroups get processed correctly, you should test the path change in a test environment.
 Consider increasing the [Puma worker timeout](../../administration/operations/puma.md#change-the-worker-timeout) temporarily.
 For more information about our solution to mitigate this timeout risk, see [issue 432065](https://gitlab.com/gitlab-org/gitlab/-/issues/432065).
-{{< /alert >}}
 
 ## Change the default branch protection of a group
 
-The administrator of a GitLab instance can configure default branch protections for
-[all projects in an instance](../project/repository/branches/default.md#for-all-projects-in-an-instance).
-Groups in that instance inherit the branch protection set at the global level. Group owners can
-[override the instance settings](../project/repository/branches/default.md#for-all-projects-in-a-group)
-for projects in a group. In [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/), the administrator
-of the instance can disable this privilege.
+By default, every group inherits the branch protection set at the global level.
+
+To change this setting for a specific group, see [group level default branch protection](../project/repository/branches/default.md#group-level-default-branch-protection).
+
+To change this setting globally, see [initial default branch protection](../project/repository/branches/default.md#instance-level-default-branch-protection).
+
+NOTE:
+In [GitLab Premium or Ultimate](https://about.gitlab.com/pricing/), GitLab administrators can choose to [disable group Owners from updating the default branch protection](../project/repository/branches/default.md#prevent-overrides-of-default-branch-protection).
 
 ## Use a custom name for the initial branch
 
 When you create a new project in GitLab, a default branch is created with the
 first push. The group Owner can
-[customize the initial branch](../project/repository/branches/default.md#change-the-default-branch-name-for-new-projects-in-a-group)
+[customize the initial branch](../project/repository/branches/default.md#group-level-custom-initial-branch-name)
 for the group's projects to meet your group's needs.
 
 ## Transfer a group
@@ -155,12 +149,8 @@ To disable email notifications:
 
 ### Disable diff previews in email notifications
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/24733) in GitLab 15.6 [with a flag](../../administration/feature_flags.md) named `diff_preview_in_email`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/382055) in GitLab 17.1. Feature flag `diff_preview_in_email` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/24733) in GitLab 15.6 [with a flag](../../administration/feature_flags.md) named `diff_preview_in_email`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/382055) in GitLab 17.1. Feature flag `diff_preview_in_email` removed.
 
 When you comment on code in a merge request, GitLab
 includes a few lines of the diff in the email notification to participants.
@@ -182,17 +172,10 @@ To disable diff previews for all projects in a group:
 
 ## Expiry emails for group and project access tokens
 
-{{< history >}}
+> - Notifications to inherited group members [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
 
-- Notifications to inherited group members [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of emails to inherited project and group members is controlled by a feature flag. For more information, see the history.
-
-{{< /alert >}}
 
 The following group and project members receive notification emails about access tokens that are expiring soon:
 
@@ -217,30 +200,6 @@ For more information, see:
 - For groups, the [group access tokens documentation](settings/group_access_tokens.md#group-access-token-expiry-emails).
 - For projects, the [project access tokens documentation](../project/settings/project_access_tokens.md#project-access-token-expiry-emails).
 
-## Add additional webhook triggers for group access token expiration
-
-{{< history >}}
-
-- [Added](https://gitlab.com/gitlab-org/gitlab/-/issues/463016) 60 day and 30 days triggers to project and group access tokens webhooks in GitLab 17.9 [with a flag](../../administration/feature_flags.md) named `pat_expiry_inherited_members_notification`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
-The availability of this feature is controlled by a feature flag. For more information, see the history.
-
-{{< /alert >}}
-
-GitLab sends multiple [expiry emails](../group/settings/group_access_tokens.md#group-access-token-expiry-emails) and triggers a related [webhook](../project/integrations/webhook_events.md#project-and-group-access-token-events) before a group token expires. By default, GitLab only triggers these webhooks 7 days before the token expires. When this feature is enabled, GitLab also can trigger these webhooks 60 days and 30 days before the token expires.
-
-To enable additional triggers for these webhooks:
-
-1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > General**.
-1. Expand the **Permissions and group features** section.
-1. Select the **Extended Group Access Tokens Expiry Webhook execution** checkbox.
-1. Select **Save changes**.
-
 ## Disable group mentions
 
 You can prevent users from being added to a conversation and getting notified when
@@ -261,12 +220,9 @@ To disable group mentions:
 
 ## Export members as CSV
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You can export a list of members in a group or subgroup as a CSV.
 
@@ -281,19 +237,12 @@ For members with `Minimal Access` in the selected group, their `Max Role` and `S
 
 ## Turn on restricted access
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
+**Status:** Beta
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-- Status: Beta
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442718) in GitLab 17.5.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/442718) in GitLab 17.5.
 
 Use restricted access to prevent overage fees.
 Overage fees occur when you exceed the number of seats in your subscription,
@@ -336,12 +285,8 @@ Additionally, restricted access might block the standard non-overage flows:
 
 ## User cap for groups
 
-{{< history >}}
-
-- [Enabled on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/9263) in GitLab 16.3.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/421693) in GitLab 17.1 Feature flag `saas_user_caps` removed.
-
-{{< /history >}}
+> - [Enabled on GitLab.com](https://gitlab.com/groups/gitlab-org/-/epics/9263) in GitLab 16.3.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/421693) in GitLab 17.1 Feature flag `saas_user_caps` removed.
 
 For more information about user caps for GitLab Self-Managed, see [User cap](../../administration/settings/sign_up_restrictions.md#user-cap).
 
@@ -418,12 +363,9 @@ GitLab.com Ultimate has a [known issue](https://gitlab.com/gitlab-org/gitlab/-/i
 
 ## Group file templates
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use group file templates to share a set of templates for common file
 types with every project in a group. It is analogous to the
@@ -447,12 +389,9 @@ For more information, see [group-level project templates](custom_project_templat
 
 ### Enable group file template
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 To enable group file templates:
 
@@ -464,19 +403,12 @@ To enable group file templates:
 
 ## Group merge checks settings
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/372040) in GitLab 15.9 [with a flag](../../administration/feature_flags.md) name `support_group_level_merge_checks_setting`. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142708) in GitLab 16.9. Feature flag `support_group_level_merge_checks_setting` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/372040) in GitLab 15.9 [with a flag](../../administration/feature_flags.md) name `support_group_level_merge_checks_setting`. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/142708) in GitLab 16.9. Feature flag `support_group_level_merge_checks_setting` removed.
 
 Group Owners can set up merge request checks on a top-level group, which apply to all subgroups and projects.
 
@@ -541,12 +473,9 @@ To enable this setting:
 
 ## Group merge request approval settings
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Group approval settings manage [project merge request approval settings](../project/merge_requests/approvals/settings.md)
 for all projects in a top-level group. These settings [cascade to all projects](../project/merge_requests/approvals/settings.md#cascade-settings-from-the-instance-or-top-level-group)
@@ -566,12 +495,9 @@ for the ability to set merge request approval rules for groups is tracked in
 
 ## Group activity analytics
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 For a group, you can view how many merge requests, issues, and members were created in the last 90 days.
 
@@ -585,4 +511,4 @@ You can view the most recent actions taken in a group, either in your browser or
 1. Select **Manage > Activity**.
 
 To view the activity feed in Atom format, select the
-**RSS** ({{< icon name="rss" >}}) icon.
+**RSS** (**{rss}**) icon.

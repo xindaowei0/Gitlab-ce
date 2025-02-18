@@ -305,7 +305,6 @@ module ApplicationSettingsHelper
       :email_confirmation_setting,
       :enabled_git_access_protocol,
       :enforce_ci_inbound_job_token_scope_enabled,
-      :enforce_email_subaddress_restrictions,
       :enforce_terms,
       :error_tracking_enabled,
       :error_tracking_api_url,
@@ -398,7 +397,6 @@ module ApplicationSettingsHelper
       :session_expire_delay,
       :shared_runners_enabled,
       :shared_runners_text,
-      :sign_in_restrictions,
       :signup_enabled,
       :silent_mode_enabled,
       :slack_app_enabled,
@@ -576,8 +574,7 @@ module ApplicationSettingsHelper
       :global_search_snippet_titles_enabled,
       :global_search_users_enabled,
       :global_search_issues_enabled,
-      :global_search_merge_requests_enabled,
-      :vscode_extension_marketplace
+      :global_search_merge_requests_enabled
     ].tap do |settings|
       unless Gitlab.com?
         settings << :resource_usage_limits

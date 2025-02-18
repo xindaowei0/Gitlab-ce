@@ -18,13 +18,13 @@ decrypt those columns, preventing access to the following items:
 
 - [CI/CD variables](../../ci/variables/_index.md)
 - [Kubernetes / GCP integration](../../user/infrastructure/clusters/_index.md)
-- [Custom Pages domains](../../user/project/pages/custom_domains_ssl_tls_certification/_index.md)
+- [Custom Pages domains](../../user/project/pages/custom_domains_ssl_tls_certification/index.md)
 - [Project error tracking](../../operations/error_tracking.md)
 - [Runner authentication](../../ci/runners/_index.md)
 - [Project mirroring](../../user/project/repository/mirror/_index.md)
-- [Integrations](../../user/project/integrations/_index.md)
+- [Integrations](../../user/project/integrations/index.md)
 - [Web hooks](../../user/project/integrations/webhooks.md)
-- [Deploy tokens](../../user/project/deploy_tokens/_index.md)
+- [Deploy tokens](../../user/project/deploy_tokens/index.md)
 
 In cases like CI/CD variables and runner authentication, you can experience
 unexpected behaviors, such as:
@@ -37,12 +37,9 @@ runner authentication, which is described in more detail in the following
 sections. After resetting the tokens, you should be able to visit your project
 and the jobs begin running again.
 
-{{< alert type="warning" >}}
-
+WARNING:
 The steps in this section can potentially lead to **data loss** on the above listed items.
 Consider opening a [Support Request](https://support.gitlab.com/hc/en-us/requests/new) if you're a Premium or Ultimate customer.
-
-{{< /alert >}}
 
 ### Verify that all values can be decrypted
 
@@ -53,11 +50,8 @@ You can determine if your database contains values that can't be decrypted by us
 
 You must directly modify GitLab data to work around your lost secrets file.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Be sure to create a full database backup before attempting any changes.
-
-{{< /alert >}}
 
 ### Disable user two-factor authentication (2FA)
 
@@ -124,12 +118,9 @@ You may need to reconfigure or restart GitLab for the changes to take effect.
 
 1. Clear all tokens for projects, groups, and the entire instance:
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    The final `UPDATE` operation stops the runners from being able to pick
    up new jobs. You must register new runners.
-
-   {{< /alert >}}
 
    ```sql
    -- Clear project tokens
@@ -184,7 +175,7 @@ lost data can be manually replaced.
 
 ### Fix integrations and webhooks
 
-If you've lost your secrets, the [integrations settings](../../user/project/integrations/_index.md)
+If you've lost your secrets, the [integrations settings](../../user/project/integrations/index.md)
 and [webhooks settings](../../user/project/integrations/webhooks.md) pages might display `500` error messages. Lost secrets might also produce `500` errors when you try to access a repository in a project with a previously configured integration or webhook.
 
 The fix is to truncate the affected tables (those containing encrypted columns).
@@ -281,12 +272,9 @@ Problem: <class 'OSError: [Errno 36] File name too long:
 
 This problem stops the backup script from completing. To fix this problem, you must truncate the filenames causing the problem. A maximum of 246 characters, including the file extension, is permitted.
 
-{{< alert type="warning" >}}
-
+WARNING:
 The steps in this section can potentially lead to **data loss**. All steps must be followed strictly in the order given.
 Consider opening a [Support Request](https://support.gitlab.com/hc/en-us/requests/new) if you're a Premium or Ultimate customer.
-
-{{< /alert >}}
 
 Truncating filenames to resolve the error involves:
 
@@ -308,11 +296,8 @@ To fix these files, you must clean up all remote uploaded files that are in the 
 
 1. If you are sure you want to delete these files and remove all non-referenced uploaded files, run:
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    The following action is **irreversible**.
-
-   {{< /alert >}}
 
    ```shell
    bundle exec rake gitlab:cleanup:remote_upload_files RAILS_ENV=production DRY_RUN=false
@@ -432,11 +417,8 @@ Truncate the filenames in the `uploads` table:
 
 1. Validate that the new filenames from the previous query are the expected ones. If you are sure you want to truncate the records found in the previous step to 246 characters, run the following:
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    The following action is **irreversible**.
-
-   {{< /alert >}}
 
    ```sql
    CREATE TEMP TABLE uploads_with_long_filenames AS

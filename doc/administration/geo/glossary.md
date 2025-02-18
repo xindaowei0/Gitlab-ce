@@ -2,22 +2,18 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Geo glossary
 ---
 
-{{< details >}}
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
+# Geo glossary
 
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-{{< alert type="note" >}}
-
+NOTE:
 We are updating the Geo documentation, user interface and commands to reflect these changes. Not all pages comply with
 these definitions yet.
-
-{{< /alert >}}
 
  These are the defined terms to describe all aspects of Geo. Using a set of clearly
  defined terms helps us to communicate efficiently and avoids confusion. The language

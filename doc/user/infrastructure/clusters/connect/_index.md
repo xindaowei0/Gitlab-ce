@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Connect a cluster to GitLab
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The [certificate-based Kubernetes integration with GitLab](../_index.md)
 was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8)
@@ -18,24 +15,17 @@ in GitLab 14.5. To connect your clusters, use the [GitLab agent](../../../cluste
 
 ## Cluster levels (deprecated)
 
-{{< history >}}
+> - [Deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 
-- [Deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 The [concept of cluster levels was deprecated](../_index.md#cluster-levels)
 in GitLab 14.5.
-
-{{< /alert >}}
 
 Choose your cluster's level according to its purpose:
 
 | Level | Purpose |
 |--|--|
-| [Project level](../../../project/clusters/_index.md) | Use your cluster for a single project. |
+| [Project level](../../../project/clusters/index.md) | Use your cluster for a single project. |
 | [Group level](../../../group/clusters/_index.md) | Use the same cluster across multiple projects within your group. |
 | [Instance level](../../../instance/clusters/_index.md) | Use the same cluster across groups and projects within your instance. |
 
@@ -62,18 +52,11 @@ your cluster's level.
 
 ## Security implications for clusters connected with certificates
 
-{{< history >}}
+> - Connecting clusters to GitLab through cluster certificates was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 
-- Connecting clusters to GitLab through cluster certificates was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 The whole cluster security is based on a model where [developers](../../../permissions.md)
 are trusted, so **only trusted users should be allowed to control your clusters**.
-
-{{< /alert >}}
 
 The use of cluster certificates to connect your cluster grants
 access to a wide set of functionalities needed to successfully

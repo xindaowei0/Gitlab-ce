@@ -174,6 +174,9 @@ RSpec.describe 'Database schema',
       # merge_request_diff_commits_b5377a7a34 is the temporary table for the merge_request_diff_commits partitioning
       # backfill. It will get foreign keys after the partitioning is finished.
       merge_request_diff_commits_b5377a7a34: %w[merge_request_diff_id commit_author_id committer_id project_id],
+      # merge_request_diff_files_99208b8fac is the temporary table for the merge_request_diff_commits partitioning
+      # backfill. It will get foreign keys after the partitioning is finished.
+      merge_request_diff_files_99208b8fac: %w[merge_request_diff_id project_id],
       merge_request_user_mentions: %w[project_id],
       namespaces: %w[owner_id parent_id],
       namespace_descendants: %w[namespace_id],
@@ -273,7 +276,7 @@ RSpec.describe 'Database schema',
       events: 16,
       group_type_ci_runners_e59bb2812d: 17,
       instance_type_ci_runners_e59bb2812d: 17,
-      issues: 39,
+      issues: 41,
       members: 21,
       merge_requests: 33,
       namespaces: 26,
@@ -453,68 +456,39 @@ RSpec.describe 'Database schema',
     let(:ignored_jsonb_columns_map) do
       {
         "Ai::Conversation::Message" => %w[extras error_details],
-        "Ai::DuoWorkflows::Checkpoint" => %w[checkpoint metadata], # https://gitlab.com/gitlab-org/gitlab/-/issues/468632
-        "ApplicationSetting" => %w[repository_storages_weighted oauth_provider rate_limits_unauthenticated_git_http],
+        "ApplicationSetting" => %w[repository_storages_weighted],
         "AlertManagement::Alert" => %w[payload],
-        "AlertManagement::HttpIntegration" => %w[payload_example],
-        "Ci::BuildMetadata" => %w[config_options config_variables runtime_runner_features],
+        "Ci::BuildMetadata" => %w[config_options config_variables],
         "Ci::Runner" => %w[config],
         "ExperimentSubject" => %w[context],
         "ExperimentUser" => %w[context],
         "Geo::Event" => %w[payload],
         "GeoNodeStatus" => %w[status],
-        "GitlabSubscriptions::UserAddOnAssignmentVersion" => %w[object], # Managed by paper_trail gem
         "Operations::FeatureFlagScope" => %w[strategies],
         "Operations::FeatureFlags::Strategy" => %w[parameters],
         "Organizations::OrganizationSetting" => %w[settings], # Custom validations
         "Packages::Composer::Metadatum" => %w[composer_json],
         "RawUsageData" => %w[payload], # Usage data payload changes often, we cannot use one schema
-        "Sbom::Occurrence" => %w[ancestors],
-        "Security::ApprovalPolicyRule" => %w[content],
-        "Security::Policy" => %w[metadata],
         "ServicePing::NonSqlServicePing" => %w[payload], # Usage data payload changes often, we cannot use one schema
         "ServicePing::QueriesServicePing" => %w[payload], # Usage data payload changes often, we cannot use one schema
-        "Security::ScanExecutionPolicyRule" => %w[content],
-        "Security::VulnerabilityManagementPolicyRule" => %w[content],
         "Releases::Evidence" => %w[summary],
+        "Vulnerabilities::Finding::Evidence" => %w[data], # Validation work in progress
+        "Ai::DuoWorkflows::Checkpoint" => %w[checkpoint metadata], # https://gitlab.com/gitlab-org/gitlab/-/issues/468632
         "RemoteDevelopment::WorkspacesAgentConfigVersion" => %w[object object_changes], # Managed by paper_trail gem
-        "RemoteDevelopment::WorkspacesAgentConfig" => %w[annotations labels],
-        "RemoteDevelopment::RemoteDevelopmentAgentConfig" => %w[annotations image_pull_secrets labels],
-        "Vulnerabilities::Finding" => %w[location],
-        "Vulnerabilities::Finding::Evidence" => %w[data] # Validation work in progress
+        "GitlabSubscriptions::UserAddOnAssignmentVersion" => %w[object] # Managed by paper_trail gem
       }.freeze
     end
 
-    def failure_message(model, column)
-      <<~FAILURE_MESSAGE
-              Expected #{model.name} to validate the schema of #{column}.
+    it 'uses json schema validator', :eager_load, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500903' do
+      columns_name_with_jsonb.each do |hash|
+        next if models_by_table_name[hash["table_name"]].nil?
 
-              Use JsonSchemaValidator in your model when using a jsonb column.
-              See doc/development/migration_style_guide.html#storing-json-in-database for more information.
-
-              To fix this, please add `validates :#{column}, json_schema: { filename: "filename" }` in your model file, for example:
-
-              class #{model.name}
-                validates :#{column}, json_schema: { filename: "filename" }
-              end
-      FAILURE_MESSAGE
-    end
-
-    it 'uses json schema validator', :eager_load, :aggregate_failures, quarantine: 'https://gitlab.com/gitlab-org/gitlab/-/issues/500903' do
-      columns_name_with_jsonb.each do |jsonb_column|
-        column_name = jsonb_column["column_name"]
-        models = models_by_table_name[jsonb_column["table_name"]] || []
-
-        models.each do |model|
+        models_by_table_name[hash["table_name"]].each do |model|
           # Skip migration models
           next if model.name.include?('Gitlab::BackgroundMigration')
-          next if ignored_jsonb_columns(model.name).include?(column_name)
 
-          has_validator = model.validators.any? do |v|
-            v.is_a?(JsonSchemaValidator) && v.attributes.include?(column_name.to_sym)
-          end
-
-          expect(has_validator).to be(true), failure_message(model, column_name)
+          jsonb_columns = [hash["column_name"]] - ignored_jsonb_columns(model.name)
+          expect(model).to validate_jsonb_schema(jsonb_columns)
         end
       end
     end

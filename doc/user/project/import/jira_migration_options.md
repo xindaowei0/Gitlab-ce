@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Jira migration options
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You have several options to migrate your Jira projects to GitLab. Before you decide on a migration strategy,
 first decide if you even need to move your Jira issues to GitLab. In many cases, the Jira issue data is no longer
@@ -48,10 +45,10 @@ To import the Jira issue data from a CSV file into your GitLab project:
       - You can [add quick actions to the description field](../quick_actions.md) to set other issue metadata automatically during the import process.
 1. Create a new GitLab group and project:
    1. Sign in to your GitLab account and [create a group](../../group/_index.md#create-a-group) to host your migrated projects.
-   1. In the new group, [create a new project](../_index.md#create-a-blank-project) to hold the migrated Jira issues.
+   1. In the new group, [create a new project](../index.md#create-a-blank-project) to hold the migrated Jira issues.
 1. Import the Jira data into GitLab:
    1. In your new GitLab project, on the left sidebar, select **Plan > Issues**.
-   1. Select **Actions** ({{< icon name="ellipsis_v" >}}) **> Import from Jira**.
+   1. Select **Actions** (**{ellipsis_v}**) **> Import from Jira**.
    1. Follow the on-screen instructions to complete the import process.
 1. Verify the migration:
    1. Review the imported issues to ensure the project migrated to GitLab successfully.

@@ -524,16 +524,18 @@ class IssuableFinder
   end
 
   def can_filter_by_crm_contact?
-    current_user&.can?(:read_crm_contact, crm_group)
+    current_user&.can?(:read_crm_contact, root_group)
   end
 
   def can_filter_by_crm_organization?
-    current_user&.can?(:read_crm_organization, crm_group)
+    current_user&.can?(:read_crm_organization, root_group)
   end
 
-  def crm_group
-    strong_memoize(:crm_group) do
-      params.group&.crm_group || params.project&.crm_group
+  def root_group
+    strong_memoize(:root_group) do
+      base_group = params.group || params.project&.group
+
+      base_group&.root_ancestor
     end
   end
 end

@@ -9,16 +9,13 @@ GitLab Internal Events Tracking exposes a unified API on top of the deprecated S
 
 This page describes how you can switch from one of the previous methods to using Internal Events Tracking.
 
-{{< alert type="note" >}}
-
+NOTE:
 Tracking events directly via Snowplow, Redis/RedisHLL is deprecated but won't be removed in the foreseeable future.
 While we encourage you to migrate to Internal Event tracking the deprecated methods will continue to work for existing events and metrics.
 
-{{< /alert >}}
-
 ## Migrating from existing Snowplow tracking
 
-If you are already tracking events in Snowplow, you can also start collecting metrics from GitLab Self-Managed instances by switching to Internal Events Tracking.
+If you are already tracking events in Snowplow, you can also start collecting metrics from self-managed instances by switching to Internal Events Tracking.
 
 The event triggered by Internal Events has some special properties compared to previously tracking with Snowplow directly:
 

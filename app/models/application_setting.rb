@@ -132,7 +132,6 @@ class ApplicationSetting < ApplicationRecord
   attribute :repository_storages_weighted, default: -> { {} }
   attribute :kroki_formats, default: -> { {} }
   attribute :default_branch_protection_defaults, default: -> { {} }
-  attribute :vscode_extension_marketplace, default: -> { {} }
 
   chronic_duration_attr_writer :archive_builds_in_human_readable, :archive_builds_in_seconds
 
@@ -820,11 +819,6 @@ class ApplicationSetting < ApplicationRecord
   jsonb_accessor :pages, pages_extra_deployments_default_expiry_seconds: [:integer, { default: 86400 }]
   validates :pages, json_schema: { filename: "application_setting_pages" }
 
-  jsonb_accessor :anti_abuse_settings,
-    enforce_email_subaddress_restrictions: [::Gitlab::Database::Type::JsonbBoolean.new, { default: false }]
-
-  validates :anti_abuse_settings, json_schema: { filename: "anti_abuse_settings", detail_errors: true }
-
   validates :enforce_ci_inbound_job_token_scope_enabled,
     allow_nil: false,
     inclusion: { in: [true, false], message: N_('must be a boolean value') }
@@ -924,9 +918,6 @@ class ApplicationSetting < ApplicationRecord
   validates :secret_detection_service_url,
     allow_blank: true,
     length: { maximum: 255 }
-
-  validates :vscode_extension_marketplace,
-    json_schema: { filename: "application_setting_vscode_extension_marketplace", detail_errors: true }
 
   before_validation :ensure_uuid!
   before_validation :coerce_repository_storages_weighted, if: :repository_storages_weighted_changed?

@@ -199,7 +199,7 @@ code. We use the following [definition of done](https://www.agilealliance.org/gl
 To reach the definition of done, the merge request must create no regressions and meet all these criteria:
 
 - Verified as working in production on GitLab.com.
-- Verified as working for GitLab Self-Managed instances.
+- Verified as working for self-managed instances.
 - Verified as supporting [Geo](../../administration/geo/_index.md) through the [self-service framework](../geo/framework.md). For more information, see [Geo is a requirement in the definition of done](../geo/framework.md#geo-is-a-requirement-in-the-definition-of-done).
 
 If a regression occurs, we prefer you revert the change.
@@ -236,18 +236,14 @@ requirements.
    whether reviewing existing rows should be included as an immediate follow-up task
    to the merge request.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    There isn't a way to know anything about our customers' data on their
-   [GitLab Self-Managed instances](../../subscriptions/self_managed/_index.md), so keep
+   [self-managed instances](../../subscriptions/self_managed/_index.md), so keep
    that in mind for any data implications with your merge request.
-
-   1. Consider self-managed functionality and upgrade paths. The change should consider both:
+1. Consider self-managed functionality and upgrade paths. The change should consider both:
 
    - If additional work needs to be done for self-managed availability, and
    - If the change requires a [required stop](../database/required_stops.md) when upgrading GitLab versions.
-
-   {{< /alert >}}
 
    Upgrade stops are sometimes requested when a GitLab code change is dependent
    upon a background migration being already complete. Ideally, changes causing required

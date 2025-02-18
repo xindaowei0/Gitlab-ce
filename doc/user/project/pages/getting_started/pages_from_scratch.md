@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: 'Tutorial: Create a GitLab Pages website from scratch'
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 This tutorial shows you how to create a Pages site from scratch using
 the [Jekyll](https://jekyllrb.com/) Static Site Generator (SSG). You start with
@@ -33,7 +30,7 @@ To create a GitLab Pages website:
 
 ## Prerequisites
 
-You must have a [blank project](../../_index.md#create-a-blank-project) in GitLab.
+You must have a [blank project](../../index.md#create-a-blank-project) in GitLab.
 
 ## Create the project files
 
@@ -128,7 +125,7 @@ deploy-pages:
   pages: true  # specifies that this is a Pages job
 ```
 
-The example in this page uses [user-defined job names](../_index.md#user-defined-job-names).
+The example in this page uses [user-defined job names](../index.md#user-defined-job-names).
 
 ## Specify the `public` directory for output
 
@@ -447,7 +444,7 @@ Now GitLab CI/CD not only builds the website, but also:
 To view the HTML and other assets that were created for the site,
 [download the job artifacts](../../../../ci/jobs/job_artifacts.md#download-job-artifacts).
 
-The example in this page uses [user-defined job names](../_index.md#user-defined-job-names).
+The example in this page uses [user-defined job names](../index.md#user-defined-job-names).
 
 ## Related topics
 

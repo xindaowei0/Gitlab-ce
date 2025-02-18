@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: PyPI packages in the package registry
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The Python Package Index (PyPI) is the official third-party software repository for Python.
 Use the GitLab PyPI package registry to publish and share Python packages in your GitLab projects,
@@ -35,7 +32,7 @@ You can authenticate with:
 
 - A [personal access token](../../profile/personal_access_tokens.md)
   with the scope set to `api`.
-- A [deploy token](../../project/deploy_tokens/_index.md) with the scope set to
+- A [deploy token](../../project/deploy_tokens/index.md) with the scope set to
   `read_package_registry`, `write_package_registry`, or both.
 - A [CI/CD job token](../../../ci/jobs/ci_job_token.md).
 
@@ -47,9 +44,9 @@ To authenticate with a GitLab token:
 
 For example:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="With a personal access token" >}}
+:::TabTitle With a personal access token
 
 ```yaml
 run:
@@ -63,9 +60,7 @@ run:
     - python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi dist/*
 ```
 
-{{< /tab >}}
-
-{{< tab title="With a deploy token" >}}
+:::TabTitle With a deploy token
 
 ```yaml
 run:
@@ -79,9 +74,7 @@ run:
     - python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi dist/*
 ```
 
-{{< /tab >}}
-
-{{< tab title="With a CI/CD job token" >}}
+:::TabTitle With a CI/CD job token
 
 ```yaml
 run:
@@ -95,9 +88,7 @@ run:
     - python -m twine upload --repository-url ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/pypi dist/*
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Authenticate for a group
 
@@ -180,12 +171,9 @@ When a PyPI package is not found in the package registry, the request is forward
 
 Administrators can disable this behavior in the [Continuous Integration settings](../../../administration/settings/continuous_integration.md).
 
-{{< alert type="note" >}}
-
+NOTE:
 When you use the `--index-url` option, do not specify the port if it is a default
 port. `http` URLs default to 80, and `https` URLs default to 443.
-
-{{< /alert >}}
 
 ### Install from a project
 
@@ -351,6 +339,6 @@ If you use the same domain name (such as `gitlab.example.com`) multiple times wi
 tokens, `pip` may not be able to find your packages. This problem is due to how `pip`
 [registers and stores your tokens](https://github.com/pypa/pip/pull/10904#issuecomment-1126690115) during commands executions.
 
-To workaround this issue, you can use a [group deploy token](../../project/deploy_tokens/_index.md) with the
+To workaround this issue, you can use a [group deploy token](../../project/deploy_tokens/index.md) with the
 scope `read_package_registry` from a common parent group for all projects or groups targeted by the
 `index-url` and `extra-index-url` values.

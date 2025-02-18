@@ -84,7 +84,6 @@ issues:
 - observability_metrics
 - observability_logs
 - observability_traces
-- dates_source
 work_item_type:
 - issues
 - namespace
@@ -256,9 +255,6 @@ merge_requests:
 - approver_users
 - approver_groups
 - approved_by_users
-- v2_approval_rules
-- v2_approval_rules_projects
-- v2_approval_rules_merge_requests
 - draft_notes
 - merge_train_car
 - blocks_as_blocker
@@ -286,7 +282,6 @@ merge_requests:
 - scan_result_policy_reads_through_approval_rules
 - running_scan_result_policy_violations
 - failed_scan_result_policy_violations
-- approval_metrics
 external_pull_requests:
 - project
 merge_request_diff:
@@ -774,9 +769,6 @@ project:
 - approval_merge_request_rules
 - approval_merge_request_rule_sources
 - approval_project_rules
-- v2_approval_rules
-- v2_approval_rules_projects
-- v2_approval_rules_merge_requests
 - approvers
 - approver_users
 - audit_events
@@ -787,7 +779,6 @@ project:
 - source_pipelines
 - sourced_pipelines
 - vulnerabilities
-- vulnerability_archives
 - vulnerability_exports
 - vulnerability_findings
 - vulnerability_feedback

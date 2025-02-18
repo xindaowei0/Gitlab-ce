@@ -2,18 +2,15 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Troubleshooting problems with repository mirroring for GitLab projects.
+description: "Troubleshooting problems with repository mirroring for GitLab projects."
 title: Troubleshooting repository mirroring
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-When mirroring fails, project maintainers can see a link similar to {{< icon name="warning-solid" >}} **Pull mirroring failed 1 hour ago.**
+When mirroring fails, project maintainers can see a link similar to **{warning-solid}** **Pull mirroring failed 1 hour ago.**
 on the project details page. Select this link to go directly to the mirroring settings,
 where GitLab displays an **Error** badge for the mirrored repository. You can hover your mouse cursor
 over the badge to display the text of the error:
@@ -65,7 +62,7 @@ If you receive this error after creating a new project using
   terminal prompts disabled\n": exit status 128."
   ```
 
-- In Bitbucket Server (self-hosted):
+- In Bitbucket Server (self-managed):
 
   ```plaintext
   "2:fetch remote: "fatal: could not read Username for 'https://lab.example.com':
@@ -86,13 +83,13 @@ Check if the repository owner is specified in the URL of your mirrored repositor
      https://OWNER@bitbucket.org/ACCOUNTNAME/REPONAME.git
      ```
 
-   - In Bitbucket Server (self-hosted):
+   - In Bitbucket Server (self-managed):
 
      ```plaintext
      https://OWNER@lab.example.com/PATH_TO_REPO/REPONAME.git
      ```
 
-When connecting to the Cloud or self-hosted Bitbucket repository for mirroring, the repository owner is required in the string.
+When connecting to the Cloud or self-managed Bitbucket repository for mirroring, the repository owner is required in the string.
 
 ## Pull mirror is missing LFS files
 
@@ -175,11 +172,8 @@ Use case: If you have multiple users using their own GitHub credentials to set u
 repository mirroring, mirroring breaks when people leave the company. Use this
 script to migrate disparate mirroring users and tokens into a single service account:
 
-{{< alert type="warning" >}}
-
+WARNING:
 Commands that change data can cause damage if not run correctly or under the right conditions. Always run commands in a test environment first and have a backup instance ready to restore.
-
-{{< /alert >}}
 
 ```ruby
 svc_user = User.find_by(username: 'ourServiceUser')

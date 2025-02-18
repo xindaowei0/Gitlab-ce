@@ -67,11 +67,8 @@ Use these variables to customize and deploy your build.
 
 ## Database variables
 
-{{< alert type="warning" >}}
-
+WARNING:
 From [GitLab 16.0](https://gitlab.com/gitlab-org/gitlab/-/issues/343988), `POSTGRES_ENABLED` is no longer set by default.
-
-{{< /alert >}}
 
 Use these variables to integrate CI/CD with PostgreSQL databases.
 
@@ -95,7 +92,7 @@ Use these variables to integrate CI/CD with PostgreSQL databases.
 
 | **Job name**                           | **CI/CD variable**              | **GitLab version**    | **Description** |
 |----------------------------------------|---------------------------------|-----------------------|-----------------|
-| `.fuzz_base`                           | `COVFUZZ_DISABLED`              |                       | [Read more](../../user/application_security/coverage_fuzzing/_index.md) about how `.fuzz_base` provide capability for your own jobs. The job isn't created if the value is `"true"`. |
+| `.fuzz_base`                           | `COVFUZZ_DISABLED`              |                       | [Read more](../../user/application_security/coverage_fuzzing/index.md) about how `.fuzz_base` provide capability for your own jobs. The job isn't created if the value is `"true"`. |
 | `apifuzzer_fuzz`                       | `API_FUZZING_DISABLED`          |                       | The job isn't created if the value is `"true"`. |
 | `build`                                | `BUILD_DISABLED`                |                       | If the variable is present, the job isn't created. |
 | `build_artifact`                       | `BUILD_DISABLED`                |                       | If the variable is present, the job isn't created. |
@@ -202,12 +199,9 @@ Add replica variables when you want to scale your deployments:
 1. Add a replica variable as a [project CI/CD variable](../../ci/variables/_index.md#for-a-project).
 1. To scale your application, redeploy it.
 
-   {{< alert type="warning" >}}
-
+   WARNING:
    Do not scale your application using Kubernetes directly. Helm might not detect the change,
    and subsequent deployments with Auto DevOps can undo your changes.
-
-   {{< /alert >}}
 
 ### Custom replica variables
 
@@ -269,12 +263,9 @@ You can also enable manual deployment in your [project settings](requirements.md
 
 ## Deploy policy for canary environments
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 You can use a [canary environment](../../user/project/canary_deployments.md) before
 deploying any changes to production.
@@ -286,12 +277,9 @@ If you set `CANARY_ENABLED`, GitLab creates two [manual jobs](../../ci/pipelines
 
 ## Incremental rollout to production
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use an incremental rollout to continuously deploy your application,
 starting with only a few pods. You can increase the number of pods
@@ -338,12 +326,9 @@ With `INCREMENTAL_ROLLOUT_MODE` set to `manual` and with `STAGING_ENABLED`:
 
 ## Timed incremental rollout to production
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use a timed incremental rollout to continuously deploy your application, starting with
 only a few pods.

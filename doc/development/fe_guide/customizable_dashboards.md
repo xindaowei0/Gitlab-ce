@@ -1,10 +1,9 @@
 ---
-redirect_to: analytics_dashboards.md
-remove_date: "2025-04-17"
+redirect_to: 'analytics_dashboards.md'
+remove_date: '2025-04-17'
 ---
 
 <!-- markdownlint-disable -->
-<!-- vale off -->
 
 This document was moved to [another location](analytics_dashboards.md).
 

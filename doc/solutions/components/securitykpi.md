@@ -5,12 +5,9 @@ info: This page is owned by the Solutions Architecture team.
 title: Security Metrics and KPIs
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The document describes the installation, configuration and user guide of GitLab Security Metrics and KPIs Solution Component. This security solution component provides metrics and KPIs that can be viewed by business units, time range, vulnerability severity and security types. It can provide snapshot of the seucrity posture on the monthly and quarterly basis with pdf documents. The dashboard and visualization of data are displayed as Dashboard in Splunk. 
 
@@ -154,9 +151,8 @@ The script sends vulnerabilities as events to Splunk.
 1. Create a new index named `gitlab_vulns` in Splunk
 
 1. When creating your HEC token:
-   - Set the default **index** to `gitlab_vulns` (this index is referenced in the base search of the provided Splunk dashboard)
+   - Set the default index to `gitlab_vulns`
    - Ensure the token has permissions to write to this index
-   - Ensure that the token has a **sourcetype** that allows event data to be parsed correctly as JSON
 
 Each event includes:
 

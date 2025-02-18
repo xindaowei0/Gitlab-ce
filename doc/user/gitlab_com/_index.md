@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab.com settings
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com
 
 This page contains information about the settings that are used on GitLab.com, available to
 [GitLab SaaS](https://about.gitlab.com/pricing/) customers.
@@ -45,7 +42,7 @@ Go to the current instance configuration to see the SSH host key fingerprints on
 GitLab.com.
 
 1. Sign in to GitLab.
-1. On the left sidebar, select **Help** ({{< icon name="question-o" >}}) > **Help**.
+1. On the left sidebar, select **Help** (**{question-o}**) > **Help**.
 1. On the Help page, select **Check the current instance configuration**.
 
 In the instance configuration, you see the **SSH host key fingerprints**:
@@ -116,12 +113,9 @@ are included when cloning.
 
 ## Delayed group deletion
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
 After May 08, 2023, all groups have delayed deletion enabled by default.
 
@@ -133,12 +127,9 @@ You can [view and restore groups marked for deletion](../group/_index.md#restore
 
 ## Delayed project deletion
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
 After May 08, 2023, all groups have delayed project deletion enabled by default.
 
@@ -174,15 +165,15 @@ Host gitlab.com
 
 ## GitLab Pages
 
-Some settings for [GitLab Pages](../project/pages/_index.md) differ from the
+Some settings for [GitLab Pages](../project/pages/index.md) differ from the
 [defaults for self-managed instances](../../administration/pages/_index.md):
 
 | Setting                                           | GitLab.com             |
 |:--------------------------------------------------|:-----------------------|
 | Domain name                                       | `gitlab.io`            |
 | IP address                                        | `35.185.44.232`        |
-| Support for custom domains                        | {{< icon name="check-circle" >}} Yes |
-| Support for TLS certificates                      | {{< icon name="check-circle" >}} Yes |
+| Support for custom domains                        | **{check-circle}** Yes |
+| Support for TLS certificates                      | **{check-circle}** Yes |
 | Maximum site size                                 | 1 GB                   |
 | Number of custom domains per GitLab Pages website | 150                    |
 
@@ -272,17 +263,14 @@ If you are near or over the repository size limit, you can either:
 - [Reduce your repository size with Git](../project/repository/repository_size.md#methods-to-reduce-repository-size).
 - [Purchase additional storage](https://about.gitlab.com/pricing/licensing-faq/#can-i-buy-more-storage).
 
-{{< alert type="note" >}}
-
+NOTE:
 `git push` and GitLab project imports are limited to 5 GiB per request through
 Cloudflare. Imports other than a file upload are not affected by
 this limit. Repository limits apply to both public and private projects.
 
-{{< /alert >}}
-
 ## Default import sources
 
-The [import sources](../project/import/_index.md#supported-import-sources) that are available to you by default depend on
+The [import sources](../project/import/index.md#supported-import-sources) that are available to you by default depend on
 which GitLab you use:
 
 - GitLab.com: All available import sources are enabled by default.
@@ -291,9 +279,9 @@ which GitLab you use:
 
 ## Import placeholder user limits
 
-The number of [placeholder users](../project/import/_index.md#placeholder-users) created during an import on GitLab.com is limited per top-level namespace. The limits
+The number of [placeholder users](../project/import/index.md#placeholder-users) created during an import on GitLab.com is limited per top-level namespace. The limits
 differ depending on your plan and seat count.
-For more information, see the [table of placeholder user limits for GitLab.com](../project/import/_index.md#placeholder-user-limits).
+For more information, see the [table of placeholder user limits for GitLab.com](../project/import/index.md#placeholder-user-limits).
 
 ## IP range
 
@@ -346,7 +334,7 @@ The limit varies depending on your plan and the number of seats in your subscrip
 | Number of webhooks                                             | 100 per project, 50 per group (subgroup webhooks are not counted towards parent group limits ) |
 | Maximum payload size                                           | 25 MB                  |
 | Timeout                                                        | 10 seconds             |
-| [Multiple Pages deployments](../project/pages/_index.md#limits) | 100 extra deployments (Premium tier), 500 extra deployments (Ultimate tier) |
+| [Multiple Pages deployments](../project/pages/index.md#limits) | 100 extra deployments (Premium tier), 500 extra deployments (Ultimate tier) |
 
 For self-managed instance limits, see:
 
@@ -367,12 +355,8 @@ GitLab.com uses the default of 60 seconds for [Puma request timeouts](../../admi
 
 ## Maximum number of reviewers and assignees
 
-{{< history >}}
-
-- Maximum assignees [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368936) in GitLab 15.6.
-- Maximum reviewers [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366485) in GitLab 15.9.
-
-{{< /history >}}
+> - Maximum assignees [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/368936) in GitLab 15.6.
+> - Maximum reviewers [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/366485) in GitLab 15.9.
 
 Merge requests enforce these maximums:
 
@@ -381,12 +365,9 @@ Merge requests enforce these maximums:
 
 ## GitLab.com-specific rate limits
 
-{{< alert type="note" >}}
-
+NOTE:
 See [Rate limits](../../security/rate_limits.md) for administrator
 documentation.
-
-{{< /alert >}}
 
 When a request is rate limited, GitLab responds with a `429` status
 code. The client should wait before attempting the request again. There

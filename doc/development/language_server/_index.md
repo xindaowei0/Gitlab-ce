@@ -1,10 +1,9 @@
 ---
-redirect_to: ../../editor_extensions/language_server/_index.md
-remove_date: "2025-02-11"
+redirect_to: '../../editor_extensions/language_server/_index.md'
+remove_date: '2025-02-11'
 ---
 
 <!-- markdownlint-disable -->
-<!-- vale off -->
 
 This document was moved to [another location](../../editor_extensions/language_server/_index.md).
 

@@ -646,6 +646,8 @@ module Ci
 
     def pages_variables
       ::Gitlab::Ci::Variables::Collection.new.tap do |variables|
+        next variables unless Feature.enabled?(:fix_pages_ci_variables, project)
+
         variables
           .append(key: 'CI_PAGES_HOSTNAME', value: project.pages_hostname)
           .append(key: 'CI_PAGES_URL', value: project.pages_url(pages))
@@ -802,9 +804,14 @@ module Ci
       return unless project
       return if user&.blocked?
 
-      return unless project.has_active_hooks?(:job_hooks) || project.has_active_integrations?(:job_hooks)
+      if Feature.enabled?(:ci_async_build_hooks_execution, project)
+        return unless project.has_active_hooks?(:job_hooks) || project.has_active_integrations?(:job_hooks)
 
-      Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
+        Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
+      else
+        project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
+        project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
+      end
     end
 
     def browsable_artifacts?

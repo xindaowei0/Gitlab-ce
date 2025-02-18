@@ -2,7 +2,7 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use merge request reviews to discuss and improve code before it is merged into your project.
+description: "Use merge request reviews to discuss and improve code before it is merged into your project."
 title: 'Tutorial: Review a merge request'
 ---
 
@@ -41,11 +41,11 @@ To review a merge request:
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Either:
    - Press <kbd>Shift</kbd> + <kbd>r</kbd> to go to your **Review requests** page.
-   - On the left sidebar, select **Merge requests** ({{< icon name="merge-request" >}}) **> Review requests**.
+   - On the left sidebar, select **Merge requests** (**{merge-request}**) **> Review requests**.
 
 ## Understand the structure of merge requests
 
-Merge requests have a secondary menu with four options. You use these areas of a
+Merge requests have a secondary menu with four options. You'll use these areas of a
 merge request at different times during your review:
 
 ![Screenshot of the top area of a merge request, with four main tabs](img/top_bar_v17_0.png)
@@ -77,7 +77,7 @@ Start by looking at the description of the merge request. It should be the solut
 to a problem or a feature request in an issue.
 
 - **Who is the author?** Are you familiar with this person's work? If you're familiar with
-  this person, what part of the codebase do they usually work on? Later, your
+  this person, what part of the codebase do they normally work on? Later, your
   knowledge of the author helps you gauge how to scrutinize their changes.
 - **What's the goal?** Read the description to understand the author's intent.
 - **Is it a draft?** Drafts are often incomplete or theoretical solutions. A draft merge request might require
@@ -132,7 +132,7 @@ more information, scan through the issue descriptions.
   you can gain some idea of what aspects of the proposed changes need your attention.
 
   In this example, both Thomas and Nick are reviewers. Thomas has not yet reviewed
-  ({{< icon name="dotted-circle" >}}) the merge request. Nick has reviewed and approved ({{< icon name="check-circle" >}}):
+  (**{dotted-circle}**) the merge request. Nick has reviewed and approved (**{check-circle}**):
 
   ![f](img/reviewer_list_v17_0.png)
 
@@ -151,19 +151,16 @@ Now you're ready to read the proposed changes. For large merge requests,
 skim the changes before diving in. Build your understanding of what to
 expect before you begin to read changes line by line.
 
-{{< alert type="note" >}}
-
+NOTE:
 The diffs displayed in the **Changes** tab are dense with information. To learn
 how to get the most out of this page, see
 [Changes in merge requests](../../user/project/merge_requests/changes.md).
-
-{{< /alert >}}
 
 ### Skim changes for an overview
 
 When you first open the **Changes** page, focus on the broader details first:
 
-- **What files have changed?** Expand the file browser ({{< icon name="file-tree" >}}) to see
+- **What files have changed?** Expand the file browser (**{file-tree}**) to see
   the list of changed files. Are you familiar with these files? What part of the
   codebase are these files in?
 
@@ -263,7 +260,7 @@ In this example, multiple jobs have failed:
 
 Sometimes merge request reviews are not straightforward and require a back-and-forth between the assignee and reviewers. If you're re-reviewing work, go to
 the **Commits** page for this merge request, and read the contents of the commits
-added after your last review.
+added since your last review.
 
 Do these commits address your concerns from your initial review?
 
@@ -279,7 +276,7 @@ is trying to do, and how it's doing it.
   ask yourself if the work should be simplified, or broken apart into multiple
   merge requests. Be honest about your own scope of knowledge, and your limitations.
 - **Do you detect [code smells](https://martinfowler.com/bliki/CodeSmell.html)?**
-  If something you see isn't a bug, but it points to future quality, maintainability,
+  If something you see isn't quite a bug, but it points to future quality, maintainability,
   or security problems, pay attention. Trust your instincts if something about the
   changes feels off, obfuscated, or poorly done. The code might be technically correct,
   but contain weaknesses that could cause problems in the future.
@@ -311,7 +308,7 @@ First, write your comments you want to attach to specific lines or files:
 
 1. Select the **Changes** tab.
 1. When you find lines you want to ask questions about, or provide feedback on,
-   select **Add a comment to this line** ({{< icon name="comment" >}}) in the gutter. This expands
+   select **Add a comment to this line** (**{comment}**) in the gutter. This expands
    the diff lines and displays a comment box.
 1. You can also
    [select multiple lines](../../user/project/merge_requests/reviews/suggestions.md#multi-line-suggestions),
@@ -363,7 +360,7 @@ your review. It's time to think broadly, one last time.
    - If the changes need more work, select **Request changes**.
 
 If you [approve a merge request](../../user/project/merge_requests/approvals/_index.md#approve-a-merge-request)
-and are shown in the reviewer list, a green check mark {{< icon name="check-circle-filled" >}}
+and are shown in the reviewer list, a green check mark **{check-circle-filled}**
 displays next to your name.
 
 ## Perform cleanup tasks

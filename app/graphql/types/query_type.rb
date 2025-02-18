@@ -196,8 +196,7 @@ module Types
       null: true,
       resolver: Resolvers::Wikis::WikiPageResolver,
       experiment: { milestone: '17.6' },
-      description: 'Find a wiki page.',
-      calls_gitaly: true
+      description: 'Find a wiki page.'
     field :work_item, Types::WorkItemType,
       null: true,
       resolver: Resolvers::WorkItemResolver,
@@ -223,7 +222,7 @@ module Types
       description: 'Find an abuse report.',
       resolver: Resolvers::AbuseReportResolver
 
-    field :abuse_report_labels, ::Types::AntiAbuse::AbuseReportLabelType.connection_type,
+    field :abuse_report_labels, ::Types::LabelType.connection_type,
       null: true,
       experiment: { milestone: '16.3' },
       description: 'Abuse report labels.',

@@ -2,15 +2,12 @@
 stage: Create
 group: Code Review
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-description: Developer information explaining terminology and features used in merge requests.
+description: "Developer information explaining terminology and features used in merge requests."
 title: Merge request concepts
 ---
 
-{{< alert type="note" >}}
-
+NOTE:
 The documentation below is the single source of truth for the merge request terminology and functionality.
-
-{{< /alert >}}
 
 The merge request is made up of several different key components and ideas that encompass the overall merge request experience. These concepts sometimes have competing and confusing terminology or overlap with other concepts. This page covers the following concepts:
 
@@ -64,6 +61,6 @@ Examples of approval rules and settings include:
 
 - [Merge request approval rules](../../user/project/merge_requests/approvals/rules.md)
 - [Code owner approvals](../../user/project/codeowners/_index.md)
-- [Security approvals](../../user/application_security/_index.md#security-approvals-in-merge-requests)
+- [Security approvals](../../user/application_security/index.md#security-approvals-in-merge-requests)
 - [Prevent editing approval rules](../../user/project/merge_requests/approvals/settings.md#prevent-editing-approval-rules-in-merge-requests)
 - [Remove all approvals when commits are added](../../user/project/merge_requests/approvals/settings.md#remove-all-approvals-when-commits-are-added-to-the-source-branch)

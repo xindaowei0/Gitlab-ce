@@ -5,23 +5,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Advanced SAST
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Introduced in GitLab 17.1 as an [experiment](../../../policy/development_stages_support.md) for Python.
-- Support for Go and Java added in 17.2.
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/461859) from experiment to beta in GitLab 17.2.
-- Support for JavaScript, TypeScript, and C# added in 17.3.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/474094) in GitLab 17.3.
-- Support for Java Server Pages (JSP) added in GitLab 17.4.
-
-{{< /history >}}
+> - Introduced in GitLab 17.1 as an [experiment](../../../policy/development_stages_support.md) for Python.
+> - Support for Go and Java added in 17.2.
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/461859) from experiment to beta in GitLab 17.2.
+> - Support for JavaScript, TypeScript, and C# added in 17.3.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/474094) in GitLab 17.3.
+> - Support for Java Server Pages (JSP) added in GitLab 17.4.
 
 GitLab Advanced SAST is a Static Application Security Testing (SAST) analyzer
 designed to discover vulnerabilities by performing cross-function and cross-file taint analysis.
@@ -40,16 +33,6 @@ when GitLab Advanced SAST locates the same type of vulnerability in the same loc
 For an overview of GitLab Advanced SAST and how it works, see [GitLab Advanced SAST: Accelerating Vulnerability Resolution](https://youtu.be/xDa1MHOcyn8).
 
 For a product tour, see the [GitLab Advanced SAST product tour](https://gitlab.navattic.com/advanced-sast).
-
-## Feature comparison
-
-| Feature                                                                      | SAST                                                                                                                                      | Advanced SAST                                                                                                                               |
-|------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------|
-| Depth of Analysis                                                            | Limited ability to detect complex vulnerabilities; analysis is limited to a single file, and (with limited exceptions) a single function. | Detects complex vulnerabilities using cross-file, cross-function taint analysis.                                                            |
-| Accuracy                                                                     | More likely to create false-positive results due to limited context.                                                                      | Creates fewer false-positive results by using cross-file, cross-function taint analysis to focus on truly exploitable vulnerabilities.      |
-| Remediation Guidance                                                         | Vulnerability findings are identified by line number.                                                                                     | Detailed [code flow view](#vulnerability-code-flow) shows how the vulnerability flows through the program, allowing for faster remediation. |
-| Works with GitLab Duo Vulnerability Explanation and Vulnerability Resolution | Yes.                                                                                                                                      | Yes.                                                                                                                                        |
-| Language coverage                                                            | [More expansive](_index.md#supported-languages-and-frameworks).                                                                            | [More limited](#supported-languages).                                                                                                       |
 
 ## When vulnerabilities are reported
 
@@ -86,12 +69,12 @@ variables.
 
 ### Requirements
 
-Like other GitLab SAST analyzers, the GitLab Advanced SAST analyzer requires a runner and a CI/CD pipeline; see [SAST requirements](_index.md#requirements) for details.
+Like other GitLab SAST analyzers, the GitLab Advanced SAST analyzer requires a runner and a CI/CD pipeline; see [SAST requirements](index.md#requirements) for details.
 
 On GitLab Self-Managed, you must also use a GitLab version that supports GitLab Advanced SAST:
 
 - You should use GitLab 17.4 or later if possible. GitLab 17.4 includes a new code-flow view, vulnerability deduplication, and further updates to the SAST CI/CD template.
-- The [SAST CI/CD templates](_index.md#stable-vs-latest-sast-templates) were updated to include GitLab Advanced SAST in the following releases:
+- The [SAST CI/CD templates](index.md#stable-vs-latest-sast-templates) were updated to include GitLab Advanced SAST in the following releases:
   - The stable template includes GitLab Advanced SAST in GitLab 17.3 or later.
   - The latest template includes GitLab Advanced SAST in GitLab 17.2 or later. Note that you [should not mix latest and stable templates](../detect/roll_out_security_scanning.md#template-editions) in a single project.
 - At a minimum, GitLab Advanced SAST requires version 17.1 or later.
@@ -106,7 +89,7 @@ You can set this variable in different ways depending on how you manage your CI/
 
 If you've already enabled GitLab SAST scanning in your project, add a new CI/CD variable to enable GitLab SAST.
 
-This minimal YAML file includes the [stable SAST template](_index.md#stable-vs-latest-sast-templates) and enables GitLab Advanced SAST:
+This minimal YAML file includes the [stable SAST template](index.md#stable-vs-latest-sast-templates) and enables GitLab Advanced SAST:
 
 ```yaml
 include:
@@ -132,7 +115,7 @@ To enable GitLab Advanced SAST by using the pipeline editor:
 1. If no `.gitlab-ci.yml` file exists, select **Configure pipeline**, then delete the example
    content.
 1. Update the CI/CD configuration to:
-   - Include one of the GitLab-managed [SAST CI/CD templates](_index.md#stable-vs-latest-sast-templates) if it is not [already included](_index.md#configure-sast-in-your-cicd-yaml).
+   - Include one of the GitLab-managed [SAST CI/CD templates](index.md#stable-vs-latest-sast-templates) if it is not [already included](index.md#configure-sast-in-your-cicd-yaml).
        - In GitLab 17.3 or later, you should use the stable template, `Jobs/SAST.gitlab-ci.yml`.
        - In GitLab 17.2, GitLab Advanced SAST is only available in the latest template, `Jobs/SAST.latest.gitlab-ci.yml`. Note that you [should not mix latest and stable templates](../detect/roll_out_security_scanning.md#template-editions) in a single project.
        - In GitLab 17.1, you must manually copy the contents of the GitLab Advanced SAST job into your CI/CD pipeline definition.
@@ -161,13 +144,9 @@ You can set this variable anywhere you can configure CI/CD variables, including 
 
 ## Vulnerability code flow
 
-{{< history >}}
-
-- Introduced in GitLab 17.3 [with several flags](../../../administration/feature_flags.md). Enabled by default.
-- Enabled on GitLab Self-Managed and GitLab Dedicated in GitLab 17.7.
-- Generally available in GitLab 17.7. All feature flags removed.
-
-{{< /history >}}
+> - Introduced in GitLab 17.3 [with several flags](../../../administration/feature_flags.md). Enabled by default.
+> - Enabled on GitLab Self-Managed and GitLab Dedicated in GitLab 17.7.
+> - Generally available in GitLab 17.7. All feature flags removed.
 
 For specific types of vulnerabilities, GitLab Advanced SAST provides code flow information.
 A vulnerability's code flow is the path the data takes from the user input (source) to the vulnerable line of code (sink), through all assignments, manipulation, and sanitization.

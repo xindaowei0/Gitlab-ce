@@ -1,8 +1,8 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use Git LFS to manage binary assets, like images and video, without bloating your Git repository's size.
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Use Git LFS to manage binary assets, like images and video, without bloating your Git repository's size."
 title: Git Large File Storage (LFS)
 ---
 
@@ -46,8 +46,8 @@ on where to fetch (or push) the large file.
 
 Your Git repository remains smaller, which helps you adhere to repository size limits.
 For more information, see repository size limits
-[for GitLab Self-Managed](../../../administration/settings/account_and_limit_settings.md#repository-size-limit) and
-[for GitLab SaaS](../../../user/gitlab_com/_index.md#account-and-limit-settings).
+[for self-managed](../../../administration/settings/account_and_limit_settings.md#repository-size-limit) and
+[for GitLab.com](../../../user/gitlab_com/_index.md#account-and-limit-settings).
 
 ## Understand how Git LFS works with forks
 
@@ -62,14 +62,11 @@ with the _upstream_ project after merge.
 
 ## Configure Git LFS for a project
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-GitLab enables Git LFS by default for both GitLab Self-Managed and GitLab SaaS.
+GitLab enables Git LFS by default for both self-managed instances and GitLab.com.
 It offers both server settings and project-specific settings.
 
 - To configure Git LFS on your instance, such as setting up remote object storage, see
@@ -85,13 +82,13 @@ It offers both server settings and project-specific settings.
 
 ## Enable or disable Git LFS for a project
 
-Git LFS is enabled by default for both GitLab Self-Managed and GitLab SaaS.
+Git LFS is enabled by default for both self-managed instances and GitLab.com.
 
 Prerequisites:
 
 - You must have at least the Developer role for the project.
 
-To enable or disable Git LFS for your project:
+To enable or disable Git LFS at the project level:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Settings > General**.
@@ -140,11 +137,8 @@ To delete a tracked file with Git LFS, see [Remove a file](../undo.md#remove-a-f
 To completely expunge all history of a file, past and present,
 see [Handle sensitive information](../undo.md#handle-sensitive-information).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Expunging file history requires rewriting Git history. This action is destructive and irreversible.
-
-{{< /alert >}}
 
 ## Reduce repository size after removing large files
 
@@ -158,6 +152,6 @@ the total size of your repository, see
 - Blog post: [Getting started with Git LFS](https://about.gitlab.com/blog/2017/01/30/getting-started-with-git-lfs-tutorial/)
 - [Git LFS with Git](../../git/file_management.md#git-lfs)
 - [Git LFS developer information](../../../development/lfs.md)
-- [GitLab Git Large File Storage (LFS) Administration](../../../administration/lfs/_index.md) for GitLab Self-Managed
+- [GitLab Git Large File Storage (LFS) Administration](../../../administration/lfs/_index.md) for self-managed instances
 - [Troubleshooting Git LFS](troubleshooting.md)
 - [The `.gitattributes` file](../../../user/project/repository/files/git_attributes.md)

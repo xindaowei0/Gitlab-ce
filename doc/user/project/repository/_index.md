@@ -2,33 +2,30 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: How to create, clone, and use GitLab repositories.
+description: "How to create, clone, and use GitLab repositories."
 title: Repository
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 A [repository](https://git-scm.com/book/en/v2/Git-Basics-Getting-a-Git-Repository)
 is where you store your code, make changes, and track changes using version control.
-Each [project](../_index.md) contains a repository and a repository cannot exist without a project.
+Each [project](../index.md) contains a repository and a repository cannot exist without a project.
 
 ## Create a repository
 
 To create a repository:
 
-- [Create a project](../_index.md) or
+- [Create a project](../index.md) or
 - [Fork an existing project](forking_workflow.md).
 
 ## Add files to a repository
 
 You can add files to a repository:
 
-- When you [create a project](../_index.md), or
+- When you [create a project](../index.md), or
 - After you create a project, using the following options:
   - [Web editor](web_editor.md#upload-a-file).
   - [User Interface (UI)](#add-a-file-from-the-ui).
@@ -43,7 +40,7 @@ To add or upload a file from the GitLab UI:
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Go to the directory you want to upload the file to.
-1. Next to the directory name, select the plus icon ({{< icon name="plus" >}}) > **Upload file**.
+1. Next to the directory name, select the plus icon (**{plus}**) > **Upload file**.
 1. Drop or upload your file.
 1. Enter a commit message.
 1. Optional. To create a merge request with your changes, in **Target branch**, enter a branch name
@@ -133,18 +130,18 @@ For more information, see [Contributor analytics](../../analytics/contributor_an
 ## Repository history graph
 
 A repository graph displays a visual history of the repository network, including branches and merges.
-This graph helps you see the flow of changes in the repository.
+This graph can help you visualize the Git flow strategy used in the repository.
 
 To view the repository history graph, go to your project's **Code > Repository graph**.
 
-![A graph showing the flow of commits in a repository.](img/repo_graph_v17_9.png)
+![repository Git flow](img/repo_graph_v9_4.png)
 
 ## Repository path changes
 
 When a repository path changes, GitLab handles the transition from the
 old location to the new one with a redirect.
 
-When you [rename a user](../../profile/_index.md#change-your-username),
+When you [rename a user](../../profile/index.md#change-your-username),
 [change a group path](../../group/manage.md#change-a-groups-path), or [rename a repository](../working_with_projects.md#rename-a-repository):
 
 - URLs for the namespace and everything under it, like projects, are

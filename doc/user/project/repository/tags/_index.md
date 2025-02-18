@@ -2,16 +2,13 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use Git tags to mark important points in a repository's history, and trigger CI/CD pipelines.
+description: "Use Git tags to mark important points in a repository's history, and trigger CI/CD pipelines."
 title: Tags
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 In Git, a tag marks an important point in a repository's history.
 Git supports two types of tags:
@@ -28,7 +25,7 @@ The creation or deletion of a tag can be used as a trigger for automation, inclu
 - Signaling a [repository mirror](../mirror/_index.md) to update.
 - Running a CI/CD pipeline with [`if: $CI_COMMIT_TAG`](../../../../ci/jobs/job_rules.md#common-if-clauses-with-predefined-variables).
 
-When you [create a release](../../releases/_index.md),
+When you [create a release](../../releases/index.md),
 GitLab also creates a tag to mark the release point.
 Many projects combine an annotated release tag with a stable branch. Consider
 setting deployment or release tags automatically.
@@ -37,14 +34,14 @@ In the GitLab UI, each tag displays:
 
 ![Example of a single tag](img/tag-display_v15_9.png)
 
-- The tag name. ({{< icon name="tag" >}})
+- The tag name. (**{tag}**)
 - Optional. If the tag is [protected](../../protected_tags.md), a **protected** badge.
-- The commit SHA ({{< icon name="commit" >}}), linked to the commit's contents.
+- The commit SHA (**{commit}**), linked to the commit's contents.
 - The commit's title and creation date.
-- Optional. A link to the release ({{< icon name="rocket" >}}).
+- Optional. A link to the release (**{rocket}**).
 - Optional. If a pipeline has been run, the current pipeline status.
 - Download links to the source code and artifacts linked to the tag.
-- A [**Create release**](../../releases/_index.md#create-a-release) ({{< icon name="pencil" >}}) link.
+- A [**Create release**](../../releases/index.md#create-a-release) (**{pencil}**) link.
 - A link to delete the tag.
 
 ## View tags for a project
@@ -56,15 +53,11 @@ To view all existing tags for a project:
 
 ## View tagged commits in the commits list
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/18795) in GitLab 15.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/18795) in GitLab 15.10.
 
 1. On the left sidebar, select **Search or go to** and find your project.
 1. Select **Code > Commits**.
-1. Commits with a tag are labeled with a tag icon ({{< icon name="tag" >}}) and the name of the tag.
+1. Commits with a tag are labeled with a tag icon (**{tag}**) and the name of the tag.
    This example shows a commit tagged `v1.26.0`:
 
    ![A tagged commit in the Commits view](img/tags_commits_view_v15_10.png)
@@ -123,12 +116,9 @@ GitLab enforces these additional rules on all tags:
 
 ## Prevent tag deletion
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 To prevent users from removing a tag with `git push`, create a [push rule](../push_rules.md).
 

@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Service accounts
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 A service account is a type of machine user that is not tied to an individual human
 user.
@@ -56,13 +53,9 @@ How you create an account differs depending on whether you are a:
 
 ### Top-level group Owners
 
-{{< history >}}
-
-- Introduced for GitLab.com in GitLab 16.3
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163726) in GitLab 17.5 [with a feature flag](../../administration/feature_flags.md) named `allow_top_level_group_owners_to_create_service_accounts` for GitLab Self-Managed. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172502) in GitLab 17.6. Feature flag `allow_top_level_group_owners_to_create_service_accounts` removed.
-
-{{< /history >}}
+> - Introduced for GitLab.com in GitLab 16.3
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163726) in GitLab 17.5 [with a feature flag](../../administration/feature_flags.md) named `allow_top_level_group_owners_to_create_service_accounts` for GitLab Self-Managed. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172502) in GitLab 17.6. Feature flag `allow_top_level_group_owners_to_create_service_accounts` removed.
 
 Prerequisites:
 
@@ -89,11 +82,8 @@ Prerequisites:
 
 ### Administrators in GitLab Self-Managed
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed
 
 Prerequisites:
 
@@ -175,8 +165,8 @@ Prerequisites:
 
 To revoke a personal access token, use the [personal access tokens API](../../api/personal_access_tokens.md#revoke-a-personal-access-token). You can use either of the following methods:
 
-- Use a [personal access token ID](../../api/personal_access_tokens.md#revoke-a-personal-access-token). The token used to perform the revocation must have the [`admin_mode`](personal_access_tokens.md#personal-access-token-scopes) scope.
-- Use a [request header](../../api/personal_access_tokens.md#self-revoke). The token used to perform the request is revoked.
+- Use a [personal access token ID](../../api/personal_access_tokens.md#using-a-personal-access-token-id-1). The token used to perform the revocation must have the [`admin_mode`](personal_access_tokens.md#personal-access-token-scopes) scope.
+- Use a [request header](../../api/personal_access_tokens.md#using-a-request-header-1). The token used to perform the request is revoked.
 
 ### Delete a service account
 
@@ -190,11 +180,8 @@ To delete a service account, [use the service accounts API to delete the service
 
 #### Administrators in GitLab Self-Managed
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed
 
 Prerequisites:
 

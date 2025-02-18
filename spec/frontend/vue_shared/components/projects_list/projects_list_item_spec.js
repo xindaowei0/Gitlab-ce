@@ -394,7 +394,7 @@ describe('ProjectsListItem', () => {
       it('displays confirmation modal with correct props', () => {
         expect(wrapper.findComponent(DeleteModal).props()).toMatchObject({
           visible: true,
-          confirmPhrase: project.fullPath,
+          confirmPhrase: project.name,
           nameWithNamespace: project.nameWithNamespace,
           isFork: true,
           issuesCount: '0',

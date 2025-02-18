@@ -898,10 +898,6 @@ class Group < Namespace
     # TODO: group hooks https://gitlab.com/gitlab-org/gitlab/-/issues/216904
   end
 
-  def find_or_initialize_integration(integration)
-    Integration.find_or_initialize_non_project_specific_integration(integration, group_id: id)
-  end
-
   def execute_integrations(data, hooks_scope)
     integrations.public_send(hooks_scope).each do |integration| # rubocop:disable GitlabSecurity/PublicSend
       integration.async_execute(data)
@@ -1004,12 +1000,12 @@ class Group < Namespace
     feature_flag_enabled_for_self_or_ancestor?(:work_items_alpha)
   end
 
-  def continue_indented_text_feature_flag_enabled?
-    feature_flag_enabled_for_self_or_ancestor?(:continue_indented_text, type: :wip)
-  end
-
   def glql_integration_feature_flag_enabled?
     feature_flag_enabled_for_self_or_ancestor?(:glql_integration)
+  end
+
+  def wiki_comments_feature_flag_enabled?
+    feature_flag_enabled_for_self_or_ancestor?(:wiki_comments, type: :wip)
   end
 
   # Note: this method is overridden in EE to check the work_item_epics feature flag  which also enables this feature

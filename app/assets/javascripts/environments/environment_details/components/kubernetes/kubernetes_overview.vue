@@ -168,9 +168,6 @@ export default {
         this.fluxKustomization?.metadata?.namespace || this.fluxHelmRelease?.metadata?.namespace
       );
     },
-    agentProjectPath() {
-      return this.clusterAgent.project?.fullPath || '';
-    },
   },
   methods: {
     handleError(message) {
@@ -320,7 +317,7 @@ export default {
 
       <connect-to-agent-modal
         :agent-id="clusterAgent.id"
-        :project-path="agentProjectPath"
+        :project-path="clusterAgent.project.fullPath"
         :is-configured="true"
       />
     </div>

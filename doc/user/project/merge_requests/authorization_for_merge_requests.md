@@ -2,25 +2,22 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: The most common merge request flows in GitLab use forks, protected branches, or both.
+description: "The most common merge request flows in GitLab use forks, protected branches, or both."
 title: Merge request workflows
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+There are two main ways to have a merge request flow with GitLab:
 
-{{< /details >}}
-
-GitLab merge requests commonly follow one of these flows:
-
-- Working with [protected branches](../repository/branches/protected.md) in a single repository.
-- Working with forks of an authoritative project.
+1. Working with [protected branches](../repository/branches/protected.md) in a single repository.
+1. Working with forks of an authoritative project.
 
 ## Protected branch flow
 
-With the protected branch flow, everybody works in the same GitLab project, instead of forks.
+With the protected branch flow everybody works within the same GitLab project.
 
 The project maintainers get the Maintainer role and the regular developers
 get the Developer role.
@@ -54,7 +51,7 @@ To set up a protected branch flow:
 
 1. Each change to the code comes through as a commit.
    You can specify the format and security measures such as requiring SSH key signing for changes
-   coming into your codebase with push rules:
+   coming into your code base with push rules:
 
    - [Push rules](../repository/push_rules.md)
 

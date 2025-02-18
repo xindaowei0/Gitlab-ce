@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting Jira DVCS connector
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 When working with the [Jira DVCS connector](_index.md), you might encounter the following issues.
 
@@ -43,7 +40,7 @@ Error obtaining access token. Cannot access https://gitlab.example.com from Jira
 - The [Jira issues integration](../_index.md) requires
   GitLab to connect to Jira. Any TLS issues that arise from a private certificate
   authority or self-signed certificate are resolved
-  [on the GitLab server](https://docs.gitlab.com/omnibus/settings/ssl/#install-custom-public-certificates),
+  [on the GitLab server](https://docs.gitlab.com/omnibus/settings/ssl/index.html#install-custom-public-certificates),
   as GitLab is the TLS client.
 - The Jira development panel requires Jira to connect to GitLab, which
   causes Jira to be the TLS client. If your GitLab server's certificate is not
@@ -105,7 +102,7 @@ resynchronize the information:
 
 1. In Jira, select **Jira Administration > Applications > DVCS accounts**.
 1. For the account (group or subgroup), select
-   **Refresh repositories** from the {{< icon name="ellipsis_h" >}} (ellipsis) menu.
+   **Refresh repositories** from the **{ellipsis_h}** (ellipsis) menu.
 1. For each project, next to the **Last activity** date:
    - To perform a *soft resync*, select the sync icon.
    - To complete a *full sync*, press `Shift` and select the sync icon.

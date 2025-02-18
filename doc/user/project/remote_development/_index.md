@@ -2,16 +2,13 @@
 stage: Create
 group: Remote Development
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use your web browser to write code in a secure environment.
+description: "Use your web browser to write code in a secure environment."
 title: Remote development
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Remote development is a set of features you can use to make code changes
 without having to install any dependencies or clone any repositories locally.
@@ -29,13 +26,10 @@ The Web IDE, however, lacks a native runtime environment where you could compile
 
 ## Workspaces
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
 
-- Tier: Premium, Ultimate
-
-{{< /details >}}
-
-You can use [workspaces](../../workspace/_index.md) to create a fully featured development environment directly from GitLab.
+You can use [workspaces](../../workspace/index.md) to create a fully featured development environment directly from GitLab.
 This environment runs on a remote server and provides you with a complete IDE experience
 without having to install any dependencies or clone repositories locally.
 

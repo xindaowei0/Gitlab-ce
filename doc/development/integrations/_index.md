@@ -2,11 +2,11 @@
 stage: Foundations
 group: Import and Integrate
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-description: GitLab's development guidelines for Integrations
+description: "GitLab's development guidelines for Integrations"
 title: Integration development guidelines
 ---
 
-This page provides development guidelines for implementing [GitLab integrations](../../user/project/integrations/_index.md),
+This page provides development guidelines for implementing [GitLab integrations](../../user/project/integrations/index.md),
 which are part of our [main Rails project](https://gitlab.com/gitlab-org/gitlab).
 
 Also see our [direction page](https://about.gitlab.com/direction/manage/import_and_integrate/integrations/) for an overview of our strategy around integrations.
@@ -360,7 +360,7 @@ To expose the integration in the [REST API](../../api/integrations.md):
    'foo-bar' => ::Integrations::FooBar.api_arguments
    ```
 
-1. Update the reference documentation in `doc/api/integrations.md` and `doc/api/group_integrations.md`, add a new section for your integration, and document all properties.
+1. Update the reference documentation in `doc/api/integrations.md`, add a new section for your integration, and document all properties.
 
 You can also refer to our [REST API style guide](../api_styleguide.md).
 
@@ -395,7 +395,7 @@ When developing a new integration, we also recommend you gate the availability b
 Add documentation for the integration:
 
 - Add a page in `doc/user/project/integrations`.
-- Link it from the [Integrations overview](../../user/project/integrations/_index.md).
+- Link it from the [Integrations overview](../../user/project/integrations/index.md).
 - After the documentation has merged, [add an entry](../documentation/site_architecture/global_nav.md#add-a-navigation-entry)
   to the documentation navigation under the [Integrations category title](https://gitlab.com/gitlab-org/gitlab-docs/-/blob/24c8ab629383b47a6d6351a9d48325cb43ed5287/content/_data/navigation.yaml?page=3#L2822).
 
@@ -450,8 +450,8 @@ In the major milestone of intended removal (M.0), disable the integration and de
 - Remove the integration from `Integration::INTEGRATION_NAMES`.
 - Delete the integration model's `#execute` and `#test` methods (if defined), but keep the model.
 - Add a post-migration to delete the integration records from PostgreSQL (see [example merge request](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/114721)).
-- [Mark the integration documentation as removed](../../development/documentation/styleguide/deprecations_and_removals.md#remove-a-page).
-- Update the [project](../../api/integrations.md) and [group](../../api/group_integrations.md) integrations API pages.
+- [Mark the integration documentation as removed](../documentation/styleguide/deprecations_and_removals.md#remove-a-page).
+- [Update the integration API documentation](../../api/integrations.md).
 
 In the next minor release (M.1):
 

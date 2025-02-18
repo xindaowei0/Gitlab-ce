@@ -1,7 +1,7 @@
 ---
 stage: Plan
 group: Project Management
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 title: Get started planning work
 ---
 
@@ -51,7 +51,7 @@ and evaluate the impact of your work on the broader organization's objectives.
 For more information, see:
 
 - [Epics](../group/epics/_index.md)
-- [Issues](../project/issues/_index.md)
+- [Issues](../project/issues/index.md)
 - [Tasks](../tasks.md)
 - [OKRs](../okrs.md)
 

@@ -293,15 +293,24 @@ We have dedicated jobs for each [testing level](../testing_guide/testing_levels.
 changes made in your merge request.
 If you want to force all the RSpec jobs to run regardless of your changes, you can add the `pipeline:run-all-rspec` label to the merge request.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Forcing all jobs on docs only related MRs would not have the prerequisite jobs and would lead to errors
-
-{{< /alert >}}
 
 ### End-to-end jobs
 
-For more information, see [End-to-end test pipelines](../testing_guide/end_to_end/test_pipelines.md).
+The [`e2e:test-on-omnibus`](../testing_guide/end_to_end/_index.md#using-the-test-on-omnibus-job) child pipeline
+runs end-to-end jobs automatically depending on changes, and is manual in other cases.
+See `.qa:rules:test-on-omnibus` in
+[`rules.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/rules.gitlab-ci.yml) for
+the specific list of rules.
+
+If you want to force `e2e:test-on-omnibus` to run regardless of your changes, you can add the
+`pipeline:run-all-e2e` label to the merge request.
+
+The [`e2e:test-on-gdk`](../testing_guide/end_to_end/_index.md#using-the-test-on-gdk-job) child pipeline runs
+E2E specs automatically for all `code patterns changes`. See `.qa:rules:e2e:test-on-gdk` in  [`rules.gitlab-ci.yml`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/.gitlab/ci/rules.gitlab-ci.yml) for specific set of rules.
+
+Consult the [End-to-end Testing](../testing_guide/end_to_end/_index.md) dedicated page for more information.
 
 ### Observability end-to-end jobs
 
@@ -437,30 +446,22 @@ appending `-jh` to the branch name. If a corresponding JH branch is found,
 as-if-jh pipeline grabs files from the respective branch, rather than from the
 default branch `main-jh`.
 
-{{< alert type="note" >}}
-
+NOTE:
 For now, CI will try to fetch the branch on the [GitLab JH mirror](https://gitlab.com/gitlab-org/gitlab-jh-mirrors/gitlab), so it might take some time for the new JH branch to propagate to the mirror.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 While [GitLab JH validation](https://gitlab.com/gitlab-org-sandbox/gitlab-jh-validation) is a mirror of
 [GitLab JH mirror](https://gitlab.com/gitlab-org/gitlab-jh-mirrors/gitlab),
 it does not include any corresponding JH branch beside the default `main-jh`.
 This is why when we want to fetch corresponding JH branch we should fetch it
 from the main mirror, rather than the validation project.
-{{< /alert >}}
 
 #### How as-if-JH pipeline was configured
 
 The whole process looks like this:
 
-{{< alert type="note" >}}
-
+NOTE:
 We only run `sync-as-if-jh-branch` when there are dependencies changes.
-
-{{< /alert >}}
 
 ```mermaid
 flowchart TD
@@ -656,11 +657,7 @@ If these commands return `undercover: ✅ No coverage is missing in latest chang
 
 ### `pajamas_adoption` job
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141368) in GitLab 16.8.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141368) in GitLab 16.8.
 
 The `pajamas_adoption` job runs the [Pajamas Adoption Scanner](https://gitlab-org.gitlab.io/frontend/pajamas-adoption-scanner/) in merge requests to prevent regressions in the adoption of the [Pajamas Design System](https://design.gitlab.com/).
 

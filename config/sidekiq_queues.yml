@@ -271,8 +271,6 @@
   - 1
 - - compliance_management_standards_soc2_at_least_one_non_author_approval_group
   - 1
-- - compliance_management_timeout_pending_external_controls
-  - 1
 - - compliance_management_update_default_framework
   - 1
 - - compliance_management_violation_export_mailer
@@ -462,8 +460,6 @@
 - - import_reassign_placeholder_user_records
   - 1
 - - import_refresh_import_jid
-  - 1
-- - import_user_mapping_assignment_from_csv
   - 1
 - - incident_management
   - 2
@@ -854,8 +850,6 @@
 - - security_orchestration_configuration_create_bot
   - 1
 - - security_orchestration_configuration_remove_bot
-  - 1
-- - security_orchestration_configuration_remove_bot_for_namespace
   - 1
 - - security_orchestration_policy_rule_schedule_namespace
   - 1

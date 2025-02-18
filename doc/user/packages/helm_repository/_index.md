@@ -5,21 +5,15 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Helm charts in the package registry
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
+**Status:** Beta
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Beta
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 The Helm chart registry for GitLab is under development and isn't ready for production use due to
 limited functionality. This [epic](https://gitlab.com/groups/gitlab-org/-/epics/6366) details the remaining
 work and timelines to make it production ready.
-
-{{< /alert >}}
 
 Publish Helm packages in your project's package registry. Then install the
 packages whenever you need to use them as a dependency.
@@ -39,17 +33,14 @@ Read more in the Helm documentation about these topics:
 To authenticate to the Helm repository, you need either:
 
 - A [personal access token](../../../api/rest/authentication.md#personalprojectgroup-access-tokens) with the scope set to `api`.
-- A [deploy token](../../project/deploy_tokens/_index.md) with the scope set to `read_package_registry`, `write_package_registry`, or both.
+- A [deploy token](../../project/deploy_tokens/index.md) with the scope set to `read_package_registry`, `write_package_registry`, or both.
 - A [CI/CD job token](../../../ci/jobs/ci_job_token.md).
 
 ## Publish a package
 
-{{< alert type="note" >}}
-
+NOTE:
 You can publish Helm charts with duplicate names or versions. If duplicates exist, GitLab always
 returns the chart with the latest version.
-
-{{< /alert >}}
 
 Once built, a chart can be uploaded to the desired channel with `curl` or `helm cm-push`:
 
@@ -109,12 +100,9 @@ upload:
 
 ## Install a package
 
-{{< alert type="note" >}}
-
+NOTE:
 When requesting a package, GitLab considers only the 1000 most recent packages created.
 For each package, only the most recent package file is returned.
-
-{{< /alert >}}
 
 To install the latest version of a chart, use the following command:
 

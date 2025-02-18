@@ -5,26 +5,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Deploy to a Kubernetes cluster with cluster certificates (deprecated)
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
+> - [Deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 To connect your cluster to GitLab, use the [GitLab agent](../../clusters/agent/_index.md).
 To deploy with the agent, use the [CI/CD workflow](../../clusters/agent/ci_cd_workflow.md).
-
-{{< /alert >}}
 
 A Kubernetes cluster can be the destination for a deployment job. If
 
@@ -39,8 +29,8 @@ A Kubernetes cluster can be the destination for a deployment job. If
 
 ## Deployment variables
 
-Deployment variables require a valid [Deploy Token](../deploy_tokens/_index.md) named
-[`gitlab-deploy-token`](../deploy_tokens/_index.md#gitlab-deploy-token), and the
+Deployment variables require a valid [Deploy Token](../deploy_tokens/index.md) named
+[`gitlab-deploy-token`](../deploy_tokens/index.md#gitlab-deploy-token), and the
 following command in your deployment job script, for Kubernetes to access the registry:
 
 - Using Kubernetes 1.18+:
@@ -149,11 +139,8 @@ Reasons for failure include:
   [`environment:name`](../../../ci/environments/_index.md). If your job has no
   `environment:name` set, the Kubernetes credentials are not passed to it.
 
-{{< alert type="note" >}}
-
+NOTE:
 Project-level clusters upgraded from GitLab 12.0 or older may be configured
 in a way that causes this error. Ensure you clear the
 [GitLab-managed cluster](gitlab_managed_clusters.md) option if you want to manage
 namespaces and service accounts yourself.
-
-{{< /alert >}}

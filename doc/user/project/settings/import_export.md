@@ -1,16 +1,13 @@
 ---
 stage: Foundations
 group: Import and Integrate
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
 title: Migrate projects and groups by using file exports
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Migrating groups and projects by using [direct transfer](../../group/import/_index.md) is recommended. However, in some
 situations, you might need to migrate groups and project by using file exports.
@@ -38,7 +35,7 @@ self-managed instance.
 
 When migrating projects by using file exports, an administrator's access token is required for user contributions to map correctly.
 
-Therefore, user contributions never map correctly when importing file exports from a GitLab Self-Managed instance to GitLab.com.
+Therefore, user contributions never map correctly when importing file exports from a self-managed instance to GitLab.com.
 Instead, all GitLab user associations (such as comment author) are changed to the user importing the project. To preserve
 contribution history, do one of the following:
 
@@ -56,7 +53,7 @@ To ensure GitLab maps users and their contributions correctly:
 - An administrator must perform the import.
 - Required users must exist on the destination GitLab instance. An administrator can create confirmed users either in
   bulk in a Rails console or one by one in the UI.
-- Users must [set a public email in their profiles](../../profile/_index.md#set-your-public-email) on the source GitLab
+- Users must [set a public email in their profiles](../../profile/index.md#set-your-public-email) on the source GitLab
   instance that matches their primary email address on the destination GitLab instance. You can also manually add users'
   public emails by [editing project export files](#edit-project-export-files).
 
@@ -87,11 +84,7 @@ You can also make sure that all members were exported by checking the `project_m
 
 ### Compatibility
 
-{{< history >}}
-
-- Support for JSON-formatted project file exports [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/389888) in GitLab 15.11.
-
-{{< /history >}}
+> - Support for JSON-formatted project file exports [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/389888) in GitLab 15.11.
 
 Project file exports are in NDJSON format.
 
@@ -107,11 +100,8 @@ For example:
 
 ### Configure file exports as an import source
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 Before you can migrate projects on GitLab Self-Managed using file exports, GitLab administrators must:
 
@@ -135,7 +125,7 @@ and vice versa, assuming [compatibility](#compatibility) is met.
 
 If you're exporting a project from the Enterprise Edition to the Community Edition, you may lose
 data that is retained only in the Enterprise Edition. For more information, see
-[downgrading from EE to CE](../../../downgrade_ee_to_ce/_index.md).
+[downgrading from EE to CE](../../../index.md).
 
 ### Export a project and its data
 
@@ -241,20 +231,13 @@ You can import a project and its data. The amount of data you can import depends
   [set maximum import file size](#set-maximum-import-file-size).
 - On GitLab.com, the value is [set to 5 GB](../../gitlab_com/_index.md#account-and-limit-settings).
 
-{{< alert type="warning" >}}
-
+WARNING:
 Only import projects from sources you trust. If you import a project from an untrusted source, it
 may be possible for an attacker to steal your sensitive data.
 
-{{< /alert >}}
-
 #### Prerequisites
 
-{{< history >}}
-
-- Requirement for Maintainer role instead of Developer role introduced in GitLab 16.0 and backported to GitLab 15.11.1 and GitLab 15.10.5.
-
-{{< /history >}}
+> - Requirement for Maintainer role instead of Developer role introduced in GitLab 16.0 and backported to GitLab 15.11.1 and GitLab 15.10.5.
 
 - You must have [exported the project and its data](#export-a-project-and-its-data).
 - Compare GitLab versions and ensure you are importing to a GitLab version that is the same or later
@@ -266,7 +249,7 @@ may be possible for an attacker to steal your sensitive data.
 
 To import a project:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New project/repository**.
+1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New project/repository**.
 1. Select **Import project**.
 1. In **Import project from**, select **GitLab export**.
 1. Enter your project name and URL. Then select the file you exported previously.
@@ -290,21 +273,15 @@ Deploy keys aren't imported. To use deploy keys, you must enable them in your im
 
 #### Import large projects
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 If you have a larger project, consider [using a Rake task](../../../administration/raketasks/project_import_export.md#import-large-projects).
 
 ### Set maximum import file size
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 Administrators can set the maximum import file size one of two ways:
 
@@ -325,20 +302,13 @@ To help avoid abuse, by default, users are rate limited to:
 
 ## Migrate groups by uploading an export file (deprecated)
 
-{{< history >}}
+> - [Deprecated](https://gitlab.com/groups/gitlab-org/-/epics/4619) in GitLab 14.6.
 
-- [Deprecated](https://gitlab.com/groups/gitlab-org/-/epics/4619) in GitLab 14.6.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/-/epics/4619) in GitLab 14.6 and replaced by
 [migrating groups by direct transfer](../../group/import/_index.md). However, this feature is still recommended for migrating groups between
-offline systems. To follow progress on an alternative solution for [offline environments](../../application_security/offline_deployments/_index.md), see
+offline systems. To follow progress on an alternative solution for [offline environments](../../application_security/offline_deployments/index.md), see
 [the relevant epic](https://gitlab.com/groups/gitlab-org/-/epics/8985).
-
-{{< /alert >}}
 
 Prerequisites:
 
@@ -351,8 +321,8 @@ Using file exports, you can:
 - Migrate groups one by one, then export and import each project for the groups one by one.
 
 GitLab maps user contributions correctly when an admin access token is used to perform the import. GitLab does not map
-user contributions correctly when you are importing from a GitLab Self-Managed instance to GitLab.com. Correct mapping of user
-contributions when importing from a GitLab Self-Managed instance to GitLab.com can be preserved with paid involvement of
+user contributions correctly when you are importing from a self-managed instance to GitLab.com. Correct mapping of user
+contributions when importing from a self-managed instance to GitLab.com can be preserved with paid involvement of
 Professional Services team.
 
 ### Additional information
@@ -365,7 +335,7 @@ Professional Services team.
 - You can export groups from the [Community Edition to the Enterprise Edition](https://about.gitlab.com/install/ce-or-ee/)
   and vice versa. The Enterprise Edition retains some group data that isn't part of the Community Edition. If you're
   exporting a group from the Enterprise Edition to the Community Edition, you may lose this data. For more information,
-  see [downgrading from EE to CE](../../../downgrade_ee_to_ce/_index.md).
+  see [downgrading from EE to CE](../../../index.md).
 
 The maximum import file size depends on whether you import to GitLab Self-Managed or GitLab.com:
 
@@ -378,11 +348,7 @@ The maximum import file size depends on whether you import to GitLab Self-Manage
 
 ### Compatibility
 
-{{< history >}}
-
-- Support for JSON-formatted project file exports [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/383682) in GitLab 15.8.
-
-{{< /history >}}
+> - Support for JSON-formatted project file exports [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/383682) in GitLab 15.8.
 
 Group file exports are in NDJSON format.
 
@@ -451,7 +417,7 @@ To export the contents of a group:
 
 To import the group:
 
-1. On the left sidebar, at the top, select **Create new** ({{< icon name="plus" >}}) and **New group**.
+1. On the left sidebar, at the top, select **Create new** (**{plus}**) and **New group**.
 1. Select **Import group**.
 1. In the **Import group from file** section, enter a group name and accept or modify the associated group URL.
 1. Select **Choose file**.

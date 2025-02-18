@@ -5,21 +5,18 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab Release CLI tool
 ---
 
-{{< alert type="warning" >}}
-
+WARNING:
 **The `release-cli` is in maintenance mode**.
 The `release-cli` does not accept new features.
 All new feature development happens in the `glab` CLI,
 so you should use the [`glab` CLI](../../../editor_extensions/gitlab_cli/_index.md) whenever possible.
 The `release-cli` is in maintenance mode, and [issue cli#7450](https://gitlab.com/gitlab-org/cli/-/issues/7450) proposes to deprecate it as the `glab` CLI matures.
 
-{{< /alert >}}
-
 The [GitLab Release CLI (`release-cli`)](https://gitlab.com/gitlab-org/release-cli)
 is a command-line tool for managing releases from the command line or from a CI/CD pipeline.
 You can use the release CLI to create, update, modify, and delete releases.
 
-When you [use a CI/CD job to create a release](_index.md#creating-a-release-by-using-a-cicd-job),
+When you [use a CI/CD job to create a release](index.md#creating-a-release-by-using-a-cicd-job),
 the `release` keyword entries are transformed into Bash commands and sent to the Docker
 container containing the `release-cli` tool. The tool then creates the release.
 
@@ -36,12 +33,9 @@ release-cli create --name "Release $CI_COMMIT_SHA" --description \
 
 ## Install the `release-cli` for the Shell executor
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 The `release-cli` binaries are [available in the package registry](https://gitlab.com/gitlab-org/release-cli/-/packages).
 
