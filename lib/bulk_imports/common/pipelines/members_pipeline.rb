@@ -9,6 +9,7 @@ module BulkImports
         GROUP_MEMBER_RELATIONS = %i[direct inherited shared_from_groups].freeze
         PROJECT_MEMBER_RELATIONS = %i[direct inherited invited_groups shared_into_ancestors].freeze
 
+        # This will need to become file-based or use overriden pipeline for air-gapped migrations
         transformer Common::Transformers::ProhibitedAttributesTransformer
         # The transformer is skipped when bulk_import_importer_user_mapping is enabled
         transformer Common::Transformers::MemberAttributesTransformer

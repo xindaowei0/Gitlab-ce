@@ -17,7 +17,15 @@ module BulkImports
     def perform(entity_id)
       @entity = BulkImports::Entity.find(entity_id)
 
+      # This isn't necessary in air-gapped import, assuming all exported objects are available
+      # in destination's object storage
       set_source_xid
+
+      # This is where the export process on the source is kicked off
+      # via a request from the destination. If we assume export data has already
+      # been uploaded to object storage on the destination, we can either
+      #  1. Skip this entirely, or
+      #  2. Verify objects are still there. Maybe more useful for each entity?
       request_export
 
       with_context(bulk_import_entity_id: entity_id) do

@@ -13,6 +13,8 @@ module BulkImports
           @tracker_id = context.tracker.id
           @counter = 0
 
+          # AFAICT, this doesn't actually import any data, just transforms existing data to reference the current
+          # project in notes so links work. This should still work fine in air-gapped
           enqueue_ref_workers_for_issues_and_issue_notes
           enqueue_ref_workers_for_merge_requests_and_merge_request_notes
 

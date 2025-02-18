@@ -120,6 +120,16 @@ module BulkImports
         entity.pipelines.each do |pipeline|
           status = skip_pipeline?(pipeline, entity) ? :skipped : :created
 
+          # If we decide to override all/some pipeline classes with a version of themselves that supports object storage
+          # extraction, we'll (probably) need to fetch the object storage version of the pipeline class when the tracker
+          # is created. An option for how to define that overriden pipeline:
+          # - add an object_storage_pipeline class attribute to the pipeline.
+          # - Store bulk_import.configuration.air_gapped to the tracker as a new attribute. It can be named air_gapped
+          #   as well, or be called something like use_object_storage
+          # - In the tracker model, pipeline_class returns the object_storage_pipeline class that overrides the original
+          #   so that object storage extractors can be used when necessary, and use existing methods as much as possible
+          #   to maintain feature parity
+
           entity.trackers.create!(
             stage: pipeline[:stage],
             pipeline_name: pipeline[:pipeline],

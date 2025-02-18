@@ -9,6 +9,7 @@ module BulkImports
 
         abort_on_failure!
 
+        # This will need to be replaced with file export or overriden for object storage
         extractor Common::Extractors::GraphqlExtractor, query: Graphql::GetGroupQuery
 
         transformer Common::Transformers::ProhibitedAttributesTransformer

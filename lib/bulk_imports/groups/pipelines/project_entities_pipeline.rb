@@ -7,6 +7,7 @@ module BulkImports
         include Pipeline
         include HexdigestCacheStrategy
 
+        # This will need to be replaced with file export or overriden for object storage
         extractor Common::Extractors::GraphqlExtractor, query: Graphql::GetProjectsQuery
         transformer Common::Transformers::ProhibitedAttributesTransformer
 

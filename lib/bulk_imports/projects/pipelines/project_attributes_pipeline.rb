@@ -10,6 +10,8 @@ module BulkImports
 
         relation_name BulkImports::FileTransfer::BaseConfig::SELF_RELATION
 
+        # How is this different from Ndjson extractor? Why is it different if this is a file extraction pipeline?
+        # Will this need to change for air-gapped migrations?
         extractor ::BulkImports::Common::Extractors::JsonExtractor, relation: relation
 
         transformer ::BulkImports::Common::Transformers::ProhibitedAttributesTransformer

@@ -7,6 +7,13 @@ class BulkImports::Configuration < ApplicationRecord
 
   belongs_to :bulk_import, inverse_of: :configuration, optional: false
 
+  # This model could store information about where export objects are located
+  # on the destination. We would likely need to add at least:
+  # - air_gapped: boolean - true if the bulk import relies on export files being completely exported
+  #     and uploaded to the destination
+  # - object_storage_url: text (url, encrypted?) - url of the storage location for export uploads
+  #     Would it be better to have a separate model for this? Like ImportExportUpload?
+
   validates :url, :access_token, length: { maximum: 255 }, presence: true
   validates :url, public_url: { schemes: %w[http https], enforce_sanitization: true, ascii_only: true },
     allow_nil: true

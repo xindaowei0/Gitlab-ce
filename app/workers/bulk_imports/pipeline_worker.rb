@@ -84,8 +84,16 @@ module BulkImports
       raise(Pipeline::FailedError, "Export from source instance failed: #{export_status.error}") if export_failed?
       raise(Pipeline::ExpiredError, 'Empty export status on source instance') if empty_export_timeout?
 
+      # We shouldn't need to re-enqueue here with air-gapped support:
+      # - If an relation export file is empty, it'll stay that way during import, so don't re-enqueue. At most, we could
+      #   go ahead and skip an empty export file here, but that's likely better handled by the pipeline
+      # - An export won't ever be in-progress. If it's incomplete for some reason,
+      #   that won't change either during an import, so don't re-enqueue.
       return re_enqueue if export_empty? || export_started?
 
+      # .batched? will need to be stored in some kind of configuration in the export, not from export status request
+      # Note: It's probably good to keep batched pipelines around in air-gapped. If I understand correctly, it allows
+      # for faster export and import. That should remain true even if exports come from uploaded files.
       if file_extraction_pipeline? && export_status.batched?
         log_extra_metadata_on_done(:batched, true)
 
@@ -93,6 +101,7 @@ module BulkImports
 
         return pipeline_tracker.finish! if export_status.batches_count < 1
 
+        # TODO: Does this rely on any requests to the source or is it just a limit on the destination?
         enqueue_limited_batches
         re_enqueue unless all_batches_enqueued?
       else
@@ -158,19 +167,31 @@ module BulkImports
       export_empty? && time_since_tracker_created > Pipeline::EMPTY_EXPORT_STATUS_TIMEOUT
     end
 
+    # The following 3 methods can potentially call the export status endpoint, which we no longer need.
+    # Note: All pipelines will need to be file extraction pipelines now, or ObjectStoragePipeline if that's easier.
+    #   However, I imagine making the file extraction pipeline fetch the same ndjson format files from object storage
+    #   is likely the easiest and cleanest solution
     def export_failed?
+      # Ideally, the air-gapped export side will throw an error if an export failed. By the time it gets
+      # to the import side, no failures should be present.
+      # However, we might need a case where we allow partial imports if some non-critical exports fail.
+      # They could be marked in the file as failed somehow, and it continues as normal
       return false unless file_extraction_pipeline?
 
       export_status.failed?
     end
 
     def export_started?
+      # Exports should no longer be started (in-progress) since they would have already been completed and
+      # uploaded to object storage on the destination
       return false unless file_extraction_pipeline?
 
       export_status.started?
     end
 
     def export_empty?
+      # Empty means that an export hasn't started, but should be starting soon (unless it times out on the source).
+      # This also isn't needed with air-gapped uploads. At most, check if export object is present in bucket
       return false unless file_extraction_pipeline?
 
       export_status.empty?

@@ -10,6 +10,7 @@ module BulkImports
 
         relation_name BulkImports::FileTransfer::BaseConfig::SELF_RELATION
 
+        # How/why is this different from Ndjson extractor?
         extractor ::BulkImports::Common::Extractors::JsonExtractor, relation: relation
 
         transformer ::BulkImports::Common::Transformers::ProhibitedAttributesTransformer

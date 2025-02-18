@@ -7,6 +7,7 @@ module BulkImports
         include Pipeline
         include HexdigestCacheStrategy
 
+        # This will need to become file-based or use overriden pipeline for air-gapped migrations
         extractor Common::Extractors::GraphqlExtractor, query: Graphql::GetSnippetRepositoryQuery
 
         def transform(_context, data)

@@ -13,6 +13,9 @@ module BulkImports
 
         file_extraction_pipeline!
 
+        # This will need to be updated so that download_service properly fetches relation data from object storage
+        # This is almost identical to NdjsonExtractor, except it uses ArchiveExtractionService instead
+        # of ndjson_reader.consume_relation.
         def extract(_context)
           download_service.execute
           decompression_service.execute

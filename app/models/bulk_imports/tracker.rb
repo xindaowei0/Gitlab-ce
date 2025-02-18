@@ -105,6 +105,7 @@ class BulkImports::Tracker < ApplicationRecord
     end
   end
 
+  # Will we have a way of validating source checksums? Maybe it'll need to be a manual check, if possible
   def checksums
     return unless file_extraction_pipeline?
 

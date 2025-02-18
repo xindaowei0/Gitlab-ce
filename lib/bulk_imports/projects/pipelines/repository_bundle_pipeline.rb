@@ -11,6 +11,9 @@ module BulkImports
         file_extraction_pipeline!
         relation_name BulkImports::FileTransfer::ProjectConfig::REPOSITORY_BUNDLE_RELATION
 
+        # This will need to be updated so that download_service properly fetches relation data from object storage
+        # Note: This is basically the same ETL process as DesignBundlePipeline. Maybe extraction can be moved to a new
+        # extractor type: ArchiveExtractor?
         def extract(_context)
           download_service.execute
           decompression_service.execute

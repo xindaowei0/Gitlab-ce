@@ -13,7 +13,7 @@ module BulkImports
         info(message: 'Pipeline started')
 
         set_source_objects_counter
-        extracted_data = extracted_data_from
+        extracted_data = extracted_data_from # EXTRACT - this definitely makes requests for some pipelines
 
         if extracted_data
           extracted_data.each_with_index do |entry, index|
@@ -28,12 +28,12 @@ module BulkImports
 
             transformers.each do |transformer|
               entry = run_pipeline_step(:transformer, transformer.class.name) do
-                transformer.transform(context, entry)
+                transformer.transform(context, entry) # TRANSFORM
               end
             end
 
             run_pipeline_step(:loader, loader.class.name, entry) do
-              loader.load(context, entry)
+              loader.load(context, entry) # LOAD
 
               increment_imported_objects_counter
             end

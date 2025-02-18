@@ -6,6 +6,8 @@ module BulkImports
       class WikiPipeline
         include Pipeline
 
+        # This looks similar to RepositoryPipeline, Import/Export likely has a good example to use as a reference on
+        # the export side, then that can be loaded from object storage
         def extract(*)
           url = url_from_parent_path(context.entity.source_full_path) if source_wiki_exists?
 

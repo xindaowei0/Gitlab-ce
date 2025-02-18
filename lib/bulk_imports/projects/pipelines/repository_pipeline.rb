@@ -8,6 +8,10 @@ module BulkImports
 
         abort_on_failure!
 
+        # How could this get uploaded to file data? Import/Export probably has a good example.
+        #   See ImportExport::RepoSaver and see if something like that would suffice for the export.
+        # Should we prefer GraphQL extraction on non-air-gapped imports here? If so, how would
+        # we change which extractor to used based on the bulk import configuration?
         extractor Common::Extractors::GraphqlExtractor, query: Graphql::GetRepositoryQuery
 
         def transform(_, data)
