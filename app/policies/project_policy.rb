@@ -565,6 +565,7 @@ class ProjectPolicy < BasePolicy
     enable :create_container_image
     enable :update_container_image
     enable :destroy_container_image
+    enable :destroy_container_image_tag
     enable :create_environment
     enable :update_environment
     enable :destroy_environment
