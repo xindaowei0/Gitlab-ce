@@ -11,6 +11,9 @@ RSpec.describe Files::DeleteService, feature_category: :source_code_management d
   let(:branch_name) { project.default_branch }
   let(:last_commit_sha) { nil }
   let(:commit) { project.repository.head_commit }
+  # Gitaly now sets a default committer email if one was not provided:
+  # https://gitlab.com/gitlab-org/gitaly/-/merge_requests/7620
+  let(:default_committer_email) { 'noreply@gitlab.com' }
 
   let(:commit_params) do
     {
@@ -43,7 +46,7 @@ RSpec.describe Files::DeleteService, feature_category: :source_code_management d
 
       expect(user.commit_email).not_to eq(user.email)
       expect(commit.author_email).to eq(user.commit_email)
-      expect(commit.committer_email).to eq(user.commit_email)
+      expect(commit.committer_email).to eq(default_committer_email)
     end
   end
 
