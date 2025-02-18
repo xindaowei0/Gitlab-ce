@@ -32,7 +32,6 @@ module Gitlab
         raise Projects::ImportService::Error, e.message
       ensure
         remove_base_tmp_dir
-        remove_import_file
       end
 
       private
@@ -122,15 +121,6 @@ module Gitlab
 
       def design_repo_path
         File.join(shared.export_path, Gitlab::ImportExport.design_repo_bundle_filename)
-      end
-
-      def remove_import_file
-        upload = project.import_export_upload_by_user(current_user)
-
-        return unless upload&.import_file&.file
-
-        upload.remove_import_file!
-        upload.save!
       end
 
       def overwrite_project

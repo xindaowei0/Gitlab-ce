@@ -47,7 +47,6 @@ module Groups
 
       ensure
         remove_base_tmp_dir
-        remove_import_file
       end
 
       private
@@ -81,15 +80,6 @@ module Groups
             shared: shared,
             group: group
           )
-      end
-
-      def remove_import_file
-        upload = group.import_export_upload_by_user(current_user)
-
-        return unless upload&.import_file&.file
-
-        upload.remove_import_file!
-        upload.save!
       end
 
       def valid_user_permissions?
