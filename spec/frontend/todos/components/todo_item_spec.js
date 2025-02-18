@@ -1,5 +1,5 @@
 import { shallowMount } from '@vue/test-utils';
-import { GlIcon, GlFormCheckbox } from '@gitlab/ui';
+import { GlIcon } from '@gitlab/ui';
 import TodoItem from '~/todos/components/todo_item.vue';
 import TodoItemTitle from '~/todos/components/todo_item_title.vue';
 import TodoItemTitleHiddenBySaml from '~/todos/components/todo_item_title_hidden_by_saml.vue';
@@ -24,7 +24,7 @@ describe('TodoItem', () => {
 
   const findTodoItemTimestamp = () => wrapper.findComponent(TodoItemTimestamp);
 
-  const createComponent = (props = {}, todosBulkActions = true) => {
+  const createComponent = (props = {}, todosSnoozingEnabled = true) => {
     wrapper = shallowMount(TodoItem, {
       propsData: {
         currentUserId: '1',
@@ -35,7 +35,7 @@ describe('TodoItem', () => {
       },
       provide: {
         currentTab: 0,
-        glFeatures: { todosBulkActions },
+        glFeatures: { todosSnoozing: todosSnoozingEnabled },
       },
     });
   };
@@ -92,36 +92,16 @@ describe('TodoItem', () => {
   it('emits change event when TodoItemActions emits change', async () => {
     createComponent();
     const todoItemActions = wrapper.findComponent(TodoItemActions);
-    await todoItemActions.vm.$emit('change');
-    expect(wrapper.emitted('change')).toHaveLength(1);
-  });
-
-  describe('multi-select checkbox', () => {
-    it('renders a checkbox', () => {
-      createComponent();
-      expect(wrapper.findComponent(GlFormCheckbox).exists()).toBe(true);
-    });
-
-    it('emits select-change event when checkbox changes', async () => {
-      createComponent();
-      const checkbox = wrapper.findComponent(GlFormCheckbox);
-      await checkbox.vm.$emit('change', true);
-
-      expect(wrapper.emitted('select-change')[0]).toEqual([MR_REVIEW_REQUEST_TODO.id, true]);
-    });
-
-    it('does not render a checkbox with feature flag disabled', () => {
-      createComponent({}, false);
-      expect(wrapper.findComponent(GlFormCheckbox).exists()).toBe(false);
-    });
+    await todoItemActions.vm.$emit('change', '1', true);
+    expect(wrapper.emitted('change')).toEqual([['1', true]]);
   });
 
   describe('snoozed to-do items', () => {
     it.each`
       snoozedUntil           | expectedLabel
-      ${mockForAnHour}       | ${'Snoozed until 2:24 PM'}
-      ${mockUntilLaterToday} | ${'Snoozed until 5:24 PM'}
-      ${mockUntilTomorrow}   | ${'Snoozed until tomorrow, 8:00 AM'}
+      ${mockForAnHour}       | ${`Snoozed until ${mockForAnHour.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+      ${mockUntilLaterToday} | ${`Snoozed until ${mockUntilLaterToday.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
+      ${mockUntilTomorrow}   | ${`Snoozed until tomorrow, ${mockUntilTomorrow.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
       ${mockUntilNextWeek}   | ${'Snoozed until Dec 25, 2024'}
     `(
       'renders "$expectedLabel" when the item is snoozed until a future date ($snoozedUntil)',
@@ -152,6 +132,36 @@ describe('TodoItem', () => {
       const icon = wrapper.findComponent(GlIcon);
       expect(icon.exists()).toBe(true);
       expect(icon.props('name')).toBe('clock');
+    });
+
+    it('renders the TodoItemTimestamp when the `todosSnoozing` feature flag is disabled and the item is snoozed', () => {
+      createComponent(
+        {
+          todo: {
+            ...MR_REVIEW_REQUEST_TODO,
+            snoozedUntil: mockForAnHour,
+          },
+        },
+        false,
+      );
+
+      expect(findTodoItemTimestamp().exists()).toBe(true);
+      expect(wrapper.text()).not.toContain('Snoozed until');
+    });
+
+    it('renders the TodoItemTimestamp when the `todosSnoozing` feature flag is disabled and the item was snoozed', () => {
+      createComponent(
+        {
+          todo: {
+            ...MR_REVIEW_REQUEST_TODO,
+            snoozedUntil: mockYesterday,
+          },
+        },
+        false,
+      );
+
+      expect(findTodoItemTimestamp().exists()).toBe(true);
+      expect(wrapper.text()).not.toContain('First sent 4 months ago');
     });
   });
 

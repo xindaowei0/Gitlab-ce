@@ -1,0 +1,7 @@
+source_language: en-us
+target_languages: [ ja-jp ]
+argo_request_key: GITLAB
+components:
+  - name: GitLab Application Docs
+    paths:
+      - source: doc/{{language}}/**/*.md

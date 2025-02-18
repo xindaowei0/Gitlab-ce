@@ -262,6 +262,7 @@ module MergeRequestsHelper
       is_signed_in: current_user.present?.to_s,
       show_export_button: "true",
       issuable_type: :merge_request,
+      issuable_count: issuables_count_for_state(:merge_request, params[:state]),
       email: current_user.present? ? current_user.notification_email_or_default : nil,
       rss_url: url_for(safe_params.merge(rss_url_options)),
       emails_help_page_path: help_page_path('development/emails.md', anchor: 'email-namespace'),
@@ -277,7 +278,7 @@ module MergeRequestsHelper
       full_path: project.full_path,
       has_any_merge_requests: project_merge_requests(project).exists?.to_s,
       new_merge_request_path: merge_project && project_new_merge_request_path(merge_project),
-      export_csv_path: export_csv_project_merge_requests_path(project),
+      export_csv_path: export_csv_project_merge_requests_path(project, request.query_parameters),
       releases_endpoint: project_releases_path(project, format: :json),
       can_bulk_update: can?(current_user, :admin_merge_request, project).to_s,
       environment_names_path: unfoldered_environment_names_project_path(project, :json),
@@ -361,10 +362,6 @@ module MergeRequestsHelper
       merge_request_dashboard_enabled?(current_user) &&
       current_page?(merge_requests_search_dashboard_path) &&
       show_new_mr_dashboard_banner?
-  end
-
-  def merge_request_squash_option?(merge_request)
-    merge_request.persisted? ? merge_request.squash : merge_request.squash_enabled_by_default?
   end
 
   private
@@ -465,10 +462,10 @@ module MergeRequestsHelper
       copy_button_data[:target_copy_button] = target_copy_button.html_safe
     end
 
-    safe_format(_(
+    _(
       '%{author} requested to merge %{source_branch} %{copy_button} ' \
         'into %{target_branch} %{target_copy_button} %{created_at}'
-    ), copy_button_data)
+    ).html_safe % copy_button_data
   end
 
   def hidden_merge_request_icon(merge_request)
@@ -485,11 +482,11 @@ module MergeRequestsHelper
     { new_comment_template_paths: new_comment_template_paths(@project.group, @project).to_json }
   end
 
-  def merge_request_dashboard_data
+  def merge_request_dashboard_data_v2
     {
       tabs: [
         {
-          title: s_('MergeRequestsTab|Active'),
+          title: 'Active',
           key: '',
           lists: [
             [
@@ -545,10 +542,7 @@ module MergeRequestsHelper
                 ),
                 query: 'assignedMergeRequests',
                 variables: {
-                  reviewStates: %w[UNREVIEWED UNAPPROVED REVIEW_STARTED],
-                  not: {
-                    reviewStates: %w[REQUESTED_CHANGES REVIEWED]
-                  }
+                  reviewStates: %w[UNREVIEWED UNAPPROVED REVIEW_STARTED]
                 }
               },
               {
@@ -568,17 +562,14 @@ module MergeRequestsHelper
                 helpContent: _('Includes all merge requests you are assigned to and a reviewer has approved.'),
                 query: 'assignedMergeRequests',
                 variables: {
-                  reviewState: 'APPROVED',
-                  not: {
-                    reviewStates: %w[REQUESTED_CHANGES REVIEWED UNREVIEWED REVIEW_STARTED UNAPPROVED]
-                  }
+                  reviewState: 'APPROVED'
                 }
               }
             ]
           ]
         },
         {
-          title: s_('MergeRequestsTab|Merged'),
+          title: 'Merged',
           key: 'merged',
           lists: [
             [{
@@ -594,6 +585,105 @@ module MergeRequestsHelper
                 sort: 'MERGED_AT_DESC'
               }
             }]
+          ]
+        }
+      ]
+    }
+  end
+
+  def merge_request_dashboard_data
+    if ::Feature.enabled?(:merge_request_dashboard_new_lists, current_user, type: :wip)
+      return merge_request_dashboard_data_v2
+    end
+
+    {
+      tabs: [
+        {
+          title: _('Needs attention'),
+          key: '',
+          lists: [
+            [
+              {
+                id: 'returned_to_you',
+                title: _('Returned to you'),
+                helpContent: _('Reviewers left feedback, or requested changes from you, on these merge requests.'),
+                query: 'assignedMergeRequests',
+                variables: {
+                  reviewStates: %w[REVIEWED REQUESTED_CHANGES]
+                }
+              },
+              {
+                id: 'reviews_requested',
+                title: _('Reviews requested'),
+                helpContent: _('These merge requests need a review from you.'),
+                query: 'reviewRequestedMergeRequests',
+                variables: {
+                  reviewStates: %w[UNAPPROVED UNREVIEWED REVIEW_STARTED]
+                }
+              },
+              {
+                id: 'assigned_to_you',
+                title: _('Assigned to you'),
+                helpContent: _("You're assigned to these merge requests, but they don't have reviewers yet."),
+                query: 'assignedMergeRequests',
+                variables: {
+                  reviewerWildcardId: 'NONE'
+                }
+              }
+            ]
+          ]
+        },
+        {
+          title: _('Following'),
+          key: 'following',
+          lists: [
+            [
+              {
+                id: 'waikting_for_others',
+                title: _('Waiting for others'),
+                helpContent: _(
+                  'Your assigned merge requests that are waiting for approvals, ' \
+                    'and reviews you have requested changes for.'
+                ),
+                query: 'assigneeOrReviewerMergeRequests',
+                variables: {
+                  reviewerReviewStates: %w[REVIEWED REQUESTED_CHANGES],
+                  assignedReviewStates: %w[UNREVIEWED UNAPPROVED REVIEW_STARTED]
+                }
+              },
+              {
+                id: 'approved_by_you',
+                title: _('Approved by you'),
+                helpContent: _("You've reviewed and approved these merge requests."),
+                query: 'reviewRequestedMergeRequests',
+                variables: {
+                  reviewState: 'APPROVED'
+                }
+              },
+              {
+                id: 'approved_by_others',
+                title: _('Approved by others'),
+                helpContent: _('Includes all merge requests you are assigned to and a reviewer has approved.'),
+                query: 'assignedMergeRequests',
+                variables: {
+                  reviewState: 'APPROVED'
+                }
+              },
+              {
+                id: 'merged_recently',
+                title: _('Merged recently'),
+                helpContent: _('These merge requests merged after %{date}. You were an assignee or a reviewer.') % {
+                  date: 2.weeks.ago.to_date.to_formatted_s(:long)
+                },
+                hideCount: true,
+                query: 'assigneeOrReviewerMergeRequests',
+                variables: {
+                  state: 'merged',
+                  mergedAfter: 2.weeks.ago.to_time.iso8601,
+                  sort: 'MERGED_AT_DESC'
+                }
+              }
+            ]
           ]
         }
       ]

@@ -17,14 +17,14 @@ module QA
           logger.debug("Fetching example data for tags '#{tags}' and specs '#{specs}'")
 
           Tempfile.open("test-metadata.json") do |file|
-            tags = tags.presence || Specs::Runner::DEFAULT_SKIPPED_TAGS
+            tags = tags.presence || Specs::Runner::DEFAULT_SKIPPED_TAGS.map { |tag| "~#{tag}" }
             args = [
               "--dry-run",
               "--no-color",
               "--format", QA::Support::JsonFormatter.to_s, "--out", file.path,
               *tags.flat_map { |tag| ["--tag", tag.to_s] }
             ]
-            args.push("--", *(specs.presence || Specs::Runner::DEFAULT_TEST_PATH_ARGS))
+            specs.blank? ? args.push(*Specs::Runner::DEFAULT_TEST_PATH_ARGS) : args.push("--", *specs)
 
             logger.debug("Executing rspec in subprocess with args: #{args.join(' ')}")
             status, output = run_rspec_subprocess(args)

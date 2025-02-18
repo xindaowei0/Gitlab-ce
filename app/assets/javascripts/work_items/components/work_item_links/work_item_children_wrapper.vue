@@ -105,11 +105,6 @@ export default {
       required: false,
       default: null,
     },
-    parentId: {
-      type: String,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -391,7 +386,6 @@ export default {
                     __typename: 'WorkItemWidgetHierarchy',
                     type: 'HIERARCHY',
                     hasChildren: false,
-                    hasParent: true,
                     depthLimitReachedByType: [],
                     rolledUpCountsByType: [],
                     parent: { id: toParentId },
@@ -411,7 +405,6 @@ export default {
                     __typename: 'WorkItemWidgetHierarchy',
                     type: 'HIERARCHY',
                     hasChildren: true,
-                    hasParent: true,
                     depthLimitReachedByType: [],
                     rolledUpCountsByType: [],
                     parent: null,
@@ -492,9 +485,6 @@ export default {
       }
     },
     onClick(event, child) {
-      if (event.metaKey || event.ctrlKey) {
-        return;
-      }
       if (this.isTopLevel) {
         this.$emit('show-modal', { event, child: event.childItem || child });
       } else {
@@ -562,7 +552,6 @@ export default {
       :data-child-title="child.title"
       :data-child-type="child.workItemType.name"
       :active-child-item-id="activeChildItemId"
-      :parent-id="parentId"
       class="!gl-border-x-0 !gl-border-b-1 !gl-border-t-0 !gl-border-solid !gl-pb-2 last:!gl-border-b-0 last:!gl-pb-0"
       @drag="$emit('drag', $event)"
       @drop="$emit('drop')"

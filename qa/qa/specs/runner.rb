@@ -7,34 +7,23 @@ require 'tempfile'
 module QA
   module Specs
     class Runner < Scenario::Template
-      attr_accessor :tty, :tags, :spec_pattern, :options
+      attr_accessor :tty, :tags, :options
 
       RegexMismatchError = Class.new(StandardError)
 
-      DEFAULT_TEST_PATH = "qa/specs/features"
-      DEFAULT_TEST_PATH_ARGS = [DEFAULT_TEST_PATH].freeze
+      DEFAULT_TEST_PATH_ARGS = [
+        '--',
+        File.expand_path('./features', __dir__),
+        GitlabEdition.jh? ? File.expand_path('../../.././jh/qa/qa/specs/features', __dir__) : nil
+      ].compact.freeze
       DEFAULT_STD_ARGS = [$stderr, $stdout].freeze
-      DEFAULT_SKIPPED_TAGS = %w[~orchestrated].freeze
-
-      ABSOLUTE_PATH_PREFIX_PATTERN = %r{^(\./|#{Runtime::Path.qa_root})?}
+      DEFAULT_SKIPPED_TAGS = %w[orchestrated].freeze
 
       def initialize
         @tty = false
         @tags = []
         @options = []
       end
-
-      def perform
-        args = build_initial_args
-        # use options from default .rspec file for metadata only runs
-        configure_default_formatters!(args) unless metadata_run?
-
-        run_rspec(args.flatten)
-      end
-
-      private
-
-      delegate :rspec_retried?, :parallel_run?, to: Runtime::Env
 
       def rspec_tags
         return @rspec_tags if @rspec_tags
@@ -48,7 +37,7 @@ module QA
         if tags.any?
           tags.each { |tag| tags_for_rspec.push(tag.to_s) }
         else
-          tags_for_rspec.push(*DEFAULT_SKIPPED_TAGS) unless (%w[-t --tag] & options).any?
+          tags_for_rspec.push(*DEFAULT_SKIPPED_TAGS.map { |tag| "~#{tag}" }) unless (%w[-t --tag] & options).any?
         end
 
         tags_for_rspec.push("~geo") unless QA::Runtime::Env.geo_environment?
@@ -62,68 +51,42 @@ module QA
         @rspec_tags = tags_for_rspec
       end
 
-      def custom_spec_paths
-        @spec_paths ||= options.select { |opt| opt.include?(DEFAULT_TEST_PATH) }
+      def perform
+        args = build_initial_args
+        # use options from default .rspec file for metadata only runs
+        configure_default_formatters!(args) unless metadata_run?
+        args.push(DEFAULT_TEST_PATH_ARGS) unless custom_test_paths?
+
+        run_rspec(args)
       end
 
-      def scenario_specs
-        return [] unless spec_pattern
+      private
 
-        @scenario_specs ||= Dir.glob(spec_pattern)
-      end
-
-      def rspec_paths
-        return @rspec_paths if @rspec_paths
-
-        paths = custom_spec_paths.presence || DEFAULT_TEST_PATH_ARGS
-        return @rspec_paths = paths unless spec_pattern
-
-        @rspec_paths = paths.flat_map do |path|
-          next path if File.file?(path) && File.fnmatch(spec_pattern, path)
-          next specs_in_path(path) if File.directory?(path)
-
-          []
-        end
-      end
-
-      def specs_in_path(path)
-        scenario_specs.select { |spec| spec.match?(%r{#{ABSOLUTE_PATH_PREFIX_PATTERN}#{path}}) }
-      end
+      delegate :rspec_retried?, :parallel_run?, to: Runtime::Env
 
       def build_initial_args
         [].tap do |args|
           args.push('--tty') if tty
           args.push(rspec_tags.flat_map { |tag| ["--tag", tag] })
-          args.push(options - custom_spec_paths)
+          args.push(options)
         end
       end
 
       def run_rspec(args)
-        full_arg_list = [*args, "--", *rspec_paths]
-
-        if rspec_paths.empty?
-          Runtime::Logger.error("Scenario #{Runtime::Scenario.klass} has no specs to run!")
-          Runtime::Logger.error("Check if all tests have been filtered out by custom spec pattern!")
-
-          abort
-        end
-
         if Runtime::Scenario.attributes[:count_examples_only]
-          count_examples_only(full_arg_list)
+          count_examples_only(args)
         elsif Runtime::Scenario.attributes[:test_metadata_only]
-          test_metadata_only(full_arg_list)
+          test_metadata_only(args)
         elsif Runtime::Env.knapsack?
-          KnapsackRunner.run(args, rspec_paths, example_data, parallel: run_in_parallel?) do |status|
+          KnapsackRunner.run(args.flatten, example_data, parallel: run_in_parallel?) do |status|
             abort if status.nonzero?
           end
         elsif run_in_parallel?
-          ParallelRunner.run(args, rspec_paths, example_data)
+          ParallelRunner.run(args.flatten, example_data)
         elsif Runtime::Scenario.attributes[:loop]
-          LoopRunner.run(full_arg_list)
+          LoopRunner.run(args.flatten)
         else
-          RSpec::Core::Runner.run(full_arg_list, *DEFAULT_STD_ARGS).tap do |status|
-            abort if status.nonzero?
-          end
+          RSpec::Core::Runner.run(args.flatten, *DEFAULT_STD_ARGS).tap { |status| abort if status.nonzero? }
         end
       end
 
@@ -186,6 +149,10 @@ module QA
 
           args.push("--format", formatter, "--out", "#{filename}.#{extension}")
         end
+      end
+
+      def custom_test_paths?
+        Runtime::Env.knapsack? || options.any? { |opt| opt.include?('features') }
       end
 
       def metadata_run?

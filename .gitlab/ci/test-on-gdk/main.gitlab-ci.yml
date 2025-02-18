@@ -56,7 +56,6 @@ workflow:
     QA_DOCKER_NETWORK: host
     QA_DISABLE_RSPEC_RETRY: "true"
     QA_GITLAB_URL: http://gdk.test:3000
-    GITLAB_DEVELOPMENT_USE_PRECOMPILED_ASSETS: "true"
     GITLAB_QA_ADMIN_ACCESS_TOKEN: $QA_ADMIN_ACCESS_TOKEN
     FF_NETWORK_PER_BUILD: "true"
     RSPEC_LAST_RUN_RESULTS_FILE: "$CI_PROJECT_DIR/qa/tmp/examples.txt"
@@ -128,13 +127,13 @@ upload-test-runtime-data:
   extends:
     - .upload-test-runtime-data
     - .rules:report:upload-test-runtime-data
+  variables:
+    QA_KNAPSACK_REPORT_FILE_PATTERN: $CI_PROJECT_DIR/qa/tmp/knapsack/*/*.json
 
 export-test-metrics:
   extends:
     - .export-test-metrics
     - .rules:report:process-results
-  variables:
-    QA_METRICS_REPORT_FILE_PATTERN: $CI_PROJECT_DIR/qa/tmp/test-metrics-*.json
 
 export-code-paths-mapping:
   extends:

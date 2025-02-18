@@ -8,28 +8,11 @@ module UserSettings
     feature_category :system_access
 
     before_action :check_personal_access_tokens_enabled
-    before_action do
-      push_frontend_feature_flag(:pat_ip, current_user)
-    end
     prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:ics) }
 
     def index
       set_index_vars
-
-      unless params[:scopes].nil?
-        scopes = []
-        # An over engineered solution to generate scopes array without extra object allocations
-        params[:scopes].split(",", Gitlab::Auth.all_available_scopes.count + 1) do |scope|
-          scope = scope.squish
-          next if scope.empty?
-
-          scope = scope.to_sym
-          next if Gitlab::Auth.all_available_scopes.exclude?(scope)
-
-          scopes << scope
-        end
-      end
-
+      scopes = params[:scopes].split(',').map(&:squish).select(&:present?).map(&:to_sym) unless params[:scopes].nil?
       @personal_access_token = finder.build(
         name: params[:name],
         description: params[:description],

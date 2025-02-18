@@ -187,7 +187,7 @@ module Gitlab
         ::Ci::Runner.find_by_token(token.to_s) || raise(UnauthorizedError)
       end
 
-      def validate_and_save_access_token!(scopes: [], save_auth_context: true, reset_token: false)
+      def validate_and_save_access_token!(scopes: [], save_auth_context: true)
         # return early if we've already authenticated via a job token
         return if @current_authenticated_job.present? # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
@@ -195,12 +195,6 @@ module Gitlab
         return if @current_authenticated_deploy_token.present? # rubocop:disable Gitlab/ModuleWithInstanceVariables
 
         return unless access_token
-
-        # Originally, we tried to use `reset` here to follow the rubocop rule introduced by
-        # gitlab-org/gitlab-foss#60218, but this caused a NoMethodError for OAuth tokens,
-        # leading to incident 18980 (see gitlab-com/gl-infra/production#18988).
-        # We're using reload instead and disabling the rubocop rule to prevent similar incidents.
-        access_token.reload if reset_token # rubocop:disable Cop/ActiveRecordAssociationReload
 
         case AccessTokenValidationService.new(access_token, request: request).validate(scopes: scopes)
         when AccessTokenValidationService::INSUFFICIENT_SCOPE
@@ -229,12 +223,6 @@ module Gitlab
       end
 
       private
-
-      def extract_personal_access_token
-        current_request.params[PRIVATE_TOKEN_PARAM].presence ||
-          current_request.env[PRIVATE_TOKEN_HEADER].presence ||
-          parsed_oauth_token
-      end
 
       def save_current_token_in_env
         ::Current.token_info = {
@@ -296,7 +284,10 @@ module Gitlab
       end
 
       def find_personal_access_token
-        token = extract_personal_access_token
+        token =
+          current_request.params[PRIVATE_TOKEN_PARAM].presence ||
+          current_request.env[PRIVATE_TOKEN_HEADER].presence ||
+          parsed_oauth_token
         return unless token
 
         # Expiration, revocation and scopes are verified in `validate_access_token!`
@@ -489,7 +480,8 @@ module Gitlab
       end
 
       def access_token_rotation_request?
-        current_request.path.match(%r{access_tokens/(\d+|self)/rotate$})
+        current_request.path.match(%r{access_tokens/\d+/rotate$}) ||
+          current_request.path.match(%r{/personal_access_tokens/self/rotate$})
       end
 
       # To prevent Rack Attack from incorrectly rate limiting

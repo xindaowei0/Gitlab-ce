@@ -9,14 +9,8 @@
       - stuck_or_timeout_failure
       - unknown_failure
     exit_codes:
-      # https://docs.gitlab.com/ee/development/pipelines/internals.html#custom-exit-codes
-      - 110  # network connection error
-      - 111  # low free disk space
-      - 160  # failed to upload/download job artifact
-      - 162  # gitaly spawn failed
-      - 164  # Redis cluster error
-      - 165  # segmentation fault
-      - 166  # EEXIST: file already exists
+      - 110  # known infrastructure error https://gitlab.com/gitlab-org/gitlab/-/issues/501325
+      - 111  # low free disk space https://gitlab.com/gitlab-org/gitlab/-/issues/498142
 
 .default-utils-before_script:
   before_script:
@@ -269,7 +263,7 @@
 
 .redis-services:
   services:
-    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:redis-cluster-${REDIS_CLUSTER_VERSION}
+    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:redis-cluster-6.2.12
       alias: rediscluster  # configure connections in config/redis.yml
     - name: redis:${REDIS_VERSION}-alpine
 
@@ -319,7 +313,7 @@
 
 .zoekt-services:
   services:
-    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:zoekt-ci-image-1.9
+    - name: ${REGISTRY_HOST}/${REGISTRY_GROUP}/gitlab-build-images:zoekt-ci-image-1.8
       alias: zoekt-ci-image
 
 .ai-gateway-variables:
@@ -367,8 +361,7 @@
     - !reference [.db-services, services]
   variables:
     PG_VERSION: "13"
-    REDIS_VERSION: "6.0"
-    REDIS_CLUSTER_VERSION: "6.0"
+    REDIS_VERSION: "6.2"
 
 .use-pg14:
   extends:
@@ -377,8 +370,7 @@
     - !reference [.db-services-with-auto-explain, services]
   variables:
     PG_VERSION: "14"
-    REDIS_VERSION: "6.0"
-    REDIS_CLUSTER_VERSION: "6.0"
+    REDIS_VERSION: "6.2"
 
 .use-pg15:
   extends:
@@ -388,7 +380,6 @@
   variables:
     PG_VERSION: "15"
     REDIS_VERSION: "7.0"
-    REDIS_CLUSTER_VERSION: "7.0.11"
 
 .use-pg16:
   extends:
@@ -398,7 +389,6 @@
   variables:
     PG_VERSION: "16"
     REDIS_VERSION: "7.0"
-    REDIS_CLUSTER_VERSION: "7.0.11"
 
 .es7-services:
   services:
@@ -542,7 +532,8 @@
     - name: clickhouse/clickhouse-server:23.11.3.23-alpine
       alias: clickhouse
   variables:
-    CLICKHOUSE_USER: default
+    CLICKHOUSE_USER: clickhouse
+    CLICKHOUSE_PASSWORD: clickhouse
     CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: 1
     CLICKHOUSE_DB: gitlab_clickhouse_test
 

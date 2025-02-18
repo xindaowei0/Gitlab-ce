@@ -8,18 +8,18 @@ module QA
       PROJECT = "gitlab-qa-resources"
       BUCKET = "knapsack-reports"
       BASE_PATH = "knapsack"
-      EXAMPLE_RUNTIMES_PATH = "example_runtimes"
       FALLBACK_REPORT = "#{BASE_PATH}/master_report.json".freeze
-      DEFAULT_TEST_PATTERN = "#{Specs::Runner::DEFAULT_TEST_PATH}/**/*_spec.rb".freeze
+      PATTERN_VAR_NAME = "KNAPSACK_TEST_FILE_PATTERN"
+      DEFAULT_TEST_PATTERN = "qa/specs/features/**/*_spec.rb"
+      EXAMPLE_RUNTIMES_PATH = "example_runtimes"
       RUNTIME_REPORT = "#{BASE_PATH}/#{EXAMPLE_RUNTIMES_PATH}/master_report.json".freeze
 
       class << self
         delegate :configure!, :upload_example_runtimes, :knapsack_report, to: :new
       end
 
-      def initialize(logger: QA::Runtime::Logger.logger, test_pattern: DEFAULT_TEST_PATTERN)
+      def initialize(logger = QA::Runtime::Logger.logger)
         @logger = logger
-        @test_pattern = test_pattern
       end
 
       # Configure knapsack report
@@ -31,7 +31,6 @@ module QA
       def configure!
         return unless QA::Runtime::Env.knapsack?
 
-        logger.debug("Configuring knapsack execution")
         setup_logger!
         setup_environment!
       end
@@ -102,14 +101,14 @@ module QA
       def create_merged_runtime_report
         logger.info("Fetching all example runtime data from GCS '#{BUCKET}' bucket")
         items = client.list_objects(BUCKET, prefix: EXAMPLE_RUNTIMES_PATH).items
-
         logger.info("Fetched example runtime files #{items.map(&:name)}, creating merged knapsack report")
-        items.each_with_object({}) do |report, runtimes|
-          json = JSON.parse(client.get_object(BUCKET, report.name)[:body])
+        client.list_objects(BUCKET, prefix: EXAMPLE_RUNTIMES_PATH).items
+          .each_with_object({}) do |report, runtimes|
+            json = JSON.parse(client.get_object(BUCKET, report.name)[:body])
 
-          # merge report and keep only the longest runtime
-          json.each { |id, runtime| runtimes[id] = runtime unless (runtimes[id] || 0) > runtime }
-        end
+            # merge report and keep only the longest runtime
+            json.each { |id, runtime| runtimes[id] = runtime unless (runtimes[id] || 0) > runtime }
+          end
       end
 
       # Create knapsack report from example runtime data
@@ -124,7 +123,7 @@ module QA
 
       private
 
-      attr_reader :logger, :test_pattern
+      attr_reader :logger
 
       delegate :run_type, to: QA::Runtime::Env
 
@@ -141,16 +140,9 @@ module QA
       def setup_environment!
         ENV["KNAPSACK_TEST_DIR"] = "qa/specs/features"
         ENV["KNAPSACK_REPORT_PATH"] = FALLBACK_REPORT
+        return unless ENV[PATTERN_VAR_NAME].blank?
 
-        if ENV["KNAPSACK_TEST_FILE_PATTERN"]
-          logger.warn(<<~MSG)
-            KNAPSACK_TEST_FILE_PATTERN variable is set and is overriding automatically generated test pattern '#{test_pattern}'!
-            To ensure correct test distribution, please remove KNAPSACK_TEST_FILE_PATTERN variable and pass specific test folders as command line arguments instead.
-          MSG
-        else
-          logger.debug("Setting knapsack test pattern to '#{test_pattern}'")
-          ENV["KNAPSACK_TEST_FILE_PATTERN"] = test_pattern
-        end
+        ENV[PATTERN_VAR_NAME] = DEFAULT_TEST_PATTERN
       end
 
       # GCS client

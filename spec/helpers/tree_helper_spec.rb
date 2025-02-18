@@ -10,21 +10,12 @@ RSpec.describe TreeHelper, feature_category: :source_code_management do
 
   let_it_be(:user) { create(:user) }
 
-  describe '#tree_edit_branch' do
-    let(:ref) { 'main' }
+  describe '#commit_in_single_accessible_branch' do
+    it 'escapes HTML from the branch name' do
+      helper.instance_variable_set(:@branch_name, "<script>alert('escape me!');</script>")
+      escaped_branch_name = '&lt;script&gt;alert(&#39;escape me!&#39;);&lt;/script&gt;'
 
-    before do
-      allow(helper).to receive(:patch_branch_name).and_return('patch-1')
-    end
-
-    it 'returns nil when cannot edit tree' do
-      allow(helper).to receive(:can_edit_tree?).and_return(false)
-      expect(helper.tree_edit_branch(project, ref)).to be_nil
-    end
-
-    it 'returns the patch branch name when can edit tree' do
-      allow(helper).to receive(:can_edit_tree?).and_return(true)
-      expect(helper.tree_edit_branch(project, ref)).to eq('patch-1')
+      expect(helper.commit_in_single_accessible_branch).to include(escaped_branch_name)
     end
   end
 

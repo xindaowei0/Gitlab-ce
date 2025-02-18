@@ -50,8 +50,6 @@ import {
   TOKEN_TYPE_DEPLOYED_AFTER,
   TOKEN_TYPE_ENVIRONMENT,
   TOKEN_TITLE_ENVIRONMENT,
-  TOKEN_TYPE_SUBSCRIBED,
-  TOKEN_TITLE_SUBSCRIBED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import {
   convertToApiParams,
@@ -143,7 +141,6 @@ export default {
     initialEmail: { default: '' },
     getMergeRequestsQuery: { default: undefined },
     getMergeRequestsCountsQuery: { default: undefined },
-    getMergeRequestsApprovalsQuery: { default: undefined },
     isProject: { default: true },
     groupId: { default: undefined },
     showNewResourceDropdown: { default: undefined },
@@ -192,29 +189,6 @@ export default {
       skip() {
         return !this.hasAnyMergeRequests || isEmpty(this.pageParams) || !this.getMergeRequestsQuery;
       },
-    },
-    // The approvals data gets loaded in a seperate request so that if it timesout due to
-    // the large amount of data getting processed on the backend we can still render the
-    // merge request list.
-    // The data here gets stored in cache and then loaded through the `@client` directives
-    // in the merge request query.
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
-    mergeRequestApprovals: {
-      query() {
-        return this.getMergeRequestsApprovalsQuery;
-      },
-      variables() {
-        return this.queryVariables;
-      },
-      skip() {
-        return (
-          !this.hasAnyMergeRequests ||
-          isEmpty(this.pageParams) ||
-          !this.getMergeRequestsApprovalsQuery
-        );
-      },
-      manual: true,
-      result() {},
     },
     mergeRequestCounts: {
       query() {
@@ -451,26 +425,6 @@ export default {
           token: DateToken,
           operators: OPERATORS_IS,
         },
-        {
-          type: TOKEN_TYPE_SUBSCRIBED,
-          title: TOKEN_TITLE_SUBSCRIBED,
-          icon: 'notifications',
-          token: GlFilteredSearchToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          options: [
-            {
-              icon: 'notifications',
-              value: 'EXPLICITLY_SUBSCRIBED',
-              title: __('Explicitly subscribed'),
-            },
-            {
-              icon: 'notifications-off',
-              value: 'EXPLICITLY_UNSUBSCRIBED',
-              title: __('Explicitly unsubscribed'),
-            },
-          ],
-        },
       ].filter(Boolean);
     },
     showPaginationControls() {
@@ -520,9 +474,6 @@ export default {
     },
     resourceDropdownQueryVariables() {
       return { fullPath: this.fullPath };
-    },
-    currentTabCount() {
-      return this.tabCounts[this.state] || 0;
     },
   },
   watch: {
@@ -757,9 +708,6 @@ export default {
         target_branch: mergeRequest.targetBranch,
       });
     },
-    handleDismissAlert() {
-      this.mergeRequestsError = null;
-    },
   },
   STATUS_OPEN,
 };
@@ -797,7 +745,6 @@ export default {
       @sort="handleSort"
       @filter="handleFilter"
       @update-legacy-bulk-edit="handleUpdateLegacyBulkEdit"
-      @dismiss-alert="handleDismissAlert"
     >
       <template #nav-actions>
         <div class="gl-flex gl-gap-3">
@@ -838,7 +785,7 @@ export default {
             with-local-storage
           />
 
-          <merge-request-more-actions-dropdown :count="currentTabCount" />
+          <merge-request-more-actions-dropdown />
         </div>
       </template>
 
@@ -892,12 +839,7 @@ export default {
       </template>
 
       <template #approval-status="{ issuable = {} }">
-        <li
-          v-if="
-            issuable.approvalsRequired || (issuable.approvedBy && issuable.approvedBy.nodes.length)
-          "
-          class="!gl-mr-0"
-        >
+        <li v-if="issuable.approvalsRequired || issuable.approvedBy.nodes.length" class="!gl-mr-0">
           <approval-count :merge-request="issuable" full-text class="gl-mt-1" />
         </li>
       </template>

@@ -1,17 +1,8 @@
 <script>
-import {
-  GlButton,
-  GlCard,
-  GlSprintf,
-  GlLink,
-  GlFormCheckbox,
-  GlFormSelect,
-  GlToggle,
-} from '@gitlab/ui';
+import { GlButton, GlSprintf, GlLink, GlFormCheckbox, GlFormSelect, GlToggle } from '@gitlab/ui';
 import SecretManagerSettings from 'ee_component/pages/projects/shared/permissions/components/secret_manager_settings.vue';
 import ConfirmDanger from '~/vue_shared/components/confirm_danger/confirm_danger.vue';
 import settingsMixin from 'ee_else_ce/pages/projects/shared/permissions/mixins/settings_pannel_mixin';
-import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { __, s__ } from '~/locale';
 import {
   VISIBILITY_LEVEL_PRIVATE_INTEGER,
@@ -31,7 +22,6 @@ import {
   duoHelpPath,
   amazonQHelpPath,
   pipelineExecutionPoliciesHelpPath,
-  extendedPratExpiryWebhooksExecuteHelpPath,
 } from '../constants';
 import { toggleHiddenClassBySelector } from '../external';
 import ProjectFeatureSetting from './project_feature_setting.vue';
@@ -97,12 +87,6 @@ export default {
     ),
     confirmButtonText: __('Save changes'),
     emailsLabel: s__('ProjectSettings|Email notifications'),
-    extendedPratExpiryWebhooksExecuteLabel: s__(
-      'ProjectSettings|Add additional webhook triggers for project access token expiry.',
-    ),
-    extendedPratExpiryWebhooksExecuteHelpText: s__(
-      'ProjectSettings|If enabled, project access tokens expiry webhooks execute 60, 30, and 7 days before the token expires. If disabled, these webhooks only execute 7 days before the token expires. %{linkStart}Learn more%{linkEnd}',
-    ),
     showDiffPreviewLabel: s__('ProjectSettings|Include diff previews'),
     showDiffPreviewHelpText: s__(
       'ProjectSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews.',
@@ -121,14 +105,12 @@ export default {
   modelExperimentsHelpPath,
   modelRegistryHelpPath,
   pipelineExecutionPoliciesHelpPath,
-  extendedPratExpiryWebhooksExecuteHelpPath,
   components: {
     CiCatalogSettings,
     ProjectFeatureSetting,
     ProjectSettingRow,
     CascadingLockIcon,
     GlButton,
-    GlCard,
     GlSprintf,
     GlLink,
     GlFormCheckbox,
@@ -141,7 +123,7 @@ export default {
         'jh_component/pages/projects/shared/permissions/components/other_project_settings.vue'
       ),
   },
-  mixins: [settingsMixin, glFeatureFlagMixin()],
+  mixins: [settingsMixin],
   inject: ['cascadingSettingsData'],
   props: {
     requestCveAvailable: {
@@ -355,7 +337,6 @@ export default {
       enforceAuthChecksOnUploads: true,
       emailsEnabled: true,
       showDiffPreviewInEmail: true,
-      extendedPratExpiryWebhooksExecute: false,
       cveIdRequestEnabled: true,
       duoFeaturesEnabled: false,
       sppRepositoryPipelineAccess: false,
@@ -495,6 +476,23 @@ export default {
   watch: {
     visibilityLevel(value, oldValue) {
       if (value === VISIBILITY_LEVEL_PRIVATE_INTEGER) {
+        // when private, features are restricted to "only team members"
+        this.issuesAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.issuesAccessLevel,
+        );
+        this.repositoryAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.repositoryAccessLevel,
+        );
+        this.mergeRequestsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.mergeRequestsAccessLevel,
+        );
+        this.buildsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.buildsAccessLevel,
+        );
         if (
           this.packageRegistryAccessLevel === featureAccessLevel.EVERYONE ||
           (this.packageRegistryAccessLevel > featureAccessLevel.EVERYONE &&
@@ -502,18 +500,93 @@ export default {
         ) {
           this.packageRegistryAccessLevel = featureAccessLevel.PROJECT_MEMBERS;
         }
+        this.modelExperimentsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.modelExperimentsAccessLevel,
+        );
+        this.modelRegistryAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.modelRegistryAccessLevel,
+        );
+        this.wikiAccessLevel = Math.min(featureAccessLevel.PROJECT_MEMBERS, this.wikiAccessLevel);
+        this.snippetsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.snippetsAccessLevel,
+        );
+        this.analyticsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.analyticsAccessLevel,
+        );
+        this.requirementsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.requirementsAccessLevel,
+        );
+        this.securityAndComplianceAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.securityAndComplianceAccessLevel,
+        );
+        this.environmentsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.environmentsAccessLevel,
+        );
+        this.featureFlagsAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.featureFlagsAccessLevel,
+        );
+        this.infrastructureAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.infrastructureAccessLevel,
+        );
+        this.releasesAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.releasesAccessLevel,
+        );
+        this.monitorAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.monitorAccessLevel,
+        );
+        this.containerRegistryAccessLevel = Math.min(
+          featureAccessLevel.PROJECT_MEMBERS,
+          this.containerRegistryAccessLevel,
+        );
         if (this.pagesAccessLevel === featureAccessLevel.EVERYONE) {
           // When from Internal->Private narrow access for only members
           this.pagesAccessLevel = featureAccessLevel.PROJECT_MEMBERS;
         }
       } else if (oldValue === VISIBILITY_LEVEL_PRIVATE_INTEGER) {
+        // if changing away from private, make enabled features more permissive
+        if (this.issuesAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.issuesAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.repositoryAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.repositoryAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.mergeRequestsAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.mergeRequestsAccessLevel = featureAccessLevel.EVERYONE;
         if (this.packageRegistryAccessLevel === featureAccessLevel.PROJECT_MEMBERS) {
           this.packageRegistryAccessLevel =
             PACKAGE_REGISTRY_ACCESS_LEVEL_DEFAULT_BY_PROJECT_VISIBILITY[value];
         }
-        if (this.pagesAccessLevel === featureAccessLevel.PROJECT_MEMBERS) {
+        if (this.buildsAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.buildsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.wikiAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.wikiAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.modelExperimentsAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.modelExperimentsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.modelRegistryAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.modelRegistryAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.snippetsAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.snippetsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.pagesAccessLevel === featureAccessLevel.PROJECT_MEMBERS)
           this.pagesAccessLevel = featureAccessLevel.EVERYONE;
-        }
+        if (this.analyticsAccessLevel > featureAccessLevel.NOT_ENABLED)
+          this.analyticsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.requirementsAccessLevel === featureAccessLevel.PROJECT_MEMBERS)
+          this.requirementsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.environmentsAccessLevel === featureAccessLevel.PROJECT_MEMBERS)
+          this.environmentsAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.monitorAccessLevel === featureAccessLevel.PROJECT_MEMBERS)
+          this.monitorAccessLevel = featureAccessLevel.EVERYONE;
+        if (this.containerRegistryAccessLevel === featureAccessLevel.PROJECT_MEMBERS)
+          this.containerRegistryAccessLevel = featureAccessLevel.EVERYONE;
       } else if (
         value === VISIBILITY_LEVEL_PUBLIC_INTEGER &&
         this.packageRegistryAccessLevel === featureAccessLevel.EVERYONE
@@ -567,8 +640,10 @@ export default {
 </script>
 
 <template>
-  <gl-card class="project-visibility-setting" body-class="gl-flex gl-flex-col gl-gap-6">
-    <template #header>
+  <div>
+    <div
+      class="project-visibility-setting gl-border-1 gl-border-solid gl-border-default gl-px-5 gl-py-3"
+    >
       <project-setting-row
         ref="project-visibility-settings"
         :help-path="visibilityHelpPath"
@@ -647,9 +722,10 @@ export default {
           </label>
         </div>
       </project-setting-row>
-    </template>
-
-    <template #default>
+    </div>
+    <div
+      class="gl-mb-5 gl-flex gl-flex-col gl-gap-6 gl-border-1 gl-border-t-0 gl-border-solid gl-border-default gl-bg-gray-10 gl-px-5 gl-py-3"
+    >
       <project-setting-row
         ref="issues-settings"
         :help-path="issuesHelpPath"
@@ -957,7 +1033,6 @@ export default {
         <project-feature-setting
           v-model="pagesAccessLevel"
           :label="$options.i18n.pagesLabel"
-          :access-control-forced="pagesAccessControlForced"
           :options="pagesFeatureAccessLevelOptions"
           name="project[project_feature_attributes][pages_access_level]"
         />
@@ -1053,7 +1128,7 @@ export default {
         </template>
         <gl-toggle
           v-model="duoFeaturesEnabled"
-          class="gl-mt-2"
+          class="gl-mb-4 gl-mt-2"
           :disabled="duoFeaturesLocked"
           :label="duoEnabledSetting.label"
           label-position="hidden"
@@ -1061,140 +1136,121 @@ export default {
           data-testid="duo_features_enabled_toggle"
         />
       </project-setting-row>
+    </div>
 
-      <project-setting-row v-if="canDisableEmails" ref="email-settings">
-        <label class="js-emails-enabled">
-          <h5>{{ $options.i18n.emailsLabel }}</h5>
-          <input
-            :value="emailsEnabled"
-            type="hidden"
-            name="project[project_setting_attributes][emails_enabled]"
-          />
-          <gl-form-checkbox v-model="emailsEnabled">
-            {{ s__('ProjectSettings|Enable email notifications') }}
-            <template #help>{{
-              s__('ProjectSettings|Enable sending email notifications for this project')
-            }}</template>
-          </gl-form-checkbox>
-        </label>
-        <project-setting-row
-          v-if="canSetDiffPreviewInEmail"
-          ref="enable-diff-preview-settings"
-          class="gl-px-7"
-        >
-          <input
-            :value="findDiffPreviewValue"
-            type="hidden"
-            name="project[project_setting_attributes][show_diff_preview_in_email]"
-          />
-          <gl-form-checkbox v-model="findDiffPreviewValue" :disabled="!emailsEnabled">
-            {{ $options.i18n.showDiffPreviewLabel }}
-            <template #help>{{ $options.i18n.showDiffPreviewHelpText }}</template>
-          </gl-form-checkbox>
-        </project-setting-row>
-      </project-setting-row>
-      <project-setting-row>
+    <project-setting-row v-if="canDisableEmails" ref="email-settings" class="mb-3">
+      <label class="js-emails-enabled">
+        <h5>{{ $options.i18n.emailsLabel }}</h5>
         <input
-          :value="showDefaultAwardEmojis"
+          :value="emailsEnabled"
           type="hidden"
-          name="project[project_setting_attributes][show_default_award_emojis]"
+          name="project[project_setting_attributes][emails_enabled]"
         />
-        <gl-form-checkbox
-          v-model="showDefaultAwardEmojis"
-          name="project[project_setting_attributes][show_default_award_emojis]"
-        >
-          {{ s__('ProjectSettings|Show default emoji reactions') }}
+        <gl-form-checkbox v-model="emailsEnabled">
+          {{ s__('ProjectSettings|Enable email notifications') }}
           <template #help>{{
-            s__(
-              'ProjectSettings|Always show thumbs-up and thumbs-down emoji buttons on issues, merge requests, and snippets.',
-            )
+            s__('ProjectSettings|Enable sending email notifications for this project')
           }}</template>
         </gl-form-checkbox>
-      </project-setting-row>
-      <project-setting-row>
+      </label>
+      <project-setting-row
+        v-if="canSetDiffPreviewInEmail"
+        ref="enable-diff-preview-settings"
+        class="gl-px-7"
+      >
         <input
-          :value="warnAboutPotentiallyUnwantedCharacters"
+          :value="findDiffPreviewValue"
           type="hidden"
-          name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"
+          name="project[project_setting_attributes][show_diff_preview_in_email]"
         />
-        <gl-form-checkbox
-          v-model="warnAboutPotentiallyUnwantedCharacters"
-          name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"
-        >
-          {{ $options.i18n.pucWarningLabel }}
-          <template #help>{{ $options.i18n.pucWarningHelpText }}</template>
+        <gl-form-checkbox v-model="findDiffPreviewValue" :disabled="!emailsEnabled">
+          {{ $options.i18n.showDiffPreviewLabel }}
+          <template #help>{{ $options.i18n.showDiffPreviewHelpText }}</template>
         </gl-form-checkbox>
       </project-setting-row>
-      <project-setting-row v-if="glFeatures.extendedExpiryWebhookExecutionSetting">
+    </project-setting-row>
+    <project-setting-row class="mb-3">
+      <input
+        :value="showDefaultAwardEmojis"
+        type="hidden"
+        name="project[project_setting_attributes][show_default_award_emojis]"
+      />
+      <gl-form-checkbox
+        v-model="showDefaultAwardEmojis"
+        name="project[project_setting_attributes][show_default_award_emojis]"
+      >
+        {{ s__('ProjectSettings|Show default emoji reactions') }}
+        <template #help>{{
+          s__(
+            'ProjectSettings|Always show thumbs-up and thumbs-down emoji buttons on issues, merge requests, and snippets.',
+          )
+        }}</template>
+      </gl-form-checkbox>
+    </project-setting-row>
+    <project-setting-row class="gl-mb-5">
+      <input
+        :value="warnAboutPotentiallyUnwantedCharacters"
+        type="hidden"
+        name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"
+      />
+      <gl-form-checkbox
+        v-model="warnAboutPotentiallyUnwantedCharacters"
+        name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"
+      >
+        {{ $options.i18n.pucWarningLabel }}
+        <template #help>{{ $options.i18n.pucWarningHelpText }}</template>
+      </gl-form-checkbox>
+    </project-setting-row>
+    <ci-catalog-settings
+      v-if="canAddCatalogResource"
+      class="gl-mb-5"
+      :full-path="confirmationPhrase"
+    />
+    <secret-manager-settings
+      v-if="canManageSecretManager"
+      class="gl-mb-5"
+      :full-path="confirmationPhrase"
+    />
+    <other-project-settings />
+    <project-setting-row
+      v-if="policySettingsAvailable"
+      data-testid="pipeline-execution-policy-settings"
+    >
+      <label>
+        <h5>{{ $options.i18n.pipelineExecutionPoliciesLabel }}</h5>
         <input
-          :value="extendedPratExpiryWebhooksExecute"
+          :value="sppRepositoryPipelineAccess"
           type="hidden"
-          name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"
+          name="project[project_setting_attributes][spp_repository_pipeline_access]"
         />
         <gl-form-checkbox
-          v-model="extendedPratExpiryWebhooksExecute"
-          name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"
+          v-model="sppRepositoryPipelineAccess"
+          :disabled="sppRepositoryPipelineAccessLocked"
         >
-          {{ $options.i18n.extendedPratExpiryWebhooksExecuteLabel }}
+          {{ $options.i18n.sppRepositoryPipelineAccessLabel }}
           <template #help>
-            <gl-sprintf :message="$options.i18n.extendedPratExpiryWebhooksExecuteHelpText">
+            <gl-sprintf :message="$options.i18n.sppRepositoryPipelineAccessHelpText">
               <template #link="{ content }">
-                <gl-link
-                  :href="$options.extendedPratExpiryWebhooksExecuteHelpPath"
-                  target="_blank"
-                  >{{ content }}</gl-link
-                >
+                <gl-link :href="$options.pipelineExecutionPoliciesHelpPath" target="_blank">{{
+                  content
+                }}</gl-link>
               </template>
             </gl-sprintf>
           </template>
         </gl-form-checkbox>
-      </project-setting-row>
-      <ci-catalog-settings v-if="canAddCatalogResource" :full-path="confirmationPhrase" />
-      <secret-manager-settings v-if="canManageSecretManager" :full-path="confirmationPhrase" />
-      <other-project-settings />
-      <project-setting-row
-        v-if="policySettingsAvailable"
-        data-testid="pipeline-execution-policy-settings"
-      >
-        <label>
-          <h5>{{ $options.i18n.pipelineExecutionPoliciesLabel }}</h5>
-          <input
-            :value="sppRepositoryPipelineAccess"
-            type="hidden"
-            name="project[project_setting_attributes][spp_repository_pipeline_access]"
-          />
-          <gl-form-checkbox
-            v-model="sppRepositoryPipelineAccess"
-            :disabled="sppRepositoryPipelineAccessLocked"
-          >
-            {{ $options.i18n.sppRepositoryPipelineAccessLabel }}
-            <template #help>
-              <gl-sprintf :message="$options.i18n.sppRepositoryPipelineAccessHelpText">
-                <template #link="{ content }">
-                  <gl-link :href="$options.pipelineExecutionPoliciesHelpPath" target="_blank">{{
-                    content
-                  }}</gl-link>
-                </template>
-              </gl-sprintf>
-            </template>
-          </gl-form-checkbox>
-        </label>
-      </project-setting-row>
-    </template>
-
-    <template #footer>
-      <confirm-danger
-        v-if="isVisibilityReduced"
-        button-variant="confirm"
-        :disabled="false"
-        :phrase="confirmationPhrase"
-        :button-text="$options.i18n.confirmButtonText"
-        data-testid="project-features-save-button"
-        @confirm="$emit('confirm')"
-      />
-      <gl-button v-else type="submit" variant="confirm" data-testid="project-features-save-button">
-        {{ $options.i18n.confirmButtonText }}
-      </gl-button>
-    </template>
-  </gl-card>
+      </label>
+    </project-setting-row>
+    <confirm-danger
+      v-if="isVisibilityReduced"
+      button-variant="confirm"
+      :disabled="false"
+      :phrase="confirmationPhrase"
+      :button-text="$options.i18n.confirmButtonText"
+      data-testid="project-features-save-button"
+      @confirm="$emit('confirm')"
+    />
+    <gl-button v-else type="submit" variant="confirm" data-testid="project-features-save-button">
+      {{ $options.i18n.confirmButtonText }}
+    </gl-button>
+  </div>
 </template>

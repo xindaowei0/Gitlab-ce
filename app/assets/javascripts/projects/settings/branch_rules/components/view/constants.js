@@ -111,8 +111,3 @@ export const accessLevelsConfig = {
     accessLevelLabel: s__('BranchRules|No one'),
   },
 };
-
-export const SQUASH_SETTING_DO_NOT_ALLOW = 'NEVER';
-export const SQUASH_SETTING_ALLOW = 'ALLOWED';
-export const SQUASH_SETTING_ENCOURAGE = 'ENCOURAGED';
-export const SQUASH_SETTING_REQUIRE = 'ALWAYS';

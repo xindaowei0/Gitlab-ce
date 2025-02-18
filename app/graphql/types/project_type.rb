@@ -31,15 +31,6 @@ module Types
         description: 'Ref.'
     end
 
-    field :ci_pipeline_creation_request, Types::Ci::PipelineCreation::RequestType,
-      authorize: :create_pipeline,
-      description: 'Get information about an asynchronous pipeline creation request.',
-      experiment: { milestone: '17.9' } do
-      argument :request_id, GraphQL::Types::String,
-        required: true,
-        description: 'ID of the pipeline creation request.'
-    end
-
     field :full_path, GraphQL::Types::ID,
       null: false,
       description: 'Full path of the project.'
@@ -379,7 +370,7 @@ module Types
 
     field :pipelines,
       null: true,
-      description: 'Pipelines of the project.',
+      description: 'Build pipelines of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelinesResolver
 
@@ -398,14 +389,13 @@ module Types
 
     field :pipeline, Types::Ci::PipelineType,
       null: true,
-      description: 'Pipeline of the project. If no arguments are provided, returns the latest pipeline for the ' \
-        'head commit on the default branch',
+      description: 'Build pipeline of the project.',
       extras: [:lookahead],
       resolver: Resolvers::Ci::ProjectPipelineResolver
 
     field :pipeline_counts, Types::Ci::PipelineCountsType,
       null: true,
-      description: 'Pipeline counts of the project.',
+      description: 'Build pipeline counts of the project.',
       resolver: Resolvers::Ci::ProjectPipelineCountsResolver
 
     field :ci_variables, Types::Ci::ProjectVariableType.connection_type,
@@ -576,7 +566,7 @@ module Types
     field :pipeline_analytics, Types::Ci::AnalyticsType,
       null: true,
       description: 'Pipeline analytics.',
-      resolver: Resolvers::Ci::PipelineAnalyticsResolver
+      resolver: Resolvers::Ci::ProjectPipelineAnalyticsResolver
 
     field :ci_template, Types::Ci::TemplateType,
       null: true,
@@ -789,38 +779,6 @@ module Types
       connection: true,
       description: "List of the project's Pages Deployments."
 
-    field :allowed_custom_statuses, Types::WorkItems::Widgets::CustomStatusType.connection_type,
-      null: true, description: 'Allowed custom statuses for the project.',
-      experiment: { milestone: '17.8' }, resolver: Resolvers::WorkItems::Widgets::CustomStatusResolver
-
-    field :pages_force_https, GraphQL::Types::Boolean,
-      null: false,
-      description: "Project's Pages site redirects unsecured connections to HTTPS."
-
-    field :pages_use_unique_domain, GraphQL::Types::Boolean,
-      null: false,
-      description: "Project's Pages site uses a unique subdomain."
-
-    def ci_pipeline_creation_request(request_id:)
-      ::Ci::PipelineCreation::Requests.get_request(object, request_id)
-    end
-
-    def pages_force_https
-      project.pages_https_only?
-    end
-
-    def pages_use_unique_domain
-      lazy_project_settings = BatchLoader::GraphQL.for(object.id).batch do |project_ids, loader|
-        ::ProjectSetting.for_projects(project_ids).each do |project_setting|
-          loader.call(project_setting.project_id, project_setting)
-        end
-      end
-
-      Gitlab::Graphql::Lazy.with_value(lazy_project_settings) do |settings|
-        (settings || object.project_setting).pages_unique_domain_enabled?
-      end
-    end
-
     def protectable_branches
       ProtectableDropdown.new(project, :branches).protectable_ref_names
     end
@@ -943,11 +901,7 @@ module Types
     def service_desk_address
       return unless Ability.allowed?(current_user, :admin_issue, project)
 
-      ::ServiceDesk::Emails.new(object).address
-    end
-
-    def service_desk_enabled
-      ::ServiceDesk.enabled?(project)
+      object.service_desk_address
     end
 
     def languages
@@ -1012,7 +966,7 @@ module Types
     def add_file_docs_link
       ActionController::Base.helpers.link_to _('add at least one file to the repository'),
         Rails.application.routes.url_helpers.help_page_url(
-          'user/project/repository/_index.md',
+          'user/project/repository/index.md',
           anchor: 'add-files-to-a-repository'),
         target: '_blank',
         rel: 'noopener noreferrer'

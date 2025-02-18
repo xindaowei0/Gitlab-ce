@@ -6,7 +6,7 @@ include:
 
 workflow:
   rules:
-    - when: always
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $SCHEDULE_TYPE == "nightly"'
 
 # ==========================================
 # Prepare stage
@@ -62,7 +62,6 @@ integration-elasticsearch-compatibility-version-7:
   variables:
     ELASTIC_VERSION: "7.17.0"
     QA_SCENARIO: "Test::Integration::Elasticsearch"
-    ELASTIC_URL: "http://elastic68:9200"
 
 integration-elasticsearch-compatibility-version-8:
   extends:
@@ -71,7 +70,6 @@ integration-elasticsearch-compatibility-version-8:
   variables:
     ELASTIC_VERSION: "8.11.4"
     QA_SCENARIO: "Test::Integration::Elasticsearch"
-    ELASTIC_URL: "http://elastic68:9200"
 
 # ------------------------------------------
 # Opensearch compatibility jobs
@@ -82,7 +80,6 @@ integration-opensearch-compatibility-version-1:
   variables:
     OPENSEARCH_VERSION: "1.3.3"
     QA_SCENARIO: "Test::Integration::Opensearch"
-    ELASTIC_URL: "http://elastic68:9200"
 
 integration-opensearch-compatibility-version-2:
   extends:
@@ -90,7 +87,6 @@ integration-opensearch-compatibility-version-2:
   variables:
     OPENSEARCH_VERSION: "2.0.1"
     QA_SCENARIO: "Test::Integration::Opensearch"
-    ELASTIC_URL: "http://elastic68:9200"
 
 # ------------------------------------------
 # Relative url
@@ -107,6 +103,7 @@ relative-url:
 # ------------------------------------------
 # Registry with CDN
 # ------------------------------------------
+
 registry-with-cdn:
   extends:
     - .qa
@@ -121,6 +118,7 @@ registry-with-cdn:
 # ------------------------------------------
 # Object Storage with MiniO
 # ------------------------------------------
+
 object-storage:
   extends:
     - .qa
@@ -132,6 +130,7 @@ object-storage:
 # ------------------------------------------
 # Object Storage with AWS
 # ------------------------------------------
+
 object-storage-aws:
   extends:
     - object-storage
@@ -145,6 +144,7 @@ object-storage-aws:
 # ------------------------------------------
 # Object Storage with GCS
 # ------------------------------------------
+
 object-storage-gcs:
   extends:
     - object-storage
@@ -182,6 +182,25 @@ gitlab-pages:
     - .qa
   variables:
     QA_SCENARIO: Test::Integration::GitlabPages
+  rules:
+    - !reference [.rules:test:qa, rules]
+    - if: $QA_SUITES =~ /Test::Instance::GitlabPages/
+    - !reference [.rules:test:manual, rules]
+
+# ========== git sha256 enabled ===========
+git-sha256-repositories:
+  when: manual
+  extends:
+    - .parallel
+    - .qa
+    - .with-ignored-runtime-data
+  variables:
+    QA_SCENARIO: Test::Instance::Image
+    QA_USE_SHA256_REPOSITORY_OBJECT_STORAGE: true
+    GITLAB_QA_OPTS: "--enable-feature support_sha256_repositories"
+  rules:
+    - !reference [.rules:test:qa-parallel, rules]
+    - if: $QA_SUITES =~ /Test::Instance::All/
 
 # ========== Update From Previous with AI components ===========
 update-minor-ee-ai-components:

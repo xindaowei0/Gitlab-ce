@@ -105,7 +105,7 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_detail.vue', (
           info: { ...defaultProps.candidate.info, ciJob: null },
         },
       });
-      expect(findCiSection().text()).toContain('Run not linked to a CI build');
+      expect(findCiSection().text()).toContain('Candidate not linked to a CI build');
     });
   });
 
@@ -142,16 +142,6 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_detail.vue', (
         },
       });
       expect(findMetricsTab().text()).toContain('No logged metrics');
-    });
-
-    it('handles null steps', () => {
-      wrapper = createWrapper({
-        candidate: {
-          ...defaultProps.candidate,
-          metrics: [{ name: 'AUC', value: '.55', step: undefined }],
-        },
-      });
-      expect(findMetricsTab().text()).toContain('Step 0AUC');
     });
   });
 

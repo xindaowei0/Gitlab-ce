@@ -1,4 +1,4 @@
-import { GlBadge, GlButton, GlIcon } from '@gitlab/ui';
+import { GlBadge, GlIcon } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CandidateHeader from '~/ml/experiment_tracking/routes/candidates/show/candidate_header.vue';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
@@ -10,7 +10,7 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
   let wrapper;
 
   const defaultProps = {
-    candidate: newCandidate(),
+    info: newCandidate().info,
   };
 
   const createWrapper = (props = {}) => {
@@ -24,7 +24,6 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
 
   const findPageHeading = () => wrapper.findComponent(PageHeading);
   const findDeleteButton = () => wrapper.findComponent(DeleteButton);
-  const findPromoteButton = () => wrapper.findComponent(GlButton);
   const findTimeAgo = () => wrapper.findComponent(TimeAgoTooltip);
   const findBadge = () => wrapper.findComponent(GlBadge);
   const findAuthorLink = () => wrapper.findByTestId('author-link');
@@ -37,7 +36,7 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
     });
 
     it('renders the page heading with correct title', () => {
-      expect(findPageHeading().text()).toContain('Run candidate_iid');
+      expect(findPageHeading().text()).toContain('Candidate candidate_iid');
     });
 
     it('renders the experiment name with link', () => {
@@ -84,12 +83,9 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
     testCases.forEach(({ status, variant }) => {
       it(`renders correct badge variant for ${status} status`, () => {
         wrapper = createWrapper({
-          candidate: {
-            ...defaultProps.candidate,
-            info: {
-              ...defaultProps.candidate.info,
-              status,
-            },
+          info: {
+            ...defaultProps.info,
+            status,
           },
         });
 
@@ -101,13 +97,10 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
   describe('When author is not provided', () => {
     beforeEach(() => {
       wrapper = createWrapper({
-        candidate: {
-          ...defaultProps.candidate,
-          info: {
-            ...defaultProps.candidate.info,
-            authorName: null,
-            authorWebUrl: null,
-          },
+        info: {
+          ...defaultProps.info,
+          authorName: null,
+          authorWebUrl: null,
         },
       });
     });
@@ -117,7 +110,7 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
     });
   });
 
-  describe('Delete button configuration', () => {
+  describe('delete button configuration', () => {
     beforeEach(() => {
       wrapper = createWrapper();
     });
@@ -127,37 +120,9 @@ describe('ml/experiment_tracking/routes/candidates/show/candidate_header.vue', (
       expect(deleteButton.props()).toMatchObject({
         deletePath: 'path_to_candidate',
         deleteConfirmationText:
-          'Deleting this run will delete the associated parameters, metrics, and metadata.',
-        actionPrimaryText: 'Delete run',
-        modalTitle: 'Delete run?',
-      });
-    });
-  });
-  describe('When can not write to model experiments', () => {
-    beforeEach(() => {
-      wrapper = createWrapper({
-        candidate: {
-          ...defaultProps.candidate,
-          canWriteModelExperiments: false,
-        },
-      });
-    });
-
-    it('hides the delete button', () => {
-      const deleteButton = findDeleteButton();
-      expect(deleteButton.exists()).toBe(false);
-    });
-  });
-
-  describe('Promote button', () => {
-    beforeEach(() => {
-      wrapper = createWrapper();
-    });
-
-    it('passes correct props to promote button', () => {
-      expect(findPromoteButton().text()).toBe('Promote run');
-      expect(findPromoteButton().attributes()).toMatchObject({
-        href: 'promote/path',
+          'Deleting this candidate will delete the associated parameters, metrics, and metadata.',
+        actionPrimaryText: 'Delete candidate',
+        modalTitle: 'Delete candidate?',
       });
     });
   });

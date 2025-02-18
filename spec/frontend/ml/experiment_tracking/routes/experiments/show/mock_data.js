@@ -8,7 +8,6 @@ export const MOCK_PAGE_INFO = {
 };
 
 export const MOCK_EXPERIMENT = {
-  id: 1,
   name: 'experiment',
   metadata: [],
   path: '/path/to/experiment',
@@ -17,19 +16,6 @@ export const MOCK_EXPERIMENT = {
     name: 'root',
     path: '/root',
   },
-};
-
-export const MOCK_MODEL_EXPERIMENT = {
-  id: 1,
-  name: 'experiment',
-  metadata: [],
-  path: '/path/to/experiment',
-  created_at: '2022-11-07T10:42:21.480Z',
-  user: {
-    name: 'root',
-    path: '/root',
-  },
-  model_id: 1,
 };
 
 export const MOCK_EXPERIMENT_METADATA = [
@@ -62,7 +48,7 @@ export const MOCK_CANDIDATES = [
       name: 'a job',
     },
     name: 'aCandidate',
-    created_at: '2023-01-05T14:07:01.975Z',
+    created_at: '2023-01-05T14:07:02.975Z',
     user: { username: 'root', path: '/root' },
   },
   {
@@ -74,26 +60,26 @@ export const MOCK_CANDIDATES = [
     user: null,
   },
   {
-    auc: 0.4,
+    auc: 0.3,
     l1_ratio: 0.5,
     details: 'link/to/candidate/3',
-    created_at: '2023-01-05T14:07:03.975Z',
+    created_at: '2023-01-05T14:07:02.975Z',
     name: null,
     user: null,
   },
   {
-    auc: 0.6,
+    auc: 0.3,
     l1_ratio: 0.5,
     details: 'link/to/candidate/4',
-    created_at: '2023-01-05T14:07:04.975Z',
+    created_at: '2023-01-05T14:07:02.975Z',
     name: null,
     user: null,
   },
   {
-    auc: 0.5,
+    auc: 0.3,
     l1_ratio: 0.5,
     details: 'link/to/candidate/5',
-    created_at: '2023-01-05T14:07:05.975Z',
+    created_at: '2023-01-05T14:07:02.975Z',
     name: null,
     user: null,
   },

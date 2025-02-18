@@ -15,6 +15,9 @@ options:
   events:
     - i_code_review_user_searches_diff
 data_category: optional
+distribution:
+  - ce
+  - ee
 tiers:
   - free
   - premium

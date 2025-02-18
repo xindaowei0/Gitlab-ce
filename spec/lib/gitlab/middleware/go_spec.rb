@@ -64,6 +64,16 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
               it 'returns the full project path' do
                 expect_response_with_path(go, enabled_protocol, project.full_path, url_based: true)
               end
+
+              context 'when feature flag is disabled' do
+                before do
+                  stub_feature_flags(go_get_handle_relative_url: false)
+                end
+
+                it 'returns the full project path' do
+                  expect_response_with_path(go, enabled_protocol, project.full_path, url_based: false)
+                end
+              end
             end
 
             context 'when the project is private' do
@@ -203,23 +213,9 @@ RSpec.describe Gitlab::Middleware::Go, feature_category: :source_code_management
                   end
 
                   context 'with a denylisted ip' do
-                    let(:request) { ActionDispatch::Request.new(env) }
-                    let(:attributes) do
-                      {
-                        message: 'Rack_Attack',
-                        status: 403,
-                        env: :blocklist,
-                        remote_ip: env['REMOTE_ADDR'],
-                        request_method: request.request_method,
-                        path: request.filtered_path
-                      }
-                    end
-
-                    it 'returns forbidden', :aggregate_failures do
+                    it 'returns forbidden' do
                       err = Gitlab::Auth::IpBlocked.new
                       expect(Gitlab::Auth).to receive(:find_for_git_client).and_raise(err)
-                      expect(Gitlab::AuthLogger).to receive(:error).with(attributes)
-
                       response = go
 
                       expect(response[0]).to eq(403)

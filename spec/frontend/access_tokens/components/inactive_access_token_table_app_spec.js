@@ -67,8 +67,8 @@ describe('~/access_tokens/components/inactive_access_token_table_app', () => {
   };
 
   const findTable = () => wrapper.findComponent(GlTable);
-  const findHeaders = () => findTable().findAll('thead th > div > span');
-  const findCells = () => findTable().findAll('tbody td, tbody th');
+  const findHeaders = () => findTable().findAll('th > div > span');
+  const findCells = () => findTable().findAll('td');
   const findPagination = () => wrapper.findComponent(GlPagination);
   const findPageOne = () => findPagination().find('ul > li');
 
@@ -115,7 +115,7 @@ describe('~/access_tokens/components/inactive_access_token_table_app', () => {
     const assistiveElement = lastUsed.find('.gl-sr-only');
     expect(anchor.exists()).toBe(true);
     expect(anchor.attributes('href')).toBe(
-      '/help/user/profile/personal_access_tokens.md#view-token-usage-information',
+      '/help/user/profile/personal_access_tokens.md#view-the-last-time-a-token-was-used',
     );
     expect(assistiveElement.text()).toBe('The last time a token was used');
   });

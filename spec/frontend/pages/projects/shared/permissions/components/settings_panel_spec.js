@@ -1,4 +1,4 @@
-import { GlCard, GlSprintf, GlToggle, GlFormCheckbox } from '@gitlab/ui';
+import { GlSprintf, GlToggle, GlFormCheckbox } from '@gitlab/ui';
 import { shallowMountExtended, mountExtended } from 'helpers/vue_test_utils_helper';
 import ProjectFeatureSetting from '~/pages/projects/shared/permissions/components/project_feature_setting.vue';
 import CiCatalogSettings from '~/pages/projects/shared/permissions/components/ci_catalog_settings.vue';
@@ -44,7 +44,6 @@ const defaultProps = {
     packagesEnabled: true,
     showDefaultAwardEmojis: true,
     warnAboutPotentiallyUnwantedCharacters: true,
-    extendedPratExpiryWebhooksExecute: false,
   },
   isGitlabCom: true,
   canAddCatalogResource: false,
@@ -53,7 +52,7 @@ const defaultProps = {
   allowedVisibilityOptions: [0, 10, 20],
   visibilityHelpPath: '/help/public_access/public_access',
   registryAvailable: false,
-  registryHelpPath: '/help/user/packages/container_registry/_index',
+  registryHelpPath: '/help/user/packages/container_registry/index',
   lfsAvailable: true,
   lfsHelpPath: '/help/topics/git/lfs/index',
   lfsObjectsExist: false,
@@ -63,7 +62,7 @@ const defaultProps = {
   pagesAccessControlForced: false,
   pagesHelpPath: '/help/user/project/pages/introduction#gitlab-pages-access-control',
   packagesAvailable: false,
-  packagesHelpPath: '/help/user/packages/_index',
+  packagesHelpPath: '/help/user/packages/index',
   requestCveAvailable: true,
   confirmationPhrase: 'my-fake-project',
   showVisibilityConfirmModal: false,
@@ -83,7 +82,7 @@ describe('Settings Panel', () => {
       currentSettings = {},
       glFeatures = {},
       cascadingSettingsData = {},
-      stubs = { GlCard },
+      stubs = {},
       ...customProps
     } = {},
     mountFn = shallowMountExtended,
@@ -152,10 +151,6 @@ describe('Settings Panel', () => {
     wrapper.find(
       'input[name="project[project_setting_attributes][warn_about_potentially_unwanted_characters]"]',
     );
-  const findExtendedPratExpiryWebhooksExecute = () =>
-    wrapper.find(
-      'input[name="project[project_setting_attributes][extended_prat_expiry_webhooks_execute]"]',
-    );
   const findConfirmDangerButton = () => wrapper.findComponent(ConfirmDanger);
   const findEnvironmentsSettings = () => wrapper.findComponent({ ref: 'environments-settings' });
   const findFeatureFlagsSettings = () => wrapper.findComponent({ ref: 'feature-flags-settings' });
@@ -172,9 +167,6 @@ describe('Settings Panel', () => {
     wrapper.findByTestId('pipeline-execution-policy-settings');
   const findProjectFeatureInputByAttribute = (attributeName) =>
     wrapper.find(`[name="project[project_feature_attributes][${attributeName}]"]`);
-
-  const setProjectVisibilityLevel = (level) =>
-    findProjectVisibilityLevelInput().vm.$emit('input', level);
 
   describe('Project Visibility', () => {
     it('should set the project visibility help path', () => {
@@ -221,9 +213,9 @@ describe('Settings Panel', () => {
     );
 
     it('should set the visibility level description based upon the selected visibility level', () => {
-      wrapper = mountComponent({ stubs: { GlSprintf, GlCard } });
+      wrapper = mountComponent({ stubs: { GlSprintf } });
 
-      setProjectVisibilityLevel(VISIBILITY_LEVEL_INTERNAL_INTEGER);
+      findProjectVisibilityLevelInput().vm.$emit('input', VISIBILITY_LEVEL_INTERNAL_INTEGER);
 
       expect(findProjectVisibilitySettings().text()).toContain(
         visibilityLevelDescriptions[VISIBILITY_LEVEL_INTERNAL_INTEGER],
@@ -253,7 +245,7 @@ describe('Settings Panel', () => {
 
       expect(findConfirmDangerButton().exists()).toBe(false);
 
-      await setProjectVisibilityLevel(VISIBILITY_LEVEL_PRIVATE_INTEGER);
+      await findProjectVisibilityLevelInput().vm.$emit('input', VISIBILITY_LEVEL_PRIVATE_INTEGER);
 
       expect(findConfirmDangerButton().exists()).toBe(false);
     });
@@ -269,7 +261,7 @@ describe('Settings Panel', () => {
       it('will render the confirmation dialog if the visibility is reduced', async () => {
         expect(findConfirmDangerButton().exists()).toBe(false);
 
-        await setProjectVisibilityLevel(VISIBILITY_LEVEL_PRIVATE_INTEGER);
+        await findProjectVisibilityLevelInput().vm.$emit('input', VISIBILITY_LEVEL_PRIVATE_INTEGER);
 
         expect(findConfirmDangerButton().exists()).toBe(true);
       });
@@ -277,7 +269,7 @@ describe('Settings Panel', () => {
       it('emits the `confirm` event when the reduce visibility warning is confirmed', async () => {
         expect(wrapper.emitted('confirm')).toBeUndefined();
 
-        await setProjectVisibilityLevel(VISIBILITY_LEVEL_PRIVATE_INTEGER);
+        await findProjectVisibilityLevelInput().vm.$emit('input', VISIBILITY_LEVEL_PRIVATE_INTEGER);
         await findConfirmDangerButton().vm.$emit('confirm');
 
         expect(wrapper.emitted('confirm')).toHaveLength(1);
@@ -824,24 +816,6 @@ describe('Settings Panel', () => {
     });
   });
 
-  describe('Setting to allow webhook execution for extended intervals', () => {
-    it('should have a "Extended Project Access Tokens Expiry Webhook execution" input when feature is enabled', () => {
-      wrapper = mountComponent({
-        glFeatures: { extendedExpiryWebhookExecutionSetting: true },
-      });
-
-      expect(findExtendedPratExpiryWebhooksExecute().exists()).toBe(true);
-    });
-
-    it('should not have a "Extended Project Access Tokens Expiry Webhook execution" input when feature is disabled', () => {
-      wrapper = mountComponent({
-        glFeatures: { extendedExpiryWebhookExecutionSetting: false },
-      });
-
-      expect(findExtendedPratExpiryWebhooksExecute().exists()).toBe(false);
-    });
-  });
-
   describe('Analytics', () => {
     it('should show the analytics toggle', () => {
       wrapper = mountComponent();
@@ -982,7 +956,7 @@ describe('Settings Panel', () => {
 
       expect(findDuoSettings().exists()).toBe(true);
       expect(findDuoSettings().props()).toEqual({
-        helpPath: '/help/user/duo_amazon_q/_index.md',
+        helpPath: '/help/user/duo_amazon_q/index.md',
         helpText: 'This project can use Amazon Q.',
         label: 'Amazon Q',
         locked: false,
@@ -1046,7 +1020,7 @@ describe('Settings Panel', () => {
   });
 
   describe.each`
-    attributeName                             | initialValue
+    attributeName                             | value
     ${'issues_access_level'}                  | ${defaultProps.currentSettings.issuesAccessLevel}
     ${'repository_access_level'}              | ${defaultProps.currentSettings.repositoryAccessLevel}
     ${'merge_requests_access_level'}          | ${defaultProps.currentSettings.mergeRequestsAccessLevel}
@@ -1065,44 +1039,17 @@ describe('Settings Panel', () => {
     ${'feature_flags_access_level'}           | ${defaultProps.currentSettings.featureFlagsAccessLevel}
     ${'infrastructure_access_level'}          | ${defaultProps.currentSettings.infrastructureAccessLevel}
     ${'releases_access_level'}                | ${defaultProps.currentSettings.releasesAccessLevel}
-  `('$attributeName setting', ({ attributeName, initialValue }) => {
+  `('ProjectFeatureSettings for $attributeName', ({ attributeName, value }) => {
     const findProjectFeatureInput = () => findProjectFeatureInputByAttribute(attributeName);
 
     it('renders component with correct props', () => {
       wrapper = mountComponent({ registryAvailable: true, requirementsAvailable: true });
 
       expect(findProjectFeatureInput().props()).toMatchObject({
-        value: initialValue,
+        value,
         disabledSelectInput: false,
         options: [featureAccessLevelMembers, featureAccessLevelEveryone],
       });
     });
-
-    describe.each`
-      initialVisibility                    | newVisibility
-      ${VISIBILITY_LEVEL_PUBLIC_INTEGER}   | ${VISIBILITY_LEVEL_INTERNAL_INTEGER}
-      ${VISIBILITY_LEVEL_PUBLIC_INTEGER}   | ${VISIBILITY_LEVEL_PRIVATE_INTEGER}
-      ${VISIBILITY_LEVEL_PRIVATE_INTEGER}  | ${VISIBILITY_LEVEL_INTERNAL_INTEGER}
-      ${VISIBILITY_LEVEL_PRIVATE_INTEGER}  | ${VISIBILITY_LEVEL_PUBLIC_INTEGER}
-      ${VISIBILITY_LEVEL_INTERNAL_INTEGER} | ${VISIBILITY_LEVEL_PRIVATE_INTEGER}
-      ${VISIBILITY_LEVEL_INTERNAL_INTEGER} | ${VISIBILITY_LEVEL_PUBLIC_INTEGER}
-    `(
-      'when project visibility changed from $initialVisibility to $newVisibility',
-      ({ initialVisibility, newVisibility }) => {
-        beforeEach(() => {
-          wrapper = mountComponent({
-            visibilityLevel: initialVisibility,
-            registryAvailable: true,
-            requirementsAvailable: true,
-          });
-
-          setProjectVisibilityLevel(newVisibility);
-        });
-
-        it('does not change the feature access level', () => {
-          expect(findProjectFeatureInput().props('value')).toBe(initialValue);
-        });
-      },
-    );
   });
 });

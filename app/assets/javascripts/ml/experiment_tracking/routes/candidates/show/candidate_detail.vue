@@ -47,8 +47,7 @@ export default {
       return !isEmpty(this.candidate.metrics);
     },
     metricsTableFields() {
-      const maxMetric = maxBy(this.candidate.metrics, 'step');
-      const maxStep = maxMetric ? maxMetric.step : 0;
+      const maxStep = maxBy(this.candidate.metrics, 'step').step;
       const rowClass = '!gl-p-3';
 
       const cssClasses = { thClass: rowClass, tdClass: rowClass };
@@ -99,7 +98,7 @@ export default {
     noParametersMessage: s__('MlModelRegistry|No logged parameters'),
     noMetricsMessage: s__('MlModelRegistry|No logged metrics'),
     noMetadataMessage: s__('MlModelRegistry|No logged metadata'),
-    noCiMessage: s__('MlModelRegistry|Run not linked to a CI build'),
+    noCiMessage: s__('MlModelRegistry|Candidate not linked to a CI build'),
     noArtifactsMessage: s__('MlModelRegistry|No logged artifacts.'),
     copyMessage: __('Copy MLflow run ID'),
   },

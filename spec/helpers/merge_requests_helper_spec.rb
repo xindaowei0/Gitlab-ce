@@ -342,6 +342,7 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
         new_merge_request_path: project_new_merge_request_path(project),
         show_export_button: 'true',
         issuable_type: :merge_request,
+        issuable_count: 5,
         email: current_user.notification_email_or_default,
         export_csv_path: '/csv-url',
         rss_url: '/rss-url',
@@ -454,6 +455,7 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
         is_public_visibility_restricted: 'false',
         is_signed_in: 'true',
         issuable_type: :merge_request,
+        issuable_count: 5,
         email: current_user.notification_email_or_default,
         rss_url: "/rss-url",
         releases_endpoint: group_releases_path(group, format: :json),
@@ -462,37 +464,6 @@ RSpec.describe MergeRequestsHelper, feature_category: :code_review_workflow do
       }
 
       expect(subject).to include(expected_data)
-    end
-  end
-
-  describe '#merge_request_squash_option?' do
-    using RSpec::Parameterized::TableSyntax
-
-    let(:merge_request) { build_stubbed(:merge_request) }
-
-    subject { helper.merge_request_squash_option?(merge_request) }
-
-    where(
-      :persisted, :squash, :squash_enabled_by_default, :expected
-    ) do
-      true  | true  | true  | true
-      true  | true  | false | true
-      true  | false | true  | false
-      true  | false | false | false
-      false | false | false | false
-      false | true  | false | false
-      false | false | true  | true
-      false | true  | true  | true
-    end
-
-    with_them do
-      before do
-        allow(merge_request).to receive_messages(
-          persisted?: persisted, squash: squash, squash_enabled_by_default?: squash_enabled_by_default
-        )
-      end
-
-      it { is_expected.to eq(expected) }
     end
   end
 end

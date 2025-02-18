@@ -91,7 +91,7 @@
 }
 
 .vs-internal {
-  @apply gl-text-warning;
+  color: var(--orange-500, $orange-500);
 }
 
 .vs-private {
@@ -103,7 +103,7 @@
 }
 
 .lfs-disabled {
-  @apply gl-text-warning;
+  color: var(--orange-500, $orange-500);
 }
 
 .breadcrumb.repo-breadcrumb {
@@ -254,7 +254,7 @@
 }
 
 .repository-language-bar-tooltip-share {
-  @apply gl-text-neutral-200;
+  @apply gl-text-gray-200 dark:gl-text-gray-600;
 }
 
 /*

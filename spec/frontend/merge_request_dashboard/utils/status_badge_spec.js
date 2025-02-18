@@ -104,28 +104,19 @@ describe('approvalBadge', () => {
     });
   });
 
-  describe('with approvalsRequired', () => {
+  describe('when using reviewers reviewState', () => {
     it.each`
-      approvalsRequired | approvalsLeft | reviewState   | data
-      ${0}              | ${0}          | ${'APPROVED'} | ${{ icon: 'check-circle-filled', text: 'Approved' }}
-      ${1}              | ${0}          | ${'APPROVED'} | ${{ icon: 'check-circle-filled', text: 'Approved' }}
-      ${0}              | ${1}          | ${'APPROVED'} | ${{ icon: 'hourglass', text: '1 approval required' }}
-      ${0}              | ${2}          | ${'APPROVED'} | ${{ icon: 'hourglass', text: '2 approvals required' }}
-      ${0}              | ${0}          | ${'REVIEWED'} | ${{ icon: 'hourglass', text: '1 approval required' }}
-    `(
-      'returns $data when approvalsRequired $approvalsRequired, reviewState is $reviewState, approvalsLeft is $approvalsLeft',
-      ({ approvalsRequired, approvalsLeft, reviewState, data }) => {
-        expect(
-          approvalBadge({
-            mergeRequest: {
-              approvalsRequired,
-              approvalsLeft,
-              reviewers: { nodes: [{ mergeRequestInteraction: { reviewState } }] },
-            },
-          }),
-        ).toEqual(expect.objectContaining(data));
-      },
-    );
+      reviewState   | data
+      ${'REVIEWED'} | ${{ icon: 'hourglass', text: '1 approval required', variant: 'muted' }}
+    `('returns $data when reviewState $reviewState', ({ reviewState, data }) => {
+      expect(
+        approvalBadge({
+          mergeRequest: {
+            reviewers: { nodes: [{ mergeRequestInteraction: { reviewState } }] },
+          },
+        }),
+      ).toEqual(data);
+    });
   });
 
   describe('when using approved by current user', () => {

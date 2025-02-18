@@ -20,7 +20,10 @@ module Gitlab
       end
 
       def validate!
-        validate_event_name!
+        unless Gitlab::Tracking::EventDefinition.internal_event_exists?(event_name)
+          raise UnknownEventError, "Unknown event: #{event_name}"
+        end
+
         validate_properties!
         validate_additional_properties!
       end
@@ -28,13 +31,6 @@ module Gitlab
       private
 
       attr_reader :event_name, :additional_properties, :kwargs
-
-      def validate_event_name!
-        return if Gitlab::Tracking::EventDefinition.internal_event_exists?(event_name)
-        return if Gitlab::UsageDataCounters::HLLRedisCounter.legacy_event?(event_name) && !Gitlab.dev_or_test_env?
-
-        raise UnknownEventError, "Unknown event: #{event_name}"
-      end
 
       def validate_properties!
         validate_property!(kwargs, :user, User)
@@ -52,10 +48,11 @@ module Gitlab
       end
 
       def validate_additional_properties!
-        event_definition = Gitlab::Tracking::EventDefinition.find(event_name)
+        event_definition_attributes = Gitlab::Tracking::EventDefinition.find(event_name).to_h
+        event_definition_additional_properties = event_definition_attributes.fetch(:additional_properties, {})
 
         additional_properties.each_key do |property|
-          unless event_definition.additional_properties.has_key?(property)
+          unless event_definition_additional_properties.has_key?(property)
             Gitlab::AppJsonLogger.warn("Tracking event: #{event_name}, undocumented property: #{property}")
           end
 
@@ -70,7 +67,7 @@ module Gitlab
         allowed_types = CUSTOM_PROPERTIES_CLASSES
 
         custom_properties.each_key do |key|
-          unless event_definition.additional_properties.has_key?(key)
+          unless event_definition_additional_properties.include?(key)
             error = InvalidPropertyError.new("Unknown additional property: #{key} for event_name: #{event_name}")
             log_invalid_property(error)
           end
