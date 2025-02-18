@@ -1053,6 +1053,9 @@ msgstr ""
 msgid "%{labelStart}Severity:%{labelEnd} %{severity}"
 msgstr ""
 
+msgid "%{labelStart}Token Status:%{labelEnd} %{status}"
+msgstr ""
+
 msgid "%{labelStart}Tool:%{labelEnd} %{reportType}"
 msgstr ""
 
