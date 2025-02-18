@@ -62,9 +62,11 @@ export default {
       },
     },
   },
+  inject: ['currentRef'],
   provide() {
     return {
       blobInfo: computed(() => this.blobInfo ?? DEFAULT_BLOB_INFO.repository.blobs.nodes[0]),
+      currentRef: computed(() => this.currentRef ?? this.blobInfo.ref),
     };
   },
   props: {

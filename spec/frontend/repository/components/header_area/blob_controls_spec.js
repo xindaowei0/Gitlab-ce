@@ -59,8 +59,7 @@ const createComponent = async (
     apolloProvider: createMockApollo([[blobControlsQuery, mockResolver]]),
     provide: {
       glFeatures,
-      canModifyBlob: true,
-      canModifyBlobWithWebIde: true,
+      currentRef: refMock,
     },
     propsData: {
       projectPath,
