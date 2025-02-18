@@ -126,4 +126,13 @@ class BulkImport < ApplicationRecord
   def source_url
     configuration&.url
   end
+
+  def source_equals_destination?
+    return false unless configuration
+
+    source_uri = URI.parse(configuration.url.to_s)
+    destination_uri = URI.parse(Settings.gitlab.base_url)
+
+    source_uri.host == destination_uri.host
+  end
 end
