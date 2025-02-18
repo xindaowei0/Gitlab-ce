@@ -41,16 +41,7 @@ RSpec.describe Projects::Settings::AccessTokensController, feature_category: :sy
     it_behaves_like 'feature unavailable'
     it_behaves_like 'GET resource access tokens available'
     it_behaves_like 'GET access tokens are paginated and ordered'
-  end
-
-  describe 'GET /:namespace/:project/-/settings/access_tokens/inactive.json' do
-    subject(:get_inactive_access_tokens) do
-      get inactive_project_settings_access_tokens_path(resource, format: :json)
-      response
-    end
-
-    it_behaves_like 'feature unavailable'
-    it_behaves_like 'GET inactive access tokens'
+    it_behaves_like 'GET access tokens includes inactive tokens'
   end
 
   describe 'POST /:namespace/:project/-/settings/access_tokens' do
@@ -121,7 +112,6 @@ RSpec.describe Projects::Settings::AccessTokensController, feature_category: :sy
 
     it 'sets available scopes' do
       expect(assigns(:scopes)).to include(Gitlab::Auth::K8S_PROXY_SCOPE)
-      expect(assigns(:scopes)).to include(Gitlab::Auth::SELF_ROTATE_SCOPE)
     end
   end
 end

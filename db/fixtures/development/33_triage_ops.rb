@@ -92,12 +92,6 @@ class Gitlab::Seeder::TriageOps
     pipeline:update-cache
   LABELS
 
-  attr_reader :organization
-
-  def initialize(organization:)
-    @organization = organization
-  end
-
   def seed!
     puts "Updating settings to allow web hooks to localhost"
     ApplicationSetting.current_without_cache.update!(allow_local_requests_from_web_hooks_and_services: true)
@@ -219,8 +213,7 @@ class Gitlab::Seeder::TriageOps
     group = Group.new(
       name: group_path.titleize,
       path: group_path,
-      parent: parent,
-      organization_id: organization.id
+      parent: parent
     )
     group.description = FFaker::Lorem.sentence
     group.save!
@@ -260,8 +253,7 @@ end
 
 if ENV['SEED_TRIAGE_OPS']
   Gitlab::Seeder.quiet do
-    seeder = Gitlab::Seeder::TriageOps.new(organization: Organizations::Organization.default_organization)
-    seeder.seed!
+    Gitlab::Seeder::TriageOps.new.seed!
   end
 else
   puts "Skipped. Use the `SEED_TRIAGE_OPS` environment variable to enable seeding data for triage ops project."

@@ -1,5 +1,5 @@
-query searchProjectTopics($search: String, $organizationId: OrganizationsOrganizationID) {
-  topics(search: $search, organizationId: $organizationId) {
+query searchProjectTopics($search: String) {
+  topics(search: $search) {
     nodes {
       id
       name

@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Tooling
 ---
+
+# Tooling
 
 ## ESLint
 
@@ -51,11 +52,8 @@ yarn run lint:eslint:all:fix
 
 If manual changes are required, a list of changes are sent to the console.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Limit use to global rule updates. Otherwise, the changes can lead to huge Merge Requests.
-
-{{< /alert >}}
 
 ### Disabling ESLint in new files
 
@@ -121,7 +119,7 @@ We can use the [`import/no-deprecated`](https://github.com/benmosher/eslint-plug
  * @param {Boolean} options.gatherArrays - gather array values into an Array
  * @returns {Object}
  *
- *For example: "?one=1&two=2" into {one: 1, two: 2}
+ * ex: "?one=1&two=2" into {one: 1, two: 2}
  * @deprecated Please use `queryToObject` instead. See https://gitlab.com/gitlab-org/gitlab/-/issues/283982 for more information
  */
 export function queryToObject(query, options = {}) {
@@ -134,11 +132,8 @@ It is strongly encouraged that you:
 - Put in an **alternative path for developers** looking to use this function.
 - **Provide a link to the issue** that tracks the migration process.
 
-{{< alert type="note" >}}
-
+NOTE:
 Uses are detected if you import the deprecated function into another file. They are not detected when the function is used in the same file.
-
-{{< /alert >}}
 
 Running `$ yarn eslint` after this will give us the list of deprecated usages:
 

@@ -36,13 +36,10 @@ export const TODO_EMPTY_TITLE_POOL = [
   s__('Todos|Henceforth, you shall be known as "To-Do Destroyer"'),
 ];
 
-export const STATUS_BY_TAB = [['pending'], ['pending'], ['done'], ['pending', 'done']];
-export const TABS_INDICES = {
-  pending: 0,
-  snoozed: 1,
-  done: 2,
-  all: 3,
-};
+export const STATUS_BY_TAB = [['pending'], ['done'], ['pending', 'done']];
+export const TAB_PENDING = 0;
+export const TAB_DONE = 1;
+export const TAB_ALL = 2;
 
 /**
  * Instrumentation
@@ -52,12 +49,7 @@ export const INSTRUMENT_TODO_ITEM_FOLLOW = 'follow_todo_link';
 export const INSTRUMENT_TODO_SORT_CHANGE = 'sort_todo_list';
 export const INSTRUMENT_TODO_FILTER_CHANGE = 'filter_todo_list';
 
-export const INSTRUMENT_TAB_LABELS = [
-  'status_pending',
-  'status_snoozed',
-  'status_done',
-  'status_all',
-];
+export const INSTRUMENT_TAB_LABELS = ['status_pending', 'status_done', 'status_all'];
 
 export const DEFAULT_PAGE_SIZE = 20;
-export const TODO_WAIT_BEFORE_RELOAD = 1 * 1000; // 1 second
+export const TODO_WAIT_BEFORE_RELOAD = 1 * 1000; // 1 seconds

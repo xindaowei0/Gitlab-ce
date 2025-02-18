@@ -32,58 +32,26 @@ RSpec.describe 'Projects > Show > User interacts with project stars', feature_ca
       expect(page).to have_css('.star-count', text: 0)
     end
 
-    context 'when feature flag your_work_projects_vue is enabled', :js do
-      it 'validates starring a project' do
-        project.add_owner(user)
+    it 'validates starring a project' do
+      project.add_owner(user)
 
-        star_project
+      star_project
 
-        visit(member_dashboard_projects_path)
-        wait_for_requests
+      visit(dashboard_projects_path)
 
-        expect(find_link('Stars')).to have_content('1')
-      end
-
-      it 'validates un-starring a project' do
-        project.add_owner(user)
-
-        star_project
-
-        unstar_project
-
-        visit(member_dashboard_projects_path)
-        wait_for_requests
-
-        expect(find_link('Stars')).to have_content('0')
-      end
+      expect(page).to have_css('.stars', text: 1)
     end
 
-    context 'when feature flag your_work_projects_vue is disabled' do
-      before do
-        stub_feature_flags(your_work_projects_vue: false)
-      end
+    it 'validates un-starring a project' do
+      project.add_owner(user)
 
-      it 'validates starring a project' do
-        project.add_owner(user)
+      star_project
 
-        star_project
+      unstar_project
 
-        visit(dashboard_projects_path)
+      visit(dashboard_projects_path)
 
-        expect(page).to have_css('.stars', text: 1)
-      end
-
-      it 'validates un-starring a project' do
-        project.add_owner(user)
-
-        star_project
-
-        unstar_project
-
-        visit(dashboard_projects_path)
-
-        expect(page).to have_css('.stars', text: 0)
-      end
+      expect(page).to have_css('.stars', text: 0)
     end
   end
 
