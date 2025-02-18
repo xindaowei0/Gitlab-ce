@@ -246,6 +246,8 @@ class MergeRequestDiff < ApplicationRecord
       base_commit_sha,
       head_commit_sha
     )
+  rescue Gitlab::Git::CommandTimedOut
+    Gitlab::AppLogger.error("Gitaly timed out getting patch id")
   end
 
   def get_patch_id_sha
