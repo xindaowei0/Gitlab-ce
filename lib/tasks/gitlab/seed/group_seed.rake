@@ -157,7 +157,7 @@ class GroupSeeder
           group: group
         }
 
-        ::Epics::CreateService.new(group: group, current_user: author, params: epic_params).execute
+        ::WorkItems::LegacyEpics::CreateService.new(group: group, current_user: author, params: epic_params).execute
       end
     end
   end

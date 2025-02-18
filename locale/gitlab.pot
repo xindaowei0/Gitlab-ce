@@ -2909,9 +2909,6 @@ msgstr ""
 msgid "AccessTokens|Access tokens"
 msgstr ""
 
-msgid "AccessTokens|Active"
-msgstr ""
-
 msgid "AccessTokens|Add a %{type}"
 msgstr ""
 
@@ -2948,21 +2945,6 @@ msgstr ""
 msgid "AccessTokens|Created"
 msgstr ""
 
-msgid "AccessTokens|Created date"
-msgstr ""
-
-msgid "AccessTokens|Expiration date"
-msgstr ""
-
-msgid "AccessTokens|Expired"
-msgstr ""
-
-msgid "AccessTokens|Expires"
-msgstr ""
-
-msgid "AccessTokens|Expiring"
-msgstr ""
-
 msgid "AccessTokens|Failed to revoke token"
 msgstr ""
 
@@ -2973,14 +2955,6 @@ msgid "AccessTokens|For example, the application using the token or the purpose 
 msgstr ""
 
 msgid "AccessTokens|For example, the application using the token or the purpose of the token. Do not give sensitive information for the name of the token, as it will be visible to all %{resource_type} members."
-msgstr ""
-
-msgid "AccessTokens|IP: %{ips}"
-msgid_plural "AccessTokens|IPs: %{ips}"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "AccessTokens|Inactive"
 msgstr ""
 
 msgid "AccessTokens|Incoming email token"
@@ -2998,24 +2972,6 @@ msgstr ""
 msgid "AccessTokens|Keep this token secret. Anyone who has it can read activity and issue RSS feeds or your calendar feed as if they were you. If that happens, %{linkStart}reset this token%{linkEnd}."
 msgstr ""
 
-msgid "AccessTokens|Last used date"
-msgstr ""
-
-msgid "AccessTokens|Last used:"
-msgstr ""
-
-msgid "AccessTokens|Lifetime"
-msgstr ""
-
-msgid "AccessTokens|Name"
-msgstr ""
-
-msgid "AccessTokens|Never until revoked"
-msgstr ""
-
-msgid "AccessTokens|No access tokens"
-msgstr ""
-
 msgid "AccessTokens|Not eligible to rotate token with access level higher than the user"
 msgstr ""
 
@@ -3028,19 +2984,10 @@ msgstr ""
 msgid "AccessTokens|Revoke"
 msgstr ""
 
-msgid "AccessTokens|Revoked"
-msgstr ""
-
 msgid "AccessTokens|Rotate"
 msgstr ""
 
-msgid "AccessTokens|Scopes"
-msgstr ""
-
 msgid "AccessTokens|Scopes set the permission levels granted to the token."
-msgstr ""
-
-msgid "AccessTokens|Search or filter access tokens..."
 msgstr ""
 
 msgid "AccessTokens|Select a role"
@@ -3049,13 +2996,7 @@ msgstr ""
 msgid "AccessTokens|Select scopes"
 msgstr ""
 
-msgid "AccessTokens|State"
-msgstr ""
-
 msgid "AccessTokens|Static object token"
-msgstr ""
-
-msgid "AccessTokens|Status"
 msgstr ""
 
 msgid "AccessTokens|The last five distinct IP addresses from where the token was used"
@@ -3073,16 +3014,7 @@ msgstr ""
 msgid "AccessTokens|Token description"
 msgstr ""
 
-msgid "AccessTokens|Token expires in less than two weeks."
-msgstr ""
-
 msgid "AccessTokens|Token name"
-msgstr ""
-
-msgid "AccessTokens|Usage"
-msgstr ""
-
-msgid "AccessTokens|View token usage information"
 msgstr ""
 
 msgid "AccessTokens|When enabled, a user will be required to enter in an expiration date when creating an access token. Changes will not affect existing token expiration dates. This setting overrides the group-level %{link_start}service account token expiration%{link_end} setting."
@@ -3104,9 +3036,6 @@ msgid "AccessTokens|Your incoming email token authenticates you when you create 
 msgstr ""
 
 msgid "AccessTokens|Your static object token authenticates you when repository static objects (such as archives or blobs) are served from an external storage."
-msgstr ""
-
-msgid "Accessibility"
 msgstr ""
 
 msgid "AccessibilityReport|Message: %{message}"
@@ -16470,12 +16399,6 @@ msgstr ""
 msgid "Contributor analytics"
 msgstr ""
 
-msgid "Control + M"
-msgstr ""
-
-msgid "Control + Shift + M"
-msgstr ""
-
 msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
 msgstr ""
 
@@ -22020,9 +21943,6 @@ msgstr ""
 msgid "Editor toolbar"
 msgstr ""
 
-msgid "Editor|Code Editor. Press %{keyCombo} to toggle tab key behavior between indentation and navigation. Editing %{blobPath}."
-msgstr ""
-
 msgid "Edits"
 msgstr ""
 
@@ -23956,12 +23876,6 @@ msgid "Explain current vulnerability."
 msgstr ""
 
 msgid "Explain why you're reporting the user."
-msgstr ""
-
-msgid "Explicitly subscribed"
-msgstr ""
-
-msgid "Explicitly unsubscribed"
 msgstr ""
 
 msgid "Explore"
@@ -26543,9 +26457,6 @@ msgstr ""
 msgid "GithubImport|Import failed because of a GitHub error: %{original} (HTTP %{code})"
 msgstr ""
 
-msgid "GithubImport|Learn more about %{linkStart}Gitea personal access tokens%{linkEnd}."
-msgstr ""
-
 msgid "GithubImport|Namespace or group to import repository into does not exist."
 msgstr ""
 
@@ -28375,28 +28286,19 @@ msgstr ""
 msgid "GroupsEmptyState|No public or internal groups"
 msgstr ""
 
-msgid "GroupsEmptyState|Other groups this group has been %{linkStart}invited to%{linkEnd} will appear here."
-msgstr ""
-
 msgid "GroupsEmptyState|Projects are where you can store your code, access issues, wiki, and other features of GitLab."
 msgstr ""
 
 msgid "GroupsEmptyState|Projects that are no longer used are displayed here."
 msgstr ""
 
-msgid "GroupsEmptyState|Projects this group has been %{linkStart}invited to%{linkEnd} will appear here."
-msgstr ""
-
 msgid "GroupsEmptyState|There are no inactive projects in this group"
 msgstr ""
 
+msgid "GroupsEmptyState|There are no shared projects in this group"
+msgstr ""
+
 msgid "GroupsEmptyState|There are no subgroups or projects in this group"
-msgstr ""
-
-msgid "GroupsEmptyState|This group has not been invited to any other groups."
-msgstr ""
-
-msgid "GroupsEmptyState|This group has not been invited to any other projects."
 msgstr ""
 
 msgid "GroupsEmptyState|Use groups to manage multiple projects and members."
@@ -28406,6 +28308,9 @@ msgid "GroupsEmptyState|Use projects to store and access issues, wiki pages, and
 msgstr ""
 
 msgid "GroupsEmptyState|You do not have necessary permissions to create a subgroup or project in this group. Please contact an owner of this group to create a new subgroup or project."
+msgstr ""
+
+msgid "GroupsEmptyState|You will see here all the projects shared with other groups and projects."
 msgstr ""
 
 msgid "GroupsNew|%{groupsLinkStart}Groups%{groupsLinkEnd} and %{subgroupsLinkStart}subgroups%{subgroupsLinkEnd} allow you to manage and collaborate across multiple projects. Members of a group have access to all of its projects."
@@ -37164,6 +37069,9 @@ msgstr ""
 msgid "MrReports|Blockers"
 msgstr ""
 
+msgid "MrReports|Code quality"
+msgstr ""
+
 msgid "MrReports|Reports"
 msgstr ""
 
@@ -40683,6 +40591,9 @@ msgid "Package type must be Debian"
 msgstr ""
 
 msgid "Package type must be Helm"
+msgstr ""
+
+msgid "Package type must be Maven"
 msgstr ""
 
 msgid "Package type must be NuGet"
@@ -46040,9 +45951,6 @@ msgstr ""
 msgid "ProjectsNew|Get started with one of our popular project templates."
 msgstr ""
 
-msgid "ProjectsNew|Gitea host URL"
-msgstr ""
-
 msgid "ProjectsNew|Group name"
 msgstr ""
 
@@ -46050,9 +45958,6 @@ msgid "ProjectsNew|Import"
 msgstr ""
 
 msgid "ProjectsNew|Import project"
-msgstr ""
-
-msgid "ProjectsNew|Import projects from Gitea"
 msgstr ""
 
 msgid "ProjectsNew|Include a Getting Started README"
@@ -46086,12 +45991,6 @@ msgid "ProjectsNew|Pick a group or namespace"
 msgstr ""
 
 msgid "ProjectsNew|Pick a group or namespace where you want to create this project."
-msgstr ""
-
-msgid "ProjectsNew|Please enter a valid Gitea host URL."
-msgstr ""
-
-msgid "ProjectsNew|Please enter a valid personal access token."
 msgstr ""
 
 msgid "ProjectsNew|Project Configuration"
@@ -54361,9 +54260,6 @@ msgstr ""
 msgid "Share the %{strong_open}GitLab single sign-on URL%{strong_close} with members so they can sign in to your group through your identity provider"
 msgstr ""
 
-msgid "Shared groups"
-msgstr ""
-
 msgid "Shared projects"
 msgstr ""
 
@@ -57164,9 +57060,6 @@ msgid "Terms of Service and Privacy Policy"
 msgstr ""
 
 msgid "Terms of service"
-msgstr ""
-
-msgid "Terraform"
 msgstr ""
 
 msgid "Terraform Module Registry"
@@ -62659,9 +62552,6 @@ msgstr ""
 msgid "UserMapping|Kept as placeholder"
 msgstr ""
 
-msgid "UserMapping|No matching user for provided information."
-msgstr ""
-
 msgid "UserMapping|Notification email could not be sent again."
 msgstr ""
 
@@ -62800,19 +62690,10 @@ msgstr ""
 msgid "UserMapping|The file is being processed and you will receive an email when completed."
 msgstr ""
 
-msgid "UserMapping|The following errors are preventing the sheet from being processed: %{errors}"
-msgstr ""
-
 msgid "UserMapping|The invitation could not be accepted."
 msgstr ""
 
 msgid "UserMapping|The invitation could not be declined."
-msgstr ""
-
-msgid "UserMapping|The provided CSV was not correctly formatted."
-msgstr ""
-
-msgid "UserMapping|The provided spreadsheet contains duplicate email addresses or usernames."
 msgstr ""
 
 msgid "UserMapping|Upload the completed CSV file."
