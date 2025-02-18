@@ -20032,6 +20032,7 @@ AI features communication message.
 | <a id="aimessagerequestid"></a>`requestId` | [`String`](#string) | UUID of the original request. Shared between chat prompt and response. |
 | <a id="aimessagerole"></a>`role` | [`AiMessageRole!`](#aimessagerole) | Message owner role. |
 | <a id="aimessagethreadid"></a>`threadId` | [`AiConversationThreadID`](#aiconversationthreadid) | Global ID of the existing thread for the Chat conversation. |
+| <a id="aimessagethreadingtype"></a>`threadingType` | [`AiMessageThreadingType`](#aimessagethreadingtype) | Indicates if the message is part of a multi threaded or single threaded conversation. |
 | <a id="aimessagetimestamp"></a>`timestamp` | [`Time!`](#time) | Message creation timestamp. |
 | <a id="aimessagetype"></a>`type` | [`AiMessageType`](#aimessagetype) | Message type. |
 
@@ -40171,6 +40172,15 @@ Possible message roles for AI features.
 | <a id="aimessagerolesystem"></a>`SYSTEM` | system message. |
 | <a id="aimessageroleuser"></a>`USER` | user message. |
 
+### `AiMessageThreadingType`
+
+Threading types of messages returned from AI features.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="aimessagethreadingtypemulti_threaded"></a>`MULTI_THREADED` | multi_threaded type of message. |
+| <a id="aimessagethreadingtypesingle_threaded"></a>`SINGLE_THREADED` | single_threaded type of message. |
+
 ### `AiMessageType`
 
 Types of messages returned from AI features.
@@ -43017,6 +43027,8 @@ State of a Sentry error.
 | <a id="servicetypegithub_service"></a>`GITHUB_SERVICE` | GithubService type. |
 | <a id="servicetypegitlab_slack_application_service"></a>`GITLAB_SLACK_APPLICATION_SERVICE` | GitlabSlackApplicationService type. |
 | <a id="servicetypegit_guardian_service"></a>`GIT_GUARDIAN_SERVICE` | GitGuardianService type. |
+| <a id="servicetypegoogle_cloud_platform_artifact_registry_service"></a>`GOOGLE_CLOUD_PLATFORM_ARTIFACT_REGISTRY_SERVICE` | GoogleCloudPlatformArtifactRegistryService type. |
+| <a id="servicetypegoogle_cloud_platform_workload_identity_federation_service"></a>`GOOGLE_CLOUD_PLATFORM_WORKLOAD_IDENTITY_FEDERATION_SERVICE` | GoogleCloudPlatformWorkloadIdentityFederationService type. |
 | <a id="servicetypegoogle_play_service"></a>`GOOGLE_PLAY_SERVICE` | GooglePlayService type. |
 | <a id="servicetypehangouts_chat_service"></a>`HANGOUTS_CHAT_SERVICE` | HangoutsChatService type. |
 | <a id="servicetypeharbor_service"></a>`HARBOR_SERVICE` | HarborService type. |

@@ -7214,8 +7214,10 @@ CREATE TABLE ai_conversation_messages (
     request_xid text,
     message_xid text,
     referer_url text,
+    threading_type text DEFAULT 'single_threaded'::text NOT NULL,
     CONSTRAINT check_0fe78937e4 CHECK ((char_length(content) <= 524288)),
     CONSTRAINT check_8daec62ec9 CHECK ((char_length(request_xid) <= 255)),
+    CONSTRAINT check_a7e9378c58 CHECK ((char_length(threading_type) <= 255)),
     CONSTRAINT check_b14b137e02 CHECK ((char_length(message_xid) <= 255)),
     CONSTRAINT check_f36c73d1d9 CHECK ((char_length(referer_url) <= 255))
 );
@@ -31426,6 +31428,8 @@ CREATE INDEX index_ai_conversation_messages_on_message_xid ON ai_conversation_me
 CREATE INDEX index_ai_conversation_messages_on_organization_id ON ai_conversation_messages USING btree (organization_id);
 
 CREATE INDEX index_ai_conversation_messages_on_thread_id_and_created_at ON ai_conversation_messages USING btree (thread_id, created_at);
+
+CREATE INDEX index_ai_conversation_messages_on_threading_type ON ai_conversation_messages USING btree (threading_type);
 
 CREATE INDEX index_ai_conversation_threads_on_last_updated_at ON ai_conversation_threads USING btree (last_updated_at);
 
