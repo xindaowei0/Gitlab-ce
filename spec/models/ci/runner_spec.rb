@@ -27,6 +27,8 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
 
     it { is_expected.to have_many(:taggings).class_name('Ci::RunnerTagging').inverse_of(:runner) }
     it { is_expected.to have_many(:tags).class_name('Ci::Tag') }
+
+    it { is_expected.to have_one(:hosted_registration).class_name('Ci::HostedRunner').inverse_of(:runner) }
   end
 
   it_behaves_like 'having unique enum values'
@@ -2171,25 +2173,35 @@ RSpec.describe Ci::Runner, type: :model, factory_default: :keep, feature_categor
   describe '#gitlab_hosted?' do
     using RSpec::Parameterized::TableSyntax
 
-    subject(:runner) { build_stubbed(:ci_runner) }
+    subject(:runner) { build(:ci_runner) }
 
-    where(:saas, :runner_type, :expected_value) do
-      true  | :instance_type | true
-      true  | :group_type    | false
-      true  | :project_type  | false
-      false | :instance_type | false
-      false | :group_type    | false
-      false | :project_type  | false
+    let(:dedicated_instance) { false }
+    let(:hosted_registration) { nil }
+
+    before do
+      allow(Gitlab).to receive(:com?).and_return(false)
+      allow(Gitlab::CurrentSettings).to receive(:gitlab_dedicated_instance?).and_return(dedicated_instance)
+      allow(runner).to receive(:hosted_registration).and_return(hosted_registration)
+      allow(Gitlab).to receive(:com?).and_return(gitlab_com)
+      allow(Gitlab::CurrentSettings).to receive(:gitlab_dedicated_instance?).and_return(dedicated_instance)
+      allow(runner).to receive(:hosted_registration).and_return(has_hosted_registration ? build(:ci_hosted_runner) : nil)
+      runner.runner_type = runner_type
+    end
+
+    where(:gitlab_com, :runner_type, :dedicated_instance, :has_hosted_registration, :expected_result) do
+      true  | :instance_type | false | false | true   # Instance runner on gitlab.com
+      false | :instance_type | true  | true  | true   # Instance runner on dedicated with hosted registration
+      false | :instance_type | true  | false | false  # Instance runner on dedicated without hosted registration
+      false | :instance_type | false | true  | false  # Instance runner not on dedicated with hosted registration
+      false | :group_type    | true  | true  | true   # Group runner on dedicated with hosted registration
+      false | :group_type    | true  | false | false  # Group runner on dedicated without hosted registration
+      false | :project_type  | true  | true  | true   # Project runner on dedicated with hosted registration
+      false | :project_type  | true  | false | false  # Project runner on dedicated without hosted registration
     end
 
     with_them do
-      before do
-        allow(Gitlab).to receive(:com?).and_return(saas)
-        runner.runner_type = runner_type
-      end
-
-      it 'returns the correct value based on saas and runner type' do
-        expect(runner.gitlab_hosted?).to eq(expected_value)
+      it 'returns the expected result' do
+        expect(runner.gitlab_hosted?).to eq(expected_result)
       end
     end
   end

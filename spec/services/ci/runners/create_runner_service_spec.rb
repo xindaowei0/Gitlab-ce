@@ -126,6 +126,91 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
     end
   end
 
+  shared_examples 'hosted runner created' do
+    it 'creates a hosted runner record' do
+      expect { subject }.to change { Ci::HostedRunner.count }.by(1)
+    end
+
+    it 'associates the hosted runner with the created runner' do
+      response = subject
+      runner = response.payload[:runner]
+
+      expect(Ci::HostedRunner.last.runner_id).to eq(runner.id)
+    end
+  end
+
+  shared_examples 'hosted runner not created' do
+    it 'does not create a hosted runner record' do
+      expect { subject }.not_to change { Ci::HostedRunner.count }
+    end
+  end
+
+  shared_examples 'never creates hosted runner' do
+    context 'with hosted_runner param set to true' do
+      before do
+        params[:hosted_runner] = true
+        allow(Gitlab::CurrentSettings).to receive(:gitlab_dedicated_instance?).and_return(true)
+      end
+
+      it_behaves_like 'hosted runner not created'
+    end
+
+    context 'with hosted_runner param set to false' do
+      before do
+        params[:hosted_runner] = false
+        allow(Gitlab::CurrentSettings).to receive(:gitlab_dedicated_instance?).and_return(true)
+      end
+
+      it_behaves_like 'hosted runner not created'
+    end
+
+    context 'without hosted_runner param' do
+      before do
+        allow(Gitlab::CurrentSettings).to receive(:gitlab_dedicated_instance?).and_return(true)
+      end
+
+      it_behaves_like 'hosted runner not created'
+    end
+  end
+
+  shared_examples 'creates hosted runner on dedicated instance' do
+    context 'with hosted_runner param' do
+      using RSpec::Parameterized::TableSyntax
+
+      before do
+        allow(Gitlab::CurrentSettings).to receive(:gitlab_dedicated_instance?).and_return(dedicated)
+        params[:hosted_runner] = hosted_runner_param
+      end
+
+      where(:dedicated, :hosted_runner_param, :creates_hosted_runner) do
+        true  | true  | true    # Creates hosted runner on dedicated instance with true param
+        true  | false | false   # No hosted runner on dedicated instance with false param
+        true  | nil   | false   # No hosted runner on dedicated instance with nil param
+        false | true  | false   # No hosted runner on non-dedicated instance with true param
+        false | false | false   # No hosted runner on non-dedicated instance with false param
+        false | nil   | false   # No hosted runner on non-dedicated instance with nil param
+      end
+
+      with_them do
+        it { is_expected.to be_success }
+
+        if params[:creates_hosted_runner]
+          it_behaves_like 'hosted runner created'
+        else
+          it_behaves_like 'hosted runner not created'
+        end
+      end
+    end
+
+    context 'without hosted_runner param' do
+      before do
+        allow(Gitlab::CurrentSettings).to receive(:gitlab_dedicated_instance?).and_return(true)
+      end
+
+      it_behaves_like 'hosted runner not created'
+    end
+  end
+
   shared_examples 'it cannot create a runner' do
     it 'runner payload is nil' do
       expect(runner).to be_nil
@@ -177,6 +262,7 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
 
       context 'when admin mode is enabled', :enable_admin_mode do
         it_behaves_like 'it can create a runner'
+        it_behaves_like 'creates hosted runner on dedicated instance'
         it_behaves_like 'it can return an error'
 
         it 'tracks internal events', :clean_gitlab_redis_shared_state do
@@ -245,6 +331,7 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
       let(:current_user) { group_owner }
 
       it_behaves_like 'it can create a runner'
+      it_behaves_like 'never creates hosted runner'
 
       it 'tracks internal events', :clean_gitlab_redis_shared_state do
         expect { execute }
@@ -309,6 +396,7 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
       let(:current_user) { group_owner }
 
       it_behaves_like 'it can create a runner'
+      it_behaves_like 'never creates hosted runner'
 
       it 'populates sharding_key_id correctly' do
         expect(runner.sharding_key_id).to eq(project.id)
@@ -342,6 +430,7 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
         end
 
         it_behaves_like 'it can create a runner'
+        it_behaves_like 'never creates hosted runner'
 
         it 'tracks internal events', :clean_gitlab_redis_shared_state do
           expect { execute }
@@ -364,6 +453,7 @@ RSpec.describe ::Ci::Runners::CreateRunnerService, "#execute", feature_category:
 
       context 'when admin mode is enabled', :enable_admin_mode do
         it_behaves_like 'it can create a runner'
+        it_behaves_like 'never creates hosted runner'
         it_behaves_like 'it can return an error'
       end
     end

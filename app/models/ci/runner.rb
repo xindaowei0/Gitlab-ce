@@ -89,6 +89,7 @@ module Ci
     has_many :groups, through: :runner_namespaces, disable_joins: true
     has_many :taggings, class_name: 'Ci::RunnerTagging', inverse_of: :runner
     has_many :tags, class_name: 'Ci::Tag', through: :taggings, source: :tag
+    has_one :hosted_registration, class_name: 'Ci::HostedRunner', inverse_of: :runner
 
     # currently we have only 1 namespace assigned, but order is here for consistency
     has_one :owner_runner_namespace, -> { order(:id) }, class_name: 'Ci::RunnerNamespace'
@@ -540,8 +541,14 @@ module Ci
         !runner_managers.any?
     end
 
+    # On .com all instance runners are hosted so instance_type is used to distingish hosted from non-hosted
+    # On dedicated installation we use a table to track which runners are hosted at registration time
+    # This can be set by users via the console but isn't used for any billing source of truth
     def gitlab_hosted?
-      Gitlab.com? && instance_type?
+      (Gitlab.com? && instance_type?) || (
+        ::Gitlab::CurrentSettings.gitlab_dedicated_instance? &&
+        hosted_registration.present?
+      )
     end
 
     private

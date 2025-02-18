@@ -28,9 +28,15 @@ module Ci
           return ServiceResponse.error(message: _('Insufficient permissions'), reason: :forbidden)
         end
 
+        hosted_runner_registration = params.delete(:hosted_runner)
         runner = ::Ci::Runner.new(params)
 
         if runner.save
+          if ::Gitlab::CurrentSettings.gitlab_dedicated_instance? &&
+              hosted_runner_registration == true && runner.instance_type?
+            Ci::HostedRunner.create!(runner_id: runner.id)
+          end
+
           track_runner_events(runner)
 
           return ServiceResponse.success(payload: { runner: runner })
