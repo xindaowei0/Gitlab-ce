@@ -153,11 +153,8 @@ can schedule helps mitigate the risk of overwhelming the system, which could lea
 
 This guidance applies both to .com and self-managed customers. A single worker scheduling thousands of jobs can easily disrupt the normal functioning of an SM instance.
 
-{{< alert type="note" >}}
-
+NOTE:
 If Sidekiq only has 20 threads and the limit for a specific job is 200 then it will never be able to hit this 200 concurrency so it will not be limited.
-
-{{< /alert >}}
 
 ### Static Concurrency Limit
 
@@ -179,11 +176,8 @@ Alternatively, you can set a fixed limit directly:
 concurrency_limit -> { 250 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Keep in mind that using a static limit means any updates or changes require merging an MR and waiting for the next deployment to take effect.
-
-{{< /alert >}}
 
 ### Instance-Configurable Concurrency Limit
 
@@ -193,7 +187,7 @@ If you want to allow instance administrators to control the concurrency limit:
 concurrency_limit -> { ApplicationSetting.current.some_feature_concurrent_sidekiq_jobs }
 ```
 
-This approach also allows having separate limits for .com and GitLab Self-Managed instances. To achieve this, you can:
+This approach also allows having separate limits for .com and self-managed instances. To achieve this, you can:
 
 1. Create a migration to add the configuration option with a default set to the self-managed limit.
 1. In the same MR, ship a migration to update the limit for .com only.
@@ -214,11 +208,8 @@ To determine an appropriate limit, you can use this PromQL query as a guide in [
 )
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The [concurrency limit may be momentarily exceeded](https://gitlab.com/gitlab-org/gitlab/-/issues/490936#note_2172737349) and should not be relied on as a strict limit.
-
-{{< /alert >}}
 
 ## Deferring Sidekiq workers
 

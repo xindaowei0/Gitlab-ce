@@ -1,59 +1,38 @@
 ---
 stage: Create
 group: Code Review
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Documentation for the REST API for merge request approvals in GitLab.
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Documentation for the REST API for merge request approvals in GitLab."
 title: Merge request approvals API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Endpoint `/approvals` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/353097) in GitLab 16.0.
-
-{{< /history >}}
+> - Endpoint `/approvals` [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/353097) in GitLab 16.0.
 
 Configuration for
 [approvals on all merge requests](../user/project/merge_requests/approvals/_index.md)
 in the project. All endpoints require authentication.
 
-## Group approval rules
+## Group-level MR approvals
 
-{{< details >}}
+DETAILS:
+**Status:** Experiment
 
-- Status: Experiment
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/428051) in GitLab 16.7 [with a flag](../administration/feature_flags.md) named `approval_group_rules`. Disabled by default. This feature is an [experiment](../policy/development_stages_support.md).
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/428051) in GitLab 16.7 [with a flag](../administration/feature_flags.md) named `approval_group_rules`. Disabled by default. This feature is an [experiment](../policy/development_stages_support.md).
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 On GitLab Self-Managed, by default this feature is not available. To make it available, an administrator can [enable the feature flag](../administration/feature_flags.md) named `approval_group_rules`.
 On GitLab.com and GitLab Dedicated, this feature is not available.
 This feature is not ready for production use.
 
-{{< /alert >}}
-
 Group approval rules apply to all protected branches of projects belonging to the group. This feature is an [experiment](../policy/development_stages_support.md).
 
-### Get group approval rules
+### Get group-level approval rules
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440638) in GitLab 16.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440638) in GitLab 16.10.
 
 Group admins can request information about a group's approval rules using the following endpoint:
 
@@ -124,9 +103,9 @@ Example response:
 
 ```
 
-### Create group approval rules
+### Create group-level approval rules
 
-Group admins can create approval rules for a group using the following endpoint:
+Group admins can create group level approval rules using the following endpoint:
 
 ```plaintext
 POST /groups/:id/approval_rules
@@ -196,15 +175,11 @@ Example response:
 }
 ```
 
-### Update group approval rules
+### Update group-level approval rules
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440639) in GitLab 16.10.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/440639) in GitLab 16.10.
-
-{{< /history >}}
-
-Group admins can update group approval rules using the following endpoint:
+Group admins can update group level approval rules using the following endpoint:
 
 ```shell
 PUT /groups/:id/approval_rules/:approval_rule_id
@@ -275,9 +250,9 @@ Example response:
 }
 ```
 
-## Project approval rules
+## Project-level MR approvals
 
-> - Use the [project approval rules](#get-all-approval-rules-for-project) to access this information.
+> - Use the [project level approval rules](#get-project-level-rules) to access this information.
 
 You can request information about a project's approval configuration using the
 following endpoint:
@@ -320,7 +295,7 @@ Supported attributes:
 | Attribute                                        | Type              | Required | Description |
 |--------------------------------------------------|-------------------|----------|-------------|
 | `id`                                             | integer or string | Yes      | The ID or [URL-encoded path of a project](rest/_index.md#namespaced-paths). |
-| `approvals_before_merge` (deprecated)            | integer           | No       | Number of required approvals before a merge request can merge. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/11132) in GitLab 12.3. Use [Approval Rules](#create-project-approval-rule) instead. |
+| `approvals_before_merge` (deprecated)            | integer           | No       | Number of required approvals before a merge request can merge. [Deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/11132) in GitLab 12.3. Use [Approval Rules](#create-project-level-rule) instead. |
 | `disable_overriding_approvers_per_merge_request` | boolean           | No       | Allow or prevent overriding approvers per merge request. |
 | `merge_requests_author_approval`                 | boolean           | No       | Allow or prevent authors from self approving merge requests; `true` means authors can self approve. |
 | `merge_requests_disable_committers_approval`     | boolean           | No       | Allow or prevent committers from self approving merge requests. |
@@ -342,16 +317,12 @@ Supported attributes:
 }
 ```
 
-### Get all approval rules for project
+### Get project-level rules
 
-{{< history >}}
-
-- Pagination support introduced in GitLab 15.3 [with a flag](../administration/feature_flags.md) named `approval_rules_pagination`. Enabled by default. GitLab team members can view more information in this confidential issue: `https://gitlab.com/gitlab-org/gitlab/-/issues/31011`
-- `applies_to_all_protected_branches` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335316) in GitLab 15.3.
-- Pagination support [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/366823) in GitLab 15.7. Feature flag `approval_rules_pagination` removed.
-- `usernames` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102446) in GitLab 15.8.
-
-{{< /history >}}
+> - Pagination support introduced in GitLab 15.3 [with a flag](../administration/feature_flags.md) named `approval_rules_pagination`. Enabled by default. GitLab team members can view more information in this confidential issue: `https://gitlab.com/gitlab-org/gitlab/-/issues/31011`
+> - `applies_to_all_protected_branches` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335316) in GitLab 15.3.
+> - Pagination support [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/366823) in GitLab 15.7. Feature flag `approval_rules_pagination` removed.
+> - `usernames` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102446) in GitLab 15.8.
 
 You can request information about a project's approval rules using the following endpoint:
 
@@ -532,16 +503,12 @@ Supported attributes:
 ]
 ```
 
-### Get single approval rule for project
+### Get a single project-level rule
 
-{{< history >}}
+> - `applies_to_all_protected_branches` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335316) in GitLab 15.3.
+> - `usernames` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102446) in GitLab 15.8.
 
-- `applies_to_all_protected_branches` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335316) in GitLab 15.3.
-- `usernames` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102446) in GitLab 15.8.
-
-{{< /history >}}
-
-You can request information about a single project's approval rule using the following endpoint:
+You can request information about a single project approval rules using the following endpoint:
 
 ```plaintext
 GET /projects/:id/approval_rules/:approval_rule_id
@@ -637,15 +604,11 @@ Supported attributes:
 }
 ```
 
-### Create project approval rule
+### Create project-level rule
 
-{{< history >}}
-
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/357300) the Vulnerability-Check feature in GitLab 15.0.
-- `applies_to_all_protected_branches` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335316) in GitLab 15.3.
-- `usernames` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102446) in GitLab 15.8.
-
-{{< /history >}}
+> - [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/357300) the Vulnerability-Check feature in GitLab 15.0.
+> - `applies_to_all_protected_branches` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335316) in GitLab 15.3.
+> - `usernames` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102446) in GitLab 15.8.
 
 You can create project approval rules using the following endpoint:
 
@@ -770,15 +733,11 @@ curl --request POST \
   --url "https://gitlab.example.com/api/v4/projects/<project_id>/approval_rules"
 ```
 
-### Update project approval rule
+### Update project-level rule
 
-{{< history >}}
-
-- [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/357300) the Vulnerability-Check feature in GitLab 15.0.
-- `applies_to_all_protected_branches` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335316) in GitLab 15.3.
-- `usernames` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102446) in GitLab 15.8.
-
-{{< /history >}}
+> - [Removed](https://gitlab.com/gitlab-org/gitlab/-/issues/357300) the Vulnerability-Check feature in GitLab 15.0.
+> - `applies_to_all_protected_branches` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/335316) in GitLab 15.3.
+> - `usernames` property [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/102446) in GitLab 15.8.
 
 You can update project approval rules using the following endpoint:
 
@@ -786,15 +745,12 @@ You can update project approval rules using the following endpoint:
 PUT /projects/:id/approval_rules/:approval_rule_id
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Approvers and groups (except hidden groups not in the `users` or `groups`
 parameters) are **removed**. Hidden groups are private groups the user doesn't
 have permission to view. Hidden groups are not removed by default unless the
 `remove_hidden_groups` parameter is `true`. This ensures hidden groups are
 not removed unintentionally when a user updates an approval rule.
-
-{{< /alert >}}
 
 Supported attributes:
 
@@ -893,7 +849,7 @@ Supported attributes:
 }
 ```
 
-### Delete project approval rule
+### Delete project-level rule
 
 You can delete project approval rules using the following endpoint:
 
@@ -908,7 +864,7 @@ Supported attributes:
 | `id`               | integer or string | Yes      | The ID or [URL-encoded path of a project](rest/_index.md#namespaced-paths). |
 | `approval_rule_id` | integer           | Yes      | The ID of a approval rule. |
 
-## Single merge request approval
+## Merge request-level MR approvals
 
 Configuration for approvals on a specific merge request. All endpoints require authentication.
 
@@ -1024,14 +980,10 @@ Supported attributes:
 }
 ```
 
-### Get merge request approval rules
+### Get merge request level rules
 
-{{< history >}}
-
-- Pagination support introduced in GitLab 15.3 [with a flag](../administration/feature_flags.md) named `approval_rules_pagination`. Enabled by default. GitLab team members can view more information in this confidential issue: `https://gitlab.com/gitlab-org/gitlab/-/issues/31011`
-- Pagination support [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/366823) in GitLab 15.7. Feature flag `approval_rules_pagination` removed.
-
-{{< /history >}}
+> - Pagination support introduced in GitLab 15.3 [with a flag](../administration/feature_flags.md) named `approval_rules_pagination`. Enabled by default. GitLab team members can view more information in this confidential issue: `https://gitlab.com/gitlab-org/gitlab/-/issues/31011`
+> - Pagination support [generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/366823) in GitLab 15.7. Feature flag `approval_rules_pagination` removed.
 
 You can request information about a merge request's approval rules using the following endpoint:
 
@@ -1165,7 +1117,7 @@ Supported attributes:
 ]
 ```
 
-### Get a single merge request rule
+### Get a single merge request level rule
 
 You can request information about a single merge request approval rule using the following endpoint:
 
@@ -1240,7 +1192,7 @@ Supported attributes:
 }
 ```
 
-### Create merge request rule
+### Create merge request level rule
 
 You can create merge request approval rules using the following endpoint:
 
@@ -1256,17 +1208,14 @@ Supported attributes:
 | `approvals_required`       | integer           | Yes | The number of required approvals for this rule.                              |
 | `merge_request_iid`        | integer           | Yes | The IID of the merge request.                                                |
 | `name`                     | string            | Yes | The name of the approval rule.                                               |
-| `approval_project_rule_id` | integer           | No | The ID of a project's approval rule.                                     |
+| `approval_project_rule_id` | integer           | No | The ID of a project-level approval rule.                                     |
 | `group_ids`                | Array             | No | The IDs of groups as approvers.                                              |
 | `user_ids`                 | Array             | No | The IDs of users as approvers. If you provide both `user_ids` and `usernames`, it adds both lists of users. |
 | `usernames`                | string array      | No | The usernames of approvers for this rule (same as `user_ids` but requires a list of usernames). If you provide both `user_ids` and `usernames`, it adds both lists of users. |
 
-{{< alert type="note" >}}
-
+NOTE:
 Setting `approval_project_rule_id` copies the `name`, `users` and
-`groups` of the project's rule. It uses the `approvals_required` you specify.
-
-{{< /alert >}}
+`groups` of the project-level rule. It uses the `approvals_required` you specify.
 
 ```json
 {
@@ -1326,7 +1275,7 @@ Setting `approval_project_rule_id` copies the `name`, `users` and
 }
 ```
 
-### Update merge request rule
+### Update merge request level rule
 
 To update merge request approval rules, use this endpoint:
 
@@ -1410,7 +1359,7 @@ Supported attributes:
 }
 ```
 
-### Delete merge request rule
+### Delete merge request level rule
 
 You can delete merge request approval rules using the following endpoint:
 

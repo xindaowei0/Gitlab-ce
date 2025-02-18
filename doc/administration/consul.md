@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: How to set up Consul
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 A Consul cluster consists of both
 [server and client agents](https://developer.hashicorp.com/consul/docs/agent).
@@ -129,9 +126,9 @@ Below are some examples of TLS encryption.
 
 In the following example, the server uses TLS for incoming connections (without client TLS authentication).
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Consul server node" >}}
+:::TabTitle Consul server node
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -154,9 +151,7 @@ In the following example, the server uses TLS for incoming connections (without 
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Consul client node" >}}
+:::TabTitle Consul client node
 
 The following can be configured on a Patroni node for example.
 
@@ -178,17 +173,15 @@ The following can be configured on a Patroni node for example.
 Patroni talks to the local Consul agent which does not use TLS for incoming
 connections. Hence the HTTP URL for `patroni['consul']['url']`.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 #### Default TLS support
 
 In the following example, the server uses mutual TLS authentication.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Consul server node" >}}
+:::TabTitle Consul server node
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -210,9 +203,7 @@ In the following example, the server uses mutual TLS authentication.
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Consul client node" >}}
+:::TabTitle Consul client node
 
 The following can be configured on a Patroni node for example.
 
@@ -237,9 +228,7 @@ Patroni talks to the local Consul agent which does not use TLS for incoming
 connections, even though it uses TLS authentication to Consul server nodes.
 Hence the HTTP URL for `patroni['consul']['url']`.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 #### Full TLS support
 
@@ -248,9 +237,9 @@ In the following example, both client and server use mutual TLS authentication.
 The Consul server, client, and Patroni client certificates must be issued by the
 same CA for mutual TLS authentication to work.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Consul server node" >}}
+:::TabTitle Consul server node
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -272,9 +261,7 @@ same CA for mutual TLS authentication to work.
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Consul client node" >}}
+:::TabTitle Consul client node
 
 The following can be configured on a Patroni node for example.
 
@@ -302,9 +289,7 @@ The following can be configured on a Patroni node for example.
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Gossip encryption
 

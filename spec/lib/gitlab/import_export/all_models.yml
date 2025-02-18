@@ -286,7 +286,6 @@ merge_requests:
 - scan_result_policy_reads_through_approval_rules
 - running_scan_result_policy_violations
 - failed_scan_result_policy_violations
-- approval_metrics
 external_pull_requests:
 - project
 merge_request_diff:
@@ -787,7 +786,6 @@ project:
 - source_pipelines
 - sourced_pipelines
 - vulnerabilities
-- vulnerability_archives
 - vulnerability_exports
 - vulnerability_findings
 - vulnerability_feedback

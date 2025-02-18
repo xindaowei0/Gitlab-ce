@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: SAML SSO for GitLab.com groups
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
 Users can sign in to GitLab through their SAML identity provider.
 
@@ -184,11 +181,8 @@ For more information, see the [OneLogin configuration example](example_saml_conf
 
 ### Configure assertions
 
-{{< alert type="note" >}}
-
+NOTE:
 These attributes are case-insensitive.
-
-{{< /alert >}}
 
 At minimum, you must configure the following assertions:
 
@@ -244,11 +238,7 @@ If the **NameID** is configured with the email address, [change the **NameID** f
 
 ## Configure GitLab
 
-{{< history >}}
-
-- Ability to set a custom role as the default membership role [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/417285) in GitLab 16.7.
-
-{{< /history >}}
+> - Ability to set a custom role as the default membership role [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/417285) in GitLab 16.7.
 
 After you set up your identity provider to work with GitLab, you must configure GitLab to use it for authentication:
 
@@ -278,11 +268,8 @@ After you set up your identity provider to work with GitLab, you must configure 
      For more information, see the [SSO enforcement documentation](#sso-enforcement).
 1. Select **Save changes**.
 
-{{< alert type="note" >}}
-
+NOTE:
 The certificate [fingerprint algorithm](../../../integration/saml.md#configure-saml-on-your-idp) must be in SHA1. When configuring the identity provider (such as [Google Workspace](#google-workspace)), use a secure signature algorithm.
-
-{{< /alert >}}
 
 If you are having issues configuring GitLab, see the [troubleshooting documentation](#troubleshooting).
 
@@ -301,17 +288,10 @@ When a user tries to sign in with Group SSO, GitLab attempts to find or create a
 
 ### Link SAML to your existing GitLab.com account
 
-{{< history >}}
+> - **Remember me** checkbox [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/121569) in GitLab 15.7.
 
-- **Remember me** checkbox [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/121569) in GitLab 15.7.
-
-{{< /history >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 If the user is an [enterprise user](../../enterprise_user/_index.md) of that group, the following steps do not apply. The enterprise user must instead [sign in with a SAML account that has the same email as the GitLab account](#returning-users-automatic-identity-relinking). This allows GitLab to link the SAML account to the existing account.
-
-{{< /alert >}}
 
 To link SAML to your existing GitLab.com account:
 
@@ -342,11 +322,7 @@ are then redirected to sign in through the identity provider.
 
 ### Manage user SAML identity
 
-{{< history >}}
-
-- Update of SAML identities using the SAML API [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/227841) in GitLab 15.5.
-
-{{< /history >}}
+> - Update of SAML identities using the SAML API [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/227841) in GitLab 15.5.
 
 GitLab.com uses the SAML **NameID** to identify users. The **NameID** is:
 
@@ -381,23 +357,16 @@ Alternatively, ask the users to reconnect their SAML account.
 1. Ask relevant users to [unlink their account from the group](#unlink-accounts).
 1. Ask relevant users to [link their account to the new SAML app](#link-saml-to-your-existing-gitlabcom-account).
 
-{{< alert type="warning" >}}
-
+WARNING:
 After users have signed into GitLab using SSO SAML, changing the **NameID** value
 breaks the configuration and could lock users out of the GitLab group.
-
-{{< /alert >}}
 
 For more information on the recommended value and format for specific identity
 providers, see [set up your identity provider](#set-up-your-identity-provider).
 
 ### Configure enterprise user settings from SAML response
 
-{{< history >}}
-
-- [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/412898) to configure only enterprise user settings in GitLab 16.7.
-
-{{< /history >}}
+> - [Changed](https://gitlab.com/gitlab-org/gitlab/-/issues/412898) to configure only enterprise user settings in GitLab 16.7.
 
 GitLab allows setting certain user attributes based on values from the SAML response.
 An existing user's attributes are updated from the SAML response values if that
@@ -442,11 +411,7 @@ convert the information to XML. An example SAML response is shown here.
 
 ### Bypass user email confirmation with verified domains
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/238461) in GitLab 15.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/238461) in GitLab 15.4.
 
 By default, users provisioned with SAML or SCIM are sent a verification email to verify their identity. Instead, you can
 [configure GitLab with a custom domain](../../enterprise_user/_index.md#set-up-a-verified-domain) and GitLab
@@ -458,11 +423,7 @@ automatically confirms user accounts. Users still receive an
 
 ### Disable password authentication for enterprise users
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/373718) in GitLab 17.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/373718) in GitLab 17.4.
 
 Prerequisites:
 
@@ -506,12 +467,9 @@ Users can unlink SAML for a group from their profile page. This can be helpful i
 - You no longer want a group to be able to sign you in to GitLab.com.
 - Your SAML **NameID** has changed and so GitLab can no longer find your user.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Unlinking an account removes all roles assigned to that user in the group.
 If a user re-links their account, roles need to be reassigned.
-
-{{< /alert >}}
 
 Groups require at least one owner. If your account is the only owner in the
 group, you are not allowed to unlink the account. In that case, set up another user as a
@@ -526,13 +484,9 @@ For example, to unlink the `MyOrg` account:
 
 ## SSO enforcement
 
-{{< history >}}
-
-- [Improved](https://gitlab.com/gitlab-org/gitlab/-/issues/215155) in GitLab 15.5 [with a flag](../../../administration/feature_flags.md) named `transparent_sso_enforcement` to include transparent enforcement even when SSO enforcement is not enabled. Disabled on GitLab.com.
-- [Improved](https://gitlab.com/gitlab-org/gitlab/-/issues/375788) in GitLab 15.8 by enabling transparent SSO by default on GitLab.com.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/389562) in GitLab 15.10. Feature flag `transparent_sso_enforcement` removed.
-
-{{< /history >}}
+> - [Improved](https://gitlab.com/gitlab-org/gitlab/-/issues/215155) in GitLab 15.5 [with a flag](../../../administration/feature_flags.md) named `transparent_sso_enforcement` to include transparent enforcement even when SSO enforcement is not enabled. Disabled on GitLab.com.
+> - [Improved](https://gitlab.com/gitlab-org/gitlab/-/issues/375788) in GitLab 15.8 by enabling transparent SSO by default on GitLab.com.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/389562) in GitLab 15.10. Feature flag `transparent_sso_enforcement` removed.
 
 On GitLab.com, SSO is enforced:
 

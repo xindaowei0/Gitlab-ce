@@ -316,14 +316,14 @@ export default {
     canReportSpam() {
       return this.workItem.userPermissions?.reportSpam;
     },
-    canUpdateMetadata() {
+    canSetWorkItemMetadata() {
       return this.workItem.userPermissions?.setWorkItemMetadata;
     },
     canAdminWorkItemLink() {
       return this.workItem.userPermissions?.adminWorkItemLink;
     },
     canAssignUnassignUser() {
-      return this.workItemAssignees && this.canUpdateMetadata;
+      return this.workItemAssignees && this.canSetWorkItemMetadata;
     },
     isDiscussionLocked() {
       return this.workItemNotes?.discussionLocked;
@@ -901,7 +901,6 @@ export default {
                 :can-delete="canDelete"
                 :can-report-spam="canReportSpam"
                 :can-update="canUpdate"
-                :can-update-metadata="canUpdateMetadata"
                 :is-confidential="workItem.confidential"
                 :is-discussion-locked="isDiscussionLocked"
                 :is-parent-confidential="parentWorkItemConfidentiality"
@@ -968,7 +967,6 @@ export default {
                 :work-item-iid="workItem.iid"
                 :update-in-progress="updateInProgress"
                 :without-heading-anchors="isDrawer"
-                :hide-fullscreen-markdown-button="isDrawer"
                 @updateWorkItem="updateWorkItem"
                 @updateDraft="updateDraft('description', $event)"
                 @cancelEditing="cancelEditing"
@@ -1031,9 +1029,6 @@ export default {
               :class="{ 'gl-mt-0': isDrawer }"
               :work-item-id="workItem.id"
               :work-item-iid="iid"
-              :work-item-full-path="workItemFullPath"
-              :work-item-web-url="workItem.webUrl"
-              :is-group="isGroupWorkItem"
               :upload-error="designUploadError"
               :upload-error-variant="designUploadErrorVariant"
               :is-saving="isSaving"
@@ -1115,7 +1110,6 @@ export default {
               :use-h2="!isModalOrDrawer"
               :small-header-style="isModal"
               :parent-id="parentWorkItemId"
-              :hide-fullscreen-markdown-button="isDrawer"
               @error="updateError = $event"
               @openReportAbuse="openReportAbuseModal"
               @startEditing="isAddingNotes = true"

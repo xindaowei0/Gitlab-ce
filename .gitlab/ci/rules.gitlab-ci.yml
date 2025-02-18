@@ -401,7 +401,7 @@
   - "scripts/rspec_helpers.sh"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
 
 .search-backend-patterns: &search-backend-patterns
@@ -508,14 +508,13 @@
   - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
 
 # .code-patterns + .backstage-patterns
 .code-backstage-patterns: &code-backstage-patterns
   - ".{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - "eslint.config.mjs"
-  - ".eslint_todo/*.mjs"
   - ".browserslistrc"
   - ".stylelintrc"
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
@@ -538,7 +537,7 @@
   - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
   # Backstage changes
   - "Dangerfile"
@@ -575,7 +574,7 @@
   - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
   # QA changes
   - ".dockerignore"
@@ -618,7 +617,7 @@
   - "{,jh/}qa/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
 
 # .code-backstage-qa-patterns + .workhorse-patterns
@@ -650,7 +649,7 @@
   - "{,jh/}.gitlab/ci/**/*"
   # Mapped patterns (see tests.yml)
   - "data/whats_new/*.yml"
-  - "doc/_index.md"
+  - "doc/index.md"
   - "doc/api/settings.md"
   # Backstage changes
   - "Dangerfile"

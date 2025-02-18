@@ -1,17 +1,14 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use Git branches to develop new features. Add branch protections to critical branches to ensure only trusted users can merge into them.
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Use Git branches to develop new features. Add branch protections to critical branches to ensure only trusted users can merge into them."
 title: Default branch
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 When you create a new [project](../../_index.md), GitLab creates a default branch
 in the repository. A default branch has special configuration options not shared
@@ -30,9 +27,9 @@ GitLab checks first for specific customizations, then checks at a broader level,
 using the GitLab default only if no customizations are set:
 
 1. A [project-specific](#change-the-default-branch-name-for-a-project) custom default branch name.
-1. [Custom group default branch name](#change-the-default-branch-name-for-new-projects-in-a-group) specified in a project's direct subgroup.
-1. Custom group default branch name specified in a project's top-level group.
-1. A custom default branch name set for the [instance](#change-the-default-branch-name-for-new-projects-in-an-instance).
+1. [Custom group default branch name](#group-level-custom-initial-branch-name) specified in project's direct subgroup.
+1. [Custom group default branch name](#group-level-custom-initial-branch-name) specified in project's top-level group.
+1. A custom default branch name set for the [instance](#instance-level-custom-initial-branch-name).
 1. If no custom default branch name is set at any level, GitLab defaults to `main`.
 
 In the GitLab UI, you can change the defaults at any level. GitLab also provides
@@ -57,14 +54,17 @@ To update the default branch for an individual [project](../../_index.md):
 API users can also use the `default_branch` attribute of the
 [Projects API](../../../../api/projects.md) when creating or editing a project.
 
-## Change the default branch name for new projects in an instance
+## Change the default branch name for an instance or group
 
-{{< details >}}
+GitLab administrators can configure a new default branch name for the
+[entire instance](#instance-level-custom-initial-branch-name) or for
+[individual groups](#group-level-custom-initial-branch-name).
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+### Instance-level custom initial branch name
 
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 [Administrators](../../../permissions.md) of GitLab Self-Managed can
 customize the initial branch for projects hosted on that instance. Individual
@@ -80,13 +80,9 @@ Projects created on this instance after you change the setting use the
 custom branch name, unless a group or subgroup configuration
 overrides it.
 
-## Change the default branch name for new projects in a group
+### Group-level custom initial branch name
 
-Prerequisites:
-
-- You must have the Owner role for the group and subgroups.
-
-To change the default branch name for new projects in a group:
+Users with the Owner role of groups and subgroups can configure the default branch name for a group:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > Repository**.
@@ -99,21 +95,16 @@ unless a subgroup configuration overrides it.
 
 ## Protect initial default branches
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- Full protection after initial push [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118729) in GitLab 16.0.
-
-{{< /history >}}
+> - Full protection after initial push [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/118729) in GitLab 16.0.
 
 GitLab administrators and group owners can define [branch protections](protected.md)
-to apply to every repository's default branch for the instance, or for individual groups, with one of these options:
+to apply to every repository's default branch
+[for the instance](#instance-level-default-branch-protection) and
+[individual groups](#group-level-default-branch-protection) with one of the following options:
 
 - **Fully protected** - Default value. Developers cannot push new commits, but maintainers can.
   No one can force push.
@@ -126,20 +117,14 @@ to apply to every repository's default branch for the instance, or for individua
 - **Not protected** - Both developers and maintainers can push new commits
   and force push.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Unless **Fully protected** is chosen, a malicious developer could attempt to steal your sensitive data. For example, a malicious `.gitlab-ci.yml` file could be committed to a protected branch and later, if a pipeline is run against that branch, result in exfiltration of group CI/CD variables.
 
-{{< /alert >}}
+### Instance-level default branch protection
 
-### For all projects in an instance
-
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 This setting applies only to each repository's default branch. To protect other branches,
 you must either:
@@ -160,12 +145,9 @@ groups and subgroups can override the instance default setting for their project
 
 #### Prevent overrides of default branch protection
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
 Group owners can override protections for default branches set for an entire instance
 on a per-group basis. In
@@ -178,20 +160,14 @@ disable this privilege for group owners, enforcing the protection rule set for t
 1. Clear the **Allow owners to manage default branch protection per group** checkbox.
 1. Select **Save changes**.
 
-{{< alert type="note" >}}
-
+NOTE:
 GitLab administrators can still update the default branch protection of a group.
 
-{{< /alert >}}
+### Group-level default branch protection
 
-### For all projects in a group
-
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Group owners can override protections for default branches set for an entire instance
 on a per-group basis. In
@@ -207,15 +183,12 @@ which locks this setting for group owners.
 
 ## Update the default branch name in your repository
 
-{{< alert type="warning" >}}
-
+WARNING:
 Changing the name of your default branch can potentially break tests,
 CI/CD configuration, services, helper utilities, and any integrations your repository
 uses. Before you change this branch name, consult with your project owners and maintainers.
 Ensure they understand the scope of this change includes references to the old
 branch name in related code and scripts.
-
-{{< /alert >}}
 
 When you change the default branch name for an existing repository, don't create a new branch.
 Preserve the history of your default branch by renaming it. This example renames a Git repository's

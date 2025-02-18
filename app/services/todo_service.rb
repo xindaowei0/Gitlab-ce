@@ -332,13 +332,24 @@ class TodoService
   end
 
   def excluded_user_ids(users, attributes)
-    return [] unless users.present?
-    return [] if Todo::ACTIONS_MULTIPLE_ALLOWED.include?(attributes.fetch(:action))
+    users_single_todos, users_multiple_todos = users.partition { |u| Feature.disabled?(:multiple_todos, u) }
+    excluded_user_ids = []
 
-    pending_todos(
-      users,
-      attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion, :action)
-    ).distinct_user_ids
+    if users_single_todos.present?
+      excluded_user_ids += pending_todos(
+        users_single_todos,
+        attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion)
+      ).distinct_user_ids
+    end
+
+    if users_multiple_todos.present? && Todo::ACTIONS_MULTIPLE_ALLOWED.exclude?(attributes.fetch(:action))
+      excluded_user_ids += pending_todos(
+        users_multiple_todos,
+        attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion, :action)
+      ).distinct_user_ids
+    end
+
+    excluded_user_ids
   end
 
   def bulk_insert_todos(users, attributes)
@@ -390,20 +401,20 @@ class TodoService
   end
 
   def create_assignment_todo(target, author, old_assignees = [])
-    if target.assignees.any?
-      project = target.project
-      assignees = target.assignees - old_assignees
-      attributes = attributes_for_todo(project, target, author, Todo::ASSIGNED)
+    return unless target.assignees.any?
 
-      create_todos(assignees, attributes, target_namespace(target), project)
-    end
+    project = target.project
+    assignees = target.assignees - old_assignees
+    attributes = attributes_for_todo(project, target, author, ::Todo::ASSIGNED)
+
+    create_todos(assignees, attributes, target_namespace(target), project)
   end
 
   def create_reviewer_todo(target, author, old_reviewers = [])
-    if target.reviewers.any?
-      reviewers = target.reviewers - old_reviewers
-      create_request_review_todo(target, author, reviewers)
-    end
+    return unless target.reviewers.any?
+
+    reviewers = target.reviewers - old_reviewers
+    create_request_review_todo(target, author, reviewers)
   end
 
   def create_mention_todos(parent, target, author, note = nil, skip_users = [])

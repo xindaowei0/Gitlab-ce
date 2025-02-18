@@ -65,11 +65,8 @@ As an MVC, we recommend beginning with a project-level endpoint. A typical itera
 
 Using instance-level endpoints requires [stricter naming conventions](#naming-conventions).
 
-{{< alert type="note" >}}
-
+NOTE:
 Composer package naming scope is Instance Level.
-
-{{< /alert >}}
 
 ### Naming conventions
 
