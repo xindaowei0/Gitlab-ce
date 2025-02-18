@@ -17235,9 +17235,6 @@ msgstr ""
 msgid "CreateValueStreamForm|Name is required"
 msgstr ""
 
-msgid "CreateValueStreamForm|New Value Stream"
-msgstr ""
-
 msgid "CreateValueStreamForm|New stage"
 msgstr ""
 
