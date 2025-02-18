@@ -5067,7 +5067,13 @@ msgstr ""
 msgid "AdminUsers|Without two-factor authentication"
 msgstr ""
 
+msgid "AdminUsers|You are about to permanently delete the user %{username}. Issues, merge requests, and groups linked to them will be transferred to a system-wide \"Ghost-user\". Once you %{strongStart}Delete user%{strongEnd}, it cannot be undone or recovered."
+msgstr ""
+
 msgid "AdminUsers|You are about to permanently delete the user %{username}. Issues, merge requests, and groups linked to them will be transferred to a system-wide \"Ghost-user\". To avoid data loss, consider using the %{strongStart}block user%{strongEnd} feature instead. Once you %{strongStart}Delete user%{strongEnd}, it cannot be undone or recovered."
+msgstr ""
+
+msgid "AdminUsers|You are about to permanently delete the user %{username}. This will delete all issues, merge requests, groups, and projects linked to them. After you %{strongStart}Delete user%{strongEnd}, you cannot undo this action or recover the data."
 msgstr ""
 
 msgid "AdminUsers|You are about to permanently delete the user %{username}. This will delete all issues, merge requests, groups, and projects linked to them. To avoid data loss, consider using the %{strongStart}Block user%{strongEnd} feature instead. After you %{strongStart}Delete user%{strongEnd}, you cannot undo this action or recover the data."
@@ -19529,10 +19535,10 @@ msgid_plural "Dependencies|%{projectCount} projects"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Dependencies|%{remainingLicensesCount} more"
+msgid "Dependencies|(top level)"
 msgstr ""
 
-msgid "Dependencies|(top level)"
+msgid "Dependencies|+%{remainingLicensesCount} more"
 msgstr ""
 
 msgid "Dependencies|All"
@@ -33989,6 +33995,11 @@ msgstr ""
 msgid "Licenses|The file could not be uploaded."
 msgstr ""
 
+msgid "Licenses|This package also includes a license which was not identified by the scanner."
+msgid_plural "Licenses|This package also includes %{count} licenses which were not identified by the scanner."
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "Limit display of time tracking units to hours."
 msgstr ""
 
@@ -46037,6 +46048,9 @@ msgstr ""
 msgid "ProjectsNew|Experimental settings"
 msgstr ""
 
+msgid "ProjectsNew|FogBugz URL"
+msgstr ""
+
 msgid "ProjectsNew|Get started with one of our popular project templates."
 msgstr ""
 
@@ -46050,6 +46064,9 @@ msgid "ProjectsNew|Import"
 msgstr ""
 
 msgid "ProjectsNew|Import project"
+msgstr ""
+
+msgid "ProjectsNew|Import projects from FogBugz"
 msgstr ""
 
 msgid "ProjectsNew|Import projects from Gitea"
@@ -46140,6 +46157,9 @@ msgid "ProjectsNew|You've reached your limit of %{limit} projects created. Conta
 msgstr ""
 
 msgid "ProjectsNew|Your project will be created at:"
+msgstr ""
+
+msgid "ProjectsNew|https://mycompany.fogbugz.com"
 msgstr ""
 
 msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."
@@ -67442,6 +67462,9 @@ msgid "Your device is not compatible with GitLab. Please try another device"
 msgstr ""
 
 msgid "Your device was successfully set up! Give it a name and register it with the GitLab server."
+msgstr ""
+
+msgid "Your email"
 msgstr ""
 
 msgid "Your feedback is important to us 👋"
