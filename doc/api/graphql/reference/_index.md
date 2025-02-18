@@ -19618,6 +19618,22 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="addonuserauthoredmergerequestsupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Merge requests updated after the timestamp. |
 | <a id="addonuserauthoredmergerequestsupdatedbefore"></a>`updatedBefore` | [`Time`](#time) | Merge requests updated before the timestamp. |
 
+##### `AddOnUser.contributedGroups`
+
+Groups the user has contributed to.
+
+Returns [`GroupConnection`](#groupconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="addonusercontributedgroupssort"></a>`sort` | [`GroupSort`](#groupsort) | Sort contributed groups. |
+
 ##### `AddOnUser.contributedProjects`
 
 Projects the user has contributed to.
@@ -20630,6 +20646,22 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="autocompleteduserauthoredmergerequeststargetbranches"></a>`targetBranches` | [`[String!]`](#string) | Array of target branch names. All resolved merge requests will have one of these branches as their target. |
 | <a id="autocompleteduserauthoredmergerequestsupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Merge requests updated after the timestamp. |
 | <a id="autocompleteduserauthoredmergerequestsupdatedbefore"></a>`updatedBefore` | [`Time`](#time) | Merge requests updated before the timestamp. |
+
+##### `AutocompletedUser.contributedGroups`
+
+Groups the user has contributed to.
+
+Returns [`GroupConnection`](#groupconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="autocompletedusercontributedgroupssort"></a>`sort` | [`GroupSort`](#groupsort) | Sort contributed groups. |
 
 ##### `AutocompletedUser.contributedProjects`
 
@@ -23385,6 +23417,22 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="currentuserauthoredmergerequeststargetbranches"></a>`targetBranches` | [`[String!]`](#string) | Array of target branch names. All resolved merge requests will have one of these branches as their target. |
 | <a id="currentuserauthoredmergerequestsupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Merge requests updated after the timestamp. |
 | <a id="currentuserauthoredmergerequestsupdatedbefore"></a>`updatedBefore` | [`Time`](#time) | Merge requests updated before the timestamp. |
+
+##### `CurrentUser.contributedGroups`
+
+Groups the user has contributed to.
+
+Returns [`GroupConnection`](#groupconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="currentusercontributedgroupssort"></a>`sort` | [`GroupSort`](#groupsort) | Sort contributed groups. |
 
 ##### `CurrentUser.contributedProjects`
 
@@ -29507,6 +29555,22 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestassigneeauthoredmergerequestsupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Merge requests updated after the timestamp. |
 | <a id="mergerequestassigneeauthoredmergerequestsupdatedbefore"></a>`updatedBefore` | [`Time`](#time) | Merge requests updated before the timestamp. |
 
+##### `MergeRequestAssignee.contributedGroups`
+
+Groups the user has contributed to.
+
+Returns [`GroupConnection`](#groupconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mergerequestassigneecontributedgroupssort"></a>`sort` | [`GroupSort`](#groupsort) | Sort contributed groups. |
+
 ##### `MergeRequestAssignee.contributedProjects`
 
 Projects the user has contributed to.
@@ -29918,6 +29982,22 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestauthorauthoredmergerequeststargetbranches"></a>`targetBranches` | [`[String!]`](#string) | Array of target branch names. All resolved merge requests will have one of these branches as their target. |
 | <a id="mergerequestauthorauthoredmergerequestsupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Merge requests updated after the timestamp. |
 | <a id="mergerequestauthorauthoredmergerequestsupdatedbefore"></a>`updatedBefore` | [`Time`](#time) | Merge requests updated before the timestamp. |
+
+##### `MergeRequestAuthor.contributedGroups`
+
+Groups the user has contributed to.
+
+Returns [`GroupConnection`](#groupconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mergerequestauthorcontributedgroupssort"></a>`sort` | [`GroupSort`](#groupsort) | Sort contributed groups. |
 
 ##### `MergeRequestAuthor.contributedProjects`
 
@@ -30382,6 +30462,22 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestparticipantauthoredmergerequestsupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Merge requests updated after the timestamp. |
 | <a id="mergerequestparticipantauthoredmergerequestsupdatedbefore"></a>`updatedBefore` | [`Time`](#time) | Merge requests updated before the timestamp. |
 
+##### `MergeRequestParticipant.contributedGroups`
+
+Groups the user has contributed to.
+
+Returns [`GroupConnection`](#groupconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mergerequestparticipantcontributedgroupssort"></a>`sort` | [`GroupSort`](#groupsort) | Sort contributed groups. |
+
 ##### `MergeRequestParticipant.contributedProjects`
 
 Projects the user has contributed to.
@@ -30812,6 +30908,22 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="mergerequestreviewerauthoredmergerequeststargetbranches"></a>`targetBranches` | [`[String!]`](#string) | Array of target branch names. All resolved merge requests will have one of these branches as their target. |
 | <a id="mergerequestreviewerauthoredmergerequestsupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Merge requests updated after the timestamp. |
 | <a id="mergerequestreviewerauthoredmergerequestsupdatedbefore"></a>`updatedBefore` | [`Time`](#time) | Merge requests updated before the timestamp. |
+
+##### `MergeRequestReviewer.contributedGroups`
+
+Groups the user has contributed to.
+
+Returns [`GroupConnection`](#groupconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="mergerequestreviewercontributedgroupssort"></a>`sort` | [`GroupSort`](#groupsort) | Sort contributed groups. |
 
 ##### `MergeRequestReviewer.contributedProjects`
 
@@ -37934,6 +38046,22 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="usercoreauthoredmergerequestsupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Merge requests updated after the timestamp. |
 | <a id="usercoreauthoredmergerequestsupdatedbefore"></a>`updatedBefore` | [`Time`](#time) | Merge requests updated before the timestamp. |
 
+##### `UserCore.contributedGroups`
+
+Groups the user has contributed to.
+
+Returns [`GroupConnection`](#groupconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+###### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="usercorecontributedgroupssort"></a>`sort` | [`GroupSort`](#groupsort) | Sort contributed groups. |
+
 ##### `UserCore.contributedProjects`
 
 Projects the user has contributed to.
@@ -41605,6 +41733,27 @@ Values for sorting releases belonging to a group.
 | ----- | ----------- |
 | <a id="groupreleasesortreleased_at_asc"></a>`RELEASED_AT_ASC` | Released at by ascending order. |
 | <a id="groupreleasesortreleased_at_desc"></a>`RELEASED_AT_DESC` | Released at by descending order. |
+
+### `GroupSort`
+
+Values for sorting groups.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="groupsortcreated_asc"></a>`CREATED_ASC` | Created at ascending order. |
+| <a id="groupsortcreated_desc"></a>`CREATED_DESC` | Created at descending order. |
+| <a id="groupsortid_asc"></a>`ID_ASC` | ID by ascending order. |
+| <a id="groupsortid_desc"></a>`ID_DESC` | ID by descending order. |
+| <a id="groupsortname_asc"></a>`NAME_ASC` | Name by ascending order. |
+| <a id="groupsortname_desc"></a>`NAME_DESC` | Name by descending order. |
+| <a id="groupsortpath_asc"></a>`PATH_ASC` | Path by ascending order. |
+| <a id="groupsortpath_desc"></a>`PATH_DESC` | Path by descending order. |
+| <a id="groupsortupdated_asc"></a>`UPDATED_ASC` | Updated at ascending order. |
+| <a id="groupsortupdated_desc"></a>`UPDATED_DESC` | Updated at descending order. |
+| <a id="groupsortcreated_asc"></a>`created_asc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `CREATED_ASC`. |
+| <a id="groupsortcreated_desc"></a>`created_desc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `CREATED_DESC`. |
+| <a id="groupsortupdated_asc"></a>`updated_asc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `UPDATED_ASC`. |
+| <a id="groupsortupdated_desc"></a>`updated_desc` {{< icon name="warning-solid" >}} | **Deprecated** in GitLab 13.5. This was renamed. Use: `UPDATED_DESC`. |
 
 ### `GroupingEnum`
 
@@ -45908,6 +46057,22 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="userauthoredmergerequeststargetbranches"></a>`targetBranches` | [`[String!]`](#string) | Array of target branch names. All resolved merge requests will have one of these branches as their target. |
 | <a id="userauthoredmergerequestsupdatedafter"></a>`updatedAfter` | [`Time`](#time) | Merge requests updated after the timestamp. |
 | <a id="userauthoredmergerequestsupdatedbefore"></a>`updatedBefore` | [`Time`](#time) | Merge requests updated before the timestamp. |
+
+###### `User.contributedGroups`
+
+Groups the user has contributed to.
+
+Returns [`GroupConnection`](#groupconnection).
+
+This field returns a [connection](#connections). It accepts the
+four standard [pagination arguments](#pagination-arguments):
+`before: String`, `after: String`, `first: Int`, and `last: Int`.
+
+####### Arguments
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="usercontributedgroupssort"></a>`sort` | [`GroupSort`](#groupsort) | Sort contributed groups. |
 
 ###### `User.contributedProjects`
 

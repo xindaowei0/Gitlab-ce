@@ -42,6 +42,7 @@ RSpec.describe GitlabSchema.types['User'], feature_category: :user_profile do
       projectMemberships
       starredProjects
       contributedProjects
+      contributedGroups
       callouts
       namespace
       timelogs

@@ -106,6 +106,9 @@ module Types
     field :contributed_projects,
       description: 'Projects the user has contributed to.',
       resolver: Resolvers::Projects::UserContributedProjectsResolver
+    field :contributed_groups,
+      description: 'Groups the user has contributed to.',
+      resolver: Resolvers::UserContributedGroupsResolver
     field :namespace,
       type: Types::NamespaceType,
       null: true,
