@@ -1,0 +1,5 @@
+<%= @title %>
+
+<%= safe_format(s_('BulkImport|An error occurred while processing the placeholder reassignment CSV file for %{strong_open}%{group}%{strong_close}. Please try again.'), strong_open: '', strong_close: '', group: @group.name) %>
+
+<%= s_('BulkImport|View placeholders') %>: <%= group_group_members_url(@group, tab: 'placeholders') %>
