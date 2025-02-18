@@ -53,6 +53,7 @@ class Environment < ApplicationRecord
   before_validation :ensure_environment_tier
 
   before_save :set_environment_type
+  before_create :set_default_auto_stop_setting
   after_save :clear_reactive_cache!
 
   validates :name,
@@ -642,6 +643,16 @@ class Environment < ApplicationRecord
     else
       self.class.tiers[:other]
     end
+  end
+
+  def set_default_auto_stop_setting
+    return if auto_stop_setting_changed?
+
+    self.auto_stop_setting = if production? || staging?
+                               :with_action
+                             else
+                               :always
+                             end
   end
 end
 

@@ -764,6 +764,50 @@ RSpec.describe Environment, :use_clean_rails_memory_store_caching, feature_categ
     end
   end
 
+  describe '#set_default_auto_stop_setting' do
+    let(:environment) { create(:environment, auto_stop_in: 1) }
+
+    context 'when auto_stop_setting is not set' do
+      [:production, :staging].each do |tier|
+        context "when tier is #{tier}" do
+          let(:environment) { create(:environment, project: project, name: "#{tier}/feature") }
+
+          it 'sets the auto_stop_setting to :with_action' do
+            expect(environment.auto_stop_setting).to eq('with_action')
+          end
+        end
+      end
+
+      [:testing, :development, :other].each do |tier|
+        context "when tier is #{tier}" do
+          let(:environment) { create(:environment, project: project, name: "#{tier}/feature") }
+
+          it 'sets the auto_stop_setting to :always' do
+            expect(environment.auto_stop_setting).to eq('always')
+          end
+        end
+      end
+    end
+
+    context 'when auto_stop_setting is set already' do
+      context 'when tier is production' do
+        let(:environment) { create(:environment, auto_stop_setting: :always, name: "production/feature") }
+
+        it 'does not change the value' do
+          expect(environment.auto_stop_setting).to eq('always')
+        end
+      end
+
+      context 'when tier is other' do
+        let(:environment) { create(:environment, auto_stop_setting: :with_action, name: "other/feature") }
+
+        it 'does not change the value' do
+          expect(environment.auto_stop_setting).to eq('with_action')
+        end
+      end
+    end
+  end
+
   describe '#stop_actions_available?' do
     subject { environment.stop_actions_available? }
 
