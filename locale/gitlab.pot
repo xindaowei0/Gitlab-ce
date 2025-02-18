@@ -3592,6 +3592,9 @@ msgstr ""
 msgid "Add to tree"
 msgstr ""
 
+msgid "Add to work_item (deprecated, use /set_parent)"
+msgstr ""
+
 msgid "Add token"
 msgstr ""
 
