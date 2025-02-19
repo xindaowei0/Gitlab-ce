@@ -490,11 +490,11 @@ In addition to standard logging in the GitLab Rails Monolith instance, specializ
   - Rails: no
   - Sidekiq: yes
 
-### Content of the prompt from chat request
+### Content of the prompt from tool request
 
-  - Description: chat-related request
+  - Description: chat tool-related request
   - Class: `Gitlab::Llm::Chain::Concerns::AiDependent`
-  - Ai_event_name: prompt_content
+  - Ai_event_name: tool_prompt_content
   - Level: info
   - Arguments:
     - `prompt: prompt_text`

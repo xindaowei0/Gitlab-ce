@@ -83,7 +83,6 @@ Layout/LineBreakAfterFinalMixin:
     - 'ee/lib/ee/api/entities/project_push_rule.rb'
     - 'ee/lib/ee/gitlab/background_migration/create_compliance_standards_adherence.rb'
     - 'ee/lib/gitlab/auth/group_saml/identity_linker.rb'
-    - 'ee/lib/gitlab/llm/chain/tools/explain_code/prompts/anthropic.rb'
     - 'ee/lib/gitlab/search/zoekt/client.rb'
     - 'ee/lib/gitlab/status_page/storage/s3_multipart_upload.rb'
     - 'ee/lib/search/zoekt/query.rb'
