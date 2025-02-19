@@ -6115,6 +6115,9 @@ msgstr ""
 msgid "AmazonQ|Always off"
 msgstr ""
 
+msgid "AmazonQ|Amazon Q"
+msgstr ""
+
 msgid "AmazonQ|Amazon Q Configuration"
 msgstr ""
 
@@ -6287,6 +6290,9 @@ msgid "AmazonQ|Upgrade Java Maven application to Java 17 (Beta)"
 msgstr ""
 
 msgid "AmazonQ|Use Amazon Q to automate workflows, create a merge request from an issue, upgrade Java, and improve your code with AI-powered reviews."
+msgstr ""
+
+msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java."
 msgstr ""
 
 msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java. %{link_start}Learn more%{link_end}."
@@ -15298,6 +15304,9 @@ msgid "Configure Error Tracking"
 msgstr ""
 
 msgid "Configure GitLab"
+msgstr ""
+
+msgid "Configure GitLab Duo with Amazon Q"
 msgstr ""
 
 msgid "Configure GitLab runners to start using the Web Terminal. %{helpStart}Learn more.%{helpEnd}"
@@ -48909,6 +48918,9 @@ msgstr ""
 msgid "Role"
 msgstr ""
 
+msgid "Role ARN of AWS Identity Provider."
+msgstr ""
+
 msgid "Role promotions"
 msgstr ""
 
@@ -53008,6 +53020,9 @@ msgstr ""
 msgid "SecurityReports|Attach to existing issue"
 msgstr ""
 
+msgid "SecurityReports|Attach to new issue"
+msgstr ""
+
 msgid "SecurityReports|CVSS v%{version}:"
 msgstr ""
 
@@ -53051,6 +53066,9 @@ msgid "SecurityReports|Container scanning for registry scans the latest tag of e
 msgstr ""
 
 msgid "SecurityReports|Create Jira issue"
+msgstr ""
+
+msgid "SecurityReports|Create issue"
 msgstr ""
 
 msgid "SecurityReports|Detected in external sources such as running containers and URLs. These vulnerabilities are not necessarily associated with your GitLab project."
@@ -62295,6 +62313,9 @@ msgid "Use Amazon Q to streamline development workflow and project upgrades (Bet
 msgstr ""
 
 msgid "Use CRON syntax. %{linkStart}Learn more.%{linkEnd}"
+msgstr ""
+
+msgid "Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java. GitLab Duo with Amazon Q is separate from GitLab Duo Pro and Enterprise."
 msgstr ""
 
 msgid "Use Regular Expression"
