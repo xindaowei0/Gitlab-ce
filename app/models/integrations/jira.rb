@@ -188,6 +188,8 @@ module Integrations
     data_field :vulnerabilities_enabled
     data_field :vulnerabilities_issuetype
     data_field :customize_jira_issue_enabled
+    data_field :vulnerabilities_webhook_id
+    data_field :vulnerabilities_webhook_secret
 
     # When these are false GitLab does not create cross reference
     # comments on Jira except when an issue gets transitioned.

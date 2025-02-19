@@ -14,6 +14,6 @@ RSpec.describe Integrations::JiraTrackerData, feature_category: :integrations do
   describe 'encrypted attributes' do
     subject { described_class.attr_encrypted_attributes.keys }
 
-    it { is_expected.to contain_exactly(:api_url, :password, :url, :username) }
+    it { is_expected.to contain_exactly(:api_url, :password, :url, :username, :vulnerabilities_webhook_secret) }
   end
 end
