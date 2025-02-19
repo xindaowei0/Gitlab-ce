@@ -127,6 +127,12 @@ class MergeRequestDiffCommit < ApplicationRecord
     committer&.email
   end
 
+  def message
+    called_from = caller_locations(2, 1).first.path
+
+    raise("mrdc#message called via #{called_from}")
+  end
+
   def to_hash
     super.merge({ 'id' => sha })
   end
