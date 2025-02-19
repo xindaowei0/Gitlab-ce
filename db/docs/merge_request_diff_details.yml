@@ -8,6 +8,7 @@ description: External MR diff replication detail
 introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/34248
 milestone: '13.4'
 gitlab_schema: gitlab_main_cell
+exempt_from_sharding: true
 desired_sharding_key:
   project_id:
     references: projects
