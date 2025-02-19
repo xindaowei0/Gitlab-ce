@@ -6412,7 +6412,7 @@ msgstr ""
 msgid "An error occurred previewing the blob"
 msgstr ""
 
-msgid "An error occurred when trying to display this GLQL block:"
+msgid "An error occurred when trying to display this GLQL view:"
 msgstr ""
 
 msgid "An error occurred when updating the title"
@@ -34188,6 +34188,9 @@ msgstr ""
 msgid "List your Gitea repositories"
 msgstr ""
 
+msgid "Load GLQL view"
+msgstr ""
+
 msgid "Load more"
 msgstr ""
 
@@ -36434,25 +36437,10 @@ msgstr ""
 msgid "MissingSSHKeyWarningLink|You won't be able to pull or push repositories via SSH until you add an SSH key to your profile"
 msgstr ""
 
-msgid "MlExperimentTracking|-"
-msgstr ""
-
 msgid "MlExperimentTracking|Are you sure you would like to delete this model?"
 msgstr ""
 
-msgid "MlExperimentTracking|Artifacts"
-msgstr ""
-
-msgid "MlExperimentTracking|Author"
-msgstr ""
-
-msgid "MlExperimentTracking|CI Job"
-msgstr ""
-
 msgid "MlExperimentTracking|Create an experiment using MLflow"
-msgstr ""
-
-msgid "MlExperimentTracking|Create new runs"
 msgstr ""
 
 msgid "MlExperimentTracking|Created"
@@ -36488,9 +36476,6 @@ msgstr ""
 msgid "MlExperimentTracking|Deleting this run will delete the associated parameters, metrics, and metadata."
 msgstr ""
 
-msgid "MlExperimentTracking|Details"
-msgstr ""
-
 msgid "MlExperimentTracking|Download as CSV"
 msgstr ""
 
@@ -36507,9 +36492,6 @@ msgid "MlExperimentTracking|Experiments keep track of comparable model runs, and
 msgstr ""
 
 msgid "MlExperimentTracking|Failed to load experiment candidates with error: %{message}"
-msgstr ""
-
-msgid "MlExperimentTracking|Filter runs"
 msgstr ""
 
 msgid "MlExperimentTracking|Get started with model experiments!"
@@ -36533,22 +36515,10 @@ msgstr ""
 msgid "MlExperimentTracking|Name"
 msgstr ""
 
-msgid "MlExperimentTracking|No artifacts"
-msgstr ""
-
 msgid "MlExperimentTracking|No candidates associated with this experiment"
 msgstr ""
 
 msgid "MlExperimentTracking|No logged experiment metadata"
-msgstr ""
-
-msgid "MlExperimentTracking|No name"
-msgstr ""
-
-msgid "MlExperimentTracking|No runs"
-msgstr ""
-
-msgid "MlExperimentTracking|No runs logged for the query. Create new runs using the MLflow client."
 msgstr ""
 
 msgid "MlExperimentTracking|Number of runs"
@@ -39994,7 +39964,7 @@ msgstr ""
 msgid "Online license"
 msgstr ""
 
-msgid "Only %{n} GLQL blocks can be automatically displayed on a page. Click the button below to manually display this block."
+msgid "Only %{n} GLQL views can be automatically displayed on a page. Click the button below to manually display this block."
 msgstr ""
 
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
