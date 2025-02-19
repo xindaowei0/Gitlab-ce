@@ -1,0 +1,10 @@
+---
+view_name: remote_development_namespace_cluster_agent_mappings
+classes:
+- RemoteDevelopment::NamespaceClusterAgentMapping
+feature_categories: []
+description:
+introduced_by_url: ''
+gitlab_schema: gitlab_main_cell
+milestone: '17.10'
+table_size: small
