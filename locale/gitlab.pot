@@ -2918,10 +2918,19 @@ msgstr ""
 msgid "AccessTokens|An error occurred while fetching the tokens."
 msgstr ""
 
+msgid "AccessTokens|An error occurred while revoking the token."
+msgstr ""
+
 msgid "AccessTokens|Are you sure you want to revoke the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
+msgid "AccessTokens|Are you sure you want to revoke the token \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
+msgstr ""
+
 msgid "AccessTokens|Are you sure you want to rotate the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
+msgstr ""
+
+msgid "AccessTokens|Are you sure you want to rotate the token \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
 msgid "AccessTokens|Are you sure?"
@@ -3028,10 +3037,16 @@ msgstr ""
 msgid "AccessTokens|Revoke"
 msgstr ""
 
+msgid "AccessTokens|Revoke the token \"%{tokenName}\"?"
+msgstr ""
+
 msgid "AccessTokens|Revoked"
 msgstr ""
 
 msgid "AccessTokens|Rotate"
+msgstr ""
+
+msgid "AccessTokens|Rotate the token \"%{tokenName}\"?"
 msgstr ""
 
 msgid "AccessTokens|Scopes"
@@ -3062,6 +3077,9 @@ msgid "AccessTokens|The last five distinct IP addresses from where the token was
 msgstr ""
 
 msgid "AccessTokens|The last time a token was used"
+msgstr ""
+
+msgid "AccessTokens|The token was revoked successfully."
 msgstr ""
 
 msgid "AccessTokens|They are the only accepted password when you have Two-Factor Authentication (2FA) enabled."
@@ -53008,6 +53026,9 @@ msgstr ""
 msgid "SecurityReports|Attach to existing issue"
 msgstr ""
 
+msgid "SecurityReports|Attach to new issue"
+msgstr ""
+
 msgid "SecurityReports|CVSS v%{version}:"
 msgstr ""
 
@@ -53051,6 +53072,9 @@ msgid "SecurityReports|Container scanning for registry scans the latest tag of e
 msgstr ""
 
 msgid "SecurityReports|Create Jira issue"
+msgstr ""
+
+msgid "SecurityReports|Create issue"
 msgstr ""
 
 msgid "SecurityReports|Detected in external sources such as running containers and URLs. These vulnerabilities are not necessarily associated with your GitLab project."
