@@ -18,7 +18,9 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
       project: project,
       state: :opened,
       created_at: 3.hours.ago,
-      updated_at: 3.hours.ago
+      updated_at: 3.hours.ago,
+      start_date: "2019-08-13",
+      due_date: "2019-08-20"
     )
   end
 
@@ -30,7 +32,9 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
       title: 'foo',
       created_at: 1.hour.ago,
       updated_at: 1.hour.ago,
-      closed_at: 1.hour.ago
+      closed_at: 1.hour.ago,
+      start_date: "2019-08-13",
+      due_date: "2019-08-21"
     )
   end
 
@@ -42,7 +46,9 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
       title: 'foo',
       created_at: 1.hour.ago,
       updated_at: 1.hour.ago,
-      closed_at: 1.hour.ago
+      closed_at: 1.hour.ago,
+      start_date: "2020-08-13",
+      due_date: nil
     )
   end
 
@@ -146,6 +152,28 @@ RSpec.describe Resolvers::WorkItemsResolver, feature_category: :team_planning do
         end
 
         expect(batch_sync { resolve_items(iids: iids).to_a }).to contain_exactly(item1, item2)
+      end
+
+      context 'with timeframe filtering' do
+        let_it_be(:start_date_work_item) do
+          create(:work_item, project: project, title: 'foo', start_date: '2020-08-13', due_date: nil)
+        end
+
+        context 'when work item start and due dates are both present' do
+          it 'returns only work items within timeframe' do
+            result = resolve_items(timeframe: { start: '2019-08-13', end: '2019-08-21' })
+
+            expect(result).to contain_exactly(item1, item2)
+          end
+        end
+
+        context 'when one of start and due date is present' do
+          it 'returns only work items within timeframe' do
+            result = resolve_items(timeframe: { start: '2020-08-12', end: '2020-08-14' })
+
+            expect(result).to contain_exactly(start_date_work_item)
+          end
+        end
       end
     end
   end

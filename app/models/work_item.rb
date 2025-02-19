@@ -31,6 +31,13 @@ class WorkItem < Issue
     includes(:author, ::Gitlab::Issues::TypeAssociationGetter.call, project: :project_feature)
   }
 
+  scope :within_timeframe, ->(start_date, due_date) do
+    work_items = ::WorkItem.arel_table
+    where(work_items[:start_date].not_eq(nil).or(work_items[:due_date].not_eq(nil)))
+      .where(work_items[:start_date].eq(nil).or(work_items[:start_date].lteq(due_date)))
+      .where(work_items[:due_date].eq(nil).or(work_items[:due_date].gteq(start_date)))
+  end
+
   class << self
     def find_by_namespace_and_iid!(namespace, iid)
       find_by!(namespace: namespace, iid: iid)

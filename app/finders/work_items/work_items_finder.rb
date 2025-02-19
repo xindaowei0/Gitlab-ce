@@ -7,6 +7,7 @@
 module WorkItems
   class WorkItemsFinder < IssuesFinder
     include Gitlab::Utils::StrongMemoize
+    include TimeFrameFilter
 
     def klass
       WorkItem
@@ -21,7 +22,8 @@ module WorkItems
     def filter_items(items)
       items = super(items)
 
-      by_widgets(items)
+      items = by_widgets(items)
+      by_timeframe(items)
     end
 
     def by_widgets(items)

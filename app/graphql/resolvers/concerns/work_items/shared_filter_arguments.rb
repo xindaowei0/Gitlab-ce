@@ -4,6 +4,7 @@ module WorkItems
   module SharedFilterArguments
     extend ActiveSupport::Concern
     extend Gitlab::Utils::Override
+    include TimeFrameArguments
 
     included do
       argument :author_username,
@@ -116,7 +117,7 @@ module WorkItems
       rewrite_param_name(params[:or], :author_usernames, :author_username)
       rewrite_param_name(params[:or], :label_names, :label_name)
 
-      params
+      params.merge(transform_timeframe_parameters(args))
     end
 
     def rewrite_param_name(params, old_name, new_name)
