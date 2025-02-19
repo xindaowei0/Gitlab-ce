@@ -5,32 +5,20 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Notes API
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+Notes are comments on:
 
-{{< /details >}}
+- [Commits](../user/project/repository/_index.md#commit-changes-to-a-repository)
+- [Epics](../user/group/epics/_index.md)
+- [Issues](../user/project/issues/_index.md)
+- [Merge requests](../user/project/merge_requests/_index.md)
+- [Snippets](../user/snippets.md)
 
-The Notes API manages comments and system records attached to GitLab content.
-The Notes API:
-
-- Creates and modifies comments on issues, merge requests, epics, snippets, and commits.
-- Retrieves [system-generated notes](../user/project/system_notes.md) about object changes.
-- Provides options for sorting and pagination.
-- Controls visibility through confidential and internal flags.
-- Supports rate limiting to prevent abuse.
-
-Some system-generated notes are tracked as separate resource events:
-
-- [Resource label events](resource_label_events.md)
-- [Resource state events](resource_state_events.md)
-- [Resource milestone events](resource_milestone_events.md)
-- [Resource weight events](resource_weight_events.md)
-- [Resource iteration events](resource_iteration_events.md)
-
-By default, `GET` requests return 20 results at a time, because the API results are paginated.
-For more information, see [Pagination](rest/_index.md#pagination).
+This includes system notes, which are notes about changes to the object (for example, when an
+assignee changes, GitLab posts a system note).
 
 ## Resource events
 
@@ -507,34 +495,25 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" \
 
 ## Epics
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 The Epics REST API was [deprecated](https://gitlab.com/gitlab-org/gitlab/-/issues/460668) in GitLab 17.0
 and is planned for removal in v5 of the API.
 In GitLab 17.4 or later, if your administrator [enabled the new look for epics](../user/group/epics/epic_work_items.md), use the
 [Work Items API](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/work_items/) instead. For more information, see the [guide how to migrate your existing APIs](graphql/epic_work_items_api_migration_guide.md).
 This change is a breaking change.
 
-{{< /alert >}}
-
 ### List all epic notes
 
 Gets a list of all notes for a single epic. Epic notes are comments users can post to an epic.
 
-{{< alert type="note" >}}
-
+NOTE:
 The epics notes API uses the epic ID instead of epic IID. If you use the epic's IID, GitLab returns either a 404
 error or notes for the wrong epic. It's different from the [issue notes API](#issues) and
 [merge requests notes API](#merge-requests).
-
-{{< /alert >}}
 
 ```plaintext
 GET /groups/:id/epics/:epic_id/notes

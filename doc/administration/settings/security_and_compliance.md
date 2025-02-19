@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Security and compliance Admin area settings
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed
 
 The settings for package metadata synchronization are located in the [**Admin** area](_index.md).
 

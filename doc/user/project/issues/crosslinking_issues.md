@@ -5,28 +5,14 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Crosslinking issues
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+There are several ways to mention an issue or make [issues](_index.md) appear in each other's
+[Linked issues](related_issues.md) section.
 
-{{< /details >}}
-
-Crosslinking creates relationships between issues in GitLab.
-Crosslinking:
-
-- Connects related issues for better tracking and visibility.
-- Links issues to their related commits and merge requests.
-- Creates references through commit messages, branch names, and descriptions.
-- Works across projects and groups.
-- Shows relationships in each issue's **Linked items** section.
-
-You can create crosslinks through:
-
-- [Commit messages](#from-commit-messages)
-- [Linked issues](#from-linked-issues)
-- [Merge requests](#from-merge-requests)
-- [Branch names](#from-branch-names)
+For more information on GitLab Issues, read the [issues documentation](_index.md).
 
 ## From commit messages
 

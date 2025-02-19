@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting Geo PostgreSQL replication
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 The following sections outline troubleshooting steps for fixing replication error messages (indicated by `Database replication working? ... no` in the
 [`geo:check` output](common.md#health-check-rake-task).
@@ -28,11 +25,8 @@ If the secondary site is not able to reconnect, use the following steps to remov
    sudo gitlab-psql -d gitlabhq_production
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    Using `gitlab-rails dbconsole` does not work, because managing replication slots requires superuser permissions.
-
-   {{< /alert >}}
 
 1. View the replication slots and remove them if they are inactive:
 

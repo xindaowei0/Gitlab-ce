@@ -27,6 +27,8 @@ module QA
 
         runner.unregister!
 
+        page.refresh
+
         Page::Group::Runners::Index.perform do |group_runners|
           expect(group_runners.has_no_runner?(runner)).to be(true)
         end

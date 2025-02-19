@@ -65,34 +65,18 @@ RSpec.describe DiffViewer::Base do
   end
 
   describe '#collapsed?' do
-    context 'when diff is not expanded' do
+    context 'when the combined blob size is larger than the collapse limit' do
       before do
-        allow(diff_file).to receive(:collapsed?).and_return(true)
         allow(diff_file).to receive(:raw_size).and_return(1025.kilobytes)
       end
 
-      it 'returns true for large files' do
+      it 'returns true' do
         expect(viewer.collapsed?).to be_truthy
       end
     end
 
-    context 'when diff is expanded' do
-      before do
-        allow(diff_file).to receive(:collapsed?).and_return(false)
-        allow(diff_file).to receive(:raw_size).and_return(1025.kilobytes)
-      end
-
-      it 'returns false even when large' do
-        expect(viewer.collapsed?).to be_falsey
-      end
-    end
-
-    context 'when file is small' do
-      before do
-        allow(diff_file).to receive(:raw_size).and_return(10.kilobytes)
-      end
-
-      it 'returns false regardless of expanded state' do
+    context 'when the combined blob size is smaller than the collapse limit' do
+      it 'returns false' do
         expect(viewer.collapsed?).to be_falsey
       end
     end

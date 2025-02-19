@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting common Geo errors
 ---
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 ## Basic troubleshooting
 
@@ -66,11 +63,7 @@ health check manually to get this information and a few more details.
 
 #### Health check Rake task
 
-{{< history >}}
-
-- The use of a custom NTP server was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105514) in GitLab 15.7.
-
-{{< /history >}}
+> - The use of a custom NTP server was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/105514) in GitLab 15.7.
 
 This Rake task can be run on a **Rails** node in the **primary** or **secondary**
 Geo sites:
@@ -416,23 +409,9 @@ The PostgreSQL read-replica database would be producing these errors:
 2023-01-17_17:44:54.64271 STATEMENT:  /*application:web,db_config_name:main*/ INSERT INTO "shards" ("name") VALUES ('storage1') RETURNING "id"
 ```
 
-This situation can occur:
+This situation can occur during initial configuration when a secondary site is not yet aware that it is a secondary site.
 
-- During initial configuration when a secondary site is not yet aware that it is a secondary site. To resolve the error, follow [Step 3. Add the secondary site](../configuration.md#step-3-add-the-secondary-site).
-- During the upgrade of a Geo secondary site. It's possible that `gitlab_rails['auto_migrate']` is set to `true`, causing GitLab to attempt database migrations on the replica database, which is not required. To resolve the error:
-
-  1. SSH as root to the GitLab Rails node of the secondary site.
-  1. Edit `/etc/gitlab/gitlab.rb`, and comment out this setting or set it to false:
-
-     ```ruby
-     gitlab_rails['auto_migrate'] = false
-     ```
-
-  1. Reconfigure GitLab:
-   
-     ```shell
-     sudo gitlab-ctl reconfigure
-     ```
+To resolve the error, follow [Step 3. Add the secondary site](../configuration.md#step-3-add-the-secondary-site).
 
 ### Check if PostgreSQL replication is working
 
@@ -690,9 +669,9 @@ Increasing the interval means that your Geo metrics are updated less frequently.
 
 The following example sets the job to run every 30 minutes. Adjust the cron schedule based on your needs.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Add or modify the following setting in `/etc/gitlab/gitlab.rb`:
 
@@ -706,9 +685,7 @@ The following example sets the job to run every 30 minutes. Adjust the cron sche
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -729,6 +706,4 @@ The following example sets the job to run every 30 minutes. Adjust the cron sche
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs

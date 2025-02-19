@@ -5,26 +5,16 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Set up GitLab Duo with Amazon Q
 ---
 
-{{< details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed
+**Status:** Preview/Beta
 
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
-- Status: Preview/Beta
+> - Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
+> - Feature flag `amazon_q_integration` removed in GitLab 17.8.
 
-{{< /details >}}
-
-{{< history >}}
-
-- Introduced as an [experiment](../../policy/development_stages_support.md#experiment) in GitLab 17.7 [with a flag](../../administration/feature_flags.md) named `amazon_q_integration`. Disabled by default.
-- Feature flag `amazon_q_integration` removed in GitLab 17.8.
-
-{{< /history >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 If you have a Duo Pro or Duo Enterprise add-on, this feature is not available.
-
-{{< /alert >}}
 
 To use GitLab Duo with Amazon Q, you can [request access to a lab environment](https://about.gitlab.com/partners/technology-partners/aws/#interest).
 
@@ -79,11 +69,8 @@ Now, create an AWS identity provider:
 Next, you must create an IAM role that trusts the IAM identity provider and can
 access Amazon Q.
 
-{{< alert type="note" >}}
-
+NOTE:
 After you set up the IAM role, you cannot change the AWS account that's associated with the role.
-
-{{< /alert >}}
 
 1. In the AWS IAM console, select **Access Management > Roles > Create role**.
 1. Select **Web identity**.

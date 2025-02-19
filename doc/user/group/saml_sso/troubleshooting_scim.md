@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting SCIM
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 This section contains possible solutions for problems you might encounter.
 
@@ -85,12 +82,8 @@ To change the identifier values to match, you can do one of the following:
   section.
 - Unlink all users simultaneously by removing all users from the SCIM app while provisioning is turned on.
 
-  {{< alert type="warning" >}}
-
+  WARNING:
   This resets all users' roles in the top-level group and subgroups to the [configured default membership role](_index.md#configure-gitlab).
-
-  {{< /alert >}}
-
 - Use the [SAML API](../../../api/saml.md) or [SCIM API](../../../api/scim.md) to manually correct the `extern_uid` stored for users to match the SAML
   `NameId` or SCIM `externalId`.
 
@@ -114,12 +107,9 @@ When the SCIM app changes:
 
 ## SCIM app returns `"User has already been taken","status":409` error
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
 Changing the SAML or SCIM configuration or provider can cause the following problems:
 
@@ -153,12 +143,9 @@ To resolve this issue, you can do either of the following:
 
 ## Search Rails logs for SCIM requests
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com
 
 GitLab.com administrators can search for SCIM requests in the `api_json.log` using the `pubsub-rails-inf-gprd-*` index in
 [Kibana](https://handbook.gitlab.com/handbook/support/workflows/kibana/#using-kibana). Use the following filters based
@@ -182,7 +169,6 @@ when the:
 
 - User exists, but does not have a SAML identity linked.
 - User exists, has a SAML identity, **and** has a SCIM identity that is set to `active: false`.
-- User exists, but is not a member of the associated top-level group and SAML SSO enforcement is enabled.
 
 ```plaintext
 The member's email address is not linked to a SAML account or has an inactive
