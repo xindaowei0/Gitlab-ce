@@ -552,6 +552,11 @@ Gitlab/EeOnlyClass:
   Include:
     - 'ee/**/ee/**/*.rb'
 
+Gitlab/PermissionName:
+  Enabled: true
+  Include:
+    - 'app/policies/**/*.rb'
+
 # See https://gitlab.com/gitlab-org/gitlab/-/issues/373194
 Gitlab/RSpec/AvoidSetup:
   Enabled: true
