@@ -313,9 +313,6 @@ export default {
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
     },
-    canMove() {
-      return this.workItem.userPermissions?.moveWorkItem;
-    },
     canReportSpam() {
       return this.workItem.userPermissions?.reportSpam;
     },
@@ -901,12 +898,10 @@ export default {
                 :work-item-type="workItemType"
                 :work-item-type-id="workItemTypeId"
                 :work-item-iid="iid"
-                :project-id="workItemProjectId"
                 :can-delete="canDelete"
                 :can-report-spam="canReportSpam"
                 :can-update="canUpdate"
                 :can-update-metadata="canUpdateMetadata"
-                :can-move="canMove"
                 :is-confidential="workItem.confidential"
                 :is-discussion-locked="isDiscussionLocked"
                 :is-parent-confidential="parentWorkItemConfidentiality"
@@ -973,7 +968,6 @@ export default {
                 :work-item-iid="workItem.iid"
                 :update-in-progress="updateInProgress"
                 :without-heading-anchors="isDrawer"
-                :hide-fullscreen-markdown-button="isDrawer"
                 @updateWorkItem="updateWorkItem"
                 @updateDraft="updateDraft('description', $event)"
                 @cancelEditing="cancelEditing"
@@ -1120,7 +1114,6 @@ export default {
               :use-h2="!isModalOrDrawer"
               :small-header-style="isModal"
               :parent-id="parentWorkItemId"
-              :hide-fullscreen-markdown-button="isDrawer"
               @error="updateError = $event"
               @openReportAbuse="openReportAbuseModal"
               @startEditing="isAddingNotes = true"

@@ -1424,10 +1424,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/noop/-/noop-1.0.1.tgz#71a831146ee02732b4a61d2d3c11204564753454"
   integrity sha512-s++4wjMYeDvBp9IO59DBrWjy8SE/gFkjTDO5ck2W0S6Vv7OlqgErwL7pHngAnrSmTJAzyUG8wHGqo0ViS4jn5Q==
 
-"@gitlab/query-language-rust@0.4.0":
-  version "0.4.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/query-language-rust/-/query-language-rust-0.4.0.tgz#401be9312b3a18b026cd5e305dac579db8cc2e28"
-  integrity sha512-3tX5cFNxPakPqUzIXo2oD+yaI5x39fD4tA45SBDksHZYvojNIrohj1r2wH40w57OQnLyM1zMIocuZ95Sby40dQ==
+"@gitlab/query-language-rust@0.3.2":
+  version "0.3.2"
+  resolved "https://registry.yarnpkg.com/@gitlab/query-language-rust/-/query-language-rust-0.3.2.tgz#de5b68f943d56afb23db6afc158a667af1ecefdf"
+  integrity sha512-x1wTVQa/mULLVIl2vYWRtLYRxViOj2rfH3DtWfCWCvZ/H9kI3xYIxij3MTIwLYQKraEt8ki0A2AA4MJScKFvqQ==
 
 "@gitlab/stylelint-config@6.2.2":
   version "6.2.2"
@@ -1443,10 +1443,10 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.123.0.tgz#1fa3b1a709755ff7c8ef67e18c0442101655ebf0"
   integrity sha512-yjVn+utOTIKk8d9JlvGo6EgJ4TQ+CKpe3RddflAqtsQqQuL/2MlVdtaUePybxYzWIaumFuh5LouQ6BrWyw1niQ==
 
-"@gitlab/ui@108.3.0":
-  version "108.3.0"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-108.3.0.tgz#6fc48d229397ec6c0d14bb63cb74dbcfb5838192"
-  integrity sha512-Qd8mftrl8uIDS9xkChZqtf9QKMGOlBZRb9TrRenDWZM86v/XRmfXvicrevv0Rpnj5G3a+bopCkUJcS2pTerNCg==
+"@gitlab/ui@108.2.0":
+  version "108.2.0"
+  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-108.2.0.tgz#45ecf0f839bee5bc88bb5a5a42385064fc209cc1"
+  integrity sha512-IMhc17HnuWD/54rK6dPqL+gvgysVY5exoHGoomQg2aL6AG4P0tpSQ4S6hAq1p+rYpd04/iSuEGqSkhlhykOguw==
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
@@ -1471,10 +1471,10 @@
   dependencies:
     "@vue/devtools-api" "^6.0.0-beta.11"
 
-"@gitlab/web-ide@^0.0.1-dev-20250211142744":
-  version "0.0.1-dev-20250211142744"
-  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20250211142744.tgz#9b53c8d4b0549bf78033d0d9d87fb2ba4a3cc9c5"
-  integrity sha512-seHOZGf/xenUXxXVURcnB4Kny0rAHiydy6A/oYsN7tJsLLvtiDhwkorjcBt7Ie5xBxvr3YAKuh3SxnUH8NtNZQ==
+"@gitlab/web-ide@^0.0.1-dev-20250128095641":
+  version "0.0.1-dev-20250128095641"
+  resolved "https://registry.yarnpkg.com/@gitlab/web-ide/-/web-ide-0.0.1-dev-20250128095641.tgz#06279d78773d65c72e046ba95168f0506bd7798b"
+  integrity sha512-cHEya9pENuypJ1LXW5oWk2Jivx/WEsybylIT4l/kPSFPJ25/mjHeUSTRGUragrnlH+ElgYEyvxElBaSMDMAG9g==
 
 "@gleam-lang/highlight.js-gleam@^1.5.0":
   version "1.5.0"
