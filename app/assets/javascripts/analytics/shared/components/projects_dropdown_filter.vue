@@ -69,14 +69,14 @@ export default {
   },
   computed: {
     selectedProjectsLabel() {
-      if (this.selectedProjects.length === 1) {
-        return this.selectedProjects[0].name;
+      if (this.selectedItems.length === 1) {
+        return this.selectedItems[0].name;
       }
-      if (this.selectedProjects.length > 1) {
+      if (this.selectedItems.length > 1) {
         return n__(
           'CycleAnalytics|Project selected',
           'CycleAnalytics|%d projects selected',
-          this.selectedProjects.length,
+          this.selectedItems.length,
         );
       }
 
@@ -86,7 +86,7 @@ export default {
       return this.multiSelect ? __('Select projects') : __('Select a project');
     },
     isOnlyOneProjectSelected() {
-      return this.selectedProjects.length === 1;
+      return this.selectedItems.length === 1;
     },
     selectedProjectIds() {
       return this.selectedProjects.map((p) => p.id);
@@ -101,7 +101,9 @@ export default {
       return filterBySearchTerm(this.projects, this.searchTerm);
     },
     selectedItems() {
-      return sortByProjectName(this.selectedProjects);
+      return sortByProjectName(
+        this.availableProjects.filter(({ id }) => this.selectedProjectIds.includes(id)),
+      );
     },
     unselectedItems() {
       return this.availableProjects.filter(({ id }) => !this.selectedProjectIds.includes(id));
