@@ -8,6 +8,9 @@ module UserSettings
     feature_category :system_access
 
     before_action :check_personal_access_tokens_enabled
+    before_action do
+      push_frontend_feature_flag(:pat_ip, current_user)
+    end
     prepend_before_action(only: [:index]) { authenticate_sessionless_user!(:ics) }
 
     def index
@@ -103,9 +106,6 @@ module UserSettings
 
     def set_index_vars
       @scopes = Gitlab::Auth.available_scopes_for(current_user)
-
-      @scopes = ::VirtualRegistries.filter_token_scopes(@scopes, current_user)
-
       @active_access_tokens, @active_access_tokens_size = active_access_tokens
     end
 

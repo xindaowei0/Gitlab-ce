@@ -1,0 +1,10 @@
+---
+table_name: catalogs
+classes:
+- CloudConnector::Catalog
+feature_categories:
+- cloud_connector
+description: This table will store the latest catalog json from Cloud Connector.
+introduced_by_url: TODO
+milestone: '17.10'
+gitlab_schema: gitlab_main
