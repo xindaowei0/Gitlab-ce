@@ -1,6 +1,6 @@
 ---
 stage: Software Supply Chain Security
-group: Pipeline Security
+group: Authorization
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Fine-grained permissions for CI/CD job tokens
 ---
@@ -22,6 +22,24 @@ Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 Status: Experiment
 
 {{< /details >}}
+
+## Enable fine-grained permissions for job tokens
+
+Fine-grained permissions for job tokens are in [experiment](policy/development_stages_support/#experiment). You can enable the feature with the following instructions:
+
+### On self-Managed
+
+Turn on the [feature flags](administration/feature_flags/) for a given project:
+
+```
+Feature.enable(:ci_job_token_jwt)
+Feature.enable(:add_policies_to_ci_job_token, project_id)
+```
+
+### On GitLab.com
+
+Create a request on this [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/519575) with your project id. 
+
 
 ## Available API endpoints
 
