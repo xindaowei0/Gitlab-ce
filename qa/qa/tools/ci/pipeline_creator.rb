@@ -24,8 +24,9 @@ module QA
         #  * pipeline does not run in merge requests, so less CI load with fewer slower jobs is acceptable
         # @return [Hash]
         RUNTIME_COEFFICIENT = {
-          test_on_cng: 0.7, # cng supports parallel_tests, so less jobs are needed to retain target runtime
-          test_on_gdk: 1.0,
+          # cng and gdk support parallel_tests, so less jobs are needed to retain target runtime
+          test_on_cng: 0.7,
+          test_on_gdk: 0.7,
           test_on_omnibus: 1.0,
           test_on_omnibus_nightly: 1.0
         }.freeze
