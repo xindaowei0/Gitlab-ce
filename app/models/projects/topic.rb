@@ -56,6 +56,32 @@ module Projects
         fuzzy_search(query, [:name, :title])
       end
 
+      def update_public_projects_counter(ids_before, ids_after, project_visibility_level_before, project_visibility_level_after)
+        project_visibility_level_before ||= project_visibility_level_after
+
+        topics_to_decrement = []
+        topics_to_increment = []
+        topic_ids_removed = ids_before - ids_after
+        topic_ids_retained = ids_before & ids_after
+        topic_ids_added = ids_after - ids_before
+
+        from_public = project_visibility_level_before == Gitlab::VisibilityLevel::PUBLIC
+        to_public = project_visibility_level_after == Gitlab::VisibilityLevel::PUBLIC
+
+        if from_public
+          topics_to_decrement += topic_ids_removed
+          topics_to_decrement += topic_ids_retained unless to_public
+        end
+
+        if to_public
+          topics_to_increment += topic_ids_added
+          topics_to_increment += topic_ids_retained unless from_public
+        end
+
+        where(id: topics_to_increment).update_counters(public_projects_count: 1) unless topics_to_increment.empty?
+        where(id: topics_to_decrement).where('public_projects_count > 0').update_counters(public_projects_count: -1) unless topics_to_decrement.empty?
+      end
+
       def update_non_private_projects_counter(ids_before, ids_after, project_visibility_level_before, project_visibility_level_after)
         project_visibility_level_before ||= project_visibility_level_after
 

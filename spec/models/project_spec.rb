@@ -1044,6 +1044,22 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
+  describe 'callbacks' do
+    let_it_be(:project) { create(:project) }
+
+    describe 'after_save :save_topics' do
+      let_it_be(:topic) { create(:topic, organization: project.organization) }
+
+      it 'calls Projects::Topic.update_public_projects_counter' do
+        expect(Projects::Topic).to receive(:update_public_projects_counter)
+          .with([], [topic.id], project.visibility_level, project.visibility_level)
+
+        project.topic_list = topic.name
+        project.save!
+      end
+    end
+  end
+
   it_behaves_like 'a BulkUsersByEmailLoad model'
 
   describe '#notification_group' do
@@ -8497,7 +8513,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   describe 'topics' do
-    let_it_be(:project) { create(:project, name: 'topic-project', topic_list: 'topic1, topic2, topic3') }
+    let_it_be_with_reload(:project) { create(:project, name: 'topic-project', topic_list: 'topic1, topic2, topic3') }
 
     it 'topic_list returns correct string array' do
       expect(project.topic_list).to eq(%w[topic1 topic2 topic3])
@@ -8584,7 +8600,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
     end
 
-    context 'public topics counter' do
+    context 'non private topics counter' do
       let_it_be(:topic_1) { create(:topic, name: 't1', organization: project.organization) }
       let_it_be(:topic_2) { create(:topic, name: 't2', organization: project.organization) }
       let_it_be(:topic_3) { create(:topic, name: 't3', organization: project.organization) }

@@ -3,6 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Projects::Topic do
+  using RSpec::Parameterized::TableSyntax
   let_it_be(:organization) { create(:organization) }
   let_it_be(:topic, reload: true) { create(:topic, name: 'topic', organization: organization) }
 
@@ -114,6 +115,67 @@ RSpec.describe Projects::Topic do
 
     it 'returns topics with a matching name regardless of the casing' do
       expect(described_class.search(topic.name.upcase)).to eq([topic])
+    end
+  end
+
+  describe '#update_public_projects_counter' do
+    let_it_be(:topic) { create(:topic) }
+
+    let_it_be(:private) { Gitlab::VisibilityLevel::PRIVATE }
+    let_it_be(:internal) { Gitlab::VisibilityLevel::INTERNAL }
+    let_it_be(:public) { Gitlab::VisibilityLevel::PUBLIC }
+
+    context 'when topic list changes' do
+      where :visibility_level, :initial_topic, :new_topic, :expected_count do
+        ref(:private)  | ref(:topic) | nil         | 0
+        ref(:private)  | nil         | ref(:topic) | 0
+        ref(:internal) | ref(:topic) | nil         | 0
+        ref(:internal) | nil         | ref(:topic) | 0
+        ref(:public)   | ref(:topic) | nil         | 0
+        ref(:public)   | nil         | ref(:topic) | 1
+      end
+
+      with_them do
+        before do
+          described_class.update_public_projects_counter(
+            initial_topic ? [initial_topic.id] : [],
+            new_topic ? [new_topic.id] : [],
+            visibility_level,
+            visibility_level
+          )
+        end
+
+        it 'updates the public topic counter of the topic' do
+          expect(topic.reload.public_projects_count).to eq(expected_count)
+        end
+      end
+    end
+
+    context 'when visibility level changes' do
+      where :initial_visibility, :new_visibility, :expected_count do
+        ref(:private)  | nil            | 0
+        ref(:internal) | nil            | 0
+        ref(:public)   | nil            | 0
+        ref(:private)  | ref(:public)   | 1
+        ref(:private)  | ref(:internal) | 0
+        ref(:private)  | ref(:private)  | 0
+        ref(:internal) | ref(:public)   | 1
+        ref(:internal) | ref(:internal) | 0
+        ref(:internal) | ref(:private)  | 0
+        ref(:public)   | ref(:public)   | 0
+        ref(:public)   | ref(:internal) | 0
+        ref(:public)   | ref(:private)  | 0
+      end
+
+      with_them do
+        before do
+          described_class.update_public_projects_counter([topic.id], [topic.id], initial_visibility, new_visibility)
+        end
+
+        it 'updates the public topics counter of the topic' do
+          expect(topic.reload.public_projects_count).to eq(expected_count)
+        end
+      end
     end
   end
 

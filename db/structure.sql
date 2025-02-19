@@ -22444,6 +22444,7 @@ CREATE TABLE topics (
     organization_id bigint DEFAULT 1 NOT NULL,
     cached_markdown_version integer DEFAULT 0 NOT NULL,
     description_html text,
+    public_projects_count bigint DEFAULT 0 NOT NULL,
     CONSTRAINT check_0eda72aeb0 CHECK ((char_length(slug) <= 255)),
     CONSTRAINT check_223b50f9be CHECK ((char_length(title) <= 255)),
     CONSTRAINT check_26753fb43a CHECK ((char_length(avatar) <= 255)),

@@ -3491,7 +3491,10 @@ class Project < ApplicationRecord
 
   def save_topics
     topic_ids_before = self.topic_ids
+
     update_topics
+
+    Projects::Topic.update_public_projects_counter(topic_ids_before, self.topic_ids, visibility_level_previously_was, visibility_level)
     Projects::Topic.update_non_private_projects_counter(topic_ids_before, self.topic_ids, visibility_level_previously_was, visibility_level)
   end
 
