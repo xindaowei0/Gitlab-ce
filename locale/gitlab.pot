@@ -6412,7 +6412,7 @@ msgstr ""
 msgid "An error occurred previewing the blob"
 msgstr ""
 
-msgid "An error occurred when trying to display this GLQL view:"
+msgid "An error occurred when trying to display this GLQL block:"
 msgstr ""
 
 msgid "An error occurred when updating the title"
@@ -34188,9 +34188,6 @@ msgstr ""
 msgid "List your Gitea repositories"
 msgstr ""
 
-msgid "Load GLQL view"
-msgstr ""
-
 msgid "Load more"
 msgstr ""
 
@@ -36758,6 +36755,9 @@ msgstr ""
 msgid "MlModelRegistry|Failed to load model with error: %{message}"
 msgstr ""
 
+msgid "MlModelRegistry|Failed to load models with error: %{message}"
+msgstr ""
+
 msgid "MlModelRegistry|File \"%{name}\" is %{size}. It is larger than max allowed size of %{maxAllowedFileSize}"
 msgstr ""
 
@@ -36921,9 +36921,6 @@ msgid "MlModelRegistry|Subfolder"
 msgstr ""
 
 msgid "MlModelRegistry|Subfolder cannot contain spaces"
-msgstr ""
-
-msgid "MlModelRegistry|This model has no runs"
 msgstr ""
 
 msgid "MlModelRegistry|Total versions"
@@ -39997,7 +39994,7 @@ msgstr ""
 msgid "Online license"
 msgstr ""
 
-msgid "Only %{n} GLQL views can be automatically displayed on a page. Click the button below to manually display this block."
+msgid "Only %{n} GLQL blocks can be automatically displayed on a page. Click the button below to manually display this block."
 msgstr ""
 
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
@@ -53011,9 +53008,6 @@ msgstr ""
 msgid "SecurityReports|Attach to existing issue"
 msgstr ""
 
-msgid "SecurityReports|Attach to new issue"
-msgstr ""
-
 msgid "SecurityReports|CVSS v%{version}:"
 msgstr ""
 
@@ -53057,9 +53051,6 @@ msgid "SecurityReports|Container scanning for registry scans the latest tag of e
 msgstr ""
 
 msgid "SecurityReports|Create Jira issue"
-msgstr ""
-
-msgid "SecurityReports|Create issue"
 msgstr ""
 
 msgid "SecurityReports|Detected in external sources such as running containers and URLs. These vulnerabilities are not necessarily associated with your GitLab project."

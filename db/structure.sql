@@ -18305,8 +18305,7 @@ CREATE TABLE packages_protection_rules (
     package_type smallint NOT NULL,
     package_name_pattern text NOT NULL,
     minimum_access_level_for_push smallint,
-    minimum_access_level_for_delete smallint,
-    CONSTRAINT check_520a0596a3 CHECK ((num_nonnulls(minimum_access_level_for_delete, minimum_access_level_for_push) > 0)),
+    CONSTRAINT check_12e13c202a CHECK ((minimum_access_level_for_push IS NOT NULL)),
     CONSTRAINT check_d2d75d206d CHECK ((char_length(package_name_pattern) <= 255))
 );
 
@@ -21819,8 +21818,7 @@ CREATE TABLE status_check_responses (
     status smallint DEFAULT 0 NOT NULL,
     retried_at timestamp with time zone,
     created_at timestamp with time zone DEFAULT now() NOT NULL,
-    project_id bigint,
-    CONSTRAINT check_29114cce9c CHECK ((project_id IS NOT NULL))
+    project_id bigint
 );
 
 CREATE SEQUENCE status_check_responses_id_seq
@@ -23323,7 +23321,6 @@ CREATE TABLE vulnerability_finding_links (
     name text,
     url text NOT NULL,
     project_id bigint,
-    CONSTRAINT check_3dd0293472 CHECK ((project_id IS NOT NULL)),
     CONSTRAINT check_55f0a95439 CHECK ((char_length(name) <= 255)),
     CONSTRAINT check_b7fe886df6 CHECK ((char_length(url) <= 2048))
 );
@@ -27233,6 +27230,9 @@ ALTER TABLE ONLY chat_names
 ALTER TABLE ONLY chat_teams
     ADD CONSTRAINT chat_teams_pkey PRIMARY KEY (id);
 
+ALTER TABLE status_check_responses
+    ADD CONSTRAINT check_29114cce9c CHECK ((project_id IS NOT NULL)) NOT VALID;
+
 ALTER TABLE draft_notes
     ADD CONSTRAINT check_2a752d05fe CHECK ((project_id IS NOT NULL)) NOT VALID;
 
@@ -27244,6 +27244,9 @@ ALTER TABLE security_scans
 
 ALTER TABLE vulnerability_scanners
     ADD CONSTRAINT check_37608c9db5 CHECK ((char_length(vendor) <= 255)) NOT VALID;
+
+ALTER TABLE vulnerability_finding_links
+    ADD CONSTRAINT check_3dd0293472 CHECK ((project_id IS NOT NULL)) NOT VALID;
 
 ALTER TABLE ONLY instance_type_ci_runners_e59bb2812d
     ADD CONSTRAINT check_5c34a3c1db UNIQUE (id);
