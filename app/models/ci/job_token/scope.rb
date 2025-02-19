@@ -104,7 +104,11 @@ module Ci
         return true if scope.default_permissions?
         return false if policies.empty?
 
-        allowed_policies = scope.job_token_policies.map(&:to_sym)
+        allowed_policies = scope.job_token_policies.flat_map do |policy|
+          admin_read_policy = policy.sub('admin', 'read') if policy.match?(/^admin_(.+)/)
+          admin_read_policy ? [policy.to_sym, admin_read_policy.to_sym] : policy.to_sym
+        end
+
         (policies - allowed_policies).empty?
       end
 
