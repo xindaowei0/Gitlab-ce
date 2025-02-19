@@ -219,7 +219,7 @@ export default {
       />
     </template>
   </gl-disclosure-dropdown-item>
-  <div v-else-if="isNotificationsTodosButtons" :class="{ 'inline-block': !isMergeRequest }">
+  <div v-else-if="isNotificationsTodosButtons" :class="{ 'gl-inline-block': !isMergeRequest }">
     <gl-button
       ref="tooltip"
       v-gl-tooltip.hover.top
