@@ -40,9 +40,13 @@ module Ci
 
       def compact(requested_limit)
         limit = requested_limit - existing_links_traversal_ids.count
-        compacted_traversal_ids = Gitlab::Utils::TraversalIdCompactor.compact(origin_project_traversal_ids, limit)
+        ordered_origin_project_traversal_ids = origin_project_traversal_ids.sort_by(&:size).reverse
+        compacted_traversal_ids = Gitlab::Utils::TraversalIdCompactor.compact(
+          ordered_origin_project_traversal_ids,
+          limit
+        )
 
-        Gitlab::Utils::TraversalIdCompactor.validate!(origin_project_traversal_ids, compacted_traversal_ids)
+        Gitlab::Utils::TraversalIdCompactor.validate!(ordered_origin_project_traversal_ids, compacted_traversal_ids)
 
         namespace_ids = compacted_traversal_ids.map(&:last)
         namespaces = Namespace.where(id: namespace_ids)
