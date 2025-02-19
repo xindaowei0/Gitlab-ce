@@ -34248,6 +34248,9 @@ msgstr ""
 msgid "Lock discussion"
 msgstr ""
 
+msgid "Lock file"
+msgstr ""
+
 msgid "Lock file?"
 msgstr ""
 
@@ -53008,9 +53011,6 @@ msgstr ""
 msgid "SecurityReports|Attach to existing issue"
 msgstr ""
 
-msgid "SecurityReports|Attach to new issue"
-msgstr ""
-
 msgid "SecurityReports|CVSS v%{version}:"
 msgstr ""
 
@@ -53054,9 +53054,6 @@ msgid "SecurityReports|Container scanning for registry scans the latest tag of e
 msgstr ""
 
 msgid "SecurityReports|Create Jira issue"
-msgstr ""
-
-msgid "SecurityReports|Create issue"
 msgstr ""
 
 msgid "SecurityReports|Detected in external sources such as running containers and URLs. These vulnerabilities are not necessarily associated with your GitLab project."
@@ -61599,6 +61596,9 @@ msgid "Unlock account"
 msgstr ""
 
 msgid "Unlock discussion"
+msgstr ""
+
+msgid "Unlock file"
 msgstr ""
 
 msgid "Unlock file?"
