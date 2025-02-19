@@ -346,13 +346,10 @@ export const setNewWorkItemCache = async (
   const draftDescriptionWidget =
     findWidget(WIDGET_TYPE_DESCRIPTION, draftData?.workspace?.workItem) || {};
   const draftDescription = draftDescriptionWidget?.description || null;
-  const isWorkItemToResolveDiscussion = getParameterByName(
-    'merge_request_to_resolve_discussions_of',
-  );
 
   widgets.push({
     type: WIDGET_TYPE_DESCRIPTION,
-    description: isWorkItemToResolveDiscussion ? workItemDescription : draftDescription,
+    description: workItemDescription || draftDescription,
     descriptionHtml: '',
     lastEditedAt: null,
     lastEditedBy: null,
@@ -562,7 +559,7 @@ export const setNewWorkItemCache = async (
           id: newWorkItemId(workItemType),
           iid: NEW_WORK_ITEM_IID,
           archived: false,
-          title: isWorkItemToResolveDiscussion ? workItemTitle : draftTitle,
+          title: workItemTitle || draftTitle,
           state: 'OPEN',
           description: null,
           confidential: false,

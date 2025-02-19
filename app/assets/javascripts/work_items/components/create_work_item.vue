@@ -26,7 +26,7 @@ import {
   getNewWorkItemAutoSaveKey,
   newWorkItemFullPath,
 } from '~/work_items/utils';
-import { TYPENAME_MERGE_REQUEST } from '~/graphql_shared/constants';
+import { TYPENAME_MERGE_REQUEST, TYPENAME_VULNERABILITY } from '~/graphql_shared/constants';
 import {
   I18N_WORK_ITEM_CREATE_BUTTON_LABEL,
   I18N_WORK_ITEM_ERROR_CREATING,
@@ -187,6 +187,7 @@ export default {
       showWorkItemTypeSelect: false,
       discussionToResolve: getParameterByName('discussion_to_resolve'),
       mergeRequestToResolveDiscussionsOf: getParameterByName('merge_request_id'),
+      vulnerabilityId : getParameterByName('vulnerability_id'),
       numberOfDiscussionsResolved: '',
     };
   },
@@ -241,14 +242,14 @@ export default {
 
         let workItemDescription = '';
         let workItemTitle = '';
-        if (this.mergeRequestToResolveDiscussionsOf) {
+        //if (this.mergeRequestToResolveDiscussionsOf) {
           workItemTitle = document.querySelector(
             '.follow_up_work_item .follow-up-title',
           )?.textContent;
           workItemDescription = document.querySelector(
             '.follow_up_work_item .follow-up-description',
           )?.textContent;
-        }
+        //}
 
         for await (const workItemType of this.workItemTypes) {
           await setNewWorkItemCache(
@@ -596,6 +597,13 @@ export default {
             this.mergeRequestToResolveDiscussionsOf,
           ),
         };
+      }
+
+      if (this.vulnerabilityId) {
+        workItemCreateInput.vulnerabilityId = convertToGraphQLId(
+            TYPENAME_VULNERABILITY,
+            this.vulnerabilityId,
+          );
       }
 
       // TODO , we can move this to util, currently objectives with other widgets not being supported is causing issues
