@@ -19,11 +19,11 @@ module SidekiqJSONMatcher
   ].freeze
 
   def all_values_are_valid_json_types?(hash)
-    (NATIVE_JSON_TYPES - hash.values.map(&:class).uniq!).empty?
+    (NATIVE_JSON_TYPES - hash.values.map(&:class).uniq).empty?
   end
 
   def all_keys_are_strings(hash)
-    (hash.keys.map(&:class).uniq! == [String])
+    (hash.keys.map(&:class).uniq == [String])
   end
 
   RSpec::Matchers.define :param_containing_valid_native_json_types do
