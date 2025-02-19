@@ -1,4 +1,4 @@
-import { getLocationHash } from '../lib/utils/url_utility';
+import { getLocationHash } from '~/lib/utils/url_utility';
 import { getPageParamValue, getPageSearchString } from './utils';
 
 const lineNumberRe = /^(L|LC)[0-9]+/;
@@ -11,16 +11,27 @@ const updateLineNumbersOnBlobPermalinks = (linksToUpdate) => {
     [].concat(Array.prototype.slice.call(linksToUpdate)).forEach((permalinkButton) => {
       const baseHref =
         permalinkButton.dataset.originalHref ||
+        permalinkButton.dataset.clipboardText?.split('#')[0] ||
         (() => {
-          const href = permalinkButton.getAttribute('href');
+          const href =
+            permalinkButton.getAttribute('href') ||
+            // eslint-disable-next-line unicorn/prefer-dom-node-dataset
+            permalinkButton.getAttribute('data-clipboard-text')?.split('#')[0];
           // eslint-disable-next-line no-param-reassign
           permalinkButton.dataset.originalHref = href;
+          // eslint-disable-next-line no-param-reassign
+          permalinkButton.dataset.clipboardText = href;
           return href;
         })();
       const lineNum = parseInt(hash.split('L')[1], 10);
       const page = getPageParamValue(lineNum);
       const searchString = getPageSearchString(baseHref, page);
       permalinkButton.setAttribute('href', `${baseHref}${searchString}${hashUrlString}`);
+      // eslint-disable-next-line unicorn/prefer-dom-node-dataset
+      permalinkButton.setAttribute(
+        'data-clipboard-text',
+        `${baseHref}${searchString}${hashUrlString}`,
+      );
     });
   }
 };

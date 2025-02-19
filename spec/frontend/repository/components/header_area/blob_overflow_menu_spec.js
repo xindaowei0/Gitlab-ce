@@ -3,6 +3,7 @@ import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import BlobOverflowMenu from '~/repository/components/header_area/blob_overflow_menu.vue';
 import BlobDefaultActionsGroup from '~/repository/components/header_area/blob_default_actions_group.vue';
+import PermalinkDropdownItem from '~/repository/components/header_area/permalink_dropdown_item.vue';
 import BlobButtonGroup from '~/repository/components/header_area/blob_button_group.vue';
 import createRouter from '~/repository/router';
 import { blobControlsDataMock, refMock } from '../../mock_data';
@@ -38,6 +39,7 @@ describe('Blob Overflow Menu', () => {
 
   const findBlobDefaultActionsGroup = () => wrapper.findComponent(BlobDefaultActionsGroup);
   const findBlobButtonGroup = () => wrapper.findComponent(BlobButtonGroup);
+  const findPermalinkDropdownItem = () => wrapper.findComponent(PermalinkDropdownItem);
 
   beforeEach(() => {
     createComponent();
@@ -93,6 +95,12 @@ describe('Blob Overflow Menu', () => {
       createComponent();
 
       expect(findBlobButtonGroup().exists()).toBe(false);
+    });
+  });
+
+  describe('Permalink Dropdown Item', () => {
+    it('renders component', () => {
+      expect(findPermalinkDropdownItem().exists()).toBe(true);
     });
   });
 });

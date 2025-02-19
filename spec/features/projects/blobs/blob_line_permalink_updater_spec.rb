@@ -18,75 +18,165 @@ RSpec.describe 'Blob button line permalinks (BlobLinePermalinkUpdater)', :js, fe
       visit project_blob_path(project, tree_join('master', path), anchor: fragment)
     end
 
-    describe 'Click "Permalink" button' do
-      it 'works with no initial line number fragment hash' do
-        visit_blob
-
-        expect(find('.js-data-file-blob-permalink-url')['href']).to eq(get_absolute_url(project_blob_path(project, tree_join(sha, path))))
+    context 'when `blob_overflow_menu` flag is off' do
+      before do
+        stub_feature_flags(blob_overflow_menu: false)
       end
 
-      it 'maintains intitial fragment hash' do
-        fragment = "L3"
+      describe 'Click "Permalink" button' do
+        it 'works with no initial line number fragment hash' do
+          visit_blob
 
-        visit_blob(fragment)
+          expect(find('.js-data-file-blob-permalink-url')['href']).to eq(get_absolute_url(project_blob_path(project, tree_join(sha, path))))
+        end
 
-        expect(find('.js-data-file-blob-permalink-url')['href']).to eq(get_absolute_url(project_blob_path(project, tree_join(sha, path), anchor: fragment)))
+        it 'maintains initial fragment hash' do
+          fragment = "L3"
+
+          visit_blob(fragment)
+
+          expect(find('.js-data-file-blob-permalink-url')['href']).to eq(get_absolute_url(project_blob_path(project, tree_join(sha, path), anchor: fragment)))
+        end
+
+        it 'changes fragment hash if line number clicked' do
+          visit_blob
+
+          find('#L3').click
+          find("#L5").click
+
+          expect(find('.js-data-file-blob-permalink-url')['href']).to eq(get_absolute_url(project_blob_path(project, tree_join(sha, path), anchor: "L5")))
+        end
+
+        it 'with initial fragment hash, changes fragment hash if line number clicked' do
+          fragment = "L1"
+
+          visit_blob(fragment)
+
+          find('#L3').click
+          find("#L5").click
+
+          expect(find('.js-data-file-blob-permalink-url')['href']).to eq(get_absolute_url(project_blob_path(project, tree_join(sha, path), anchor: "L5")))
+        end
       end
 
-      it 'changes fragment hash if line number clicked' do
-        visit_blob
+      describe 'Click "Blame" button' do
+        it 'works with no initial line number fragment hash' do
+          visit_blob
 
-        find('#L3').click
-        find("#L5").click
+          expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path))))
+        end
 
-        expect(find('.js-data-file-blob-permalink-url')['href']).to eq(get_absolute_url(project_blob_path(project, tree_join(sha, path), anchor: "L5")))
-      end
+        it 'maintains initial fragment hash' do
+          fragment = "L3"
 
-      it 'with initial fragment hash, changes fragment hash if line number clicked' do
-        fragment = "L1"
+          visit_blob(fragment)
 
-        visit_blob(fragment)
+          expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path), anchor: fragment)))
+        end
 
-        find('#L3').click
-        find("#L5").click
+        it 'changes fragment hash if line number clicked' do
+          visit_blob
 
-        expect(find('.js-data-file-blob-permalink-url')['href']).to eq(get_absolute_url(project_blob_path(project, tree_join(sha, path), anchor: "L5")))
+          find('#L3').click
+          find("#L5").click
+
+          expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path), anchor: "L5")))
+        end
+
+        it 'with initial fragment hash, changes fragment hash if line number clicked' do
+          fragment = "L1"
+
+          visit_blob(fragment)
+
+          find('#L3').click
+          find("#L5").click
+
+          expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path), anchor: "L5")))
+        end
       end
     end
 
-    describe 'Click "Blame" button' do
-      it 'works with no initial line number fragment hash' do
-        visit_blob
-
-        expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path))))
+    context 'when `blob_overflow_menu` flag is on' do
+      before do
+        stub_feature_flags(blob_overflow_menu: true)
       end
 
-      it 'maintains intitial fragment hash' do
-        fragment = "L3"
+      describe 'Click "Permalink" button' do
+        it 'works with no initial line number fragment hash' do
+          visit_blob
+          find_by_testid('default-actions-container').click
 
-        visit_blob(fragment)
+          expect(find('.js-data-file-blob-permalink-url')['data-clipboard-text']).to eq(project_blob_path(project, tree_join(sha, path)))
+        end
 
-        expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path), anchor: fragment)))
+        it 'maintains initial fragment hash' do
+          fragment = "L3"
+
+          visit_blob(fragment)
+          find_by_testid('default-actions-container').click
+
+          expect(find('.js-data-file-blob-permalink-url')['data-clipboard-text']).to eq(project_blob_path(project, tree_join(sha, path), anchor: fragment))
+        end
+
+        it 'changes fragment hash if line number clicked' do
+          visit_blob
+
+          find('#L3').click
+          find("#L5").click
+
+          find_by_testid('default-actions-container').click
+
+          expect(find('.js-data-file-blob-permalink-url')['data-clipboard-text']).to eq(project_blob_path(project, tree_join(sha, path), anchor: "L5"))
+        end
+
+        it 'with initial fragment hash, changes fragment hash if line number clicked' do
+          fragment = "L1"
+
+          visit_blob(fragment)
+
+          find('#L3').click
+          find("#L5").click
+
+          find_by_testid('default-actions-container').click
+
+          expect(find('.js-data-file-blob-permalink-url')['data-clipboard-text']).to eq(project_blob_path(project, tree_join(sha, path), anchor: "L5"))
+        end
       end
 
-      it 'changes fragment hash if line number clicked' do
-        visit_blob
+      describe 'Click "Blame" button' do
+        it 'works with no initial line number fragment hash' do
+          visit_blob
 
-        find('#L3').click
-        find("#L5").click
+          expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path))))
+        end
 
-        expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path), anchor: "L5")))
-      end
+        it 'maintains initial fragment hash' do
+          fragment = "L3"
 
-      it 'with initial fragment hash, changes fragment hash if line number clicked' do
-        fragment = "L1"
+          visit_blob(fragment)
 
-        visit_blob(fragment)
+          expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path), anchor: fragment)))
+        end
 
-        find('#L3').click
-        find("#L5").click
+        it 'changes fragment hash if line number clicked' do
+          visit_blob
 
-        expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path), anchor: "L5")))
+          find('#L3').click
+          find("#L5").click
+
+          expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path), anchor: "L5")))
+        end
+
+        it 'with initial fragment hash, changes fragment hash if line number clicked' do
+          fragment = "L1"
+
+          visit_blob(fragment)
+
+          find('#L3').click
+          find("#L5").click
+
+          expect(find('.js-blob-blame-link')['href']).to eq(get_absolute_url(project_blame_path(project, tree_join('master', path), anchor: "L5")))
+        end
       end
     end
   end

@@ -24,7 +24,9 @@ export const getPageSearchString = (path, page) => {
 
 export function moveToFilePermalink() {
   const fileBlobPermalinkUrlElement = document.querySelector('.js-data-file-blob-permalink-url');
-  const permalink = fileBlobPermalinkUrlElement?.getAttribute('href');
+  const permalink =
+    fileBlobPermalinkUrlElement?.getAttribute('href') ||
+    fileBlobPermalinkUrlElement?.getAttribute('data-clipboard-text');
 
   if (!permalink) {
     return;
@@ -49,7 +51,6 @@ function eventHasModifierKeys(event) {
 
 export function shortcircuitPermalinkButton() {
   const fileBlobPermalinkUrlElement = document.querySelector('.js-data-file-blob-permalink-url');
-
   fileBlobPermalinkUrlElement?.addEventListener('click', (e) => {
     if (!eventHasModifierKeys(e)) {
       e.preventDefault();
