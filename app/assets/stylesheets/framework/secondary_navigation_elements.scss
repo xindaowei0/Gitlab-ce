@@ -6,7 +6,7 @@
   margin: 0;
   list-style: none;
   height: auto;
-  @apply gl-border-b;
+  border-bottom: 1px solid $border-color;
 
   li:not(.md-header-toolbar) {
     display: flex;
@@ -51,7 +51,8 @@
 }
 
 .top-area {
-  @apply gl-flex gl-border-b;
+  border-bottom: 1px solid $border-color;
+  display: flex;
 
   @include media-breakpoint-down(md) {
     flex-flow: column-reverse wrap;
@@ -328,7 +329,7 @@
 
   &.activities {
     display: flex;
-    @apply gl-border-b;
+    border-bottom: 1px solid $border-color;
     align-items: center;
 
     .nav-links {

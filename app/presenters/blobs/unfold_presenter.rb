@@ -32,18 +32,11 @@ module Blobs
     end
 
     # Returns an array of Gitlab::Diff::Line with match line added
-    def diff_lines(with_positions_and_indent: false)
+    def diff_lines
       diff_lines = lines.map.with_index do |line, index|
         full_line = limited_blob_lines[index].delete("\n")
 
-        if with_positions_and_indent
-          new_pos = index + since
-          old_pos = new_pos - offset
-          line[0, 0] = ' '
-          Gitlab::Diff::Line.new(full_line, nil, nil, old_pos, new_pos, rich_text: line)
-        else
-          Gitlab::Diff::Line.new(full_line, nil, nil, nil, nil, rich_text: line)
-        end
+        Gitlab::Diff::Line.new(full_line, nil, nil, nil, nil, rich_text: line)
       end
 
       add_match_line(diff_lines)

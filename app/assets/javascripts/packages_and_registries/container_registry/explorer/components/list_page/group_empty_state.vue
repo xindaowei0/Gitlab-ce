@@ -10,7 +10,7 @@ export default {
     GlLink,
   },
   inject: ['config'],
-  containerRegistryHelpUrl: helpPagePath('user/packages/container_registry/_index'),
+  containerRegistryHelpUrl: helpPagePath('user/packages/container_registry/index'),
 };
 </script>
 <template>

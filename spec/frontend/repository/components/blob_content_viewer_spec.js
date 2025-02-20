@@ -18,8 +18,6 @@ import { loadViewer } from '~/repository/components/blob_viewers';
 import DownloadViewer from '~/repository/components/blob_viewers/download_viewer.vue';
 import EmptyViewer from '~/repository/components/blob_viewers/empty_viewer.vue';
 import SourceViewer from '~/vue_shared/components/source_viewer/source_viewer.vue';
-import TooLargeViewer from '~/repository/components/blob_viewers/too_large_viewer.vue';
-import LfsViewer from '~/repository/components/blob_viewers/lfs_viewer.vue';
 import blobInfoQuery from 'shared_queries/repository/blob_info.query.graphql';
 import projectInfoQuery from '~/repository/queries/project_info.query.graphql';
 import highlightMixin from '~/repository/mixins/highlight_mixin';
@@ -40,7 +38,6 @@ import {
   userPermissionsMock,
   propsMock,
   axiosMockResponse,
-  FILE_SIZE_3MB,
 } from '../mock_data';
 
 jest.mock('~/repository/components/blob_viewers');
@@ -406,63 +403,30 @@ describe('Blob content viewer component', () => {
       expect(findBlobContent().exists()).toBe(false);
     });
 
-    it.each([EmptyViewer, DownloadViewer, SourceViewer, LfsViewer, TooLargeViewer])(
-      'renders viewer component for %s files',
-      async (loadViewerReturnValue) => {
-        loadViewer.mockReturnValue(loadViewerReturnValue);
-        await createComponent();
-
-        expect(wrapper.findComponent(loadViewerReturnValue).exists()).toBe(true);
-      },
-    );
-
     it.each`
-      language  | size             | tooLarge | renderError    | expectedTooLarge
-      ${'ruby'} | ${100}           | ${false} | ${null}        | ${false}
-      ${'ruby'} | ${FILE_SIZE_3MB} | ${false} | ${null}        | ${true}
-      ${'nyan'} | ${null}          | ${true}  | ${null}        | ${true}
-      ${'nyan'} | ${null}          | ${false} | ${'collapsed'} | ${true}
-    `(
-      'correctly handles file size limits when language=$language, size=$size, tooLarge=$tooLarge, renderError=$renderError',
-      async ({ language, size, tooLarge, renderError, expectedTooLarge }) => {
-        await createComponent({
-          blob: {
-            ...simpleViewerMock,
-            language,
-            size,
-            simpleViewer: {
-              ...simpleViewerMock.simpleViewer,
-              tooLarge,
-              renderError,
-            },
+      viewer        | loadViewerReturnValue
+      ${'empty'}    | ${EmptyViewer}
+      ${'download'} | ${DownloadViewer}
+      ${'text'}     | ${SourceViewer}
+    `('renders viewer component for $viewer files', async ({ viewer, loadViewerReturnValue }) => {
+      loadViewer.mockReturnValue(loadViewerReturnValue);
+
+      createComponent({
+        blob: {
+          ...simpleViewerMock,
+          fileType: 'null',
+          simpleViewer: {
+            ...simpleViewerMock.simpleViewer,
+            fileType: viewer,
           },
-        });
+        },
+      });
 
-        await waitForPromises();
-        expect(loadViewer).toHaveBeenCalledWith('text', false, expectedTooLarge);
-      },
-    );
+      await waitForPromises();
 
-    it.each`
-      language  | size    | tooLarge | renderError    | expectedTooLarge
-      ${'nyan'} | ${null} | ${true}  | ${null}        | ${true}
-      ${'nyan'} | ${null} | ${false} | ${'collapsed'} | ${true}
-      ${'nyan'} | ${null} | ${false} | ${'too_large'} | ${true}
-      ${'nyan'} | ${null} | ${false} | ${null}        | ${false}
-    `(
-      'correctly handles file size limits when language=$language, size=$size, tooLarge=$tooLarge, renderError=$renderError',
-      async ({ tooLarge, renderError, expectedTooLarge }) => {
-        await createComponent({
-          blob: {
-            ...richViewerMock,
-            richViewer: { ...richViewerMock.richViewer, tooLarge, renderError },
-          },
-        });
-
-        await waitForPromises();
-        expect(loadViewer).toHaveBeenCalledWith('markup', false, expectedTooLarge);
-      },
-    );
+      expect(loadViewer).toHaveBeenCalledWith(viewer, false);
+      expect(wrapper.findComponent(loadViewerReturnValue).exists()).toBe(true);
+    });
   });
 
   describe('BlobHeader action slot', () => {

@@ -4,10 +4,13 @@ module AccessTokensActions
   extend ActiveSupport::Concern
 
   included do
-    before_action -> { check_permission(:read_resource_access_tokens) }, only: [:index, :inactive]
+    before_action -> { check_permission(:read_resource_access_tokens) }, only: [:index]
     before_action -> { check_permission(:destroy_resource_access_tokens) }, only: [:revoke]
     before_action -> { check_permission(:manage_resource_access_tokens) }, only: [:rotate]
     before_action -> { check_permission(:create_resource_access_tokens) }, only: [:create]
+    before_action do
+      push_frontend_feature_flag(:retain_resource_access_token_user_after_revoke, resource.root_ancestor)
+    end
   end
 
   # rubocop:disable Gitlab/ModuleWithInstanceVariables
@@ -45,11 +48,9 @@ module AccessTokensActions
     revoked_response = ResourceAccessTokens::RevokeService.new(current_user, resource, @resource_access_token).execute
 
     if revoked_response.success?
-      flash[:notice] =
-        format(_("Revoked access token %{access_token_name}!"), access_token_name: @resource_access_token.name)
+      flash[:notice] = format(_("Revoked access token %{access_token_name}!"), access_token_name: @resource_access_token.name)
     else
-      flash[:alert] =
-        format(_("Could not revoke access token %{access_token_name}."), access_token_name: @resource_access_token.name)
+      flash[:alert] = format(_("Could not revoke access token %{access_token_name}."), access_token_name: @resource_access_token.name)
     end
 
     redirect_to resource_access_tokens_path
@@ -68,13 +69,6 @@ module AccessTokensActions
     else
       render json: { message: result.message }, status: :unprocessable_entity
     end
-  end
-
-  def inactive
-    tokens = inactive_access_tokens.page(page)
-    add_pagination_headers(tokens)
-
-    render json: represent(tokens)
   end
 
   private
@@ -98,11 +92,10 @@ module AccessTokensActions
     resource.members.load
 
     @scopes = Gitlab::Auth.available_scopes_for(resource)
-
-    @scopes = ::VirtualRegistries.filter_token_scopes(@scopes, current_user)
-
     @active_access_tokens, @active_access_tokens_size = active_access_tokens
-    @inactive_access_tokens_size = inactive_access_tokens.size
+    if Feature.enabled?(:retain_resource_access_token_user_after_revoke, resource.root_ancestor) # rubocop:disable Style/GuardClause
+      @inactive_access_tokens = inactive_access_tokens
+    end
   end
   # rubocop:enable Gitlab/ModuleWithInstanceVariables
 

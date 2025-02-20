@@ -1,7 +1,6 @@
 import { GlTruncateText } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import ProjectListItemDescription from '~/vue_shared/components/projects_list/project_list_item_description.vue';
-import ListItemDescription from '~/vue_shared/components/resource_lists/list_item_description.vue';
 
 describe('ProjectListItemDescriptionCE', () => {
   let wrapper;
@@ -19,8 +18,6 @@ describe('ProjectListItemDescriptionCE', () => {
     });
   };
 
-  const findListItemDescription = () => wrapper.findComponent(ListItemDescription);
-
   describe('when project has a description but is archived', () => {
     it('does not render description', () => {
       createComponent({
@@ -33,7 +30,7 @@ describe('ProjectListItemDescriptionCE', () => {
         },
       });
 
-      expect(findListItemDescription().exists()).toBe(false);
+      expect(wrapper.text()).toBe('');
     });
   });
 
@@ -48,7 +45,7 @@ describe('ProjectListItemDescriptionCE', () => {
         },
       });
 
-      expect(findListItemDescription().props('descriptionHtml')).toBe(descriptionHtml);
+      expect(wrapper.html()).toContain(descriptionHtml);
     });
   });
 
@@ -56,7 +53,7 @@ describe('ProjectListItemDescriptionCE', () => {
     it('does not render description', () => {
       createComponent();
 
-      expect(findListItemDescription().exists()).toBe(false);
+      expect(wrapper.text()).toBe('');
     });
   });
 });

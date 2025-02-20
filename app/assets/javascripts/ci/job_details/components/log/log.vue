@@ -30,19 +30,15 @@ export default {
     if (window.location.hash) {
       const lineNumber = getLocationHash();
 
-      this.unwatchJobLog = this.$watch(
-        'jobLog',
-        async () => {
-          if (this.jobLog.length) {
-            await this.$nextTick();
+      this.unwatchJobLog = this.$watch('jobLog', async () => {
+        if (this.jobLog.length) {
+          await this.$nextTick();
 
-            const el = document.getElementById(lineNumber);
-            scrollToElement(el);
-            this.unwatchJobLog();
-          }
-        },
-        { immediate: true },
-      );
+          const el = document.getElementById(lineNumber);
+          scrollToElement(el);
+          this.unwatchJobLog();
+        }
+      });
     }
 
     this.setupFullScreenListeners();

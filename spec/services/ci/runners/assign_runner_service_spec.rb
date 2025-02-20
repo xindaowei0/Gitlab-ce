@@ -59,7 +59,7 @@ RSpec.describe ::Ci::Runners::AssignRunnerService, '#execute', feature_category:
           expect(execute).to be_error
           expect(execute.reason).to eq(:runner_error)
           expect(execute.errors).to contain_exactly(
-            'Validation failed: Runner projects runner has already been taken')
+            'Assign to Validation failed: Runner projects runner has already been taken')
         end
       end
 
@@ -119,11 +119,10 @@ RSpec.describe ::Ci::Runners::AssignRunnerService, '#execute', feature_category:
     context 'when runner is not associated with any projects' do
       let(:runner) { create(:ci_runner, :project, :without_projects) }
 
-      it 'does not allow taking over the orphaned runner' do
+      it 'calls assign_to on runner and returns success response' do
         expect(runner).to receive(:assign_to).with(new_project, user).once.and_call_original
 
-        expect(execute).to be_error
-        expect(runner.errors[:assign_to]).to contain_exactly('Taking over an orphaned project runner is not allowed')
+        expect(execute).to be_success
       end
     end
   end

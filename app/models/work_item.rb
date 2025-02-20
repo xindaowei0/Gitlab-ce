@@ -5,8 +5,7 @@ class WorkItem < Issue
 
   COMMON_QUICK_ACTIONS_COMMANDS = [
     :title, :reopen, :close, :cc, :tableflip, :shrug, :type, :promote_to, :checkin_reminder,
-    :subscribe, :unsubscribe, :confidential, :award, :react, :move, :clone, :copy_metadata,
-    :duplicate, :promote_to_incident
+    :subscribe, :unsubscribe, :confidential, :award, :react
   ].freeze
 
   self.table_name = 'issues'
@@ -18,6 +17,11 @@ class WorkItem < Issue
 
   has_one :parent_link, class_name: '::WorkItems::ParentLink', foreign_key: :work_item_id
   has_one :work_item_parent, through: :parent_link, class_name: 'WorkItem'
+  has_one :dates_source,
+    class_name: 'WorkItems::DatesSource',
+    foreign_key: 'issue_id',
+    inverse_of: :work_item,
+    autosave: true
   has_one :weights_source, class_name: 'WorkItems::WeightsSource'
 
   has_many :child_links, class_name: '::WorkItems::ParentLink', foreign_key: :work_item_parent_id
@@ -28,7 +32,7 @@ class WorkItem < Issue
     foreign_key: :work_item_id, source: :work_item
 
   scope :inc_relations_for_permission_check, -> {
-    includes(:author, :work_item_type, project: :project_feature)
+    includes(:author, ::Gitlab::Issues::TypeAssociationGetter.call, project: :project_feature)
   }
 
   class << self
@@ -112,16 +116,6 @@ class WorkItem < Issue
     override :related_link_class
     def related_link_class
       WorkItems::RelatedWorkItemLink
-    end
-
-    def sync_callback_class(association_name)
-      ::WorkItems::DataSync::NonWidgets.const_get(association_name.to_s.camelcase, false)
-    rescue NameError
-      nil
-    end
-
-    def non_widgets
-      [:related_vulnerabilities, :pending_escalations]
     end
   end
 
@@ -241,13 +235,17 @@ class WorkItem < Issue
   end
 
   def max_depth_reached?(child_type)
+    # Using the association here temporarily. We should use the `work_item_type_id` column value after the cleanup
+    # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
     restriction = ::WorkItems::HierarchyRestriction.find_by_parent_type_id_and_child_type_id(
-      work_item_type_id,
+      work_item_type.id,
       child_type.id
     )
     return false unless restriction&.maximum_depth
 
-    if work_item_type_id == child_type.id
+    # Using the association here temporarily. We should use the `work_item_type_id` column value after the cleanup
+    # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
+    if work_item_type.id == child_type.id
       same_type_base_and_ancestors.count >= restriction.maximum_depth
     else
       hierarchy(different_type_id: child_type.id).base_and_ancestors.count >= restriction.maximum_depth
@@ -274,9 +272,10 @@ class WorkItem < Issue
   end
 
   def hierarchy(options = {})
+    type_column_name = :"#{::Gitlab::Issues::TypeAssociationGetter.call}_id"
     base = self.class.where(id: id)
-    base = base.where(work_item_type_id: work_item_type_id) if options[:same_type]
-    base = base.where(work_item_type_id: options[:different_type_id]) if options[:different_type_id]
+    base = base.where(type_column_name => attributes[type_column_name.to_s]) if options[:same_type]
+    base = base.where(type_column_name => options[:different_type_id]) if options[:different_type_id]
 
     ::Gitlab::WorkItems::WorkItemHierarchy.new(base, options: options)
   end
@@ -313,7 +312,9 @@ class WorkItem < Issue
   def validate_child_restrictions(child_links)
     return if child_links.empty?
 
-    child_type_ids = child_links.joins(:work_item).select(self.class.arel_table[:work_item_type_id]).distinct
+    type_id_column = :"#{::Gitlab::Issues::TypeAssociationGetter.call}_id"
+
+    child_type_ids = child_links.joins(:work_item).select(self.class.arel_table[type_id_column]).distinct
     restrictions = ::WorkItems::HierarchyRestriction.where(
       parent_type_id: work_item_type_id,
       child_type_id: child_type_ids

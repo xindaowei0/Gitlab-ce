@@ -31,7 +31,7 @@ module Ci
         runner = ::Ci::Runner.new(params)
 
         if runner.save
-          track_runner_events(runner)
+          track_runner_event(runner)
 
           return ServiceResponse.success(payload: { runner: runner })
         end
@@ -49,11 +49,12 @@ module Ci
 
       private
 
-      attr_reader :user, :scope, :params, :strategy
+      attr_reader :user, :params, :strategy
 
-      def track_runner_events(runner)
+      def track_runner_event(runner)
+        return if params[:maintenance_note].blank?
+
         kwargs = { user: user }
-
         case runner.runner_type
         when 'group_type'
           kwargs[:namespace] = @scope
@@ -62,26 +63,13 @@ module Ci
         end
 
         track_internal_event(
-          'create_ci_runner',
-          **kwargs,
-          additional_properties: {
-            label: runner.runner_type,
-            property: 'authenticated_user'
-          }
-        )
-
-        return if params[:maintenance_note].blank?
-
-        track_internal_event(
           'set_runner_maintenance_note',
           **kwargs,
           additional_properties: {
-            label: runner.runner_type
+            label: params[:runner_type]
           }
         )
       end
     end
   end
 end
-
-Ci::Runners::CreateRunnerService.prepend_mod

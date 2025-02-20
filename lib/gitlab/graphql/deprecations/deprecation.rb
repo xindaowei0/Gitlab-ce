@@ -60,7 +60,7 @@ module Gitlab
 
           case context
           when :block
-            ['{{< details >}}', *parts, '{{< /details >}}'].join("\n")
+            ['DETAILS:', *parts].join("\n")
           when :inline
             parts.join(' ')
           end

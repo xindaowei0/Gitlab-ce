@@ -17,6 +17,7 @@ module API
         Preloaders::UserMaxAccessLevelInProjectsPreloader.new(projects_relation, options[:current_user]).execute if options[:current_user]
 
         preload_member_roles(projects_relation, options[:current_user]) if options[:current_user]
+        Preloaders::SingleHierarchyProjectGroupPlansPreloader.new(projects_relation).execute if options[:single_hierarchy]
         preload_groups(projects_relation) if options[:with] == Entities::Project
 
         projects_relation
@@ -50,7 +51,7 @@ module API
         group_projects = projects_for_group_preload(projects_relation)
         groups = group_projects.map(&:namespace)
 
-        ::Namespaces::Preloaders::GroupRootAncestorPreloader.new(groups).execute
+        Preloaders::GroupRootAncestorPreloader.new(groups).execute
 
         group_projects.each do |project|
           project.group = project.namespace

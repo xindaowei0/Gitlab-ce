@@ -1,36 +1,27 @@
 import { GlLoadingIcon } from '@gitlab/ui';
-import { createTestingPinia } from '@pinia/testing';
 import { shallowMount } from '@vue/test-utils';
 import Vue from 'vue';
 // eslint-disable-next-line no-restricted-imports
 import Vuex from 'vuex';
-import { PiniaVuePlugin } from 'pinia';
 import waitForPromises from 'helpers/wait_for_promises';
 import { sprintf } from '~/locale';
 import { createAlert } from '~/alert';
 import DiffContentComponent from '~/diffs/components/diff_content.vue';
 import DiffDiscussions from '~/diffs/components/diff_discussions.vue';
 import DiffView from '~/diffs/components/diff_view.vue';
-import DiffFileDrafts from '~/batch_comments/components/diff_file_drafts.vue';
 import { IMAGE_DIFF_POSITION_TYPE } from '~/diffs/constants';
 import { diffViewerModes } from '~/ide/constants';
 import NoteForm from '~/notes/components/note_form.vue';
 import NoPreviewViewer from '~/vue_shared/components/diff_viewer/viewers/no_preview.vue';
 import NotDiffableViewer from '~/vue_shared/components/diff_viewer/viewers/not_diffable.vue';
 import { SOMETHING_WENT_WRONG, SAVING_THE_COMMENT_FAILED } from '~/diffs/i18n';
-import { createCustomGetters } from 'helpers/pinia_helpers';
-import { globalAccessorPlugin } from '~/pinia/plugins';
-import { useLegacyDiffs } from '~/diffs/stores/legacy_diffs';
-import { useNotes } from '~/notes/store/legacy_notes';
 import { getDiffFileMock } from '../mock_data/diff_file';
 
 Vue.use(Vuex);
-Vue.use(PiniaVuePlugin);
 jest.mock('~/alert');
 
 describe('DiffContent', () => {
   let wrapper;
-  let pinia;
 
   const saveDiffDiscussionMock = jest.fn();
   const closeDiffFileCommentFormMock = jest.fn();
@@ -60,6 +51,20 @@ describe('DiffContent', () => {
         getUserData: getUserDataGetterMock,
       },
       modules: {
+        /*
+        we need extra batchComments since vue-test-utils does not
+        stub async components properly
+        */
+        batchComments: {
+          namespaced: true,
+          getters: {
+            draftsForFile: () => () => true,
+            draftsForLine: () => () => true,
+            shouldRenderDraftRow: () => () => true,
+            hasParallelDraftLeft: () => () => true,
+            hasParallelDraftRight: () => () => true,
+          },
+        },
         diffs: {
           namespaced: true,
           state: {
@@ -88,32 +93,10 @@ describe('DiffContent', () => {
         ...defaultProps,
         ...props,
       },
-      pinia,
       store: fakeStore,
       provide: { glFeatures },
     });
   };
-
-  beforeEach(() => {
-    pinia = createTestingPinia({
-      plugins: [
-        globalAccessorPlugin,
-        createCustomGetters(() => ({
-          legacyNotes: {},
-          legacyDiffs: {},
-          batchComments: {
-            draftsForFile: () => () => true,
-            draftsForLine: () => () => true,
-            shouldRenderDraftRow: () => () => true,
-            hasParallelDraftLeft: () => () => true,
-            hasParallelDraftRight: () => () => true,
-          },
-        })),
-      ],
-    });
-    useLegacyDiffs();
-    useNotes();
-  });
 
   describe('with text based files', () => {
     afterEach(() => {
@@ -134,15 +117,6 @@ describe('DiffContent', () => {
       createComponent({ props: { diffFile: { ...textDiffFile, renderingLines: true } } });
 
       expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
-    });
-
-    it('passes autosaveKey down', () => {
-      const autosaveKey = 'autosave';
-      createComponent({
-        props: { diffFile: textDiffFile, autosaveKey },
-      });
-
-      expect(wrapper.findComponent(DiffView).props('autosaveKey')).toBe(autosaveKey);
     });
   });
 
@@ -217,25 +191,6 @@ describe('DiffContent', () => {
       });
 
       expect(wrapper.findComponent(DiffDiscussions).exists()).toBe(true);
-    });
-
-    it('renders diff file drafts', () => {
-      const autosaveKey = 'autosave';
-      getCommentFormForDiffFileGetterMock.mockReturnValue(() => true);
-      createComponent({
-        props: {
-          diffFile: {
-            ...imageDiffFile,
-            discussions: [
-              { name: 'discussion-stub', position: { position_type: IMAGE_DIFF_POSITION_TYPE } },
-            ],
-          },
-          autosaveKey,
-        },
-      });
-
-      expect(wrapper.findComponent(DiffFileDrafts).exists()).toBe(true);
-      expect(wrapper.findComponent(DiffFileDrafts).props('autosaveKey')).toBe(autosaveKey);
     });
 
     it('emits saveDiffDiscussion when note-form emits `handleFormUpdate`', () => {
