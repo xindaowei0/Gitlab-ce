@@ -53,11 +53,6 @@ export default {
       type: String,
       required: true,
     },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
     autocompleteDataSources: {
       type: Object,
       required: false,
@@ -84,11 +79,6 @@ export default {
       default: false,
     },
     isExpandedOnLoad: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    hideFullscreenMarkdownButton: {
       type: Boolean,
       required: false,
       default: false,
@@ -159,7 +149,6 @@ export default {
       this.showForm = false;
       this.isExpanded = this.hasReplies;
       this.autofocus = false;
-      this.$emit('cancelEditing');
     },
     toggleDiscussion() {
       this.isExpanded = !this.isExpanded;
@@ -238,7 +227,6 @@ export default {
     :is-modal="isModal"
     :autocomplete-data-sources="autocompleteDataSources"
     :markdown-preview-path="markdownPreviewPath"
-    :new-comment-template-paths="newCommentTemplatePaths"
     :class="{ 'gl-mb-4': hasReplies }"
     :assignees="assignees"
     :can-set-work-item-metadata="canSetWorkItemMetadata"
@@ -247,13 +235,10 @@ export default {
     :work-item-id="workItemId"
     :work-item-iid="workItemIid"
     :is-resolving="isResolving"
-    :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
-    @startEditing="$emit('startEditing')"
     @resolve="resolveDiscussion"
     @startReplying="showReplyForm"
     @deleteNote="$emit('deleteNote', note)"
     @reportAbuse="$emit('reportAbuse', note)"
-    @cancelEditing="$emit('cancelEditing')"
     @error="$emit('error', $event)"
   />
   <timeline-entry-item v-else :data-note-id="noteId" class="note note-discussion gl-px-0">
@@ -274,7 +259,6 @@ export default {
                   :class="{ 'gl-mb-4': hasReplies }"
                   :autocomplete-data-sources="autocompleteDataSources"
                   :markdown-preview-path="markdownPreviewPath"
-                  :new-comment-template-paths="newCommentTemplatePaths"
                   :assignees="assignees"
                   :work-item-id="workItemId"
                   :work-item-iid="workItemIid"
@@ -282,12 +266,9 @@ export default {
                   :is-discussion-resolved="isDiscussionResolved"
                   :is-discussion-resolvable="isDiscussionResolvable"
                   :is-resolving="isResolving"
-                  :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
                   @startReplying="showReplyForm"
-                  @startEditing="$emit('startEditing')"
                   @deleteNote="$emit('deleteNote', note)"
                   @reportAbuse="$emit('reportAbuse', note)"
-                  @cancelEditing="$emit('cancelEditing')"
                   @resolve="resolveDiscussion"
                   @error="$emit('error', $event)"
                 />
@@ -309,7 +290,6 @@ export default {
                         :is-modal="isModal"
                         :autocomplete-data-sources="autocompleteDataSources"
                         :markdown-preview-path="markdownPreviewPath"
-                        :new-comment-template-paths="newCommentTemplatePaths"
                         :assignees="assignees"
                         :work-item-id="workItemId"
                         :work-item-iid="workItemIid"
@@ -317,12 +297,9 @@ export default {
                         :is-discussion-resolved="isDiscussionResolved"
                         :is-discussion-resolvable="isDiscussionResolvable"
                         :is-resolving="isResolving"
-                        :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
                         @startReplying="showReplyForm"
                         @deleteNote="$emit('deleteNote', reply)"
                         @reportAbuse="$emit('reportAbuse', reply)"
-                        @startEditing="$emit('startEditing')"
-                        @cancelEditing="$emit('cancelEditing')"
                         @error="$emit('error', $event)"
                       />
                     </template>
@@ -344,7 +321,6 @@ export default {
                       :add-padding="true"
                       :autocomplete-data-sources="autocompleteDataSources"
                       :markdown-preview-path="markdownPreviewPath"
-                      :new-comment-template-paths="newCommentTemplatePaths"
                       :is-discussion-locked="isDiscussionLocked"
                       :is-internal-thread="note.internal"
                       :is-work-item-confidential="isWorkItemConfidential"
@@ -352,14 +328,12 @@ export default {
                       :is-discussion-resolvable="isDiscussionResolvable"
                       :is-resolving="isResolving"
                       :has-replies="hasReplies"
-                      :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
                       @startReplying="showReplyForm"
                       @cancelEditing="hideReplyForm"
                       @replied="onReplied"
                       @replying="onReplying"
                       @resolve="resolveDiscussion"
                       @error="$emit('error', $event)"
-                      @startEditing="$emit('startEditing')"
                     />
                   </template>
                 </discussion-notes-replies-wrapper>

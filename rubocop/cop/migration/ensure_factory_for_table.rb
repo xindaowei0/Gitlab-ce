@@ -7,8 +7,7 @@ module RuboCop
     module Migration
       # Checks for `create_table` calls without a corresponding factory.
       #
-      # This check runs when `ee/` directory is present or when explicitly disabled to avoid false positives for
-      # `Lint/RedundantCopDisableDirective`.
+      # This check is skipped when `ee/` directory is not present.
       #
       # @example
       #
@@ -35,8 +34,6 @@ module RuboCop
         MSG = 'No factory found for the table `%{name}`.'
 
         RESTRICT_ON_SEND = %i[create_table].to_set.freeze
-        COP_DISABLE = '#\s*rubocop\s*:\s*(?:disable|todo)\s+.*Migration\s*/\s*EnsureFactoryForTable'
-        COP_DISABLE_LINE = /\A(?<line>#{COP_DISABLE}.*)\Z/
 
         def_node_matcher :table_definition, <<~PATTERN
           (send nil? RESTRICT_ON_SEND ${(sym $_) (str $_)} ...)
@@ -44,11 +41,10 @@ module RuboCop
 
         def on_send(node)
           # Migrations for EE models don't have factories in CE.
-          return if !ee? && disabled_comment_absent?
+          return unless ee?
 
           table_definition(node) do |table_name_node, table_name|
-            # Partioned tables are prefix with `p_`.
-            unless factory?(table_name.to_s.delete_prefix('p_'))
+            unless factory?(table_name.to_s)
               msg = format(MSG, name: table_name)
               add_offense(table_name_node, message: msg)
             end
@@ -58,17 +54,13 @@ module RuboCop
         private
 
         def factory?(table_name)
-          self.class.factories.any? { |name| name.end_with?(table_name) }
+          end_with = "/#{table_name}.rb"
+
+          self.class.factories.any? { |path| path.end_with?(end_with) }
         end
 
         def self.factories
-          @factories ||= Dir.glob("{,ee/,jh/}spec/factories/**/*.rb").map do |factory|
-            factory.gsub(%r{^(ee/|jh/|)spec/factories/}, '').delete_suffix('.rb').tr('/', '_')
-          end
-        end
-
-        def disabled_comment_absent?
-          processed_source.comments.none? { |comment| COP_DISABLE_LINE.match?(comment.text) }
+          @factories ||= Dir.glob("{,ee/,jh/}spec/factories/**/*.rb")
         end
       end
     end

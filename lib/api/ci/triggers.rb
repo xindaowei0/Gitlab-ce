@@ -73,7 +73,7 @@ module API
           authenticate!
           authorize! :admin_build, user_project
 
-          triggers = user_project.triggers.includes(:trigger_requests, :pipelines)
+          triggers = user_project.triggers.includes(:trigger_requests)
 
           present paginate(triggers), with: Entities::Trigger, current_user: current_user
         end
@@ -112,8 +112,6 @@ module API
         params do
           requires :description, type: String, desc: 'The trigger token description',
             documentation: { example: 'my trigger token description' }
-          optional :expires_at, type: DateTime, desc: 'Timestamp of when the pipeline trigger token expires.',
-            documentation: { example: '2024-07-01' }
         end
         post ':id/triggers' do
           authenticate!
@@ -123,8 +121,7 @@ module API
             ::Ci::PipelineTriggers::CreateService.new(
               project: user_project,
               user: current_user,
-              description: declared_params(include_missing: false)[:description],
-              expires_at: declared_params(include_missing: true)[:expires_at]
+              description: declared_params(include_missing: false)[:description]
             ).execute
 
           if response.success?

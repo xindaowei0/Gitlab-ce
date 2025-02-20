@@ -130,8 +130,7 @@ export default {
 <template>
   <gl-disclosure-dropdown
     v-gl-tooltip="tooltipTitle"
-    :toggle-text="$options.i18n.labelActionsDropdown"
-    text-sr-only
+    :aria-label="$options.i18n.labelActionsDropdown"
     toggle-class="btn-sm"
     class="gl-ml-3"
     icon="ellipsis_v"

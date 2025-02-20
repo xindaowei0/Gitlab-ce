@@ -242,36 +242,6 @@ RSpec.describe Gitlab::ApplicationRateLimiter, :clean_gitlab_redis_rate_limiting
       it_behaves_like 'throttles based on key and scope'
     end
 
-    context 'when using a user allow list' do
-      let(:scope) { user }
-      let(:start_time) { Time.current.beginning_of_hour }
-
-      before do
-        # Hit the rate limit before running examples
-        travel_to(start_time) { subject.throttled?(:test_action, scope: scope) }
-      end
-
-      context 'when the user is in the allow list' do
-        let(:allowlist) { [user.username.titlecase] } # titlecase to test that case sensitivity is ignored
-
-        it 'is not throttled' do
-          travel_to(start_time + 1.minute) do
-            expect(subject.throttled?(:test_action, scope: scope, users_allowlist: allowlist)).to eq(false)
-          end
-        end
-      end
-
-      context 'when the user is not in the allow list' do
-        let(:allowlist) { ['DifferentUsername'] }
-
-        it 'is throttled' do
-          travel_to(start_time + 1.minute) do
-            expect(subject.throttled?(:test_action, scope: scope, users_allowlist: allowlist)).to eq(true)
-          end
-        end
-      end
-    end
-
     context 'when using ActiveRecord models and strings as scope' do
       let(:scope) { [project, 'app/controllers/groups_controller.rb'] }
 
@@ -385,28 +355,6 @@ RSpec.describe Gitlab::ApplicationRateLimiter, :clean_gitlab_redis_rate_limiting
               :test_action, scope: scope, resource_key: resource_key, threshold: threshold, interval: interval
             )
           ).to eq(false)
-        end
-      end
-    end
-
-    context 'with peek' do
-      let(:scope) { [user, project] }
-      let(:start_time) { Time.current.beginning_of_hour }
-      let(:kwargs) { { scope: scope, resource_key: resource_key, threshold: threshold, interval: interval } }
-
-      it 'allows peeking at the current resource usage without changing its value' do
-        travel_to(start_time) do
-          # increment usage up to threshold
-          expect(subject.resource_usage_throttled?(:test_action, **kwargs)).to eq(false)
-
-          # peeking at current usage returns false because the value is still the same as threshold
-          expect(subject.resource_usage_throttled?(:test_action, peek: true, **kwargs)).to eq(false)
-
-          # increment again, current usage is now > threshold
-          expect(subject.resource_usage_throttled?(:test_action, **kwargs)).to eq(true)
-
-          # peeking again
-          expect(subject.resource_usage_throttled?(:test_action, peek: true, **kwargs)).to eq(true)
         end
       end
     end

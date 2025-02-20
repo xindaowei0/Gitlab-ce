@@ -2,7 +2,7 @@
 
 module ContainerRegistry
   module Protection
-    class CreateRuleService < BaseProjectService
+    class CreateRuleService < BaseService
       ALLOWED_ATTRIBUTES = %i[
         repository_path_pattern
         minimum_access_level_for_push

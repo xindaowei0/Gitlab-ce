@@ -1,9 +1,10 @@
 ---
-stage: none
-group: unassigned
+stage: Data Stores
+group: Database
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Optimizing query execution
 ---
+
+# Optimizing query execution
 
 ClickHouse Inc has listed a [variety of optimization strategies](https://clickhouse.com/blog/clickhouse-faster-queries-with-projections-and-primary-indexes).
 

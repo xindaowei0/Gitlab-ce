@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting the container registry
 ---
+
+# Troubleshooting the container registry
 
 Before diving in to the following sections, here's some basic troubleshooting:
 
@@ -125,9 +126,9 @@ level=error msg="response completed with error" err.code=unknown err.detail="une
 To resolve the error specify a `chunksize` value in the Registry configuration.
 Start with a value between `25000000` (25 MB) and `50000000` (50 MB).
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -144,9 +145,7 @@ Start with a value between `25000000` (25 MB) and `50000000` (50 MB).
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `config/gitlab.yml`:
 
@@ -161,9 +160,7 @@ Start with a value between `25000000` (25 MB) and `50000000` (50 MB).
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Supporting older Docker clients
 
@@ -174,9 +171,9 @@ experience an error pushing images. See
 
 You can add a configuration option for backwards compatibility.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -186,9 +183,7 @@ You can add a configuration option for backwards compatibility.
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit the YAML configuration file you created when you deployed the registry. Add the following snippet:
 
@@ -200,9 +195,7 @@ You can add a configuration option for backwards compatibility.
 
 1. Restart the registry for the changes to take affect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Docker connection error
 
@@ -229,9 +222,9 @@ For more information, see [Docker push through NGINX proxy fails trying to send 
 
 To resolve this issue, update your NGINX configuration to enable relative URLs in the registry:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -243,9 +236,7 @@ To resolve this issue, update your NGINX configuration to enable relative URLs i
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit the YAML configuration file you created when you deployed the registry. Add the following snippet:
 
@@ -256,9 +247,7 @@ To resolve this issue, update your NGINX configuration to enable relative URLs i
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Docker Compose" >}}
+:::TabTitle Docker Compose
 
 1. Edit your `docker-compose.yaml` file:
 
@@ -283,20 +272,15 @@ To resolve this issue, update your NGINX configuration to enable relative URLs i
    sudo docker restart gitlab
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Enable the Registry debug server
 
 You can use the container registry debug server to diagnose problems. The debug endpoint can monitor metrics and health, as well as do profiling.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Sensitive information may be available from the debug endpoint.
 Access to the debug endpoint must be locked down in a production environment.
-
-{{< /alert >}}
 
 The optional debug server can be enabled by setting the registry debug address
 in your `gitlab.rb` configuration.
@@ -364,7 +348,7 @@ diagnose a problem with the S3 setup.
 ### Investigate a cleanup policy
 
 If you're unsure why your cleanup policy did or didn't delete a tag, execute the policy line by line
-by running the below script from the [Rails console](../operations/rails_console.md).
+by running the below script from the [Rails console](../../administration/operations/rails_console.md).
 This can help diagnose problems with the policy.
 
 ```ruby
