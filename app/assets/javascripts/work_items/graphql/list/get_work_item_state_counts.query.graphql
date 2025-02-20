@@ -1,5 +1,7 @@
 query getWorkItemStateCounts(
+  $excludeProjects: Boolean = false
   $includeDescendants: Boolean = true
+  $isGroup: Boolean = true
   $fullPath: ID!
   $sort: WorkItemSort
   $state: IssuableState
@@ -14,11 +16,11 @@ query getWorkItemStateCounts(
   $types: [IssueType!]
   $not: NegatedWorkItemFilterInput
   $or: UnionedWorkItemFilterInput
-  $isGroup: Boolean = true
 ) {
   group(fullPath: $fullPath) @include(if: $isGroup) {
     id
     workItemStateCounts(
+      excludeProjects: $excludeProjects
       includeDescendants: $includeDescendants
       sort: $sort
       state: $state
