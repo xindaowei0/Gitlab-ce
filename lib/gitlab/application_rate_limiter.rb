@@ -142,10 +142,10 @@ module Gitlab
       #     one registered in `.rate_limits`
       #
       # @return [Boolean] Whether or not a request should be throttled
-      def resource_usage_throttled?(key, scope:, resource_key:, threshold:, interval:, peek: false)
+      def resource_usage_throttled?(key, scope:, resource_key:, threshold:, interval:)
         strategy = IncrementResourceUsagePerAction.new(resource_key)
 
-        _throttled?(key, scope: scope, strategy: strategy, threshold: threshold, interval: interval, peek: peek)
+        _throttled?(key, scope: scope, strategy: strategy, threshold: threshold, interval: interval)
       end
 
       # Similar to #throttled? above but checks for the bypass header in the request and logs the request when it is over the rate limit
