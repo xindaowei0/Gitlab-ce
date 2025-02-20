@@ -102,12 +102,13 @@ module Gitlab
           .cloud_event(request, metadata: metadata)
       end
 
-      def get_environment_template(agent:, template_name:)
-        project = agent.project
+      def get_environment_template(environment:, template_name:)
+        project = environment.project
+        return unless project && environment.cluster_agent
 
         request = Gitlab::Agent::ManagedResources::Rpc::GetEnvironmentTemplateRequest.new(
           template_name: template_name,
-          agent_name: agent.name,
+          agent_name: environment.cluster_agent.name,
           gitaly_info: gitaly_info(project),
           gitaly_repository: repository(project),
           default_branch: project.default_branch_or_main
@@ -203,7 +204,7 @@ module Gitlab
           agent: Gitlab::Agent::ManagedResources::Agent.new(
             id: agent.id,
             name: agent.name,
-            url: agent_url(agent.project, agent.name)),
+            url: agent_url(project, agent.name)),
           environment: Gitlab::Agent::ManagedResources::Environment.new(
             id: environment.id,
             name: environment.name,
