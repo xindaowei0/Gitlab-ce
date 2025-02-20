@@ -39,7 +39,7 @@
                 \/
             %span.project-name<
               - if @search_term.present?
-                = simple_search_highlight_and_truncate(project.name, @search_term)
+                = highligh(project.name, @search_term)
               - else
                 = project.name
 

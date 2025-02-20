@@ -26,4 +26,4 @@
 
   .note-search-result
     .term
-      = simple_search_highlight_and_truncate(note.note, @search_term)
+      = highlight(note.note, @search_term)
