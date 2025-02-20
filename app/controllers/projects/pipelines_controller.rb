@@ -271,11 +271,7 @@ class Projects::PipelinesController < Projects::ApplicationController
   end
 
   def stage_stale?
-    return true if Feature.disabled?(:pipeline_stage_set_last_modified, @current_user)
-
-    last_modified = [@stage.updated_at.utc, @stage.statuses.maximum(:updated_at)].max
-
-    stale?(last_modified: last_modified, etag: @stage)
+    true
   end
 
   # rubocop: disable CodeReuse/ActiveRecord
