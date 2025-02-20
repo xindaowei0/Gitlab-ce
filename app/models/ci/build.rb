@@ -788,14 +788,9 @@ module Ci
       return unless project
       return if user&.blocked?
 
-      if Feature.enabled?(:ci_async_build_hooks_execution, project)
-        return unless project.has_active_hooks?(:job_hooks) || project.has_active_integrations?(:job_hooks)
+      return unless project.has_active_hooks?(:job_hooks) || project.has_active_integrations?(:job_hooks)
 
-        Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
-      else
-        project.execute_hooks(build_data.dup, :job_hooks) if project.has_active_hooks?(:job_hooks)
-        project.execute_integrations(build_data.dup, :job_hooks) if project.has_active_integrations?(:job_hooks)
-      end
+      Ci::ExecuteBuildHooksWorker.perform_async(project.id, build_data)
     end
 
     def browsable_artifacts?
@@ -1207,7 +1202,7 @@ module Ci
     end
 
     def token
-      return encoded_jwt if user&.has_composite_identity? || use_jwt_for_ci_cd_job_token?
+      return encoded_jwt if user&.has_composite_identity? || Feature.enabled?(:ci_job_token_jwt, user)
 
       super
     end
@@ -1221,10 +1216,6 @@ module Ci
     end
 
     private
-
-    def use_jwt_for_ci_cd_job_token?
-      namespace&.root_ancestor&.namespace_settings&.jwt_ci_cd_job_token_enabled?
-    end
 
     def encoded_jwt
       ::Ci::JobToken::Jwt.encode(self)
