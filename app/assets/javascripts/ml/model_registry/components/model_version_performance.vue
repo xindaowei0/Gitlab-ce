@@ -1,7 +1,7 @@
 <script>
 import { GlButton, GlTooltipDirective as GlTooltip, GlLink } from '@gitlab/ui';
+import { s__ } from '~/locale';
 import { convertCandidateFromGraphql } from '~/ml/model_registry/utils';
-import * as i18n from '../translations';
 import CandidateDetail from './candidate_detail.vue';
 
 export default {
@@ -30,14 +30,16 @@ export default {
       navigator.clipboard.writeText(this.candidate.info.eid);
     },
   },
-  i18n,
+  i18n: {
+    mlflowIdLabel: s__('MlModelRegistry|MLflow run ID'),
+  },
 };
 </script>
 
 <template>
   <div>
     <div class="gl-mt-5 gl-pb-5">
-      <span class="gl-font-bold">{{ $options.i18n.MLFLOW_ID_LABEL }}:</span>
+      <span class="gl-font-bold">{{ $options.i18n.mlflowIdLabel }}:</span>
       <p class="gl-overflow-hidden gl-text-ellipsis gl-whitespace-nowrap">
         <gl-link :href="candidate.info.path">
           {{ candidate.info.eid }}

@@ -14646,6 +14646,12 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Default"
 msgstr ""
 
+msgid "ComplianceFrameworksReport|Default framework removed successfully"
+msgstr ""
+
+msgid "ComplianceFrameworksReport|Default framework set successfully"
+msgstr ""
+
 msgid "ComplianceFrameworksReport|Description"
 msgstr ""
 
@@ -14655,10 +14661,22 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Failed to export framework"
 msgstr ""
 
+msgid "ComplianceFrameworksReport|Failed to remove default framework"
+msgstr ""
+
+msgid "ComplianceFrameworksReport|Failed to set default framework"
+msgstr ""
+
 msgid "ComplianceFrameworksReport|Framework ID copied to clipboard."
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Policies"
+msgstr ""
+
+msgid "ComplianceFrameworksReport|Remove as default framework"
+msgstr ""
+
+msgid "ComplianceFrameworksReport|Set as default framework"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Use the compliance framework ID in configuration or API requests."
@@ -21340,6 +21358,9 @@ msgid "Download CSV"
 msgstr ""
 
 msgid "Download PDF"
+msgstr ""
+
+msgid "Download all"
 msgstr ""
 
 msgid "Download artifacts"
@@ -36599,9 +36620,6 @@ msgstr ""
 msgid "MlModelRegistry|All artifact uploads failed or were canceled."
 msgstr ""
 
-msgid "MlModelRegistry|An error has occurred when saving the model."
-msgstr ""
-
 msgid "MlModelRegistry|Are you sure you want to delete this model version?"
 msgstr ""
 
@@ -36660,9 +36678,6 @@ msgid "MlModelRegistry|Creating a model"
 msgstr ""
 
 msgid "MlModelRegistry|Creating a model version"
-msgstr ""
-
-msgid "MlModelRegistry|Creating models is also possible through the MLflow client. %{linkStart}Follow the documentation to learn more.%{linkEnd}"
 msgstr ""
 
 msgid "MlModelRegistry|Creating models, model versions and runs is also possible using the MLflow client:"
@@ -36740,6 +36755,9 @@ msgstr ""
 msgid "MlModelRegistry|Failed to load model runs with error: %{message}"
 msgstr ""
 
+msgid "MlModelRegistry|Failed to load model version with error: %{message}"
+msgstr ""
+
 msgid "MlModelRegistry|Failed to load model versions with error: %{message}"
 msgstr ""
 
@@ -36755,16 +36773,10 @@ msgstr ""
 msgid "MlModelRegistry|For example 1.0.0"
 msgstr ""
 
-msgid "MlModelRegistry|ID"
-msgstr ""
-
 msgid "MlModelRegistry|Import model using MLflow"
 msgstr ""
 
 msgid "MlModelRegistry|Import your machine learning models"
-msgstr ""
-
-msgid "MlModelRegistry|Info"
 msgstr ""
 
 msgid "MlModelRegistry|Latest version"
@@ -36824,9 +36836,6 @@ msgstr ""
 msgid "MlModelRegistry|Must be unique. May not contain spaces."
 msgstr ""
 
-msgid "MlModelRegistry|New model"
-msgstr ""
-
 msgid "MlModelRegistry|New version"
 msgstr ""
 
@@ -36834,9 +36843,6 @@ msgid "MlModelRegistry|No description available. To add a description, click \"E
 msgstr ""
 
 msgid "MlModelRegistry|No description available. To add a description, click \"Edit model\" above."
-msgstr ""
-
-msgid "MlModelRegistry|No description provided"
 msgstr ""
 
 msgid "MlModelRegistry|No logged artifacts."
@@ -36900,9 +36906,6 @@ msgid "MlModelRegistry|Setting up the client"
 msgstr ""
 
 msgid "MlModelRegistry|Something went wrong while trying to delete the model version. Please try again later."
-msgstr ""
-
-msgid "MlModelRegistry|Status"
 msgstr ""
 
 msgid "MlModelRegistry|Step %{step}"
@@ -47772,6 +47775,9 @@ msgstr ""
 msgid "Remove approvers?"
 msgstr ""
 
+msgid "Remove as default"
+msgstr ""
+
 msgid "Remove asset link"
 msgstr ""
 
@@ -51539,6 +51545,11 @@ msgstr ""
 msgid "SecurityConfiguration|%{scanType} configuration code snippet"
 msgstr ""
 
+msgid "SecurityConfiguration|1 vulnerability"
+msgid_plural "SecurityConfiguration|%d vulnerabilities"
+msgstr[0] ""
+msgstr[1] ""
+
 msgid "SecurityConfiguration|An error occurred while creating the merge request."
 msgstr ""
 
@@ -51588,6 +51599,9 @@ msgid "SecurityConfiguration|High-level vulnerability statistics across projects
 msgstr ""
 
 msgid "SecurityConfiguration|Immediately begin risk analysis and remediation with application security features. Start with SAST and Secret Detection, available to all plans. Upgrade to Ultimate to get all features, including:"
+msgstr ""
+
+msgid "SecurityConfiguration|Learn more about our vulnerability data retention policies"
 msgstr ""
 
 msgid "SecurityConfiguration|Learn more about vulnerability training"
@@ -51653,7 +51667,13 @@ msgstr ""
 msgid "SecurityConfiguration|Using custom settings. You won't receive automatic updates on this variable. %{anchorStart}Restore to default%{anchorEnd}"
 msgstr ""
 
+msgid "SecurityConfiguration|Vulnerabilities are retained in the database for one year after the last update. After one year of inactivity, vulnerabilities are archived on the first of each month. Archives are removed after five years."
+msgstr ""
+
 msgid "SecurityConfiguration|Vulnerability Management"
+msgstr ""
+
+msgid "SecurityConfiguration|Vulnerability archives"
 msgstr ""
 
 msgid "SecurityConfiguration|Vulnerability details and statistics in the merge request"
@@ -54169,6 +54189,9 @@ msgid "Set a group, access level or users who are required to deploy."
 msgstr ""
 
 msgid "Set a password on your account to pull or push via %{protocol}."
+msgstr ""
+
+msgid "Set as default"
 msgstr ""
 
 msgid "Set due date"
