@@ -65,6 +65,11 @@ module Gitlab
           after_transition any => :failed do |job, transition|
             exception, from_sub_batch = job.class.extract_transition_options(transition.args)
 
+            # When Sidekiq is shutting down but the job could not complete the current batch
+            # For jobs that could not complete work within the shutdown timeout when Sidekiq
+            # is shutting down, do not count this as an attempt.
+            job.decrement!(:attempts) if exception.is_a?(Sidekiq::Shutdown) && job.attempts > 1
+
             job.reduce_sub_batch_size! if from_sub_batch && job.can_reduce_sub_batch_size?
 
             job.split_and_retry! if job.can_split?(exception)

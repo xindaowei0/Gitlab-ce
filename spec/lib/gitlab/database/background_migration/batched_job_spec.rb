@@ -183,6 +183,28 @@ RSpec.describe Gitlab::Database::BackgroundMigration::BatchedJob, type: :model d
         expect(transition_log.exception_class).to eq('RuntimeError')
         expect(transition_log.exception_message).to eq('RuntimeError')
       end
+
+      context 'with Sidekiq::Shutdown' do
+        it 'decrements job attemts' do
+          job.update!(attempts: 2)
+
+          expect { job.failure!(error: Sidekiq::Shutdown.new) }.to change { job.reload.attempts }.by(-1)
+        end
+
+        it 'does not decrement job attemts if less than or equal to 1' do
+          job.update!(attempts: 1)
+
+          expect { job.failure!(error: Sidekiq::Shutdown.new) }.not_to change { job.reload.attempts }
+        end
+      end
+
+      context 'with other exception' do
+        it 'does not update job attemts' do
+          job.update!(attempts: 2)
+
+          expect { job.failure!(error: RuntimeError.new) }.not_to change { job.reload.attempts }
+        end
+      end
     end
 
     context 'when job fails during sub batch processing' do
