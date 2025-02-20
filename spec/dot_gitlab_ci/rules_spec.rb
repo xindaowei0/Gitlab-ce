@@ -210,7 +210,7 @@ RSpec.describe '.gitlab/ci/rules.gitlab-ci.yml', feature_category: :tooling do
         'lib/gitlab/background_migration/.rubocop.yml',
         'lib/gitlab/ci/templates/.yamllint',
         'LICENSE',
-        'Pipfile.lock',
+        'Pipfile',
         'storybook/.env.template',
         'yarn-error.log'
       ] +

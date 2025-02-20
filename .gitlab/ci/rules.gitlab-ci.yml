@@ -311,9 +311,6 @@
   - '{package.json,*/package.json,*/*/package.json}'
   - '{yarn.lock,*/yarn.lock,*/*/yarn.lock}'
 
-.python-patterns: &python-patterns
-  - '{Pipfile,*/Pipfile,*/*/Pipfile}'
-
 .ruby-dependency-patterns: &ruby-dependency-patterns
   - '{Gemfile.lock,*/Gemfile.lock,*/*/Gemfile.lock}'
   - '{Gemfile.next.lock,*/Gemfile.next.lock,*/*/Gemfile.next.lock}'
@@ -323,6 +320,7 @@
   - '{Gemfile.next.lock,*/Gemfile.next.lock,*/*/Gemfile.next.lock}'
   - '{go.sum,*/go.sum,*/*/go.sum}'
   - '{yarn.lock,*/yarn.lock,*/*/yarn.lock}'
+  - '{Pipfile.lock,*/Pipfile.lock,*/*/Pipfile.lock}'
 
 .frontend-dependency-patterns: &frontend-dependency-patterns
   - "{package.json,yarn.lock}"
@@ -1809,8 +1807,7 @@
     - <<: *if-merge-request
       changes: *dependency-patterns
       variables:
-        OMNIBUS_GITLAB_BUILD_ON_ALL_OS: "true"
-        DEPENDENCY_UPDATE: "true"
+        OMNIBUS_GITLAB_BUILD_ON_ALL_OS: 'true'
     - <<: *if-merge-request
       changes: *code-qa-patterns
       when: manual
@@ -2698,27 +2695,16 @@
     - <<: *if-default-refs
       changes: *code-backstage-qa-patterns
 
-.reports:rules:gemnasium-dependency_scanning:
+.reports:rules:dependency-scanning:
   rules:
     - <<: *if-merge-request-labels-pipeline-expedite
       when: never
-    - if: '$DEPENDENCY_SCANNING_DISABLED || $GITLAB_FEATURES !~ /\bdependency_scanning\b/ || $DS_EXCLUDED_ANALYZERS =~ /gemnasium([^-]|$)/'
+    - if: '$DEPENDENCY_SCANNING_DISABLED || $GITLAB_FEATURES !~ /\bdependency_scanning\b/ || $DS_EXCLUDED_ANALYZERS =~ /dependency-scanning/'
       when: never
     # Run Dependency Scanning on master until https://gitlab.com/gitlab-org/gitlab/-/issues/504908#note_2218591981 is resolved
     - <<: *if-default-branch-refs
     - <<: *if-default-refs
       changes: *dependency-patterns
-
-.reports:rules:gemnasium-python-dependency_scanning:
-  rules:
-    - <<: *if-merge-request-labels-pipeline-expedite
-      when: never
-    - if: '$DEPENDENCY_SCANNING_DISABLED || $GITLAB_FEATURES !~ /\bdependency_scanning\b/ || $DS_EXCLUDED_ANALYZERS =~ /gemnasium-python/'
-      when: never
-    # Run Dependency Scanning on master until https://gitlab.com/gitlab-org/gitlab/-/issues/504908#note_2218591981 is resolved
-    - <<: *if-default-branch-refs
-    - <<: *if-default-refs
-      changes: *python-patterns
 
 .reports:rules:test-dast:
   rules:

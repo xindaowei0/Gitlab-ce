@@ -1,7 +1,8 @@
 include:
   - template: Jobs/SAST.gitlab-ci.yml
   - template: Jobs/Secret-Detection.gitlab-ci.yml
-  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  # Use the latest DS template to dogfood the new Dependency Scanning analyzer untill https://gitlab.com/groups/gitlab-org/-/epics/15727
+  - template: Jobs/Dependency-Scanning.latest.gitlab-ci.yml
 
 .sast-analyzer:
   # We need to re-`extends` from `sast` as the `extends` here overrides the one from the template.
@@ -37,31 +38,25 @@ secret_detection:
   rules: !reference [".reports:rules:secret_detection", rules]
 
 .ds-analyzer:
-  # We need to re-`extends` from `dependency_scanning` as the `extends` here overrides the one from the template.
+  # We need to continue overridding the stage for old jobs to prevent pipeline creation failure
+  stage: lint
+  variables:
+    # This ensures old DS jobs won't run
+    DS_ENFORCE_NEW_ANALYZER: 'true'
+
+dependency-scanning:
   extends:
     - .default-retry
-    - dependency_scanning
+  variables:
+    DS_EXCLUDED_PATHS: "qa/qa/ee/fixtures/secure_premade_reports, spec, ee/spec, tmp, storybook"
   stage: lint
   needs: []
-  variables:
-    DS_EXCLUDED_PATHS: "qa/qa/ee/fixtures/secure_premade_reports, spec, ee/spec, tmp, storybook"  # GitLab-specific
-    DS_EXCLUDED_ANALYZERS: "gemnasium-maven"
+  rules: !reference [".reports:rules:dependency-scanning", rules]
   artifacts:
-    paths:
-      - gl-dependency-scanning-report.json  # GitLab-specific
-    access: 'developer'
-    expire_in: 1 week  # GitLab-specific
+    expire_in: 1 week # GitLab-specific
   after_script:
-    # Remove sboms in test fixtures so that they are not ingested and scanned.
-    - find spec ee/spec qa -path '**/fixtures/**/gl-sbom*.cdx.json' -delete
-
-gemnasium-dependency_scanning:
-  variables:
-    DS_REMEDIATE: "false"
-  rules: !reference [".reports:rules:gemnasium-dependency_scanning", rules]
-
-gemnasium-python-dependency_scanning:
-  rules: !reference [".reports:rules:gemnasium-python-dependency_scanning", rules]
+    # Remove sboms fixtures so that they are not ingested and scanned.
+    - rm -rf ee/spec/fixtures/sbom/ qa/qa/ee/fixtures/secure_sbom_files/ qa/qa/ee/fixtures/dependency_scanning_fixtures
 
 # Analyze dependencies for malicious behavior
 # See https://gitlab.com/gitlab-com/gl-security/security-research/package-hunter

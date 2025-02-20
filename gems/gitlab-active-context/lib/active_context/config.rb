@@ -2,15 +2,7 @@
 
 module ActiveContext
   class Config
-    Cfg = Struct.new(
-      :enabled,
-      :databases,
-      :logger,
-      :indexing_enabled,
-      :re_enqueue_indexing_workers,
-      :migrations_path,
-      :collection_model
-    )
+    Cfg = Struct.new(:enabled, :databases, :logger, :indexing_enabled, :re_enqueue_indexing_workers, :migrations_path)
 
     class << self
       def configure(&block)
@@ -31,10 +23,6 @@ module ActiveContext
 
       def migrations_path
         current.migrations_path || Rails.root.join('ee/db/active_context/migrate')
-      end
-
-      def collection_model
-        current.collection_model || ::Ai::ActiveContext::Collection
       end
 
       def logger

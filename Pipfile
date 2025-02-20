@@ -6,7 +6,7 @@ verify_ssl = true
 [dev-packages]
 
 [packages]
-docutils = "==0.19"
+docutils = "==0.20"
 
 [requires]
 python_version = "3.9.6"
