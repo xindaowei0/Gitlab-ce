@@ -75,8 +75,8 @@ module AutoExplain
             pg.exec('SET statement_timeout TO 0;')
 
             pg.send_query(<<~SQL.squish)
-              SELECT DISTINCT ON (m.query_id)
-                  m.message->>'Query Text' as query, m.message->'Plan' as plan
+              SELECT
+                  m.query_id, m.message->>'Query Text' as query, m.message->'Plan' as plan
               FROM (
               SELECT substring(message from '\{.*$')::jsonb AS message, query_id
               FROM pglog
@@ -94,6 +94,7 @@ module AutoExplain
               plan = Gitlab::Json.parse(row['plan'])
 
               output = {
+                query_id: row['query_id'],
                 query: query,
                 plan: plan,
                 fingerprint: fingerprint,

@@ -11766,6 +11766,9 @@ msgstr ""
 msgid "Change role"
 msgstr ""
 
+msgid "Change severity"
+msgstr ""
+
 msgid "Change status"
 msgstr ""
 
@@ -17286,9 +17289,6 @@ msgstr ""
 msgid "CreateValueStreamForm|Name is required"
 msgstr ""
 
-msgid "CreateValueStreamForm|New Value Stream"
-msgstr ""
-
 msgid "CreateValueStreamForm|New stage"
 msgstr ""
 
@@ -17912,7 +17912,7 @@ msgstr ""
 msgid "CycleAnalytics|Median duration"
 msgstr ""
 
-msgid "CycleAnalytics|New value stream…"
+msgid "CycleAnalytics|New value stream"
 msgstr ""
 
 msgid "CycleAnalytics|No data"
@@ -50386,9 +50386,6 @@ msgid "Save Changes"
 msgstr ""
 
 msgid "Save application"
-msgstr ""
-
-msgid "Save change"
 msgstr ""
 
 msgid "Save changes"
