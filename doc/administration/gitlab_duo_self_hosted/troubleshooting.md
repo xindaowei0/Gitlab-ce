@@ -92,7 +92,7 @@ We provide two debugging scripts to help administrators verify their self-hosted
      ```
 
      For a `mixtral` model running on vLLM:
-   
+
      ```shell
      poetry run troubleshoot \
        --model-family=mixtral \
@@ -124,7 +124,7 @@ model_name = "<your_model_name>"
 model_endpoint = "<your_model_endpoint>"
 model_api_key = "<your_model_api_key>"
 body = {:prompt_components=>[{:type=>"prompt", :metadata=>{:source=>"GitLab EE", :version=>"17.3.0"}, :payload=>{:content=>[{:role=>:user, :content=>"Hello"}], :provider=>:litellm, :model=>model_name, :model_endpoint=>model_endpoint, :model_api_key=>model_api_key}}]}
-ai_gateway_url = Gitlab::AiGateway.url # Verify that it's not nil
+ai_gateway_url = Ai::Setting.instance.ai_gateway_url # Verify that the AI gateway URL is set in the database
 client = Gitlab::Llm::AiGateway::Client.new(User.find_by_id(1), service_name: :self_hosted_models)
 client.complete(url: "#{ai_gateway_url}/v1/chat/agent", body: body)
 ```
@@ -179,7 +179,7 @@ To check if the GitLab environmental variables are set up correctly, run the
 following on the GitLab Rails console:
 
 ```ruby
-ENV["AI_GATEWAY_URL"] == "<your-ai-gateway-endpoint>"
+Ai::Setting.instance.ai_gateway_url == "<your-ai-gateway-endpoint>" # This checks the configuration stored in the database
 ```
 
 If the environmental variables are not set up correctly, set them by following the
