@@ -79,11 +79,7 @@ and [view your pipeline status](https://marketplace.visualstudio.com/items?itemN
 
 ### Run a pipeline manually
 
-{{< history >}}
-
-- **Run pipeline** name [changed](https://gitlab.com/gitlab-org/gitlab/-/issues/482718) to **New pipeline** in GitLab 17.7.
-
-{{< /history >}}
+> - **Run pipeline** name [updated](https://gitlab.com/gitlab-org/gitlab/-/issues/482718) to **New pipeline** in GitLab 17.7.
 
 Pipelines can be manually executed, with predefined or manually-specified [variables](../variables/_index.md).
 
@@ -216,7 +212,7 @@ For example, your pipeline can start automatically, but require a manual action 
 [deploy to production](../environments/deployments.md#configure-manual-deployments).
 In the example below, the `production` stage has a job with a manual action:
 
-![Pipeline graph that shows four stages: build, test, canary, and production. First three stages show completed jobs with green checkmarks, while production stage shows a pending deploy job.](img/manual_job_v17_9.png)
+![Pipelines example](img/manual_job_v17_9.png)
 
 #### Start all manual jobs in a stage
 
