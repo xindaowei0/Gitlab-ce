@@ -1482,7 +1482,7 @@ GEM
       coderay
       parser
       unparser
-    prometheus-client-mmap (1.2.9)
+    prometheus-client-mmap (1.2.8)
       base64
       bigdecimal
       logger
