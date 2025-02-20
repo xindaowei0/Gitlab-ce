@@ -1241,15 +1241,21 @@
   rules:
     - <<: *if-dot-com-gitlab-org-merge-request
       changes: *docs-patterns
+    - <<: *if-dot-com-gitlab-org-and-subgroups-merge-train
+      changes: *docs-patterns
 
 .docs:rules:docs-lint:
   rules:
     - <<: *if-default-refs
       changes: *docs-patterns
+    - <<: *if-dot-com-gitlab-org-and-subgroups-merge-train
+      changes: *docs-patterns
 
 .docs:rules:deprecations-and-removals:
   rules:
     - <<: *if-default-refs
+      changes: *docs-deprecations-and-removals-patterns
+    - <<: *if-dot-com-gitlab-org-and-subgroups-merge-train
       changes: *docs-deprecations-and-removals-patterns
 
 ##################
