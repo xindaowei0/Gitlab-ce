@@ -6412,7 +6412,7 @@ msgstr ""
 msgid "An error occurred previewing the blob"
 msgstr ""
 
-msgid "An error occurred when trying to display this GLQL view:"
+msgid "An error occurred when trying to display this GLQL block:"
 msgstr ""
 
 msgid "An error occurred when updating the title"
@@ -9547,9 +9547,6 @@ msgstr ""
 msgid "Billing|Awaiting member signup"
 msgstr ""
 
-msgid "Billing|Cannot remove the last owner."
-msgstr ""
-
 msgid "Billing|Cannot remove user"
 msgstr ""
 
@@ -10786,9 +10783,6 @@ msgstr ""
 msgid "BulkImport|Because of settings on the source GitLab instance or group, you can't import projects with this group. To permit importing projects with this group, reconfigure the source GitLab instance or group. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
-msgid "BulkImport|Bulk reassignment failed"
-msgstr ""
-
 msgid "BulkImport|Check that the source instance base URL and the personal access token meet the necessary requirements."
 msgstr ""
 
@@ -10957,9 +10951,6 @@ msgstr ""
 msgid "BulkImport|This %{importable} was imported from another instance."
 msgstr ""
 
-msgid "BulkImport|Unable to process the CSV file for %{strong_open}%{group}%{strong_close} to reassign placeholders. Try to upload the file again."
-msgstr ""
-
 msgid "BulkImport|Unsupported GitLab version. Minimum supported version is '%{version}'."
 msgstr ""
 
@@ -10970,9 +10961,6 @@ msgid "BulkImport|View import history"
 msgstr ""
 
 msgid "BulkImport|View import results"
-msgstr ""
-
-msgid "BulkImport|View placeholders"
 msgstr ""
 
 msgid "BulkImport|Your imported groups and projects will appear here."
@@ -14625,9 +14613,6 @@ msgstr ""
 msgid "Compliance frameworks"
 msgstr ""
 
-msgid "Compliance requirement control successfully deleted"
-msgstr ""
-
 msgid "Compliance requirement successfully deleted"
 msgstr ""
 
@@ -17781,10 +17766,10 @@ msgstr ""
 msgid "CycleAnalyticsEvent|Issue first mentioned in a commit"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Issue label added"
+msgid "CycleAnalyticsEvent|Issue label was added"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Issue label removed"
+msgid "CycleAnalyticsEvent|Issue label was removed"
 msgstr ""
 
 msgid "CycleAnalyticsEvent|Issue last edited"
@@ -17799,25 +17784,22 @@ msgstr ""
 msgid "CycleAnalyticsEvent|Merge request first assigned"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request first committed"
+msgid "CycleAnalyticsEvent|Merge request first commit time"
 msgstr ""
 
 msgid "CycleAnalyticsEvent|Merge request first deployed to production"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request label added"
+msgid "CycleAnalyticsEvent|Merge request label was added"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request label removed"
+msgid "CycleAnalyticsEvent|Merge request label was removed"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request last approved"
+msgid "CycleAnalyticsEvent|Merge request last build finish time"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request last build finished"
-msgstr ""
-
-msgid "CycleAnalyticsEvent|Merge request last build started"
+msgid "CycleAnalyticsEvent|Merge request last build start time"
 msgstr ""
 
 msgid "CycleAnalyticsEvent|Merge request last edited"
@@ -17827,6 +17809,9 @@ msgid "CycleAnalyticsEvent|Merge request merged"
 msgstr ""
 
 msgid "CycleAnalyticsEvent|Merge request reviewer first assigned"
+msgstr ""
+
+msgid "CycleAnalyticsEvent|Merge request was last approved at"
 msgstr ""
 
 msgid "CycleAnalyticsStage|Code"
@@ -23979,9 +23964,6 @@ msgstr ""
 msgid "Expires %{preposition} %{expires_at}"
 msgstr ""
 
-msgid "Expires at"
-msgstr ""
-
 msgid "Expiring soon"
 msgstr ""
 
@@ -24296,9 +24278,6 @@ msgid "Failed to deploy to"
 msgstr ""
 
 msgid "Failed to destroy compliance requirement"
-msgstr ""
-
-msgid "Failed to destroy compliance requirement control"
 msgstr ""
 
 msgid "Failed to enqueue the rebase operation, possibly due to a long-lived transaction. Try again later."
@@ -34209,9 +34188,6 @@ msgstr ""
 msgid "List your Gitea repositories"
 msgstr ""
 
-msgid "Load GLQL view"
-msgstr ""
-
 msgid "Load more"
 msgstr ""
 
@@ -36458,10 +36434,25 @@ msgstr ""
 msgid "MissingSSHKeyWarningLink|You won't be able to pull or push repositories via SSH until you add an SSH key to your profile"
 msgstr ""
 
+msgid "MlExperimentTracking|-"
+msgstr ""
+
 msgid "MlExperimentTracking|Are you sure you would like to delete this model?"
 msgstr ""
 
+msgid "MlExperimentTracking|Artifacts"
+msgstr ""
+
+msgid "MlExperimentTracking|Author"
+msgstr ""
+
+msgid "MlExperimentTracking|CI Job"
+msgstr ""
+
 msgid "MlExperimentTracking|Create an experiment using MLflow"
+msgstr ""
+
+msgid "MlExperimentTracking|Create new runs"
 msgstr ""
 
 msgid "MlExperimentTracking|Created"
@@ -36497,6 +36488,9 @@ msgstr ""
 msgid "MlExperimentTracking|Deleting this run will delete the associated parameters, metrics, and metadata."
 msgstr ""
 
+msgid "MlExperimentTracking|Details"
+msgstr ""
+
 msgid "MlExperimentTracking|Download as CSV"
 msgstr ""
 
@@ -36513,6 +36507,9 @@ msgid "MlExperimentTracking|Experiments keep track of comparable model runs, and
 msgstr ""
 
 msgid "MlExperimentTracking|Failed to load experiment candidates with error: %{message}"
+msgstr ""
+
+msgid "MlExperimentTracking|Filter runs"
 msgstr ""
 
 msgid "MlExperimentTracking|Get started with model experiments!"
@@ -36536,10 +36533,22 @@ msgstr ""
 msgid "MlExperimentTracking|Name"
 msgstr ""
 
+msgid "MlExperimentTracking|No artifacts"
+msgstr ""
+
 msgid "MlExperimentTracking|No candidates associated with this experiment"
 msgstr ""
 
 msgid "MlExperimentTracking|No logged experiment metadata"
+msgstr ""
+
+msgid "MlExperimentTracking|No name"
+msgstr ""
+
+msgid "MlExperimentTracking|No runs"
+msgstr ""
+
+msgid "MlExperimentTracking|No runs logged for the query. Create new runs using the MLflow client."
 msgstr ""
 
 msgid "MlExperimentTracking|Number of runs"
@@ -36653,7 +36662,7 @@ msgstr ""
 msgid "MlModelRegistry|Create your machine learning using GitLab directly or using the MLflow client"
 msgstr ""
 
-msgid "MlModelRegistry|Create/Import model"
+msgid "MlModelRegistry|Create/Import"
 msgstr ""
 
 msgid "MlModelRegistry|Creating a model"
@@ -36744,9 +36753,6 @@ msgid "MlModelRegistry|Failed to load model versions with error: %{message}"
 msgstr ""
 
 msgid "MlModelRegistry|Failed to load model with error: %{message}"
-msgstr ""
-
-msgid "MlModelRegistry|Failed to load models with error: %{message}"
 msgstr ""
 
 msgid "MlModelRegistry|File \"%{name}\" is %{size}. It is larger than max allowed size of %{maxAllowedFileSize}"
@@ -36914,6 +36920,9 @@ msgstr ""
 msgid "MlModelRegistry|Subfolder cannot contain spaces"
 msgstr ""
 
+msgid "MlModelRegistry|This model has no runs"
+msgstr ""
+
 msgid "MlModelRegistry|Total versions"
 msgstr ""
 
@@ -36951,9 +36960,6 @@ msgid "MlModelRegistry|Versions"
 msgstr ""
 
 msgid "MlModelRegistry|folder name"
-msgstr ""
-
-msgid "MlModelRegistry|version"
 msgstr ""
 
 msgid "Mock an external CI integration."
@@ -38039,9 +38045,6 @@ msgstr ""
 msgid "No access"
 msgstr ""
 
-msgid "No active Support PIN."
-msgstr ""
-
 msgid "No activities found"
 msgstr ""
 
@@ -38489,9 +38492,6 @@ msgid "Not permitted to destroy framework"
 msgstr ""
 
 msgid "Not permitted to destroy requirement"
-msgstr ""
-
-msgid "Not permitted to destroy requirement control"
 msgstr ""
 
 msgid "Not permitted to reset user feed token"
@@ -39994,7 +39994,7 @@ msgstr ""
 msgid "Online license"
 msgstr ""
 
-msgid "Only %{n} GLQL views can be automatically displayed on a page. Click the button below to manually display this block."
+msgid "Only %{n} GLQL blocks can be automatically displayed on a page. Click the button below to manually display this block."
 msgstr ""
 
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
@@ -44351,22 +44351,13 @@ msgstr ""
 msgid "Profiles|Expires"
 msgstr ""
 
-msgid "Profiles|Failed to generate new Support PIN."
-msgstr ""
-
 msgid "Profiles|Feed token could not be reset"
 msgstr ""
 
 msgid "Profiles|Feed token was successfully reset"
 msgstr ""
 
-msgid "Profiles|For some actions you request, the Support team may ask you to authenticate your request by generating a Support PIN."
-msgstr ""
-
 msgid "Profiles|Full name"
-msgstr ""
-
-msgid "Profiles|Generate New PIN"
 msgstr ""
 
 msgid "Profiles|GitLab is unable to verify your identity automatically. For security purposes, you must set a password by %{openingTag}resetting your password%{closingTag} to delete your account."
@@ -44418,9 +44409,6 @@ msgid "Profiles|Main settings"
 msgstr ""
 
 msgid "Profiles|Manage two-factor authentication"
-msgstr ""
-
-msgid "Profiles|New Support PIN generated successfully."
 msgstr ""
 
 msgid "Profiles|No \"&lt;\" or \"&gt;\" characters, please."
@@ -44499,15 +44487,6 @@ msgid "Profiles|Some options are unavailable for LDAP accounts"
 msgstr ""
 
 msgid "Profiles|Static object token was successfully reset"
-msgstr ""
-
-msgid "Profiles|Support PIN"
-msgstr ""
-
-msgid "Profiles|Support Pin expires at:"
-msgstr ""
-
-msgid "Profiles|Support Pin:"
 msgstr ""
 
 msgid "Profiles|Tell us about yourself in fewer than 250 characters."
@@ -48931,9 +48910,6 @@ msgid "Role"
 msgstr ""
 
 msgid "Role promotions"
-msgstr ""
-
-msgid "Roles"
 msgstr ""
 
 msgid "Roles and permissions"
