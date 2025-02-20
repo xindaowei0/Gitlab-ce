@@ -13,6 +13,7 @@ module Gitlab
               if pipeline_config&.exists?
                 @pipeline.build_pipeline_config(content: pipeline_config.content, project_id: @pipeline.project_id)
                 @command.config_content = pipeline_config.content
+                @command.config_inputs = pipeline_config.inputs_for_pipeline_creation
                 @pipeline.config_source = pipeline_config.source
                 @command.pipeline_config = pipeline_config
               else
@@ -34,7 +35,8 @@ module Gitlab
                   pipeline_source: @command.source, pipeline_source_bridge: @command.bridge,
                   triggered_for_branch: @pipeline.branch?,
                   ref: @pipeline.ref,
-                  pipeline_policy_context: @command.pipeline_policy_context
+                  pipeline_policy_context: @command.pipeline_policy_context,
+                  inputs: @command.inputs
                 )
               end
             end
