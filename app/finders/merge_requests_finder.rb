@@ -58,7 +58,7 @@ class MergeRequestsFinder < IssuableFinder
   end
 
   def self.array_params
-    @array_params ||= super.merge(approved_by_usernames: [])
+    @array_params ||= super.merge(approved_by_usernames: [], assignee_usernames: [])
   end
 
   def klass

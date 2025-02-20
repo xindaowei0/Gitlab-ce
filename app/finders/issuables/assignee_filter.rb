@@ -51,11 +51,7 @@ module Issuables
 
       return issuables.none if assignee_ids.blank?
 
-      assignee_ids.each do |assignee_id|
-        issuables = issuables.assigned_to(assignee_id)
-      end
-
-      issuables
+      issuables.assigned_to(assignee_ids)
     end
 
     def has_assignee_param?(specific_params)
@@ -63,7 +59,8 @@ module Issuables
 
       specific_params[:assignee_ids].present? ||
         specific_params[:assignee_id].present? ||
-        specific_params[:assignee_username].present?
+        specific_params[:assignee_username].present? ||
+        specific_params[:assignee_usernames].present?
     end
 
     def assignee_ids(specific_params)
@@ -73,6 +70,8 @@ module Issuables
         Array(specific_params[:assignee_id])
       elsif specific_params[:assignee_username].present?
         User.by_username(specific_params[:assignee_username]).pluck_primary_key
+      elsif specific_params[:assignee_usernames].present?
+        User.by_username(specific_params[:assignee_usernames]).pluck_primary_key
       end
     end
   end
