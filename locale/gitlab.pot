@@ -36746,6 +36746,9 @@ msgstr ""
 msgid "MlModelRegistry|Failed to load model with error: %{message}"
 msgstr ""
 
+msgid "MlModelRegistry|Failed to load models with error: %{message}"
+msgstr ""
+
 msgid "MlModelRegistry|File \"%{name}\" is %{size}. It is larger than max allowed size of %{maxAllowedFileSize}"
 msgstr ""
 
@@ -36909,9 +36912,6 @@ msgid "MlModelRegistry|Subfolder"
 msgstr ""
 
 msgid "MlModelRegistry|Subfolder cannot contain spaces"
-msgstr ""
-
-msgid "MlModelRegistry|This model has no runs"
 msgstr ""
 
 msgid "MlModelRegistry|Total versions"
@@ -49781,7 +49781,7 @@ msgstr ""
 msgid "Runners|Runner Registration token"
 msgstr ""
 
-msgid "Runners|Runner Usage (previous month)"
+msgid "Runners|Runner Usage"
 msgstr ""
 
 msgid "Runners|Runner assigned to project."
@@ -50178,7 +50178,7 @@ msgstr ""
 msgid "Runner|Export runner usage"
 msgstr ""
 
-msgid "Runner|Export runner usage for previous month"
+msgid "Runner|Export runner usage for selected dates"
 msgstr ""
 
 msgid "Runner|Runner actions"
@@ -50187,7 +50187,7 @@ msgstr ""
 msgid "Runner|Something went wrong while generating the CSV export. Please try again."
 msgstr ""
 
-msgid "Runner|The CSV export contains a list of projects, the number of minutes used by instance runners, and the number of jobs that ran in the previous month. When the export is completed, it is sent as an attachment to your email."
+msgid "Runner|The CSV export contains a list of projects, the number of minutes used by instance runners, and the number of jobs that ran. When the export is completed, it is sent as an attachment to your email."
 msgstr ""
 
 msgid "Runner|Your CSV export has started. It will be sent to your email inbox when its ready."
