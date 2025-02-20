@@ -8,7 +8,7 @@ module API
 
         before { authenticated_as_admin! }
 
-        feature_category :ci_variables
+        feature_category :secrets_management
 
         namespace 'admin' do
           namespace 'ci' do

@@ -39,8 +39,6 @@
   - 1
 - - anti_abuse_ban_duplicate_users
   - 1
-- - anti_abuse_banned_user_project_deletion
-  - 1
 - - anti_abuse_new_abuse_report
   - 1
 - - anti_abuse_spam_abuse_events
@@ -191,8 +189,6 @@
   - 1
 - - ci_destroy_old_pipelines
   - 1
-- - ci_execute_build_hooks
-  - 1
 - - ci_initialize_pipelines_iid_sequence
   - 1
 - - ci_job_artifacts_expire_project_build_artifacts
@@ -270,8 +266,6 @@
 - - compliance_management_standards_soc2_at_least_one_non_author_approval
   - 1
 - - compliance_management_standards_soc2_at_least_one_non_author_approval_group
-  - 1
-- - compliance_management_timeout_pending_external_controls
   - 1
 - - compliance_management_update_default_framework
   - 1
@@ -463,8 +457,6 @@
   - 1
 - - import_refresh_import_jid
   - 1
-- - import_user_mapping_assignment_from_csv
-  - 1
 - - incident_management
   - 2
 - - incident_management_apply_incident_sla_exceeded_label
@@ -545,8 +537,6 @@
   - 1
 - - merge_request_reset_approvals
   - 1
-- - merge_requests_approval_metrics_event
-  - 1
 - - merge_requests_capture_suggested_reviewers_accepted
   - 1
 - - merge_requests_cleanup_ref
@@ -588,8 +578,6 @@
 - - merge_requests_sync_code_owner_approval_rules
   - 1
 - - merge_requests_update_head_pipeline
-  - 1
-- - metrics_patched_files
   - 1
 - - migrate_external_diffs
   - 1
@@ -767,8 +755,6 @@
   - 1
 - - requirements_management_process_requirements_reports
   - 1
-- - sbom_create_occurrences_vulnerabilities
-  - 1
 - - sbom_process_transfer_events
   - 1
 - - sbom_process_vulnerabilities
@@ -797,13 +783,13 @@
   - 1
 - - search_zoekt_default_branch_changed
   - 1
+- - search_zoekt_delete_project
+  - 1
 - - search_zoekt_delete_project_event
   - 1
-- - search_zoekt_index_mark_as_pending_eviction_event
-  - 1
-- - search_zoekt_index_marked_as_ready_event
-  - 1
 - - search_zoekt_index_marked_as_to_delete_event
+  - 1
+- - search_zoekt_index_over_watermark_event
   - 1
 - - search_zoekt_index_to_evict_event
   - 1
@@ -831,11 +817,9 @@
   - 1
 - - search_zoekt_repo_to_index_event
   - 1
-- - search_zoekt_saas_rollout_event
-  - 1
 - - search_zoekt_task_failed_event
   - 1
-- - search_zoekt_update_index_used_storage_bytes_event
+- - search_zoekt_update_index_used_bytes
   - 1
 - - secrets_management_provision_project_secrets_manager
   - 1
@@ -853,13 +837,9 @@
   - 1
 - - security_orchestration_configuration_remove_bot
   - 1
-- - security_orchestration_configuration_remove_bot_for_namespace
-  - 1
 - - security_orchestration_policy_rule_schedule_namespace
   - 1
 - - security_persist_security_policies
-  - 1
-- - security_pipeline_execution_policies_run_schedule
   - 1
 - - security_process_scan_result_policy
   - 1
@@ -889,13 +869,7 @@
   - 2
 - - security_scans_purge_by_job_id
   - 1
-- - security_sync_linked_pipeline_execution_policy_configs
-  - 1
-- - security_sync_pipeline_execution_policy_metadata
-  - 1
 - - security_sync_policy
-  - 1
-- - security_sync_policy_event
   - 1
 - - security_sync_policy_violation_comment
   - 1
@@ -970,8 +944,6 @@
 - - vulnerabilities_update_archived_attribute_of_vulnerability_reads
   - 1
 - - vulnerabilities_update_namespace_ids_of_vulnerability_reads
-  - 1
-- - vulnerabilities_update_traversal_ids_of_vulnerability_statistic
   - 1
 - - vulnerability_exports_export
   - 1

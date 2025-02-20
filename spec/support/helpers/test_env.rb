@@ -172,6 +172,7 @@ module TestEnv
     Parallel.each(setup_methods) do |method|
       public_send(method)
     end
+
     post_init
 
     puts "\nTest environment set up in #{Time.now - start} seconds"
@@ -418,7 +419,7 @@ module TestEnv
 
     # Updating old_id to simulate an environment that has gone through the process of cleaning
     # the issues.work_item_type_id column. old_id is used as a fallback id.
-    # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/520023
+    # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
     WorkItems::Type.find_each do |work_item_type|
       work_item_type.update!(old_id: -work_item_type.id)
     end

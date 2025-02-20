@@ -8,8 +8,7 @@ extends: existence
 message: "Improve SEO and accessibility by rewriting the link text for '%s'."
 level: warning
 ignorecase: true
-link: https://docs.gitlab.com/development/documentation/styleguide/#text-for-links
-vocab: false
+link: https://docs.gitlab.com/ee/development/documentation/styleguide/index.html#text-for-links
 scope: raw
 nonword: true
 tokens:

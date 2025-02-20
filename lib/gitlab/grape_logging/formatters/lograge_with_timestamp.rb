@@ -41,7 +41,7 @@ module Gitlab
             data.map! { |v| utf8_encode_values(v) }
           when String
             encode_utf8(data)
-          else
+          when Integer
             data
           end
         end

@@ -2,29 +2,20 @@
 stage: Deploy
 group: Environments
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Connect existing clusters through cluster certificates (deprecated)
 ---
 
-{{< details >}}
+# Connect existing clusters through cluster certificates (deprecated)
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed
 
-{{< /details >}}
+> - [Deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
 
-{{< history >}}
-
-- [Deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-
-{{< /history >}}
-
-{{< alert type="warning" >}}
-
+WARNING:
 This feature was [deprecated](https://gitlab.com/groups/gitlab-org/configure/-/epics/8) in GitLab 14.5.
-To connect your cluster to GitLab, use the [GitLab agent](../../clusters/agent/_index.md)
+To connect your cluster to GitLab, use the [GitLab agent](../../clusters/agent/index.md)
 instead.
-
-{{< /alert >}}
 
 If you have an existing Kubernetes cluster, you can add it to a project, group,
 or instance and benefit from the integration with GitLab.
@@ -37,7 +28,7 @@ See the prerequisites below to add existing clusters to GitLab.
 
 To add any cluster to GitLab, you need:
 
-- An account on a GitLab.com or GitLab Self-Managed instance.
+- Either a GitLab.com account or an account for a self-managed installation
 - The Maintainer role for group-level and project-level clusters.
 - Access to the **Admin** area for instance-level clusters.
 - A Kubernetes cluster.
@@ -49,13 +40,10 @@ To host them on premises and with other providers,
 use either the EKS or GKE method to guide you through and enter your cluster's
 settings manually.
 
-{{< alert type="warning" >}}
-
+WARNING:
 GitLab doesn't support `arm64` clusters. See the issue
 [Helm Tiller fails to install on `arm64` cluster](https://gitlab.com/gitlab-org/gitlab/-/issues/29838)
 for details.
-
-{{< /alert >}}
 
 ### EKS clusters
 
@@ -81,8 +69,8 @@ To add an existing **GKE** cluster, you need:
 To add a Kubernetes cluster to your project, group, or instance:
 
 1. Go to your:
-   1. Project's {{< icon name="cloud-gear" >}} **Operate > Kubernetes clusters** page, for a project-level cluster.
-   1. Group's {{< icon name="cloud-gear" >}} **Kubernetes** page, for a group-level cluster.
+   1. Project's **{cloud-gear}** **Operate > Kubernetes clusters** page, for a project-level cluster.
+   1. Group's **{cloud-gear}** **Kubernetes** page, for a group-level cluster.
    1. The **Admin** area's **Kubernetes** page, for an instance-level cluster.
 1. On the **Kubernetes clusters** page, select the **Connect with a certificate** option from the **Actions** dropdown list.
 1. On the **Connect a cluster** page, fill in the details:
@@ -168,12 +156,9 @@ To add a Kubernetes cluster to your project, group, or instance:
          kubectl apply -f gitlab-admin-service-account.yaml --username=admin --password=<password>
          ```
 
-         {{< alert type="note" >}}
-
+         NOTE:
          Basic Authentication can be turned on and the password credentials
          can be obtained using the Google Cloud Console.
-
-         {{< /alert >}}
 
          Output:
 
@@ -233,14 +218,11 @@ integration to work properly.
 
 ![RBAC](img/rbac_v13_1.png)
 
-{{< alert type="warning" >}}
-
+WARNING:
 Disabling RBAC means that any application running in the cluster,
 or user who can authenticate to the cluster, has full API access. This is a
-[security concern](../../infrastructure/clusters/connect/_index.md#security-implications-for-clusters-connected-with-certificates),
+[security concern](../../infrastructure/clusters/connect/index.md#security-implications-for-clusters-connected-with-certificates),
 and may not be desirable.
-
-{{< /alert >}}
 
 To effectively disable RBAC, global permissions can be applied granting full access:
 

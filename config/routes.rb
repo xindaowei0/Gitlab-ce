@@ -39,7 +39,8 @@ InitializerConnections.raise_if_new_database_connection do
     end
 
     use_doorkeeper_device_authorization_grant do
-      controller device_authorizations: 'oauth/device_authorizations'
+      controller device_authorizations: 'oauth/device_authorizations',
+        device_codes: 'oauth/device_codes'
     end
 
     # Add OPTIONS method for CORS preflight requests
@@ -268,7 +269,6 @@ InitializerConnections.raise_if_new_database_connection do
           get :metrics_dashboard
           get :cluster_status, format: :json
           delete :clear_cache
-          post :migrate
         end
       end
     end
