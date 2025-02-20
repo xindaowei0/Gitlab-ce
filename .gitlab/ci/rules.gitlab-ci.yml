@@ -1809,8 +1809,7 @@
     - <<: *if-merge-request
       changes: *dependency-patterns
       variables:
-        OMNIBUS_GITLAB_BUILD_ON_ALL_OS: "true"
-        DEPENDENCY_UPDATE: "true"
+        OMNIBUS_GITLAB_BUILD_ON_ALL_OS: 'true'
     - <<: *if-merge-request
       changes: *code-qa-patterns
       when: manual
