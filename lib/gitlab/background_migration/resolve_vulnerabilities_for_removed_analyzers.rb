@@ -54,6 +54,37 @@ module Gitlab
           end
         end
 
+        module Users
+          class Internal
+            USER_TYPES = {
+              security_bot: 8
+            }.freeze
+
+            def security_bot
+              connection.execute(<<~SQL)
+                UPDATE vulnerability_reads SET
+                dismissal_reason = NULL
+                WHERE vulnerability_reads.vulnerability_id in (#{vulnerability_ids.join(',')})
+              SQL
+
+              email_pattern = "security-bot%s@#{Settings.gitlab.host}"
+
+              unique_internal(User.where(user_type: :security_bot), 'GitLab-Security-Bot', email_pattern) do |u|
+                u.bio = 'System bot that monitors detected vulnerabilities for solutions ' \
+                  'and creates merge requests with the fixes.'
+                u.name = 'GitLab Security Bot'
+                u.avatar = bot_avatar(image: 'security-bot.png')
+                u.confirmed_at = Time.zone.now
+                u.private_profile = true
+              end
+            end
+
+            def unique_internal(scope, username, email_pattern, &block)
+              scope.first || create_unique_internal(scope, username, email_pattern, &block)
+            end
+          end
+        end
+
         module Vulnerabilities
           class Feedback < ApplicationRecord
             self.table_name = "vulnerability_feedback"
@@ -277,7 +308,8 @@ module Gitlab
       end
 
       def perform
-        user_id = Users::Internal.security_bot.id
+        # user_id = Users::Internal.security_bot.id
+        user_id = Migratable::Users::Internal.security_bot.id
 
         each_sub_batch do |sub_batch|
           cte = Gitlab::SQL::CTE.new(:batched_relation, sub_batch.limit(100))
