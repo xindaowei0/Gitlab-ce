@@ -38,7 +38,7 @@ cache-workhorse:
     - |
       function cache_assets() {
         yarn_install_script
-
+        
         # GITLAB_ASSETS_HASH must be defined before loading scripts/gitlab_component_helpers.sh
         export GITLAB_ASSETS_HASH=$(bundle exec rake gitlab:assets:hash_sum)
         source scripts/gitlab_component_helpers.sh

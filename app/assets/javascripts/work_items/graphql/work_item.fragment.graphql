@@ -21,7 +21,6 @@ fragment WorkItem on WorkItem {
     id
     fullPath
     name
-    fullName
   }
   author {
     ...Author
@@ -34,13 +33,11 @@ fragment WorkItem on WorkItem {
   userPermissions {
     deleteWorkItem
     updateWorkItem
-    moveWorkItem
     adminParentLink
     setWorkItemMetadata
     createNote
     adminWorkItemLink
     markNoteAsInternal
-    reportSpam
   }
   widgets {
     ...WorkItemWidgets

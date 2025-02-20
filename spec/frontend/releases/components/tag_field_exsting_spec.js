@@ -42,8 +42,8 @@ describe('releases/components/tag_field_existing', () => {
     it('shows the tag name', () => {
       createComponent();
 
-      expect(findInput().props()).toMatchObject({
-        disabled: true,
+      expect(findInput().attributes()).toMatchObject({
+        disabled: '',
         value: TEST_TAG_NAME,
       });
     });
