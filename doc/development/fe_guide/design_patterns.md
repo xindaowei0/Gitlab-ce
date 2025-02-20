@@ -2,17 +2,15 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Design Patterns
 ---
+
+# Design Patterns
 
 This page covers suggested design patterns and also anti-patterns.
 
-{{< alert type="note" >}}
-
+NOTE:
 When adding a design pattern to this document, be sure to clearly state the **problem it solves**.
 When adding a design anti-pattern, clearly state **the problem it prevents**.
-
-{{< /alert >}}
 
 ## Patterns
 
@@ -27,11 +25,8 @@ generally be avoided.
 Throughout the GitLab codebase, there may be historic uses of these anti-patterns. [Use discretion](https://handbook.gitlab.com/handbook/engineering/development/principles/#balance-refactoring-and-velocity)
 when figuring out whether or not to refactor, when touching code that uses one of these legacy patterns.
 
-{{< alert type="note" >}}
-
+NOTE:
 For new features, anti-patterns are not necessarily prohibited, but it is **strongly suggested** to find another approach.
-
-{{< /alert >}}
 
 ### Shared Global Object
 

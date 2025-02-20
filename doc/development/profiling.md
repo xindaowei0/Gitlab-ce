@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Profiling
 ---
+
+# Profiling
 
 To make it easier to track down performance problems GitLab comes with a set of
 profiling tools, some of these are available by default while others need to be
@@ -217,11 +218,8 @@ Example output:
 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 This endpoint is only available for Rails web workers. Sidekiq workers cannot be inspected this way.
-
-{{< /alert >}}
 
 ## Settings that impact performance
 

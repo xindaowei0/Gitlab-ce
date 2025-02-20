@@ -22,13 +22,9 @@ import {
   NEW_WORK_ITEM_IID,
   TRACKING_CATEGORY_SHOW,
   WIDGET_TYPE_DESCRIPTION,
-  ROUTES,
 } from '../constants';
 import WorkItemDescriptionRendered from './work_item_description_rendered.vue';
 import WorkItemDescriptionTemplateListbox from './work_item_description_template_listbox.vue';
-
-const paramName = 'description_template';
-const oldParamNameFromPreWorkItems = 'issuable_template';
 
 export default {
   components: {
@@ -94,16 +90,6 @@ export default {
       required: false,
       default: false,
     },
-    isCreateFlow: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    hideFullscreenMarkdownButton: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
@@ -122,11 +108,68 @@ export default {
         id: 'work-item-description',
         name: 'work-item-description',
       },
-      selectedTemplate: null,
+      selectedTemplate: '',
       descriptionTemplate: null,
       appliedTemplate: '',
       showTemplateApplyWarning: false,
     };
+  },
+  apollo: {
+    workItem: {
+      query: workItemByIidQuery,
+      skip() {
+        return !this.workItemIid;
+      },
+      variables() {
+        return {
+          fullPath: this.workItemFullPath,
+          iid: this.workItemIid,
+        };
+      },
+      update(data) {
+        return data?.workspace?.workItem || {};
+      },
+      result() {
+        if (this.isEditing && !this.createFlow) {
+          this.checkForConflicts();
+        }
+        if (this.isEditing && this.createFlow) {
+          this.startEditing();
+        }
+      },
+      error() {
+        this.$emit('error', i18n.fetchError);
+      },
+    },
+    descriptionTemplate: {
+      query: workItemDescriptionTemplateQuery,
+      skip() {
+        return !this.selectedTemplate;
+      },
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          name: this.selectedTemplate,
+        };
+      },
+      update(data) {
+        return data.namespace.workItemDescriptionTemplates.nodes[0] || {};
+      },
+      result() {
+        const isDirty = this.descriptionText !== this.workItemDescription?.description;
+        const isUnchangedTemplate = this.descriptionText === this.appliedTemplate;
+        const hasContent = this.descriptionText !== '';
+        if (!isUnchangedTemplate && (isDirty || hasContent)) {
+          this.showTemplateApplyWarning = true;
+        } else {
+          this.applyTemplate();
+        }
+      },
+      error(e) {
+        Sentry.captureException(e);
+        this.$emit('error', s__('WorkItem|Unable to find selected template.'));
+      },
+    },
   },
   computed: {
     createFlow() {
@@ -184,17 +227,12 @@ export default {
       return this.workItem?.namespace?.id || '';
     },
     markdownPreviewPath() {
-      const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
       const {
         fullPath,
+        isGroup,
         workItem: { iid },
       } = this;
-
-      return markdownPreviewPath({
-        fullPath,
-        iid,
-        isGroup: this.isGroupWorkItem || isNewWorkItemInGroup,
-      });
+      return markdownPreviewPath({ fullPath, iid, isGroup });
     },
     autocompleteDataSources() {
       const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
@@ -216,22 +254,16 @@ export default {
     showEditedAt() {
       return (this.taskCompletionStatus || this.lastEditedAt) && !this.editMode;
     },
+    canShowDescriptionTemplateSelector() {
+      return this.glFeatures.workItemsAlpha;
+    },
     descriptionTemplateContent() {
-      return this.descriptionTemplate || '';
+      return this.descriptionTemplate?.content || '';
     },
     canResetTemplate() {
       const hasAppliedTemplate = this.appliedTemplate !== '';
       const hasEditedTemplate = this.descriptionText !== this.appliedTemplate;
       return hasAppliedTemplate && hasEditedTemplate;
-    },
-    isNewWorkItemRoute() {
-      return this.$route?.name === ROUTES.new;
-    },
-    restrictedToolBarItems() {
-      if (this.hideFullscreenMarkdownButton) {
-        return ['full-screen'];
-      }
-      return [];
     },
   },
   watch: {
@@ -240,85 +272,12 @@ export default {
     },
     editMode(newValue) {
       this.isEditing = newValue;
-      this.selectedTemplate = null;
+      this.selectedTemplate = '';
       this.appliedTemplate = '';
       this.showTemplateApplyWarning = false;
       if (newValue) {
         this.startEditing();
       }
-    },
-  },
-  mounted() {
-    const DEFAULT_TEMPLATE_NAME = 'default';
-    if (this.isCreateFlow) {
-      const templateName = !this.isNewWorkItemRoute
-        ? DEFAULT_TEMPLATE_NAME
-        : this.$route.query[paramName] ||
-          this.$route.query[oldParamNameFromPreWorkItems] ||
-          DEFAULT_TEMPLATE_NAME;
-
-      this.selectedTemplate = {
-        name: templateName,
-        projectId: null,
-        category: null,
-      };
-    }
-  },
-  apollo: {
-    workItem: {
-      query: workItemByIidQuery,
-      skip() {
-        return !this.workItemIid;
-      },
-      variables() {
-        return {
-          fullPath: this.workItemFullPath,
-          iid: this.workItemIid,
-        };
-      },
-      update(data) {
-        return data?.workspace?.workItem || {};
-      },
-      result() {
-        if (this.isEditing && !this.createFlow) {
-          this.checkForConflicts();
-        }
-        if (this.isEditing && this.createFlow) {
-          this.startEditing();
-        }
-      },
-      error() {
-        this.$emit('error', i18n.fetchError);
-      },
-    },
-    descriptionTemplate: {
-      query: workItemDescriptionTemplateQuery,
-      skip() {
-        return !this.selectedTemplate?.projectId;
-      },
-      variables() {
-        return {
-          name: this.selectedTemplate.name,
-          projectId: this.selectedTemplate.projectId,
-        };
-      },
-      update(data) {
-        return data.workItemDescriptionTemplateContent.content;
-      },
-      result() {
-        const isDirty = this.descriptionText !== this.workItemDescription?.description;
-        const isUnchangedTemplate = this.descriptionText === this.appliedTemplate;
-        const hasContent = this.descriptionText !== '';
-        if (!isUnchangedTemplate && (isDirty || hasContent)) {
-          this.showTemplateApplyWarning = true;
-        } else {
-          this.applyTemplate();
-        }
-      },
-      error(e) {
-        Sentry.captureException(e);
-        this.$emit('error', s__('WorkItem|Unable to find selected template.'));
-      },
     },
   },
   methods: {
@@ -392,42 +351,24 @@ export default {
       this.$emit('updateDraft', this.descriptionText);
       this.updateWorkItem();
     },
-    handleSelectTemplate(templateData) {
-      this.selectedTemplate = templateData;
-    },
-    resetQueryParams() {
-      if (!this.isNewWorkItemRoute) {
-        return;
-      }
-
-      const params = new URLSearchParams(this.$route.query);
-      params.delete(paramName);
-      params.delete(oldParamNameFromPreWorkItems);
-      if (this.selectedTemplate && this.isNewWorkItemRoute) {
-        params.set(paramName, this.selectedTemplate.name);
-      }
-
-      this.$router.replace({
-        query: Object.fromEntries(params),
-      });
+    handleSelectTemplate(templateName) {
+      this.selectedTemplate = templateName;
     },
     applyTemplate() {
       this.appliedTemplate = this.descriptionTemplateContent;
       this.setDescriptionText(this.descriptionTemplateContent);
       this.onInput();
       this.showTemplateApplyWarning = false;
-      this.resetQueryParams();
     },
     cancelApplyTemplate() {
-      this.selectedTemplate = null;
+      this.selectedTemplate = '';
       this.descriptionTemplate = null;
       this.showTemplateApplyWarning = false;
-      this.resetQueryParams();
     },
     handleClearTemplate() {
       if (this.appliedTemplate) {
         this.setDescriptionText('');
-        this.selectedTemplate = null;
+        this.selectedTemplate = '';
         this.descriptionTemplate = null;
         this.appliedTemplate = '';
       }
@@ -448,9 +389,11 @@ export default {
       <gl-form-group
         :class="formGroupClass"
         :label="__('Description')"
+        :label-sr-only="!canShowDescriptionTemplateSelector"
         label-for="work-item-description"
       >
         <work-item-description-template-listbox
+          v-if="canShowDescriptionTemplateSelector"
           :full-path="fullPath"
           :template="selectedTemplate"
           @selectTemplate="handleSelectTemplate"
@@ -491,11 +434,10 @@ export default {
           :form-field-props="formFieldProps"
           :quick-actions-docs-path="$options.quickActionsDocsPath"
           :autocomplete-data-sources="autocompleteDataSources"
-          :restricted-tool-bar-items="restrictedToolBarItems"
           enable-autocomplete
           supports-quick-actions
           :autofocus="autofocus"
-          class="gl-mt-3"
+          :class="{ 'gl-mt-2': canShowDescriptionTemplateSelector }"
           @input="setDescriptionText"
           @keydown.meta.enter="updateWorkItem"
           @keydown.ctrl.enter="updateWorkItem"

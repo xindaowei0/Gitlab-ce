@@ -145,7 +145,7 @@ export default {
       return this.$apollo.queries.modelWithModelVersion.loading;
     },
     title() {
-      return `${this.modelName} / ${this.$options.i18n.versionLabelText} ${this.versionName}`;
+      return `${this.modelName} / ${this.versionName}`;
     },
     queryVariables() {
       return {
@@ -240,7 +240,6 @@ export default {
       performance: s__('MlModelRegistry|Performance'),
     },
     noneText: __('None'),
-    versionLabelText: s__('MlModelRegistry|version'),
   },
   ROUTE_DETAILS,
   ROUTE_ARTIFACTS,
@@ -312,7 +311,12 @@ export default {
               @click="goTo($options.ROUTE_PERFORMANCE)"
             />
           </gl-tabs>
-          <router-view :model-version="modelVersion" import-path allow-artifact-import />
+          <router-view
+            :model-version="modelVersion"
+            can-write-model-registry
+            import-path
+            allow-artifact-import
+          />
         </load-or-error-or-show>
       </div>
 

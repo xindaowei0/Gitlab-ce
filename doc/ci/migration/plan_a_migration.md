@@ -2,15 +2,13 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Plan a migration from another tool to GitLab CI/CD
 ---
 
-{{< details >}}
+# Plan a migration from another tool to GitLab CI/CD
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Before starting a migration from another tool to GitLab CI/CD, you should begin by
 developing a migration plan.
