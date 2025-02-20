@@ -515,7 +515,6 @@
 .code-backstage-patterns: &code-backstage-patterns
   - ".{gitattributes,nvmrc,prettierrc,stylelintrc,yamllint}"
   - "eslint.config.mjs"
-  - ".eslint_todo/*.mjs"
   - ".browserslistrc"
   - ".stylelintrc"
   - "{,ee/,jh/}{app,bin,config,db,elastic,generator_templates,gems,haml_lint,lib,locale,public,scripts,sidekiq_cluster,storybook,symbol,vendor}/**/*"
@@ -1809,8 +1808,7 @@
     - <<: *if-merge-request
       changes: *dependency-patterns
       variables:
-        OMNIBUS_GITLAB_BUILD_ON_ALL_OS: "true"
-        DEPENDENCY_UPDATE: "true"
+        OMNIBUS_GITLAB_BUILD_ON_ALL_OS: 'true'
     - <<: *if-merge-request
       changes: *code-qa-patterns
       when: manual
