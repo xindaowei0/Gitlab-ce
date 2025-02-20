@@ -18,6 +18,7 @@ import {
   MR_COMMITS_PREVIOUS_COMMIT,
   MR_TOGGLE_FILE_BROWSER,
 } from '~/behaviors/shortcuts/keybindings';
+import { Mousetrap } from '~/lib/mousetrap';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
 import { sanitize } from '~/lib/dompurify';
 import CompareDropdownLayout from './compare_dropdown_layout.vue';
@@ -111,6 +112,23 @@ export default {
     hasNeighborCommits() {
       return this.commit && (this.commit.next_commit_id || this.commit.prev_commit_id);
     },
+  },
+  mounted() {
+    Mousetrap.bind(keysFor(MR_COMMITS_NEXT_COMMIT), () => {
+      if (this.commit.next_commit_id) {
+        this.moveToNeighboringCommit({ direction: 'next' });
+      }
+    });
+
+    Mousetrap.bind(keysFor(MR_COMMITS_PREVIOUS_COMMIT), () => {
+      if (this.commit.prev_commit_id) {
+        this.moveToNeighboringCommit({ direction: 'previous' });
+      }
+    });
+  },
+  beforeDestroy() {
+    Mousetrap.unbind(keysFor(MR_COMMITS_NEXT_COMMIT));
+    Mousetrap.unbind(keysFor(MR_COMMITS_PREVIOUS_COMMIT));
   },
   methods: {
     ...mapActions('diffs', ['setShowTreeList']),
