@@ -4,6 +4,7 @@ require 'spec_helper'
 
 RSpec.describe OmniauthCallbacksController, type: :controller, feature_category: :system_access do
   include LoginHelpers
+  let_it_be(:organization) { create(:organization, :default) }
 
   shared_examples 'store provider2FA value in session' do
     before do
