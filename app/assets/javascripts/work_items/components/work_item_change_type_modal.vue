@@ -178,7 +178,8 @@ export default {
       );
     },
     widgetsWithExistingData() {
-      // Filter the widgets based on the presence or absence of data
+      // this method is returning <0 which causes the warning modal to appear
+
       const widgetsWithExistingDataList = this.widgetDifference.filter((item) => {
         // Find the widget object
         const widgetObject = this.widgets?.find((widget) => widget.type === item.type);
