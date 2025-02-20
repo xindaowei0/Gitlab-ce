@@ -665,10 +665,6 @@ export function toggleTreeOpen(path) {
   this[types.TOGGLE_FOLDER_OPEN](path);
 }
 
-export function setTreeOpen({ path, opened }) {
-  this[types.SET_FOLDER_OPEN]({ path, opened });
-}
-
 export function setCurrentFileHash(hash) {
   this[types.SET_CURRENT_DIFF_FILE](hash);
 }
@@ -1059,7 +1055,7 @@ export function reviewFile({ file, reviewed = true }) {
 
   setReviewsForMergeRequest(mrPath, reviews);
 
-  this[types.SET_DIFF_FILE_VIEWED]({ id: file.id, seen: reviewed });
+  this[types.SET_DIFF_FILE_VIEWED]({ id: file.file_hash, seen: reviewed });
   this[types.SET_MR_FILE_REVIEWS](reviews);
 }
 

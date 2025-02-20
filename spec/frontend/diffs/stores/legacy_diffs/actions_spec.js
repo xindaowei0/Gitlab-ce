@@ -40,7 +40,7 @@ import { handleLocationHash, historyPushState, scrollToElement } from '~/lib/uti
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { confirmAction } from '~/lib/utils/confirm_via_gl_modal/confirm_via_gl_modal';
 import { useNotes } from '~/notes/store/legacy_notes';
-import { globalAccessorPlugin } from '~/pinia/plugins';
+import { globalAccessorPlugin } from '~/pinia';
 import { diffMetadata } from '../../mock_data/diff_metadata';
 
 jest.mock('~/alert');
@@ -1328,18 +1328,6 @@ describe('legacyDiffs actions', () => {
         'path',
         { treeEntries: { path: {} } },
         [{ type: store[types.TOGGLE_FOLDER_OPEN], payload: 'path' }],
-        [],
-      );
-    });
-  });
-
-  describe('setTreeOpen', () => {
-    it('commits SET_FOLDER_OPEN', () => {
-      return testAction(
-        store.setTreeOpen,
-        { path: 'path', opened: true },
-        { treeEntries: { path: {} } },
-        [{ type: store[types.SET_FOLDER_OPEN], payload: { path: 'path', opened: true } }],
         [],
       );
     });

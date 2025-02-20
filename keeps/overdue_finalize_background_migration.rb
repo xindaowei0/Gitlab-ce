@@ -29,7 +29,7 @@ module Keeps
         next unless before_cuttoff_milestone?(migration['milestone'])
 
         job_name = migration['migration_job_name']
-        next if migration_finalized?(migration, job_name)
+        next if migration_finalized?(job_name)
 
         migration_record = fetch_migration_status(job_name)
         next unless migration_record
@@ -41,7 +41,7 @@ module Keeps
 
         queue_method_node = find_queue_method_node(last_migration_file)
 
-        migration_name = truncate_migration_name("FinalizeHK#{job_name}")
+        migration_name = truncate_migration_name("Finalize#{migration['migration_job_name']}")
         PostDeploymentMigration::PostDeploymentMigrationGenerator
           .source_root('generator_templates/post_deployment_migration/post_deployment_migration/')
         generator = ::PostDeploymentMigration::PostDeploymentMigrationGenerator.new([migration_name])
@@ -84,7 +84,7 @@ module Keeps
     end
 
     def change_description(migration_record, job_name, last_migration_file)
-      # rubocop:disable Gitlab/DocumentationLinks/HardcodedUrl -- Not running inside rails application
+      # rubocop:disable Gitlab/DocUrl -- Not running inside rails application
       <<~MARKDOWN
       #{migration_code_not_present_message unless migration_code_present?(job_name)}
       This migration was finished at `#{migration_record.finished_at || migration_record.updated_at}`, you can confirm
@@ -106,7 +106,7 @@ module Keeps
       to process the migration. Therefore we can finalize any batched background migration that was added before the
       last required stop.
       MARKDOWN
-      # rubocop:enable Gitlab/DocumentationLinks/HardcodedUrl
+      # rubocop:enable Gitlab/DocUrl
     end
 
     def truncate_migration_name(migration_name)
@@ -199,9 +199,7 @@ module Keeps
       @postgres_ai ||= Keeps::Helpers::PostgresAi.new
     end
 
-    def migration_finalized?(migration, job_name)
-      return true if migration['finalized_by'].present?
-
+    def migration_finalized?(job_name)
       result = `git grep --name-only "#{job_name}"`.chomp
       result.each_line.select do |file|
         File.read(file.chomp).include?('ensure_batched_background_migration_is_finished')

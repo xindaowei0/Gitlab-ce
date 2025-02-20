@@ -5,8 +5,7 @@
 #
 extends: existence
 message: "History items must always start with '> -', one item per line, even if there is only one item."
-link: https://docs.gitlab.com/development/documentation/feature_flags/#add-history-text
-vocab: false
+link: https://docs.gitlab.com/ee/development/documentation/versions.html#add-a-version-history-item
 level: error
 nonword: true
 scope: raw

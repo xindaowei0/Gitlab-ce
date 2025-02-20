@@ -329,7 +329,13 @@ module Ci
 
       after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
-          AutoMergeProcessWorker.perform_async({ 'pipeline_id' => self.id })
+          if Feature.enabled?(:auto_merge_process_worker_pipeline, pipeline.project)
+            AutoMergeProcessWorker.perform_async({ 'pipeline_id' => self.id })
+          else
+            pipeline.all_merge_requests.with_auto_merge_enabled.each do |merge_request|
+              AutoMergeProcessWorker.perform_async(merge_request.id)
+            end
+          end
 
           if pipeline.auto_devops_source?
             self.class.auto_devops_pipelines_completed_total.increment(status: pipeline.status)
@@ -602,7 +608,7 @@ module Ci
     end
 
     def stages_count
-      stages.count
+      statuses.select(:stage).distinct.count
     end
 
     def total_size
@@ -610,15 +616,16 @@ module Ci
     end
 
     def tags_count
-      Ci::BuildTag.in_partition(self).where(build: builds).count
+      Ci::Tagging.where(taggable: builds).count
     end
 
     def distinct_tags_count
-      Ci::BuildTag.in_partition(self).where(build: builds).count('distinct(tag_id)')
+      Ci::Tagging.where(taggable: builds).count('distinct(tag_id)')
     end
 
     def stages_names
-      stages.order(:position).pluck(:name)
+      statuses.order(:stage_idx).distinct
+        .pluck(:stage, :stage_idx).map(&:first)
     end
 
     def ref_exists?
@@ -708,7 +715,7 @@ module Ci
     end
 
     def cancelable?
-      cancelable_statuses.any? && internal_pipeline?
+      cancelable_statuses.any?
     end
 
     def auto_canceled?
@@ -1276,24 +1283,6 @@ module Ci
 
     def merged_result_pipeline?
       merge_request? && target_sha.present?
-    end
-
-    def tag_pipeline?
-      tag?
-    end
-
-    def type
-      if merge_train_pipeline?
-        'merge_train'
-      elsif merged_result_pipeline?
-        'merged_result'
-      elsif merge_request?
-        'merge_request'
-      elsif tag_pipeline?
-        'tag'
-      else
-        'branch'
-      end
     end
 
     def merge_request_ref?

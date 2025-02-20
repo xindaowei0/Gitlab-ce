@@ -198,21 +198,6 @@ function setup_db_praefect() {
 function setup_db() {
   section_start "setup-db" "Setting up DBs"
 
-  if [[ -f pg_dumpall.sql ]] && ! [[ "$DECOMPOSED_DB" =~ "false" ]]; then
-    echo "Found pg_dumpall.sql, applying!"
-
-    psql -h postgres -U postgres -q < pg_dumpall.sql > /dev/null
-    rm pg_dumpall.sql
-
-    section_end "setup-db"
-    return 0
-  fi
-
-  if [[ -f pg_dumpall.sql ]]; then
-    echo "Found pg_dumpall.sql but we're not using a standard multi-db (decomposed) setup. Performing a regular db setup instead."
-    rm pg_dumpall.sql
-  fi
-
   setup_db_user_only
   run_timed_command_with_metric "bundle exec rake db:drop db:create db:schema:load db:migrate gitlab:db:lock_writes" "setup_db"
   setup_db_praefect
@@ -652,11 +637,11 @@ function find_custom_exit_code() {
 }
 
 function alert_job_in_slack() {
-  local exit_code=$1
-  local alert_reason=$2
+  exit_code=$1
+  alert_reason=$2
   local slack_channel="#dx_development-analytics_alerts"
 
-  echoinfo "Reporting ${CI_JOB_URL} to Slack channel ${slack_channel}"
+  echo "Reporting ${CI_JOB_URL} to Slack channel ${slack_channel}"
 
   json_payload=$(cat <<JSON
 {

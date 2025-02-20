@@ -11,8 +11,7 @@ import DeleteAgentButton from '~/clusters_list/components/delete_agent_button.vu
 import { DELETE_AGENT_BUTTON } from '~/clusters_list/constants';
 import { stubComponent } from 'helpers/stub_component';
 import { createMockDirective, getBinding } from 'helpers/vue_mock_directive';
-import { mockDeleteResponse, mockErrorDeleteResponse } from '../mocks/apollo';
-import { clusterAgentsResponse } from './mock_data';
+import { getAgentResponse, mockDeleteResponse, mockErrorDeleteResponse } from '../mocks/apollo';
 
 Vue.use(VueApollo);
 
@@ -55,7 +54,7 @@ describe('DeleteAgentButton', () => {
         projectPath,
         defaultBranchName,
       },
-      data: clusterAgentsResponse.data,
+      data: getAgentResponse.data,
     });
   };
 

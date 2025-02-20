@@ -123,14 +123,14 @@ export default {
     },
   },
   methods: {
-    async pushQuery(query) {
+    pushQuery(query) {
       const currentQuery = this.$route.query;
 
       if (isEqual(currentQuery, query)) {
         return;
       }
 
-      await this.$router.push({ query });
+      this.$router.push({ query });
     },
     onDisplayListboxSelect(display) {
       this.pushQuery({ display });
@@ -138,16 +138,16 @@ export default {
         organizationGroupsProjectsDisplay: display.toUpperCase(),
       });
     },
-    async onSortByChange(sortName) {
+    onSortByChange(sortName) {
       if (this.$route.query.sort_name === sortName) {
         return;
       }
 
-      await this.pushQuery({ ...this.routeQueryWithoutPagination, sort_name: sortName });
+      this.pushQuery({ ...this.routeQueryWithoutPagination, sort_name: sortName });
       this.userPreferencesUpdateSort();
     },
-    async onSortDirectionChange(isAscending) {
-      await this.pushQuery({
+    onSortDirectionChange(isAscending) {
+      this.pushQuery({
         ...this.routeQueryWithoutPagination,
         sort_direction: isAscending ? SORT_DIRECTION_ASC : SORT_DIRECTION_DESC,
       });
