@@ -95,53 +95,6 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
   end
 
   describe 'scopes' do
-    describe 'with_id_and_fallback' do
-      let_it_be(:type1) do
-        create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10) }
-      end
-
-      let_it_be(:type2) do
-        create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10) }
-      end
-
-      let_it_be(:type3) do
-        create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type2.id) }
-      end
-
-      subject { described_class.with_id_and_fallback(ids_for_scope) }
-
-      context 'when ids are null' do
-        let(:ids_for_scope) { nil }
-
-        it { is_expected.to be_empty }
-      end
-
-      context 'when ids are empty array' do
-        let(:ids_for_scope) { [] }
-
-        it { is_expected.to be_empty }
-      end
-
-      context 'when using old ids' do
-        let(:ids_for_scope) { [type1, type2].map(&:old_id) }
-
-        it { is_expected.to contain_exactly(type1, type2) }
-      end
-
-      context 'when using ids' do
-        let(:ids_for_scope) { [type1, type2].map(&:id) }
-
-        # type3 only gets matched because it's old_id matches type2.id
-        it { is_expected.to contain_exactly(type1, type2, type3) }
-      end
-
-      context 'when using ids but another type has the same old_id value' do
-        let(:ids_for_scope) { [type2].map(&:id) }
-
-        it { is_expected.to contain_exactly(type2, type3) }
-      end
-    end
-
     describe 'order_by_name_asc' do
       subject { described_class.order_by_name_asc.pluck(:name) }
 
@@ -181,50 +134,12 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
 
   describe 'validation' do
     describe 'name uniqueness' do
-      it 'validates uniqueness with a custom validator' do
-        create(:work_item_type, :non_default, name: 'Test Type')
+      subject { create(:work_item_type) }
 
-        new_type = build(:work_item_type, :non_default, name: ' TesT Type ')
-        expect(new_type).to be_invalid
-        expect(new_type.errors.full_messages).to include('Name has already been taken')
-      end
+      it { is_expected.to validate_uniqueness_of(:name).case_insensitive }
     end
 
     it { is_expected.not_to allow_value('s' * 256).for(:icon_name) }
-  end
-
-  describe '.find_by_id_with_fallback' do
-    let_it_be(:type1) do
-      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10) }
-    end
-
-    let_it_be(:type2) do
-      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type.id * 10) }
-    end
-
-    let_it_be(:type3) do
-      create(:work_item_type, :non_default).tap { |type| type.update!(old_id: type2.id) }
-    end
-
-    subject { described_class.find_by_id_with_fallback(id_input) }
-
-    context 'when fetching by id' do
-      let(:id_input) { type1.id }
-
-      it { is_expected.to eq(type1) }
-    end
-
-    context 'when fetching by old_id' do
-      let(:id_input) { type1.old_id }
-
-      it { is_expected.to eq(type1) }
-    end
-
-    context 'when fetching by id but an old_id matches the value' do
-      let(:id_input) { type3.old_id }
-
-      it { is_expected.to eq(type2) }
-    end
   end
 
   describe '.default_by_type' do
@@ -456,67 +371,6 @@ RSpec.describe WorkItems::Type, feature_category: :team_planning do
       end
 
       it { is_expected.to be_empty }
-    end
-  end
-
-  describe '#supported_conversion_types' do
-    let_it_be(:developer_user) { create(:user) }
-    let_it_be(:resource_parent) { create(:project) }
-    let_it_be(:issue_type) { create(:work_item_type, :issue) }
-    let_it_be(:incident_type) { create(:work_item_type, :incident) }
-    let_it_be(:task_type) { create(:work_item_type, :task) }
-    let_it_be(:ticket_type) { create(:work_item_type, :ticket) }
-
-    before_all do
-      resource_parent.add_developer(developer_user)
-    end
-
-    subject { work_item_type.supported_conversion_types(resource_parent, developer_user) }
-
-    context 'when work item type is issue' do
-      let(:work_item_type) { issue_type }
-
-      it 'returns all supported types except itself' do
-        expect(subject).to include(incident_type, task_type, ticket_type)
-        expect(subject).not_to include(issue_type)
-      end
-    end
-
-    context 'when work item type is incident' do
-      let(:work_item_type) { incident_type }
-
-      it 'returns all supported types except itself' do
-        expect(subject).to include(issue_type, task_type, ticket_type)
-        expect(subject).not_to include(incident_type)
-      end
-    end
-
-    context 'when work item type is epic' do
-      let(:work_item_type) { create(:work_item_type, :epic) }
-
-      it 'does not include epic as it is excluded from supported conversion types' do
-        expect(subject).not_to include(work_item_type)
-      end
-    end
-
-    context 'when work item type is objective' do
-      let(:work_item_type) { create(:work_item_type, :objective) }
-
-      it 'returns empty array as objective is excluded from supported conversion types' do
-        expect(subject).not_to include(work_item_type)
-      end
-    end
-
-    context 'when resource_parent is provided' do
-      let(:work_item_type) { issue_type }
-
-      it 'passes resource_parent to supported_conversion_base_types' do
-        expect(work_item_type).to receive(:supported_conversion_base_types)
-          .with(resource_parent, developer_user)
-          .and_call_original
-
-        subject
-      end
     end
   end
 end

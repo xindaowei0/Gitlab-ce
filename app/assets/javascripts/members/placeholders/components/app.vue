@@ -261,14 +261,11 @@ export default {
     },
     updateTabCount({ item, placeholderCount }) {
       const message = item
-        ? sprintf(
-            s__('UserMapping|Placeholder %{name} (@%{username}) was kept as a placeholder.'),
-            {
-              name: item.placeholderUser.name,
-              username: item.placeholderUser.username,
-            },
-          )
-        : sprintf(s__('UserMapping|%{count} placeholder users were kept as placeholders.'), {
+        ? sprintf(s__('UserMapping|Placeholder %{name} (@%{username}) kept as placeholder.'), {
+            name: item.placeholderUser.name,
+            username: item.placeholderUser.username,
+          })
+        : sprintf(s__('UserMapping|%{count} placeholders were kept as placeholders.'), {
             count: placeholderCount,
           });
 
@@ -280,7 +277,7 @@ export default {
       this.sort = sort;
     },
   },
-  helpUrl: helpPagePath('user/project/import/_index', {
+  helpUrl: helpPagePath('user/project/import/index', {
     anchor: 'security-considerations',
   }),
   uploadCsvModalId: UPLOAD_CSV_PLACEHOLDERS_MODAL_ID,
@@ -395,7 +392,7 @@ export default {
               data-testid="keep-all-as-placeholder-button"
             >
               <template #list-item>
-                {{ s__('UserMapping|Keep all as placeholders') }}
+                {{ s__('UserMapping|Keep all as placeholder') }}
               </template>
             </gl-disclosure-dropdown-item>
           </gl-disclosure-dropdown>

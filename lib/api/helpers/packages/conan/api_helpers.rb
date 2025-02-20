@@ -29,7 +29,7 @@ module API
               package,
               current_user,
               project,
-              conan_package_reference: declared(params)[:conan_package_reference],
+              conan_package_reference: params[:conan_package_reference],
               id: params[:id]
             )
 
@@ -68,7 +68,7 @@ module API
 
           def build_package_file_upload_url(file_name)
             options = url_options(file_name).merge(
-              conan_package_reference: declared(params)[:conan_package_reference],
+              conan_package_reference: params[:conan_package_reference],
               package_revision: ::Packages::Conan::FileMetadatum::DEFAULT_REVISION
             )
 
@@ -162,15 +162,12 @@ module API
           def download_package_file(file_type)
             authorize_read_package!(project)
 
-            not_found!('Package') unless package
-
             package_file = ::Packages::Conan::PackageFileFinder
               .new(
                 package,
                 params[:file_name].to_s,
                 conan_file_type: file_type,
-                conan_package_reference: declared(params)[:conan_package_reference],
-                recipe_revision: params[:recipe_revision]
+                conan_package_reference: params[:conan_package_reference]
               ).execute!
 
             track_package_event('pull_package', :conan, category: 'API::ConanPackages', project: project, namespace: project.namespace) if params[:file_name] == ::Packages::Conan::FileMetadatum::PACKAGE_BINARY
@@ -233,12 +230,7 @@ module API
 
             track_push_package_event unless params[:file].empty_size?
 
-            service_response = create_package_file_with_type(file_type, current_package)
-            return unless service_response
-
-            bad_request!(service_response.message) if service_response.error?
-
-            service_response[:package_file]
+            create_package_file_with_type(file_type, current_package)
           rescue ObjectStorage::RemoteStoreError => e
             Gitlab::ErrorTracking.track_exception(e, file_name: params[:file_name], project_id: project.id)
 
@@ -329,10 +321,6 @@ module API
 
           def package_scope
             params[:id].present? ? :project : :instance
-          end
-
-          def search_project
-            project
           end
         end
       end

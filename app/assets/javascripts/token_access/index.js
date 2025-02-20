@@ -19,18 +19,16 @@ export const initTokenAccess = (containerId = 'js-ci-token-access-app') => {
     return false;
   }
 
-  const { csvDownloadPath, enforceAllowlist, fullPath, projectAllowlistLimit } =
-    containerEl.dataset;
+  const { fullPath, csvDownloadPath, enforceAllowlist } = containerEl.dataset;
 
   return new Vue({
     el: containerEl,
     name: 'TokenAccessAppsRoot',
     apolloProvider,
     provide: {
-      csvDownloadPath,
       enforceAllowlist: JSON.parse(enforceAllowlist),
       fullPath,
-      projectAllowlistLimit: Number(projectAllowlistLimit),
+      csvDownloadPath,
     },
     render(createElement) {
       return createElement(TokenAccessApp);

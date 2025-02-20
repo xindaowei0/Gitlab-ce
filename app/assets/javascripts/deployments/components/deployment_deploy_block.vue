@@ -70,7 +70,7 @@ export default {
     ready: s__('Deployment|Ready to be deployed.'),
     deploy: s__('Deployment|Deploy'),
     genericError: s__(
-      'Deployment|Something went wrong starting the deployment. Please try again later.',
+      'Deloyment|Something went wrong starting the deployment. Please try again later.',
     ),
   },
 };

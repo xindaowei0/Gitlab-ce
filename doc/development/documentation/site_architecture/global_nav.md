@@ -2,9 +2,10 @@
 stage: none
 group: unassigned
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-description: Learn how GitLab docs' global navigation works and how to add new items.
-title: Global navigation
+description: "Learn how GitLab docs' global navigation works and how to add new items."
 ---
+
+# Global navigation
 
 Global navigation (global nav) is the left-most pane in the documentation. You can use the
 global nav to browse the content.
@@ -39,16 +40,12 @@ as helpful as **Get started with runners**.
 
 ## Add a navigation entry
 
-The global nav is stored in the `gitlab-org/technical-writing/docs-gitlab-com` project, in the
-`data/navigation.yaml` file. The documentation website at `docs.gitlab.com` is built using Hugo and assembles documentation
-content from several projects (including `charts`, `gitlab`, `gitlab-runner`, and `omnibus-gitlab`).
-
 **Do not** add items to the global nav without
 the consent of one of the technical writers.
 
 To add a topic to the global navigation:
 
-1. In the [`navigation.yaml`](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/data/navigation.yaml)
+1. In the [`navigation.yaml`](https://gitlab.com/gitlab-org/gitlab-docs/blob/main/content/_data/navigation.yaml)
    file, add the item.
 1. Assign the MR to a technical writer for review and merge.
 
@@ -58,7 +55,7 @@ Documentation pages can be said to belong in the following groups:
 
 - GitLab users. This is documentation for day-to-day use of GitLab for users with any level
   of permissions, from Reporter to Owner.
-- GitLab administrators. This tends to be documentation for GitLab Self-Managed instances that requires
+- GitLab administrators. This tends to be documentation for self-managed instances that requires
   access to the underlying infrastructure hosting GitLab.
 - Other documentation. This includes documentation for customers outside their day-to-day use of
   GitLab and for contributors. Documentation that doesn't fit in the other groups belongs here.
@@ -116,7 +113,7 @@ The global nav has five levels:
       - Doc
         - Doc
 
-You can view this structure in the [`navigation.yml`](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/data/navigation.yaml?ref_type=heads) file.
+You can view this structure in [the `navigation.yml` file](https://gitlab.com/gitlab-org/gitlab-docs/-/blob/main/content/_data/navigation.yaml).
 
 ### Use GitLab section
 
@@ -148,7 +145,7 @@ the data among the nav in containers properly [styled](#css-classes).
 ### Data file
 
 The data file describes the structure of the navigation for the applicable project.
-It is stored at <https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/data/navigation.yaml>
+It is stored at <https://gitlab.com/gitlab-org/gitlab-docs/blob/main/content/_data/navigation.yaml>
 and comprises of three main components:
 
 - Sections
@@ -166,11 +163,11 @@ sections:
     section_url: 'link'
 ```
 
-The section can stand alone or contain categories.
+The section can stand alone or contain categories within.
 
 #### Categories
 
-Each category in a section composes the second level of the nav.
+Each category within a section composes the second level of the nav.
 It includes the category title and link. It can stand alone in the nav or contain
 a third level of sub-items.
 
@@ -236,6 +233,15 @@ Example with multiple docs:
       doc_url: 'doc-2-link'
 ```
 
+If you need to add a document in an external URL, add the attribute `external_url`
+below the doc link:
+
+```yaml
+- doc_title: Document 2 title
+  doc_url: 'doc-2-link'
+  external_url: true
+```
+
 All nav links are selectable. If the higher-level link does not have a link
 of its own, it must link to its first sub-item link, mimicking the navigation in GitLab.
 This must be avoided so that we don't have duplicated links nor two `.active` links
@@ -267,24 +273,30 @@ and the following syntax rules.
 
 ##### URLs
 
-URLs must be relative. In addition:
+URLs can be either relative or external, and the following apply:
 
 - All links in the data file must end with `.html` (with the exception
   of `index.html` files), and not `.md`.
-- For `index.html` files, use the clean (canonical) URL: `path/to/`. For example, `https://docs.gitlab.com/ee/install/` becomes `ee/install/`.
+- For `index.html` files, use the clean (canonical) URL: `path/to/`. For example, `https://docs.gitlab.com/ee/install/index.html` becomes `ee/install/`.
 - Do not start any relative link with a forward slash `/`.
 - As convention, always wrap URLs in single quotes `'url'`.
 - Always use the project prefix depending on which project the link you add
   lives in. To find the global nav link, from the full URL remove `https://docs.gitlab.com/`.
-- Do not link to external URLs. We don't have link checking for external URLs, and
-  leaving the docs site by clicking the left navigation is a confusing user experience.
+- If a URL links to an external URL, like the [GitLab Design System](https://design.gitlab.com),
+  add the attribute `external_url: true`, for example:
+
+  ```yaml
+  - category_title: GitLab Design System
+    category_url: 'https://design.gitlab.com'
+    external_url: true
+  ```
 
 Examples of relative URLs:
 
 | Full URL                                                       | Global nav URL                        |
 | -------------------------------------------------------------- | ------------------------------------- |
 | `https://docs.gitlab.com/ee/api/avatar.html`                   | `ee/api/avatar.html`                  |
-| `https://docs.gitlab.com/ee/install/`                | `ee/install/`                         |
+| `https://docs.gitlab.com/ee/install/index.html`                | `ee/install/`                         |
 | `https://docs.gitlab.com/omnibus/settings/database.html`       | `omnibus/settings/database.html`      |
 | `https://docs.gitlab.com/charts/installation/deployment.html`  | `charts/installation/deployment.html` |
 | `https://docs.gitlab.com/runner/install/docker.html`           | `runner/install/docker.html`          |
@@ -295,7 +307,7 @@ The [layout](https://gitlab.com/gitlab-org/gitlab-docs/blob/main/layouts/global_
 is fed by the [data file](#data-file), builds the global nav, and is rendered by the
 [default](https://gitlab.com/gitlab-org/gitlab-docs/blob/main/layouts/default.html) layout.
 
-The global nav contains links from all [four upstream projects](https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/doc/architecture.md).
+The global nav contains links from all [four upstream projects](https://gitlab.com/gitlab-org/gitlab-docs/-/blob/main/doc/architecture.md).
 The [global nav URL](#urls) has a different prefix depending on the documentation file you change.
 
 | Repository                                                     | Link prefix | Final URL                          |

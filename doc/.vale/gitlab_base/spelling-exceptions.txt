@@ -183,7 +183,6 @@ colocate
 colocated
 colocating
 commit's
-committer's
 Command Palette
 CommonMark
 compilable
@@ -222,9 +221,7 @@ CTAs
 CTEs
 CUnit
 customappsso
-CVE
 CVEs
-CVSS
 CWEs
 cybersecurity
 CycloneDX
@@ -330,11 +327,9 @@ enqueued
 enqueues
 enricher
 enrichers
-Entra
 enum
 enums
 Enviroments
-EPSS
 ESLint
 ESXi
 ETag
@@ -416,7 +411,6 @@ GLQL's
 Gmail
 Godep
 Golang
-Goldmark
 Gollum
 Google
 goroutine
@@ -516,7 +510,6 @@ Karma
 Kata
 KCachegrind
 Kerberos
-KEV
 Keycloak
 keyless
 keyset
@@ -768,7 +761,6 @@ pseudonymizer
 Pulumi
 Puma
 Pumble
-Pylint
 PyPI
 pytest
 Python
@@ -914,8 +906,6 @@ SHAs
 shfmt
 Shippo
 Shopify
-shortcode
-shortcodes
 Sidekiq
 Sigstore
 Silverlight

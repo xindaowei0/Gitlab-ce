@@ -26,8 +26,8 @@ RSpec.describe Gitlab::Cng::Deployment::ResourcePresets do
         kas: {
           minReplicas: 1,
           resources: {
-            requests: { cpu: "100m", memory: "256Mi" },
-            limits: { cpu: "100m", memory: "256Mi" }
+            requests: { cpu: "10m", memory: "45Mi" },
+            limits: { cpu: "10m", memory: "45Mi" }
           }
         },
         gitlab_shell: {
@@ -46,8 +46,8 @@ RSpec.describe Gitlab::Cng::Deployment::ResourcePresets do
       },
       registry: {
         resources: {
-          requests: { cpu: "50m", memory: "100Mi" },
-          limits: { cpu: "50m", memory: "100Mi" }
+          requests: { cpu: "40m", memory: "20Mi" },
+          limits: { cpu: "40m", memory: "20Mi" }
         },
         hpa: {
           minReplicas: 1,
@@ -100,8 +100,8 @@ RSpec.describe Gitlab::Cng::Deployment::ResourcePresets do
         kas: {
           minReplicas: 1,
           resources: {
-            requests: { cpu: "100m", memory: "256Mi" },
-            limits: { cpu: "100m", memory: "256Mi" }
+            requests: { cpu: "40m", memory: "64Mi" },
+            limits: { cpu: "40m", memory: "64Mi" }
           },
           hpa: {
             cpu: {
@@ -132,8 +132,8 @@ RSpec.describe Gitlab::Cng::Deployment::ResourcePresets do
       },
       registry: {
         resources: {
-          requests: { cpu: "100m", memory: "200Mi" },
-          limits: { cpu: "100m", memory: "200Mi" }
+          requests: { cpu: "50m", memory: "32Mi" },
+          limits: { cpu: "50m", memory: "32Mi" }
         },
         hpa: {
           minReplicas: 1,

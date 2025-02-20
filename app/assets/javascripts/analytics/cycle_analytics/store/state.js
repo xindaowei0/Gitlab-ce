@@ -9,7 +9,7 @@ export default () => ({
   groupPath: {},
   namespace: {
     name: null,
-    restApiRequestPath: null,
+    fullPath: null,
   },
   createdAfter: null,
   createdBefore: null,

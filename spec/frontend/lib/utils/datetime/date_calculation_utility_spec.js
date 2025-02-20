@@ -37,7 +37,6 @@ import {
   nMonthsBefore,
   nSecondsAfter,
   nSecondsBefore,
-  nHoursAfter,
   nWeeksAfter,
   nWeeksBefore,
   nYearsAfter,
@@ -46,7 +45,6 @@ import {
   secondsToDays,
   secondsToMilliseconds,
   totalDaysInMonth,
-  daysToSeconds,
 } from '~/lib/utils/datetime/date_calculation_utility';
 import { useFakeDate } from 'helpers/fake_date';
 
@@ -539,29 +537,6 @@ describe('date addition/subtraction methods', () => {
     );
   });
 
-  describe('nHoursAfter', () => {
-    const input = '2024-12-23T00:00:00.000Z';
-
-    it.each`
-      inputAsString | numberOfHours | expectedAsString
-      ${input}      | ${1}          | ${'2024-12-23T01:00:00.000Z'}
-      ${input}      | ${3}          | ${'2024-12-23T03:00:00.000Z'}
-      ${input}      | ${-1}         | ${'2024-12-22T23:00:00.000Z'}
-      ${input}      | ${0}          | ${'2024-12-23T00:00:00.000Z'}
-      ${input}      | ${0.6}        | ${'2024-12-23T00:00:00.000Z'}
-      ${input}      | ${18}         | ${'2024-12-23T18:00:00.000Z'}
-      ${input}      | ${48}         | ${'2024-12-25T00:00:00.000Z'}
-    `(
-      'when the provided date is $inputAsString, numberOfHours is $numberOfHours, and the options parameter is $options, returns $expectedAsString',
-      ({ inputAsString, numberOfHours, expectedAsString }) => {
-        const inputDate = new Date(inputAsString);
-        const actual = nHoursAfter(inputDate, numberOfHours);
-
-        expect(actual.toISOString()).toBe(expectedAsString);
-      },
-    );
-  });
-
   describe('nWeeksAfter', () => {
     const input = '2021-07-16T00:00:00.000Z';
 
@@ -970,16 +945,4 @@ describe('getStartOfWeek', () => {
       expect(actual.toISOString()).toEqual(expectedAsString);
     },
   );
-});
-
-describe('daysToSeconds', () => {
-  it('converts days to seconds correctly', () => {
-    expect(daysToSeconds(0)).toBe(0);
-    expect(daysToSeconds(0.1)).toBe(8640);
-    expect(daysToSeconds(0.5)).toBe(43200);
-    expect(daysToSeconds(1)).toBe(86400);
-    expect(daysToSeconds(2.5)).toBe(216000);
-    expect(daysToSeconds(3)).toBe(259200);
-    expect(daysToSeconds(5)).toBe(432000);
-  });
 });

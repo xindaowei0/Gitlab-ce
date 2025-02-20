@@ -21,8 +21,6 @@ import configureSecretDetectionMutation from './graphql/configure_secret_detecti
 export const SAST_NAME = __('Static Application Security Testing (SAST)');
 export const SAST_SHORT_NAME = s__('ciReport|SAST');
 
-export const ADVANCED_SAST_NAME = s__('ciReport|Advanced SAST Scanning');
-
 export const SAST_IAC_NAME = __('Infrastructure as Code (IaC) Scanning');
 export const SAST_IAC_SHORT_NAME = s__('ciReport|SAST IaC');
 
@@ -30,7 +28,7 @@ export const DAST_NAME = __('Dynamic Application Security Testing (DAST)');
 export const DAST_SHORT_NAME = s__('ciReport|DAST');
 
 export const DAST_PROFILES_NAME = __('DAST profiles');
-export const DAST_HELP_PATH = helpPagePath('user/application_security/dast/_index');
+export const DAST_HELP_PATH = helpPagePath('user/application_security/dast/index');
 
 export const SECRET_DETECTION_NAME = __('Secret Detection');
 
@@ -48,13 +46,12 @@ export const API_FUZZING_NAME = __('API Fuzzing');
 
 export const CLUSTER_IMAGE_SCANNING_NAME = s__('ciReport|Cluster Image Scanning');
 
-export const SECRET_PUSH_PROTECTION = 'secret_push_protection';
+export const PRE_RECEIVE_SECRET_DETECTION = 'pre_receive_secret_detection';
 
-export const SECRET_PUSH_PROTECTION_NAME = __('Secret push protection');
+export const PRE_RECEIVE_SECRET_DETECTION_NAME = __('Secret push protection');
 
 export const SCANNER_NAMES_MAP = {
   SAST: SAST_SHORT_NAME,
-  SAST_ADVANCED: ADVANCED_SAST_NAME,
   SAST_IAC: SAST_IAC_NAME,
   DAST: DAST_SHORT_NAME,
   API_FUZZING: API_FUZZING_NAME,
@@ -64,7 +61,7 @@ export const SCANNER_NAMES_MAP = {
   SECRET_DETECTION: SECRET_DETECTION_NAME,
   DEPENDENCY_SCANNING: DEPENDENCY_SCANNING_NAME,
   CLUSTER_IMAGE_SCANNING: CLUSTER_IMAGE_SCANNING_NAME,
-  SECRET_PUSH_PROTECTION: SECRET_PUSH_PROTECTION_NAME,
+  PRE_RECEIVE_SECRET_DETECTION: PRE_RECEIVE_SECRET_DETECTION_NAME,
   GENERIC: s__('ciReport|Manually added'),
 };
 

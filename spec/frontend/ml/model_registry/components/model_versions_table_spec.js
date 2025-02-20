@@ -12,17 +12,14 @@ import ModelVersionActionsDropdown from '~/ml/model_registry/components/model_ve
 import { createAlert } from '~/alert';
 import {
   modelVersionWithCandidateAndAuthor,
-  modelVersionWithCandidateAndNullAuthor,
   deleteModelVersionResponses,
 } from '../graphql_mock_data';
 
 jest.mock('~/alert');
 
+let wrapper;
+let apolloProvider;
 describe('ModelVersionsTable', () => {
-  let wrapper;
-  let apolloProvider;
-  const successfulDeleteResolver = jest.fn().mockResolvedValue(deleteModelVersionResponses.success);
-
   Vue.use(VueApollo);
 
   beforeEach(() => {
@@ -36,10 +33,9 @@ describe('ModelVersionsTable', () => {
   const items = [modelVersionWithCandidateAndAuthor];
 
   const createWrapper = ({
-    deleteResolver = successfulDeleteResolver,
+    deleteResolver = jest.fn().mockResolvedValue(deleteModelVersionResponses.success),
     canWriteModelRegistry = true,
     mountFn = mountExtended,
-    tableItems = items,
   } = {}) => {
     const requestHandlers = [[deleteModelVersionMutation, deleteResolver]];
     apolloProvider = createMockApollo(requestHandlers);
@@ -49,7 +45,7 @@ describe('ModelVersionsTable', () => {
         canWriteModelRegistry,
       },
       propsData: {
-        items: tableItems,
+        items,
         canWriteModelRegistry,
       },
       apolloProvider,
@@ -112,12 +108,6 @@ describe('ModelVersionsTable', () => {
     expect(avatarLink.text()).toContain(items[0].author.name);
   });
 
-  it('renders the author information correctly for items with no author', () => {
-    createWrapper({ tableItems: [modelVersionWithCandidateAndNullAuthor] });
-    const avatarLink = findTableRows().at(0).findComponent(GlAvatarLink);
-    expect(avatarLink.exists()).toBe(false);
-  });
-
   it('renders actions dropdown if canWriteModelRegistry is true', () => {
     createWrapper({}, true);
     expect(findActionsDropdown().exists()).toBe(true);
@@ -130,14 +120,20 @@ describe('ModelVersionsTable', () => {
 
   it('emits model-versions-update upon successful delete mutation', async () => {
     createWrapper();
+    jest.spyOn(apolloProvider.defaultClient, 'mutate');
 
     wrapper.findComponent(ModelVersionActionsDropdown).vm.$emit('delete-model-version', 2);
 
     await waitForPromises();
 
-    expect(successfulDeleteResolver).toHaveBeenCalledWith({
-      id: 'gid://gitlab/Ml::ModelVersion/2',
-    });
+    expect(apolloProvider.defaultClient.mutate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mutation: deleteModelVersionMutation,
+        variables: {
+          id: 'gid://gitlab/Ml::ModelVersion/2',
+        },
+      }),
+    );
     expect(wrapper.emitted('model-versions-update')).toHaveLength(1);
   });
 

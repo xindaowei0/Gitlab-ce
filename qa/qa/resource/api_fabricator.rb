@@ -40,6 +40,12 @@ module QA
         api_delete
       end
 
+      def eager_load_api_client!
+        # Eager-load the API client so that if personal token creation is required
+        # it isn't taken in account in the actual resource creation timing.
+        api_client
+      end
+
       # Checks if a resource already exists
       #
       # @return [Boolean] true if the resource returns HTTP status code 200
@@ -117,7 +123,7 @@ module QA
 
           body = extract_graphql_body(graphql_response)
 
-          unless graphql_response.code == HTTP_STATUS_OK && body[:errors].blank?
+          unless graphql_response.code == HTTP_STATUS_OK && (body[:errors].nil? || body[:errors].empty?)
             action = /mutation {\s+destroy/.match?(post_body) ? 'Deletion' : 'Fabrication'
             raise(ResourceFabricationFailedError, <<~MSG.strip)
               #{action} of #{self.class.name} using the API failed (#{graphql_response.code}) with `#{graphql_response}`.
@@ -126,11 +132,12 @@ module QA
           end
 
           body[:id] = extract_graphql_id(body) if body.key?(:id)
+
           body.deep_transform_keys { |key| key.to_s.underscore.to_sym }
         else
           response = post(Runtime::API::Request.new(api_client, post_path).url, post_body, args)
 
-          unless response.code == post_success_response_code
+          unless response.code == HTTP_STATUS_CREATED
             raise(ResourceFabricationFailedError, <<~MSG.strip)
               Fabrication of #{self.class.name} using the API failed (#{response.code}) with `#{response}`.
               #{QA::Support::Loglinking.failure_metadata(response.headers[:x_request_id])}
@@ -165,7 +172,7 @@ module QA
           api_post_to(api_delete_path, api_delete_body)
         else
           request = Runtime::API::Request.new(api_client, api_delete_path)
-          response = delete(request.url, payload: api_delete_body)
+          response = delete(request.url)
 
           unless [HTTP_STATUS_NO_CONTENT, HTTP_STATUS_ACCEPTED].include? response.code
             raise(ResourceNotDeletedError, <<~MSG.strip)
@@ -189,7 +196,7 @@ module QA
       #
       # @return [QA::Runtime::API::Client]
       def api_client
-        @api_client ||= Runtime::User::Store.default_api_client
+        @api_client ||= Runtime::UserStore.default_api_client
       end
       # rubocop:enable Gitlab/ModuleWithInstanceVariables
 
@@ -222,8 +229,6 @@ module QA
 
       def extract_graphql_body(graphql_response)
         parsed_body = parse_body(graphql_response)
-        return parsed_body if parsed_body[:errors].present?
-
         data = Hash[parsed_body.values[0]]
         Hash[data.values[0]]
       end
@@ -252,12 +257,6 @@ module QA
         resource = response[key.to_sym]
         resource[:id] = extract_graphql_id(resource) if resource.key?(:id)
         resource
-      end
-
-      protected
-
-      def post_success_response_code
-        HTTP_STATUS_CREATED
       end
     end
   end

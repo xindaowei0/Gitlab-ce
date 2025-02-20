@@ -22,7 +22,6 @@ describe('Blob Header Default Actions', () => {
 
   const defaultProvide = {
     blobHash: 'foo-bar',
-    glFeatures: { blobOverflowMenu: true },
   };
 
   const findDefaultActions = () => wrapper.findComponent(DefaultActions);
@@ -82,7 +81,6 @@ describe('Blob Header Default Actions', () => {
 
         expect(findWebIdeLink().props()).toMatchObject({
           showEditButton: true,
-          buttonVariant: 'confirm',
           editUrl: editBlobPath,
           webIdeUrl: ideEditPath,
           needsToFork: showForkSuggestion,
@@ -93,14 +91,6 @@ describe('Blob Header Default Actions', () => {
           showGitpodButton: applicationInfoMock.gitpodEnabled,
           gitpodEnabled: userInfoMock.currentUser.gitpodEnabled,
         });
-      });
-
-      it('passes the edit button variant down to the WebIdeLink', () => {
-        const editButtonVariant = 'danger';
-
-        createComponent({ propsData: { editButtonVariant } });
-
-        expect(findWebIdeLink().props('buttonVariant')).toBe(editButtonVariant);
       });
 
       it.each([[{ archived: true }], [{ editBlobPath: null }]])(
@@ -125,12 +115,6 @@ describe('Blob Header Default Actions', () => {
 
         expect(findComponent().exists()).toBe(true);
       });
-    });
-
-    it('does not render DefaultActions when on blob page', () => {
-      createComponent({ propsData: { isBlobPage: true } });
-
-      expect(findDefaultActions().exists()).toBe(false);
     });
 
     it.each([[{ showBlameToggle: true }], [{ showBlameToggle: false }]])(
@@ -158,6 +142,15 @@ describe('Blob Header Default Actions', () => {
         },
       });
       expect(findViewSwitcher().exists()).toBe(false);
+    });
+
+    it('does not render default actions is corresponding prop is passed', () => {
+      createComponent({
+        propsData: {
+          hideDefaultActions: true,
+        },
+      });
+      expect(findDefaultActions().exists()).toBe(false);
     });
 
     it.each`

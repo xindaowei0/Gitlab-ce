@@ -9,7 +9,7 @@
  * [Mockup](https://gitlab.com/gitlab-org/gitlab-foss/uploads/2f655655c0eadf655d0ae7467b53002a/environments__deploy-graphic.png)
  */
 import {
-  GlButton,
+  GlIcon,
   GlLoadingIcon,
   GlLink,
   GlTooltip,
@@ -20,7 +20,6 @@ import { isEmpty } from 'lodash';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { s__, n__ } from '~/locale';
 import InstanceComponent from '~/vue_shared/components/deployment_instance.vue';
-import HelpIcon from '~/vue_shared/components/help_icon/help_icon.vue';
 import { STATUS_MAP, CANARY_STATUS } from '../constants';
 import CanaryIngress from './canary_ingress.vue';
 
@@ -28,12 +27,11 @@ export default {
   components: {
     InstanceComponent,
     CanaryIngress,
-    GlButton,
+    GlIcon,
     GlLoadingIcon,
     GlLink,
     GlSprintf,
     GlTooltip,
-    HelpIcon,
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -146,17 +144,17 @@ export default {
               <span ref="percentage" class="gl-text-center gl-text-lg gl-text-default"
                 >{{ deployBoardData.completion }}%</span
               >
-              <span class="text text-center gl-text-subtle">{{ __('Complete') }}</span>
+              <span class="text text-center text-secondary">{{ __('Complete') }}</span>
             </span>
           </section>
 
           <section class="deploy-board-instances">
-            <div class="gl-text-base gl-text-subtle">
+            <div class="text-secondary gl-text-base">
               <span class="deploy-board-instances-text"
                 >{{ instanceTitle }} ({{ instanceCount }})</span
               >
               <span ref="legend-icon" data-testid="legend-tooltip-target">
-                <help-icon class="gl-ml-2" />
+                <gl-icon class="gl-ml-2" name="question-o" variant="info" />
               </span>
               <gl-tooltip :target="() => $refs['legend-icon']" boundary="#content-body">
                 <div class="deploy-board-legend gl-flex gl-flex-col">
@@ -202,14 +200,13 @@ export default {
               rel="nofollow"
               >{{ __('Rollback') }}</gl-link
             >
-            <gl-button
+            <gl-link
               v-if="abortUrl"
               :href="abortUrl"
-              category="secondary"
-              variant="danger"
+              class="btn btn-danger btn-inverted"
               data-method="post"
               rel="nofollow"
-              >{{ __('Abort') }}</gl-button
+              >{{ __('Abort') }}</gl-link
             >
           </section>
         </div>

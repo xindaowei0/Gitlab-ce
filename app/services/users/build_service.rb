@@ -18,6 +18,7 @@ module Users
     def execute
       build_user
       build_identity
+      build_user_detail
 
       user
     end
@@ -72,17 +73,7 @@ module Users
     def init_user
       assign_common_user_params
 
-      # We'll declaratively initialize the user_detail here due to possibility of assignment to user_detail
-      # in a delegation or otherwise in the assignment of attributes.
-      # This will allow our after_initialize call at the model layer to not wipe those values out and will
-      # also allow use to remove the model layer `user_detail` override eventually.
-      # Any future calls outside of this class on User.new can still wipe out set user_detail values, but
-      # once we remove the model layer override, it will be caught during test and that area, if not using
-      # this class will have to build_user_detail as well.
-      @user = User.new.tap do |base_user|
-        base_user.build_user_detail
-        base_user.assign_attributes(user_params)
-      end
+      @user = User.new(user_params)
     end
 
     def organization_access_level
@@ -174,6 +165,11 @@ module Users
       user.identities.build(identity_params)
     end
 
+    def build_user_detail
+      # This will ensure we either load an existing record or create it.
+      user.user_detail
+    end
+
     # Allowed params for creating a user (admins only)
     def admin_create_params
       [
@@ -181,36 +177,35 @@ module Users
         :admin,
         :avatar,
         :bio,
-        :bot_namespace,
         :can_create_group,
         :color_mode_id,
         :color_scheme_id,
-        :discord,
         :email,
         :external,
         :force_random_password,
         :hide_no_password,
         :hide_no_ssh_key,
         :linkedin,
-        :location,
         :name,
-        :note,
-        :organization,
         :password,
         :password_automatically_set,
         :password_expires_at,
-        :private_profile,
         :projects_limit,
-        :public_email,
         :remember_me,
         :skip_confirmation,
         :skype,
         :theme_id,
         :twitter,
-        :user_type,
+        :discord,
         :username,
-        :view_diffs_file_by_file,
-        :website_url
+        :website_url,
+        :private_profile,
+        :organization,
+        :location,
+        :public_email,
+        :user_type,
+        :note,
+        :view_diffs_file_by_file
       ]
     end
 

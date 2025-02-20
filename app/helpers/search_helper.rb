@@ -11,8 +11,7 @@ module SearchHelper
     :snippets,
     :sort,
     :force_search_results,
-    :project_ids,
-    :type
+    :project_ids
   ].freeze
 
   def search_autocomplete_opts(term, filter: nil, scope: nil)
@@ -163,7 +162,7 @@ module SearchHelper
   end
 
   # Overridden in EE
-  def search_blob_title(_project, path)
+  def search_blob_title(project, path)
     path
   end
 
@@ -255,28 +254,18 @@ module SearchHelper
     elsif current_controller?(:commits)
       'commits'
     elsif current_controller?(:groups)
-      controller.action_name if %w[issues merge_requests].include?(controller.action_name)
+      if %w[issues merge_requests].include?(controller.action_name)
+        controller.action_name
+      end
     end
+  end
+
+  def should_show_work_items_as_epics_in_results?
+    ::Elastic::DataMigrationService.migration_has_finished?(:backfill_work_items)
   end
 
   def should_show_zoekt_results?(_scope, _search_type)
     false
-  end
-
-  def blob_data_oversize_message
-    _('The file could not be displayed because it is empty.')
-  end
-
-  def search_navigation_json
-    search_navigation = Search::Navigation.new(
-      user: current_user,
-      project: @project,
-      group: @group,
-      options: nav_options
-    )
-
-    sorted_navigation = search_navigation.tabs.sort_by { |_, h| h[:sort] }
-    parse_navigation(sorted_navigation).to_json
   end
 
   private
@@ -306,11 +295,11 @@ module SearchHelper
   # Autocomplete results for internal help pages
   def help_autocomplete
     [
-      { category: "Help", label: _("API Help"),                     url: help_page_path("api/_index.md") },
+      { category: "Help", label: _("API Help"),                     url: help_page_path("api/index.md") },
       { category: "Help", label: _("Markdown Help"),                url: help_page_path("user/markdown.md") },
       { category: "Help", label: _("Permissions Help"),             url: help_page_path("user/permissions.md") },
       { category: "Help", label: _("Public Access Help"),           url: help_page_path("user/public_access.md") },
-      { category: "Help", label: _("Rake Tasks Help"),              url: help_page_path("raketasks/_index.md") },
+      { category: "Help", label: _("Rake Tasks Help"),              url: help_page_path("raketasks/index.md") },
       { category: "Help", label: _("SSH Keys Help"),                url: help_page_path("user/ssh.md") },
       {
         category: "Help",
@@ -319,7 +308,7 @@ module SearchHelper
       },
       {
         category: "Help",
-        label: _("Webhooks help"),
+        label: _("Webhooks Help"),
         url: help_page_path("user/project/integrations/webhooks.md")
       }
     ]
@@ -428,7 +417,7 @@ module SearchHelper
   def users_autocomplete(term, limit = 5)
     unless current_user &&
         Ability.allowed?(current_user, :read_users_list) &&
-        ::Gitlab::CurrentSettings.global_search_users_enabled?
+        Feature.enabled?(:global_search_users_tab, current_user, type: :ops)
       return []
     end
 
@@ -503,34 +492,19 @@ module SearchHelper
     end
   end
 
-  def active_nav?(active_scope, active_type, type)
-    return active_scope unless @scope.to_s == 'issues'
-    return active_type if type
-    return active_scope if params[:type].nil?
-
-    false
-  end
-
-  def search_filter_link_json(scope, label, data, search, type)
+  def search_filter_link_json(scope, label, data, search)
     scope_name = scope.to_s
-    search_params = params
-      .merge(search)
-      .merge(scope: scope_name)
-      .merge(type: type)
-      .permit(SEARCH_GENERIC_PARAMS)
-
+    search_params = params.merge(search).merge({ scope: scope_name }).permit(SEARCH_GENERIC_PARAMS)
     active_scope = @scope == scope_name
-    active_type = params[:type].to_s == type.to_s
 
-    result = {
-      label: label,
-      scope: scope_name,
-      data: data,
-      link: search_path(search_params),
-      active: active_nav?(active_scope, active_type, type)
-    }
-    result[:count] = formatted_count(scope_name) if active_scope
+    result = { label: label, scope: scope_name, data: data, link: search_path(search_params), active: active_scope }
+
+    if active_scope
+      result[:count] = formatted_count(scope_name)
+    end
+
     result[:count_link] = search_count_path(search_params) unless active_scope
+
     result
   end
 
@@ -540,15 +514,18 @@ module SearchHelper
     }
   end
 
-  def parse_navigation(navigation)
-    navigation.each_with_object({}) do |(key, value), hash|
-      next unless value[:condition]
+  def search_navigation_json
+    search_navigation = Search::Navigation.new(
+      user: current_user,
+      project: @project,
+      group: @group,
+      options: nav_options
+    )
+    sorted_navigation = search_navigation.tabs.sort_by { |_, h| h[:sort] }
 
-      scope = value[:scope] || key
-      hash[key] = search_filter_link_json(scope, value[:label], value[:data], value[:search], value[:type])
-
-      hash[key][:sub_items] = parse_navigation(value[:sub_items].sort_by { |_, h| h[:sort] }) if value[:sub_items]
-    end
+    sorted_navigation.each_with_object({}) do |(key, value), hash|
+      hash[key] = search_filter_link_json(key, value[:label], value[:data], value[:search]) if value[:condition]
+    end.to_json
   end
 
   def search_filter_input_options(type, placeholder = _('Search or filter results…'))

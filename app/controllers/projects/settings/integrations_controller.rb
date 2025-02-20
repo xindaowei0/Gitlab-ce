@@ -78,9 +78,7 @@ module Projects
       end
 
       def integration_test_response
-        integration.assign_attributes(integration_params[:integration])
-
-        unless integration.valid?
+        unless integration.update(integration_params[:integration])
           return {
             error: true,
             message: _('Validations failed.'),

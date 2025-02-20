@@ -2,19 +2,17 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Use stacked diffs to create small merge changes that build upon each other to ultimately deliver a feature.
-title: Stacked diffs
+description: "Use stacked diffs to create small merge changes that build upon each other to ultimately deliver a feature."
 ---
 
-{{< details >}}
+# Stacked diffs
 
-- Tier: Core, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-- Status: Experiment
+DETAILS:
+**Tier:** Core, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+**Status:** Experiment
 
-{{< /details >}}
-
-> - Released in [v1.42.0 of the GitLab CLI](https://gitlab.com/gitlab-org/cli/-/releases/v1.42.0) as an [experiment](../../../policy/development_stages_support.md#experiment).
+> - Released in [v1.42.0 of the GitLab CLI](https://gitlab.com/gitlab-org/cli/-/releases/v1.42.0) as an [experiment](../../../policy/experiment-beta-support.md#experiment).
 
 In the [GitLab CLI](https://gitlab.com/gitlab-org/cli), stacked diffs are a way of
 creating small changes that build upon each other to ultimately deliver a feature.
@@ -33,7 +31,7 @@ you then extend with other commands.
 </figure>
 <!-- Video published on 2024-06-18 -->
 
-This feature is an [experiment](../../../policy/development_stages_support.md).
+This feature is an [experiment](../../../policy/experiment-beta-support.md).
 We'd love to hear your feedback in [issue 7473](https://gitlab.com/gitlab-org/cli/-/issues/7473).
 
 ## Create a stacked diff

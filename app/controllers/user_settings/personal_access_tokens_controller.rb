@@ -29,7 +29,6 @@ module UserSettings
 
       @personal_access_token = finder.build(
         name: params[:name],
-        description: params[:description],
         scopes: scopes
       )
 
@@ -98,14 +97,11 @@ module UserSettings
     end
 
     def personal_access_token_params
-      params.require(:personal_access_token).permit(:name, :expires_at, :description, scopes: [])
+      params.require(:personal_access_token).permit(:name, :expires_at, scopes: [])
     end
 
     def set_index_vars
       @scopes = Gitlab::Auth.available_scopes_for(current_user)
-
-      @scopes = ::VirtualRegistries.filter_token_scopes(@scopes, current_user)
-
       @active_access_tokens, @active_access_tokens_size = active_access_tokens
     end
 

@@ -11,7 +11,8 @@ RSpec.shared_examples 'Prometheus Alert based health indicator' do
   end
 
   describe '#evaluate' do
-    let(:context) { Gitlab::Database::HealthStatus::Context.new(described_class, connection, ['users']) }
+    let(:context) { Gitlab::Database::HealthStatus::Context.new(described_class, connection, ['users'], gitlab_schema) }
+    let(:gitlab_schema) { "gitlab_#{schema}" }
     let(:client_ready) { true }
     let(:indicator_name) { described_class.name.demodulize }
     let(:indicator) { described_class.new(context) }
@@ -117,8 +118,6 @@ RSpec.shared_examples 'Prometheus Alert based health indicator' do
 
     Gitlab::Database.database_base_models_with_gitlab_shared.each do |database_base_model, connection|
       next unless connection.present?
-      # TODO: temporary until CRs can be rolled out with https://gitlab.com/gitlab-org/gitlab/-/issues/501105
-      next if database_base_model == 'sec' && ::Gitlab::Database.has_database?(database_base_model)
 
       context 'when using prometheus client' do
         let(:uses_mimir_client) { false }

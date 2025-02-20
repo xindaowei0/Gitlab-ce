@@ -46,11 +46,6 @@ describe('CRUD Component', () => {
     expect(findTitle().text()).toBe('CRUD Component title');
   });
 
-  it('renders the element specified by the containerTag prop', () => {
-    createComponent({ containerTag: 'span' });
-    expect(wrapper.element.tagName).toBe('SPAN');
-  });
-
   it('renders `title` slot', () => {
     createComponent({}, { title: '<p>Title slot</p>' });
 
@@ -217,44 +212,6 @@ describe('CRUD Component', () => {
       createComponent({ isCollapsible: true, collapsed: true }, { default: '<p>Body slot</p>' });
 
       expect(findBody().exists()).toBe(false);
-    });
-
-    it('emits `expanded` when clicked on a collapsed toggle', async () => {
-      createComponent({ isCollapsible: true, collapsed: true }, { default: '<p>Body slot</p>' });
-
-      await findCollapseToggle().vm.$emit('click');
-
-      expect(wrapper.emitted('expanded')).toStrictEqual([[]]);
-    });
-
-    it('emits `collapsed` when clicked on an expanded toggle', async () => {
-      createComponent({ isCollapsible: true }, { default: '<p>Body slot</p>' });
-
-      await findCollapseToggle().vm.$emit('click');
-
-      expect(wrapper.emitted('collapsed')).toStrictEqual([[]]);
-    });
-  });
-
-  describe('default slot', () => {
-    it('passes the showForm function to the default slot', () => {
-      const defaultSlot = jest.fn();
-      createComponent({}, { default: defaultSlot });
-
-      expect(defaultSlot).toHaveBeenCalledWith(
-        expect.objectContaining({ showForm: wrapper.vm.showForm }),
-      );
-    });
-  });
-
-  describe('actions slot', () => {
-    it('passes the showForm function to the actions slot', () => {
-      const actionsSlot = jest.fn();
-      createComponent({}, { actions: actionsSlot });
-
-      expect(actionsSlot).toHaveBeenCalledWith(
-        expect.objectContaining({ showForm: wrapper.vm.showForm }),
-      );
     });
   });
 });

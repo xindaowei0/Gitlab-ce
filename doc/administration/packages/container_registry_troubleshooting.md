@@ -2,8 +2,9 @@
 stage: Package
 group: Container Registry
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting the container registry
 ---
+
+# Troubleshooting the container registry
 
 Before diving in to the following sections, here's some basic troubleshooting:
 
@@ -125,9 +126,9 @@ level=error msg="response completed with error" err.code=unknown err.detail="une
 To resolve the error specify a `chunksize` value in the Registry configuration.
 Start with a value between `25000000` (25 MB) and `50000000` (50 MB).
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -144,9 +145,7 @@ Start with a value between `25000000` (25 MB) and `50000000` (50 MB).
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `config/gitlab.yml`:
 
@@ -161,9 +160,7 @@ Start with a value between `25000000` (25 MB) and `50000000` (50 MB).
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Supporting older Docker clients
 
@@ -174,9 +171,9 @@ experience an error pushing images. See
 
 You can add a configuration option for backwards compatibility.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -186,9 +183,7 @@ You can add a configuration option for backwards compatibility.
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit the YAML configuration file you created when you deployed the registry. Add the following snippet:
 
@@ -200,9 +195,7 @@ You can add a configuration option for backwards compatibility.
 
 1. Restart the registry for the changes to take affect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Docker connection error
 
@@ -220,18 +213,17 @@ this error for the entire instance.
 
 ## Image push errors
 
-You might get stuck in retry loops when pushing Docker images, even though `docker login` succeeds.
+When getting errors or "retrying" loops in an attempt to push an image but `docker login` works fine,
+there is likely an issue with the headers forwarded to the registry by NGINX. The default recommended
+NGINX configurations should handle this, but it might occur in custom setups where the SSL is
+offloaded to a third party reverse proxy.
 
-This issue occurs when NGINX isn't properly forwarding headers to the registry, typically in custom
-setups where SSL is offloaded to a third-party reverse proxy.
+This problem was discussed in a [Docker project issue](https://github.com/docker/distribution/issues/970)
+and a simple solution would be to enable relative URLs in the Registry.
 
-For more information, see [Docker push through NGINX proxy fails trying to send a 32B layer #970](https://github.com/docker/distribution/issues/970).
+::Tabs
 
-To resolve this issue, update your NGINX configuration to enable relative URLs in the registry:
-
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -243,9 +235,7 @@ To resolve this issue, update your NGINX configuration to enable relative URLs i
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit the YAML configuration file you created when you deployed the registry. Add the following snippet:
 
@@ -256,47 +246,15 @@ To resolve this issue, update your NGINX configuration to enable relative URLs i
 
 1. Save the file and [restart GitLab](../restart_gitlab.md#self-compiled-installations) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Docker Compose" >}}
-
-1. Edit your `docker-compose.yaml` file:
-
-   ```yaml
-   GITLAB_OMNIBUS_CONFIG: |
-     registry['env'] = {
-       "REGISTRY_HTTP_RELATIVEURLS" => true
-     }
-   ```
-
-1. If the issue persists, ensure both URLs use HTTPS:
-
-   ```yaml
-   GITLAB_OMNIBUS_CONFIG: |
-     external_url 'https://git.example.com'
-     registry_external_url 'https://git.example.com:5050'
-   ```
-
-1. Save the file and restart the container:
-
-   ```shell
-   sudo docker restart gitlab
-   ```
-
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Enable the Registry debug server
 
 You can use the container registry debug server to diagnose problems. The debug endpoint can monitor metrics and health, as well as do profiling.
 
-{{< alert type="warning" >}}
-
+WARNING:
 Sensitive information may be available from the debug endpoint.
 Access to the debug endpoint must be locked down in a production environment.
-
-{{< /alert >}}
 
 The optional debug server can be enabled by setting the registry debug address
 in your `gitlab.rb` configuration.
@@ -364,7 +322,7 @@ diagnose a problem with the S3 setup.
 ### Investigate a cleanup policy
 
 If you're unsure why your cleanup policy did or didn't delete a tag, execute the policy line by line
-by running the below script from the [Rails console](../operations/rails_console.md).
+by running the below script from the [Rails console](../../administration/operations/rails_console.md).
 This can help diagnose problems with the policy.
 
 ```ruby
@@ -571,13 +529,3 @@ registry['registry_http_addr'] = "127.0.0.1:5000"
 ```
 
 See [issue 5449](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5449) for more details.
-
-## Push failures and high CPU usage with Google Cloud Storage (GCS)
-
-You might get a `502 Bad Gateway` error when pushing container images to a registry that uses GCS as the backend. The registry might also experience CPU usage spikes when pushing large images.
-
-This issue occurs when the registry communicates with GCS using the HTTP/2 protocol.
-
-The workaround is to disable HTTP/2 in your registry deployment by setting the `GODEBUG` environment variable to `http2client=0`.
-
-For more information, see [issue 1425](https://gitlab.com/gitlab-org/container-registry/-/issues/1425).

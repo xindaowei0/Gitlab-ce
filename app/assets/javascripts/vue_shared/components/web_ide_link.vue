@@ -10,7 +10,6 @@ import Tracking from '~/tracking';
 import ConfirmForkModal from '~/vue_shared/components/web_ide/confirm_fork_modal.vue';
 import { keysFor, GO_TO_PROJECT_WEBIDE } from '~/behaviors/shortcuts/keybindings';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { KEY_EDIT, KEY_WEB_IDE, KEY_GITPOD, KEY_PIPELINE_EDITOR } from './constants';
 
 export const i18n = {
@@ -33,7 +32,7 @@ export default {
     ConfirmForkModal,
   },
   i18n,
-  mixins: [Tracking.mixin(), glFeatureFlagsMixin()],
+  mixins: [Tracking.mixin()],
   props: {
     isFork: {
       type: Boolean,
@@ -85,11 +84,6 @@ export default {
       required: false,
       default: '',
     },
-    buttonVariant: {
-      type: String,
-      required: false,
-      default: null,
-    },
     pipelineEditorUrl: {
       type: String,
       required: false,
@@ -130,6 +124,11 @@ export default {
       required: false,
       default: '',
     },
+    webIdePromoPopoverImg: {
+      type: String,
+      required: false,
+      default: '',
+    },
     cssClasses: {
       type: String,
       required: false,
@@ -142,24 +141,16 @@ export default {
     };
   },
   computed: {
-    hideIDEActionsInDirectoryView() {
-      return this.glFeatures.directoryCodeDropdownUpdates && !this.isBlob;
-    },
     actions() {
-      return this.hideIDEActionsInDirectoryView
-        ? [this.pipelineEditorAction, this.editAction].filter(Boolean)
-        : [this.pipelineEditorAction, this.webIdeAction, this.editAction, this.gitpodAction].filter(
-            Boolean,
-          );
+      return [
+        this.pipelineEditorAction,
+        this.webIdeAction,
+        this.editAction,
+        this.gitpodAction,
+      ].filter((action) => action);
     },
     hasActions() {
       return this.actions.length > 0;
-    },
-    editButtonVariant() {
-      if (this.buttonVariant) {
-        return this.buttonVariant;
-      }
-      return this.isBlob ? 'confirm' : 'default';
     },
     editAction() {
       if (!this.showEditButton) return null;
@@ -309,7 +300,7 @@ export default {
 <template>
   <div v-if="hasActions" :class="cssClasses">
     <gl-disclosure-dropdown
-      :variant="editButtonVariant"
+      :variant="isBlob ? 'confirm' : 'default'"
       :category="isBlob ? 'primary' : 'secondary'"
       :toggle-text="$options.i18n.toggleText"
       data-testid="action-dropdown"

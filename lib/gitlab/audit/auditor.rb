@@ -84,8 +84,8 @@ module Gitlab
         return if @is_audit_event_yaml_defined
 
         raise StandardError, "Audit event type YML file is not defined for #{@name}. Please read " \
-          "https://docs.gitlab.com/ee/development/audit_event_guide/" \
-          "#how-to-instrument-new-audit-events for adding a new audit event"
+                             "https://docs.gitlab.com/ee/development/audit_event_guide/" \
+                             "#how-to-instrument-new-audit-events for adding a new audit event"
       end
 
       def single_audit
@@ -192,8 +192,6 @@ module Gitlab
         end
       rescue ActiveRecord::RecordInvalid => e
         ::Gitlab::ErrorTracking.track_exception(e, audit_operation: @name)
-
-        nil
       end
 
       def log_to_file(events)

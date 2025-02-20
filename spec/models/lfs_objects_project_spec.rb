@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe LfsObjectsProject, feature_category: :source_code_management do
+RSpec.describe LfsObjectsProject do
   let_it_be(:project) { create(:project) }
 
   subject(:lfs_objects_project) do
@@ -22,37 +22,6 @@ RSpec.describe LfsObjectsProject, feature_category: :source_code_management do
       is_expected.to validate_uniqueness_of(:lfs_object_id)
         .scoped_to(:project_id, :repository_type)
         .with_message("already exists in repository")
-    end
-  end
-
-  describe 'scopes' do
-    let_it_be(:project_repository_type) { create(:lfs_objects_project, :project_repository_type, project: project) }
-    let_it_be(:wiki_repository_type) { create(:lfs_objects_project, :wiki_repository_type, project: project) }
-    let_it_be(:design_repository_type) { create(:lfs_objects_project, :design_repository_type, project: project) }
-    let_it_be(:null_repository_type) { create(:lfs_objects_project, :null_repository_type, project: project) }
-
-    describe 'project' do
-      subject(:scope) { described_class.project }
-
-      it { is_expected.to contain_exactly(project_repository_type) }
-    end
-
-    describe 'project_repository_type' do
-      subject(:scope) { described_class.project_repository_type }
-
-      it { is_expected.to contain_exactly(project_repository_type) }
-    end
-
-    describe 'wiki' do
-      subject(:scope) { described_class.wiki }
-
-      it { is_expected.to contain_exactly(wiki_repository_type) }
-    end
-
-    describe 'design' do
-      subject(:scope) { described_class.design }
-
-      it { is_expected.to contain_exactly(design_repository_type) }
     end
   end
 
@@ -123,17 +92,11 @@ RSpec.describe LfsObjectsProject, feature_category: :source_code_management do
   end
 
   describe '#link_to_project!' do
-    let(:repository_type) { :project }
-
     it 'does not throw error when duplicate exists' do
       lfs_objects_project
 
       expect do
-        result = described_class.link_to_project!(
-          lfs_objects_project.lfs_object,
-          lfs_objects_project.project,
-          repository_type
-        )
+        result = described_class.link_to_project!(lfs_objects_project.lfs_object, lfs_objects_project.project)
         expect(result).to be_a(described_class)
       end.not_to change { described_class.count }
     end
@@ -142,8 +105,8 @@ RSpec.describe LfsObjectsProject, feature_category: :source_code_management do
       new_project = create(:project)
 
       allow(ProjectCacheWorker).to receive(:perform_async).and_call_original
-      expect(ProjectCacheWorker).to receive(:perform_async).with(new_project.id, [], %w[lfs_objects_size])
-      expect { described_class.link_to_project!(lfs_objects_project.lfs_object, new_project, repository_type) }
+      expect(ProjectCacheWorker).to receive(:perform_async).with(new_project.id, [], [:lfs_objects_size])
+      expect { described_class.link_to_project!(lfs_objects_project.lfs_object, new_project) }
         .to change { described_class.count }
 
       expect(described_class.find_by(
@@ -156,7 +119,7 @@ RSpec.describe LfsObjectsProject, feature_category: :source_code_management do
   describe '#update_project_statistics' do
     it 'updates project statistics when the object is added' do
       expect(ProjectCacheWorker).to receive(:perform_async)
-        .with(project.id, [], %w[lfs_objects_size])
+        .with(project.id, [], [:lfs_objects_size])
 
       lfs_objects_project.save!
     end
@@ -165,7 +128,7 @@ RSpec.describe LfsObjectsProject, feature_category: :source_code_management do
       lfs_objects_project.save!
 
       expect(ProjectCacheWorker).to receive(:perform_async)
-        .with(project.id, [], %w[lfs_objects_size])
+        .with(project.id, [], [:lfs_objects_size])
 
       lfs_objects_project.destroy!
     end

@@ -1,17 +1,15 @@
 ---
 stage: none
 group: unassigned
-info: 'See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines'
-title: Use ChatOps to enable and disable feature flags
+info: "See the Technical Writers assigned to Development Guidelines: https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-development-guidelines"
 ---
 
-{{< alert type="note" >}}
+# Use ChatOps to enable and disable feature flags
 
+NOTE:
 This document explains how to contribute to the development of the GitLab product.
 If you want to use feature flags to show and hide functionality in your own applications,
 view [this feature flags information](../../operations/feature_flags.md) instead.
-
-{{< /alert >}}
 
 To turn on/off features behind feature flags in any of the
 GitLab-provided environments, like staging and production, you need to
@@ -42,7 +40,7 @@ easier to measure the impact of both separately.
 The GitLab feature library (using
 [Flipper](https://github.com/jnunemaker/flipper), and covered in the
 [Feature flags process](https://handbook.gitlab.com/handbook/product-development-flow/feature-flag-lifecycle/) guide) supports rolling out changes to a percentage of
-time to users. This in turn can be controlled using [GitLab ChatOps](../../ci/chatops/_index.md).
+time to users. This in turn can be controlled using [GitLab ChatOps](../../ci/chatops/index.md).
 
 For an up to date list of feature flag commands see
 [the source code](https://gitlab.com/gitlab-com/chatops/blob/master/lib/chatops/commands/feature.rb).
@@ -70,17 +68,19 @@ there for any exceptions while testing your feature after enabling the feature f
 For these pre-production environments, it's strongly encouraged to run the command in
 `#staging`, `#production`, or `#chatops-ops-test`, for improved visibility.
 
-#### Enabling the feature flag for a given percentage of actors
+#### Enabling the feature flag with percentage of time
 
-To enable a feature 25% of the time for any given actor, run the following in Slack:
+To enable a feature for 25% of the time, run the following in Slack:
 
 ```shell
-/chatops run feature set new_navigation_bar 25 --actors --dev
-/chatops run feature set new_navigation_bar 25 --actors --staging
+/chatops run feature set new_navigation_bar 25 --random --dev
+/chatops run feature set new_navigation_bar 25 --random --staging
 ```
 
-See [percentage of actors](#percentage-based-actor-selection) for your choices of actors
-for which you would like to randomize the rollout.
+NOTE:
+Percentage of time feature flags are deprecated in favor of [percentage of actors](#percentage-based-actor-selection).
+If you understand the consequences of using percentage of time feature flags, you can force it using
+`--ignore-random-deprecation-check`.
 
 ### Enabling a feature for GitLab.com
 
@@ -124,7 +124,7 @@ Let's say you are releasing a new functionality that runs a few times per day, f
 hourly cron job. And this new functionality is controlled by the newly introduced feature flag.
 For example, [rewriting the database query for a cron job](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/128759/diffs).
 In this case, releasing the feature flag for a percentage below 25% might give you slow feedback
-regarding whether to proceed with the rollout or not. Also, if the cron job fails, it will [retry](../sidekiq/_index.md#retries).
+regarding whether to proceed with the rollout or not. Also, if the cron job fails, it will [retry](../sidekiq/index.md#retries).
 So the consequences of something going wrong won't be that big. In this case, releasing with a percentage of 25% or 50%
 will be an acceptable choice.
 
@@ -202,9 +202,33 @@ Before enabling a feature flag, verify that you are not violating any [Productio
 The following `/chatops` commands must be performed in the Slack
 `#production` channel.
 
+##### Percentage of time roll out
+
+To enable a feature for 25% of the time, run the following in Slack:
+
+```shell
+/chatops run feature set new_navigation_bar 25 --random
+```
+
+NOTE:
+Percentage of time feature flags are deprecated in favor of [percentage of actors](#percentage-based-actor-selection).
+If you understand the consequences of using percentage of time feature flags, you can force it using
+`--ignore-random-deprecation-check`.
+
+This sets a feature flag to `true` based on the following formula:
+
+```ruby
+feature_flag_state = rand < (25 / 100.0)
+```
+
+This will enable the feature for GitLab.com, with `new_navigation_bar` being the
+name of the feature.
+This command does *not* enable the feature for 25% of the total users.
+Instead, when the feature is checked with `enabled?`, it will return `true` 25% of the time.
+
 ##### Percentage of actors roll out
 
-To enable a feature for 25% of actors such as users, projects, groups or the current request or job,
+To enable a feature for 25% of actors such as users, projects, or groups,
 run the following in Slack:
 
 ```shell
@@ -262,7 +286,7 @@ You can use the `--user` option to enable a feature flag for a specific user:
 If you would like to gather feedback internally first,
 feature flags scoped to a user can also be enabled
 for GitLab team members with the `gitlab_team_members`
-[feature group](_index.md#feature-groups):
+[feature group](index.md#feature-groups):
 
 ```shell
 /chatops run feature set --feature-group=gitlab_team_members some_feature true
@@ -336,28 +360,14 @@ When the `default_enabled` attribute in the YAML definition is switched to
 /chatops run feature delete some_feature
 ```
 
-##### Percentage of time roll out (deprecated)
+##### Percentage of actors vs percentage of time rollouts
 
-Previously, to enable a feature 25% of the time, we would run the following in Slack:
+If you want to make sure a feature is always on or off for users, use a **Percentage of actors**
+rollout. Avoid using percentage of _time_ rollouts in this case.
 
-```shell
-/chatops run feature set new_navigation_bar 25 --random
-```
-
-This command enables the `new_navigation_bar` feature for GitLab.com. However, this command does *not* enable the feature for 25% of the total users.
-Instead, when the feature is checked with `enabled?`, it returns `true` 25% of the time.
-
-Percentage of time feature flags are now deprecated in favor of [percentage of actors](#percentage-based-actor-selection)
-using the `Feature.current_request` actor. The problem with not using an actor is that the randomized
-choice evaluates for each call into `Feature.enabled?` rather than once per request or job execution,
-which can lead to flip-flopping between states. For example:
-
-```ruby
-feature_flag_state = rand < (25 / 100.0)
-```
-
-For the time being, we continue to allow use of percentage of time feature flags.
-During rollout, you can force it using the `--ignore-random-deprecation-check` switch in ChatOps.
+A percentage of _time_ rollout can introduce inconsistent behavior when `Feature.enabled?`
+is used multiple times in the code because the feature flag value is randomized each time
+`Feature.enabled?` is called on your code path.
 
 ##### Disabling feature flags
 
@@ -455,7 +465,7 @@ Changes to the issue format can be submitted in the
 #### Instance level
 
 Any feature flag change that affects any GitLab instance is automatically logged in
-[features_json.log](../../administration/logs/_index.md#features_jsonlog).
+[features_json.log](../../administration/logs/index.md#features_jsonlog).
 You can search the change history in [Kibana](https://handbook.gitlab.com/handbook/support/workflows/kibana/).
 You can also access the feature flag change history for GitLab.com [in Kibana](https://log.gprd.gitlab.net/goto/d060337c017723084c6d97e09e591fc6).
 
@@ -504,22 +514,3 @@ The record can be deleted once the MR is deployed to all the environments:
 ```shell
 /chatops run feature delete <feature-flag-name> --dev --pre --staging --staging-ref --production
 ```
-
-## Checking feature flag status
-
-You can use the following ChatOps command to see a feature flag's current state:
-
-```shell
-/chatops run feature get <feature-flag-name>
-```
-
-Since this is a read-only command, you can avoid cluttering the production channels by either:
-
-- Running it in the `#chatops-ops-test` Slack channel
-- Sending it as a direct message to the ChatOps bot
-
-The result of this command will display:
-
-- Whether the feature flag exists
-- Its current state (enabled/disabled)
-- Any percentage rollouts or actor-based gates that are configured

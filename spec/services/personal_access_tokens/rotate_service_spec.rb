@@ -19,7 +19,6 @@ RSpec.describe PersonalAccessTokens::RotateService, feature_category: :system_ac
         expect(new_token.expires_at).to eq(Time.zone.today + 1.week)
         expect(new_token.user).to eq(token.user)
         expect(new_token.organization).to eq(token.organization)
-        expect(new_token.description).to eq(token.description)
       end
     end
 
@@ -98,14 +97,19 @@ RSpec.describe PersonalAccessTokens::RotateService, feature_category: :system_ac
     end
 
     context 'when creating the new token fails' do
+      let(:error_message) { 'boom!' }
+
       before do
-        # change the default expiration for rotation to create an invalid token
-        stub_const('::PersonalAccessTokens::RotateService::EXPIRATION_PERIOD', 10.years)
+        allow_next_instance_of(PersonalAccessToken) do |token|
+          allow(token).to receive_message_chain(:errors, :full_messages, :to_sentence).and_return(error_message)
+          allow(token).to receive_message_chain(:errors, :clear)
+          allow(token).to receive_message_chain(:errors, :empty?).and_return(false)
+        end
       end
 
       it 'returns an error' do
         expect(response).to be_error
-        expect(response.message).to include('Expiration date must be before')
+        expect(response.message).to eq(error_message)
       end
 
       it 'reverts the changes' do

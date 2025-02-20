@@ -2,7 +2,7 @@
 
 require 'resolv'
 
-class VerifyPagesDomainService
+class VerifyPagesDomainService < BaseService
   # The maximum number of seconds to be spent on each DNS lookup
   RESOLVER_TIMEOUT_SECONDS = 15
 
@@ -17,9 +17,7 @@ class VerifyPagesDomainService
   end
 
   def execute
-    unless domain.verification_code.present?
-      return ServiceResponse.error(message: "No verification code set for #{domain.domain}")
-    end
+    return error("No verification code set for #{domain.domain}") unless domain.verification_code.present?
 
     if !verification_enabled? || dns_record_present?
       verify_domain!
@@ -50,7 +48,7 @@ class VerifyPagesDomainService
 
     after_successful_verification
 
-    ServiceResponse.success
+    success
   end
 
   def after_successful_verification
@@ -66,7 +64,7 @@ class VerifyPagesDomainService
 
     notify(:verification_failed) if was_verified
 
-    ServiceResponse.error(message: "Couldn't verify #{domain.domain}")
+    error("Couldn't verify #{domain.domain}")
   end
 
   def disable_domain!
@@ -76,7 +74,7 @@ class VerifyPagesDomainService
 
     notify(:disabled)
 
-    ServiceResponse.error(message: "Couldn't verify #{domain.domain}. It is now disabled.")
+    error("Couldn't verify #{domain.domain}. It is now disabled.")
   end
 
   # A domain is only expired until `disable!` has been called
@@ -120,7 +118,7 @@ class VerifyPagesDomainService
     return unless verification_enabled?
 
     Gitlab::AppLogger.info("Pages domain '#{domain.domain}' changed state to '#{type}'")
-    NotificationService.new.public_send("pages_domain_#{type}", domain) # rubocop:disable GitlabSecurity/PublicSend -- Technical debt
+    notification_service.public_send("pages_domain_#{type}", domain) # rubocop:disable GitlabSecurity/PublicSend
   end
 end
 

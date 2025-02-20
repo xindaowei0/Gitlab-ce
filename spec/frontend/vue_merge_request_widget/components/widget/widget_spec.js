@@ -8,7 +8,6 @@ import StatusIcon from '~/vue_merge_request_widget/components/widget/status_icon
 import ActionButtons from '~/vue_merge_request_widget/components/widget/action_buttons.vue';
 import Widget from '~/vue_merge_request_widget/components/widget/widget.vue';
 import WidgetContentRow from '~/vue_merge_request_widget/components/widget/widget_content_row.vue';
-import ReportListItem from '~/merge_requests/reports/components/report_list_item.vue';
 import * as logger from '~/lib/logger';
 import axios from '~/lib/utils/axios_utils';
 import { HTTP_STATUS_OK } from '~/lib/utils/http_status';
@@ -31,12 +30,7 @@ describe('~/vue_merge_request_widget/components/widget/widget.vue', () => {
   const findHelpPopover = () => wrapper.findComponent(HelpPopover);
   const findDynamicScroller = () => wrapper.findByTestId('dynamic-content-scroller');
 
-  const createComponent = async ({
-    propsData,
-    slots,
-    mountFn = shallowMountExtended,
-    provide = {},
-  } = {}) => {
+  const createComponent = async ({ propsData, slots, mountFn = shallowMountExtended } = {}) => {
     wrapper = mountFn(Widget, {
       propsData: {
         isCollapsible: false,
@@ -50,12 +44,10 @@ describe('~/vue_merge_request_widget/components/widget/widget.vue', () => {
         ...propsData,
       },
       slots,
-      provide,
       stubs: {
         StatusIcon,
         ActionButtons,
         ContentRow: WidgetContentRow,
-        RouterLink: true,
       },
     });
 
@@ -483,71 +475,6 @@ describe('~/vue_merge_request_widget/components/widget/widget.vue', () => {
       findToggleButton().vm.$emit('click');
       await waitForPromises();
       expect(wrapper.findByText('Main text for the row').exists()).toBe(true);
-    });
-  });
-
-  describe('when mrReportsTab is enabled', () => {
-    beforeEach(() => {
-      window.gl = { mrWidgetData: { reportsTabPath: 'reportsTabPath' } };
-      window.mrTabs = { tabShown: jest.fn() };
-      jest.spyOn(window.history, 'replaceState');
-    });
-
-    it('does not render toggle button', async () => {
-      await createComponent({
-        propsData: {
-          isCollapsible: true,
-          summary: { title: 'Hello world' },
-        },
-        provide: { glFeatures: { mrReportsTab: true } },
-      });
-
-      expect(findToggleButton().exists()).toBe(false);
-    });
-
-    it('renders view reports action button', async () => {
-      await createComponent({
-        propsData: {
-          isCollapsible: true,
-          summary: { title: 'Hello world' },
-        },
-        provide: { glFeatures: { mrReportsTab: true } },
-      });
-
-      expect(findActionButtons().props('tertiaryButtons')).toEqual([
-        expect.objectContaining({ href: 'reportsTabPath/test', text: 'View report' }),
-      ]);
-    });
-
-    it('calls mrTabs.tabShown when clicking action button', async () => {
-      await createComponent({
-        propsData: {
-          isCollapsible: true,
-          summary: { title: 'Hello world' },
-        },
-        provide: { glFeatures: { mrReportsTab: true } },
-      });
-
-      wrapper.findByTestId('extension-actions-button').vm.$emit('click', { preventDefault() {} });
-
-      await nextTick();
-
-      expect(window.mrTabs.tabShown).toHaveBeenCalledWith('reports');
-      expect(window.history.replaceState).toHaveBeenCalledWith(null, null, 'reportsTabPath/test');
-    });
-  });
-
-  describe('when reportsTabSidebar is true', () => {
-    it('renders ReportListItem', async () => {
-      await createComponent({
-        propsData: {
-          isCollapsible: true,
-          summary: { title: 'Hello world' },
-        },
-        provide: { reportsTabSidebar: true },
-      });
-
-      expect(wrapper.findComponent(ReportListItem).exists()).toBe(true);
     });
   });
 });

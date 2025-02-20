@@ -233,6 +233,7 @@ RSpec.describe WebHookLog, feature_category: :webhooks do
   end
 
   describe '#request_headers' do
+    let(:hook) { build(:project_hook, :token) }
     let(:web_hook_log) { build(:web_hook_log, request_headers: request_headers) }
     let(:expected_headers) { { 'X-Gitlab-Token' => _('[REDACTED]') } }
 
@@ -243,15 +244,9 @@ RSpec.describe WebHookLog, feature_category: :webhooks do
     end
 
     context 'with exposed headers token' do
-      let(:request_headers) { { 'X-Gitlab-Token' => 'secret_token' } }
+      let(:request_headers) { { 'X-Gitlab-Token' => hook.token } }
 
       it { expect(web_hook_log.request_headers).to eq(expected_headers) }
-    end
-
-    context 'with no token headers' do
-      let(:request_headers) { {} }
-
-      it { expect(web_hook_log.request_headers['X-Gitlab-Token']).to be_nil }
     end
   end
 
@@ -287,24 +282,6 @@ RSpec.describe WebHookLog, feature_category: :webhooks do
         create(:web_hook_log, response_status: 500)
 
         expect(described_class.by_status_code(200)).to match_array([log_200])
-      end
-    end
-  end
-
-  describe 'routing table switch' do
-    context 'with ff enabled' do
-      it 'returns daily partitioned table' do
-        expect(described_class.table_name).to eq('web_hook_logs_daily')
-      end
-    end
-
-    context 'with ff disabled' do
-      before do
-        stub_feature_flags(web_hook_logs_daily_enabled: false)
-      end
-
-      it 'returns monthly partitioned table' do
-        expect(described_class.table_name).to eq('web_hook_logs')
       end
     end
   end

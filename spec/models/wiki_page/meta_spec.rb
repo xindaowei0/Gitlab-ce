@@ -10,7 +10,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
     it { is_expected.to belong_to(:project) }
     it { is_expected.to have_many(:slugs) }
     it { is_expected.to have_many(:events) }
-    it { is_expected.to have_many(:todos) }
     it { is_expected.to have_many(:notes) }
 
     it do
@@ -183,17 +182,6 @@ RSpec.describe WikiPage::Meta, feature_category: :wiki do
           let(:upper_query_limit) { 0 }
         end
       end
-    end
-  end
-
-  describe '#wiki_page' do
-    let(:wiki_page) { create(:wiki_page, container: project, content: 'test content') }
-    let(:meta) { create(:wiki_page_meta, :for_wiki_page, container: project, wiki_page: wiki_page) }
-
-    subject { meta.wiki_page }
-
-    it 'finds the wiki page for the meta record' do
-      expect(subject).to eq(wiki_page)
     end
   end
 

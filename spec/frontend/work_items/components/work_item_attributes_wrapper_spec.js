@@ -8,18 +8,13 @@ import WorkItemLabels from '~/work_items/components/work_item_labels.vue';
 import WorkItemMilestone from '~/work_items/components/work_item_milestone.vue';
 import WorkItemParent from '~/work_items/components/work_item_parent.vue';
 import WorkItemTimeTracking from '~/work_items/components/work_item_time_tracking.vue';
+import WorkItemDevelopment from '~/work_items/components/work_item_development/work_item_development.vue';
 import WorkItemCrmContacts from '~/work_items/components/work_item_crm_contacts.vue';
 import waitForPromises from 'helpers/wait_for_promises';
 import createMockApollo from 'helpers/mock_apollo_helper';
 import WorkItemAttributesWrapper from '~/work_items/components/work_item_attributes_wrapper.vue';
 import workItemParticipantsQuery from '~/work_items/graphql/work_item_participants.query.graphql';
-import getAllowedWorkItemParentTypes from '~/work_items/graphql/work_item_allowed_parent_types.query.graphql';
-import {
-  workItemResponseFactory,
-  mockParticipantWidget,
-  allowedParentTypesResponse,
-  allowedParentTypesEmptyResponse,
-} from '../mock_data';
+import { workItemResponseFactory, mockParticipantWidget } from '../mock_data';
 
 describe('WorkItemAttributesWrapper component', () => {
   let wrapper;
@@ -48,11 +43,6 @@ describe('WorkItemAttributesWrapper component', () => {
     .mockResolvedValue(workItemParticipantsQueryResponse);
   const workItemParticipantsQueryFailureHandler = jest.fn().mockRejectedValue(new Error());
 
-  const allowedParentTypesSuccessHandler = jest.fn().mockResolvedValue(allowedParentTypesResponse);
-  const allowedParentTypesEmptyHandler = jest
-    .fn()
-    .mockResolvedValue(allowedParentTypesEmptyResponse);
-
   const findWorkItemAssignees = () => wrapper.findComponent(WorkItemAssignees);
   const findWorkItemDueDate = () => wrapper.findComponent(WorkItemDueDate);
   const findWorkItemLabels = () => wrapper.findComponent(WorkItemLabels);
@@ -60,6 +50,7 @@ describe('WorkItemAttributesWrapper component', () => {
   const findWorkItemParent = () => wrapper.findComponent(WorkItemParent);
   const findWorkItemTimeTracking = () => wrapper.findComponent(WorkItemTimeTracking);
   const findWorkItemParticipants = () => wrapper.findComponent(Participants);
+  const findWorkItemDevelopment = () => wrapper.findComponent(WorkItemDevelopment);
   const findWorkItemCrmContacts = () => wrapper.findComponent(WorkItemCrmContacts);
 
   const createComponent = ({
@@ -67,12 +58,10 @@ describe('WorkItemAttributesWrapper component', () => {
     workItemsAlpha = false,
     groupPath = '',
     workItemParticipantsQueryHandler = workItemParticipantsQuerySuccessHandler,
-    allowedParentTypesHandler = allowedParentTypesSuccessHandler,
   } = {}) => {
     wrapper = shallowMount(WorkItemAttributesWrapper, {
       apolloProvider: createMockApollo([
         [workItemParticipantsQuery, workItemParticipantsQueryHandler],
-        [getAllowedWorkItemParentTypes, allowedParentTypesHandler],
       ]),
       propsData: {
         fullPath: 'group/project',
@@ -186,13 +175,6 @@ describe('WorkItemAttributesWrapper component', () => {
       expect(findWorkItemParent().exists()).toBe(true);
     });
 
-    it('does not render parent component if it is not supported by the license', async () => {
-      createComponent({ allowedParentTypesHandler: allowedParentTypesEmptyHandler });
-      await waitForPromises();
-
-      expect(findWorkItemParent().exists()).toBe(false);
-    });
-
     it.each([true, false])(`renders parent component with hasParent %s`, async (hasParent) => {
       const response = workItemResponseFactory({ hasParent });
       createComponent({ workItem: response.data.workItem });
@@ -268,6 +250,15 @@ describe('WorkItemAttributesWrapper component', () => {
       await waitForPromises();
 
       expect(findWorkItemParticipants().exists()).toBe(exists);
+    });
+  });
+
+  describe('development widget', () => {
+    it('renders work item development widget', () => {
+      const response = workItemResponseFactory({ developmentWidgetPresent: true });
+      createComponent({ workItem: response.data.workItem });
+
+      expect(findWorkItemDevelopment().exists()).toBe(true);
     });
   });
 });

@@ -274,7 +274,7 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
               step: 'some reference',
               script: 'echo'
             }]
-          } | 'job run object property at `/0/script` is a disallowed additional property'
+          } | 'job run value at /0 should use only one of: step, script'
 
           'when a required subkey is missing' | {
             stage: 'build',
@@ -778,7 +778,6 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
       :'something-else' | {} | false
       :'something-else' | { pages: true } | true
       :'something-else' | { pages: { path_prefix: 'foo' } } | true
-      :'something-else' | { pages: { publish: '/some-folder' } } | true
       :'something-else' | { pages: false } | false
       :'something-else' | { pages: nil } | false
     end
@@ -955,8 +954,8 @@ RSpec.describe Gitlab::Ci::Config::Entry::Job, feature_category: :pipeline_compo
               run: [
                 {
                   name: 'step1',
-                  script: 'echo ${{env.MY_ENV}}',
-                  env: { MY_ENV: 'some value' }
+                  script: 'echo $MY_INPUT',
+                  inputs: { MY_INPUT: 'some value' }
                 }
               ]
             }

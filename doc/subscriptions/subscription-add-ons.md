@@ -1,17 +1,15 @@
 ---
 stage: Fulfillment
 group: Provision
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Seat assignment, GitLab Duo add-on
-title: GitLab Duo add-ons
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-{{< details >}}
+# GitLab Duo add-ons
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 You can purchase GitLab Duo seats to give users in your organization access to more GitLab features. GitLab Duo is only available for Premium and Ultimate customers.
 Access to features provided by GitLab Duo is managed through seat assignment. GitLab Duo can be assigned to any user in your group namespace or instance.
@@ -21,7 +19,7 @@ Access to features provided by GitLab Duo is managed through seat assignment. Gi
 To purchase GitLab Duo Pro seats, you can use the Customers Portal, or you can contact the [GitLab Sales team](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/). To purchase GitLab Duo Enterprise, contact the [GitLab Sales team](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/).
 
 1. Sign in to the [GitLab Customers Portal](https://customers.gitlab.com/).
-1. On the subscription card, select the vertical ellipsis ({{< icon name="ellipsis_v" >}}).
+1. On the subscription card, select the vertical ellipsis (**{ellipsis_v}**).
 1. Select **Buy GitLab Duo Pro**.
 1. Enter the number of seats for GitLab Duo.
 1. Review the **Purchase summary** section.
@@ -43,9 +41,9 @@ Prerequisites:
 - You must have the Owner role.
 
 1. On the left sidebar, select **Search or go to** and find your group.
-1. Select **Settings > GitLab Duo**.
-1. By **Seat utilization**, select **Assign seats**.
-1. Select **Purchase seats**.
+1. Select **Settings > Usage Quotas**.
+1. Select the **GitLab Duo** tab.
+1. Select **Add seats**.
 1. In the Customers Portal, in the **Add additional seats** field, enter the number of seats. The amount
    cannot be higher than the number of seats in the subscription associated with your group namespace.
 1. In the **Billing information** section, select the payment method from the dropdown list.
@@ -87,7 +85,7 @@ To use GitLab Duo features in any project or group, you must assign the user to 
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > GitLab Duo**.
-1. By **Seat utilization**, select **Assign seats**.
+1. Select **Assign seats** on the **Seat utilization** card.
 1. To the right of the user, turn on the toggle to assign a GitLab Duo seat.
 
 The user is sent a confirmation email.
@@ -104,11 +102,13 @@ Prerequisites:
      after purchase:
      1. On the left sidebar, select **Subscription**.
      1. In **Subscription details**, to the right of **Last sync**, select
-        synchronize subscription ({{< icon name="retry" >}}).
-1. By **Seat utilization**, select **Assign seats**.
+        synchronize subscription (**{retry}**).
+1. Select **Assign seats** on the **Seat utilization** card.
 1. To the right of the user, turn on the toggle to assign a GitLab Duo seat.
 
 The user is sent a confirmation email.
+
+To turn off these emails, an administrator can [disable the `duo_seat_assignment_email_for_sm` feature flag](../administration/feature_flags.md#how-to-enable-and-disable-features-behind-flags).
 
 #### Configure network and proxy settings
 
@@ -118,10 +118,6 @@ you must [enable network connectivity](../user/ai_features_enable.md).
 ## Assign and remove GitLab Duo seats in bulk
 
 You can assign or remove seats in bulk for multiple users.
-
-### SAML Group Sync
-
-GitLab.com groups can use SAML Group Sync to [manage GitLab Duo seat assignments](../user/group/saml_sso/group_sync.md#gitlab-duo-seat-assignment).
 
 ### For GitLab.com
 
@@ -155,18 +151,6 @@ Prerequisites:
 
 Administrators of self-managed instances can also use a [Rake task](../raketasks/user_management.md#bulk-assign-users-to-gitlab-duo-pro) to assign or remove seats in bulk.
 
-#### Managing GitLab Duo seats with LDAP configuration
-
-You can automatically assign and remove GitLab Duo seats for LDAP-enabled users based on LDAP group membership.
-
-To enable this functionality, you must [configure the `duo_add_on_groups` property](../administration/auth/ldap/ldap_synchronization.md#gitlab-duo-add-on-for-groups) in your LDAP settings.
-
-When `duo_add_on_groups` is configured, it becomes the single source of truth for Duo seat management among LDAP-enabled users.
-For more information, see [seat assignment workflow](../administration/duo_add_on_seat_management_with_ldap.md#seat-management-workflow).
-
-This automated process ensures that Duo seats are efficiently allocated based on your organization's LDAP group structure.
-For more information, see [GitLab Duo add-on seat management with LDAP](../administration/duo_add_on_seat_management_with_ldap.md).
-
 ## View assigned GitLab Duo users
 
 Prerequisites:
@@ -183,7 +167,6 @@ Prerequisites:
 
 1. On the left sidebar, select **Search or go to** and find your group.
 1. Select **Settings > GitLab Duo**.
-1. By **Seat utilization**, select **Assign seats**.
 1. From the filter bar, select **Assigned seat** and **Yes**.
 1. User list is filtered to only users assigned a GitLab Duo seat.
 
@@ -200,19 +183,15 @@ Prerequisites:
      after purchase:
      1. On the left sidebar, select **Subscription**.
      1. In **Subscription details**, to the right of **Last sync**, select
-        synchronize subscription ({{< icon name="retry" >}}).
-1. By **Seat utilization**, select **Assign seats**.
+        synchronize subscription (**{retry}**).
 1. To filter by users assigned to a GitLab Duo seat, in the **Filter users** bar, select **Assigned seat**, then select **Yes**.
 1. User list is filtered to only users assigned a GitLab Duo seat.
 
 ## Start GitLab Duo Pro trial
 
-{{< details >}}
-
-- Tier: Premium
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 ### On GitLab.com
 
@@ -234,7 +213,7 @@ Prerequisites:
 Prerequisites:
 
 - You must have an active paid Premium subscription.
-- You must have GitLab 16.8 or later and your instance must be able to [synchronize your subscription data](self_managed/_index.md#subscription-data-synchronization) with GitLab.
+- You must have GitLab 16.8 or later and your instance must be able to [synchronize your subscription data](self_managed/index.md#subscription-data-synchronization) with GitLab.
 - GitLab Duo requires GitLab 17.2 and later for the best user experience and results. Earlier versions might continue to work, however the experience may be degraded.
 
 1. Go to the [GitLab Duo Pro trial page](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?toggle=gitlab-duo-pro).
@@ -252,12 +231,9 @@ The trial automatically synchronizes to your instance within 24 hours. After the
 
 ## Start GitLab Duo Enterprise trial
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 ### On GitLab.com
 
@@ -274,12 +250,12 @@ Prerequisites:
 1. Select **Activate my trial**.
 1. [Assign seats](#assign-gitlab-duo-seats) to the users who need access.
 
-### On GitLab Self-Managed and GitLab Dedicated
+### On GitLab self-managed and GitLab Dedicated
 
 Prerequisites:
 
 - You must have an active paid Ultimate subscription.
-- You must have GitLab 17.3 or later and your instance must be able to [synchronize your subscription data](self_managed/_index.md#subscription-data-synchronization) with GitLab.
+- You must have GitLab 17.3 or later and your instance must be able to [synchronize your subscription data](self_managed/index.md#subscription-data-synchronization) with GitLab.
 
 1. Go to the [GitLab Duo Enterprise trial page](https://about.gitlab.com/solutions/gitlab-duo-pro/sales/?toggle=gitlab-duo-enterprise).
 1. Complete the fields.
@@ -329,6 +305,22 @@ Once or twice each day, a CronJob reviews GitLab Duo seat assignments. If a user
 blocked, banned, or deactivated, their access to GitLab Duo features is automatically removed.
 
 After the seat has been removed, it becomes available and can be re-assigned to a new user.
+
+## Changes to GitLab Duo Pro and GitLab Duo Enterprise access
+
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
+
+Starting October 17, 2024, customers with a Premium or Ultimate subscription
+must have a GitLab Duo add-on to access AI-powered features.
+
+To [continue using](https://about.gitlab.com/gitlab-duo/) GitLab Duo Pro or GitLab Duo Enterprise features, you can either:
+
+- Start a free trial
+- Purchase GitLab Duo Pro or Duo Enterprise
+
+GitLab Duo Enterprise is available only for Ultimate subscriptions.
 
 ## Troubleshooting
 

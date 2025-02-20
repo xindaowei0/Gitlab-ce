@@ -21,11 +21,8 @@ import {
   I18N_MAX_WORK_ITEMS_ERROR_MESSAGE,
   MAX_WORK_ITEMS,
   sprintfWorkItem,
-  WIDGET_TYPE_MILESTONE,
-  WIDGET_TYPE_ITERATION,
 } from '../../constants';
 import WorkItemProjectsListbox from './work_item_projects_listbox.vue';
-import WorkItemGroupsListbox from './work_item_groups_listbox.vue';
 
 export default {
   components: {
@@ -37,7 +34,6 @@ export default {
     GlTooltip,
     WorkItemTokenInput,
     WorkItemProjectsListbox,
-    WorkItemGroupsListbox,
   },
   mixins: [glFeatureFlagsMixin()],
   inject: ['hasIterationsFeature'],
@@ -74,7 +70,7 @@ export default {
     parentIteration: {
       type: Object,
       required: false,
-      default: () => ({}),
+      default: () => {},
     },
     parentMilestone: {
       type: Object,
@@ -124,7 +120,6 @@ export default {
       isInputValid: true,
       search: '',
       selectedProjectFullPath: this.isGroup ? null : this.fullPath,
-      selectedGroupFullPath: null,
       childToCreateTitle: null,
       confidential: this.parentConfidential,
       submitInProgress: false,
@@ -132,7 +127,7 @@ export default {
   },
   computed: {
     workItemChildIsEpic() {
-      return this.childrenTypeValue === WORK_ITEM_TYPE_VALUE_EPIC;
+      return this.childrenTypeName === WORK_ITEM_TYPE_VALUE_EPIC;
     },
     workItemInput() {
       let workItemInput = {
@@ -149,11 +144,6 @@ export default {
           ...workItemInput,
           namespacePath: this.selectedProjectFullPath,
         };
-      } else if (this.selectedGroupFullPath && this.workItemChildIsEpic) {
-        workItemInput = {
-          ...workItemInput,
-          namespacePath: this.selectedGroupFullPath,
-        };
       } else {
         workItemInput = {
           ...workItemInput,
@@ -161,7 +151,7 @@ export default {
         };
       }
 
-      if (this.parentMilestoneId && this.isWidgetSupported(WIDGET_TYPE_MILESTONE)) {
+      if (this.parentMilestoneId) {
         workItemInput = {
           ...workItemInput,
           milestoneWidget: {
@@ -170,7 +160,7 @@ export default {
         };
       }
 
-      if (this.associateIteration && this.isWidgetSupported(WIDGET_TYPE_ITERATION)) {
+      if (this.associateIteration) {
         workItemInput = {
           ...workItemInput,
           iterationWidget: {
@@ -283,12 +273,6 @@ export default {
     workItemsToAdd() {
       this.unsetError();
     },
-    workItemChildIsEpic: {
-      handler(isEpic) {
-        this.selectedGroupFullPath = isEpic ? this.fullPath : null;
-      },
-      immediate: true,
-    },
   },
   methods: {
     getConfidentialityTooltipTarget() {
@@ -303,7 +287,6 @@ export default {
     markFormSubmitInProgress(value) {
       this.submitInProgress = value;
       this.$emit('update-in-progress', this.submitInProgress);
-      if (!value) this.$refs.wiTitleInput?.$el?.focus();
     },
     addChild() {
       this.markFormSubmitInProgress(true);
@@ -331,7 +314,7 @@ export default {
               cache,
               id: this.issuableGid,
               workItem,
-              childrenIds: this.workItemsToAdd.map((wi) => wi.id),
+              newItemsToAddCount: this.workItemsToAdd?.length,
             }),
         })
         .then(({ data }) => {
@@ -343,6 +326,7 @@ export default {
           } else {
             this.unsetError();
             this.workItemsToAdd = [];
+            this.closeForm();
           }
         })
         .catch(() => {
@@ -381,6 +365,7 @@ export default {
           } else {
             this.unsetError();
             this.$emit('addChild');
+            this.closeForm();
           }
         })
         .catch(() => {
@@ -396,16 +381,10 @@ export default {
     closeForm() {
       this.$emit('cancel');
     },
-    isWidgetSupported(widgetType) {
-      const childrenType = this.workItemTypes.find((type) => type.name === this.childrenTypeName);
-      const widgetDefinitions = childrenType?.widgetDefinitions?.flatMap((i) => i.type) || [];
-      return widgetDefinitions.indexOf(widgetType) !== -1;
-    },
   },
   i18n: {
     titleInputLabel: __('Title'),
     projectInputLabel: __('Project'),
-    groupInputLabel: __('Group'),
     addChildErrorMessage: s__(
       'WorkItem|Something went wrong when trying to add a child. Please try again.',
     ),
@@ -414,7 +393,6 @@ export default {
     ),
     titleInputPlaceholder: s__('WorkItem|Add a title'),
     projectInputPlaceholder: s__('WorkItem|Select a project'),
-    groupInputPlaceholder: s__('WorkItem|Select a group'),
     titleInputValidationMessage: __('Maximum of 255 characters'),
     maxItemsErrorMessage: I18N_MAX_WORK_ITEMS_ERROR_MESSAGE,
   },
@@ -455,21 +433,6 @@ export default {
             :full-path="fullPath"
             :current-project-name="fullName"
             :is-group="isGroup"
-          />
-        </gl-form-group>
-        <gl-form-group
-          v-else
-          class="gl-w-full"
-          :label="$options.i18n.groupInputLabel"
-          :description="$options.i18n.groupValidationMessage"
-        >
-          <work-item-groups-listbox
-            v-model="selectedGroupFullPath"
-            class="gl-w-full"
-            :full-path="fullPath"
-            :current-group-name="fullName"
-            :is-group="isGroup"
-            @error="$emit('error', $event)"
           />
         </gl-form-group>
       </div>

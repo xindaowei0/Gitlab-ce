@@ -15,15 +15,6 @@ export default {
       type: String,
       required: true,
     },
-    nameWithNamespace: {
-      type: String,
-      required: true,
-    },
-    disabled: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     formPath: {
       type: String,
       required: true,
@@ -48,11 +39,6 @@ export default {
       type: Number,
       required: true,
     },
-    buttonText: {
-      type: String,
-      required: false,
-      default: __('Delete project'),
-    },
   },
   data() {
     return {
@@ -72,6 +58,9 @@ export default {
       this.isModalVisible = true;
     },
   },
+  i18n: {
+    deleteProject: __('Delete project'),
+  },
 };
 </script>
 
@@ -83,7 +72,6 @@ export default {
     <delete-modal
       v-model="isModalVisible"
       :confirm-phrase="confirmPhrase"
-      :name-with-namespace="nameWithNamespace"
       :is-fork="isFork"
       :issues-count="issuesCount"
       :merge-requests-count="mergeRequestsCount"
@@ -100,9 +88,8 @@ export default {
       category="primary"
       variant="danger"
       data-testid="delete-button"
-      :disabled="disabled"
       @click="onButtonClick"
-      >{{ buttonText }}</gl-button
+      >{{ $options.i18n.deleteProject }}</gl-button
     >
   </gl-form>
 </template>

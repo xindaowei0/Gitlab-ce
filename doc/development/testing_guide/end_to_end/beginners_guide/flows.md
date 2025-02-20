@@ -2,8 +2,9 @@
 stage: none
 group: unassigned
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Flows in GitLab QA
 ---
+
+# Flows in GitLab QA
 
 Flows are frequently used sequences of actions. They are a higher level
 of abstraction than page objects. Flows can include multiple page objects,
@@ -47,8 +48,8 @@ end
 # When used in a test
 
 it 'performs a test as one user and verifies as another' do
-  user1 = create(:user)
-  user2 = create(:user)
+  user1 = Resource::User.fabricate_or_use(Runtime::Env.gitlab_qa_username_1, Runtime::Env.gitlab_qa_password_1)
+  user2 = Resource::User.fabricate_or_use(Runtime::Env.gitlab_qa_username_2, Runtime::Env.gitlab_qa_password_2)
 
   Flow::Login.while_signed_in(as: user1) do
     # Perform some setup as user1

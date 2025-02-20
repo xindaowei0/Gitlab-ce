@@ -6,11 +6,13 @@ module Packages
       include ::Gitlab::Utils::StrongMemoize
 
       ERROR_REASON_INVALID_PARAMETER = :invalid_parameter
+      ERROR_RESPONSE_PACKAGE_PROTECTED =
+        ServiceResponse.error(message: 'Package protected.', reason: :package_protected)
       ERROR_RESPONSE_UNAUTHORIZED = ServiceResponse.error(message: 'Unauthorized', reason: :unauthorized)
 
       def execute
         return ERROR_RESPONSE_UNAUTHORIZED unless can_create_package?
-        return ERROR_RESPONSE_PACKAGE_PROTECTED if package_protected?
+        return ERROR_RESPONSE_PACKAGE_PROTECTED if current_package_protected?
 
         ::Packages::Package.transaction do
           meta = Packages::Pypi::Metadatum.new(
@@ -42,8 +44,19 @@ module Packages
 
       private
 
-      def package_protected?
-        super(package_name: params[:name], package_type: :pypi)
+      def current_package_protected?
+        return false if Feature.disabled?(:packages_protected_packages_pypi, project)
+
+        service_response =
+          Packages::Protection::CheckRuleExistenceService.new(
+            project: project,
+            current_user: current_user,
+            params: { package_name: params[:name], package_type: :pypi }
+          ).execute
+
+        raise ArgumentError, service_response.message if service_response.error?
+
+        service_response[:protection_rule_exists?]
       end
 
       def created_package

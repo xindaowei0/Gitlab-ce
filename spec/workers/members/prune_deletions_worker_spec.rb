@@ -53,14 +53,10 @@ RSpec.describe Members::PruneDeletionsWorker, :saas, feature_category: :seat_cos
           end
 
           it 'logs monitoring data' do
-            allow(Gitlab::AppLogger).to receive(:info)
-
             expect(Gitlab::AppLogger).to receive(:info).with(
-              message: 'Processed scheduled member deletion',
               user_id: user.id,
               namespace_id: group.id,
-              destroyed_count: 1,
-              destroy_duration_s: an_instance_of(Float)
+              destroyed_count: 1
             )
 
             perform_work
@@ -104,24 +100,6 @@ RSpec.describe Members::PruneDeletionsWorker, :saas, feature_category: :seat_cos
         expect(::Members::DestroyService).not_to receive(:new)
 
         perform_work
-      end
-    end
-
-    context 'when the scheduler does not have permission to remove the user' do
-      before do
-        group = create(:group)
-        user = create(:user)
-        other_user = create(:user)
-        group.add_owner(user)
-
-        create(:members_deletion_schedules, user: user, namespace: group, scheduled_by: other_user)
-      end
-
-      it 'deletes the schedule and does not remove the user' do
-        expect do
-          perform_work
-        end.to change { Members::DeletionSchedule.count }.from(1).to(0)
-          .and not_change { GroupMember.count }
       end
     end
   end

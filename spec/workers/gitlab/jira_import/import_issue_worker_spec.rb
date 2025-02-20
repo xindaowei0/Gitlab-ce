@@ -18,7 +18,7 @@ RSpec.describe Gitlab::JiraImport::ImportIssueWorker, feature_category: :importe
   subject { described_class.new }
 
   describe '#perform', :clean_gitlab_redis_shared_state do
-    let(:issue_type) { ::WorkItems::Type.default_issue_type }
+    let(:issue_type_id) { ::WorkItems::Type.default_issue_type.id }
 
     let(:parent_field) do
       { 'key' => 'FOO-2', 'id' => '1050', 'fields' => { 'summary' => 'parent issue FOO' } }
@@ -55,7 +55,7 @@ RSpec.describe Gitlab::JiraImport::ImportIssueWorker, feature_category: :importe
         project,
         jira_issue,
         user.id,
-        issue_type,
+        issue_type_id,
         params
       ).execute
     end
@@ -86,17 +86,11 @@ RSpec.describe Gitlab::JiraImport::ImportIssueWorker, feature_category: :importe
       end
 
       context 'when import label exists' do
-        def perform_inline
-          subject.class.perform_inline(project.id, 1050, issue_attrs, some_key)
-        end
-
-        let(:delay_exec) { false }
-
         before do
           Gitlab::JiraImport.cache_import_label_id(project.id, label.id)
           Gitlab::JiraImport.cache_users_mapping(project.id, { '1234' => user.id })
 
-          perform_inline unless delay_exec
+          subject.class.perform_inline(project.id, 1050, issue_attrs, some_key)
         end
 
         it 'does not record import failure' do
@@ -112,28 +106,6 @@ RSpec.describe Gitlab::JiraImport::ImportIssueWorker, feature_category: :importe
           expect(issue.namespace).to eq(project.project_namespace)
           expect(issue.labels).to eq(project.labels)
           expect(issue.assignees).to eq([user])
-          expect(issue.work_item_type_id).to eq(issue_type.id)
-        end
-
-        context 'when legacy correct_work_item_type_id was part of the attributes (backward compatibility)' do
-          let(:issue_type) { ::WorkItems::Type.default_issue_type }
-          # At the moment, both id and correct_id columns have the same value in the work_item_types table
-          let(:correct_work_item_type_id) { issue_type.id }
-          let(:issue_attrs) do
-            Gitlab::JiraImport::IssueSerializer.new(
-              project,
-              jira_issue,
-              user.id,
-              issue_type,
-              params
-            ).execute.except(:work_item_type_id).merge(correct_work_item_type_id: correct_work_item_type_id)
-          end
-
-          it 'creates an issue with the correct type' do
-            issue = Issue.last
-
-            expect(issue.work_item_type_id).to eq(issue_type.id)
-          end
         end
 
         context 'when assignee_ids is nil' do

@@ -10,8 +10,6 @@
 class TodoService
   include Gitlab::Utils::UsageData
 
-  BATCH_SIZE = 100
-
   # When create an issue we should:
   #
   #  * create a todo for assignee if issue is assigned
@@ -189,14 +187,6 @@ class TodoService
     create_ssh_key_todos(ssh_keys, ::Todo::SSH_KEY_EXPIRED)
   end
 
-  # When a merge request receives a review
-  #
-  #   * Mark all outstanding todos on this MR for the current user as done
-  #
-  def new_review(review, current_user)
-    resolve_todos_for_target(review.merge_request, current_user)
-  end
-
   # When user marks a target as todo
   def mark_todo(target, current_user)
     project = target.project
@@ -235,7 +225,7 @@ class TodoService
   end
 
   def resolve_todos(todos, current_user, resolution: :done, resolved_by_action: :system_done)
-    todos_ids = todos.batch_update(state: resolution, resolved_by_action: resolved_by_action, snoozed_until: nil)
+    todos_ids = todos.batch_update(state: resolution, resolved_by_action: resolved_by_action)
 
     current_user.update_todos_count_cache
 
@@ -245,7 +235,7 @@ class TodoService
   def resolve_todo(todo, current_user, resolution: :done, resolved_by_action: :system_done)
     return if todo.done?
 
-    todo.update(state: resolution, resolved_by_action: resolved_by_action, snoozed_until: nil)
+    todo.update(state: resolution, resolved_by_action: resolved_by_action)
 
     GraphqlTriggers.issuable_todo_updated(todo.target)
 
@@ -315,44 +305,35 @@ class TodoService
 
     return if users.empty?
 
-    issue_type = attributes.delete(:issue_type)
+    users_single_todos, users_multiple_todos = users.partition { |u| Feature.disabled?(:multiple_todos, u) }
+    excluded_user_ids = []
 
-    excluded_user_ids = excluded_user_ids(users, attributes)
+    if users_single_todos.present?
+      excluded_user_ids += pending_todos(
+        users_single_todos,
+        attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion)
+      ).distinct_user_ids
+    end
+
+    if users_multiple_todos.present? && Todo::ACTIONS_MULTIPLE_ALLOWED.exclude?(attributes.fetch(:action))
+      excluded_user_ids += pending_todos(
+        users_multiple_todos,
+        attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion, :action)
+      ).distinct_user_ids
+    end
+
     users.reject! { |user| excluded_user_ids.include?(user.id) }
 
-    todos = bulk_insert_todos(users, attributes)
-    users.each { |user| track_todo_creation(user, issue_type, namespace, project) }
+    todos = users.map do |user|
+      issue_type = attributes.delete(:issue_type)
+      track_todo_creation(user, issue_type, namespace, project)
 
-    # replicate `keep_around_commit` after_save callback
-    todos.select { |todo| todo.commit_id.present? }.each(&:keep_around_commit)
+      Todo.create(attributes.merge(user_id: user.id))
+    end
 
     Users::UpdateTodoCountCacheService.new(users.map(&:id)).execute
 
     todos
-  end
-
-  def excluded_user_ids(users, attributes)
-    return [] unless users.present?
-    return [] if Todo::ACTIONS_MULTIPLE_ALLOWED.include?(attributes.fetch(:action))
-
-    pending_todos(
-      users,
-      attributes.slice(:project_id, :target_id, :target_type, :commit_id, :discussion, :action)
-    ).distinct_user_ids
-  end
-
-  def bulk_insert_todos(users, attributes)
-    todos_ids = []
-
-    users.each_slice(BATCH_SIZE) do |users_batch|
-      todos_attributes = users_batch.map do |user|
-        Todo.new(attributes.merge(user_id: user.id)).attributes.except('id', 'created_at', 'updated_at')
-      end
-
-      todos_ids += Todo.insert_all(todos_attributes, returning: :id).rows.flatten unless todos_attributes.blank?
-    end
-
-    Todo.id_in(todos_ids).to_a
   end
 
   def new_issuable(issuable, author)
@@ -394,7 +375,6 @@ class TodoService
       project = target.project
       assignees = target.assignees - old_assignees
       attributes = attributes_for_todo(project, target, author, Todo::ASSIGNED)
-
       create_todos(assignees, attributes, target_namespace(target), project)
     end
   end

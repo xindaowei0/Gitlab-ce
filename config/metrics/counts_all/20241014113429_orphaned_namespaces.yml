@@ -1,7 +1,7 @@
 ---
 key_path: counts.orphaned_namespaces
 description: Whether orphaned namespaces are present
-product_group: organizations
+product_group: tenant_scale
 value_type: number
 status: active
 milestone: "17.6"
@@ -10,6 +10,9 @@ introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/168983
 time_frame: all
 data_source: database
 data_category: optional
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

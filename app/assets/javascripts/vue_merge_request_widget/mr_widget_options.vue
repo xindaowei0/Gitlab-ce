@@ -194,9 +194,9 @@ export default {
       return !hasCI && mergeRequestAddCiConfigPath && !isDismissedSuggestPipeline;
     },
     showRenderMigrateFromJenkins() {
-      const { hasCI, isDismissedJenkinsMigration, ciIntegrationJenkins } = this.mr;
+      const { hasCI, isIntegrationJenkinsDismissed, ciIntegrationJenkins } = this.mr;
 
-      return hasCI && !isDismissedJenkinsMigration && ciIntegrationJenkins;
+      return hasCI && !isIntegrationJenkinsDismissed && ciIntegrationJenkins;
     },
     shouldRenderCollaborationStatus() {
       return this.mr.allowCollaboration && this.mr.isOpen;
@@ -501,7 +501,7 @@ export default {
       this.mr.isDismissedSuggestPipeline = true;
     },
     dismissMigrateFromJenkins() {
-      this.mr.isDismissedJenkinsMigration = true;
+      this.mr.isIntegrationJenkinsDismissed = true;
     },
   },
 };
@@ -526,8 +526,6 @@ export default {
       v-if="showRenderMigrateFromJenkins"
       class="mr-widget-workflow"
       :human-access="formattedHumanAccess"
-      :path="mr.userCalloutsPath"
-      :feature-id="mr.migrateJenkinsFeatureId"
       @dismiss="dismissMigrateFromJenkins"
     />
     <mr-widget-pipeline-container
@@ -544,7 +542,7 @@ export default {
           type="danger"
           dismissible
           data-testid="merge-error"
-          class="mr-widget-section gl-rounded-b-none gl-border-b-section"
+          class="mr-widget-section"
         >
           <span v-safe-html="mergeError"></span>
         </mr-widget-alert-message>
@@ -552,7 +550,7 @@ export default {
           v-if="showMergePipelineForkWarning"
           type="warning"
           :help-path="mr.mergeRequestPipelinesHelpPath"
-          class="mr-widget-section gl-rounded-b-none gl-border-b-section"
+          class="mr-widget-section"
           data-testid="merge-pipeline-fork-warning"
         >
           {{

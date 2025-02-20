@@ -8,10 +8,6 @@ RSpec.describe Packages::Nuget::Symbol, type: :model, feature_category: :package
   it { is_expected.to be_a FileStoreMounter }
   it { is_expected.to be_a ShaAttribute }
   it { is_expected.to be_a Packages::Destructible }
-  it { is_expected.to be_a UpdateProjectStatistics }
-
-  it_behaves_like 'having unique enum values'
-  it_behaves_like 'destructible', factory: :nuget_symbol
 
   describe 'relationships' do
     it { is_expected.to belong_to(:package).class_name('Packages::Nuget::Package').inverse_of(:nuget_symbols) }
@@ -25,85 +21,32 @@ RSpec.describe Packages::Nuget::Symbol, type: :model, feature_category: :package
     it { is_expected.to validate_presence_of(:signature) }
     it { is_expected.to validate_presence_of(:object_storage_key) }
     it { is_expected.to validate_presence_of(:size) }
+    it { is_expected.to validate_uniqueness_of(:signature).scoped_to(:file_path) }
     it { is_expected.to validate_uniqueness_of(:object_storage_key).case_insensitive }
-    it { is_expected.to validate_presence_of(:project) }
+  end
 
-    context 'for signature & file_path uniqueness' do
-      let(:package) { build_stubbed(:nuget_package) }
-
-      let(:new_symbol) do
-        build(
-          :nuget_symbol,
-          signature: symbol.signature,
-          package: package,
-          project: package.project
-        )
-      end
-
-      context 'when symbol has basic validation error' do
-        before do
-          new_symbol.project = nil
-          new_symbol.validate
-        end
-
-        it 'does not validate uniqueness of signature' do
-          expect(new_symbol.errors.messages_for(:signature)).not_to include 'has already been taken'
-        end
-      end
-
-      context 'when symbol does not have basic validation errors' do
-        before do
-          new_symbol.validate
-        end
-
-        it 'validates uniqueness of signature' do
-          expect(new_symbol.errors.messages_for(:signature)).to include 'has already been taken'
-        end
-      end
-
-      context 'when existing package is not installable' do
-        before do
-          new_symbol.package = symbol.package if package_exists
-          symbol.package.update_column(:status, :pending_destruction)
-          new_symbol.validate
-        end
-
-        context 'and package already exists' do
-          let(:package_exists) { true }
-
-          it 'does not validate uniqueness of signature' do
-            expect(new_symbol.errors.messages_for(:signature)).not_to include 'has already been taken'
-          end
-        end
-
-        context 'and package does not exist' do
-          let(:package_exists) { false }
-
-          it 'does not validate uniqueness of signature' do
-            expect(new_symbol.errors.messages_for(:signature)).not_to include 'has already been taken'
-          end
-        end
-      end
-    end
+  describe 'delegations' do
+    it { is_expected.to delegate_method(:project_id).to(:package) }
+    it { is_expected.to delegate_method(:project).to(:package) }
   end
 
   describe 'scopes' do
-    describe '.orphan' do
-      subject { described_class.orphan }
+    describe '.stale' do
+      subject { described_class.stale }
 
       let_it_be(:symbol) { create(:nuget_symbol) }
-      let_it_be(:orphan_symbol) { create(:nuget_symbol, :orphan) }
+      let_it_be(:stale_symbol) { create(:nuget_symbol, :stale) }
 
-      it { is_expected.to contain_exactly(orphan_symbol) }
+      it { is_expected.to contain_exactly(stale_symbol) }
     end
 
     describe '.pending_destruction' do
       subject { described_class.pending_destruction }
 
-      let_it_be(:symbol) { create(:nuget_symbol, :orphan, :processing) }
-      let_it_be(:orphan_symbol) { create(:nuget_symbol, :orphan) }
+      let_it_be(:symbol) { create(:nuget_symbol, :stale, :processing) }
+      let_it_be(:stale_symbol) { create(:nuget_symbol, :stale) }
 
-      it { is_expected.to contain_exactly(orphan_symbol) }
+      it { is_expected.to contain_exactly(stale_symbol) }
     end
 
     describe '.with_signature' do
@@ -165,21 +108,6 @@ RSpec.describe Packages::Nuget::Symbol, type: :model, feature_category: :package
       end
     end
 
-    describe '.with_file_path' do
-      let_it_be(:file_path) { 'symbol_package/file.pdb' }
-      let_it_be(:symbol) { create(:nuget_symbol, file_path: file_path) }
-
-      subject { described_class.with_file_path(file_path) }
-
-      it { is_expected.to contain_exactly(symbol) }
-
-      context 'when file_path is in uppercase' do
-        subject { described_class.with_file_path(file_path.upcase) }
-
-        it { is_expected.to contain_exactly(symbol) }
-      end
-    end
-
     describe '.find_by_signature_and_file_and_checksum' do
       subject { described_class.find_by_signature_and_file_and_checksum(signature, file_name, checksum) }
 
@@ -194,14 +122,6 @@ RSpec.describe Packages::Nuget::Symbol, type: :model, feature_category: :package
       end
 
       it { is_expected.to eq(symbol) }
-
-      context 'when package_id is not present' do
-        before do
-          symbol.update_column(:package_id, nil)
-        end
-
-        it { is_expected.to be_nil }
-      end
     end
   end
 
@@ -245,14 +165,6 @@ RSpec.describe Packages::Nuget::Symbol, type: :model, feature_category: :package
           end
         end
       end
-    end
-  end
-
-  context 'for project statistics' do
-    let_it_be_with_reload(:package) { create(:nuget_package) }
-
-    it_behaves_like 'UpdateProjectStatistics', :packages_size do
-      subject { build(:nuget_symbol, package: package) }
     end
   end
 end

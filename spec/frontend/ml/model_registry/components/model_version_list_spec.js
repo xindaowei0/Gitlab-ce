@@ -8,6 +8,7 @@ import ModelVersionList from '~/ml/model_registry/components/model_version_list.
 import SearchableTable from '~/ml/model_registry/components/searchable_table.vue';
 import getModelVersionsQuery from '~/ml/model_registry/graphql/queries/get_model_versions.query.graphql';
 import EmptyState from '~/ml/model_registry/components/model_list_empty_state.vue';
+import { describeSkipVue3, SkipReason } from 'helpers/vue3_conditional';
 
 import {
   emptyModelVersionsQuery,
@@ -17,7 +18,13 @@ import {
 
 Vue.use(VueApollo);
 
-describe('ModelVersionList', () => {
+const skipReason = new SkipReason({
+  name: 'ModelVersionList',
+  reason: 'OOM on the worker',
+  issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/458413',
+});
+
+describeSkipVue3(skipReason, () => {
   let wrapper;
   let apolloProvider;
 
@@ -27,7 +34,6 @@ describe('ModelVersionList', () => {
   const mountComponent = ({
     props = {},
     resolver = jest.fn().mockResolvedValue(modelVersionsQuery()),
-    latestVersion = '1.0.0',
   } = {}) => {
     const requestHandlers = [[getModelVersionsQuery, resolver]];
     apolloProvider = createMockApollo(requestHandlers);
@@ -43,7 +49,6 @@ describe('ModelVersionList', () => {
         mlflowTrackingUrl: 'path/to/mlflow',
         createModelVersionPath: 'versions/new',
         canWriteModelRegistry: true,
-        latestVersion,
       },
       stubs: {
         SearchableTable,
@@ -58,7 +63,7 @@ describe('ModelVersionList', () => {
   describe('when list is loaded and has no data', () => {
     const resolver = jest.fn().mockResolvedValue(emptyModelVersionsQuery);
     beforeEach(async () => {
-      mountComponent({ resolver, latestVersion: null });
+      mountComponent({ resolver });
       await waitForPromises();
     });
 
@@ -68,22 +73,6 @@ describe('ModelVersionList', () => {
         description: 'Use versions to track performance, parameters, and metadata',
         primaryText: 'Create model version',
         primaryLink: 'versions/new',
-      });
-    });
-
-    it('search is hidden', () => {
-      expect(findSearchableTable().props()).toMatchObject({
-        showSearch: false,
-        sortableFields: [
-          {
-            label: 'Version',
-            orderBy: 'version',
-          },
-          {
-            label: 'Created',
-            orderBy: 'created_at',
-          },
-        ],
       });
     });
   });
@@ -127,10 +116,6 @@ describe('ModelVersionList', () => {
 
     it('displays version rows', () => {
       expect(findSearchableTable().props('modelVersions')).toHaveLength(2);
-    });
-
-    it('search is displayed', () => {
-      expect(findSearchableTable().props('showSearch')).toBe(true);
     });
   });
 });

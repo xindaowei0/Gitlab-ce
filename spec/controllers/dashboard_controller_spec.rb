@@ -15,14 +15,14 @@ RSpec.describe DashboardController, feature_category: :code_review_workflow do
       sign_in(user)
     end
 
-    describe 'GET issues.atom' do
-      it_behaves_like 'issuables list meta-data', :issue, :issues, format: :atom
-      it_behaves_like 'issuables requiring filter', :issues, format: :atom
+    describe 'GET issues' do
+      it_behaves_like 'issuables list meta-data', :issue, :issues
+      it_behaves_like 'issuables requiring filter', :issues
 
       it 'includes tasks in issue list' do
         task = create(:work_item, :task, project: project, author: user)
 
-        get :issues, params: { author_id: user.id }, format: :atom
+        get :issues, params: { author_id: user.id }
 
         expect(assigns[:issues].map(&:id)).to include(task.id)
       end

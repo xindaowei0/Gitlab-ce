@@ -2,30 +2,23 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Applications API
 ---
 
-{{< details >}}
+# Applications API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-Use this API to interact instance-wide OAuth applications for:
+The Applications API operates on instance-wide OAuth applications for:
 
 - [Using GitLab as an authentication provider](../integration/oauth_provider.md).
 - [Allowing access to GitLab resources on a user's behalf](oauth2.md).
 
-{{< alert type="note" >}}
+The Applications API cannot be used to manage group applications or applications of individual users.
 
-You cannot use this API to manage group applications or individual user applications.
-
-{{< /alert >}}
-
-Prerequisites:
-
-- You must have administrator access to the instance.
+NOTE:
+Only administrator users can use the Applications API.
 
 ## Create an application
 
@@ -95,11 +88,8 @@ Example response:
 ]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The `secret` value is not exposed by this API.
-
-{{< /alert >}}
 
 ## Delete an application
 
@@ -125,11 +115,7 @@ curl --request DELETE --header "PRIVATE-TOKEN: <your_access_token>" "https://git
 
 ## Renew an application secret
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422420) in GitLab 16.11.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/422420) in GitLab 16.11.
 
 Renews an application secret. Returns `200` if the request succeeds.
 
