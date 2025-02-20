@@ -152,13 +152,15 @@ module Gitlab
           )
         end
 
+        attr_reader :file_path
+
         private
 
         def not_having_a_clean_milestone?
           milestone.to_s == 'TODO' || milestone.to_s.start_with?('<')
         end
 
-        attr_reader :file_path, :data
+        attr_reader :data
 
         def help_page_url
           # rubocop:disable Gitlab/DocumentationLinks/HardcodedUrl -- link directly to docs.gitlab.com, always

@@ -22,11 +22,12 @@ module Keeps
       change = build_change(tables_to_update.keys)
       change.changed_files = []
 
-      tables_to_update.each do |table_name, classification|
-        change.changed_files << update_dictionary_file(table_name, classification)
+      tables_to_update.each do |table_info|
+        change.changed_files << update_dictionary_file(table_info)
       end
 
-      update_rubocop_migrations_file(tables_to_update)
+      table_names = tables_to_update.map { |entry| entry.values_at(:table_name, :table_size) }
+      update_rubocop_migrations_file(table_names)
       change.changed_files << RUBOCOP_PATH
 
       yield(change)
@@ -58,13 +59,17 @@ module Keeps
     end
 
     def tables_to_update
-      tables_to_update = {}
+      tables_to_update = []
 
       database_entries.each do |entry|
         next unless entry.table_size != table_sizes[entry.table_name]
         next if table_sizes[entry.table_name].nil?
 
-        tables_to_update[entry.table_name] = table_sizes[entry.table_name]
+        tables_to_update << {
+          table_name: entry.table_name,
+          file_path: entry.file_path,
+          table_size: table_sizes[entry.table_name]
+        }
       end
 
       tables_to_update
@@ -91,46 +96,37 @@ module Keeps
       change
     end
 
-    def update_dictionary_file(table_name, size)
-      dictionary_path = File.join('db', 'docs', "#{table_name}.yml")
+    def update_dictionary_file(table_info)
+      dictionary_path = table_info[:file_path]
       dictionary = begin
         YAML.safe_load_file(dictionary_path)
       rescue StandardError
         {}
       end
 
-      dictionary['table_size'] = size
+      dictionary['table_size'] = table_info[:table_size]
       File.write(dictionary_path, dictionary.to_yaml)
 
       dictionary_path
     end
 
     def update_rubocop_migrations_file(table_names)
-      yaml_content = load_rubocop_migrations_config
-
-      update_tables_in_config(yaml_content, group_tables_by_classification(table_names))
+      grouped_tables = table_names.group_by { |_k, v| v }.transform_values { |v| v.map(&:first) }
+      update_tables_in_config(grouped_tables)
 
       File.write(RUBOCOP_PATH, yaml_content.to_yaml)
     end
 
-    def load_rubocop_migrations_config
+    def rubocop_migrations_config
       @rubocop_migrations_config ||= YAML.load_file(RUBOCOP_PATH)
     end
 
-    def group_tables_by_classification(table_names)
-      table_names.group_by { |_k, v| v }.transform_values { |v| v.map(&:first) }
-    end
+    def update_tables_in_config(tables_by_classification)
+      tables_by_classification.each do |size, tables|
+        size_classification = rubocop_size_classification(size)
+        next unless size_classification
 
-    def update_tables_in_config(config, tables_by_classification)
-      tables_by_classification.each do |size, new_tables|
-        rubocop_classification = rubocop_size_classification(size)
-        next unless rubocop_classification
-
-        existing_tables = config.dig('Migration/UpdateLargeTable', rubocop_classification) || []
-        updated_tables = merge_and_sort_tables(existing_tables, new_tables)
-
-        config['Migration/UpdateLargeTable'][rubocop_classification] = updated_tables
-        @rubocop_migrations_config[rubocop_classification] = updated_tables
+        rubocop_migrations_config['Migration/UpdateLargeTable'][size_classification] = tables.map(&:to_sym).uniq.sort
       end
     end
 
