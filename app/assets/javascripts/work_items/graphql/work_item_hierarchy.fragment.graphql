@@ -13,7 +13,6 @@ fragment WorkItemHierarchy on WorkItem {
   userPermissions {
     deleteWorkItem
     updateWorkItem
-    moveWorkItem
     adminParentLink
     setWorkItemMetadata
     createNote
@@ -25,7 +24,6 @@ fragment WorkItemHierarchy on WorkItem {
     ... on WorkItemWidgetHierarchy {
       type
       hasChildren
-      hasParent
       depthLimitReachedByType {
         workItemType {
           id

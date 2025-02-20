@@ -5,13 +5,10 @@ module Gitlab
     class DiffStitcher
       include Enumerable
 
-      def initialize(rpc_response)
-        @rpc_response = rpc_response
-        @diff_count = 0
-      end
+      delegate :size, to: :rpc_response
 
-      def size
-        @diff_count
+      def initialize(rpc_response_param)
+        @rpc_response = rpc_response_param
       end
 
       def each
@@ -30,13 +27,16 @@ module Gitlab
             current_diff.patch = "#{current_diff.patch}#{diff_msg.raw_patch_data}"
           end
 
-          next unless diff_msg.end_of_patch
-
-          @diff_count += 1
-          yield current_diff
-          current_diff = nil
+          if diff_msg.end_of_patch
+            yield current_diff
+            current_diff = nil
+          end
         end
       end
+
+      private
+
+      attr_reader :rpc_response
     end
   end
 end
