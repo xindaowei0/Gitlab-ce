@@ -73,14 +73,14 @@
   = render ::Layouts::SettingsSectionComponent.new(_('Progressive Web App (PWA)')) do |c|
     - c.with_body do
       .form-group
-        = f.label _("Name"), class: 'col-form-label'
-        = f.text_field :pwa_name, class: "form-control gl-form-input"
+        = f.label _("Name"), class: 'col-form-label', for: 'pwa_name'
+        = f.text_field :pwa_name, class: "form-control gl-form-input", id: 'pwa_name'
       .form-group
-        = f.label _("Short name"), class: 'col-form-label'
-        = f.text_field :pwa_short_name, class: "form-control gl-form-input"
+        = f.label _("Short name"), class: 'col-form-label', for: 'pwa_short_name'
+        = f.text_field :pwa_short_name, class: "form-control gl-form-input", id: 'pwa_short_name'
       .form-group
-        = f.label _("Description"), class: 'col-form-label'
-        = f.text_area :pwa_description, class: "form-control gl-form-input", rows: 10
+        = f.label _("Description"), class: 'col-form-label', for: 'pwa_description'
+        = f.text_area :pwa_description, class: "form-control gl-form-input", rows: 10, id: 'pwa_description'
         .form-text.gl-text-subtle
           = parsed_with_gfm
       .form-group
