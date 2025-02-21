@@ -108,6 +108,13 @@ label {
       width: $input-short-md-width;
     }
   }
+
+  // Pollyfil old fields to get the new styles
+  &:not(.gl-form-input):not(.gl-form-input-not-readonly):not(:disabled):not(.form-control-plaintext):not([type='color']):read-only {
+    background: var(--gl-control-background-color-readonly);
+    border-color: transparent;
+    box-shadow: none;
+  }
 }
 
 .form-control,
