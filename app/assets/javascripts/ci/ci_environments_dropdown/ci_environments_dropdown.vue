@@ -30,6 +30,11 @@ export default {
     GlDropdownItem,
   },
   props: {
+    id: {
+      type: String,
+      required: false,
+      default: '',
+    },
     areEnvironmentsLoading: {
       type: Boolean,
       required: true,
@@ -158,6 +163,7 @@ export default {
     :loading="isDropdownLoading"
     :searching="isDropdownSearching"
     :toggle-text="toggleText"
+    :toggle-aria-labelled-by="id"
     @search="debouncedSearch"
     @select="selectEnvironment"
     @shown="toggleDropdownShown(true)"

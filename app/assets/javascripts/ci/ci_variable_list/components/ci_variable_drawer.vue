@@ -489,9 +489,11 @@ export default {
           '-gl-mb-1': hideEnvironmentScope,
         }"
       >
+        <span id="ci-variable-type" class="gl-sr-only">{{ $options.i18n.type }}</span>
         <gl-collapsible-listbox
           v-model="variable.variableType"
           :items="$options.variableOptions"
+          toggle-aria-labelled-by="ci-variable-type"
           block
           fluid-width
         />
@@ -504,7 +506,7 @@ export default {
       >
         <template #label>
           <div class="gl-flex gl-items-center">
-            <span class="gl-mr-2">
+            <span id="ci-variable-environments" class="gl-mr-2">
               {{ $options.i18n.environments }}
             </span>
             <span
@@ -533,6 +535,7 @@ export default {
         </template>
         <ci-environments-dropdown
           v-if="areScopedVariablesAvailable"
+          id="ci-variable-environments"
           class="gl-mb-5"
           :are-environments-loading="areEnvironmentsLoading"
           :environments="environments"
