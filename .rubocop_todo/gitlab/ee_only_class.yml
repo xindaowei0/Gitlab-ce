@@ -123,5 +123,4 @@ Gitlab/EeOnlyClass:
     - 'ee/lib/ee/gitlab/scim/provisioning_service.rb'
     - 'ee/lib/ee/gitlab/scim/reprovisioning_service.rb'
     - 'ee/lib/ee/gitlab/scim/value_parser.rb'
-    - 'ee/lib/ee/sidebars/explore/menus/dependencies_menu.rb'
     - 'ee/spec/support/helpers/ee/markdown_feature.rb'

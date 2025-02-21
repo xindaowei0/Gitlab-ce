@@ -49,7 +49,6 @@ Layout/LineBreakAfterFinalMixin:
     - 'db/post_migrate/20240424111535_swap_merge_request_metrics_pipeline_id_convert_to_bigint.rb'
     - 'db/post_migrate/20240513111937_swap_columns_for_p_ci_builds_trigger_request_and_erased_by.rb'
     - 'db/post_migrate/20240514081440_swap_vulnerability_occurrence_pipelines_pipeline_id_convert_to_bigint.rb'
-    - 'ee/app/controllers/explore/dependencies_controller.rb'
     - 'ee/app/finders/security/pipeline_vulnerabilities_finder.rb'
     - 'ee/app/graphql/subscriptions/ai_completion_response.rb'
     - 'ee/app/models/approval_project_rules_protected_branch.rb'
