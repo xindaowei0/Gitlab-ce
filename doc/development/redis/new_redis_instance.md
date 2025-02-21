@@ -197,12 +197,8 @@ Write commands are defined in the [`Gitlab::Redis::MultiStore::WRITE_COMMANDS` c
 
 ##### `pipelined` commands
 
-{{< alert type="note" >}}
-
-The Ruby block passed to these commands will be executed twice, once per each store.
+**NOTE:** The Ruby block passed to these commands will be executed twice, once per each store.
 Thus, excluding the Redis operations performed, the block should be idempotent.
-
-{{< /alert >}}
 
 - `pipelined`
 - `multi`

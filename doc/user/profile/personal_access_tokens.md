@@ -220,10 +220,10 @@ When you delete or block an enterprise user account, their personal access token
 
 {{< /history >}}
 
-Token usage information updates periodically. The time the token was last used updates every 10 minutes, and the most recently used IP address updates every minute. GitLab considers a token used when the token:
+Token usage information is updated every 10 minutes. GitLab considers a token used when the token is used to:
 
-- Authenticates with the [REST](../../api/rest/_index.md) or [GraphQL](../../api/graphql/_index.md) APIs.
-- Performs a Git operation.
+- Authenticate with the [REST](../../api/rest/_index.md) or [GraphQL](../../api/graphql/_index.md) APIs.
+- Perform a Git operation.
 
 To view the last time a token was used, and the IP addresses from where the token was used:
 
@@ -385,37 +385,24 @@ You can now create personal access tokens for a service account user with no exp
 
 ## Require DPoP headers with personal access tokens
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181053) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `dpop_authentication`. Disabled by default.
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181053) in GitLab 17.10 [with a flag](../../administration/feature_flags.md) named `dpop_authentication`. Disabled by default.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is available for testing, but not ready for production use.
-
-{{< /alert >}}
 
 Demonstrating Proof of Possession (DPoP) enhances the security of your personal access tokens,
 and minimizes the effects of unintended token leaks. When you enable this feature on your
 account, all REST and GraphQL API requests containing a PAT must also provide a signed DPoP header. Creating a
 signed DPoP header requires your corresponding private SSH key.
 
-{{< alert type="note" >}}
-
+NOTE:
 If you enable this feature, all REST and GraphQL API requests without a valid DPoP header fail with a `DpopValidationError`.
-
-{{< /alert >}}
 
 Prerequisites:
 
