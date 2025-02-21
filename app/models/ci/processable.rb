@@ -268,11 +268,7 @@ module Ci
     end
 
     def trigger_short_token
-      if ::Feature.enabled?(:ci_read_trigger_from_ci_pipeline, project)
-        trigger&.short_token
-      else
-        trigger_request&.trigger_short_token
-      end
+      trigger&.short_token
     end
 
     private
