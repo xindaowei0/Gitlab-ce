@@ -791,6 +791,19 @@ class Repository
     Commit.order_by(collection: commits, order_by: order_by, sort: sort)
   end
 
+  def health
+    backends = {
+      REFERENCE_BACKEND_FILES: 'files',
+      REFERENCE_BACKEND_REFTABLE: 'reftable'
+    }
+
+    info = raw_repository.repository_info
+    info_hash = info.to_h
+    info_hash[:references][:reference_backend] = backends[info.references.reference_backend]
+
+    info_hash
+  end
+
   def branch_names_contains(sha, limit: 0, exclude_refs: [])
     refs = raw_repository.branch_names_contains_sha(sha, limit: adjust_containing_limit(limit: limit, exclude_refs: exclude_refs))
 

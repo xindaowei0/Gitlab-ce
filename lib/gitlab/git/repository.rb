@@ -1277,6 +1277,10 @@ module Gitlab
         end
       end
 
+      def repository_info
+        gitaly_repository_client.repository_info
+      end
+
       private
 
       def diff_files_by_blob_pairs(blob_pairs, changed_paths, diff_refs)
@@ -1331,7 +1335,7 @@ module Gitlab
       end
 
       def repository_info_size_megabytes
-        bytes = gitaly_repository_client.repository_info.size
+        bytes = repository_info.size
 
         Gitlab::Utils.bytes_to_megabytes(bytes).round(2)
       end

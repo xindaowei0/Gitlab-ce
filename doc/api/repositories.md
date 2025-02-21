@@ -510,6 +510,46 @@ Example response, with line breaks added for readability:
 }
 ```
 
+## Health
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/182220) in GitLab 17.10.
+
+{{< /history >}}
+
+Get statistics related to repository health.
+
+```plaintext
+GET /projects/:id/repository/health
+```
+
+Example request:
+
+```shell
+curl --header "PRIVATE-TOKEN: token" \
+  --url "https://gitlab.com/api/v4/projects/42/repository/health"
+```
+
+Example response:
+
+```json
+{
+  "size": 67673937,
+  "references": {
+    "loose_count": 4,
+    "packed_size": 14795087,
+    "reference_backend": "files"
+  },
+  "objects": {
+    "size": 41099413,
+    "recent_size": 39588313,
+    "stale_size": 1511100,
+    "keep_size": 0
+  }
+}
+```
+
 ## Related topics
 
 - User documentation for [changelogs](../user/project/changelogs.md)
