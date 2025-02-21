@@ -557,6 +557,22 @@ RSpec.describe 'Create a work item', feature_category: :team_planning do
         let(:mutation) { graphql_mutation(:workItemCreate, input.merge('projectPath' => project.full_path), fields) }
 
         it_behaves_like 'creates work item'
+
+        context 'when the user has exceeded the rate limit' do
+          before do
+            allow(::Gitlab::ApplicationRateLimiter).to receive(:throttled?).and_return(true)
+          end
+
+          it 'returns an error' do
+            post_graphql_mutation(mutation, current_user: current_user)
+
+            expect(response).to have_gitlab_http_status(:too_many_requests)
+
+            expect(graphql_errors.pluck('message')).to include(
+              'This endpoint has been requested too many times. Try again later.'
+            )
+          end
+        end
       end
 
       context 'with namespacePath' do
