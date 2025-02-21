@@ -52,3 +52,5 @@ module Namespaces
     end
   end
 end
+
+Namespaces::PackageSettings::UpdateService.prepend_mod

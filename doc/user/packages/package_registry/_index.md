@@ -199,6 +199,25 @@ Several known issues exist when you allow anyone to pull from the package regist
 - It does not work with the [Composer](../composer_repository/_index.md#install-a-composer-package), because Composer only has a group endpoint.
 - It works with Conan, but using [`conan search`](../conan_repository/_index.md#search-for-conan-packages-in-the-package-registry) does not work.
 
+## Audit events
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/329588) in GitLab 17.10.
+
+{{< /history >}}
+
+{{< details >}}
+
+- Tier: Premium, Ultimate
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
+
+{{< /details >}}
+
+To create audit events when a package is published or deleted, namespace/group owners can enable this behavior by enabling the `audit_events_enabled` setting (disabled by default) through the [GraphQl API](../../../api/graphql/reference/_index.md#packagesettings).
+
+Audit events can be viewed on the [group audit events page](../../compliance/audit_events.md#group-audit-events). If the package is in a user namespace, audit events can be viewed on the [project audit events page](../../compliance/audit_events.md#project-audit-events).
+
 ## Accepting contributions
 
 This table lists unsupported package manager formats that we are accepting contributions for.
