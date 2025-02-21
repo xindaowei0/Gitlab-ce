@@ -23,7 +23,7 @@ module Environments
         environment = project.environments.create!(**params.slice(*ALLOWED_ATTRIBUTES))
         ServiceResponse.success(payload: { environment: environment })
       rescue ActiveRecord::RecordInvalid => err
-        ServiceResponse.error(message: err.record.errors.full_messages, payload: { environment: nil })
+        ServiceResponse.error(message: err.record.errors.messages, payload: { environment: nil })
       rescue ArgumentError => err
         ServiceResponse.error(message: [err.message], payload: { environment: nil })
       end
