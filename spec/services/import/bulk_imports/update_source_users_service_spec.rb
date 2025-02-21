@@ -98,7 +98,7 @@ RSpec.describe Import::BulkImports::UpdateSourceUsersService, :clean_gitlab_redi
 
         expect(client).to receive(:execute)
           .with('query', ids: source_user_identifiers, after: nil)
-          .and_return(graphql_response([node_0]))
+          .and_return(graphql_response([node_0, node_1, node_2]))
       end
 
       result = service.execute
@@ -120,10 +120,13 @@ RSpec.describe Import::BulkImports::UpdateSourceUsersService, :clean_gitlab_redi
           expect(client).to receive(:parse).and_return('query')
 
           expect(client).to receive(:execute).with('query', ids: source_user_identifiers, after: nil)
-            .and_return(graphql_response([node_0]))
+            .and_return(graphql_response([node_0, node_1, node_2]))
         end
 
-        expect(Import::SourceUser).to receive(:find_source_user).with(hash_including(source_hostname: source_hostname))
+        expect(Import::SourceUser)
+          .to receive(:find_source_user)
+          .with(hash_including(source_hostname: source_hostname))
+          .exactly(3).times
 
         service.execute
       end
@@ -203,6 +206,44 @@ RSpec.describe Import::BulkImports::UpdateSourceUsersService, :clean_gitlab_redi
         end
 
         expect(fetch_users_data.each.to_a).to match_array([node_0, node_1, node_2])
+      end
+    end
+
+    context 'when no details are retrieved for some source users' do
+      it 'fetches details with the single user query' do
+        missing_user_data = graphql_response_node(
+          gid: source_user_identifiers[2],
+          name: 'Missing User',
+          username: 'missing_user'
+        )
+
+        expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+          expect(client).to receive(:parse).and_return('query').twice
+
+          # Mock main query response with only 2 out of 3 users
+          expect(client).to receive(:execute)
+            .with('query', ids: source_user_identifiers, after: nil)
+            .and_return(graphql_response([node_0, node_1]))
+            .ordered
+
+          # Mock single user query for the missing user
+          expect(client).to receive(:execute)
+            .with('query', id: source_user_identifiers[2])
+            .and_return(
+              instance_double(
+                GraphQL::Client::Response,
+                original_hash: {
+                  'data' => {
+                    'user' => missing_user_data
+                  }
+                }
+              )
+            )
+            .ordered
+        end
+
+        # Verify all three users are returned, including the one fetched individually
+        expect(fetch_users_data.each.to_a).to match_array([node_0, node_1, missing_user_data])
       end
     end
   end

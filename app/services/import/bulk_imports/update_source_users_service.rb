@@ -59,6 +59,7 @@ module Import
             ids = user_global_ids(batch)
             has_next_page = true
             next_page = nil
+            returned_ids = []
 
             # Make subsequent API calls if the API is configured with a max
             # page size smaller than the default value
@@ -75,11 +76,26 @@ module Import
                 next
               end
 
+              # Check if any source users were absent from response and use single user query to get details
+              returned_ids += response.dig("data", "users", "nodes")&.pluck("id")
+
+              if !has_next_page || next_page.blank?
+                missing_ids = ids - returned_ids
+                users.concat(fetch_blocked_users(missing_ids)) if missing_ids.present?
+              end
+
               users.each do |user|
                 yielder << user
               end
             end
           end
+        end
+      end
+
+      def fetch_blocked_users(missing_ids)
+        missing_ids.filter_map do |missing_id|
+          response = graphql_client.execute(parsed_single_user_query, id: missing_id).original_hash
+          response.dig('data', 'user')
         end
       end
 
@@ -117,6 +133,10 @@ module Import
 
       def parsed_query
         @parsed_query ||= graphql_client.parse(Common::Graphql::GetUsersQuery.new.to_s)
+      end
+
+      def parsed_single_user_query
+        @parsed_single_user_query || graphql_client.parse(Common::Graphql::GetUserQuery.new.to_s)
       end
 
       def logger
