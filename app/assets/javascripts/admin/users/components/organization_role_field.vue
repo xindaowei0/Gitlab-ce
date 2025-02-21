@@ -42,10 +42,12 @@ export default {
 
 <template>
   <gl-form-group :label="$options.i18n.label">
+    <span id="organization-role-field" class="gl-sr-only">{{ $options.i18n.label }}</span>
     <gl-collapsible-listbox
       v-model="accessLevel"
       block
       toggle-class="gl-form-input-xl"
+      toggle-aria-labelled-by="organization-role-field"
       :items="$options.roleListboxItems"
     />
     <input :id="$options.inputId" :name="inputName" :value="accessLevel" type="hidden" />
