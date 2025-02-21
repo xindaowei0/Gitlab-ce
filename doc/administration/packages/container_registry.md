@@ -652,7 +652,7 @@ you can pull from the container registry, but you cannot push.
 
    {{< alert type="note" >}}
 
-   If you have a lot of data, you may be able to improve performance by
+If you have a lot of data, you may be able to improve performance by
    [running parallel sync operations](https://repost.aws/knowledge-center/s3-improve-transfer-sync-command).
 
    {{< /alert >}}
@@ -1194,11 +1194,7 @@ end
 
 {{< /details >}}
 
-{{< history >}}
-
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) in GitLab 17.3.
-
-{{< /history >}}
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/423459) in GitLab 17.3.
 
 The metadata database enables many new registry features, including
 online garbage collection, and increases the efficiency of many registry operations.

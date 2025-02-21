@@ -93,7 +93,7 @@ to identify and assess the compatibility of your external integrations.
 
 ## Bypassing OpenSSL 3's requirement for close_notify
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181759) in GitLab 17.10.
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/181759) in GitLab 17.10 and backported to GitLab 17.9.1 and 17.8.3.
 
 [Per RFC 52460](https://www.rfc-editor.org/rfc/rfc5246#section-7.2.1), a
 SSL connection should be terminated with a close_notify message. OpenSSL
