@@ -32,12 +32,13 @@ export default {
 
 <template>
   <div class="gl-flex gl-grow gl-items-center gl-justify-end">
+    <span id="database-selector-label" class="gl-sr-only">{{ __('Selected database') }}</span>
     <gl-collapsible-listbox
       v-model="selected"
       :items="databases"
       placement="bottom-end"
       :toggle-text="selectedDatabase"
-      toggle-aria-labelled-by="label"
+      toggle-aria-labelled-by="database-selector-label"
       @select="selectDatabase"
     />
   </div>
