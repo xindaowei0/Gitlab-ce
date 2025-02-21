@@ -80,27 +80,18 @@ RSpec.describe Import::UserMapping::AssignmentFromCsvWorker, feature_category: :
         .with(message: 'something went wrong')
     end
 
-    it 'sends an email to notify the user of the failure' do
-      expect(Notify).to receive(:csv_placeholder_reassignment_failed).with(current_user.id, group.id).and_call_original
-
-      perform
-    end
+    it 'sends an email summary' # https://gitlab.com/gitlab-org/gitlab/-/issues/458841
   end
 
   context 'when retries are exhausted' do
     it 'clears the upload' do
-      job = { 'args' => job_args, 'jid' => '123' }
+      job = { 'args' => [nil, nil, upload.id], 'jid' => '123' }
 
       expect { described_class.sidekiq_retries_exhausted_block.call(job) }
         .to change { Upload.exists?(upload.id) }.from(true).to(false)
     end
 
-    it 'sends an email to notify the user of the failure' do
-      expect(Notify).to receive(:csv_placeholder_reassignment_failed).with(current_user.id, group.id).and_call_original
-
-      job = { 'args' => job_args, 'jid' => '123' }
-      described_class.sidekiq_retries_exhausted_block.call(job)
-    end
+    it 'sends an email summary' # https://gitlab.com/gitlab-org/gitlab/-/issues/458841
   end
 
   context 'when the upload is missing' do
@@ -117,10 +108,6 @@ RSpec.describe Import::UserMapping::AssignmentFromCsvWorker, feature_category: :
         .with(message: "No reassignment CSV upload found for <Group id=#{group.id}>")
     end
 
-    it 'sends an email to notify the user of the failure' do
-      expect(Notify).to receive(:csv_placeholder_reassignment_failed).with(current_user.id, group.id).and_call_original
-
-      perform
-    end
+    it 'sends an email summary' # https://gitlab.com/gitlab-org/gitlab/-/issues/458841
   end
 end
