@@ -15,6 +15,7 @@ module ViteGdk
     return unless enabled
 
     # From https://vitejs.dev/config/server-options
+    # host = '172.16.123.1' || config['host'] || 'localhost'
     host = config['host'] || 'localhost'
     port = Integer(config['port'] || 3808)
     hmr_config = config['hmr'] || {}

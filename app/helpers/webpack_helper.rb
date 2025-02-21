@@ -17,7 +17,7 @@ module WebpackHelper
 
   def webpack_bundle_tag(bundle)
     if vite_enabled?
-      vite_javascript_tag bundle
+      vite_javascript_tag bundle, host: vite_host
     else
       javascript_include_tag(*webpack_entrypoint_paths(bundle))
     end

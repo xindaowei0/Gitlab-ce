@@ -34,15 +34,15 @@ class BaseActionController < ActionController::Base
       # We need both Websocket and HTTP URLs because Vite will attempt to ping
       # the HTTP URL if the Websocket isn't available:
       # https://github.com/vitejs/vite/blob/899d9b1d272b7057aafc6fa01570d40f288a473b/packages/vite/src/client/client.ts#L320-L327
-      hmr_ws_url = Gitlab::Utils.append_path(helpers.vite_hmr_websocket_url, 'vite-dev/')
-      hmr_http_url = Gitlab::Utils.append_path(helpers.vite_hmr_http_url, 'vite-dev/')
-      http_path = Gitlab::Utils.append_path(Gitlab.config.gitlab.url, 'vite-dev/')
+      hmr_ws_url = Gitlab::Utils.append_path('wss://172.16.123.1:3000', 'vite-dev/')
+      http_path = Gitlab::Utils.append_path('https://172.16.123.1:3038', 'vite-dev/')
 
       connect_sources = p.directives['connect-src']
-      p.connect_src(*(Array.wrap(connect_sources) | [hmr_ws_url, hmr_http_url]))
+      p.connect_src(*(Array.wrap(connect_sources) | [hmr_ws_url]))
 
-      worker_sources = p.directives['worker-src']
-      p.worker_src(*(Array.wrap(worker_sources) | [hmr_ws_url, hmr_http_url, http_path]))
+      p.worker_src(*(Array.wrap(p.directives['worker-src']) | [http_path]))
+      p.style_src(*(Array.wrap(p.directives['style-src']) | [http_path]))
+      p.font_src(*(Array.wrap(p.directives['font-src']) | [http_path]))
     end
 
     next unless Gitlab::CurrentSettings.snowplow_enabled? && !Gitlab::CurrentSettings.snowplow_collector_hostname.blank?

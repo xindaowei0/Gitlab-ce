@@ -1,8 +1,8 @@
 - if Rails.env.development?
-  = vite_client_tag
+  = vite_client_tag host: vite_host
 
 - ['main.js', *vite_page_entrypoint_paths].each do |entrypoint|
-  = vite_javascript_tag(entrypoint, data: { vite: entrypoint })
+  = vite_javascript_tag(entrypoint, data: { vite: entrypoint }, host: vite_host)
 
 -# Vite can oversaturate browser networking during development due to the sheer amount of network requests
 -# To resolve this we'll try to reload the page when this happens for the first time

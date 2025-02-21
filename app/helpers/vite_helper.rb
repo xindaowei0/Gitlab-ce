@@ -29,6 +29,18 @@ module ViteHelper
          .with_index { |part, idx| "pages.#{(parts[0, idx] << part).join('.')}.js" }
   end
 
+  def vite_host
+    URI::HTTPS.build(host: '172.16.123.1', port: ViteRuby.config.port).to_s
+  end
+
+  def vite_url(path)
+    URI::HTTPS.build(
+      host: '172.16.123.1',
+      port: ViteRuby.config.port,
+      path: path
+    ).to_s
+  end
+
   def universal_stylesheet_link_tag(path, **options)
     return stylesheet_link_tag(path, **options) unless vite_enabled?
 
@@ -39,6 +51,7 @@ module ViteHelper
     end
 
     options[:extname] = false
+    options[:host] = vite_host
 
     stylesheet_link_tag(
       ViteRuby.instance.manifest.path_for("stylesheets/styles.#{path}.scss", type: :stylesheet),
@@ -49,6 +62,6 @@ module ViteHelper
   def universal_path_to_stylesheet(path, **options)
     return ActionController::Base.helpers.stylesheet_path(path, **options) unless vite_enabled?
 
-    ViteRuby.instance.manifest.path_for("stylesheets/styles.#{path}.scss", **options)
+    vite_url(ViteRuby.instance.manifest.path_for("stylesheets/styles.#{path}.scss", **options))
   end
 end

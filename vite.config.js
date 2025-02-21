@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
+import mkcert from 'vite-plugin-mkcert';
+
 import { defineConfig } from 'vite';
 import vue from '@vitejs/plugin-vue2';
 import graphql from '@rollup/plugin-graphql';
@@ -89,6 +91,7 @@ export default defineConfig({
     ],
   },
   plugins: [
+    mkcert(),
     PageEntrypointsPlugin(),
     IconsPlugin(),
     ImagesPlugin(),
@@ -136,8 +139,13 @@ export default defineConfig({
     warmup: {
       clientFiles: ['javascripts/entrypoints/main.js', 'javascripts/entrypoints/super_sidebar.js'],
     },
-    hmr: viteGDKConfig.hmr,
-    https: false,
+    hmr: {
+      ...viteGDKConfig.hmr,
+      host: '172.16.123.1',
+      clientPort: 3000,
+      port: 3000,
+    },
+    https: true,
     watch:
       viteGDKConfig.hmr === null
         ? null

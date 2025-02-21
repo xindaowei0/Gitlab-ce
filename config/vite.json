@@ -14,7 +14,9 @@
       "ee/images/*",
       "jh/images/*"
     ],
+    "host": "172.16.123.1",
     "port": 3038,
+    "https": true,
     "publicOutputDir": "vite-dev",
     "devServerConnectTimeout": 3
   }
