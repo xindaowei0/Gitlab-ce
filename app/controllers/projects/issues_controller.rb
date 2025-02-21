@@ -54,6 +54,7 @@ class Projects::IssuesController < Projects::ApplicationController
     push_force_frontend_feature_flag(:continue_indented_text, !!project&.continue_indented_text_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_beta, !!project&.work_items_beta_feature_flag_enabled?)
     push_force_frontend_feature_flag(:work_items_alpha, !!project&.work_items_alpha_feature_flag_enabled?)
+    push_frontend_feature_flag(:use_wi_view_for_issues, project&.group)
   end
 
   before_action only: [:index, :show] do
@@ -402,8 +403,9 @@ class Projects::IssuesController < Projects::ApplicationController
     # Service Desk issues and incidents should not use the work item view
     !issue.from_service_desk? &&
       !issue.work_item_type&.incident? &&
-      Feature.enabled?(:work_items_view_preference, current_user) &&
-      current_user&.user_preference&.use_work_items_view
+      (Feature.enabled?(:use_wi_view_for_issues, project&.group) ||
+      (Feature.enabled?(:work_items_view_preference, current_user) &&
+      current_user&.user_preference&.use_work_items_view))
   end
 
   def work_item_redirect_except_actions

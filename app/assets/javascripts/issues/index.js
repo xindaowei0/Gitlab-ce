@@ -31,7 +31,7 @@ export function initForm() {
   initTypeSelect();
   mountMilestoneDropdown();
 
-  if (gon.features.workItemsViewPreference) {
+  if (gon.features.workItemsViewPreference && !gon.features.useWiViewForIssues) {
     import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
       .then(({ initWorkItemsFeedback }) => {
         initWorkItemsFeedback();
@@ -62,7 +62,11 @@ export function initShow() {
     .then((module) => module.default())
     .catch(() => {});
 
-  if (!isLegacyIssueType(issuableData) && gon.features.workItemsViewPreference) {
+  if (
+    !isLegacyIssueType(issuableData) &&
+    gon.features.workItemsViewPreference &&
+    !gon.features.useWiViewForIssues
+  ) {
     import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
       .then(({ initWorkItemsFeedback }) => {
         initWorkItemsFeedback();

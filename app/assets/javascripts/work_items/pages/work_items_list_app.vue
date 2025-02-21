@@ -234,7 +234,7 @@ export default {
       });
     },
     workItemDrawerEnabled() {
-      if (gon.current_user_use_work_items_view) return true;
+      if (gon.current_user_use_work_items_view || this.glFeatures.useWiViewForIssues) return true;
       return this.isEpicsList ? this.glFeatures.epicsListDrawer : this.glFeatures.issuesListDrawer;
     },
     isEpicsList() {

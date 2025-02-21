@@ -9,7 +9,7 @@ initWorkItemsRoot();
 // eslint-disable-next-line no-new
 new IssuableTemplateSelectors({ warnTemplateOverride: true, editor: mountMarkdownEditor() });
 
-if (gon.features.workItemsViewPreference) {
+if (gon.features.workItemsViewPreference && !gon.features.useWiViewForIssues) {
   import(/* webpackChunkName: 'work_items_feedback' */ '~/work_items_feedback')
     .then(({ initWorkItemsFeedback }) => {
       initWorkItemsFeedback();
