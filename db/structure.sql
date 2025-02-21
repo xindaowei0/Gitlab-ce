@@ -10638,6 +10638,29 @@ CREATE SEQUENCE ci_pending_builds_id_seq
 
 ALTER SEQUENCE ci_pending_builds_id_seq OWNED BY ci_pending_builds.id;
 
+CREATE TABLE ci_pipeline_artifact_states (
+    verification_started_at timestamp with time zone,
+    verification_retry_at timestamp with time zone,
+    verified_at timestamp with time zone,
+    pipeline_artifact_id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    partition_id bigint NOT NULL,
+    verification_state smallint DEFAULT 0 NOT NULL,
+    verification_retry_count smallint DEFAULT 0,
+    verification_checksum bytea,
+    verification_failure text,
+    CONSTRAINT check_0a2329fb5d CHECK ((char_length(verification_failure) <= 255))
+);
+
+CREATE SEQUENCE ci_pipeline_artifact_states_pipeline_artifact_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE ci_pipeline_artifact_states_pipeline_artifact_id_seq OWNED BY ci_pipeline_artifact_states.pipeline_artifact_id;
+
 CREATE TABLE ci_pipeline_artifacts (
     id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -25234,6 +25257,8 @@ ALTER TABLE ONLY ci_namespace_monthly_usages ALTER COLUMN id SET DEFAULT nextval
 
 ALTER TABLE ONLY ci_pending_builds ALTER COLUMN id SET DEFAULT nextval('ci_pending_builds_id_seq'::regclass);
 
+ALTER TABLE ONLY ci_pipeline_artifact_states ALTER COLUMN pipeline_artifact_id SET DEFAULT nextval('ci_pipeline_artifact_states_pipeline_artifact_id_seq'::regclass);
+
 ALTER TABLE ONLY ci_pipeline_artifacts ALTER COLUMN id SET DEFAULT nextval('ci_pipeline_artifacts_id_seq'::regclass);
 
 ALTER TABLE ONLY ci_pipeline_chat_data ALTER COLUMN id SET DEFAULT nextval('ci_pipeline_chat_data_id_seq'::regclass);
@@ -27411,6 +27436,9 @@ ALTER TABLE ONLY ci_partitions
 
 ALTER TABLE ONLY ci_pending_builds
     ADD CONSTRAINT ci_pending_builds_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY ci_pipeline_artifact_states
+    ADD CONSTRAINT ci_pipeline_artifact_states_pkey PRIMARY KEY (pipeline_artifact_id);
 
 ALTER TABLE ONLY ci_pipeline_artifacts
     ADD CONSTRAINT ci_pipeline_artifacts_pkey PRIMARY KEY (id);
@@ -32133,11 +32161,25 @@ CREATE INDEX index_ci_pending_builds_on_project_id ON ci_pending_builds USING bt
 
 CREATE INDEX index_ci_pending_builds_on_tag_ids ON ci_pending_builds USING btree (tag_ids) WHERE (cardinality(tag_ids) > 0);
 
+CREATE INDEX index_ci_pipeline_artifact_states_failed_verification ON ci_pipeline_artifact_states USING btree (verification_retry_at NULLS FIRST) WHERE (verification_state = 3);
+
+CREATE INDEX index_ci_pipeline_artifact_states_needs_verification ON ci_pipeline_artifact_states USING btree (verification_state) WHERE ((verification_state = 0) OR (verification_state = 3));
+
+CREATE UNIQUE INDEX index_ci_pipeline_artifact_states_on_artifact_and_partition ON ci_pipeline_artifact_states USING btree (pipeline_artifact_id, partition_id);
+
+CREATE INDEX index_ci_pipeline_artifact_states_on_project_id ON ci_pipeline_artifact_states USING btree (project_id);
+
+CREATE INDEX index_ci_pipeline_artifact_states_on_verification_state ON ci_pipeline_artifact_states USING btree (verification_state);
+
+CREATE INDEX index_ci_pipeline_artifact_states_pending_verification ON ci_pipeline_artifact_states USING btree (verified_at NULLS FIRST) WHERE (verification_state = 0);
+
 CREATE INDEX index_ci_pipeline_artifacts_failed_verification ON ci_pipeline_artifacts USING btree (verification_retry_at NULLS FIRST) WHERE (verification_state = 3);
 
 CREATE INDEX index_ci_pipeline_artifacts_needs_verification ON ci_pipeline_artifacts USING btree (verification_state) WHERE ((verification_state = 0) OR (verification_state = 3));
 
 CREATE INDEX index_ci_pipeline_artifacts_on_expire_at ON ci_pipeline_artifacts USING btree (expire_at);
+
+CREATE UNIQUE INDEX index_ci_pipeline_artifacts_on_partition_id_and_id ON ci_pipeline_artifacts USING btree (partition_id, id);
 
 CREATE UNIQUE INDEX index_ci_pipeline_artifacts_on_pipeline_id_and_file_type ON ci_pipeline_artifacts USING btree (pipeline_id, file_type);
 
@@ -33959,6 +34001,8 @@ CREATE INDEX index_notes_on_namespace_id ON notes USING btree (namespace_id);
 
 CREATE INDEX index_notes_on_noteable_id_and_noteable_type_and_system ON notes USING btree (noteable_id, noteable_type, system);
 
+CREATE INDEX index_notes_on_noteable_id_noteable_type_and_id ON notes USING btree (noteable_id, noteable_type, id);
+
 CREATE INDEX index_notes_on_project_id_and_id_and_system_false ON notes USING btree (project_id, id) WHERE (NOT system);
 
 CREATE INDEX index_notes_on_project_id_and_noteable_type ON notes USING btree (project_id, noteable_type);
@@ -34048,6 +34092,8 @@ CREATE INDEX index_on_namespaces_namespaces_by_top_level_namespace ON namespaces
 CREATE INDEX index_on_oncall_schedule_escalation_rule ON incident_management_escalation_rules USING btree (oncall_schedule_id);
 
 CREATE INDEX index_on_pages_metadata_not_migrated ON project_pages_metadata USING btree (project_id) WHERE ((deployed = true) AND (pages_deployment_id IS NULL));
+
+CREATE INDEX index_on_pipeline_artifact_id_partition_id_verification_state ON ci_pipeline_artifact_states USING btree (verification_state, pipeline_artifact_id, partition_id);
 
 CREATE UNIQUE INDEX index_on_project_id_escalation_policy_name_unique ON incident_management_escalation_policies USING btree (project_id, name);
 
@@ -40463,6 +40509,9 @@ ALTER TABLE ONLY issue_links
 ALTER TABLE ONLY csv_issue_imports
     ADD CONSTRAINT fk_e71c0ae362 FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
+ALTER TABLE ONLY ci_pipeline_artifact_states
+    ADD CONSTRAINT fk_e7716a6e68 FOREIGN KEY (partition_id, pipeline_artifact_id) REFERENCES ci_pipeline_artifacts(partition_id, id) ON UPDATE CASCADE ON DELETE CASCADE;
+
 ALTER TABLE ONLY namespaces
     ADD CONSTRAINT fk_e7a0b20a6b FOREIGN KEY (custom_project_templates_group_id) REFERENCES namespaces(id) ON DELETE SET NULL;
 
@@ -40480,6 +40529,9 @@ ALTER TABLE ONLY ml_candidates
 
 ALTER TABLE ONLY integrations
     ADD CONSTRAINT fk_e8fe908a34 FOREIGN KEY (group_id) REFERENCES namespaces(id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY ci_pipeline_artifact_states
+    ADD CONSTRAINT fk_e91a03779f FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY pages_domains
     ADD CONSTRAINT fk_ea2f6dfc6f FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE;
