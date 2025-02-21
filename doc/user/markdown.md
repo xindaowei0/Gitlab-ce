@@ -12,18 +12,10 @@ title: GitLab Flavored Markdown (GLFM)
 
 {{< /details >}}
 
-GitLab Flavored Markdown (GLFM) is a powerful markup language that formats text in the GitLab user interface.
-GLFM:
+When you enter text in the GitLab UI, GitLab assumes the text is in the Markdown language.
+The text is rendered with a set of styles. These styles are called *GitLab Flavored Markdown*.
 
-- Creates rich content with support for code, diagrams, math equations, and multimedia.
-- Links issues, merge requests, and other GitLab content with cross-references.
-- Organizes information with task lists, tables, and collapsible sections.
-- Supports syntax highlighting for over 100 programming languages.
-- Ensures accessibility with semantic heading structures and image descriptions.
-
-When you enter text in the GitLab UI, GitLab assumes the text is in GitLab Flavored Markdown. 
-
-You can use GitLab Flavored Markdown in:
+You can use GitLab Flavored Markdown in the following areas:
 
 - Comments
 - Issues
@@ -1609,13 +1601,11 @@ or
 - Merge requests.
 - Epics.
 
-{{< alert type="note" >}}
-
+NOTE:
 A table of contents renders also when you use the TOC code in single square brackets, regardless of
-being on its own line or not. This behavior is unintended.
+being on its own line or not.
+This behavior is unintended.
 For more information, see [issue 359077](https://gitlab.com/gitlab-org/gitlab/-/issues/359077).
-
-{{< /alert >}}
 
 ```markdown
 This sentence introduces my wiki page.

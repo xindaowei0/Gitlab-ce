@@ -2942,9 +2942,6 @@ msgstr ""
 msgid "AccessTokens|Copy static object token"
 msgstr ""
 
-msgid "AccessTokens|Copy token"
-msgstr ""
-
 msgid "AccessTokens|Create %{type}"
 msgstr ""
 
@@ -2952,9 +2949,6 @@ msgid "AccessTokens|Created"
 msgstr ""
 
 msgid "AccessTokens|Created date"
-msgstr ""
-
-msgid "AccessTokens|Enable DPoP"
 msgstr ""
 
 msgid "AccessTokens|Expiration date"
@@ -2979,9 +2973,6 @@ msgid "AccessTokens|For example, the application using the token or the purpose 
 msgstr ""
 
 msgid "AccessTokens|For example, the application using the token or the purpose of the token. Do not give sensitive information for the name of the token, as it will be visible to all %{resource_type} members."
-msgstr ""
-
-msgid "AccessTokens|How do I use DPoP headers?"
 msgstr ""
 
 msgid "AccessTokens|IP: %{ips}"
@@ -3016,9 +3007,6 @@ msgstr ""
 msgid "AccessTokens|Lifetime"
 msgstr ""
 
-msgid "AccessTokens|Make sure you save it - you won't be able to access it again."
-msgstr ""
-
 msgid "AccessTokens|Name"
 msgstr ""
 
@@ -3035,12 +3023,6 @@ msgid "AccessTokens|Personal / project / group access token expiration"
 msgstr ""
 
 msgid "AccessTokens|Personal access tokens"
-msgstr ""
-
-msgid "AccessTokens|Require DPoP headers to access the REST or GraphQL API with a personal access token."
-msgstr ""
-
-msgid "AccessTokens|Require Demonstrating Proof of Possession (DPoP) headers"
 msgstr ""
 
 msgid "AccessTokens|Revoke"
@@ -3122,9 +3104,6 @@ msgid "AccessTokens|Your incoming email token authenticates you when you create 
 msgstr ""
 
 msgid "AccessTokens|Your static object token authenticates you when repository static objects (such as archives or blobs) are served from an external storage."
-msgstr ""
-
-msgid "AccessTokens|Your token"
 msgstr ""
 
 msgid "Accessibility"
@@ -6136,9 +6115,6 @@ msgstr ""
 msgid "AmazonQ|Always off"
 msgstr ""
 
-msgid "AmazonQ|Amazon Q"
-msgstr ""
-
 msgid "AmazonQ|Amazon Q Configuration"
 msgstr ""
 
@@ -6313,13 +6289,7 @@ msgstr ""
 msgid "AmazonQ|Use Amazon Q to automate workflows, create a merge request from an issue, upgrade Java, and improve your code with AI-powered reviews."
 msgstr ""
 
-msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java."
-msgstr ""
-
 msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java. %{link_start}Learn more%{link_end}."
-msgstr ""
-
-msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java. GitLab Duo with Amazon Q is separate from GitLab Duo Pro and Enterprise."
 msgstr ""
 
 msgid "AmazonQ|Use GitLab Duo with Amazon Q to create and review merge requests and upgrade Java. GitLab Duo with Amazon Q is separate from GitLab Duo Pro and Enterprise. %{linkStart}Learn more%{linkEnd}."
@@ -6442,7 +6412,7 @@ msgstr ""
 msgid "An error occurred previewing the blob"
 msgstr ""
 
-msgid "An error occurred when trying to display this GLQL view:"
+msgid "An error occurred when trying to display this GLQL block:"
 msgstr ""
 
 msgid "An error occurred when updating the title"
@@ -9577,9 +9547,6 @@ msgstr ""
 msgid "Billing|Awaiting member signup"
 msgstr ""
 
-msgid "Billing|Cannot remove the last owner."
-msgstr ""
-
 msgid "Billing|Cannot remove user"
 msgstr ""
 
@@ -10816,9 +10783,6 @@ msgstr ""
 msgid "BulkImport|Because of settings on the source GitLab instance or group, you can't import projects with this group. To permit importing projects with this group, reconfigure the source GitLab instance or group. %{linkStart}Learn more.%{linkEnd}"
 msgstr ""
 
-msgid "BulkImport|Bulk reassignment failed"
-msgstr ""
-
 msgid "BulkImport|Check that the source instance base URL and the personal access token meet the necessary requirements."
 msgstr ""
 
@@ -10987,9 +10951,6 @@ msgstr ""
 msgid "BulkImport|This %{importable} was imported from another instance."
 msgstr ""
 
-msgid "BulkImport|Unable to process the CSV file for %{strong_open}%{group}%{strong_close} to reassign placeholders. Try to upload the file again."
-msgstr ""
-
 msgid "BulkImport|Unsupported GitLab version. Minimum supported version is '%{version}'."
 msgstr ""
 
@@ -11000,9 +10961,6 @@ msgid "BulkImport|View import history"
 msgstr ""
 
 msgid "BulkImport|View import results"
-msgstr ""
-
-msgid "BulkImport|View placeholders"
 msgstr ""
 
 msgid "BulkImport|Your imported groups and projects will appear here."
@@ -11794,9 +11752,6 @@ msgid "Change reviewers."
 msgstr ""
 
 msgid "Change role"
-msgstr ""
-
-msgid "Change severity"
 msgstr ""
 
 msgid "Change status"
@@ -14658,9 +14613,6 @@ msgstr ""
 msgid "Compliance frameworks"
 msgstr ""
 
-msgid "Compliance requirement control successfully deleted"
-msgstr ""
-
 msgid "Compliance requirement successfully deleted"
 msgstr ""
 
@@ -14679,12 +14631,6 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Default"
 msgstr ""
 
-msgid "ComplianceFrameworksReport|Default framework removed successfully"
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Default framework set successfully"
-msgstr ""
-
 msgid "ComplianceFrameworksReport|Description"
 msgstr ""
 
@@ -14694,22 +14640,10 @@ msgstr ""
 msgid "ComplianceFrameworksReport|Failed to export framework"
 msgstr ""
 
-msgid "ComplianceFrameworksReport|Failed to remove default framework"
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Failed to set default framework"
-msgstr ""
-
 msgid "ComplianceFrameworksReport|Framework ID copied to clipboard."
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Policies"
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Remove as default framework"
-msgstr ""
-
-msgid "ComplianceFrameworksReport|Set as default framework"
 msgstr ""
 
 msgid "ComplianceFrameworksReport|Use the compliance framework ID in configuration or API requests."
@@ -17319,6 +17253,9 @@ msgstr ""
 msgid "CreateValueStreamForm|Name is required"
 msgstr ""
 
+msgid "CreateValueStreamForm|New Value Stream"
+msgstr ""
+
 msgid "CreateValueStreamForm|New stage"
 msgstr ""
 
@@ -17829,10 +17766,10 @@ msgstr ""
 msgid "CycleAnalyticsEvent|Issue first mentioned in a commit"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Issue label added"
+msgid "CycleAnalyticsEvent|Issue label was added"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Issue label removed"
+msgid "CycleAnalyticsEvent|Issue label was removed"
 msgstr ""
 
 msgid "CycleAnalyticsEvent|Issue last edited"
@@ -17847,25 +17784,22 @@ msgstr ""
 msgid "CycleAnalyticsEvent|Merge request first assigned"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request first committed"
+msgid "CycleAnalyticsEvent|Merge request first commit time"
 msgstr ""
 
 msgid "CycleAnalyticsEvent|Merge request first deployed to production"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request label added"
+msgid "CycleAnalyticsEvent|Merge request label was added"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request label removed"
+msgid "CycleAnalyticsEvent|Merge request label was removed"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request last approved"
+msgid "CycleAnalyticsEvent|Merge request last build finish time"
 msgstr ""
 
-msgid "CycleAnalyticsEvent|Merge request last build finished"
-msgstr ""
-
-msgid "CycleAnalyticsEvent|Merge request last build started"
+msgid "CycleAnalyticsEvent|Merge request last build start time"
 msgstr ""
 
 msgid "CycleAnalyticsEvent|Merge request last edited"
@@ -17875,6 +17809,9 @@ msgid "CycleAnalyticsEvent|Merge request merged"
 msgstr ""
 
 msgid "CycleAnalyticsEvent|Merge request reviewer first assigned"
+msgstr ""
+
+msgid "CycleAnalyticsEvent|Merge request was last approved at"
 msgstr ""
 
 msgid "CycleAnalyticsStage|Code"
@@ -17942,7 +17879,7 @@ msgstr ""
 msgid "CycleAnalytics|Median duration"
 msgstr ""
 
-msgid "CycleAnalytics|New value stream"
+msgid "CycleAnalytics|New value stream…"
 msgstr ""
 
 msgid "CycleAnalytics|No data"
@@ -18270,9 +18207,6 @@ msgid "DORA4Metrics|Total projects (%{count}) with DORA metrics"
 msgstr ""
 
 msgid "DORA4Metrics|You have insufficient permissions to view"
-msgstr ""
-
-msgid "DPoP preference updated."
 msgstr ""
 
 msgid "DSN"
@@ -21393,9 +21327,6 @@ msgstr ""
 msgid "Download PDF"
 msgstr ""
 
-msgid "Download all"
-msgstr ""
-
 msgid "Download artifacts"
 msgstr ""
 
@@ -21466,9 +21397,6 @@ msgid "Drop or %{linkStart}upload%{linkEnd} file to attach"
 msgstr ""
 
 msgid "Drop or %{linkStart}upload%{linkEnd} files to attach"
-msgstr ""
-
-msgid "Drop or upload file to attach"
 msgstr ""
 
 msgid "Drop your designs to start your upload."
@@ -23891,9 +23819,6 @@ msgstr ""
 msgid "Exceptions"
 msgstr ""
 
-msgid "Excluded users"
-msgstr ""
-
 msgid "Excluding %d project with no DORA metrics."
 msgid_plural "Excluding %d projects with no DORA metrics."
 msgstr[0] ""
@@ -24034,9 +23959,6 @@ msgid "Expires"
 msgstr ""
 
 msgid "Expires %{preposition} %{expires_at}"
-msgstr ""
-
-msgid "Expires at"
 msgstr ""
 
 msgid "Expiring soon"
@@ -24355,9 +24277,6 @@ msgstr ""
 msgid "Failed to destroy compliance requirement"
 msgstr ""
 
-msgid "Failed to destroy compliance requirement control"
-msgstr ""
-
 msgid "Failed to enqueue the rebase operation, possibly due to a long-lived transaction. Try again later."
 msgstr ""
 
@@ -24590,9 +24509,6 @@ msgid "Failed to validate password due to server or connection issue. Try again.
 msgstr ""
 
 msgid "Failure"
-msgstr ""
-
-msgid "Failures details"
 msgstr ""
 
 msgid "False"
@@ -26525,9 +26441,6 @@ msgstr ""
 msgid "GitLabPages|Your project is configured for GitLab Pages and the pipeline is running..."
 msgstr ""
 
-msgid "GitPod"
-msgstr ""
-
 msgid "Gitaly servers"
 msgstr ""
 
@@ -28247,12 +28160,6 @@ msgid "GroupSettings|Disable personal access tokens"
 msgstr ""
 
 msgid "GroupSettings|Emails are not encrypted. Concerned administrators may want to disable diff previews."
-msgstr ""
-
-msgid "GroupSettings|Enable JWT format for CI/CD job tokens"
-msgstr ""
-
-msgid "GroupSettings|Enable JWT format for the CI_JOB_TOKEN variable. When disabled, it uses the legacy database format."
 msgstr ""
 
 msgid "GroupSettings|Enable caching of hierarchical objects (subgroups and projects) to improve the performance of group-level features within a large group."
@@ -30001,9 +29908,6 @@ msgstr ""
 msgid "Import|An error occurred while fetching import details."
 msgstr ""
 
-msgid "Import|Close details"
-msgstr ""
-
 msgid "Import|Complete"
 msgstr ""
 
@@ -30023,9 +29927,6 @@ msgid "Import|Import from %{hostname} completed"
 msgstr ""
 
 msgid "Import|Import source user has an invalid status for this operation"
-msgstr ""
-
-msgid "Import|Importing"
 msgstr ""
 
 msgid "Import|In progress"
@@ -30061,13 +29962,7 @@ msgstr ""
 msgid "Import|Not started"
 msgstr ""
 
-msgid "Import|Open details"
-msgstr ""
-
 msgid "Import|Partially completed"
-msgstr ""
-
-msgid "Import|Pending"
 msgstr ""
 
 msgid "Import|Placeholder user record reassignment complete"
@@ -31094,9 +30989,6 @@ msgid "Integrations|can't exceed %{recipients_limit}"
 msgstr ""
 
 msgid "Integration|Branches for which notifications are to be sent"
-msgstr ""
-
-msgid "IntelliJ IDEA"
 msgstr ""
 
 msgid "IntelliJ IDEA (HTTPS)"
@@ -34263,9 +34155,6 @@ msgstr ""
 msgid "List of suitable GCP locations"
 msgstr ""
 
-msgid "List of users allowed to exceed the rate limit. Example: username1, username2"
-msgstr ""
-
 msgid "List of users who are allowed to exceed the rate limit. Example: username1, username2"
 msgstr ""
 
@@ -34288,9 +34177,6 @@ msgid "List your Bitbucket Server repositories"
 msgstr ""
 
 msgid "List your Gitea repositories"
-msgstr ""
-
-msgid "Load GLQL view"
 msgstr ""
 
 msgid "Load more"
@@ -35062,6 +34948,9 @@ msgid "Maximum push size"
 msgstr ""
 
 msgid "Maximum push size (MiB)"
+msgstr ""
+
+msgid "Maximum requests per 10 minutes per user"
 msgstr ""
 
 msgid "Maximum requests per minute"
@@ -36536,10 +36425,25 @@ msgstr ""
 msgid "MissingSSHKeyWarningLink|You won't be able to pull or push repositories via SSH until you add an SSH key to your profile"
 msgstr ""
 
+msgid "MlExperimentTracking|-"
+msgstr ""
+
 msgid "MlExperimentTracking|Are you sure you would like to delete this model?"
 msgstr ""
 
+msgid "MlExperimentTracking|Artifacts"
+msgstr ""
+
+msgid "MlExperimentTracking|Author"
+msgstr ""
+
+msgid "MlExperimentTracking|CI Job"
+msgstr ""
+
 msgid "MlExperimentTracking|Create an experiment using MLflow"
+msgstr ""
+
+msgid "MlExperimentTracking|Create new runs"
 msgstr ""
 
 msgid "MlExperimentTracking|Created"
@@ -36575,6 +36479,9 @@ msgstr ""
 msgid "MlExperimentTracking|Deleting this run will delete the associated parameters, metrics, and metadata."
 msgstr ""
 
+msgid "MlExperimentTracking|Details"
+msgstr ""
+
 msgid "MlExperimentTracking|Download as CSV"
 msgstr ""
 
@@ -36593,6 +36500,9 @@ msgstr ""
 msgid "MlExperimentTracking|Failed to load experiment candidates with error: %{message}"
 msgstr ""
 
+msgid "MlExperimentTracking|Filter runs"
+msgstr ""
+
 msgid "MlExperimentTracking|Get started with model experiments!"
 msgstr ""
 
@@ -36600,6 +36510,9 @@ msgid "MlExperimentTracking|Key"
 msgstr ""
 
 msgid "MlExperimentTracking|Last activity"
+msgstr ""
+
+msgid "MlExperimentTracking|Machine learning experiment tracking"
 msgstr ""
 
 msgid "MlExperimentTracking|Model experiments"
@@ -36611,10 +36524,22 @@ msgstr ""
 msgid "MlExperimentTracking|Name"
 msgstr ""
 
+msgid "MlExperimentTracking|No artifacts"
+msgstr ""
+
 msgid "MlExperimentTracking|No candidates associated with this experiment"
 msgstr ""
 
 msgid "MlExperimentTracking|No logged experiment metadata"
+msgstr ""
+
+msgid "MlExperimentTracking|No name"
+msgstr ""
+
+msgid "MlExperimentTracking|No runs"
+msgstr ""
+
+msgid "MlExperimentTracking|No runs logged for the query. Create new runs using the MLflow client."
 msgstr ""
 
 msgid "MlExperimentTracking|Number of runs"
@@ -36728,7 +36653,7 @@ msgstr ""
 msgid "MlModelRegistry|Create your machine learning using GitLab directly or using the MLflow client"
 msgstr ""
 
-msgid "MlModelRegistry|Create/Import model"
+msgid "MlModelRegistry|Create/Import"
 msgstr ""
 
 msgid "MlModelRegistry|Creating a model"
@@ -36819,9 +36744,6 @@ msgid "MlModelRegistry|Failed to load model versions with error: %{message}"
 msgstr ""
 
 msgid "MlModelRegistry|Failed to load model with error: %{message}"
-msgstr ""
-
-msgid "MlModelRegistry|Failed to load models with error: %{message}"
 msgstr ""
 
 msgid "MlModelRegistry|File \"%{name}\" is %{size}. It is larger than max allowed size of %{maxAllowedFileSize}"
@@ -36989,6 +36911,9 @@ msgstr ""
 msgid "MlModelRegistry|Subfolder cannot contain spaces"
 msgstr ""
 
+msgid "MlModelRegistry|This model has no runs"
+msgstr ""
+
 msgid "MlModelRegistry|Total versions"
 msgstr ""
 
@@ -37026,9 +36951,6 @@ msgid "MlModelRegistry|Versions"
 msgstr ""
 
 msgid "MlModelRegistry|folder name"
-msgstr ""
-
-msgid "MlModelRegistry|version"
 msgstr ""
 
 msgid "Mock an external CI integration."
@@ -38114,9 +38036,6 @@ msgstr ""
 msgid "No access"
 msgstr ""
 
-msgid "No active Support PIN."
-msgstr ""
-
 msgid "No activities found"
 msgstr ""
 
@@ -38564,9 +38483,6 @@ msgid "Not permitted to destroy framework"
 msgstr ""
 
 msgid "Not permitted to destroy requirement"
-msgstr ""
-
-msgid "Not permitted to destroy requirement control"
 msgstr ""
 
 msgid "Not permitted to reset user feed token"
@@ -40069,7 +39985,7 @@ msgstr ""
 msgid "Online license"
 msgstr ""
 
-msgid "Only %{n} GLQL views can be automatically displayed on a page. Click the button below to manually display this block."
+msgid "Only %{n} GLQL blocks can be automatically displayed on a page. Click the button below to manually display this block."
 msgstr ""
 
 msgid "Only %{workspaceType} members with %{permissions} can view or be notified about this %{issuableType}."
@@ -44426,22 +44342,13 @@ msgstr ""
 msgid "Profiles|Expires"
 msgstr ""
 
-msgid "Profiles|Failed to generate new Support PIN."
-msgstr ""
-
 msgid "Profiles|Feed token could not be reset"
 msgstr ""
 
 msgid "Profiles|Feed token was successfully reset"
 msgstr ""
 
-msgid "Profiles|For some actions you request, the Support team may ask you to authenticate your request by generating a Support PIN."
-msgstr ""
-
 msgid "Profiles|Full name"
-msgstr ""
-
-msgid "Profiles|Generate New PIN"
 msgstr ""
 
 msgid "Profiles|GitLab is unable to verify your identity automatically. For security purposes, you must set a password by %{openingTag}resetting your password%{closingTag} to delete your account."
@@ -44493,9 +44400,6 @@ msgid "Profiles|Main settings"
 msgstr ""
 
 msgid "Profiles|Manage two-factor authentication"
-msgstr ""
-
-msgid "Profiles|New Support PIN generated successfully."
 msgstr ""
 
 msgid "Profiles|No \"&lt;\" or \"&gt;\" characters, please."
@@ -44574,15 +44478,6 @@ msgid "Profiles|Some options are unavailable for LDAP accounts"
 msgstr ""
 
 msgid "Profiles|Static object token was successfully reset"
-msgstr ""
-
-msgid "Profiles|Support PIN"
-msgstr ""
-
-msgid "Profiles|Support Pin expires at:"
-msgstr ""
-
-msgid "Profiles|Support Pin:"
 msgstr ""
 
 msgid "Profiles|Tell us about yourself in fewer than 250 characters."
@@ -46165,9 +46060,6 @@ msgstr ""
 msgid "ProjectsNew|Get started with one of our popular project templates."
 msgstr ""
 
-msgid "ProjectsNew|GitLab project export"
-msgstr ""
-
 msgid "ProjectsNew|Gitea host URL"
 msgstr ""
 
@@ -46207,9 +46099,6 @@ msgstr ""
 msgid "ProjectsNew|Must start with a lowercase or uppercase letter, digit, emoji, or underscore. Can also contain dots, pluses, dashes, or spaces."
 msgstr ""
 
-msgid "ProjectsNew|My awesome project"
-msgstr ""
-
 msgid "ProjectsNew|New project"
 msgstr ""
 
@@ -46228,15 +46117,6 @@ msgstr ""
 msgid "ProjectsNew|Please enter a valid personal access token."
 msgstr ""
 
-msgid "ProjectsNew|Please enter a valid project name."
-msgstr ""
-
-msgid "ProjectsNew|Please enter a valid project slug."
-msgstr ""
-
-msgid "ProjectsNew|Please upload a valid GitLab project export file."
-msgstr ""
-
 msgid "ProjectsNew|Project Configuration"
 msgstr ""
 
@@ -46244,9 +46124,6 @@ msgid "ProjectsNew|Project description %{tag_start}(optional)%{tag_end}"
 msgstr ""
 
 msgid "ProjectsNew|Project name"
-msgstr ""
-
-msgid "ProjectsNew|Project slug"
 msgstr ""
 
 msgid "ProjectsNew|Projects"
@@ -46265,9 +46142,6 @@ msgid "ProjectsNew|Select"
 msgstr ""
 
 msgid "ProjectsNew|Select a template"
-msgstr ""
-
-msgid "ProjectsNew|To move or copy an entire GitLab project from another GitLab installation to this one, navigate to the original project's settings page, generate an export file, and upload it here."
 msgstr ""
 
 msgid "ProjectsNew|Unable to suggest a path. Please refresh and try again."
@@ -46292,9 +46166,6 @@ msgid "ProjectsNew|Your project will be created at:"
 msgstr ""
 
 msgid "ProjectsNew|https://mycompany.fogbugz.com"
-msgstr ""
-
-msgid "ProjectsNew|my-awesome-project"
 msgstr ""
 
 msgid "Projects|An error occurred deleting the project. Please refresh the page to try again."
@@ -47847,9 +47718,6 @@ msgstr ""
 msgid "Remove approvers?"
 msgstr ""
 
-msgid "Remove as default"
-msgstr ""
-
 msgid "Remove asset link"
 msgstr ""
 
@@ -49009,9 +48877,6 @@ msgid "Role"
 msgstr ""
 
 msgid "Role promotions"
-msgstr ""
-
-msgid "Roles"
 msgstr ""
 
 msgid "Roles and permissions"
@@ -50430,6 +50295,9 @@ msgstr ""
 msgid "Save application"
 msgstr ""
 
+msgid "Save change"
+msgstr ""
+
 msgid "Save changes"
 msgstr ""
 
@@ -51614,11 +51482,6 @@ msgstr ""
 msgid "SecurityConfiguration|%{scanType} configuration code snippet"
 msgstr ""
 
-msgid "SecurityConfiguration|1 vulnerability"
-msgid_plural "SecurityConfiguration|%d vulnerabilities"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "SecurityConfiguration|An error occurred while creating the merge request."
 msgstr ""
 
@@ -51668,9 +51531,6 @@ msgid "SecurityConfiguration|High-level vulnerability statistics across projects
 msgstr ""
 
 msgid "SecurityConfiguration|Immediately begin risk analysis and remediation with application security features. Start with SAST and Secret Detection, available to all plans. Upgrade to Ultimate to get all features, including:"
-msgstr ""
-
-msgid "SecurityConfiguration|Learn more about our vulnerability data retention policies"
 msgstr ""
 
 msgid "SecurityConfiguration|Learn more about vulnerability training"
@@ -51736,13 +51596,7 @@ msgstr ""
 msgid "SecurityConfiguration|Using custom settings. You won't receive automatic updates on this variable. %{anchorStart}Restore to default%{anchorEnd}"
 msgstr ""
 
-msgid "SecurityConfiguration|Vulnerabilities are retained in the database for one year after the last update. After one year of inactivity, vulnerabilities are archived on the first of each month. Archives are removed after five years."
-msgstr ""
-
 msgid "SecurityConfiguration|Vulnerability Management"
-msgstr ""
-
-msgid "SecurityConfiguration|Vulnerability archives"
 msgstr ""
 
 msgid "SecurityConfiguration|Vulnerability details and statistics in the merge request"
@@ -53121,9 +52975,6 @@ msgstr ""
 msgid "SecurityReports|Attach to existing issue"
 msgstr ""
 
-msgid "SecurityReports|Attach to new issue"
-msgstr ""
-
 msgid "SecurityReports|CVSS v%{version}:"
 msgstr ""
 
@@ -53167,9 +53018,6 @@ msgid "SecurityReports|Container scanning for registry scans the latest tag of e
 msgstr ""
 
 msgid "SecurityReports|Create Jira issue"
-msgstr ""
-
-msgid "SecurityReports|Create issue"
 msgstr ""
 
 msgid "SecurityReports|Detected in external sources such as running containers and URLs. These vulnerabilities are not necessarily associated with your GitLab project."
@@ -54260,9 +54108,6 @@ msgstr ""
 msgid "Set a password on your account to pull or push via %{protocol}."
 msgstr ""
 
-msgid "Set as default"
-msgstr ""
-
 msgid "Set due date"
 msgstr ""
 
@@ -54344,7 +54189,7 @@ msgstr ""
 msgid "Set the per-user and per-IP address rate limits for the requests to Projects API."
 msgstr ""
 
-msgid "Set the per-user and per-IP address rate limits for the requests to Users API."
+msgid "Set the per-user rate limit for getting a user by ID via the API."
 msgstr ""
 
 msgid "Set the per-user rate limit for notes created by web or API requests."
@@ -54369,9 +54214,6 @@ msgid "Set time estimate to %{time_estimate}."
 msgstr ""
 
 msgid "Set to 0 for no size limit."
-msgstr ""
-
-msgid "Set to 0 to disable rate limits."
 msgstr ""
 
 msgid "Set to 0 to disable the limit."
@@ -54594,6 +54436,9 @@ msgid "Show all %{issuable_type}."
 msgstr ""
 
 msgid "Show all activity"
+msgstr ""
+
+msgid "Show all breadcrumbs"
 msgstr ""
 
 msgid "Show all comments"
@@ -58681,9 +58526,6 @@ msgstr ""
 msgid "There was an error retrieving the Jira users."
 msgstr ""
 
-msgid "There was an error retrying the job."
-msgstr ""
-
 msgid "There was an error running the job. Please try again."
 msgstr ""
 
@@ -61532,9 +61374,6 @@ msgstr ""
 msgid "Unable to suggest a path. Please refresh and try again."
 msgstr ""
 
-msgid "Unable to update DPoP preference."
-msgstr ""
-
 msgid "Unable to update label prioritization at this time"
 msgstr ""
 
@@ -63899,9 +63738,6 @@ msgid "VisibilityLevel|Unknown"
 msgstr ""
 
 msgid "Visit new homepage"
-msgstr ""
-
-msgid "Visual Studio Code"
 msgstr ""
 
 msgid "Visual Studio Code (HTTPS)"

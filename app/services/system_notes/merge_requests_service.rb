@@ -210,12 +210,6 @@ module SystemNotes
       create_note(NoteSummary.new(noteable, project, author, body, action: 'requested_changes'))
     end
 
-    def reviewed
-      body = "left review comments without approving or requesting changes"
-
-      create_note(NoteSummary.new(noteable, project, author, body, action: 'reviewed'))
-    end
-
     private
 
     def format_reason(reason)
