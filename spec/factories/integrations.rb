@@ -310,6 +310,13 @@ FactoryBot.define do
     token { 'api-token' }
   end
 
+  factory :amazon_q_integration, class: 'Integrations::AmazonQ' do
+    type { 'Integrations::AmazonQ' }
+    active { true }
+    instance { true }
+    role_arn { 'q' }
+  end
+
   factory :assembla_integration, class: 'Integrations::Assembla' do
     project
     token { 'secrettoken' }
