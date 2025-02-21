@@ -577,7 +577,8 @@ GitLab administrators can prevent this behavior:
 {{< details >}}
 
 - Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+- Offering: GitLab Self-Managed
+- Status: Experiment
 
 {{< /details >}}
 
@@ -587,6 +588,14 @@ GitLab administrators can prevent this behavior:
 - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/427400) in GitLab 17.9. Feature flag `disallow_private_profiles` removed.
 
 {{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag.
+For more information, see the history.
+This feature is available for testing, but not ready for production use.
+
+{{< /alert >}}
 
 By default, users can make their profiles private.
 GitLab administrators can disable this setting to require all user profiles to be public.
@@ -677,7 +686,7 @@ To increase the max attachment size to 200 MB in a
 If you receive intermittent push errors in your [Rails exceptions log](../logs/_index.md#exceptions_jsonlog), like this:
 
 ```plaintext
-Your push to this repository cannot be completed because this repository has exceeded the allocated storage for your project.
+Your push has been rejected, because this repository has exceeded its size limit.
 ```
 
 [Housekeeping](../housekeeping.md) tasks may be causing your repository size to grow.

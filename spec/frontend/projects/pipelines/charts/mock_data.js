@@ -189,17 +189,119 @@ export const mockPipelineStatistics = {
 export const mockEmptyPipelineAnalytics = {
   data: {
     project: {
-      id: 1,
+      id: 'gid://gitlab/Project/22',
       pipelineAnalytics: {
         aggregate: {
           count: '0',
           successCount: '0',
           failedCount: '0',
           durationStatistics: {
-            p50: null,
+            p50: 0.0,
+            __typename: 'CiDurationStatistics',
           },
+          __typename: 'PipelineAnalyticsPeriod',
         },
+        timeSeries: [
+          {
+            label: '2025-02-11',
+            successCount: '0',
+            failedCount: '0',
+            otherCount: '0',
+            durationStatistics: {
+              p50: 0.0,
+              p95: 0.0,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-12',
+            successCount: '0',
+            failedCount: '0',
+            otherCount: '0',
+            durationStatistics: {
+              p50: 0.0,
+              p95: 0.0,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-13',
+            successCount: '0',
+            failedCount: '0',
+            otherCount: '0',
+            durationStatistics: {
+              p50: 0.0,
+              p95: 0.0,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-14',
+            successCount: '0',
+            failedCount: '0',
+            otherCount: '0',
+            durationStatistics: {
+              p50: 0.0,
+              p95: 0.0,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-15',
+            successCount: '0',
+            failedCount: '0',
+            otherCount: '0',
+            durationStatistics: {
+              p50: 0.0,
+              p95: 0.0,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-16',
+            successCount: '0',
+            failedCount: '0',
+            otherCount: '0',
+            durationStatistics: {
+              p50: 0.0,
+              p95: 0.0,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-17',
+            successCount: '0',
+            failedCount: '0',
+            otherCount: '0',
+            durationStatistics: {
+              p50: 0.0,
+              p95: 0.0,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-18',
+            successCount: '0',
+            failedCount: '0',
+            otherCount: '0',
+            durationStatistics: {
+              p50: 0.0,
+              p95: 0.0,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+        ],
+        __typename: 'PipelineAnalytics',
       },
+      __typename: 'Project',
     },
   },
 };
@@ -207,35 +309,119 @@ export const mockEmptyPipelineAnalytics = {
 export const mockSevenDayPipelineAnalytics = {
   data: {
     project: {
-      id: 1,
+      id: 'gid://gitlab/Project/22',
       pipelineAnalytics: {
         aggregate: {
-          count: '100',
-          successCount: '80',
-          failedCount: '10',
+          count: '83',
+          successCount: '24',
+          failedCount: '33',
           durationStatistics: {
-            p50: '12345',
+            p50: 148.0,
+            __typename: 'CiDurationStatistics',
           },
+          __typename: 'PipelineAnalyticsPeriod',
         },
-      },
-    },
-  },
-};
-
-export const mockNinetyDayPipelineAnalytics = {
-  data: {
-    project: {
-      id: 1,
-      pipelineAnalytics: {
-        aggregate: {
-          count: '1800',
-          successCount: '600',
-          failedCount: '360',
-          durationStatistics: {
-            p50: '23456',
+        timeSeries: [
+          {
+            label: '2025-02-11',
+            successCount: '0',
+            failedCount: '0',
+            otherCount: '2',
+            durationStatistics: {
+              p50: 170.5,
+              p95: 208.75,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
           },
-        },
+          {
+            label: '2025-02-12',
+            successCount: '3',
+            failedCount: '4',
+            otherCount: '3',
+            durationStatistics: {
+              p50: 106.5,
+              p95: 207.2,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-13',
+            successCount: '7',
+            failedCount: '4',
+            otherCount: '2',
+            durationStatistics: {
+              p50: 162.0,
+              p95: 195.0,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-14',
+            successCount: '5',
+            failedCount: '7',
+            otherCount: '4',
+            durationStatistics: {
+              p50: 155.5,
+              p95: 228.25,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-15',
+            successCount: '1',
+            failedCount: '1',
+            otherCount: '3',
+            durationStatistics: {
+              p50: 133.0,
+              p95: 160.6,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-16',
+            successCount: '4',
+            failedCount: '6',
+            otherCount: '5',
+            durationStatistics: {
+              p50: 132.0,
+              p95: 187.7,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-17',
+            successCount: '4',
+            failedCount: '4',
+            otherCount: '3',
+            durationStatistics: {
+              p50: 170.0,
+              p95: 215.0,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+          {
+            label: '2025-02-18',
+            successCount: '0',
+            failedCount: '7',
+            otherCount: '4',
+            durationStatistics: {
+              p50: 162.0,
+              p95: 187.0,
+              __typename: 'CiDurationStatistics',
+            },
+            __typename: 'PipelineAnalyticsPeriod',
+          },
+        ],
+        __typename: 'PipelineAnalytics',
       },
+      __typename: 'Project',
     },
   },
 };
