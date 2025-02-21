@@ -25,7 +25,11 @@ export default {
 </script>
 <template>
   <div class="block builds-container">
-    <b class="gl-mb-2 gl-flex gl-font-semibold">{{ __('Related jobs') }}</b>
+    <h2
+      class="gl-m-0 gl-mb-2 gl-flex gl-text-base gl-font-semibold gl-leading-reset gl-text-default"
+    >
+      {{ __('Related jobs') }}
+    </h2>
     <job-container-item
       v-for="job in jobs"
       :key="job.id"
