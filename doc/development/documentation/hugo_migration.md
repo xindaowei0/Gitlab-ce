@@ -67,12 +67,19 @@ Our custom elements are:
 - GitLab SVG icons
 - Tabs
 
-For example:
+For example, before:
+
+```markdown
+WARNING:
+Don't delete your gitlabs!
+```
+
+And after:
 
 ```markdown
 {{</* alert type="warning" */>}}
 
-Don't delete your docs!
+Don't delete your gitlabs!
 
 {{</* /alert */>}}
 ```
