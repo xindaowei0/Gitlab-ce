@@ -25,8 +25,14 @@ module Gitlab
             nil, # we do not pass a key here as we are not checking the signature
             false # we are not verifying the signature or claims
           )
-        rescue JWT::DecodeError => e
-          raise Gitlab::Auth::DpopValidationError, "Malformed JWT, unable to decode. #{e.message}"
+        rescue JWT::ExpiredSignature
+          raise Gitlab::Auth::DpopValidationError, "Signature expired"
+        rescue JWT::InvalidIatError
+          raise Gitlab::Auth::DpopValidationError, "Invalid IAT value"
+        rescue JWT::MissingRequiredClaim => decode_error
+          raise Gitlab::Auth::DpopValidationError, decode_error.message
+        rescue StandardError => decode_error
+          raise Gitlab::Auth::DpopValidationError, "Unable to decode JWT. #{decode_error.message}"
         end
 
         # All comparisons should be case-sensitive, using secure comparison
