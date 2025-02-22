@@ -14,7 +14,7 @@ title: GitLab-managed Kubernetes resources
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16130) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `gitlab_managed_cluster_resources`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16130) in GitLab 17.9
 
 {{< /history >}}
 
@@ -101,8 +101,8 @@ objects:
   - apiVersion: rbac.authorization.k8s.io/v1
     kind: RoleBinding
     metadata:
-      name: bind-{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}
-      namespace: '{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}'
+      name: bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}
+      namespace: {{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}
     subjects:
       - kind: Group
         apiGroup: rbac.authorization.k8s.io

@@ -345,19 +345,11 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def first_commit
-    if Feature.enabled?(:optimized_commit_storage, project)
-      commits(load_from_gitaly: true).last
-    else
-      commits.last
-    end
+    commits.last
   end
 
   def last_commit
-    if Feature.enabled?(:optimized_commit_storage, project)
-      commits(load_from_gitaly: true).first
-    else
-      commits.first
-    end
+    commits.first
   end
 
   def base_commit
@@ -855,7 +847,7 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def save_commits
-    MergeRequestDiffCommit.create_bulk(self.id, compare.commits.reverse, skip_commit_data: Feature.enabled?(:optimized_commit_storage, project))
+    MergeRequestDiffCommit.create_bulk(self.id, compare.commits.reverse)
     self.class.uncached { merge_request_diff_commits.reset }
   end
 
