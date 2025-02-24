@@ -7,12 +7,14 @@ import { mapGetters, mapState, mapActions } from 'vuex';
 import JobLogTopBar from 'ee_else_ce/ci/job_details/components/job_log_top_bar.vue';
 import RootCauseAnalysisButton from 'ee_else_ce/ci/job_details/components/root_cause_analysis_button.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import glAbilitiesMixin from '~/vue_shared/mixins/gl_abilities_mixin';
 import { isScrolledToBottom } from '~/lib/utils/scroll_utils';
 import { __, sprintf } from '~/locale';
 import delayedJobMixin from '~/ci/mixins/delayed_job_mixin';
 import Log from '~/ci/job_details/components/log/log.vue';
 import { MANUAL_STATUS } from '~/ci/constants';
+import { reportToSentry } from '~/ci/utils';
 import EmptyState from './components/empty_state.vue';
 import EnvironmentsBlock from './components/environments_block.vue';
 import ErasedBlock from './components/erased_block.vue';
@@ -42,7 +44,7 @@ export default {
   directives: {
     SafeHtml,
   },
-  mixins: [delayedJobMixin, glAbilitiesMixin()],
+  mixins: [delayedJobMixin, glAbilitiesMixin(), glFeatureFlagMixin()],
   props: {
     artifactHelpUrl: {
       type: String,
@@ -135,14 +137,6 @@ export default {
     jobConfirmationMessage() {
       return this.job.status?.action?.confirmation_message;
     },
-    jobFailed() {
-      const failedGroups = ['failed', 'failed-with-warnings'];
-
-      return failedGroups.includes(this.job.status.group);
-    },
-    displayStickyFooter() {
-      return this.jobFailed && this.glAbilities.troubleshootJobWithAi;
-    },
   },
   watch: {
     // Once the job log is loaded,
@@ -179,6 +173,9 @@ export default {
     this.stopPolling();
     window.removeEventListener('resize', this.onResize);
     window.removeEventListener('scroll', this.updateScroll);
+  },
+  errorCaptured(err, _vm, info) {
+    reportToSentry(this.$options.name, `error: ${err}, info: ${info}`);
   },
   methods: {
     ...mapActions([
@@ -325,19 +322,11 @@ export default {
 
           <log :search-results="searchResults" />
 
-          <nav
-            v-if="displayStickyFooter"
-            class="rca-bar-component gl-fixed gl-left-0 gl-flex gl-w-full gl-items-center"
-            data-testid="rca-bar-component"
-          >
-            <div class="rca-bar-content gl-flex gl-w-full" data-testid="rca-bar-content">
-              <root-cause-analysis-button
-                :job-id="job.id"
-                :job-status-group="job.status.group"
-                :can-troubleshoot-job="glAbilities.troubleshootJobWithAi"
-              />
-            </div>
-          </nav>
+          <root-cause-analysis-button
+            :job-id="job.id"
+            :job-status-group="job.status.group"
+            :can-troubleshoot-job="glAbilities.troubleshootJobWithAi"
+          />
         </div>
         <!-- EO job log -->
 

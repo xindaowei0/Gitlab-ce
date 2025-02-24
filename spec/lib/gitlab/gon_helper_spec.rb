@@ -81,8 +81,6 @@ RSpec.describe Gitlab::GonHelper, feature_category: :shared do
 
     context 'when ui_for_organizations feature flag is enabled' do
       context 'when current_organization is set', :with_current_organization do
-        subject(:add_gon_variables) { helper.add_gon_variables }
-
         before do
           Current.organization = current_organization
         end
@@ -92,10 +90,8 @@ RSpec.describe Gitlab::GonHelper, feature_category: :shared do
             current_organization.slice(:id, :name, :web_url, :avatar_url)
           )
 
-          add_gon_variables
+          helper.add_gon_variables
         end
-
-        it_behaves_like 'internal event not tracked'
       end
 
       context 'when current_organization is not set' do
@@ -169,7 +165,7 @@ RSpec.describe Gitlab::GonHelper, feature_category: :shared do
         .and_return(gon)
     end
 
-    it 'pushes a feature flag to the frontend with a true value' do
+    it 'pushes a feature flag to the frontend with the provided value' do
       expect(gon)
         .to receive(:push)
         .with({ features: { 'myFeatureFlag' => true } }, true)
@@ -177,16 +173,12 @@ RSpec.describe Gitlab::GonHelper, feature_category: :shared do
       helper.push_force_frontend_feature_flag(:my_feature_flag, true)
     end
 
-    it 'pushes a feature flag to the frontend with a false value' do
+    it 'pushes a disabled feature flag if provided value is nil' do
       expect(gon)
         .to receive(:push)
         .with({ features: { 'myFeatureFlag' => false } }, true)
 
-      helper.push_force_frontend_feature_flag(:my_feature_flag, false)
-    end
-
-    it 'raises an ArgumentError if argument is not a boolean' do
-      expect { helper.push_force_frontend_feature_flag(:my_feature_flag, Object.new) }.to raise_error ArgumentError
+      helper.push_force_frontend_feature_flag(:my_feature_flag, nil)
     end
   end
 

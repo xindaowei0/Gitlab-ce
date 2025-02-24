@@ -57,7 +57,7 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       end
 
       it 'must not be a placeholder email' do
-        member.invite_email = 'gitlab_migration_placeholder_user@noreply.localhost'
+        member.invite_email = "gitlab_migration_5c34ae6b9_1@#{Settings.gitlab.host}"
 
         expect(member).not_to be_valid
       end
@@ -181,31 +181,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         it 'is not valid' do
           expect(new_member).not_to be_valid
         end
-      end
-    end
-
-    context 'when access_level is nil' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:user) { create(:user) }
-      let_it_be(:member) { create(:group_member, source: group, user: user) }
-
-      shared_examples 'returns the correct validation error' do
-        specify do
-          member.access_level = nil
-
-          member.validate
-
-          expect(member.errors.messages[:access_level]).to include("is not included in the list")
-        end
-      end
-
-      it_behaves_like 'returns the correct validation error'
-
-      context 'for a subgroup member' do
-        let_it_be(:subgroup) { create(:group, parent: group) }
-        let_it_be(:member) { create(:group_member, source: subgroup, user: user) }
-
-        it_behaves_like 'returns the correct validation error'
       end
     end
   end
@@ -570,15 +545,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
         it { is_expected.not_to include @accepted_requested_member }
         it { is_expected.not_to include @blocked_maintainer }
         it { is_expected.not_to include @blocked_developer }
-      end
-    end
-
-    describe '.with_at_least_access_level' do
-      it 'filters members with the at least the specified access level' do
-        results = described_class.with_at_least_access_level(::Gitlab::Access::MAINTAINER)
-
-        expect(results).to include(@owner, @maintainer)
-        expect(results).not_to include(@developer)
       end
     end
 
@@ -1015,16 +981,6 @@ RSpec.describe Member, feature_category: :groups_and_projects do
     it { is_expected.to contain_exactly(membership_without_custom_role) }
   end
 
-  describe '.coerce_to_no_access' do
-    let_it_be(:member) { create(:group_member) }
-
-    it 'returns NO_ACCESS for the member' do
-      members = described_class.id_in(member.id).coerce_to_no_access.to_a
-
-      expect(members.first.access_level).to eq(Gitlab::Access::NO_ACCESS)
-    end
-  end
-
   describe '.with_group_group_sharing_access' do
     let_it_be(:shared_group) { create(:group) }
     let_it_be(:invited_group) { create(:group) }
@@ -1214,17 +1170,17 @@ RSpec.describe Member, feature_category: :groups_and_projects do
     end
 
     context 'when after accepting invite' do
+      include NotificationHelpers
+
       let_it_be(:group) { create(:group, require_two_factor_authentication: true) }
       let_it_be(:member, reload: true) { create(:group_member, :invited, source: group) }
       let_it_be(:email) { member.invite_email }
       let(:user) { build(:user, email: email) }
 
-      it 'enqueues an invite accepted email' do
-        allow(Members::InviteAcceptedMailer).to receive(:email).with(member: member).and_call_original
+      it 'enqueues an email to user' do
+        member.accept_invite!(user)
 
-        expect do
-          member.accept_invite!(user)
-        end.to have_enqueued_mail(Members::InviteAcceptedMailer, :email)
+        expect_enqueud_email(member.real_source_type, member.id, mail: 'member_invite_accepted_email')
       end
 
       it 'calls updates the two factor requirement' do
@@ -1257,12 +1213,10 @@ RSpec.describe Member, feature_category: :groups_and_projects do
       expect(member).to be_destroyed
     end
 
-    it 'enqueues an invite declined email' do
-      allow(Members::InviteDeclinedMailer).to receive(:email).with(member: member).and_call_original
+    it 'calls #after_decline_invite' do
+      expect(member).to receive(:after_decline_invite)
 
-      expect do
-        member.decline_invite!
-      end.to have_enqueued_mail(Members::InviteDeclinedMailer, :email)
+      member.decline_invite!
     end
   end
 

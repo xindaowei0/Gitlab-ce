@@ -40,20 +40,11 @@ RSpec.describe Groups::Settings::AccessTokensController, feature_category: :syst
     it_behaves_like 'feature unavailable'
     it_behaves_like 'GET resource access tokens available'
     it_behaves_like 'GET access tokens are paginated and ordered'
-  end
-
-  describe 'GET /:namespace/-/settings/access_tokens/inactive.json' do
-    subject(:get_inactive_access_tokens) do
-      get inactive_group_settings_access_tokens_path(resource, format: :json)
-      response
-    end
-
-    it_behaves_like 'feature unavailable'
-    it_behaves_like 'GET inactive access tokens'
+    it_behaves_like 'GET access tokens includes inactive tokens'
   end
 
   describe 'POST /:namespace/-/settings/access_tokens' do
-    let(:access_token_params) { { name: 'Nerd bot', description: 'Nerd bot description', scopes: ["api"], expires_at: Date.today + 1.month } }
+    let(:access_token_params) { { name: 'Nerd bot', scopes: ["api"], expires_at: Date.today + 1.month } }
 
     subject do
       post group_settings_access_tokens_path(resource), params: { resource_access_token: access_token_params }
@@ -120,7 +111,6 @@ RSpec.describe Groups::Settings::AccessTokensController, feature_category: :syst
 
     it 'sets available scopes' do
       expect(assigns(:scopes)).to include(Gitlab::Auth::K8S_PROXY_SCOPE)
-      expect(assigns(:scopes)).to include(Gitlab::Auth::SELF_ROTATE_SCOPE)
     end
   end
 end

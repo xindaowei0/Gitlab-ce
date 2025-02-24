@@ -2,6 +2,7 @@
 # Cop supports --autocorrect.
 RSpec/Dialect:
   Exclude:
+    - 'ee/spec/controllers/admin/application_settings_controller_spec.rb'
     - 'ee/spec/helpers/ee/personal_access_tokens_helper_spec.rb'
     - 'ee/spec/lib/ee/gitlab/gon_helper_spec.rb'
     - 'ee/spec/lib/ee/gitlab/saas_spec.rb'
@@ -12,6 +13,7 @@ RSpec/Dialect:
     - 'ee/spec/models/gitlab_subscriptions/features_spec.rb'
     - 'ee/spec/models/license_spec.rb'
     - 'ee/spec/models/merge_request_spec.rb'
+    - 'ee/spec/models/project_feature_spec.rb'
     - 'ee/spec/models/work_items/type_spec.rb'
     - 'ee/spec/policies/project_policy_spec.rb'
     - 'ee/spec/requests/api/epic_boards_spec.rb'

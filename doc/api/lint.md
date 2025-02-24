@@ -2,15 +2,13 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: CI Lint API
 ---
 
-{{< details >}}
+# CI Lint API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 ## Validate sample CI/CD configuration
 
@@ -46,8 +44,7 @@ Example responses:
     "valid": true,
     "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
     "errors": [],
-    "warnings": [],
-    "includes": []
+    "warnings": []
   }
   ```
 
@@ -56,23 +53,18 @@ Example responses:
   ```json
   {
     "valid": false,
+    "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
     "errors": [
       "jobs config should contain at least one visible job"
     ],
-    "warnings": [],
-    "merged_yaml": "---\n\".job\":\n  script:\n  - echo \"A hidden job\"\n",
-    "includes": []
+    "warnings": []
   }
   ```
 
 ## Validate a project's CI/CD configuration
 
-{{< history >}}
-
-- `sha` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369212) in GitLab 16.5.
-- `sha` and `ref` [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143098) to `content_ref` and `dry_run_ref` in GitLab 16.10.
-
-{{< /history >}}
+> - `sha` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/369212) in GitLab 16.5.
+> - `sha` and `ref` [renamed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/143098) to `content_ref` and `dry_run_ref` in GitLab 16.10.
 
 Checks if a project's `.gitlab-ci.yml` configuration in a given ref (the
 `content_ref` parameter, by default `HEAD` of the project's default branch) is valid.
@@ -102,81 +94,29 @@ curl "https://gitlab.example.com/api/v4/projects/:id/ci/lint"
 
 Example responses:
 
-- Valid configuration, with `include.yml` as an [included file](../ci/yaml/_index.md#include)
-  and `include_jobs` set to `true`:
+- Valid configuration:
 
-  ```json
-  {
-    "valid": true,
-    "errors": [],
-    "warnings": [],
-    "merged_yaml": "---\ninclude-job:\n  script:\n  - echo \"An included job\"\njob:\n  rules:\n  - if: \"$CI_COMMIT_BRANCH\"\n  script:\n  - echo \"A test job\"\n",
-    "includes": [
-      {
-        "type": "local",
-        "location": "include.yml",
-        "blob": "https://gitlab.example.com/test-group/test-project/-/blob/ef5014c045873c5c4ffeb7a2f5be021a1d3ed703/include.yml",
-        "raw": "https://gitlab.example.com/test-group/test-project/-/raw/ef5014c045873c5c4ffeb7a2f5be021a1d3ed703/include.yml",
-        "extra": {},
-        "context_project": "test-group/test-project",
-        "context_sha": "ef5014c045873c5c4ffeb7a2f5be021a1d3ed703"
-      }
-    ],
-    "jobs": [
-      {
-        "name": "include-job",
-        "stage": "test",
-        "before_script": [],
-        "script": [
-          "echo \"An included job\""
-        ],
-        "after_script": [],
-        "tag_list": [],
-        "only": {
-          "refs": [
-            "branches",
-            "tags"
-          ]
-        },
-        "except": null,
-        "environment": null,
-        "when": "on_success",
-        "allow_failure": false,
-        "needs": null
-      },
-      {
-        "name": "job",
-        "stage": "test",
-        "before_script": [],
-        "script": [
-          "echo \"A test job\""
-        ],
-        "after_script": [],
-        "tag_list": [],
-        "only": null,
-        "except": null,
-        "environment": null,
-        "when": "on_success",
-        "allow_failure": false,
-        "needs": null
-      }
-    ]
-  }
-  ```
+```json
+{
+  "valid": true,
+  "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
+  "errors": [],
+  "warnings": []
+}
+```
 
 - Invalid configuration:
 
-  ```json
-  {
-    "valid": false,
-    "errors": [
-      "jobs config should contain at least one visible job"
-    ],
-    "warnings": [],
-    "merged_yaml": "---\n\".job\":\n  script:\n  - echo \"A hidden job\"\n",
-    "includes": []
-  }
-  ```
+```json
+{
+  "valid": false,
+  "merged_yaml": "---\ntest_job:\n  script: echo 1\n",
+  "errors": [
+    "jobs config should contain at least one visible job"
+  ],
+  "warnings": []
+}
+```
 
 ## Use jq to create and process YAML & JSON payloads
 

@@ -33,7 +33,7 @@ class Project < ApplicationRecord
   include FeatureGate
   include OptionallySearch
   include FromUnion
-  include ::Repositories::CanHousekeepRepository
+  include Repositories::CanHousekeepRepository
   include EachBatch
   include GitlabRoutingHelper
   include BulkMemberAccessLoad
@@ -427,7 +427,6 @@ class Project < ApplicationRecord
   has_many :alert_management_http_integrations, class_name: 'AlertManagement::HttpIntegration', inverse_of: :project
 
   has_many :container_registry_protection_rules, class_name: 'ContainerRegistry::Protection::Rule', inverse_of: :project
-  has_many :container_registry_protection_tag_rules, class_name: 'ContainerRegistry::Protection::TagRule', inverse_of: :project
   # Container repositories need to remove data from the container registry,
   # which is not managed by the DB. Hence we're still using dependent: :destroy
   # here.
@@ -455,7 +454,7 @@ class Project < ApplicationRecord
   has_many :runner_projects, class_name: 'Ci::RunnerProject', inverse_of: :project
   has_many :runners, through: :runner_projects, source: :runner, class_name: 'Ci::Runner'
   has_many :variables, class_name: 'Ci::Variable'
-  has_many :triggers, ->(project) { Feature.enabled?(:trigger_token_expiration, project) ? not_expired : self }, class_name: 'Ci::Trigger'
+  has_many :triggers, class_name: 'Ci::Trigger'
   has_many :secure_files, class_name: 'Ci::SecureFile', dependent: :restrict_with_error
   has_many :environments
   has_many :environments_for_dashboard, -> { from(with_rank.unfoldered.available, :environments).where('rank <= 3') }, class_name: 'Environment'
@@ -539,7 +538,7 @@ class Project < ApplicationRecord
   with_options to: :team do
     delegate :members, prefix: true
     delegate :add_member, :add_members, :member?
-    delegate :add_guest, :add_planner, :add_reporter, :add_developer, :add_maintainer, :add_owner, :add_role
+    delegate :add_guest, :add_reporter, :add_developer, :add_maintainer, :add_owner, :add_role
     delegate :has_user?
   end
 
@@ -565,7 +564,6 @@ class Project < ApplicationRecord
       delegate :allow_fork_pipelines_to_run_in_parent_project, :allow_fork_pipelines_to_run_in_parent_project=
       delegate :separated_caches, :separated_caches=
       delegate :id_token_sub_claim_components, :id_token_sub_claim_components=
-      delegate :delete_pipelines_in_seconds, :delete_pipelines_in_seconds=
     end
   end
 
@@ -580,7 +578,6 @@ class Project < ApplicationRecord
     delegate :mr_default_target_self, :mr_default_target_self=
     delegate :previous_default_branch, :previous_default_branch=
     delegate :squash_option, :squash_option=
-    delegate :extended_prat_expiry_webhooks_execute, :extended_prat_expiry_webhooks_execute=
 
     with_options allow_nil: true do
       delegate :merge_commit_template, :merge_commit_template=
@@ -818,11 +815,6 @@ class Project < ApplicationRecord
       .where(project_pages_metadata: { project_id: nil })
   end
 
-  scope :with_namespace_domain_pages, -> do
-    joins(:project_setting)
-      .where(project_setting: { pages_unique_domain_enabled: false })
-  end
-
   scope :with_api_commit_entity_associations, -> {
     preload(:project_feature, :route, namespace: [:route, :owner])
   }
@@ -1015,25 +1007,6 @@ class Project < ApplicationRecord
         'INNER JOIN project_authorizations ON project_authorizations.user_id = banned_users.user_id'
       ).where('projects.creator_id = banned_users.user_id')
         .where('project_authorizations.project_id = projects.id')
-        .where(project_authorizations: { access_level: Gitlab::Access::OWNER })
-    )
-  end
-
-  scope :with_created_and_owned_by_banned_user, -> do
-    where_exists(
-      Users::BannedUser.joins(
-        'INNER JOIN project_authorizations ON project_authorizations.user_id = banned_users.user_id'
-      ).where('projects.creator_id = banned_users.user_id')
-        .where('project_authorizations.project_id = projects.id')
-        .where(project_authorizations: { access_level: Gitlab::Access::OWNER })
-    )
-  end
-
-  scope :with_active_owners, -> do
-    where_exists(
-      User.active.human.joins(
-        'INNER JOIN project_authorizations ON project_authorizations.user_id = users.id'
-      ).where('project_authorizations.project_id = projects.id')
         .where(project_authorizations: { access_level: Gitlab::Access::OWNER })
     )
   end
@@ -1253,10 +1226,6 @@ class Project < ApplicationRecord
 
   def warn_about_potentially_unwanted_characters?
     !!project_setting&.warn_about_potentially_unwanted_characters?
-  end
-
-  def extended_prat_expiry_webhooks_execute?
-    !!project_setting&.extended_prat_expiry_webhooks_execute?
   end
 
   def no_import?
@@ -1598,15 +1567,8 @@ class Project < ApplicationRecord
     import_url.present?
   end
 
-  def notify_project_import_complete?
-    return false if import_type.nil? || mirror? || forked?
-
-    gitea_import? || github_import? || bitbucket_import? || bitbucket_server_import?
-  end
-
-  def safe_import_url(masked: true)
-    url = Gitlab::UrlSanitizer.new(import_url)
-    masked ? url.masked_url : url.sanitized_url
+  def safe_import_url
+    Gitlab::UrlSanitizer.new(import_url).masked_url
   end
 
   def jira_import?
@@ -1629,14 +1591,6 @@ class Project < ApplicationRecord
     import_type == 'github'
   end
 
-  def bitbucket_import?
-    import_type == 'bitbucket'
-  end
-
-  def bitbucket_server_import?
-    import_type == 'bitbucket_server'
-  end
-
   def github_enterprise_import?
     github_import? &&
       URI.parse(import_url).host != URI.parse(Octokit::Default::API_ENDPOINT).host
@@ -1647,9 +1601,7 @@ class Project < ApplicationRecord
   # - Relation import
   # - Direct Transfer
   def any_import_in_progress?
-    last_relation_import_tracker = relation_import_trackers.last
-
-    (last_relation_import_tracker&.started? && !last_relation_import_tracker.stale?) ||
+    relation_import_trackers.last&.started? ||
       import_started? ||
       BulkImports::Entity.with_status(:started).where(project_id: id).any?
   end
@@ -1888,7 +1840,7 @@ class Project < ApplicationRecord
       .available_integration_names(include_instance_specific: false)
       .difference(disabled_integrations)
       .map { find_or_initialize_integration(_1) }
-      .sort_by { |int| int.title.downcase }
+      .sort_by(&:title)
   end
 
   # Returns a list of integration names that should be disabled at the project-level.
@@ -2004,19 +1956,7 @@ class Project < ApplicationRecord
 
   def triggered_hooks(hooks_scope, data)
     triggered = ::Projects::TriggeredHooks.new(hooks_scope, data)
-
-    # By default the webhook resource_access_token_hooks will execute for
-    # seven_days interval but we have a setting to allow webhook execution
-    # for thirty_days and sixty_days interval too.
-    if hooks_scope == :resource_access_token_hooks &&
-        ::Feature.enabled?(:extended_expiry_webhook_execution_setting, self.namespace) &&
-        data[:interval] != :seven_days &&
-        !self.extended_prat_expiry_webhooks_execute?
-
-      triggered
-    else
-      triggered.add_hooks(hooks)
-    end
+    triggered.add_hooks(hooks)
   end
 
   def execute_integrations(data, hooks_scope = :push_hooks, skip_ci: false)
@@ -2200,7 +2140,7 @@ class Project < ApplicationRecord
 
   override :after_repository_change_head
   def after_repository_change_head
-    ProjectCacheWorker.perform_async(self.id, [], %w[commit_count])
+    ProjectCacheWorker.perform_async(self.id, [], [:commit_count])
 
     super
   end
@@ -2223,13 +2163,8 @@ class Project < ApplicationRecord
     create_repository(force: true) unless repository_exists?
   end
 
-  # Overridden in EE
   def allowed_to_share_with_group?
-    share_with_group_enabled?
-  end
-
-  def share_with_group_enabled?
-    !parent.share_with_group_lock?
+    !namespace.share_with_group_lock
   end
 
   def latest_successful_pipeline_for_default_branch
@@ -2401,10 +2336,6 @@ class Project < ApplicationRecord
     !(pages_metadatum&.onboarding_complete || pages_deployed?)
   end
 
-  def pages_unique_domain_enabled?
-    project_setting.pages_unique_domain_enabled
-  end
-
   def remove_private_deploy_keys
     exclude_keys_linked_to_other_projects = <<-SQL
       NOT EXISTS (
@@ -2430,7 +2361,7 @@ class Project < ApplicationRecord
     wiki.repository.expire_content_cache
 
     DetectRepositoryLanguagesWorker.perform_async(id)
-    ProjectCacheWorker.perform_async(self.id, [], %w[repository_size wiki_size])
+    ProjectCacheWorker.perform_async(self.id, [], [:repository_size, :wiki_size])
     AuthorizedProjectUpdate::ProjectRecalculateWorker.perform_async(id)
 
     enqueue_record_project_target_platforms
@@ -2642,6 +2573,7 @@ class Project < ApplicationRecord
       break unless pages_enabled?
 
       variables.append(key: 'CI_PAGES_DOMAIN', value: Gitlab.config.pages.host)
+      variables.append(key: 'CI_PAGES_URL', value: pages_url)
     end
   end
 
@@ -3089,6 +3021,51 @@ class Project < ApplicationRecord
     jira_imports.last
   end
 
+  def service_desk_enabled
+    Gitlab::ServiceDesk.enabled?(project: self)
+  end
+
+  alias_method :service_desk_enabled?, :service_desk_enabled
+
+  def service_desk_address
+    service_desk_custom_address || service_desk_system_address
+  end
+
+  def service_desk_system_address
+    service_desk_alias_address || service_desk_incoming_address
+  end
+
+  def service_desk_incoming_address
+    return unless service_desk_enabled?
+
+    config = Gitlab.config.incoming_email
+    wildcard = Gitlab::Email::Common::WILDCARD_PLACEHOLDER
+
+    config.address&.gsub(wildcard, default_service_desk_subaddress_part)
+  end
+
+  def service_desk_alias_address
+    return unless Gitlab::Email::ServiceDeskEmail.enabled?
+
+    key = service_desk_setting&.project_key || default_service_desk_suffix
+
+    Gitlab::Email::ServiceDeskEmail.address_for_key("#{full_path_slug}-#{key}")
+  end
+
+  def service_desk_custom_address
+    return unless service_desk_setting&.custom_email_enabled?
+
+    service_desk_setting.custom_email
+  end
+
+  def default_service_desk_subaddress_part
+    "#{full_path_slug}-#{default_service_desk_suffix}"
+  end
+
+  def default_service_desk_suffix
+    "#{id}-issue-"
+  end
+
   def root_namespace
     if namespace.has_parent?
       namespace.root_ancestor
@@ -3126,6 +3103,12 @@ class Project < ApplicationRecord
           .id_not_in(id)
           .select(:id)
       ).exists?
+  end
+
+  def has_namespaced_npm_packages?
+    packages.with_npm_scope(root_namespace.path)
+            .not_pending_destruction
+            .exists?
   end
 
   def default_branch_or_main
@@ -3250,8 +3233,9 @@ class Project < ApplicationRecord
   end
 
   def enforced_runner_token_expiration_interval
-    group_settings = NamespaceSetting.where(namespace_id: parent_groups)
-    group_interval = group_settings.where.not(project_runner_token_expiration_interval: nil).minimum(:project_runner_token_expiration_interval)&.seconds
+    all_parent_groups = Gitlab::ObjectHierarchy.new(Group.where(id: group)).base_and_ancestors
+    all_group_settings = NamespaceSetting.where(namespace_id: all_parent_groups)
+    group_interval = all_group_settings.where.not(project_runner_token_expiration_interval: nil).minimum(:project_runner_token_expiration_interval)&.seconds
 
     [
       Gitlab::CurrentSettings.project_runner_token_expiration_interval&.seconds,
@@ -3311,12 +3295,8 @@ class Project < ApplicationRecord
     group&.glql_integration_feature_flag_enabled? || Feature.enabled?(:glql_integration, self)
   end
 
-  def glql_load_on_click_feature_flag_enabled?
-    group&.glql_load_on_click_feature_flag_enabled? || Feature.enabled?(:glql_load_on_click, self)
-  end
-
-  def continue_indented_text_feature_flag_enabled?
-    group&.continue_indented_text_feature_flag_enabled? || Feature.enabled?(:continue_indented_text, self, type: :wip)
+  def wiki_comments_feature_flag_enabled?
+    group&.wiki_comments_feature_flag_enabled? || Feature.enabled?(:wiki_comments, self, type: :wip)
   end
 
   def enqueue_record_project_target_platforms
@@ -3335,7 +3315,7 @@ class Project < ApplicationRecord
   end
 
   def group_group_links
-    group&.shared_with_group_links_of_ancestors_and_self || GroupGroupLink.none
+    group&.shared_with_group_links&.of_ancestors_and_self || GroupGroupLink.none
   end
 
   def security_training_available?
@@ -3354,10 +3334,6 @@ class Project < ApplicationRecord
     return true if Gitlab::CurrentSettings.max_pages_custom_domains_per_project == 0
 
     pages_domains.count < Gitlab::CurrentSettings.max_pages_custom_domains_per_project
-  end
-
-  def pages_domain_present?(domain_url)
-    pages_url == domain_url || pages_domains.any? { |domain| domain.url == domain_url }
   end
 
   # overridden in EE
@@ -3448,25 +3424,11 @@ class Project < ApplicationRecord
     )
   end
 
-  def pages_url(options = nil)
-    pages_url_builder(options).pages_url
-  end
-
-  def pages_hostname(options = nil)
-    pages_url_builder(options).hostname
-  end
-
-  def uploads_sharding_key
-    { namespace_id: namespace_id }
+  def pages_url
+    Gitlab::Pages::UrlBuilder.new(self).pages_url
   end
 
   private
-
-  def pages_url_builder(options = nil)
-    strong_memoize_with(:pages_url_builder, options) do
-      Gitlab::Pages::UrlBuilder.new(self, options)
-    end
-  end
 
   def with_redis(&block)
     Gitlab::Redis::Cache.with(&block)

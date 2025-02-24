@@ -1,13 +1,14 @@
 /* eslint-disable import/no-default-export */
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { existsSync } from 'node:fs';
 import localRules from 'eslint-plugin-local-rules';
 import js from '@eslint/js';
 import { FlatCompat } from '@eslint/eslintrc';
 import * as graphqlEslint from '@graphql-eslint/eslint-plugin';
-import * as todoLists from './.eslint_todo/index.mjs'
 
-const { dirname } = import.meta;
+const filename = fileURLToPath(import.meta.url);
+const dirname = path.dirname(filename);
 const compat = new FlatCompat({
   baseDirectory: dirname,
   recommendedConfig: js.configs.recommended,
@@ -397,17 +398,6 @@ export default [
     },
   },
   {
-    files: ['**/*.vue'],
-    rules: {
-      'vue/no-unused-properties': [
-        'error',
-        {
-          groups: ['props', 'data', 'computed', 'methods'],
-        },
-      ],
-    },
-  },
-  {
     files: ['{,ee/,jh/}spec/frontend*/**/*'],
 
     rules: {
@@ -555,7 +545,6 @@ export default [
 
     rules: {
       '@gitlab/require-i18n-strings': 'off',
-      'import/extensions': 'off',
       'import/no-extraneous-dependencies': 'off',
       'import/no-commonjs': 'off',
       'import/no-nodejs-modules': 'off',
@@ -731,5 +720,4 @@ export default [
     },
   },
   ...jhConfigs,
-  ...Object.values(todoLists),
 ];

@@ -110,10 +110,6 @@ RSpec.describe LooseForeignKeys::CleanupWorker, feature_category: :cell do
       time += 2.minutes
     when :ci
       time += 3.minutes
-    when :sec
-      time += 4.minutes
-    else
-      raise "Unsupported DB: #{db}"
     end
 
     travel_to(time) do
@@ -122,11 +118,6 @@ RSpec.describe LooseForeignKeys::CleanupWorker, feature_category: :cell do
   end
 
   it 'cleans up all rows' do
-    # Some spec in this file currently fails when a sec database is configured. We plan to ensure it all functions
-    # and passes prior to the sec db rollout.
-    # Consult https://gitlab.com/gitlab-org/gitlab/-/issues/520270 for more info.
-    skip_if_multiple_databases_are_setup(:sec)
-
     perform_for(db: :main)
 
     expect(loose_fk_child_table_1_1.count).to eq(0)
@@ -180,18 +171,10 @@ RSpec.describe LooseForeignKeys::CleanupWorker, feature_category: :cell do
   end
 
   describe 'turbo mode' do
-    before do
-      # Some spec in this file currently fails when a sec database is configured. We plan to ensure it all functions
-      # and passes prior to the sec db rollout.
-      # Consult https://gitlab.com/gitlab-org/gitlab/-/issues/520270 for more info.
-      skip_if_multiple_databases_are_setup(:sec)
-    end
-
     context 'when turbo mode is off' do
       where(:database_name, :feature_flag) do
         :main | :loose_foreign_keys_turbo_mode_main
         :ci   | :loose_foreign_keys_turbo_mode_ci
-        :sec  | :loose_foreign_keys_turbo_mode_sec
       end
 
       with_them do
@@ -222,7 +205,6 @@ RSpec.describe LooseForeignKeys::CleanupWorker, feature_category: :cell do
       where(:database_name, :feature_flag) do
         :main | :loose_foreign_keys_turbo_mode_main
         :ci   | :loose_foreign_keys_turbo_mode_ci
-        :sec  | :loose_foreign_keys_turbo_mode_sec
       end
 
       with_them do

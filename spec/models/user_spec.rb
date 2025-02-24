@@ -232,28 +232,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to have_many(:admin_abuse_report_assignees).class_name('Admin::AbuseReportAssignee') }
     it { is_expected.to have_many(:early_access_program_tracking_events).class_name('EarlyAccessProgram::TrackingEvent') }
 
-    describe '#triggers' do
-      let(:user) { create(:user) }
-      let(:expired_trigger) { create(:ci_trigger, expires_at: 5.years.ago, owner: user) }
-      let(:valid_trigger) { create(:ci_trigger, expires_at: 1.month.from_now, owner: user) }
-
-      it { is_expected.to have_many(:triggers).class_name('Ci::Trigger').with_foreign_key('owner_id') }
-
-      it 'returns non-expired triggers by default' do
-        expect(user.triggers).to eq([valid_trigger])
-      end
-
-      context 'with FF trigger_token_expiration disabled' do
-        before do
-          stub_feature_flags(trigger_token_expiration: false)
-        end
-
-        it 'returns all triggers by default' do
-          expect(user.triggers).to match_array([expired_trigger, valid_trigger])
-        end
-      end
-    end
-
     it do
       is_expected.to have_many(:assigned_abuse_reports).class_name('AbuseReport')
         .through(:admin_abuse_report_assignees)
@@ -279,10 +257,8 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     describe 'organizations association' do
-      let_it_be(:organization) { create(:organization) }
-
       it 'does not create a cross-database query' do
-        user = create(:user, organizations: [organization])
+        user = create(:user)
 
         with_cross_joins_prevented do
           expect(user.organizations.count).to eq(1)
@@ -308,12 +284,12 @@ RSpec.describe User, feature_category: :user_profile do
     end
 
     describe '#user_detail' do
-      it 'persists `user_detail` by default' do
-        expect(create(:user).user_detail).to be_persisted
+      it 'does not persist `user_detail` by default' do
+        expect(create(:user).user_detail).not_to be_persisted
       end
 
       shared_examples 'delegated field' do |field|
-        it 'correctly stores the `user_detail` attribute when the field is given on user creation' do
+        it 'creates `user_detail` when the field is given' do
           user = create(:user, field => 'my field')
 
           expect(user.user_detail).to be_persisted
@@ -324,6 +300,12 @@ RSpec.describe User, feature_category: :user_profile do
           user = create(:user, field => 'my field')
 
           expect(user.public_send(field)).to eq(user.user_detail[field])
+        end
+
+        it 'creates `user_detail` when first updated' do
+          user = create(:user)
+
+          expect { user.update!(field => 'my field') }.to change { user.user_detail.persisted? }.from(false).to(true)
         end
       end
 
@@ -345,6 +327,12 @@ RSpec.describe User, feature_category: :user_profile do
         user = create(:user, website_url: 'http://example.com')
 
         expect(user.website_url).to eq(user.user_detail.website_url)
+      end
+
+      it 'creates `user_detail` when `website_url` is first updated' do
+        user = create(:user)
+
+        expect { user.update!(website_url: 'https://example.com') }.to change { user.user_detail.persisted? }.from(false).to(true)
       end
 
       it 'delegates `pronouns` to `user_detail`' do
@@ -754,6 +742,15 @@ RSpec.describe User, feature_category: :user_profile do
       let(:user) { build(:user, username: username) }
 
       include_examples 'username validations'
+
+      context 'when created without an organization' do
+        let_it_be(:default_organization) { create(:organization, :default) }
+        let_it_be(:user) { create(:user) }
+
+        it 'is assigned to the default organization' do
+          expect(user.reload.organizations).to contain_exactly(Organizations::Organization.default_organization)
+        end
+      end
     end
 
     context 'when updating user' do
@@ -1205,23 +1202,6 @@ RSpec.describe User, feature_category: :user_profile do
         end
       end
     end
-
-    describe 'composite_identity_enforced' do
-      let(:user) { build(:user) }
-
-      it 'is valid when composite_identity_enforced is false' do
-        user.composite_identity_enforced = false
-
-        expect(user).to be_valid
-      end
-
-      it 'is invalid when composite_identity_enforced is true' do
-        user.composite_identity_enforced = true
-
-        expect(user).to be_invalid
-        expect(user.errors[:composite_identity_enforced]).to include('is not included in the list')
-      end
-    end
   end
 
   describe 'scopes' do
@@ -1651,27 +1631,6 @@ RSpec.describe User, feature_category: :user_profile do
         expect(described_class.by_ids(user_ids)).to contain_exactly(first_user, second_user)
       end
     end
-
-    describe '.by_bot_namespace_ids' do
-      let_it_be(:group) { create(:group) }
-      let_it_be(:project_namespace) { create(:project_namespace) }
-      let_it_be(:other_group) { create(:group) }
-
-      let_it_be(:other_user) { create(:user, user_type: :project_bot) }
-      let_it_be(:user_with_group) { create(:user, user_type: :project_bot) }
-      let_it_be(:user_with_project) { create(:user, user_type: :project_bot) }
-
-      before do
-        user_with_group.update!(bot_namespace: group)
-        user_with_project.update!(bot_namespace: project_namespace)
-        other_user.update!(bot_namespace: other_group)
-      end
-
-      it 'returns users for the given bot_namespace_ids' do
-        expect(described_class.by_bot_namespace_ids([group, project_namespace]))
-          .to contain_exactly(user_with_group, user_with_project)
-      end
-    end
   end
 
   context 'strip attributes' do
@@ -1688,14 +1647,6 @@ RSpec.describe User, feature_category: :user_profile do
     it { is_expected.to respond_to(:admin?) }
     it { is_expected.to respond_to(:name) }
     it { is_expected.to respond_to(:external?) }
-  end
-
-  describe 'before_validation callbacks' do
-    it 'creates the user_detail record' do
-      user = create(:user)
-
-      expect(UserDetail.exists?(user.id)).to be(true)
-    end
   end
 
   describe 'before save hook' do
@@ -1916,6 +1867,30 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
+  context 'when after_create_commit :create_default_organization_user on default organization' do
+    let_it_be(:default_organization) { create(:organization, :default) }
+    let(:user) { create(:user) }
+
+    subject(:create_user) { user }
+
+    context 'when user is created as an instance admin' do
+      let(:user) { create(:admin) }
+
+      it 'adds user to organization_users as an owner of default organization' do
+        expect { create_user }.to change { Organizations::OrganizationUser.count }.by(1)
+        expect(default_organization.owner?(user)).to be(true)
+      end
+    end
+
+    context 'when user is created as a regular user' do
+      it 'adds user to organization_users as a regular user of default organization' do
+        expect { create_user }.to change { Organizations::OrganizationUser.count }.by(1)
+        expect(default_organization.owner?(user)).to be(false)
+        expect(default_organization.user?(user)).to be(true)
+      end
+    end
+  end
+
   describe 'name getters' do
     let(:user) { create(:user, name: 'Kane Martin William') }
 
@@ -2067,33 +2042,6 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns stored deploy key, but not normal key' do
         expect(user.deploy_keys).to include deploy_key
         expect(user.deploy_keys).not_to include key
-      end
-    end
-  end
-
-  describe '#add_admin_note' do
-    let_it_be(:user) { create(:user) }
-    let(:note) { "Some note" }
-
-    subject(:add_admin_note) { user.add_admin_note(note) }
-
-    it 'adds the new note' do
-      add_admin_note
-
-      expect(user.note).to eq("#{note}\n")
-    end
-
-    context "when notes already exist" do
-      let(:existing_note) { "Existing note" }
-
-      before do
-        user.update!(note: existing_note)
-      end
-
-      it 'adds the new note' do
-        add_admin_note
-
-        expect(user.note).to eq("#{note}\n#{existing_note}")
       end
     end
   end
@@ -4037,7 +3985,6 @@ RSpec.describe User, feature_category: :user_profile do
           end
 
           [
-            Gitlab::Access::PLANNER,
             Gitlab::Access::REPORTER,
             Gitlab::Access::DEVELOPER,
             Gitlab::Access::MAINTAINER,
@@ -5160,7 +5107,7 @@ RSpec.describe User, feature_category: :user_profile do
 
     subject { user.membership_groups }
 
-    it { is_expected.to contain_exactly(parent_group, child_group) }
+    specify { is_expected.to contain_exactly(parent_group, child_group) }
   end
 
   describe '#first_group_paths' do
@@ -5362,22 +5309,18 @@ RSpec.describe User, feature_category: :user_profile do
   describe '#projects_where_can_admin_issues' do
     let(:user) { create(:user) }
 
-    it 'includes projects for which the user access level is above or equal to planner' do
-      planner_project = create(:project) { |p| p.add_planner(user) }
+    it 'includes projects for which the user access level is above or equal to reporter' do
       reporter_project  = create(:project) { |p| p.add_reporter(user) }
       developer_project = create(:project) { |p| p.add_developer(user) }
       maintainer_project = create(:project) { |p| p.add_maintainer(user) }
 
-      expect(user.projects_where_can_admin_issues.to_a).to match_array(
-        [maintainer_project, developer_project, reporter_project, planner_project]
-      )
+      expect(user.projects_where_can_admin_issues.to_a).to match_array([maintainer_project, developer_project, reporter_project])
       expect(user.can?(:admin_issue, maintainer_project)).to eq(true)
       expect(user.can?(:admin_issue, developer_project)).to eq(true)
       expect(user.can?(:admin_issue, reporter_project)).to eq(true)
-      expect(user.can?(:admin_issue, planner_project)).to eq(true)
     end
 
-    it 'does not include for which the user access level is below planner' do
+    it 'does not include for which the user access level is below reporter' do
       project = create(:project)
       guest_project = create(:project) { |p| p.add_guest(user) }
 
@@ -6548,6 +6491,14 @@ RSpec.describe User, feature_category: :user_profile do
       it 'returns the personal namespace' do
         expect(personal_namespace).to eq(user.namespace)
       end
+
+      context 'when organization is nil' do
+        it 'builds a new namespace using default organization' do
+          user.assign_personal_namespace(nil)
+
+          expect(user.namespace.organization).to eq(Organizations::Organization.default_organization)
+        end
+      end
     end
   end
 
@@ -6981,13 +6932,11 @@ RSpec.describe User, feature_category: :user_profile do
       let(:maintainer_project) { create(:project) }
       let(:reporter_project) { create(:project) }
       let(:developer_project) { create(:project) }
-      let(:planner_project) { create(:project) }
       let(:guest_project) { create(:project) }
       let(:no_access_project) { create(:project) }
 
       let(:projects) do
-        [owner_project, maintainer_project, reporter_project,
-         developer_project, planner_project, guest_project, no_access_project].map(&:id)
+        [owner_project, maintainer_project, reporter_project, developer_project, guest_project, no_access_project].map(&:id)
       end
 
       let(:expected) do
@@ -6997,7 +6946,6 @@ RSpec.describe User, feature_category: :user_profile do
           reporter_project.id => Gitlab::Access::REPORTER,
           developer_project.id => Gitlab::Access::DEVELOPER,
           guest_project.id => Gitlab::Access::GUEST,
-          planner_project.id => Gitlab::Access::PLANNER,
           no_access_project.id => Gitlab::Access::NO_ACCESS
         }
       end
@@ -7007,7 +6955,6 @@ RSpec.describe User, feature_category: :user_profile do
         maintainer_project.add_maintainer(user)
         reporter_project.add_reporter(user)
         developer_project.add_developer(user)
-        planner_project.add_planner(user)
         guest_project.add_guest(user)
       end
 
@@ -7066,13 +7013,11 @@ RSpec.describe User, feature_category: :user_profile do
       let(:maintainer_group) { create(:group) }
       let(:reporter_group) { create(:group) }
       let(:developer_group) { create(:group) }
-      let(:planner_group) { create(:group) }
       let(:guest_group) { create(:group) }
       let(:no_access_group) { create(:group) }
 
       let(:groups) do
-        [owner_group, maintainer_group, reporter_group, developer_group,
-         planner_group, guest_group, no_access_group, planner_group].map(&:id)
+        [owner_group, maintainer_group, reporter_group, developer_group, guest_group, no_access_group].map(&:id)
       end
 
       let(:expected) do
@@ -7081,7 +7026,6 @@ RSpec.describe User, feature_category: :user_profile do
           maintainer_group.id => Gitlab::Access::MAINTAINER,
           reporter_group.id => Gitlab::Access::REPORTER,
           developer_group.id => Gitlab::Access::DEVELOPER,
-          planner_group.id => Gitlab::Access::PLANNER,
           guest_group.id => Gitlab::Access::GUEST,
           no_access_group.id => Gitlab::Access::NO_ACCESS
         }
@@ -7092,7 +7036,6 @@ RSpec.describe User, feature_category: :user_profile do
         maintainer_group.add_maintainer(user)
         reporter_group.add_reporter(user)
         developer_group.add_developer(user)
-        planner_group.add_planner(user)
         guest_group.add_guest(user)
       end
 
@@ -8175,7 +8118,6 @@ RSpec.describe User, feature_category: :user_profile do
     context 'when memberships exist' do
       it 'returns the highest access level for non requested memberships' do
         create(:group_member, :reporter, user_id: user.id)
-        create(:project_member, :planner, user_id: user.id)
         create(:project_member, :guest, user_id: user.id)
         create(:project_member, :maintainer, user_id: user.id, requested_at: Time.current)
 
@@ -8649,7 +8591,7 @@ RSpec.describe User, feature_category: :user_profile do
 
     subject { user.send(:groups_with_developer_maintainer_project_access) }
 
-    it { is_expected.to contain_exactly(developer_group2) }
+    specify { is_expected.to contain_exactly(developer_group2) }
   end
 
   describe '.get_ids_by_ids_or_usernames' do
@@ -8902,12 +8844,6 @@ RSpec.describe User, feature_category: :user_profile do
     end
   end
 
-  describe '#has_composite_identity?' do
-    it 'is false' do
-      expect(build(:user).has_composite_identity?).to be false
-    end
-  end
-
   describe 'color_mode_id' do
     context 'when theme_id is 11' do
       let(:user) { build(:user, theme_id: 11) }
@@ -8935,19 +8871,6 @@ RSpec.describe User, feature_category: :user_profile do
 
     it 'returns false if a username with the username does not exist' do
       expect(described_class.username_exists?('second_user')).to be(false)
-    end
-  end
-
-  describe '.id_exists?' do
-    let_it_be(:user) { create(:user) }
-    let(:user_id) { user.id }
-
-    it 'returns true if a user with the given id exists' do
-      expect(described_class.id_exists?(user_id)).to be(true)
-    end
-
-    it 'returns false if a username with the id does not exist' do
-      expect(described_class.id_exists?('invalid_id')).to be(false)
     end
   end
 
@@ -8991,22 +8914,6 @@ RSpec.describe User, feature_category: :user_profile do
 
     it 'is equal to one hour' do
       expect(user.ldap_sync_time).to eq(1.hour)
-    end
-  end
-
-  describe '#readable_by?' do
-    let_it_be(:user) { create :user }
-
-    context 'when it is the user' do
-      let(:user_2) { user }
-
-      it { expect(user.readable_by?(user_2)).to eq true }
-    end
-
-    context 'when key does not belong to user' do
-      let(:user_2) { build(:user) }
-
-      it { expect(user.readable_by?(user_2)).to eq false }
     end
   end
 
@@ -9189,72 +9096,6 @@ RSpec.describe User, feature_category: :user_profile do
 
         it_behaves_like 'checking normalized email reuse limit'
       end
-    end
-  end
-
-  describe '#uploads_sharding_key' do
-    it 'returns empty hash' do
-      user = build_stubbed(:user)
-
-      expect(user.uploads_sharding_key).to eq({})
-    end
-  end
-
-  describe 'support pin methods' do
-    let_it_be(:user_with_pin) { create(:user) }
-    let_it_be(:user_no_pin) { create(:user) }
-    let(:pin_data) { { pin: '123456', expires_at: 7.days.from_now } }
-    let(:retrieve_service) { instance_double(Users::SupportPin::RetrieveService) }
-
-    before do
-      allow(Users::SupportPin::RetrieveService).to receive(:new).and_return(retrieve_service)
-    end
-
-    describe '#support_pin' do
-      it 'returns the pin when it exists' do
-        allow(retrieve_service).to receive(:execute).and_return(pin_data)
-
-        expect(user_with_pin.support_pin).to eq('123456')
-      end
-
-      it 'returns nil when no pin exists' do
-        allow(retrieve_service).to receive(:execute).and_return(nil)
-
-        expect(user_no_pin.support_pin).to be_nil
-      end
-
-      it 'returns nil when pin key is missing' do
-        allow(retrieve_service).to receive(:execute).and_return({})
-
-        expect(user_no_pin.support_pin).to be_nil
-      end
-    end
-
-    describe '#support_pin_expires_at' do
-      it 'returns the expiration time when it exists' do
-        allow(retrieve_service).to receive(:execute).and_return(pin_data)
-
-        expect(user_with_pin.support_pin_expires_at).to be_within(2.seconds).of(pin_data[:expires_at])
-      end
-
-      it 'returns nil when no expiration time exists' do
-        allow(retrieve_service).to receive(:execute).and_return(nil)
-
-        expect(user_no_pin.support_pin_expires_at).to be_nil
-      end
-
-      it 'returns nil when expires_at key is missing' do
-        allow(retrieve_service).to receive(:execute).and_return({})
-
-        expect(user_no_pin.support_pin_expires_at).to be_nil
-      end
-    end
-
-    it 'only calls the retrieve service once for multiple method calls' do
-      expect(retrieve_service).to receive(:execute).once.and_return(pin_data)
-
-      user_with_pin.support_pin
-      user_with_pin.support_pin_expires_at
     end
   end
 end

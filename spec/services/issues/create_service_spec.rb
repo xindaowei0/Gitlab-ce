@@ -82,14 +82,6 @@ RSpec.describe Issues::CreateService, feature_category: :team_planning do
             expect(result).to be_success
             expect(issue).to be_persisted
           end
-
-          it 'publishes created event' do
-            expect { result }
-              .to publish_event(::WorkItems::WorkItemCreatedEvent).with(
-                id: an_instance_of(Integer),
-                namespace_id: project.project_namespace_id
-              )
-          end
         end
 
         context 'when the user is not authorized' do
@@ -547,20 +539,6 @@ RSpec.describe Issues::CreateService, feature_category: :team_planning do
           end
         end
       end
-
-      # https://gitlab.com/gitlab-org/gitlab/-/issues/517311
-      context 'when creating issue with a due date' do
-        let(:due_date) { Time.zone.today }
-        let(:opts) { { title: 'With Due Date', due_date: due_date } }
-
-        it 'creates the issue with fixed start and due date', :sidekiq_inline do
-          expect(issue.due_date).to be(due_date)
-          expect(issue.dates_source).not_to be_nil
-          expect(issue.dates_source.due_date).to be(due_date)
-          expect(issue.dates_source.due_date_is_fixed).to be(true)
-          expect(issue.dates_source.start_date_is_fixed).to be(true)
-        end
-      end
     end
 
     context 'issue create service' do
@@ -797,17 +775,6 @@ RSpec.describe Issues::CreateService, feature_category: :team_planning do
           expect(issue.description).to eq('Custom issue description')
           expect(issue.title).to eq('My new issue')
         end
-
-        context 'when merge request is passed as an object' do
-          let(:opts) { { discussion_to_resolve: discussion.id, merge_request_to_resolve_discussions_object: merge_request } }
-
-          it 'resolves the discussion' do
-            described_class.new(container: project, current_user: user, params: opts).execute
-            discussion.first_note.reload
-
-            expect(discussion.resolved?).to be(true)
-          end
-        end
       end
 
       describe 'for a merge request' do
@@ -856,17 +823,6 @@ RSpec.describe Issues::CreateService, feature_category: :team_planning do
           expect(issue).to be_persisted
           expect(issue.description).to eq('Custom issue description')
           expect(issue.title).to eq('My new issue')
-        end
-
-        context 'when merge request is passed as an object' do
-          let(:opts) { { merge_request_to_resolve_discussions_object: merge_request } }
-
-          it 'resolves the discussion' do
-            described_class.new(container: project, current_user: user, params: opts).execute
-            discussion.first_note.reload
-
-            expect(discussion.resolved?).to be(true)
-          end
         end
       end
     end

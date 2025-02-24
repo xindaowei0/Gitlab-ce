@@ -33,11 +33,10 @@ module BulkImports
       'project_entity' => 'projects'
     }.freeze
 
-    attr_reader :current_user, :params, :credentials, :fallback_organization
+    attr_reader :current_user, :params, :credentials
 
-    def initialize(current_user, params, credentials, fallback_organization:)
+    def initialize(current_user, params, credentials)
       @current_user = current_user
-      @fallback_organization = fallback_organization
       @params = params
       @credentials = credentials
     end
@@ -51,7 +50,7 @@ module BulkImports
         self.class.name,
         'create',
         label: 'bulk_import_group',
-        extra: { source_equals_destination: bulk_import.source_equals_destination? }
+        extra: { source_equals_destination: source_equals_destination? }
       )
 
       if Feature.enabled?(:importer_user_mapping, current_user) &&
@@ -102,7 +101,6 @@ module BulkImports
 
           BulkImports::Entity.create!(
             bulk_import: bulk_import,
-            organization: organization(entity_params[:destination_namespace]),
             source_type: entity_params[:source_type],
             source_full_path: entity_params[:source_full_path],
             destination_slug: entity_params[:destination_slug] || entity_params[:destination_name],
@@ -138,11 +136,6 @@ module BulkImports
       raise e
     end
 
-    def organization(namespace)
-      @organization ||= { '' => fallback_organization }
-      @organization[namespace] ||= Group.find_by_full_path(namespace)&.organization || fallback_organization
-    end
-
     def entity_type
       @entity_type ||= ENTITY_TYPES_MAPPING.fetch(Array.wrap(params)[0][:source_type])
     end
@@ -159,6 +152,10 @@ module BulkImports
         user: current_user,
         extra: { user_role: user_role(entity_params[:destination_namespace]), import_type: 'bulk_import_group' }
       )
+    end
+
+    def source_equals_destination?
+      credentials[:url].starts_with?(Settings.gitlab.base_url)
     end
 
     def validate_destination_namespace(entity_params)

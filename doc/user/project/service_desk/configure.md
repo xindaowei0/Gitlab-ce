@@ -2,15 +2,13 @@
 stage: Plan
 group: Project Management
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Configure Service Desk
 ---
 
-{{< details >}}
+# Configure Service Desk
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed
 
 By default, Service Desk is active in new projects.
 If it's not active, you can do it in the project's settings.
@@ -18,12 +16,12 @@ If it's not active, you can do it in the project's settings.
 Prerequisites:
 
 - You must have at least the Maintainer role for the project.
-- On GitLab Self-Managed, you must [set up incoming email](../../../administration/incoming_email.md#set-it-up)
+- On GitLab self-managed, you must [set up incoming email](../../../administration/incoming_email.md#set-it-up)
   for the GitLab instance. You should use
   [email sub-addressing](../../../administration/incoming_email.md#email-sub-addressing),
   but you can also use [catch-all mailboxes](../../../administration/incoming_email.md#catch-all-mailbox).
   To do this, you must have administrator access.
-- You must have enabled [issue](../settings/_index.md#configure-project-features-and-permissions)
+- You must have enabled [issue](../settings/index.md#configure-project-features-and-permissions)
   tracker for the project.
 
 To enable Service Desk in your project:
@@ -61,13 +59,9 @@ To improve your Service Desk project's security, you should:
 
 ## Customize emails sent to external participants
 
-{{< history >}}
-
-- `UNSUBSCRIBE_URL`, `SYSTEM_HEADER`, `SYSTEM_FOOTER`, and `ADDITIONAL_TEXT` placeholders [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/285512) in GitLab 15.9.
-- `%{ISSUE_DESCRIPTION}` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/223751) in GitLab 16.0.
-- `%{ISSUE_URL}` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/408793) in GitLab 16.1.
-
-{{< /history >}}
+> - `UNSUBSCRIBE_URL`, `SYSTEM_HEADER`, `SYSTEM_FOOTER`, and `ADDITIONAL_TEXT` placeholders [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/285512) in GitLab 15.9.
+> - `%{ISSUE_DESCRIPTION}` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/223751) in GitLab 16.0.
+> - `%{ISSUE_URL}` [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/408793) in GitLab 16.1.
 
 An email is sent to external participants when:
 
@@ -84,12 +78,12 @@ content specific to the Service Desk ticket or your GitLab instance.
 
 | Placeholder            | `thank_you.md` and `new_participant` | `new_note.md`          | Description |
 |------------------------|--------------------------------------|------------------------|-------------|
-| `%{ISSUE_ID}`          | {{< icon name="check-circle" >}} Yes               | {{< icon name="check-circle" >}} Yes | Ticket IID. |
-| `%{ISSUE_PATH}`        | {{< icon name="check-circle" >}} Yes               | {{< icon name="check-circle" >}} Yes | Project path appended with the ticket IID. |
-| `%{ISSUE_URL}`         | {{< icon name="check-circle" >}} Yes               | {{< icon name="check-circle" >}} Yes | URL of the ticket. External participants can only view the ticket if the project is public and ticket is not confidential (Service Desk tickets are confidential by default). |
-| `%{ISSUE_DESCRIPTION}` | {{< icon name="check-circle" >}} Yes               | {{< icon name="check-circle" >}} Yes | Ticket description. If a user has edited the description, it may contain sensitive information that is not intended to be delivered to external participants. Use this placeholder with care and ideally only if you never modify descriptions or your team is aware of the template design. |
-| `%{UNSUBSCRIBE_URL}`   | {{< icon name="check-circle" >}} Yes               | {{< icon name="check-circle" >}} Yes | Unsubscribe URL. Learn how to [unsubscribe as an external participant](external_participants.md#unsubscribing-from-notification-emails) and [use unsubscribe headers in notification emails from GitLab](../../profile/notifications.md#using-an-email-client-or-other-software). |
-| `%{NOTE_TEXT}`         | {{< icon name="dotted-circle" >}} No               | {{< icon name="check-circle" >}} Yes | The new comment added to the ticket by a user. Take care to include this placeholder in `new_note.md`. Otherwise, the external participants may never see the updates on their Service Desk ticket. |
+| `%{ISSUE_ID}`          | **{check-circle}** Yes               | **{check-circle}** Yes | Ticket IID. |
+| `%{ISSUE_PATH}`        | **{check-circle}** Yes               | **{check-circle}** Yes | Project path appended with the ticket IID. |
+| `%{ISSUE_URL}`         | **{check-circle}** Yes               | **{check-circle}** Yes | URL of the ticket. External participants can only view the ticket if the project is public and ticket is not confidential (Service Desk tickets are confidential by default). |
+| `%{ISSUE_DESCRIPTION}` | **{check-circle}** Yes               | **{check-circle}** Yes | Ticket description. If a user has edited the description, it may contain sensitive information that is not intended to be delivered to external participants. Use this placeholder with care and ideally only if you never modify descriptions or your team is aware of the template design. |
+| `%{UNSUBSCRIBE_URL}`   | **{check-circle}** Yes               | **{check-circle}** Yes | Unsubscribe URL. Learn how to [unsubscribe as an external participant](external_participants.md#unsubscribing-from-notification-emails) and [use unsubscribe headers in notification emails from GitLab](../../profile/notifications.md#using-an-email-client-or-other-software). |
+| `%{NOTE_TEXT}`         | **{dotted-circle}** No               | **{check-circle}** Yes | The new comment added to the ticket by a user. Take care to include this placeholder in `new_note.md`. Otherwise, the external participants may never see the updates on their Service Desk ticket. |
 
 ### Thank you email
 
@@ -105,11 +99,7 @@ To create a custom thank you email template:
 
 ### New participant email
 
-{{< history >}}
-
-- `new_participant` email [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/299261) in GitLab 17.0.
-
-{{< /history >}}
+> - `new_participant` email [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/299261) in GitLab 17.0.
 
 When an [external participant](external_participants.md) is added to the ticket, GitLab sends a **new participant email** to let them know they are part of the conversation.
 Without additional configuration, GitLab sends the default new participant email.
@@ -136,18 +126,11 @@ To keep your emails on brand, you can create a custom new note email template. T
 
 ### Instance-wide email header, footer, and additional text
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/344819) in GitLab 15.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/344819) in GitLab 15.9.
 
 Instance administrators can add a header, footer or additional text to the GitLab instance and apply
 them to all emails sent from GitLab. If you're using a custom `thank_you.md`, `new_participant` or `new_note.md`, to include
@@ -182,7 +165,7 @@ To use a custom description template with Service Desk:
 ## Support Bot user
 
 Behind the scenes, Service Desk works by the special Support Bot user creating issues.
-This user isn't a [billable user](../../../subscriptions/self_managed/_index.md#billable-users),
+This user isn't a [billable user](../../../subscriptions/self_managed/index.md#billable-users),
 so it does not count toward the license limit count.
 
 In GitLab 16.0 and earlier, comments generated from Service Desk emails show `GitLab Support Bot`
@@ -205,11 +188,7 @@ To edit the custom email display name:
 
 ## Default ticket visibility
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/33091) in GitLab 17.2.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/33091) in GitLab 17.2.
 
 New tickets are confidential by default, so only project members with at least the Reporter role
 can view them.
@@ -232,11 +211,7 @@ To disable this setting:
 
 ## Reopen issues when an external participant comments
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/8549) in GitLab 16.7
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/8549) in GitLab 16.7
 
 You can configure GitLab to reopen closed issues when an external participant adds
 a new comment on an issue by email. This also adds an internal comment that mentions
@@ -260,21 +235,14 @@ To enable this setting:
 
 ## Custom email address
 
-{{< details >}}
+DETAILS:
+**Status**: Beta
 
-- Status: Beta
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/329990) in GitLab 16.3 [with a flag](../../../administration/feature_flags.md) named `service_desk_custom_email`. Disabled by default.
-- [Enabled on GitLab.com and GitLab Self-Managed](https://gitlab.com/gitlab-org/gitlab/-/issues/387003) in GitLab 16.4.
-- Ability to select the SMTP authentication method [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429680) in GitLab 16.6.
-- [Feature flag `service_desk_custom_email` removed](https://gitlab.com/gitlab-org/gitlab/-/issues/387003) in GitLab 16.7.
-- Local network allowed for SMTP host on GitLab Self-Managed [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435206) in GitLab 16.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/329990) in GitLab 16.3 [with a flag](../../../administration/feature_flags.md) named `service_desk_custom_email`. Disabled by default.
+> - [Enabled on GitLab.com and self-managed](https://gitlab.com/gitlab-org/gitlab/-/issues/387003) in GitLab 16.4.
+> - Ability to select the SMTP authentication method [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/429680) in GitLab 16.6.
+> - [Feature flag `service_desk_custom_email` removed](https://gitlab.com/gitlab-org/gitlab/-/issues/387003) in GitLab 16.7.
+> - Local network allowed for SMTP host on GitLab self-managed [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/435206) in GitLab 16.7
 
 Configure a custom email address to show as the sender of your support communication.
 Maintain brand identity and instill confidence among support requesters with a domain they recognize.
@@ -283,7 +251,7 @@ Maintain brand identity and instill confidence among support requesters with a d
 For an overview, see [a short showcase video](https://youtu.be/_moD5U3xcQs).
 <!-- Video published on 2023-09-12 -->
 
-This feature is in [beta](../../../policy/development_stages_support.md#beta).
+This feature is in [beta](../../../policy/experiment-beta-support.md#beta).
 A beta feature is not production-ready, but is unlikely to change drastically
 before it's released. We encourage users to try beta features and provide feedback
 in [the feedback issue](https://gitlab.com/gitlab-org/gitlab/-/issues/416637).
@@ -305,8 +273,8 @@ The custom email address you want to use must meet all of the following requirem
 - You have SMTP credentials (ideally, you should use an app password).
   The username and password are stored in the database using the Advanced Encryption Standard (AES)
   with a 256-bit key.
-- The **SMTP host** must be resolvable from the network of your GitLab instance (on GitLab Self-Managed)
-  or the public internet (on GitLab.com).
+- The **SMTP host** must be resolvable from the network of your GitLab instance (on GitLab self-managed)
+  or the public internet (on GitLab SaaS).
 - You must have at least the Maintainer role for the project.
 - Service Desk must be configured for the project.
 
@@ -450,8 +418,8 @@ Prerequisites:
 To configure a custom Service Desk email address with Google Workspace:
 
 1. [Configure a Google Workspace account](#configure-a-google-workspace-account).
-1. [Configure email forwarding in Google Workspace](#configure-email-forwarding-in-google-workspace).
-1. [Configure custom email address using a Google Workspace account](#configure-custom-email-address-using-a-google-workspace-account).
+1. [Configure email forwarding](#configure-email-forwarding).
+1. [Configure custom email address](#configure-custom-email-address).
 
 #### Configure a Google Workspace account
 
@@ -466,9 +434,9 @@ In Google Workspace:
    SMTP password.
    Store it in a secure place and remove spaces between the characters.
 
-Next, you must [configure email forwarding in Google Workspace](#configure-email-forwarding-in-google-workspace).
+Next, you must [configure email forwarding](#configure-email-forwarding).
 
-#### Configure email forwarding in Google Workspace
+#### Configure email forwarding
 
 The following steps require moving between GitLab and Google Workspace.
 
@@ -502,10 +470,9 @@ In Google Workspace:
    from the dropdown list.
 1. At the bottom of the page, select **Save Changes**.
 
-Next, [configure custom email address using a Google Workspace account](#configure-custom-email-address-using-a-google-workspace-account)
-to use with Service Desk.
+Next, [configure a custom email address](#configure-a-custom-email-address) to use with Service Desk.
 
-#### Configure custom email address using a Google Workspace account
+#### Configure custom email address
 
 In GitLab:
 
@@ -523,157 +490,22 @@ In GitLab:
 1. After the [verification process](#verification) you should be able to
    [enable the custom email address](#enable-or-disable-the-custom-email-address).
 
-### Use Microsoft 365 (Exchange online) with your own domain
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/496396) in GitLab 17.5.
-
-{{< /history >}}
-
-Set up a custom email address for Service Desk when using Microsoft 365 (Exchange) with your own domain.
-
-Prerequisites:
-
-- You already have a Microsoft 365 account.
-- You can create new accounts for your tenant.
-
-To configure a custom Service Desk email address with Microsoft 365:
-
-1. [Configure a Microsoft 365 account](#configure-a-microsoft-365-account).
-1. [Configure email forwarding in Microsoft 365](#configure-email-forwarding-in-microsoft-365).
-1. [Configure custom email address using a Microsoft 365 account](#configure-custom-email-address-using-a-microsoft-365-account).
-
-#### Configure a Microsoft 365 account
-
-First, you must create and configure a Microsoft 365 account.
-In this guide, use a licensed user for the custom email mailbox.
-You can also experiment with other configuration options.
-
-In [Microsoft 365 admin center](https://admin.microsoft.com/Adminportal/Home#/homepage):
-
-1. Create a new account for the custom email address you'd like to use (for example, `support@example.com`).
-   1. Expand the **Users** section and select **Active users** from the menu.
-   1. Select **Add a user** and follow the instructions on the screen.
-1. In Microsoft Entra (previously named Active Directory), enable two-factor authentication for the account.
-1. [Allow users to create app passwords](https://learn.microsoft.com/en-us/entra/identity/authentication/howto-mfa-app-passwords).
-1. Enable **Authenticated SMTP** for the account.
-   1. Select the account from the list.
-   1. In the drawer select **Mail**.
-   1. Below **Email apps** select **Manage email apps**.
-   1. Check **Authenticated SMTP** and select **Save changes**.
-1. Depending on your overall Exchange online configuration you might need to configure the following:
-   1. Use Azure Cloud Shell to allow SMTP client authentication:
-
-      ```powershell
-      Set-TransportConfig -SmtpClientAuthenticationDisabled $false
-      ```
-
-   1. Use Azure Cloud Shell to allow
-      [legacy TLS clients using SMTP AUTH](https://learn.microsoft.com/en-us/exchange/clients-and-mobile-in-exchange-online/opt-in-exchange-online-endpoint-for-legacy-tls-using-smtp-auth):
-
-      ```powershell
-      Set-TransportConfig -AllowLegacyTLSClients $true
-      ```
-
-   1. If you want to forward to an external recipient, please see this guide on how to enable
-      [external email forwarding](https://learn.microsoft.com/en-gb/defender-office-365/outbound-spam-policies-external-email-forwarding).
-      You might also want to [create an outbound anti-spam policy](https://security.microsoft.com/antispam)
-      to allow forwarding to external recipients only for users who need it.
-1. Sign in to that account and activate two-factor authentication.
-   <!-- vale gitlab_base.SubstitutionWarning = NO -->
-   1. From the menu in the upper-right corner, select **View account** and [browse to **Security Info**](https://mysignins.microsoft.com/security-info).
-   <!-- vale gitlab_base.SubstitutionWarning = YES -->
-   1. Select **Add sign-in method** and select a method that works for you (authenticator app, phone or email).
-   1. Follow the instructions on the screen.
-<!-- vale gitlab_base.SubstitutionWarning = NO -->
-1. On the [**Security Info**](https://mysignins.microsoft.com/security-info) page,
-   create an app password that you can use as your SMTP password.
-<!-- vale gitlab_base.SubstitutionWarning = YES -->
-   1. Select **Add sign-in method** and select **App password** from the dropdown list.
-   1. Set a descriptive name for the app password, such as `GitLab SD`.
-   1. Select **Next**.
-   1. Copy the displayed password and store it in a secure place.
-   1. Optional. Ensure you can send emails using SMTP using the [`swaks` command line tool](https://www.jetmore.org/john/code/swaks/).
-   1. Run the following command with your credentials and use the app password as the `auth-password`:
-
-      ```shell
-      swaks --to your-email@example.com \
-            --from custom-email@example.com \
-            --auth-user custom-email@example.com \
-            --server smtp.office365.com:587 \
-            -tls-optional \
-            --auth-password <your_app_password>
-      ```
-
-Next, you must [configure email forwarding in Microsoft 365](#configure-email-forwarding-in-microsoft-365).
-
-#### Configure email forwarding in Microsoft 365
-
-The following steps require moving between GitLab and Microsoft 365 admin center.
-
-In GitLab:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > General**
-1. Expand **Service Desk**.
-1. Note the email address below **Service Desk email address to forward emails to** without the
-   sub-address part.
-
-   Emails aren't forwarded if the recipient address contains a sub-address (for example reply
-   addresses generated by GitLab) and the forwarding email address contains a sub-address
-   (the **Service Desk email address to forward emails to**).
-
-   For example, `incoming+group-project-12346426-issue-@incoming.gitlab.com` becomes `incoming@incoming.gitlab.com`.
-   That's okay because Exchange online preserves the custom email address in the `To` header
-   after forwarding and GitLab can assign the correct project based on the custom email address.
-
-In [Microsoft 365 admin center](https://admin.microsoft.com/Adminportal/Home#/homepage):
-
-<!-- vale gitlab_base.SubstitutionWarning = NO -->
-1. Expand the **Users** section and select **Active users** from the menu.
-<!-- vale gitlab_base.SubstitutionWarning = YES -->
-1. Select the account you'd like to use for the custom email from the list.
-1. In the drawer select **Mail**.
-1. Below **Email forwarding** select **Manage email forwarding**.
-1. Check **Forward all emails sent to this mailbox**.
-1. Enter the Service Desk address from the custom email form in **Forwarding email address** without the sub-address part.
-1. Select **Save changes**.
-
-Next, [configure a custom email address using a Microsoft 365 account](#configure-custom-email-address-using-a-microsoft-365-account)
-to use with Service Desk.
-
-#### Configure custom email address using a Microsoft 365 account
-
-In GitLab:
-
-1. On the left sidebar, select **Search or go to** and find your project.
-1. Select **Settings > General**
-1. Expand **Service Desk** and find the custom email settings.
-1. Complete the fields:
-   - **Custom email address**: Your custom email address.
-   - **SMTP host**: `smtp.office365.com`.
-   - **SMTP port**: `587`.
-   - **SMTP username**: Prefilled with the custom email address.
-   - **SMTP password**: The app password you previously created for the custom email account.
-   - **SMTP authentication method**: Login
-1. Select **Save and test connection**
-1. After the [verification process](#verification) you should be able to
-   [enable the custom email address](#enable-or-disable-the-custom-email-address).
-
 ### Known issues
 
 - Some service providers don't allow SMTP connections any more.
   Often you can enable them on a per user basis and create an app password.
+- Microsoft Exchange doesn't preserve the `From` header, so you cannot use a custom email from the same tenant.
+  As a workaround:
+  - On GitLab SaaS, use a transport rule to forward emails from the custom email address to the Service Desk email
+    from GitLab SaaS. Forwarding to an email address outside the current tenant preserves the original `From` header.
+  - On GitLab self-managed, use a subdomain or a different domain from another service provider for the
+    custom email address or the GitLab instance `incoming_email` or `service_desk_email`.
 
 ## Use an additional Service Desk alias email
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 You can use an additional alias email address for Service Desk for an instance.
 
@@ -683,12 +515,9 @@ a [`service_desk_email`](#configure-service-desk-alias-email) in the instance co
 
 ### Configure Service Desk alias email
 
-{{< alert type="note" >}}
-
+NOTE:
 On GitLab.com a custom mailbox is already configured with `contact-project+%{key}@incoming.gitlab.com` as the email address. You can still configure the
 [custom suffix](#configure-a-suffix-for-service-desk-alias-email) in project settings.
-
-{{< /alert >}}
 
 Service Desk uses the [incoming email](../../../administration/incoming_email.md)
 configuration by default. However, to have a separate email address for Service Desk,
@@ -704,20 +533,17 @@ Prerequisites:
 
 To configure a custom mailbox for Service Desk with IMAP, add the following snippets to your configuration file in full:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
-{{< alert type="note" >}}
-
+NOTE:
 In GitLab 15.3 and later, Service Desk uses `webhook` (internal API call) by default instead of enqueuing a Sidekiq job.
 To use `webhook` on a Linux package installation running GitLab 15.3, you must generate a secret file.
 For more information, see [merge request 5927](https://gitlab.com/gitlab-org/omnibus-gitlab/-/merge_requests/5927).
 In GitLab 15.4, reconfiguring a Linux package installation generates this secret file automatically, so no
 secret file configuration setting is needed.
 For more information, see [issue 1462](https://gitlab.com/gitlab-com/gl-infra/scalability/-/issues/1462).
-
-{{< /alert >}}
 
 ```ruby
 gitlab_rails['service_desk_email_enabled'] = true
@@ -733,9 +559,7 @@ gitlab_rails['service_desk_email_ssl'] = true
 gitlab_rails['service_desk_email_start_tls'] = false
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```yaml
 service_desk_email:
@@ -755,20 +579,14 @@ service_desk_email:
   expunge_deleted: true
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 The configuration options are the same as for configuring
 [incoming email](../../../administration/incoming_email.md#set-it-up).
 
 #### Use encrypted credentials
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108279) in GitLab 15.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/108279) in GitLab 15.9.
 
 Instead of having the Service Desk email credentials stored in plaintext in the configuration files, you can optionally
 use an encrypted file for the incoming email credentials.
@@ -783,9 +601,9 @@ The supported configuration items for the encrypted file are:
 - `user`
 - `password`
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. If initially your Service Desk configuration in `/etc/gitlab/gitlab.rb` looked like:
 
@@ -814,16 +632,12 @@ The supported configuration items for the encrypted file are:
    sudo gitlab-ctl reconfigure
    ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 Use a Kubernetes secret to store the Service Desk email password. For more information,
 read about [Helm IMAP secrets](https://docs.gitlab.com/charts/installation/secrets.html#imap-password-for-service-desk-emails).
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. If initially your Service Desk configuration in `docker-compose.yml` looked like:
 
@@ -861,9 +675,7 @@ read about [Helm IMAP secrets](https://docs.gitlab.com/charts/installation/secre
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. If initially your Service Desk configuration in `/home/git/gitlab/config/gitlab.yml` looked like:
 
@@ -898,25 +710,19 @@ read about [Helm IMAP secrets](https://docs.gitlab.com/charts/installation/secre
    sudo service gitlab restart
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 #### Microsoft Graph
 
-{{< history >}}
-
-- [Introduced for self-compiled (source) installs](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/116494) in GitLab 15.11.
-
-{{< /history >}}
+> - [Introduced for self-compiled (source) installs](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/116494) in GitLab 15.11.
 
 `service_desk_email` can be configured to read Microsoft Exchange Online mailboxes with the Microsoft
 Graph API instead of IMAP. Set up an OAuth 2.0 application for Microsoft Graph
 [the same way as for incoming email](../../../administration/incoming_email.md#microsoft-graph).
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following lines, substituting
    the values you want:
@@ -950,9 +756,7 @@ Graph API instead of IMAP. Set up an OAuth 2.0 application for Microsoft Graph
   }
   ```
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 1. Create the [Kubernetes Secret containing the OAuth 2.0 application client secret](https://docs.gitlab.com/charts/installation/secrets.html#microsoft-graph-client-secret-for-service-desk-emails):
 
@@ -1016,9 +820,7 @@ configure the `azureAdEndpoint` and `graphEndpoint` settings. These fields are c
    helm upgrade -f gitlab_values.yaml gitlab gitlab/gitlab
    ```
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 1. Edit `docker-compose.yml`:
 
@@ -1081,9 +883,7 @@ configure the `azure_ad_endpoint` and `graph_endpoint` settings:
    docker compose up -d
    ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -1126,9 +926,7 @@ configure the `azure_ad_endpoint` and `graph_endpoint` settings:
          poll_interval: 60  # Optional
    ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Configure a suffix for Service Desk alias email
 
@@ -1171,7 +969,7 @@ from the `incoming_email` and `service_desk_email` mailboxes.
 ### Helm chart (Kubernetes)
 
 The [GitLab Helm chart](https://docs.gitlab.com/charts/) is made up of multiple subcharts, and one of them is
-the [Mailroom subchart](https://docs.gitlab.com/charts/charts/gitlab/mailroom/). Configure the
+the [Mailroom subchart](https://docs.gitlab.com/charts/charts/gitlab/mailroom/index.html). Configure the
 [common settings for `incoming_email`](https://docs.gitlab.com/charts/installation/command-line-options.html#incoming-email-configuration)
 and the [common settings for `service_desk_email`](https://docs.gitlab.com/charts/installation/command-line-options.html#service-desk-email-configuration).
 
@@ -1188,27 +986,23 @@ or completely separately.
 
    Find the `incoming_email` or `service_desk_email` section in `/etc/gitlab/gitlab.rb`:
 
-   {{< tabs >}}
+   ::Tabs
 
-   {{< tab title="`incoming_email`" >}}
+   :::TabTitle `incoming_email`
 
    ```ruby
    gitlab_rails['incoming_email_enabled'] = true
    gitlab_rails['incoming_email_address'] = "incoming+%{key}@example.com"
    ```
 
-   {{< /tab >}}
-
-   {{< tab title="`service_desk_email`" >}}
+   :::TabTitle `service_desk_email`
 
    ```ruby
    gitlab_rails['service_desk_email_enabled'] = true
    gitlab_rails['service_desk_email_address'] = "project_contact+%{key}@example.com"
    ```
 
-   {{< /tab >}}
-
-   {{< /tabs >}}
+   ::EndTabs
 
 1. GitLab offers two methods to transport emails from `mail_room` to the GitLab
    application. You can configure the `delivery_method` for each email setting individually:
@@ -1217,9 +1011,9 @@ or completely separately.
       make sure the `mail_room` process can access the API endpoint and distribute the shared
       token across all application nodes.
 
-      {{< tabs >}}
+      ::Tabs
 
-      {{< tab title="`incoming_email`" >}}
+      :::TabTitle `incoming_email`
 
       ```ruby
       gitlab_rails['incoming_email_delivery_method'] = "webhook"
@@ -1233,9 +1027,7 @@ or completely separately.
       gitlab_rails['incoming_email_secret_file'] = ".gitlab_mailroom_secret"
       ```
 
-      {{< /tab >}}
-
-      {{< tab title="`service_desk_email`" >}}
+      :::TabTitle `service_desk_email`
 
       ```ruby
       gitlab_rails['service_desk_email_delivery_method'] = "webhook"
@@ -1250,34 +1042,28 @@ or completely separately.
       gitlab_rails['service_desk_email_secret_file'] = ".gitlab_mailroom_secret"
       ```
 
-      {{< /tab >}}
+      ::EndTabs
 
-      {{< /tabs >}}
-
-   1. [Deprecated in GitLab 16.0 and planned for removal in 19.0)](../../../update/deprecations.md#sidekiq-delivery-method-for-incoming_email-and-service_desk_email-is-deprecated):
+   1. [Deprecated in GitLab 16.0 and planned for removal in 18.0)](../../../update/deprecations.md#sidekiq-delivery-method-for-incoming_email-and-service_desk_email-is-deprecated):
       If you experience issues with the `webhook` setup, use `sidekiq` to deliver the email payload directly to GitLab Sidekiq using Redis.
 
-      {{< tabs >}}
+      ::Tabs
 
-      {{< tab title="`incoming_email`" >}}
+      :::TabTitle `incoming_email`
 
       ```ruby
       # It uses the Redis configuration to directly add Sidekiq jobs
       gitlab_rails['incoming_email_delivery_method'] = "sidekiq"
       ```
 
-      {{< /tab >}}
-
-      {{< tab title="`service_desk_email`" >}}
+      :::TabTitle `service_desk_email`
 
       ```ruby
       # It uses the Redis configuration to directly add Sidekiq jobs
       gitlab_rails['service_desk_email_delivery_method'] = "sidekiq"
       ```
 
-      {{< /tab >}}
-
-      {{< /tabs >}}
+      ::EndTabs
 
 1. Disable `mail_room` on all nodes that should not run email ingestion. For example, in `/etc/gitlab/gitlab.rb`:
 

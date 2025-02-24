@@ -71,13 +71,9 @@ eslint:
   needs: ['generate-apollo-graphql-schema']
   variables:
     USE_BUNDLE_INSTALL: "false"
-    ESLINT_CODE_QUALITY_REPORT: "gl-code-quality-report.json"
   script:
     - yarn_install_script
-    - run_timed_command "yarn run lint:eslint:all --format gitlab"
-  artifacts:
-    reports:
-      codequality: gl-code-quality-report.json
+    - run_timed_command "yarn run lint:eslint:all"
 
 eslint-docs:
   extends:
@@ -151,7 +147,6 @@ rails-next-dependency-check:
   stage: lint
   needs: []
   extends:
-    - .ruby-cache
     - .rails:rules:rails-next-dependency-check
   variables:
     BUNDLE_GEMFILE: Gemfile.next
@@ -164,7 +159,7 @@ rails-next-dependency-check:
     - |
       if [ "$CI_JOB_STATUS" == "failed" ]; then
         echo "Gemfile.next.lock contains outdated dependencies, please run the following command and push the changes:"
-        echo "bundle exec rake bundler:gemfile:sync"
+        echo "cp Gemfile.lock Gemfile.next.lock && BUNDLE_GEMFILE=Gemfile.next bundle lock && BUNDLE_GEMFILE=Gemfile.next bundle exec bundler-checksum init"
       fi
 
 feature-flags-usage:
@@ -241,19 +236,6 @@ custom-roles-verify:
   needs: []
   script:
     - bundle exec rake gitlab:custom_roles:check_docs
-
-ci-job-token-policies-verify:
-  variables:
-    SETUP_DB: "false"
-  extends:
-    - .default-retry
-    - .ruby-cache
-    - .default-before_script
-    - .ci-job-token-policies:rules:ci-job-token-policies-verify
-  stage: lint
-  needs: []
-  script:
-    - bundle exec rake ci:job_tokens:check_policies
 
 templates-shellcheck:
   extends:

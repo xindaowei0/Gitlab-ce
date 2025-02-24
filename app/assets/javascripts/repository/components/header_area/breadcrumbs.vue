@@ -1,6 +1,6 @@
 <!-- eslint-disable vue/multi-word-component-names -->
 <script>
-import { GlBreadcrumb, GlDisclosureDropdown, GlModalDirective, GlLink } from '@gitlab/ui';
+import { GlDisclosureDropdown, GlModalDirective } from '@gitlab/ui';
 import permissionsQuery from 'shared_queries/repository/permissions.query.graphql';
 import { joinPaths, escapeFileUrl, buildURLwithRefType } from '~/lib/utils/url_utility';
 import { BV_SHOW_MODAL } from '~/lib/utils/constants';
@@ -10,21 +10,15 @@ import projectPathQuery from '~/repository/queries/project_path.query.graphql';
 import projectShortPathQuery from '~/repository/queries/project_short_path.query.graphql';
 import UploadBlobModal from '~/repository/components/upload_blob_modal.vue';
 import NewDirectoryModal from '~/repository/components/new_directory_modal.vue';
-import ClipboardButton from '~/vue_shared/components/clipboard_button.vue';
-import featureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { logError } from '~/lib/logger';
 
 const UPLOAD_BLOB_MODAL_ID = 'modal-upload-blob';
 const NEW_DIRECTORY_MODAL_ID = 'modal-new-directory';
 
 export default {
   components: {
-    ClipboardButton,
-    GlBreadcrumb,
     GlDisclosureDropdown,
     UploadBlobModal,
     NewDirectoryModal,
-    GlLink,
   },
   apollo: {
     projectShortPath: {
@@ -42,23 +36,17 @@ export default {
       },
       update: (data) => data.project?.userPermissions,
       error(error) {
-        logError(
-          `Failed to fetch user permissions. See exception details for more information.`,
-          error,
-        );
+        throw error;
       },
     },
   },
   directives: {
     GlModal: GlModalDirective,
   },
-  mixins: [getRefMixin, featureFlagMixin()],
+  mixins: [getRefMixin],
   inject: {
     projectRootPath: {
       default: '',
-    },
-    isBlobView: {
-      default: false,
     },
   },
   props: {
@@ -83,11 +71,6 @@ export default {
       default: false,
     },
     canPushCode: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    canPushToBranch: {
       type: Boolean,
       required: false,
       default: false,
@@ -178,27 +161,15 @@ export default {
             return acc.concat({
               name,
               path,
-              to: !this.isBlobView
-                ? buildURLwithRefType({ path: to, refType: this.refType })
-                : null,
-              url: buildURLwithRefType({
-                path: joinPaths(this.projectPath, to),
-                refType: this.refType,
-              }),
+              to: buildURLwithRefType({ path: to, refType: this.refType }),
             });
           },
           [
             {
               name: this.projectShortPath,
               path: '/',
-              to: !this.isBlobView
-                ? buildURLwithRefType({
-                    path: joinPaths('/-/tree', this.escapedRef),
-                    refType: this.refType,
-                  })
-                : null,
-              url: buildURLwithRefType({
-                path: joinPaths(this.projectPath, '/-/tree', this.escapedRef),
+              to: buildURLwithRefType({
+                path: joinPaths('/-/tree', this.escapedRef),
                 refType: this.refType,
               }),
             },
@@ -300,19 +271,10 @@ export default {
       return this.$route.name === 'blobPath' || this.$route.name === 'blobPathDecoded';
     },
     renderAddToTreeDropdown() {
-      return this.dropdownItems.length && !this.glFeatures.directoryCodeDropdownUpdates;
+      return this.dropdownItems.length;
     },
     newDirectoryPath() {
       return joinPaths(this.newDirPath, this.currentPath);
-    },
-    gfmCopyText() {
-      return `\`${this.currentPath}\``;
-    },
-    doesCurrentPathExist() {
-      return this.currentPath?.trim().length;
-    },
-    crumbs() {
-      return this.pathLinks.map(({ name, url, ...rest }) => ({ text: name, to: url, ...rest }));
     },
   },
   methods: {
@@ -325,17 +287,15 @@ export default {
 
 <template>
   <nav
-    v-if="!glFeatures.blobOverflowMenu"
     :aria-label="__('Files breadcrumb')"
     :data-current-path="currentDirectoryPath"
-    class="js-repo-breadcrumbs gl-flex"
+    class="js-repo-breadcrumbs"
   >
     <ol class="breadcrumb repo-breadcrumb">
       <li v-for="(link, i) in pathLinks" :key="i" class="breadcrumb-item">
-        <gl-link :to="link.to" :href="link.url" :aria-current="isLast(i) ? 'page' : null">
-          <strong v-if="isLast(i)">{{ link.name }}</strong>
-          <span v-else>{{ link.name }}</span>
-        </gl-link>
+        <router-link :to="link.to" :aria-current="isLast(i) ? 'page' : null">
+          {{ link.name }}
+        </router-link>
       </li>
       <li v-if="renderAddToTreeDropdown" class="breadcrumb-item">
         <gl-disclosure-dropdown
@@ -355,34 +315,16 @@ export default {
       :target-branch="selectedBranch"
       :original-branch="originalBranch"
       :can-push-code="canPushCode"
-      :can-push-to-branch="canPushToBranch"
       :path="uploadPath"
     />
     <new-directory-modal
       v-if="showNewDirectoryModal"
       :can-push-code="canPushCode"
-      :can-push-to-branch="canPushToBranch"
       :modal-id="$options.newDirectoryModalId"
+      :commit-message="__('Add new directory')"
       :target-branch="selectedBranch"
       :original-branch="originalBranch"
       :path="newDirectoryPath"
     />
   </nav>
-  <div v-else class="gl-flex gl-w-full gl-justify-between sm:gl-w-auto">
-    <gl-breadcrumb
-      :items="crumbs"
-      :data-current-path="currentDirectoryPath"
-      :aria-label="__('Files breadcrumb')"
-      size="md"
-      class="breadcrumb-item"
-    />
-    <clipboard-button
-      v-if="doesCurrentPathExist"
-      :text="currentPath"
-      :gfm="gfmCopyText"
-      :title="__('Copy file path')"
-      category="tertiary"
-      css-class="gl-mx-2"
-    />
-  </div>
 </template>

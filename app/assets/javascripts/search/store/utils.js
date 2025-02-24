@@ -2,11 +2,7 @@ import { isEqual, orderBy, isEmpty } from 'lodash';
 import AccessorUtilities from '~/lib/utils/accessor';
 import { formatNumber } from '~/locale';
 import { joinPaths, queryToObject, objectToQuery, getBaseURL } from '~/lib/utils/url_utility';
-import {
-  LABEL_AGREGATION_NAME,
-  LANGUAGE_FILTER_PARAM,
-  SCOPE_BLOB,
-} from '~/search/sidebar/constants';
+import { LABEL_AGREGATION_NAME, LANGUAGE_FILTER_PARAM } from '~/search/sidebar/constants';
 import {
   MAX_FREQUENT_ITEMS,
   MAX_FREQUENCY,
@@ -194,28 +190,3 @@ export const injectRegexSearch = (link) => {
   }
   return `${urlObject.pathname}?${objectToQuery(queryObject)}`;
 };
-
-export const scopeCrawler = (navigation, parentScope = null) => {
-  for (const value of Object.values(navigation)) {
-    if (value.active) {
-      return parentScope || value.scope;
-    }
-
-    if (value.sub_items) {
-      const subItemScope = scopeCrawler(value.sub_items, value.scope);
-      if (subItemScope) {
-        return subItemScope;
-      }
-    }
-  }
-
-  return null;
-};
-
-export const skipBlobESCount = (state, itemScope) =>
-  !(
-    (state.query?.group_id || state.query?.project_id) &&
-    window.gon.features?.zoektMultimatchFrontend &&
-    state.zoektAvailable &&
-    itemScope === SCOPE_BLOB
-  );

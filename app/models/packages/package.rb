@@ -9,9 +9,8 @@ class Packages::Package < ApplicationRecord
   include Packages::Downloadable
   include EnumInheritance
 
-  DISPLAYABLE_STATUSES = [:default, :error, :deprecated].freeze
-  INSTALLABLE_STATUSES = [:default, :hidden, :deprecated].freeze
-  DETAILED_INFO_STATUSES = [:default, :deprecated].freeze
+  DISPLAYABLE_STATUSES = [:default, :error].freeze
+  INSTALLABLE_STATUSES = [:default, :hidden].freeze
   STATUS_MESSAGE_MAX_LENGTH = 255
 
   enum package_type: {
@@ -31,7 +30,7 @@ class Packages::Package < ApplicationRecord
     ml_model: 14
   }
 
-  enum status: { default: 0, hidden: 1, processing: 2, error: 3, pending_destruction: 4, deprecated: 5 }
+  enum status: { default: 0, hidden: 1, processing: 2, error: 3, pending_destruction: 4 }
 
   belongs_to :project
   belongs_to :creator, class_name: 'User'
@@ -44,8 +43,13 @@ class Packages::Package < ApplicationRecord
   has_many :dependency_links, inverse_of: :package, class_name: 'Packages::DependencyLink'
   has_many :tags, inverse_of: :package, class_name: 'Packages::Tag'
 
+  has_one :maven_metadatum, inverse_of: :package, class_name: 'Packages::Maven::Metadatum'
+  has_one :npm_metadatum, inverse_of: :package, class_name: 'Packages::Npm::Metadatum'
+
   has_many :build_infos, inverse_of: :package
   has_many :pipelines, through: :build_infos, disable_joins: true
+
+  accepts_nested_attributes_for :maven_metadatum
 
   validates :project, presence: true
   validates :name, presence: true
@@ -59,7 +63,14 @@ class Packages::Package < ApplicationRecord
     },
     unless: -> { pending_destruction? || conan? }
 
+  validate :npm_package_already_taken, if: :npm?
+
+  validates :name, format: { with: Gitlab::Regex.npm_package_name_regex, message: Gitlab::Regex.npm_package_name_regex_message }, if: :npm?
+
   validates :version, format: { with: Gitlab::Regex.maven_version_regex }, if: -> { version? && maven? }
+
+  validates :version, format: { with: Gitlab::Regex.semver_regex, message: Gitlab::Regex.semver_regex_message },
+    if: -> { npm? }
 
   scope :for_projects, ->(project_ids) { where(project_id: project_ids) }
   scope :with_name, ->(name) { where(name: name) }
@@ -75,7 +86,6 @@ class Packages::Package < ApplicationRecord
 
   scope :search_by_name, ->(query) { fuzzy_search(query, [:name], use_minimum_char_limit: false) }
   scope :with_version, ->(version) { where(version: version) }
-  scope :with_version_like, ->(version) { where(arel_table[:version].matches(version)) }
   scope :without_version_like, ->(version) { where.not(arel_table[:version].matches(version)) }
   scope :with_package_type, ->(package_type) { where(package_type: package_type) }
   scope :without_package_type, ->(package_type) { where.not(package_type: package_type) }
@@ -84,6 +94,13 @@ class Packages::Package < ApplicationRecord
   scope :including_project_namespace_route, -> { includes(project: { namespace: :route }) }
   scope :including_tags, -> { includes(:tags) }
   scope :including_dependency_links, -> { includes(dependency_links: :dependency) }
+
+  scope :preload_npm_metadatum, -> { preload(:npm_metadatum) }
+
+  scope :with_npm_scope, ->(scope) do
+    npm.where("position('/' in packages_packages.name) > 0 AND split_part(packages_packages.name, '/', 1) = :package_scope", package_scope: "@#{sanitize_sql_like(scope)}")
+  end
+
   scope :has_version, -> { where.not(version: nil) }
   scope :preload_files, -> { preload(:installable_package_files) }
   scope :preload_pipelines, -> { preload(pipelines: :user) }
@@ -139,10 +156,23 @@ class Packages::Package < ApplicationRecord
       generic: 'Packages::Generic::Package',
       pypi: 'Packages::Pypi::Package',
       terraform_module: 'Packages::TerraformModule::Package',
-      nuget: 'Packages::Nuget::Package',
-      npm: 'Packages::Npm::Package',
-      maven: 'Packages::Maven::Package'
+      nuget: 'Packages::Nuget::Package'
     }.freeze
+  end
+
+  def self.only_maven_packages_with_path(path, use_cte: false)
+    if use_cte
+      # This is an optimization fence which assumes that looking up the Metadatum record by path (globally)
+      # and then filter down the packages (by project or by group and subgroups) will be cheaper than
+      # looking up all packages within a project or group and filter them by path.
+
+      inner_query = Packages::Maven::Metadatum.where(path: path).select(:id, :package_id)
+      cte = Gitlab::SQL::CTE.new(:maven_metadata_by_path, inner_query)
+      with(cte.to_arel)
+        .joins('INNER JOIN maven_metadata_by_path ON maven_metadata_by_path.package_id=packages_packages.id')
+    else
+      joins(:maven_metadatum).where(packages_maven_metadata: { path: path })
+    end
   end
 
   def self.by_name_and_file_name(name, file_name)
@@ -222,6 +252,18 @@ class Packages::Package < ApplicationRecord
   end
   strong_memoize_attr :package_settings
 
+  def sync_maven_metadata(user)
+    return unless maven? && version? && user
+
+    ::Packages::Maven::Metadata::SyncWorker.perform_async(user.id, project_id, name)
+  end
+
+  def sync_npm_metadata_cache
+    return unless npm?
+
+    ::Packages::Npm::CreateMetadataCacheWorker.perform_async(project_id, name)
+  end
+
   def create_build_infos!(build)
     return unless build&.pipeline
 
@@ -247,27 +289,21 @@ class Packages::Package < ApplicationRecord
     )
   end
 
-  def detailed_info?
-    DETAILED_INFO_STATUSES.include?(status.to_sym)
-  end
-
   private
 
-  # This method will block while another database transaction attempts to insert the same data.
-  # After the lock is released by the other transaction, the uniqueness validation may fail
-  # with record not unique validation error.
+  def npm_package_already_taken
+    return unless project
+    return unless follows_npm_naming_convention?
 
-  # Without this block the uniqueness validation wouldn't be able to detect duplicated
-  # records as transactions can't see each other's changes.
+    if project.package_already_taken?(name, version, package_type: :npm)
+      errors.add(:base, _('Package already exists'))
+    end
+  end
 
-  # This is a temp advisory lock to prevent race conditions. We will switch to use database `upsert`
-  # once we have a database unique index: https://gitlab.com/gitlab-org/gitlab/-/issues/424238#note_2187274213
-  def prevent_concurrent_inserts
-    lock_key = [self.class.table_name, project_id, name, version].join('-')
-    lock_expression = "hashtext(#{connection.quote(lock_key)})"
+  # https://docs.gitlab.com/ee/user/packages/npm_registry/#package-naming-convention
+  def follows_npm_naming_convention?
+    return false unless project&.root_namespace&.path
 
-    connection.execute("SELECT pg_advisory_xact_lock(#{lock_expression})")
+    project.root_namespace.path == ::Packages::Npm.scope_of(name)
   end
 end
-
-Packages::Package.prepend_mod

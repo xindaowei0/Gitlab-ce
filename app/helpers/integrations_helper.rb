@@ -199,11 +199,11 @@ module IntegrationsHelper
 
   def integration_webhook_event_human_name(event)
     event_i18n_map = {
-      confidential_issues_events: s_('Webhooks|Confidential issue events'),
+      confidential_issues_events: s_('Webhooks|Confidential issues events'),
       confidential_note_events: s_('Webhooks|Confidential comments'),
       deployment_events: s_('Webhooks|Deployment events'),
       feature_flag_events: s_('Webhooks|Feature flag events'),
-      issues_events: s_('Webhooks|Issue events'),
+      issues_events: s_('Webhooks|Issues events'),
       job_events: s_('Webhooks|Job events'),
       member_events: s_('Webhooks|Member events'),
       merge_requests_events: s_('Webhooks|Merge request events'),
@@ -216,8 +216,7 @@ module IntegrationsHelper
       resource_access_token_events: s_('Webhooks|Project or group access token events'),
       subgroup_events: s_('Webhooks|Subgroup events'),
       tag_push_events: s_('Webhooks|Tag push events'),
-      wiki_page_events: s_('Webhooks|Wiki page events'),
-      vulnerability_events: s_('Webhooks|Vulnerability events')
+      wiki_page_events: s_('Webhooks|Wiki page events')
     }
 
     event_i18n_map[event] || event.to_s.humanize

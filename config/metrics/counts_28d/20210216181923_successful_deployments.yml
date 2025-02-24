@@ -3,8 +3,6 @@ data_category: operational
 key_path: counts_monthly.successful_deployments
 description: Total successful deployments
 product_group: environments
-product_categories:
-- continuous_delivery
 value_type: number
 status: active
 time_frame: 28d
@@ -12,6 +10,9 @@ instrumentation_class: CountDeploymentsMetric
 options:
   type: success
 data_source: database
+distribution:
+- ce
+- ee
 tiers:
 - free
 - premium

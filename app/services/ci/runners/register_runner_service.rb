@@ -32,7 +32,7 @@ module Ci
           end
         end
 
-        track_runner_events(runner)
+        track_runner_event(runner)
 
         ServiceResponse.success(payload: { runner: runner })
       end
@@ -80,18 +80,18 @@ module Ci
 
       def token_scope
         case attrs_from_token[:runner_type]
-        when :instance_type
-          Gitlab::Audit::InstanceScope.new
         when :project_type
           attrs_from_token[:projects]&.first
         when :group_type
           attrs_from_token[:groups]&.first
+          # No scope for instance type
         end
       end
 
-      def track_runner_events(runner)
-        kwargs = {}
+      def track_runner_event(runner)
+        return if attributes[:maintenance_note].blank?
 
+        kwargs = {}
         case runner.runner_type
         when 'group_type'
           kwargs[:namespace] = token_scope
@@ -100,23 +100,12 @@ module Ci
         end
 
         track_internal_event(
-          'create_ci_runner',
+          'set_runner_maintenance_note',
           **kwargs,
           additional_properties: {
-            label: runner.runner_type,
-            property: 'registration_token'
+            label: runner.runner_type
           }
         )
-
-        if attributes[:maintenance_note].present?
-          track_internal_event(
-            'set_runner_maintenance_note',
-            **kwargs,
-            additional_properties: {
-              label: runner.runner_type
-            }
-          )
-        end
       end
     end
   end

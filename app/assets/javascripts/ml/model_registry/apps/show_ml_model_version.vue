@@ -4,11 +4,12 @@ import { GlAvatar, GlTab, GlTabs, GlBadge, GlButton, GlSprintf, GlIcon, GlLink }
 import TitleArea from '~/vue_shared/components/registry/title_area.vue';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { createAlert, VARIANT_DANGER } from '~/alert';
-import { __, s__, sprintf } from '~/locale';
+import { s__, sprintf } from '~/locale';
 import { setUrlFragment, visitUrlWithAlerts } from '~/lib/utils/url_utility';
 import getModelVersionQuery from '~/ml/model_registry/graphql/queries/get_model_version.query.graphql';
 import deleteModelVersionMutation from '~/ml/model_registry/graphql/mutations/delete_model_version.mutation.graphql';
 import { convertToGraphQLId, getIdFromGraphQLId } from '~/graphql_shared/utils';
+import { makeLoadVersionsErrorMessage } from '~/ml/model_registry/translations';
 import TimeAgoTooltip from '~/vue_shared/components/time_ago_tooltip.vue';
 import timeagoMixin from '~/vue_shared/mixins/timeago';
 import ModelVersionDetail from '../components/model_version_detail.vue';
@@ -144,7 +145,7 @@ export default {
       return this.$apollo.queries.modelWithModelVersion.loading;
     },
     title() {
-      return `${this.modelName} / ${this.$options.i18n.versionLabelText} ${this.versionName}`;
+      return `${this.modelName} / ${this.versionName}`;
     },
     queryVariables() {
       return {
@@ -185,12 +186,7 @@ export default {
   },
   methods: {
     handleError(error) {
-      this.errorMessage = sprintf(
-        s__('MlModelRegistry|Failed to load model version with error: %{message}'),
-        {
-          message: error.message,
-        },
-      );
+      this.errorMessage = makeLoadVersionsErrorMessage(error.message);
       Sentry.captureException(error, {
         tags: {
           vue_component: 'show_ml_model_version',
@@ -205,7 +201,7 @@ export default {
       });
       createAlert({
         message: s__(
-          'MlModelRegistry|Something went wrong while trying to delete the model version. Please try again later.',
+          'MLOps|Something went wrong while trying to delete the model version. Please try again later.',
         ),
         variant: VARIANT_DANGER,
       });
@@ -236,15 +232,13 @@ export default {
     },
   },
   i18n: {
-    editModelVersionButtonLabel: __('Edit'),
+    editModelVersionButtonLabel: s__('MlModelRegistry|Edit model version'),
     authorTitle: s__('MlModelRegistry|Publisher'),
     tabs: {
       modelVersionCard: s__('MlModelRegistry|Version card'),
       artifacts: s__('MlModelRegistry|Artifacts'),
       performance: s__('MlModelRegistry|Performance'),
     },
-    noneText: __('None'),
-    versionLabelText: s__('MlModelRegistry|version'),
   },
   ROUTE_DETAILS,
   ROUTE_ARTIFACTS,
@@ -270,7 +264,7 @@ export default {
                 </template>
                 <template #author>
                   <gl-link
-                    class="js-user-link gl-font-bold !gl-text-subtle"
+                    class="js-user-link gl-font-bold !gl-text-gray-500"
                     :href="author.webUrl"
                     :data-user-id="authorId"
                   >
@@ -286,7 +280,7 @@ export default {
         <gl-button
           v-if="canWriteModelRegistry"
           data-testid="edit-model-version-button"
-          category="secondary"
+          variant="confirm"
           :href="editModelVersionPath"
           >{{ $options.i18n.editModelVersionButtonLabel }}</gl-button
         >
@@ -316,23 +310,26 @@ export default {
               @click="goTo($options.ROUTE_PERFORMANCE)"
             />
           </gl-tabs>
-          <router-view :model-version="modelVersion" import-path allow-artifact-import />
+          <router-view
+            :model-version="modelVersion"
+            can-write-model-registry
+            import-path
+            allow-artifact-import
+          />
         </load-or-error-or-show>
       </div>
 
       <div class="gl-pt-6 md:gl-col-span-1">
         <div class="gl-text-lg gl-font-bold">{{ $options.i18n.authorTitle }}</div>
-        <div class="gl-mt-3 gl-text-subtle" data-testid="sidebar-author">
+        <div v-if="showAuthor" class="gl-mt-3 gl-text-gray-500">
           <gl-link
-            v-if="showAuthor"
             data-testid="sidebar-author-link"
-            class="js-user-link gl-font-bold !gl-text-subtle"
+            class="js-user-link gl-font-bold !gl-text-gray-500"
             :href="author.webUrl"
           >
             <gl-avatar :label="author.name" :src="author.avatarUrl" :size="24" />
             {{ author.name }}
           </gl-link>
-          <span v-else>{{ $options.i18n.noneText }}</span>
         </div>
       </div>
     </div>

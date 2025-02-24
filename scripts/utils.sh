@@ -107,9 +107,6 @@ function bundle_install_script() {
   run_timed_command "bundle install ${BUNDLE_INSTALL_FLAGS} ${extra_install_args}"
 
   if [[ $(bundle info pg) ]]; then
-    # Bundler will complain about replacing gems in world-writeable directories, so lock down access.
-    # This appears to happen when the gems are uncached, since the Runner uses a restrictive umask.
-    find vendor -type d -exec chmod 700 {} +
     # When we test multiple versions of PG in the same pipeline, we have a single `setup-test-env`
     # job but the `pg` gem needs to be rebuilt since it includes extensions (https://guides.rubygems.org/gems-with-extensions).
     # Uncomment the following line if multiple versions of PG are tested in the same pipeline.
@@ -197,21 +194,6 @@ function setup_db_praefect() {
 
 function setup_db() {
   section_start "setup-db" "Setting up DBs"
-
-  if [[ -f pg_dumpall.sql ]] && ! [[ "$DECOMPOSED_DB" =~ "false" ]]; then
-    echo "Found pg_dumpall.sql, applying!"
-
-    psql -h postgres -U postgres -q < pg_dumpall.sql > /dev/null
-    rm pg_dumpall.sql
-
-    section_end "setup-db"
-    return 0
-  fi
-
-  if [[ -f pg_dumpall.sql ]]; then
-    echo "Found pg_dumpall.sql but we're not using a standard multi-db (decomposed) setup. Performing a regular db setup instead."
-    rm pg_dumpall.sql
-  fi
 
   setup_db_user_only
   run_timed_command_with_metric "bundle exec rake db:drop db:create db:schema:load db:migrate gitlab:db:lock_writes" "setup_db"
@@ -540,6 +522,7 @@ function log_disk_usage() {
       alert_job_in_slack $exit_code "Auto-retried due to low free disk space."
 
       exit $exit_code
+
     fi
   fi
 }
@@ -581,8 +564,8 @@ function find_custom_exit_code() {
   if grep -i -q \
     -e "Failed to connect to 127.0.0.1" \
     -e "Failed to open TCP connection to" \
-    -e "connection reset by peer" \
-    -e "OpenSSL::SSL::SSLError" "$trace_file"; then
+    -e "connection reset by peer" "$trace_file"; then
+
     echoerr "Detected network connection error. Changing exit code to 110."
     exit_code=110
     alert_job_in_slack "$exit_code" "Network connection error"
@@ -656,7 +639,7 @@ function alert_job_in_slack() {
   local alert_reason=$2
   local slack_channel="#dx_development-analytics_alerts"
 
-  echoinfo "Reporting ${CI_JOB_URL} to Slack channel ${slack_channel}"
+  echo "Reporting ${CI_JOB_URL} to Slack channel ${slack_channel}"
 
   json_payload=$(cat <<JSON
 {
@@ -665,7 +648,7 @@ function alert_job_in_slack() {
 			"type": "section",
 			"text": {
 				"type": "mrkdwn",
-				"text": "*<${CI_PROJECT_URL}|${CI_PROJECT_PATH}> pipeline <${CI_PIPELINE_URL}|#${CI_PIPELINE_ID}> needs attention*"
+				"text": "*Job <${CI_JOB_URL}|${CI_JOB_NAME}> in pipeline <${CI_PIPELINE_URL}|#${CI_PIPELINE_ID}> needs attention*"
 			}
 		},
 		{
@@ -677,7 +660,7 @@ function alert_job_in_slack() {
 				},
 				{
 					"type": "mrkdwn",
-					"text": "*Job:* \n<${CI_JOB_URL}|${CI_JOB_NAME}>"
+					"text": "*Project:* \n<${CI_PROJECT_URL}|${CI_PROJECT_PATH}>"
 				},
 				{
 					"type": "mrkdwn",

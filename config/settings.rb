@@ -179,13 +179,12 @@ Settings = GitlabSettings.load(file, Rails.env) do
     [[Gitlab::SidekiqConfig::WorkerMatcher::WILDCARD_MATCH, 'default']]
   end
 
-  # This method dictates whether the GitLab instance is part of a cells cluster
   def topology_service_enabled?
-    cell.topology_service.enabled
+    topology_service && topology_service.respond_to?(:enabled) && topology_service.enabled
   end
 
-  def skip_sequence_alteration?
-    cell.database.respond_to?(:skip_sequence_alteration) && cell.database.skip_sequence_alteration
+  def has_configured_cell?
+    cell && cell.respond_to?(:name) && cell.name.present?
   end
 
   private

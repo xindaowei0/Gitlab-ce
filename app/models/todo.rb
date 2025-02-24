@@ -26,8 +26,6 @@ class Todo < ApplicationRecord
   ADDED_APPROVER = 13 # This is an EE-only feature,
   SSH_KEY_EXPIRED = 14
   SSH_KEY_EXPIRING_SOON = 15
-  DUO_PRO_ACCESS_GRANTED = 16 # This is an EE-only feature,
-  DUO_ENTERPRISE_ACCESS_GRANTED = 17 # This is an EE-only feature,
 
   ACTION_NAMES = {
     ASSIGNED => :assigned,
@@ -44,19 +42,10 @@ class Todo < ApplicationRecord
     OKR_CHECKIN_REQUESTED => :okr_checkin_requested,
     ADDED_APPROVER => :added_approver,
     SSH_KEY_EXPIRED => :ssh_key_expired,
-    SSH_KEY_EXPIRING_SOON => :ssh_key_expiring_soon,
-    DUO_PRO_ACCESS_GRANTED => :duo_pro_access_granted,
-    DUO_ENTERPRISE_ACCESS_GRANTED => :duo_enterprise_access_granted
+    SSH_KEY_EXPIRING_SOON => :ssh_key_expiring_soon
   }.freeze
 
   ACTIONS_MULTIPLE_ALLOWED = [Todo::MENTIONED, Todo::DIRECTLY_ADDRESSED, Todo::MEMBER_ACCESS_REQUESTED].freeze
-
-  PARENTLESS_ACTION_TYPES = [
-    DUO_PRO_ACCESS_GRANTED,
-    DUO_ENTERPRISE_ACCESS_GRANTED,
-    SSH_KEY_EXPIRED,
-    SSH_KEY_EXPIRING_SOON
-  ].freeze
 
   belongs_to :author, class_name: "User"
   belongs_to :note
@@ -68,7 +57,7 @@ class Todo < ApplicationRecord
     else
       self
     end
-  }, polymorphic: true # rubocop:disable Cop/PolymorphicAssociations
+  }, polymorphic: true, touch: true # rubocop:disable Cop/PolymorphicAssociations
 
   belongs_to :user
   belongs_to :issue, -> { where("target_type = 'Issue'") }, foreign_key: :target_id
@@ -79,8 +68,8 @@ class Todo < ApplicationRecord
   validates :author, presence: true
   validates :target_id, presence: true, unless: :for_commit?
   validates :commit_id, presence: true, if: :for_commit?
-  validates :project, presence: true, unless: -> { group_id || parentless_type? }
-  validates :group, presence: true, unless: -> { project_id || parentless_type? }
+  validates :project, presence: true, unless: -> { group_id || for_ssh_key? }
+  validates :group, presence: true, unless: -> { project_id || for_ssh_key? }
 
   scope :pending, -> { with_state(:pending) }
   scope :snoozed, -> { where(arel_table[:snoozed_until].gt(Time.current)) }
@@ -117,6 +106,8 @@ class Todo < ApplicationRecord
     state :pending
     state :done
   end
+
+  after_save :keep_around_commit, if: :commit_id
 
   class << self
     # Returns all todos for the given group ids and their descendants.
@@ -173,13 +164,8 @@ class Todo < ApplicationRecord
     #
     # Returns an `Array` containing the IDs of the updated todos.
     def batch_update(**new_attributes)
-      # We force a `WHERE todo.id IN ()` SQL clause to circumvent issues where resolving todos
-      # associated to a specific group would also resolve other todos due to limitations of the
-      # `update_all` which doesn't handle UNIONs well.
-      ids_to_update = select(:id)
-      todos_to_update = where(id: ids_to_update)
       # Only update those that have different state
-      base = todos_to_update.where.not(state: new_attributes[:state]).except(:order)
+      base = where.not(state: new_attributes[:state]).except(:order)
       ids = base.pluck(:id)
 
       base.update_all(new_attributes.merge(updated_at: Time.current))
@@ -193,8 +179,6 @@ class Todo < ApplicationRecord
     def sort_by_attribute(method)
       sorted =
         case method.to_s
-        when 'snoozed_and_creation_dates_asc' then sort_by_snoozed_and_creation_dates(direction: :asc)
-        when 'snoozed_and_creation_dates_desc' then sort_by_snoozed_and_creation_dates
         when 'priority', 'label_priority', 'label_priority_asc' then order_by_labels_priority(asc: true)
         when 'label_priority_desc' then order_by_labels_priority(asc: false)
         else order_by(method)
@@ -204,24 +188,6 @@ class Todo < ApplicationRecord
 
       # Break ties with the ID column for pagination
       sorted.order(id: :desc)
-    end
-
-    def sort_by_snoozed_and_creation_dates(direction: :desc)
-      coalesced_arel = Arel.sql('timestamp_coalesce(todos.snoozed_until, todos.created_at)')
-      attribute_name = 'coalesced_date'
-
-      order = Gitlab::Pagination::Keyset::Order.build([
-        Gitlab::Pagination::Keyset::ColumnOrderDefinition.new(
-          attribute_name: attribute_name,
-          column_expression: coalesced_arel,
-          order_expression: direction == :asc ? coalesced_arel.asc : coalesced_arel.desc,
-          reversed_order_expression: direction == :asc ? coalesced_arel.desc : coalesced_arel.asc,
-          nullable: :not_nullable,
-          order_direction: direction
-        )
-      ])
-
-      select("todos.*, #{coalesced_arel} AS #{attribute_name}").order(order)
     end
 
     # Order by priority depending on which issue/merge request the Todo belongs to
@@ -364,14 +330,6 @@ class Todo < ApplicationRecord
     target_type == Key.name
   end
 
-  def for_duo_access_granted?
-    action == DUO_PRO_ACCESS_GRANTED || action == DUO_ENTERPRISE_ACCESS_GRANTED
-  end
-
-  def parentless_type?
-    PARENTLESS_ACTION_TYPES.include?(action)
-  end
-
   # override to return commits, which are not active record
   def target
     if for_commit?
@@ -398,8 +356,6 @@ class Todo < ApplicationRecord
   def target_url
     return if target.nil?
 
-    return build_duo_getting_started_url if for_duo_access_granted?
-
     case target
     when WorkItem
       build_work_item_target_url
@@ -419,8 +375,6 @@ class Todo < ApplicationRecord
       build_group_target_url
     when Key
       build_ssh_key_target_url
-    when WikiPage::Meta
-      build_wiki_page_target_url
     end
   end
 
@@ -434,8 +388,8 @@ class Todo < ApplicationRecord
 
   private
 
-  def build_duo_getting_started_url
-    ::Gitlab::Routing.url_helpers.help_page_path('user/get_started/getting_started_gitlab_duo.md')
+  def keep_around_commit
+    project.repository.keep_around(self.commit_id, source: self.class.name)
   end
 
   def build_work_item_target_url
@@ -512,13 +466,6 @@ class Todo < ApplicationRecord
 
   def build_ssh_key_target_url
     ::Gitlab::Routing.url_helpers.user_settings_ssh_key_url(target)
-  end
-
-  def build_wiki_page_target_url
-    ::Gitlab::UrlBuilder.build(
-      target,
-      anchor: note.present? ? ActionView::RecordIdentifier.dom_id(note) : nil
-    )
   end
 end
 

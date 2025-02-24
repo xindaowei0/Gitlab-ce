@@ -4,25 +4,25 @@ import WorkloadDetailsItem from '~/kubernetes_dashboard/components/workload_deta
 
 let wrapper;
 
-const defaultProps = {
+const propsData = {
   label: 'name',
 };
 const defaultSlots = {
   default: '<b>slot value</b>',
-  label: `<label>${defaultProps.label}</label>`,
+  label: `<label>${propsData.label}</label>`,
 };
 
-const createWrapper = ({ propsData = {}, slots = defaultSlots } = {}) => {
+const createWrapper = ({ collapsible, slots = defaultSlots } = {}) => {
   wrapper = shallowMount(WorkloadDetailsItem, {
     propsData: {
-      ...defaultProps,
       ...propsData,
+      collapsible,
     },
     slots,
   });
 };
 
-const findLabel = () => wrapper.find('label');
+const findLabel = () => wrapper.findComponent('label');
 const findCollapsible = () => wrapper.findComponent(GlCollapse);
 const findCollapsibleButton = () => wrapper.findComponent(GlButton);
 
@@ -37,7 +37,7 @@ describe('Workload details item component', () => {
     });
 
     it('renders the correct label', () => {
-      expect(findLabel().text()).toBe(defaultProps.label);
+      expect(findLabel().text()).toBe(propsData.label);
     });
 
     it('renders default slot content', () => {
@@ -47,7 +47,7 @@ describe('Workload details item component', () => {
 
   describe('when collapsible is true', () => {
     beforeEach(() => {
-      createWrapper({ propsData: { collapsible: true } });
+      createWrapper({ collapsible: true });
     });
 
     it('renders collapsible component that is not visible', () => {
@@ -88,16 +88,6 @@ describe('Workload details item component', () => {
 
     it('renders label slot content', () => {
       expect(wrapper.html()).toContain(labelSlot);
-    });
-  });
-
-  describe('when isExpanded is provided', () => {
-    beforeEach(() => {
-      createWrapper({ propsData: { isExpanded: true, collapsible: true } });
-    });
-
-    it('renders collapsible component that is visible', () => {
-      expect(findCollapsible().props('visible')).toBe(true);
     });
   });
 });

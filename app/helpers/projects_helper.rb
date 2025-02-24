@@ -67,8 +67,7 @@ module ProjectsHelper
     data_attrs = {
       user_id: author.id,
       username: author.username,
-      name: author.name,
-      testid: "author-link"
+      name: author.name
     }
 
     inject_classes = ["author-link", opts[:extra_class]]
@@ -103,18 +102,14 @@ module ProjectsHelper
     end
   end
 
-  def push_project_breadcrumbs(project)
-    if project.group
-      push_group_breadcrumbs(project.group)
-    else
-      owner = project.namespace.owner
-      name = sanitize(owner.name, tags: [])
-      url = user_path(owner)
+  def project_title(project)
+    namespace_link = build_namespace_breadcrumb_link(project)
+    project_link = build_project_breadcrumb_link(project)
 
-      push_to_schema_breadcrumb(name, url)
-    end
+    namespace_link = breadcrumb_list_item(namespace_link) unless project.group
+    project_link = breadcrumb_list_item project_link
 
-    push_to_schema_breadcrumb(simple_sanitize(project.name), project_path(project), project.try(:avatar_url))
+    "#{namespace_link} #{project_link}".html_safe
   end
 
   def remove_project_message(project)
@@ -132,7 +127,7 @@ module ProjectsHelper
   end
 
   def link_to_data_loss_doc
-    link_to _('data loss'), help_page_path('user/project/repository/_index.md', anchor: 'repository-path-changes'),
+    link_to _('data loss'), help_page_path('user/project/repository/index.md', anchor: 'repository-path-changes'),
       target: '_blank', rel: 'noopener'
   end
 
@@ -444,17 +439,19 @@ module ProjectsHelper
   end
 
   def show_lfs_misconfiguration_banner?(project)
-    return false unless project.repository && project.lfs_enabled?
+    return false unless Feature.enabled?(:lfs_misconfiguration_banner)
+    return false unless project.repository
+    return false unless project.lfs_enabled?
 
     Rails.cache.fetch("show_lfs_misconfiguration_banner_#{project.id}", expires_in: 5.minutes) do
-      project.lfs_objects_projects.project_repository_type.any? && !project.repository.has_gitattributes?
+      project.lfs_objects.any? && !project.repository.has_gitattributes?
     end
   end
 
   def project_permissions_panel_data(project)
     {
       packagesAvailable: ::Gitlab.config.packages.enabled,
-      packagesHelpPath: help_page_path('user/packages/_index.md'),
+      packagesHelpPath: help_page_path('user/packages/index.md'),
       currentSettings: project_permissions_settings(project),
       canAddCatalogResource: can_add_catalog_resource?(project),
       canSetDiffPreviewInEmail: can_set_diff_preview_in_email?(project, current_user),
@@ -463,22 +460,22 @@ module ProjectsHelper
       allowedVisibilityOptions: project_allowed_visibility_levels(project),
       visibilityHelpPath: help_page_path('user/public_access.md'),
       registryAvailable: Gitlab.config.registry.enabled,
-      registryHelpPath: help_page_path('user/packages/container_registry/_index.md'),
+      registryHelpPath: help_page_path('user/packages/container_registry/index.md'),
       lfsAvailable: Gitlab.config.lfs.enabled,
-      lfsHelpPath: help_page_path('topics/git/lfs/_index.md'),
+      lfsHelpPath: help_page_path('topics/git/lfs/index.md'),
       lfsObjectsExist: project.lfs_objects.exists?,
-      lfsObjectsRemovalHelpPath: help_page_path('topics/git/lfs/_index.md',
+      lfsObjectsRemovalHelpPath: help_page_path('topics/git/lfs/index.md',
         anchor: 'delete-a-git-lfs-file-from-repository-history'),
       pagesAvailable: Gitlab.config.pages.enabled,
       pagesAccessControlEnabled: Gitlab.config.pages.access_control,
-      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?(project.group),
+      pagesAccessControlForced: ::Gitlab::Pages.access_control_is_forced?,
       pagesHelpPath: help_page_path('user/project/pages/pages_access_control.md'),
-      issuesHelpPath: help_page_path('user/project/issues/_index.md'),
+      issuesHelpPath: help_page_path('user/project/issues/index.md'),
       membersPagePath: project_project_members_path(project),
-      environmentsHelpPath: help_page_path('ci/environments/_index.md'),
+      environmentsHelpPath: help_page_path('ci/environments/index.md'),
       featureFlagsHelpPath: help_page_path('operations/feature_flags.md'),
-      releasesHelpPath: help_page_path('user/project/releases/_index.md'),
-      infrastructureHelpPath: help_page_path('user/infrastructure/_index.md')
+      releasesHelpPath: help_page_path('user/project/releases/index.md'),
+      infrastructureHelpPath: help_page_path('user/infrastructure/index.md')
     }
   end
 
@@ -513,11 +510,12 @@ module ProjectsHelper
     return unless current_user
     return if project.empty_repo?
 
-    if current_user.already_forked?(project) && !current_user.has_forkable_groups?
+    if current_user.already_forked?(project) && current_user.forkable_namespaces.size < 2
       user_fork_url = namespace_project_path(current_user, current_user.fork_of(project))
     end
 
     {
+      can_create_fork: can?(current_user, :create_fork).to_s,
       can_fork_project: can?(current_user, :fork_project, project).to_s,
       can_read_code: can?(current_user, :read_code, project).to_s,
       forks_count: project.forks_count,
@@ -677,19 +675,10 @@ module ProjectsHelper
     end
 
     title = visibility_icon_description(project)
-    container_class = [
-      'has-tooltip gl-border-0 gl-bg-transparent gl-p-0 gl-leading-0 gl-text-inherit',
-      css_class
-    ].compact.join(' ')
+    container_class = ['has-tooltip', css_class].compact.join(' ')
     data = { container: 'body', placement: 'top' }
 
-    content_tag(
-      :button,
-      class: container_class,
-      data: data,
-      title: title,
-      type: 'button',
-      aria: { label: title }) do
+    content_tag(:span, class: container_class, data: data, title: title) do
       visibility_level_icon(project.visibility_level, options: { class: icon_css_class })
     end
   end
@@ -738,60 +727,10 @@ module ProjectsHelper
       contributed_dashboard_projects_path
     ]
 
-    dashboard_projects_landing_paths.include?(request.path) && !current_user.authorized_projects.exists?
-  end
-
-  def delete_immediately_message(project)
-    _('This action will permanently delete this project, including all its resources.')
-  end
-
-  def project_delete_immediately_button_data(project, button_text = nil)
-    project_delete_button_shared_data(project, button_text).merge({
-      form_path: project_path(project, permanently_delete: true)
-    })
-  end
-
-  def project_pages_domain_choices
-    pages_url = build_pages_url(@project)
-    blank_option = [[s_('GitLabPages|Don’t enforce a primary domain'), '']]
-    gitlab_default_option = [[pages_url, pages_url]]
-
-    domain_options = @project.pages_domains.map { |domain| [domain.url, domain.url] } || []
-    options_for_select(
-      blank_option + domain_options + gitlab_default_option,
-      selected: @project.project_setting.pages_primary_domain
-    )
+    dashboard_projects_landing_paths.include?(request.path) && !current_user.authorized_projects.present?
   end
 
   private
-
-  def delete_message_data(project)
-    {
-      project_path_with_namespace: project.path_with_namespace,
-      project: project.path,
-      strongOpen: '<strong>'.html_safe,
-      strongClose: '</strong>'.html_safe,
-      codeOpen: '<code>'.html_safe,
-      codeClose: '</code>'.html_safe
-    }
-  end
-
-  def project_delete_button_shared_data(project, button_text = nil)
-    merge_requests_count = Projects::AllMergeRequestsCountService.new(project).count
-    issues_count = Projects::AllIssuesCountService.new(project).count
-    forks_count = Projects::ForksCountService.new(project).count
-
-    {
-      confirm_phrase: delete_confirm_phrase(project),
-      name_with_namespace: project.name_with_namespace,
-      is_fork: project.forked? ? 'true' : 'false',
-      issues_count: number_with_delimiter(issues_count),
-      merge_requests_count: number_with_delimiter(merge_requests_count),
-      forks_count: number_with_delimiter(forks_count),
-      stars_count: number_with_delimiter(project.star_count),
-      button_text: button_text.presence || _('Delete project')
-    }
-  end
 
   def visibility_level_name(project)
     if project.created_and_owned_by_banned_user? && Feature.enabled?(:hide_projects_of_banned_users)
@@ -832,7 +771,6 @@ module ProjectsHelper
       Gitlab::Access::NO_ACCESS => _('No access'),
       Gitlab::Access::MINIMAL_ACCESS => _("Minimal Access"),
       Gitlab::Access::GUEST => _('Guest'),
-      Gitlab::Access::PLANNER => _('Planner'),
       Gitlab::Access::REPORTER => _('Reporter'),
       Gitlab::Access::DEVELOPER => _('Developer'),
       Gitlab::Access::MAINTAINER => _('Maintainer'),
@@ -850,7 +788,7 @@ module ProjectsHelper
           end
 
     link_start = '<a href="%{url}" target="_blank" rel="noopener noreferrer">'.html_safe % { url: help_url }
-    safe_format(s_(str), provider: provider, link_start: link_start, link_end: '</a>'.html_safe)
+    s_(str).html_safe % { provider: provider, link_start: link_start, link_end: '</a>'.html_safe }
   end
 
   def project_lfs_status(project)
@@ -952,7 +890,6 @@ module ProjectsHelper
       containerRegistryEnabled: !!project.container_registry_enabled,
       lfsEnabled: !!project.lfs_enabled,
       emailsEnabled: project.emails_enabled?,
-      extendedPratExpiryWebhooksExecute: project.extended_prat_expiry_webhooks_execute?,
       showDiffPreviewInEmail: project.show_diff_preview_in_email?,
       monitorAccessLevel: feature.monitor_access_level,
       showDefaultAwardEmojis: project.show_default_award_emojis?,
@@ -973,6 +910,15 @@ module ProjectsHelper
     Gitlab::VisibilityLevel.values.select do |level|
       project.visibility_level_allowed?(level) && restricted_levels.exclude?(level)
     end
+  end
+
+  def find_file_path(ref_type: nil)
+    return unless @project && !@project.empty_repo?
+    return unless can?(current_user, :read_code, @project)
+
+    ref = @ref || @project.repository.root_ref
+
+    project_find_file_path(@project, ref, ref_type: ref_type)
   end
 
   def can_show_last_commit_in_list?(project)
@@ -1072,6 +1018,38 @@ module ProjectsHelper
       html_confirmation_message: true.to_s,
       show_visibility_confirm_modal: show_visibility_confirm_modal?(project).to_s
     }
+  end
+
+  def build_project_breadcrumb_link(project)
+    project_name = simple_sanitize(project.name)
+
+    push_to_schema_breadcrumb(project_name, project_path(project), project.try(:avatar_url))
+
+    link_to project_path(project), class: '!gl-inline-flex' do
+      if project.avatar_url && !Rails.env.test?
+        icon = render Pajamas::AvatarComponent.new(
+          project,
+          alt: project.name,
+          size: 16,
+          class: 'avatar-tile'
+        )
+      end
+
+      [icon, content_tag("span", project_name, class: "js-breadcrumb-item-text")].join.html_safe
+    end
+  end
+
+  def build_namespace_breadcrumb_link(project)
+    if project.group
+      group_title(project.group)
+    else
+      owner = project.namespace.owner
+      name = sanitize(owner.name, tags: [])
+      url = user_path(owner)
+
+      push_to_schema_breadcrumb(name, url)
+      link_to(name, url)
+    end
   end
 
   def delete_inactive_projects?

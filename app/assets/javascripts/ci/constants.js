@@ -21,10 +21,9 @@ export const ICONS = {
   SUCCESS: 'success',
 };
 
-export const FAILED_STATUS = 'failed';
+export const SUCCESS_STATUS = 'SUCCESS';
 export const PASSED_STATUS = 'passed';
 export const MANUAL_STATUS = 'manual';
-export const SUCCESS_STATUS = 'SUCCESS';
 
 export const PIPELINE_ID_KEY = 'id';
 export const PIPELINE_IID_KEY = 'iid';
@@ -41,10 +40,3 @@ export const TRACKING_CATEGORIES = {
   tests: 'pipeline_tests_tab',
   listbox: 'pipeline_id_iid_listbox',
 };
-
-// For pipeline polling
-export const PIPELINE_POLL_INTERVAL_DEFAULT = 1000 * 8;
-export const PIPELINE_POLL_INTERVAL_BACKOFF = 1.2;
-export const FOUR_MINUTES_IN_MS = 1000 * 60 * 4;
-
-export const NETWORK_STATUS_READY = 7;

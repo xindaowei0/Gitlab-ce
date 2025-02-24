@@ -1,16 +1,14 @@
 ---
-stage: Software Supply Chain Security
-group: Authorization
+stage: Govern
+group: Anti-Abuse
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Akismet
 ---
 
-{{< details >}}
+# Akismet
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, Self-managed, GitLab Dedicated
 
 GitLab uses [Akismet](https://akismet.com/) to prevent the creation of
 spam issues on public projects. Issues created through the web UI or the API can be submitted to
@@ -22,23 +20,17 @@ Detected spam is rejected, and an entry is added in the **Spam log** section of 
 
 Privacy note: GitLab submits the user's IP and user agent to Akismet.
 
-{{< alert type="note" >}}
-
+NOTE:
 GitLab submits all issues to Akismet.
 
-{{< /alert >}}
-
-Akismet configuration is available to users on GitLab Self-Managed. Akismet is already enabled on
+Akismet configuration is available to users on self-managed GitLab. Akismet is already enabled on
 GitLab SaaS (GitLab.com), where its configuration and management are handled by GitLab Inc.
 
 ## Configure Akismet
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 To use Akismet:
 
@@ -57,12 +49,9 @@ To use Akismet:
 
 ## Train the Akismet filter
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 To better differentiate between spam and ham, you can train the Akismet
 filter whenever there is a false positive or false negative.

@@ -12,6 +12,7 @@ import listQuery from 'ee_else_ce/boards/graphql/board_lists_deferred.query.grap
 import setActiveBoardItemMutation from 'ee_else_ce/boards/graphql/client/set_active_board_item.mutation.graphql';
 import BoardNewIssue from 'ee_else_ce/boards/components/board_new_issue.vue';
 import BoardCardMoveToPosition from '~/boards/components/board_card_move_to_position.vue';
+import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   DEFAULT_BOARD_LIST_ITEMS_SIZE,
   DraggableItemTypes,
@@ -48,7 +49,7 @@ export default {
     GlIntersectionObserver,
     BoardCardMoveToPosition,
   },
-  mixins: [Tracking.mixin()],
+  mixins: [Tracking.mixin(), glFeatureFlagMixin()],
   inject: [
     'isEpicBoard',
     'isIssueBoard',
@@ -584,13 +585,7 @@ export default {
         await this.$apollo.mutate({
           mutation: listIssuablesQueries[this.issuableType].createMutation,
           variables: {
-            input: this.isEpicBoard
-              ? input
-              : {
-                  ...input,
-                  moveAfterId: this.boardListItems[0]?.id,
-                  iterationId: this.list.iteration?.id,
-                },
+            input: this.isEpicBoard ? input : { ...input, moveAfterId: this.boardListItems[0]?.id },
           },
           update: (cache, { data: { createIssuable } }) => {
             issuable = createIssuable.issuable;
@@ -756,7 +751,7 @@ export default {
         <!-- for supporting previous structure with intersection observer -->
         <li
           v-if="showCount"
-          class="board-list-count gl-py-4 gl-text-center gl-text-subtle"
+          class="board-list-count gl-py-4 gl-text-center gl-text-secondary"
           data-issue-id="-1"
         >
           <gl-loading-icon

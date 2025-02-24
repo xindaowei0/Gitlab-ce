@@ -1,9 +1,7 @@
 # frozen_string_literal: true
 
 module QA
-  RSpec.describe 'Data Stores', :smoke, product_group: :tenant_scale, feature_flag: {
-    name: 'new_project_creation_form'
-  } do
+  RSpec.describe 'Data Stores', :smoke, product_group: :tenant_scale do
     describe 'Project' do
       shared_examples 'successful project creation' do
         it 'creates a new project' do
@@ -15,7 +13,6 @@ module QA
       end
 
       before do
-        Runtime::Feature.disable(:new_project_creation_form)
         Flow::Login.sign_in
         project
       end
@@ -37,7 +34,7 @@ module QA
         let(:project) do
           Resource::Project.fabricate_via_browser_ui! do |project|
             project.name = project_name
-            project.personal_namespace = Runtime::User::Store.test_user.username
+            project.personal_namespace = Runtime::UserStore.test_user.username
             project.description = nil
           end
         end

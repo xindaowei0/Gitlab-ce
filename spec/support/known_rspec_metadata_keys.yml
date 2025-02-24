@@ -3,13 +3,13 @@
 - :aggregate_failures
 - :allow_forgery_protection
 - :allow_unrouted_sidekiq_calls
-- :allowed_to_be_slow
 - :api
 - :assume_throttled
 - :aws_s3
 - :block
 - :broken_storage
 - :capybara_ignore_server_errors
+- :chat_qa_evaluation
 - :ci_config_validation
 - :clean_gitlab_redis_buffered_counter
 - :clean_gitlab_redis_cache
@@ -37,7 +37,6 @@
 - :disable_rate_limiter
 - :do_not_mock_admin_mode
 - :do_not_mock_admin_mode_setting
-- :do_not_stub_ci_job_token_signing_key
 - :do_not_stub_snowplow_by_default
 - :dynamic_analysis
 - :eager_load
@@ -53,6 +52,7 @@
 - :experiment
 - :factory_default
 - :fails_if_sidekiq_not_configured
+- :fast_chat_qa_evaluation
 - :feature
 - :feature_category
 - :features
@@ -79,7 +79,6 @@
 - :lib
 - :line_number
 - :location
-- :lock_recorder
 - :mailer
 - :manage
 - :migration
@@ -159,12 +158,15 @@
 - :use_sql_query_cache
 - :use_sql_query_cache_for_tracking_db
 - :uses_fast_spec_helper_but_runs_slow
+- :web_ide_fast
 - :with_clean_rails_cache
 - :with_cloud_connector
 - :with_current_organization
+- :with_default_organization
 - :with_license
 - :with_sidekiq_context
 - :without_license
 - :yaml_processor_feature_flag_corectness
+- :zeroshot_executor
 - :zoekt
 - :zoekt_settings_enabled

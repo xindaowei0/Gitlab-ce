@@ -4,7 +4,6 @@ require 'spec_helper'
 
 RSpec.describe API::API, feature_category: :system_access do
   include GroupAPIHelpers
-  include Auth::DpopTokenHelper
 
   describe 'Record user last activity in after hook' do
     # It does not matter which endpoint is used because last_activity_on should
@@ -27,73 +26,6 @@ RSpec.describe API::API, feature_category: :system_access do
         expect(Users::ActivityService).to receive(:new).with(activity_args).and_call_original
 
         get(api("/projects/#{project.id}/issues", user))
-      end
-    end
-  end
-
-  describe 'DPoP authentication' do
-    context 'when :dpop_authentication FF is disabled' do
-      let(:user) { create(:user) }
-
-      it 'does not check for DPoP token' do
-        stub_feature_flags(dpop_authentication: false)
-
-        get api('/groups')
-        expect(response).to have_gitlab_http_status(:ok)
-      end
-    end
-
-    context 'when :dpop_authentication FF is enabled' do
-      before do
-        stub_feature_flags(dpop_authentication: true)
-      end
-
-      context 'when DPoP is disabled for the user' do
-        let(:user) { create(:user) }
-
-        it 'does not check for DPoP token' do
-          get api('/groups')
-          expect(response).to have_gitlab_http_status(:ok)
-        end
-      end
-
-      context 'when DPoP is enabled for the user' do
-        let_it_be(:user) { create(:user, dpop_enabled: true) }
-        let_it_be(:personal_access_token) { create(:personal_access_token, user: user, scopes: [:api]) }
-        let_it_be(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:api]) }
-        let_it_be(:dpop_proof) { generate_dpop_proof_for(user) }
-
-        context 'when API is called with an OAuth token' do
-          it 'does not invoke DPoP' do
-            get api('/groups', oauth_access_token: oauth_token)
-            expect(response).to have_gitlab_http_status(:ok)
-          end
-        end
-
-        context 'with a missing DPoP token' do
-          it 'returns 401' do
-            get api('/groups', personal_access_token: personal_access_token)
-            expect(json_response["error_description"]).to eq("DPoP validation error: DPoP header is missing")
-            expect(response).to have_gitlab_http_status(:unauthorized)
-          end
-        end
-
-        context 'with a valid DPoP token' do
-          it 'returns 200' do
-            get(api('/groups', personal_access_token: personal_access_token), headers: { "dpop" => dpop_proof.proof })
-            expect(response).to have_gitlab_http_status(:ok)
-          end
-        end
-
-        context 'with a malformed DPoP token' do
-          it 'returns 401' do
-            get(api('/groups', personal_access_token: personal_access_token), headers: { "dpop" => 'invalid' })
-            # rubocop:disable Layout/LineLength -- We need the entire error message
-            expect(json_response["error_description"]).to eq("DPoP validation error: Malformed JWT, unable to decode. Not enough or too many segments")
-            # rubocop:enable Layout/LineLength
-            expect(response).to have_gitlab_http_status(:unauthorized)
-          end
-        end
       end
     end
   end
@@ -138,22 +70,6 @@ RSpec.describe API::API, feature_category: :system_access do
         post api("/groups", personal_access_token: token), params: params
 
         expect(response).to have_gitlab_http_status(:forbidden)
-      end
-
-      it 'logs auth failure fields for post request' do
-        expect(described_class::LOG_FORMATTER).to receive(:call) do |_severity, _datetime, _, data|
-          expect(data.stringify_keys).to include(
-            'correlation_id' => an_instance_of(String),
-            'meta.auth_fail_reason' => "insufficient_scope",
-            'meta.auth_fail_token_id' => "PersonalAccessToken/#{token.id}",
-            'meta.auth_fail_requested_scopes' => "api read_api",
-            'route' => '/api/:version/groups'
-          )
-        end
-
-        params = attributes_for_group_api
-
-        post api("/groups", personal_access_token: token), params: params
       end
 
       it 'does not authorize user for put request' do
@@ -582,73 +498,6 @@ RSpec.describe API::API, feature_category: :system_access do
         headers: { 'content-type' => 'application/json' }
 
       expect(response).to have_gitlab_http_status(:bad_request)
-    end
-  end
-
-  describe 'audit logging of requests with a specific token scope' do
-    let_it_be(:user) { create(:user) }
-    let_it_be(:token) { create(:oauth_access_token, user: user, scopes: [:ai_workflows]) }
-    let_it_be(:project) { create(:project) }
-    let_it_be(:issue) { create(:issue, project: project) }
-    let_it_be(:path) { "/projects/#{issue.project.id}/issues/#{issue.iid}" }
-
-    before_all do
-      project.add_developer(user)
-    end
-
-    shared_examples 'audited request' do
-      it 'adds audit log' do
-        expect(::Gitlab::Audit::Auditor).to receive(:audit).with(hash_including({
-          name: 'api_request_access_with_scope',
-          message: "API request with token scopes [:ai_workflows] - GET /api/v4#{path}"
-        })).and_call_original
-
-        subject
-
-        expect(response).to have_gitlab_http_status(status)
-      end
-    end
-
-    shared_examples 'not audited request' do
-      it "doesn't add audit log" do
-        expect(::Gitlab::Audit::Auditor).not_to receive(:audit)
-
-        subject
-
-        expect(response).to have_gitlab_http_status(status)
-      end
-    end
-
-    context 'when endpoint allows token with ai_workflow scope' do
-      subject { get api(path, oauth_access_token: token) }
-
-      context 'when token with ai_workflows scope is used' do
-        let(:status) { :ok }
-
-        it_behaves_like 'audited request'
-
-        context 'when request fails' do
-          let_it_be(:path) { "/projects/#{issue.project.id}/issues/#{non_existing_record_id}" }
-          let(:status) { :not_found }
-
-          it_behaves_like 'audited request'
-        end
-      end
-
-      context 'when token with ai_workflows scope is not used' do
-        let_it_be(:token) { create(:oauth_access_token, user: user, scopes: [:api]) }
-        let(:status) { :ok }
-
-        it_behaves_like 'not audited request'
-      end
-    end
-
-    context "when endpoint doesn't allow token with ai_workflow scope" do
-      subject { delete api(path, oauth_access_token: token) }
-
-      let(:status) { :forbidden }
-
-      it_behaves_like 'not audited request'
     end
   end
 end

@@ -7,7 +7,7 @@ require_relative '../../qa'
 
 QA::Specs::QaDeprecationToolkitEnv.configure!
 
-Knapsack::Adapters::RSpecAdapter.bind if QA::Runtime::Env.knapsack? && !QA::Runtime::Env.dry_run
+Knapsack::Adapters::RSpecAdapter.bind if QA::Runtime::Env.knapsack?
 
 # TODO: move all classes that perform rspec configuration under spec/helpers
 QA::Support::GitlabAddress.define_gitlab_address_attribute!
@@ -36,17 +36,14 @@ RSpec.configure do |config|
   config.add_formatter QA::Support::Formatters::ContextFormatter
   config.add_formatter QA::Support::Formatters::QuarantineFormatter
   config.add_formatter QA::Support::Formatters::FeatureFlagFormatter
-
-  unless QA::Runtime::Env.dry_run
-    config.add_formatter QA::Support::Formatters::TestMetricsFormatter if QA::Runtime::Env.running_in_ci?
-    config.add_formatter QA::Support::Formatters::CoverbandFormatter if QA::Runtime::Env.coverband_enabled?
-  end
+  config.add_formatter QA::Support::Formatters::TestMetricsFormatter if QA::Runtime::Env.running_in_ci?
+  config.add_formatter QA::Support::Formatters::CoverbandFormatter if QA::Runtime::Env.coverband_enabled?
 
   config.example_status_persistence_file_path = ENV.fetch('RSPEC_LAST_RUN_RESULTS_FILE', 'tmp/examples.txt')
 
   config.prepend_before do |example|
     QA::Runtime::Logger.info("Starting test: #{Rainbow(example.full_description).bright}")
-    QA::Runtime::User::Store.initialize_test_user
+    QA::Runtime::UserStore.initialize_test_user
 
     QA::Runtime::Example.current = example
 
@@ -85,7 +82,7 @@ RSpec.configure do |config|
     example.metadata[:browser_ui_fabrication] = Thread.current[:browser_ui_fabrication]
 
     # Reset unique test user after each spec unless running against live environment
-    QA::Runtime::User::Store.reset_test_user! unless QA::Runtime::Env.running_on_live_env?
+    QA::Runtime::UserStore.reset_test_user! unless QA::Runtime::Env.running_on_live_env?
 
     # Reset browser session between tests
     if Capybara::Session.instance_created?
@@ -97,6 +94,10 @@ RSpec.configure do |config|
   config.after(:suite) do |suite|
     # Write all test created resources to JSON file
     QA::Tools::TestResourceDataProcessor.write_to_file(suite.reporter.failed_examples.any?)
+  end
+
+  config.append_after(:suite) do
+    QA::Support::KnapsackReport.move_regenerated_report if QA::Runtime::Env.knapsack?
   end
 
   config.expect_with :rspec do |expectations|

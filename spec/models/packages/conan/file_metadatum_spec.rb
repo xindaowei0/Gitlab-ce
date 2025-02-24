@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Packages::Conan::FileMetadatum, type: :model do
-  let_it_be(:package_file) { build(:conan_package_file) }
+  let_it_be(:package_file) { create(:conan_package_file, :conan_recipe_file) }
 
   describe 'relationships' do
     it { is_expected.to belong_to(:package_file) }
@@ -26,11 +26,12 @@ RSpec.describe Packages::Conan::FileMetadatum, type: :model do
 
   describe 'validations' do
     it { is_expected.to validate_presence_of(:package_file) }
+    it { is_expected.to validate_absence_of(:recipe_revision) }
     it { is_expected.to validate_absence_of(:package_revision) }
 
     describe '#conan_package_reference' do
       context 'recipe file' do
-        let_it_be(:conan_file_metadatum) { build(:conan_file_metadatum, :recipe_file, package_file: package_file) }
+        let(:conan_file_metadatum) { build(:conan_file_metadatum, :recipe_file, package_file: package_file) }
 
         it 'is valid with empty value' do
           conan_file_metadatum.conan_package_reference = nil
@@ -46,7 +47,7 @@ RSpec.describe Packages::Conan::FileMetadatum, type: :model do
       end
 
       context 'package file' do
-        let_it_be(:conan_file_metadatum) { build(:conan_file_metadatum, :package_file, package_file: package_file) }
+        let(:conan_file_metadatum) { build(:conan_file_metadatum, :package_file, package_file: package_file) }
 
         it 'is valid with acceptable value' do
           conan_file_metadatum.conan_package_reference = '123456asdf'
@@ -68,62 +69,6 @@ RSpec.describe Packages::Conan::FileMetadatum, type: :model do
       end
     end
 
-    describe '#package_reference' do
-      let_it_be(:package_reference) { build(:conan_package_reference) }
-
-      context 'recipe file' do
-        let(:conan_file_metadatum) { build(:conan_file_metadatum, :recipe_file, package_file: package_file) }
-
-        it 'is valid when package_reference is absent' do
-          conan_file_metadatum.package_reference = nil
-
-          expect(conan_file_metadatum).to be_valid
-        end
-
-        it 'is invalid when package_reference is present' do
-          conan_file_metadatum.package_reference = package_reference
-
-          expect(conan_file_metadatum).to be_invalid
-        end
-      end
-
-      context 'package file' do
-        context 'on create' do
-          let(:conan_file_metadatum) { build(:conan_file_metadatum, :package_file, package_file: package_file) }
-
-          it 'is valid when package_reference is present' do
-            conan_file_metadatum.package_reference = package_reference
-
-            expect(conan_file_metadatum).to be_valid
-          end
-
-          it 'is invalid when package_reference is absent' do
-            conan_file_metadatum.package_reference = nil
-
-            expect(conan_file_metadatum).to be_invalid
-          end
-        end
-
-        context 'on update' do
-          let_it_be_with_reload(:existing_metadatum) do
-            create(:conan_file_metadatum, :package_file, package_file: package_file)
-          end
-
-          it 'is valid when package_reference is absent' do
-            existing_metadatum.package_reference = nil
-
-            expect(existing_metadatum).to be_valid
-          end
-
-          it 'is valid when package_reference is present' do
-            existing_metadatum.package_reference = package_reference
-
-            expect(existing_metadatum).to be_valid
-          end
-        end
-      end
-    end
-
     describe '#conan_package_type' do
       it 'validates package of type conan' do
         package = build('package')
@@ -137,24 +82,11 @@ RSpec.describe Packages::Conan::FileMetadatum, type: :model do
   end
 
   describe '#recipe_revision_value' do
-    context 'when recipe_revision is present' do
-      let(:revision) { 'some-revision-value' }
+    let(:conan_file_metadatum) { build(:conan_file_metadatum, :recipe_file, package_file: package_file) }
 
-      let(:file_metadatum) do
-        build(:conan_file_metadatum, recipe_revision: build(:conan_recipe_revision, revision: revision))
-      end
-
-      it 'returns the revision value' do
-        expect(file_metadatum.recipe_revision_value).to eq(revision)
-      end
-    end
-
-    context 'when recipe_revision is nil' do
-      let(:file_metadatum) { build(:conan_file_metadatum) }
-
-      it 'returns DEFAULT_REVISION' do
-        expect(file_metadatum.recipe_revision_value).to eq(described_class::DEFAULT_REVISION)
-      end
+    it 'returns the default recipe revision value' do
+      expect(conan_file_metadatum.recipe_revision_value).to eq(
+        Packages::Conan::FileMetadatum::DEFAULT_REVISION)
     end
   end
 

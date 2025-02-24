@@ -2,26 +2,20 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Geo API
 ---
 
-{{< details >}}
+# Geo API
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-- Status: Beta
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
+**Status:** Beta
 
 The Geo API is used internally by GitLab components to assist in coordinating Geo actions. It is inaccessible to admins or users.
 
 ## Fetch pipeline refs
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415179) in GitLab 16.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/415179) in GitLab 16.7.
 
 This method returns a list of branches matching `pipeline/refs/X` that exist on the repository for `gl_repository` on the current Geo node. This endpoint is used by runners registered with a secondary Geo instance to check if a repository is up to date.
 

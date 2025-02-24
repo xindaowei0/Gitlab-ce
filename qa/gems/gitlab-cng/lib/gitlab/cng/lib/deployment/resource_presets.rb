@@ -46,7 +46,7 @@ module Gitlab
                   },
                   kas: {
                     minReplicas: 1,
-                    resources: resources("100m", "256Mi")
+                    resources: resources("10m", "45Mi")
                   },
                   gitlab_shell: {
                     minReplicas: 1,
@@ -57,7 +57,7 @@ module Gitlab
                   }
                 },
                 registry: {
-                  resources: resources("50m", "100Mi"),
+                  resources: resources("40m", "20Mi"),
                   hpa: {
                     minReplicas: 1,
                     **cpu_utilization
@@ -84,7 +84,7 @@ module Gitlab
                   },
                   kas: {
                     minReplicas: 1,
-                    resources: resources("100m", "256Mi"),
+                    resources: resources("40m", "64Mi"),
                     hpa: cpu_utilization
                   },
                   gitlab_shell: {
@@ -97,7 +97,7 @@ module Gitlab
                   }
                 },
                 registry: {
-                  resources: resources("100m", "200Mi"),
+                  resources: resources("50m", "32Mi"),
                   hpa: {
                     minReplicas: 1,
                     **cpu_utilization

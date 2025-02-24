@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, feature_category: :ci_variables do
+RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, feature_category: :secrets_management do
   include Ci::TemplateHelpers
   let_it_be(:group) { create(:group) }
   let_it_be(:project) { create(:project, :repository, namespace: group) }
@@ -93,6 +93,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         value: project.ci_config_path_or_default },
       { key: 'CI_PAGES_DOMAIN',
         value: Gitlab.config.pages.host },
+      { key: 'CI_PAGES_URL',
+        value: Gitlab::Pages::UrlBuilder.new(project).pages_url },
       { key: 'CI_API_V4_URL',
         value: API::Helpers::Version.new('v4').root_url },
       { key: 'CI_API_GRAPHQL_URL',
@@ -311,41 +313,6 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
           expect(subject.to_hash).to include('CI_ENVIRONMENT_TIER' => 'testing')
           expect(subject.to_hash).to include('CI_ENVIRONMENT_URL' => 'https://hello.test')
         end
-      end
-    end
-
-    context 'when pipeline disables all except yaml variables' do
-      before do
-        pipeline.source = :duo_workflow
-      end
-
-      it 'only includes the YAML defined variables' do
-        expect(subject).to contain_exactly(
-          Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'YAML_VARIABLE', value: 'value' })
-        )
-      end
-    end
-  end
-
-  describe '#unprotected_scoped_variables' do
-    let(:expose_project_variables) { true }
-    let(:expose_group_variables) { true }
-    let(:environment_name) { job.expanded_environment_name }
-    let(:dependencies) { true }
-
-    subject { builder.unprotected_scoped_variables(job, expose_project_variables: expose_project_variables, expose_group_variables: expose_group_variables, environment: environment_name, dependencies: dependencies) }
-
-    it { is_expected.to be_instance_of(Gitlab::Ci::Variables::Collection) }
-
-    context 'when pipeline disables all except yaml variables' do
-      before do
-        pipeline.source = :duo_workflow
-      end
-
-      it 'only includes the YAML defined variables' do
-        expect(subject).to contain_exactly(
-          Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'YAML_VARIABLE', value: 'value' })
-        )
       end
     end
   end
@@ -593,18 +560,6 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         end
       end
     end
-
-    context 'when pipeline disables all except yaml variables' do
-      before do
-        pipeline.source = :duo_workflow
-      end
-
-      it 'only includes the YAML defined variables' do
-        expect(subject).to contain_exactly(
-          Gitlab::Ci::Variables::Collection::Item.fabricate({ key: 'YAML_VARIABLE', value: 'value' })
-        )
-      end
-    end
   end
 
   describe '#user_variables' do
@@ -630,7 +585,8 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
     end
   end
 
-  describe '#kubernetes_variables' do
+  # Move this to `describe` when the FF ci_variables_optimize_kubernetes_variables is removed
+  shared_examples 'kubernetes variables' do
     let(:service) { double(execute: template) }
     let(:template) { double(to_yaml: 'example-kubeconfig', valid?: template_valid) }
     let(:template_valid) { true }
@@ -685,6 +641,18 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         expect(subject['KUBECONFIG'].value).to eq('example-kubeconfig')
         expect(subject['OTHER'].value).to eq('some value')
       end
+    end
+  end
+
+  describe '#kubernetes_variables' do
+    it_behaves_like 'kubernetes variables'
+
+    context 'when the FF ci_variables_optimize_kubernetes_variables is disabled' do
+      before do
+        stub_feature_flags(ci_variables_optimize_kubernetes_variables: false)
+      end
+
+      it_behaves_like 'kubernetes variables'
     end
   end
 

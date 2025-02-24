@@ -58,8 +58,7 @@
               %span.gl-text-subtle= _('Secondary email:')
               .gl-col-span-2
                 %strong= render partial: 'shared/email_with_badge', locals: { email: email.email, verified: email.confirmed? }
-                - if can?(current_user, :admin_all_resources)
-                  = link_button_to nil, remove_email_admin_user_path(@user, email), data: { confirm: _("Are you sure you want to remove %{email}?") % { email: email.email }, 'confirm-btn-variant': 'danger' }, method: :delete, class: 'gl-float-right has-tooltip', title: _('Remove secondary email'), id: "remove_email_#{email.id}", category: :tertiary, size: :small, icon: 'remove'
+                = link_button_to nil, remove_email_admin_user_path(@user, email), data: { confirm: _("Are you sure you want to remove %{email}?") % { email: email.email }, 'confirm-btn-variant': 'danger' }, method: :delete, class: 'gl-float-right has-tooltip', title: _('Remove secondary email'), id: "remove_email_#{email.id}", category: :tertiary, size: :small, icon: 'remove'
           %li{ class: list_item_classes }
             %span.gl-text-subtle ID:
             .gl-col-span-2
@@ -90,7 +89,7 @@
           = render_if_exists 'admin/users/enterprise_group', user: @user
 
           %li{ class: list_item_classes, 'data-testid': 'admin-can-create-top-level-groups' }
-            %span.gl-text-subtle= _('Can create top-level groups:')
+            %span.gl-text-subtle= _('Can create top level groups:')
             .gl-col-span-2
               %strong= @user.allow_user_to_create_group_and_project? && @user.can_create_group? ? _('Yes') : _('No')
           %li{ class: list_item_classes }
@@ -150,22 +149,6 @@
             %span.gl-text-subtle= _("Email reset removed at:")
             .gl-col-span-2
               %strong= @user.email_reset_offered_at || _('never')
-
-          %li{ class: list_item_classes }
-            %span.gl-text-subtle= s_("Profiles|Support Pin:")
-            .gl-col-span-2
-              %strong
-                = @user.support_pin || _('None')
-
-          %li{ class: list_item_classes }
-            %span.gl-text-subtle= s_("Profiles|Support Pin expires at:")
-            .gl-col-span-2
-              %strong
-                - if @user.support_pin_expires_at
-                  = @user.support_pin_expires_at.to_fs(:medium)
-                - else
-                  = _('None')
-
 
           = render_if_exists 'admin/users/using_license_seat', user: @user
 

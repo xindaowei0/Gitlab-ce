@@ -45,7 +45,7 @@ export default {
       return `pipeline-url-autodevops-${this.pipeline.id}`;
     },
     autoDevopsHelpPath() {
-      return helpPagePath('topics/autodevops/_index.md');
+      return helpPagePath('topics/autodevops/index.md');
     },
     isApi() {
       return this.pipeline.source === API_ORIGIN;
@@ -54,7 +54,7 @@ export default {
 };
 </script>
 <template>
-  <div class="label-container gl-mt-1 gl-flex gl-flex-wrap gl-gap-2">
+  <div class="label-container gl-mt-1">
     <gl-badge
       v-if="isScheduled"
       v-gl-tooltip

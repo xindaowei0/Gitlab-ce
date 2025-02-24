@@ -35,12 +35,6 @@ describe('Test report extension', () => {
 
   const endpoint = '/root/repo/-/merge_requests/4/test_reports.json';
 
-  const defaultProps = {
-    testResultsPath: endpoint,
-    headBlobPath: 'head/blob/path',
-    pipeline: { path: 'pipeline/path' },
-  };
-
   const mockApi = (statusCode, data = mixedResultsTestReports) => {
     mock.onGet(endpoint).reply(statusCode, data, {});
   };
@@ -51,17 +45,13 @@ describe('Test report extension', () => {
   const findAllExtensionListItems = () => wrapper.findAllByTestId('extension-list-item');
   const findModal = () => wrapper.findComponent(TestCaseDetails);
 
-  const createComponent = (props, flagState = false) => {
+  const createComponent = () => {
     wrapper = mountExtended(testReportExtension, {
       propsData: {
         mr: {
-          ...defaultProps,
-          ...props,
-        },
-      },
-      provide: {
-        glFeatures: {
-          mrShowReportsImmediately: flagState,
+          testResultsPath: endpoint,
+          headBlobPath: 'head/blob/path',
+          pipeline: { path: 'pipeline/path' },
         },
       },
     });
@@ -84,53 +74,21 @@ describe('Test report extension', () => {
     mock.restore();
   });
 
-  it('emits loaded event', async () => {
-    mockApi(HTTP_STATUS_OK, newFailedTestReports);
-    createComponent();
-
-    await waitForPromises();
-
-    expect(wrapper.emitted('loaded')[0]).toContain(2);
-  });
-
   describe('summary', () => {
-    describe('loading state', () => {
-      it('displays loading state initially', () => {
-        mockApi(HTTP_STATUS_OK);
-        createComponent();
+    it('displays loading state initially', () => {
+      mockApi(HTTP_STATUS_OK);
+      createComponent();
 
-        expect(wrapper.text()).toContain('Test summary results are being parsed');
-      });
+      expect(wrapper.text()).toContain(i18n.loading);
+    });
 
-      it('with a "no content" response, continues to display loading state', async () => {
-        mockApi(HTTP_STATUS_NO_CONTENT, '');
-        createComponent();
+    it('with a "no content" response, continues to display loading state', async () => {
+      mockApi(HTTP_STATUS_NO_CONTENT, '');
+      createComponent();
 
-        await waitForPromises();
+      await waitForPromises();
 
-        expect(wrapper.text()).toContain('Test summary results are being parsed');
-      });
-
-      describe('with feature flag mrShowReportsImmediately enabled', () => {
-        beforeEach(async () => {
-          mockApi(HTTP_STATUS_OK, recentFailures);
-          createComponent({ isPipelineActive: true }, true);
-
-          await waitForPromises();
-        });
-
-        it('displays loading state when pipeline is active and artifacts are produced', () => {
-          expect(wrapper.text()).toContain('Test summary results are being parsed');
-        });
-
-        it('displays a link to view the partial report with tooltip text', () => {
-          expect(findFullReportLink().text()).toBe('View partial report');
-          expect(findFullReportLink().attributes('href')).toBe('pipeline/path/test_report');
-          expect(findFullReportLink().attributes('title')).toBe(
-            'See test results while the pipeline is running',
-          );
-        });
-      });
+      expect(wrapper.text()).toContain(i18n.loading);
     });
 
     it('with an error response, displays failed to load text', async () => {

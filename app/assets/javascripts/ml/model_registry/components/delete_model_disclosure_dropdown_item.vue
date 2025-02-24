@@ -75,7 +75,7 @@ export default {
     variant="danger"
   >
     <template #list-item>
-      <span class="gl-text-danger">
+      <span class="gl-text-red-500">
         {{ $options.i18n.actionPrimaryText }}
       </span>
 

@@ -5,7 +5,6 @@ require 'spec_helper'
 RSpec.describe Gitlab::BackgroundMigration::BackfillProjectIdToSecurityScans, feature_category: :vulnerability_management do
   let(:security_scans) { table(:security_scans, database: :sec) }
   let(:ci_builds) { partitioned_table(:p_ci_builds, database: :ci) }
-  let(:organizations) { table(:organizations) }
   let(:projects) { table(:projects) }
   let(:namespaces) { table(:namespaces) }
 
@@ -26,13 +25,6 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillProjectIdToSecurityScans, fe
   end
 
   subject(:perform_migration) { described_class.new(**args).perform }
-
-  before do
-    # This test shares the db connection to establish it's fixtures, resulting in
-    # incorrect connection usage, so we're skipping it.
-    # Consult https://gitlab.com/gitlab-org/gitlab/-/merge_requests/180764 for more info.
-    skip_if_multiple_databases_are_setup(:sec)
-  end
 
   context 'when security_scan.build_id does not exist' do
     let!(:scan) do
@@ -88,19 +80,11 @@ RSpec.describe Gitlab::BackgroundMigration::BackfillProjectIdToSecurityScans, fe
   end
 
   def create_ci_build(name)
-    organization = organizations.create!(name: "organization-#{name}", path: "organization-#{name}")
-    namespace = namespaces.create!(name: "group-#{name}", path: "group-#{name}", organization_id: organization.id)
-
-    project_namespace = namespaces.create!(
-      name: "project-#{name}",
-      path: "project-#{name}",
-      organization_id: organization.id
-    )
-
+    namespace = namespaces.create!(name: "group-#{name}", path: "group-#{name}")
+    project_namespace = namespaces.create!(name: "project-#{name}", path: "project-#{name}")
     project = projects.create!(
       namespace_id: namespace.id,
       project_namespace_id: project_namespace.id,
-      organization_id: organization.id,
       name: "project-#{name}",
       path: "project-#{name}"
     )

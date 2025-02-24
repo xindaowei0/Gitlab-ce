@@ -12,7 +12,7 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
   describe '#execute' do
     context 'when reassignment is successful' do
       it 'returns success' do
-        expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_later)
+        expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_now)
 
         result = service.execute
 
@@ -58,7 +58,7 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
       it_behaves_like 'an error response', 'invalid assignee',
         error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
           'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+          'enable the "Allow contribution mapping to admins" setting.')
     end
 
     context 'when assignee user is not a human' do
@@ -67,7 +67,7 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
       it_behaves_like 'an error response', 'invalid assignee',
         error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
           'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+          'enable the "Allow contribution mapping to admins" setting.')
     end
 
     context 'when assignee user is not active' do
@@ -76,7 +76,7 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
       it_behaves_like 'an error response', 'invalid assignee',
         error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
           'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+          'enable the "Allow contribution mapping to admins" setting.')
     end
 
     context 'when assignee user is an admin' do
@@ -85,7 +85,7 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
       it_behaves_like 'an error response', 'invalid assignee',
         error: s_('UserMapping|You can assign only active users with regular or auditor access. ' \
           'To assign users with administrator access, ask your GitLab administrator to ' \
-          'enable the "Allow contribution mapping to administrators" setting.')
+          'enable the "Allow contribution mapping to admins" setting.')
     end
 
     context 'when allow_contribution_mapping_to_admins setting is enabled' do
@@ -104,7 +104,7 @@ RSpec.describe Import::SourceUsers::ReassignService, feature_category: :importer
         let(:assignee_user) { create(:user, :admin) }
 
         it 'assigns the user' do
-          expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_later)
+          expect(Notify).to receive_message_chain(:import_source_user_reassign, :deliver_now)
 
           expect(service.execute).to be_success
         end

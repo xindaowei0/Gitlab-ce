@@ -2,38 +2,29 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Modify global user settings
 ---
 
-{{< details >}}
+# Modify global user settings
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
+GitLab administrators can modify user settings for the entire GitLab instance.
 
-You can modify settings for every user in your GitLab instance.
+## Use configuration files to prevent new users from creating top-level groups
 
-## Prerequisites
+By default, new users can create top-level groups. To disable new users'
+ability to create top-level groups (does not affect existing users' setting), GitLab administrators can modify this setting:
 
-- You must be an administrator of GitLab Self-Managed.
+- In GitLab 15.5 and later, using either:
+  - The [GitLab UI](../administration/settings/account_and_limit_settings.md#prevent-new-users-from-creating-top-level-groups).
+  - The [application setting API](../api/settings.md#change-application-settings).
+- In GitLab 15.4 and earlier, in a configuration file by following the steps in this section.
 
-## Prevent users from creating top-level groups
+To disable new users' ability to create top-level groups using the configuration file.
 
-By default, new users can create top-level groups. How you prevent users from creating top-level groups differs between new and existing users.
-
-### For new users
-
-To prevent new users from creating top-level groups:
-
-- In GitLab 15.5 and later, use either:
-  - The [GitLab UI](settings/account_and_limit_settings.md#prevent-new-users-from-creating-top-level-groups).
-  - The [Application settings API](../api/settings.md#update-application-settings).
-- In GitLab 15.4 and earlier, modify a configuration file:
-
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
+For Linux package installations:
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following line:
 
@@ -43,9 +34,7 @@ To prevent new users from creating top-level groups:
 
 1. [Reconfigure and restart GitLab](restart_gitlab.md#reconfigure-a-linux-package-installation).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+For self-compiled installations:
 
 1. Edit `config/gitlab.yml` and uncomment the following line:
 
@@ -55,24 +44,19 @@ To prevent new users from creating top-level groups:
 
 1. [Restart GitLab](restart_gitlab.md#self-compiled-installations).
 
-{{< /tab >}}
+### Prevent existing users from creating top-level groups
 
-{{< /tabs >}}
+Administrators can:
 
-### For existing users
-
-To prevent existing users from creating top-level groups, use either:
-
-- The [GitLab UI](admin_area.md#prevent-a-user-from-creating-top-level-groups).
-- The [User API](../api/users.md#modify-a-user) to modify the `can_create_group` setting.
+- Use the **Admin** area to [prevent an existing user from creating top-level groups](../administration/admin_area.md#prevent-a-user-from-creating-top-level-groups).
+- Use the [modify an existing user API endpoint](../api/users.md#modify-a-user) to change the `can_create_group` setting.
 
 ## Prevent users from changing their usernames
 
-By default, users can change their usernames. To prevent users from changing their usernames:
+By default, new users can change their usernames. To disable your users'
+ability to change their usernames.
 
-{{< tabs >}}
-
-{{< tab title="Linux package (Omnibus)" >}}
+For Linux package installations:
 
 1. Edit `/etc/gitlab/gitlab.rb` and add the following line:
 
@@ -82,9 +66,7 @@ By default, users can change their usernames. To prevent users from changing the
 
 1. [Reconfigure and restart GitLab](restart_gitlab.md#reconfigure-a-linux-package-installation).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+For self-compiled installations:
 
 1. Edit `config/gitlab.yml` and uncomment the following line:
 
@@ -94,10 +76,6 @@ By default, users can change their usernames. To prevent users from changing the
 
 1. [Restart GitLab](restart_gitlab.md#self-compiled-installations).
 
-{{< /tab >}}
-
-{{< /tabs >}}
-
 ## Prevent Guest users from promoting to a higher role
 
 On GitLab Ultimate, Guest users do not count toward paid seats. However, when a Guest user creates
@@ -105,8 +83,8 @@ projects and namespaces, they are automatically promoted to a higher role than G
 a paid seat.
 
 To prevent Guest users from being promoted to a higher role and occupying a paid seat,
-set the user as [external](external_users.md).
+set the user as [external](../administration/external_users.md).
 
 External users cannot create personal projects or namespaces. If a user with the Guest role is promoted into a higher role by another user,
 the external user setting must be removed before they can create personal projects or namespaces. For a complete list of restrictions for external
-users, see [External users](external_users.md).
+users, see [External users](../administration/external_users.md).

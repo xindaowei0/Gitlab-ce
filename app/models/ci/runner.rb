@@ -13,6 +13,7 @@ module Ci
     include TaggableQueries
     include Presentable
     include EachBatch
+    include Ci::HasRunnerExecutor
     include Ci::HasRunnerStatus
     include Ci::Taggable
 
@@ -87,8 +88,6 @@ module Ci
     has_many :projects, through: :runner_projects, disable_joins: true
     has_many :runner_namespaces, inverse_of: :runner, autosave: true
     has_many :groups, through: :runner_namespaces, disable_joins: true
-    has_many :taggings, class_name: 'Ci::RunnerTagging', inverse_of: :runner
-    has_many :tags, class_name: 'Ci::Tag', through: :taggings, source: :tag
 
     # currently we have only 1 namespace assigned, but order is here for consistency
     has_one :owner_runner_namespace, -> { order(:id) }, class_name: 'Ci::RunnerNamespace'
@@ -110,8 +109,11 @@ module Ci
     scope :stale, -> do
       stale_timestamp = stale_deadline
 
-      where(created_at: ..stale_timestamp)
-        .and(never_contacted.or(where(contacted_at: ..stale_timestamp)))
+      created_before_stale_deadline = arel_table[:created_at].lteq(stale_timestamp)
+      contacted_before_stale_deadline = arel_table[:contacted_at].lteq(stale_timestamp)
+      never_contacted = arel_table[:contacted_at].eq(nil)
+
+      where(created_before_stale_deadline).where(never_contacted.or(contacted_before_stale_deadline))
     end
     scope :ordered, -> { order(id: :desc) }
 
@@ -135,10 +137,7 @@ module Ci
       joins(:runner_namespaces).where(ci_runner_namespaces: { namespace_id: group_id })
     }
 
-    scope :created_by_admins, -> { with_creator_id(User.admins.ids) }
-
     scope :with_creator_id, ->(value) { where(creator_id: value) }
-    scope :with_sharding_key, ->(value) { where(sharding_key_id: value) }
 
     scope :belonging_to_group_or_project_descendants, ->(group_id) {
       group_ids = Ci::NamespaceMirror.by_group_and_descendants(group_id).select(:namespace_id)
@@ -331,10 +330,6 @@ module Ci
       end
     end
 
-    def self.taggings_join_model
-      ::Ci::RunnerTagging
-    end
-
     def runner_matcher
       Gitlab::Ci::Matching::RunnerMatcher.new({
         runner_ids: [id],
@@ -356,16 +351,11 @@ module Ci
         raise ArgumentError, 'Transitioning a group runner to a project runner is not supported'
       end
 
-      if self.runner_projects.empty?
-        self.errors.add(:assign_to, 'Taking over an orphaned project runner is not allowed')
-        return false
-      end
-
       begin
         transaction do
-          if projects.id_in(sharding_key_id).empty? && !update_project_id
-            self.errors.add(:assign_to, 'Runner is orphaned and no fallback owner exists')
-            next false
+          if self.runner_projects.empty?
+            self.sharding_key_id = project.id
+            self.clear_memoization(:owner)
           end
 
           self.runner_projects << ::Ci::RunnerProject.new(project: project, runner: self)
@@ -404,19 +394,17 @@ module Ci
       when 'group_type'
         ::Group.find_by_id(sharding_key_id)
       when 'project_type'
-        owner_project = ::Project.find_by_id(sharding_key_id)
-
-        owner_project || fallback_owner_project
+        ::Project.find_by_id(sharding_key_id)
       end
     end
     strong_memoize_attr :owner
 
     def belongs_to_one_project?
-      runner_projects.one?
+      runner_projects.limit(2).count(:all) == 1
     end
 
     def belongs_to_more_than_one_project?
-      runner_projects.many?
+      runner_projects.limit(2).count(:all) > 1
     end
 
     def match_build_if_online?(build)
@@ -424,7 +412,7 @@ module Ci
     end
 
     def only_for?(project)
-      runner_projects.where.not(project_id: project.id).empty?
+      !runner_projects.where.not(project_id: project.id).exists?
     end
 
     def short_sha
@@ -438,6 +426,14 @@ module Ci
       token[start_index..start_index + RUNNER_SHORT_SHA_LENGTH - 1]
     end
 
+    def tag_list
+      if tags.loaded?
+        tags.map(&:name)
+      else
+        super
+      end
+    end
+
     def has_tags?
       tag_list.any?
     end
@@ -446,7 +442,7 @@ module Ci
       Gitlab::Ci::Variables::Collection.new
         .append(key: 'CI_RUNNER_ID', value: id.to_s)
         .append(key: 'CI_RUNNER_DESCRIPTION', value: description)
-        .append(key: 'CI_RUNNER_TAGS', value: tag_list.to_a.to_s)
+        .append(key: 'CI_RUNNER_TAGS', value: tag_list.to_s)
     end
 
     def tick_runner_queue
@@ -540,44 +536,14 @@ module Ci
         !runner_managers.any?
     end
 
-    # CI_JOB_JWT_V2 that uses this method is deprecated
-    #
-    # On .com all instance runners are hosted so instance_type is used to distingish hosted from non-hosted
-    def dot_com_gitlab_hosted?
+    def gitlab_hosted?
       Gitlab.com? && instance_type?
-    end
-
-    # false in FOSS
-    def dedicated_gitlab_hosted?
-      false
     end
 
     private
 
     scope :with_upgrade_status, ->(upgrade_status) do
       joins(:runner_managers).merge(RunnerManager.with_upgrade_status(upgrade_status))
-    end
-
-    def fallback_owner_project
-      # NOTE: when a project is deleted, the respective ci_runner_projects records are not immediately
-      # deleted by the LFK, so we might find join records that point to a still-existing project
-      project_ids = runner_projects.order(:id).pluck(:project_id)
-      projects_added_to_runner_asc = Arel.sql("array_position(ARRAY[#{project_ids.join(',')}]::bigint[], id)")
-      Project.order(projects_added_to_runner_asc).find_by_id(project_ids)
-    end
-
-    # Ensure we have a valid sharding_key_id. Logic is similar to the one used in
-    # Ci::Runners::UpdateProjectRunnersOwnerService when a project is deleted
-    def update_project_id
-      project_id = fallback_owner_project&.id
-
-      return if project_id.nil?
-
-      self.clear_memoization(:owner)
-      self.sharding_key_id = project_id
-
-      runner_managers.where(runner_type: :project_type).each_batch { |batch| batch.update_all(sharding_key_id: project_id) }
-      taggings.where(runner_type: :project_type).update_all(sharding_key_id: project_id)
     end
 
     def compute_token_expiration_instance
@@ -587,15 +553,11 @@ module Ci
     end
 
     def compute_token_expiration_group
-      ::Group.id_in(runner_namespaces.map(&:namespace_id))
-        .map(&:effective_runner_token_expiration_interval)
-        .compact.min&.from_now
+      ::Group.where(id: runner_namespaces.map(&:namespace_id)).map(&:effective_runner_token_expiration_interval).compact.min&.from_now
     end
 
     def compute_token_expiration_project
-      Project.id_in(runner_projects.map(&:project_id))
-        .map(&:effective_runner_token_expiration_interval)
-        .compact.min&.from_now
+      Project.where(id: runner_projects.map(&:project_id)).map(&:effective_runner_token_expiration_interval).compact.min&.from_now
     end
 
     def cleanup_runner_queue
@@ -640,7 +602,7 @@ module Ci
     end
 
     def any_project
-      errors.add(:runner, 'needs to be assigned to at least one project') if runner_projects.empty?
+      errors.add(:runner, 'needs to be assigned to at least one project') unless runner_projects.any?
     end
 
     def exactly_one_group

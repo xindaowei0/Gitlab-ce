@@ -10,43 +10,6 @@ RSpec.describe AuditEventService, :with_license, feature_category: :audit_events
   let(:service) { described_class.new(user, project, { action: :destroy }) }
   let(:logger) { instance_double(Gitlab::AuditJsonLogger) }
 
-  describe '#initialize' do
-    context 'when scope is valid' do
-      where(:entity_type) do
-        [
-          [:group],
-          [:project],
-          [:user]
-        ]
-      end
-
-      with_them do
-        let(:entity) do
-          case entity_type
-          when :group then create(:group)
-          when :project then create(:project)
-          when :user then create(:user)
-          end
-        end
-
-        it 'initializes without error' do
-          expect { described_class.new(user, entity) }.not_to raise_error
-        end
-      end
-    end
-
-    context 'with invalid scope' do
-      let(:entity) { create(:user_namespace) }
-
-      it 'raises ArgumentError' do
-        expect { described_class.new(user, entity) }.to raise_error(
-          ArgumentError,
-          "Invalid scope class: Namespaces::UserNamespace"
-        )
-      end
-    end
-  end
-
   describe '#security_event' do
     it 'creates an event and logs to a file' do
       expect(service).to receive(:file_logger).and_return(logger)
@@ -138,18 +101,16 @@ RSpec.describe AuditEventService, :with_license, feature_category: :audit_events
         audit_service.for_authentication.security_event
       end
 
-      context 'when the event cannot be created' do
-        let(:user) { create(:user, current_sign_in_ip: "not-an-ip-address") }
-
-        before do
-          allow(Gitlab::RequestContext.instance).to receive(:client_ip).and_return("not-an-ip-address")
+      it 'tracks exceptions when the event cannot be created' do
+        allow_next_instance_of(AuditEvent) do |event|
+          allow(event).to receive(:valid?).and_return(false)
         end
 
-        it 'tracks exceptions' do
-          expect(Gitlab::ErrorTracking).to receive(:track_and_raise_for_dev_exception)
+        expect(Gitlab::ErrorTracking).to(
+          receive(:track_and_raise_for_dev_exception)
+        )
 
-          audit_service.for_authentication.security_event
-        end
+        audit_service.for_authentication.security_event
       end
 
       context 'with IP address', :request_store do
@@ -162,6 +123,7 @@ RSpec.describe AuditEventService, :with_license, feature_category: :audit_events
 
         with_them do
           let(:user) { create(:user, current_sign_in_ip: from_author_sign_in) }
+          let(:audit_service) { described_class.new(user, user, with: 'standard') }
 
           before do
             allow(Gitlab::RequestContext.instance).to receive(:client_ip).and_return(from_context)

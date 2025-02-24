@@ -7,9 +7,12 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
   include RedisHelpers
   include WorkhorseHelpers
 
+  let(:registration_token) { 'abcdefg123456' }
+
   before do
     stub_feature_flags(ci_enable_live_trace: true)
     stub_gitlab_calls
+    stub_application_setting(runners_registration_token: registration_token)
     allow_any_instance_of(::Ci::Runner).to receive(:cache_attributes)
   end
 
@@ -60,18 +63,6 @@ RSpec.describe API::Ci::Runner, :clean_gitlab_redis_shared_state, feature_catego
           expect(job).to be_unknown_failure
           expect(response.header).to have_key('Job-Status')
           expect(response.header).not_to have_key('X-GitLab-Trace-Update-Interval')
-        end
-
-        describe 'composite identity', :request_store, :sidekiq_inline do
-          it 'is propagated to downstream Sidekiq workers' do
-            expect(::Gitlab::Auth::Identity).to receive(:link_from_job).and_call_original
-            expect(::Gitlab::Auth::Identity).to receive(:sidekiq_restore!).at_least(:once).and_call_original
-            expect(::PipelineProcessWorker).to receive(:perform_async).and_call_original
-
-            update_job(state: 'failed')
-
-            expect(response).to have_gitlab_http_status(:ok)
-          end
         end
 
         context 'when runner sends an unrecognized field in a payload' do
