@@ -6,6 +6,9 @@ module WorkItems
       class Notifications < Base
         def after_save_commit
           return unless params[:operation] == :move
+
+          notify_participants
+
           return unless target_work_item.get_widget(:notifications)
 
           work_item.subscriptions.each_batch(of: BATCH_SIZE) do |subscriptions_batch|
@@ -46,6 +49,14 @@ module WorkItems
         end
 
         private
+
+        def notify_participants
+          context = { original: work_item, new: target_work_item, user: current_user, service: NotificationService.new }
+
+          target_work_item.run_after_commit_or_now do
+            context[:service].async.issue_moved(context[:original], context[:new], context[:user])
+          end
+        end
 
         def new_work_item_subscriptions(subscriptions_batch)
           subscriptions_batch.map do |subscription|
