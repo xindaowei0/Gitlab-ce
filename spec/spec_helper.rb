@@ -157,6 +157,14 @@ RSpec.configure do |config|
     metadata[:ci_config_validation] = true
   end
 
+  config.after(:example, :save_page_source_code) do |example|
+    relative_spec_path = example.metadata[:file_path].gsub!(/.rb/, '')
+    test_name = example.metadata[:example_group][:full_description].downcase
+    file_name = "#{test_name.gsub!(/[^0-9A-Za-z.\-]/, '_')}.html"
+    file_path = File.join(relative_spec_path, file_name)
+    Capybara.save_page(file_path)
+  end
+
   config.include LicenseHelpers
   config.include ActiveJob::TestHelper
   config.include ActiveSupport::Testing::TimeHelpers

@@ -115,6 +115,7 @@
 - :saas
 - :saas_registration
 - :saas_trial
+- :save_page_source_code
 - :schema
 - :scoped_id
 - :screenshot
