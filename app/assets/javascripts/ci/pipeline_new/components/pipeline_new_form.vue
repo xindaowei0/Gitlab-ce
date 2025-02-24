@@ -32,6 +32,7 @@ import ciConfigVariablesQuery from '../graphql/queries/ci_config_variables.graph
 import filterVariables from '../utils/filter_variables';
 import RefsDropdown from './refs_dropdown.vue';
 import VariableValuesListbox from './variable_values_listbox.vue';
+import PipelineVariablesForm from './pipeline_variables_form.vue';
 
 let pollTimeout;
 export const POLLING_INTERVAL = 2000;
@@ -71,6 +72,7 @@ export default {
     GlLink,
     GlSprintf,
     GlLoadingIcon,
+    PipelineVariablesForm,
     RefsDropdown,
     VariableValuesListbox,
     PipelineAccountVerificationAlert: () =>
@@ -143,6 +145,7 @@ export default {
       form: {},
       errorTitle: null,
       error: null,
+      pipelineVariables: [],
       predefinedVariables: null,
       warnings: [],
       totalWarnings: 0,
@@ -155,9 +158,11 @@ export default {
     ciConfigVariables: {
       fetchPolicy: fetchPolicies.NO_CACHE,
       query: ciConfigVariablesQuery,
-      // Skip when variables already cached in `form`
+      // Skip when variables already cached in `form` or feature flag is enabled
       skip() {
-        return Object.keys(this.form).includes(this.refFullName);
+        return (
+          Object.keys(this.form).includes(this.refFullName) || this.isUsingVariablesFormComponent
+        );
       },
       variables() {
         return {
@@ -206,6 +211,10 @@ export default {
     },
     isLoading() {
       return this.$apollo.queries.ciConfigVariables.loading || this.isFetchingCiConfigVariables;
+    },
+    isUsingVariablesFormComponent() {
+      // TODO: add feature flag
+      return true;
     },
     overMaxWarningsLimit() {
       return this.totalWarnings > this.maxWarnings;
@@ -269,6 +278,9 @@ export default {
     clearPolling() {
       clearTimeout(pollTimeout);
       this.$apollo.queries.ciConfigVariables.stopPolling();
+    },
+    handleVariablesUpdated(updatedVariables) {
+      this.pipelineVariables = updatedVariables;
     },
     populateForm() {
       this.configVariablesWithDescription = this.predefinedVariables.reduce(
@@ -360,7 +372,9 @@ export default {
             input: {
               projectPath: this.projectPath,
               ref: this.refShortName,
-              variables: filterVariables(this.variables),
+              variables: this.isUsingVariablesFormComponent
+                ? this.pipelineVariables
+                : filterVariables(this.variables),
             },
           },
         });
@@ -469,119 +483,137 @@ export default {
         </p>
       </details>
     </gl-alert>
-    <gl-form-group :label="s__('Pipeline|Run for branch name or tag')">
-      <refs-dropdown
-        v-model="refValue"
-        :project-id="projectId"
-        @loadingError="onRefsLoadingError"
+    <div class="gl-flex gl-flex-col gl-gap-4">
+      <gl-form-group :label="s__('Pipeline|Run for branch name or tag')">
+        <refs-dropdown
+          v-model="refValue"
+          :project-id="projectId"
+          @loadingError="onRefsLoadingError"
+        />
+      </gl-form-group>
+
+      <pipeline-variables-form
+        v-if="isUsingVariablesFormComponent"
+        :default-branch="defaultBranch"
+        :file-params="fileParams"
+        :is-maintainer="isMaintainer"
+        :project-path="projectPath"
+        :ref-param="refParam"
+        :settings-link="settingsLink"
+        :variable-params="variableParams"
+        @variables-updated="handleVariablesUpdated"
       />
-    </gl-form-group>
+      <div v-else>
+        <gl-loading-icon v-if="isLoading" class="gl-mb-5" size="md" />
+        <gl-form-group v-else :label="s__('Pipeline|Variables')">
+          <div
+            v-for="(variable, index) in variables"
+            :key="variable.uniqueId"
+            class="gl-mb-4"
+            data-testid="ci-variable-row-container"
+          >
+            <div class="gl-flex gl-flex-col gl-items-stretch gl-gap-4 md:gl-flex-row">
+              <gl-collapsible-listbox
+                :items="variableTypeListboxItems"
+                :selected="variable.variable_type"
+                block
+                fluid-width
+                :aria-label="getPipelineAriaLabel(index)"
+                :class="$options.formElementClasses"
+                data-testid="pipeline-form-ci-variable-type"
+                @select="setVariableAttribute(variable.key, 'variable_type', $event)"
+              />
+              <gl-form-input
+                v-model="variable.key"
+                :placeholder="s__('CiVariables|Input variable key')"
+                :class="$options.formElementClasses"
+                data-testid="pipeline-form-ci-variable-key-field"
+                @change="addEmptyVariable(refFullName)"
+              />
+              <variable-values-listbox
+                v-if="shouldShowValuesDropdown(variable.key)"
+                :items="createListItemsFromVariableOptions(variable.key)"
+                :selected="variable.value"
+                :class="$options.formElementClasses"
+                class="!gl-mr-0 gl-grow"
+                data-testid="pipeline-form-ci-variable-value-dropdown"
+                @select="setVariableAttribute(variable.key, 'value', $event)"
+              />
+              <gl-form-textarea
+                v-else
+                v-model="variable.value"
+                :placeholder="s__('CiVariables|Input variable value')"
+                :style="$options.textAreaStyle"
+                :no-resize="false"
+                data-testid="pipeline-form-ci-variable-value-field"
+              />
 
-    <gl-loading-icon v-if="isLoading" class="gl-mb-5" size="md" />
+              <template v-if="variables.length > 1">
+                <gl-button
+                  v-if="canRemove(index)"
+                  size="small"
+                  class="gl-shrink-0"
+                  data-testid="remove-ci-variable-row"
+                  :category="removeButtonCategory"
+                  :aria-label="$options.i18n.removeVariableLabel"
+                  @click="removeVariable(index)"
+                >
+                  <gl-icon class="!gl-mr-0" name="remove" />
+                  <span class="md:gl-hidden">{{ $options.i18n.removeVariableLabel }}</span>
+                </gl-button>
+                <gl-button
+                  v-else
+                  class="gl-invisible gl-hidden gl-shrink-0 md:gl-block"
+                  icon="remove"
+                  :aria-label="$options.i18n.removeVariableLabel"
+                />
+              </template>
+            </div>
+            <div v-if="descriptions[variable.key]" class="gl-text-subtle">
+              {{ descriptions[variable.key] }}
+            </div>
+          </div>
 
-    <gl-form-group v-else :label="s__('Pipeline|Variables')">
-      <div
-        v-for="(variable, index) in variables"
-        :key="variable.uniqueId"
-        class="gl-mb-4"
-        data-testid="ci-variable-row-container"
-      >
-        <div class="gl-flex gl-flex-col gl-items-stretch gl-gap-4 md:gl-flex-row">
-          <gl-collapsible-listbox
-            :items="variableTypeListboxItems"
-            :selected="variable.variable_type"
-            block
-            fluid-width
-            :aria-label="getPipelineAriaLabel(index)"
-            :class="$options.formElementClasses"
-            data-testid="pipeline-form-ci-variable-type"
-            @select="setVariableAttribute(variable.key, 'variable_type', $event)"
-          />
-          <gl-form-input
-            v-model="variable.key"
-            :placeholder="s__('CiVariables|Input variable key')"
-            :class="$options.formElementClasses"
-            data-testid="pipeline-form-ci-variable-key-field"
-            @change="addEmptyVariable(refFullName)"
-          />
-          <variable-values-listbox
-            v-if="shouldShowValuesDropdown(variable.key)"
-            :items="createListItemsFromVariableOptions(variable.key)"
-            :selected="variable.value"
-            :class="$options.formElementClasses"
-            class="!gl-mr-0 gl-grow"
-            data-testid="pipeline-form-ci-variable-value-dropdown"
-            @select="setVariableAttribute(variable.key, 'value', $event)"
-          />
-          <gl-form-textarea
-            v-else
-            v-model="variable.value"
-            :placeholder="s__('CiVariables|Input variable value')"
-            :style="$options.textAreaStyle"
-            :no-resize="false"
-            data-testid="pipeline-form-ci-variable-value-field"
-          />
-
-          <template v-if="variables.length > 1">
-            <gl-button
-              v-if="canRemove(index)"
-              size="small"
-              class="gl-shrink-0"
-              data-testid="remove-ci-variable-row"
-              :category="removeButtonCategory"
-              :aria-label="$options.i18n.removeVariableLabel"
-              @click="removeVariable(index)"
-            >
-              <gl-icon class="!gl-mr-0" name="remove" />
-              <span class="md:gl-hidden">{{ $options.i18n.removeVariableLabel }}</span>
-            </gl-button>
-            <gl-button
-              v-else
-              class="gl-invisible gl-hidden gl-shrink-0 md:gl-block"
-              icon="remove"
-              :aria-label="$options.i18n.removeVariableLabel"
-            />
+          <template #description>
+            <gl-sprintf :message="$options.i18n.variablesDescription">
+              <template #link="{ content }">
+                <gl-link
+                  v-if="isMaintainer"
+                  :href="settingsLink"
+                  data-testid="ci-cd-settings-link"
+                  >{{ content }}</gl-link
+                >
+                <template v-else>{{ content }}</template>
+              </template>
+            </gl-sprintf>
+            <gl-link :href="$options.learnMorePath" target="_blank">{{
+              $options.i18n.learnMore
+            }}</gl-link>
+            <div class="gl-mt-4 gl-text-subtle">
+              <gl-sprintf :message="$options.i18n.overrideNoteText">
+                <template #bold="{ content }">
+                  <strong>
+                    {{ content }}
+                  </strong>
+                </template>
+              </gl-sprintf>
+            </div>
           </template>
-        </div>
-        <div v-if="descriptions[variable.key]" class="gl-text-subtle">
-          {{ descriptions[variable.key] }}
-        </div>
+        </gl-form-group>
       </div>
 
-      <template #description>
-        <gl-sprintf :message="$options.i18n.variablesDescription">
-          <template #link="{ content }">
-            <gl-link v-if="isMaintainer" :href="settingsLink" data-testid="ci-cd-settings-link">{{
-              content
-            }}</gl-link>
-            <template v-else>{{ content }}</template>
-          </template>
-        </gl-sprintf>
-        <gl-link :href="$options.learnMorePath" target="_blank">{{
-          $options.i18n.learnMore
-        }}</gl-link>
-      </template>
-    </gl-form-group>
-    <div class="gl-mb-4 gl-text-subtle">
-      <gl-sprintf :message="$options.i18n.overrideNoteText">
-        <template #bold="{ content }">
-          <strong>
-            {{ content }}
-          </strong>
-        </template>
-      </gl-sprintf>
-    </div>
-    <div class="gl-flex gl-pt-5">
-      <gl-button
-        type="submit"
-        category="primary"
-        variant="confirm"
-        class="js-no-auto-disable gl-mr-3"
-        data-testid="run-pipeline-button"
-        :disabled="submitted"
-        >{{ s__('Pipeline|New pipeline') }}</gl-button
-      >
-      <gl-button :href="pipelinesPath">{{ __('Cancel') }}</gl-button>
+      <div class="gl-mt-4 gl-flex">
+        <gl-button
+          type="submit"
+          category="primary"
+          variant="confirm"
+          class="js-no-auto-disable gl-mr-3"
+          data-testid="run-pipeline-button"
+          :disabled="submitted"
+          >{{ s__('Pipeline|New pipeline') }}</gl-button
+        >
+        <gl-button :href="pipelinesPath">{{ __('Cancel') }}</gl-button>
+      </div>
     </div>
   </gl-form>
 </template>
