@@ -16,7 +16,7 @@ class Commit
   include ActsAsPaginatedDiff
   include CacheMarkdownField
   include GlobalID::Identification
-  include ::Repositories::StreamableDiff
+  include Repositories::StreamableDiff
 
   participant :author
   participant :committer
@@ -413,11 +413,7 @@ class Commit
     message_body = ["(cherry picked from commit #{sha})"]
 
     if merged_merge_request?(user)
-      commits_in_merge_request = if Feature.enabled?(:optimized_commit_storage, project)
-                                   merged_merge_request(user).commits(load_from_gitaly: true)
-                                 else
-                                   merged_merge_request(user).commits
-                                 end
+      commits_in_merge_request = merged_merge_request(user).commits
 
       if commits_in_merge_request.present?
         message_body << ""

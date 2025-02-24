@@ -2,8 +2,9 @@
 stage: Data Access
 group: Database Frameworks
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: SQL Query Guidelines
 ---
+
+# SQL Query Guidelines
 
 This document describes various guidelines to follow when writing SQL queries,
 either using ActiveRecord/Arel or raw SQL queries.
@@ -594,11 +595,8 @@ Limit  (cost=817.27..818.12 rows=1 width=4)
               Index Cond: (id = group_ids.id)
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Due to their complexity, using CTEs should be the last resort. Use CTEs only when simpler query changes don't produce a favorable execution plan.
-
-{{< /alert >}}
 
 ## `.find_or_create_by` is not atomic
 
@@ -865,8 +863,5 @@ PersonalAccessToken
   .update_all(revoked: true)
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Avoid updating large volumes of unbounded data. If there are no [application limits](application_limits.md) on the data, or you are unsure about the data volume, you should [update the data in batches](database/iterating_tables_in_batches.md).
-
-{{< /alert >}}

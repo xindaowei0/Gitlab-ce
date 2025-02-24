@@ -62,14 +62,6 @@ module Ci
         groups.count
       end
 
-      def autopopulated_group_ids
-        inbound_allowlist.autopopulated_group_global_ids
-      end
-
-      def autopopulated_inbound_project_ids
-        inbound_allowlist.autopopulated_project_global_ids
-      end
-
       def self_referential?(accessed_project)
         current_project.id == accessed_project.id
       end
@@ -104,7 +96,8 @@ module Ci
         return true if scope.default_permissions?
         return false if policies.empty?
 
-        (policies - scope.expanded_job_token_policies).empty?
+        allowed_policies = scope.job_token_policies.map(&:to_sym)
+        (policies - allowed_policies).empty?
       end
 
       def nearest_scope(accessed_project)
