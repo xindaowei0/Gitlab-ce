@@ -7,7 +7,8 @@
 .flash-container.flash-container-page.sticky{ data: { testid: 'flash-container' }, class: flash_container_class }
   - flash.each do |key, value|
     - if key == 'toast' && value
-      .js-toast-message{ data: { message: value } }
+      - # Frontend renders toast messages as text and not as HTML so we need to unescape it here.
+      .js-toast-message{ data: { message: CGI.unescapeHTML(value) } }
     - elsif key == 'raw' && value
       = value
     - elsif value == I18n.t('devise.failure.unconfirmed')
