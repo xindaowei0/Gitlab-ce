@@ -12,6 +12,7 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  inject: ['newListsEnabled'],
   props: {
     title: {
       type: String,
@@ -68,7 +69,7 @@ export default {
     is-collapsible
     :collapsed="!open"
     :toggle-aria-label="toggleButtonLabel"
-    body-class="!gl-mx-0 gl-mb-0"
+    :body-class="{ '!gl-mx-0 gl-mb-0': hasMergeRequests || newListsEnabled }"
   >
     <template #title>
       {{ title }}
@@ -86,9 +87,7 @@ export default {
     </template>
 
     <template v-if="!hasMergeRequests && !loading" #empty>
-      <p class="gl-pt-1 gl-text-center gl-text-subtle">
-        {{ __('No merge requests match this list.') }}
-      </p>
+      {{ __('No merge requests match this list.') }}
     </template>
 
     <template #default>

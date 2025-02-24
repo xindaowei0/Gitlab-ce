@@ -41,12 +41,11 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         :maintainer | :developer  | true  | false | :success
         :maintainer | :maintainer | true  | false | :success
         :maintainer | :owner      | true  | false | :api_error
-        :maintainer | :owner      | false | true  | :success
+        :maintainer | :owner      | false | true  | :api_error
         :maintainer | :owner      | true  | true  | :success
         :developer  | :owner      | true  | false | :api_error
         :developer  | :developer  | true  | false | :api_error
         :developer  | :maintainer | true  | false | :api_error
-        :developer  | :maintainer | false | true  | :api_error
       end
 
       with_them do
@@ -58,8 +57,8 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           project.add_owner(owner)
 
           ci_cd_settings = project.ci_cd_settings
-          ci_cd_settings[:pipeline_variables_minimum_override_role] = project_minimum_role
-          ci_cd_settings[:restrict_user_defined_variables] = from_value
+          ci_cd_settings.pipeline_variables_minimum_override_role = project_minimum_role
+          ci_cd_settings.restrict_user_defined_variables = from_value
           ci_cd_settings.save!
         end
 
@@ -83,7 +82,7 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
         :maintainer | true  | :developer  | :maintainer | :success
         :maintainer | true  | :maintainer | :owner      | :api_error
         :owner      | false | :owner      | :maintainer | :success
-        :maintainer | false | :owner      | :developer  | :success
+        :maintainer | false | :owner      | :developer  | :api_error
         :maintainer | false | :maintainer | :owner      | :api_error
       end
 
@@ -96,8 +95,8 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
           project.add_owner(owner)
 
           ci_cd_settings = project.ci_cd_settings
-          ci_cd_settings[:pipeline_variables_minimum_override_role] = from_value
-          ci_cd_settings[:restrict_user_defined_variables] = restrict_user_defined_variables
+          ci_cd_settings.pipeline_variables_minimum_override_role = from_value
+          ci_cd_settings.restrict_user_defined_variables = restrict_user_defined_variables
           ci_cd_settings.save!
         end
 
@@ -674,28 +673,6 @@ RSpec.describe Projects::UpdateService, feature_category: :groups_and_projects d
 
         expect { update_project(project, maintainer, emails_enabled: false) }
           .not_to change { project.emails_enabled }
-      end
-    end
-
-    context 'when updating #max_artifacts_size' do
-      context 'for users who have the ability to update max_artifacts_size', :enable_admin_mode do
-        let(:admin_user) { create(:admin) }
-
-        it 'updates max_artifacts_size' do
-          expect { update_project(project, admin_user, max_artifacts_size: 10) }
-            .to change { project.max_artifacts_size }
-                  .to(10)
-        end
-      end
-
-      context 'for users who do not have the ability to update max_artifacts_size' do
-        it 'does not update max_artifacts_size' do
-          maintainer = create(:user)
-          project.add_member(maintainer, :maintainer)
-
-          expect { update_project(project, maintainer, max_artifacts_size: 10) }
-            .not_to change { project.max_artifacts_size }
-        end
       end
     end
 

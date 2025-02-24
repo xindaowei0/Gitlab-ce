@@ -110,7 +110,7 @@ RSpec.describe Releases::GroupReleasesFinder, feature_category: :groups_and_proj
           end
 
           it 'does not return any releases' do
-            expect(releases).to be_empty
+            expect(releases).to match_array([])
           end
         end
 
@@ -148,7 +148,7 @@ RSpec.describe Releases::GroupReleasesFinder, feature_category: :groups_and_proj
           end
 
           it 'does not return any releases' do
-            expect(releases).to be_empty
+            expect(releases).to match_array([])
           end
         end
 
@@ -158,7 +158,7 @@ RSpec.describe Releases::GroupReleasesFinder, feature_category: :groups_and_proj
           end
 
           it 'does not return any releases' do
-            expect(releases).to be_empty
+            expect(releases).to match_array([])
           end
         end
 

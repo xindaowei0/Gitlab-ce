@@ -22,29 +22,22 @@
   stage: prepare
   needs: []
   script:
+    - yarn_install_script
+    - export GITLAB_ASSETS_HASH=$(bin/rake gitlab:assets:hash_sum)
+    - 'echo "CACHE_ASSETS_AS_PACKAGE: ${CACHE_ASSETS_AS_PACKAGE}"'
+    # The new strategy to cache assets as generic packages is experimental and can be disabled by removing the `CACHE_ASSETS_AS_PACKAGE` variable
     - |
-      function compile_assets() {
-        yarn_install_script
-        export GITLAB_ASSETS_HASH=$(bin/rake gitlab:assets:hash_sum)
-        echo "CACHE_ASSETS_AS_PACKAGE: ${CACHE_ASSETS_AS_PACKAGE}"
+      if [[ "${CACHE_ASSETS_AS_PACKAGE}" == "true" ]]; then
+        source scripts/gitlab_component_helpers.sh
 
-        # The new strategy to cache assets as generic packages is experimental and
-        # can be disabled by removing the `CACHE_ASSETS_AS_PACKAGE` variable
-        if [[ "${CACHE_ASSETS_AS_PACKAGE}" == "true" ]]; then
-          source scripts/gitlab_component_helpers.sh
-
-          if ! gitlab_assets_archive_doesnt_exist; then
-            # We remove all assets from the native cache as they could pollute the fresh assets from the package
-            rm -rf public/assets/ app/assets/javascripts/locale/**/app.js
-            run_timed_command "retry download_and_extract_gitlab_assets"
-          fi
+        if ! gitlab_assets_archive_doesnt_exist; then
+          # We remove all assets from the native cache as they could pollute the fresh assets from the package
+          rm -rf public/assets/ app/assets/javascripts/locale/**/app.js
+          run_timed_command "retry download_and_extract_gitlab_assets"
         fi
-
-        assets_compile_script
-        echo -n "${GITLAB_ASSETS_HASH}" > "cached-assets-hash.txt"
-      }
-
-      run_with_custom_exit_code compile_assets
+      fi
+    - assets_compile_script
+    - echo -n "${GITLAB_ASSETS_HASH}" > "cached-assets-hash.txt"
 
 .update-cache-base:
   after_script:
@@ -87,11 +80,6 @@ compile-test-assets:
       - "${WEBPACK_COMPILE_LOG_PATH}"
     when: always
 
-gdk:compile-test-assets:
-  extends:
-    - compile-test-assets
-    - .build-images:rules:build-gdk-image
-
 update-assets-compile-production-cache:
   extends:
     - compile-production-assets
@@ -130,18 +118,12 @@ retrieve-frontend-fixtures:
   script:
     - source scripts/utils.sh
     - source scripts/gitlab_component_helpers.sh
+    - install_gitlab_gem
+    - export_fixtures_sha_for_download
     - |
-      function retrieve_frontend_fixtures() {
-        install_gitlab_gem
-        export_fixtures_sha_for_download
-
-        if check_fixtures_download; then
-          run_timed_command "download_and_extract_fixtures"
-        fi
-      }
-
-      run_with_custom_exit_code retrieve_frontend_fixtures
-
+      if check_fixtures_download; then
+        run_timed_command "download_and_extract_fixtures"
+      fi
   artifacts:
     expire_in: 30 days
     paths:
@@ -216,14 +198,9 @@ upload-frontend-fixtures:
   script:
     - source scripts/gitlab_component_helpers.sh
     - export_fixtures_sha_for_upload
-    - |
-      function upload_frontend_fixtures() {
-        fixtures_archive_doesnt_exist || { echoinfo "INFO: Exiting early as package exists."; exit 0; }
-        run_timed_command "create_fixtures_package"
-        run_timed_command "upload_fixtures_package"
-      }
-
-      run_with_custom_exit_code upload_frontend_fixtures
+    - 'fixtures_archive_doesnt_exist || { echoinfo "INFO: Exiting early as package exists."; exit 0; }'
+    - run_timed_command "create_fixtures_package"
+    - run_timed_command "upload_fixtures_package"
 
 graphql-schema-dump:
   variables:
@@ -334,7 +311,8 @@ jest:
       junit: junit_jest.xml
   parallel: 11
   script:
-    - run_timed_command scripts/frontend/jest_ci.js
+    - if [[ -z "${CI_MERGE_REQUEST_IID}" ]] && ! [[ "$CI_COMMIT_BRANCH" =~ ^as-if-foss/ ]]; then export JEST_COVERAGE="--coverage"; fi
+    - run_timed_command "scripts/frontend/jest_ci.js $JEST_COVERAGE"
 
 jest-with-fixtures:
   extends:
@@ -348,7 +326,8 @@ jest-with-fixtures:
     - !reference [.with-fixtures-needs, needs]
   parallel: 2
   script:
-    - run_timed_command "scripts/frontend/jest_ci.js --fixtures"
+    - if [[ -z "${CI_MERGE_REQUEST_IID}" ]] && ! [[ "$CI_COMMIT_BRANCH" =~ ^as-if-foss/ ]]; then export JEST_COVERAGE="--coverage"; fi
+    - run_timed_command "scripts/frontend/jest_ci.js --fixtures $JEST_COVERAGE"
 
 jest vue3:
   extends:
@@ -357,8 +336,6 @@ jest vue3:
     - .vue3
   needs:
     - !reference [.with-jest-build-cache-vue3-ensure-compilable-sfcs-needs, needs]
-  script:
-    - run_timed_command "scripts/frontend/jest_ci.js --vue3 --include-vue3-quarantined"
 
 jest-with-fixtures vue3:
   extends:
@@ -370,8 +347,6 @@ jest-with-fixtures vue3:
     # it's ok to wait for the repo artifact as we're waiting for the fixtures (which wait for the repo artifact) anyway
     - !reference [.repo-from-artifacts, needs]
     - !reference [.with-fixtures-needs, needs]
-  script:
-    - run_timed_command "scripts/frontend/jest_ci.js --vue3 --fixtures --include-vue3-quarantined"
 
 jest vue3 mr:
   extends:
@@ -461,19 +436,19 @@ jest vue3 check quarantined predictive:
     - "detect-tests"
   script:
     - if [[ -s "$RSPEC_CHANGED_FILES_PATH" ]] || [[ -s "$RSPEC_MATCHING_JS_FILES_PATH" ]]; then run_timed_command "./scripts/frontend/check_jest_vue3_quarantine.js"; fi
-  parallel: 4
+  parallel: 1
   artifacts:
     name: quarantined_tests_output
     expire_in: 31d
     when: always
     paths:
+      - tmp/tests/frontend/jest_stdout
       - tmp/tests/frontend/jest_stderr
       - tmp/tests/frontend/jest_results.json
 
 jest-with-fixtures vue3 check quarantined predictive:
   extends:
     - jest vue3 check quarantined predictive
-  parallel: 1
   variables:
     JEST_FIXTURE_JOBS_ONLY: 1
 

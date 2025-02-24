@@ -2,6 +2,7 @@
 # Cop supports --autocorrect.
 Lint/SymbolConversion:
   Exclude:
+    - 'app/controllers/admin/application_settings_controller.rb'
     - 'app/controllers/groups_controller.rb'
     - 'app/controllers/projects/issues_controller.rb'
     - 'app/controllers/projects_controller.rb'
@@ -53,6 +54,7 @@ Lint/SymbolConversion:
     - 'ee/spec/helpers/push_rules_helper_spec.rb'
     - 'ee/spec/models/concerns/elastic/repository_spec.rb'
     - 'ee/spec/models/plan_spec.rb'
+    - 'ee/spec/models/project_feature_spec.rb'
     - 'ee/spec/requests/api/dependency_proxy/packages/npm_spec.rb'
     - 'ee/spec/services/phone_verification/users/send_verification_code_service_spec.rb'
     - 'ee/spec/support/matchers/ee/epic_aggregate_matchers.rb'
@@ -99,6 +101,7 @@ Lint/SymbolConversion:
     - 'spec/features/file_uploads/graphql_add_design_spec.rb'
     - 'spec/features/projects/new_project_spec.rb'
     - 'spec/graphql/mutations/ci/job_token_scope/remove_project_spec.rb'
+    - 'spec/helpers/application_settings_helper_spec.rb'
     - 'spec/helpers/form_helper_spec.rb'
     - 'spec/initializers/sawyer_patch_spec.rb'
     - 'spec/lib/api/entities/nuget/dependency_group_spec.rb'

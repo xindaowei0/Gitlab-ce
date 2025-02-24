@@ -4,14 +4,13 @@ require 'spec_helper'
 
 RSpec.describe Todo, feature_category: :notifications do
   let(:issue) { create(:issue) }
-  let_it_be(:user) { create(:user) }
 
   describe 'relationships' do
     it { is_expected.to belong_to(:author).class_name("User") }
     it { is_expected.to belong_to(:note) }
     it { is_expected.to belong_to(:project) }
     it { is_expected.to belong_to(:group) }
-    it { is_expected.to belong_to(:target).touch(false) }
+    it { is_expected.to belong_to(:target).touch(true) }
     it { is_expected.to belong_to(:user) }
   end
 
@@ -26,41 +25,6 @@ RSpec.describe Todo, feature_category: :notifications do
     it { is_expected.to validate_presence_of(:user) }
     it { is_expected.to validate_presence_of(:author) }
 
-    context "for project and/or group" do
-      using RSpec::Parameterized::TableSyntax
-
-      let_it_be(:group) { create(:group) }
-      let_it_be(:project) { create(:project) }
-
-      subject { described_class.new(project: project, group: group) }
-
-      where(:project?, :group?) do
-        true | true
-        true | false
-        false | true
-      end
-
-      with_them do
-        it "are valid" do
-          subject.project = project? ? project : nil
-          subject.group = group? ? group : nil
-          subject.validate
-
-          expect(subject.errors[:project]).to be_empty
-          expect(subject.errors[:group]).to be_empty
-        end
-      end
-
-      it "are both are missing" do
-        subject.project = nil
-        subject.group = nil
-        subject.validate
-
-        expect(subject.errors.messages[:project].first).to eq("can't be blank")
-        expect(subject.errors.messages[:group].first).to eq("can't be blank")
-      end
-    end
-
     context 'for commits' do
       subject { described_class.new(target_type: 'Commit') }
 
@@ -73,24 +37,6 @@ RSpec.describe Todo, feature_category: :notifications do
 
       it { is_expected.to validate_presence_of(:target_id) }
       it { is_expected.not_to validate_presence_of(:commit_id) }
-    end
-
-    context 'for parentless types' do
-      where(:action_type) do
-        [
-          [Todo::DUO_PRO_ACCESS_GRANTED],
-          [Todo::SSH_KEY_EXPIRED]
-        ]
-      end
-
-      with_them do
-        context "for #{params[:action_type]} should not require a target" do
-          subject { described_class.new(target: user, action: action_type) }
-
-          it { is_expected.not_to validate_presence_of(:project) }
-          it { is_expected.not_to validate_presence_of(:group) }
-        end
-      end
     end
   end
 
@@ -354,27 +300,6 @@ RSpec.describe Todo, feature_category: :notifications do
 
         it 'returns the issue web path with an anchor to the note' do
           is_expected.to eq("http://localhost/#{project.full_path}/-/merge_requests/#{merge_request.iid}/pipelines")
-        end
-      end
-    end
-
-    context 'when the todo is coming from a wiki page' do
-      let_it_be(:wiki_page_meta) { create(:wiki_page_meta, :for_wiki_page, project: project) }
-
-      context 'when coming from the wiki page itself' do
-        let_it_be(:todo) { create(:todo, project: project, user: current_user, target: wiki_page_meta) }
-
-        it 'returns the wiki page web path' do
-          is_expected.to eq("http://localhost/#{project.full_path}/-/wikis/#{wiki_page_meta.canonical_slug}")
-        end
-      end
-
-      context 'when coming from a note on the wiki page' do
-        let_it_be(:note) { create(:note, project: project, noteable: wiki_page_meta) }
-        let_it_be(:todo) { create(:todo, project: project, user: current_user, note: note, target: wiki_page_meta) }
-
-        it 'returns the wiki page web path with an anchor to the note' do
-          is_expected.to eq("http://localhost/#{project.full_path}/-/wikis/#{wiki_page_meta.canonical_slug}#note_#{note.id}")
         end
       end
     end
@@ -737,24 +662,6 @@ RSpec.describe Todo, feature_category: :notifications do
 
         expect(Todo.where(id: ids).map(&:updated_at)).to all(be_like_time(expected_update_date))
       end
-    end
-  end
-
-  describe '.sort_by_snoozed_and_creation_dates' do
-    let_it_be(:todo1) { create(:todo) }
-    let_it_be(:todo2) { create(:todo, created_at: 3.hours.ago) }
-    let_it_be(:todo3) { create(:todo, snoozed_until: 1.hour.ago) }
-
-    context 'when sorting by ascending date' do
-      subject { described_class.sort_by_snoozed_and_creation_dates(direction: :asc) }
-
-      it { is_expected.to eq([todo2, todo3, todo1]) }
-    end
-
-    context 'when sorting by descending date' do
-      subject { described_class.sort_by_snoozed_and_creation_dates }
-
-      it { is_expected.to eq([todo1, todo3, todo2]) }
     end
   end
 

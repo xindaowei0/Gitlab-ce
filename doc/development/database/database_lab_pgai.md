@@ -2,8 +2,9 @@
 stage: Data Access
 group: Database Frameworks
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Database Lab access using the `pgai` Ruby gem
 ---
+
+# Database Lab access using the `pgai` Ruby gem
 
 [@mbobin](https://gitlab.com/mbobin) created the [`pgai` Ruby Gem](https://gitlab.com/mbobin/pgai/#pgai) that
 greatly simplifies access to a database clone, with support for:
@@ -42,7 +43,7 @@ you can follow the steps below to configure the `pgai` Gem:
 
    # Grab the respective port values from https://console.postgres.ai/gitlab/instances
    # for the instances you'll be using (in this case, for the `main` database instance)
-   pgai env add --alias main --id <instance-host> --port <instance-port> -n gitlabhq_dblab
+   pgai env add --alias main --id <instance-host> --port <instance-port> -n <database_name>
    ```
 
 1. Once this one-time configuration is done, you can use `pgai connect` to connect to a particular database. For

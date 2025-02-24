@@ -18,7 +18,6 @@ module Ci
     include UpdatedAtFilterable
     include EachBatch
     include FastDestroyAll::Helpers
-    include Gitlab::InternalEventsTracking
 
     self.table_name = :p_ci_pipelines
     self.primary_key = :id
@@ -330,7 +329,13 @@ module Ci
 
       after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
-          AutoMergeProcessWorker.perform_async({ 'pipeline_id' => self.id })
+          if Feature.enabled?(:auto_merge_process_worker_pipeline, pipeline.project)
+            AutoMergeProcessWorker.perform_async({ 'pipeline_id' => self.id })
+          else
+            pipeline.all_merge_requests.with_auto_merge_enabled.each do |merge_request|
+              AutoMergeProcessWorker.perform_async(merge_request.id)
+            end
+          end
 
           if pipeline.auto_devops_source?
             self.class.auto_devops_pipelines_completed_total.increment(status: pipeline.status)
@@ -362,15 +367,6 @@ module Ci
       after_transition any => ::Ci::Pipeline.completed_statuses do |pipeline|
         pipeline.run_after_commit do
           ::Ci::JobArtifacts::TrackArtifactReportWorker.perform_async(pipeline.id)
-
-          track_internal_event(
-            'completed_pipeline_execution',
-            project: pipeline.project,
-            user: pipeline.user,
-            additional_properties: {
-              label: pipeline.status
-            }
-          )
         end
       end
 
@@ -620,11 +616,11 @@ module Ci
     end
 
     def tags_count
-      Ci::BuildTag.in_partition(self).where(build: builds).count
+      Ci::Tagging.where(taggable: builds).count
     end
 
     def distinct_tags_count
-      Ci::BuildTag.in_partition(self).where(build: builds).count('distinct(tag_id)')
+      Ci::Tagging.where(taggable: builds).count('distinct(tag_id)')
     end
 
     def stages_names
@@ -1288,24 +1284,6 @@ module Ci
       merge_request? && target_sha.present?
     end
 
-    def tag_pipeline?
-      tag?
-    end
-
-    def type
-      if merge_train_pipeline?
-        'merge_train'
-      elsif merged_result_pipeline?
-        'merged_result'
-      elsif merge_request?
-        'merge_request'
-      elsif tag_pipeline?
-        'tag'
-      else
-        'branch'
-      end
-    end
-
     def merge_request_ref?
       MergeRequest.merge_request_ref?(ref)
     end
@@ -1356,10 +1334,6 @@ module Ci
 
     def dangling?
       Enums::Ci::Pipeline.dangling_sources.key?(source.to_sym)
-    end
-
-    def disable_all_except_yaml_variables?
-      Enums::Ci::Pipeline.workload_sources.key?(source.to_sym)
     end
 
     def source_ref_path

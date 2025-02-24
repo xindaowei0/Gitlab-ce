@@ -14,51 +14,18 @@ RSpec.describe 'Session initializer for GitLab' do
   end
 
   describe 'config#session_store' do
-    it 'initialized as a redis_store with Gitlab::Sessions::CacheStore' do
+    it 'initialized as a redis_store with a proper servers configuration' do
       expect(subject).to receive(:session_store).with(
-        ::Gitlab::Sessions::CacheStore,
+        Gitlab::Sessions::RedisStore,
         a_hash_including(
-          cache: ActiveSupport::Cache::RedisCacheStore
+          redis_server: Gitlab::Redis::Sessions.params.merge(
+            namespace: Gitlab::Redis::Sessions::SESSION_NAMESPACE,
+            serializer: Gitlab::Sessions::RedisStoreSerializer
+          )
         )
       )
 
       load_session_store
-    end
-
-    context 'when cell.id is configured' do
-      before do
-        stub_config(cell: { id: 1 })
-      end
-
-      it 'initialized as a `redis_store` with session cookies prefix that includes cell id' do
-        expect(subject).to receive(:session_store).with(
-          ::Gitlab::Sessions::CacheStore,
-          a_hash_including(
-            cache: ActiveSupport::Cache::RedisCacheStore,
-            session_cookie_token_prefix: 'cell-1'
-          )
-        )
-
-        load_session_store
-      end
-    end
-
-    context 'when cell.id is not configured' do
-      before do
-        stub_config(cell: { id: nil })
-      end
-
-      it 'initialized as a `redis_store` with empty session cookie prefix' do
-        expect(subject).to receive(:session_store).with(
-          ::Gitlab::Sessions::CacheStore,
-          a_hash_including(
-            cache: ActiveSupport::Cache::RedisCacheStore,
-            session_cookie_token_prefix: ''
-          )
-        )
-
-        load_session_store
-      end
     end
   end
 end
