@@ -16,8 +16,8 @@ module BulkImports
 
       return unless export
       return if export.finished? || export.failed?
-      return fail_export! if export_timeout?
       return re_enqueue if export_in_progress?
+      return fail_export! if export_timeout?
 
       finish_export!
     end

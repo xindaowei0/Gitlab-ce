@@ -56,7 +56,7 @@ export default {
         text: this.$options.i18n.leaveBtnTitle,
         action: this.onLeaveGroup,
         extraAttrs: {
-          class: '!gl-text-danger',
+          class: '!gl-text-red-500',
           'data-testid': `leave-group-${this.group.id}-btn`,
         },
       };
@@ -66,7 +66,7 @@ export default {
         text: this.$options.i18n.removeBtnTitle,
         href: this.removeButtonHref,
         extraAttrs: {
-          class: '!gl-text-danger',
+          class: '!gl-text-red-500',
           'data-testid': `remove-group-${this.group.id}-btn`,
         },
       };
@@ -93,8 +93,6 @@ export default {
       icon="ellipsis_v"
       category="tertiary"
       no-caret
-      text-sr-only
-      :toggle-text="__('More actions')"
       :data-testid="`group-${group.id}-dropdown-button`"
       :data-qa-group-id="group.id"
     >

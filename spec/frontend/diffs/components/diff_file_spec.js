@@ -13,7 +13,6 @@ import DiffContentComponent from 'jh_else_ce/diffs/components/diff_content.vue';
 import DiffFileComponent from '~/diffs/components/diff_file.vue';
 import DiffFileHeaderComponent from '~/diffs/components/diff_file_header.vue';
 import DiffFileDiscussionExpansion from '~/diffs/components/diff_file_discussion_expansion.vue';
-import DiffFileDrafts from '~/batch_comments/components/diff_file_drafts.vue';
 
 import {
   EVT_DISCUSSIONS_ASSIGNED,
@@ -33,7 +32,6 @@ import createNotesStore from '~/notes/stores/modules';
 import diffsModule from '~/diffs/store/modules';
 import { SOMETHING_WENT_WRONG, SAVING_THE_COMMENT_FAILED } from '~/diffs/i18n';
 import diffLineNoteFormMixin from '~/notes/mixins/diff_line_note_form';
-import notesEventHub from '~/notes/event_hub';
 import { getDiffFileMock } from '../mock_data/diff_file';
 import diffFileMockDataUnreadable from '../mock_data/diff_file_unreadable';
 import diffsMockData from '../mock_data/merge_request_diffs';
@@ -297,48 +295,6 @@ describe('DiffFile', () => {
         expect(eventHub.$emit).toHaveBeenCalledWith(EVT_PERF_MARK_FIRST_DIFF_FILE_SHOWN);
         expect(eventHub.$emit).toHaveBeenCalledWith(EVT_PERF_MARK_DIFF_FILES_END);
         expect(eventHub.$emit).toHaveBeenCalledWith(EVT_DISCUSSIONS_ASSIGNED);
-      });
-    });
-
-    describe('loadCollapsedDiff', () => {
-      it('subscribes to loadCollapsedDiff events', () => {
-        const [file] = store.state.diffs.diffFiles;
-        const spyOn = jest.spyOn(notesEventHub, '$on');
-        createComponent({ file });
-        expect(spyOn).toHaveBeenCalledWith(
-          `loadCollapsedDiff/${file.file_hash}`,
-          expect.any(Function),
-        );
-      });
-
-      it('resubscribes to loadCollapsedDiff events when diff file changes', async () => {
-        const [file] = store.state.diffs.diffFiles;
-        const newFile = getReadableFile();
-        newFile.file_hash = 'foo';
-        const spyOn = jest.spyOn(notesEventHub, '$on');
-        const spyOff = jest.spyOn(notesEventHub, '$off');
-        createComponent({ file });
-        wrapper.setProps({ file: newFile });
-        await nextTick();
-        expect(spyOff).toHaveBeenCalledWith(
-          `loadCollapsedDiff/${file.file_hash}`,
-          expect.any(Function),
-        );
-        expect(spyOn).toHaveBeenCalledWith(
-          `loadCollapsedDiff/${newFile.file_hash}`,
-          expect.any(Function),
-        );
-      });
-
-      it('unsubscribes to loadCollapsedDiff events when destroyed', () => {
-        const [file] = store.state.diffs.diffFiles;
-        const spyOff = jest.spyOn(notesEventHub, '$off');
-        createComponent({ file });
-        wrapper.destroy();
-        expect(spyOff).toHaveBeenCalledWith(
-          `loadCollapsedDiff/${file.file_hash}`,
-          expect.any(Function),
-        );
       });
     });
   });
@@ -779,37 +735,6 @@ describe('DiffFile', () => {
       expect(wrapper.findByTestId('diff-file-discussions').exists()).toEqual(false);
     });
 
-    it('shows diff file drafts', () => {
-      const file = {
-        ...getReadableFile(),
-        discussions: [{ id: 1, position: { position_type: 'file' }, expandedOnDiff: true }],
-      };
-
-      createComponent({
-        file,
-        options: {
-          data: () => ({
-            noteableData: {
-              id: '1',
-              noteable_type: 'file',
-              noteableType: 'file',
-              diff_head_sha: '123abc',
-            },
-          }),
-        },
-        getters: {
-          notes: {
-            isLoggedIn: () => true,
-          },
-        },
-      });
-
-      expect(wrapper.findComponent(DiffFileDrafts).exists()).toEqual(true);
-      expect(wrapper.findComponent(DiffFileDrafts).props('autosaveKey')).toEqual(
-        'Autosave|Note/File/1/123abc/file/',
-      );
-    });
-
     it('calls toggleFileDiscussion when toggle is emited on expansion component', () => {
       const file = {
         ...getReadableFile(),
@@ -985,12 +910,6 @@ describe('DiffFile', () => {
         await nextTick();
 
         expect(clearDraft).toHaveBeenCalledWith('Autosave|Note/File/1/123abc/file/file_id');
-      });
-
-      it('passes autosaveKey prop to diff content', () => {
-        expect(wrapper.findComponent(DiffContentComponent).props('autosaveKey')).toBe(
-          'Autosave|Note/File/1/123abc/file/file_id',
-        );
       });
     });
   });

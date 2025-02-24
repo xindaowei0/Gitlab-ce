@@ -55,11 +55,6 @@ export default {
       required: false,
       default: null,
     },
-    autosaveKey: {
-      type: String,
-      required: false,
-      default: '',
-    },
   },
   computed: {
     ...mapState('diffs', ['projectPath']),
@@ -176,13 +171,12 @@ export default {
           :diff-lines="mappedLines"
           :help-page-path="helpPagePath"
           :inline="isInlineView"
-          :autosave-key="autosaveKey"
         />
         <gl-loading-icon v-if="diffFile.renderingLines" size="lg" class="mt-3" />
       </template>
       <div
         v-else-if="isWhitespaceOnly"
-        class="gl-flex gl-h-13 gl-items-center gl-justify-center gl-bg-subtle"
+        class="gl-flex gl-h-13 gl-items-center gl-justify-center gl-bg-gray-10"
         data-testid="diff-whitespace-only-state"
       >
         {{ __('Contains only whitespace changes.') }}
@@ -236,7 +230,6 @@ export default {
           <diff-file-drafts
             :file-hash="diffFileHash"
             :position-type="$options.IMAGE_DIFF_POSITION_TYPE"
-            :autosave-key="autosaveKey"
             class="diff-file-discussions"
           />
           <note-form

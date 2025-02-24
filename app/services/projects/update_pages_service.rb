@@ -28,7 +28,11 @@ module Projects
 
       return error(deployment_validations.errors.first.full_message) unless deployment_validations.valid?
 
-      handle_deployment_with_open_file
+      if ::Feature.enabled?(:ff_pages_use_open_file, project)
+        handle_deployment_with_open_file
+      else
+        handle_deployment_with_file
+      end
     rescue StandardError => e
       error(e.message)
       raise e
@@ -73,6 +77,7 @@ module Projects
         user: build.user,
         ci_stage: stage,
         name: 'pages:deploy',
+        stage: 'deploy',
         stage_idx: stage.position
       )
     end
@@ -104,7 +109,7 @@ module Projects
         file_count: deployment_validations.entries_count,
         file_sha256: build.job_artifacts_archive.file_sha256,
         ci_build_id: build.id,
-        root_directory: build.pages[:publish]
+        root_directory: build.options[:publish]
       }
     end
 
@@ -145,6 +150,12 @@ module Projects
     def handle_deployment_with_open_file
       build.artifacts_file.use_open_file(unlink_early: false) do |file|
         handle_deployment(file)
+      end
+    end
+
+    def handle_deployment_with_file
+      build.artifacts_file.use_file do |artifacts_path|
+        File.open(artifacts_path) { |file| handle_deployment(file) }
       end
     end
 

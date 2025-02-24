@@ -68,23 +68,8 @@ RSpec.describe Ci::JobToken::Allowlist, feature_category: :continuous_integratio
     let_it_be(:added_project) { create(:project) }
     let_it_be(:user) { create(:user) }
     let_it_be(:policies) { %w[read_containers read_packages] }
-    let_it_be(:default_permissions) { false }
 
-    subject(:add_project) do
-      allowlist.add!(added_project, default_permissions: default_permissions, policies: policies, user: user)
-    end
-
-    [true, false].each do |d|
-      context "with default permissions #{d}" do
-        let_it_be(:default_permissions) { d }
-
-        it "sets default permissions to #{d}" do
-          project_link = add_project
-
-          expect(project_link.default_permissions).to eq(default_permissions)
-        end
-      end
-    end
+    subject(:add_project) { allowlist.add!(added_project, policies: policies, user: user) }
 
     [:inbound, :outbound].each do |d|
       context "with #{d}" do
@@ -112,7 +97,6 @@ RSpec.describe Ci::JobToken::Allowlist, feature_category: :continuous_integratio
             expect(project_link.added_by_id).to eq(user.id)
             expect(project_link.source_project_id).to eq(source_project.id)
             expect(project_link.target_project_id).to eq(added_project.id)
-            expect(project_link.default_permissions).to be(true)
             expect(project_link.job_token_policies).to eq([])
           end
         end
@@ -124,23 +108,8 @@ RSpec.describe Ci::JobToken::Allowlist, feature_category: :continuous_integratio
     let_it_be(:added_group) { create(:group) }
     let_it_be(:user) { create(:user) }
     let_it_be(:policies) { %w[read_containers read_packages] }
-    let_it_be(:default_permissions) { false }
 
-    subject(:add_group) do
-      allowlist.add_group!(added_group, default_permissions: default_permissions, policies: policies, user: user)
-    end
-
-    [true, false].each do |d|
-      context "with default permissions #{d}" do
-        let_it_be(:default_permissions) { d }
-
-        it "sets default permissions to #{d}" do
-          group_link = add_group
-
-          expect(group_link.default_permissions).to eq(default_permissions)
-        end
-      end
-    end
+    subject(:add_group) { allowlist.add_group!(added_group, policies: policies, user: user) }
 
     it 'adds the group scope link' do
       group_link = add_group
@@ -164,7 +133,6 @@ RSpec.describe Ci::JobToken::Allowlist, feature_category: :continuous_integratio
         expect(group_link.added_by_id).to eq(user.id)
         expect(group_link.source_project_id).to eq(source_project.id)
         expect(group_link.target_group_id).to eq(added_group.id)
-        expect(group_link.default_permissions).to be(true)
         expect(group_link.job_token_policies).to eq([])
       end
     end
@@ -301,139 +269,6 @@ RSpec.describe Ci::JobToken::Allowlist, feature_category: :continuous_integratio
       end
 
       it { is_expected.to eq scope_by_subgroup }
-    end
-  end
-
-  describe '#bulk_add_projects!' do
-    let_it_be(:added_project1) { create(:project) }
-    let_it_be(:added_project2) { create(:project) }
-    let_it_be(:user) { create(:user) }
-    let_it_be(:policies) { %w[read_containers read_packages] }
-
-    subject(:add_projects) do
-      allowlist.bulk_add_projects!([added_project1, added_project2], policies: policies, user: user,
-        autopopulated: true)
-    end
-
-    it 'adds the project scope links' do
-      add_projects
-
-      project_links = Ci::JobToken::ProjectScopeLink.where(source_project_id: source_project.id)
-      project_link = project_links.first
-
-      expect(allowlist.projects).to match_array([source_project, added_project1, added_project2])
-      expect(project_link.added_by_id).to eq(user.id)
-      expect(project_link.source_project_id).to eq(source_project.id)
-      expect(project_link.target_project_id).to eq(added_project1.id)
-      expect(project_link.job_token_policies).to eq(policies)
-    end
-
-    context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
-      before do
-        stub_feature_flags(add_policies_to_ci_job_token: false)
-      end
-
-      it 'adds the project scope link but with empty job token policies' do
-        add_projects
-
-        project_links = Ci::JobToken::ProjectScopeLink.where(source_project_id: source_project.id)
-        project_link = project_links.first
-
-        expect(allowlist.projects).to match_array([source_project, added_project1, added_project2])
-        expect(project_link.added_by_id).to eq(user.id)
-        expect(project_link.source_project_id).to eq(source_project.id)
-        expect(project_link.target_project_id).to eq(added_project1.id)
-        expect(project_link.job_token_policies).to eq([])
-      end
-    end
-  end
-
-  describe '#bulk_add_groups!' do
-    let_it_be(:added_group1) { create(:group) }
-    let_it_be(:added_group2) { create(:group) }
-    let_it_be(:user) { create(:user) }
-    let_it_be(:policies) { %w[read_containers read_packages] }
-
-    subject(:add_groups) do
-      allowlist.bulk_add_groups!([added_group1, added_group2], policies: policies, user: user, autopopulated: true)
-    end
-
-    it 'adds the group scope links' do
-      add_groups
-
-      group_links = Ci::JobToken::GroupScopeLink.where(source_project_id: source_project.id)
-      group_link = group_links.first
-
-      expect(allowlist.groups).to match_array([added_group1, added_group2])
-      expect(group_link.added_by_id).to eq(user.id)
-      expect(group_link.source_project_id).to eq(source_project.id)
-      expect(group_link.target_group_id).to eq(added_group1.id)
-      expect(group_link.job_token_policies).to eq(policies)
-      expect(group_link.autopopulated).to be true
-    end
-
-    context 'when feature-flag `add_policies_to_ci_job_token` is disabled' do
-      before do
-        stub_feature_flags(add_policies_to_ci_job_token: false)
-      end
-
-      it 'adds the group scope link but with empty job token policies' do
-        add_groups
-
-        group_links = Ci::JobToken::GroupScopeLink.where(source_project_id: source_project.id)
-        group_link = group_links.first
-
-        expect(allowlist.groups).to match_array([added_group1, added_group2])
-        expect(group_link.added_by_id).to eq(user.id)
-        expect(group_link.source_project_id).to eq(source_project.id)
-        expect(group_link.target_group_id).to eq(added_group1.id)
-        expect(group_link.job_token_policies).to eq([])
-        expect(group_link.autopopulated).to be true
-      end
-    end
-  end
-
-  describe '#autopopulated_project_global_ids' do
-    let!(:project_link1) do
-      create(:ci_job_token_project_scope_link, source_project: source_project, autopopulated: true)
-    end
-
-    let!(:project_link2) do
-      create(:ci_job_token_project_scope_link, source_project: source_project, autopopulated: true)
-    end
-
-    let!(:project_link3) do
-      create(:ci_job_token_project_scope_link, source_project: source_project)
-    end
-
-    it 'returns an array of autopopulated project global ids only' do
-      project_global_ids = allowlist.autopopulated_project_global_ids
-
-      expect(project_global_ids.size).to eq 2
-      expect(project_global_ids).to contain_exactly(project_link1.target_project.to_global_id,
-        project_link2.target_project.to_global_id)
-    end
-  end
-
-  describe '#autopopulated_group_global_ids' do
-    let!(:group_link1) do
-      create(:ci_job_token_group_scope_link, source_project: source_project, autopopulated: true)
-    end
-
-    let!(:group_link2) do
-      create(:ci_job_token_group_scope_link, source_project: source_project, autopopulated: true)
-    end
-
-    let!(:group_link3) do
-      create(:ci_job_token_group_scope_link, source_project: source_project)
-    end
-
-    it 'returns an array of autopopulated group global ids only' do
-      group_global_ids = allowlist.autopopulated_group_global_ids
-
-      expect(group_global_ids.size).to eq 2
-      expect(group_global_ids).to contain_exactly(group_link1.target_group.to_global_id,
-        group_link2.target_group.to_global_id)
     end
   end
 end

@@ -2,25 +2,19 @@
 stage: Monitor
 group: Analytics Instrumentation
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Service Ping API
 ---
 
-{{< details >}}
+# Service Ping API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
-{{< /details >}}
-
-The Service Ping API is associated with [Service Ping](../development/internal_analytics/service_ping/_index.md).
+The Service Ping API is associated with [Service Ping](../development/internal_analytics/service_ping/index.md).
 
 ## Export Service Ping data
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141446) in GitLab 16.9.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/141446) in GitLab 16.9.
 
 Requires a personal access token with `read_service_ping` scope.
 
@@ -31,9 +25,7 @@ wait for the cron job to be executed, or [generate payload data manually](../dev
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/usage_data/service_ping"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/usage_data/service_ping"
 ```
 
 Example response:
@@ -52,16 +44,6 @@ Example response:
 ...
 ```
 
-### Interpreting `schema_inconsistencies_metric`
-
-The Service Ping JSON payload includes `schema_inconsistencies_metric`. Database schema inconsistencies are expected, and are unlikely to indicate a problem with your instance.
-
-This metric is designed only for troubleshooting ongoing issues, and shouldn't be used as a regular health check. The metric should only be interpreted with
-the guidance of GitLab Support. The metric reports the same database schema inconsistencies as the
-[database schema checker Rake task](../administration/raketasks/maintenance.md#check-the-database-for-schema-inconsistencies).
-
-For more information, see [issue 467544](https://gitlab.com/gitlab-org/gitlab/-/issues/467544).
-
 ## Export metric definitions as a single YAML file
 
 Export all metric definitions as a single YAML file, similar to the [Metrics Dictionary](https://metrics.gitlab.com/), for easier importing.
@@ -73,8 +55,7 @@ GET /usage_data/metric_definitions
 Example request:
 
 ```shell
-curl --request GET \
-  --url "https://gitlab.example.com/api/v4/usage_data/metric_definitions"
+curl "https://gitlab.example.com/api/v4/usage_data/metric_definitions"
 ```
 
 Example response:
@@ -99,12 +80,8 @@ Example response:
 
 This action is behind the `usage_data_queries_api` feature flag and is available only for the GitLab instance [Administrator](../user/permissions.md) users.
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/57016) in GitLab 13.11.
-- [Deployed behind a feature flag](../user/feature_flags.md) named `usage_data_queries_api`, disabled by default.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/57016) in GitLab 13.11.
+> - [Deployed behind a feature flag](../user/feature_flags.md) named `usage_data_queries_api`, disabled by default.
 
 Return all of the raw SQL queries used to compute Service Ping.
 
@@ -115,9 +92,7 @@ GET /usage_data/queries
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/usage_data/queries"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/usage_data/queries"
 ```
 
 Example response:
@@ -169,21 +144,15 @@ Example response:
 
 This action is behind the `usage_data_non_sql_metrics` feature flag and is available only for the GitLab instance [Administrator](../user/permissions.md) users.
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/57050) in GitLab 13.11.
-- [Deployed behind a feature flag](../user/feature_flags.md), named `usage_data_non_sql_metrics`, disabled by default.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/57050) in GitLab 13.11.
+> - [Deployed behind a feature flag](../user/feature_flags.md), named `usage_data_non_sql_metrics`, disabled by default.
 
 Return all non-SQL metrics data used in the Service ping.
 
 Example request:
 
 ```shell
-curl --request GET \
-  --header "PRIVATE-TOKEN: <your_access_token>" \
-  --url "https://gitlab.example.com/api/v4/usage_data/non_sql_metrics"
+curl --header "PRIVATE-TOKEN: <your_access_token>" "https://gitlab.example.com/api/v4/usage_data/non_sql_metrics"
 ```
 
 Sample response:
@@ -243,7 +212,7 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
          "lang": "eng"
        }
      }' \
-     --url "https://gitlab.example.com/api/v4/usage_data/track_event"
+     "https://gitlab.example.com/api/v4/usage_data/track_event"
 ```
 
 If multiple events tracking is required, send an array of events to the `/track_events` endpoint:
@@ -272,5 +241,5 @@ curl --header "PRIVATE-TOKEN: <your_access_token>" \
          }
        ]
      }' \
-     --url "https://gitlab.example.com/api/v4/usage_data/track_events"
+     "https://gitlab.example.com/api/v4/usage_data/track_events"
 ```

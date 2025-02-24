@@ -2,6 +2,12 @@ import { GlAvatarLabeled, GlLink, GlTableLite } from '@gitlab/ui';
 import { shallowMountExtended } from 'helpers/vue_test_utils_helper';
 import CandidateDetail from '~/ml/model_registry/components/candidate_detail.vue';
 import DetailRow from '~/ml/model_registry/components/candidate_detail_row.vue';
+import {
+  NO_PARAMETERS_MESSAGE,
+  NO_METRICS_MESSAGE,
+  NO_METADATA_MESSAGE,
+  NO_CI_MESSAGE,
+} from '~/ml/model_registry/translations';
 import { stubComponent } from 'helpers/stub_component';
 import { newCandidate } from '../mock_data';
 
@@ -10,13 +16,14 @@ describe('ml/model_registry/components/candidate_detail.vue', () => {
   const CANDIDATE = newCandidate();
   const USER_ROW = 1;
 
-  const CI_SECTION = 0;
-  const PARAMETER_SECTION = 1;
-  const METADATA_SECTION = 2;
+  const INFO_SECTION = 0;
+  const CI_SECTION = 1;
+  const PARAMETER_SECTION = 2;
+  const METADATA_SECTION = 3;
 
-  const createWrapper = (createCandidate = () => CANDIDATE) => {
+  const createWrapper = (createCandidate = () => CANDIDATE, showInfoSection = true) => {
     wrapper = shallowMountExtended(CandidateDetail, {
-      propsData: { candidate: createCandidate() },
+      propsData: { candidate: createCandidate(), showInfoSection },
       stubs: {
         GlTableLite: { ...stubComponent(GlTableLite), props: ['items', 'fields'] },
       },
@@ -40,6 +47,11 @@ describe('ml/model_registry/components/candidate_detail.vue', () => {
 
     const mrText = `!${CANDIDATE.info.ciJob.mergeRequest.iid} ${CANDIDATE.info.ciJob.mergeRequest.title}`;
     const expectedTable = [
+      [INFO_SECTION, 0, 'ID', CANDIDATE.info.iid],
+      [INFO_SECTION, 1, 'MLflow run ID', CANDIDATE.info.eid],
+      [INFO_SECTION, 2, 'Status', CANDIDATE.info.status],
+      [INFO_SECTION, 3, 'Experiment', CANDIDATE.info.experimentName],
+      [INFO_SECTION, 4, 'Artifacts', 'Artifacts'],
       [CI_SECTION, 0, 'Job', CANDIDATE.info.ciJob.name],
       [CI_SECTION, 1, 'Triggered by', 'CI User'],
       [CI_SECTION, 2, 'Merge request', mrText],
@@ -59,6 +71,8 @@ describe('ml/model_registry/components/candidate_detail.vue', () => {
 
     describe('Table links', () => {
       const linkRows = [
+        [INFO_SECTION, 3, CANDIDATE.info.pathToExperiment],
+        [INFO_SECTION, 4, CANDIDATE.info.pathToArtifact],
         [CI_SECTION, 0, CANDIDATE.info.ciJob.path],
         [CI_SECTION, 2, CANDIDATE.info.ciJob.mergeRequest.path],
       ];
@@ -133,19 +147,19 @@ describe('ml/model_registry/components/candidate_detail.vue', () => {
     );
 
     it('does not render params', () => {
-      expect(findNoDataMessage('No logged parameters').exists()).toBe(true);
+      expect(findNoDataMessage(NO_PARAMETERS_MESSAGE).exists()).toBe(true);
     });
 
     it('does not render metadata', () => {
-      expect(findNoDataMessage('No logged metadata').exists()).toBe(true);
+      expect(findNoDataMessage(NO_METADATA_MESSAGE).exists()).toBe(true);
     });
 
     it('does not render metrics', () => {
-      expect(findNoDataMessage('No logged metrics').exists()).toBe(true);
+      expect(findNoDataMessage(NO_METRICS_MESSAGE).exists()).toBe(true);
     });
 
     it('does not render CI info', () => {
-      expect(findNoDataMessage('Run not linked to a CI build').exists()).toBe(true);
+      expect(findNoDataMessage(NO_CI_MESSAGE).exists()).toBe(true);
     });
   });
 
@@ -165,6 +179,14 @@ describe('ml/model_registry/components/candidate_detail.vue', () => {
 
     it('does not render CI user info', () => {
       expect(findLabel('Triggered by').exists()).toBe(false);
+    });
+  });
+
+  describe('showInfoSection is set to false', () => {
+    beforeEach(() => createWrapper(() => CANDIDATE, false));
+
+    it('does not render the info section', () => {
+      expect(findLabel('MLflow run ID').exists()).toBe(false);
     });
   });
 });

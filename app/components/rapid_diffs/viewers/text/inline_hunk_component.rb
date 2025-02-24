@@ -4,16 +4,9 @@ module RapidDiffs
   module Viewers
     module Text
       class InlineHunkComponent < ViewComponent::Base
-        with_collection_parameter :diff_hunk
-
-        def initialize(diff_hunk:, file_hash:, file_path:)
+        def initialize(diff_hunk:, diff_file:)
           @diff_hunk = diff_hunk
-          @file_hash = file_hash
-          @file_path = file_path
-        end
-
-        def testid
-          'hunk-lines-inline'
+          @diff_file = diff_file
         end
       end
     end

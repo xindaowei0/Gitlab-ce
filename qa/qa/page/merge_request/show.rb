@@ -152,10 +152,6 @@ module QA
           element 'mr-collapsible-title'
         end
 
-        view 'app/helpers/projects_helper.rb' do
-          element 'author-link'
-        end
-
         def start_review
           has_active_element?('start-review-button', wait: 0.5)
           click_element('start-review-button')
@@ -294,12 +290,6 @@ module QA
           has_element?('title-content', text: title)
         end
 
-        def has_author?(author_username)
-          within_element('author-link') do
-            has_text?(author_username)
-          end
-        end
-
         def has_description?(description)
           has_element?('description-content', text: description)
         end
@@ -385,7 +375,7 @@ module QA
             # If the widget shows "Merge blocked: new changes were just added" we can refresh the page and check again
             next false if has_element?('head-mismatch-content', wait: 1)
 
-            QA::Runtime::Logger.debug("MR widget text: \"#{mr_widget_text}\"")
+            QA::Runtime::Logger.debug("MR widget text: #{mr_widget_text}")
 
             false
           end
@@ -513,8 +503,6 @@ module QA
 
         def mr_widget_text
           find_element('mr-widget-content').text
-        rescue Capybara::ElementNotFound
-          ""
         end
 
         def has_fork_icon?

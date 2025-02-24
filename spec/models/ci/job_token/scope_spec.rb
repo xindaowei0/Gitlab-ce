@@ -234,7 +234,7 @@ RSpec.describe Ci::JobToken::Scope, feature_category: :continuous_integration, f
 
     let(:scope) { described_class.new(target_project) }
     let_it_be(:target_project) { create(:project) }
-    let_it_be(:allowed_policy) { ::Ci::JobToken::Policies::POLICIES.first }
+    let_it_be(:allowed_policy) { ::Ci::JobToken::Policies.all_policies.pick(:value) }
     let(:accessed_project) { create_inbound_accessible_project_for_policies(target_project, [allowed_policy]) }
 
     context 'when no policies are given' do
@@ -247,15 +247,6 @@ RSpec.describe Ci::JobToken::Scope, feature_category: :continuous_integration, f
       let_it_be(:policies) { [allowed_policy] }
 
       it { is_expected.to be(true) }
-
-      context 'when an admin policy is defined in the scope' do
-        let_it_be(:allowed_policy) { 'admin_jobs' }
-        let_it_be(:policies) { [:admin_jobs, :read_jobs] }
-
-        it 'allows both the admin policy and the read policy' do
-          is_expected.to be(true)
-        end
-      end
 
       context 'when the accessed project is not inbound accessible' do
         let(:accessed_project) { create(:project) }
