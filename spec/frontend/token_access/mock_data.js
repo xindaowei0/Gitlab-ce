@@ -323,3 +323,22 @@ export const mockAutopopulateAllowlistError = {
     },
   },
 };
+
+export const mockRemoveAutopopulatedEntriesResponse = {
+  data: {
+    ciJobTokenScopeClearAllowlistAutopopulations: {
+      status: 'complete',
+      errors: [],
+      __typename: 'CiJobTokenScopeClearAllowlistAutopopulationsPayload',
+    },
+  },
+};
+
+export const mockRemoveAutopopulatedEntriesError = {
+  data: {
+    ciJobTokenScopeClearAllowlistAutopopulations: {
+      errors: ['An error occurred'],
+      __typename: 'CiJobTokenScopeClearAllowlistAutopopulationsPayload',
+    },
+  },
+};

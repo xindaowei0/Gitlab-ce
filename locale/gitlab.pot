@@ -11219,6 +11219,9 @@ msgstr ""
 msgid "CICD|An error occurred while adding the authentication log entries. Please try again."
 msgstr ""
 
+msgid "CICD|An error occurred while removing the auto-added log entries. Please try again."
+msgstr ""
+
 msgid "CICD|Are you sure you want to remove %{namespace} from the job token allowlist?"
 msgstr ""
 
@@ -11234,10 +11237,16 @@ msgstr ""
 msgid "CICD|Authentication log entries were successfully added to the allowlist."
 msgstr ""
 
+msgid "CICD|Authentication log entries were successfully removed from the allowlist."
+msgstr ""
+
 msgid "CICD|Authorized groups and projects"
 msgstr ""
 
 msgid "CICD|Auto DevOps"
+msgstr ""
+
+msgid "CICD|Auto-populating allowlist entries. Please wait while the action completes."
 msgstr ""
 
 msgid "CICD|Automatic deployment to staging, manual deployment to production"
@@ -11333,7 +11342,16 @@ msgstr ""
 msgid "CICD|Prevent CI/CD job tokens from this project from being used to access other projects unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
+msgid "CICD|Remove all auto-added allowlist entries"
+msgstr ""
+
 msgid "CICD|Remove group or project"
+msgstr ""
+
+msgid "CICD|Removing auto-added allowlist entries. Please wait while the action completes."
+msgstr ""
+
+msgid "CICD|Removing these entries could cause authentication failures or disrupt pipelines."
 msgstr ""
 
 msgid "CICD|Select the groups and projects authorized to use a CI/CD job token to authenticate requests to this project. %{linkStart}Learn more%{linkEnd}."
@@ -11351,7 +11369,7 @@ msgstr ""
 msgid "CICD|The allowlist can contain a maximum of %{projectAllowlistLimit} groups and projects."
 msgstr ""
 
-msgid "CICD|The process to add entries could take a moment to complete with large logs or allowlists."
+msgid "CICD|The process may take a moment to complete for large authentication logs or allowlists."
 msgstr ""
 
 msgid "CICD|There are several CI/CD limits in place."
@@ -11366,6 +11384,9 @@ msgstr ""
 msgid "CICD|There was a problem fetching authorization logs count."
 msgstr ""
 
+msgid "CICD|This action removes all groups and projects that were auto-added from the authentication log."
+msgstr ""
+
 msgid "CICD|Unprotected branches will not have access to the cache from protected branches."
 msgstr ""
 
@@ -11375,7 +11396,7 @@ msgstr ""
 msgid "CICD|When enabled, all projects must use their allowlist to control CI/CD job token access between projects. The option to allow access from all groups and projects is hidden. %{link_start}Learn More.%{link_end}"
 msgstr ""
 
-msgid "CICD|You're about to add all entries from the authentication log to the allowlist for %{projectName}. Duplicate entries will be ignored."
+msgid "CICD|You’re about to add all entries from the authentication log to the allowlist for %{projectName}. This will also update the Job Token setting to %{codeStart}This project and any groups and projects in the allowlist%{codeEnd}, if not already set. Duplicate entries will be ignored."
 msgstr ""
 
 msgid "CICD|group enabled"
@@ -47934,6 +47955,9 @@ msgstr ""
 msgid "Remove email participants"
 msgstr ""
 
+msgid "Remove entries"
+msgstr ""
+
 msgid "Remove favicon"
 msgstr ""
 
@@ -53835,6 +53859,9 @@ msgid "Selected"
 msgstr ""
 
 msgid "Selected commits"
+msgstr ""
+
+msgid "Selected database"
 msgstr ""
 
 msgid "Selected for all items."
