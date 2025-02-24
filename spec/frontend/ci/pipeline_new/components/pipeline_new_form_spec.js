@@ -13,6 +13,7 @@ import { visitUrl } from '~/lib/utils/url_utility';
 import PipelineNewForm, {
   POLLING_INTERVAL,
 } from '~/ci/pipeline_new/components/pipeline_new_form.vue';
+import PipelineVariablesForm from '~/ci/pipeline_new/components/pipeline_variables_form.vue';
 import ciConfigVariablesQuery from '~/ci/pipeline_new/graphql/queries/ci_config_variables.graphql';
 import pipelineCreateMutation from '~/ci/pipeline_new/graphql/mutations/create_pipeline.mutation.graphql';
 import RefsDropdown from '~/ci/pipeline_new/components/refs_dropdown.vue';
@@ -51,6 +52,7 @@ describe('Pipeline New Form', () => {
   const pipelineCreateMutationHandler = jest.fn();
 
   const findForm = () => wrapper.findComponent(GlForm);
+  const findPipelineVariablesForm = () => wrapper.findComponent(PipelineVariablesForm);
   const findRefsDropdown = () => wrapper.findComponent(RefsDropdown);
   const findSubmitButton = () => wrapper.findByTestId('run-pipeline-button');
   const findVariableRows = () => wrapper.findAllByTestId('ci-variable-row-container');
@@ -146,6 +148,10 @@ describe('Pipeline New Form', () => {
       mockCiConfigVariables.mockResolvedValue(mockEmptyCiConfigVariablesResponse);
       createComponentWithApollo({ props: mockQueryParams });
       await waitForPromises();
+    });
+
+    it('does not display the pipeline variables form component', () => {
+      expect(findPipelineVariablesForm().exists()).toBe(false);
     });
 
     it('displays the correct values for the provided query params', () => {
