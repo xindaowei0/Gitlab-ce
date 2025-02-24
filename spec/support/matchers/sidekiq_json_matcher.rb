@@ -3,8 +3,8 @@
 # Sidekiq expects params to workers as valid, simple JSON.
 # Hashes should have string keys and values of native JSON types.
 # See https://github.com/sidekiq/sidekiq/wiki/Best-Practices
-# This matcher tests if an array of hashes has all string keys
-# and if all values upto one level of nesting, are of native JSON types.
+# Here, we want to test that the params generated in `bulk_create_delete_events_async`
+# are as Sidekiq would expect them to be.
 
 module SidekiqJSONMatcher
   NATIVE_JSON_TYPES = [
@@ -19,16 +19,16 @@ module SidekiqJSONMatcher
   ].freeze
 
   def all_values_are_valid_json_types?(hash)
-    (hash.values.map(&:class).uniq - NATIVE_JSON_TYPES).empty?
+    (NATIVE_JSON_TYPES - hash.values.map(&:class).uniq!).empty?
   end
 
   def all_keys_are_strings(hash)
-    hash.keys.all?(String)
+    (hash.keys.map(&:class).uniq! == [String])
   end
 
   RSpec::Matchers.define :param_containing_valid_native_json_types do
     match do |hash_array|
-      hash_array.all? { |hash| all_keys_are_strings(hash) && all_values_are_valid_json_types?(hash) }
+      hash_array.each { |hash| all_keys_are_strings(hash) && all_values_are_valid_json_types?(hash) }
     end
   end
 end

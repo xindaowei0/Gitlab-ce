@@ -18,6 +18,12 @@ title: GitLab-managed Kubernetes resources
 
 {{< /history >}}
 
+{{< alert type="flag" >}}
+
+The availability of this feature is controlled by a feature flag. For more information, see the history.
+
+{{< /alert >}}
+
 Use GitLab-managed Kubernetes resources to provision Kubernetes resources with environment templates. An environment template can:
 
 - Create namespaces and service accounts automatically for new environments
@@ -101,8 +107,8 @@ objects:
   - apiVersion: rbac.authorization.k8s.io/v1
     kind: RoleBinding
     metadata:
-      name: bind-{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}
-      namespace: '{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}'
+      name: bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}
+      namespace: {{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}
     subjects:
       - kind: Group
         apiGroup: rbac.authorization.k8s.io
