@@ -79,6 +79,36 @@ RSpec.describe Import::SourceUser, type: :model, feature_category: :importers do
 
       it { is_expected.to validate_absence_of(:reassign_to_user_id) }
     end
+
+    context 'for validate_source_hostname' do
+      let(:namespace) { create(:namespace) }
+      let(:placeholder_user) { create(:import_source_user, namespace: namespace).placeholder_user }
+      let(:import_source_user) do
+        build(:import_source_user, placeholder_user: placeholder_user, namespace: namespace,
+          source_hostname: 'example.com')
+      end
+
+      context 'for new import source_user' do
+        it 'runs validation only during creation' do
+          expect(import_source_user.valid?).to eq(false)
+          expect(import_source_user.errors[:source_hostname]).to include(
+            "must contain scheme and host, and not path"
+          )
+        end
+
+        it 'does pass validation for correct hostname' do
+          import_source_user.source_hostname = 'http://example.com:8080'
+          expect(import_source_user.valid?).to eq(true)
+        end
+      end
+
+      context 'for existing import source_user' do
+        it 'skip validation' do
+          import_source_user.save!(validate: false)
+          expect(import_source_user.valid?).to eq(true)
+        end
+      end
+    end
   end
 
   describe 'scopes' do
