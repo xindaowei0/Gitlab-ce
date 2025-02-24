@@ -142,7 +142,8 @@ export default {
           <job-sidebar-retry-button
             v-if="canShowJobRetryButton"
             v-gl-tooltip.bottom
-            :retry-button-title="buttonTitle"
+            :title="buttonTitle"
+            :aria-label="buttonTitle"
             :is-manual-job="isManualJob"
             :category="retryButtonCategory"
             :href="restJob.retry_path"

@@ -6,19 +6,18 @@ import UserCalloutDismisser from '~/vue_shared/components/user_callout_dismisser
 import SectionLayout from '~/vue_shared/security_configuration/components/section_layout.vue';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import PageHeading from '~/vue_shared/components/page_heading.vue';
-import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { SERVICE_PING_SECURITY_CONFIGURATION_THREAT_MANAGEMENT_VISIT } from '~/tracking/constants';
 import { REPORT_TYPE_CONTAINER_SCANNING_FOR_REGISTRY } from '~/vue_shared/security_reports/constants';
 import {
   AUTO_DEVOPS_ENABLED_ALERT_DISMISSED_STORAGE_KEY,
   TAB_VULNERABILITY_MANAGEMENT_INDEX,
   i18n,
-  SECRET_PUSH_PROTECTION,
+  PRE_RECEIVE_SECRET_DETECTION,
 } from '../constants';
 import AutoDevOpsAlert from './auto_dev_ops_alert.vue';
 import AutoDevOpsEnabledAlert from './auto_dev_ops_enabled_alert.vue';
 import FeatureCard from './feature_card.vue';
-import SecretPushProtectionFeatureCard from './secret_push_protection_feature_card.vue';
+import PreReceiveSecretDetectionFeatureCard from './pre_receive_secret_detection_feature_card.vue';
 import TrainingProviderList from './training_provider_list.vue';
 
 export default {
@@ -27,7 +26,7 @@ export default {
     AutoDevOpsAlert,
     AutoDevOpsEnabledAlert,
     FeatureCard,
-    SecretPushProtectionFeatureCard,
+    PreReceiveSecretDetectionFeatureCard,
     GlAlert,
     GlLink,
     GlSprintf,
@@ -44,11 +43,8 @@ export default {
         'ee_component/security_configuration/components/container_scanning_for_registry_feature_card.vue'
       ),
     PageHeading,
-    VulnerabilityArchives: () =>
-      import('ee_component/security_configuration/components/vulnerability_archives.vue'),
   },
   directives: { SafeHtml },
-  mixins: [glFeatureFlagsMixin()],
   inject: ['projectFullPath', 'vulnerabilityTrainingDocsPath'],
   props: {
     augmentedSecurityFeatures: {
@@ -107,14 +103,11 @@ export default {
         !this.autoDevopsEnabledAlertDismissedProjects.includes(this.projectFullPath)
       );
     },
-    shouldShowVulnerabilityArchives() {
-      return this.glFeatures?.vulnerabilityArchival;
-    },
   },
   methods: {
     getComponentName(feature) {
-      if (feature.type === SECRET_PUSH_PROTECTION) {
-        return 'secret-push-protection-feature-card';
+      if (feature.type === PRE_RECEIVE_SECRET_DETECTION) {
+        return 'pre-receive-secret-detection-feature-card';
       }
       if (feature.type === REPORT_TYPE_CONTAINER_SCANNING_FOR_REGISTRY) {
         return 'container-scanning-for-registry-feature-card';
@@ -251,7 +244,6 @@ export default {
             <training-provider-list :security-training-enabled="securityTrainingEnabled" />
           </template>
         </section-layout>
-        <vulnerability-archives v-if="shouldShowVulnerabilityArchives" />
       </gl-tab>
     </gl-tabs>
   </article>

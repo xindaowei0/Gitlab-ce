@@ -3,7 +3,7 @@ import { __ } from '~/locale';
 
 export default {
   i18n: {
-    headerText: __('Comments'),
+    headerText: __('Activity'),
   },
   name: 'WikiNotesActivityHeader',
 };

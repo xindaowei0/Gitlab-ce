@@ -238,9 +238,12 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
     end
 
     context 'when organization_id is not specified' do
+      let_it_be(:default_organization) { create(:organization, :default) }
       let(:group_params) { { path: 'group_path' } }
 
-      it_behaves_like 'does not create a group'
+      it 'creates group in default organization' do
+        expect(created_group.organization).to eq(default_organization)
+      end
     end
   end
 
@@ -421,27 +424,6 @@ RSpec.describe Groups::CreateService, '#execute', feature_category: :groups_and_
       it 'follows default config' do
         expect(created_group.shared_runners_enabled).to eq(true)
         expect(created_group.allow_descendants_override_disabled_shared_runners).to eq(false)
-      end
-    end
-  end
-
-  describe 'enabling JWT by default for CI/CD job tokens for new groups' do
-    context 'when creating a root group' do
-      it 'enables JWT for CI/CD job tokens' do
-        expect(created_group.namespace_settings.jwt_ci_cd_job_token_enabled).to be(true)
-      end
-    end
-
-    context 'when creating a subgroup' do
-      let(:parent_group) { create(:group) }
-      let(:extra_params) { { parent_id: parent_group.id } }
-
-      before do
-        parent_group.add_owner(user)
-      end
-
-      it 'does not enable JWT for CI/CD job tokens' do
-        expect(created_group.namespace_settings.jwt_ci_cd_job_token_enabled).to be(false)
       end
     end
   end

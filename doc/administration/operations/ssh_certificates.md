@@ -2,15 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: User lookup via OpenSSH's AuthorizedPrincipalsCommand
 ---
 
-{{< details >}}
+# User lookup via OpenSSH's AuthorizedPrincipalsCommand
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
 The default SSH authentication for GitLab requires users to upload their SSH
 public keys before they can use the SSH transport.
@@ -22,12 +20,9 @@ user, including ones that expire 24 hours after issuing.
 In such setups some external automated process is needed to constantly
 upload the new keys to GitLab.
 
-{{< alert type="warning" >}}
-
+WARNING:
 OpenSSH version 6.9+ is required because `AuthorizedKeysCommand` must be
 able to accept a fingerprint. Check the version of OpenSSH on your server.
-
-{{< /alert >}}
 
 ## Why use OpenSSH certificates?
 

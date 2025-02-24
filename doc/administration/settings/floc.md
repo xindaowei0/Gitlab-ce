@@ -2,15 +2,13 @@
 stage: none
 group: unassigned
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Federated Learning of Cohorts (FLoC)
 ---
 
-{{< details >}}
+# Federated Learning of Cohorts (FLoC)
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed, GitLab Dedicated
 
 Federated Learning of Cohorts (FLoC) was a proposed feature
 for Google Chrome that categorized users into different cohorts for interest-based

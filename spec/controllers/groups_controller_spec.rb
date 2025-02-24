@@ -589,35 +589,19 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
       sign_in(user)
     end
 
-    it 'renders merge requests index template' do
-      get :merge_requests, params: { id: group.to_param }
-
-      expect(response).to render_template('groups/merge_requests')
-    end
-
     context 'sorting by votes' do
-      context 'when vue_merge_request_list is disabled' do
-        before do
-          stub_feature_flags(vue_merge_request_list: false)
-        end
+      it 'sorts most popular merge requests' do
+        get :merge_requests, params: { id: group.to_param, sort: 'upvotes_desc' }
+        expect(assigns(:merge_requests)).to eq [merge_request_2, merge_request_1]
+      end
 
-        it 'sorts most popular merge requests' do
-          get :merge_requests, params: { id: group.to_param, sort: 'upvotes_desc' }
-          expect(assigns(:merge_requests)).to eq [merge_request_2, merge_request_1]
-        end
-
-        it 'sorts least popular merge requests' do
-          get :merge_requests, params: { id: group.to_param, sort: 'downvotes_desc' }
-          expect(assigns(:merge_requests)).to eq [merge_request_2, merge_request_1]
-        end
+      it 'sorts least popular merge requests' do
+        get :merge_requests, params: { id: group.to_param, sort: 'downvotes_desc' }
+        expect(assigns(:merge_requests)).to eq [merge_request_2, merge_request_1]
       end
     end
 
     context 'rendering views' do
-      before do
-        stub_feature_flags(vue_merge_request_list: false)
-      end
-
       render_views
 
       it 'displays MR counts in nav' do
@@ -645,8 +629,6 @@ RSpec.describe GroupsController, :with_current_organization, factory_default: :k
 
     context 'when an ActiveRecord::QueryCanceled is raised' do
       before do
-        stub_feature_flags(vue_merge_request_list: false)
-
         allow_next_instance_of(Gitlab::IssuableMetadata) do |instance|
           allow(instance).to receive(:data).and_raise(ActiveRecord::QueryCanceled)
         end

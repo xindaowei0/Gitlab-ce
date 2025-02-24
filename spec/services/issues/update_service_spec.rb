@@ -105,15 +105,6 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
         expect(issue.issue_customer_relations_contacts.last.contact).to eq contact
       end
 
-      it 'publishes created event' do
-        expect { update_issue(opts) }
-          .to publish_event(::WorkItems::WorkItemUpdatedEvent).with(
-            id: issue.id,
-            namespace_id: issue.namespace_id,
-            updated_attributes: %w[title updated_at description milestone_id updated_by_id due_date lock_version title_html description_html last_edited_at last_edited_by_id discussion_locked]
-          )
-      end
-
       context 'with lock_version' do
         let(:opts) do
           {
@@ -575,22 +566,6 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
             expect(issue.referenced_users).to be_empty
             expect(issue.valid?).to be false
           end
-        end
-      end
-
-      context 'when issue does not have due date' do
-        let(:due_date) { Time.zone.today }
-        let(:update_params) { { due_date: due_date } }
-
-        # https://gitlab.com/gitlab-org/gitlab/-/issues/517311
-        it 'updates the issue dates with fixed start and due date', :sidekiq_inline do
-          expect { update_issue(update_params) }
-            .to change { issue.due_date }.to(due_date)
-
-          expect(issue.dates_source).not_to be_nil
-          expect(issue.dates_source.due_date).to be(due_date)
-          expect(issue.dates_source.due_date_is_fixed).to be(true)
-          expect(issue.dates_source.start_date_is_fixed).to be(true)
         end
       end
     end

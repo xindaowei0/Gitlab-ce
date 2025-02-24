@@ -136,8 +136,7 @@ module AlertManagement
     end
 
     def self.link_reference_pattern
-      pattern = %r{(?<alert>\d+)/details(?:\#)?}
-      @link_reference_pattern ||= compose_link_reference_pattern('alert_management', pattern)
+      @link_reference_pattern ||= compose_link_reference_pattern('alert_management', %r{(?<alert>\d+)/details(\#)?})
     end
 
     def self.reference_valid?(reference)

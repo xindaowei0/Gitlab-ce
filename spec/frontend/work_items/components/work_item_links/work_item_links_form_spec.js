@@ -33,6 +33,7 @@ import {
   availableWorkItemsResponse,
   createWorkItemMutationResponse,
   updateWorkItemMutationResponse,
+  mockIterationWidgetResponse,
   namespaceProjectsList,
   generateWorkItemsListWithId,
 } from '../../mock_data';
@@ -69,11 +70,12 @@ describe('WorkItemLinksForm', () => {
     .fn()
     .mockResolvedValue(namespaceProjectsList);
 
+  const mockParentIteration = mockIterationWidgetResponse;
+
   const createComponent = async ({
     parentConfidential = false,
     hasIterationsFeature = false,
     parentIteration = null,
-    parentMilestone = null,
     formType = FORM_TYPES.create,
     parentWorkItemType = WORK_ITEM_TYPE_VALUE_ISSUE,
     childrenType = WORK_ITEM_TYPE_ENUM_TASK,
@@ -96,7 +98,6 @@ describe('WorkItemLinksForm', () => {
         issuableGid: 'gid://gitlab/WorkItem/1',
         parentConfidential,
         parentIteration,
-        parentMilestone,
         parentWorkItemType,
         childrenType,
         formType,
@@ -199,7 +200,7 @@ describe('WorkItemLinksForm', () => {
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
       });
 
-      it('creates child task in non confidential parent', async () => {
+      it('creates child task in non confidential parent and closes the form', async () => {
         submitForm({ title: 'Create task test' });
 
         expect(wrapper.emitted('update-in-progress')).toEqual([[true]]);
@@ -218,6 +219,7 @@ describe('WorkItemLinksForm', () => {
           },
         });
         expect(wrapper.emitted('addChild')).toEqual([[]]);
+        expect(wrapper.emitted('cancel')).toEqual([[]]);
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
       });
 
@@ -263,7 +265,7 @@ describe('WorkItemLinksForm', () => {
         expect(findWorkItemTokenInput().exists()).toBe(false);
       });
 
-      it('creates child issue in non confidential parent', async () => {
+      it('creates child issue in non confidential parent and closes the form', async () => {
         submitForm({ title: 'Create issue test', fullPath: projectData[0].fullPath });
 
         expect(wrapper.emitted('update-in-progress')).toEqual([[true]]);
@@ -283,6 +285,7 @@ describe('WorkItemLinksForm', () => {
         });
         expect(wrapper.emitted('addChild')).toEqual([[]]);
         expect(wrapper.emitted('update-in-progress')[1]).toEqual([false]);
+        expect(wrapper.emitted('cancel')).toEqual([[]]);
       });
 
       it('creates child issue in confidential parent', async () => {
@@ -456,7 +459,7 @@ describe('WorkItemLinksForm', () => {
       });
     });
 
-    it('selects and adds children', async () => {
+    it('selects, adds children and closes the form', async () => {
       await selectAvailableWorkItemTokens();
 
       expect(findAddChildButton().text()).toBe('Add tasks');
@@ -470,6 +473,7 @@ describe('WorkItemLinksForm', () => {
       await waitForPromises();
 
       expect(updateMutationResolver).toHaveBeenCalled();
+      expect(wrapper.emitted('cancel')).toEqual([[]]);
     });
 
     it('shows validation error when non-confidential child items are being added to confidential parent', async () => {
@@ -526,6 +530,61 @@ describe('WorkItemLinksForm', () => {
 
       // Assert if error was cleared
       expect(findErrorMessageElement().exists()).toBe(false);
+    });
+  });
+
+  describe('associate iteration with task', () => {
+    it('updates when parent has an iteration associated', async () => {
+      await createComponent({
+        hasIterationsFeature: true,
+        parentIteration: mockParentIteration,
+      });
+      findInput().vm.$emit('input', 'Create task test');
+
+      findForm().vm.$emit('submit', {
+        preventDefault: jest.fn(),
+      });
+      await waitForPromises();
+      expect(createMutationResolver).toHaveBeenCalledWith({
+        input: {
+          title: 'Create task test',
+          namespacePath: 'group-a',
+          workItemTypeId: workItemTypeIdForTask,
+          hierarchyWidget: {
+            parentId: 'gid://gitlab/WorkItem/1',
+          },
+          confidential: false,
+          iterationWidget: {
+            iterationId: mockParentIteration.id,
+          },
+        },
+      });
+    });
+
+    it('does not send the iteration widget to mutation when parent has no iteration associated', async () => {
+      await createComponent({
+        hasIterationsFeature: true,
+      });
+      findInput().vm.$emit('input', 'Create task test');
+
+      findForm().vm.$emit('submit', {
+        preventDefault: jest.fn(),
+      });
+      await waitForPromises();
+      expect(createMutationResolver).not.toHaveBeenCalledWith({
+        input: {
+          title: 'Create task test',
+          namespacePath: 'group-a',
+          workItemTypeId: 'gid://gitlab/WorkItems::Type/3',
+          hierarchyWidget: {
+            parentId: 'gid://gitlab/WorkItem/1',
+          },
+          confidential: false,
+          iterationWidget: {
+            iterationId: mockParentIteration.id,
+          },
+        },
+      });
     });
   });
 });
