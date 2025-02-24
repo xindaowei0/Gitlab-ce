@@ -1,26 +1,21 @@
 ---
 stage: Verify
 group: Hosted Runners
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Use hosted runners to run your CI/CD jobs on GitLab Dedicated.
-title: Hosted runners for GitLab Dedicated
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-{{< details >}}
+# Hosted runners for GitLab Dedicated
 
-- Tier: Ultimate
-- Offering: GitLab Dedicated
-- Status: Limited availability
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Dedicated
+**Status:** Limited availability
 
-{{< /details >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 To use this feature, you must purchase a subscription for Hosted Runners for GitLab Dedicated. To participate in the limited availability of Hosted Runners for Dedicated, reach out to your Customer Success Manager or Account representative.
 
-{{< /alert >}}
-
-You can run your CI/CD jobs on GitLab-hosted [runners](../../ci/runners/_index.md). These runners are managed by GitLab and fully integrated with your GitLab Dedicated instance.
+You can run your CI/CD jobs on GitLab-hosted [runners](../../ci/runners/index.md). These runners are managed by GitLab and fully integrated with your GitLab Dedicated instance.
 GitLab-hosted runners for Dedicated are autoscaling [instance runners](../../ci/runners/runners_scope.md#instance-runners),
 running on AWS EC2 in the same region as the GitLab Dedicated instance.
 
@@ -59,11 +54,8 @@ The following machine types are available for hosted runners on Linux Arm64.
 | X-Large  | `linux-xlarge-arm64`  | 16    | 64 GB  | 200 GB  |
 | 2X-Large | `linux-2xlarge-arm64` | 32    | 128 GB | 200 GB  |
 
-{{< alert type="note" >}}
-
+NOTE:
 The machine type and underlying processor type might change. Jobs optimized for a specific processor design might behave inconsistently.
-
-{{< /alert >}}
 
 Default runner tags are assigned upon creation. Administrators can subsequently [modify the tag settings](#configure-hosted-runners-in-gitlab) for their instance runners.
 
@@ -73,13 +65,13 @@ As runners on Linux are using the [Docker Autoscaler](https://docs.gitlab.com/ru
 
 If no image is set, the default is `ruby:3.1`.
 
-If you use images from the Docker Hub container registry, you might run into [rate limits](../settings/user_and_ip_rate_limits.md). This is because GitLab Dedicated uses a single Network Address Translation (NAT) IP address.
+If you use images from the Docker Hub container registry, you might run into [rate limits](../../administration/settings/user_and_ip_rate_limits.md). This is because GitLab Dedicated uses a single Network Address Translation (NAT) IP address.
 
 To avoid rate limits, instead use:
 
-- Images stored in the [GitLab container registry](../../user/packages/container_registry/_index.md).
+- Images stored in the [GitLab container registry](../../user/packages/container_registry/index.md).
 - Images stored in other public registries with no rate limits.
-- The [dependency proxy](../../user/packages/dependency_proxy/_index.md), acting as a pull-through cache.
+- The [dependency proxy](../../user/packages/dependency_proxy/index.md), acting as a pull-through cache.
 
 ### Docker in Docker support
 
@@ -118,7 +110,7 @@ To view hosted runners:
 
 ### View and configure hosted runners in GitLab
 
-GitLab administrators can manage hosted runners for their GitLab Dedicated instance from the [**Admin** area](../admin_area.md#administering-runners).
+GitLab administrators can manage hosted runners for their GitLab Dedicated instance from the [**Admin** area](../../administration/admin_area.md#administering-runners).
 
 #### View hosted runners in GitLab
 
@@ -128,11 +120,8 @@ Prerequisites:
 
 - You must be an administrator.
 
-{{< alert type="note" >}}
-
+NOTE:
 Compute usage visualizations are not available, but an [epic](https://gitlab.com/groups/gitlab-com/gl-infra/gitlab-dedicated/-/epics/524) exists to add them for general availability.
-
-{{< /alert >}}
 
 To view hosted runners in GitLab:
 
@@ -153,11 +142,8 @@ Available configuration options include:
 - [Change the maximum job timeout](../../ci/runners/configure_runners.md#for-an-instance-runner).
 - [Set the runner to run tagged or untagged jobs](../../ci/runners/configure_runners.md#for-an-instance-runner-2).
 
-{{< alert type="note" >}}
-
+NOTE:
 Any changes to the runner description and the runner tags are not controlled by GitLab.
-
-{{< /alert >}}
 
 ### Disable hosted runners for groups or projects in GitLab
 
@@ -206,7 +192,7 @@ IP ranges for hosted runners for GitLab Dedicated are available upon request. IP
 
 After you [create hosted runners in Switchboard](#create-hosted-runners-in-switchboard) and the runners are ready, you can use them.
 
-To use runners, adjust the [tags](../../ci/yaml/_index.md#tags) in your job configuration in the `.gitlab-ci.yml` file to match the hosted
+To use runners, adjust the [tags](../../ci/yaml/index.md#tags) in your job configuration in the `.gitlab-ci.yml` file to match the hosted
 runner you want to use.
 
 For the Linux medium x86-64 runner, configure your job like this:

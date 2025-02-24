@@ -2,38 +2,29 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GLQL fields
 ---
 
-{{< details >}}
+# GLQL fields
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
-- Status: Experiment
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed
+**Status:** Experiment
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `glql_integration`. Disabled by default.
+> - Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
+> - `iteration` and `cadence` fields [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/gitlab-query-language/-/issues/74) in GitLab 17.6.
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `glql_integration`. Disabled by default.
-- Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
-- `iteration` and `cadence` fields [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/gitlab-query-language/-/issues/74) in GitLab 17.6.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is available for testing, but not ready for production use.
 
-{{< /alert >}}
-
-In a GitLab Query Language (GLQL) [query](_index.md#query-syntax), a field is the leftmost part
+In a GitLab Query Language (GLQL) [query](index.md#query-syntax), a field is the leftmost part
 of the expression.
 In queries, fields follow the syntax of `<field> <operator> <value> and ...`,
 
-In a [GLQL view](_index.md#glql-views), fields are included as a comma-separated list of tokens in
+In a [GLQL view](index.md#glql-views), fields are included as a comma-separated list of tokens in
 the `fields:` option.
 
 This page lists fields available to use as filters when querying issues or work items.
@@ -76,7 +67,7 @@ This page lists fields available to use as filters when querying issues or work 
 
   ```plaintext
   type = MergeRequest and assignee = currentUser()
-  ```
+  ``
 
 ## Approved by user
 

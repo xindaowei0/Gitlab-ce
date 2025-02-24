@@ -2,22 +2,20 @@
 stage: Verify
 group: Pipeline Authoring
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Troubleshooting jobs
 ---
 
-{{< details >}}
+# Troubleshooting jobs
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 When working with jobs, you might encounter the following issues.
 
 ## Jobs or pipelines run unexpectedly when using `changes:`
 
-You might have jobs or pipelines that run unexpectedly when using [`rules: changes`](../yaml/_index.md#ruleschanges)
-or [`only: changes`](../yaml/_index.md#onlychanges--exceptchanges) without
+You might have jobs or pipelines that run unexpectedly when using [`rules: changes`](../yaml/index.md#ruleschanges)
+or [`only: changes`](../yaml/index.md#onlychanges--exceptchanges) without
 [merge request pipelines](../pipelines/merge_request_pipelines.md).
 
 Pipelines on branches or tags that don't have an explicit association with a merge request
@@ -72,17 +70,17 @@ To run protected manual jobs:
 
 The configuration for a pipeline is only fetched when the pipeline is created.
 When you rerun a job, uses the same configuration each time. If you update configuration files,
-including separate files added with [`include`](../yaml/_index.md#include), you must
+including separate files added with [`include`](../yaml/index.md#include), you must
 start a new pipeline to use the new configuration.
 
 ## `Job may allow multiple pipelines to run for a single action` warning
 
-When you use [`rules`](../yaml/_index.md#rules) with a `when` clause without an `if`
+When you use [`rules`](../yaml/index.md#rules) with a `when` clause without an `if`
 clause, multiple pipelines may run. Usually this occurs when you push a commit to
 a branch that has an open merge request associated with it.
 
 To [prevent duplicate pipelines](job_rules.md#avoid-duplicate-pipelines), use
-[`workflow: rules`](../yaml/_index.md#workflow) or rewrite your rules to control
+[`workflow: rules`](../yaml/index.md#workflow) or rewrite your rules to control
 which pipelines can run.
 
 ## `This GitLab CI configuration is invalid` for variable expressions
@@ -145,7 +143,7 @@ You can work around this problem by configuring Git and `libcurl` to
 [use HTTP/1.1](https://git-scm.com/docs/git-config#Documentation/git-config.txt-httpversion).
 The configuration can be added to:
 
-- A job's [`pre_get_sources_script`](../yaml/_index.md#hookspre_get_sources_script):
+- A job's [`pre_get_sources_script`](../yaml/index.md#hookspre_get_sources_script):
 
   ```yaml
   job_name:
@@ -169,14 +167,11 @@ The configuration can be added to:
 
 ## Job using `resource_group` gets stuck
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-If a job using [`resource_group`](../yaml/_index.md#resource_group) gets stuck, a
+If a job using [`resource_group`](../yaml/index.md#resource_group) gets stuck, a
 GitLab administrator can try run the following commands from the [rails console](../../administration/operations/rails_console.md#starting-a-rails-console-session):
 
 ```ruby
@@ -193,12 +188,3 @@ busy_resources.pluck(:build_id)
 # free up busy resources
 busy_resources.update_all(build_id: nil)
 ```
-
-## `You are not authorized to run this manual job` message
-
-You can receive this message and have a disabled **Run** button when trying to run a manual job if:
-
-- The target environment is a [protected environment](../environments/protected_environments.md)
-  and your account is not included in the **Allowed to deploy** list.
-- The setting to [prevent outdated deployment jobs](../environments/deployment_safety.md#prevent-outdated-deployment-jobs)
-  is enabled and running the job would overwrite the latest deployment.

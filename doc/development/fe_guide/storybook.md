@@ -47,20 +47,17 @@ To add a story:
 
 For instructions on how to write stories, refer to the [official Storybook instructions](https://storybook.js.org/docs/writing-stories/)
 
-{{< alert type="note" >}}
-
-Specify the `title` field of the story as the component's file path from the `javascripts/` directory, without the `/components` part.
-For example, if the component is located at `app/assets/javascripts/vue_shared/components/sidebar/todo_toggle/todo_button.vue`,
-specify the story `title` as `vue_shared/sidebar/todo_toggle/todo_button`.
-If the component is located in the `ee/` directory, make sure to prefix the story's title with `ee/` as well.
-This will ensure the Storybook navigation maps closely to our internal directory structure.
-
-{{< /alert >}}
+   NOTE:
+   Specify the `title` field of the story as the component's file path from the `javascripts/` directory, without the `/components` part.
+   For example, if the component is located at `app/assets/javascripts/vue_shared/components/sidebar/todo_toggle/todo_button.vue`,
+   specify the story `title` as `vue_shared/sidebar/todo_toggle/todo_button`.
+   If the component is located in the `ee/` directory, make sure to prefix the story's title with `ee/` as well.
+   This will ensure the Storybook navigation maps closely to our internal directory structure.
 
 ## Using GitLab REST and GraphQL APIs
 
-You can write stories for components that use either the GitLab [REST](../../api/rest/_index.md) or
-[GraphQL](../../api/graphql/_index.md) APIs.
+You can write stories for components that use either the GitLab [REST](../../api/rest/index.md) or
+[GraphQL](../../api/graphql/index.md) APIs.
 
 ### Set up API access token and GitLab instance URL
 
@@ -68,11 +65,8 @@ To add a story with API access:
 
 1. Create a [personal access token](../../user/profile/personal_access_tokens.md) in your GitLab instance.
 
-   {{< alert type="note" >}}
-
+   NOTE:
    If you test against `gitlab.com`, make sure to use a token with `read_api` if possible and to make the token short-lived.
-
-   {{< /alert >}}
 
 1. Create an `.env` file in the `storybook` directory. Use the `storybook/.env.template` file as
    a starting point.

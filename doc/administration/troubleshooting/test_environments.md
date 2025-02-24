@@ -2,15 +2,13 @@
 stage: Systems
 group: Distribution
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Apps for a testing environment
 ---
 
-{{< details >}}
+# Apps for a testing environment
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 This is the GitLab Support Team's collection of information regarding testing environments,
 for use while troubleshooting. It is listed here for transparency, and it may be useful
@@ -18,12 +16,9 @@ for users with experience with these tools. If you are currently having an issue
 GitLab, you may want to check your [support options](https://about.gitlab.com/support/)
 first, before attempting to use this information.
 
-{{< alert type="note" >}}
-
+NOTE:
 This page was initially written for Support Engineers, so some of the links
 are only available internally at GitLab.
-
-{{< /alert >}}
 
 ## Docker
 

@@ -2,7 +2,7 @@
 stage: Software Supply Chain Security
 group: Authorization
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-title: Custom role development guidelines
+title: Custom Roles
 ---
 
 Ultimate customers can create custom roles and define those roles by assigning specific abilities.
@@ -23,7 +23,7 @@ With custom roles, the customers can decide which abilities they want to assign 
 - In the default role system, reading of vulnerabilities is limited to a Developer role.
 - In the custom role system, a customer can assign this ability to a new custom role based on any default role.
 
-Like default roles, custom roles are [inherited](../../user/project/members/_index.md#membership-types) within a group hierarchy. If a user has custom role for a group, that user will also have a custom role for any projects or subgroups within the group.
+Like default roles, custom roles are [inherited](../../user/project/members/index.md#membership-types) within a group hierarchy. If a user has custom role for a group, that user will also have a custom role for any projects or subgroups within the group.
 
 ## Technical overview
 
@@ -293,7 +293,7 @@ rule { custom_role_enables_read_dependency }.enable(:read_dependency)
 
 ### Step 6: Update documentation
 
-Follow the [Contribute to the GitLab documentation](../documentation/_index.md) page to make the following changes to the documentation:
+Follow the [Contribute to the GitLab documentation](../../development/documentation/_index.md) page to make the following changes to the documentation:
 
 - Update the list of custom abilities by running `bundle exec rake gitlab:custom_roles:compile_docs`
 - Update the GraphQL documentation by running `bundle exec rake gitlab:graphql:compile_docs`

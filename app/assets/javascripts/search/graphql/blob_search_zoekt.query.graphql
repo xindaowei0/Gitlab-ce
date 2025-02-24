@@ -24,7 +24,7 @@ query getBlobSearchQuery(
       chunks {
         lines {
           lineNumber
-          highlights
+          richText
           text
         }
         matchCountInChunk
@@ -34,7 +34,6 @@ query getBlobSearchQuery(
       matchCountTotal
       path
       projectPath
-      language
     }
     matchCount
     perPage

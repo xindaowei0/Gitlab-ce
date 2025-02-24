@@ -110,7 +110,7 @@ mapping:
     test: 'spec/lib/release_highlights/validator_spec.rb'
 
   # The documentation index page is used in this haml_lint spec
-  - source: 'doc/_index\.md'
+  - source: 'doc/index\.md'
     test: 'spec/haml_lint/linter/documentation_links_spec.rb'
 
   - source: '(?<prefix>ee/)?app/models/.+\.rb'
@@ -372,13 +372,6 @@ mapping:
   # duo enterprise trials
   - source: 'ee/app/controllers/gitlab_subscriptions/trials/duo_enterprise_controller\.rb'
     test: 'ee/spec/features/gitlab_subscriptions/trials/duo_enterprise/*_spec.rb'
-
-  # trial status widget
-  - source:
-    - 'ee/app/presenters/gitlab_subscriptions/trials/status_widget_presenter\.rb'
-    test:
-    - ee/spec/helpers/sidebars_helper_spec.rb
-    - ee/app/presenters/gitlab_subscriptions/trials/status_widget_presenter.rb
 
   # Import/Export checks
   - source:

@@ -133,7 +133,7 @@ A mechanism used to take an input (such as a user question) into a system, retri
 
 ### Self-hosted model
 
-A LLM hosted externally to GitLab by an organisation and interacting with GitLab AI features. See also the [style guide reference](../../development/documentation/styleguide/word_list.md#self-hosted-model).
+A LLM hosted externally to GitLab by an organisation and interacting with GitLab AI features.
 
 ### Similarity Score
 
@@ -145,7 +145,7 @@ Logic that performs a specific LLM-related task; each tool has a description and
 
 ### Unit Primitive
 
-GitLab-specific term that refers to the fundamental logical feature that a permission or access scope can control. Examples: [`duo_chat`](../../user/gitlab_duo_chat/_index.md) and [`code_suggestions`](../../api/code_suggestions.md). These features are both currently part of the GitLab Duo Pro license but we are building the concept of a Unit Primitive around each Duo feature so that Duo features are easily composable into different groupings to accommodate potential future product packaging needs.
+GitLab-specific term that refers to the fundamental logical feature that a permission or access scope can control. Examples: [`duo_chat`](../../user/gitlab_duo_chat.md) and [`code_suggestions`](../../api/code_suggestions.md). These features are both currently part of the GitLab Duo Pro license but we are building the concept of a Unit Primitive around each Duo feature so that Duo features are easily composable into different groupings to accommodate potential future product packaging needs.
 
 ### Word-Level Metrics
 
@@ -160,13 +160,13 @@ system prompt that explains how an LLM should interpret user input from GitLab D
 list of tool descriptions. Using this information, the agent determines which tool to use to answer a user's question.
 The agent may decide that no tools are required and answer the question directly.
 If a tool is used, the answer from the tool is fed back to the zero-shot agent to evaluate if the answer is
-sufficient or if an additional tool must be used to answer the question.
+sufficient or if an additional tool must be used to answer the question. 
 
 [Code](https://gitlab.com/gitlab-org/gitlab/-/blob/6b747cbd7c6a71145a8bfb8201db3c857b5aed6a/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb).
 
 [Zero-shot agent in action](https://gitlab.com/gitlab-org/gitlab/-/issues/427979).
 
-## GitLab Duo Workflow terminology
+## Duo Workflow terminology
 
 ### Agent
 
@@ -207,30 +207,3 @@ An agent tasked with overseeing and coordinating the actions of other agents wit
 ### Tool
 
 In the context of multi-agent workflows, a tool is a utility or application that agents can use to perform tasks. Tools are used to communicate with the outside world, and are an interface to something other than an LLM, like reading GitLab issues, cloning a repository, or reading documentation.
-
-## AI Context Terminology
-
-### Advanced Context Resolver
-
-Advanced context is a comprehensive set of code-related information extending
-beyond a single file, including open file tabs, imports, dependencies,
-cross-file symbols and definitions, and project-wide relevant code snippets.
-
-Advanced context *resolver* is a system designed to gather the above advanced context.
-By providing advanced context, the resolver providers the LLM with a more
-holistic understanding of the project structure, enabling more accurate and
-context-aware code suggestions and generation.
-
-### AI Context Policies
-
-A user-defined and user-managed mechanism allowing precise control over the
-content that can be sent to LLMs as contextual information.
-GitLab has an [architecture document](https://handbook.gitlab.com/handbook/engineering/architecture/design-documents/ai_context_management/)
-that proposes a format for AI Context Policies.
-
-### Supplementary User Context
-
-Information, such as open tabs in their IDE, files, and folders,
-that the user provides from their local environment to extend the default AI
-Context. This is sometimes called "pinned context" internally. GitLab Duo Chat users
-can provide supplementary user context with the `/include` command (IDE only).

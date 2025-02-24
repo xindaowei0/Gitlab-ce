@@ -313,23 +313,17 @@ export default {
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
     },
-    canMove() {
-      return this.workItem.userPermissions?.moveWorkItem;
-    },
     canReportSpam() {
       return this.workItem.userPermissions?.reportSpam;
     },
-    canUpdateMetadata() {
+    canSetWorkItemMetadata() {
       return this.workItem.userPermissions?.setWorkItemMetadata;
     },
     canAdminWorkItemLink() {
       return this.workItem.userPermissions?.adminWorkItemLink;
     },
     canAssignUnassignUser() {
-      return this.workItemAssignees && this.canUpdateMetadata;
-    },
-    canSummarizeComments() {
-      return this.workItem.userPermissions?.summarizeComments;
+      return this.workItemAssignees && this.canSetWorkItemMetadata;
     },
     isDiscussionLocked() {
       return this.workItemNotes?.discussionLocked;
@@ -507,9 +501,6 @@ export default {
     },
     hasChildren() {
       return this.workItemHierarchy?.hasChildren;
-    },
-    isModalOrDrawer() {
-      return this.isModal || this.isDrawer;
     },
   },
   methods: {
@@ -818,9 +809,6 @@ export default {
       @todosUpdated="updateWorkItemCurrentTodosWidgetCache"
     />
     <section class="work-item-view">
-      <component :is="isModalOrDrawer ? 'h2' : 'h1'" v-if="editMode" class="gl-sr-only">{{
-        s__('WorkItem|Edit work item')
-      }}</component>
       <gl-alert
         v-if="info"
         class="gl-mb-3"
@@ -862,7 +850,6 @@ export default {
                 v-if="workItem.title"
                 ref="title"
                 :is-editing="editMode"
-                :is-modal="isModalOrDrawer"
                 :title="workItem.title"
                 @updateWorkItem="updateWorkItem"
                 @updateDraft="updateDraft('title', $event)"
@@ -904,19 +891,16 @@ export default {
                 :work-item-type="workItemType"
                 :work-item-type-id="workItemTypeId"
                 :work-item-iid="iid"
-                :project-id="workItemProjectId"
                 :can-delete="canDelete"
                 :can-report-spam="canReportSpam"
                 :can-update="canUpdate"
-                :can-update-metadata="canUpdateMetadata"
-                :can-move="canMove"
                 :is-confidential="workItem.confidential"
                 :is-discussion-locked="isDiscussionLocked"
                 :is-parent-confidential="parentWorkItemConfidentiality"
                 :work-item-reference="workItem.reference"
                 :work-item-web-url="workItem.webUrl"
                 :work-item-create-note-email="workItem.createNoteEmail"
-                :is-modal="isModalOrDrawer"
+                :is-modal="isModal"
                 :work-item-state="workItem.state"
                 :has-children="hasChildren"
                 :has-parent="shouldShowAncestors"
@@ -952,7 +936,6 @@ export default {
               v-if="workItem.title && shouldShowAncestors"
               ref="title"
               :is-editing="editMode"
-              :is-modal="isModalOrDrawer"
               :class="titleClassComponent"
               :title="workItem.title"
               @error="updateError = $event"
@@ -976,13 +959,12 @@ export default {
                 :work-item-iid="workItem.iid"
                 :update-in-progress="updateInProgress"
                 :without-heading-anchors="isDrawer"
-                :hide-fullscreen-markdown-button="isDrawer"
                 @updateWorkItem="updateWorkItem"
                 @updateDraft="updateDraft('description', $event)"
                 @cancelEditing="cancelEditing"
                 @error="updateError = $event"
               />
-              <div class="gl-mt-3 gl-flex gl-flex-wrap gl-justify-between gl-gap-y-3">
+              <div class="gl-flex gl-flex-wrap gl-justify-between">
                 <work-item-award-emoji
                   v-if="workItemAwardEmoji"
                   :work-item-id="workItem.id"
@@ -992,7 +974,7 @@ export default {
                   @error="updateError = $event"
                   @emoji-updated="$emit('work-item-emoji-updated', $event)"
                 />
-                <div class="gl-mt-2 gl-flex gl-flex-wrap gl-gap-3 gl-gap-y-3">
+                <div class="gl-flex gl-gap-3">
                   <gl-intersection-observer
                     v-if="showUploadDesign"
                     @appear="isDesignUploadButtonInViewport = true"
@@ -1039,9 +1021,6 @@ export default {
               :class="{ 'gl-mt-0': isDrawer }"
               :work-item-id="workItem.id"
               :work-item-iid="iid"
-              :work-item-full-path="workItemFullPath"
-              :work-item-web-url="workItem.webUrl"
-              :is-group="isGroupWorkItem"
               :upload-error="designUploadError"
               :upload-error-variant="designUploadErrorVariant"
               :is-saving="isSaving"
@@ -1115,16 +1094,13 @@ export default {
               :is-modal="isModal"
               :assignees="workItemAssignees && workItemAssignees.assignees.nodes"
               :can-set-work-item-metadata="canAssignUnassignUser"
-              :can-summarize-comments="canSummarizeComments"
               :report-abuse-path="reportAbusePath"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"
               :new-comment-template-paths="newCommentTemplatePaths"
               class="gl-pt-5"
-              :use-h2="!isModalOrDrawer"
-              :small-header-style="isModal"
+              :use-h2="!isModal"
               :parent-id="parentWorkItemId"
-              :hide-fullscreen-markdown-button="isDrawer"
               @error="updateError = $event"
               @openReportAbuse="openReportAbuseModal"
               @startEditing="isAddingNotes = true"
@@ -1139,7 +1115,6 @@ export default {
       :active-item="activeChildItem"
       :open="isItemSelected"
       :issuable-type="activeChildItemType"
-      :new-comment-template-paths="newCommentTemplatePaths"
       click-outside-exclude-selector=".issuable-list"
       @close="activeChildItem = null"
       @workItemDeleted="deleteChildItem"

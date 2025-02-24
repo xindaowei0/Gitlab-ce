@@ -234,11 +234,8 @@ def perform
 end
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 To avoid parallel processing of records, you might need to wrap the execution with a distributed Redis lock.
-
-{{< /alert >}}
 
 Example Redis lock usage:
 
@@ -263,16 +260,11 @@ Sidekiq jobs can consume substantial database resources. If your job only batche
 
 ## Batching strategies
 
-{{< alert type="note" >}}
-
+NOTE:
 To keep the examples easy to follow, we omit the code for limiting the runtime.
 
-{{< /alert >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 Some examples include an optional variable assignment to the `cursor` variable. This is optional step which can be used when implementing the "continue later" mechanism.
-{{< /alert >}}
 
 ### Loop-based batching
 

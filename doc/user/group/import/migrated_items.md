@@ -2,15 +2,13 @@
 stage: Foundations
 group: Import and Integrate
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Items migrated when using direct transfer
 ---
 
-{{< details >}}
+# Items migrated when using direct transfer
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Many items are migrated when using the direct transfer method, and some are excluded.
 
@@ -79,19 +77,12 @@ Some group items are excluded from migration because they:
 
 ## Migrated project items
 
-{{< details >}}
+DETAILS:
+**Status:** Beta
 
-- Status: Beta
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/339941) in GitLab 15.6.
-- `bulk_import_projects` feature flag [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/339941) in GitLab 15.10.
-- Project-only migrations using API [added](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
-
-{{< /history >}}
+> - [Enabled on GitLab.com](https://gitlab.com/gitlab-org/gitlab/-/issues/339941) in GitLab 15.6.
+> - `bulk_import_projects` feature flag [removed](https://gitlab.com/gitlab-org/gitlab/-/issues/339941) in GitLab 15.10.
+> - Project-only migrations using API [added](https://gitlab.com/gitlab-org/gitlab/-/issues/390515) in GitLab 15.11.
 
 If you choose to migrate projects when you [select groups to migrate](direct_transfer_migrations.md#select-the-groups-and-projects-to-import),
 project items are migrated with the projects.
@@ -231,11 +222,8 @@ Some project items are excluded from migration because they:
   - Agents
   - Merge request approval rules
 
-    {{< alert type="note" >}}
-
+    NOTE:
     Approval rules related to project settings are imported.
-
-    {{< /alert >}}
 
   - Container registry
   - Environments

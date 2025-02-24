@@ -1,17 +1,14 @@
 ---
 stage: Systems
 group: Distribution
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Latest version instructions.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Upgrading GitLab
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Upgrading GitLab is a relatively straightforward process, but the complexity can increase based on:
 
@@ -39,7 +36,7 @@ To upgrade GitLab:
    You must spread out upgrades between major and minor releases to allow time for background migrations to finish.
 1. Test your upgrade in a test environment first, and have a [rollback plan](plan_your_upgrade.md#rollback-plan)
    to reduce the risk of unplanned outages and extended downtime.
-1. If available in your starting version, consider [turning on maintenance mode](../administration/maintenance_mode/_index.md)
+1. If available in your starting version, consider [turning on maintenance mode](../administration/maintenance_mode/index.md)
    during the upgrade.
 1. Consult changes for different versions of GitLab to ensure compatibility before upgrading:
    - [GitLab 17 changes](versions/gitlab_17_changes.md)
@@ -56,7 +53,7 @@ To upgrade GitLab:
 1. If your GitLab instance has any runners associated with it, upgrade them to match the current GitLab version.
    This step ensures [compatibility with GitLab versions](https://docs.gitlab.com/runner/#gitlab-runner-versions).
 1. If you encounter problems with the upgrade, [get support](#getting-support).
-1. [Disable maintenance mode](../administration/maintenance_mode/_index.md#disable-maintenance-mode) if you had enabled
+1. [Disable maintenance mode](../administration/maintenance_mode/index.md#disable-maintenance-mode) if you had enabled
    it.
 1. Unpause [running CI/CD pipelines and jobs](#cicd-pipelines-and-jobs-during-upgrades).
 1. Perform [post-upgrade checks](#pre-upgrade-and-post-upgrade-checks).
@@ -66,19 +63,17 @@ To upgrade GitLab:
 Depending on the installation method and your GitLab version, there are multiple
 official ways to upgrade GitLab:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux packages (Omnibus)" >}}
+:::TabTitle Linux packages (Omnibus)
 
 As part of a GitLab upgrade, the [Linux package upgrade guide](package/_index.md) contains the specific steps to follow
 to upgrade a Linux package instance.
 
-{{< /tab >}}
-
-{{< tab title="Helm chart (Kubernetes)" >}}
+:::TabTitle Helm chart (Kubernetes)
 
 GitLab can be deployed into a Kubernetes cluster using Helm. For production deployments,
-the setup follows the [Cloud Native Hybrid](../administration/reference_architectures/_index.md#cloud-native-hybrid)
+the setup follows the [Cloud Native Hybrid](../administration/reference_architectures/index.md#cloud-native-hybrid)
 guidance where stateless components of cloud-native GitLab run in Kubernetes with
 the GitLab Helm chart, and stateful components are deployed in compute VMs with the
 Linux package.
@@ -88,21 +83,17 @@ from the chart version to GitLab version to determine the [upgrade path](upgrade
 
 Follow [Multi-node upgrades with downtime](with_downtime.md) to perform the upgrade in a Cloud Native Hybrid setup.
 
-A full cloud-native deployment is [not supported](../administration/reference_architectures/_index.md#stateful-components-in-kubernetes)
+A full cloud-native deployment is [not supported](../administration/reference_architectures/index.md#stateful-components-in-kubernetes)
 for production. However, instructions on how to upgrade such an environment are in
 [a separate document](https://docs.gitlab.com/charts/installation/upgrade.html).
 
-{{< /tab >}}
-
-{{< tab title="Docker" >}}
+:::TabTitle Docker
 
 GitLab provides official Docker images for both Community and Enterprise
 editions, and they are based on the Omnibus package. See how to
 [install GitLab using Docker](../install/docker/_index.md).
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 - [Upgrading Community Edition and Enterprise Edition from source](upgrading_from_source.md) -
   The guidelines for upgrading Community Edition and Enterprise Edition from source.
@@ -117,9 +108,7 @@ can still be found in the Git repository:
 - [Old upgrading guidelines for Community Edition](https://gitlab.com/gitlab-org/gitlab-foss/tree/11-8-stable/doc/update)
 - [Old upgrading guidelines for Enterprise Edition](https://gitlab.com/gitlab-org/gitlab/-/tree/11-8-stable-ee/doc/update)
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Pre-upgrade and post-upgrade checks
 
@@ -182,7 +171,7 @@ To address the above two scenarios, it is advised to do the following prior to u
 
 1. Wait until all jobs are finished.
 1. Upgrade GitLab.
-1. [Upgrade GitLab Runner](https://docs.gitlab.com/runner/install/) to the same version
+1. [Upgrade GitLab Runner](https://docs.gitlab.com/runner/install/index.html) to the same version
    as your GitLab version. Both versions [should be the same](https://docs.gitlab.com/runner/#gitlab-runner-versions).
 1. Unpause your runners and unblock new jobs from starting by reverting the previous `/etc/gitlab/gitlab.rb` change.
 
@@ -196,11 +185,8 @@ Below you can find some guides to help you change GitLab editions.
 
 ### Community to Enterprise Edition
 
-{{< alert type="note" >}}
-
+NOTE:
 The following guides are for subscribers of the Enterprise Edition only.
-
-{{< /alert >}}
 
 If you wish to upgrade your GitLab installation from Community to Enterprise
 Edition, follow the guides below based on the installation method:
@@ -245,7 +231,7 @@ If you're using Geo:
 
 ### GitLab agent for Kubernetes
 
-If you have Kubernetes clusters connected with GitLab, [upgrade your GitLab agents for Kubernetes](../user/clusters/agent/install/_index.md#update-the-agent-version) to match your new GitLab version.
+If you have Kubernetes clusters connected with GitLab, [upgrade your GitLab agents for Kubernetes](../user/clusters/agent/install/index.md#update-the-agent-version) to match your new GitLab version.
 
 ### Elasticsearch
 

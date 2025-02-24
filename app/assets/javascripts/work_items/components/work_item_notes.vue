@@ -81,11 +81,6 @@ export default {
       required: false,
       default: false,
     },
-    canSummarizeComments: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
     reportAbusePath: {
       type: String,
       required: true,
@@ -115,16 +110,6 @@ export default {
       required: false,
       default: () => [],
     },
-    smallHeaderStyle: {
-      type: Boolean,
-      default: false,
-      required: false,
-    },
-    hideFullscreenMarkdownButton: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
@@ -134,7 +119,6 @@ export default {
       discussionFilter: WORK_ITEM_NOTES_FILTER_ALL_NOTES,
       workItemNamespace: null,
       previewNote: null,
-      workItemNotes: [],
     };
   },
   computed: {
@@ -292,6 +276,7 @@ export default {
         Sentry.captureException(error);
       },
     },
+    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
     workItemNotes: {
       query: workItemNotesByIidQuery,
       variables() {
@@ -322,8 +307,8 @@ export default {
       subscribeToMore: [
         {
           document: workItemNoteCreatedSubscription,
-          updateQuery(previousResult, { subscriptionData: { data } }) {
-            return updateCacheAfterCreatingNote(previousResult, data?.workItemNoteCreated);
+          updateQuery(previousResult, { subscriptionData }) {
+            return updateCacheAfterCreatingNote(previousResult, subscriptionData);
           },
           variables() {
             return {
@@ -453,14 +438,11 @@ export default {
 <template>
   <div class="work-item-notes">
     <work-item-notes-activity-header
-      :can-summarize-comments="canSummarizeComments"
       :sort-order="sortOrder"
       :disable-activity-filter-sort="disableActivityFilterSort"
-      :work-item-id="workItemId"
       :work-item-type="workItemType"
       :discussion-filter="discussionFilter"
       :use-h2="useH2"
-      :small-header-style="smallHeaderStyle"
       @changeSort="changeNotesSortOrder"
       @changeFilter="filterDiscussions"
     />
@@ -470,7 +452,6 @@ export default {
         <ul class="notes notes-form timeline">
           <work-item-add-note
             v-bind="workItemCommentFormProps"
-            :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
             @startEditing="$emit('startEditing')"
             @stopEditing="$emit('stopEditing')"
             @error="$emit('error', $event)"
@@ -502,7 +483,6 @@ export default {
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="isWorkItemConfidential"
               :is-expanded-on-load="isDiscussionExpandedOnLoad(discussion)"
-              :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
               @deleteNote="showDeleteNoteModal($event, discussion)"
               @reportAbuse="reportAbuse(true, $event)"
               @error="$emit('error', $event)"
@@ -522,7 +502,6 @@ export default {
         <ul class="notes notes-form timeline">
           <work-item-add-note
             v-bind="workItemCommentFormProps"
-            :hide-fullscreen-markdown-button="hideFullscreenMarkdownButton"
             @startEditing="$emit('startEditing')"
             @stopEditing="$emit('stopEditing')"
             @error="$emit('error', $event)"

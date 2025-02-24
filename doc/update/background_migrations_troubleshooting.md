@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Troubleshooting
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 <!-- Linked from lib/gitlab/database/migrations/batched_background_migration_helpers.rb -->
 
@@ -44,7 +41,7 @@ To resolve this error:
 
 To roll back and follow the required upgrade path:
 
-1. [Roll back and restore the previously installed version](../administration/backup_restore/_index.md).
+1. [Roll back and restore the previously installed version](../administration/backup_restore/index.md).
 1. Update to either 14.0.5 or 14.1 **before** updating to 14.2+.
 1. [Check the status](background_migrations.md#check-the-status-of-batched-background-migrations) of the batched
    background migrations and make sure they are all marked as finished before attempting to upgrade again. If any remain
@@ -90,11 +87,8 @@ version and wait for the batched background migrations to finish.
 
 ## Background migrations remain in the Sidekiq queue
 
-{{< alert type="warning" >}}
-
+WARNING:
 The following operations can disrupt your GitLab performance. They run Sidekiq jobs that perform various database or file updates.
-
-{{< /alert >}}
 
 Run the following check. If the check returns non-zero and the count does not decrease over time, follow the rest of the steps in this section.
 
@@ -109,9 +103,9 @@ sudo -u git -H bundle exec rails runner -e production 'puts Gitlab::BackgroundMi
 
 It is safe to re-execute the following commands, especially if you have 1000+ pending jobs which would likely overflow your runtime memory.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 # Start the rails console
@@ -123,9 +117,7 @@ pending_job_classes = scheduled_queue.select { |job| job["class"] == "Background
 pending_job_classes.each { |job_class| Gitlab::BackgroundMigration.steal(job_class) }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```shell
 # Start the rails console
@@ -137,9 +129,7 @@ pending_job_classes = scheduled_queue.select { |job| job["class"] == "Background
 pending_job_classes.each { |job_class| Gitlab::BackgroundMigration.steal(job_class) }
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Background migrations stuck in 'pending' state
 
@@ -158,9 +148,9 @@ sudo -u git -H bundle exec rails runner -e production 'puts Gitlab::Database::Ba
 
 It is safe to re-attempt these migrations to clear them out from a pending status:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```shell
 # Start the rails console
@@ -174,9 +164,7 @@ Gitlab::Database::BackgroundMigrationJob.pending.find_each do |job|
 end
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```shell
 # Start the rails console
@@ -190,9 +178,7 @@ Gitlab::Database::BackgroundMigrationJob.pending.find_each do |job|
 end
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Advanced search migrations are stuck
 

@@ -225,14 +225,6 @@
   - 1
 - - cluster_agent
   - 1
-- - clusters_agents_auto_flow_work_items_closed_event
-  - 1
-- - clusters_agents_auto_flow_work_items_created_event
-  - 1
-- - clusters_agents_auto_flow_work_items_reopened_event
-  - 1
-- - clusters_agents_auto_flow_work_items_updated_event
-  - 1
 - - compliance_management_chain_of_custody_report
   - 1
 - - compliance_management_framework_export_mailer
@@ -278,8 +270,6 @@
 - - compliance_management_standards_soc2_at_least_one_non_author_approval
   - 1
 - - compliance_management_standards_soc2_at_least_one_non_author_approval_group
-  - 1
-- - compliance_management_timeout_pending_external_controls
   - 1
 - - compliance_management_update_default_framework
   - 1
@@ -471,8 +461,6 @@
   - 1
 - - import_refresh_import_jid
   - 1
-- - import_user_mapping_assignment_from_csv
-  - 1
 - - incident_management
   - 2
 - - incident_management_apply_incident_sla_exceeded_label
@@ -596,8 +584,6 @@
 - - merge_requests_sync_code_owner_approval_rules
   - 1
 - - merge_requests_update_head_pipeline
-  - 1
-- - metrics_patched_files
   - 1
 - - migrate_external_diffs
   - 1
@@ -813,6 +799,8 @@
   - 1
 - - search_zoekt_index_marked_as_to_delete_event
   - 1
+- - search_zoekt_index_over_watermark_event
+  - 1
 - - search_zoekt_index_to_evict_event
   - 1
 - - search_zoekt_index_watermark_changed_event
@@ -839,8 +827,6 @@
   - 1
 - - search_zoekt_repo_to_index_event
   - 1
-- - search_zoekt_saas_rollout_event
-  - 1
 - - search_zoekt_task_failed_event
   - 1
 - - search_zoekt_update_index_used_storage_bytes_event
@@ -860,8 +846,6 @@
 - - security_orchestration_configuration_create_bot
   - 1
 - - security_orchestration_configuration_remove_bot
-  - 1
-- - security_orchestration_configuration_remove_bot_for_namespace
   - 1
 - - security_orchestration_policy_rule_schedule_namespace
   - 1
@@ -896,8 +880,6 @@
 - - security_scans
   - 2
 - - security_scans_purge_by_job_id
-  - 1
-- - security_sync_linked_pipeline_execution_policy_configs
   - 1
 - - security_sync_pipeline_execution_policy_metadata
   - 1

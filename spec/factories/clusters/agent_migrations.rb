@@ -2,7 +2,7 @@
 
 FactoryBot.define do
   factory :cluster_agent_migration, class: 'Clusters::AgentMigration' do
-    association :cluster, :instance
+    association :cluster, :group
     association :agent, factory: :cluster_agent
     project
 

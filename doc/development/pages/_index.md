@@ -2,7 +2,7 @@
 stage: Plan
 group: Knowledge
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-description: GitLab's development guidelines for GitLab Pages
+description: "GitLab's development guidelines for GitLab Pages"
 title: Contribute to GitLab Pages development
 ---
 
@@ -116,7 +116,7 @@ FIPS_MODE=1 make && ./gitlab-pages -config=gitlab-pages.conf
 To build a GitLab Pages site locally you must
 [configure `gitlab-runner`](https://gitlab.com/gitlab-org/gitlab-development-kit/-/blob/main/doc/howto/runner.md).
 
-For more information, refer to the [user manual](../../user/project/pages/_index.md).
+For more information, refer to the [user manual](../../user/project/pages/index.md).
 
 ### Enabling access control
 
@@ -243,11 +243,8 @@ make && go test ./ -run TestRedirect
 
 ### Feature flags
 
-{{< alert type="warning" >}}
-
+WARNING:
 All newly-introduced feature flags should be [disabled by default](https://handbook.gitlab.com/handbook/product-development-flow/feature-flag-lifecycle/#how-to-use-feature-flags).
-
-{{< /alert >}}
 
 Consider adding a [feature flag](../feature_flags/_index.md) for any non-trivial changes.
 Feature flags can make the release and rollback of these changes easier, avoiding

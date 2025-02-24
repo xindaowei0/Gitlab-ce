@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 require 'spec_helper'
 
-RSpec.describe Packages::Maven::Metadatum, type: :model, feature_category: :package_registry do
+RSpec.describe Packages::Maven::Metadatum, type: :model do
   describe 'relationships' do
-    it { is_expected.to belong_to(:package).class_name('Packages::Maven::Package') }
+    it { is_expected.to belong_to(:package) }
   end
 
   describe 'validations' do
@@ -27,20 +27,13 @@ RSpec.describe Packages::Maven::Metadatum, type: :model, feature_category: :pack
       it { is_expected.not_to allow_value("my(domain)com.my-app").for(:path) }
     end
 
-    describe '#maven_package_type', :aggregate_failures do
-      subject(:maven_metadatum) { build(:maven_metadatum) }
+    describe '#maven_package_type' do
+      it 'will not allow a package with a different package_type' do
+        package = build('conan_package')
+        maven_metadatum = build('maven_metadatum', package: package)
 
-      it 'builds a valid metadatum' do
-        expect { maven_metadatum }.not_to raise_error
-        expect(maven_metadatum).to be_valid
-      end
-
-      context 'with a different package type' do
-        let(:package) { build(:npm_package) }
-
-        it 'raises the error' do
-          expect { build(:maven_metadatum, package: package) }.to raise_error(ActiveRecord::AssociationTypeMismatch)
-        end
+        expect(maven_metadatum).not_to be_valid
+        expect(maven_metadatum.errors.to_a).to include('Package type must be Maven')
       end
     end
 

@@ -282,7 +282,6 @@ module ApplicationSettingsHelper
       :disable_admin_oauth_scopes,
       :disable_feed_token,
       :disable_password_authentication_for_users_with_sso_identities,
-      :root_moved_permanently_redirection,
       :disabled_oauth_sign_in_sources,
       :domain_denylist,
       :domain_denylist_enabled,
@@ -305,7 +304,6 @@ module ApplicationSettingsHelper
       :email_confirmation_setting,
       :enabled_git_access_protocol,
       :enforce_ci_inbound_job_token_scope_enabled,
-      :enforce_email_subaddress_restrictions,
       :enforce_terms,
       :error_tracking_enabled,
       :error_tracking_api_url,
@@ -398,7 +396,6 @@ module ApplicationSettingsHelper
       :session_expire_delay,
       :shared_runners_enabled,
       :shared_runners_text,
-      :sign_in_restrictions,
       :signup_enabled,
       :silent_mode_enabled,
       :slack_app_enabled,
@@ -555,13 +552,6 @@ module ApplicationSettingsHelper
       :user_contributed_projects_api_limit,
       :user_projects_api_limit,
       :user_starred_projects_api_limit,
-      :users_api_limit_followers,
-      :users_api_limit_following,
-      :users_api_limit_status,
-      :users_api_limit_ssh_keys,
-      :users_api_limit_ssh_key,
-      :users_api_limit_gpg_keys,
-      :users_api_limit_gpg_key,
       :gitlab_dedicated_instance,
       :gitlab_environment_toolkit_instance,
       :ci_max_includes,
@@ -583,8 +573,7 @@ module ApplicationSettingsHelper
       :global_search_snippet_titles_enabled,
       :global_search_users_enabled,
       :global_search_issues_enabled,
-      :global_search_merge_requests_enabled,
-      :vscode_extension_marketplace
+      :global_search_merge_requests_enabled
     ].tap do |settings|
       unless Gitlab.com?
         settings << :resource_usage_limits

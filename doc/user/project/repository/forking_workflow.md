@@ -2,16 +2,14 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Fork a Git repository when you want to contribute changes back to an upstream repository you don't have permission to contribute to directly.
-title: Forks
+description: "Fork a Git repository when you want to contribute changes back to an upstream repository you don't have permission to contribute to directly."
 ---
 
-{{< details >}}
+# Forks
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 A fork is a personal copy of another Git repository, placed in the namespace of your choice.
 Your copy contains the upstream repository's content, including all branches, tags,
@@ -30,17 +28,13 @@ use a personal fork of a public repository.
 
 ## Create a fork
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/24894) in GitLab 16.6.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/24894) in GitLab 16.6.
 
 To fork an existing project in GitLab:
 
-1. On the project's homepage, in the upper-right corner, select **Fork** ({{< icon name="fork" >}}).
+1. On the project's homepage, in the upper-right corner, select **Fork** (**{fork}**).
 1. Optional. Edit the **Project name**.
-1. For **Project URL**, select the [namespace](../../namespace/_index.md)
+1. For **Project URL**, select the [namespace](../../namespace/index.md)
    your fork should belong to.
 1. Add a **Project slug**. This value becomes part of the URL to your fork.
    It must be unique in the namespace.
@@ -77,23 +71,19 @@ or the command line. GitLab Premium and Ultimate tiers can also automate updates
 
 ### From the UI
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/330243) in GitLab 15.11 [with a flag](../../../administration/feature_flags.md) named `synchronize_fork`. Disabled by default, but enabled for projects in the `gitlab-org/gitlab` and `gitlab-com/www-gitlab-com` namespaces only.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/330243) in GitLab 16.0. Feature flag `synchronize_fork` removed.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/330243) in GitLab 15.11 [with a flag](../../../administration/feature_flags.md) named `synchronize_fork`. Disabled by default, but enabled for projects in the `gitlab-org/gitlab` and `gitlab-com/www-gitlab-com` namespaces only.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/issues/330243) in GitLab 16.0. Feature flag `synchronize_fork` removed.
 
 Prerequisites:
 
-- You must create your fork from an [unprotected branch](branches/protected.md) in upstream repository.
+- You must create your fork from an [unprotected branch](../repository/branches/protected.md) in upstream repository.
 
 To update your fork from the GitLab UI:
 
 1. On the left sidebar, select **Search or go to**.
 1. Select **View all my projects**.
 1. Select the fork you want to update.
-1. Below the dropdown list for branch name, find the **Forked from** ({{< icon name="fork" >}})
+1. Below the dropdown list for branch name, find the **Forked from** (**{fork}**)
    information box to determine if your fork is ahead, behind, or both. In this example,
    the fork is behind the upstream repository:
 
@@ -117,20 +107,17 @@ You can also choose to update your fork from the command line.
 
 Prerequisites:
 
-- You must [download and install the Git client](../../../topics/git/how_to_install_git/_index.md) on your local machine.
+- You must [download and install the Git client](../../../topics/git/how_to_install_git/index.md) on your local machine.
 - You must [create a fork](#create-a-fork) of the repository you want to update.
 
 To update your fork from the command line, follow the instruction in
-[use Git to update a fork](../../../topics/git/forks.md).
+[use Git to update a fork](../../../topics/git/forks.md#update-a-fork).
 
 ### With repository mirroring
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 A fork can be configured as a mirror of the upstream if all these conditions are met:
 
@@ -139,15 +126,12 @@ A fork can be configured as a mirror of the upstream if all these conditions are
 1. You do not work on [merge requests for confidential issues](../merge_requests/confidential.md),
    which requires changes to `main`.
 
-[Repository mirroring](mirror/_index.md) keeps your fork synced with the original repository.
+[Repository mirroring](mirror/index.md) keeps your fork synced with the original repository.
 This method updates your fork once per hour, with no manual `git pull` required.
 For instructions, read [Configure pull mirroring](mirror/pull.md#configure-pull-mirroring).
 
-{{< alert type="warning" >}}
-
+WARNING:
 With mirroring, before approving a merge request, you are asked to sync. You should automate it.
-
-{{< /alert >}}
 
 ## Merge changes back upstream
 
@@ -164,13 +148,10 @@ Prerequisites:
 
 - You must be a project owner to unlink a fork.
 
-{{< alert type="warning" >}}
-
+WARNING:
 If you remove a fork relationship, you can't send merge requests to the source.
 If anyone has forked your repository, their fork also loses the relationship.
 To restore the fork relationship, [use the API](../../../api/project_forks.md#create-a-fork-relationship-between-projects).
-
-{{< /alert >}}
 
 To remove a fork relationship:
 
@@ -198,7 +179,7 @@ For more information and to check the storage use, see [View project fork storag
 
 - GitLab community forum: [Refreshing a fork](https://forum.gitlab.com/t/refreshing-a-fork/32469)
 - [Prevent project forking outside group](../../group/access_and_permissions.md#prevent-project-forking-outside-group)
-- [Understand how Git LFS works with forks](../../../topics/git/lfs/_index.md#understand-how-git-lfs-works-with-forks)
+- [Understand how Git LFS works with forks](../../../topics/git/lfs/index.md#understand-how-git-lfs-works-with-forks)
 
 ## Troubleshooting
 

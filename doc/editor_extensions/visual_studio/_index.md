@@ -2,14 +2,13 @@
 stage: Create
 group: Editor Extensions
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Connect and use GitLab Duo in Visual Studio.
+description: "Connect and use GitLab Duo in Visual Studio."
 title: GitLab extension for Visual Studio
 ---
 
 The [GitLab extension](https://marketplace.visualstudio.com/items?itemName=GitLab.GitLabExtensionForVisualStudio)
 integrates GitLab with Visual Studio for Windows. GitLab for Visual Studio supports
-[GitLab Duo Code Suggestions](../../user/project/repository/code_suggestions/_index.md)
-and [GitLab Duo Chat](../../user/gitlab_duo_chat/_index.md#use-gitlab-duo-chat-in-visual-studio-for-windows).
+[GitLab Duo Code Suggestions](../../user/project/repository/code_suggestions/index.md).
 
 [Install and configure the extension](setup.md).
 

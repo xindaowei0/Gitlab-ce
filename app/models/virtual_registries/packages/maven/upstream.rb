@@ -13,6 +13,9 @@ module VirtualRegistries
           class_name: 'VirtualRegistries::Packages::Maven::Cache::Entry',
           inverse_of: :upstream
 
+        ignore_column :encrypted_credentials, remove_with: '17.9', remove_after: '2025-01-23'
+        ignore_column :encrypted_credentials_iv, remove_with: '17.9', remove_after: '2025-01-23'
+
         attr_encrypted_options.merge!(
           mode: :per_attribute_iv,
           key: Settings.attr_encrypted_db_key_base_32,
@@ -54,24 +57,6 @@ module VirtualRegistries
 
         def default_cache_entries
           cache_entries.default
-        end
-
-        def object_storage_key_for(registry_id:)
-          hash = Digest::SHA2.hexdigest(SecureRandom.uuid)
-          Gitlab::HashedPath.new(
-            'virtual_registries',
-            'packages',
-            'maven',
-            registry_id.to_s,
-            'upstream',
-            id.to_s,
-            'cache',
-            'entry',
-            hash[0..1],
-            hash[2..3],
-            hash[4..],
-            root_hash: registry_id
-          ).to_s
         end
 
         private

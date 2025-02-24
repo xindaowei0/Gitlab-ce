@@ -2,38 +2,29 @@
 stage: Plan
 group: Knowledge
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: GLQL functions
 ---
 
-{{< details >}}
+# GLQL functions
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed
-- Status: Experiment
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed
+**Status:** Experiment
 
-{{< /details >}}
+> - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `glql_integration`. Disabled by default.
+> - Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
+> - `iteration` and `cadence` fields [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/gitlab-query-language/-/issues/74) in GitLab 17.6.
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/14767) in GitLab 17.4 [with a flag](../../administration/feature_flags.md) named `glql_integration`. Disabled by default.
-- Enabled on GitLab.com in GitLab 17.4 for a subset of groups and projects.
-- `iteration` and `cadence` fields [introduced](https://gitlab.com/gitlab-org/gitlab-query-language/gitlab-query-language/-/issues/74) in GitLab 17.6.
-
-{{< /history >}}
-
-{{< alert type="flag" >}}
-
+FLAG:
 The availability of this feature is controlled by a feature flag.
 For more information, see the history.
 This feature is available for testing, but not ready for production use.
 
-{{< /alert >}}
-
-Use functions with [GitLab Query Language (GLQL)](_index.md) to create dynamic queries.
+Use functions with [GitLab Query Language (GLQL)](index.md) to create dynamic queries.
 
 ## Functions inside query
 
-To make a query context-specific, use functions inside a [query](_index.md#query-syntax), for example,
+To make a query context-specific, use functions inside a [query](index.md#query-syntax), for example,
 by filtering by a current user or a date.
 
 ### Current user
@@ -94,7 +85,7 @@ by filtering by a current user or a date.
 
 ## Functions in GLQL views
 
-To derive a new column from an existing field of a [GLQL view](_index.md#glql-views), include
+To derive a new column from an existing field of a [GLQL view](index.md#glql-views), include
 functions in the `fields` parameter.
 
 ### Extract labels into a new column

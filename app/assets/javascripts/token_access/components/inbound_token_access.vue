@@ -23,14 +23,12 @@ import inboundUpdateCIJobTokenScopeMutation from '../graphql/mutations/inbound_u
 import inboundGetCIJobTokenScopeQuery from '../graphql/queries/inbound_get_ci_job_token_scope.query.graphql';
 import inboundGetGroupsAndProjectsWithCIJobTokenScopeQuery from '../graphql/queries/inbound_get_groups_and_projects_with_ci_job_token_scope.query.graphql';
 import getCiJobTokenScopeAllowlistQuery from '../graphql/queries/get_ci_job_token_scope_allowlist.query.graphql';
-import getAuthLogCountQuery from '../graphql/queries/get_auth_log_count.query.graphql';
 import {
   JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT,
   JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG,
 } from '../constants';
 import TokenAccessTable from './token_access_table.vue';
 import NamespaceForm from './namespace_form.vue';
-import AutopopulateAllowlistModal from './autopopulate_allowlist_modal.vue';
 
 export default {
   i18n: {
@@ -77,7 +75,6 @@ export default {
     },
   ],
   components: {
-    AutopopulateAllowlistModal,
     GlAlert,
     GlButton,
     GlCollapsibleListbox,
@@ -95,24 +92,8 @@ export default {
     GlTooltip: GlTooltipDirective,
   },
   mixins: [glFeatureFlagsMixin()],
-  inject: ['enforceAllowlist', 'fullPath', 'projectAllowlistLimit'],
+  inject: ['enforceAllowlist', 'fullPath'],
   apollo: {
-    authLogCount: {
-      query: getAuthLogCountQuery,
-      variables() {
-        return {
-          fullPath: this.fullPath,
-        };
-      },
-      update({ project }) {
-        return project.ciJobTokenAuthLogs?.count;
-      },
-      error() {
-        createAlert({
-          message: s__('CICD|There was a problem fetching authorization logs count.'),
-        });
-      },
-    },
     inboundJobTokenScopeEnabled: {
       query: inboundGetCIJobTokenScopeQuery,
       variables() {
@@ -169,7 +150,6 @@ export default {
   },
   data() {
     return {
-      authLogCount: 0,
       inboundJobTokenScopeEnabled: null,
       isUpdating: false,
       groupsAndProjectsWithAccess: { groups: [], projects: [] },
@@ -180,9 +160,6 @@ export default {
     };
   },
   computed: {
-    authLogExceedsLimit() {
-      return this.projectCount + this.groupCount + this.authLogCount > this.projectAllowlistLimit;
-    },
     isJobTokenPoliciesEnabled() {
       return this.glFeatures.addPoliciesToCiJobToken;
     },
@@ -217,9 +194,6 @@ export default {
       return sprintf(this.$options.i18n.removeNamespaceModalTitle, {
         namespace: this.namespaceToRemove?.fullPath,
       });
-    },
-    showAutopopulateModal() {
-      return this.selectedAction === JOB_TOKEN_FORM_AUTOPOPULATE_AUTH_LOG;
     },
   },
   methods: {
@@ -291,18 +265,13 @@ export default {
       this.refetchGroupsAndProjects();
       return Promise.resolve();
     },
-    refetchAllowlist() {
-      this.$apollo.queries.groupsAndProjectsWithAccess.refetch();
-      this.hideSelectedAction();
-    },
     refetchGroupsAndProjects() {
       this.$apollo.queries.groupsAndProjectsWithAccess.refetch();
     },
     selectAction(action, showFormFn) {
+      // TODO: render autopopulate modal when selected
       this.selectedAction = action;
-      if (action === JOB_TOKEN_FORM_ADD_GROUP_OR_PROJECT) {
-        showFormFn();
-      }
+      showFormFn();
     },
     showNamespaceForm(namespace, showFormFn) {
       this.namespaceToEdit = namespace;
@@ -320,14 +289,6 @@ export default {
 
 <template>
   <div class="gl-mt-5">
-    <autopopulate-allowlist-modal
-      :auth-log-exceeds-limit="authLogExceedsLimit"
-      :project-allowlist-limit="projectAllowlistLimit"
-      :project-name="projectName"
-      :show-modal="showAutopopulateModal"
-      @hide="hideSelectedAction"
-      @refetch-allowlist="refetchAllowlist"
-    />
     <gl-loading-icon v-if="$apollo.queries.inboundJobTokenScopeEnabled.loading" size="md" />
     <template v-else>
       <div class="gl-font-bold">

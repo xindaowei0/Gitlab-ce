@@ -1,15 +1,16 @@
 ---
 stage: Fulfillment
 group: Subscription Management
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Payment and company details.
-title: The Customers Portal
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
+
+# The Customers Portal
 
 For some management tasks for your subscription and account, such as purchasing additional seats or storage and viewing invoices, you use the Customers Portal. See the following pages for specific instructions on managing your subscription:
 
-- [GitLab SaaS subscription](gitlab_com/_index.md)
-- [Self-managed subscription](self_managed/_index.md)
+- [GitLab SaaS subscription](gitlab_com/index.md)
+- [Self-managed subscription](self_managed/index.md)
 
 If you made your purchase through an authorized reseller, you must contact them directly to make changes to your subscription.
 For more information, see [Customers that purchased through a reseller](#customers-that-purchased-through-a-reseller).
@@ -18,11 +19,8 @@ For more information, see [Customers that purchased through a reseller](#custome
 
 You can sign in to Customers Portal either with your GitLab.com account or a one-time sign-in link sent to your email (if you have not yet [linked your Customers Portal account to your GitLab.com account](#link-a-gitlabcom-account)).
 
-{{< alert type="note" >}}
-
+NOTE:
 If you registered for Customers Portal with your GitLab.com account, sign in with this account.
-
-{{< /alert >}}
 
 To sign in to Customers Portal using your GitLab.com account:
 
@@ -36,11 +34,8 @@ To sign in to Customers Portal with your email and to receive a one-time sign-in
 1. Provide the **Email** for your Customers Portal profile. You will receive an email with a one-time sign-in link.
 1. In the email you received, select **Sign in**.
 
-{{< alert type="note" >}}
-
+NOTE:
 The one-time sign-in link expires in 24 hours and can only be used once.
-
-{{< /alert >}}
 
 ## Confirm Customers Portal email address
 
@@ -150,7 +145,7 @@ multiple credit cards to your account, so that purchases for different products 
 correct card.
 
 If you would like to use an alternative method to pay,
-[contact our Sales team](https://customers.gitlab.com/contact_us).
+[contact our Sales team](https://about.gitlab.com/sales/).
 
 To change your payment method:
 
@@ -221,8 +216,3 @@ After your subscription order is processed, you will receive several emails:
 
 - A "Welcome to the Customers Portal" email, including instructions on how to sign in.
 - A purchase confirmation email with instructions on how to provision access.
-
-## Get support
-
-If you encounter issues or have questions about your GitLab subscription, visit the [Contact us](https://customers.gitlab.com/contact_us) page.
-This page lists resources, services, and contact options of the sales, billing, and support teams, ensuring quick access to the right help.

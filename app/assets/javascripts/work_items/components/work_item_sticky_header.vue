@@ -4,7 +4,7 @@ import LockedBadge from '~/issuable/components/locked_badge.vue';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
 import ConfidentialityBadge from '~/vue_shared/components/confidentiality_badge.vue';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
-import { findNotesWidget } from '../utils';
+import { isNotesWidget } from '../utils';
 import WorkItemActions from './work_item_actions.vue';
 import TodosToggle from './shared/todos_toggle.vue';
 import WorkItemStateBadge from './work_item_state_badge.vue';
@@ -100,9 +100,6 @@ export default {
     canUpdate() {
       return this.workItem.userPermissions?.updateWorkItem;
     },
-    canUpdateMetadata() {
-      return this.workItem.userPermissions?.setWorkItemMetadata;
-    },
     canDelete() {
       return this.workItem.userPermissions?.deleteWorkItem;
     },
@@ -110,7 +107,7 @@ export default {
       return this.workItem.userPermissions?.reportSpam;
     },
     isDiscussionLocked() {
-      return findNotesWidget(this.workItem)?.discussionLocked;
+      return this.workItem.widgets?.find(isNotesWidget)?.discussionLocked;
     },
     workItemType() {
       return this.workItem.workItemType?.name;
@@ -201,7 +198,6 @@ export default {
             :can-delete="canDelete"
             :can-report-spam="canReportSpam"
             :can-update="canUpdate"
-            :can-update-metadata="canUpdateMetadata"
             :is-confidential="workItem.confidential"
             :is-discussion-locked="isDiscussionLocked"
             :is-parent-confidential="parentWorkItemConfidentiality"
