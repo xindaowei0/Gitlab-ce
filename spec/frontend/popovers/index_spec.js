@@ -36,6 +36,20 @@ describe('popovers/index.js', () => {
   });
 
   describe('initPopover', () => {
+    it('only initializes event listeners once', () => {
+      const addEventListenerSpy = jest.spyOn(document, 'addEventListener');
+
+      buildPopoversApp();
+      expect(addEventListenerSpy).toHaveBeenCalledTimes(3); // Once each for mouseenter, focus, and click
+
+      addEventListenerSpy.mockClear();
+
+      buildPopoversApp();
+      expect(addEventListenerSpy).not.toHaveBeenCalled(); // Should not add listeners again
+
+      addEventListenerSpy.mockRestore();
+    });
+
     it('attaches a GlPopover for the elements specified in the selector', async () => {
       const target = createPopoverTarget();
 
