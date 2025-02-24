@@ -1158,7 +1158,7 @@ describe('diffs/components/app', () => {
     });
   });
 
-  describe('track "trackRedisHllUserEvent" and "trackRedisCounterEvent" metrics', () => {
+  describe('track "trackRedisHllUserEvent" and "trackInternalEvent" metrics', () => {
     let mockGetTime;
 
     beforeEach(() => {
@@ -1184,7 +1184,7 @@ describe('diffs/components/app', () => {
       window.dispatchEvent(new Event('blur'));
 
       expect(api.trackRedisHllUserEvent).not.toHaveBeenCalled();
-      expect(api.trackRedisCounterEvent).not.toHaveBeenCalled();
+      expect(api.trackInternalEvent).not.toHaveBeenCalled();
     });
 
     it('should track metrics if delta is between 0 and 1000ms', async () => {
@@ -1197,7 +1197,7 @@ describe('diffs/components/app', () => {
       window.dispatchEvent(new Event('blur'));
 
       expect(api.trackRedisHllUserEvent).toHaveBeenCalledWith('i_code_review_user_searches_diff');
-      expect(api.trackRedisCounterEvent).toHaveBeenCalledWith('diff_searches');
+      expect(api.trackInternalEvent).toHaveBeenCalledWith('search_merge_request_diff');
     });
 
     it('should not track metrics if delta is greater than or equal to 1000ms', async () => {
@@ -1210,7 +1210,7 @@ describe('diffs/components/app', () => {
       window.dispatchEvent(new Event('blur'));
 
       expect(api.trackRedisHllUserEvent).not.toHaveBeenCalled();
-      expect(api.trackRedisCounterEvent).not.toHaveBeenCalled();
+      expect(api.trackInternalEvent).not.toHaveBeenCalled();
     });
 
     it('should not track metrics if delta is negative', async () => {
@@ -1223,7 +1223,7 @@ describe('diffs/components/app', () => {
       window.dispatchEvent(new Event('blur'));
 
       expect(api.trackRedisHllUserEvent).not.toHaveBeenCalled();
-      expect(api.trackRedisCounterEvent).not.toHaveBeenCalled();
+      expect(api.trackInternalEvent).not.toHaveBeenCalled();
     });
   });
 });
