@@ -1609,13 +1609,11 @@ or
 - Merge requests.
 - Epics.
 
-{{< alert type="note" >}}
-
+NOTE:
 A table of contents renders also when you use the TOC code in single square brackets, regardless of
-being on its own line or not. This behavior is unintended.
+being on its own line or not.
+This behavior is unintended.
 For more information, see [issue 359077](https://gitlab.com/gitlab-org/gitlab/-/issues/359077).
-
-{{< /alert >}}
 
 ```markdown
 This sentence introduces my wiki page.
@@ -1800,11 +1798,7 @@ $example = array(
 
 ## Includes
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/195798) in GitLab 17.7.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/195798) in GitLab 17.7.
 
 Use includes, or include directives, to add the content of a document inside another document.
 

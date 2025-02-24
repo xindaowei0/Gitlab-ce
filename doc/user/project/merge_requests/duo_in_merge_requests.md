@@ -105,7 +105,7 @@ Interactions with GitLab Duo can help to improve the suggestions and feedback as
 
 {{< details >}}
 
-- Status: Experiment
+- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
 - LLM: Vertex AI Codey [`text-bison`](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/text-bison)
 
 {{< /details >}}
@@ -113,6 +113,7 @@ Interactions with GitLab Duo can help to improve the suggestions and feedback as
 {{< history >}}
 
 - [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/10466) in GitLab 16.0 as an [experiment](../../../policy/development_stages_support.md#experiment).
+- Feature flag `summarize_my_code_review` [enabled on production](https://gitlab.com/gitlab-org/gitlab/-/issues/408869) in GitLab 16.1.
 
 {{< /history >}}
 
