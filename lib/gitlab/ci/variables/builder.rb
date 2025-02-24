@@ -66,14 +66,14 @@ module Gitlab
           end
         end
 
-        def scoped_variables_for_pipeline_seed(job_attr, environment:, kubernetes_namespace:, user:, trigger_request:)
+        def scoped_variables_for_pipeline_seed(job_attr, environment:, kubernetes_namespace:, user:, trigger_or_request:)
           Gitlab::Ci::Variables::Collection.new.tap do |variables|
             if pipeline.disable_all_except_yaml_variables?
               variables.concat(job_attr[:yaml_variables])
               next
             end
 
-            variables.concat(predefined_variables_from_job_attr(job_attr, environment, trigger_request))
+            variables.concat(predefined_variables_from_job_attr(job_attr, environment, trigger_or_request))
             variables.concat(project.predefined_variables)
             variables.concat(pipeline_variables_builder.predefined_variables)
             # job.runner.predefined_variables: No need because it's not available in the Seed step.
@@ -200,8 +200,14 @@ module Gitlab
             variables.append(key: 'CI_JOB_NAME_SLUG', value: job_name_slug(job.name))
             variables.append(key: 'CI_JOB_STAGE', value: job.stage_name)
             variables.append(key: 'CI_JOB_MANUAL', value: 'true') if job.action?
-            variables.append(key: 'CI_PIPELINE_TRIGGERED', value: 'true') if job.trigger_request
-            variables.append(key: 'CI_TRIGGER_SHORT_TOKEN', value: job.trigger_short_token) if job.trigger_request
+
+            if Feature.enabled?(:ci_read_trigger_from_ci_pipeline, project)
+              variables.append(key: 'CI_PIPELINE_TRIGGERED', value: 'true') if job.pipeline.trigger_id
+              variables.append(key: 'CI_TRIGGER_SHORT_TOKEN', value: job.trigger_short_token) if job.pipeline.trigger_id
+            else
+              variables.append(key: 'CI_PIPELINE_TRIGGERED', value: 'true') if job.trigger_request
+              variables.append(key: 'CI_TRIGGER_SHORT_TOKEN', value: job.trigger_short_token) if job.trigger_request
+            end
 
             variables.append(key: 'CI_NODE_INDEX', value: job.options[:instance].to_s) if job.options&.include?(:instance)
             variables.append(key: 'CI_NODE_TOTAL', value: ci_node_total_value(job.options).to_s)
@@ -215,14 +221,14 @@ module Gitlab
           end
         end
 
-        def predefined_variables_from_job_attr(job_attr, environment, trigger_request)
+        def predefined_variables_from_job_attr(job_attr, environment, trigger_or_request)
           Gitlab::Ci::Variables::Collection.new.tap do |variables|
             variables.append(key: 'CI_JOB_NAME', value: job_attr[:name])
             variables.append(key: 'CI_JOB_NAME_SLUG', value: job_name_slug(job_attr[:name]))
             variables.append(key: 'CI_JOB_STAGE', value: job_attr[:stage])
             variables.append(key: 'CI_JOB_MANUAL', value: 'true') if ::Ci::Processable::ACTIONABLE_WHEN.include?(job_attr[:when])
-            variables.append(key: 'CI_PIPELINE_TRIGGERED', value: 'true') if trigger_request
-            variables.append(key: 'CI_TRIGGER_SHORT_TOKEN', value: trigger_request.trigger_short_token) if trigger_request
+            variables.append(key: 'CI_PIPELINE_TRIGGERED', value: 'true') if trigger_or_request
+            variables.append(key: 'CI_TRIGGER_SHORT_TOKEN', value: trigger_or_request.trigger_short_token) if trigger_or_request
             variables.append(key: 'CI_NODE_INDEX', value: job_attr[:options][:instance].to_s) if job_attr[:options]&.include?(:instance)
             variables.append(key: 'CI_NODE_TOTAL', value: ci_node_total_value(job_attr[:options]).to_s)
 

@@ -440,7 +440,7 @@ RSpec.describe Gitlab::Ci::Variables::Builder, :clean_gitlab_redis_cache, featur
         environment: environment_name,
         kubernetes_namespace: kubernetes_namespace,
         user: user,
-        trigger_request: trigger_request
+        trigger_or_request: trigger_request
       )
     end
 
