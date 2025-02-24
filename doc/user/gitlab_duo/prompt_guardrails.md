@@ -1,10 +1,11 @@
 ---
 stage: AI-powered
 group: AI Model Validation
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: AI-powered features and functionality.
-title: GitLab Duo prompt guardrails
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
+
+# GitLab Duo prompt guardrails
 
 GitLab Duo has foundational prompt guardrails. These guardrails rely on structured prompts,
 enforced context boundaries, and filtering tools, which help:
@@ -16,12 +17,9 @@ enforced context boundaries, and filtering tools, which help:
 These safeguards support compliance with common regulatory standards,
 like GDPR, by helping to minimize risks associated with AI-driven workflows.
 
-{{< alert type="note" >}}
-
+NOTE:
 While these guardrails may reduce risks, they do not eliminate all vulnerabilities.
 No system can guarantee complete protection against all misuse or sophisticated attacks.
-
-{{< /alert >}}
 
 ## General guardrails
 

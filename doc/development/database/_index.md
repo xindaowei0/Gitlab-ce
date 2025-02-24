@@ -63,7 +63,6 @@ title: Database development guidelines
 
 - [Adding database indexes](adding_database_indexes.md)
 - [Adding a foreign key constraint to an existing column](add_foreign_key_to_existing_column.md)
-- [Compatiblity with Cells](../cells/_index.md)
 - [Check for background migrations before upgrading](../../update/background_migrations.md)
 - [Client-side connection-pool](client_side_connection_pool.md)
 - [Constraints naming conventions](constraint_naming_convention.md)
@@ -99,7 +98,7 @@ title: Database development guidelines
 ## PostgreSQL information for GitLab administrators
 
 - [Configure GitLab using an external PostgreSQL service](../../administration/postgresql/external.md)
-- [Configuring PostgreSQL for scaling](../../administration/postgresql/_index.md)
+- [Configuring PostgreSQL for scaling](../../administration/postgresql/index.md)
 - [Database Load Balancing](../../administration/postgresql/database_load_balancing.md)
 - [Moving GitLab databases to a different PostgreSQL instance](../../administration/postgresql/moving.md)
 - [Replication and failover with Omnibus GitLab](../../administration/postgresql/replication_and_failover.md)
@@ -110,7 +109,7 @@ title: Database development guidelines
 ## User information for scaling
 
 For GitLab administrators, information about
-[configuring PostgreSQL for scaling](../../administration/postgresql/_index.md) is available,
+[configuring PostgreSQL for scaling](../../administration/postgresql/index.md) is available,
 including the major methods:
 
 - [Standalone PostgreSQL](../../administration/postgresql/standalone.md)

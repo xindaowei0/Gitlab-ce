@@ -11,8 +11,8 @@ This style guide recommends best practices for API development.
 
 We offer two types of API to our customers:
 
-- [REST API](../api/rest/_index.md)
-- [GraphQL API](../api/graphql/_index.md)
+- [REST API](../api/rest/index.md)
+- [GraphQL API](../api/graphql/index.md)
 
 To reduce the technical burden of supporting two APIs in parallel,
 they should share implementations as much as possible.
@@ -77,7 +77,7 @@ end
 We must not make breaking changes to our REST API v4, even in major GitLab releases.
 
 Our REST API maintains its own versioning independent of GitLab versioning.
-The current REST API version is `4`. [We commit to follow semantic versioning for our REST API](../api/rest/_index.md),
+The current REST API version is `4`. [We commit to follow semantic versioning for our REST API](../api/rest/index.md),
 which means we cannot make breaking changes until a major version change (most likely, `5`).
 
 Because version `5` is not scheduled, we allow rare [exceptions](#exceptions).
@@ -193,12 +193,9 @@ User.create(params) # imagine the user submitted `admin=1`... :)
 User.create(declared(params, include_parent_namespaces: false).to_h)
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 `declared(params)` return a `Hashie::Mash` object, on which you must
 call `.to_h`.
-
-{{< /alert >}}
 
 But we can use `params[key]` directly when we access single elements.
 

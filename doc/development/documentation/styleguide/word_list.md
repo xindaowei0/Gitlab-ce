@@ -2,7 +2,7 @@
 stage: none
 group: Documentation Guidelines
 info: For assistance with this Style Guide page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments-to-other-projects-and-subjects.
-description: Writing styles, markup, formatting, and other standards for GitLab Documentation.
+description: 'Writing styles, markup, formatting, and other standards for GitLab Documentation.'
 title: Recommended word list
 ---
 
@@ -41,7 +41,7 @@ Do not use Latin abbreviations. Use **and** instead, unless you are documenting 
 ## `@mention`
 
 Try to avoid **`@mention`**. Say **mention** instead, and consider linking to the
-[mentions topic](../../../user/discussions/_index.md#mentions).
+[mentions topic](../../../user/discussions/index.md#mentions).
 Don't use backticks.
 
 ## 2FA, two-factor authentication
@@ -820,7 +820,7 @@ Use **drawer** to describe a [drawer UI component](../drawers.md) that:
 
 To see examples of drawers:
 
-- Go to the [Technical Writing Pipeline Editor](https://gitlab.com/gitlab-org/technical-writing/team-tasks/-/ci/editor?branch_name=main) and select **Help** ({{< icon name="information-o" >}}).
+- Go to the [Technical Writing Pipeline Editor](https://gitlab.com/gitlab-org/technical-writing/team-tasks/-/ci/editor?branch_name=main) and select **Help** (**{information-o}**).
 - Open GitLab Duo Chat.
 
 Before using this term, confirm whether **drawer** or [**dialog**](#dialog) is
@@ -1162,9 +1162,9 @@ Do not use **Self-Hosted** by itself.
 
 ## GitLab Duo Workflow
 
-Use **GitLab Duo Workflow**. After first use, use **Workflow**.
+Use **GitLab Duo Workflow**. After first use, use **Duo Workflow**.
 
-Do not use **Duo Workflow** by itself.
+Do not use **Workflow** by itself.
 
 ## GitLab Flavored Markdown
 
@@ -1292,7 +1292,7 @@ Do not use **handy**. If the user doesn't find the feature or process to be hand
 
 ## high availability, HA
 
-Do not use **high availability** or **HA**, except in the GitLab [reference architectures](../../../administration/reference_architectures/_index.md#high-availability-ha). Instead, direct readers to the reference architectures for more information about configuring GitLab for handling greater amounts of users.
+Do not use **high availability** or **HA**, except in the GitLab [reference architectures](../../../administration/reference_architectures/index.md#high-availability-ha). Instead, direct readers to the reference architectures for more information about configuring GitLab for handling greater amounts of users.
 
 Do not use phrases like **high availability setup** to mean a multiple node environment. Instead, use **multi-node setup** or similar.
 
@@ -2201,7 +2201,7 @@ Do not use **sanity check**. Use **check for completeness** instead. ([Vale](../
 
 Do not use **scalability** when talking about increasing GitLab performance for additional users. The words scale or scaling
 are sometimes acceptable, but references to increasing GitLab performance for additional users should direct readers
-to the GitLab [reference architectures](../../../administration/reference_architectures/_index.md) page.
+to the GitLab [reference architectures](../../../administration/reference_architectures/index.md) page.
 
 ## search
 
@@ -2215,7 +2215,7 @@ Searching is different from [filtering](#filter).
 When referring to the subscription billing model:
 
 - For GitLab.com, use **seats**. Customers purchase seats. Users occupy seats when they are invited
-  to a group, with some [exceptions](../../../subscriptions/gitlab_com/_index.md#how-seat-usage-is-determined).
+  to a group, with some [exceptions](../../../subscriptions/gitlab_com/index.md#how-seat-usage-is-determined).
 - For GitLab Self-Managed, use **users**. Customers purchase subscriptions for a specified number of **users**.
 
 ## section

@@ -21,7 +21,6 @@ export default {
   provide() {
     return {
       reportsTabContent: this.reportsTabContent,
-      reportsTabSidebar: this.reportsTabSidebar,
     };
   },
   props: {
@@ -34,16 +33,10 @@ export default {
       required: false,
       default: false,
     },
-    reportsTabSidebar: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   data() {
     return {
-      collapsed:
-        this.reportsTabContent || this.reportsTabSidebar ? false : this.glFeatures.mrReportsTab,
+      collapsed: this.reportsTabContent ? false : this.glFeatures.mrReportsTab,
       findingsCount: 0,
       loadedCount: 0,
     };
@@ -103,7 +96,7 @@ export default {
     isViewingReport(reportName) {
       if (!this.reportsTabContent) return true;
 
-      return this.$route.params.report === reportName;
+      return this.$router.currentRoute.params.report === reportName;
     },
     onLoadedReport(findings) {
       this.findingsCount += findings;
@@ -120,11 +113,11 @@ export default {
     :aria-label="reportsTabContent ? null : __('Merge request reports')"
     data-testid="mr-widget-app"
     :class="{
-      'mr-section-container': !reportsTabContent && !reportsTabSidebar,
+      'mr-section-container': !reportsTabContent,
     }"
   >
     <state-container
-      v-if="glFeatures.mrReportsTab && !reportsTabContent && !reportsTabSidebar"
+      v-if="glFeatures.mrReportsTab && !reportsTabContent"
       :status="statusIcon"
       is-collapsible
       collapse-on-desktop
@@ -161,7 +154,7 @@ export default {
       class="reports-widgets-container"
       :class="{
         'gl-border-t gl-relative gl-border-t-section gl-bg-subtle':
-          glFeatures.mrReportsTab && !reportsTabContent && !reportsTabSidebar,
+          glFeatures.mrReportsTab && !reportsTabContent,
       }"
     >
       <component
@@ -171,9 +164,8 @@ export default {
         :mr="mr"
         class="mr-widget-section"
         :class="{
-          'gl-border-t gl-border-t-section': index > 0 && !reportsTabContent && !reportsTabSidebar,
+          'gl-border-t gl-border-t-section': index > 0 && !reportsTabContent,
         }"
-        :reports-tab-sidebar="reportsTabSidebar"
         @loaded="onLoadedReport"
       />
     </div>

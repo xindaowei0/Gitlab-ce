@@ -359,16 +359,8 @@
   }
 }
 
-.diff-file-row {
-  transition: color 0.2s ease-in-out;
-}
-
 .diff-file-row.is-active {
   background-color: var(--gray-50, $gray-50);
-}
-
-.diff-file-row.is-loading {
-  color: var(--gl-text-color-disabled);
 }
 
 .mr-info-list {
@@ -761,8 +753,7 @@
   }
 }
 
-.container-fluid:not(.container-limited),
-.container-fluid.rd-page-container {
+.container-fluid:not(.container-limited) {
   .detail-page-header,
   .detail-page-description,
   .merge-request-tabs-container {

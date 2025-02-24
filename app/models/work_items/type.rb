@@ -77,6 +77,7 @@ module WorkItems
       foreign_key: :parent_type_id, source: :parent_type
     has_many :user_preferences,
       class_name: 'WorkItems::Types::UserPreference',
+      primary_key: :correct_id,
       inverse_of: :work_item_type
 
     before_validation :strip_whitespace
@@ -91,19 +92,19 @@ module WorkItems
 
     scope :order_by_name_asc, -> { order(arel_table[:name].lower.asc) }
     scope :by_type, ->(base_type) { where(base_type: base_type) }
-    scope :with_id_and_fallback, ->(ids) {
+    scope :with_correct_id_and_fallback, ->(correct_ids) {
       # This shouldn't work for nil ids as we expect newer instances to have NULL values in old_id
-      ids = Array(ids).compact
-      return none if ids.blank?
+      correct_ids = Array(correct_ids).compact
+      return none if correct_ids.blank?
 
-      where(id: ids).or(where(old_id: ids))
+      where(correct_id: correct_ids).or(where(old_id: correct_ids))
     }
 
-    def self.find_by_id_with_fallback(id)
-      results = with_id_and_fallback(id)
+    def self.find_by_correct_id_with_fallback(correct_id)
+      results = with_correct_id_and_fallback(correct_id)
       return results.first if results.to_a.size <= 1 # Using to_a to avoid an additional query. Loads the relationship.
 
-      results.find { |type| type.id == id }
+      results.find { |type| type.correct_id == correct_id }
     end
 
     def self.default_by_type(type)
@@ -139,6 +140,12 @@ module WorkItems
       end
     end
 
+    def to_global_id
+      ::Gitlab::GlobalId.build(self, id: correct_id)
+    end
+    # Alias necessary here as the Gem uses `alias` to define the `gid` method
+    alias_method :to_gid, :to_global_id
+
     # resource_parent is used in EE
     def widgets(_resource_parent)
       enabled_widget_definitions.filter(&:widget_class)
@@ -167,8 +174,8 @@ module WorkItems
       }
     end
 
-    def supported_conversion_types(resource_parent, user)
-      type_names = supported_conversion_base_types(resource_parent, user) - [base_type]
+    def supported_conversion_types(resource_parent)
+      type_names = supported_conversion_base_types(resource_parent) - [base_type]
       WorkItems::Type.by_type(type_names).order_by_name_asc
     end
 
@@ -218,7 +225,7 @@ module WorkItems
     end
 
     # resource_parent is used in EE
-    def supported_conversion_base_types(_resource_parent, _user)
+    def supported_conversion_base_types(_resource_parent)
       WorkItems::Type.base_types.keys.excluding(*EE_BASE_TYPES)
     end
 

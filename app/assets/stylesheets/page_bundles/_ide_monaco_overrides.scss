@@ -71,7 +71,7 @@
 
     .diffOverview {
       background-color: $white;
-      @apply gl-border-l;
+      border-left: 1px solid $border-color;
       cursor: ns-resize;
     }
 

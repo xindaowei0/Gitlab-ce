@@ -32,7 +32,6 @@ class User < ApplicationRecord
   include IgnorableColumns
   include CrossDatabaseIgnoredTables
   include UseSqlFunctionForPrimaryKeyLookups
-  include Todoable
 
   # `ensure_namespace_correct` needs to be moved to an after_commit (?)
   cross_database_ignore_tables %w[namespaces namespace_settings], url: 'https://gitlab.com/gitlab-org/gitlab/-/issues/424279'
@@ -407,6 +406,8 @@ class User < ApplicationRecord
   after_commit(on: :update) do
     update_invalid_gpg_signatures if previous_changes.key?('email')
   end
+
+  after_create_commit :create_default_organization_user
 
   # User's Layout preference
   enum layout: { fixed: 0, fluid: 1 }
@@ -1101,10 +1102,6 @@ class User < ApplicationRecord
       exists?(username: username)
     end
 
-    def id_exists?(id)
-      exists?(id: id)
-    end
-
     def ends_with_reserved_file_extension?(username)
       Mime::EXTENSION_LOOKUP.keys.any? { |type| username.end_with?(".#{type}") }
     end
@@ -1138,10 +1135,6 @@ class User < ApplicationRecord
 
   def to_reference(_from = nil, target_container: nil, full: nil)
     "#{self.class.reference_prefix}#{username}"
-  end
-
-  def readable_by?(user)
-    id == user.id
   end
 
   def skip_confirmation=(bool)
@@ -2911,6 +2904,12 @@ class User < ApplicationRecord
 
   def prefix_for_feed_token
     FEED_TOKEN_PREFIX
+  end
+
+  def create_default_organization_user
+    return unless organizations.blank?
+
+    Organizations::OrganizationUser.create_default_organization_record_for(id, user_is_admin: admin?)
   end
 
   # method overridden in EE

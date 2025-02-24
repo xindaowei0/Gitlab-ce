@@ -9,7 +9,7 @@ GitLab Duo Chat aims to assist users with AI in ideation and creation tasks as
 well as in learning tasks across the entire Software Development Lifecycle
 (SDLC) to make them faster and more efficient.
 
-[Chat](../../user/gitlab_duo_chat/_index.md) is a part of the [GitLab Duo](../../user/ai_features.md)
+[Chat](../../user/gitlab_duo_chat.md) is a part of the [GitLab Duo](../../user/ai_features.md)
 offering.
 
 Chat can answer different questions and perform certain tasks. It's done with
@@ -90,11 +90,15 @@ that Chat sends to assist troubleshooting.
 From the code perspective, Chat is implemented in the similar fashion as other
 AI features. Read more about GitLab [AI Abstraction layer](_index.md#feature-development-abstraction-layer).
 
-The Chat feature uses a [zero-shot agent](https://gitlab.com/gitlab-org/gitlab/blob/master/ee/lib/gitlab/duo/chat/react_executor.rb)
-that sends user question and relevant context to the [AI Gateway](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist)
-which construct a prompt and sends the request to the large language model.
+The Chat feature uses a [zero-shot agent](https://gitlab.com/gitlab-org/gitlab/blob/master/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb)
+that includes a system prompt explaining how the large language model should
+interpret the question and provide an answer. The system prompt defines
+available tools that can be used to gather information to answer the user's
+question.
 
-Large language model decides if it can answer directly or if it needs to use
+The zero-shot agent receives the user's question and decides which tools to use
+to gather information to answer it. It then makes a request to the large
+language model, which decides if it can answer directly or if it needs to use
 one of the defined tools.
 
 The tools each have their own prompt that provides instructions to the large
@@ -240,12 +244,9 @@ LangSmith integration works with any tools, including [Prompt Library](https://g
 
 ### Use tracing with LangSmith
 
-{{< alert type="note" >}}
-
+NOTE:
 Tracing is available in Development and Testing environment only.
 It's not available in Production environment.
-
-{{< /alert >}}
 
 1. Access [LangSmith](https://smith.langchain.com/) and create an account
    1. Optional: [Create an Access Request](https://gitlab.com/gitlab-com/team-member-epics/access-requests/-/issues/new?issuable_template=Individual_Bulk_Access_Request) to be added to the GitLab organization in LangSmith.
@@ -315,7 +316,7 @@ For more information, see [the guideline of the regression evaluator](https://gi
 
 ## GitLab Duo Chat Self-managed End-to-End Tests
 
-In MRs, the end-to-end tests exercise the Duo Chat functionality of GitLab Self-Managed instances by using an instance of the GitLab Linux package
+In MRs, the end-to-end tests exercise the Duo Chat functionality of self-managed instances by using an instance of the GitLab Linux package
 integrated with the `latest` version of AI gateway. The instance of AI gateway is configured to return [mock responses](https://gitlab.com/gitlab-org/modelops/applied-ml/code-suggestions/ai-assist#mocking-ai-model-responses).
 To view the results of these tests, open the `e2e:test-on-omnibus-ee` child pipeline and view the `ai-gateway` job.
 
@@ -392,7 +393,7 @@ Please keep in mind that the clientSubscriptionId must be unique for every reque
 ### Duo Chat GraphQL queries
 
 1. [Set up GitLab Duo Chat](#set-up-gitlab-duo-chat)
-1. Visit [GraphQL explorer](../../api/graphql/_index.md#interactive-graphql-explorer).
+1. Visit [GraphQL explorer](../../api/graphql/index.md#interactive-graphql-explorer).
 1. Execute the `aiAction` mutation. Here is an example:
 
    ```graphql
@@ -503,11 +504,8 @@ Please, see the video ([internal link](https://drive.google.com/file/d/1X6CARf0g
 
 ### (Deprecated) Issue and epic experiments
 
-{{< alert type="note" >}}
-
-This section is deprecated in favor of the [development seed file](testing_and_validation.md#seed-project-and-group-resources-for-testing-and-evaluation).
-
-{{< /alert >}}
+NOTE:
+This section is deprecated in favor of the [development seed file](model_migration.md#seed-project-and-group-resources-for-testing-and-evaluation).
 
 If you would like to use the evaluation framework (as described [here](https://gitlab.com/gitlab-org/modelops/ai-model-validation-and-research/ai-evaluation/prompt-library/-/blob/main/doc/how-to/run_duo_chat_eval.md?ref_type=heads#evaluation-on-issueepic))
 you can import the required groups and projects using this Rake task:
@@ -524,11 +522,8 @@ desired.
 
 #### (Deprecated) Epic and issue fixtures
 
-{{< alert type="note" >}}
-
-This section is deprecated in favor of the [development seed file](testing_and_validation.md#seed-project-and-group-resources-for-testing-and-evaluation).
-
-{{< /alert >}}
+NOTE:
+This section is deprecated in favor of the [development seed file](model_migration.md#seed-project-and-group-resources-for-testing-and-evaluation).
 
 The fixtures are the replicas of the _public_ issues and epics from projects and groups _owned by_ GitLab.
 The internal notes were excluded when they were sampled. The fixtures have been committed into the canonical `gitlab` repository.
@@ -572,7 +567,7 @@ flow of how we construct a Chat prompt:
 1. `Gitlab::Llm::Chain::Agents::SingleActionExecutor#execute` calls
    `execute_streamed_request`, which calls `request`, a method defined in the
    `AiDependent` concern
-   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/7ac19f75bd0ba4db5cfe7030e56c3672e2ccdc88/ee/lib/gitlab/llm/chain/concerns/ai_dependent.rb#L14))
+   ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/d539f64ce6c5bed72ab65294da3bcebdc43f68c6/ee/lib/gitlab/llm/chain/agents/zero_shot/executor.rb#L85))
 1. The `SingleActionExecutor#prompt_options` method assembles all prompt parameters for the AI gateway request
    ([code](https://gitlab.com/gitlab-org/gitlab/-/blob/971d07aa37d9f300b108ed66304505f2d7022841/ee/lib/gitlab/llm/chain/agents/single_action_executor.rb#L120-120))
 1. `ai_request` is defined in `Llm::Completions::Chat` and evaluates to

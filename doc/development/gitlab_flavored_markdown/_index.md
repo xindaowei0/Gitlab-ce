@@ -2,7 +2,7 @@
 stage: Plan
 group: Knowledge
 info: Any user with at least the Maintainer role can merge updates to this content. For details, see https://docs.gitlab.com/ee/development/development_processes.html#development-guidelines-review.
-description: Development guidelines for GitLab Flavored Markdown (GLFM).
+description: "Development guidelines for GitLab Flavored Markdown (GLFM)."
 title: GitLab Flavored Markdown (GLFM) development guidelines
 ---
 
@@ -21,15 +21,12 @@ GitLab Flavored Markdown (GLFM).
 > ...a standard, unambiguous syntax specification for Markdown, along with a suite of comprehensive tests to validate Markdown implementations against this specification.
 
 Extensions from [GitHub Flavored Markdown (GFM)](https://github.github.com/gfm/), such as tables and task lists, are supported.
-Various [extensions](../../user/markdown.md#differences-with-standard-markdown), such as math and multiline
+Various [extensions](../../user/markdown.md#differences-between-gitlab-flavored-markdown-and-standard-markdown), such as math and multiline
 blockquotes are then added, creating GLFM.
 
-{{< alert type="note" >}}
-
+NOTE:
 In many places in the code, we use `gfm` or `GFM`. In those cases, we're usually
 referring to the Markdown in general, not specifically GLFM.
-
-{{< /alert >}}
 
 ## Basic flow
 

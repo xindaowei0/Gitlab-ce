@@ -72,7 +72,6 @@ import {
   TOKEN_TITLE_TYPE,
   TOKEN_TITLE_CREATED,
   TOKEN_TITLE_CLOSED,
-  TOKEN_TITLE_SUBSCRIBED,
   TOKEN_TYPE_ASSIGNEE,
   TOKEN_TYPE_AUTHOR,
   TOKEN_TYPE_CONFIDENTIAL,
@@ -86,7 +85,6 @@ import {
   TOKEN_TYPE_TYPE,
   TOKEN_TYPE_CREATED,
   TOKEN_TYPE_CLOSED,
-  TOKEN_TYPE_SUBSCRIBED,
 } from '~/vue_shared/components/filtered_search_bar/constants';
 import IssuableList from '~/vue_shared/issuable/list/components/issuable_list_root.vue';
 import { DEFAULT_PAGE_SIZE, issuableListTabs } from '~/vue_shared/issuable/list/constants';
@@ -200,18 +198,12 @@ export default {
     'rssPath',
     'showNewIssueLink',
     'groupId',
-    'commentTemplatePaths',
   ],
   props: {
     eeSearchTokens: {
       type: Array,
       required: false,
       default: () => [],
-    },
-    searchedByEpic: {
-      type: Boolean,
-      required: false,
-      default: false,
     },
   },
   data() {
@@ -301,14 +293,12 @@ export default {
         iid: isIidSearch ? this.searchQuery.slice(1) : undefined,
         isProject: this.isProject,
         isSignedIn: this.isSignedIn,
-        searchByEpic: Boolean(this.apiFilterParams.epicId),
         sort: this.sortKey,
         state: this.state,
         ...this.pageParams,
         ...this.apiFilterParams,
         search: isIidSearch ? undefined : this.searchQuery,
         types: this.apiFilterParams.types || this.defaultWorkItemTypes,
-        searchedByEpic: this.searchedByEpic,
       };
     },
     namespace() {
@@ -438,26 +428,6 @@ export default {
           icon: 'issues',
           token: GlFilteredSearchToken,
           options: this.typeTokenOptions,
-        },
-        {
-          type: TOKEN_TYPE_SUBSCRIBED,
-          title: TOKEN_TITLE_SUBSCRIBED,
-          icon: 'notifications',
-          token: GlFilteredSearchToken,
-          unique: true,
-          operators: OPERATORS_IS,
-          options: [
-            {
-              icon: 'notifications',
-              value: 'EXPLICITLY_SUBSCRIBED',
-              title: this.$options.i18n.subscribedExplicitly,
-            },
-            {
-              icon: 'notifications-off',
-              value: 'EXPLICITLY_UNSUBSCRIBED',
-              title: this.$options.i18n.unsubscribedExplicitly,
-            },
-          ],
         },
       ];
 
@@ -730,9 +700,6 @@ export default {
     },
     handleFilter(tokens) {
       this.filterTokens = tokens;
-      if (this.apiFilterParams) {
-        this.$emit('updateFilterParams', this.apiFilterParams);
-      }
       this.pageParams = getInitialPageParams(this.pageSize);
 
       this.$router.push({ query: this.urlParams });
@@ -855,10 +822,6 @@ export default {
 
       const tokens = getFilterTokens(window.location.search);
       this.filterTokens = groupMultiSelectFilterTokens(tokens, this.searchTokens);
-
-      if (this.apiFilterParams) {
-        this.$emit('updateFilterParams', this.apiFilterParams);
-      }
 
       this.exportCsvPathWithQuery = this.getExportCsvPathWithQuery();
       this.pageParams = getInitialPageParams(
@@ -983,7 +946,6 @@ export default {
       :open="isIssuableSelected"
       :active-item="activeIssuable"
       :issuable-type="$options.issuableType"
-      :new-comment-template-paths="commentTemplatePaths"
       click-outside-exclude-selector=".issuable-list"
       @close="activeIssuable = null"
       @work-item-updated="updateIssuablesCache"

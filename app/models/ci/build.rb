@@ -170,6 +170,20 @@ module Ci
       )
     end
 
+    scope :eager_load_everything, -> do
+      includes(
+        [
+          { pipeline: [:project, :user] },
+          :job_artifacts_archive,
+          :metadata,
+          :trigger_request,
+          :project,
+          :user,
+          :tags
+        ]
+      )
+    end
+
     scope :with_exposed_artifacts, -> do
       joins(:metadata).merge(Ci::BuildMetadata.with_exposed_artifacts)
         .includes(:metadata, :job_artifacts_metadata)
@@ -632,6 +646,8 @@ module Ci
 
     def pages_variables
       ::Gitlab::Ci::Variables::Collection.new.tap do |variables|
+        next variables unless Feature.enabled?(:fix_pages_ci_variables, project)
+
         variables
           .append(key: 'CI_PAGES_HOSTNAME', value: project.pages_hostname)
           .append(key: 'CI_PAGES_URL', value: project.pages_url(pages))
@@ -1207,7 +1223,7 @@ module Ci
     end
 
     def token
-      return encoded_jwt if user&.has_composite_identity? || use_jwt_for_ci_cd_job_token?
+      return encoded_jwt if user&.has_composite_identity? || Feature.enabled?(:ci_job_token_jwt, user)
 
       super
     end
@@ -1221,10 +1237,6 @@ module Ci
     end
 
     private
-
-    def use_jwt_for_ci_cd_job_token?
-      namespace&.root_ancestor&.namespace_settings&.jwt_ci_cd_job_token_enabled?
-    end
 
     def encoded_jwt
       ::Ci::JobToken::Jwt.encode(self)

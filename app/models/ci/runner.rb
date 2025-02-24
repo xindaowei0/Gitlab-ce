@@ -21,21 +21,7 @@ module Ci
     add_authentication_token_field :token,
       encrypted: :optional,
       expires_at: :compute_token_expiration,
-      format_with_prefix: :prefix_for_new_and_legacy_runner,
-      routable_token: {
-        if: ->(token_owner_record) {
-          (token_owner_record.group_type? || token_owner_record.project_type?) &&
-            token_owner_record.owner &&
-            Feature.enabled?(:routable_runner_token, token_owner_record.owner)
-        },
-        payload: {
-          # Will only be set when `runner_type == :group_type` or `runner_type == :project_type`
-          o: ->(token_owner_record) { token_owner_record.owner.organization_id },
-          g: ->(token_owner_record) { token_owner_record.group_type? ? token_owner_record.sharding_key_id : nil },
-          p: ->(token_owner_record) { token_owner_record.project_type? ? token_owner_record.sharding_key_id : nil },
-          u: ->(token_owner_record) { token_owner_record.creator_id }
-        }
-      }
+      format_with_prefix: :prefix_for_new_and_legacy_runner
 
     enum access_level: {
       not_protected: 0,
@@ -345,6 +331,14 @@ module Ci
       end
     end
 
+    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/504277 is closed.
+    def self.sharded_table_proxy_model
+      @sharded_table_proxy_class ||= Class.new(self) do
+        self.table_name = :ci_runners_e59bb2812d
+        self.primary_key = :id
+      end
+    end
+
     def self.taggings_join_model
       ::Ci::RunnerTagging
     end
@@ -370,16 +364,11 @@ module Ci
         raise ArgumentError, 'Transitioning a group runner to a project runner is not supported'
       end
 
-      if self.runner_projects.empty?
-        self.errors.add(:assign_to, 'Taking over an orphaned project runner is not allowed')
-        return false
-      end
-
       begin
         transaction do
-          if projects.id_in(sharding_key_id).empty? && !update_project_id
-            self.errors.add(:assign_to, 'Runner is orphaned and no fallback owner exists')
-            next false
+          if self.runner_projects.empty?
+            self.sharding_key_id = project.id
+            self.clear_memoization(:owner)
           end
 
           self.runner_projects << ::Ci::RunnerProject.new(project: project, runner: self)
@@ -418,19 +407,24 @@ module Ci
       when 'group_type'
         ::Group.find_by_id(sharding_key_id)
       when 'project_type'
-        owner_project = ::Project.find_by_id(sharding_key_id)
+        # NOTE: when a project is deleted, the respective ci_runner_projects records are not immediately
+        # deleted by the LFK, so we might find join records that point to a non-existing project
+        project = ::Project.find_by_id(sharding_key_id)
+        return project if project
 
-        owner_project || fallback_owner_project
+        project_ids = runner_projects.order(:id).pluck(:project_id)
+        projects_added_to_runner_asc = Arel.sql("array_position(ARRAY[#{project_ids.join(',')}]::bigint[], id)")
+        Project.order(projects_added_to_runner_asc).find_by_id(project_ids)
       end
     end
     strong_memoize_attr :owner
 
     def belongs_to_one_project?
-      runner_projects.one?
+      runner_projects.limit(2).count(:all) == 1
     end
 
     def belongs_to_more_than_one_project?
-      runner_projects.many?
+      runner_projects.limit(2).count(:all) > 1
     end
 
     def match_build_if_online?(build)
@@ -438,7 +432,7 @@ module Ci
     end
 
     def only_for?(project)
-      runner_projects.where.not(project_id: project.id).empty?
+      !runner_projects.where.not(project_id: project.id).exists?
     end
 
     def short_sha
@@ -454,6 +448,14 @@ module Ci
 
     def has_tags?
       tag_list.any?
+    end
+
+    # TODO: Remove once https://gitlab.com/gitlab-org/gitlab/-/issues/504277 is closed.
+    def ensure_partitioned_runner_record_exists
+      self.class.sharded_table_proxy_model.insert_all(
+        [attributes.except('tag_list')], unique_by: [:id, :runner_type],
+        returning: false, record_timestamps: false
+      )
     end
 
     def predefined_variables
@@ -542,6 +544,10 @@ module Ci
     def ensure_manager(system_xid)
       # rubocop: disable Performance/ActiveRecordSubtransactionMethods -- This is used only in API endpoints outside of transactions
       RunnerManager.safe_find_or_create_by!(runner_id: id, system_xid: system_xid.to_s) do |m|
+        # Avoid inserting partitioned runner managers that refer to a missing ci_runners partitioned record, since
+        # the backfill is not yet finalized.
+        ensure_partitioned_runner_record_exists
+
         m.runner_type = runner_type
         m.sharding_key_id = sharding_key_id
       end
@@ -554,44 +560,14 @@ module Ci
         !runner_managers.any?
     end
 
-    # CI_JOB_JWT_V2 that uses this method is deprecated
-    #
-    # On .com all instance runners are hosted so instance_type is used to distingish hosted from non-hosted
-    def dot_com_gitlab_hosted?
+    def gitlab_hosted?
       Gitlab.com? && instance_type?
-    end
-
-    # false in FOSS
-    def dedicated_gitlab_hosted?
-      false
     end
 
     private
 
     scope :with_upgrade_status, ->(upgrade_status) do
       joins(:runner_managers).merge(RunnerManager.with_upgrade_status(upgrade_status))
-    end
-
-    def fallback_owner_project
-      # NOTE: when a project is deleted, the respective ci_runner_projects records are not immediately
-      # deleted by the LFK, so we might find join records that point to a still-existing project
-      project_ids = runner_projects.order(:id).pluck(:project_id)
-      projects_added_to_runner_asc = Arel.sql("array_position(ARRAY[#{project_ids.join(',')}]::bigint[], id)")
-      Project.order(projects_added_to_runner_asc).find_by_id(project_ids)
-    end
-
-    # Ensure we have a valid sharding_key_id. Logic is similar to the one used in
-    # Ci::Runners::UpdateProjectRunnersOwnerService when a project is deleted
-    def update_project_id
-      project_id = fallback_owner_project&.id
-
-      return if project_id.nil?
-
-      self.clear_memoization(:owner)
-      self.sharding_key_id = project_id
-
-      runner_managers.where(runner_type: :project_type).each_batch { |batch| batch.update_all(sharding_key_id: project_id) }
-      taggings.where(runner_type: :project_type).update_all(sharding_key_id: project_id)
     end
 
     def compute_token_expiration_instance
@@ -654,7 +630,7 @@ module Ci
     end
 
     def any_project
-      errors.add(:runner, 'needs to be assigned to at least one project') if runner_projects.empty?
+      errors.add(:runner, 'needs to be assigned to at least one project') unless runner_projects.any?
     end
 
     def exactly_one_group

@@ -2,27 +2,22 @@
 stage: Create
 group: Code Review
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: How to create merge requests in GitLab.
-title: Creating merge requests
+description: "How to create merge requests in GitLab."
 ---
 
-{{< details >}}
+# Creating merge requests
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 GitLab provides many different ways to create a merge request, including by [using Git commands](../../../topics/git/merge.md).
 
-{{< alert type="note" >}}
-
-GitLab enforces [branch naming rules](../repository/branches/_index.md#name-your-branch)
+NOTE:
+GitLab enforces [branch naming rules](../repository/branches/index.md#name-your-branch)
 to prevent problems, and provides
-[branch naming patterns](../repository/branches/_index.md#prefix-branch-names-with-issue-numbers)
+[branch naming patterns](../repository/branches/index.md#prefix-branch-names-with-issue-numbers)
 to streamline merge request creation.
-
-{{< /alert >}}
 
 ## From the merge request list
 
@@ -45,9 +40,9 @@ The new branch, and later its merge request, are marked as related to this issue
 After merging the merge request, the issue is closed automatically, unless
 [automatic issue closing is disabled](../issues/managing_issues.md#disable-automatic-issue-closing):
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Merge request and branch" >}}
+:::TabTitle Merge request and branch
 
 To create a branch and a merge request at the same time:
 
@@ -56,14 +51,12 @@ To create a branch and a merge request at the same time:
 1. Go to the bottom of the issue description.
 1. Select **Create merge request > Create merge request and branch**.
 1. On the dialog, review the suggested branch name. It's based on your project's
-   [branch name template](../repository/branches/_index.md).
+   [branch name template](../repository/branches/index.md).
 1. Optional. If the branch name is already taken, or you need a different branch name, rename it.
 1. Select a source branch or tag.
 1. Select **Create merge request**.
 
-{{< /tab >}}
-
-{{< tab title="Branch only" >}}
+:::TabTitle Branch only
 
 To create only a branch directly from an issue:
 
@@ -72,26 +65,24 @@ To create only a branch directly from an issue:
 1. Go to the bottom of the issue description.
 1. Select **Create merge request > Create branch**.
 1. In the dialog, review the suggested branch name. It's based on your project's
-   [branch name template](../repository/branches/_index.md) Rename it if the
+   [branch name template](../repository/branches/index.md) Rename it if the
    branch name is already taken, or you need a different branch name.
 1. Select a source branch or tag.
 1. Select **Create branch**.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 If your Git repository is empty, GitLab:
 
 - Creates a default branch.
 - Commits a blank `README.md` file to it.
 - Creates and redirects you to a new branch based on the issue title.
-- If your project is [configured with a deployment service](../integrations/_index.md) like Kubernetes,
+- If your project is [configured with a deployment service](../integrations/index.md) like Kubernetes,
   GitLab prompts you to set up [auto deploy](../../../topics/autodevops/stages.md#auto-deploy)
   by helping you create a `.gitlab-ci.yml` file.
 
 If the name of the branch you create is
-[prefixed with the issue number](../repository/branches/_index.md#prefix-branch-names-with-issue-numbers),
+[prefixed with the issue number](../repository/branches/index.md#prefix-branch-names-with-issue-numbers),
 GitLab cross-links the issue and merge request, and adds the
 [issue closing pattern](../issues/managing_issues.md#closing-issues-automatically)
 to the description of the merge request. In most cases, this looks like `Closes #ID`,
@@ -101,11 +92,7 @@ when the merge request merges.
 
 ## From a task
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/477785) in GitLab 17.8.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/477785) in GitLab 17.8.
 
 If your team breaks issues into [tasks](../../tasks.md), you can create a branch directly from the task to speed the process up.
 The new branch, and later its merge request, are marked as related to this task.
@@ -116,9 +103,9 @@ Prerequisites:
 
 - You must have at least a Developer role for the project containing the task.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Merge request and branch" >}}
+:::TabTitle Merge request and branch
 
 To create a branch and a merge request at the same time:
 
@@ -128,14 +115,12 @@ To create a branch and a merge request at the same time:
 1. Go to the bottom of the task description.
 1. Select **Create merge request**.
 1. On the dialog, review the suggested branch name.
-   It's based on your project's [branch name template](../repository/branches/_index.md).
+   It's based on your project's [branch name template](../repository/branches/index.md).
 1. Optional. If the branch name is already taken, or you need a different branch name, rename it.
 1. Select a source branch or tag.
 1. Select **Create merge request**.
 
-{{< /tab >}}
-
-{{< tab title="Branch only" >}}
+:::TabTitle Branch only
 
 To create only a branch directly from a task:
 
@@ -145,26 +130,24 @@ To create only a branch directly from a task:
 1. Go to the bottom of the task description.
 1. Select **Create merge request > Create branch**.
 1. On the dialog, review the suggested branch name.
-   It's based on your project's [branch name template](../repository/branches/_index.md).
+   It's based on your project's [branch name template](../repository/branches/index.md).
 1. Optional. If the branch name is already taken, or you need a different branch name, rename it.
 1. Select a source branch or tag.
 1. Select **Create branch**.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 If your Git repository is empty, GitLab:
 
 - Creates a default branch.
 - Commits a blank `README.md` file to it.
 - Creates and redirects you to a new branch based on the issue title.
-- If your project is [configured with a deployment service](../integrations/_index.md) like Kubernetes,
+- If your project is [configured with a deployment service](../integrations/index.md) like Kubernetes,
   GitLab prompts you to set up [auto deploy](../../../topics/autodevops/stages.md#auto-deploy)
   by helping you create a `.gitlab-ci.yml` file.
 
 If the name of the branch you create is
-[prefixed with the task number](../repository/branches/_index.md#prefix-branch-names-with-issue-numbers),
+[prefixed with the task number](../repository/branches/index.md#prefix-branch-names-with-issue-numbers),
 GitLab cross-links the issue and merge request, and adds the
 [closing pattern](../issues/managing_issues.md#closing-issues-automatically)
 to the description of the merge request. In most cases, this looks like `Closes #ID`,
@@ -209,12 +192,9 @@ You can create a merge request from your fork to contribute back to the main pro
 
       ![Selecting branches](../repository/img/forking_workflow_branch_select_v15_9.png)
 
-   {{< alert type="note" >}}
-
+   NOTE:
    If your fork's visibility is more restricted than the parent repository, the target branch defaults
    to your fork's default branch. This prevents potential exposure of private information in your fork.
-
-   {{< /alert >}}
 
 1. Select **Compare branches and continue**.
 1. Select **Create merge request**. The merge request is created in the target repository,

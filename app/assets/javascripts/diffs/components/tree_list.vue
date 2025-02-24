@@ -12,7 +12,6 @@ import micromatch from 'micromatch';
 import { getModifierKey } from '~/constants';
 import { s__, sprintf } from '~/locale';
 import { RecycleScroller } from 'vendor/vue-virtual-scroller';
-import { isElementClipped } from '~/lib/utils/common_utils';
 import DiffFileRow from './diff_file_row.vue';
 import TreeListHeight from './tree_list_height.vue';
 
@@ -36,11 +35,6 @@ export default {
       type: Boolean,
       required: true,
     },
-    loadedFiles: {
-      type: Object,
-      required: false,
-      default: null,
-    },
   },
   data() {
     return {
@@ -48,13 +42,19 @@ export default {
     };
   },
   computed: {
-    ...mapState('diffs', ['renderTreeList', 'currentDiffFileId', 'viewedDiffFileIds', 'realSize']),
-    ...mapGetters('diffs', ['fileTree', 'allBlobs', 'linkedFile']),
+    ...mapState('diffs', [
+      'tree',
+      'renderTreeList',
+      'currentDiffFileId',
+      'viewedDiffFileIds',
+      'realSize',
+    ]),
+    ...mapGetters('diffs', ['allBlobs', 'linkedFile']),
     filteredTreeList() {
       let search = this.search.toLowerCase().trim();
 
       if (search === '') {
-        return this.renderTreeList ? this.fileTree : this.allBlobs;
+        return this.renderTreeList ? this.tree : this.allBlobs;
       }
 
       const searchSplit = search.split(',').filter((t) => t);
@@ -87,17 +87,13 @@ export default {
     flatFilteredTreeList() {
       const result = [];
       const createFlatten = (level, hidden) => (item) => {
-        const isTree = item.type === 'tree';
-        const loading =
-          !isTree && !item.isHeader && this.loadedFiles && !this.loadedFiles[item.fileHash];
         result.push({
           ...item,
           hidden,
           level: item.isHeader ? 0 : level,
           key: item.key || item.path,
-          loading,
         });
-        const isHidden = hidden || (isTree && !item.opened);
+        const isHidden = hidden || (item.type === 'tree' && !item.opened);
         item.tree.forEach(createFlatten(level + 1, isHidden));
       };
 
@@ -153,11 +149,9 @@ export default {
     },
   },
   methods: {
-    ...mapActions('diffs', ['toggleTreeOpen', 'setRenderTreeList', 'setTreeOpen']),
+    ...mapActions('diffs', ['toggleTreeOpen', 'goToFile', 'setRenderTreeList', 'setTreeOpen']),
 
     scrollVirtualScrollerToFileHash(hash) {
-      const item = document.querySelector(`[data-file-row="${hash}"]`);
-      if (item && !isElementClipped(item, this.$refs.scroller.$el)) return;
       const index = this.treeList.findIndex((f) => f.fileHash === hash);
       if (index !== -1) {
         this.$refs.scroller.scrollToItem?.(index);
@@ -238,11 +232,10 @@ export default {
                 :current-diff-file-id="currentDiffFileId"
                 :style="{ '--level': item.level }"
                 :class="{ 'tree-list-parent': item.level > 0 }"
-                :tabindex="item.loading ? -1 : 0"
+                :tabindex="0"
                 class="gl-relative !gl-m-1"
-                :data-file-row="item.fileHash"
                 @toggleTreeOpen="toggleTreeOpen"
-                @clickFile="!item.loading && $emit('clickFile', $event)"
+                @clickFile="(path) => goToFile({ path })"
               />
             </template>
             <template #after>

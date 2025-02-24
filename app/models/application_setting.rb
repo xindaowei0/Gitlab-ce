@@ -9,9 +9,15 @@ class ApplicationSetting < ApplicationRecord
 
   ignore_columns %i[
     cloud_connector_keys
+    encrypted_openai_api_key
+    encrypted_openai_api_key_iv
+    encrypted_anthropic_api_key
+    encrypted_anthropic_api_key_iv
+    encrypted_vertex_ai_credentials
+    encrypted_vertex_ai_credentials_iv
+    encrypted_vertex_ai_access_token
+    encrypted_vertex_ai_access_token_iv
   ], remove_with: '17.10', remove_after: '2025-02-15'
-
-  ignore_column :pre_receive_secret_detection_enabled, remove_with: '17.9', remove_after: '2025-02-15'
 
   ignore_columns %i[
     elasticsearch_aws
@@ -124,7 +130,6 @@ class ApplicationSetting < ApplicationRecord
   attribute :repository_storages_weighted, default: -> { {} }
   attribute :kroki_formats, default: -> { {} }
   attribute :default_branch_protection_defaults, default: -> { {} }
-  attribute :vscode_extension_marketplace, default: -> { {} }
 
   chronic_duration_attr_writer :archive_builds_in_human_readable, :archive_builds_in_seconds
 
@@ -661,14 +666,7 @@ class ApplicationSetting < ApplicationRecord
       :user_contributed_projects_api_limit,
       :user_projects_api_limit,
       :user_starred_projects_api_limit,
-      :users_get_by_id_limit,
-      :users_api_limit_followers,
-      :users_api_limit_following,
-      :users_api_limit_status,
-      :users_api_limit_ssh_keys,
-      :users_api_limit_ssh_key,
-      :users_api_limit_gpg_keys,
-      :users_api_limit_gpg_key
+      :users_get_by_id_limit
   end
 
   attribute :resource_usage_limits, ::Gitlab::Database::Type::IndifferentJsonb.new, default: -> { {} }
@@ -692,14 +690,7 @@ class ApplicationSetting < ApplicationRecord
     projects_api_limit: [:integer, { default: 2000 }],
     user_contributed_projects_api_limit: [:integer, { default: 100 }],
     user_projects_api_limit: [:integer, { default: 300 }],
-    user_starred_projects_api_limit: [:integer, { default: 100 }],
-    users_api_limit_followers: [:integer, { default: 100 }],
-    users_api_limit_following: [:integer, { default: 100 }],
-    users_api_limit_status: [:integer, { default: 240 }],
-    users_api_limit_ssh_keys: [:integer, { default: 120 }],
-    users_api_limit_ssh_key: [:integer, { default: 120 }],
-    users_api_limit_gpg_keys: [:integer, { default: 120 }],
-    users_api_limit_gpg_key: [:integer, { default: 120 }]
+    user_starred_projects_api_limit: [:integer, { default: 100 }]
 
   jsonb_accessor :service_ping_settings,
     gitlab_environment_toolkit_instance: [:boolean, { default: false }]
@@ -714,8 +705,7 @@ class ApplicationSetting < ApplicationRecord
     allow_contribution_mapping_to_admins: [:boolean, { default: false }]
 
   jsonb_accessor :sign_in_restrictions,
-    disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }],
-    root_moved_permanently_redirection: [:boolean, { default: false }]
+    disable_password_authentication_for_users_with_sso_identities: [:boolean, { default: false }]
 
   validates :sign_in_restrictions, json_schema: { filename: 'application_setting_sign_in_restrictions' }
 
@@ -823,13 +813,10 @@ class ApplicationSetting < ApplicationRecord
   validates :asciidoc_max_includes,
     numericality: { only_integer: true, greater_than_or_equal_to: 0, less_than_or_equal_to: 64 }
 
-  jsonb_accessor :pages, pages_extra_deployments_default_expiry_seconds: [:integer, { default: 86400 }]
+  jsonb_accessor :pages,
+    pages_extra_deployments_default_expiry_seconds: [:integer, { default: 86400 }]
+
   validates :pages, json_schema: { filename: "application_setting_pages" }
-
-  jsonb_accessor :anti_abuse_settings,
-    enforce_email_subaddress_restrictions: [::Gitlab::Database::Type::JsonbBoolean.new, { default: false }]
-
-  validates :anti_abuse_settings, json_schema: { filename: "anti_abuse_settings", detail_errors: true }
 
   validates :enforce_ci_inbound_job_token_scope_enabled,
     allow_nil: false,
@@ -930,9 +917,6 @@ class ApplicationSetting < ApplicationRecord
   validates :secret_detection_service_url,
     allow_blank: true,
     length: { maximum: 255 }
-
-  validates :vscode_extension_marketplace,
-    json_schema: { filename: "application_setting_vscode_extension_marketplace", detail_errors: true }
 
   before_validation :ensure_uuid!
   before_validation :coerce_repository_storages_weighted, if: :repository_storages_weighted_changed?

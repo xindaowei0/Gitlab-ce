@@ -2,15 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Use OpenID Connect as an authentication provider
 ---
 
-{{< details >}}
+# Use OpenID Connect as an authentication provider
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 You can use GitLab as a client application with [OpenID Connect](https://openid.net/specs/openid-connect-core-1_0.html)
 as an OmniAuth provider.
@@ -110,11 +108,8 @@ The OpenID Connect provider provides you with a client's details and secret for 
    }
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    For more information on using multiple identity providers with OIDC, see [issue 5992](https://gitlab.com/gitlab-org/omnibus-gitlab/-/issues/5992).
-
-   {{< /alert >}}
 
    For self-compiled installations:
 
@@ -141,11 +136,8 @@ The OpenID Connect provider provides you with a client's details and secret for 
        }
    ```
 
-   {{< alert type="note" >}}
-
+   NOTE:
    For more information on each configuration option, refer to the [OmniAuth OpenID Connect usage documentation](https://github.com/omniauth/omniauth_openid_connect#usage) and [OpenID Connect Core 1.0 specification](https://openid.net/specs/openid-connect-core-1_0.html).
-
-   {{< /alert >}}
 
 1. For the provider configuration, change the values for the provider to match your
    OpenID Connect client setup. Use the following as a guide:
@@ -155,15 +147,6 @@ The OpenID Connect provider provides you with a client's details and secret for 
      Icons for the major social login platforms are built into GitLab,
      but you can override these icons by specifying this parameter. GitLab accepts both
      local paths and absolute URLs.
-     GitLab includes icons for most major social login platforms,
-     but you can override these icons by specifying an external URL or 
-     an absolute or relative path to your own icon file.
-     - For local absolute paths, configure the provider settings as `icon: <path>/<to>/<your-icon>`.
-       - Store the icon file in `/opt/gitlab/embedded/service/gitlab-rails/public/<path>/<to>/<your-icon>`.
-       - Access the icon file at `https://gitlab.example/<path>/<to>/<your-icon>`.
-     - For local relative paths, configure the provider settings as `icon: <your-icon>`.
-       - Store the icon file in `/opt/gitlab/embedded/service/gitlab-rails/public/images/<your-icon>`.
-       - Access the icon file at `https://gitlab.example.com/images/<your-icon>`.
    - `<your_oidc_url>` (optional) is the URL that points to the OpenID Connect
      provider (for example, `https://example.com/auth/realms/your-realm`).
      If this value is not provided, the URL is constructed from `client_options`
@@ -260,11 +243,8 @@ you need the following information:
   [Microsoft Quickstart Register an Application](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app) documentation
   to obtain the tenant ID, client ID, and client secret for your app.
 
-{{< alert type="note" >}}
-
-All accounts provisioned by Azure must have an email address defined. If an email address is not defined, Azure assigns a randomly generated address. If you've configured [domain sign-up restrictions](../settings/sign_up_restrictions.md#allow-or-deny-sign-ups-using-specific-email-domains), this random address might prevent the account from being created.
-
-{{< /alert >}}
+NOTE:
+All accounts provisioned by Azure must have an email address defined. If an email address is not defined, Azure assigns a randomly generated address. If you've configured [domain sign-up restrictions](../../administration/settings/sign_up_restrictions.md#allow-or-deny-sign-ups-using-specific-email-domains), this random address might prevent the account from being created.
 
 Example configuration block for Linux package installations:
 
@@ -362,9 +342,9 @@ To migrate to the Generic OpenID Connect configuration, you must update the conf
 
 For Linux package installations, update the configuration as follows:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Azure OAuth 2.0" >}}
+:::TabTitle Azure OAuth 2.0
 
 ```ruby
 gitlab_rails['omniauth_providers'] = [
@@ -391,9 +371,7 @@ gitlab_rails['omniauth_providers'] = [
 ]
 ```
 
-{{< /tab >}}
-
-{{< tab title="Azure Active Directory v2" >}}
+:::TabTitle Azure Active Directory v2
 
 ```ruby
 gitlab_rails['omniauth_providers'] = [
@@ -420,17 +398,15 @@ gitlab_rails['omniauth_providers'] = [
 ]
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 For Helm installations:
 
 Add the [provider's configuration](https://docs.gitlab.com/charts/charts/globals.html#providers) in a YAML file (for example, `provider.yaml`):
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Azure OAuth 2.0" >}}
+:::TabTitle Azure OAuth 2.0
 
 ```ruby
 {
@@ -458,9 +434,7 @@ Add the [provider's configuration](https://docs.gitlab.com/charts/charts/globals
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Azure Active Directory v2" >}}
+:::TabTitle Azure Active Directory v2
 
 ```ruby
 {
@@ -488,9 +462,7 @@ Add the [provider's configuration](https://docs.gitlab.com/charts/charts/globals
 }
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 As you migrate from `azure_oauth2` to `omniauth_openid_connect` as part of upgrading to GitLab 17.0 or above, the `sub` claim value set for your organization can vary. `azure_oauth2` uses Microsoft V1 endpoint while `azure_activedirectory_v2` and `omniauth_openid_connect` both use Microsoft V2 endpoint with a common `sub` value.
 
@@ -506,11 +478,8 @@ As you migrate from `azure_oauth2` to `omniauth_openid_connect` as part of upgra
   - Update `extern_uid` manually. To do this, use the [API or Rails console](../../integration/omniauth.md#change-apps-or-configuration) to update the `extern_uid` for each user.
     This method may be required if the instance has already been upgraded to 17.0 or later, and users have attempted to sign in.
 
-{{< alert type="note" >}}
-
+NOTE:
 `azure_oauth2` might have used Entra ID's `upn` claim as the email address, if the `email` claim was missing or blank when provisioning GitLab accounts.
-
-{{< /alert >}}
 
 ### Configure Microsoft Azure Active Directory B2C
 
@@ -704,12 +673,9 @@ gitlab_rails['omniauth_providers'] = [
 
 #### Configure Keycloak with a symmetric key algorithm
 
-{{< alert type="warning" >}}
-
+WARNING:
 The following instructions are included for completeness, but only use symmetric key
 encryption if absolutely necessary.
-
-{{< /alert >}}
 
 To use symmetric key encryption:
 
@@ -994,18 +960,11 @@ For more information, see the [GitLab API user method documentation](https://pyt
 
 ## Configure users based on OIDC group membership
 
-{{< details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/209898) in GitLab 15.10.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/209898) in GitLab 15.10.
 
 You can configure OIDC group membership to:
 
@@ -1015,7 +974,7 @@ You can configure OIDC group membership to:
 
 GitLab checks these groups on each sign in and updates user attributes as necessary.
 This feature **does not** allow you to automatically add users to GitLab
-[groups](../../user/group/_index.md).
+[groups](../../user/group/index.md).
 
 ### Required groups
 
@@ -1027,9 +986,9 @@ response to require users to be members of a certain group, configure GitLab to 
 
 If you do not set `required_groups` or leave the setting empty, any user authenticated by the IdP through OIDC can use GitLab.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -1063,9 +1022,7 @@ If you do not set `required_groups` or leave the setting empty, any user authent
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -1099,9 +1056,7 @@ If you do not set `required_groups` or leave the setting empty, any user authent
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#self-compiled-installations)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### External groups
 
@@ -1114,9 +1069,9 @@ based on group membership, configure GitLab to identify:
   [external user](../external_users.md), using the
  `external_groups` setting.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -1150,9 +1105,7 @@ based on group membership, configure GitLab to identify:
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -1186,18 +1139,13 @@ based on group membership, configure GitLab to identify:
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#self-compiled-installations)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Auditor groups
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Your IdP must pass group information to GitLab in the OIDC response. To use this
 response to assign users as auditors based on group membership, configure GitLab to identify:
@@ -1206,9 +1154,9 @@ response to assign users as auditors based on group membership, configure GitLab
 - Which group memberships grant the user auditor access, using the `auditor_groups`
   setting.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -1242,9 +1190,7 @@ response to assign users as auditors based on group membership, configure GitLab
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -1278,9 +1224,7 @@ response to assign users as auditors based on group membership, configure GitLab
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#self-compiled-installations)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Administrator groups
 
@@ -1291,9 +1235,9 @@ response to assign users as administrator based on group membership, configure G
 - Which group memberships grant the user administrator access, using the
   `admin_groups` setting.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -1327,9 +1271,7 @@ response to assign users as administrator based on group membership, configure G
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -1363,32 +1305,23 @@ response to assign users as administrator based on group membership, configure G
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#self-compiled-installations)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ### Configure a custom duration for ID Tokens
 
-{{< details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/377654) in GitLab 17.8.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/377654) in GitLab 17.8.
 
 By default, GitLab ID tokens expire after 120 seconds.
 
 To configure a custom duration for your ID tokens:
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 1. Edit `/etc/gitlab/gitlab.rb`:
 
@@ -1398,9 +1331,7 @@ To configure a custom duration for your ID tokens:
 
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#reconfigure-a-linux-package-installation) for the changes to take effect.
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 1. Edit `/home/git/gitlab/config/gitlab.yml`:
 
@@ -1413,9 +1344,7 @@ To configure a custom duration for your ID tokens:
 1. Save the file and [reconfigure GitLab](../restart_gitlab.md#self-compiled-installations)
    for the changes to take effect.
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Troubleshooting
 

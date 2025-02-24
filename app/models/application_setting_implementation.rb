@@ -74,7 +74,6 @@ module ApplicationSettingImplementation
         disabled_direct_code_suggestions: false,
         disabled_oauth_sign_in_sources: [],
         disable_password_authentication_for_users_with_sso_identities: false,
-        root_moved_permanently_redirection: false,
         dns_rebinding_protection_enabled: Settings.gitlab['dns_rebinding_protection_enabled'],
         domain_allowlist: Settings.gitlab['domain_allowlist'],
         dsa_key_restriction: default_min_key_size(:dsa),
@@ -299,13 +298,6 @@ module ApplicationSettingImplementation
         user_contributed_projects_api_limit: 100,
         user_projects_api_limit: 300,
         user_starred_projects_api_limit: 100,
-        users_api_limit_followers: 100,
-        users_api_limit_following: 100,
-        users_api_limit_status: 240,
-        users_api_limit_ssh_keys: 120,
-        users_api_limit_ssh_key: 120,
-        users_api_limit_gpg_keys: 120,
-        users_api_limit_gpg_key: 120,
         nuget_skip_metadata_url_validation: false,
         ai_action_api_rate_limit: 160,
         code_suggestions_api_rate_limit: 60,
@@ -314,8 +306,7 @@ module ApplicationSettingImplementation
         scan_execution_policies_action_limit: 10,
         seat_control: 0,
         show_migrate_from_jenkins_banner: true,
-        ropc_without_client_credentials: true,
-        vscode_extension_marketplace: {}
+        ropc_without_client_credentials: true
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end

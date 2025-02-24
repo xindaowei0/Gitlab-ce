@@ -2,15 +2,13 @@
 stage: Fulfillment
 group: Provision
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Activate GitLab Enterprise Edition (EE)
 ---
 
-{{< details >}}
+# Activate GitLab Enterprise Edition (EE)
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 When you install a new GitLab instance without a license, only Free features
 are enabled. To enable more features in GitLab Enterprise Edition (EE), activate
@@ -72,13 +70,13 @@ To activate your instance for an offline environment:
 If you have questions or need assistance activating your instance,
 [contact GitLab Support](https://about.gitlab.com/support/#contact-support).
 
-When [the license expires](license_file.md#what-happens-when-your-license-expires),
+When [the license expires](../administration/license_file.md#what-happens-when-your-license-expires),
 some functionality is locked.
 
 ## Verify your GitLab edition
 
 To verify the edition, sign in to GitLab and select
-**Help** ({{< icon name="question-o" >}}) > **Help**. The GitLab edition and version are listed
+**Help** (**{question-o}**) > **Help**. The GitLab edition and version are listed
 at the top of the page.
 
 If you are running GitLab Community Edition (CE), you can upgrade your installation to GitLab
@@ -109,7 +107,7 @@ To find more details about the error, you can use your browser's developer tools
 
 To resolve the issue:
 
-- If the GraphQL response includes `only get, head, options, and trace methods are allowed in silent mode`, disable [silent mode](silent_mode/_index.md#disable-silent-mode) for your instance.
+- If the GraphQL response includes `only get, head, options, and trace methods are allowed in silent mode`, disable [silent mode](../administration/silent_mode/index.md#disable-silent-mode) for your instance.
 
 If you are unable to determine the issue, contact [GitLab Support](https://about.gitlab.com/support/portal/) and provide the GraphQL response in your description of the issue.
 

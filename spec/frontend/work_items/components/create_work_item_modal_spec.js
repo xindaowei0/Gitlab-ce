@@ -1,5 +1,4 @@
-import Vue, { nextTick } from 'vue';
-import VueRouter from 'vue-router';
+import { nextTick } from 'vue';
 import { GlDisclosureDropdownItem, GlModal } from '@gitlab/ui';
 import { shallowMount } from '@vue/test-utils';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -15,19 +14,7 @@ import CreateWorkItemCancelConfirmationModal from '~/work_items/components/creat
 const showToast = jest.fn();
 
 describe('CreateWorkItemModal', () => {
-  Vue.use(VueRouter);
   let wrapper;
-  const router = new VueRouter({
-    routes: [
-      {
-        path: `/`,
-        name: 'home',
-        component: CreateWorkItemModal,
-      },
-    ],
-    mode: 'history',
-    base: 'basePath',
-  });
 
   const findTrigger = () => wrapper.find('[data-testid="new-epic-button"]');
   const findDropdownItem = () => wrapper.findComponent(GlDisclosureDropdownItem);
@@ -42,7 +29,6 @@ describe('CreateWorkItemModal', () => {
     hideButton = false,
     workItemTypeName = 'EPIC',
     relatedItem = null,
-    alwaysShowWorkItemTypeSelect = false,
   } = {}) => {
     wrapper = shallowMount(CreateWorkItemModal, {
       propsData: {
@@ -50,7 +36,6 @@ describe('CreateWorkItemModal', () => {
         asDropdownItem,
         hideButton,
         relatedItem,
-        alwaysShowWorkItemTypeSelect,
       },
       provide: {
         fullPath: 'full-path',
@@ -63,7 +48,6 @@ describe('CreateWorkItemModal', () => {
       stubs: {
         GlModal,
       },
-      router,
     });
   };
 
@@ -71,7 +55,7 @@ describe('CreateWorkItemModal', () => {
     createComponent();
 
     await waitForPromises();
-    findForm().vm.$emit('workItemCreated', { webUrl: '/', workItemType: { name: 'Epic' } });
+    findForm().vm.$emit('workItemCreated', { webUrl: '/' });
 
     expect(showToast).toHaveBeenCalledWith('Epic created', expect.any(Object));
   });
@@ -109,12 +93,6 @@ describe('CreateWorkItemModal', () => {
       createComponent({ hideButton: true });
 
       expect(findTrigger().exists()).toBe(false);
-    });
-
-    it('has text of "New item" when the `alwaysShowWorkItemTypeSelect` prop is `true` and we also have a `workItemTypeName`', () => {
-      createComponent({ alwaysShowWorkItemTypeSelect: true, workItemTypeName: 'ISSUE' });
-
-      expect(findTrigger().text()).toBe('New item');
     });
   });
 

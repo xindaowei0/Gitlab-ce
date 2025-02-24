@@ -94,16 +94,6 @@ export default {
       required: false,
       default: false,
     },
-    isCreateFlow: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
-    hideFullscreenMarkdownButton: {
-      type: Boolean,
-      required: false,
-      default: false,
-    },
   },
   markdownDocsPath: helpPagePath('user/markdown'),
   data() {
@@ -184,17 +174,12 @@ export default {
       return this.workItem?.namespace?.id || '';
     },
     markdownPreviewPath() {
-      const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
       const {
         fullPath,
+        isGroup,
         workItem: { iid },
       } = this;
-
-      return markdownPreviewPath({
-        fullPath,
-        iid,
-        isGroup: this.isGroupWorkItem || isNewWorkItemInGroup,
-      });
+      return markdownPreviewPath({ fullPath, iid, isGroup });
     },
     autocompleteDataSources() {
       const isNewWorkItemInGroup = this.isGroup && this.workItemIid === NEW_WORK_ITEM_IID;
@@ -216,6 +201,9 @@ export default {
     showEditedAt() {
       return (this.taskCompletionStatus || this.lastEditedAt) && !this.editMode;
     },
+    canShowDescriptionTemplateSelector() {
+      return this.glFeatures.workItemDescriptionTemplates;
+    },
     descriptionTemplateContent() {
       return this.descriptionTemplate || '';
     },
@@ -226,12 +214,6 @@ export default {
     },
     isNewWorkItemRoute() {
       return this.$route?.name === ROUTES.new;
-    },
-    restrictedToolBarItems() {
-      if (this.hideFullscreenMarkdownButton) {
-        return ['full-screen'];
-      }
-      return [];
     },
   },
   watch: {
@@ -249,16 +231,9 @@ export default {
     },
   },
   mounted() {
-    const DEFAULT_TEMPLATE_NAME = 'default';
-    if (this.isCreateFlow) {
-      const templateName = !this.isNewWorkItemRoute
-        ? DEFAULT_TEMPLATE_NAME
-        : this.$route.query[paramName] ||
-          this.$route.query[oldParamNameFromPreWorkItems] ||
-          DEFAULT_TEMPLATE_NAME;
-
+    if (this.isNewWorkItemRoute) {
       this.selectedTemplate = {
-        name: templateName,
+        name: this.$route.query[paramName] || this.$route.query[oldParamNameFromPreWorkItems],
         projectId: null,
         category: null,
       };
@@ -403,7 +378,7 @@ export default {
       const params = new URLSearchParams(this.$route.query);
       params.delete(paramName);
       params.delete(oldParamNameFromPreWorkItems);
-      if (this.selectedTemplate && this.isNewWorkItemRoute) {
+      if (this.selectedTemplate) {
         params.set(paramName, this.selectedTemplate.name);
       }
 
@@ -449,8 +424,10 @@ export default {
         :class="formGroupClass"
         :label="__('Description')"
         label-for="work-item-description"
+        :label-sr-only="!canShowDescriptionTemplateSelector"
       >
         <work-item-description-template-listbox
+          v-if="canShowDescriptionTemplateSelector"
           :full-path="fullPath"
           :template="selectedTemplate"
           @selectTemplate="handleSelectTemplate"
@@ -491,11 +468,10 @@ export default {
           :form-field-props="formFieldProps"
           :quick-actions-docs-path="$options.quickActionsDocsPath"
           :autocomplete-data-sources="autocompleteDataSources"
-          :restricted-tool-bar-items="restrictedToolBarItems"
           enable-autocomplete
           supports-quick-actions
           :autofocus="autofocus"
-          class="gl-mt-3"
+          :class="{ 'gl-mt-3': canShowDescriptionTemplateSelector }"
           @input="setDescriptionText"
           @keydown.meta.enter="updateWorkItem"
           @keydown.ctrl.enter="updateWorkItem"

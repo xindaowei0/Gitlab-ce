@@ -2,8 +2,9 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Revert and undo changes
 ---
+
+# Revert and undo changes
 
 Git provides options for undoing changes at any point in the
 [Git workflow](get_started.md#understand-the-git-workflow).
@@ -216,12 +217,9 @@ The commits are now `A-B-C-D-E`.
 Alternatively, [cherry-pick](../../user/project/merge_requests/cherry_pick_changes.md#cherry-pick-a-single-commit)
 that commit into a new merge request.
 
-{{< alert type="note" >}}
-
+NOTE:
 Another solution is to reset to `B` and commit `E`. However, this solution results in `A-B-E`,
 which clashes with what others have locally. Don't use this solution if your branch is shared.
-
-{{< /alert >}}
 
 ### Recover undone commits
 
@@ -276,7 +274,7 @@ git revert B
 You can undo remote changes and change history.
 
 Even with an updated history, old commits can still be
-accessed by commit SHA, at least until all the automated cleanup
+accessed by commit SHA. This is the case at least until all the automated cleanup
 of detached commits is performed, or a cleanup is run manually. Even the cleanup might not remove old commits if there are still refs pointing to them.
 
 ![Modifying history causes problems on remote branch](img/rebase_reset_v10_0.png)
@@ -284,11 +282,8 @@ of detached commits is performed, or a cleanup is run manually. Even the cleanup
 You should not change the history when you're working in a public branch
 or a branch that might be used by others.
 
-{{< alert type="note" >}}
-
+NOTE:
 Never modify the commit history of your [default branch](../../user/project/repository/branches/default.md) or shared branch.
-
-{{< /alert >}}
 
 ### Modify history with `git rebase`
 
@@ -320,12 +315,9 @@ and delete commits.
 # Empty commits are commented out
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 If you decide to stop a rebase, do not close your editor.
 Instead, remove all uncommented lines and save.
-
-{{< /alert >}}
 
 Use `git rebase` carefully on shared and remote branches.
 Experiment locally before you push to the remote repository.

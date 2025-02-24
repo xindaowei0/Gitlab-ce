@@ -193,7 +193,7 @@ Use the following questions to guide you:
    - Based on the plan you choose to use the feature in, add the feature identifier to `PREMIUM_FEATURES`
      or `ULTIMATE_FEATURES`.
 1. Will this feature be available globally (system-wide for the GitLab instance)?
-   - Features such as [Geo](../administration/geo/_index.md) and
+   - Features such as [Geo](../administration/geo/index.md) and
      [Database Load Balancing](../administration/postgresql/database_load_balancing.md) are used by the entire instance
      and cannot be restricted to individual user namespaces. These features are defined in the instance license.
      Add these features to `GLOBAL_FEATURES`.
@@ -1345,13 +1345,10 @@ export default {
 </template>
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 An EE component can be imported
 [asynchronously](https://v2.vuejs.org/v2/guide/components-dynamic-async.html#Async-Components) if
 its rendering within CE codebase relies on some check (e.g. a feature flag check).
-
-{{< /alert >}}
 
 Check `glFeatures` to ensure that the Vue components are guarded. The components render only when
 the license is present.
@@ -1380,11 +1377,8 @@ export default {
 </template>
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Do not use mixins unless ABSOLUTELY NECESSARY. Try to find an alternative pattern.
-
-{{< /alert >}}
 
 ##### Recommended alternative approach (named/scoped slots)
 

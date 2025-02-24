@@ -118,8 +118,8 @@ describe('GlobalSearchSidebarLanguageFilter', () => {
         createComponent({ sidebarDirty: false });
       });
 
-      it('enables the button', () => {
-        expect(findApplyButton().attributes().disabled).toBeUndefined();
+      it('disables the button', () => {
+        expect(findApplyButton().attributes('disabled')).toBeDefined();
       });
     });
 
