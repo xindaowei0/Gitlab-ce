@@ -1443,10 +1443,9 @@
   resolved "https://registry.yarnpkg.com/@gitlab/svgs/-/svgs-3.123.0.tgz#1fa3b1a709755ff7c8ef67e18c0442101655ebf0"
   integrity sha512-yjVn+utOTIKk8d9JlvGo6EgJ4TQ+CKpe3RddflAqtsQqQuL/2MlVdtaUePybxYzWIaumFuh5LouQ6BrWyw1niQ==
 
-"@gitlab/ui@108.3.1":
+"@gitlab/ui@https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/9223850630/artifacts/raw/gitlab-ui.mrincon-adds-tooltip-customization-to-stacked-column.tgz":
   version "108.3.1"
-  resolved "https://registry.yarnpkg.com/@gitlab/ui/-/ui-108.3.1.tgz#eb1db6c1ddc0ad7a239e6bcf21624fd1bc54b27b"
-  integrity sha512-O4haNCEJl3nHK8DB1mi01YRJOZomNXI0sBA600BLrbptm/NAO9oVE7O/U8sFEdXM7EtFHYwRYcF/LrWwfJmE9g==
+  resolved "https://gitlab.com/gitlab-org/gitlab-ui/-/jobs/9223850630/artifacts/raw/gitlab-ui.mrincon-adds-tooltip-customization-to-stacked-column.tgz#6d60faa5fcaca208e34ee4619cb782abd45ed74a"
   dependencies:
     "@floating-ui/dom" "1.4.3"
     echarts "^5.3.2"
