@@ -4341,9 +4341,6 @@ msgstr ""
 msgid "AdminSettings|Enable product analytics"
 msgstr ""
 
-msgid "AdminSettings|Enable product usage tracking"
-msgstr ""
-
 msgid "AdminSettings|Enable smartcn custom analyzer: Indexing"
 msgstr ""
 
@@ -5388,6 +5385,9 @@ msgstr ""
 msgid "AiPowered|Assign seats"
 msgstr ""
 
+msgid "AiPowered|Beta self-hosted models"
+msgstr ""
+
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
@@ -5478,9 +5478,6 @@ msgstr ""
 msgid "AiPowered|Self-hosted AI models"
 msgstr ""
 
-msgid "AiPowered|Self-hosted models"
-msgstr ""
-
 msgid "AiPowered|Setting unavailable"
 msgstr ""
 
@@ -5496,7 +5493,7 @@ msgstr ""
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
-msgid "AiPowered|Use self-hosted models features"
+msgid "AiPowered|Use beta self-hosted models features"
 msgstr ""
 
 msgid "AiPowered|View GitLab Duo settings"
@@ -16572,9 +16569,6 @@ msgid "Control + M"
 msgstr ""
 
 msgid "Control + Shift + M"
-msgstr ""
-
-msgid "Control whether events are sent to GitLab."
 msgstr ""
 
 msgid "Control whether to display customer experience improvement content and third-party offers in GitLab."
@@ -34380,9 +34374,6 @@ msgstr ""
 msgid "Lock discussion"
 msgstr ""
 
-msgid "Lock file"
-msgstr ""
-
 msgid "Lock file?"
 msgstr ""
 
@@ -43905,9 +43896,6 @@ msgid "Product Analytics"
 msgstr ""
 
 msgid "Product analytics"
-msgstr ""
-
-msgid "Product usage data tracking"
 msgstr ""
 
 msgid "ProductAnalytics|1. Add the NPM package to your package.json using your preferred package manager"
@@ -61784,9 +61772,6 @@ msgid "Unlock account"
 msgstr ""
 
 msgid "Unlock discussion"
-msgstr ""
-
-msgid "Unlock file"
 msgstr ""
 
 msgid "Unlock file?"
