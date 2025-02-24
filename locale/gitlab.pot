@@ -53837,6 +53837,9 @@ msgstr ""
 msgid "Selected commits"
 msgstr ""
 
+msgid "Selected database"
+msgstr ""
+
 msgid "Selected for all items."
 msgstr ""
 
@@ -65969,6 +65972,9 @@ msgid "WorkItem|Number"
 msgstr ""
 
 msgid "WorkItem|Objective"
+msgstr ""
+
+msgid "WorkItem|One or more items can not be shown. If using SAML authentication, this may mean your session is expired."
 msgstr ""
 
 msgid "WorkItem|Only %{MAX_WORK_ITEMS} items can be added at a time."
