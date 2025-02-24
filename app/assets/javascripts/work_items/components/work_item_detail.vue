@@ -668,7 +668,7 @@ export default {
         optimisticResponse: designUploadOptimisticResponse(this.filesToBeSaved),
         variables: {
           files: this.filesToBeSaved,
-          projectPath: this.workItemFullPath,
+          projectPath: this.fullPath,
           iid: this.iid,
         },
         context: {
@@ -682,7 +682,7 @@ export default {
       return this.$apollo
         .mutate(mutationPayload)
         .then((res) => this.onUploadDesignDone(res))
-        .catch((error) => this.onUploadDesignError(error));
+        .catch(() => this.onUploadDesignError());
     },
     afterUploadDesign(store, { data: { designManagementUpload } }) {
       updateStoreAfterUploadDesign(store, designManagementUpload, this.designCollectionQueryBody);
@@ -702,8 +702,7 @@ export default {
       // reset state
       this.resetFilesToBeSaved();
     },
-    onUploadDesignError(error) {
-      Sentry.captureException(error);
+    onUploadDesignError() {
       this.resetFilesToBeSaved();
       this.designUploadError = UPLOAD_DESIGN_ERROR_MESSAGE;
     },
