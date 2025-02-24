@@ -2,6 +2,7 @@
 # Cop supports --autocorrect.
 Layout/LineEndStringConcatenationIndentation:
   Exclude:
+    - 'app/helpers/visibility_level_helper.rb'
     - 'app/models/abuse_report.rb'
     - 'app/models/bulk_imports/entity.rb'
     - 'app/models/clusters/agent.rb'
@@ -11,6 +12,7 @@ Layout/LineEndStringConcatenationIndentation:
     - 'app/models/concerns/spammable.rb'
     - 'app/models/concerns/taskable.rb'
     - 'app/models/integrations/gitlab_slack_application.rb'
+    - 'app/models/integrations/hangouts_chat.rb'
     - 'app/models/integrations/jira.rb'
     - 'app/models/work_items/parent_link.rb'
     - 'app/serializers/import/github_failure_entity.rb'
@@ -50,6 +52,7 @@ Layout/LineEndStringConcatenationIndentation:
     - 'ee/app/controllers/concerns/insights_actions.rb'
     - 'ee/app/controllers/ee/ldap/omniauth_callbacks_controller.rb'
     - 'ee/app/finders/geo/framework_registry_finder.rb'
+    - 'ee/app/graphql/ee/mutations/ci/project_ci_cd_settings_update.rb'
     - 'ee/app/graphql/ee/mutations/issues/create.rb'
     - 'ee/app/graphql/ee/mutations/merge_requests/update.rb'
     - 'ee/app/graphql/ee/resolvers/ci/all_jobs_resolver.rb'

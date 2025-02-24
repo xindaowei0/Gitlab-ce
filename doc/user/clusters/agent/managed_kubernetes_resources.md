@@ -14,7 +14,7 @@ title: GitLab-managed Kubernetes resources
 
 {{< history >}}
 
-- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16130) in GitLab 17.9 [with a flag](../../../administration/feature_flags.md) named `gitlab_managed_cluster_resources`. Disabled by default.
+- [Introduced](https://gitlab.com/groups/gitlab-org/-/epics/16130) in GitLab 17.9
 
 {{< /history >}}
 
@@ -66,6 +66,14 @@ To overwrite the default template, add a template configuration file called `def
 .gitlab/agents/<agent-name>/environment_templates/default.yaml
 ```
 
+To create an environment template, add a template configuration file in the agent directory at:
+
+```plaintext
+.gitlab/agents/<agent-name>/environment_templates/<template-name>.yaml
+```
+
+You can specify which template is included in a CI/CD pipeline. For more information, see [Use templates in CI/CD pipelines](#use-managed-resources-in-cicd-pipelines).
+
 #### Supported Kubernetes resources
 
 The following Kubernetes resources (`kind`) are supported:
@@ -101,8 +109,8 @@ objects:
   - apiVersion: rbac.authorization.k8s.io/v1
     kind: RoleBinding
     metadata:
-      name: bind-{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}
-      namespace: '{{ .environment.slug }}-{{ .project.id }}-{{ .agent.id }}'
+      name: bind-{{ .agent.id }}-{{ .project.id }}-{{ .environment.slug }}
+      namespace: {{ .project.slug }}-{{ .project.id }}-{{ .environment.slug }}
     subjects:
       - kind: Group
         apiGroup: rbac.authorization.k8s.io
@@ -143,34 +151,33 @@ The following variables are available:
 All variables should be referenced using the double curly brace syntax, for example: `{{ .project.id }}`.
 See [`text/template`](https://pkg.go.dev/text/template) documentation for more information on the templating system used.
 
-### Managed resource labels and annotations
+### Resource lifecycle management
 
-The resources created by GitLab use a series of labels and annotations for tracking and troubleshooting purposes.
+Use the following settings to configure when Kubernetes resources should be applied or removed from an environment:
 
-The following labels are defined on every resource created by GitLab. The values are intentionally left empty:
+```yaml
+# Apply resources when environment is started or restarted
+apply_resources: on_start
 
-- `agent.gitlab.com/id-<agent_id>: ""`
-- `agent.gitlab.com/project_id-<project_id>: ""`
-- `agent.gitlab.com/env-<kubernetes_namespace>: ""`
-- `agent.gitlab.com/environment_slug-<gitlab_environment_slug>: ""`
+# Never delete resources
+delete_resources: never
 
-On every resource created by GitLab, an `agent.gitlab.com/env-<kubernetes_namespace>` annotation is defined. The value of the annotation is a JSON object with the following keys:
+# Delete resources when environment is stopped
+delete_resources: on_stop
+```
 
-| Key | Description |
-|-----|-------------|
-| `environment_id` | The GitLab environment ID. |
-| `environment_name` | The GitLab environment name. |
-| `environment_slug` | The GitLab environment slug. |
-| `environment_page_url` | The link to the GitLab environment page. |
-| `environment_tier` | The GitLab environment deployment tier. |
-| `agent_id` | The agent ID. |
-| `agent_name` | The agent name. |
-| `agent_url` | The agent URL in the agent registration project. |
-| `project_id` | The GitLab project ID. |
-| `project_slug` | The GitLab project slug. |
-| `project_path` | The full GitLab project path. |
-| `project_url` | The link to the GitLab project. |
-| `template_name` | The name of the template used. |
+### Use managed resources in CI/CD pipelines
+
+To use managed Kubernetes resources in your CI/CD pipelines, specify the agent and optionally the template name in your environment configuration:
+
+```yaml
+deploy:
+  environment:
+    name: production
+    kubernetes:
+      agent: agent-name
+      template: my-template  # Optional, uses default template if not specified
+```
 
 ## Troubleshooting
 

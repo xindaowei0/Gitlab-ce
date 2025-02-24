@@ -18,7 +18,6 @@ module Ci
       Gitlab::Ci::Pipeline::Chain::Skip,
       Gitlab::Ci::Pipeline::Chain::Config::Content,
       Gitlab::Ci::Pipeline::Chain::Config::Process,
-      Gitlab::Ci::Pipeline::Chain::StopLinting,
       Gitlab::Ci::Pipeline::Chain::Validate::AfterConfig,
       Gitlab::Ci::Pipeline::Chain::RemoveUnwantedChatJobs,
       Gitlab::Ci::Pipeline::Chain::SeedBlock,
@@ -95,7 +94,8 @@ module Ci
         partition_id: params[:partition_id],
         **extra_options(**options))
 
-      @pipeline.readonly! if command.readonly?
+      # Ensure we never persist the pipeline when dry_run: true
+      @pipeline.readonly! if command.dry_run?
 
       Gitlab::Ci::Pipeline::Chain::Sequence
         .new(pipeline, command, SEQUENCE)
@@ -154,8 +154,8 @@ module Ci
     # :nocov:
     # rubocop:enable Gitlab/NoCodeCoverageComment
 
-    def extra_options(content: nil, dry_run: false, linting: false)
-      { content: content, dry_run: dry_run, linting: linting }
+    def extra_options(content: nil, dry_run: false)
+      { content: content, dry_run: dry_run }
     end
 
     def build_logger

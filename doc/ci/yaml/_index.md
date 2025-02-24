@@ -184,7 +184,6 @@ And optionally:
 
 - [`include:inputs`](#includeinputs)
 - [`include:rules`](#includerules)
-- [`include:integrity`](#includeintegrity)
 
 **Additional details**:
 
@@ -357,8 +356,7 @@ include:
   so you can only include public projects or templates. No variables are available in the `include` section of nested includes.
 - Be careful when including another project's CI/CD configuration file. No pipelines or notifications trigger
   when the other project's files change. From a security perspective, this is similar to
-  pulling a third-party dependency. To verify the integrity of the included file, consider using the [`integrity`](#includeintegrity) keyword.
-  If you link to another GitLab project you own, consider the use of both
+  pulling a third-party dependency. If you link to another GitLab project you own, consider the use of both
   [protected branches](../../user/project/repository/branches/protected.md) and [protected tags](../../user/project/protected_tags.md#prevent-tag-creation-with-the-same-name-as-branches)
   to enforce change management rules.
 
@@ -478,30 +476,6 @@ In this example, if the `INCLUDE_BUILDS` variable is:
   - [`rules:changes`](includes.md#include-with-ruleschanges).
   - [`rules:exists`](includes.md#include-with-rulesexists).
 
-#### `include:integrity`
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/178593) in GitLab 17.9.
-
-{{< /history >}}
-
-Use `integrity` with `include:remote` to specifiy a SHA256 hash of the included remote file.
-If `integrity` does not match the actual content, the remote file is not processed
-and the pipeline fails.
-
-**Keyword type**: Global keyword.
-
-**Supported values**: Base64-encoded SHA256 hash of the included content.
-
-**Example of `include:integrity`**:
-
-```yaml
-include:
-  - remote: 'https://gitlab.com/example-project/-/raw/main/.gitlab-ci.yml'
-    integrity: 'sha256-L3/GAoKaw0Arw6hDCKeKQlV1QPEgHYxGBHsH4zG1IY8='
-```
-
 ### `stages`
 
 {{< history >}}
@@ -527,7 +501,9 @@ The order of the items in `stages` defines the execution order for jobs:
 - Jobs in the next stage run after the jobs from the previous stage complete successfully.
 
 If a pipeline contains only jobs in the `.pre` or `.post` stages, it does not run.
-There must be at least one other job in a different stage.
+There must be at least one other job in a different stage. `.pre` and `.post` stages
+can be used in [required pipeline configuration](../../administration/settings/continuous_integration.md#required-pipeline-configuration)
+to define compliance jobs that must run before or after project pipeline jobs.
 
 **Keyword type**: Global keyword.
 
@@ -1199,10 +1175,8 @@ Scripts you specify in `after_script` execute in a new shell, separate from any
   immediately becomes invalid if the job is canceled. See [issue](https://gitlab.com/gitlab-org/gitlab/-/issues/473376)
   for more details.
 
-For jobs that time out:
-
-- `after_script` commands do not execute by default.
-- You can [configure timeout values](../runners/configure_runners.md#ensuring-after_script-execution) to ensure `after_script` runs by setting appropriate `RUNNER_SCRIPT_TIMEOUT` and `RUNNER_AFTER_SCRIPT_TIMEOUT` values that don't exceed the job's timeout.
+If a job times out, the `after_script` commands do not execute.
+[An issue exists](https://gitlab.com/gitlab-org/gitlab/-/issues/15603) to add support for executing `after_script` commands for timed-out jobs.
 
 **Related topics**:
 

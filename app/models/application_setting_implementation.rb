@@ -299,13 +299,6 @@ module ApplicationSettingImplementation
         user_contributed_projects_api_limit: 100,
         user_projects_api_limit: 300,
         user_starred_projects_api_limit: 100,
-        users_api_limit_followers: 100,
-        users_api_limit_following: 100,
-        users_api_limit_status: 240,
-        users_api_limit_ssh_keys: 120,
-        users_api_limit_ssh_key: 120,
-        users_api_limit_gpg_keys: 120,
-        users_api_limit_gpg_key: 120,
         nuget_skip_metadata_url_validation: false,
         ai_action_api_rate_limit: 160,
         code_suggestions_api_rate_limit: 60,
@@ -314,8 +307,7 @@ module ApplicationSettingImplementation
         scan_execution_policies_action_limit: 10,
         seat_control: 0,
         show_migrate_from_jenkins_banner: true,
-        ropc_without_client_credentials: true,
-        vscode_extension_marketplace: {}
+        ropc_without_client_credentials: true
       }.tap do |hsh|
         hsh.merge!(non_production_defaults) unless Rails.env.production?
       end

@@ -327,8 +327,8 @@ ci_pipelines: &pipeline_definition
 - bridges
 - processables
 - generic_commit_statuses
-- trigger
 - trigger_requests
+- trigger
 - variables
 - auto_canceled_by
 - auto_canceled_pipelines
@@ -420,7 +420,6 @@ builds:
 - resource_group
 - metadata
 - runner
-- trigger
 - trigger_request
 - erased_by
 - deployment
@@ -496,7 +495,6 @@ bridges:
 - deployment
 - resource_group
 - metadata
-- trigger
 - trigger_request
 - downstream_pipeline
 - upstream_pipeline
@@ -789,7 +787,6 @@ project:
 - source_pipelines
 - sourced_pipelines
 - vulnerabilities
-- vulnerability_archives
 - vulnerability_exports
 - vulnerability_findings
 - vulnerability_feedback
