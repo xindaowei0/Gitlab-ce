@@ -8229,6 +8229,9 @@ msgstr ""
 msgid "Assertion consumer service URL"
 msgstr ""
 
+msgid "Asset inventory"
+msgstr ""
+
 msgid "Assets"
 msgstr ""
 
@@ -51597,6 +51600,9 @@ msgid "Security Policy project already exists."
 msgstr ""
 
 msgid "Security and compliance"
+msgstr ""
+
+msgid "Security asset inventory"
 msgstr ""
 
 msgid "Security capabilities"
