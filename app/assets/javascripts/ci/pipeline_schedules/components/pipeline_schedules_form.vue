@@ -379,11 +379,15 @@ export default {
             class="gl-mb-3 gl-flex gl-flex-col gl-items-stretch gl-pb-2 md:gl-flex-row md:gl-items-start"
             data-testid="ci-variable-row"
           >
+            <label :id="`pipeline-form-ci-variable-type-${index}`" class="gl-sr-only">{{
+              $options.i18n.variables
+            }}</label>
             <gl-collapsible-listbox
               :items="typeOptions"
               :selected="variable.variableType"
               :class="$options.formElementClasses"
               block
+              :toggle-aria-labelled-by="`pipeline-form-ci-variable-type-${index}`"
               data-testid="pipeline-form-ci-variable-type"
               @select="setVariableType($event, variable.key)"
             />

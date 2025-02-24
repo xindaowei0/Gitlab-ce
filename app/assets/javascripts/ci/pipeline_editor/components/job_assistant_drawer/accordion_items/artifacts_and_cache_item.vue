@@ -77,7 +77,7 @@ export default {
     </div>
     <div v-for="entry in formOptions" :key="entry.key" class="form-group">
       <div class="gl-flex">
-        <label class="gl-mb-3 gl-font-bold">{{ entry.title }}</label>
+        <label id="artifacts-path-label" class="gl-mb-3 gl-font-bold">{{ entry.title }}</label>
       </div>
       <div
         v-for="(path, index) in entry.paths"
@@ -88,6 +88,7 @@ export default {
           <gl-form-input
             class="!gl-w-full"
             :value="path"
+            aria-labelledby="artifacts-path-label"
             :data-testid="entry.generateInputDataTestId(index)"
             @input="$emit('update-job', `${entry.key}[${index}]`, $event)"
           />
@@ -108,8 +109,9 @@ export default {
         >{{ $options.i18n.ADD_PATH }}</gl-button
       >
     </div>
-    <gl-form-group :label="$options.i18n.CACHE_KEY">
+    <gl-form-group :label="$options.i18n.CACHE_KEY" label-for="cache-key-input">
       <gl-form-input
+        id="cache-key-input"
         :value="job.cache.key"
         data-testid="cache-key-input"
         @input="$emit('update-job', 'cache.key', $event)"

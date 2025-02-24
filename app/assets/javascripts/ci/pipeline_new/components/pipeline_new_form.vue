@@ -469,10 +469,14 @@ export default {
         </p>
       </details>
     </gl-alert>
-    <gl-form-group :label="s__('Pipeline|Run for branch name or tag')">
+    <gl-form-group
+      :label="s__('Pipeline|Run for branch name or tag')"
+      label-for="pipeline-ref-dropdown"
+    >
       <refs-dropdown
         v-model="refValue"
         :project-id="projectId"
+        toggle-aria-labelled-by="pipeline-ref-dropdown"
         @loadingError="onRefsLoadingError"
       />
     </gl-form-group>
@@ -500,6 +504,7 @@ export default {
           <gl-form-input
             v-model="variable.key"
             :placeholder="s__('CiVariables|Input variable key')"
+            :aria-label="s__('CiVariables|Input variable key')"
             :class="$options.formElementClasses"
             data-testid="pipeline-form-ci-variable-key-field"
             @change="addEmptyVariable(refFullName)"
@@ -517,6 +522,7 @@ export default {
             v-else
             v-model="variable.value"
             :placeholder="s__('CiVariables|Input variable value')"
+            :aria-label="s__('CiVariables|Input variable value')"
             :style="$options.textAreaStyle"
             :no-resize="false"
             data-testid="pipeline-form-ci-variable-value-field"
