@@ -27,6 +27,9 @@ module Gitlab
             You are attempting to check in one or more blobs which exceed the #{file_size_limit}MiB limit:
 
             #{blob_id_size_msg}
+
+            Ref: #{extract_ref}
+
             To resolve this error, you must either reduce the size of the above blobs, or utilize LFS.
             You may use "git ls-tree -r HEAD | grep $BLOB_ID" to see the file path.
             Please refer to #{Rails.application.routes.url_helpers.help_page_url('user/free_push_limit.md')} and
@@ -50,6 +53,13 @@ module Gitlab
 
       def file_size_limit
         project.actual_limits.file_size_limit_mb
+      end
+
+      def extract_ref
+        changes.each do |change|
+          return change[:newrev] if change[:newrev].present?
+        end
+        "Unknown ref"
       end
     end
   end
