@@ -11,16 +11,13 @@ fragment WorkItemHierarchy on WorkItem {
   title
   confidential
   userPermissions {
-    adminParentLink
-    adminWorkItemLink
-    createNote
     deleteWorkItem
-    markNoteAsInternal
-    moveWorkItem
-    reportSpam
-    setWorkItemMetadata
-    summarizeComments
     updateWorkItem
+    adminParentLink
+    setWorkItemMetadata
+    createNote
+    adminWorkItemLink
+    markNoteAsInternal
   }
   widgets {
     type

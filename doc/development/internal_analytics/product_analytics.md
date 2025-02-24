@@ -145,11 +145,7 @@ If you need different providers for different projects, you can define additiona
 
 ### Instance-level settings
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+**Offering:** GitLab Self-Managed
 
 Prerequisites:
 

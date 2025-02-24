@@ -12,49 +12,29 @@ title: Description templates
 
 {{< /details >}}
 
-{{< history >}}
-
-- [Work item support](https://gitlab.com/gitlab-org/gitlab/-/issues/512208) introduced in GitLab 17.10.
-
-{{< /history >}}
-
-Description templates standardize and automate how issues and merge requests are created in GitLab.
-
-Description templates:
-
-- Create consistent layouts for issues and merge requests across projects.
-- Provide specialized templates for different workflow stages and purposes.
-- Support custom templates for projects, groups, and the entire instance.
-- Auto-populate fields with variables and quick actions.
-- Ensure proper tracking of bugs, features, and other work items.
-- Format [Service Desk email responses](service_desk/configure.md#use-a-custom-template-for-service-desk-tickets).
-
 You can define templates to use as descriptions
-for your:
+for your [issues](issues/_index.md) and [merge requests](merge_requests/_index.md).
 
-- [issues](issues/_index.md)
-- [epics](../group/epics/epic_work_items.md)
-- [tasks](../tasks.md)
-- [merge requests](merge_requests/_index.md)
+You can define these templates in a project, group, or instance. Projects
+inherit the templates defined at a higher level.
 
-Projects inherit templates from their group and instance.
+You might want to use these templates:
 
-Templates must be:
+- For different stages of your workflow, for example, feature proposal, feature improvement, or a bug report.
+- For every issue or merge request for a specific project, so the layout is consistent.
+- For a [Service Desk email template](service_desk/configure.md#use-a-custom-template-for-service-desk-tickets).
+
+For description templates to work, they must be:
 
 - Saved with the `.md` extension.
-- Stored in your project's repository in the `.gitlab/issue_templates` or `.gitlab/merge_request_templates` directory.
-- Present on the default branch.
+- Stored in your project's repository in the `.gitlab/issue_templates`
+  or `.gitlab/merge_request_templates` directory.
+- Be present on the default branch.
 
 ## Create an issue template
 
 Create a new Markdown (`.md`) file inside the `.gitlab/issue_templates/`
 directory in your repository.
-
-{{< alert type="note" >}}
-
-Issue templates are supported in all types of Work item including issues, epics, tasks, objectives and key results.
-
-{{< /alert >}}
 
 To create an issue description template:
 
@@ -95,7 +75,7 @@ When you create or edit an issue or a merge request, it shows in the **Choose a 
 
 To apply a template:
 
-1. Create or edit an issue, work item, or a merge request.
+1. Create or edit an issue or a merge request.
 1. Select the **Choose a template** dropdown list.
 1. If the **Description** text box hasn't been empty, to confirm, select **Apply template**.
 1. Select **Save changes**.
@@ -104,7 +84,7 @@ When you select a description template, its content is copied to the description
 
 To discard any changes to the description you've made after selecting the template: expand the **Choose a template** dropdown list and select **Reset template**.
 
-![Choosing a description template in an issue](img/description_templates_v17-10.png)
+![Choosing a description template in an issue](img/description_templates_v14_7.png)
 
 {{< alert type="note" >}}
 
