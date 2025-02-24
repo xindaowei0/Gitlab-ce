@@ -1,8 +1,7 @@
 <script>
 import { GlFilteredSearch, GlSorting } from '@gitlab/ui';
-import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
-import { TOKENS, SORT_OPTIONS } from '../constants';
-import { initializeValuesFromQuery, buildSortedUrl } from '../utils';
+import { SORT_OPTIONS, TOKENS } from '../constants';
+import { initializeValuesFromQuery, goTo } from '../utils';
 
 export default {
   components: {
@@ -10,10 +9,10 @@ export default {
     GlSorting,
   },
   data() {
-    const { tokens, sorting } = initializeValuesFromQuery();
+    const { sorting, tokens } = initializeValuesFromQuery();
     return {
-      tokens,
       sorting,
+      tokens,
     };
   },
   computed: {
@@ -39,27 +38,13 @@ export default {
       }
     },
     search(tokens) {
-      const newParams = {};
-
-      tokens?.forEach((token) => {
-        if (typeof token === 'string') {
-          newParams.search = token;
-        } else if (['created', 'expires', 'last_used'].includes(token.type)) {
-          const isBefore = token.value.operator === '<';
-          const key = `${token.type}${isBefore ? '_before' : '_after'}`;
-          newParams[key] = token.value.data;
-        } else {
-          newParams[token.type] = token.value.data;
-        }
-      });
-      const newUrl = setUrlParams(newParams, window.location.href, true);
-      visitUrl(newUrl);
+      goTo(this.sorting.value, this.sorting.isAsc, tokens);
     },
-    handleSortChange(value) {
-      visitUrl(buildSortedUrl(value, this.sorting.isAsc));
+    handleSortChange(sortValue) {
+      goTo(sortValue, this.sorting.isAsc, this.tokens);
     },
-    handleSortDirectionChange(isAsc) {
-      visitUrl(buildSortedUrl(this.sorting.value, isAsc));
+    handleSortDirectionChange(sortIsAsc) {
+      goTo(this.sorting.value, sortIsAsc, this.tokens);
     },
   },
   SORT_OPTIONS,
