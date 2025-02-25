@@ -18,7 +18,9 @@ module Types
 
         field :children, ::Types::WorkItemType.connection_type,
           null: true, complexity: 5,
-          description: 'Child work items.'
+          description: 'Child work items.',
+          resolver: Resolvers::WorkItems::ChildrenResolver,
+          extras: [:lookahead]
 
         field :ancestors, ::Types::WorkItemType.connection_type,
           null: true, complexity: 5,
@@ -54,13 +56,6 @@ module Types
         # rubocop: enable CodeReuse/ActiveRecord
 
         alias_method :has_children, :has_children?
-
-        def children
-          relation = object.children
-          relation = relation.inc_relations_for_permission_check unless object.children.loaded?
-
-          relation
-        end
       end
       # rubocop:enable Graphql/AuthorizeTypes
     end

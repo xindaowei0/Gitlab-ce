@@ -31,6 +31,8 @@ class WorkItem < Issue
     includes(:author, :work_item_type, project: :project_feature)
   }
 
+  scope :in_parents, ->(parents) { joins(:parent_link).where(work_item_parent_links: { work_item_parent: parents }) }
+
   class << self
     def find_by_namespace_and_iid!(namespace, iid)
       find_by!(namespace: namespace, iid: iid)

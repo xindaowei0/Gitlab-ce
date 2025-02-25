@@ -85,18 +85,16 @@ module WorkItems
       related_groups_with_access.select(:id)
     end
 
-    def related_groups_with_access
+    def related_groups_with_access(groups = related_groups)
       # If the user is not signed in, we just return public groups
-      return related_groups.public_to_user unless current_user
+      return groups.public_to_user unless current_user
 
       # If the user is an admin or a member of the root group, they will have read access to all
       # work items in the subgroups so we can skip the expensive permissions check
-      if Ability.allowed?(current_user, :read_all_resources) || root_ancestor_group.member?(current_user)
-        return related_groups
-      end
+      return groups if Ability.allowed?(current_user, :read_all_resources) || root_ancestor_group&.member?(current_user)
 
       Group.id_in(
-        Group.groups_user_can(related_groups, current_user, :read_work_item, same_root: true)
+        Group.groups_user_can(groups, current_user, :read_work_item, same_root: true)
       )
     end
 
