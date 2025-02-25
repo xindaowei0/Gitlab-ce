@@ -20,23 +20,12 @@ export default {
 <template>
   <multi-step-form-template :title="option.title" :current-step="2" :steps-total="2">
     <template #next>
-      <gl-button
-        category="primary"
-        variant="confirm"
-        :disabled="true"
-        data-testid="create-project-button"
-        @click="$emit('create-project')"
-      >
+      <gl-button category="primary" variant="confirm" :disabled="true">
         {{ __('Create project') }}
       </gl-button>
     </template>
     <template #back>
-      <gl-button
-        category="primary"
-        data-testid="create-project-back-button"
-        variant="default"
-        @click="$emit('back')"
-      >
+      <gl-button category="primary" variant="default" @click="$emit('back')">
         {{ __('Go back') }}
       </gl-button>
     </template>
