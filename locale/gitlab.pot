@@ -25040,6 +25040,9 @@ msgstr ""
 msgid "Filter by test cases that are currently open."
 msgstr ""
 
+msgid "Filter list for %{title}"
+msgstr ""
+
 msgid "Filter parameters are not valid. Make sure that the end date is after the start date."
 msgstr ""
 
@@ -25658,6 +25661,15 @@ msgstr ""
 msgid "Geo|%{label} should be between 1-999"
 msgstr ""
 
+msgid "Geo|%{noBoldStart}Next sync retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
+msgstr ""
+
+msgid "Geo|%{noBoldStart}Next verification retry:%{noBoldEnd} Retry #%{retryCount} scheduled %{timeAgo}"
+msgstr ""
+
+msgid "Geo|%{replicableClass} - %{id}"
+msgstr ""
+
 msgid "Geo|%{timeAgoStr} (%{pendingEvents} events)"
 msgstr ""
 
@@ -25697,6 +25709,9 @@ msgstr ""
 msgid "Geo|Allowed Geo IP should contain valid IP addresses"
 msgstr ""
 
+msgid "Geo|Checksum: %{verificationChecksum}"
+msgstr ""
+
 msgid "Geo|Checksummed"
 msgstr ""
 
@@ -25725,6 +25740,12 @@ msgid "Geo|Consult Geo troubleshooting information"
 msgstr ""
 
 msgid "Geo|Container repositories synchronization concurrency limit"
+msgstr ""
+
+msgid "Geo|Core information"
+msgstr ""
+
+msgid "Geo|Created: %{timeAgo}"
 msgstr ""
 
 msgid "Geo|Data replication lag"
@@ -25757,7 +25778,13 @@ msgstr ""
 msgid "Geo|Edit your search and try again."
 msgstr ""
 
+msgid "Geo|Error: %{message}"
+msgstr ""
+
 msgid "Geo|Errors:"
+msgstr ""
+
+msgid "Geo|Expected checksum: %{verificationChecksum}"
 msgstr ""
 
 msgid "Geo|External URL"
@@ -25799,6 +25826,9 @@ msgstr ""
 msgid "Geo|Healthy"
 msgstr ""
 
+msgid "Geo|ID: %{id}"
+msgstr ""
+
 msgid "Geo|If enabled, GitLab will handle Object Storage replication using Geo."
 msgstr ""
 
@@ -25823,7 +25853,13 @@ msgstr ""
 msgid "Geo|Last event ID processed"
 msgstr ""
 
+msgid "Geo|Last synced: %{timeAgo}"
+msgstr ""
+
 msgid "Geo|Last time verified"
+msgstr ""
+
+msgid "Geo|Last verified: %{timeAgo}"
 msgstr ""
 
 msgid "Geo|Learn more about Geo"
@@ -25839,6 +25875,12 @@ msgid "Geo|Make everyone on your team more productive regardless of their locati
 msgstr ""
 
 msgid "Geo|Minimum interval in days"
+msgstr ""
+
+msgid "Geo|Missing on Primary!"
+msgstr ""
+
+msgid "Geo|Model Record ID: %{modelRecordId}"
 msgstr ""
 
 msgid "Geo|Model record: %{modelRecordId}"
@@ -25917,6 +25959,24 @@ msgid "Geo|Replicating"
 msgstr ""
 
 msgid "Geo|Replication Details"
+msgstr ""
+
+msgid "Geo|Replication Status::Failed"
+msgstr ""
+
+msgid "Geo|Replication Status::Pending"
+msgstr ""
+
+msgid "Geo|Replication Status::Started"
+msgstr ""
+
+msgid "Geo|Replication Status::Synced"
+msgstr ""
+
+msgid "Geo|Replication Status::Unknown"
+msgstr ""
+
+msgid "Geo|Replication information"
 msgstr ""
 
 msgid "Geo|Replication slot WAL"
@@ -26081,6 +26141,24 @@ msgstr ""
 msgid "Geo|Verification"
 msgstr ""
 
+msgid "Geo|Verification Status::Disabled"
+msgstr ""
+
+msgid "Geo|Verification Status::Failed"
+msgstr ""
+
+msgid "Geo|Verification Status::Pending"
+msgstr ""
+
+msgid "Geo|Verification Status::Started"
+msgstr ""
+
+msgid "Geo|Verification Status::Succeeded"
+msgstr ""
+
+msgid "Geo|Verification Status::Unknown"
+msgstr ""
+
 msgid "Geo|Verification concurrency limit"
 msgstr ""
 
@@ -26088,6 +26166,9 @@ msgid "Geo|Verification failed - %{error}"
 msgstr ""
 
 msgid "Geo|Verification information"
+msgstr ""
+
+msgid "Geo|Verification started: %{timeAgo}"
 msgstr ""
 
 msgid "Geo|Verification status"
