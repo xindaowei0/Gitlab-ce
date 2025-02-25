@@ -109,7 +109,15 @@ module Gitlab
     def users
       return User.none unless Ability.allowed?(current_user, :read_users_list)
 
-      UsersFinder.new(current_user, { search: query, use_minimum_char_limit: false }).execute
+      source_ids = if current_user && Feature.enabled?(:users_search_scoped_to_authorized_namespaces, current_user)
+                     group_ids = current_user.authorized_groups.self_and_ancestors.pluck_primary_key
+                     project_ids = current_user.authorized_projects.pluck_primary_key
+                     group_ids + project_ids
+                   end
+
+      UsersFinder
+        .new(current_user, { search: query, use_minimum_char_limit: false, member_source_ids: source_ids })
+        .execute
     end
 
     # highlighting is only performed by Elasticsearch backed results

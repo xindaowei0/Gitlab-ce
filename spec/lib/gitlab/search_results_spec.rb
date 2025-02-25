@@ -313,16 +313,53 @@ RSpec.describe Gitlab::SearchResults, feature_category: :global_search do
     end
 
     describe '#users' do
+      let_it_be(:group) { create(:group) }
+
       it 'does not call the UsersFinder when the current_user is not allowed to read users list' do
         allow(Ability).to receive(:allowed?).and_return(false)
 
-        expect(UsersFinder).not_to receive(:new).with(user, { search: 'foo', use_minimum_char_limit: false }).and_call_original
+        expect(UsersFinder).not_to receive(:new).with(user, anything).and_call_original
 
         results.objects('users')
       end
 
-      it 'calls the UsersFinder' do
-        expect(UsersFinder).to receive(:new).with(user, { search: 'foo', use_minimum_char_limit: false }).and_call_original
+      context 'when the users_search_scoped_to_authorized_namespaces feature flag is disabled' do
+        before do
+          stub_feature_flags(users_search_scoped_to_authorized_namespaces: false)
+        end
+
+        it 'calls the UsersFinder without source ids' do
+          expect(UsersFinder).to receive(:new)
+            .with(user, { search: 'foo', use_minimum_char_limit: false, member_source_ids: nil })
+            .and_call_original
+
+          results.objects('users')
+        end
+      end
+
+      it 'calls the UsersFinder with source_ids' do
+        group.add_developer(user)
+
+        expect(UsersFinder).to receive(:new) do |_, params|
+          expect(params[:search]).to eq('foo')
+          expect(params[:use_minimum_char_limit]).to be false
+          expect(params[:member_source_ids]).to match_array(group.id, project.id)
+          expect(params[:member_source_ids].size).to eq(2)
+        end.and_call_original
+
+        results.objects('users')
+      end
+
+      it 'includes ids from authorized groups and their ancestors' do
+        nested_group = create(:group, parent: group)
+        nested_group.add_developer(user)
+
+        expect(UsersFinder).to receive(:new) do |_, params|
+          expect(params[:search]).to eq('foo')
+          expect(params[:use_minimum_char_limit]).to be false
+          expect(params[:member_source_ids]).to match_array(nested_group.id, group.id, project.id)
+          expect(params[:member_source_ids].size).to eq(3)
+        end.and_call_original
 
         results.objects('users')
       end
