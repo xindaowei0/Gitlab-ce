@@ -170,6 +170,20 @@ module Ci
       )
     end
 
+    scope :eager_load_everything, -> do
+      includes(
+        [
+          { pipeline: [:project, :user] },
+          :job_artifacts_archive,
+          :metadata,
+          :trigger_request,
+          :project,
+          :user,
+          :tags
+        ]
+      )
+    end
+
     scope :with_exposed_artifacts, -> do
       joins(:metadata).merge(Ci::BuildMetadata.with_exposed_artifacts)
         .includes(:metadata, :job_artifacts_metadata)
@@ -485,7 +499,10 @@ module Ci
     end
 
     def archived?
-      degenerated? || super
+      return true if degenerated?
+
+      archive_builds_older_than = Gitlab::CurrentSettings.current_application_settings.archive_builds_older_than
+      archive_builds_older_than.present? && created_at < archive_builds_older_than
     end
 
     def playable?
@@ -1199,7 +1216,7 @@ module Ci
     end
 
     def token
-      return encoded_jwt if user&.has_composite_identity? || use_jwt_for_ci_cd_job_token?
+      return encoded_jwt if user&.has_composite_identity? || Feature.enabled?(:ci_job_token_jwt, user)
 
       super
     end
@@ -1213,10 +1230,6 @@ module Ci
     end
 
     private
-
-    def use_jwt_for_ci_cd_job_token?
-      namespace&.root_ancestor&.namespace_settings&.jwt_ci_cd_job_token_enabled?
-    end
 
     def encoded_jwt
       ::Ci::JobToken::Jwt.encode(self)

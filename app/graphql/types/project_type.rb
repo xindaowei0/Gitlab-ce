@@ -40,6 +40,16 @@ module Types
         description: 'ID of the pipeline creation request.'
     end
 
+    field :ci_pipeline_inputs, GraphQL::Types::JSON, # rubocop:disable Graphql/JSONType
+      null: true,
+      calls_gitaly: true,
+      experiment: { milestone: '17.10' },
+      description: 'Inputs to create a pipeline.' do
+      argument :ref, GraphQL::Types::String,
+        required: true,
+        description: 'Ref where to create the pipeline.'
+    end
+
     field :full_path, GraphQL::Types::ID,
       null: false,
       description: 'Full path of the project.'
@@ -912,6 +922,17 @@ module Types
 
     def container_repositories_count
       project.container_repositories.size
+    end
+
+    def ci_pipeline_inputs(ref:)
+      response = ::Ci::PipelineCreation::FindCiConfigSpecService.new(
+        current_user: context[:current_user],
+        project: object,
+        ref: ref).execute
+
+      raise Gitlab::Graphql::Errors::MutationError, response.message if response.error?
+
+      response.dig(:spec, :inputs) || {}
     end
 
     def ci_config_variables(ref:)
