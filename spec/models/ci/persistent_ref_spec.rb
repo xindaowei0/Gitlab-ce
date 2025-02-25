@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Ci::PersistentRef do
+RSpec.describe Ci::PersistentRef, feature_category: :continuous_integration do
   it 'cleans up persistent refs async after pipeline finished' do
     pipeline = create(:ci_pipeline, :running)
 
@@ -80,6 +80,15 @@ RSpec.describe Ci::PersistentRef do
           subject
 
           expect(pipeline.persistent_ref).not_to be_exist
+        end
+      end
+
+      context 'when there is other error' do
+        it 'drops the pipeline' do
+          expect(pipeline.persistent_ref).to receive(:create_ref).once.and_raise('Gitaly server error')
+          expect { subject }
+            .to change { pipeline.reload.status }.to('failed')
+            .and change { pipeline.reload.failure_reason }.to('pipeline_ref_creation_failure')
         end
       end
     end

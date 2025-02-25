@@ -27,6 +27,7 @@ module Ci
     def create
       create_ref(sha, path)
     rescue StandardError => e
+      pipeline.drop!(:pipeline_ref_creation_failure)
       Gitlab::ErrorTracking
         .track_exception(e, pipeline_id: pipeline.id)
     end

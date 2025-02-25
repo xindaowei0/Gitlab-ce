@@ -4089,13 +4089,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     context 'for pipeline ref existence' do
-      it 'ensures pipeline ref creation' do
-        expect(job.pipeline).to receive(:ensure_persistent_ref).once.and_call_original
-        expect(job.pipeline.persistent_ref).to receive(:create).once
-
-        run_job_without_exception
-      end
-
       it 'ensures that it is not run in database transaction' do
         expect(job.pipeline.persistent_ref).to receive(:create) do
           expect(ApplicationRecord).not_to be_inside_transaction

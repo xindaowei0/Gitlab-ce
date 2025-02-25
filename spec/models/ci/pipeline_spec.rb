@@ -2262,32 +2262,6 @@ RSpec.describe Ci::Pipeline, :mailer, factory_default: :keep, feature_category: 
     end
   end
 
-  describe '#ensure_persistent_ref' do
-    subject { pipeline.ensure_persistent_ref }
-
-    let(:pipeline) { create(:ci_pipeline, project: project) }
-
-    context 'when the persistent ref does not exist' do
-      it 'creates a ref' do
-        expect(pipeline.persistent_ref).to receive(:create).once
-
-        subject
-      end
-    end
-
-    context 'when the persistent ref exists' do
-      before do
-        pipeline.persistent_ref.create # rubocop:disable Rails/SaveBang
-      end
-
-      it 'does not create a ref' do
-        expect(pipeline.persistent_ref).not_to receive(:create)
-
-        subject
-      end
-    end
-  end
-
   describe '#branch?' do
     subject { pipeline.branch? }
 

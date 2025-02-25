@@ -1387,12 +1387,6 @@ module Ci
       self.ci_ref = Ci::Ref.ensure_for(self)
     end
 
-    def ensure_persistent_ref
-      return if persistent_ref.exist?
-
-      persistent_ref.create
-    end
-
     # For dependent bridge jobs we reset the upstream bridge recursively
     # to reflect that a downstream pipeline is running again
     def reset_source_bridge!(current_user)

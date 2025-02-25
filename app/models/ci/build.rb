@@ -140,7 +140,6 @@ module Ci
     delegate :apple_app_store_integration, to: :project
     delegate :google_play_integration, to: :project
     delegate :diffblue_cover_integration, to: :project
-    delegate :ensure_persistent_ref, to: :pipeline
     delegate :enable_debug_trace!, to: :metadata
 
     serialize :options # rubocop:disable Cop/ActiveRecordSerialize
@@ -351,8 +350,6 @@ module Ci
 
       after_transition pending: :running do |build|
         build.run_after_commit do
-          build.ensure_persistent_ref
-
           build.execute_hooks
         end
       end

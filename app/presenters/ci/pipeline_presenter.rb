@@ -19,7 +19,8 @@ module Ci
         deployments_limit_exceeded: 'The pipeline deployments limit was exceeded.',
         project_deleted: 'The project associated with this pipeline was deleted.',
         filtered_by_rules: Ci::Pipeline.rules_failure_message,
-        filtered_by_workflow_rules: Ci::Pipeline.workflow_rules_failure_message }
+        filtered_by_workflow_rules: Ci::Pipeline.workflow_rules_failure_message,
+        pipeline_ref_creation_failure: 'Failed to create pipeline ref.' }
     end
 
     presents ::Ci::Pipeline, as: :pipeline
