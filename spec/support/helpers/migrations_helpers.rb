@@ -11,6 +11,8 @@ ERROR
   def migration_out_of_test_window?(migration_class)
     return false if ENV.fetch('RUN_ALL_MIGRATION_TESTS', false)
 
+    min_milestone = Gitlab::Database.min_schema_gitlab_version
+
     if migration_class < Gitlab::Database::Migration[1.0]
       # Skip unless database migration older than min_schema_gitlab_version
       milestone = migration_class.try(:milestone)
@@ -20,12 +22,46 @@ ERROR
       return true unless milestone
 
       migration_milestone = Gitlab::VersionInfo.parse_from_milestone(milestone)
-      min_milestone = Gitlab::Database.min_schema_gitlab_version
 
       migration_milestone < min_milestone
     elsif migration_class < Gitlab::BackgroundMigration::BatchedMigrationJob
-      # Skip batched background migrations that are already finalized
-      finalized_by_version.present?
+      finalized_by = finalized_by_version.presence
+
+      # Execute tests for batched background migrations that are not yet finalized
+      return false unless finalized_by
+
+      finalized_migration_file = Dir[
+        "db/post_migrate/#{finalized_by}_*.rb",
+        "db/migrate/#{finalized_by}_*.rb"
+      ].first
+
+      # Execute tests if we can't find the migration file
+      return false unless finalized_migration_file
+
+      require Rails.root.join(finalized_migration_file).to_s
+
+      matches = File.basename(finalized_migration_file).match(/\A\d+_(?<name>.*)\.rb\z/)
+
+      # Execute tests if we can't find migration class name
+      return false unless matches[:name]
+
+      migration_class = begin
+        matches[:name].classify.constantize
+      rescue NameError
+        nil
+      end
+
+      # Execute tests if we can't find migration class
+      return false unless migration_class
+
+      migration_milestone = migration_class.milestone
+
+      # Missing milestone indicates that the migration is pre-16.7,
+      # which is old enough not to execute its tests
+      return true unless milestone
+
+      # Skip tests if finalized before the last required stop
+      migration_milestone < min_milestone
     else
       false
     end
