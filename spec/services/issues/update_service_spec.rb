@@ -105,15 +105,6 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
         expect(issue.issue_customer_relations_contacts.last.contact).to eq contact
       end
 
-      it 'publishes created event' do
-        expect { update_issue(opts) }
-          .to publish_event(::WorkItems::WorkItemUpdatedEvent).with(
-            id: issue.id,
-            namespace_id: issue.namespace_id,
-            updated_attributes: %w[title updated_at description milestone_id updated_by_id due_date lock_version title_html description_html last_edited_at last_edited_by_id discussion_locked]
-          )
-      end
-
       context 'with lock_version' do
         let(:opts) do
           {
@@ -1429,43 +1420,21 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
     end
 
     context 'move issue to another project' do
-      shared_examples 'move issue to another project' do
-        let_it_be(:target_project) { create(:project) }
+      let(:target_project) { create(:project) }
 
-        context 'valid project' do
-          before do
-            target_project.add_maintainer(user)
-          end
-
-          it 'calls the move service with the proper issue and project' do
-            expect_next_instance_of(move_service_class) do |service|
-              expect(service).to receive(:execute).and_call_original
-            end
-
-            new_issue = update_issue(target_project: target_project)
-
-            expect(new_issue.project).to eq(target_project)
-          end
+      context 'valid project' do
+        before do
+          target_project.add_maintainer(user)
         end
-      end
 
-      context 'with work_item_move_and_clone disabled' do
-        it_behaves_like 'move issue to another project' do
-          let(:move_service_class) { Issues::MoveService }
+        it 'calls the move service with the proper issue and project' do
+          move_stub = instance_double(Issues::MoveService)
+          allow(Issues::MoveService).to receive(:new).and_return(move_stub)
+          allow(move_stub).to receive(:execute).with(issue, target_project).and_return(issue)
 
-          before do
-            stub_feature_flags(work_item_move_and_clone: false)
-          end
-        end
-      end
+          expect(move_stub).to receive(:execute).with(issue, target_project)
 
-      context 'with work_item_move_and_clone enabled' do
-        it_behaves_like 'move issue to another project' do
-          let(:move_service_class) { ::WorkItems::DataSync::MoveService }
-
-          before do
-            stub_feature_flags(work_item_move_and_clone: true)
-          end
+          update_issue(target_project: target_project)
         end
       end
     end
@@ -1510,7 +1479,7 @@ RSpec.describe Issues::UpdateService, :mailer, feature_category: :team_planning 
       end
     end
 
-    context 'when changing relative position of an issue ' do
+    context 'when moving an issue ' do
       it 'raises an error for invalid move ids' do
         opts = { move_between_ids: [9000, non_existing_record_id] }
 

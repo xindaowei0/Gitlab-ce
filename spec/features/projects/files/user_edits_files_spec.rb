@@ -201,8 +201,7 @@ RSpec.describe 'Projects > Files > User edits files', :js, feature_category: :so
 
     it 'opens the Web IDE in a forked project', :sidekiq_might_not_need_inline do
       click_link('.gitignore')
-      click_button 'Edit'
-      click_link_or_button 'Web IDE'
+      edit_in_web_ide
 
       expect_fork_prompt
 

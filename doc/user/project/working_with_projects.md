@@ -549,8 +549,7 @@ Prerequisites:
 
 {{< alert type="note" >}}
 
-When you change the repository path, users may experience issues if they push to, or pull from, the old URL.
-For more information on redirect duration and its side-effects, see
+When you change the repository path, users may experience issues if they push to, or pull from, the old URL. For more information, see
 [redirects when renaming repositories](repository/_index.md#repository-path-changes).
 
 {{< /alert >}}
@@ -597,7 +596,7 @@ To leave a project:
 
 {{< /details >}}
 
-You can add compliance frameworks to projects in a group that has a [compliance framework](../compliance/compliance_frameworks.md).
+You can add compliance frameworks to projects in a group that has a [compliance framework](../group/compliance_frameworks.md).
 
 ## Manage project access through LDAP groups
 

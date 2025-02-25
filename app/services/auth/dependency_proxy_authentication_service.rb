@@ -7,9 +7,15 @@ module Auth
     DEFAULT_EXPIRE_TIME = 1.minute
     REQUIRED_ABILITIES = %i[read_container_image create_container_image].freeze
 
+    MISSING_ABILITIES_MESSAGE = 'Dependency proxy missing authentication abilities'
+
     def execute(authentication_abilities:)
       return error('dependency proxy not enabled', 404) unless ::Gitlab.config.dependency_proxy.enabled
       return error('access forbidden', 403) unless valid_user_actor?(authentication_abilities)
+
+      unless deploy_token || has_required_abilities?(authentication_abilities)
+        log_missing_authentication_abilities(authentication_abilities)
+      end
 
       { token: authorized_token.encoded }
     end
@@ -44,9 +50,19 @@ module Auth
         else
           current_user
         end
+      elsif Feature.enabled?(:enforce_pat_scopes_for_dependency_proxy, feature_user)
+        enforce_pat_scopes(authentication_abilities)
       else
         current_user || valid_deploy_token?
       end
+    end
+
+    # Move this inline to valid_user_actor? when enforce_pat_scopes_for_dependency_proxy is permanently enabled
+    def enforce_pat_scopes(authentication_abilities)
+      return true if valid_deploy_token?
+      return true if has_required_abilities?(authentication_abilities)
+
+      false
     end
 
     def has_required_abilities?(authentication_abilities)
@@ -87,6 +103,17 @@ module Auth
 
     def personal_access_token_user?
       raw_token && current_user && (current_user.human? || current_user.service_account?)
+    end
+
+    def log_missing_authentication_abilities(authentication_abilities)
+      log_info = {
+        message: MISSING_ABILITIES_MESSAGE,
+        authentication_abilities: authentication_abilities,
+        username: current_user&.username,
+        user_id: current_user&.id
+      }.compact
+
+      Gitlab::AuthLogger.warn(log_info)
     end
   end
 end
