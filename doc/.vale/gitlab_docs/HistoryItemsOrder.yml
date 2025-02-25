@@ -11,4 +11,4 @@ level: error
 nonword: true
 scope: raw
 tokens:
-  - '\{\{< /history >\}\}\n\n?\{\{< details >\}\}'
+  - '^\>[^\n]*\n\nDETAILS'

@@ -1,9 +1,9 @@
 import Vue from 'vue';
-import CredentialsFilterSortApp from './components/credentials_filter_sort_app.vue';
+import CredentialsFilterApp from './components/credentials_filter_app.vue';
 
-export const initCredentialsFilterSortApp = () => {
+export const initCredentialsFilterApp = () => {
   return new Vue({
-    el: document.querySelector('#js-credentials-filter-sort-app'),
-    render: (createElement) => createElement(CredentialsFilterSortApp),
+    el: document.querySelector('#js-credentials-filter-app'),
+    render: (createElement) => createElement(CredentialsFilterApp),
   });
 };
