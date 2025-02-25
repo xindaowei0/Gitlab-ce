@@ -85,8 +85,6 @@ export default {
       :default-max-date="maxDate"
       :same-day-selection="includeSelectedDate"
       :tooltip="maxDateRangeTooltip"
-      :from-label="__('From')"
-      :to-label="__('To')"
       theme="animate-picker"
       width="xl"
       start-picker-class="js-daterange-picker-from gl-flex gl-flex-col md:gl-flex-row md:gl-items-center gl-grow"
