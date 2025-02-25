@@ -6185,7 +6185,7 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     where(:composite_identity?, :jwt_enabled?, :expected_token) do
       true  | true  | ref(:jwt_token)
       true  | false | ref(:jwt_token)
-      false | true  | ref(:jwt_token)
+      false | true  | ref(:database_token)
       false | false | ref(:database_token)
     end
 
