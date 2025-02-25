@@ -29,7 +29,7 @@ class MergeRequestPollCachedWidgetEntity < IssuableEntity
   end
 
   expose :commits_without_merge_commits, using: MergeRequestWidgetCommitEntity do |merge_request|
-    merge_request.recent_commits.without_merge_commits
+    merge_request.recent_commits(load_from_gitaly: Feature.enabled?(:more_commits_from_gitaly, @target_project)).without_merge_commits
   end
 
   expose :diff_head_sha do |merge_request|
