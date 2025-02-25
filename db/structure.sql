@@ -16196,6 +16196,20 @@ CREATE SEQUENCE merge_request_metrics_id_seq
 
 ALTER SEQUENCE merge_request_metrics_id_seq OWNED BY merge_request_metrics.id;
 
+CREATE TABLE merge_request_migration_exclusions (
+    id bigint NOT NULL,
+    merge_request_id bigint NOT NULL
+);
+
+CREATE SEQUENCE merge_request_migration_exclusions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1;
+
+ALTER SEQUENCE merge_request_migration_exclusions_id_seq OWNED BY merge_request_migration_exclusions.id;
+
 CREATE TABLE merge_request_predictions (
     merge_request_id bigint NOT NULL,
     created_at timestamp with time zone NOT NULL,
@@ -25683,6 +25697,8 @@ ALTER TABLE ONLY merge_request_merge_schedules ALTER COLUMN id SET DEFAULT nextv
 
 ALTER TABLE ONLY merge_request_metrics ALTER COLUMN id SET DEFAULT nextval('merge_request_metrics_id_seq'::regclass);
 
+ALTER TABLE ONLY merge_request_migration_exclusions ALTER COLUMN id SET DEFAULT nextval('merge_request_migration_exclusions_id_seq'::regclass);
+
 ALTER TABLE ONLY merge_request_predictions ALTER COLUMN merge_request_id SET DEFAULT nextval('merge_request_predictions_merge_request_id_seq'::regclass);
 
 ALTER TABLE ONLY merge_request_requested_changes ALTER COLUMN id SET DEFAULT nextval('merge_request_requested_changes_id_seq'::regclass);
@@ -28228,6 +28244,9 @@ ALTER TABLE ONLY merge_request_merge_schedules
 
 ALTER TABLE ONLY merge_request_metrics
     ADD CONSTRAINT merge_request_metrics_pkey PRIMARY KEY (id);
+
+ALTER TABLE ONLY merge_request_migration_exclusions
+    ADD CONSTRAINT merge_request_migration_exclusions_pkey PRIMARY KEY (id);
 
 ALTER TABLE ONLY merge_request_predictions
     ADD CONSTRAINT merge_request_predictions_pkey PRIMARY KEY (merge_request_id);

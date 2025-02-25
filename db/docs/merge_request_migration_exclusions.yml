@@ -1,0 +1,10 @@
+---
+table_name: merge_request_migration_exclusions
+feature_categories:
+- code_review_workflow
+description: Store MR ids for exclusion during migrations
+introduced_by_url:
+milestone: '17.10'
+gitlab_schema: gitlab_main_cell
+exempt_from_sharding: true
+table_size: small
