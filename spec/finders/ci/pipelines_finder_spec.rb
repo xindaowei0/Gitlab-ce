@@ -220,7 +220,18 @@ RSpec.describe Ci::PipelinesFinder do
       let!(:pipeline2) { create(:ci_pipeline, project: project, updated_at: 4.days.ago) }
       let!(:pipeline3) { create(:ci_pipeline, project: project, updated_at: 1.hour.ago) }
 
-      it 'returns deployments with matched updated_at' do
+      it 'returns pipelines with matched updated_at' do
+        is_expected.to match_array([pipeline1])
+      end
+    end
+
+    context 'when created_at filters are specified' do
+      let(:params) { { created_before: 1.day.ago, created_after: 3.days.ago } }
+      let!(:pipeline1) { create(:ci_pipeline, project: project, created_at: 2.days.ago) }
+      let!(:pipeline2) { create(:ci_pipeline, project: project, created_at: 4.days.ago) }
+      let!(:pipeline3) { create(:ci_pipeline, project: project, created_at: 1.hour.ago) }
+
+      it 'returns pipelines with matched created_at' do
         is_expected.to match_array([pipeline1])
       end
     end
