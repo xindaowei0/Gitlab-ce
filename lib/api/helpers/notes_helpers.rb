@@ -5,12 +5,24 @@ module API
     module NotesHelpers
       include ::RendersNotes
 
-      def self.feature_category_per_noteable_type
-        {
-          Issue => :team_planning,
-          MergeRequest => :code_review_workflow,
-          Snippet => :source_code_management
-        }
+      NoteableType = Data.define(:noteable_class, :feature_category, :noteables_str, :parent_type) do
+        def initialize(
+          noteable_class:,
+          feature_category:,
+          noteables_str: noteable_class.to_s.underscore.pluralize,
+          parent_type: noteable_class.parent_class.to_s.underscore
+        )
+          super
+        end
+      end
+
+      def self.noteable_types
+        [
+          NoteableType.new(Issue, :team_planning),
+          NoteableType.new(MergeRequest, :code_review_workflow),
+          NoteableType.new(Snippet, :source_code_management),
+          NoteableType.new(WikiPage::Meta, :wikis, 'wikis', 'project')
+        ]
       end
 
       def update_note(noteable, note_id)
