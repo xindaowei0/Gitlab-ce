@@ -2918,19 +2918,10 @@ msgstr ""
 msgid "AccessTokens|An error occurred while fetching the tokens."
 msgstr ""
 
-msgid "AccessTokens|An error occurred while rotating the token."
-msgstr ""
-
 msgid "AccessTokens|Are you sure you want to revoke the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
-msgid "AccessTokens|Are you sure you want to revoke the token \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
-msgstr ""
-
 msgid "AccessTokens|Are you sure you want to rotate the %{accessTokenType} \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
-msgstr ""
-
-msgid "AccessTokens|Are you sure you want to rotate the token \"%{tokenName}\"? This action cannot be undone. Any tools that rely on this access token will stop working."
 msgstr ""
 
 msgid "AccessTokens|Are you sure?"
@@ -3055,16 +3046,10 @@ msgstr ""
 msgid "AccessTokens|Revoke"
 msgstr ""
 
-msgid "AccessTokens|Revoke the token \"%{tokenName}\"?"
-msgstr ""
-
 msgid "AccessTokens|Revoked"
 msgstr ""
 
 msgid "AccessTokens|Rotate"
-msgstr ""
-
-msgid "AccessTokens|Rotate the token \"%{tokenName}\"?"
 msgstr ""
 
 msgid "AccessTokens|Scopes"
@@ -7786,6 +7771,9 @@ msgid "ApprovalSettings|Prevent editing approval rules in merge requests"
 msgstr ""
 
 msgid "ApprovalSettings|Prevent editing approval rules in projects and merge requests"
+msgstr ""
+
+msgid "ApprovalSettings|Prevent editing approval rules in projects and merge requests."
 msgstr ""
 
 msgid "ApprovalSettings|Remove all approvals"
@@ -14966,6 +14954,9 @@ msgstr ""
 msgid "ComplianceFrameworks|Summary"
 msgstr ""
 
+msgid "ComplianceFrameworks|The compliance framework must be edited in top-level group %{linkStart}namespace%{linkEnd}"
+msgstr ""
+
 msgid "ComplianceFrameworks|The default framework can't be deleted"
 msgstr ""
 
@@ -14987,13 +14978,7 @@ msgstr ""
 msgid "ComplianceFrameworks|You can create a maximum of %{maxControlsNumber} controls"
 msgstr ""
 
-msgid "ComplianceFrameworks|You must create compliance frameworks in top-level group %{linkStart}namespace%{linkEnd}"
-msgstr ""
-
-msgid "ComplianceFrameworks|You must edit the compliance framework in top-level group %{linkStart}namespace%{linkEnd}"
-msgstr ""
-
-msgid "ComplianceFrameworks|You must have the Owner role for the top-level group %{strongStart}namespace%{strongEnd}"
+msgid "ComplianceFrameworks|You can only create the compliance framework in top-level group %{linkStart}namespace%{linkEnd}"
 msgstr ""
 
 msgid "ComplianceFrameworks|Your Compliance Project Frameworks CSV export for the group \"%{group_name}\" has been attached to this email."
@@ -53852,9 +53837,6 @@ msgstr ""
 msgid "Selected commits"
 msgstr ""
 
-msgid "Selected database"
-msgstr ""
-
 msgid "Selected for all items."
 msgstr ""
 
@@ -64351,9 +64333,6 @@ msgstr ""
 msgid "Vulnerability|Create a merge request to implement this solution, or download and apply the patch manually."
 msgstr ""
 
-msgid "Vulnerability|Dependency paths"
-msgstr ""
-
 msgid "Vulnerability|Description"
 msgstr ""
 
@@ -64502,9 +64481,6 @@ msgid "Vulnerability|Use AI to understand a vulnerability and suggest a fix"
 msgstr ""
 
 msgid "Vulnerability|View code flow"
-msgstr ""
-
-msgid "Vulnerability|View dependency paths"
 msgstr ""
 
 msgid "Vulnerability|View training"
