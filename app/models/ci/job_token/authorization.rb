@@ -24,7 +24,7 @@ module Ci
       scope :preload_origin_project, -> { includes(origin_project: :route) }
 
       # Record in SafeRequestStore a cross-project access attempt
-      def self.capture(origin_project:, accessed_project:)
+      def self.capture(origin_project:, accessed_project:, policies: [])
         label = origin_project == accessed_project ? 'same-project' : 'cross-project'
         track_internal_event(
           'authorize_job_token_with_disabled_scope',
@@ -44,7 +44,7 @@ module Ci
         # rule about job token scope may be satisfied but a subsequent rule in
         # the Declarative Policies may block the authorization.
         Gitlab::SafeRequestStore.fetch(REQUEST_CACHE_KEY) do
-          { accessed_project_id: accessed_project.id, origin_project_id: origin_project.id }
+          { accessed_project_id: accessed_project.id, origin_project_id: origin_project.id, policies: policies }
         end
       end
 
@@ -58,17 +58,29 @@ module Ci
 
         accessed_project_id = authorizations[:accessed_project_id]
         Ci::JobToken::LogAuthorizationWorker # rubocop:disable CodeReuse/Worker -- This method is called from a middleware and it's better tested
-          .perform_in(CAPTURE_DELAY, accessed_project_id, authorizations[:origin_project_id])
+          .perform_in(CAPTURE_DELAY, accessed_project_id, authorizations[:origin_project_id], authorizations[:policies])
       end
 
-      def self.log_captures!(accessed_project_id:, origin_project_id:)
-        upsert({
-          accessed_project_id: accessed_project_id,
-          origin_project_id: origin_project_id,
-          last_authorized_at: Time.current
-        },
-          unique_by: [:accessed_project_id, :origin_project_id],
-          on_duplicate: :update)
+      def self.log_captures!(accessed_project_id:, origin_project_id:, policies:)
+        current_time = Time.current
+        policies = policies.map(&:to_s).index_with(current_time)
+
+        transaction do
+          auth_log = find_by(
+            accessed_project_id: accessed_project_id,
+            origin_project_id: origin_project_id
+          )
+          job_token_policies = auth_log ? auth_log.job_token_policies.merge(policies) : policies
+
+          upsert({
+            accessed_project_id: accessed_project_id,
+            origin_project_id: origin_project_id,
+            last_authorized_at: current_time,
+            job_token_policies: job_token_policies
+          },
+            unique_by: [:accessed_project_id, :origin_project_id],
+            on_duplicate: :update)
+        end
       end
 
       def self.captured_authorizations

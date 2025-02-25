@@ -39,6 +39,14 @@ module Ci
         return true unless accessed_project.ci_inbound_job_token_scope_enabled?
         return false unless inbound_accessible?(accessed_project)
 
+        if policies.present?
+          Ci::JobToken::Authorization.capture(
+            origin_project: current_project,
+            accessed_project: accessed_project,
+            policies: policies
+          )
+        end
+
         policies_allowed_for_accessed_project?(accessed_project, policies)
       end
 
