@@ -121,7 +121,7 @@ module API
         return unless api_request? && user.is_a?(User)
 
         token = extract_personal_access_token
-        return unless PersonalAccessToken.find_by_token(token.to_s) # The token is not PAT, exit early
+        return unless user.human? # The token is not PAT, exit early
 
         ::Auth::DpopAuthenticationService.new(current_user: user,
           personal_access_token_plaintext: token,

@@ -61,11 +61,22 @@ RSpec.describe API::API, feature_category: :system_access do
         let_it_be(:user) { create(:user, dpop_enabled: true) }
         let_it_be(:personal_access_token) { create(:personal_access_token, user: user, scopes: [:api]) }
         let_it_be(:oauth_token) { create(:oauth_access_token, user: user, scopes: [:api]) }
+        let_it_be(:resource_access_token) do
+          create(:personal_access_token, user: create(:user, :project_bot, dpop_enabled: true))
+        end
+
         let_it_be(:dpop_proof) { generate_dpop_proof_for(user) }
 
         context 'when API is called with an OAuth token' do
           it 'does not invoke DPoP' do
             get api('/groups', oauth_access_token: oauth_token)
+            expect(response).to have_gitlab_http_status(:ok)
+          end
+        end
+
+        context 'when API is called with a resource access token' do
+          it 'does not invoke DPoP' do
+            get api('/groups', personal_access_token: resource_access_token)
             expect(response).to have_gitlab_http_status(:ok)
           end
         end
