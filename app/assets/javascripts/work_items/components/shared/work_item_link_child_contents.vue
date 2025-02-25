@@ -179,8 +179,8 @@ export default {
           isGroup: this.isGroup,
           issueAsWorkItem: this.issueAsWorkItem,
         });
-      const hasListRoute = this.$router.getRoutes().some((route) => route.name === 'workItem');
-      if (shouldDefaultNavigate || !hasListRoute) {
+
+      if (shouldDefaultNavigate) {
         this.$emit('click', e);
       } else {
         e.preventDefault();
