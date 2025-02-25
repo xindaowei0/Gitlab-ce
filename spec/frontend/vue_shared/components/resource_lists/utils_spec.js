@@ -23,7 +23,9 @@ describe('renderDeleteSuccessToast', () => {
   it('calls toast correctly', () => {
     renderDeleteSuccessToast(MOCK_PROJECT, MOCK_TYPE);
 
-    expect(toast).toHaveBeenCalledWith(`${MOCK_TYPE} '${MOCK_PROJECT.name}' is being deleted.`);
+    expect(toast).toHaveBeenCalledWith(
+      `${MOCK_TYPE} '${MOCK_PROJECT.nameWithNamespace}' is being deleted.`,
+    );
   });
 });
 

@@ -43,7 +43,6 @@ export default {
   },
   inject: {
     organizationGid: {},
-    groupsPath: {},
   },
   props: {
     shouldShowEmptyStateButtons: {
@@ -173,8 +172,8 @@ export default {
 
       try {
         this.setGroupIsDeleting(nodeIndex, true);
-        await axios.delete(this.groupsPath, {
-          params: { id: group.fullPath, ...deleteParams(group) },
+        await axios.delete(`/${group.fullPath}`, {
+          params: deleteParams(group),
         });
         this.$apollo.queries.groups.refetch();
         renderDeleteSuccessToast(group, this.$options.i18n.group);

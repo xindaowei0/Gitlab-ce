@@ -5,7 +5,7 @@ export const renderDeleteSuccessToast = (item, type) => {
   toast(
     sprintf(__("%{type} '%{name}' is being deleted."), {
       type,
-      name: item.name,
+      name: item.fullName || item.nameWithNamespace,
     }),
   );
 };
