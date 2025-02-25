@@ -1,7 +1,7 @@
 <script>
 import { GlIcon } from '@gitlab/ui';
 import { n__, sprintf } from '~/locale';
-import { LINKED_CATEGORIES_MAP, sprintfWorkItem } from '../../constants';
+import { LINKED_CATEGORIES_MAP, sprintfWorkItem, STATE_CLOSED } from '../../constants';
 import workItemLinkedItemsQuery from '../../graphql/work_item_linked_items.query.graphql';
 import { findLinkedItemsWidget } from '../../utils';
 import WorkItemRelationshipPopover from './work_item_relationship_popover.vue';
@@ -105,12 +105,17 @@ export default {
     },
     childBlockedByItems() {
       return this.childItemLinkedItems.filter((item) => {
-        return item.linkType === LINKED_CATEGORIES_MAP.IS_BLOCKED_BY;
+        return (
+          item.linkType === LINKED_CATEGORIES_MAP.IS_BLOCKED_BY &&
+          item.workItemState !== STATE_CLOSED
+        );
       });
     },
     childBlocksItems() {
       return this.childItemLinkedItems.filter((item) => {
-        return item.linkType === LINKED_CATEGORIES_MAP.BLOCKS;
+        return (
+          item.linkType === LINKED_CATEGORIES_MAP.BLOCKS && item.workItemState !== STATE_CLOSED
+        );
       });
     },
   },

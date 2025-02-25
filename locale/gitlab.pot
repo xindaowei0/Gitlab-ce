@@ -4128,9 +4128,6 @@ msgstr ""
 msgid "AdminSelfHostedModels|Model identifier"
 msgstr ""
 
-msgid "AdminSelfHostedModels|Model identifier (optional)"
-msgstr ""
-
 msgid "AdminSelfHostedModels|Model identifier must be less than 255 characters."
 msgstr ""
 
@@ -9790,14 +9787,6 @@ msgid "Block user"
 msgstr ""
 
 msgid "Blocked"
-msgstr ""
-
-msgid "Blocked by %d issue"
-msgid_plural "Blocked by %d issues"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Blocked issue"
 msgstr ""
 
 msgid "Blocked work items are not available for the current subscription tier"
