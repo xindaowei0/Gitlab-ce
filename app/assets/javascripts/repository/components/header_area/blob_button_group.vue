@@ -30,7 +30,7 @@ export default {
   },
   mixins: [getRefMixin, glFeatureFlagMixin()],
   inject: {
-    targetBranch: {
+    selectedBranch: {
       default: '',
     },
     originalBranch: {
@@ -161,7 +161,7 @@ export default {
       :ref="$options.replaceBlobModalId"
       :modal-id="$options.replaceBlobModalId"
       :commit-message="replaceCommitMessage"
-      :target-branch="targetBranch || ref"
+      :target-branch="selectedBranch || ref"
       :original-branch="originalBranch || ref"
       :can-push-code="userPermissions.pushCode"
       :can-push-to-branch="blobInfo.canCurrentUserPushToBranch"
@@ -173,7 +173,7 @@ export default {
       :delete-path="blobInfo.webPath"
       :modal-id="deleteModalId"
       :commit-message="deleteModalCommitMessage"
-      :target-branch="targetBranch || ref"
+      :target-branch="selectedBranch || ref"
       :original-branch="originalBranch || ref"
       :can-push-code="userPermissions.pushCode"
       :can-push-to-branch="blobInfo.canCurrentUserPushToBranch"
