@@ -130,6 +130,7 @@ class GraphqlController < ApplicationController
 
   def check_dpop!
     return unless current_user && Feature.enabled?(:dpop_authentication, current_user)
+    return unless sessionless_user? # DPoP is only enforced on token-based authentication
 
     token = extract_personal_access_token
     return unless PersonalAccessToken.find_by_token(token.to_s) # The token is not PAT, exit early

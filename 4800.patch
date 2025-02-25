@@ -1,0 +1,711 @@
+From 46ecbb6f4c2fd87daa552746f2b1cdcd8cf063fc Mon Sep 17 00:00:00 2001
+From: James Nutt <jnutt@gitlab.com>
+Date: Mon, 24 Feb 2025 13:11:55 +0000
+Subject: [PATCH 1/2] Remove dependency on graphlient
+
+Changelog: security
+---
+ Gemfile                                       |  1 -
+ Gemfile.checksum                              |  2 -
+ Gemfile.lock                                  |  7 --
+ Gemfile.next.checksum                         |  2 -
+ Gemfile.next.lock                             |  7 --
+ app/services/bulk_imports/create_service.rb   |  6 +-
+ .../update_source_users_service.rb            |  6 +-
+ .../bulk_imports/export_request_worker.rb     |  6 +-
+ lib/bulk_imports/clients/graphql.rb           | 72 ++++++++-----------
+ .../common/extractors/graphql_extractor.rb    |  6 +-
+ spec/lib/bulk_imports/clients/graphql_spec.rb |  4 +-
+ .../extractors/graphql_extractor_spec.rb      |  5 +-
+ spec/requests/api/bulk_imports_spec.rb        |  8 +--
+ .../bulk_imports/create_service_spec.rb       | 52 +++-----------
+ .../update_source_users_service_spec.rb       | 71 ++++++++++--------
+ .../export_request_worker_spec.rb             |  3 +-
+ 16 files changed, 99 insertions(+), 159 deletions(-)
+
+diff --git a/Gemfile b/Gemfile
+index 1949a156843c..6dbcbfbbeb40 100644
+--- a/Gemfile
++++ b/Gemfile
+@@ -167,7 +167,6 @@ gem 'rack-cors', '~> 2.0.1', require: 'rack/cors', feature_category: :shared
+ gem 'graphql', '~> 2.4.1', feature_category: :api
+ gem 'graphql-docs', '~> 5.0.0', group: [:development, :test], feature_category: :api
+ gem 'apollo_upload_server', '~> 2.1.6', feature_category: :api
+-gem 'graphlient', '~> 0.8.0', feature_category: :importers # Used by BulkImport feature (group::import)
+ 
+ # Cells
+ gem 'gitlab-topology-service-client', '~> 0.1',
+diff --git a/Gemfile.checksum b/Gemfile.checksum
+index f91b8824c4b5..7bd14a2bb85d 100644
+--- a/Gemfile.checksum
++++ b/Gemfile.checksum
+@@ -292,10 +292,8 @@
+ {"name":"grape-swagger","version":"2.1.2","platform":"ruby","checksum":"8ad7bd53c8baee704575808875dba8c08d269c457db3cf8f1b8a2a1dbf827294"},
+ {"name":"grape-swagger-entity","version":"0.5.5","platform":"ruby","checksum":"a2a0eb28964b1a56775a3571358a9f0a300b703dbaee1ee535adb2a7bed7ece6"},
+ {"name":"grape_logging","version":"1.8.4","platform":"ruby","checksum":"efcc3e322dbd5d620a68f078733b7db043cf12680144cd03c982f14115c792d1"},
+-{"name":"graphlient","version":"0.8.0","platform":"ruby","checksum":"98c408da1d083454e9f5e274f3b0b6261e2a0c2b5f2ed7b3ef9441d46f8e7cb1"},
+ {"name":"graphlyte","version":"1.0.0","platform":"ruby","checksum":"b5af4ab67dde6e961f00ea1c18f159f73b52ed11395bb4ece297fe628fa1804d"},
+ {"name":"graphql","version":"2.4.8","platform":"ruby","checksum":"f6ff824c5e476af06fe47179a72f865336abfabfaca3bd6fb58e3d196e3f6fb5"},
+-{"name":"graphql-client","version":"0.23.0","platform":"ruby","checksum":"f238b8e451676baad06bd15f95396e018192243dcf12c4e6d13fb41d9a2babc1"},
+ {"name":"graphql-docs","version":"5.0.0","platform":"ruby","checksum":"76baca6e5a803a4b6a9fbbbfdbf16742b7c4c546c8592b6e1a7aa4e79e562d04"},
+ {"name":"grpc","version":"1.63.0","platform":"aarch64-linux","checksum":"dc75c5fd570b819470781d9512105dddfdd11d984f38b8e60bb946f92d1f79ee"},
+ {"name":"grpc","version":"1.63.0","platform":"arm64-darwin","checksum":"91b93a354508a9d1772f095554f2e4c04358c2b32d7a670e3705b7fc4695c996"},
+diff --git a/Gemfile.lock b/Gemfile.lock
+index 182538de138d..9ae1abbea8d4 100644
+--- a/Gemfile.lock
++++ b/Gemfile.lock
+@@ -935,16 +935,10 @@ GEM
+     grape_logging (1.8.4)
+       grape
+       rack
+-    graphlient (0.8.0)
+-      faraday (~> 2.0)
+-      graphql-client
+     graphlyte (1.0.0)
+     graphql (2.4.8)
+       base64
+       fiber-storage
+-    graphql-client (0.23.0)
+-      activesupport (>= 3.0)
+-      graphql (>= 1.13.0)
+     graphql-docs (5.0.0)
+       commonmarker (~> 0.23, >= 0.23.6)
+       escape_utils (~> 1.2)
+@@ -2148,7 +2142,6 @@ DEPENDENCIES
+   grape-swagger (~> 2.1.0)
+   grape-swagger-entity (~> 0.5.1)
+   grape_logging (~> 1.8, >= 1.8.4)
+-  graphlient (~> 0.8.0)
+   graphlyte (~> 1.0.0)
+   graphql (~> 2.4.1)
+   graphql-docs (~> 5.0.0)
+diff --git a/Gemfile.next.checksum b/Gemfile.next.checksum
+index a3d40c7060c5..623bbb7cd2e1 100644
+--- a/Gemfile.next.checksum
++++ b/Gemfile.next.checksum
+@@ -292,10 +292,8 @@
+ {"name":"grape-swagger","version":"2.1.2","platform":"ruby","checksum":"8ad7bd53c8baee704575808875dba8c08d269c457db3cf8f1b8a2a1dbf827294"},
+ {"name":"grape-swagger-entity","version":"0.5.5","platform":"ruby","checksum":"a2a0eb28964b1a56775a3571358a9f0a300b703dbaee1ee535adb2a7bed7ece6"},
+ {"name":"grape_logging","version":"1.8.4","platform":"ruby","checksum":"efcc3e322dbd5d620a68f078733b7db043cf12680144cd03c982f14115c792d1"},
+-{"name":"graphlient","version":"0.8.0","platform":"ruby","checksum":"98c408da1d083454e9f5e274f3b0b6261e2a0c2b5f2ed7b3ef9441d46f8e7cb1"},
+ {"name":"graphlyte","version":"1.0.0","platform":"ruby","checksum":"b5af4ab67dde6e961f00ea1c18f159f73b52ed11395bb4ece297fe628fa1804d"},
+ {"name":"graphql","version":"2.4.8","platform":"ruby","checksum":"f6ff824c5e476af06fe47179a72f865336abfabfaca3bd6fb58e3d196e3f6fb5"},
+-{"name":"graphql-client","version":"0.23.0","platform":"ruby","checksum":"f238b8e451676baad06bd15f95396e018192243dcf12c4e6d13fb41d9a2babc1"},
+ {"name":"graphql-docs","version":"5.0.0","platform":"ruby","checksum":"76baca6e5a803a4b6a9fbbbfdbf16742b7c4c546c8592b6e1a7aa4e79e562d04"},
+ {"name":"grpc","version":"1.63.0","platform":"aarch64-linux","checksum":"dc75c5fd570b819470781d9512105dddfdd11d984f38b8e60bb946f92d1f79ee"},
+ {"name":"grpc","version":"1.63.0","platform":"arm64-darwin","checksum":"91b93a354508a9d1772f095554f2e4c04358c2b32d7a670e3705b7fc4695c996"},
+diff --git a/Gemfile.next.lock b/Gemfile.next.lock
+index 55cba922a609..28a505b2d4bc 100644
+--- a/Gemfile.next.lock
++++ b/Gemfile.next.lock
+@@ -947,16 +947,10 @@ GEM
+     grape_logging (1.8.4)
+       grape
+       rack
+-    graphlient (0.8.0)
+-      faraday (~> 2.0)
+-      graphql-client
+     graphlyte (1.0.0)
+     graphql (2.4.8)
+       base64
+       fiber-storage
+-    graphql-client (0.23.0)
+-      activesupport (>= 3.0)
+-      graphql (>= 1.13.0)
+     graphql-docs (5.0.0)
+       commonmarker (~> 0.23, >= 0.23.6)
+       escape_utils (~> 1.2)
+@@ -2183,7 +2177,6 @@ DEPENDENCIES
+   grape-swagger (~> 2.1.0)
+   grape-swagger-entity (~> 0.5.1)
+   grape_logging (~> 1.8, >= 1.8.4)
+-  graphlient (~> 0.8.0)
+   graphlyte (~> 1.0.0)
+   graphql (~> 2.4.1)
+   graphql-docs (~> 5.0.0)
+diff --git a/app/services/bulk_imports/create_service.rb b/app/services/bulk_imports/create_service.rb
+index 3f37c73dba74..85bdfb8369a0 100644
+--- a/app/services/bulk_imports/create_service.rb
++++ b/app/services/bulk_imports/create_service.rb
+@@ -119,9 +119,9 @@ def validate_source_full_path!
+       gql_query = query_type(entity_type)
+ 
+       response = graphql_client.execute(
+-        graphql_client.parse(gql_query.to_s),
+-        { full_path: source_full_path }
+-      ).original_hash
++        query: gql_query.to_s,
++        variables: { full_path: source_full_path }
++      )
+ 
+       self.source_entity_identifier = ::GlobalID.parse(response.dig(*gql_query.data_path, 'id'))&.model_id
+ 
+diff --git a/app/services/import/bulk_imports/update_source_users_service.rb b/app/services/import/bulk_imports/update_source_users_service.rb
+index 820b3e330176..f0080309bbeb 100644
+--- a/app/services/import/bulk_imports/update_source_users_service.rb
++++ b/app/services/import/bulk_imports/update_source_users_service.rb
+@@ -63,7 +63,7 @@ def fetch_users_data
+             # Make subsequent API calls if the API is configured with a max
+             # page size smaller than the default value
+             while has_next_page
+-              response = graphql_client.execute(parsed_query, ids: ids, after: next_page).original_hash
++              response = graphql_client.execute(query: query, variables: { ids: ids, after: next_page })
+ 
+               data = response.dig('data', 'users')
+               next_page = data.dig('pageInfo', 'next_page')
+@@ -115,8 +115,8 @@ def update_source_user(user_data)
+           bulk_import_id: bulk_import.id, importer: Import::SOURCE_DIRECT_TRANSFER)
+       end
+ 
+-      def parsed_query
+-        @parsed_query ||= graphql_client.parse(Common::Graphql::GetUsersQuery.new.to_s)
++      def query
++        @query ||= Common::Graphql::GetUsersQuery.new.to_s
+       end
+ 
+       def logger
+diff --git a/app/workers/bulk_imports/export_request_worker.rb b/app/workers/bulk_imports/export_request_worker.rb
+index d8f17c45cb06..ab7f77fd2b02 100644
+--- a/app/workers/bulk_imports/export_request_worker.rb
++++ b/app/workers/bulk_imports/export_request_worker.rb
+@@ -69,9 +69,9 @@ def graphql_client
+ 
+     def entity_source_xid
+       response = graphql_client.execute(
+-        graphql_client.parse(entity_query.to_s),
+-        { full_path: entity.source_full_path }
+-      ).original_hash
++        query: entity_query.to_s,
++        variables: { full_path: entity.source_full_path }
++      )
+ 
+       ::GlobalID.parse(response.dig(*entity_query.data_path, 'id')).model_id
+     rescue StandardError => e
+diff --git a/lib/bulk_imports/clients/graphql.rb b/lib/bulk_imports/clients/graphql.rb
+index 3055c8d24ce5..15ac8e450f02 100644
+--- a/lib/bulk_imports/clients/graphql.rb
++++ b/lib/bulk_imports/clients/graphql.rb
+@@ -3,59 +3,45 @@
+ module BulkImports
+   module Clients
+     class Graphql
+-      class HTTP < Graphlient::Adapters::HTTP::Adapter
+-        REQUEST_TIMEOUT = 60
++      REQUEST_TIMEOUT = 60
+ 
+-        def execute(document:, operation_name: nil, variables: {}, context: {})
+-          response = ::Gitlab::HTTP.post(
+-            url,
+-            headers: headers,
+-            follow_redirects: false,
+-            timeout: REQUEST_TIMEOUT,
+-            body: {
+-              query: document.to_query_string,
+-              operationName: operation_name,
+-              variables: variables
+-            }.to_json
+-          )
+-
+-          unless response.success?
+-            raise ::BulkImports::NetworkError.new(
+-              "Unsuccessful response #{response.code} from #{response.request.path.path}",
+-              response: response
+-            )
+-          end
+-
+-          ::Gitlab::Json.parse(response.body)
+-        rescue *Gitlab::HTTP::HTTP_ERRORS, JSON::ParserError => e
+-          raise ::BulkImports::NetworkError, e
+-        end
+-      end
+-      private_constant :HTTP
+-
+-      attr_reader :client
+-
+-      delegate :query, :parse, to: :client
++      attr_reader :url
+ 
+       def initialize(url: Gitlab::Saas.com_url, token: nil)
+         @url = Gitlab::Utils.append_path(url, '/api/graphql')
+         @token = token
+-        @client = Graphlient::Client.new(@url, options(http: HTTP))
+       end
+ 
+-      def execute(...)
+-        client.execute(...)
+-      end
++      def execute(query:, variables: {})
++        response = ::Gitlab::HTTP.post(
++          url,
++          headers: headers,
++          follow_redirects: false,
++          timeout: REQUEST_TIMEOUT,
++          body: {
++            query: query,
++            operationName: nil,
++            variables: variables
++          }.to_json
++        )
++
++        unless response.success?
++          raise ::BulkImports::NetworkError.new(
++            "Unsuccessful response #{response.code} from #{response.request.path.path}",
++            response: response
++          )
++        end
+ 
+-      def options(extra = {})
+-        return extra unless @token
++        ::Gitlab::Json.parse(response.body)
++      rescue *Gitlab::HTTP::HTTP_ERRORS, JSON::ParserError => e
++        raise ::BulkImports::NetworkError, e
++      end
+ 
++      def headers
+         {
+-          headers: {
+-            'Content-Type' => 'application/json',
+-            'Authorization' => "Bearer #{@token}"
+-          }
+-        }.merge(extra)
++          'Content-Type' => 'application/json',
++          'Authorization' => "Bearer #{@token}"
++        }
+       end
+     end
+   end
+diff --git a/lib/bulk_imports/common/extractors/graphql_extractor.rb b/lib/bulk_imports/common/extractors/graphql_extractor.rb
+index bfdc0b136032..2127285e2e41 100644
+--- a/lib/bulk_imports/common/extractors/graphql_extractor.rb
++++ b/lib/bulk_imports/common/extractors/graphql_extractor.rb
+@@ -13,9 +13,9 @@ def extract(context)
+           query = query_klass.new(context: context)
+ 
+           response = client.execute(
+-            client.parse(query.to_s),
+-            query.variables
+-          ).original_hash.deep_dup
++            query: query.to_s,
++            variables: query.variables
++          ).deep_dup
+ 
+           BulkImports::Pipeline::ExtractedData.new(
+             data: response.dig(*query.data_path),
+diff --git a/spec/lib/bulk_imports/clients/graphql_spec.rb b/spec/lib/bulk_imports/clients/graphql_spec.rb
+index 16f98ed462ef..1d0b3016a308 100644
+--- a/spec/lib/bulk_imports/clients/graphql_spec.rb
++++ b/spec/lib/bulk_imports/clients/graphql_spec.rb
+@@ -22,7 +22,7 @@
+         let(:response_double) { instance_double(HTTParty::Response, body: 'invalid', success?: true) }
+ 
+         it 'raises network error' do
+-          expect { subject.execute('test') }.to raise_error(BulkImports::NetworkError, /unexpected character/)
++          expect { subject.execute(query: 'test') }.to raise_error(BulkImports::NetworkError, /unexpected character/)
+         end
+       end
+ 
+@@ -32,7 +32,7 @@
+         it 'raises network error' do
+           allow(response_double).to receive_message_chain(:request, :path, :path).and_return('foo/bar')
+ 
+-          expect { subject.execute('test') }.to raise_error(BulkImports::NetworkError, 'Unsuccessful response 503 from foo/bar')
++          expect { subject.execute(query: 'test') }.to raise_error(BulkImports::NetworkError, 'Unsuccessful response 503 from foo/bar')
+         end
+       end
+     end
+diff --git a/spec/lib/bulk_imports/common/extractors/graphql_extractor_spec.rb b/spec/lib/bulk_imports/common/extractors/graphql_extractor_spec.rb
+index 50c54a7b47ff..c580a10cba66 100644
+--- a/spec/lib/bulk_imports/common/extractors/graphql_extractor_spec.rb
++++ b/spec/lib/bulk_imports/common/extractors/graphql_extractor_spec.rb
+@@ -2,10 +2,10 @@
+ 
+ require 'spec_helper'
+ 
+-RSpec.describe BulkImports::Common::Extractors::GraphqlExtractor do
++RSpec.describe BulkImports::Common::Extractors::GraphqlExtractor, feature_category: :importers do
+   let(:graphql_client) { instance_double(BulkImports::Clients::Graphql) }
+   let(:import_entity) { create(:bulk_import_entity) }
+-  let(:response) { double(original_hash: { 'data' => { 'foo' => 'bar' }, 'page_info' => {} }) }
++  let(:response) { { 'data' => { 'foo' => 'bar' }, 'page_info' => {} } }
+   let(:options) do
+     {
+       query:
+@@ -32,7 +32,6 @@
+   describe '#extract' do
+     before do
+       allow(subject).to receive(:graphql_client).and_return(graphql_client)
+-      allow(graphql_client).to receive(:parse)
+       allow(graphql_client).to receive(:execute).and_return(response)
+     end
+ 
+diff --git a/spec/requests/api/bulk_imports_spec.rb b/spec/requests/api/bulk_imports_spec.rb
+index 107620d62f12..32d1b17573bb 100644
+--- a/spec/requests/api/bulk_imports_spec.rb
++++ b/spec/requests/api/bulk_imports_spec.rb
+@@ -160,9 +160,8 @@
+       end
+ 
+       allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
+-        allow(client).to receive(:parse)
+         allow(client).to receive(:execute).and_return(
+-          instance_double(GraphQL::Client::Response, original_hash: { 'data' => { 'group' => { 'id' => "gid://gitlab/Group/#{source_entity_identifier}" } } })
++          { 'data' => { 'group' => { 'id' => "gid://gitlab/Group/#{source_entity_identifier}" } } }
+         )
+       end
+ 
+@@ -434,10 +433,7 @@
+ 
+       before do
+         allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
+-          allow(client).to receive(:parse)
+-          allow(client).to receive(:execute).and_return(
+-            instance_double(GraphQL::Client::Response, original_hash: { 'data' => { 'group' => nil } })
+-          )
++          allow(client).to receive(:execute).and_return({ 'data' => { 'group' => nil } })
+         end
+       end
+ 
+diff --git a/spec/services/bulk_imports/create_service_spec.rb b/spec/services/bulk_imports/create_service_spec.rb
+index 05cd268905e5..70840e0336a1 100644
+--- a/spec/services/bulk_imports/create_service_spec.rb
++++ b/spec/services/bulk_imports/create_service_spec.rb
+@@ -86,9 +86,7 @@
+           expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+             expect(client)
+              .to receive(:execute)
+-             .and_return(instance_double(GraphQL::Client::Response, original_hash: { 'data' => { 'group' => nil } }))
+-
+-            expect(client).to receive(:parse)
++             .and_return({ 'data' => { 'group' => nil } })
+           end
+ 
+           result = subject.execute
+@@ -110,11 +108,9 @@
+           allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
+             allow(client)
+              .to receive(:execute)
+-             .and_return(instance_double(GraphQL::Client::Response, original_hash: {
++             .and_return({
+                'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
+-             }))
+-
+-            allow(client).to receive(:parse)
++             })
+           end
+         end
+ 
+@@ -140,11 +136,9 @@
+           allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
+             allow(client)
+              .to receive(:execute)
+-             .and_return(instance_double(GraphQL::Client::Response, original_hash: {
++             .and_return({
+                'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
+-             }))
+-
+-            allow(client).to receive(:parse)
++             })
+           end
+ 
+           stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/165/export_relations/status?page=1&per_page=30&private_token=token")
+@@ -172,11 +166,9 @@
+           allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
+             allow(client)
+              .to receive(:execute)
+-             .and_return(instance_double(GraphQL::Client::Response, original_hash: {
++             .and_return({
+                'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
+-             }))
+-
+-            allow(client).to receive(:parse)
++             })
+           end
+ 
+           stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/165/export_relations/status?page=1&per_page=30&private_token=token")
+@@ -389,11 +381,9 @@
+           allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
+             allow(client)
+              .to receive(:execute)
+-             .and_return(instance_double(GraphQL::Client::Response, original_hash: {
++             .and_return({
+                'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
+-             }))
+-
+-            allow(client).to receive(:parse)
++             })
+           end
+ 
+           stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/165/export_relations/status?page=1&per_page=30&private_token=token")
+@@ -402,16 +392,6 @@
+             )
+         end
+ 
+-        allow_next_instance_of(BulkImports::Clients::Graphql) do |client|
+-          allow(client)
+-            .to receive(:execute)
+-            .and_return(instance_double(GraphQL::Client::Response, original_hash: {
+-              'data' => { 'group' => { 'id' => 'gid://gitlab/Group/165' } }
+-            }))
+-
+-          allow(client).to receive(:parse)
+-        end
+-
+         stub_request(:get, "http://gitlab.example/api/v4/#{source_entity_type}/#{source_entity_identifier}/export_relations/status?page=1&per_page=30&private_token=token")
+           .to_return(
+             status: 200
+@@ -652,10 +632,7 @@
+         context 'when the source_type is a group' do
+           context 'when the source_full_path contains only integer characters' do
+             let(:query_string) { BulkImports::Groups::Graphql::GetGroupQuery.new(context: nil).to_s }
+-            let(:graphql_response) do
+-              instance_double(GraphQL::Client::Response,
+-                original_hash: { 'data' => { 'group' => { 'id' => entity_source_id } } })
+-            end
++            let(:graphql_response) { { 'data' => { 'group' => { 'id' => entity_source_id } } } }
+ 
+             let(:params) do
+               [
+@@ -669,7 +646,6 @@
+             end
+ 
+             before do
+-              allow(graphql_client).to receive(:parse).with(query_string)
+               allow(graphql_client).to receive(:execute).and_return(graphql_response)
+ 
+               allow(http_client).to receive(:get)
+@@ -681,7 +657,6 @@
+             end
+ 
+             it 'makes a graphql request using the group full path and an http request with the correct id' do
+-              expect(graphql_client).to receive(:parse).with(query_string)
+               expect(graphql_client).to receive(:execute).and_return(graphql_response)
+ 
+               expect(http_client).to receive(:get).with("/groups/12345/export_relations/status")
+@@ -694,10 +669,7 @@
+         context 'when the source_type is a project' do
+           context 'when the source_full_path contains only integer characters' do
+             let(:query_string) { BulkImports::Projects::Graphql::GetProjectQuery.new(context: nil).to_s }
+-            let(:graphql_response) do
+-              instance_double(GraphQL::Client::Response,
+-                original_hash: { 'data' => { 'project' => { 'id' => entity_source_id } } })
+-            end
++            let(:graphql_response) { { 'data' => { 'project' => { 'id' => entity_source_id } } } }
+ 
+             let(:params) do
+               [
+@@ -711,7 +683,6 @@
+             end
+ 
+             before do
+-              allow(graphql_client).to receive(:parse).with(query_string)
+               allow(graphql_client).to receive(:execute).and_return(graphql_response)
+ 
+               allow(http_client).to receive(:get)
+@@ -723,7 +694,6 @@
+             end
+ 
+             it 'makes a graphql request using the group full path and an http request with the correct id' do
+-              expect(graphql_client).to receive(:parse).with(query_string)
+               expect(graphql_client).to receive(:execute).and_return(graphql_response)
+ 
+               expect(http_client).to receive(:get).with("/projects/12345/export_relations/status")
+diff --git a/spec/services/import/bulk_imports/update_source_users_service_spec.rb b/spec/services/import/bulk_imports/update_source_users_service_spec.rb
+index 51253454e512..8b957cb9c016 100644
+--- a/spec/services/import/bulk_imports/update_source_users_service_spec.rb
++++ b/spec/services/import/bulk_imports/update_source_users_service_spec.rb
+@@ -73,31 +73,30 @@ def graphql_response_node(gid:, name: 'Name', username: 'username')
+   end
+ 
+   def graphql_response(nodes = [], has_next_page = false, next_page = '')
+-    instance_double(
+-      GraphQL::Client::Response,
+-      original_hash: {
+-        'data' => {
+-          'users' => {
+-            'pageInfo' => {
+-              'next_page' => next_page,
+-              'has_next_page' => has_next_page
+-            },
+-            'nodes' => nodes
+-          }
++    {
++      'data' => {
++        'users' => {
++          'pageInfo' => {
++            'next_page' => next_page,
++            'has_next_page' => has_next_page
++          },
++          'nodes' => nodes
+         }
+       }
+-    )
++    }
+   end
+ 
+   describe '#execute' do
+     subject(:service) { described_class.new(**service_args) }
+ 
+     it 'updates missing source user details' do
+-      expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+-        expect(client).to receive(:parse).and_return('query')
++      allow_next_instance_of(::Import::BulkImports::Common::Graphql::GetUsersQuery) do |query|
++        allow(query).to receive(:to_s).and_return('query')
++      end
+ 
++      expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+         expect(client).to receive(:execute)
+-          .with('query', ids: source_user_identifiers, after: nil)
++          .with(query: 'query', variables: { ids: source_user_identifiers, after: nil })
+           .and_return(graphql_response([node_0]))
+       end
+ 
+@@ -116,10 +115,12 @@ def graphql_response(nodes = [], has_next_page = false, next_page = '')
+       it 'removes the trailing slash' do
+         allow(bulk_import.configuration).to receive(:url).and_return("#{source_hostname}/")
+ 
+-        expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+-          expect(client).to receive(:parse).and_return('query')
++        allow_next_instance_of(::Import::BulkImports::Common::Graphql::GetUsersQuery) do |query|
++          allow(query).to receive(:to_s).and_return('query')
++        end
+ 
+-          expect(client).to receive(:execute).with('query', ids: source_user_identifiers, after: nil)
++        expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
++          expect(client).to receive(:execute).with(query: 'query', variables: { ids: source_user_identifiers, after: nil })
+             .and_return(graphql_response([node_0]))
+         end
+ 
+@@ -134,11 +135,13 @@ def graphql_response(nodes = [], has_next_page = false, next_page = '')
+     subject(:fetch_users_data) { described_class.new(**service_args).send(:fetch_users_data) }
+ 
+     it 'requests user details for the source users with missing details' do
+-      expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+-        expect(client).to receive(:parse).and_return('query')
++      allow_next_instance_of(::Import::BulkImports::Common::Graphql::GetUsersQuery) do |query|
++        allow(query).to receive(:to_s).and_return('query')
++      end
+ 
++      expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+         expect(client).to receive(:execute)
+-          .with('query', ids: match_array(source_user_identifiers), after: nil)
++          .with(query: 'query', variables: { ids: match_array(source_user_identifiers), after: nil })
+           .and_return(graphql_response([node_0, node_1, node_2]))
+       end
+ 
+@@ -147,9 +150,11 @@ def graphql_response(nodes = [], has_next_page = false, next_page = '')
+ 
+     context 'when response does not contain users' do
+       it 'returns no data' do
+-        expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+-          expect(client).to receive(:parse).and_return('query')
++        allow_next_instance_of(::Import::BulkImports::Common::Graphql::GetUsersQuery) do |query|
++          allow(query).to receive(:to_s).and_return('query')
++        end
+ 
++        expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+           expect(client).to receive(:execute).and_return(graphql_response([]))
+         end
+ 
+@@ -166,16 +171,18 @@ def graphql_response(nodes = [], has_next_page = false, next_page = '')
+ 
+     context 'when response is paginated' do
+       it 'fetches the next pages' do
+-        expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+-          expect(client).to receive(:parse).and_return('query')
++        allow_next_instance_of(::Import::BulkImports::Common::Graphql::GetUsersQuery) do |query|
++          allow(query).to receive(:to_s).and_return('query')
++        end
+ 
++        expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+           expect(client).to receive(:execute)
+-            .with('query', ids: source_user_identifiers, after: nil)
++            .with(query: 'query', variables: { ids: source_user_identifiers, after: nil })
+             .and_return(graphql_response([node_0, node_1], true, 'next_page'))
+             .ordered
+ 
+           expect(client).to receive(:execute)
+-            .with('query', ids: source_user_identifiers, after: 'next_page')
++            .with(query: 'query', variables: { ids: source_user_identifiers, after: 'next_page' })
+             .and_return(graphql_response([node_2], false))
+             .ordered
+         end
+@@ -188,16 +195,18 @@ def graphql_response(nodes = [], has_next_page = false, next_page = '')
+       it 'makes a request for each batch in descending order' do
+         stub_const("#{described_class.name}::BATCH_SIZE", 2)
+ 
+-        expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+-          expect(client).to receive(:parse).and_return('query').ordered
++        allow_next_instance_of(::Import::BulkImports::Common::Graphql::GetUsersQuery) do |query|
++          allow(query).to receive(:to_s).and_return('query')
++        end
+ 
++        expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+           expect(client).to receive(:execute)
+-            .with('query', ids: [source_user_identifiers[1], source_user_identifiers[2]], after: nil)
++            .with(query: 'query', variables: { ids: [source_user_identifiers[1], source_user_identifiers[2]], after: nil })
+             .and_return(graphql_response([node_1, node_2]))
+             .ordered
+ 
+           expect(client).to receive(:execute)
+-            .with('query', ids: [source_user_identifiers[0]], after: nil)
++            .with(query: 'query', variables: { ids: [source_user_identifiers[0]], after: nil })
+             .and_return(graphql_response([node_0]))
+             .ordered
+         end
+diff --git a/spec/workers/bulk_imports/export_request_worker_spec.rb b/spec/workers/bulk_imports/export_request_worker_spec.rb
+index b768291aeb6d..8f25d3431ad2 100644
+--- a/spec/workers/bulk_imports/export_request_worker_spec.rb
++++ b/spec/workers/bulk_imports/export_request_worker_spec.rb
+@@ -37,10 +37,9 @@
+ 
+           before do
+             graphql_client = instance_double(BulkImports::Clients::Graphql)
+-            response = double(original_hash: { 'data' => { entity.entity_type => { 'id' => entity_source_id } } })
++            response = { 'data' => { entity.entity_type => { 'id' => entity_source_id } } }
+ 
+             allow(BulkImports::Clients::Graphql).to receive(:new).and_return(graphql_client)
+-            allow(graphql_client).to receive(:parse)
+             allow(graphql_client).to receive(:execute).and_return(response)
+           end
+ 
+-- 
+GitLab
+
+
+From 03f7b7d69bda4cc35bcffd56059728f2d7e2d0b1 Mon Sep 17 00:00:00 2001
+From: James Nutt <jnutt@gitlab.com>
+Date: Mon, 24 Feb 2025 16:34:06 +0000
+Subject: [PATCH 2/2] Fix rubocop errors
+
+---
+ .../bulk_imports/update_source_users_service_spec.rb       | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/spec/services/import/bulk_imports/update_source_users_service_spec.rb b/spec/services/import/bulk_imports/update_source_users_service_spec.rb
+index 8b957cb9c016..5cb842f00ae9 100644
+--- a/spec/services/import/bulk_imports/update_source_users_service_spec.rb
++++ b/spec/services/import/bulk_imports/update_source_users_service_spec.rb
+@@ -120,7 +120,8 @@ def graphql_response(nodes = [], has_next_page = false, next_page = '')
+         end
+ 
+         expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+-          expect(client).to receive(:execute).with(query: 'query', variables: { ids: source_user_identifiers, after: nil })
++          expect(client).to receive(:execute)
++            .with(query: 'query', variables: { ids: source_user_identifiers, after: nil })
+             .and_return(graphql_response([node_0]))
+         end
+ 
+@@ -201,7 +202,9 @@ def graphql_response(nodes = [], has_next_page = false, next_page = '')
+ 
+         expect_next_instance_of(BulkImports::Clients::Graphql) do |client|
+           expect(client).to receive(:execute)
+-            .with(query: 'query', variables: { ids: [source_user_identifiers[1], source_user_identifiers[2]], after: nil })
++            .with(
++              query: 'query', variables: { ids: [source_user_identifiers[1], source_user_identifiers[2]], after: nil }
++            )
+             .and_return(graphql_response([node_1, node_2]))
+             .ordered
+ 
+-- 
+GitLab
+
