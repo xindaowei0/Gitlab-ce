@@ -221,7 +221,7 @@ export default {
             ? confidentialMergeRequestState.selectedProject.pathWithNamespace
             : this.workItemFullPath,
           workItemIid: this.workItemIid,
-          sourceBranch: this.defaultBranch,
+          sourceBranch: this.sourceName,
           targetBranch: this.branchName,
         });
 
@@ -260,7 +260,7 @@ export default {
           : this.workItemFullPath,
         workItemIid: this.workItemIid,
         sourceBranch: this.branchName,
-        targetBranch: this.defaultBranch,
+        targetBranch: this.sourceName,
       });
 
       /** open the merge request once we have it created */
