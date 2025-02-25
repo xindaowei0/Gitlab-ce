@@ -4991,18 +4991,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
   end
 
   describe '#archived?' do
-    before do
-      pipeline.update!(created_at: 1.day.ago)
-    end
-
     context 'when build is degenerated' do
-      subject { build_stubbed(:ci_build, :degenerated, pipeline: pipeline) }
+      subject { create(:ci_build, :degenerated, pipeline: pipeline) }
 
       it { is_expected.to be_archived }
     end
 
-    context 'for old pipelines' do
-      subject { build_stubbed(:ci_build, pipeline: pipeline) }
+    context 'for old build' do
+      subject { create(:ci_build, created_at: 1.day.ago, pipeline: pipeline) }
 
       context 'when archive_builds_in is set' do
         before do
@@ -6176,21 +6172,25 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     before do
       allow(::Ci::JobToken::Jwt).to receive(:encode).with(build).and_return(jwt_token)
-      build.set_token(database_token)
-      allow(build).to receive_message_chain(:user, :has_composite_identity?).and_return(composite_identity?)
-      allow(build).to receive_message_chain(:namespace, :root_ancestor, :namespace_settings, :jwt_ci_cd_job_token_enabled?)
-        .and_return(jwt_enabled?)
     end
 
-    where(:composite_identity?, :jwt_enabled?, :expected_token) do
-      true  | true  | ref(:jwt_token)
-      true  | false | ref(:jwt_token)
-      false | true  | ref(:jwt_token)
-      false | false | ref(:database_token)
-    end
+    it { is_expected.to eq(jwt_token) }
 
-    with_them do
-      it { is_expected.to eq(expected_token) }
+    context 'when ci_job_token_jwt feature flag is disabled' do
+      before do
+        stub_feature_flags(ci_job_token_jwt: false)
+        build.set_token(database_token)
+      end
+
+      it { is_expected.to eq(database_token) }
+
+      context 'when job user requires composite identity' do
+        before do
+          allow(build).to receive_message_chain(:user, :has_composite_identity?).and_return(true)
+        end
+
+        it { is_expected.to eq(jwt_token) }
+      end
     end
   end
 
