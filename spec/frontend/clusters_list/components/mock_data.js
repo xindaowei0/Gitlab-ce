@@ -350,6 +350,18 @@ export const clusterAgentsResponse = {
   },
 };
 
+export const clusterAgentsGroupResponse = {
+  data: {
+    group: {
+      id: 'gid://gitlab/Group/1',
+      clusterAgents: {
+        nodes: agents,
+        count: agents.length,
+      },
+    },
+  },
+};
+
 export const sharedAgentsResponse = {
   data: {
     project: {

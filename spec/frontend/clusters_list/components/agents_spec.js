@@ -18,6 +18,7 @@ import waitForPromises from 'helpers/wait_for_promises';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
 import {
   clusterAgentsResponse,
+  clusterAgentsGroupResponse,
   treeListResponseData,
   expectedAgentsList,
   sharedAgentsResponse,
@@ -32,7 +33,7 @@ describe('Agents', () => {
     defaultBranchName: 'default',
   };
   const provideData = {
-    projectPath: 'path/to/project',
+    fullPath: 'path/to/project/group',
   };
 
   const projectId = 'gid://gitlab/Project/1';
@@ -74,6 +75,7 @@ describe('Agents', () => {
   const createWrapper = async ({
     props = {},
     glFeatures = {},
+    isGroup = false,
     agentQueryResponse = jest.fn().mockResolvedValue(clusterAgentsResponse),
     treeListQueryResponse = jest.fn().mockResolvedValue(emptyTreeListResponse),
     sharedAgentsQueryResponse = jest.fn().mockResolvedValue(emptySharedAgentsResponse),
@@ -97,6 +99,7 @@ describe('Agents', () => {
       },
       provide: {
         ...provideData,
+        isGroup,
         glFeatures,
       },
       stubs: {
@@ -277,7 +280,7 @@ describe('Agents', () => {
       const sameProjectAgent = {
         agent: {
           ...userAccessAgent.agent,
-          project: { id: projectId, fullPath: provideData.projectPath },
+          project: { id: projectId, fullPath: provideData.fullPath },
         },
       };
 
@@ -418,6 +421,83 @@ describe('Agents', () => {
 
     it('displays a loading icon', () => {
       expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
+    });
+  });
+
+  describe('when on group page', () => {
+    const agentQueryResponse = jest.fn().mockReturnValue(new Promise(() => {}));
+    const sharedAgentsQueryResponse = jest.fn().mockReturnValue(new Promise(() => {}));
+    const treeListQueryResponse = jest.fn().mockReturnValue(new Promise(() => {}));
+
+    describe('request data', () => {
+      beforeEach(async () => {
+        createWrapper({
+          isGroup: true,
+          agentQueryResponse,
+          sharedAgentsQueryResponse,
+          treeListQueryResponse,
+        });
+        await waitForPromises();
+        await nextTick();
+      });
+
+      it('should request agents with correct variables', () => {
+        expect(agentQueryResponse).toHaveBeenCalledWith(
+          expect.objectContaining({
+            fullPath: 'path/to/project/group',
+            isGroup: true,
+          }),
+        );
+      });
+
+      it('should skip sharedAgents query', () => {
+        expect(sharedAgentsQueryResponse).not.toHaveBeenCalled();
+      });
+
+      it('should skip treeList query', () => {
+        expect(treeListQueryResponse).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('agent tabs', () => {
+      it('should render group agents tab when the agents query has returned data', async () => {
+        createWrapper({
+          isGroup: true,
+          agentQueryResponse: jest.fn().mockRejectedValue(clusterAgentsGroupResponse),
+        });
+        await waitForPromises();
+
+        expect(findTab().at(0).attributes('title')).toBe('Group agents');
+      });
+
+      it('should render group agents tab with alert when the agents query has errored', async () => {
+        createWrapper({
+          isGroup: true,
+          agentQueryResponse: jest.fn().mockRejectedValue({}),
+        });
+        await waitForPromises();
+
+        expect(findTab().at(0).attributes('title')).toBe('Group agents');
+        expect(findTab().at(0).text()).toBe('An error occurred while loading your agents');
+      });
+
+      it('should not render shared agents tab', async () => {
+        createWrapper({
+          isGroup: true,
+        });
+        await waitForPromises();
+
+        expect(findTab()).toHaveLength(1);
+      });
+
+      it('should not render configurations tab', async () => {
+        createWrapper({
+          isGroup: true,
+        });
+        await waitForPromises();
+
+        expect(findTab()).toHaveLength(1);
+      });
     });
   });
 });

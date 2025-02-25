@@ -63,6 +63,7 @@ export default {
   configHelpLink: helpPagePath('user/clusters/agent/install/_index', {
     anchor: 'create-an-agent-configuration-file',
   }),
+  inject: ['isGroup'],
   props: {
     agents: {
       required: true,
@@ -90,7 +91,7 @@ export default {
     fields() {
       const tdClass = '!gl-pt-3 !gl-pb-4 !gl-align-middle';
       const thClass = '!gl-border-t-0';
-      return [
+      const baseFields = [
         {
           key: 'name',
           label: this.$options.i18n.nameLabel,
@@ -122,19 +123,25 @@ export default {
           tdClass,
           thClass,
         },
-        {
+      ];
+
+      if (!this.isGroup) {
+        baseFields.push({
           key: 'configuration',
           label: this.$options.i18n.configurationLabel,
           tdClass,
           thClass,
-        },
-        {
-          key: 'options',
-          label: '',
-          tdClass,
-          thClass,
-        },
-      ];
+        });
+      }
+
+      baseFields.push({
+        key: 'options',
+        label: '',
+        tdClass,
+        thClass,
+      });
+
+      return baseFields;
     },
     agentsList() {
       if (!this.agents.length) {
