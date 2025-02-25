@@ -48,9 +48,9 @@ RSpec.describe RegistrationsController, :with_current_organization, type: :reque
           expect(response).to render_template(:new)
         end
 
-        context 'when feature flag is disabled' do
+        context 'when enforce_email_subaddress_restrictions application setting is disabled' do
           before do
-            stub_feature_flags(block_banned_user_normalized_email_reuse: false)
+            stub_application_setting(enforce_email_subaddress_restrictions: false)
           end
 
           it 'does not re-render the form' do
