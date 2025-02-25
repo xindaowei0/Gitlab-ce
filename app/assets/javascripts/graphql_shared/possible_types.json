@@ -295,7 +295,7 @@
     "WorkItemWidgetProgress",
     "WorkItemWidgetRequirementLegacy",
     "WorkItemWidgetStartAndDueDate",
-    "WorkItemWidgetStatus",
+    "WorkItemWidgetVerificationStatus",
     "WorkItemWidgetTestReports",
     "WorkItemWidgetTimeTracking",
     "WorkItemWidgetWeight"
