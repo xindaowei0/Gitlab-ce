@@ -201,21 +201,23 @@ class ProjectsFinder < UnionFinder
   end
   # rubocop: enable CodeReuse/ActiveRecord
 
+  # Topics belongs to organizations. We need to use the current_user.organization_id to filter user organization topics
   def by_topics(items)
     return items unless params[:topic].present?
 
     topics = params[:topic].instance_of?(String) ? params[:topic].split(',') : params[:topic]
     topics.map(&:strip).uniq.reject(&:empty?).each do |topic|
-      items = items.with_topic_by_name(topic)
+      items = items.with_topic_by_name_and_organization_id(topic, current_user&.organization_id)
     end
 
     items
   end
 
+  # Topics belongs to organizations. We need to use the current_user.organization_id to filter user organization topics
   def by_topic_id(items)
     return items unless params[:topic_id].present?
 
-    topic = Projects::Topic.find_by(id: params[:topic_id]) # rubocop: disable CodeReuse/ActiveRecord
+    topic = Projects::Topic.find_by_id_and_organization_id(params[:topic_id], current_user&.organization_id)
     return Project.none unless topic
 
     items.with_topic(topic)
