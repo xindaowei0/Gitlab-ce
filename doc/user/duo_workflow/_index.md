@@ -36,21 +36,16 @@ This feature is considered [experimental](../../policy/development_stages_suppor
 
 {{< alert type="disclaimer" />}}
 
-GitLab Duo Workflow helps you complete development tasks directly in the VS Code integrated development environment (IDE).
+GitLab Duo Workflow is an AI-powered coding agent in the Visual Studio Code (VS Code) IDE.
 
 Workflow:
 
-- Runs in your IDE so that you do not have to switch contexts or tools.
-- In response to your prompt, creates and works through a plan.
-  Workflow then stages the corresponding changes in your project's repository.
-  You control when to accept, modify, or reject the suggestions from Workflow.
-- Is context-aware. Workflow understands your project structure, codebase, and history.
-  You can also add your own context, such as relevant GitLab issues or merge requests.
-  For more information, see [context](context.md).
+- Is designed to help you solve junior-level coding tasks more quickly,
+  such as drafting code for small features or bugs.
+- Works best in small or medium-sized repositories.
 
 For more information, see:
 
-- [Set up Workflow](set_up.md).
 - [Use Workflow in your IDE](use_in_your_ide.md).
 - [Best practices](best_practices.md).
 
