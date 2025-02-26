@@ -9,6 +9,7 @@ module Banzai
           Filter::MarkdownPreEscapeLegacyFilter,
           Filter::DollarMathPreLegacyFilter,
           Filter::BlockquoteFenceLegacyFilter,
+          Filter::GridTableFilter,
           Filter::MarkdownFilter,
           Filter::ConvertTextToDocFilter,
           Filter::DollarMathPostLegacyFilter,
