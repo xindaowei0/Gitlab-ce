@@ -18,6 +18,10 @@ module ActiveContext
     ActiveContext::Config.current
   end
 
+  def self.connection
+    ActiveContext::Config.connection_model&.active
+  end
+
   def self.adapter
     ActiveContext::Adapter.current
   end

@@ -10,20 +10,18 @@ module ActiveContext
       private
 
       def load_adapter
-        config = ActiveContext::Config.current
-        return nil unless config.enabled
+        return false unless ActiveContext::Config.enabled?
 
-        name, hash = config.databases.first
-        return nil unless name
+        connection = ActiveContext.connection
+        return nil unless connection
 
-        adapter = hash.fetch(:adapter)
+        adapter = connection.adapter_class
         return nil unless adapter
 
         adapter_klass = adapter.safe_constantize
         return nil unless adapter_klass
 
-        options = hash.fetch(:options)
-
+        options = connection.options
         adapter_klass.new(options)
       end
     end
