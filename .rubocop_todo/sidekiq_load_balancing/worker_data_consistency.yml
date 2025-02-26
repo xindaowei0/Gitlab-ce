@@ -347,7 +347,6 @@ SidekiqLoadBalancing/WorkerDataConsistency:
     - 'ee/app/workers/sbom/sync_project_traversal_ids_worker.rb'
     - 'ee/app/workers/scan_security_report_secrets_worker.rb'
     - 'ee/app/workers/search/elastic/metrics_update_cron_worker.rb'
-    - 'ee/app/workers/search/index_curation_worker.rb'
     - 'ee/app/workers/search/zoekt/namespace_indexer_worker.rb'
     - 'ee/app/workers/search/zoekt/scheduling_worker.rb'
     - 'ee/app/workers/security/create_orchestration_policy_worker.rb'
