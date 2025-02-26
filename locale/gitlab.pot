@@ -1841,25 +1841,7 @@ msgstr ""
 msgid "/"
 msgstr ""
 
-msgid "/clear"
-msgstr ""
-
 msgid "/day"
-msgstr ""
-
-msgid "/help"
-msgstr ""
-
-msgid "/reset"
-msgstr ""
-
-msgid "/summarize_comments"
-msgstr ""
-
-msgid "/troubleshoot"
-msgstr ""
-
-msgid "/vulnerability_explain"
 msgstr ""
 
 msgid "0 B"
@@ -70396,6 +70378,12 @@ msgid "users"
 msgstr ""
 
 msgid "v%{version} published %{timeAgo}"
+msgstr ""
+
+msgid "value \"%{sort}\" is not available on %{namespace}"
+msgstr ""
+
+msgid "value \"%{sort}\" is not available on %{namespace} for work items type %{wit}"
 msgstr ""
 
 msgid "value at %{data_pointer} should use only one of: %{requirements}"
