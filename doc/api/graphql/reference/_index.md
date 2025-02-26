@@ -17550,6 +17550,29 @@ The connection type for [`Project`](#project).
 | <a id="projectconnectionnodes"></a>`nodes` | [`[Project]`](#project) | A list of nodes. |
 | <a id="projectconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
 
+#### `ProjectControlComplianceStatusConnection`
+
+The connection type for [`ProjectControlComplianceStatus`](#projectcontrolcompliancestatus).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="projectcontrolcompliancestatusconnectionedges"></a>`edges` | [`[ProjectControlComplianceStatusEdge]`](#projectcontrolcompliancestatusedge) | A list of edges. |
+| <a id="projectcontrolcompliancestatusconnectionnodes"></a>`nodes` | [`[ProjectControlComplianceStatus]`](#projectcontrolcompliancestatus) | A list of nodes. |
+| <a id="projectcontrolcompliancestatusconnectionpageinfo"></a>`pageInfo` | [`PageInfo!`](#pageinfo) | Information to aid in pagination. |
+
+#### `ProjectControlComplianceStatusEdge`
+
+The edge type for [`ProjectControlComplianceStatus`](#projectcontrolcompliancestatus).
+
+##### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="projectcontrolcompliancestatusedgecursor"></a>`cursor` | [`String!`](#string) | A cursor for use in pagination. |
+| <a id="projectcontrolcompliancestatusedgenode"></a>`node` | [`ProjectControlComplianceStatus`](#projectcontrolcompliancestatus) | The item at the end of the edge. |
+
 #### `ProjectEdge`
 
 The edge type for [`Project`](#project).
@@ -26314,6 +26337,7 @@ GPG signature for a signed commit.
 | <a id="grouppendingmembers"></a>`pendingMembers` {{< icon name="warning-solid" >}} | [`PendingMemberInterfaceConnection`](#pendingmemberinterfaceconnection) | **Introduced** in GitLab 16.6. **Status**: Experiment. A pending membership of a user within this group. |
 | <a id="grouppermanentdeletiondate"></a>`permanentDeletionDate` {{< icon name="warning-solid" >}} | [`String`](#string) | **Introduced** in GitLab 16.11. **Status**: Experiment. Date when group will be deleted if delayed group deletion is enabled. |
 | <a id="groupproductanalyticsstoredeventslimit"></a>`productAnalyticsStoredEventsLimit` {{< icon name="warning-solid" >}} | [`Int`](#int) | **Introduced** in GitLab 16.9. **Status**: Experiment. Number of product analytics events namespace is permitted to store per cycle. |
+| <a id="groupprojectcontrolcompliancestatuses"></a>`projectControlComplianceStatuses` {{< icon name="warning-solid" >}} | [`ProjectControlComplianceStatusConnection`](#projectcontrolcompliancestatusconnection) | **Introduced** in GitLab 17.10. **Status**: Experiment. Compliance standards adherence for the projects in a group and its subgroups. |
 | <a id="groupprojectcreationlevel"></a>`projectCreationLevel` | [`String`](#string) | Permission level required to create projects in the group. |
 | <a id="groupprojectscount"></a>`projectsCount` | [`Int!`](#int) | Count of direct projects in this group. |
 | <a id="grouprecentissueboards"></a>`recentIssueBoards` | [`BoardConnection`](#boardconnection) | List of recently visited boards of the group. Maximum size is 4. (see [Connections](#connections)) |
@@ -35581,6 +35605,21 @@ four standard [pagination arguments](#pagination-arguments):
 | <a id="projectcicdsettingproject"></a>`project` | [`Project`](#project) | Project the CI/CD settings belong to. |
 | <a id="projectcicdsettingpushrepositoryforjobtokenallowed"></a>`pushRepositoryForJobTokenAllowed` | [`Boolean`](#boolean) | Indicates the ability to push to the original project repository using a job token. |
 
+### `ProjectControlComplianceStatus`
+
+Represents a ComplianceRequirementsControl associated with a ComplianceRequirement.
+
+#### Fields
+
+| Name | Type | Description |
+| ---- | ---- | ----------- |
+| <a id="projectcontrolcompliancestatuscompliancerequirement"></a>`complianceRequirement` | [`ComplianceRequirement!`](#compliancerequirement) | Project adhering to the compliance standard. |
+| <a id="projectcontrolcompliancestatuscompliancerequirementscontrol"></a>`complianceRequirementsControl` | [`ComplianceRequirementsControlConnection`](#compliancerequirementscontrolconnection) | Compliance controls of the compliance requirement. (see [Connections](#connections)) |
+| <a id="projectcontrolcompliancestatusid"></a>`id` | [`ID!`](#id) | Compliance requirements control ID. |
+| <a id="projectcontrolcompliancestatusproject"></a>`project` | [`Project!`](#project) | Project adhering to the compliance standard. |
+| <a id="projectcontrolcompliancestatusstatus"></a>`status` | [`ProjectControlComplianceStatusEnum!`](#projectcontrolcompliancestatusenum) | Name of the compliance control. |
+| <a id="projectcontrolcompliancestatusupdatedat"></a>`updatedAt` | [`Time!`](#time) | Timestamp when the control status was updated. |
+
 ### `ProjectDataTransfer`
 
 #### Fields
@@ -42888,6 +42927,16 @@ Values for the archived argument.
 | <a id="projectarchivedexclude"></a>`EXCLUDE` | Exclude archived projects. |
 | <a id="projectarchivedinclude"></a>`INCLUDE` | Include archvied projects. |
 | <a id="projectarchivedonly"></a>`ONLY` | Only archived projects. |
+
+### `ProjectControlComplianceStatusEnum`
+
+Represents a ComplianceRequirementsControl associated with a ComplianceRequirement.
+
+| Value | Description |
+| ----- | ----------- |
+| <a id="projectcontrolcompliancestatusenumfail"></a>`FAIL` | Fail. |
+| <a id="projectcontrolcompliancestatusenumpass"></a>`PASS` | Pass. |
+| <a id="projectcontrolcompliancestatusenumpending"></a>`PENDING` | Pending. |
 
 ### `ProjectFeatureAccessLevel`
 
