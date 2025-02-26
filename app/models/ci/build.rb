@@ -1340,7 +1340,14 @@ module Ci
     end
 
     def track_ci_build_created_event
-      Gitlab::InternalEvents.track_event('create_ci_build', project: project, user: user)
+      Gitlab::InternalEvents.track_event(
+        'create_ci_build',
+        project: project,
+        user: user,
+        additional_properties: {
+          property: name
+        }
+      )
     end
 
     def partition_id_prefix_in_16_bit_encode
