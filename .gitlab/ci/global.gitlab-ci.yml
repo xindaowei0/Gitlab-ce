@@ -400,6 +400,16 @@
     REDIS_VERSION: "7.0"
     REDIS_CLUSTER_VERSION: "7.0.11"
 
+.use-pg17:
+  extends:
+    - .pg-base-variables
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+  variables:
+    PG_VERSION: "17"
+    REDIS_VERSION: "7.0"
+    REDIS_CLUSTER_VERSION: "7.0.11"
+
 .es7-services:
   services:
     - !reference [.zoekt-services, services]
@@ -429,6 +439,14 @@
 .use-pg16-es7-ee:
   extends:
     - .use-pg16
+    - .zoekt-variables
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.es7-services, services]
+
+.use-pg17-es7-ee:
+  extends:
+    - .use-pg17
     - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]
@@ -473,6 +491,15 @@
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.es8-services, services]
 
+.use-pg17-es8-ee:
+  extends:
+    - .use-pg17
+    - .zoekt-variables
+    - .es8-variables
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.es8-services, services]
+
 .os1-services:
   services:
     - !reference [.zoekt-services, services]
@@ -504,6 +531,14 @@
     - !reference [.db-services-with-auto-explain, services]
     - !reference [.os1-services, services]
 
+.use-pg17-opensearch1-ee:
+  extends:
+    - .use-pg17
+    - .zoekt-variables
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.os1-services, services]
+
 .os2-services:
   services:
     - !reference [.zoekt-services, services]
@@ -530,6 +565,14 @@
 .use-pg16-opensearch2-ee:
   extends:
     - .use-pg16
+    - .zoekt-variables
+  services:
+    - !reference [.db-services-with-auto-explain, services]
+    - !reference [.os2-services, services]
+
+.use-pg17-opensearch2-ee:
+  extends:
+    - .use-pg17
     - .zoekt-variables
   services:
     - !reference [.db-services-with-auto-explain, services]

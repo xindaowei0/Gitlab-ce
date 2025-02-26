@@ -1033,6 +1033,39 @@ rspec system pg16:
     - .rspec-base-pg16
     - .rails:rules:default-branch-schedule-nightly--code-backstage
     - .rspec-system-parallel
+
+# PG17
+rspec migration pg17:
+  extends:
+    - .rspec-base-pg17
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-migration-parallel
+
+rspec background_migration pg17:
+  extends:
+    - .rspec-base-pg17
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-background-migration-parallel
+
+rspec unit pg17:
+  extends:
+    - .rspec-base-pg17
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-unit-parallel
+
+rspec integration pg17:
+  extends:
+    - .rspec-base-pg16
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-integration-parallel
+
+rspec system pg17:
+  extends:
+    - .rspec-base-pg17
+    - .rails:rules:default-branch-schedule-nightly--code-backstage
+    - .rspec-system-parallel
 # EE/FOSS: default branch nightly scheduled jobs #
 ##########################################
 
@@ -1077,41 +1110,11 @@ rspec-ee system pg14 opensearch2:
     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
 
 # PG15
-rspec-ee unit pg15 opensearch1:
-  extends:
-    - .rspec-ee-base-pg15-opensearch1
-    - .rspec-ee-unit-parallel
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
-
-rspec-ee unit pg15 opensearch2:
-  extends:
-    - .rspec-ee-base-pg15-opensearch2
-    - .rspec-ee-unit-parallel
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
-
-rspec-ee integration pg15 opensearch1:
-  extends:
-    - .rspec-ee-base-pg15-opensearch1
-    - .rspec-ee-integration-parallel
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
-
-rspec-ee integration pg15 opensearch2:
-  extends:
-    - .rspec-ee-base-pg15-opensearch2
-    - .rspec-ee-integration-parallel
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
-
-rspec-ee system pg15 opensearch1:
-  extends:
-    - .rspec-ee-base-pg15-opensearch1
-    - .rspec-ee-system-parallel
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
-
-rspec-ee system pg15 opensearch2:
-  extends:
-    - .rspec-ee-base-pg15-opensearch2
-    - .rspec-ee-system-parallel
-    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+# We have too many jobs in nightly pipeline, more than 2k+,
+# which exceeds the limit of jobs a pipeline can have. Disable below for now.
+# Update on Feb. 25/2025 - PG16 jobs were disabled in https://gitlab.com/gitlab-org/gitlab/-/merge_requests/159878
+# as part of incident resolution. As PG16 is our production DB, we're disabling PG15 until we find a solution to
+# enable nightly jobs for opensearch1, opensearch2 and es8.
 
 rspec-ee migration pg15:
   extends:
@@ -1133,20 +1136,10 @@ rspec-ee unit pg15:
     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
     - .rspec-ee-unit-parallel
 
-rspec-ee unit pg15 es8:
-  extends:
-    - .rspec-ee-base-pg15-es8
-    - .rspec-ee-unit-parallel
-
 rspec-ee integration pg15:
   extends:
     - .rspec-ee-base-pg15
     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
-    - .rspec-ee-integration-parallel
-
-rspec-ee integration pg15 es8:
-  extends:
-    - .rspec-ee-base-pg15-es8
     - .rspec-ee-integration-parallel
 
 rspec-ee system pg15:
@@ -1155,10 +1148,56 @@ rspec-ee system pg15:
     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
     - .rspec-ee-system-parallel
 
-rspec-ee system pg15 es8:
-  extends:
-    - .rspec-ee-base-pg15-es8
-    - .rspec-ee-system-parallel
+#rspec-ee unit pg15 opensearch1:
+#  extends:
+#    - .rspec-ee-base-pg15-opensearch1
+#    - .rspec-ee-unit-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+#rspec-ee unit pg15 opensearch2:
+#  extends:
+#    - .rspec-ee-base-pg15-opensearch2
+#    - .rspec-ee-unit-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+#rspec-ee integration pg15 opensearch1:
+#  extends:
+#    - .rspec-ee-base-pg15-opensearch1
+#    - .rspec-ee-integration-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+#rspec-ee integration pg15 opensearch2:
+#  extends:
+#    - .rspec-ee-base-pg15-opensearch2
+#    - .rspec-ee-integration-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+#rspec-ee system pg15 opensearch1:
+#  extends:
+#    - .rspec-ee-base-pg15-opensearch1
+#    - .rspec-ee-system-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+#rspec-ee system pg15 opensearch2:
+#  extends:
+#    - .rspec-ee-base-pg15-opensearch2
+#    - .rspec-ee-system-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+#rspec-ee integration pg15 es8:
+#  extends:
+#    - .rspec-ee-base-pg15-es8
+#    - .rspec-ee-integration-parallel
+
+#rspec-ee unit pg15 es8:
+#  extends:
+#    - .rspec-ee-base-pg15-es8
+#    - .rspec-ee-unit-parallel
+
+#rspec-ee system pg15 es8:
+#  extends:
+#    - .rspec-ee-base-pg15-es8
+#    - .rspec-ee-system-parallel
 
 # PG16
 rspec-ee migration pg16:
@@ -1193,62 +1232,150 @@ rspec-ee system pg16:
     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
     - .rspec-ee-system-parallel
 
+rspec-ee unit pg16 opensearch1:
+  extends:
+    - .rspec-ee-base-pg16-opensearch1
+    - .rspec-ee-unit-parallel
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+rspec-ee unit pg16 opensearch2:
+  extends:
+    - .rspec-ee-base-pg16-opensearch2
+    - .rspec-ee-unit-parallel
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+rspec-ee integration pg16 opensearch1:
+  extends:
+    - .rspec-ee-base-pg16-opensearch1
+    - .rspec-ee-integration-parallel
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+rspec-ee integration pg16 opensearch2:
+  extends:
+    - .rspec-ee-base-pg16-opensearch2
+    - .rspec-ee-integration-parallel
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+rspec-ee system pg16 opensearch1:
+  extends:
+    - .rspec-ee-base-pg16-opensearch1
+    - .rspec-ee-system-parallel
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+rspec-ee system pg16 opensearch2:
+  extends:
+    - .rspec-ee-base-pg16-opensearch2
+    - .rspec-ee-system-parallel
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+rspec-ee unit pg16 es8:
+  extends:
+    - .rspec-ee-base-pg16-es8
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-unit-parallel
+
+rspec-ee integration pg16 es8:
+  extends:
+    - .rspec-ee-base-pg16-es8
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-integration-parallel
+
+rspec-ee system pg16 es8:
+  extends:
+    - .rspec-ee-base-pg16-es8
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-system-parallel
+
+# PG17
 # We have too many jobs in nightly pipeline, more than 2k+,
 # which exceeds the limit of jobs a pipeline can have. Disable below for now.
-#
-# rspec-ee unit pg16 opensearch1:
-#   extends:
-#     - .rspec-ee-base-pg16-opensearch1
-#     - .rspec-ee-unit-parallel
-#     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+# Update on Feb. 25/2025 - We're disabling PG17 nightly jobs until we find a solution to enable integration jobs for
+# opensearch1, opensearch2 and es8.
+rspec-ee migration pg17:
+  extends:
+    - .rspec-ee-base-pg17
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-migration-parallel
 
-# rspec-ee unit pg16 opensearch2:
-#   extends:
-#     - .rspec-ee-base-pg16-opensearch2
-#     - .rspec-ee-unit-parallel
-#     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+rspec-ee background_migration pg17:
+  extends:
+    - .rspec-ee-base-pg17
+    - .rspec-base-migration
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-background-migration-parallel
 
-# rspec-ee integration pg16 opensearch1:
-#   extends:
-#     - .rspec-ee-base-pg16-opensearch1
-#     - .rspec-ee-integration-parallel
-#     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+rspec-ee unit pg17:
+  extends:
+    - .rspec-ee-base-pg17
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-unit-parallel
 
-# rspec-ee integration pg16 opensearch2:
-#   extends:
-#     - .rspec-ee-base-pg16-opensearch2
-#     - .rspec-ee-integration-parallel
-#     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+rspec-ee integration pg17:
+  extends:
+    - .rspec-ee-base-pg17
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-integration-parallel
 
-# rspec-ee system pg16 opensearch1:
-#   extends:
-#     - .rspec-ee-base-pg16-opensearch1
-#     - .rspec-ee-system-parallel
-#     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+rspec-ee system pg17:
+  extends:
+    - .rspec-ee-base-pg17
+    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+    - .rspec-ee-system-parallel
 
-# rspec-ee system pg16 opensearch2:
-#   extends:
-#     - .rspec-ee-base-pg16-opensearch2
-#     - .rspec-ee-system-parallel
-#     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+#rspec-ee unit pg17 opensearch1:
+#  extends:
+#    - .rspec-ee-base-pg17-opensearch1
+#    - .rspec-ee-unit-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
 
-# rspec-ee unit pg16 es8:
-#   extends:
-#     - .rspec-ee-base-pg16-es8
-#     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
-#     - .rspec-ee-unit-parallel
+#rspec-ee unit pg17 opensearch2:
+#  extends:
+#    - .rspec-ee-base-pg17-opensearch2
+#    - .rspec-ee-unit-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
 
-# rspec-ee integration pg16 es8:
-#   extends:
-#     - .rspec-ee-base-pg16-es8
-#     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
-#     - .rspec-ee-integration-parallel
+#rspec-ee integration pg17 opensearch1:
+#  extends:
+#    - .rspec-ee-base-pg17-opensearch1
+#    - .rspec-ee-integration-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
 
-# rspec-ee system pg16 es8:
-#   extends:
-#     - .rspec-ee-base-pg16-es8
-#     - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
-#     - .rspec-ee-system-parallel
+#rspec-ee integration pg17 opensearch2:
+#  extends:
+#    - .rspec-ee-base-pg17-opensearch2
+#    - .rspec-ee-integration-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+#rspec-ee system pg17 opensearch1:
+#  extends:
+#    - .rspec-ee-base-pg17-opensearch1
+#    - .rspec-ee-system-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+#rspec-ee system pg17 opensearch2:
+#  extends:
+#    - .rspec-ee-base-pg17-opensearch2
+#    - .rspec-ee-system-parallel
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+
+#rspec-ee unit pg17 es8:
+#  extends:
+#    - .rspec-ee-base-pg17-es8
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+#    - .rspec-ee-unit-parallel
+
+#rspec-ee integration pg17 es8:
+#  extends:
+#    - .rspec-ee-base-pg17-es8
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+#    - .rspec-ee-integration-parallel
+
+#rspec-ee system pg17 es8:
+#  extends:
+#    - .rspec-ee-base-pg17-es8
+#    - .rails:rules:default-branch-schedule-nightly--code-backstage-ee-only
+#    - .rspec-ee-system-parallel
 # EE: default branch nightly scheduled jobs #
 #####################################
 

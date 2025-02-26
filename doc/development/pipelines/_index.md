@@ -746,13 +746,13 @@ We run our test suite against PostgreSQL 14, 15 and 16 on nightly scheduled pipe
 
 #### Current versions testing
 
-| Where?                                                                                        | PostgreSQL version           | Ruby version          |
-|-----------------------------------------------------------------------------------------------|------------------------------|-----------------------|
-| Merge requests                                                                                | 14 (default version)         | 3.2 (default version) |
-| `master` branch commits                                                                       | 14 (default version)         | 3.2 (default version) |
-| `maintenance` scheduled pipelines for the `master` branch (every even-numbered hour at XX:05) | 14 (default version)         | 3.2 (default version) |
-| `maintenance` scheduled pipelines for the `ruby-next` branch (every odd-numbered hour at XX:10) | 14 (default version)         | 3.3                   |
-| `nightly` scheduled pipelines for the `master` branch                                         | 14 (default version), 15, 16 | 3.2 (default version) |
+| Where?                                                                                          | PostgreSQL version                  | Ruby version          |
+|-------------------------------------------------------------------------------------------------|-------------------------------------|-----------------------|
+| Merge requests                                                                                  | 14 (default version)                | 3.2 (default version) |
+| `master` branch commits                                                                         | 14 (default version)                | 3.2 (default version) |
+| `maintenance` scheduled pipelines for the `master` branch (every even-numbered hour at XX:05)   | 14 (default version)                | 3.2 (default version) |
+| `maintenance` scheduled pipelines for the `ruby-next` branch (every odd-numbered hour at XX:10) | 14 (default version)                | 3.3                   |
+| `nightly` scheduled pipelines for the `master` branch                                           | 14 (default version), 15, 16 and 17 | 3.2 (default version) |
 
 For the next Ruby versions we're testing against with, we run
 maintenance scheduled pipelines every 2 hours on the `ruby-next` branch.
