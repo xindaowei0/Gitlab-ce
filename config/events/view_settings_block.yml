@@ -1,0 +1,17 @@
+---
+description: Settings block is displayed
+internal_events: true
+action: view_settings_block
+identifiers:
+- project
+- namespace
+- user
+product_group: ux_paper_cuts
+product_categories:
+- settings
+milestone: '17.10'
+introduced_by_url: https://gitlab.com/gitlab-org/gitlab/-/merge_requests/182721
+tiers:
+- free
+- premium
+- ultimate
