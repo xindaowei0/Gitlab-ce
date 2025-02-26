@@ -4297,6 +4297,18 @@ CREATE TABLE loose_foreign_keys_deleted_records (
 )
 PARTITION BY LIST (partition);
 
+CREATE TABLE p_batched_git_ref_updates_deletions (
+    id bigint NOT NULL,
+    project_id bigint NOT NULL,
+    partition_id bigint DEFAULT 1 NOT NULL,
+    created_at timestamp with time zone NOT NULL,
+    updated_at timestamp with time zone NOT NULL,
+    status smallint DEFAULT 1 NOT NULL,
+    ref text NOT NULL,
+    CONSTRAINT check_f322d53b92 CHECK ((char_length(ref) <= 1024))
+)
+PARTITION BY LIST (partition_id);
+
 CREATE TABLE merge_request_diff_commits_b5377a7a34 (
     authored_date timestamp without time zone,
     committed_date timestamp without time zone,
@@ -4310,18 +4322,6 @@ CREATE TABLE merge_request_diff_commits_b5377a7a34 (
     project_id bigint
 )
 PARTITION BY RANGE (merge_request_diff_id);
-
-CREATE TABLE p_batched_git_ref_updates_deletions (
-    id bigint NOT NULL,
-    project_id bigint NOT NULL,
-    partition_id bigint DEFAULT 1 NOT NULL,
-    created_at timestamp with time zone NOT NULL,
-    updated_at timestamp with time zone NOT NULL,
-    status smallint DEFAULT 1 NOT NULL,
-    ref text NOT NULL,
-    CONSTRAINT check_f322d53b92 CHECK ((char_length(ref) <= 1024))
-)
-PARTITION BY LIST (partition_id);
 
 CREATE TABLE p_catalog_resource_component_usages (
     id bigint NOT NULL,
