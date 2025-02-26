@@ -1,17 +1,15 @@
 ---
-stage: GitLab Dedicated
-group: Switchboard
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+stage: SaaS Platforms
+group: GitLab Dedicated
 description: View information about your GitLab Dedicated instance with Switchboard.
-title: View GitLab Dedicated instance details
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-{{< details >}}
+# View GitLab Dedicated instance details
 
-- Tier: Ultimate
-- Offering: GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Dedicated
 
 Monitor your GitLab Dedicated instance details, maintenance windows, and configuration status in Switchboard.
 
@@ -50,12 +48,9 @@ The **Maintenance windows** section displays the:
 - Most recent emergency maintenance window (if applicable)
 - Upcoming GitLab version upgrade
 
-{{< alert type="note" >}}
-
-Each Sunday night in UTC, Switchboard updates to display the planned GitLab version upgrades for the upcoming week's maintenance windows. For more information, see [Maintenance windows](../dedicated/maintenance.md#maintenance-windows).
-
-{{< /alert >}}
+NOTE:
+Each Sunday night in UTC, Switchboard updates to display the planned GitLab version upgrades for the upcoming week's maintenance windows. For more information, see [Maintenance windows](../../administration/dedicated/maintenance.md#maintenance-windows).
 
 ## Hosted runners
 
-The **Hosted runners** section shows the [hosted runners](../dedicated/hosted_runners.md) associated with your instance.
+The **Hosted runners** section shows the [hosted runners](../../administration/dedicated/hosted_runners.md) associated with your instance.

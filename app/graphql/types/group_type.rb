@@ -250,11 +250,6 @@ module Types
       null: false,
       description: 'Count of direct projects in this group.'
 
-    field :pipeline_analytics, Types::Ci::AnalyticsType,
-      null: true,
-      description: 'Pipeline analytics.',
-      resolver: Resolvers::Ci::PipelineAnalyticsResolver
-
     field :ci_variables,
       Types::Ci::GroupVariableType.connection_type,
       null: true,
@@ -346,10 +341,6 @@ module Types
       null: true,
       method: :linked_to_subscription?,
       description: 'Indicates if group is linked to a subscription.'
-
-    field :allowed_custom_statuses, Types::WorkItems::Widgets::CustomStatusType.connection_type,
-      null: true, description: 'Allowed custom statuses for the group.',
-      experiment: { milestone: '17.8' }, resolver: Resolvers::WorkItems::Widgets::CustomStatusResolver
 
     def label(title:)
       BatchLoader::GraphQL.for(title).batch(key: group) do |titles, loader, args|

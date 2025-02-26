@@ -14,7 +14,6 @@ import { ALERT_EVENT, TIPTAP_AUTOFOCUS_OPTIONS } from '../constants';
 import ContentEditorAlert from './content_editor_alert.vue';
 import ContentEditorProvider from './content_editor_provider.vue';
 import EditorStateObserver from './editor_state_observer.vue';
-import AlertBubbleMenu from './bubble_menus/alert_bubble_menu.vue';
 import CodeBlockBubbleMenu from './bubble_menus/code_block_bubble_menu.vue';
 import LinkBubbleMenu from './bubble_menus/link_bubble_menu.vue';
 import MediaBubbleMenu from './bubble_menus/media_bubble_menu.vue';
@@ -30,7 +29,6 @@ export default {
     ContentEditorProvider,
     TiptapEditorContent,
     FormattingToolbar,
-    AlertBubbleMenu,
     CodeBlockBubbleMenu,
     LinkBubbleMenu,
     MediaBubbleMenu,
@@ -115,11 +113,6 @@ export default {
       required: false,
       default: false,
     },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -186,11 +179,6 @@ export default {
     await this.setSerializedContent(this.markdown);
     markdownEditorEventHub.$emit(CONTENT_EDITOR_READY_EVENT);
     markdownEditorEventHub.$on(CONTENT_EDITOR_PASTE, this.pasteContent);
-
-    // Set Aria label
-    if (this.contentEditor?.tiptapEditor?.view?.dom) {
-      this.contentEditor.tiptapEditor.view.dom.setAttribute('aria-label', __('Rich text editor'));
-    }
   },
   beforeDestroy() {
     markdownEditorEventHub.$off(CONTENT_EDITOR_PASTE, this.pasteContent);
@@ -274,12 +262,11 @@ export default {
           ref="toolbar"
           :supports-quick-actions="supportsQuickActions"
           :hide-attachment-button="disableAttachments"
-          :new-comment-template-paths-prop="newCommentTemplatePaths"
           @enableMarkdownEditor="$emit('enableMarkdownEditor')"
         >
           <template #header-buttons><slot name="header-buttons"></slot></template>
         </formatting-toolbar>
-        <div v-if="showPlaceholder" class="gl-absolute gl-px-5 gl-pt-4 gl-text-disabled">
+        <div v-if="showPlaceholder" class="gl-absolute gl-px-5 gl-pt-4 gl-text-gray-400">
           {{ placeholder }}
         </div>
         <tiptap-editor-content
@@ -289,7 +276,6 @@ export default {
         />
         <loading-indicator v-if="isLoading" />
 
-        <alert-bubble-menu />
         <code-block-bubble-menu />
         <link-bubble-menu />
         <media-bubble-menu />

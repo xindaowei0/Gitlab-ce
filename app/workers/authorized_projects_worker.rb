@@ -23,6 +23,10 @@ class AuthorizedProjectsWorker
 
     refresh_service = Users::RefreshAuthorizedProjectsService.new(user, source: self.class.name)
 
-    refresh_service.execute_without_lease
+    if Feature.enabled?(:drop_lease_usage_authorized_projects_worker, Feature.current_request)
+      refresh_service.execute_without_lease
+    else
+      refresh_service.execute
+    end
   end
 end

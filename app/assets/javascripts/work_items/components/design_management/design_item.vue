@@ -60,14 +60,6 @@ export default {
       required: false,
       default: false,
     },
-    useRouter: {
-      type: Boolean,
-      required: true,
-    },
-    workItemWebUrl: {
-      type: String,
-      required: true,
-    },
   },
   data() {
     return {
@@ -114,19 +106,6 @@ export default {
     showImage() {
       return !this.showLoadingSpinner && !this.showImageErrorIcon;
     },
-    routerLinkProps() {
-      return {
-        name: this.$options.ROUTES.design,
-        params: { iid: this.workItemIid, id: this.filename },
-        query: this.$route.query,
-      };
-    },
-    nonRouterHref() {
-      return `${this.workItemWebUrl}/designs/${this.filename}`;
-    },
-    linkComponent() {
-      return this.useRouter ? 'router-link' : 'a';
-    },
   },
   methods: {
     onImageLoad() {
@@ -158,10 +137,12 @@ export default {
 </script>
 
 <template>
-  <component
-    :is="linkComponent"
-    :to="routerLinkProps"
-    :href="nonRouterHref"
+  <router-link
+    :to="{
+      name: $options.ROUTES.design,
+      params: { iid: workItemIid, id: filename },
+      query: $route.query,
+    }"
     class="card js-design-list-item design-list-item gl-mb-0 gl-cursor-pointer gl-text-default hover:gl-text-default"
   >
     <div
@@ -184,7 +165,7 @@ export default {
         </span>
       </div>
       <gl-intersection-observer
-        class="gl-flex gl-grow gl-justify-center"
+        class="gl-grow"
         data-testid="design-image"
         :data-qa-filename="filename"
         @appear="onAppear"
@@ -222,5 +203,5 @@ export default {
         </span>
       </div>
     </div>
-  </component>
+  </router-link>
 </template>

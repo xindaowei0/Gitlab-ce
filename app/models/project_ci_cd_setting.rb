@@ -2,7 +2,6 @@
 
 class ProjectCiCdSetting < ApplicationRecord
   include ChronicDurationAttribute
-  include EachBatch
 
   belongs_to :project, inverse_of: :ci_cd_settings
 
@@ -41,8 +40,8 @@ class ProjectCiCdSetting < ApplicationRecord
     allow_nil: true,
     numericality: {
       only_integer: true,
-      greater_than_or_equal_to: ChronicDuration.parse('1 day'),
-      less_than_or_equal_to: ChronicDuration.parse('1 year'),
+      greater_than_or_equal_to: 1.day.seconds,
+      less_than_or_equal_to: 1.year.seconds,
       message: N_('must be between 1 day and 1 year')
     }
 
@@ -78,19 +77,6 @@ class ProjectCiCdSetting < ApplicationRecord
     role_project_minimum_access_level = role_map_pipeline_variables_minimum_override_role[project_minimum_access_level]
 
     role_access_level >= role_project_minimum_access_level
-  end
-
-  def pipeline_variables_minimum_override_role=(value)
-    return if value.nil?
-
-    self.restrict_user_defined_variables = true
-    self[:pipeline_variables_minimum_override_role] = value
-  end
-
-  def pipeline_variables_minimum_override_role
-    return 'developer' unless restrict_user_defined_variables
-
-    self[:pipeline_variables_minimum_override_role]
   end
 
   private

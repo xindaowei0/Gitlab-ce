@@ -1,17 +1,15 @@
 ---
-stage: GitLab Dedicated
-group: Environment Automation
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
+stage: SaaS Platforms
+group: GitLab Dedicated
 description: Maintenance procedures, including regular upgrades, zero-downtime deployments, and emergency maintenance protocols.
-title: Maintenance
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 ---
 
-{{< details >}}
+# Maintenance
 
-- Tier: Ultimate
-- Offering: GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Dedicated
 
 GitLab Dedicated instances receive regular maintenance to ensure security, reliability, and optimal performance.
 
@@ -59,11 +57,8 @@ The effects of an upgrade are usually unnoticeable. However, in rare cases, a ne
 
 If this unlikely sequence occurs, refreshing the page resolves any visual inconsistencies.
 
-{{< alert type="note" >}}
-
+NOTE:
 Implementing a caching proxy in your network further reduces this risk.
-
-{{< /alert >}}
 
 ## Emergency maintenance
 

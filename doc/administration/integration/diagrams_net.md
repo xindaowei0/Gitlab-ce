@@ -1,34 +1,28 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure a Diagrams.net integration for GitLab Self-Managed.
-title: Diagrams.net
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Configure a Diagrams.net integration for your self-managed GitLab instance."
 ---
 
-{{< details >}}
+# Diagrams.net
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86206) in GitLab 15.10.
-- Offline environment support [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/116281) in GitLab 16.1.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/86206) in GitLab 15.10.
+> - Offline environment support [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/116281) in GitLab 16.1.
 
 With the [diagrams.net](https://www.drawio.com/) integration, you can create and embed SVG diagrams in wikis.
 The diagram editor is available in both the plain text editor and the rich text editor.
 
 On GitLab.com, this integration is enabled for all SaaS users and does not require any additional configuration.
 
-On GitLab Self-Managed, you can choose to integrate with the free [diagrams.net](https://www.drawio.com/)
-website, or host your own diagrams.net site in offline environments.
+On self-managed GitLab, you can choose to integrate with the free [diagrams.net](https://www.drawio.com/)
+website, or use a self-managed diagrams.net site in offline environments.
 
-To set up the integration, you must:
+To set up the integration on a self-managed instance, you must:
 
 1. Choose to integrate with the free diagrams.net website or
    [configure your diagrams.net server](#configure-your-diagramsnet-server).
@@ -40,7 +34,7 @@ After completing the integration, the diagrams.net editor opens with the URL you
 
 You can set up your own diagrams.net server to generate the diagrams.
 
-It's a required step for users on an offline installation of GitLab Self-Managed.
+It's a required step for users on an offline environment self-managed GitLab installations.
 
 For example, to run a diagrams.net container in Docker, run the following command:
 
@@ -62,5 +56,5 @@ For more information, see [Run your own diagrams.net server with Docker](https:/
 1. Select the **Enable Diagrams.net** checkbox.
 1. Enter the Diagrams.net URL. To connect to:
    - The free public instance: enter `https://embed.diagrams.net`.
-   - A locally hosted diagrams.net instance: enter the URL you [configured earlier](#configure-your-diagramsnet-server).
+   - A self-managed diagrams.net instance: enter the URL you [configured earlier](#configure-your-diagramsnet-server).
 1. Select **Save changes**.

@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+# Comment to trigger E2E suite
+
 class Admin::AbuseReportsController < Admin::ApplicationController
   feature_category :insider_threat
 

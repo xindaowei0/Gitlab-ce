@@ -8,6 +8,8 @@ module Gitlab
       LOG_MESSAGE = 'Checking for blobs over the file size limit'
 
       def validate!
+        return unless Feature.enabled?(:global_file_size_check, project)
+
         Gitlab::AppJsonLogger.info(LOG_MESSAGE)
         logger.log_timed(LOG_MESSAGE) do
           oversized_blobs = Gitlab::Checks::FileSizeCheck::HookEnvironmentAwareAnyOversizedBlobs.new(
@@ -37,7 +39,7 @@ module Gitlab
               blob_details: oversized_blobs.map { |blob| { "id" => blob.id, "size" => blob.size } }
             )
 
-            raise ::Gitlab::GitAccess::ForbiddenError, oversize_err_msg
+            raise ::Gitlab::GitAccess::ForbiddenError, oversize_err_msg if enforce_global_file_size_limit?
           end
         end
 
@@ -48,6 +50,10 @@ module Gitlab
 
       def file_size_limit
         project.actual_limits.file_size_limit_mb
+      end
+
+      def enforce_global_file_size_limit?
+        Feature.enabled?(:enforce_global_file_size_limit, project)
       end
     end
   end

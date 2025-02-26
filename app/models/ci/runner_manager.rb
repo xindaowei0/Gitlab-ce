@@ -61,7 +61,6 @@ module Ci
     validates :architecture, length: { maximum: 255 }
     validates :ip_address, length: { maximum: 1024 }
     validates :config, json_schema: { filename: 'ci_runner_config' }
-    validates :runtime_features, json_schema: { filename: 'ci_runner_runtime_features' }
 
     validate :no_sharding_key_id, if: :instance_type?
 
@@ -74,11 +73,14 @@ module Ci
     scope :stale, -> do
       stale_timestamp = stale_deadline
 
+      created_before_stale_deadline = arel_table[:created_at].lteq(stale_timestamp)
+      contacted_before_stale_deadline = arel_table[:contacted_at].lteq(stale_timestamp)
+
       from_union(
         never_contacted,
-        where(contacted_at: ..stale_timestamp),
+        where(contacted_before_stale_deadline),
         remove_duplicates: false
-      ).where(created_at: ..stale_timestamp)
+      ).where(created_before_stale_deadline)
     end
 
     scope :for_runner, ->(runner) do
@@ -145,8 +147,7 @@ module Ci
       # database after heartbeat write happens.
       #
       ::Gitlab::Database::LoadBalancing::SessionMap.current(load_balancer).without_sticky_writes do
-        values = values&.slice(:version, :revision, :platform, :architecture, :ip_address, :config,
-          :executor, :runtime_features) || {}
+        values = values&.slice(:version, :revision, :platform, :architecture, :ip_address, :config, :executor) || {}
 
         values.merge!(contacted_at: Time.current, creation_state: :finished) if update_contacted_at
 

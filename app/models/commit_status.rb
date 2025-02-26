@@ -290,7 +290,7 @@ class CommitStatus < Ci::ApplicationRecord
   end
 
   def archived?
-    pipeline.archived?
+    false
   end
 
   def stuck?
@@ -343,9 +343,6 @@ class CommitStatus < Ci::ApplicationRecord
   def stage_name
     ci_stage&.name
   end
-
-  # TODO: Temporary technical debt so we can ignore `stage`: https://gitlab.com/gitlab-org/gitlab/-/issues/507579
-  alias_method :stage, :stage_name
 
   # Handled only by ci_build
   def exit_code=(value); end

@@ -2,19 +2,17 @@
 stage: Systems
 group: Geo
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Using a Geo Site
 ---
 
 <!-- Please update EE::GitLab::GeoGitAccess::GEO_SERVER_DOCS_URL if this file is moved) -->
 
-{{< details >}}
+# Using a Geo Site
 
-- Tier: Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** Self-managed
 
-{{< /details >}}
-
-After you set up the [database replication and configure the Geo nodes](../setup/_index.md), use your closest GitLab site as you would do with the primary one.
+After you set up the [database replication and configure the Geo nodes](../setup/index.md), use your closest GitLab site as you would do with the primary one.
 
 ## Git operations
 
@@ -34,16 +32,13 @@ remote:
 Everything up-to-date
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 If you're using HTTPS instead of [SSH](../../../user/ssh.md) to push to the secondary,
 you can't store credentials in the URL like `user:password@URL`. Instead, you can use a
 [`.netrc` file](https://www.gnu.org/software/inetutils/manual/html_node/The-_002enetrc-file.html)
 for Unix-like operating systems or `_netrc` for Windows. In that case, the credentials
 are stored as a plain text. If you're looking for a more secure way to store credentials,
 you can use [Git Credential Storage](https://git-scm.com/book/en/v2/Git-Tools-Credential-Storage).
-
-{{< /alert >}}
 
 ## Web user interface
 

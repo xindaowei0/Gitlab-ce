@@ -1,9 +1,10 @@
 <script>
 import { GlAlert } from '@gitlab/ui';
-import { cloneDeep } from 'lodash';
 import { __ } from '~/locale';
 import wikiPageQuery from '~/wikis/graphql/wiki_page.query.graphql';
 import SkeletonNote from '~/vue_shared/components/notes/skeleton_note.vue';
+import { convertToGraphQLId } from '~/graphql_shared/utils';
+import { TYPENAME_PROJECT, TYPENAME_GROUP } from '~/graphql_shared/constants';
 import eventHub, { EVENT_EDIT_WIKI_DONE, EVENT_EDIT_WIKI_START } from '../../event_hub';
 import OrderedLayout from './ordered_layout.vue';
 import PlaceholderNote from './placeholder_note.vue';
@@ -28,12 +29,28 @@ export default {
     SkeletonNote,
     PlaceholderNote,
   },
-  inject: ['containerId', 'noteCount', 'queryVariables'],
+  inject: ['pageInfo', 'containerId', 'containerType', 'noteCount'],
   apollo: {
     wikiPage: {
       query: wikiPageQuery,
       variables() {
-        return this.queryVariables;
+        const {
+          pageInfo: { slug },
+          containerId,
+          containerType,
+        } = this;
+
+        const wikiArgs = {
+          slug,
+        };
+
+        if (containerType === 'project') {
+          wikiArgs.projectId = convertToGraphQLId(TYPENAME_PROJECT, containerId);
+        } else if (containerType === 'group') {
+          wikiArgs.namespaceId = convertToGraphQLId(TYPENAME_GROUP, containerId);
+        }
+
+        return wikiArgs;
       },
       update(data) {
         return data?.wikiPage?.discussions?.nodes || [];
@@ -44,7 +61,7 @@ export default {
       },
       result({ data }) {
         this.noteableId = data?.wikiPage?.id || '';
-        this.discussions = cloneDeep(data?.wikiPage?.discussions?.nodes) || [];
+        this.discussions = data?.wikiPage?.discussions?.nodes || [];
       },
     },
   },
@@ -65,9 +82,6 @@ export default {
   computed: {
     wikiPageData() {
       return this.$apollo.queries.wikiPage;
-    },
-    isLoading() {
-      return this.$apollo.queries.wikiPage.loading;
     },
   },
   mounted() {
@@ -102,24 +116,6 @@ export default {
     getDiscussionKey(key, stringModifier) {
       return [key, stringModifier].join('-');
     },
-
-    handleDeleteNote(noteId, discussionId) {
-      const discussionIndex = this.discussions.findIndex(
-        (discussion) => discussion.id === discussionId,
-      );
-
-      if (discussionIndex === -1) return;
-
-      if (this.discussions[discussionIndex].notes.nodes.length === 1) {
-        this.discussions = this.discussions.filter(({ id }) => id !== discussionId);
-      } else {
-        const updatedNotes = this.discussions[discussionIndex].notes.nodes.filter(
-          ({ id }) => id !== noteId,
-        );
-
-        this.discussions[discussionIndex].notes.nodes = updatedNotes;
-      }
-    },
   },
 };
 </script>
@@ -129,9 +125,8 @@ export default {
     <ordered-layout :slot-keys="slotKeys">
       <template #form>
         <wiki-comment-form
-          v-if="!isLoading"
           :noteable-id="noteableId"
-          :note-id="noteableId"
+          :note-id="containerId"
           @creating-note:start="setPlaceHolderNote"
           @creating-note:done="removePlaceholder"
           @creating-note:success="updateDiscussions"
@@ -164,7 +159,6 @@ export default {
               :key="getDiscussionKey(discussion.id, 'discussion')"
               :noteable-id="noteableId"
               :discussion="discussion.notes.nodes"
-              @note-deleted="(noteId) => handleDeleteNote(noteId, discussion.id)"
             />
           </template>
         </ul>

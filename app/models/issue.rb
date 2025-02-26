@@ -120,17 +120,11 @@ class Issue < ApplicationRecord
   has_one :sentry_issue
   has_one :alert_management_alert, class_name: 'AlertManagement::Alert'
   has_one :incident_management_issuable_escalation_status, class_name: 'IncidentManagement::IssuableEscalationStatus'
-  has_one :metrics, inverse_of: :issue, autosave: true
   has_many :alert_management_alerts, class_name: 'AlertManagement::Alert', inverse_of: :issue, validate: false
   has_many :issue_customer_relations_contacts, class_name: 'CustomerRelations::IssueContact', inverse_of: :issue
   has_many :customer_relations_contacts, through: :issue_customer_relations_contacts, source: :contact, class_name: 'CustomerRelations::Contact', inverse_of: :issues
   has_many :incident_management_timeline_events, class_name: 'IncidentManagement::TimelineEvent', foreign_key: :issue_id, inverse_of: :incident
   has_many :assignment_events, class_name: 'ResourceEvents::IssueAssignmentEvent', inverse_of: :issue
-
-  has_one :dates_source,
-    class_name: 'WorkItems::DatesSource',
-    inverse_of: :work_item,
-    autosave: true
 
   alias_attribute :escalation_status, :incident_management_issuable_escalation_status
 
@@ -207,7 +201,7 @@ class Issue < ApplicationRecord
 
   scope :with_alert_management_alerts, -> { joins(:alert_management_alert) }
   scope :with_api_entity_associations, -> {
-    preload(:work_item_type,
+    preload(::Gitlab::Issues::TypeAssociationGetter.call,
       :timelogs, :closed_by, :assignees, :author, :issuable_severity,
       :labels, namespace: [{ parent: :route }, :route], milestone: { project: [:route, { namespace: :route }] },
       project: [:project_namespace, :project_feature, :route, { group: :route }, { namespace: :route }],
@@ -217,17 +211,28 @@ class Issue < ApplicationRecord
   scope :with_issue_type, ->(types) {
     types = Array(types)
 
-    # Using != 1 since we also want the guard clause to handle empty arrays
-    return joins(:work_item_type).where(work_item_types: { base_type: types }) if types.size != 1
+    if Feature.enabled?(:issues_use_correct_work_item_type_id, :instance)
+      # Using != 1 since we also want the guard clause to handle empty arrays
+      return joins(:correct_work_item_type).where(work_item_types: { base_type: types }) if types.size != 1
 
-    # This optimization helps the planer use the correct indexes when filtering by a single type
-    where(
-      '"issues"."work_item_type_id" = (?)',
-      WorkItems::Type.by_type(types.first).select(:id).limit(1)
-    )
+      # This optimization helps the planer use the correct indexes when filtering by a single type
+      where(
+        '"issues"."correct_work_item_type_id" = (?)',
+        WorkItems::Type.by_type(types.first).select(:correct_id).limit(1)
+      )
+    else
+      # Using != 1 since we also want the guard clause to handle empty arrays
+      return joins(:work_item_type).where(work_item_types: { base_type: types }) if types.size != 1
+
+      # This optimization helps the planer use the correct indexes when filtering by a single type
+      where(
+        '"issues"."work_item_type_id" = (?)',
+        WorkItems::Type.by_type(types.first).select(:id).limit(1)
+      )
+    end
   }
   scope :without_issue_type, ->(types) {
-    joins(:work_item_type).where.not(work_item_types: { base_type: types })
+    joins(::Gitlab::Issues::TypeAssociationGetter.call).where.not(work_item_types: { base_type: types })
   }
 
   scope :public_only, -> { where(confidential: false) }
@@ -277,7 +282,7 @@ class Issue < ApplicationRecord
   scope :with_projects_matching_search_data, -> { where('issue_search_data.project_id = issues.project_id') }
 
   scope :with_work_item_type, -> {
-    joins(:work_item_type)
+    joins(::Gitlab::Issues::TypeAssociationGetter.call)
   }
 
   before_validation :ensure_namespace_id, :ensure_work_item_type
@@ -359,10 +364,25 @@ class Issue < ApplicationRecord
     [:assignees] + super
   end
 
+  # TODO: https://gitlab.com/gitlab-org/gitlab/-/issues/499911
+  def work_item_type
+    return correct_work_item_type if Feature.enabled?(:issues_use_correct_work_item_type_id, :instance)
+
+    super
+  end
+
   def work_item_type_id=(input_work_item_type_id)
-    work_item_type = WorkItems::Type.find_by_id_with_fallback(input_work_item_type_id)
+    work_item_type = WorkItems::Type.find_by_correct_id_with_fallback(input_work_item_type_id)
+
+    self.correct_work_item_type_id = work_item_type&.correct_id
 
     super(work_item_type&.id)
+  end
+
+  def work_item_type=(work_item_type)
+    self.correct_work_item_type = work_item_type
+
+    super
   end
 
   def next_object_by_relative_position(ignoring: nil, order: :asc)
@@ -682,7 +702,7 @@ class Issue < ApplicationRecord
   end
 
   def from_service_desk?
-    author_id == Users::Internal.support_bot_id
+    author.id == Users::Internal.support_bot.id
   end
 
   def issue_link_type
@@ -918,9 +938,7 @@ class Issue < ApplicationRecord
   def allowed_work_item_type_change
     return unless changes[:work_item_type_id]
 
-    involved_types = WorkItems::Type.where(
-      id: changes[:work_item_type_id].compact
-    ).pluck(:base_type).uniq
+    involved_types = WorkItems::Type.where(id: changes[:work_item_type_id].compact).pluck(:base_type).uniq
     disallowed_types = involved_types - WorkItems::Type::CHANGEABLE_BASE_TYPES
 
     return if disallowed_types.empty?
