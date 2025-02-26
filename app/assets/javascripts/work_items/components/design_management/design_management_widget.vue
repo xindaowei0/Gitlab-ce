@@ -510,7 +510,7 @@ export default {
                 v-if="isLatestVersion"
                 :id="`design-checkbox-${design.id}`"
                 :checked="isDesignSelected(design.filename)"
-                class="no-drag gl-absolute gl-left-5 gl-top-4 gl-ml-2"
+                class="no-drag gl-absolute gl-left-5 gl-top-3 gl-ml-2 gl-mt-2"
                 data-testid="design-checkbox"
                 :aria-label="checkboxAriaLabel(design.filename)"
                 @change="changeSelectedDesigns(design.filename)"
