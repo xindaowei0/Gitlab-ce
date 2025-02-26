@@ -2918,9 +2918,6 @@ msgstr ""
 msgid "AccessTokens|An error occurred while fetching the tokens."
 msgstr ""
 
-msgid "AccessTokens|An error occurred while revoking the token."
-msgstr ""
-
 msgid "AccessTokens|An error occurred while rotating the token."
 msgstr ""
 
@@ -3098,9 +3095,6 @@ msgid "AccessTokens|The last five distinct IP addresses from where the token was
 msgstr ""
 
 msgid "AccessTokens|The last time a token was used"
-msgstr ""
-
-msgid "AccessTokens|The token was revoked successfully."
 msgstr ""
 
 msgid "AccessTokens|They are the only accepted password when you have Two-Factor Authentication (2FA) enabled."
@@ -4134,6 +4128,9 @@ msgstr ""
 msgid "AdminSelfHostedModels|Model identifier"
 msgstr ""
 
+msgid "AdminSelfHostedModels|Model identifier (optional)"
+msgstr ""
+
 msgid "AdminSelfHostedModels|Model identifier must be less than 255 characters."
 msgstr ""
 
@@ -4173,7 +4170,7 @@ msgstr ""
 msgid "AdminSelfHostedModels|Please select a model."
 msgstr ""
 
-msgid "AdminSelfHostedModels|Provide the model identifier in the form of %{identifierLabel}"
+msgid "AdminSelfHostedModels|Provide the model identifier in the form of provider/model-name"
 msgstr ""
 
 msgid "AdminSelfHostedModels|Select an appropriate model family from the list of approved GitLab models."
@@ -5539,9 +5536,6 @@ msgid "Akismet helps prevent the creation of spam issues in public projects."
 msgstr ""
 
 msgid "Alert"
-msgstr ""
-
-msgid "Alert type:"
 msgstr ""
 
 msgid "AlertManagement|Acknowledged"
@@ -10828,9 +10822,6 @@ msgid "BulkImport|%{count} placeholder users not matched to users."
 msgstr ""
 
 msgid "BulkImport|%{feature} (require v%{version})"
-msgstr ""
-
-msgid "BulkImport|A CSV file containing a list of placeholder reassignment errors has been attached to this email."
 msgstr ""
 
 msgid "BulkImport|All items assigned to placeholder users were reassigned to users in %{strong_open}%{group}%{strong_close} according to the uploaded CSV file."
@@ -25044,9 +25035,6 @@ msgid "Filter by test cases that are currently archived."
 msgstr ""
 
 msgid "Filter by test cases that are currently open."
-msgstr ""
-
-msgid "Filter list for %{title}"
 msgstr ""
 
 msgid "Filter parameters are not valid. Make sure that the end date is after the start date."
@@ -47898,9 +47886,6 @@ msgstr ""
 msgid "Remove access"
 msgstr ""
 
-msgid "Remove alert"
-msgstr ""
-
 msgid "Remove all or specific assignees"
 msgstr ""
 
@@ -48228,9 +48213,6 @@ msgid "Replace %{name}"
 msgstr ""
 
 msgid "Replace all labels"
-msgstr ""
-
-msgid "Replace file"
 msgstr ""
 
 msgid "Replaced all labels with %{label_references} %{label_text}."
@@ -53178,9 +53160,6 @@ msgstr ""
 msgid "SecurityReports|All projects"
 msgstr ""
 
-msgid "SecurityReports|All report types"
-msgstr ""
-
 msgid "SecurityReports|All scanners"
 msgstr ""
 
@@ -53443,9 +53422,6 @@ msgid "SecurityReports|Projects added"
 msgstr ""
 
 msgid "SecurityReports|Remove project from dashboard"
-msgstr ""
-
-msgid "SecurityReports|Report Type"
 msgstr ""
 
 msgid "SecurityReports|Report has expired"
@@ -60266,9 +60242,6 @@ msgstr ""
 msgid "Todos|(removed)"
 msgstr ""
 
-msgid "Todos|Action failed. Try again later."
-msgstr ""
-
 msgid "Todos|Added approver"
 msgstr ""
 
@@ -60433,11 +60406,6 @@ msgstr ""
 msgid "Todos|Removed from Merge Train"
 msgstr ""
 
-msgid "Todos|Removed snooze from 1 to-do"
-msgid_plural "Todos|Removed snooze from %d to-dos"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Todos|Restored 1 to-do"
 msgid_plural "Todos|Restored %d to-dos"
 msgstr[0] ""
@@ -60481,11 +60449,6 @@ msgstr ""
 
 msgid "Todos|Snoozed"
 msgstr ""
-
-msgid "Todos|Snoozed 1 to-do"
-msgid_plural "Todos|Snoozed %d to-dos"
-msgstr[0] ""
-msgstr[1] ""
 
 msgid "Todos|Snoozed until %{date}"
 msgstr ""
