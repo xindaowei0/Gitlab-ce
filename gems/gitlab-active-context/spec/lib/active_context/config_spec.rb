@@ -2,15 +2,7 @@
 
 RSpec.describe ActiveContext::Config do
   let(:logger) { ::Logger.new(nil) }
-  let(:elastic) do
-    {
-      es1: {
-        adapter: 'elasticsearch',
-        prefix: 'gitlab',
-        options: { elastisearch_url: 'http://localhost:9200' }
-      }
-    }
-  end
+  let(:connection_model) { double('ConnectionModel') }
 
   before do
     described_class.configure do |config|
@@ -22,12 +14,12 @@ RSpec.describe ActiveContext::Config do
     it 'creates a new instance with the provided configuration block' do
       described_class.configure do |config|
         config.enabled = true
-        config.databases = elastic
+        config.connection_model = connection_model
         config.logger = logger
       end
 
       expect(described_class.enabled?).to be true
-      expect(described_class.databases).to eq(elastic)
+      expect(described_class.connection_model).to eq(connection_model)
       expect(described_class.logger).to eq(logger)
     end
   end
@@ -52,22 +44,28 @@ RSpec.describe ActiveContext::Config do
     end
   end
 
-  describe '.databases' do
-    context 'when databases are not set' do
-      it 'returns an empty hash' do
-        expect(described_class.databases).to eq({})
+  describe '.connection_model' do
+    before do
+      stub_const('Ai::ActiveContext::Connection', Class.new)
+    end
+
+    context 'when connection_model is not set' do
+      it 'returns the default model' do
+        expect(described_class.connection_model).to eq(::Ai::ActiveContext::Connection)
       end
     end
 
-    context 'when databases are set' do
+    context 'when connection_model is set' do
+      let(:custom_model) { Class.new }
+
       before do
         described_class.configure do |config|
-          config.databases = elastic
+          config.connection_model = custom_model
         end
       end
 
-      it 'returns the configured databases' do
-        expect(described_class.databases).to eq(elastic)
+      it 'returns the configured connection model' do
+        expect(described_class.connection_model).to eq(custom_model)
       end
     end
   end
