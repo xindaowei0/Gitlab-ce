@@ -64,6 +64,13 @@ module Namespaces
     end
 
     def by_archived(items)
+      archived_only_param = params[:archived_only]
+
+      if archived_only_param.present?
+        archived_only = Gitlab::Utils.to_boolean(archived_only_param)
+        return archived_only ? items.archived : items.non_archived
+      end
+
       return items if Gitlab::Utils.to_boolean(params[:include_archived], default: true)
 
       items.non_archived
