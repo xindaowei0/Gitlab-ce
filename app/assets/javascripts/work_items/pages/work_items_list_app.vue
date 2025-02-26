@@ -78,6 +78,7 @@ import {
 } from '../constants';
 import getWorkItemsQuery from '../graphql/list/get_work_items.query.graphql';
 import getWorkItemStateCountsQuery from '../graphql/list/get_work_item_state_counts.query.graphql';
+import LocalBoard from './local_board.vue';
 import { sortOptions, urlSortParams } from './list/constants';
 
 const EmojiToken = () =>
@@ -105,6 +106,7 @@ export default {
     IssueCardTimeInfo,
     WorkItemDrawer,
     WorkItemHealthStatus,
+    LocalBoard,
   },
   mixins: [glFeatureFlagMixin()],
   inject: [
@@ -161,6 +163,7 @@ export default {
       activeItem: null,
       isRefetching: false,
       hasStateToken: false,
+      showLocalBoard: false,
     };
   },
   apollo: {
@@ -692,90 +695,96 @@ export default {
   <gl-loading-icon v-if="!isInitialLoadComplete && !error" class="gl-mt-5" size="lg" />
 
   <div v-else-if="hasAnyIssues || error">
-    <work-item-drawer
-      v-if="workItemDrawerEnabled"
-      :active-item="activeItem"
-      :open="isItemSelected"
-      :issuable-type="activeWorkItemType"
-      :new-comment-template-paths="newCommentTemplatePaths"
-      click-outside-exclude-selector=".issuable-list"
-      @close="activeItem = null"
-      @addChild="refetchItems"
-      @workItemDeleted="deleteItem"
-      @work-item-updated="handleStatusChange"
-    />
-    <issuable-list
-      :active-issuable="activeItem"
-      :add-padding="!withTabs"
-      :current-tab="state"
-      :default-page-size="pageSize"
-      :error="error"
-      :has-next-page="pageInfo.hasNextPage"
-      :has-previous-page="pageInfo.hasPreviousPage"
-      :initial-filter-value="filterTokens"
-      :initial-sort-by="sortKey"
-      :issuables="workItems"
-      :issuables-loading="isLoading"
-      :show-bulk-edit-sidebar="showBulkEditSidebar"
-      namespace="work-items"
-      :full-path="fullPath"
-      recent-searches-storage-key="issues"
-      :search-tokens="searchTokens"
-      show-filtered-search-friendly-text
-      :show-page-size-selector="showPageSizeSelector"
-      :show-pagination-controls="showPaginationControls"
-      show-work-item-type-icon
-      :sort-options="$options.sortOptions"
-      sync-filter-and-sort
-      :tab-counts="tabCounts"
-      :tabs="tabs"
-      use-keyset-pagination
-      :prevent-redirect="workItemDrawerEnabled"
-      @click-tab="handleClickTab"
-      @dismiss-alert="error = undefined"
-      @filter="handleFilter"
-      @next-page="handleNextPage"
-      @page-size-change="handlePageSizeChange"
-      @previous-page="handlePreviousPage"
-      @sort="handleSort"
-      @select-issuable="handleSelect"
-    >
-      <template #nav-actions>
-        <slot name="nav-actions"></slot>
-      </template>
+    <div v-if="showLocalBoard">
+      <local-board :work-item-list-data="workItems" />
+    </div>
+    <template v-else>
+      <work-item-drawer
+        v-if="workItemDrawerEnabled"
+        :active-item="activeItem"
+        :open="isItemSelected"
+        :issuable-type="activeWorkItemType"
+        :new-comment-template-paths="newCommentTemplatePaths"
+        click-outside-exclude-selector=".issuable-list"
+        @close="activeItem = null"
+        @addChild="refetchItems"
+        @workItemDeleted="deleteItem"
+        @work-item-updated="handleStatusChange"
+      />
+      <issuable-list
+        :active-issuable="activeItem"
+        :add-padding="!withTabs"
+        :current-tab="state"
+        :default-page-size="pageSize"
+        :error="error"
+        :has-next-page="pageInfo.hasNextPage"
+        :has-previous-page="pageInfo.hasPreviousPage"
+        :initial-filter-value="filterTokens"
+        :initial-sort-by="sortKey"
+        :issuables="workItems"
+        :issuables-loading="isLoading"
+        :show-bulk-edit-sidebar="showBulkEditSidebar"
+        namespace="work-items"
+        :full-path="fullPath"
+        recent-searches-storage-key="issues"
+        :search-tokens="searchTokens"
+        show-filtered-search-friendly-text
+        :show-page-size-selector="showPageSizeSelector"
+        :show-pagination-controls="showPaginationControls"
+        show-work-item-type-icon
+        :sort-options="$options.sortOptions"
+        sync-filter-and-sort
+        :tab-counts="tabCounts"
+        :tabs="tabs"
+        use-keyset-pagination
+        :prevent-redirect="workItemDrawerEnabled"
+        @click-tab="handleClickTab"
+        @dismiss-alert="error = undefined"
+        @filter="handleFilter"
+        @next-page="handleNextPage"
+        @page-size-change="handlePageSizeChange"
+        @previous-page="handlePreviousPage"
+        @sort="handleSort"
+        @select-issuable="handleSelect"
+      >
+        <template #nav-actions>
+          <button @click="showLocalBoard = true">{{ __('Launch board') }}</button>
+          <slot name="nav-actions"> </slot>
+        </template>
 
-      <template #timeframe="{ issuable = {} }">
-        <issue-card-time-info :issue="issuable" :is-work-item-list="true" />
-      </template>
+        <template #timeframe="{ issuable = {} }">
+          <issue-card-time-info :issue="issuable" :is-work-item-list="true" />
+        </template>
 
-      <template #status="{ issuable }">
-        {{ getStatus(issuable) }}
-      </template>
+        <template #status="{ issuable }">
+          {{ getStatus(issuable) }}
+        </template>
 
-      <template #statistics="{ issuable = {} }">
-        <issue-card-statistics :issue="issuable" />
-      </template>
+        <template #statistics="{ issuable = {} }">
+          <issue-card-statistics :issue="issuable" />
+        </template>
 
-      <template #empty-state>
-        <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab"></slot>
-      </template>
+        <template #empty-state>
+          <slot name="list-empty-state" :has-search="hasSearch" :is-open-tab="isOpenTab"></slot>
+        </template>
 
-      <template #list-body>
-        <slot name="list-body"></slot>
-      </template>
+        <template #list-body>
+          <slot name="list-body"></slot>
+        </template>
 
-      <template #bulk-edit-actions="{ checkedIssuables }">
-        <slot name="bulk-edit-actions" :checked-issuables="checkedIssuables"></slot>
-      </template>
+        <template #bulk-edit-actions="{ checkedIssuables }">
+          <slot name="bulk-edit-actions" :checked-issuables="checkedIssuables"></slot>
+        </template>
 
-      <template #sidebar-items="{ checkedIssuables }">
-        <slot name="sidebar-items" :checked-issuables="checkedIssuables"></slot>
-      </template>
+        <template #sidebar-items="{ checkedIssuables }">
+          <slot name="sidebar-items" :checked-issuables="checkedIssuables"></slot>
+        </template>
 
-      <template #health-status="{ issuable = {} }">
-        <work-item-health-status :issue="issuable" />
-      </template>
-    </issuable-list>
+        <template #health-status="{ issuable = {} }">
+          <work-item-health-status :issue="issuable" />
+        </template>
+      </issuable-list>
+    </template>
   </div>
 
   <div v-else>
