@@ -34,21 +34,27 @@ RSpec.describe Packages::Conan::PackageRevision, type: :model, feature_category:
       is_expected.to validate_uniqueness_of(:revision).scoped_to([:package_id, :package_reference_id]).case_insensitive
     end
 
-    context 'when validating the byte size of revision' do
-      let(:invalid_revision) { 'a' * (Packages::Conan::PackageRevision::REVISION_LENGTH_MAX + 1) }
-
-      it 'is not valid if revision exceeds maximum byte size', :aggregate_failures do
-        package_revision.revision = invalid_revision
-
-        expect(package_revision).not_to be_valid
-        expect(package_revision.errors[:revision]).to include(
-          "is too long (#{Packages::Conan::PackageRevision::REVISION_LENGTH_MAX + 1} B). " \
-            "The maximum size is #{Packages::Conan::PackageRevision::REVISION_LENGTH_MAX} B.")
+    context 'when validating hex format and length' do
+      it 'is valid with a 32-character MD5 hex string' do
+        package_revision.revision = OpenSSL::Digest.hexdigest('MD5', 'test string')
+        expect(package_revision).to be_valid
       end
 
-      it 'is valid if revision is within byte size limit' do
-        # package revision is set correctly in the factory
+      it 'is valid with a 40-character SHA-1 hex string' do
+        package_revision.revision = OpenSSL::Digest.hexdigest('SHA1', 'test string')
         expect(package_revision).to be_valid
+      end
+
+      it 'is invalid with non-hex characters' do
+        package_revision.revision = 'df28fd816be3a119de5ce4d374436b2g'
+        expect(package_revision).not_to be_valid
+        expect(package_revision.errors[:revision]).to include('is invalid')
+      end
+
+      it 'is invalid with incorrect length' do
+        package_revision.revision = 'a' * 41
+        expect(package_revision).not_to be_valid
+        expect(package_revision.errors[:revision]).to include('is invalid')
       end
     end
   end
