@@ -13,14 +13,7 @@ title: REST API
 
 {{< /details >}}
 
-The GitLab REST API provides programmatic access to read and modify GitLab resources
-by using standard HTTP methods and JSON data formats.
-The REST API offers tools to:
-
-- Create, update, and retrieve projects, groups, repositories, and other GitLab resources.
-- Integrate GitLab data and functionality into external applications.
-- Automate GitLab tasks and workflows.
-- Control user access and permissions.
+Use the GitLab REST API to retrieve data by using any compatible REST API client.
 
 ## Make a REST API request
 
@@ -37,10 +30,10 @@ A REST API request must start with the root endpoint and the path.
 - The path must start with `/api/v4` (`v4` represents the API version).
 
 In the following example, the API request retrieves the list of all projects on GitLab host
-`gitlab.example.com`:
+`example.com`:
 
 ```shell
-curl "https://gitlab.example.com/api/v4/projects"
+curl "https://example.com/api/v4/projects"
 ```
 
 Access to some endpoints require authentication. For more information, see
@@ -76,14 +69,14 @@ send the payload body:
 - Query string:
 
   ```shell
-  curl --request POST "https://gitlab.example.com/api/v4/projects?name=<example-name>&description=<example-description>"
+  curl --request POST "https://gitlab/api/v4/projects?name=<example-name>&description=<example-description>"
   ```
 
 - Request payload (JSON):
 
   ```shell
   curl --request POST --header "Content-Type: application/json" \
-       --data '{"name":"<example-name>", "description":"<example-description>"}' "https://gitlab.example.com/api/v4/projects"
+       --data '{"name":"<example-name>", "description":"<example-description>"}' "https://gitlab/api/v4/projects"
   ```
 
 URL encoded query strings have a length limitation. Requests that are too large
