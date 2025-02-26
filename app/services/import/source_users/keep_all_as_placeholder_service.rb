@@ -25,6 +25,8 @@ module Import
           )
         end
 
+        track_internal_event('keep_all_as_placeholder', namespace_id: namespace.id)
+
         ServiceResponse.success(payload: updated_source_user_count)
       end
 

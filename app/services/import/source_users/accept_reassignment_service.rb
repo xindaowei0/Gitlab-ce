@@ -23,8 +23,11 @@ module Import
 
         if accept_successful
           Import::ReassignPlaceholderUserRecordsWorker.perform_async(import_source_user.id)
+          track_reassignment_event('placeholder_reassignment_accepted', import_source_user)
+
           ServiceResponse.success(payload: import_source_user)
         else
+          track_reassignment_event('placeholder_reassignment_failed', import_source_user)
           ServiceResponse.error(payload: import_source_user, message: import_source_user.errors.full_messages)
         end
       end

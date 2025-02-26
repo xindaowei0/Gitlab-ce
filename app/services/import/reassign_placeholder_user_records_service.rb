@@ -2,6 +2,8 @@
 
 module Import
   class ReassignPlaceholderUserRecordsService
+    include Gitlab::InternalEventsTracking
+
     MEMBER_SELECT_BATCH_SIZE = 100
     MEMBER_DELETE_BATCH_SIZE = 1_000
     GROUP_FINDER_MEMBER_RELATIONS = %i[direct inherited shared_from_groups].freeze
@@ -19,6 +21,7 @@ module Import
     def initialize(import_source_user)
       @import_source_user = import_source_user
       @reassigned_by_user = import_source_user.reassigned_by_user
+      @placeholder_user_id = import_source_user.placeholder_user_id
       @unavailable_tables = []
       @project_membership_created = false
     end
@@ -48,6 +51,13 @@ module Import
 
       import_source_user.complete!
 
+      track_internal_event(
+        'placeholder_reassignment_completed',
+        placeholder_user_id: placeholder_user_id,
+        reassign_to_user_id: import_source_user.reassign_to_user_id,
+        namespace_id: import_source_user.namespace_id
+      )
+
       ServiceResponse.success(
         message: s_('Import|Placeholder user record reassignment complete'),
         payload: import_source_user
@@ -56,7 +66,7 @@ module Import
 
     private
 
-    attr_accessor :import_source_user, :reassigned_by_user, :unavailable_tables
+    attr_accessor :import_source_user, :reassigned_by_user, :unavailable_tables, :placeholder_user_id
 
     def warn_about_any_risky_reassignments
       warn_about_reassign_to_admin if import_source_user.reassign_to_user.admin? # rubocop:disable Cop/UserAdmin -- Not authentication related

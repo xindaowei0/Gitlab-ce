@@ -3,6 +3,8 @@
 module Gitlab
   module Import
     class PlaceholderUserCreator
+      include Gitlab::InternalEventsTracking
+
       delegate :import_type, :namespace, :source_user_identifier, :source_name, :source_username, to: :source_user,
         private: true
 
@@ -38,6 +40,11 @@ module Gitlab
         user.save!
 
         log_placeholder_user_creation(user)
+        track_internal_event(
+          'placeholder_user_created',
+          placeholder_user_id: user.id,
+          namespace_id: source_user.namespace_id
+        )
 
         user
       end

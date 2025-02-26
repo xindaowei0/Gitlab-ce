@@ -28,9 +28,11 @@ module Import
 
         if reassign_successful
           send_user_reassign_email
+          track_reassignment_event('placeholder_reassignment_proposed', import_sorce_user)
 
           ServiceResponse.success(payload: import_source_user)
         else
+          track_reassignment_event('placeholder_reassignment_failed', import_source_user)
           ServiceResponse.error(payload: import_source_user, message: import_source_user.errors.full_messages)
         end
       end

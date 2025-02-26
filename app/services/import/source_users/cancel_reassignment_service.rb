@@ -25,6 +25,8 @@ module Import
         return error_invalid_status if invalid_status
 
         if cancel_successful
+          track_reassignment_event('placeholder_reassignment_canceled', import_source_user)
+
           ServiceResponse.success(payload: import_source_user)
         else
           ServiceResponse.error(payload: import_source_user, message: import_source_user.errors.full_messages)

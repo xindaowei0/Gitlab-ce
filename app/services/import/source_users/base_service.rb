@@ -3,6 +3,8 @@
 module Import
   module SourceUsers
     class BaseService
+      include Gitlab::InternalEventsTracking
+
       private
 
       attr_reader :import_source_user, :current_user
@@ -24,6 +26,15 @@ module Import
 
       def send_user_reassign_email
         Notify.import_source_user_reassign(import_source_user.id).deliver_later
+      end
+
+      def track_reassignment_event(event_name, import_source_user)
+        track_internal_event(
+          event_name,
+          placeholder_user_id: import_source_user.placeholder_user_id,
+          reassign_to_user_id: import_source_user.reassign_to_user_id,
+          namespace_id: import_source_user.namespace_id
+        )
       end
     end
   end

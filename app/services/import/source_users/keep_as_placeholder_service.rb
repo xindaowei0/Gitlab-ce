@@ -13,6 +13,8 @@ module Import
         return error_invalid_status unless import_source_user.reassignable_status?
 
         if keep_as_placeholder
+          track_reassignment_event('keep_as_placeholder', import_source_user)
+
           ServiceResponse.success(payload: import_source_user)
         else
           ServiceResponse.error(payload: import_source_user, message: import_source_user.errors.full_messages)
