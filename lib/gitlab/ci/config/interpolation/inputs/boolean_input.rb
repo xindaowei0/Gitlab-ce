@@ -14,7 +14,7 @@ module Gitlab
 
             override :validate_type
             def validate_type(value, default)
-              return if [true, false].include?(value)
+              return if [true, 'true', false, 'false'].include?(value)
 
               error("#{default ? 'default' : 'provided'} value is not a boolean")
             end

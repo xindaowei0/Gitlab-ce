@@ -278,6 +278,16 @@ RSpec.describe Gitlab::Ci::Config::Interpolation::Inputs, feature_category: :pip
         end
       end
 
+      context 'when the value is a `true` or `false` string' do
+        let(:specs) { { truthy: { type: 'boolean' }, falsey: { type: 'boolean' } } }
+        let(:args) { { truthy: 'true', falsey: 'false' } }
+
+        it 'is valid' do
+          expect(inputs).to be_valid
+          expect(inputs.to_hash).to eq(truthy: 'true', falsey: 'false')
+        end
+      end
+
       context 'when the default is true or false' do
         let(:specs) { { truthy: { default: true, type: 'boolean' }, falsey: { default: false, type: 'boolean' } } }
         let(:args) { {} }
