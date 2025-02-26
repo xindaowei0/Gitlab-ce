@@ -380,6 +380,7 @@ module Gitlab
       def send_git_archive_params(repository, metadata, path, format, include_lfs_blobs, exclude_paths)
         {
           'ArchivePath' => metadata['ArchivePath'],
+          'StoragePath' => metadata['StoragePath'],
           'GetArchiveRequest' => encode_binary(
             Gitaly::GetArchiveRequest.new(
               repository: repository.gitaly_repository,

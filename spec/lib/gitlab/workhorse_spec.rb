@@ -64,7 +64,8 @@ RSpec.describe Gitlab::Workhorse, feature_category: :shared do
           token: Gitlab::GitalyClient.token(project.repository_storage)
         },
         'ArchivePath' => metadata['ArchivePath'],
-        'GetArchiveRequest' => expected_archive_request(repository, metadata, path, include_lfs_blobs, exclude_paths)
+        'GetArchiveRequest' => expected_archive_request(repository, metadata, path, include_lfs_blobs, exclude_paths),
+        'StoragePath' => storage_path
       }.deep_stringify_keys)
     end
 
