@@ -16,11 +16,13 @@ import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import { uniqueId } from 'lodash';
 import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { fetchPolicies } from '~/lib/graphql';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { visitUrl } from '~/lib/utils/url_utility';
 import { s__, __, n__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { helpPagePath } from '~/helpers/help_page_helper';
+import PipelineInputsForm from '~/ci/common/pipeline_inputs/pipeline_inputs_form.vue';
 import {
   IDENTITY_VERIFICATION_REQUIRED_ERROR,
   CONFIG_VARIABLES_TIMEOUT,
@@ -71,12 +73,14 @@ export default {
     GlLink,
     GlSprintf,
     GlLoadingIcon,
+    PipelineInputsForm,
     RefsDropdown,
     VariableValuesListbox,
     PipelineAccountVerificationAlert: () =>
       import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
   },
   directives: { SafeHtml },
+  mixins: [glFeatureFlagsMixin()],
   props: {
     pipelinesPath: {
       type: String,
@@ -206,6 +210,9 @@ export default {
     },
     isLoading() {
       return this.$apollo.queries.ciConfigVariables.loading || this.isFetchingCiConfigVariables;
+    },
+    isUsingPipelineInputs() {
+      return this.glFeatures.ciInputsForPipelines;
     },
     overMaxWarningsLimit() {
       return this.totalWarnings > this.maxWarnings;
@@ -476,6 +483,8 @@ export default {
         @loadingError="onRefsLoadingError"
       />
     </gl-form-group>
+
+    <pipeline-inputs-form v-if="isUsingPipelineInputs" />
 
     <gl-loading-icon v-if="isLoading" class="gl-mb-5" size="md" />
 
