@@ -60,7 +60,17 @@ module Types
     field :widgets,
       [Types::WorkItems::WidgetInterface],
       null: true,
-      description: 'Collection of widgets that belong to the work item.'
+      description: 'Collection of widgets that belong to the work item.' do
+        argument :types_except, [::Types::WorkItems::WidgetTypeEnum],
+          required: false,
+          default_value: [],
+          description: 'Except widgets of the given types.'
+        argument :types_in, [::Types::WorkItems::WidgetTypeEnum],
+          required: false,
+          default_value: [],
+          description: 'Only widgets of the given types.'
+      end
+
     field :work_item_type, Types::WorkItems::TypeType, null: false,
       description: 'Type assigned to the work item.'
 

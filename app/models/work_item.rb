@@ -146,9 +146,12 @@ class WorkItem < Issue
     %w[Issue WorkItem]
   end
 
-  def widgets
-    strong_memoize(:widgets) do
-      work_item_type.widgets(resource_parent).map do |widget_definition|
+  def widgets(types_in: nil, types_except: [])
+    strong_memoize_with(:widgets, type_in, type_except) do
+      work_item_type.widgets(resource_parent).filter_map do |widget_definition|
+        next if type_except.include?(widget_definition.widget_type.to_sym)
+        next if type_in.exclude?(widget_definition.widget_type.to_sym)
+
         widget_definition.widget_class.new(self, widget_definition: widget_definition)
       end
     end
