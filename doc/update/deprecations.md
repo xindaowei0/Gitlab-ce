@@ -629,37 +629,6 @@ In most cases, the 45-second value was higher than the timeout value of many sca
 
 <div class="deprecation breaking-change" data-milestone="18.0">
 
-### Default GitLab Runner's `FF_GIT_URLS_WITHOUT_TOKENS` feature flag to `true`
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">17.9</span>
-- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/518709).
-
-</div>
-
-In GitLab Runner 18.0, to limit the potential for token leakage, the
-default value for the `FF_GIT_URLS_WITHOUT_TOKENS` feature flag changes
-to `true`.
-
-This change affects users who:
-
-- Use executors that share Git credential state across jobs (for example, shell executor).
-- Have a caching Git credential helper installed (for example,
-  [gitforwindows](https://gitforwindows.org/) installs
-  [Git credential manager (GCM)](https://github.com/git-ecosystem/git-credential-manager)
-  system-wide by default).
-- Run builds in parallel.
-
-To prevent issues, ensure that you don't use any caching Git credential
-helper with GitLab Runner, use an executor which runs jobs in isolated
-environments, or run job serially only.
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="18.0">
-
 ### Dependency Proxy token scope enforcement
 
 <div class="deprecation-notes">
@@ -1160,6 +1129,26 @@ Use `dependencyProxyTotalSizeBytes` instead, introduced in GitLab 16.1.
 Grouping the vulnerability report by OWASP top 10 2017 is deprecated, replaced by grouping by OWASP top 10 2021.
 In the future we will support the most recent version of OWASP top 10 for grouping on the vulnerability report.
 Along with this change we are also deprecating and removing the 2017 GraphQL API enums which the feature uses. Additional details are included in [this issue](https://gitlab.com/gitlab-org/gitlab/-/issues/488433).
+
+</div>
+
+<div class="deprecation breaking-change" data-milestone="18.0">
+
+### Guest users can pull packages from private projects on GitLab.com
+
+<div class="deprecation-notes">
+
+- Announced in GitLab <span class="milestone">17.6</span>
+- Removal in GitLab <span class="milestone">18.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
+- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/336622).
+
+</div>
+
+Starting in 18.0, Guest users on GitLab.com will be able to pull packages from private projects. This is the same ability that Guest users already have on GitLab Self-Managed.
+
+This change streamlines package sharing capabilities within organizations and simplifies access management for package consumers by providing consistent behavior across all GitLab deployments.
+
+Project Owners and Maintainers should review their private projects' lists of members. Users with the Guest role who should not have package pulling capabilities should be removed. If more restrictive package access is required, consider using project access tokens instead of guest role.
 
 </div>
 
@@ -2069,12 +2058,12 @@ Toggling notes confidentiality with REST and GraphQL APIs is being deprecated. U
 
 Starting in GitLab 18.0, the internal process that releases CI/CD components to the Catalog will be changed.
 If you use the [recommended CI/CD component release process](https://docs.gitlab.com/ci/components/#publish-a-new-release), which makes use of the `release` keyword and the `registry.gitlab.com/gitlab-org/release-cli:latest` container image, you do not need to make any changes.
-The `latest` version of this container image (`v0.22.0`) contains [GLab](https://gitlab.com/gitlab-org/cli/) `v1.53.0`, which will be used for all releases to the CI/CD Catalog in GitLab 18.0 and later.
+The `latest` version of this container image (`v0.20.0`) contains [GLab](https://gitlab.com/gitlab-org/cli/) `v1.50.0`, which will be used for all releases to the CI/CD Catalog in GitLab 18.0 and later.
 In other cases:
 
-- If you need to pin the container image to a specific version, use `v0.22.0` or later (`registry.gitlab.com/gitlab-org/release-cli:v0.22.0`),
+- If you need to pin the container image to a specific version, use `v0.20.0` or later (`registry.gitlab.com/gitlab-org/release-cli:v0.20.0`),
   to ensure GLab is available for the release process.
-- If you've manually installed the Release CLI tool on your runners, you must install GLab `v1.53.0` or later on those runners.
+- If you've manually installed the Release CLI tool on your runners, you must install GLab `v1.50.0` or later on those runners.
 
 </div>
 
@@ -7339,7 +7328,7 @@ For more information, check the [summary section of the deprecation issue](https
 
 </div>
 
-The [required pipeline configuration](https://docs.gitlab.com/administration/settings/continuous_integration/#required-pipeline-configuration-deprecated) feature is deprecated in GitLab 14.8 for Premium customers and is scheduled for removal in GitLab 15.0. This feature is not deprecated for GitLab Ultimate customers.
+The [required pipeline configuration](https://docs.gitlab.com/administration/settings/continuous_integration/#required-pipeline-configuration) feature is deprecated in GitLab 14.8 for Premium customers and is scheduled for removal in GitLab 15.0. This feature is not deprecated for GitLab Ultimate customers.
 
 This change to move the feature to GitLab Ultimate tier is intended to help our features better align with our [pricing philosophy](https://handbook.gitlab.com/handbook/company/pricing/#three-tiers) as we see demand for this feature originating primarily from executives.
 
