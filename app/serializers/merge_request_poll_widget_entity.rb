@@ -29,11 +29,7 @@ class MergeRequestPollWidgetEntity < Grape::Entity
   end
 
   expose :default_merge_commit_message_with_description do |merge_request|
-    if Feature.enabled?(:disable_widget_responses, merge_request.target_project)
-      ''
-    else
-      merge_request.default_merge_commit_message(include_description: true)
-    end
+    merge_request.default_merge_commit_message(include_description: true)
   end
 
   expose :only_allow_merge_if_pipeline_succeeds do |merge_request|
