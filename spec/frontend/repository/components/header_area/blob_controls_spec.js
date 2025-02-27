@@ -33,7 +33,7 @@ const createComponent = async (
   const projectPath = 'some/project';
   router = createRouter(projectPath, refMock);
 
-  router.replace({ name: 'blobPath', params: { path: '/some/file.js' } });
+  await router.push({ name: 'blobPathDecoded', params: { path: '/some/file.js' } });
 
   mockResolver = jest.fn().mockResolvedValue({
     data: {
@@ -80,7 +80,9 @@ describe('Blob controls component', () => {
   const findOverflowMenu = () => wrapper.findComponent(OverflowMenu);
   const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
-  beforeEach(() => createComponent());
+  beforeEach(async () => {
+    await createComponent();
+  });
 
   describe('FindFile button', () => {
     it('renders FindFile button', () => {
@@ -140,7 +142,7 @@ describe('Blob controls component', () => {
   `(
     'does not render any buttons if router name is $name and router path is $path',
     async ({ name, path }) => {
-      router.replace({ name, params: { path } });
+      await router.replace({ name, params: { path } });
 
       await nextTick();
 

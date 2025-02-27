@@ -62,7 +62,7 @@ export default {
       },
     },
   },
-  inject: ['currentRef'],
+  inject: ['currentRef', 'glFeatures'],
   provide() {
     return {
       blobInfo: computed(() => this.blobInfo ?? DEFAULT_BLOB_INFO.repository.blobs.nodes[0]),
