@@ -48,7 +48,7 @@ build-gdk-image:
     - .base-image-build-buildx
     - .build-images:rules:build-gdk-image
   tags:
-    - $GITLAB_LARGE_RUNNER_OPTIONAL
+    - docker
   stage: build-images
   needs:
     - job: gdk:compile-test-assets

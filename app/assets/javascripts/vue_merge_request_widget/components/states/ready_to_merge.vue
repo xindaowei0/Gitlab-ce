@@ -80,7 +80,7 @@ export default {
             false;
           this.commitMessage = data.project.mergeRequest.defaultMergeCommitMessage;
           this.squashBeforeMerge = data.project.mergeRequest.squashOnMerge;
-          this.isSquashReadOnly = data.project.mergeRequest.squashReadOnly;
+          this.isSquashReadOnly = data.project.squashReadOnly;
           this.squashCommitMessage = data.project.mergeRequest.defaultSquashCommitMessage;
         }
 
@@ -715,26 +715,24 @@ export default {
               <ul class="mr-widget-merge-details gl-mb-3 gl-w-full gl-pl-6 gl-text-subtle">
                 <template v-if="sourceHasDivergedFromTarget">
                   <li>
-                    <div class="gl-gap-2 md:gl-flex">
-                      <gl-sprintf :message="$options.i18n.sourceDivergedFromTargetText">
-                        <template #link>
-                          <gl-link :href="mr.targetBranchPath">{{
-                            $options.i18n.divergedCommits(mr.divergedCommitsCount)
-                          }}</gl-link>
-                        </template>
-                      </gl-sprintf>
-                      <gl-button
-                        v-if="canRebase"
-                        size="small"
-                        variant="link"
-                        data-testid="rebase-button"
-                        :loading="isRebaseInProgress"
-                        :aria-label="__('Rebase source branch')"
-                        @click="handleRebaseClick"
-                      >
-                        {{ __('Rebase source branch') }}
-                      </gl-button>
-                    </div>
+                    <gl-sprintf :message="$options.i18n.sourceDivergedFromTargetText">
+                      <template #link>
+                        <gl-link :href="mr.targetBranchPath">{{
+                          $options.i18n.divergedCommits(mr.divergedCommitsCount)
+                        }}</gl-link>
+                      </template>
+                    </gl-sprintf>
+                    <gl-button
+                      v-if="canRebase"
+                      size="small"
+                      variant="link"
+                      data-testid="rebase-button"
+                      :loading="isRebaseInProgress"
+                      :aria-label="__('Rebase source branch')"
+                      @click="handleRebaseClick"
+                    >
+                      {{ __('Rebase source branch') }}
+                    </gl-button>
                   </li>
                 </template>
                 <li>

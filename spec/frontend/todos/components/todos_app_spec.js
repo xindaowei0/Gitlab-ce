@@ -314,18 +314,18 @@ describe('TodosApp', () => {
         });
         await waitForPromises();
 
-        expect(findSelectAllCheckbox().isVisible()).toBe(false);
+        expect(findSelectAllCheckbox().exists()).toBe(false);
       });
 
       it('is not visible on "All" tab', async () => {
         findGlTabs().vm.$emit('input', 3); // All tab
         await nextTick();
 
-        expect(findSelectAllCheckbox().isVisible()).toBe(false);
+        expect(findSelectAllCheckbox().exists()).toBe(false);
       });
 
       it('is visible on other tabs', () => {
-        expect(findSelectAllCheckbox().isVisible()).toBe(true);
+        expect(findSelectAllCheckbox().exists()).toBe(true);
       });
 
       it('becomes indeterminate when some but not all items are selected', async () => {

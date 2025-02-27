@@ -12,18 +12,18 @@ title: Releases
 
 {{< /details >}}
 
-Create a release to package your project at critical milestones. Releases combine code, binaries, documentation, 
-and release notes into a complete snapshot of your project.
-When a release is created, GitLab automatically tags your code, archives a snapshot, and generates
-audit-ready evidence. This creates a permanent record that's perfect for compliance requirements and
-can give your users confidence in your development process.
+Create a release to capture a snapshot of your project that combines release notes, installation packages, and other assets for your users. Releases serve as a complete package of your project at a specific point in time, so your users can:
 
-Your users benefit from:
+- Download the latest stable version of your software.
+- Access release notes about new features and changes.
+- Get any additional assets like installation packages, binaries, or documentation.
+- See the history of major updates to your project.
 
-- Easy access to the latest stable version and installation packages
-- Clear documentation about new features and fixes
-- Ability to download specific versions with their corresponding assets
-- Simple way to track your project's evolution over time
+When you [create a release](#create-a-release), GitLab automatically:
+
+- Creates a Git tag to mark this specific version in the codebase.
+- Archives a snapshot of your code.
+- Generates release evidence (a JSON file for auditing and comparing releases).
 
 {{< alert type="warning" >}}
 
@@ -207,6 +207,38 @@ You can use [Generic packages](../../packages/generic_packages/_index.md) to hos
 For a complete example, see the [Release assets as Generic packages](https://gitlab.com/gitlab-org/release-cli/-/tree/master/docs/examples/release-assets-as-generic-package/)
 project.
 
+Here's how to create a release with packaged assets:
+
+1. Build the package files in the pipeline
+1. Upload the package files to the [generic package repository](../../packages/generic_packages/_index.md):
+
+     ```yaml
+     Upload Package:
+       stage: deploy
+     script:
+       - |
+         curl --header "JOB-TOKEN: ${CI_JOB_TOKEN}" \
+          --upload-file path/to/your/file \
+          ${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/packages/generic/${PACKAGE_NAME}/${VERSION}/filename
+     ```
+
+1. Create release with `release-cli` job:
+
+      ```yaml
+      Create Release:
+        stage: release
+        iamge: registry.gitlab.com/gitlab-org/release-cli:latest
+        rules:
+          - if: $CI_COMMIT_TAG
+        script:
+          - |
+            release-cli create \
+            --name "Release ${VERSION}" \
+            --tag-name $CI_COMMIT_TAG \
+            --description "Your release notes here" \
+            --assets-link "{\"name\":\"Asset Name\",\"url\":\"${PACKAGE_REGISTRY_URL}/filename\"}"
+      ```
+
 To create a release with packaged assets:
 
 1. From a CI/CD pipeline, build your package files.
@@ -227,7 +259,7 @@ To create a release with packaged assets:
    ```yaml
    Create Release:
      stage: release
-     image: registry.gitlab.com/gitlab-org/release-cli:latest
+     iamge: registry.gitlab.com/gitlab-org/release-cli:latest
      rules:
        - if: $CI_COMMIT_TAG
      script:
@@ -513,15 +545,15 @@ This feature is built on top of Git tags, so virtually no extra data is needed b
 The way of using the [`release` keyword](../../../ci/yaml/_index.md#release) is planned to change.
 The `release-cli` tool is [being replaced](https://gitlab.com/groups/gitlab-org/-/epics/15437) by the [GitLab CLI tool](https://gitlab.com/gitlab-org/cli/).
 
-You must use GitLab CLI tool `v1.53.0` or higher, or you could receive one of these error messages:
+You must use GitLab CLI tool `v1.52.0` or higher, or you could receive one of these error messages:
 
-- `Error: glab command not found. Please install glab v1.53.0 or higher.`
-- `Error: Please use glab v1.53.0 or higher.`
+- `Error: glab command not found. Please install glab v1.52.0 or higher.`
+- `Error: Please use glab v1.52.0 or higher.`
 
 There are two ways to have the GitLab CLI tool:
 
 - If you use the `registry.gitlab.com/gitlab-org/release-cli:<version>` container image,
-  you can start using either `registry.gitlab.com/gitlab-org/cli:v1.53.0` or
-  `registry.gitlab.com/gitlab-org/release-cli:v0.22.0`, which contains `glab` `v1.53.0`.
+  you can start using either `registry.gitlab.com/gitlab-org/cli:v1.52.0` or
+  `registry.gitlab.com/gitlab-org/release-cli:v0.21.0`, which contains `glab` `v1.52.0`.
 - If you manually installed the release-cli or GitLab CLI tool on your runners,
-  make sure the GitLab CLI version is at least `v1.53.0`.
+  make sure the GitLab CLI version is at least `v1.52.0`.
