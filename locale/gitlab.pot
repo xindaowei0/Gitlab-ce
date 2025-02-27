@@ -5406,9 +5406,6 @@ msgstr ""
 msgid "AiPowered|Assign seats"
 msgstr ""
 
-msgid "AiPowered|Beta Self-hosted models"
-msgstr ""
-
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
@@ -5499,6 +5496,9 @@ msgstr ""
 msgid "AiPowered|Self-hosted AI models"
 msgstr ""
 
+msgid "AiPowered|Self-hosted models"
+msgstr ""
+
 msgid "AiPowered|Setting unavailable"
 msgstr ""
 
@@ -5514,7 +5514,7 @@ msgstr ""
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
-msgid "AiPowered|Use beta self-hosted models features"
+msgid "AiPowered|Use self-hosted models features"
 msgstr ""
 
 msgid "AiPowered|View GitLab Duo settings"
@@ -19820,9 +19820,6 @@ msgstr ""
 msgid "Dependencies|Unknown path"
 msgstr ""
 
-msgid "Dependencies|View dependency paths"
-msgstr ""
-
 msgid "Dependencies|Vulnerabilities"
 msgstr ""
 
@@ -24664,9 +24661,6 @@ msgid "Failed to unfollow user"
 msgstr ""
 
 msgid "Failed to update branch!"
-msgstr ""
-
-msgid "Failed to update compliance control status. Error: %{error_message}"
 msgstr ""
 
 msgid "Failed to update compliance requirement"
@@ -53535,9 +53529,6 @@ msgid "SecurityReports|Select action"
 msgstr ""
 
 msgid "SecurityReports|Select dismissal reason"
-msgstr ""
-
-msgid "SecurityReports|Select project"
 msgstr ""
 
 msgid "SecurityReports|Select severity"

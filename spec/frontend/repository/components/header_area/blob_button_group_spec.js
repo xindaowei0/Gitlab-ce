@@ -18,7 +18,7 @@ const DEFAULT_PROPS = {
 };
 
 const DEFAULT_INJECT = {
-  selectedBranch: 'root-main-patch-07420',
+  targetBranch: 'master',
   originalBranch: 'master',
   blobInfo: blobControlsDataMock.repository.blobs.nodes[0],
 };
@@ -113,7 +113,7 @@ describe('BlobButtonGroup component', () => {
   it('renders UploadBlobModal', () => {
     expect(findUploadBlobModal().props()).toMatchObject({
       commitMessage: 'Replace file.js',
-      targetBranch: 'root-main-patch-07420',
+      targetBranch: 'master',
       originalBranch: 'master',
       canPushCode: true,
       path: 'some/file.js',

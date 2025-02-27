@@ -236,6 +236,7 @@ RSpec.describe Ci::JobToken::Scope, feature_category: :continuous_integration, f
     let_it_be(:target_project) { create(:project) }
     let_it_be(:allowed_policy) { ::Ci::JobToken::Policies::POLICIES.first }
     let(:accessed_project) { create_inbound_accessible_project_for_policies(target_project, [allowed_policy]) }
+    let(:project_not_inbound_accessible) { create(:project) }
 
     context 'when no policies are given' do
       let_it_be(:policies) { [] }
@@ -287,6 +288,72 @@ RSpec.describe Ci::JobToken::Scope, feature_category: :continuous_integration, f
         let(:accessed_project) { create_inbound_accessible_project(target_project) }
 
         it { is_expected.to be(true) }
+      end
+    end
+
+    context 'when the `add_policies_to_ci_job_token` flag is disabled' do
+      let_it_be(:policies) { [] }
+
+      before do
+        stub_feature_flags(add_policies_to_ci_job_token: false)
+      end
+
+      it { is_expected.to be(true) }
+    end
+
+    describe 'capturing job token policies' do
+      let_it_be(:policies) { [allowed_policy] }
+
+      shared_examples 'capturing job token policies' do
+        it 'captures job token policies' do
+          expect(::Ci::JobToken::Authorization).to receive(:capture_job_token_policies).with(policies)
+
+          subject
+        end
+      end
+
+      shared_examples 'not capturing job token policies' do
+        it 'does not capture job token policies' do
+          expect(::Ci::JobToken::Authorization).not_to receive(:capture_job_token_policies)
+
+          subject
+        end
+      end
+
+      it_behaves_like 'capturing job token policies'
+
+      context 'when the accessed project is the same as the target project' do
+        let(:accessed_project) { target_project }
+
+        it_behaves_like 'not capturing job token policies'
+      end
+
+      context 'when the accessed project is not inbound accessible' do
+        let(:accessed_project) { project_not_inbound_accessible }
+
+        it_behaves_like 'not capturing job token policies'
+      end
+
+      context 'when the accessed project does not have ci_inbound_job_token_scope_enabled set to true' do
+        before do
+          accessed_project.ci_inbound_job_token_scope_enabled = false
+        end
+
+        it_behaves_like 'capturing job token policies'
+      end
+
+      context 'when the `add_policies_to_ci_job_token` flag is disabled' do
+        before do
+          stub_feature_flags(add_policies_to_ci_job_token: false)
+        end
+
+        it_behaves_like 'capturing job token policies'
+      end
+
+      context 'when the policy is not allowed' do
+        let_it_be(:policies) { [:not_allowed_policy] }
+
+        it_behaves_like 'capturing job token policies'
       end
     end
   end
