@@ -59,7 +59,7 @@ module WorkItems
           target_namespace: target_namespace,
           current_user: current_user,
           target_work_item_type: work_item.work_item_type,
-          params: params.merge(operation: :move, sync_data_params: { **@execution_arguments }),
+          params: params.merge(operation: :move),
           overwritten_params: {
             moved_issue: true
           }
@@ -104,7 +104,7 @@ module WorkItems
       end
 
       def move_any_work_item_type
-        @execution_arguments.present? && !!@execution_arguments[:skip_work_item_type_check]
+        !!params.delete(:skip_work_item_type_check)
       end
     end
   end
