@@ -298,6 +298,9 @@ export default {
     workItemType() {
       return this.workItem.workItemType?.name;
     },
+    workItemTypeId() {
+      return this.workItem.workItemType?.id;
+    },
     workItemAuthorId() {
       return getIdFromGraphQLId(this.workItem.author?.id);
     },
@@ -324,9 +327,6 @@ export default {
     },
     canAssignUnassignUser() {
       return this.workItemAssignees && this.canUpdateMetadata;
-    },
-    canSummarizeComments() {
-      return this.workItem.userPermissions?.summarizeComments;
     },
     isDiscussionLocked() {
       return this.workItemNotes?.discussionLocked;
@@ -665,7 +665,7 @@ export default {
         optimisticResponse: designUploadOptimisticResponse(this.filesToBeSaved),
         variables: {
           files: this.filesToBeSaved,
-          projectPath: this.workItemFullPath,
+          projectPath: this.fullPath,
           iid: this.iid,
         },
         context: {
@@ -679,7 +679,7 @@ export default {
       return this.$apollo
         .mutate(mutationPayload)
         .then((res) => this.onUploadDesignDone(res))
-        .catch((error) => this.onUploadDesignError(error));
+        .catch(() => this.onUploadDesignError());
     },
     afterUploadDesign(store, { data: { designManagementUpload } }) {
       updateStoreAfterUploadDesign(store, designManagementUpload, this.designCollectionQueryBody);
@@ -699,8 +699,7 @@ export default {
       // reset state
       this.resetFilesToBeSaved();
     },
-    onUploadDesignError(error) {
-      Sentry.captureException(error);
+    onUploadDesignError() {
       this.resetFilesToBeSaved();
       this.designUploadError = UPLOAD_DESIGN_ERROR_MESSAGE;
     },
@@ -900,6 +899,7 @@ export default {
                 :hide-subscribe="newTodoAndNotificationsEnabled"
                 :subscribed-to-notifications="workItemNotificationsSubscribed"
                 :work-item-type="workItemType"
+                :work-item-type-id="workItemTypeId"
                 :work-item-iid="iid"
                 :project-id="workItemProjectId"
                 :can-delete="canDelete"
@@ -1112,7 +1112,6 @@ export default {
               :is-modal="isModal"
               :assignees="workItemAssignees && workItemAssignees.assignees.nodes"
               :can-set-work-item-metadata="canAssignUnassignUser"
-              :can-summarize-comments="canSummarizeComments"
               :report-abuse-path="reportAbusePath"
               :is-discussion-locked="isDiscussionLocked"
               :is-work-item-confidential="workItem.confidential"

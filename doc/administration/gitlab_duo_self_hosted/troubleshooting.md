@@ -92,7 +92,7 @@ We provide two debugging scripts to help administrators verify their self-hosted
      ```
 
      For a `mixtral` model running on vLLM:
-
+   
      ```shell
      poetry run troubleshoot \
        --model-family=mixtral \
@@ -113,14 +113,6 @@ Verify the output of the commands, and fix accordingly.
 
 If both commands are successful, but GitLab Duo Code Suggestions is still not working,
 raise an issue on the issue tracker.
-
-## GitLab Duo health check is not working
-
-When you [run a health check for GitLab Duo](../../user/gitlab_duo/setup.md#run-a-health-check-for-gitlab-duo), you might get an error like a `401 response from the AI gateway`.
-
-To resolve, first check if GitLab Duo features are functioning correctly. For example, send a message to Duo Chat.
-
-If this does not work, the error might be because of a known issue with GitLab Duo health check. For more information, see [issue 517097](https://gitlab.com/gitlab-org/gitlab/-/issues/517097).
 
 ## Check if GitLab can make a request to the model
 
@@ -263,29 +255,6 @@ If you find that the AI gateway cannot make that request, this might be caused b
    requests to where the model is hosted.
 
 To resolve this, contact your network administrator.
-
-## Check if AI Gateway can make requests to your GitLab instance
-
-The GitLab instance defined in `AIGW_GITLAB_URL` must be accessible from the AI Gateway container for request authentication.
-If the instance is not reachable (for example, because of proxy configuration errors), requests can fail with errors, such as the following:
-
-- ```shell
-  jose.exceptions.JWTError: Signature verification failed
-  ```
-
-- ```shell
-  gitlab_cloud_connector.providers.CompositeProvider.CriticalAuthError: No keys founds in JWKS; are OIDC providers up?
-  ```
-
-In this scenario, verify if  `AIGW_GITLAB_URL` and `$AIGW_GITLAB_API_URL` are properly set to the container and accessible.
-The following commands should be successful when run from the container:
-
-```shell
-poetry run troubleshoot
-curl "$AIGW_GITLAB_API_URL/projects"
-```
-
-If not successful, verify your network configurations.
 
 ## The image's platform does not match the host
 

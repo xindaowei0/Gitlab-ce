@@ -72,9 +72,7 @@ describeSkipVue3(skipReason, () => {
   Vue.use(VueRouter);
 
   const defaultQueryHandler = jest.fn().mockResolvedValue(groupWorkItemsQueryResponse);
-  const defaultCountsQueryHandler = jest
-    .fn()
-    .mockResolvedValue(groupWorkItemStateCountsQueryResponse);
+  const countsQueryHandler = jest.fn().mockResolvedValue(groupWorkItemStateCountsQueryResponse);
   const mutationHandler = jest.fn().mockResolvedValue(setSortPreferenceMutationResponse);
 
   const findIssuableList = () => wrapper.findComponent(IssuableList);
@@ -86,7 +84,6 @@ describeSkipVue3(skipReason, () => {
   const mountComponent = ({
     provide = {},
     queryHandler = defaultQueryHandler,
-    countsQueryHandler = defaultCountsQueryHandler,
     sortPreferenceMutationResponse = mutationHandler,
     workItemsViewPreference = false,
     workItemsToggleEnabled = true,
@@ -342,45 +339,6 @@ describeSkipVue3(skipReason, () => {
           { type: TOKEN_TYPE_SEARCH_WITHIN },
         ]);
       });
-    });
-  });
-
-  describe('custom field tokens', () => {
-    it('combines eeSearchTokens with default search tokens', async () => {
-      const customToken = {
-        type: `custom`,
-        title: 'Custom Field',
-        token: () => {},
-      };
-
-      mountComponent({
-        props: {
-          eeSearchTokens: [customToken],
-        },
-      });
-
-      await waitForPromises();
-
-      const searchTokens = findIssuableList().props('searchTokens');
-
-      expect(searchTokens).toContainEqual(
-        expect.objectContaining({
-          type: customToken.type,
-          title: customToken.title,
-        }),
-      );
-
-      // Other tokens are still included
-      expect(searchTokens).toContainEqual(
-        expect.objectContaining({
-          type: TOKEN_TYPE_ASSIGNEE,
-        }),
-      );
-      expect(searchTokens).toContainEqual(
-        expect.objectContaining({
-          type: TOKEN_TYPE_LABEL,
-        }),
-      );
     });
   });
 
@@ -719,34 +677,6 @@ describeSkipVue3(skipReason, () => {
     });
     it('passes empty array in the tabs props', () => {
       expect(findIssuableList().props('tabs')).toEqual([]);
-    });
-  });
-
-  describe('when filters are applied and no work items match', () => {
-    beforeEach(async () => {
-      const emptyWorkItemsQueryResponse = cloneDeep(groupWorkItemsQueryResponse);
-      emptyWorkItemsQueryResponse.data.group.workItems.nodes = [];
-
-      const emptyWorkItemStateCountsResponse = cloneDeep(groupWorkItemStateCountsQueryResponse);
-      emptyWorkItemStateCountsResponse.data.group.workItemStateCounts = {
-        all: 0,
-        closed: 0,
-        opened: 0,
-      };
-
-      setWindowLocation('?label_name=bug');
-
-      mountComponent({
-        queryHandler: jest.fn().mockResolvedValue(emptyWorkItemsQueryResponse),
-        countsQueryHandler: jest.fn().mockResolvedValue(emptyWorkItemStateCountsResponse),
-      });
-
-      await waitForPromises();
-    });
-
-    it('renders IssuableList component with empty results', () => {
-      expect(findIssuableList().exists()).toBe(true);
-      expect(findIssuableList().props('issuables')).toEqual([]);
     });
   });
 });

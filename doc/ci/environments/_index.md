@@ -12,16 +12,13 @@ title: Environments
 
 {{< /details >}}
 
-A GitLab environment represents a specific deployment target for your application, like development, staging, or production. Use it to manage different configurations and deploy code during various stages of your software lifecycle.
+Environments connect GitLab to your infrastructure. An environment:
 
-With environments, you:
+- Can monitor and deploy to its target infrastructure.
+- Has its own variables.
+- Can be long-lived or ephemeral, depending on its use case.
 
-- Keep your deployment process consistent and repeatable
-- Track what code is deployed where
-- Roll back to previous versions when problems occur
-- Protect sensitive environments from unauthorized changes
-- Control deployment variables per environment to maintain security boundaries
-- Monitor environment health and get alerts if something goes wrong
+In addition, access to an environment can be controlled.
 
 ## View environments and deployments
 
@@ -743,11 +740,7 @@ To delete an environment:
 
 ## Access an environment for preparation or verification purposes
 
-{{< history >}}
-
-- [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/437133) to reset `auto_stop_in` for `prepare` and `access` actions in GitLab 17.7.
-
-{{< /history >}}
+> - [Updated](https://gitlab.com/gitlab-org/gitlab/-/issues/437133) to reset `auto_stop_in` for `prepare` and `access` actions in GitLab 17.7.
 
 You can define a job that accesses an environment for various purposes, such as verification or preparation. This
 effectively bypasses deployment creation, so that you can adjust your CD workflow more accurately.

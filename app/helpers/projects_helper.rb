@@ -71,7 +71,7 @@ module ProjectsHelper
       testid: "author-link"
     }
 
-    inject_classes = ["author-link gl-text-link", opts[:extra_class]]
+    inject_classes = ["author-link", opts[:extra_class]]
 
     if opts[:name]
       inject_classes.concat(["js-user-link", opts[:mobile_classes]])
@@ -444,6 +444,7 @@ module ProjectsHelper
   end
 
   def show_lfs_misconfiguration_banner?(project)
+    return false unless Feature.enabled?(:lfs_misconfiguration_banner, project)
     return false unless project.repository && project.lfs_enabled?
 
     Rails.cache.fetch("show_lfs_misconfiguration_banner_#{project.id}", expires_in: 5.minutes) do
