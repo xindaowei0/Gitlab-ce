@@ -2,15 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Service accounts
 ---
 
-{{< details >}}
+# Service accounts
 
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 A service account is a type of machine user that is not tied to an individual human
 user.
@@ -30,12 +28,12 @@ set up and maintained without being impacted by changes in human user membership
 
 You can authenticate as a service account with a [personal access token](personal_access_tokens.md).
 Service account users with a personal access token have the same abilities as a standard user.
-This includes interacting with [registries](../packages/_index.md) and using the personal access
+This includes interacting with [registries](../packages/index.md) and using the personal access
 token for [Git operations](personal_access_tokens.md#clone-repository-using-personal-access-token).
 
 [Rate limits](../../security/rate_limits.md) apply to service accounts:
 
-- On GitLab.com, there are [GitLab.com-specific rate limits](../gitlab_com/_index.md#gitlabcom-specific-rate-limits).
+- On GitLab.com, there are [GitLab.com-specific rate limits](../gitlab_com/index.md#gitlabcom-specific-rate-limits).
 - On GitLab Self-Managed and GitLab Dedicated, there are both:
   - [Configurable rate limits](../../security/rate_limits.md#configurable-limits).
   - [Non-configurable rate limits](../../security/rate_limits.md#non-configurable-limits).
@@ -56,13 +54,9 @@ How you create an account differs depending on whether you are a:
 
 ### Top-level group Owners
 
-{{< history >}}
-
-- Introduced for GitLab.com in GitLab 16.3
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163726) in GitLab 17.5 [with a feature flag](../../administration/feature_flags.md) named `allow_top_level_group_owners_to_create_service_accounts` for GitLab Self-Managed. Disabled by default.
-- [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172502) in GitLab 17.6. Feature flag `allow_top_level_group_owners_to_create_service_accounts` removed.
-
-{{< /history >}}
+> - Introduced for GitLab.com in GitLab 16.3
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/163726) in GitLab 17.5 [with a feature flag](../../administration/feature_flags.md) named `allow_top_level_group_owners_to_create_service_accounts` for GitLab Self-Managed. Disabled by default.
+> - [Generally available](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/172502) in GitLab 17.6. Feature flag `allow_top_level_group_owners_to_create_service_accounts` removed.
 
 Prerequisites:
 
@@ -71,8 +65,7 @@ Prerequisites:
 
 1. [Create a service account](../../api/group_service_accounts.md#create-a-service-account-user).
 
-   This service account is associated only with your top-level group, but is not a member of any
-   specific groups or projects.
+   This service account is associated only with your top-level group.
 
 1. [List all service account users](../../api/group_service_accounts.md#list-all-service-account-users).
 
@@ -90,11 +83,8 @@ Prerequisites:
 
 ### Administrators in GitLab Self-Managed
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed
 
 Prerequisites:
 
@@ -102,8 +92,8 @@ Prerequisites:
 
 1. [Create a service account](../../api/user_service_accounts.md#create-a-service-account-user).
 
-   This service account is associated with the entire instance, but is not a member of any
-   specific groups or projects.
+   This service account is associated with the entire instance, not a specific group
+   or project in the instance.
 
 1. [List all service account users](../../api/user_service_accounts.md#list-all-service-account-users).
 
@@ -126,8 +116,8 @@ In terms of functionality, a service account is the same as an [external user](.
 and has minimal access when you first create it.
 
 You must manually add the service account to each
-[project](../project/members/_index.md#add-users-to-a-project) or
-[group](../group/_index.md#add-users-to-a-group) you want the account to have access to.
+[project](../project/members/index.md#add-users-to-a-project) or
+[group](../group/index.md#add-users-to-a-group) you want the account to have access to.
 
 There is no limit to the number of service accounts you can add to a project or group.
 
@@ -141,8 +131,8 @@ A service account:
 You can add the service account to a subgroup or project through the:
 
 - [API](../../api/members.md#add-a-member-to-a-group-or-project).
-- [Group members UI](../group/_index.md#add-users-to-a-group).
-- [Project members UI](../project/members/_index.md#add-users-to-a-project).
+- [Group members UI](../group/index.md#add-users-to-a-group).
+- [Project members UI](../project/members/index.md#add-users-to-a-project).
 
 ### Change a service account role in a subgroup or project
 
@@ -176,8 +166,8 @@ Prerequisites:
 
 To revoke a personal access token, use the [personal access tokens API](../../api/personal_access_tokens.md#revoke-a-personal-access-token). You can use either of the following methods:
 
-- Use a [personal access token ID](../../api/personal_access_tokens.md#revoke-a-personal-access-token). The token used to perform the revocation must have the [`admin_mode`](personal_access_tokens.md#personal-access-token-scopes) scope.
-- Use a [request header](../../api/personal_access_tokens.md#self-revoke). The token used to perform the request is revoked.
+- Use a [personal access token ID](../../api/personal_access_tokens.md#using-a-personal-access-token-id-1). The token used to perform the revocation must have the [`admin_mode`](personal_access_tokens.md#personal-access-token-scopes) scope.
+- Use a [request header](../../api/personal_access_tokens.md#using-a-request-header-1). The token used to perform the request is revoked.
 
 ### Delete a service account
 
@@ -191,11 +181,8 @@ To delete a service account, [use the service accounts API to delete the service
 
 #### Administrators in GitLab Self-Managed
 
-{{< details >}}
-
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Offering:** GitLab Self-Managed
 
 Prerequisites:
 
@@ -221,11 +208,11 @@ If you are not an administrator for the instance or group a service account is a
 
 ## Related topics
 
-- [Billable users](../../subscriptions/self_managed/_index.md#billable-users)
+- [Billable users](../../subscriptions/self_managed/index.md#billable-users)
 - [Associated records](account/delete_account.md#associated-records)
 - [Project access tokens - bot users](../project/settings/project_access_tokens.md#bot-users-for-projects)
 - [Group access tokens - bot users](../group/settings/group_access_tokens.md#bot-users-for-groups)
-- [Internal users](../../administration/internal_users.md)
+- [Internal users](../../administration/internal_users.md#internal-users)
 
 ## Troubleshooting
 

@@ -2,15 +2,13 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Credentials inventory for GitLab Self-Managed
 ---
 
-{{< details >}}
+# Credentials inventory for GitLab Self-Managed
 
-- Tier: Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Ultimate
+**Offering:** GitLab Self-Managed
 
 As a GitLab administrator, you are responsible for the overall security of your instance.
 To assist, GitLab provides an inventory of all the credentials that can be used to access

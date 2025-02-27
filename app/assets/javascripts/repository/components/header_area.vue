@@ -1,6 +1,5 @@
 <script>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
-import { computed } from 'vue';
 import { __ } from '~/locale';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
@@ -15,12 +14,10 @@ import { generateRefDestinationPath } from '~/repository/utils/ref_switcher_util
 import RefSelector from '~/ref/components/ref_selector.vue';
 import Breadcrumbs from '~/repository/components/header_area/breadcrumbs.vue';
 import BlobControls from '~/repository/components/header_area/blob_controls.vue';
-import RepositoryOverflowMenu from '~/repository/components/header_area/repository_overflow_menu.vue';
 import CodeDropdown from '~/vue_shared/components/code_dropdown/code_dropdown.vue';
 import CompactCodeDropdown from '~/repository/components/code_dropdown/compact_code_dropdown.vue';
 import SourceCodeDownloadDropdown from '~/vue_shared/components/download_dropdown/download_dropdown.vue';
 import CloneCodeDropdown from '~/vue_shared/components/code_dropdown/clone_code_dropdown.vue';
-import AddToTree from '~/repository/components/header_area/add_to_tree.vue';
 import FileIcon from '~/vue_shared/components/file_icon.vue';
 
 export default {
@@ -34,13 +31,11 @@ export default {
     FileIcon,
     RefSelector,
     Breadcrumbs,
-    RepositoryOverflowMenu,
     BlobControls,
     CodeDropdown,
     CompactCodeDropdown,
     SourceCodeDownloadDropdown,
     CloneCodeDropdown,
-    AddToTree,
     WebIdeLink: () => import('ee_else_ce/vue_shared/components/web_ide_link.vue'),
     LockDirectoryButton: () =>
       import('ee_component/repository/components/lock_directory_button.vue'),
@@ -89,11 +84,6 @@ export default {
     'downloadArtifacts',
     'isBinary',
   ],
-  provide() {
-    return {
-      currentRef: computed(() => this.currentRef ?? this.blobInfo.ref),
-    };
-  },
   props: {
     projectPath: {
       type: String,
@@ -247,27 +237,15 @@ export default {
 
       <!-- Tree controls -->
       <div v-if="isTreeView" class="tree-controls gl-mb-3 gl-flex gl-flex-wrap gl-gap-3 sm:gl-mb-0">
-        <add-to-tree
-          v-if="!isReadmeView && showCompactCodeDropdown"
-          class="gl-hidden sm:gl-block"
-          :current-path="currentPath"
-          :can-collaborate="canCollaborate"
-          :can-edit-tree="canEditTree"
-          :can-push-code="canPushCode"
-          :can-push-to-branch="canPushToBranch"
-          :original-branch="originalBranch"
-          :selected-branch="selectedBranch"
-          :new-branch-path="newBranchPath"
-          :new-tag-path="newTagPath"
-          :new-blob-path="newBlobPath"
-          :fork-new-blob-path="forkNewBlobPath"
-          :fork-new-directory-path="forkNewDirectoryPath"
-          :fork-upload-blob-path="forkUploadBlobPath"
-          :upload-path="uploadPath"
-          :new-dir-path="newDirPath"
-        />
         <!-- EE: = render_if_exists 'projects/tree/lock_link' -->
         <lock-directory-button v-if="!isRoot" :project-path="projectPath" :path="currentPath" />
+        <gl-button
+          v-if="comparePath"
+          data-testid="tree-compare-control"
+          :href="comparePath"
+          class="shortcuts-compare"
+          >{{ $options.i18n.compare }}</gl-button
+        >
         <gl-button
           v-gl-tooltip.html="findFileTooltip"
           :aria-keyshortcuts="findFileShortcutKey"
@@ -297,47 +275,17 @@ export default {
           :gitpod-url="gitpodUrl"
           :user-preferences-gitpod-path="userPreferencesGitpodPath"
           :user-profile-enable-gitpod-path="userProfileEnableGitpodPath"
-          :git-ref="currentRef"
           disable-fork-modal
           v-on="$listeners"
         />
         <!-- code + mobile panel -->
         <div v-if="!isReadmeView" class="project-code-holder gl-w-full sm:gl-w-auto">
-          <div v-if="showCompactCodeDropdown" class="gl-flex gl-justify-end gl-gap-3">
-            <add-to-tree
-              v-if="!isReadmeView"
-              class="sm:gl-hidden"
-              :current-path="currentPath"
-              :can-collaborate="canCollaborate"
-              :can-edit-tree="canEditTree"
-              :can-push-code="canPushCode"
-              :can-push-to-branch="canPushToBranch"
-              :original-branch="originalBranch"
-              :selected-branch="selectedBranch"
-              :new-branch-path="newBranchPath"
-              :new-tag-path="newTagPath"
-              :new-blob-path="newBlobPath"
-              :fork-new-blob-path="forkNewBlobPath"
-              :fork-new-directory-path="forkNewDirectoryPath"
-              :fork-upload-blob-path="forkUploadBlobPath"
-              :upload-path="uploadPath"
-              :new-dir-path="newDirPath"
-            />
-            <compact-code-dropdown
-              class="gl-ml-auto"
-              :ssh-url="sshUrl"
-              :http-url="httpUrl"
-              :kerberos-url="kerberosUrl"
-              :xcode-url="xcodeUrl"
-              :web-ide-url="webIDEUrl"
-              :gitpod-url="gitpodUrl"
-              :current-path="currentPath"
-              :directory-download-links="downloadLinks"
-              :show-web-ide-button="showWebIdeButton"
-              :show-gitpod-button="showGitpodButton"
-            />
-            <repository-overflow-menu v-if="comparePath" />
-          </div>
+          <compact-code-dropdown
+            v-if="showCompactCodeDropdown"
+            :ssh-url="sshUrl"
+            :http-url="httpUrl"
+            :kerberos-url="kerberosUrl"
+          />
           <template v-else>
             <code-dropdown
               class="git-clone-holder js-git-clone-holder gl-hidden sm:gl-inline-block"
@@ -359,14 +307,9 @@ export default {
                 :http-url="httpUrl"
                 :kerberos-url="kerberosUrl"
               />
-              <repository-overflow-menu v-if="comparePath" />
             </div>
           </template>
         </div>
-        <repository-overflow-menu
-          v-if="comparePath && !showCompactCodeDropdown"
-          class="gl-hidden sm:gl-inline-flex"
-        />
       </div>
 
       <!-- Blob controls -->

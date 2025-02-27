@@ -39,8 +39,7 @@ module API
         mutually_exclusive :name, :search, message: 'cannot be used together'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_environments,
-        allow_public_access_for_enabled_project_features: [:repository, :builds, :environments]
+      route_setting :authorization, job_token_policies: :read_environments
       get ':id/environments' do
         authorize! :read_environment, user_project
 
@@ -193,8 +192,8 @@ module API
       route_setting :authorization, job_token_policies: :admin_environments
       delete ':id/environments/:environment_id' do
         authorize! :read_environment, user_project
-        environment = user_project.environments.find(params[:environment_id])
 
+        environment = user_project.environments.find(params[:environment_id])
         authorize! :destroy_environment, environment
 
         destroy_conditionally!(environment)
@@ -219,9 +218,6 @@ module API
         authorize! :read_environment, user_project
 
         environment = user_project.environments.find(params[:environment_id])
-
-        authorize! :stop_environment, environment
-
         ::Environments::StopService.new(user_project, current_user, declared_params(include_missing: false))
                                  .execute(environment)
 
@@ -272,8 +268,7 @@ module API
         requires :environment_id, type: Integer, desc: 'The ID of the environment'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_environments,
-        allow_public_access_for_enabled_project_features: [:repository, :builds, :environments]
+      route_setting :authorization, job_token_policies: :read_environments
       get ':id/environments/:environment_id' do
         authorize! :read_environment, user_project
 

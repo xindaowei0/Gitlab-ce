@@ -714,7 +714,9 @@ class Member < ApplicationRecord
   # rubocop: enable CodeReuse/ServiceClass
 
   def after_accept_invite
-    run_after_commit_or_now { Members::InviteAcceptedMailer.with(member: self).email.deliver_later }
+    run_after_commit_or_now do
+      notification_service.accept_invite(self)
+    end
 
     update_two_factor_requirement
 
@@ -722,7 +724,7 @@ class Member < ApplicationRecord
   end
 
   def after_decline_invite
-    Members::InviteDeclinedMailer.with(member: self).email.deliver_later
+    notification_service.decline_invite(self)
   end
 
   def after_accept_request

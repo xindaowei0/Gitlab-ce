@@ -20,8 +20,8 @@ On many instances of GitLab, such as `gitlab.com`, a CDN like CloudFlare sits in
 
 Every Rails controller and other code that handles HTTP requests and returning HTTP responses is
 proxied through GitLab Workhorse.
-Workhorse is unlike other reverse proxies as it is tightly coupled to GitLab Rails, whereas most reverse
-proxies are more generic.
+Workhorse is unlike other reverse proxies as it is very tightly
+coupled to GitLab Rails where as most reverse proxies are quite generic.
 When required, Workhorse makes modifications to HTTP headers which GitLab Rails depends on to offload work efficiently.
 
 ## Functionality and operations
@@ -34,16 +34,16 @@ When required, Workhorse makes modifications to HTTP headers which GitLab Rails 
 - For specific types of requests, especially those that are resource-intensive or require specialized handling
   (for example, large file uploads), Workhorse takes a more active role.
   Upon receiving directives from Rails, Workhorse executes specialized tasks such as directly
-  interacting with [Gitaly](../../administration/gitaly/_index.md) or offloading processing file uploads from Rails.
+  interacting with [Gitaly](../../administration/gitaly/index.md) or offloading processing file uploads from Rails.
 
 ### Specialized task handling
 
 - Workhorse is capable of intercepting certain requests based on Rails' responses and executing
   predefined operations.
-  This includes interacting with [Gitaly](../../administration/gitaly/_index.md), managing large data
+  This includes interacting with [Gitaly](../../administration/gitaly/index.md), managing large data
   blobs, and altering request handling logic as required.
-- Workhorse can manage file uploads efficiently.
-  It can hijack the file upload process, perform necessary actions as dictated by Rails
+- A notable functionality is its ability to manage file uploads efficiently.
+  Workhorse can hijack the file upload process, perform necessary actions as dictated by Rails
   (such as storing files temporarily or uploading them to object storage), and update Rails when the
   process has completed.
 
@@ -51,7 +51,7 @@ When required, Workhorse makes modifications to HTTP headers which GitLab Rails 
 
 Workhorse serves as a proxy to the Rails API, especially in contexts requiring interaction with container
 registry services.
-This setup exemplifies Workhorse's handling of high-load services by acting as a reverse proxy,
+This setup exemplifies Workhorse's ability to handle high-load services by acting as a reverse proxy,
 thereby minimizing the direct load on Rails.
 
 ## Architectural considerations

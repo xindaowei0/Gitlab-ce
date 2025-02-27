@@ -413,24 +413,11 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       end
     end
 
-    context 'updating ci_cd_settings' do
+    context 'updating cd_cd_settings' do
       it 'does not raise an error' do
         project = create(:project)
 
         expect { project.update!(ci_cd_settings: nil) }.not_to raise_exception
-      end
-    end
-
-    describe '.project_namespace_for' do
-      it 'returns the project namespace for the given id' do
-        project = create(:project)
-        expect(described_class.project_namespace_for(id: project.id)).to eq(project.project_namespace)
-      end
-
-      context 'when project is not found' do
-        it 'returns nil' do
-          expect(described_class.project_namespace_for(id: non_existing_record_id)).to be_nil
-        end
       end
     end
 
@@ -2299,7 +2286,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
   end
 
   describe '#builds_enabled' do
-    let_it_be_with_reload(:project) { create(:project) }
+    let(:project) { create(:project) }
 
     subject { project.builds_enabled }
 
@@ -4175,22 +4162,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       it { is_expected.to be_truthy }
     end
 
-    context 'when a relation import is in progress but it is stale' do
-      before do
-        create(:relation_import_tracker, :started, :stale, project: project)
-      end
-
-      it { is_expected.to be_falsey }
-    end
-
-    context 'when a relation import has finished' do
-      before do
-        create(:relation_import_tracker, :finished, :stale, project: project)
-      end
-
-      it { is_expected.to be_falsey }
-    end
-
     context 'when direct transfer is in progress' do
       before do
         create(:bulk_import_entity, :project_entity, :started, project: project)
@@ -4406,14 +4377,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
     it "is the opposite of emails_disabled" do
       expect(project.emails_disabled?).to be_falsey
-    end
-  end
-
-  describe '#extended_prat_expiry_webhooks_execute?' do
-    let(:project) { build(:project, extended_prat_expiry_webhooks_execute: true) }
-
-    it "is the value of extended_prat_expiry_webhooks_execute" do
-      expect(project.extended_prat_expiry_webhooks_execute?).to eq(true)
     end
   end
 
@@ -6367,23 +6330,18 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
 
   describe '#execute_hooks' do
     let(:data) { { ref: 'refs/heads/master', data: 'data' } }
-    let(:hook_scope) { :push_hooks }
-    let(:hook) { create(:project_hook, merge_requests_events: false, push_events: true) }
-    let_it_be_with_reload(:project) { create(:project) }
 
-    shared_examples 'webhook is added to execution list' do
-      it 'executes webhook succesfully' do
-        expect(ProjectHook).to receive(:select_active)
-        .with(hook_scope, data)
+    it 'executes active projects hooks with the specified scope' do
+      hook = create(:project_hook, merge_requests_events: false, push_events: true)
+      expect(ProjectHook).to receive(:select_active)
+        .with(:push_hooks, data)
         .and_return([hook])
+      project = create(:project, hooks: [hook])
 
-        expect_any_instance_of(ProjectHook).to receive(:async_execute).once
+      expect_any_instance_of(ProjectHook).to receive(:async_execute).once
 
-        project.execute_hooks(data, hook_scope)
-      end
+      project.execute_hooks(data, :push_hooks)
     end
-
-    it_behaves_like 'webhook is added to execution list'
 
     it 'does not execute project hooks that dont match the specified scope' do
       hook = create(:project_hook, merge_requests_events: true, push_events: false)
@@ -6440,72 +6398,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
           project.execute_hooks(data, :merge_request_hooks)
         end
       end.not_to raise_error # Sidekiq::Worker::EnqueueFromTransactionError
-    end
-
-    context 'when resource access token hooks for expiry notification' do
-      let_it_be_with_reload(:project) { create(:project) }
-      let!(:hook) { create(:project_hook, project: project, resource_access_token_events: true) }
-      let!(:hook_scope) { :resource_access_token_hooks }
-
-      context 'when interval is seven days' do
-        let(:data) { { interval: :seven_days } }
-
-        it_behaves_like 'webhook is added to execution list'
-      end
-
-      context 'when feature flag is disabled' do
-        let(:data) { { interval: :thirty_days } }
-
-        before do
-          stub_feature_flags(extended_expiry_webhook_execution_setting: false)
-        end
-
-        it_behaves_like 'webhook is added to execution list'
-      end
-
-      context 'when setting extended_prat_expiry_webhooks_execute is disabled' do
-        before do
-          project.update!(extended_prat_expiry_webhooks_execute: false)
-        end
-
-        context 'when interval is thirty days' do
-          let(:data) { { interval: :thirty_days } }
-
-          it 'does not execute the hook' do
-            expect_any_instance_of(ProjectHook).not_to receive(:async_execute).once
-
-            project.execute_hooks(data, :resource_access_token_hooks)
-          end
-        end
-
-        context 'when interval is sixty days' do
-          let(:data) { { interval: :sixty_days } }
-
-          it 'does not execute the hook' do
-            expect_any_instance_of(ProjectHook).not_to receive(:async_execute).once
-
-            project.execute_hooks(data, :resource_access_token_hooks)
-          end
-        end
-      end
-
-      context 'when setting extended_prat_expiry_webhooks_execute is enabled' do
-        before do
-          project.update!(extended_prat_expiry_webhooks_execute: true)
-        end
-
-        context 'when interval is thirty days' do
-          let(:data) { { interval: :thirty_days } }
-
-          it_behaves_like 'webhook is added to execution list'
-        end
-
-        context 'when interval is sixty days' do
-          let(:data) { { interval: :sixty_days } }
-
-          it_behaves_like 'webhook is added to execution list'
-        end
-      end
     end
   end
 
@@ -7026,11 +6918,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     subject(:pages_url) { project.pages_url(pages_url_config) }
 
     it "lets URL builder handle the URL resolution" do
-      expect(::Gitlab::Pages::UrlBuilder)
-        .to receive(:new)
-        .with(project, pages_url_config)
-        .and_return(url_builder)
-
+      expect(::Gitlab::Pages::UrlBuilder).to receive(:new).with(project, pages_url_config).and_return(url_builder)
       expect(url_builder).to receive(:pages_url).and_return('http://namespace1.example.com/project-1/foo')
       expect(pages_url).to eq('http://namespace1.example.com/project-1/foo')
     end
@@ -7039,11 +6927,7 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       let(:pages_url_config) { { path_prefix: 'foo' } }
 
       it "lets URL builder handle the URL resolution" do
-        expect(::Gitlab::Pages::UrlBuilder)
-          .to receive(:new)
-          .with(project, pages_url_config)
-          .and_return(url_builder)
-
+        expect(::Gitlab::Pages::UrlBuilder).to receive(:new).with(project, pages_url_config).and_return(url_builder)
         expect(url_builder).to receive(:pages_url).and_return('http://namespace1.example.com/project-1/foo')
         expect(pages_url).to eq('http://namespace1.example.com/project-1/foo')
       end
@@ -7823,6 +7707,46 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       project_with_pages_metadata_not_migrated.pages_metadatum.destroy!
 
       expect(described_class.pages_metadata_not_migrated).to contain_exactly(project_with_pages_metadata_not_migrated)
+    end
+  end
+
+  # this describe block tests the legacy behavior, it is to be removed with the
+  # fix_pages_ci_variables Feature flag.
+  describe '#pages_variables' do
+    let(:group) { build(:group, path: 'group') }
+    let(:project) { build(:project, path: 'project', namespace: group) }
+
+    it 'returns the pages variables' do
+      expect(project.pages_variables.to_hash).to eq({
+        'CI_PAGES_DOMAIN' => 'example.com'
+      })
+    end
+
+    context 'with fix_pages_ci_variables disabled' do
+      before do
+        stub_feature_flags(fix_pages_ci_variables: false)
+      end
+
+      it 'returns the pages variables' do
+        expect(project.pages_variables.to_hash).to eq({
+          'CI_PAGES_DOMAIN' => 'example.com',
+          'CI_PAGES_URL' => 'http://group.example.com/project'
+        })
+      end
+
+      it 'returns the pages variables' do
+        build(
+          :project_setting,
+          project: project,
+          pages_unique_domain_enabled: true,
+          pages_unique_domain: 'unique-domain'
+        )
+
+        expect(project.pages_variables.to_hash).to eq({
+          'CI_PAGES_DOMAIN' => 'example.com',
+          'CI_PAGES_URL' => 'http://unique-domain.example.com'
+        })
+      end
     end
   end
 
@@ -9124,22 +9048,12 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
     end
   end
 
-  describe '#glql_load_on_click_feature_flag_enabled?' do
+  describe '#wiki_comments_feature_flag_enabled?' do
     let_it_be(:group_project) { create(:project, :in_subgroup) }
 
     it_behaves_like 'checks parent group and self feature flag' do
-      let(:feature_flag_method) { :glql_load_on_click_feature_flag_enabled? }
-      let(:feature_flag) { :glql_load_on_click }
-      let(:subject_project) { group_project }
-    end
-  end
-
-  describe '#continue_indented_text_feature_flag_enabled?' do
-    let_it_be(:group_project) { create(:project, :in_subgroup) }
-
-    it_behaves_like 'checks parent group and self feature flag' do
-      let(:feature_flag_method) { :continue_indented_text_feature_flag_enabled? }
-      let(:feature_flag) { :continue_indented_text }
+      let(:feature_flag_method) { :wiki_comments_feature_flag_enabled? }
+      let(:feature_flag) { :wiki_comments }
       let(:subject_project) { group_project }
     end
   end
@@ -9490,86 +9404,6 @@ RSpec.describe Project, factory_default: :keep, feature_category: :groups_and_pr
       context 'when project creator is not an owner' do
         it 'includes the project' do
           expect(results).to match_array([other_project, project_of_banned_user])
-        end
-      end
-    end
-  end
-
-  describe '.with_created_and_owned_by_banned_user' do
-    let_it_be(:other_project) { create(:project) }
-
-    subject(:results) { described_class.with_created_and_owned_by_banned_user }
-
-    context 'when project creator is not banned' do
-      let_it_be(:project_of_active_user) { create(:project, creator: create(:user)) }
-
-      it 'does not include the project' do
-        expect(results).to be_empty
-      end
-    end
-
-    context 'when project creator is banned' do
-      let_it_be(:banned_user) { create(:user, :banned) }
-      let_it_be(:project_of_banned_user) { create(:project, creator: banned_user) }
-
-      context 'when project creator is also an owner' do
-        let_it_be(:project_auth) do
-          project = project_of_banned_user
-          create(:project_authorization, :owner, user: project.creator, project: project)
-        end
-
-        it 'includes the banned user project' do
-          expect(results).to match_array([project_of_banned_user])
-        end
-      end
-
-      context 'when project creator is not an owner' do
-        it 'does not include the project' do
-          expect(results).not_to be_present
-        end
-      end
-    end
-  end
-
-  describe '.with_active_owners' do
-    subject(:results) { described_class.with_active_owners }
-
-    context 'when the project owner is active' do
-      let_it_be(:project) { create(:project) }
-
-      it 'includes the project' do
-        expect(results).to match_array([project])
-      end
-    end
-
-    context 'when the project owner is banned' do
-      let_it_be(:project) { create(:project) }
-
-      before_all do
-        project.owners.first.ban!
-      end
-
-      it 'does not include the project' do
-        expect(results).not_to be_present
-      end
-
-      context 'when the project has another active owner' do
-        before do
-          project.add_owner(create(:user))
-        end
-
-        it 'includes the project' do
-          expect(results).to match_array([project])
-        end
-      end
-
-      context 'when the project has an active owner that is not human' do
-        before do
-          project.add_owner(create(:user, :project_bot))
-        end
-
-        it 'does not include the project' do
-          expect(results).not_to be_present
         end
       end
     end

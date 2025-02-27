@@ -8,7 +8,7 @@ title: Sidekiq development guidelines
 We use [Sidekiq](https://github.com/mperham/sidekiq) as our background
 job processor. These guides are for writing jobs that work well on
 GitLab.com and are consistent with our existing worker classes. For
-information on administering GitLab, see [configuring Sidekiq](../../administration/sidekiq/_index.md).
+information on administering GitLab, see [configuring Sidekiq](../../administration/sidekiq/index.md).
 
 There are pages with additional detail on the following topics:
 
@@ -153,11 +153,8 @@ can schedule helps mitigate the risk of overwhelming the system, which could lea
 
 This guidance applies both to .com and self-managed customers. A single worker scheduling thousands of jobs can easily disrupt the normal functioning of an SM instance.
 
-{{< alert type="note" >}}
-
+NOTE:
 If Sidekiq only has 20 threads and the limit for a specific job is 200 then it will never be able to hit this 200 concurrency so it will not be limited.
-
-{{< /alert >}}
 
 ### Static Concurrency Limit
 
@@ -179,11 +176,8 @@ Alternatively, you can set a fixed limit directly:
 concurrency_limit -> { 250 }
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 Keep in mind that using a static limit means any updates or changes require merging an MR and waiting for the next deployment to take effect.
-
-{{< /alert >}}
 
 ### Instance-Configurable Concurrency Limit
 
@@ -193,7 +187,7 @@ If you want to allow instance administrators to control the concurrency limit:
 concurrency_limit -> { ApplicationSetting.current.some_feature_concurrent_sidekiq_jobs }
 ```
 
-This approach also allows having separate limits for .com and GitLab Self-Managed instances. To achieve this, you can:
+This approach also allows having separate limits for .com and self-managed instances. To achieve this, you can:
 
 1. Create a migration to add the configuration option with a default set to the self-managed limit.
 1. In the same MR, ship a migration to update the limit for .com only.
@@ -214,11 +208,8 @@ To determine an appropriate limit, you can use this PromQL query as a guide in [
 )
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The [concurrency limit may be momentarily exceeded](https://gitlab.com/gitlab-org/gitlab/-/issues/490936#note_2172737349) and should not be relied on as a strict limit.
-
-{{< /alert >}}
 
 ## Deferring Sidekiq workers
 
@@ -377,31 +368,6 @@ does not account for weights.
 As we are [moving towards using `sidekiq-cluster` in Free](https://gitlab.com/gitlab-org/gitlab/-/issues/34396), newly-added
 workers do not need to have weights specified. They can use the
 default weight, which is 1.
-
-## Job parameters
-
-Based on [Sidekiq's recommended best practices](https://github.com/sidekiq/sidekiq/wiki/Best-Practices#1-make-your-job-parameters-small-and-simple), parameters should be small and simple.
-
-For a hash passed as a worker parameter, the keys should be strings and the values
-should be of native JSON types. If these expectations are not met in Sidekiq versions 7.0 and later,
-[exceptions are raised](https://github.com/sidekiq/sidekiq/blob/main/docs/7.0-Upgrade.md#strict-arguments).
-We have disabled these exceptions
-[and only display warnings](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/161262)
-in development and test mode, to enable us to upgrade to this version.
-
-Going forward, developers should ensure that the keys and values in worker parameters are of native JSON types.
-
-You are encouraged to add a test for code generating worker parameters. For example, this custom
-RSpec matcher `param_containing_valid_native_json_types` (defined in `SidekiqJSONMatcher`)
-tests the parameter expected to be an array of hashes:
-
-```ruby
- it 'passes a valid JSON parameter to MyWorker#perform_async' do
-  expect(MyWorker).to receive(:perform_async).with(param_containing_valid_native_json_types)
-
-  method_calling_worker_perform_sync
-end
-```
 
 ## Tests
 

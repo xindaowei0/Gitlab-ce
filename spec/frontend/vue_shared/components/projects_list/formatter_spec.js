@@ -28,7 +28,6 @@ describe('formatGraphQLProjects', () => {
     expect(firstFormattedProject).toMatchObject({
       id: getIdFromGraphQLId(firstMockProject.id),
       name: firstMockProject.nameWithNamespace,
-      nameWithNamespace: firstMockProject.nameWithNamespace,
       avatarLabel: firstMockProject.nameWithNamespace,
       mergeRequestsAccessLevel: firstMockProject.mergeRequestsAccessLevel.stringValue,
       issuesAccessLevel: firstMockProject.issuesAccessLevel.stringValue,
@@ -37,8 +36,7 @@ describe('formatGraphQLProjects', () => {
         integerValue: 50,
       },
       availableActions: ['edit', 'delete'],
-      customProperty: firstMockProject.nameWithNamespace,
-      isPersonal: false,
+      customProperty: firstMockProject.name,
     });
 
     expect(formattedProjects.length).toBe(projects.length);

@@ -1,19 +1,14 @@
 <script>
 import { GlDisclosureDropdown, GlTooltipDirective } from '@gitlab/ui';
 import { computed } from 'vue';
-import { __ } from '~/locale';
-import { createAlert } from '~/alert';
+import { sprintf, s__, __ } from '~/locale';
 import { isLoggedIn } from '~/lib/utils/common_utils';
-import projectInfoQuery from 'ee_else_ce/repository/queries/project_info.query.graphql';
 import { SIMPLE_BLOB_VIEWER, RICH_BLOB_VIEWER } from '~/blob/components/constants';
-import { DEFAULT_BLOB_INFO } from '~/repository/constants';
 import BlobDefaultActionsGroup from './blob_default_actions_group.vue';
 import BlobButtonGroup from './blob_button_group.vue';
-import BlobDeleteFileGroup from './blob_delete_file_group.vue';
 
 export const i18n = {
   dropdownLabel: __('Actions'),
-  fetchError: __('An error occurred while fetching lock information, please try again.'),
 };
 
 export default {
@@ -22,23 +17,72 @@ export default {
     GlDisclosureDropdown,
     BlobDefaultActionsGroup,
     BlobButtonGroup,
-    BlobDeleteFileGroup,
   },
   directives: {
     GlTooltipDirective,
   },
-  inject: ['blobInfo', 'currentRef'],
+  inject: ['canModifyBlob', 'canModifyBlobWithWebIde'],
   provide() {
     return {
-      blobInfo: computed(() => this.blobInfo ?? {}),
+      canModifyBlob: computed(() => this.canModifyBlob),
+      canModifyBlobWithWebIde: computed(() => this.canModifyBlobWithWebIde),
     };
   },
   props: {
+    name: {
+      type: String,
+      required: true,
+    },
+    archived: {
+      type: Boolean,
+      required: true,
+    },
     projectPath: {
       type: String,
       required: true,
     },
+    path: {
+      type: String,
+      required: true,
+    },
+    rawPath: {
+      type: String,
+      required: true,
+    },
+    replacePath: {
+      type: String,
+      required: true,
+    },
+    webPath: {
+      type: String,
+      required: true,
+    },
+    richViewer: {
+      type: Object,
+      required: false,
+      default: () => {},
+    },
+    simpleViewer: {
+      type: Object,
+      required: false,
+      default: () => {},
+    },
     isBinary: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
+    environmentName: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    environmentPath: {
+      type: String,
+      required: false,
+      default: null,
+    },
+    isEmpty: {
       type: Boolean,
       required: false,
       default: false,
@@ -53,41 +97,22 @@ export default {
       required: false,
       default: false,
     },
+    canCurrentUserPushToBranch: {
+      type: Boolean,
+      required: true,
+    },
     isUsingLfs: {
       type: Boolean,
       required: false,
       default: false,
     },
   },
-  apollo: {
-    // eslint-disable-next-line @gitlab/vue-no-undef-apollo-properties
-    projectInfo: {
-      query: projectInfoQuery,
-      variables() {
-        return {
-          projectPath: this.projectPath,
-        };
-      },
-      update({ project }) {
-        this.pathLocks = project?.pathLocks || DEFAULT_BLOB_INFO.pathLocks;
-        this.userPermissions = project?.userPermissions;
-      },
-      error() {
-        createAlert({ message: this.$options.i18n.fetchError });
-      },
-    },
-  },
   data() {
     return {
-      userPermissions: DEFAULT_BLOB_INFO.userPermissions,
-      pathLocks: DEFAULT_BLOB_INFO.pathLocks,
       isLoggedIn: isLoggedIn(),
     };
   },
   computed: {
-    isLoading() {
-      return this.$apollo?.queries.projectInfo.loading;
-    },
     activeViewerType() {
       if (this.$route?.query?.plain !== '1') {
         const richViewer = document.querySelector('.blob-viewer[data-type="rich"]');
@@ -98,12 +123,15 @@ export default {
       return SIMPLE_BLOB_VIEWER;
     },
     viewer() {
-      return this.activeViewerType === RICH_BLOB_VIEWER
-        ? this.blobInfo.richViewer
-        : this.blobInfo.simpleViewer;
+      return this.activeViewerType === RICH_BLOB_VIEWER ? this.richViewer : this.simpleViewer;
     },
     hasRenderError() {
       return Boolean(this.viewer.renderError);
+    },
+    environmentTitle() {
+      return sprintf(s__('BlobViewer|View on %{environmentName}'), {
+        environmentName: this.environmentName,
+      });
     },
   },
   methods: {
@@ -125,28 +153,28 @@ export default {
     text-sr-only
   >
     <blob-button-group
-      v-if="isLoggedIn && !blobInfo.archived"
-      :current-ref="currentRef"
+      v-if="isLoggedIn && !archived"
+      :path="path"
+      :name="name"
+      :replace-path="replacePath"
+      :delete-path="webPath"
+      :can-push-to-branch="canCurrentUserPushToBranch"
+      :is-empty-repository="isEmptyRepository"
       :project-path="projectPath"
       :is-using-lfs="isUsingLfs"
-      :user-permissions="userPermissions"
-      :is-loading="isLoading"
-      :path-locks="pathLocks"
     />
     <blob-default-actions-group
+      :name="name"
+      :path="path"
+      :raw-path="rawPath"
       :active-viewer-type="activeViewerType"
       :has-render-error="hasRenderError"
       :is-binary="isBinary"
-      :is-empty="isEmptyRepository"
+      :is-empty="isEmpty"
       :override-copy="overrideCopy"
+      :environment-name="environmentName"
+      :environment-path="environmentPath"
       @copy="onCopy"
-    />
-    <blob-delete-file-group
-      v-if="isLoggedIn && !blobInfo.archived"
-      :current-ref="currentRef"
-      :is-empty-repository="isEmptyRepository"
-      :is-using-lfs="isUsingLfs"
-      :user-permissions="userPermissions"
     />
   </gl-disclosure-dropdown>
 </template>

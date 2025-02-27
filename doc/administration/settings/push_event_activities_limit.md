@@ -1,17 +1,15 @@
 ---
 stage: Create
 group: Source Code
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure limits on the number of single push events your instance will allow.
-title: Push event activities limit and bulk push events
+info: "To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments"
+description: "Configure limits on the number of single push events your instance will allow."
 ---
 
-{{< details >}}
+# Push event activities limit and bulk push events
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Set the number of branches or tags to limit the number of single push events
 allowed at once. If the number of events is greater than this, GitLab creates
@@ -20,10 +18,11 @@ bulk push event instead.
 For example, if 4 branches are pushed and the limit is set to 3,
 the activity feed displays:
 
-![The activity feed, showing a push to 4 branches with a single event.](img/bulk_push_event_v12_4.png)
+![The activity feed displays that a user pushed to 4 branches with a single event.](img/bulk_push_event_v12_4.png)
 
-With this feature, a single push changing 1,000 branches creates one bulk push event
-instead of 1,000 push events. This helps maintain good system performance and prevents spam on
+With this feature, when a single push includes a lot of changes (for example, 1,000
+branches), only 1 bulk push event is created instead of 1,000 push
+events. This helps in maintaining good system performance and preventing spam on
 the activity feed.
 
 To modify this setting:

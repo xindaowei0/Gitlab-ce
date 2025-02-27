@@ -191,9 +191,6 @@
   }
 
   .suggestion-added-input {
-    @apply gl-border-1;
-    @apply gl-border-section;
-
     > code {
       display: block;
       margin-left: 120px;
@@ -306,12 +303,6 @@
     &.gl-new-dropdown-item {
       padding-left: $gl-spacing-scale-2;
       padding-right: $gl-spacing-scale-2;
-    }
-  }
-
-  .markdown-alert {
-    > *:last-child *:only-child {
-      @apply gl-mb-0;
     }
   }
 }

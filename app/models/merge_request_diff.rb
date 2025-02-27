@@ -345,19 +345,11 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def first_commit
-    if Feature.enabled?(:optimized_commit_storage, project)
-      commits(load_from_gitaly: true).last
-    else
-      commits.last
-    end
+    commits.last
   end
 
   def last_commit
-    if Feature.enabled?(:optimized_commit_storage, project)
-      commits(load_from_gitaly: true).first
-    else
-      commits.first
-    end
+    commits.first
   end
 
   def base_commit
@@ -855,7 +847,7 @@ class MergeRequestDiff < ApplicationRecord
   end
 
   def save_commits
-    MergeRequestDiffCommit.create_bulk(self.id, compare.commits.reverse, skip_commit_data: Feature.enabled?(:optimized_commit_storage, project))
+    MergeRequestDiffCommit.create_bulk(self.id, compare.commits.reverse)
     self.class.uncached { merge_request_diff_commits.reset }
   end
 
@@ -918,7 +910,7 @@ class MergeRequestDiff < ApplicationRecord
     return unless stored_externally?
     return if File.exist?(external_diff_cache_filepath)
 
-    FileUtils.mkdir_p(external_diff_cache_dir)
+    Dir.mkdir(external_diff_cache_dir) unless Dir.exist?(external_diff_cache_dir)
 
     opening_external_diff do |external_diff|
       File.open(external_diff_cache_filepath, 'wb') do |file|

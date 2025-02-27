@@ -7,7 +7,6 @@ module Types
     authorize :read_namespace
 
     implements Types::TodoableInterface
-    expose_permissions Types::PermissionTypes::Namespaces::Base
 
     field :id, GraphQL::Types::ID, null: false,
       description: 'ID of the namespace.'
@@ -55,10 +54,6 @@ module Types
       Types::Namespace::PackageSettingsType,
       null: true,
       description: 'Package settings for the namespace.'
-
-    field :avatar_url, GraphQL::Types::String,
-      null: true,
-      description: 'URL to avatar image file of the namespace.'
 
     field :ci_cd_settings,
       Types::Ci::NamespaceSettingsType,

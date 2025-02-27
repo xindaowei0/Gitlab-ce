@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Upgrading Linux package instances
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 Upgrading Linux package instances to a later version of GitLab requires several steps, many specific to Linux package
 installations.
@@ -43,7 +40,7 @@ sudo touch /etc/gitlab/skip-auto-backup
 ```
 
 Nevertheless, you should maintain a full up-to-date
-[backup](../../administration/backup_restore/_index.md) on your own.
+[backup](../../administration/backup_restore/index.md) on your own.
 
 ## Upgrade a Linux package instance
 
@@ -98,12 +95,9 @@ sudo dnf install gitlab-ee
 sudo zypper install gitlab-ee
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 For the GitLab Community Edition, replace `gitlab-ee` with
 `gitlab-ce`.
-
-{{< /alert >}}
 
 #### Upgrade to a specific version
 
@@ -157,12 +151,9 @@ or upgrade command:
    sudo zypper install gitlab-ee=<version>-ee.0.sles12
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 For the GitLab Community Edition, replace `ee` with
 `ce`.
-
-{{< /alert >}}
 
 ### By using a downloaded package
 
@@ -197,11 +188,8 @@ To download and install or upgrade GitLab:
    zypper install <package_name>
    ```
 
-{{< alert type="note" >}}
-
+NOTE:
 For the GitLab Community Edition, replace `gitlab-ee` with `gitlab-ce`.
-
-{{< /alert >}}
 
 ## Upgrade the product documentation (optional)
 

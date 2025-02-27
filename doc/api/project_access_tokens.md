@@ -2,43 +2,33 @@
 stage: Software Supply Chain Security
 group: Authentication
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Project access tokens API
 ---
 
-{{< details >}}
+# Project access tokens API
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Use this API to interact with project access tokens. For more information, see [Project access tokens](../user/project/settings/project_access_tokens.md).
 
 ## List all project access tokens
 
-{{< history >}}
-
-- `state` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462217) in GitLab 17.2.
-
-{{< /history >}}
+> - `state` attribute [introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/462217) in GitLab 17.2.
 
 Lists all project access tokens for a specified project.
+
+In GitLab 17.2 and later, you can use the `state` attribute to limit the response to project access tokens with a specified state.
 
 ```plaintext
 GET projects/:id/access_tokens
 GET projects/:id/access_tokens?state=inactive
 ```
 
-| Attribute          | Type                | required | Description |
-| ------------------ | ------------------- | -------- | ----------- |
-| `id`               | integer or string   | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a project. |
-| `created_after`    | datetime (ISO 8601) | No       | If defined, returns tokens created after the specified time. |
-| `created_before`   | datetime (ISO 8601) | No       | If defined, returns tokens created before the specified time. |
-| `last_used_after`  | datetime (ISO 8601) | No       | If defined, returns tokens last used after the specified time. |
-| `last_used_before` | datetime (ISO 8601) | No       | If defined, returns tokens last used before the specified time. |
-| `revoked`          | boolean             | No       | If `true`, only returns revoked tokens. |
-| `search`           | string              | No       | If defined, returns tokens that include the specified value in the name. |
-| `state`            | string              | No       | If defined, returns tokens with the specified state. Possible values: `active` and `inactive`. |
+| Attribute | Type              | required | Description |
+| --------- | ----------------- | -------- | ----------- |
+| `id`      | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-paths) of a project. |
+| `state`   | string            | No       | If defined, only returns tokens with the specified state. Possible values: `active` and `inactive`. |
 
 ```shell
 curl --request GET \
@@ -58,7 +48,6 @@ curl --request GET \
       "id" : 42,
       "active" : true,
       "created_at" : "2021-01-20T22:11:48.151Z",
-      "description": "Test Token description",
       "last_used_at" : null,
       "revoked" : false,
       "access_level" : 40
@@ -73,7 +62,6 @@ curl --request GET \
       "id" : 43,
       "active" : false,
       "created_at" : "2021-01-21T12:12:38.123Z",
-      "description": "Test Token description",
       "revoked" : true,
       "last_used_at" : "2021-02-13T10:34:57.178Z",
       "access_level" : 40
@@ -91,7 +79,7 @@ GET projects/:id/access_tokens/:token_id
 
 | Attribute  | Type              | required | Description |
 | ---------- | ----------------- | -------- | ----------- |
-| `id`       | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a project. |
+| `id`       | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-paths) of a project. |
 | `token_id` | integer or string | yes      | ID of a project access token or the keyword `self`. |
 
 ```shell
@@ -111,7 +99,6 @@ curl --request GET \
    "id" : 42,
    "active" : true,
    "created_at" : "2021-01-20T22:11:48.151Z",
-   "description": "Test Token description",
    "revoked" : false,
    "access_level": 40,
    "last_used_at": "2022-03-15T11:05:42.437Z"
@@ -120,11 +107,7 @@ curl --request GET \
 
 ## Create a project access token
 
-{{< history >}}
-
-- The `expires_at` attribute default was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/120213) in GitLab 16.0.
-
-{{< /history >}}
+> - The `expires_at` attribute default was [introduced](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/120213) in GitLab 16.0.
 
 Creates a project access token for a specified project. You cannot create a token with an access level greater than your account. For example, a user with the Maintainer role cannot create a project access token with the Owner role.
 
@@ -134,9 +117,8 @@ POST projects/:id/access_tokens
 
 | Attribute      | Type              | required | Description |
 | -------------- | ----------------- | -------- | ----------- |
-| `id`           | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a project. |
+| `id`           | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-paths) of a project. |
 | `name`         | string            | yes      | Name of the token. |
-| `description`  | string            | no       | Description of the project access token. |
 | `scopes`       | `Array[String]`   | yes      | List of [scopes](../user/project/settings/project_access_tokens.md#scopes-for-a-project-access-token) available to the token. |
 | `access_level` | integer           | no       | [Access level](../development/permissions/predefined_roles.md#members) for the token. Possible values: `10` (Guest), `15` (Planner), `20` (Reporter), `30` (Developer), `40` (Maintainer), and `50` (Owner). Default value: `40`. |
 | `expires_at`   | date              | yes      | Expiration date of the token in ISO format (`YYYY-MM-DD`). If undefined, the date is set to the [maximum allowable lifetime limit](../user/profile/personal_access_tokens.md#access-token-expiration). |
@@ -159,7 +141,6 @@ curl --request POST \
    "name" : "test",
    "revoked" : false,
    "created_at" : "2021-01-21T19:35:37.921Z",
-   "description": "Test Token description",
    "user_id" : 166,
    "id" : 58,
    "expires_at" : "2021-01-31",
@@ -170,20 +151,16 @@ curl --request POST \
 
 ## Rotate a project access token
 
-{{< history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/403042) in GitLab 16.0
+> - `expires_at` attribute [added](https://gitlab.com/gitlab-org/gitlab/-/issues/416795) in GitLab 16.6.
 
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/403042) in GitLab 16.0
-- `expires_at` attribute [added](https://gitlab.com/gitlab-org/gitlab/-/issues/416795) in GitLab 16.6.
-
-{{< /history >}}
-
-Rotates a project access token. This immediately revokes the previous token and creates a new token. Generally, this endpoint rotates a specific project access token by authenticating with a personal access token. You can also use a project access token to rotate itself. For more information, see [Self-rotate](#self-rotate).
+Rotates a project access token. This immediately revokes the previous token and creates a new token. Generally, this endpoint rotates a specific project access token by authenticating with a personal access token. You can also use a project access token to rotate itself. For more information, see [Self-rotation](#self-rotation).
 
 If you attempt to use the revoked token later, GitLab immediately revokes the new token. For more information, see [Automatic reuse detection](personal_access_tokens.md#automatic-reuse-detection).
 
 Prerequisites:
 
-- A personal access token with the [`api` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes) or a project access token with the [`api` or `self_rotate` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes). See [Self-rotate](#self-rotate).
+- A personal access token with the [`api` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes) or a project access token with the [`api` or `self_rotate` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes). See [Self-rotation](#self-rotation).
 
 ```plaintext
 POST /projects/:id/access_tokens/:token_id/rotate
@@ -191,7 +168,7 @@ POST /projects/:id/access_tokens/:token_id/rotate
 
 | Attribute    | Type              | required | Description |
 | ------------ | ----------------- | -------- | ----------- |
-| `id`         | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a project. |
+| `id`         | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-paths) of a project. |
 | `token_id`   | integer or string | yes      | ID of a project access token or the keyword `self`. |
 | `expires_at` | date              | no       | Expiration date of the access token in ISO format (`YYYY-MM-DD`). The date must be one year or less from the rotation date. If undefined, the token expires after one week. |
 
@@ -230,14 +207,14 @@ Other possible responses:
   - The token has expired.
   - The token was revoked.
   - You do not have access to the specified token.
-  - You're using a project access token to rotate another project access token. See [Self-rotate](#self-rotate) instead.
+  - You're using a project access token to rotate another project access token. See [Self-rotate a project access token](#self-rotation) instead.
 - `403: Forbidden` if the token is not allowed to rotate itself.
-- `404: Not Found` if the user is an administrator but the token does not exist.
+- `404: Not Found` if the user is an administrator but the token with the specified ID does not exist.
 - `405: Method Not Allowed` if the token is not a project access token.
 
-### Self-rotate
+### Self-rotation
 
-Instead of rotating a specific project access token, you can rotate the same project access token you used to authenticate the request. To self-rotate a project access token, you must:
+Instead of rotating a specific project access token, you can instead rotate the same project access token you used to authenticate the request. To self-rotate a project access token, you must:
 
 - Rotate a project access token with the [`api` or `self_rotate` scope](../user/profile/personal_access_tokens.md#personal-access-token-scopes).
 - Use the `self` keyword in the request URL.
@@ -260,7 +237,7 @@ DELETE projects/:id/access_tokens/:token_id
 
 | Attribute  | Type              | required | Description |
 | ---------- | ----------------- | -------- | ----------- |
-| `id`       | integer or string | yes      | ID or [URL-encoded path](rest/_index.md#namespaced-paths) of a project. |
+| `id`       | integer or string | yes      | ID or [URL-encoded path](rest/index.md#namespaced-paths) of a project. |
 | `token_id` | integer           | yes      | ID of a project access token. |
 
 ```shell

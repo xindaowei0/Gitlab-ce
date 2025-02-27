@@ -8,7 +8,7 @@ title: Tutorial page type
 A tutorial is page that contains an end-to-end walkthrough of a complex workflow or scenario.
 In general, you might consider using a tutorial when:
 
-- The workflow requires sequential steps where each step consists
+- The workflow requires a number of sequential steps where each step consists
   of sub-steps.
 - The steps cover a variety of GitLab features or third-party tools.
 
@@ -29,19 +29,18 @@ In general, you might consider using a tutorial when:
 For tutorial Markdown files, you can either:
 
 - Save the file in a directory with the product documentation.
-- Create a subfolder under `doc/tutorials` and name the file `_index.md`.
+- Create a subfolder under `doc/tutorials` and name the file `index.md`.
 
 In the left nav, add the tutorial near the relevant feature documentation.
 
-Add a link to the tutorial on one of the [tutorial pages](../../../tutorials/_index.md).
+Add a link to the tutorial on one of the [tutorial pages](../../../tutorials/index.md).
 
 ## Tutorial format
 
 Tutorials should be in this format:
 
 ```markdown
-title: Title (starts with "Tutorial:" followed by an active verb, like "Tutorial: Create a website")
----
+# Title (starts with "Tutorial:" followed by an active verb, like "Tutorial: Create a website")
 
 A paragraph that explains what the tutorial does, and the expected outcome.
 
@@ -78,7 +77,7 @@ To do step 2:
 ```
 
 An example of a tutorial that follows this format is
-[Tutorial: Make your first Git commit](../../../tutorials/make_first_git_commit/_index.md).
+[Tutorial: Make your first Git commit](../../../tutorials/make_first_git_commit/index.md).
 
 ## Tutorial page title
 
@@ -88,7 +87,7 @@ In the left nav, use the full page title. Do not abbreviate it.
 Put the text in quotes so the pipeline succeeds. For example,
 `"Tutorial: Make your first Git commit"`.
 
-On [the **Learn GitLab with tutorials** page](../../../tutorials/_index.md),
+On [the **Learn GitLab with tutorials** page](../../../tutorials/index.md),
 do not use `Tutorial` in the title.
 
 ## Screenshots

@@ -203,7 +203,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def redirect_identity_link_failed(error_message)
     redirect_to profile_account_path,
-      notice: safe_format(_("Authentication failed: %{error_message}"), error_message: error_message)
+      notice: _("Authentication failed: %{error_message}") % { error_message: error_message }
   end
 
   def redirect_identity_linked
@@ -288,15 +288,17 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
     label = Gitlab::Auth::OAuth::Provider.label_for(oauth['provider'])
     simple_url = Settings.gitlab.url.sub(%r{^https?://(www\.)?}i, '')
     message = [
-      safe_format(_('Signing in using your %{label} account without a pre-existing ' \
-        'account in %{simple_url} is not allowed.'), label: label, simple_url: simple_url)
+      _('Signing in using your %{label} account without a pre-existing ' \
+        'account in %{simple_url} is not allowed.') % {
+          label: label, simple_url: simple_url
+        }
     ]
 
     if Gitlab::CurrentSettings.allow_signup?
       redirect_path = new_user_registration_path
       doc_pair = tag_pair(view_context.link_to(
         '',
-        help_page_path('user/profile/_index.md', anchor: 'sign-in-services')),
+        help_page_path('user/profile/index.md', anchor: 'sign-in-services')),
         :doc_start,
         :doc_end
       )
@@ -347,7 +349,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def handle_identity_with_untrusted_extern_uid
     label = Gitlab::Auth::OAuth::Provider.label_for(oauth['provider'])
-    flash[:alert] = safe_format(
+    flash[:alert] = format(
       _('Signing in using your %{label} account has been disabled for security reasons. ' \
         'Please sign in to your GitLab account using another authentication method and ' \
         'reconnect to your %{label} account.'
@@ -360,7 +362,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
 
   def handle_disabled_provider
     label = Gitlab::Auth::OAuth::Provider.label_for(oauth['provider'])
-    flash[:alert] = safe_format(_("Signing in using %{label} has been disabled"), label: label)
+    flash[:alert] = _("Signing in using %{label} has been disabled") % { label: label }
 
     redirect_to new_user_session_path
   end
@@ -447,7 +449,11 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
   end
 
   def store_idp_two_factor_status(bypass_2fa)
-    session[:provider_2FA] = true if bypass_2fa
+    if Feature.enabled?(:by_pass_two_factor_for_current_session)
+      session[:provider_2FA] = true if bypass_2fa
+    else
+      session.delete(:provider_2FA)
+    end
   end
 
   def log_saml_response

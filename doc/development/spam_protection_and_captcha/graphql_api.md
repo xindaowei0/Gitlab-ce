@@ -24,17 +24,14 @@ The main steps are:
       - Raises a `GraphQL::ExecutionError` exception.
       - Includes the relevant information added as error fields to the response via the `extensions:` parameter.
         For more details on these fields, refer to the section in the GraphQL API documentation on
-        [Resolve mutations detected as spam](../../api/graphql/_index.md#resolve-mutations-detected-as-spam).
+        [Resolve mutations detected as spam](../../api/graphql/index.md#resolve-mutations-detected-as-spam).
 
-   {{< alert type="note" >}}
-
+   NOTE:
    If you use the standard ApolloLink or Axios interceptor CAPTCHA support described
    above, you can ignore the field details, because they are handled
    automatically. They become relevant if you attempt to use the GraphQL API directly to
    process a failed check for potential spam, and resubmit the request with a solved
    CAPTCHA response.
-
-   {{< /alert >}}
 
 For example:
 

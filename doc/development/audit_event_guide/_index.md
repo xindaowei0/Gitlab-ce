@@ -148,10 +148,10 @@ participant "Audit::EventQueue" as B #LightBlue
 participant "Interacted Class" as C
 participant "AuditEvent" as D
 
-A->A1: audit <b>{ block }</b>
+A->A1: audit <b>{ block }
 activate A1
 A1->B: begin!
-A1->C: <b>block.call</b>
+A1->C: <b>block.call
 activate A1 #FFBBBB
 activate C
 C-->B: push [ message ]
@@ -192,15 +192,11 @@ deactivate B
 ```
 
 In addition to recording to the database, we also write these events to
-[a log file](../../administration/logs/_index.md#audit_jsonlog).
+[a log file](../../administration/logs/index.md#audit_jsonlog).
 
 ## Event type definitions
 
-{{< history >}}
-
-- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367847) in GitLab 15.4.
-
-{{< /history >}}
+> - [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/367847) in GitLab 15.4.
 
 All new audit events must have a type definition stored in `config/audit_events/types/` or `ee/config/audit_events/types/` that contains a single source of truth for every auditable event in GitLab.
 
@@ -252,7 +248,7 @@ bundle exec rake gitlab:audit_event_types:check_docs
 ## Event streaming
 
 All events where the entity is a `Group` or `Project` are recorded in the audit log, and also streamed to one or more
-[event streaming destinations](../../administration/audit_event_streaming/_index.md). When the entity is a:
+[event streaming destinations](../../administration/audit_event_streaming/index.md). When the entity is a:
 
 - `Group`, events are streamed to the group's root ancestor's event streaming destinations.
 - `Project`, events are streamed to the project's root ancestor's event streaming destinations.

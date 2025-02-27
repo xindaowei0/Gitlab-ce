@@ -26,6 +26,28 @@ FactoryBot.define do
       last_downloaded_at { 2.days.ago }
     end
 
+    factory :maven_package do
+      name { 'my/company/app/my-app' }
+      sequence(:version) { |n| "1.#{n}-SNAPSHOT" }
+      package_type { :maven }
+
+      maven_metadatum do
+        association(
+          :maven_metadatum,
+          package: instance,
+          path: instance.version? ? "#{instance.name}/#{instance.version}" : instance.name
+        )
+      end
+
+      package_files do
+        [
+          association(:package_file, :xml, package: instance),
+          association(:package_file, :jar, package: instance),
+          association(:package_file, :pom, package: instance)
+        ]
+      end
+    end
+
     factory :ml_model_package, class: 'Packages::MlModel::Package' do
       sequence(:name) { |n| "mlmodel-package-#{n}" }
       sequence(:version) { |n| "1.0.#{n}" }

@@ -150,11 +150,9 @@ class TodosFinder
 
   def sort(items)
     sort_by = case params[:sort]
-              # If no sort order is provided, we default to sorting by ID to bypass the custom sort
-              # by snoozed_until and created_at which could break some SQL queries.
-              when nil
-                :id_desc
-              when :created_desc
+                # For users with a lot of todos, sorting by created_at can be unusably slow.
+                # Given that todos have sequential ids, we can simply sort by them instead
+              when :created_desc, nil
                 use_snooze_custom_sort? ? :snoozed_and_creation_dates_desc : :id_desc
               when :created_asc
                 use_snooze_custom_sort? ? :snoozed_and_creation_dates_asc : :id_asc
@@ -168,7 +166,7 @@ class TodosFinder
   # We only need to surface snoozed to-dos when querying pending items. The special sort order is
   # unnecessary in the `Done` and `All` tabs where we can simply sort by ID (= creation date).
   def use_snooze_custom_sort?
-    filter_pending_only?
+    Feature.enabled?(:snoozed_todos_sort_order, current_user) && filter_pending_only?
   end
 
   def by_action(items)

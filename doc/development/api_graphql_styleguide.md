@@ -5,7 +5,7 @@ info: Any user with at least the Maintainer role can merge updates to this conte
 title: Backend GraphQL API guide
 ---
 
-This document contains style and technical guidance for engineers implementing the backend of the [GitLab GraphQL API](../api/graphql/_index.md).
+This document contains style and technical guidance for engineers implementing the backend of the [GitLab GraphQL API](../api/graphql/index.md).
 
 ## Relation to REST API
 
@@ -27,7 +27,7 @@ which is an accessible but shortened version of information in the [GraphQL spec
 ### Deep Dive
 
 In March 2019, Nick Thomas hosted a Deep Dive (GitLab team members only: `https://gitlab.com/gitlab-org/create-stage/issues/1`)
-on the GitLab [GraphQL API](../api/graphql/_index.md) to share domain-specific knowledge
+on the GitLab [GraphQL API](../api/graphql/index.md) to share domain-specific knowledge
 with anyone who may work in this part of the codebase in the future. You can find the
 <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
 [recording on YouTube](https://www.youtube.com/watch?v=-9L_1MWrjkg), and the slides on
@@ -67,11 +67,6 @@ If you are asked to review a merge request that modifies any GraphQL files or ad
 See the [Reading GraphQL logs](graphql_guide/monitoring.md) guide for tips on how to inspect logs
 of GraphQL requests and monitor the performance of your GraphQL queries.
 
-That page has tips like how to:
-
-- See usage of deprecated fields.
-- Identify is a query has come from our frontend or not.
-
 ## Authentication
 
 Authentication happens through the `GraphqlController`, right now this
@@ -98,7 +93,7 @@ a connection.
 
 ### Max complexity
 
-Complexity is explained [on our client-facing API page](../api/graphql/_index.md#maximum-query-complexity).
+Complexity is explained [on our client-facing API page](../api/graphql/index.md#maximum-query-complexity).
 
 Fields default to adding `1` to a query's complexity score, but developers can
 [specify a custom complexity](#field-complexity) when defining a field.
@@ -169,7 +164,7 @@ field :environments,
 ## Breaking changes
 
 The GitLab GraphQL API is [versionless](https://graphql.org/learn/best-practices/#versioning) which means
-developers must familiarize themselves with our [Deprecation and Removal process](../api/graphql/_index.md#deprecation-and-removal-process).
+developers must familiarize themselves with our [Deprecation and Removal process](../api/graphql/index.md#deprecation-and-removal-process).
 
 Breaking changes are:
 
@@ -195,7 +190,7 @@ See the [deprecating schema items](#deprecating-schema-items) section for how to
 ### Breaking change exemptions
 
 See the
-[GraphQL API breaking change exemptions documentation](../api/graphql/_index.md#breaking-change-exemptions).
+[GraphQL API breaking change exemptions documentation](../api/graphql/index.md#breaking-change-exemptions).
 
 ## Global IDs
 
@@ -210,7 +205,7 @@ See also:
 - [Exposing Global IDs](#exposing-global-ids).
 - [Mutation arguments](#object-identifier-arguments).
 - [Deprecating Global IDs](#deprecate-global-ids).
-- [Customer-facing Global ID documentation](../api/graphql/_index.md#global-ids).
+- [Customer-facing Global ID documentation](../api/graphql/index.md#global-ids).
 
 We have a custom scalar type (`Types::GlobalIDType`) which should be used as the
 type of input and output arguments when the value is a `GlobalID`. The benefits
@@ -249,7 +244,7 @@ The following are a list of tools to help you to optimize your GraphQL code:
 N+1 problems can be discovered during development of a feature by:
 
 - Tailing `development.log` while you execute GraphQL queries that return collections of data.
-  [Bullet](profiling.md#bullet) may help.
+  [Bullet](../development/profiling.md#bullet) may help.
 - Observing the [performance bar](../administration/monitoring/performance/performance_bar.md) if
   executing queries in the GitLab UI.
 - Adding a [request spec](#testing-tips-and-tricks) that asserts there are no (or limited) N+1
@@ -383,9 +378,9 @@ This is summarized in the following table:
 
 | Field purpose | Use `GraphQL::Types::ID`? |
 |---------------|---------------------------|
-| Full path | {{< icon name="check-circle" >}} Yes |
-| Database ID | {{< icon name="dotted-circle" >}} No |
-| IID | {{< icon name="dotted-circle" >}} No |
+| Full path | **{check-circle}** Yes |
+| Database ID | **{dotted-circle}** No |
+| IID | **{dotted-circle}** No |
 
 ### `markdown_field`
 
@@ -424,11 +419,8 @@ This can be overridden by passing a `description:` argument.
 
 ### Connection types
 
-{{< alert type="note" >}}
-
+NOTE:
 For specifics on implementation, see [Pagination implementation](#pagination-implementation).
-
-{{< /alert >}}
 
 GraphQL uses [cursor based pagination](https://graphql.org/learn/pagination/#pagination-and-edges)
 to expose collections of items. This provides the clients with a lot
@@ -538,13 +530,10 @@ returned per page if no limiting arguments (`first:` or `last:`) are provided by
 The `max_page_size` argument can be used to specify a different page size limit
 for a connection.
 
-{{< alert type="warning" >}}
-
+WARNING:
 It's better to change the frontend client, or product requirements, to not need large amounts of
 records per page than it is to raise the `max_page_size`, as the default is set to ensure
 the GraphQL API remains performant.
-
-{{< /alert >}}
 
 For example:
 
@@ -559,7 +548,7 @@ field :tags,
 ### Field complexity
 
 The GitLab GraphQL API uses a _complexity_ score to limit performing overly complex queries.
-Complexity is described in [our client documentation](../api/graphql/_index.md#maximum-query-complexity) on the topic.
+Complexity is described in [our client documentation](../api/graphql/index.md#maximum-query-complexity) on the topic.
 
 Complexity limits are defined in [`app/graphql/gitlab_schema.rb`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/app/graphql/gitlab_schema.rb).
 
@@ -572,7 +561,7 @@ with little-to-no _work_, for example in most cases; `id` or `title`, can be giv
 
 ### `calls_gitaly`
 
-Fields that have the potential to perform a [Gitaly](../administration/gitaly/_index.md) call when resolving _must_ be marked as
+Fields that have the potential to perform a [Gitaly](../administration/gitaly/index.md) call when resolving _must_ be marked as
 such by passing `calls_gitaly: true` to `field` when defining it.
 
 For example:
@@ -655,7 +644,7 @@ end
 
 ## Feature flags
 
-You can implement [feature flags](feature_flags/_index.md) in GraphQL to toggle:
+You can implement [feature flags](../development/feature_flags/_index.md) in GraphQL to toggle:
 
 - The return value of a field.
 - The behavior of an argument or mutation.
@@ -664,16 +653,13 @@ This can be done in a resolver, in the
 type, or even in a model method, depending on your preference and
 situation.
 
-{{< alert type="note" >}}
-
+NOTE:
 It's recommended that you also [mark the item as an experiment](#mark-schema-items-as-experiments) while it is behind a feature flag.
 This signals to consumers of the public GraphQL API that the field is not
 meant to be used yet.
 You can also
 [change or remove experimental items at any time](#breaking-change-exemptions) without needing to deprecate them. When the flag is removed, "release"
 the schema item by removing its `experiment` property to make it public.
-
-{{< /alert >}}
 
 ### Descriptions for feature-flagged items
 
@@ -746,7 +732,7 @@ Rather than removing fields, arguments, [enum values](#enums), or [mutations](#m
 they must be _deprecated_ instead.
 
 The deprecated parts of the schema can then be removed in a future release
-in accordance with the [GitLab deprecation process](../api/graphql/_index.md#deprecation-and-removal-process).
+in accordance with the [GitLab deprecation process](../api/graphql/index.md#deprecation-and-removal-process).
 
 To deprecate a schema item in GraphQL:
 
@@ -757,7 +743,7 @@ See also:
 
 - [Aliasing and deprecating mutations](#aliasing-and-deprecating-mutations).
 - [Marking schema items as experiments](#mark-schema-items-as-experiments).
-- [How to filter Kibana for queries that used deprecated fields](graphql_guide/monitoring.md#see-field-usage).
+- [How to filter Kibana for queries that used deprecated fields](graphql_guide/monitoring.md#queries-that-used-a-deprecated-field).
 
 ### Create a deprecation issue
 
@@ -831,14 +817,11 @@ change would typically constitute a breaking change.
 To continue to support clients using the old Global ID argument, we add a deprecation
 to `Gitlab::GlobalId::Deprecations`.
 
-{{< alert type="note" >}}
-
+NOTE:
 If the Global ID is _only_ [exposed as a field](#exposing-global-ids) then we do not need to
 deprecate it. We consider the change to the way a Global ID is expressed in a field to be
 backwards-compatible. We expect that clients don't parse these values: they are meant to
 be treated as opaque tokens, and any structure in them is incidental and not to be relied on.
-
-{{< /alert >}}
 
 **Example scenario:**
 
@@ -893,7 +876,7 @@ DEPRECATIONS = [
 ].freeze
 ```
 
-Then follow our regular [deprecation process](../api/graphql/_index.md#deprecation-and-removal-process). To later remove
+Then follow our regular [deprecation process](../api/graphql/index.md#deprecation-and-removal-process). To later remove
 support for the former argument style, remove the `Deprecation`:
 
 ```ruby
@@ -910,15 +893,12 @@ The API also accepts these types in the query signature for the argument:
 - `PrometheusServiceID`
 - `IntegrationsPrometheusID`
 
-{{< alert type="note" >}}
-
+NOTE:
 Although queries that use the old type (`PrometheusServiceID` in this example) are
 considered valid and executable by the API, validator tools consider them to be invalid.
 They are considered invalid because we are deprecating using a bespoke method outside of the
 [`@deprecated` directive](https://spec.graphql.org/June2018/#sec--deprecated), so validators are not
 aware of the support.
-
-{{< /alert >}}
 
 The documentation mentions that the old Global ID style is now deprecated.
 
@@ -928,16 +908,13 @@ You can mark GraphQL schema items (fields, arguments, enum values, and mutations
 [experiments](../policy/development_stages_support.md#experiment).
 
 An item marked as an experiment is
-[exempt from the deprecation process](../api/graphql/_index.md#breaking-change-exemptions) and can be
+[exempt from the deprecation process](../api/graphql/index.md#breaking-change-exemptions) and can be
 removed at any time without notice. Mark an item as an experiment when it is subject to
 change and not ready for public use.
 
-{{< alert type="note" >}}
-
+NOTE:
 Only mark new items as an experiment. Never mark existing items
 as an experiment because they're already public.
-
-{{< /alert >}}
 
 To mark a schema item as an experiment, use the `experiment:` keyword.
 You must provide the `milestone:` that introduced the experimental item.
@@ -958,7 +935,7 @@ mount_mutation Mutations::Ci::JobArtifact::BulkDestroy, experiment: { milestone:
 
 Experimental GraphQL items is a custom GitLab feature that leverages GraphQL deprecations. An experimental item
 appears as deprecated in the GraphQL schema. Like all deprecated schema items, you can test an
-experimental field in the [interactive GraphQL explorer](../api/graphql/_index.md#interactive-graphql-explorer) (GraphiQL).
+experimental field in the [interactive GraphQL explorer](../api/graphql/index.md#interactive-graphql-explorer) (GraphiQL).
 However, be aware that the GraphiQL autocomplete editor doesn't suggest deprecated fields.
 
 The item shows as `experiment` in our generated GraphQL documentation and its GraphQL schema description.
@@ -1230,7 +1207,7 @@ To limit the amount of queries performed, we can use [BatchLoader](graphql_guide
 
 ### Writing resolvers
 
-Our code should aim to be thin declarative wrappers around finders and [services](reusing_abstractions.md#service-classes). You can
+Our code should aim to be thin declarative wrappers around finders and [services](../development/reusing_abstractions.md#service-classes). You can
 repeat lists of arguments, or extract them to concerns. Composition is preferred over
 inheritance in most cases. Treat resolvers like controllers: resolvers should be a DSL
 that compose other application abstractions.
@@ -1741,7 +1718,7 @@ single mutation when multiple are performed in a single request.
 
 Similar to [writing resolvers](#writing-resolvers), the `resolve` method of a mutation
 should aim to be a thin declarative wrapper around a
-[service](reusing_abstractions.md#service-classes).
+[service](../development/reusing_abstractions.md#service-classes).
 
 The `resolve` method receives the mutation's arguments as keyword arguments.
 From here, we can call the service that modifies the resource.
@@ -1950,7 +1927,7 @@ needs of the _user_ from the needs of the _client_.
 If the user does need to know about it, communicate with frontend developers
 to make sure the error information we are passing back is relevant and serves a purpose.
 
-See also the [frontend GraphQL guide](fe_guide/graphql.md#handling-errors).
+See also the [frontend GraphQL guide](../development/fe_guide/graphql.md#handling-errors).
 
 ### Aliasing and deprecating mutations
 
@@ -1994,11 +1971,8 @@ to deliver the messages over websockets.
 When a client subscribes to a subscription, we store their query in-memory in Puma workers. Then when the subscription is triggered,
 the Puma workers execute the stored GraphQL queries and push the results to the clients.
 
-{{< alert type="note" >}}
-
+NOTE:
 We cannot test subscriptions using GraphiQL, because they require an Action Cable client, which GraphiQL does not support at the moment.
-
-{{< /alert >}}
 
 ### Building subscriptions
 
@@ -2308,12 +2282,9 @@ resolve(described_class, obj: project, ctx: { current_user: current_user })
 
 ### Writing unit tests (deprecated)
 
-{{< alert type="warning" >}}
-
+WARNING:
 Avoid writing unit tests if the same thing can be tested with
 a full GraphQL request.
-
-{{< /alert >}}
 
 Before creating unit tests, review the following examples:
 
@@ -2588,7 +2559,7 @@ This generated GraphQL documentation needs to be updated when the schema changes
 For information on generating GraphQL documentation and schema files, see
 [updating the schema documentation](rake_tasks.md#update-graphql-documentation-and-schema-definitions).
 
-To help our readers, you should also add a new page to our [GraphQL API](../api/graphql/_index.md) documentation.
+To help our readers, you should also add a new page to our [GraphQL API](../api/graphql/index.md) documentation.
 For guidance, see the [GraphQL API](documentation/graphql_styleguide.md) page.
 
 ## Include a changelog entry

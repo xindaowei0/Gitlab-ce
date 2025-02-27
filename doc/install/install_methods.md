@@ -1,17 +1,14 @@
 ---
 stage: Systems
 group: Distribution
-info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 description: Linux, Helm, Docker, Operator, source, or scripts.
+info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
 title: Installation methods
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
 You can install GitLab on several [cloud providers](cloud_providers.md),
 or use one of the following methods.
@@ -25,9 +22,9 @@ Use if you want the most mature, scalable method. This version is also used on G
 For more information, see:
 
 - [Linux package](https://docs.gitlab.com/omnibus/installation/)
-- [Reference architectures](../administration/reference_architectures/_index.md)
+- [Reference architectures](../administration/reference_architectures/index.md)
 - [System requirements](requirements.md)
-- [Supported Linux operating systems](../administration/package_information/supported_os.md)
+- [Supported Linux operating systems](../administration/package_information/supported_os.md#supported-operating-systems)
 
 ## Helm chart
 
@@ -53,7 +50,7 @@ Use if your infrastructure is on Kubernetes or [OpenShift](openshift_and_gitlab/
 
 This installation method provides additional functionality beyond the Helm chart installation method, including automation of the [GitLab upgrade steps](https://docs.gitlab.com/operator/gitlab_upgrades.html). The considerations for the Helm chart also apply here.
 
-Consider the Helm chart installation method if you are limited by [GitLab Operator known issues](https://docs.gitlab.com/operator/#known-issues).
+Consider the Helm chart installation method if you are limited by [GitLab Operator known issues](https://docs.gitlab.com/operator#known-issues).
 
 For more information, see [GitLab Operator](https://docs.gitlab.com/operator/).
 
@@ -77,7 +74,7 @@ For more information, see [Source](installation.md).
 
 [GitLab Environment Toolkit (GET)](https://gitlab.com/gitlab-org/gitlab-environment-toolkit#documentation) is a set of opinionated Terraform and Ansible scripts.
 
-Use to deploy a [reference architecture](../administration/reference_architectures/_index.md) on selected major cloud providers.
+Use to deploy a [reference architecture](../administration/reference_architectures/index.md) on selected major cloud providers.
 
 This installation methods has some [limitations](https://gitlab.com/gitlab-org/gitlab-environment-toolkit#missing-features-to-be-aware-of), and requires manual setup for production environments.
 

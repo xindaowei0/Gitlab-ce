@@ -2,23 +2,18 @@
 stage: Create
 group: Source Code
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-description: Configure a faster SSH authorization method for GitLab instances with many users.
-title: Fast lookup of SSH keys
+description: "Configure a faster SSH authorization method for GitLab instances with many users."
 ---
 
-{{< details >}}
+# Fast lookup of SSH keys
 
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab Self-Managed
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab Self-Managed
 
-{{< /details >}}
-
-{{< alert type="note" >}}
-
+NOTE:
 For standard (non-deploy key) users, you can also use [SSH certificates](ssh_certificates.md).
 They are faster than database lookups but are not a drop-in replacement for the `authorized_keys` file.
-
-{{< /alert >}}
 
 When the number of users grows, SSH operations become slow because OpenSSH performs a
 linear search through the `authorized_keys` file to authenticate users.
@@ -32,12 +27,9 @@ SSH keys. It is faster because the lookup is indexed in the GitLab database.
 
 ## Fast lookup is required for Geo
 
-{{< details >}}
-
-- Tier: Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 Unlike [Cloud Native GitLab](https://docs.gitlab.com/charts/), by default Linux package installations
 manage an `authorized_keys` file that is located in the
@@ -50,10 +42,10 @@ getent passwd git | cut -d: -f6 | awk '{print $1"/.ssh/authorized_keys"}'
 ```
 
 The `authorized_keys` file contains all the public SSH keys for users allowed to access GitLab. However, to maintain a
-single source of truth, [Geo](../geo/_index.md) must be configured to perform SSH fingerprint
+single source of truth, [Geo](../geo/index.md) must be configured to perform SSH fingerprint
 lookups with database lookup.
 
-When you [set up Geo](../geo/setup/_index.md), you must follow the steps below
+When you [set up Geo](../geo/setup/index.md), you must follow the steps below
 for both the primary and secondary nodes. Do not select **Write to `authorized keys` file** on the
 primary node, because it is reflected automatically on the secondary if database replication is working.
 

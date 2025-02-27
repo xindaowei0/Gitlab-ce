@@ -68,20 +68,49 @@ RSpec.describe Keeps::OverdueFinalizeBackgroundMigration, feature_category: :too
     end
   end
 
-  describe '#truncate_migration_name' do
-    let(:migration_name) { 'FinalizeHKSomeLongMigrationNameThatIsLongerThanLimitMigrationNameThatIsLongerThanLimit' }
-
-    subject(:truncated_name) { keep.truncate_migration_name(migration_name) }
-
-    it 'returns truncated name' do
-      expect(truncated_name).to eq('FinalizeHKSomeLongMigrationNameThatIsLongerThanLimitMigrationName51841')
+  describe '#each_change' do
+    let(:migration) do
+      { 'milestone' => '15.0', 'migration_job_name' => 'TestMigration', 'feature_category' => 'shared' }
     end
 
-    context 'when name is short enough' do
-      let(:migration_name) { 'FinalizeHKSomeShortMigrationName' }
+    let(:migration_record) { MigrationRecord.new(id: 1, finished_at: "2020-04-01 12:00:01") }
+    let(:queue_method_node) do
+      instance_double(RuboCop::AST::SendNode, children: [nil, nil, nil,
+        instance_double(RuboCop::AST::StrNode, source: 'table'),
+        instance_double(RuboCop::AST::StrNode, source: 'column')])
+    end
 
-      it 'returns the name' do
-        expect(truncated_name).to eq(migration_name)
+    let(:generator) { instance_double(::PostDeploymentMigration::PostDeploymentMigrationGenerator) }
+    let(:groups_helper) { instance_double(::Keeps::Helpers::Groups) }
+
+    before do
+      allow(keep).to receive_messages(batched_background_migrations: { 'path/to/migration.yml' => migration },
+        before_cuttoff_milestone?: true, migration_finalized?: false, fetch_migration_status: migration_record,
+        last_migration_for_job: 'path/to/last_migration.rb', find_queue_method_node: queue_method_node,
+        groups_helper: groups_helper
+      )
+      allow(groups_helper).to receive_messages(labels_for_feature_category: [],
+        pick_reviewer_for_feature_category: "reviewer")
+      allow(PostDeploymentMigration::PostDeploymentMigrationGenerator).to receive(:source_root)
+
+      stub_request(:any, /.*/).to_return(status: 200, body: "", headers: {})
+    end
+
+    context 'when generator raises Rails::Generators::Error' do
+      before do
+        allow(::PostDeploymentMigration::PostDeploymentMigrationGenerator).to receive(:new)
+          .and_raise(Rails::Generators::Error)
+      end
+
+      it 'skips to the next iteration' do
+        changes = []
+        keep.each_change { |change| changes << change }
+
+        expect(changes).to be_empty
+      end
+
+      it 'does not raise the error' do
+        expect { keep.each_change { |change| change } }.not_to raise_error
       end
     end
   end

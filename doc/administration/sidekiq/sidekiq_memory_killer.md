@@ -2,19 +2,9 @@
 stage: Systems
 group: Cloud Connector
 info: To determine the technical writer assigned to the Stage/Group associated with this page, see https://handbook.gitlab.com/handbook/product/ux/technical-writing/#assignments
-title: Reducing memory use
 ---
 
-The Sidekiq memory killer automatically manages background job processes that
-consume too much memory.
-
-This feature monitors worker processes and restarts them before they crash your instance.
-Background jobs continue processing with minimal interruption.
-
-The detailed logging makes troubleshooting easier by identifying which jobs trigger
-high memory usage.
-
-## Memory management
+# Reducing memory use
 
 The GitLab Rails application code suffers from memory leaks. For web requests
 this problem is made manageable using a [supervision thread](../operations/puma.md#reducing-memory-use)

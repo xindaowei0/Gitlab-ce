@@ -16,7 +16,7 @@ import updateWorkItemMutation from '~/work_items/graphql/update_work_item.mutati
 import workItemByIidQuery from '~/work_items/graphql/work_item_by_iid.query.graphql';
 import workItemDescriptionTemplateQuery from '~/work_items/graphql/work_item_description_template.query.graphql';
 import { autocompleteDataSources, markdownPreviewPath, newWorkItemId } from '~/work_items/utils';
-import { ROUTES, NEW_WORK_ITEM_IID, NEW_WORK_ITEM_GID } from '~/work_items/constants';
+import { ROUTES } from '~/work_items/constants';
 import {
   updateWorkItemMutationResponse,
   workItemByIidResponseFactory,
@@ -62,7 +62,6 @@ describe('WorkItemDescription', () => {
 
   const createComponent = async ({
     mutationHandler = mutationSuccessHandler,
-    isCreateFlow = false,
     canUpdate = true,
     workItemResponse = workItemByIidResponseFactory({ canUpdate }),
     workItemResponseHandler = jest.fn().mockResolvedValue(workItemResponse),
@@ -77,8 +76,6 @@ describe('WorkItemDescription', () => {
     descriptionTemplateHandler = successfulTemplateHandler,
     routeName = '',
     routeQuery = {},
-    fullPath = 'test-project-path',
-    hideFullscreenMarkdownButton = false,
   } = {}) => {
     router = {
       replace: jest.fn(),
@@ -91,18 +88,19 @@ describe('WorkItemDescription', () => {
         [workItemDescriptionTemplateQuery, descriptionTemplateHandler],
       ]),
       propsData: {
-        fullPath,
+        fullPath: 'test-project-path',
         workItemId,
         workItemIid,
         workItemTypeId,
         workItemTypeName,
         editMode,
         showButtonsBelowField,
-        isCreateFlow,
-        hideFullscreenMarkdownButton,
       },
       provide: {
         isGroup,
+        glFeatures: {
+          workItemDescriptionTemplates: true,
+        },
       },
       mocks: {
         $route: {
@@ -179,61 +177,6 @@ describe('WorkItemDescription', () => {
           fullPath,
           iid,
           isGroup: true,
-        }),
-      });
-    });
-
-    it('passes correct autocompletion data sources when it is a new group work item', async () => {
-      const workItemResponse = workItemByIidResponseFactory({
-        iid: NEW_WORK_ITEM_IID,
-        id: NEW_WORK_ITEM_GID,
-      });
-
-      const newGroupWorkItem = {
-        data: {
-          workspace: {
-            __typename: 'Group',
-            id: 'gid://gitlab/Group/24',
-            workItem: {
-              ...workItemResponse.data.workspace.workItem,
-              namespace: {
-                id: 'gid://gitlab/Group/24',
-                fullPath: 'gitlab-org',
-                name: 'Gitlab Org',
-                fullName: 'Gitlab Org',
-                __typename: 'Namespace',
-              },
-            },
-          },
-        },
-      };
-
-      const {
-        namespace: { fullPath },
-      } = newGroupWorkItem.data.workspace.workItem;
-
-      createComponent({
-        isEditing: true,
-        isGroup: true,
-        workItemResponse: newGroupWorkItem,
-        workItemIid: NEW_WORK_ITEM_IID,
-        fullPath,
-      });
-
-      await waitForPromises();
-
-      expect(findMarkdownEditor().props()).toMatchObject({
-        supportsQuickActions: true,
-        renderMarkdownPath: markdownPreviewPath({
-          fullPath,
-          iid: NEW_WORK_ITEM_IID,
-          isGroup: true,
-        }),
-        autocompleteDataSources: autocompleteDataSources({
-          fullPath,
-          iid: NEW_WORK_ITEM_IID,
-          isGroup: true,
-          workItemTypeId: 'gid://gitlab/WorkItems::Type/5',
         }),
       });
     });
@@ -466,26 +409,6 @@ describe('WorkItemDescription', () => {
         });
       });
 
-      describe('when there is a default template on the new work item route', () => {
-        beforeEach(async () => {
-          await createComponent({
-            routeName: ROUTES.new,
-            isEditing: true,
-            isCreateFlow: true,
-          });
-          await nextTick();
-          await waitForPromises();
-        });
-
-        it('sets selected template from URL on mount', () => {
-          expect(findDescriptionTemplateListbox().props().template).toMatchObject({
-            name: 'default',
-            category: null,
-            projectId: null,
-          });
-        });
-      });
-
       describe('URL param handling', () => {
         describe('when on new work item route', () => {
           describe('description_template param', () => {
@@ -494,7 +417,6 @@ describe('WorkItemDescription', () => {
                 routeName: ROUTES.new,
                 routeQuery: { description_template: 'bug', other_param: 'some_value' },
                 isEditing: true,
-                isCreateFlow: true,
               });
             });
 
@@ -550,7 +472,6 @@ describe('WorkItemDescription', () => {
                 routeName: ROUTES.new,
                 routeQuery: { issuable_template: 'my issue template', other_param: 'some_value' },
                 isEditing: true,
-                isCreateFlow: true,
               });
             });
 
@@ -752,14 +673,6 @@ describe('WorkItemDescription', () => {
 
         expect(findEditedAt().exists()).toBe(false);
       });
-    });
-  });
-
-  describe('when hideFullscreenMarkdownButton is true', () => {
-    it('does not show full screen button on markdown editor', async () => {
-      await createComponent({ hideFullscreenMarkdownButton: true, isEditing: true });
-
-      expect(findMarkdownEditor().props('restrictedToolBarItems')).toEqual(['full-screen']);
     });
   });
 });

@@ -5,6 +5,7 @@ fragment BaseProject on Project {
   fullPath
   archived
   nameWithNamespace
+  organizationEditPath
   webUrl
   topics
   forksCount
@@ -17,9 +18,6 @@ fragment BaseProject on Project {
   createdAt
   updatedAt
   lastActivityAt
-  group {
-    id
-  }
   mergeRequestsAccessLevel {
     stringValue
   }

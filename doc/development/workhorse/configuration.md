@@ -144,7 +144,7 @@ addr = "localhost:3443"
 ```
 
 The `certificate` file should contain the concatenation
-of the server's certificate, any intermediates, and the certificate authority's certificate.
+of the server's certificate, any intermediates, and the CA's certificate.
 
 Metrics endpoints can be configured similarly:
 
@@ -223,9 +223,9 @@ You can also set the `GITLAB_WORKHORSE_SENTRY_ENVIRONMENT` environment variable 
 use the Sentry environment feature to separate staging, production and
 development.
 
-{{< tabs >}}
+::Tabs
 
-{{< tab title="Linux package (Omnibus)" >}}
+:::TabTitle Linux package (Omnibus)
 
 ```ruby
 gitlab_workhorse['env'] = {
@@ -234,18 +234,14 @@ gitlab_workhorse['env'] = {
 }
 ```
 
-{{< /tab >}}
-
-{{< tab title="Self-compiled (source)" >}}
+:::TabTitle Self-compiled (source)
 
 ```plaintext
 export GITLAB_WORKHORSE_SENTRY_DSN='https://foobar'
 export GITLAB_WORKHORSE_SENTRY_ENVIRONMENT='production'
 ```
 
-{{< /tab >}}
-
-{{< /tabs >}}
+::EndTabs
 
 ## Distributed tracing
 
@@ -303,11 +299,8 @@ that can be trusted. For example:
 trusted_cidrs_for_propagation = ["10.0.0.0/8", "127.0.0.1/32"]
 ```
 
-{{< alert type="note" >}}
-
+NOTE:
 The `-propagateCorrelationID` flag must be used for the `trusted_cidrs_for_propagation` option to work.
-
-{{< /alert >}}
 
 ### Trusted proxies
 

@@ -39,7 +39,6 @@ import { getDiffFileMock } from 'jest/diffs/mock_data/diff_file';
 import waitForPromises from 'helpers/wait_for_promises';
 import { diffMetadata } from 'jest/diffs/mock_data/diff_metadata';
 import { pinia } from '~/pinia/instance';
-import { useMockInternalEventsTracking } from 'helpers/tracking_internal_events_helper';
 import createDiffsStore from '../create_diffs_store';
 import diffsMockData from '../mock_data/merge_request_diffs';
 
@@ -658,61 +657,47 @@ describe('diffs/components/app', () => {
       );
     });
 
-    describe('File browser', () => {
-      it('should always render diffs file tree', () => {
-        createComponent({});
-        expect(wrapper.findComponent(DiffsFileTree).exists()).toBe(true);
-      });
+    it('should always render diffs file tree', () => {
+      createComponent({});
+      expect(wrapper.findComponent(DiffsFileTree).exists()).toBe(true);
+    });
 
-      it('should pass visible to file tree as true when files are present', () => {
-        createComponent({
-          extendStore: ({ state }) => {
-            state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
-          },
-        });
-        expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(true);
+    it('should pass visible to file tree as true when files are present', () => {
+      createComponent({
+        extendStore: ({ state }) => {
+          state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
+        },
       });
+      expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(true);
+    });
 
-      it('should pass visible to file tree as false without files', () => {
-        createComponent({});
-        expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(false);
-      });
+    it('should pass visible to file tree as false without files', () => {
+      createComponent({});
+      expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(false);
+    });
 
-      it('should hide file tree when toggled', async () => {
-        createComponent({
-          extendStore: ({ state }) => {
-            state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
-          },
-        });
-        wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
-        await nextTick();
-        expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(false);
+    it('should hide file tree when toggled', async () => {
+      createComponent({
+        extendStore: ({ state }) => {
+          state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
+        },
       });
+      wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
+      await nextTick();
+      expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(false);
+    });
 
-      it('should show file tree when toggled', async () => {
-        createComponent({
-          extendStore: ({ state }) => {
-            state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
-          },
-        });
-        wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
-        await nextTick();
-        wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
-        await nextTick();
-        expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(true);
+    it('should show file tree when toggled', async () => {
+      createComponent({
+        extendStore: ({ state }) => {
+          state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
+        },
       });
-
-      it('should handle clickFile events', () => {
-        const file = { path: '111.js' };
-        createComponent({
-          extendStore: ({ state }) => {
-            state.diffs.treeEntries = { 111: { type: 'blob', fileHash: '111', path: '111.js' } };
-          },
-        });
-        jest.spyOn(store, 'dispatch');
-        wrapper.findComponent(DiffsFileTree).vm.$emit('clickFile', file);
-        expect(store.dispatch).toHaveBeenCalledWith('diffs/goToFile', { path: file.path });
-      });
+      wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
+      await nextTick();
+      wrapper.findComponent(DiffsFileTree).vm.$emit('toggled');
+      await nextTick();
+      expect(wrapper.findComponent(DiffsFileTree).props('visible')).toBe(true);
     });
   });
 
@@ -1159,10 +1144,8 @@ describe('diffs/components/app', () => {
     });
   });
 
-  describe('event tracking', () => {
+  describe('track "trackRedisHllUserEvent" and "trackRedisCounterEvent" metrics', () => {
     let mockGetTime;
-
-    const { bindInternalEventDocument } = useMockInternalEventsTracking();
 
     beforeEach(() => {
       jest.clearAllMocks();
@@ -1181,20 +1164,16 @@ describe('diffs/components/app', () => {
     };
 
     it('should not track metrics if keydownTime is not set', async () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
       createComponent({ props: { shouldShow: true } });
 
       await nextTick();
       window.dispatchEvent(new Event('blur'));
 
-      expect(trackEventSpy).not.toHaveBeenCalled();
+      expect(api.trackRedisHllUserEvent).not.toHaveBeenCalled();
       expect(api.trackRedisCounterEvent).not.toHaveBeenCalled();
     });
 
     it('should track metrics if delta is between 0 and 1000ms', async () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
       createComponent({ props: { shouldShow: true } });
 
       // delta 500 ms
@@ -1203,13 +1182,11 @@ describe('diffs/components/app', () => {
 
       window.dispatchEvent(new Event('blur'));
 
-      expect(trackEventSpy).toHaveBeenCalledWith('i_code_review_user_searches_diff', {}, undefined);
+      expect(api.trackRedisHllUserEvent).toHaveBeenCalledWith('i_code_review_user_searches_diff');
       expect(api.trackRedisCounterEvent).toHaveBeenCalledWith('diff_searches');
     });
 
     it('should not track metrics if delta is greater than or equal to 1000ms', async () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
       createComponent({ props: { shouldShow: true } });
 
       // delta 1050 ms
@@ -1218,13 +1195,11 @@ describe('diffs/components/app', () => {
 
       window.dispatchEvent(new Event('blur'));
 
-      expect(trackEventSpy).not.toHaveBeenCalled();
+      expect(api.trackRedisHllUserEvent).not.toHaveBeenCalled();
       expect(api.trackRedisCounterEvent).not.toHaveBeenCalled();
     });
 
     it('should not track metrics if delta is negative', async () => {
-      const { trackEventSpy } = bindInternalEventDocument(wrapper.element);
-
       createComponent({ props: { shouldShow: true } });
 
       // delta -500 ms
@@ -1233,7 +1208,7 @@ describe('diffs/components/app', () => {
 
       window.dispatchEvent(new Event('blur'));
 
-      expect(trackEventSpy).not.toHaveBeenCalled();
+      expect(api.trackRedisHllUserEvent).not.toHaveBeenCalled();
       expect(api.trackRedisCounterEvent).not.toHaveBeenCalled();
     });
   });

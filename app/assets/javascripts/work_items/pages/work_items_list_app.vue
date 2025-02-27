@@ -134,16 +134,6 @@ export default {
       required: false,
       default: true,
     },
-    newCommentTemplatePaths: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
-    eeSearchTokens: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -161,7 +151,6 @@ export default {
       activeItem: null,
       isRefetching: false,
       hasStateToken: false,
-      initialLoadWasFiltered: false,
     };
   },
   apollo: {
@@ -217,7 +206,6 @@ export default {
         if (!this.isInitialLoadComplete) {
           this.hasAnyIssues = Boolean(all);
           this.isInitialLoadComplete = true;
-          this.initialLoadWasFiltered = this.filterTokens.length > 0;
         }
       },
       error(error) {
@@ -410,10 +398,6 @@ export default {
             { value: STATUS_CLOSED, title: __('Closed') },
           ],
         });
-      }
-
-      if (this.eeSearchTokens.length) {
-        tokens.push(...this.eeSearchTokens);
       }
 
       tokens.sort((a, b) => a.title.localeCompare(b.title));
@@ -693,13 +677,12 @@ export default {
 <template>
   <gl-loading-icon v-if="!isInitialLoadComplete && !error" class="gl-mt-5" size="lg" />
 
-  <div v-else-if="hasAnyIssues || error || initialLoadWasFiltered">
+  <div v-else-if="hasAnyIssues || error">
     <work-item-drawer
       v-if="workItemDrawerEnabled"
       :active-item="activeItem"
       :open="isItemSelected"
       :issuable-type="activeWorkItemType"
-      :new-comment-template-paths="newCommentTemplatePaths"
       click-outside-exclude-selector=".issuable-list"
       @close="activeItem = null"
       @addChild="refetchItems"

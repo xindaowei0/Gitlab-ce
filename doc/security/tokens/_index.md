@@ -5,12 +5,9 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: GitLab token overview
 ---
 
-{{< details >}}
-
-- Tier: Free, Premium, Ultimate
-- Offering: GitLab.com, GitLab Self-Managed, GitLab Dedicated
-
-{{< /details >}}
+DETAILS:
+**Tier:** Free, Premium, Ultimate
+**Offering:** GitLab.com, GitLab Self-Managed, GitLab Dedicated
 
 This document lists tokens used in GitLab, their purpose and, where
 applicable, security guidance.
@@ -34,10 +31,10 @@ To keep your tokens secure:
 Do not:
 
 - Store tokens in plaintext in your projects. If the token is an external secret for GitLab CI/CD,
-  review how to [use external secrets in CI/CD](../../ci/secrets/_index.md) recommendations.
+  review how to [use external secrets in CI/CD](../../ci/secrets/index.md) recommendations.
 - Include tokens when pasting code, console commands, or log outputs into an issue, MR description, comment, or any other free text inputs.
-- Log credentials in the console logs or artifacts. Consider [protecting](../../ci/variables/_index.md#protect-a-cicd-variable) and
-  [masking](../../ci/variables/_index.md#mask-a-cicd-variable) your credentials.
+- Log credentials in the console logs or artifacts. Consider [protecting](../../ci/variables/index.md#protect-a-cicd-variable) and
+  [masking](../../ci/variables/index.md#mask-a-cicd-variable) your credentials.
 
 ### Tokens in CI/CD
 
@@ -48,11 +45,11 @@ If access to other resources is required from a CI/CD job, use one of the follow
 1. Project tokens
 1. Group tokens
 
-Additional recommendations for [CI/CD variable security](../../ci/variables/_index.md#cicd-variable-security) include:
+Additional recommendations for [CI/CD variable security](../../ci/variables/index.md#cicd-variable-security) include:
 
 - Use [secrets storage](../../ci/pipelines/pipeline_security.md#secrets-storage) for any credentials.
-- CI/CD variable containing sensitive information should be [protected](../../ci/variables/_index.md#protect-a-cicd-variable),
-  [masked](../../ci/variables/_index.md#mask-a-cicd-variable), and [hidden](../../ci/variables/_index.md#hide-a-cicd-variable).
+- CI/CD variable containing sensitive information should be [protected](../../ci/variables/index.md#protect-a-cicd-variable),
+  [masked](../../ci/variables/index.md#mask-a-cicd-variable), and [hidden](../../ci/variables/index.md#hide-a-cicd-variable).
 
 ## Personal access tokens
 
@@ -96,7 +93,7 @@ impersonation token.
 
 ## Project access tokens
 
-[Project access tokens](../../user/project/settings/project_access_tokens.md)
+[Project access tokens](../../user/project/settings/project_access_tokens.md#project-access-tokens)
 are scoped to a project. Like personal access tokens, you can use
 them to authenticate with:
 
@@ -119,7 +116,7 @@ when project access tokens are nearly expired.
 
 ## Group access tokens
 
-[Group access tokens](../../user/group/settings/group_access_tokens.md)
+[Group access tokens](../../user/group/settings/group_access_tokens.md#group-access-tokens)
 are scoped to a group. Like personal access tokens, you can use
 them to authenticate with:
 
@@ -141,7 +138,7 @@ when group access tokens are nearly expired.
 
 ## Deploy tokens
 
-[Deploy tokens](../../user/project/deploy_tokens/_index.md) allow you
+[Deploy tokens](../../user/project/deploy_tokens/index.md) allow you
 to clone, push, and pull packages and container registry images of a
 project without a user and a password. Deploy tokens cannot be used
 with the GitLab API.
@@ -151,7 +148,7 @@ the Maintainer role.
 
 ## Deploy keys
 
-[Deploy keys](../../user/project/deploy_keys/_index.md) allow read-only
+[Deploy keys](../../user/project/deploy_keys/index.md) allow read-only
 or read-write access to your repositories by importing an SSH public key
 into your GitLab instance. Deploy keys cannot be used with the
 GitLab API or the registry.
@@ -195,15 +192,12 @@ You can use the runners API to [rotate or revoke a runner authentication token](
 
 ## Runner registration tokens (deprecated)
 
-{{< alert type="warning" >}}
-
+WARNING:
 The ability to pass a runner registration token has been [deprecated](../../ci/runners/new_creation_workflow.md) and is
 planned for removal in GitLab 18.0, along with support for certain configuration arguments. This change is a breaking change. GitLab has implemented a new
 [GitLab Runner token architecture](../../ci/runners/new_creation_workflow.md), which introduces
 a new method for registering runners and eliminates the
 runner registration token.
-
-{{< /alert >}}
 
 Runner registration tokens are used to
 [register](https://docs.gitlab.com/runner/register/) a
@@ -232,7 +226,7 @@ so this configuration can affect performance.
 
 ## GitLab cluster agent tokens
 
-When you [register a GitLab agent for Kubernetes](../../user/clusters/agent/install/_index.md#register-the-agent-with-gitlab), GitLab generates an access token to authenticate the cluster agent with GitLab.
+When you [register a GitLab agent for Kubernetes](../../user/clusters/agent/install/index.md#register-the-agent-with-gitlab), GitLab generates an access token to authenticate the cluster agent with GitLab.
 
 To revoke this cluster agent token, you can either:
 
@@ -313,16 +307,16 @@ This table shows default scopes per token. For some tokens, you can limit scopes
 
 | Token name                  | API access                         | Registry access                    | Repository access |
 |-----------------------------|------------------------------------|------------------------------------|-------------------|
-| Personal access token       | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
-| OAuth 2.0 token             | {{< icon name="check-circle" >}} Yes             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes |
-| Impersonation token         | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
-| Project access token        | {{< icon name="check-circle" >}} Yes<sup>1</sup> | {{< icon name="check-circle" >}} Yes<sup>1</sup> | {{< icon name="check-circle" >}} Yes<sup>1</sup> |
-| Group access token          | {{< icon name="check-circle" >}} Yes<sup>2</sup> | {{< icon name="check-circle" >}} Yes<sup>2</sup> | {{< icon name="check-circle" >}} Yes<sup>2</sup> |
-| Deploy token                | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes             | {{< icon name="check-circle" >}} Yes |
-| Deploy key                  | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle" >}} Yes |
-| Runner registration token   | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle-dashed" >}} Limited<sup>3</sup> |
-| Runner authentication token | {{< icon name="dotted-circle" >}} No             | {{< icon name="dotted-circle" >}} No             | {{< icon name="check-circle-dashed" >}} Limited<sup>3</sup> |
-| Job token                   | {{< icon name="check-circle-dashed" >}} Limited<sup>4</sup> | {{< icon name="dotted-circle" >}} No  | {{< icon name="check-circle" >}} Yes |
+| Personal access token       | **{check-circle}** Yes             | **{check-circle}** Yes             | **{check-circle}** Yes |
+| OAuth 2.0 token             | **{check-circle}** Yes             | **{dotted-circle}** No             | **{check-circle}** Yes |
+| Impersonation token         | **{check-circle}** Yes             | **{check-circle}** Yes             | **{check-circle}** Yes |
+| Project access token        | **{check-circle}** Yes<sup>1</sup> | **{check-circle}** Yes<sup>1</sup> | **{check-circle}** Yes<sup>1</sup> |
+| Group access token          | **{check-circle}** Yes<sup>2</sup> | **{check-circle}** Yes<sup>2</sup> | **{check-circle}** Yes<sup>2</sup> |
+| Deploy token                | **{dotted-circle}** No             | **{check-circle}** Yes             | **{check-circle}** Yes |
+| Deploy key                  | **{dotted-circle}** No             | **{dotted-circle}** No             | **{check-circle}** Yes |
+| Runner registration token   | **{dotted-circle}** No             | **{dotted-circle}** No             | **{check-circle-dashed}** Limited<sup>3</sup> |
+| Runner authentication token | **{dotted-circle}** No             | **{dotted-circle}** No             | **{check-circle-dashed}** Limited<sup>3</sup> |
+| Job token                   | **{check-circle-dashed}** Limited<sup>4</sup> | **{dotted-circle}** No  | **{check-circle}** Yes |
 
 **Footnotes:**
 

@@ -103,10 +103,6 @@ export const I18N_WORK_ITEM_FETCH_AWARD_EMOJI_ERROR = s__(
   'WorkItem|Something went wrong while fetching work item award emojis. Please try again.',
 );
 
-export const I18N_WORK_ITEM_FETCH_CUSTOM_FIELDS_ERROR = s__(
-  'WorkItem|Some fields could not be loaded. Refresh the page to try again.',
-);
-
 export const I18N_NEW_WORK_ITEM_BUTTON_LABEL = s__('WorkItem|New %{workItemType}');
 export const I18N_WORK_ITEM_CREATE_BUTTON_LABEL = s__('WorkItem|Create %{workItemType}');
 export const I18N_WORK_ITEM_NEW_RELATED_ITEM = s__('WorkItem|New related %{workItemType}');
@@ -283,6 +279,18 @@ export const WORK_ITEM_ACTIVITY_SORT_OPTIONS = [
   { value: 'desc', text: __('Newest first') },
   { value: 'asc', text: __('Oldest first') },
 ];
+
+export const TEST_ID_CONFIDENTIALITY_TOGGLE_ACTION = 'confidentiality-toggle-action';
+export const TEST_ID_NOTIFICATIONS_TOGGLE_FORM = 'notifications-toggle-form';
+export const TEST_ID_DELETE_ACTION = 'delete-action';
+export const TEST_ID_PROMOTE_ACTION = 'promote-action';
+export const TEST_ID_CHANGE_TYPE_ACTION = 'change-type-action';
+export const TEST_ID_LOCK_ACTION = 'lock-action';
+export const TEST_ID_COPY_REFERENCE_ACTION = 'copy-reference-action';
+export const TEST_ID_COPY_CREATE_NOTE_EMAIL_ACTION = 'copy-create-note-email-action';
+export const TEST_ID_TOGGLE_ACTION = 'state-toggle-action';
+export const TEST_ID_REPORT_ABUSE = 'report-abuse-action';
+export const TEST_ID_NEW_RELATED_WORK_ITEM = 'new-related-work-item';
 
 export const TODO_ADD_ICON = 'todo-add';
 export const TODO_DONE_ICON = 'todo-done';

@@ -124,8 +124,7 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
       end
     end
 
-    it_behaves_like 'enforcing job token policies', :read_environments,
-      allow_public_access_for_enabled_project_features: [:repository, :builds, :environments] do
+    it_behaves_like 'enforcing job token policies', :read_environments do
       let(:request) do
         get api("/projects/#{source_project.id}/environments"), params: { job_token: target_job.token }
       end
@@ -616,24 +615,6 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
       end
     end
 
-    context 'as a reporter' do
-      it 'rejects the request' do
-        post api("/projects/#{project.id}/environments/#{environment.id}/stop", reporter)
-
-        expect(response).to have_gitlab_http_status(:forbidden)
-      end
-    end
-
-    context 'as a developer' do
-      it 'returns a 200' do
-        post api("/projects/#{project.id}/environments/#{environment.id}/stop", developer)
-
-        expect(response).to have_gitlab_http_status(:ok)
-        expect(response).to match_response_schema('public_api/v4/environment')
-        expect(environment.reload).to be_stopped
-      end
-    end
-
     context 'a non member' do
       it 'rejects the request' do
         post api("/projects/#{project.id}/environments/#{environment.id}/stop", non_member)
@@ -647,8 +628,7 @@ RSpec.describe API::Environments, feature_category: :continuous_delivery do
     let_it_be(:bridge_job) { create(:ci_bridge, :running, project: project, user: user) }
     let_it_be(:build_job) { create(:ci_build, :running, project: project, user: user) }
 
-    it_behaves_like 'enforcing job token policies', :read_environments,
-      allow_public_access_for_enabled_project_features: [:repository, :builds, :environments] do
+    it_behaves_like 'enforcing job token policies', :read_environments do
       let(:request) do
         get api("/projects/#{source_project.id}/environments/#{environment.id}"),
           params: { job_token: target_job.token }

@@ -394,8 +394,7 @@ describe('ProjectsListItem', () => {
       it('displays confirmation modal with correct props', () => {
         expect(wrapper.findComponent(DeleteModal).props()).toMatchObject({
           visible: true,
-          confirmPhrase: project.fullPath,
-          nameWithNamespace: project.nameWithNamespace,
+          confirmPhrase: project.name,
           isFork: true,
           issuesCount: '0',
           forksCount: '0',
@@ -524,11 +523,5 @@ describe('ProjectsListItem', () => {
     createComponent();
 
     expect(wrapper.findByTestId('project-content').exists()).toBe(true);
-  });
-
-  it('renders listItemClass prop on first div in li element', () => {
-    createComponent({ propsData: { listItemClass: 'foo' } });
-
-    expect(wrapper.element.firstChild.classList).toContain('foo');
   });
 });

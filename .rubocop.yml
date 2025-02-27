@@ -11,6 +11,7 @@ inherit_from:
     <% Dir.glob('.rubocop_todo/**/*.yml').each do |rubocop_todo_yaml| %>
   - '<%= rubocop_todo_yaml %>'
     <% end %>
+  - '.rubocop_todo.yml'
   <% end %>
   - ./rubocop/rubocop-migrations.yml
   - ./rubocop/rubocop-usage-data.yml
@@ -462,11 +463,6 @@ Gitlab/DocumentationLinks/HardcodedUrl:
     - scripts/**/*
     - spec/**/*
     - tooling/**/*
-
-Gitlab/DocumentationLinks/Link:
-  Enabled: true
-  Exclude:
-    - '**/*.haml'
 
 GitlabSecurity/PublicSend:
   Enabled: true

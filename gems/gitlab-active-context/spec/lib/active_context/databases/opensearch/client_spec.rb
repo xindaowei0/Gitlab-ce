@@ -32,21 +32,6 @@ RSpec.describe ActiveContext::Databases::Opensearch::Client do
     end
   end
 
-  describe '#opensearch_config' do
-    it 'returns correct configuration hash' do
-      config = client.send(:opensearch_config)
-
-      expect(config).to include(
-        urls: options[:url],
-        randomize_hosts: true
-      )
-      expect(config[:transport_options][:request]).to include(
-        timeout: options[:client_request_timeout],
-        open_timeout: described_class::OPEN_TIMEOUT
-      )
-    end
-  end
-
   describe '#aws_credentials' do
     context 'when static credentials are provided' do
       let(:options) do
@@ -91,6 +76,17 @@ RSpec.describe ActiveContext::Databases::Opensearch::Client do
       it 'returns nil' do
         expect(client.aws_credentials).to be_nil
       end
+    end
+  end
+
+  describe '#prefix' do
+    it 'returns default prefix when not specified' do
+      expect(client.prefix).to eq('gitlab_active_context')
+    end
+
+    it 'returns configured prefix' do
+      client = described_class.new(options.merge(prefix: 'custom'))
+      expect(client.prefix).to eq('custom')
     end
   end
 end
