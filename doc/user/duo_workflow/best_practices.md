@@ -5,20 +5,6 @@ info: To determine the technical writer assigned to the Stage/Group associated w
 title: Best practices for GitLab Duo Workflow
 ---
 
-{{< details >}}
-
-- Tier: Ultimate
-- Offering: GitLab.com
-- Status: Experiment
-
-{{< /details >}}
-
-{{< alert type="warning" >}}
-
-This feature is considered [experimental](../../policy/development_stages_support.md) and is not intended for customer usage outside of initial design partners. We expect major changes to this feature.
-
-{{< /alert >}}
-
 Follow these best practices to get the most value from GitLab Duo Workflow.
 
 ## Create focused prompts
@@ -26,9 +12,7 @@ Follow these best practices to get the most value from GitLab Duo Workflow.
 A prompt is the text input that you give to Workflow. To create an effective prompt:
 
 - Define a clear goal with measurable outcomes.
-- Provide clear context by including relevant files, merge requests, or issues.
-  For information about the types of context Workflow understands, see
-  [context](_index.md#the-context-workflow-is-aware-of).
+- Provide clear context by including relevant files, merge requests, or issues. For information about the types of context Workflow understands, see [context](context.md).
 - Provide examples of expected changes.
 - Include or link to any technical requirements or rules.
 
@@ -98,3 +82,7 @@ Add aria-label attributes to buttons without text content.
 Use the button's function for the label value.
 Required format: aria-label="Action description"
 ```
+
+## Related topics
+
+- [Use GitLab Duo Workflow in your IDE](use_in_your_ide.md)
