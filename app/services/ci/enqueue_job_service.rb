@@ -24,13 +24,13 @@ module Ci
 
       ResetSkippedJobsService.new(job.project, current_user).execute(job)
 
-      job
+      ServiceResponse.success(payload: { job: job })
     end
 
     private
 
     def allowed?
-      ::Ability.allowed?(current_user, :update_pipeline, job.pipeline)
+      ::Ability.allowed?(current_user, :update_build, job)
     end
 
     def forbidden
