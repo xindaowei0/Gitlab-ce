@@ -1,5 +1,5 @@
 <script>
-import { GlButton } from '@gitlab/ui';
+import { GlButton, GlTooltipDirective } from '@gitlab/ui';
 import { s__ } from '~/locale';
 import { reportToSentry } from '~/ci/utils';
 import Tracking from '~/tracking';
@@ -12,6 +12,9 @@ export default {
   components: {
     GlButton,
     SnoozeTimePicker,
+  },
+  directives: {
+    GlTooltip: GlTooltipDirective,
   },
   mixins: [Tracking.mixin()],
   props: {
@@ -87,9 +90,9 @@ export default {
     },
   },
   i18n: {
-    snoozeError: s__('Todos|Failed to snooze todo. Try again later.'),
-    unSnooze: s__('Todos|Remove snooze'),
-    unSnoozeError: s__('Todos|Failed to un-snooze todo. Try again later.'),
+    snoozeError: s__('Todos|Failed to snooze to do. Try again later.'),
+    unSnooze: s__('Todos|End snooze'),
+    unSnoozeError: s__('Todos|Failed to end snooze to do. Try again later.'),
   },
 };
 </script>
@@ -105,6 +108,11 @@ export default {
       data-testid="un-snooze-button"
       @click="unSnooze"
     />
-    <snooze-time-picker v-else-if="showSnoozingDropdown" @snooze-until="(until) => snooze(until)" />
+    <snooze-time-picker
+      v-else-if="showSnoozingDropdown"
+      :icon-only="true"
+      :show-icon="true"
+      @snooze-until="(until) => snooze(until)"
+    />
   </span>
 </template>

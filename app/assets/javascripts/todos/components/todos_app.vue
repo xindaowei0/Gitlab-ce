@@ -87,6 +87,7 @@ export default {
       currentTimeInterval: null,
       multiselectState: {},
       selectAllChecked: false,
+      isFilterBarVisible: false,
     };
   },
   apollo: {
@@ -173,6 +174,9 @@ export default {
     hasIndeterminateSelectAll() {
       return this.selectedIds.length > 0 && this.selectedIds.length < this.todos.length;
     },
+    filterButtonLabel() {
+      return this.isFilterBarVisible ? s__('Todos|Hide filters') : s__('Todos|Show filters');
+    },
   },
   watch: {
     selectedIds(ids) {
@@ -215,6 +219,9 @@ export default {
   methods: {
     updateCursor(cursor) {
       this.cursor = cursor;
+    },
+    toggleFilterBar() {
+      this.isFilterBarVisible = !this.isFilterBarVisible;
     },
     tabChanged(tabIndex) {
       if (tabIndex === this.currentTab) {
@@ -338,7 +345,7 @@ export default {
       >
         <gl-tab>
           <template #title>
-            <span>{{ s__('Todos|To Do') }}</span>
+            <span>{{ s__('Todos|Inbox') }}</span>
             <gl-badge pill size="sm" class="gl-tab-counter-badge" data-testid="pending-todos-count">
               {{ pendingTodosCount }}
             </gl-badge>
@@ -356,7 +363,7 @@ export default {
         </gl-tab>
       </gl-tabs>
 
-      <div class="gl-my-3 gl-mr-5 gl-flex gl-flex-grow gl-items-center gl-justify-end gl-gap-3">
+      <div class="gl-my-3 gl-flex gl-flex-grow gl-items-center gl-justify-end gl-gap-3">
         <todos-mark-all-done-button
           v-show="showMarkAllAsDone"
           :filters="queryFilterValues"
@@ -364,9 +371,19 @@ export default {
         />
 
         <gl-button
+          v-gl-tooltip.hover
+          category="tertiary"
+          icon="filter"
+          :aria-label="filterButtonLabel"
+          :title="filterButtonLabel"
+          @click="toggleFilterBar"
+        />
+
+        <gl-button
           id="todo-refresh-btn"
           v-gl-tooltip.hover
           data-testid="refresh-todos"
+          category="tertiary"
           icon="retry"
           :aria-label="__('Refresh')"
           :title="__('Refresh')"
@@ -376,19 +393,26 @@ export default {
       </div>
     </div>
 
-    <todos-filter-bar :todos-status="statusByTab" @filters-changed="handleFiltersChanged" />
+    <todos-filter-bar
+      v-if="isFilterBarVisible"
+      :todos-status="statusByTab"
+      @filters-changed="handleFiltersChanged"
+    />
 
     <div>
       <div class="gl-flex gl-flex-col">
-        <div v-show="showSelectAll" class="gl-flex gl-items-baseline gl-gap-2 gl-px-5 gl-py-3">
+        <div
+          v-show="showSelectAll"
+          class="gl-border gl-my-2 gl-mt-4 gl-flex gl-items-baseline gl-gap-2 gl-rounded-base gl-bg-subtle gl-px-5 gl-py-2"
+        >
           <gl-form-checkbox
             v-model="selectAllChecked"
             data-testid="todos-select-all"
-            class="gl-mb-2 gl-mt-3"
+            class="gl-mb-2 gl-mt-4"
             :indeterminate="hasIndeterminateSelectAll"
             @change="handleSelectAllChange"
             >{{
-              selectAllChecked ? s__('Todos|Clear all') : s__('Todos|Select all')
+              selectAllChecked ? s__('Todos|Clear all') : s__('Todos|Select all to-do items')
             }}</gl-form-checkbox
           >
           <span v-show="selectedIds.length">|</span>

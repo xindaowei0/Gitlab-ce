@@ -44,10 +44,10 @@ export default {
     },
   },
   i18n: {
-    snoozeTitle: s__('Todos|Snooze selected items'),
-    unsnoozeTitle: s__('Todos|Remove snooze for selected items'),
-    resolveTitle: s__('Todos|Mark selected items as done'),
-    restoreTitle: s__('Todos|Mark selected items as pending'),
+    snoozeTitle: s__('Todos|Snooze'),
+    unsnoozeTitle: s__('Todos|End snooze'),
+    resolveTitle: s__('Todos|Mark as done'),
+    restoreTitle: s__('Todos|Move to inbox'),
   },
   methods: {
     async bulkResolve(ids, undoable = true) {
@@ -109,25 +109,26 @@ export default {
       </gl-sprintf>
     </span>
     <div class="gl-flex gl-gap-2">
-      <snooze-time-picker v-if="showSnooze" @snooze-until="(until) => bulkSnooze(ids, until)" />
-      <gl-button
-        v-if="showUnsnooze"
-        v-gl-tooltip
-        data-testid="bulk-action-unsnooze"
-        icon="time-out"
-        :title="$options.i18n.unsnoozeTitle"
-        :aria-label="$options.i18n.unsnoozeTitle"
-        @click="bulkUnsnooze(ids)"
+      <snooze-time-picker
+        v-if="showSnooze"
+        :icon-only="false"
+        :show-icon="false"
+        show-caret
+        custom-toggle-text="Snooze"
+        @snooze-until="(until) => bulkSnooze(ids, until)"
       />
+      <gl-button v-if="showUnsnooze" data-testid="bulk-action-unsnooze" @click="bulkUnsnooze(ids)">
+        {{ $options.i18n.unsnoozeTitle }}
+      </gl-button>
       <gl-button
         v-if="showResolve"
-        v-gl-tooltip
+        variant="confirm"
+        size="small"
         data-testid="bulk-action-resolve"
-        icon="check"
-        :title="$options.i18n.resolveTitle"
-        :aria-label="$options.i18n.resolveTitle"
         @click="bulkResolve(ids)"
-      />
+      >
+        {{ $options.i18n.resolveTitle }}
+      </gl-button>
       <gl-button
         v-if="showRestore"
         v-gl-tooltip

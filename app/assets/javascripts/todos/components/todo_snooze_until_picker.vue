@@ -18,6 +18,28 @@ export default {
   },
   mixins: [Tracking.mixin()],
   inject: ['currentTime'],
+  props: {
+    iconOnly: {
+      type: Boolean,
+      default: false,
+      required: false,
+    },
+    showIcon: {
+      type: Boolean,
+      default: true,
+      required: false,
+    },
+    showCaret: {
+      type: Boolean,
+      default: false,
+      required: false,
+    },
+    customToggleText: {
+      type: String,
+      default: '',
+      required: false,
+    },
+  },
   data() {
     return {
       toggleId: uniqueId('snooze-todo-dropdown-toggle-btn-'),
@@ -95,6 +117,9 @@ export default {
         },
       ];
     },
+    buttonSize() {
+      return this.iconOnly ? '' : 'small';
+    },
   },
   i18n: {
     snooze: s__('Todos|Snooze...'),
@@ -107,12 +132,13 @@ export default {
     <gl-disclosure-dropdown
       :toggle-id="toggleId"
       :items="dropdownOptions"
-      :toggle-text="$options.i18n.snooze"
+      :toggle-text="iconOnly ? '' : customToggleText || $options.i18n.snooze"
       data-testid="snooze-dropdown"
-      icon="clock"
+      :icon="showIcon ? 'clock' : ''"
       placement="bottom-end"
-      text-sr-only
-      no-caret
+      :text-sr-only="iconOnly"
+      :no-caret="!showCaret"
+      :size="buttonSize"
       fluid-width
       @shown="isOpen = true"
       @hidden="isOpen = false"
@@ -129,7 +155,7 @@ export default {
       </gl-disclosure-dropdown-group>
       <gl-disclosure-dropdown-group bordered border-position="top" :group="dropdownOptions[1]" />
     </gl-disclosure-dropdown>
-    <gl-tooltip v-if="!isOpen" :target="toggleId">
+    <gl-tooltip v-if="iconOnly && !isOpen" :target="toggleId">
       {{ $options.i18n.snooze }}
     </gl-tooltip>
     <snooze-todo-modal

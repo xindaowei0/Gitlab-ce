@@ -60382,16 +60382,22 @@ msgstr ""
 msgid "Todos|Due today"
 msgstr ""
 
+msgid "Todos|End snooze"
+msgstr ""
+
 msgid "Todos|Epic"
 msgstr ""
 
 msgid "Todos|Failed adding todo. Try again later."
 msgstr ""
 
-msgid "Todos|Failed to snooze todo. Try again later."
+msgid "Todos|Failed to end snooze to do. Try again later."
 msgstr ""
 
-msgid "Todos|Failed to un-snooze todo. Try again later."
+msgid "Todos|Failed to snooze to do. Try again later."
+msgstr ""
+
+msgid "Todos|Failed to snooze todo. Try again later."
 msgstr ""
 
 msgid "Todos|Filter to-do items"
@@ -60416,6 +60422,12 @@ msgid "Todos|Henceforth, you shall be known as \"To-Do Destroyer\""
 msgstr ""
 
 msgid "Todos|Hidden"
+msgstr ""
+
+msgid "Todos|Hide filters"
+msgstr ""
+
+msgid "Todos|Inbox"
 msgstr ""
 
 msgid "Todos|Isn't an empty To-Do List beautiful?"
@@ -60445,12 +60457,6 @@ msgstr ""
 msgid "Todos|Mark as done failed. Try again later."
 msgstr ""
 
-msgid "Todos|Mark selected items as done"
-msgstr ""
-
-msgid "Todos|Mark selected items as pending"
-msgstr ""
-
 msgid "Todos|Marked"
 msgstr ""
 
@@ -60471,6 +60477,9 @@ msgstr ""
 msgid "Todos|Merge train removed"
 msgstr ""
 
+msgid "Todos|Move to inbox"
+msgstr ""
+
 msgid "Todos|Not sure where to go next? Take a look at your %{assignedIssuesLinkStart}assigned issues%{assignedIssuesLinkEnd} or %{mergeRequestLinkStart}merge requests%{mergeRequestLinkEnd}."
 msgstr ""
 
@@ -60487,12 +60496,6 @@ msgid "Todos|Raw text search is not currently supported. Please use the availabl
 msgstr ""
 
 msgid "Todos|Reason"
-msgstr ""
-
-msgid "Todos|Remove snooze"
-msgstr ""
-
-msgid "Todos|Remove snooze for selected items"
 msgstr ""
 
 msgid "Todos|Removed from Merge Train"
@@ -60523,19 +60526,19 @@ msgstr ""
 msgid "Todos|SSH key expiring soon"
 msgstr ""
 
-msgid "Todos|Select all"
+msgid "Todos|Select all to-do items"
 msgstr ""
 
 msgid "Todos|Select this item to sign in with SAML and view it."
+msgstr ""
+
+msgid "Todos|Show filters"
 msgstr ""
 
 msgid "Todos|Snooze"
 msgstr ""
 
 msgid "Todos|Snooze date can't be in the past."
-msgstr ""
-
-msgid "Todos|Snooze selected items"
 msgstr ""
 
 msgid "Todos|Snooze until"
@@ -60589,9 +60592,6 @@ msgid "Todos|There are no done to-do items yet."
 msgstr ""
 
 msgid "Todos|There are no snoozed to-do items yet."
-msgstr ""
-
-msgid "Todos|To Do"
 msgstr ""
 
 msgid "Todos|Undo"
