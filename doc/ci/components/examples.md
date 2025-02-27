@@ -182,7 +182,7 @@ spec:
         - relaxed
 ---
 
-.my-component:cache_mode:default:
+.my-component:enable_special_caching:false:
   extends: null
 
 .my-component:cache_mode:aggressive:

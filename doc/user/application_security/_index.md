@@ -12,27 +12,24 @@ title: Application security
 
 {{< /details >}}
 
-Build security into your development process with GitLab security scanning capabilities. Identify
-and address vulnerabilities early in your development lifecycle, before they reach production
-environments.
+GitLab can check your application for security vulnerabilities including:
 
-GitLab detects security vulnerabilities throughout your code, dependencies, containers, and deployed
-applications, including:
-
-- Unauthorized access points
-- Potential data leaks
-- Denial of Service (DoS) vulnerabilities
-- Supply chain weaknesses
-
-Security findings appear directly in merge requests, providing actionable information before code is
-merged. This proactive approach reduces the cost and effort of fixing issues later in development.
-
-For security teams, GitLab security dashboard centralizes vulnerability findings, making
-prioritization and remediation tracking more straightforward. For developers, the merge request
-integration means fewer context switches and more efficient workflows.
+- Unauthorized access.
+- Data leaks.
+- Denial of Service (DoS) attacks.
 
 For a click-through demo, see [Integrating security to the pipeline](https://gitlab.navattic.com/gitlab-scans).
 <!-- Demo published on 2024-01-15 -->
+
+For details of how vulnerabilities are detected throughout your application's development lifecycle
+see [Detect](detect/_index.md).
+
+Statistics and details on vulnerabilities are included in the merge request. Providing
+actionable information _before_ changes are merged enables you to be proactive.
+
+To help with the task of managing and addressing vulnerabilities, GitLab provides a security
+dashboard you can access from your project or group. For more details, see
+[Security Dashboard](security_dashboard/_index.md).
 
 ## Data privacy
 
@@ -196,7 +193,7 @@ Security and compliance teams must ensure that security scans:
 
 GitLab provides two methods of accomplishing this, each with advantages and disadvantages.
 
-- [Compliance framework pipelines](../compliance/compliance_pipelines.md)
+- [Compliance framework pipelines](../group/compliance_pipelines.md)
   are recommended when:
 
   - Scan execution enforcement is required for any scanner that uses a GitLab template, such as SAST IaC, DAST, Dependency Scanning,

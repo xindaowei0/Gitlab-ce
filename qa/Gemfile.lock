@@ -118,7 +118,7 @@ GEM
     gitlab (4.19.0)
       httparty (~> 0.20)
       terminal-table (>= 1.5.1)
-    gitlab-qa (15.3.0)
+    gitlab-qa (15.2.0)
       activesupport (>= 6.1, < 7.2)
       ffi (~> 1.17)
       gitlab (~> 4.19)
@@ -350,7 +350,7 @@ GEM
     wisper (2.0.1)
     xpath (3.2.0)
       nokogiri (~> 1.8)
-    zeitwerk (2.7.2)
+    zeitwerk (2.7.1)
 
 PLATFORMS
   ruby
@@ -367,7 +367,7 @@ DEPENDENCIES
   fog-core (= 2.1.0)
   fog-google (~> 1.24, >= 1.24.1)
   gitlab-cng!
-  gitlab-qa (~> 15, >= 15.3.0)
+  gitlab-qa (~> 15, >= 15.2.0)
   gitlab-utils!
   gitlab_quality-test_tooling (~> 2.8.0)
   googleauth (~> 1.9.0)
@@ -392,7 +392,7 @@ DEPENDENCIES
   slack-notifier (~> 2.4)
   terminal-table (~> 3.0.2)
   warning (~> 1.4)
-  zeitwerk (~> 2.7, >= 2.7.2)
+  zeitwerk (~> 2.7, >= 2.7.1)
 
 BUNDLED WITH
    2.5.11
