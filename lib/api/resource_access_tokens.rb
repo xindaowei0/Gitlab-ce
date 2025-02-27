@@ -20,8 +20,24 @@ module API
         end
         params do
           requires :id, types: [String, Integer], desc: "ID or URL-encoded path of the #{source_type}"
+          optional :revoked, type: Boolean, desc: 'Filter tokens where revoked state matches parameter',
+            documentation: { example: false }
           optional :state, type: String, desc: 'Filter tokens which are either active or inactive',
             values: %w[active inactive], documentation: { example: 'active' }
+          optional :created_before, type: DateTime, desc: 'Filter tokens which were created before given datetime',
+            documentation: { example: '2022-01-01' }
+          optional :created_after, type: DateTime, desc: 'Filter tokens which were created after given datetime',
+            documentation: { example: '2021-01-01' }
+          optional :last_used_before, type: DateTime, desc: 'Filter tokens which were used before given datetime',
+            documentation: { example: '2021-01-01' }
+          optional :last_used_after, type: DateTime, desc: 'Filter tokens which were used after given datetime',
+            documentation: { example: '2022-01-01' }
+          optional :expires_before, type: DateTime, desc: 'Filter tokens which were created before given datetime',
+            documentation: { example: '2022-01-01' }
+          optional :expires_after, type: DateTime, desc: 'Filter tokens which were created after given datetime',
+            documentation: { example: '2021-01-01' }
+          optional :search, type: String, desc: 'Filters tokens by name', documentation: { example: 'token' }
+          optional :sort, type: String, desc: 'Sort tokens', documentation: { example: 'created_at_desc' }
         end
         get ":id/access_tokens" do
           resource = find_source(source_type, params[:id])
