@@ -26,7 +26,7 @@ module Gitlab
               managed_resource.update!(status: :failed)
               raise ManagedResourceError, format_error_message(response.errors)
             else
-              managed_resource.update!(status: :completed)
+              managed_resource.update!(status: :completed, namespace: extract_namespace(response))
             end
           end
 
@@ -65,6 +65,14 @@ module Gitlab
 
           def valid_for_managed_resources?(environment:, build:)
             environment&.cluster_agent && build.user
+          end
+
+          def extract_namespace(response)
+            created_namespaces = response.objects.select { |object| object.kind == 'Namespace' }
+
+            return unless created_namespaces.one?
+
+            created_namespaces.first.name
           end
 
           def kas_client

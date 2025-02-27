@@ -11767,6 +11767,8 @@ CREATE TABLE clusters_managed_resources (
     updated_at timestamp with time zone NOT NULL,
     status smallint DEFAULT 0 NOT NULL,
     template_name text,
+    namespace text,
+    CONSTRAINT check_2050fe07f9 CHECK ((char_length(namespace) <= 63)),
     CONSTRAINT check_4f81a98847 CHECK ((char_length(template_name) <= 1024))
 );
 

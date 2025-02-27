@@ -11,6 +11,7 @@ module Clusters
       belongs_to :environment
 
       validates :template_name, length: { maximum: 1024 }
+      validates :namespace, length: { maximum: 63 }
 
       enum :status, {
         processing: 0,

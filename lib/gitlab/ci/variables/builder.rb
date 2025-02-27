@@ -105,8 +105,17 @@ module Gitlab
           end
         end
 
-        def kubernetes_variables(environment:, token:, kubernetes_namespace:)
+        def kubernetes_variables(environment:, token:, kubernetes_namespace:, job: nil)
           ::Gitlab::Ci::Variables::Collection.new.tap do |collection|
+            if job
+              managed_resource = Clusters::Agents::ManagedResource.find_by(build_id: job.id)
+
+              if managed_resource
+                collection.append(key: 'CI_KUBE_AGENT_CONTEXT', value: managed_resource.cluster_agent.selection_context)
+                collection.append(key: 'CI_KUBE_AGENT_NAMESPACE', value: managed_resource.namespace)
+              end
+            end
+
             # NOTE: deployment_variables will be removed as part of cleanup for
             # https://gitlab.com/groups/gitlab-org/configure/-/epics/8
             # Until then, we need to make both the old and the new KUBECONFIG contexts available
@@ -260,6 +269,7 @@ module Gitlab
 
         def kubernetes_variables_from_job(environment:, job:)
           kubernetes_variables(
+            job: job,
             environment: environment,
             token: job.try(:token),
             kubernetes_namespace: environment ? job.expanded_kubernetes_namespace : nil

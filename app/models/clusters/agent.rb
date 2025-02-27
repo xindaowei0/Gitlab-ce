@@ -66,6 +66,10 @@ module Clusters
       :cluster
     end
 
+    def selection_context
+      "#{project.full_path}:#{name}"
+    end
+
     def ci_access_authorized_for?(user)
       return false unless user
 
