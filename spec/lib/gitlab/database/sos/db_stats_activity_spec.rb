@@ -52,6 +52,8 @@ RSpec.describe Gitlab::Database::Sos::DbStatsActivity, feature_category: :databa
           expect(result.fields).to eq %w[key value]
         when :collation_check
           expect(result.fields).to eq %w[collation_name version actual_version]
+        when :custom_stats_auto_vacuum_settings
+          expect(result.fields).to eq %w[table_name custom_settings]
         end
       end
     end

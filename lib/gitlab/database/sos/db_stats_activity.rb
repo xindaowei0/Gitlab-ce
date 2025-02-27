@@ -59,12 +59,18 @@ module Gitlab
             SELECT 'System information', version();
           SQL
 
-          collation_check: <<~SQL
+          collation_check: <<~SQL,
             SELECT collname AS collation_name,
               collversion AS version,
               pg_collation_actual_version(oid) AS actual_version
             FROM pg_collation
             WHERE collprovider = 'c';
+          SQL
+
+          custom_stats_auto_vacuum_settings: <<~SQL
+            SELECT relname AS table_name, reloptions AS custom_settings
+            FROM pg_class
+            WHERE relkind = 'r' AND reloptions IS NOT NULL;
           SQL
         }.freeze
 
