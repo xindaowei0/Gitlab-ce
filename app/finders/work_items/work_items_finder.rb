@@ -64,7 +64,7 @@ module WorkItems
 
     override :by_parent
     def by_parent(items)
-      return super unless include_namespace_level_work_items?
+      return super unless include_namespace_level_work_items? || cross_namespace_query?
 
       relations = [group_namespaces, project_namespaces].compact
 
@@ -82,7 +82,19 @@ module WorkItems
     def group_namespaces
       return if params[:project_id] || params[:projects]
 
-      related_groups_with_access.select(:id)
+      namespaces = related_groups_with_access
+
+      if cross_namespace_query?
+        # Filter the groups down to those that support namespace level work items, since we don't want to return work
+        # items for groups that don't have this enabled
+        groups_with_nlwi_enabled = namespaces.select do |group|
+          ::Feature.enabled?(:namespace_level_work_items, group, type: :development) ||
+            (::Feature.enabled?(:work_item_epics, group) && group.licensed_feature_available?(:epics))
+        end
+        namespaces = namespaces.id_in(groups_with_nlwi_enabled.map(&:id))
+      end
+
+      namespaces.select(:id)
     end
 
     def related_groups_with_access
@@ -91,7 +103,8 @@ module WorkItems
 
       # If the user is an admin or a member of the root group, they will have read access to all
       # work items in the subgroups so we can skip the expensive permissions check
-      if Ability.allowed?(current_user, :read_all_resources) || root_ancestor_group.member?(current_user)
+      if params.group &&
+          (Ability.allowed?(current_user, :read_all_resources) || root_ancestor_group.member?(current_user))
         return related_groups
       end
 
@@ -101,14 +114,20 @@ module WorkItems
     end
 
     def related_groups
+      group_relation = if cross_namespace_query?
+                         Gitlab::ObjectHierarchy.new(current_user.authorized_groups, current_user.groups).all_objects
+                       else
+                         params.group
+                       end
+
       if include_ancestors? && include_descendants?
-        params.group.self_and_hierarchy
+        group_relation.self_and_hierarchy
       elsif include_ancestors?
-        params.group.self_and_ancestors
+        group_relation.self_and_ancestors
       elsif include_descendants?
-        params.group.self_and_descendants
+        group_relation.self_and_descendants
       else
-        Group.id_in(params.group.id)
+        Group.id_in(group_relation.is_a?(Group) ? group_relation.id : group_relation.map(&:id))
       end
     end
     strong_memoize_attr :related_groups
@@ -118,9 +137,10 @@ module WorkItems
     end
 
     def project_namespaces
-      return if !include_descendants? || exclude_projects?
+      return if (!cross_namespace_query? && !include_descendants?) || exclude_projects?
 
-      projects = Project.in_namespace(params.group.self_and_descendant_ids)
+      namespaces = cross_namespace_query? ? params.related_groups : params.group
+      projects = Project.in_namespace(namespaces.self_and_descendant_ids)
       projects = projects.id_in(params[:projects]) if params[:projects]
 
       projects
@@ -131,6 +151,10 @@ module WorkItems
 
     def include_namespace_level_work_items?
       params.group? && params.group.namespace_work_items_enabled?
+    end
+
+    def cross_namespace_query?
+      params.fetch(:cross_namespace_query, false)
     end
 
     def include_descendants?

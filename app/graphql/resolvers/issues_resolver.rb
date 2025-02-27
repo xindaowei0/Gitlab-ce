@@ -24,7 +24,7 @@ module Resolvers
     type Types::IssueType.connection_type, null: true
 
     before_connection_authorization do |nodes, current_user|
-      ::Preloaders::IssuablesPreloader.new(nodes, current_user, project_associations).preload_all
+      ::Preloaders::IssuesPreloader.new(nodes, current_user, project_associations).preload_all
     end
 
     def self.project_associations

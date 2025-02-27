@@ -2,7 +2,7 @@
 
 require 'spec_helper'
 
-RSpec.describe Preloaders::IssuablesPreloader, feature_category: :team_planning do
+RSpec.describe Preloaders::IssuesPreloader, feature_category: :team_planning do
   let_it_be(:user) { create(:user) }
 
   let_it_be(:projects) { create_list(:project, 3, :public, :repository) }

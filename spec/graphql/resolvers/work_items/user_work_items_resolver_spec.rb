@@ -6,13 +6,15 @@ RSpec.describe Resolvers::WorkItems::UserWorkItemsResolver, feature_category: :t
   include GraphqlHelpers
 
   let_it_be(:group)         { create(:group) }
-  let_it_be(:other_group)   { create(:group) }
+  let_it_be(:public_group)  { create(:group, :public) }
   let_it_be(:project)       { create(:project, group: group) }
   let_it_be(:other_project) { create(:project, group: group) }
 
   let_it_be(:current_user)  { create(:user, developer_of: project) }
 
   let(:default_filter) { { created_before: 1.year.from_now } }
+
+  let_it_be(:public_project) { create(:project, :public, group: public_group) }
 
   let_it_be(:project_work_item1) do
     create(
@@ -58,12 +60,12 @@ RSpec.describe Resolvers::WorkItems::UserWorkItemsResolver, feature_category: :t
     )
   end
 
-  let_it_be(:other_group_work_item1) do
+  let_it_be(:public_group_work_item1) do
     create(
       :work_item,
       :group_level,
       :epic,
-      namespace: other_group,
+      namespace: public_group,
       title: 'Baz 3'
     )
   end
@@ -102,16 +104,13 @@ RSpec.describe Resolvers::WorkItems::UserWorkItemsResolver, feature_category: :t
           other_project_work_item2)
       end
 
-      # TODO: Enable this spec when the work items finder supports returning group level work items across groups
       it 'returns group level work items' do
-        pending('changes in work items finder to support fetching work items at the group level cross group')
-
-        other_group.add_developer(developer)
+        public_group.add_developer(developer)
 
         expect(batch_sync do
           resolve_items(default_filter, { current_user: developer }).to_a
         end).to contain_exactly(project_work_item1, project_work_item2, other_project_work_item1,
-          other_project_work_item2, other_group_work_item1)
+          other_project_work_item2, public_group_work_item1)
       end
     end
   end

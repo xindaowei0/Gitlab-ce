@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module Preloaders
-  class IssuablesPreloader
+  class IssuesPreloader
     attr_reader :projects, :current_user, :associations
 
     def initialize(nodes, current_user, associations)
@@ -18,4 +18,4 @@ module Preloaders
   end
 end
 
-Preloaders::IssuablesPreloader.prepend_mod
+Preloaders::IssuesPreloader.prepend_mod

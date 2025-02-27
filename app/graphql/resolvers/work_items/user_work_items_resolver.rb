@@ -18,7 +18,7 @@ module Resolvers
       type Types::WorkItemType.connection_type, null: true
 
       before_connection_authorization do |nodes, current_user|
-        ::Preloaders::IssuablesPreloader.new(nodes, current_user, [:namespace]).preload_all
+        ::Preloaders::WorkItems::WorkItemsPreloader.new(nodes, current_user, [:namespace]).preload_all
       end
 
       def ready?(**args)
@@ -35,6 +35,10 @@ module Resolvers
       end
 
       private
+
+      def prepare_finder_params(args)
+        super.merge(cross_namespace_query: true)
+      end
 
       def filter_provided?(args)
         args.except(*NON_FILTER_ARGUMENTS).values.any?(&:present?)
