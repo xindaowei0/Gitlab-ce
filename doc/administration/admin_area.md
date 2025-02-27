@@ -125,7 +125,7 @@ You can use the user search box to search and filter users by:
 - User **state**.
 
 You can also type text into the search box. For example, the name of a specific user.
-This text search is case-insensitive, and applies partial matching to name, username and email.
+This text search is case insensitive, and applies partial matching to name, username and email.
 
 For each user, the following are listed:
 
@@ -160,7 +160,7 @@ You can impersonate a user in the following ways:
   1. On the top right, select **Impersonate**.
 - With the API, using [impersonation tokens](../api/rest/authentication.md#impersonation-tokens).
 
-All impersonation activities are [captured with audit events](compliance/audit_event_reports.md#user-impersonation).
+All impersonation activities are [captured with audit events](audit_event_reports.md#user-impersonation).
 By default, impersonation is enabled. GitLab can be configured to [disable impersonation](../api/rest/authentication.md#disable-impersonation).
 
 ### User identities

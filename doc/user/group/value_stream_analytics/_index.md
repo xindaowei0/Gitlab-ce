@@ -710,7 +710,7 @@ group(fullPath: "your-group-path") {
 Similarly, to request metrics for a project, run:
 
 ```graphl
-project(fullPath: "your-project-path") {
+project(fullPath: "your-group-path") {
   valueStreams {
     nodes {
       id
