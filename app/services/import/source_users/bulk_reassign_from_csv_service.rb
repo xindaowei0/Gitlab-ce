@@ -92,6 +92,12 @@ module Import
           )
         end
 
+        # If the source user is already awaiting approval for the same
+        # reassign_to_user, we treat it as though the reassignment succeeded.
+        if source_user.awaiting_approval? && source_user.reassign_to_user_id == reassign_to_user.id
+          return ServiceResponse.success(payload: source_user)
+        end
+
         ::Import::SourceUsers::ReassignService.new(
           source_user,
           reassign_to_user,
