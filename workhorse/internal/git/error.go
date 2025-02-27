@@ -4,8 +4,10 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"net/http"
 
 	"gitlab.com/gitlab-org/gitaly/v16/proto/go/gitalypb"
+	"gitlab.com/gitlab-org/labkit/correlation"
 	"google.golang.org/grpc/status"
 
 	"gitlab.com/gitlab-org/gitlab/workhorse/internal/log"
@@ -24,7 +26,7 @@ type copyError struct{ error }
 // LimitError. A LimitError is returned by Gitaly when it is at its limit in
 // handling requests. Since this is a known error, we should print a sensible
 // error message to the end user.
-func handleLimitErr(err error, w io.Writer, f func(w io.Writer) error) {
+func handleLimitErr(err error, w io.Writer, r *http.Request, f func(w io.Writer, correlationID string) error) {
 	var statusErr grpcErr
 	if !errors.As(err, &statusErr) {
 		return
@@ -35,7 +37,7 @@ func handleLimitErr(err error, w io.Writer, f func(w io.Writer) error) {
 		for _, detail := range details {
 			switch detail.(type) {
 			case *gitalypb.LimitError:
-				if err := f(w); err != nil {
+				if err := f(w, correlation.ExtractFromContext(r.Context())); err != nil {
 					log.WithError(fmt.Errorf("handling limit error: %w", err))
 				}
 			}
@@ -54,7 +56,7 @@ func handleLimitErr(err error, w io.Writer, f func(w io.Writer) error) {
 // information through the side-band 2 channel.
 // See https://gitlab.com/gitlab-org/gitaly/-/tree/jc-return-structured-error-limits
 // for more details.
-func writeReceivePackError(w io.Writer) error {
+func writeReceivePackError(w io.Writer, correlationID string) error {
 	if _, err := fmt.Fprintf(w, "%04x", 35); err != nil {
 		return err
 	}
@@ -79,7 +81,7 @@ func writeReceivePackError(w io.Writer) error {
 		return err
 	}
 
-	if _, err := fmt.Fprint(w, "GitLab is currently unable to handle this request due to load.\n"); err != nil {
+	if _, err := fmt.Fprintf(w, "GitLab is currently unable to handle this request due to load (ID %s).\n", correlationID); err != nil {
 		return err
 	}
 
@@ -94,7 +96,7 @@ func writeReceivePackError(w io.Writer) error {
 // understands and prints to stdout. UploadPack expects to receive pack data in
 // PKT-LINE format. An error-line can be passed that begins with ERR.
 // See https://git-scm.com/docs/pack-protocol/2.29.0#_pkt_line_format.
-func writeUploadPackError(w io.Writer) error {
-	_, err := fmt.Fprintf(w, "%04xERR GitLab is currently unable to handle this request due to load.\n", 71)
+func writeUploadPackError(w io.Writer, correlationID string) error {
+	_, err := fmt.Fprintf(w, "%04xERR GitLab is currently unable to handle this request due to load (ID %s).\n", 71, correlationID)
 	return err
 }

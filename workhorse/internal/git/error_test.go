@@ -2,12 +2,15 @@ package git
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"io"
+	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/require"
 	"gitlab.com/gitlab-org/gitaly/v16/proto/go/gitalypb"
+	"gitlab.com/gitlab-org/labkit/correlation"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
@@ -16,9 +19,11 @@ import (
 )
 
 func TestHandleLimitErr(t *testing.T) {
+	const ExampleCorrelationId = "abcdef01234"
+
 	testCases := []struct {
 		desc          string
-		errWriter     func(io.Writer) error
+		errWriter     func(io.Writer, string) error
 		expectedBytes []byte
 	}{
 		{
@@ -26,7 +31,7 @@ func TestHandleLimitErr(t *testing.T) {
 			errWriter: writeUploadPackError,
 			expectedBytes: bytes.Join([][]byte{
 				[]byte{'0', '0', '4', '7'},
-				[]byte("ERR GitLab is currently unable to handle this request due to load.\n"),
+				[]byte("ERR GitLab is currently unable to handle this request due to load (ID abcdef01234).\n"),
 			}, []byte{}),
 		},
 		{
@@ -36,11 +41,13 @@ func TestHandleLimitErr(t *testing.T) {
 				{'0', '0', '2', '3', 1, '0', '0', '1', 'a'},
 				[]byte("unpack server is busy\n"),
 				{'0', '0', '0', '0', '0', '0', '4', '4', 2},
-				[]byte("GitLab is currently unable to handle this request due to load.\n"),
+				[]byte("GitLab is currently unable to handle this request due to load (ID abcdef01234).\n"),
 				{'0', '0', '0', '0'},
 			}, []byte{}),
 		},
 	}
+
+	req := (&http.Request{}).WithContext(correlation.ContextWithCorrelation(context.Background(), ExampleCorrelationId))
 
 	for _, tc := range testCases {
 		t.Run(tc.desc, func(t *testing.T) {
@@ -49,7 +56,7 @@ func TestHandleLimitErr(t *testing.T) {
 				ErrorMessage: "concurrency queue wait time reached",
 				RetryAfter:   durationpb.New(0)})
 
-			handleLimitErr(fmt.Errorf("wrapped error: %w", err), &body, tc.errWriter)
+			handleLimitErr(fmt.Errorf("wrapped error: %w", err), &body, req, tc.errWriter)
 			require.Equal(t, tc.expectedBytes, body.Bytes())
 		})
 	}
@@ -57,12 +64,11 @@ func TestHandleLimitErr(t *testing.T) {
 	t.Run("non LimitError", func(t *testing.T) {
 		var body bytes.Buffer
 		err := status.Error(codes.Internal, "some internal error")
-		handleLimitErr(fmt.Errorf("wrapped error: %w", err), &body, writeUploadPackError)
-		require.Equal(t, []byte(nil), body.Bytes())
+		handleLimitErr(fmt.Errorf("wrapped error: %w", err), &body, req, writeUploadPackError)
+		require.Equal(t, []byte(nil), body.Bytes(), ExampleCorrelationId)
 
-		handleLimitErr(fmt.Errorf("wrapped error: %w", err), &body, writeReceivePackError)
-		require.Equal(t, []byte(nil), body.Bytes())
-
+		handleLimitErr(fmt.Errorf("wrapped error: %w", err), &body, req, writeReceivePackError)
+		require.Equal(t, []byte(nil), body.Bytes(), ExampleCorrelationId)
 	})
 }
 
