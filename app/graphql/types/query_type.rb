@@ -156,6 +156,10 @@ module Types
       resolver: Resolvers::Ci::RunnersResolver,
       description: "Get all runners in the GitLab instance (project and shared). " \
         "Access is restricted to users with administrator access."
+    field :security_dashboard_type, Types::Vulnerabilities::SecurityDashboardType,
+      null: true,
+      resolver: Resolvers::Vulnerabilities::SecurityDashboardResolver,
+      description: "Find a project."
     field :snippets,
       Types::SnippetType.connection_type,
       null: true,
