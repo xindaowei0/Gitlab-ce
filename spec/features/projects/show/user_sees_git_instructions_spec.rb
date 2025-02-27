@@ -36,7 +36,7 @@ RSpec.describe 'Projects > Show > User sees Git instructions', feature_category:
     it 'shows details', :js do
       expect(page).not_to have_content('Git global setup')
 
-      page.all(:css, '.git-empty .clone').each do |element|
+      page.all(:css, '.git-empty .clone').find_each do |element|
         expect(element.text).to include(project.http_url_to_repo)
       end
 

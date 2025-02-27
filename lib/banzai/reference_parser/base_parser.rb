@@ -192,7 +192,7 @@ module Banzai
           to_query = ids - cache.keys
 
           unless to_query.empty?
-            collection.where(id: to_query).each { |row| cache[row.id] = row }
+            collection.where(id: to_query).find_each { |row| cache[row.id] = row }
           end
 
           ids.each_with_object([]) do |id, array|

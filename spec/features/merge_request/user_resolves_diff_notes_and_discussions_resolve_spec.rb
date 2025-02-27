@@ -304,7 +304,7 @@ RSpec.describe 'Merge request > User resolves diff notes and threads', :js, feat
       end
 
       it 'allows user to mark all notes as resolved' do
-        page.all('.note [data-testid="resolve-line-button"]', count: 2).each do |btn|
+        page.all('.note [data-testid="resolve-line-button"]', count: 2).find_each do |btn|
           btn.click
         end
 
@@ -314,7 +314,7 @@ RSpec.describe 'Merge request > User resolves diff notes and threads', :js, feat
       end
 
       it 'allows user to mark all threads as resolved' do
-        page.all('.discussion-reply-holder', count: 2).each do |reply_holder|
+        page.all('.discussion-reply-holder', count: 2).find_each do |reply_holder|
           page.within reply_holder do
             find('button[data-testid="resolve-discussion-button"]').click
           end
@@ -349,7 +349,7 @@ RSpec.describe 'Merge request > User resolves diff notes and threads', :js, feat
       end
 
       it 'displays next thread even if hidden' do
-        page.all('.note-discussion', count: 2).each do |discussion|
+        page.all('.note-discussion', count: 2).find_each do |discussion|
           page.within discussion do
             click_button text: _('Collapse replies')
           end

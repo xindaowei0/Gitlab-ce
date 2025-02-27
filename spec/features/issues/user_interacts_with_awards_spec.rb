@@ -35,7 +35,7 @@ RSpec.describe 'User interacts with awards', feature_category: :team_planning do
         expect(page).to have_selector('.award-control.js-emoji-btn')
         expect(page.all('.award-control.js-emoji-btn').size).to eq(2)
 
-        page.all('.award-control.js-emoji-btn').each do |element|
+        page.all('.award-control.js-emoji-btn').find_each do |element|
           expect(element['title']).to eq('')
         end
 

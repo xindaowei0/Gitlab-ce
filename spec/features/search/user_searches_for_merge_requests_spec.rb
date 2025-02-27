@@ -39,7 +39,7 @@ RSpec.describe 'User searches for merge requests', :js, :clean_gitlab_redis_rate
       expect(page).not_to have_link(merge_request2.title)
 
       # Each result should have MR refs like `gitlab-org/gitlab!1`
-      page.all('.search-result-row').each do |e|
+      page.all('.search-result-row').find_each do |e|
         expect(e.text).to match(/!\d+/)
       end
     end

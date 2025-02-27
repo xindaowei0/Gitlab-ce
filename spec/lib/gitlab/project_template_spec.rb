@@ -69,7 +69,7 @@ RSpec.describe Gitlab::ProjectTemplate, feature_category: :source_code_managemen
   describe 'validate all templates' do
     let_it_be(:admin) { create(:admin) }
 
-    described_class.all.each do |template|
+    described_class.all.find_each do |template|
       it "#{template.name} has a valid archive" do
         archive = template.archive_path
 

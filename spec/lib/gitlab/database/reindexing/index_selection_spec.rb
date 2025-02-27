@@ -64,7 +64,7 @@ RSpec.describe Gitlab::Database::Reindexing::IndexSelection, feature_category: :
     end
 
     it 'does not return indexes with reindex action in the last 10 days' do
-      not_recently_reindexed = Gitlab::Database::PostgresIndex.all.each do |index|
+      not_recently_reindexed = Gitlab::Database::PostgresIndex.all.find_each do |index|
         create(:reindex_action, index: index, action_end: Time.zone.now - 10.days - 1.minute)
       end
 

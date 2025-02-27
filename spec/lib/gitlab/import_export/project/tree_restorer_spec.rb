@@ -287,7 +287,7 @@ RSpec.describe Gitlab::ImportExport::Project::TreeRestorer, feature_category: :i
         end
 
         it 'assigns committer and author details to all diff commits' do
-          MergeRequestDiffCommit.all.each do |commit|
+          MergeRequestDiffCommit.all.find_each do |commit|
             expect(commit.commit_author_id).not_to be_nil
             expect(commit.committer_id).not_to be_nil
           end

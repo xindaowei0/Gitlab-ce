@@ -280,7 +280,7 @@ RSpec.describe 'Merge request > User creates image diff notes', :js, feature_cat
   def create_image_diff_note
     wait_for_all_requests
 
-    page.all('a', text: 'Click to expand it.', wait: false).each do |element|
+    page.all('a', text: 'Click to expand it.', wait: false).find_each do |element|
       element.click
     end
 

@@ -44,7 +44,7 @@ RSpec.describe 'admin issues labels', feature_category: :team_planning do
     end
 
     it 'deletes all labels', :js do
-      page.all('.labels [data-testid="label-actions-dropdown-toggle"]').each do |actions_toggle|
+      page.all('.labels [data-testid="label-actions-dropdown-toggle"]').find_each do |actions_toggle|
         actions_toggle.click
         click_button 'Delete'
         within_modal do
