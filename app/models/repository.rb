@@ -1328,6 +1328,10 @@ class Repository
     end
   end
 
+  def ignore_revs_file_blob
+    blob_at(project.default_branch, Gitlab::Blame::IGNORE_REVS_FILE_NAME, limit: 0)
+  end
+
   private
 
   # Increase the limit by number of excluded refs
