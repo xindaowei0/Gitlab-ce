@@ -17,16 +17,45 @@ describe('Work Item Note Body', () => {
     });
   };
 
-  beforeEach(() => {
-    createComponent();
-  });
-
   it('should have the wrapper to show the note body', () => {
-    expect(findNoteBody().exists()).toBe(true);
+    createComponent();
+
     expect(findNoteBody().html()).toMatchSnapshot();
   });
 
   it('should not show the edited text when the value is not present', () => {
+    createComponent();
+
     expect(findNoteEditedText().exists()).toBe(false);
+  });
+
+  it('emits "updateNote" event to update markdown when toggling checkbox', () => {
+    const markdownBefore = `beginning
+
+- [ ] one
+- [ ] two
+- [ ] three
+
+end`;
+    const markdownAfter = `beginning
+
+- [x] one
+- [ ] two
+- [ ] three
+
+end`;
+    const note = {
+      ...mockWorkItemCommentNote,
+      body: markdownBefore,
+      bodyHtml:
+        '<p data-sourcepos="1:1-1:9" dir="auto">beginning</p>&#x000A;<ul data-sourcepos="3:1-6:0" class="task-list" dir="auto">&#x000A;<li data-sourcepos="3:1-3:9" class="task-list-item">&#x000A;<task-button></task-button><input type="checkbox" class="task-list-item-checkbox" disabled> one</li>&#x000A;<li data-sourcepos="4:1-4:9" class="task-list-item">&#x000A;<task-button></task-button><input type="checkbox" class="task-list-item-checkbox" disabled> two</li>&#x000A;<li data-sourcepos="5:1-6:0" class="task-list-item">&#x000A;<task-button></task-button><input type="checkbox" class="task-list-item-checkbox" disabled> three</li>&#x000A;</ul>&#x000A;<p data-sourcepos="7:1-7:3" dir="auto">end</p>',
+    };
+    createComponent({ note });
+    const checkbox = wrapper.find('.task-list-item-checkbox').element;
+
+    checkbox.checked = true;
+    checkbox.dispatchEvent(new CustomEvent('change', { bubbles: true }));
+
+    expect(wrapper.emitted('updateNote')).toEqual([[{ commentText: markdownAfter }]]);
   });
 });

@@ -217,6 +217,19 @@ describe('Work Item Note', () => {
         expect(wrapper.emitted('error')).toHaveLength(1);
       });
     });
+
+    it('shows loading state on submission', async () => {
+      createComponent();
+
+      findNoteActions().vm.$emit('startEditing');
+      await nextTick();
+      findCommentForm().vm.$emit('submitForm', { commentText: updatedNoteText });
+      await nextTick();
+
+      expect(findTimelineEntryItem().classes()).toEqual(
+        expect.arrayContaining(['is-requesting', 'being-posted']),
+      );
+    });
   });
 
   describe('when not editing', () => {

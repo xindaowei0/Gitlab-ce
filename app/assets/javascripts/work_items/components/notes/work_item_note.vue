@@ -6,7 +6,6 @@ import toast from '~/vue_shared/plugins/global_toast';
 import { __ } from '~/locale';
 import Tracking from '~/tracking';
 import { updateDraft, clearDraft } from '~/lib/utils/autosave';
-import { renderMarkdown } from '~/notes/utils';
 import { getLocationHash } from '~/lib/utils/url_utility';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import EditedAt from '~/issues/show/components/edited.vue';
@@ -120,6 +119,7 @@ export default {
   data() {
     return {
       isEditing: false,
+      isUpdating: false,
       workItem: {},
     };
   },
@@ -149,6 +149,7 @@ export default {
         target: this.isTarget,
         'inner-target': this.isTarget && !this.isFirstNote,
         'internal-note': this.note.internal,
+        'is-requesting being-posted': this.isUpdating,
       };
     },
     showReply() {
@@ -244,21 +245,14 @@ export default {
     async updateNote({ commentText }) {
       try {
         this.isEditing = false;
+        this.isUpdating = true;
+
         await this.$apollo.mutate({
           mutation: updateWorkItemNoteMutation,
           variables: {
             input: {
               id: this.note.id,
               body: commentText,
-            },
-          },
-          optimisticResponse: {
-            updateNote: {
-              errors: [],
-              note: {
-                ...this.note,
-                bodyHtml: renderMarkdown(commentText),
-              },
             },
           },
         });
@@ -268,6 +262,8 @@ export default {
         this.isEditing = true;
         this.$emit('error', __('Something went wrong when updating a comment. Please try again'));
         Sentry.captureException(error);
+      } finally {
+        this.isUpdating = false;
       }
     },
     getNewAssigneesAndWidget() {
@@ -428,7 +424,13 @@ export default {
             @submitForm="updateNote"
           />
           <div v-else class="timeline-discussion-body">
-            <note-body ref="noteBody" :note="note" :has-replies="hasReplies" />
+            <note-body
+              ref="noteBody"
+              :note="note"
+              :has-replies="hasReplies"
+              :is-updating="isUpdating"
+              @updateNote="updateNote"
+            />
           </div>
           <edited-at
             v-if="note.lastEditedBy && !isEditing"
