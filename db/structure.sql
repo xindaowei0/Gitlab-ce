@@ -20910,7 +20910,9 @@ CREATE TABLE saml_group_links (
     member_role_id bigint,
     assign_duo_seats boolean DEFAULT false NOT NULL,
     scim_group_uid uuid,
-    CONSTRAINT check_1b3fc49d1e CHECK ((char_length(saml_group_name) <= 255))
+    provider text,
+    CONSTRAINT check_1b3fc49d1e CHECK ((char_length(saml_group_name) <= 255)),
+    CONSTRAINT check_59e993f34e CHECK ((char_length(provider) <= 255))
 );
 
 CREATE SEQUENCE saml_group_links_id_seq
@@ -34891,6 +34893,8 @@ CREATE INDEX index_routes_on_path_trigram ON routes USING gin (path gin_trgm_ops
 CREATE UNIQUE INDEX index_routes_on_source_type_and_source_id ON routes USING btree (source_type, source_id);
 
 CREATE UNIQUE INDEX index_saml_group_links_on_group_id_and_saml_group_name ON saml_group_links USING btree (group_id, saml_group_name);
+
+CREATE UNIQUE INDEX index_saml_group_links_on_group_id_name_provider ON saml_group_links USING btree (group_id, saml_group_name, provider);
 
 CREATE INDEX index_saml_group_links_on_member_role_id ON saml_group_links USING btree (member_role_id);
 
