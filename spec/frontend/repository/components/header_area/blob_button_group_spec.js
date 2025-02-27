@@ -1,4 +1,5 @@
 import { GlDisclosureDropdownItem } from '@gitlab/ui';
+import { createAlert } from '~/alert';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent } from 'helpers/stub_component';
 import waitForPromises from 'helpers/wait_for_promises';
@@ -6,6 +7,7 @@ import BlobButtonGroup from '~/repository/components/header_area/blob_button_gro
 import UploadBlobModal from '~/repository/components/upload_blob_modal.vue';
 import { blobControlsDataMock, refMock } from 'ee_else_ce_jest/repository/mock_data';
 
+jest.mock('~/alert');
 jest.mock('~/lib/utils/common_utils', () => ({
   isLoggedIn: jest.fn().mockReturnValue(true),
 }));
@@ -100,12 +102,20 @@ describe('BlobButtonGroup component', () => {
       it('does not trigger the UploadBlobModal from the replace item', () => {
         findReplaceItem().vm.$emit('action');
 
-        expect(findReplaceItem().props('item')).toMatchObject({
-          extraAttrs: { disabled: true },
-        });
-
         expect(showUploadBlobModalMock).not.toHaveBeenCalled();
-        expect(wrapper.emitted().fork).toHaveLength(1);
+        expect(createAlert).toHaveBeenCalledWith({
+          message:
+            "You can't edit files directly in this project. Fork this project and submit a merge request with your changes.",
+          primaryButton: {
+            link: 'fork/view/path',
+            text: 'Fork',
+          },
+          secondaryButton: {
+            clickHandler: expect.any(Function),
+            text: 'Cancel',
+          },
+          variant: 'info',
+        });
       });
     });
   });

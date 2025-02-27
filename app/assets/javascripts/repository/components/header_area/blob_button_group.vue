@@ -1,8 +1,11 @@
 <script>
 import { GlDisclosureDropdownItem, GlDisclosureDropdownGroup } from '@gitlab/ui';
 import { sprintf, __ } from '~/locale';
-import { isLoggedIn } from '~/lib/utils/common_utils';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
+import {
+  showForkSuggestion,
+  showForkSuggestionAlert,
+} from '~/repository/utils/fork_suggestion_utils';
 import { DEFAULT_BLOB_INFO } from '~/repository/constants';
 import getRefMixin from '~/repository/mixins/get_ref';
 import UploadBlobModal from '~/repository/components/upload_blob_modal.vue';
@@ -62,44 +65,26 @@ export default {
       default: () => DEFAULT_BLOB_INFO.pathLocks,
     },
   },
-  data() {
-    return {
-      isLoggedIn: isLoggedIn(),
-    };
-  },
   computed: {
     replaceFileItem() {
       return {
         text: this.$options.i18n.replace,
         extraAttrs: {
           'data-testid': 'replace',
-          // a temporary solution before resolving https://gitlab.com/gitlab-org/gitlab/-/issues/450774#note_2319974833
-          disabled: this.showForkSuggestion,
         },
       };
     },
     replaceCommitMessage() {
       return sprintf(__('Replace %{name}'), { name: this.blobInfo.name });
     },
-    canFork() {
-      const { createMergeRequestIn, forkProject } = this.userPermissions;
-
-      return this.isLoggedIn && !this.isUsingLfs && createMergeRequestIn && forkProject;
-    },
-    showSingleFileEditorForkSuggestion() {
-      return this.canFork && !this.blobInfo.canModifyBlob;
-    },
-    showWebIdeForkSuggestion() {
-      return this.canFork && !this.blobInfo.canModifyBlobWithWebIde;
-    },
-    showForkSuggestion() {
-      return this.showSingleFileEditorForkSuggestion || this.showWebIdeForkSuggestion;
+    shouldShowForkSuggestion() {
+      return showForkSuggestion(this.userPermissions, this.isUsingLfs, this.blobInfo);
     },
   },
   methods: {
     showModal() {
-      if (this.showForkSuggestion) {
-        this.$emit('fork', 'view');
+      if (this.shouldShowForkSuggestion) {
+        showForkSuggestionAlert(this.blobInfo.forkAndViewPath);
         return;
       }
 

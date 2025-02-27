@@ -2,7 +2,10 @@
 import { GlDisclosureDropdownGroup, GlDisclosureDropdownItem } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
 import { sprintf, __ } from '~/locale';
-import { isLoggedIn } from '~/lib/utils/common_utils';
+import {
+  showForkSuggestion,
+  showForkSuggestionAlert,
+} from '~/repository/utils/fork_suggestion_utils';
 import DeleteBlobModal from '~/repository/components/delete_blob_modal.vue';
 import { DEFAULT_BLOB_INFO } from '~/repository/constants';
 
@@ -43,19 +46,12 @@ export default {
       required: true,
     },
   },
-  data() {
-    return {
-      isLoggedIn: isLoggedIn(),
-    };
-  },
   computed: {
     deleteFileItem() {
       return {
         text: __('Delete'),
         extraAttrs: {
           'data-testid': 'delete',
-          // a temporary solution before resolving https://gitlab.com/gitlab-org/gitlab/-/issues/450774#note_2319974833
-          disabled: this.showForkSuggestion,
         },
       };
     },
@@ -65,25 +61,14 @@ export default {
     deleteModalCommitMessage() {
       return sprintf(__('Delete %{name}'), { name: this.blobInfo.name });
     },
-    canFork() {
-      const { createMergeRequestIn, forkProject } = this.userPermissions;
-
-      return this.isLoggedIn && !this.isUsingLfs && createMergeRequestIn && forkProject;
-    },
-    showSingleFileEditorForkSuggestion() {
-      return this.canFork && !this.blobInfo.canModifyBlob;
-    },
-    showWebIdeForkSuggestion() {
-      return this.canFork && !this.blobInfo.canModifyBlobWithWebIde;
-    },
-    showForkSuggestion() {
-      return this.showSingleFileEditorForkSuggestion || this.showWebIdeForkSuggestion;
+    shouldShowForkSuggestion() {
+      return showForkSuggestion(this.userPermissions, this.isUsingLfs, this.blobInfo);
     },
   },
   methods: {
     showModal() {
-      if (this.showForkSuggestion) {
-        this.$emit('fork', 'view');
+      if (this.shouldShowForkSuggestion) {
+        showForkSuggestionAlert(this.blobInfo.forkAndViewPath);
         return;
       }
 

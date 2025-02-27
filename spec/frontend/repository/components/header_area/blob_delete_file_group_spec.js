@@ -1,4 +1,5 @@
 import { GlDisclosureDropdownItem } from '@gitlab/ui';
+import { createAlert } from '~/alert';
 import { blobControlsDataMock } from 'ee_else_ce_jest/repository/mock_data';
 import { mountExtended } from 'helpers/vue_test_utils_helper';
 import { stubComponent } from 'helpers/stub_component';
@@ -6,6 +7,7 @@ import waitForPromises from 'helpers/wait_for_promises';
 import BlobDeleteFileGroup from '~/repository/components/header_area/blob_delete_file_group.vue';
 import CommitChangesModal from '~/repository/components/commit_changes_modal.vue';
 
+jest.mock('~/alert');
 jest.mock('~/lib/utils/common_utils', () => ({
   isLoggedIn: jest.fn().mockReturnValue(true),
 }));
@@ -99,12 +101,20 @@ describe('BlobDeleteFileGroup component', () => {
       it('does not trigger the DeleteBlobModal from the delete item', () => {
         findDeleteItem().vm.$emit('action');
 
-        expect(findDeleteItem().props('item')).toMatchObject({
-          extraAttrs: { disabled: true },
-        });
-
         expect(showDeleteBlobModalMock).not.toHaveBeenCalled();
-        expect(wrapper.emitted('fork')).toEqual([['view']]);
+        expect(createAlert).toHaveBeenCalledWith({
+          message:
+            "You can't edit files directly in this project. Fork this project and submit a merge request with your changes.",
+          primaryButton: {
+            link: 'fork/view/path',
+            text: 'Fork',
+          },
+          secondaryButton: {
+            clickHandler: expect.any(Function),
+            text: 'Cancel',
+          },
+          variant: 'info',
+        });
       });
     });
   });
