@@ -3,6 +3,8 @@
 class Admin::AbuseReportsController < Admin::ApplicationController
   feature_category :insider_threat
 
+  # Comment to trigger E2E suite for upgrades
+
   before_action :set_status_param, only: :index
   before_action :find_abuse_report, only: [:show, :moderate_user, :update, :destroy]
   before_action only: :show do

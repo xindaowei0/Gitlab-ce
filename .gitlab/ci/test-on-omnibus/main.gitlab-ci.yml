@@ -383,6 +383,7 @@ update-minor:
     - .qa
     - .update-script
   variables:
+    QA_SCENARIO: Test::Omnibus::UpdateFromPrevious
     UPDATE_TYPE: minor
     QA_RSPEC_TAGS: --tag health_check
   rules:
@@ -394,11 +395,35 @@ update-major:
     - .qa
     - .update-script
   variables:
+    QA_SCENARIO: Test::Omnibus::UpdateFromPrevious
     UPDATE_TYPE: major
     QA_RSPEC_TAGS: --tag health_check
   rules:
     - !reference [.rules:test:dependency-update-never, rules]
     - !reference [.rules:test:update, rules]
+
+update-patch:
+  extends:
+    - .qa
+    - .update-script
+  variables:
+    QA_SCENARIO: Test::Omnibus::UpdateFromPrevious
+    UPDATE_TYPE: patch
+    QA_RSPEC_TAGS: --tag health_check
+  rules:
+    - !reference [.rules:test:dependency-update-never, rules]
+    - !reference [.rules:test:update-patch, rules]
+
+update-from-patch-to-stable:
+  extends:
+    - .qa
+    - .update-to-next-script
+  variables:
+    QA_SCENARIO: Test::Omnibus::UpdateToNext
+    QA_RSPEC_TAGS: --tag health_check
+  rules:
+    - !reference [.rules:test:dependency-update-never, rules]
+    - !reference [.rules:test:update-patch, rules]
 
 update-ee-to-ce:
   extends:

@@ -74,6 +74,13 @@ stages:
     - echo "Running - '$QA_COMMAND'"
     - eval "$QA_COMMAND"
 
+.update-to-next-script:
+  script:
+    - !reference [.bundle-prefix]
+    - export QA_COMMAND="$BUNDLE_PREFIX gitlab-qa Test::Omnibus::UpdateToNext $RELEASE $GITLAB_SEMVER_VERSION $UPDATE_FROM_EDITION -- $QA_RSPEC_TAGS $RSPEC_REPORT_OPTS"
+    - echo "Running - '$QA_COMMAND'"
+    - eval "$QA_COMMAND"
+
 .docker-in-docker:
   services:
     - docker:${DOCKER_VERSION}-dind
