@@ -55,7 +55,7 @@ class LintDocsRedirect
 
   def navigation_file
     @navigation_file ||= begin
-      url = URI('https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/raw/main/data/navigation.yaml')
+      url = URI('https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/raw/main/data/en-us/navigation.yaml')
       response = Net::HTTP.get_response(url)
 
       raise "Could not download navigation.yaml. Response code: #{response.code}" if response.code != '200'
@@ -68,7 +68,7 @@ class LintDocsRedirect
 
   ##
   ## Check if the deleted/renamed file exists in
-  ## https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/data/navigation.yaml.
+  ## https://gitlab.com/gitlab-org/technical-writing/docs-gitlab-com/-/blob/main/data/en-us/navigation.yaml.
   ##
   ## We need to first convert the Markdown file path to HTML. There are two cases:
   ##
