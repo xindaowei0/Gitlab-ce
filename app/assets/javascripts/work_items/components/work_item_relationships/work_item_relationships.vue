@@ -5,6 +5,7 @@ import { cloneDeep } from 'lodash';
 
 import { s__, n__, sprintf } from '~/locale';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
+import WorkItemMediator from '../../work_item_mediator';
 
 import workItemLinkedItemsQuery from '../../graphql/work_item_linked_items.query.graphql';
 import removeLinkedItemsMutation from '../../graphql/remove_linked_items.mutation.graphql';
@@ -103,8 +104,12 @@ export default {
         this.linksRelatesTo = [];
         this.linksIsBlockedBy = [];
         this.linksBlocks = [];
+        const linkedItems = [];
+
+        const workItemMediator = new WorkItemMediator();
 
         this.linkedWorkItems.forEach((item) => {
+          linkedItems.push(item.workItem);
           if (item.linkType === LINKED_CATEGORIES_MAP.RELATES_TO) {
             this.linksRelatesTo.push(item);
           } else if (item.linkType === LINKED_CATEGORIES_MAP.IS_BLOCKED_BY) {
@@ -113,6 +118,8 @@ export default {
             this.linksBlocks.push(item);
           }
         });
+
+        workItemMediator.setLinkedItems(this.workItemReference, [...linkedItems]);
       },
       error(e) {
         this.error = e.message || this.$options.i18n.fetchError;
@@ -136,6 +143,9 @@ export default {
   computed: {
     isLoading() {
       return this.$apollo.queries.linkedWorkItems.loading;
+    },
+    workItemReference() {
+      return `${this.workItemFullPath}#${this.workItemIid}`;
     },
     childrenIds() {
       return this.linkedWorkItems.map((item) => item.workItem.id);
@@ -328,6 +338,7 @@ export default {
     :anchor-id="widgetName"
     :title="$options.i18n.title"
     :is-loading="isLoading"
+    :data-work-item-reference="workItemReference"
     is-collapsible
     persist-collapsed-state
     data-testid="work-item-relationships"
