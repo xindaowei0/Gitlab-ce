@@ -1087,12 +1087,9 @@ SAML can automatically identify a user as an
 [external user](../administration/external_users.md), based on the `external_groups`
 setting.
 
-{{< alert type="note" >}}
-
+**NOTE**:
 If the attribute specified in `groups_attribute` is incorrect or missing then the user will
 access as a standard user.
-
-{{< /alert >}}
 
 Example configuration:
 

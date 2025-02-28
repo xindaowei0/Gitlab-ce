@@ -2555,7 +2555,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_DEPENDENCY_PROXY_PASSWORD', value: 'my-token', public: false, masked: true },
           { key: 'CI_JOB_NAME', value: 'test', public: true, masked: false },
           { key: 'CI_JOB_NAME_SLUG', value: 'test', public: true, masked: false },
-          { key: 'CI_JOB_GROUP_NAME', value: 'test', public: true, masked: false },
           { key: 'CI_JOB_STAGE', value: 'test', public: true, masked: false },
           { key: 'CI_NODE_TOTAL', value: '1', public: true, masked: false },
           { key: 'CI', value: 'true', public: true, masked: false },
@@ -3266,30 +3265,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           is_expected.to include(
             { key: 'CI_NODE_TOTAL', value: total.to_s, public: true, masked: false }
           )
-        end
-
-        it 'includes CI_JOB_GROUP_NAME' do
-          is_expected.to include(
-            { key: 'CI_JOB_GROUP_NAME', value: 'test', public: true, masked: false }
-          )
-        end
-      end
-
-      context 'when parallel is a matrix' do
-        let(:config) do
-          {
-            matrix: [
-              {
-                STACK: %w[ruby python],
-                DB: %w[postgresql mysql]
-              }
-            ],
-            total: 4
-          }
-        end
-
-        it_behaves_like 'parallelized jobs config' do
-          let(:total) { 4 }
         end
       end
 
@@ -5137,7 +5112,79 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       build.clear_memoization(:build_data)
     end
 
-    context 'when project hooks exists' do
+    context 'when ci_async_build_hooks_execution flag is disabled' do
+      before do
+        stub_feature_flags(ci_async_build_hooks_execution: false)
+      end
+
+      context 'with project services' do
+        before do
+          create(:integration, active: true, job_events: true, project: project)
+        end
+
+        it 'executes services' do
+          allow_next_instance_of(Integration) do |integration|
+            expect(integration).to receive(:async_execute)
+          end
+
+          build.execute_hooks
+        end
+      end
+
+      context 'without relevant project services' do
+        before do
+          create(:integration, active: true, job_events: false, project: project)
+        end
+
+        it 'does not execute services' do
+          allow_next_instance_of(Integration) do |integration|
+            expect(integration).not_to receive(:async_execute)
+          end
+
+          build.execute_hooks
+        end
+      end
+
+      context 'with project hooks' do
+        let(:build_data) { double(:BuildData, dup: double(:DupedData)) }
+
+        before do
+          create(:project_hook, project: project, job_events: true)
+        end
+
+        it 'executes hooks' do
+          expect(::Gitlab::DataBuilder::Build)
+            .to receive(:build).with(build).and_return(build_data)
+
+          expect(build.project)
+            .to receive(:execute_hooks).with(build_data.dup, :job_hooks)
+
+          build.execute_hooks
+        end
+
+        context 'with blocked users' do
+          before do
+            allow(build).to receive(:user) { FactoryBot.build(:user, :blocked) }
+          end
+
+          it 'does not execute hooks' do
+            expect(build.project).not_to receive(:execute_hooks)
+
+            build.execute_hooks
+          end
+        end
+      end
+
+      context 'without project hooks' do
+        it 'does not execute hooks' do
+          expect(build.project).not_to receive(:execute_hooks)
+
+          build.execute_hooks
+        end
+      end
+    end
+
+    context 'when ci_async_build_hooks_execution flag is enabled' do
       let(:build_data) { double(:BuildData) }
 
       before do
@@ -6197,21 +6244,25 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
 
     before do
       allow(::Ci::JobToken::Jwt).to receive(:encode).with(build).and_return(jwt_token)
-      build.set_token(database_token)
-      allow(build).to receive_message_chain(:user, :has_composite_identity?).and_return(composite_identity?)
-      allow(build).to receive_message_chain(:namespace, :root_ancestor, :namespace_settings, :jwt_ci_cd_job_token_enabled?)
-        .and_return(jwt_enabled?)
     end
 
-    where(:composite_identity?, :jwt_enabled?, :expected_token) do
-      true  | true  | ref(:jwt_token)
-      true  | false | ref(:jwt_token)
-      false | true  | ref(:jwt_token)
-      false | false | ref(:database_token)
-    end
+    it { is_expected.to eq(jwt_token) }
 
-    with_them do
-      it { is_expected.to eq(expected_token) }
+    context 'when ci_job_token_jwt feature flag is disabled' do
+      before do
+        stub_feature_flags(ci_job_token_jwt: false)
+        build.set_token(database_token)
+      end
+
+      it { is_expected.to eq(database_token) }
+
+      context 'when job user requires composite identity' do
+        before do
+          allow(build).to receive_message_chain(:user, :has_composite_identity?).and_return(true)
+        end
+
+        it { is_expected.to eq(jwt_token) }
+      end
     end
   end
 

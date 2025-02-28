@@ -13,15 +13,7 @@ title: REST API
 
 {{< /details >}}
 
-Automate your workflows and build integrations with the GitLab REST API:
-
-- Create custom tools to manage your GitLab resources at scale without manual intervention.
-- Improve collaboration by integrating GitLab data directly into your applications.
-- Manage CI/CD processes across multiple projects with precision.
-- Control user access programmatically to maintain consistent permissions across your organization.
-
-The REST API uses standard HTTP methods and JSON data formats
-for compatibility with your existing tools and systems.
+Use the GitLab REST API to retrieve data by using any compatible REST API client.
 
 ## Make a REST API request
 

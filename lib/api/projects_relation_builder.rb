@@ -14,9 +14,7 @@ module API
 
         preload_repository_cache(projects_relation)
 
-        if options[:current_user]
-          Preloaders::UserMaxAccessLevelInProjectsPreloader.new(projects_relation, options[:current_user]).execute
-        end
+        Preloaders::UserMaxAccessLevelInProjectsPreloader.new(projects_relation, options[:current_user]).execute if options[:current_user]
 
         preload_member_roles(projects_relation, options[:current_user]) if options[:current_user]
         preload_groups(projects_relation) if options[:with] == Entities::Project
@@ -26,7 +24,7 @@ module API
 
       # This is overridden by the specific Entity class to
       # preload assocations that it needs
-      def preload_relation(projects_relation, _options = {})
+      def preload_relation(projects_relation, options = {})
         projects_relation
       end
 
