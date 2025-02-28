@@ -1,6 +1,7 @@
 import { GlAnimatedSidebarIcon } from '@gitlab/ui';
 import { mount } from '@vue/test-utils';
 import { nextTick } from 'vue';
+import { createTestingPinia } from '@pinia/testing';
 import getDiffWithCommit from 'test_fixtures/merge_request_diffs/with_commit.json';
 import setWindowLocation from 'helpers/set_window_location_helper';
 import { TEST_HOST } from 'helpers/test_constants';
@@ -28,6 +29,7 @@ describe('CompareVersions', () => {
       store.state.diffs.commit = { ...store.state.diffs.commit, ...commitArgs };
     }
 
+    const pinia = createTestingPinia();
     wrapper = mount(CompareVersionsComponent, {
       propsData: {
         toggleFileTreeVisible: true,
@@ -36,6 +38,7 @@ describe('CompareVersions', () => {
       mocks: {
         $store: store,
       },
+      pinia,
     });
   };
   const findCompareSourceDropdown = () => wrapper.find('.mr-version-dropdown');

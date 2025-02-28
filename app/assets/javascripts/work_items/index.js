@@ -16,7 +16,7 @@ import { createRouter } from './router';
 
 Vue.use(VueApollo);
 
-export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}) => {
+export const initWorkItemsRoot = ({ workItemType, workspaceType } = {}) => {
   const el = document.querySelector('#js-work-items');
 
   if (!el) {
@@ -148,7 +148,6 @@ export const initWorkItemsRoot = ({ workItemType, workspaceType, withTabs } = {}
       return createElement(App, {
         props: {
           newCommentTemplatePaths: JSON.parse(newCommentTemplatePaths),
-          withTabs,
         },
       });
     },

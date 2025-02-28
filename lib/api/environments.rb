@@ -85,15 +85,14 @@ module API
           agent = ::Clusters::AgentsFinder.new(user_project, current_user).execute.find_by_id(params[:cluster_agent_id])
 
           bad_request!("cluster agent doesn't exist or cannot be associated with this environment") unless agent
-          params[:cluster_agent] = agent
         end
 
-        response = ::Environments::CreateService.new(user_project, current_user, params).execute
+        environment = user_project.environments.create(params)
 
-        if response.success?
-          present response.payload[:environment], with: Entities::Environment, current_user: current_user
+        if environment.persisted?
+          present environment, with: Entities::Environment, current_user: current_user
         else
-          render_api_error!(response.message, 400)
+          render_validation_error!(environment)
         end
       end
 

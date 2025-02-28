@@ -13,13 +13,8 @@ title: GitLab Duo add-ons
 
 {{< /details >}}
 
-GitLab Duo add-ons extend your Premium or Ultimate subscription with AI-powered features.
-Use GitLab Duo to help accelerate development workflows, reduce repetitive coding tasks,
-and gain deeper insights across your projects.
-
-Purchase GitLab Duo seats and assign them to team members.
-The seat-based model gives you control over feature access and cost management
-based on your specific team needs.
+You can purchase GitLab Duo seats to give users in your organization access to more GitLab features. GitLab Duo is only available for Premium and Ultimate customers.
+Access to features provided by GitLab Duo is managed through seat assignment. GitLab Duo can be assigned to any user in your group namespace or instance.
 
 ## Purchase GitLab Duo
 
@@ -158,7 +153,7 @@ Prerequisites:
    - To remove users from seats, select **Remove seat**, then **Remove seats** to confirm.
 1. To the right of the user, turn on the toggle to assign a GitLab Duo seat.
 
-Administrators of self-managed instances can also use a [Rake task](../administration/raketasks/user_management.md#bulk-assign-users-to-gitlab-duo-pro) to assign or remove seats in bulk.
+Administrators of self-managed instances can also use a [Rake task](../raketasks/user_management.md#bulk-assign-users-to-gitlab-duo-pro) to assign or remove seats in bulk.
 
 #### Managing GitLab Duo seats with LDAP configuration
 
