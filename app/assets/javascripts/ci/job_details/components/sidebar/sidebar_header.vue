@@ -7,6 +7,7 @@ import { TYPENAME_COMMIT_STATUS } from '~/graphql_shared/constants';
 import { convertToGraphQLId } from '~/graphql_shared/utils';
 import { __, s__ } from '~/locale';
 import { JOB_GRAPHQL_ERRORS, forwardDeploymentFailureModalId, PASSED_STATUS } from '~/ci/constants';
+import PipelineVariablesPermissionsMixin from '~/ci/mixins/pipeline_variables_permissions_mixin';
 import GetJob from '../../graphql/queries/get_job.query.graphql';
 import JobSidebarRetryButton from './job_sidebar_retry_button.vue';
 
@@ -29,7 +30,8 @@ export default {
     GlButton,
     JobSidebarRetryButton,
   },
-  inject: ['projectPath'],
+  mixins: [PipelineVariablesPermissionsMixin],
+  inject: ['projectPath', 'userRole'],
   apollo: {
     job: {
       query: GetJob,
@@ -74,7 +76,11 @@ export default {
         : this.$options.i18n.retryJobLabel;
     },
     canShowJobRetryButton() {
-      return this.restJob.retry_path && !this.$apollo.queries.job.loading;
+      return (
+        this.restJob.retry_path &&
+        !this.$apollo.queries.job.loading &&
+        this.canViewPipelineVariables
+      );
     },
     jobConfirmationMessage() {
       return this.restJob.status.action.confirmation_message;
