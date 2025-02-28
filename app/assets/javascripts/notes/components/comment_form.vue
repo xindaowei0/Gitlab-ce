@@ -30,13 +30,11 @@ import issuableStateMixin from '../mixins/issuable_state';
 import CommentFieldLayout from './comment_field_layout.vue';
 import CommentTypeDropdown from './comment_type_dropdown.vue';
 import DiscussionLockedWidget from './discussion_locked_widget.vue';
-import NoteSignedOutWidget from './note_signed_out_widget.vue';
 
 export default {
   name: 'CommentForm',
   i18n: COMMENT_FORM,
   components: {
-    NoteSignedOutWidget,
     DiscussionLockedWidget,
     MarkdownEditor,
     GlAlert,
@@ -46,10 +44,6 @@ export default {
     CommentFieldLayout,
     CommentTypeDropdown,
     GlFormCheckbox,
-    CommentTemperature: () =>
-      import(
-        /* webpackChunkName: 'comment_temperature' */ 'ee_component/ai/components/comment_temperature.vue'
-      ),
   },
   directives: {
     GlTooltip: GlTooltipDirective,
@@ -372,131 +366,112 @@ export default {
 
 <template>
   <div>
-    <note-signed-out-widget v-if="!isLoggedIn" />
-    <discussion-locked-widget v-else-if="!canCreateNote" :issuable-type="noteableDisplayName" />
-    <ul v-else-if="canCreateNote" class="notes notes-form timeline">
+    <ul v-if="canCreateNote || !isLoggedIn" class="notes notes-form timeline">
       <timeline-entry-item class="note-form">
         <div class="flash-container gl-mb-2"></div>
         <gl-alert
           v-for="(error, index) in errors"
           :key="index"
           variant="danger"
-          class="gl-mb-2"
-          @dismiss="() => dismissError(index)"
+          dismissible
+          @dismiss="dismissError(index)"
         >
           {{ error }}
         </gl-alert>
-        <div class="timeline-content timeline-content-form">
-          <form
-            ref="commentForm"
-            class="new-note common-note-form gfm-form js-main-target-form"
-            data-testid="comment-form"
-            @submit.stop.prevent
-          >
-            <comment-field-layout
-              :with-alert-container="true"
-              :is-internal-note="noteIsInternal"
-              :note="note"
-              :noteable-data="getNoteableData"
-              :noteable-type="noteableType"
-            >
+        <div :class="{ 'is-submitting': isSubmitting }">
+          <comment-field-layout>
+            <template #editor>
               <markdown-editor
+                v-if="isLoggedIn"
                 ref="markdownEditor"
                 :value="note"
-                :render-markdown-path="markdownPreviewPath"
                 :markdown-docs-path="markdownDocsPath"
-                :add-spacing-classes="false"
-                :form-field-props="formFieldProps"
-                :autosave-key="autosaveKey"
-                :disabled="shouldDisableField"
-                :autocomplete-data-sources="autocompleteDataSources"
-                :noteable-type="noteableType"
-                supports-quick-actions
-                @keydown.up="editCurrentUserLastNote()"
-                @keydown.shift.meta.enter="handleSave()"
-                @keydown.shift.ctrl.enter="handleSave()"
-                @keydown.meta.enter.exact="handleEnter()"
-                @keydown.ctrl.enter.exact="handleEnter()"
+                :markdown-preview-path="markdownPreviewPath"
+                :enable-autocomplete="true"
+                :autocomplete-sources="autocompleteDataSources"
+                :line-content="true"
+                :field-props="formFieldProps"
+                :is-submitting="isSubmitting"
+                :render-layout="false"
+                :should-disable-field="shouldDisableField"
                 @input="onInput"
+                @append="append"
               />
-            </comment-field-layout>
-            <comment-temperature
-              v-if="glAbilities.measureCommentTemperature"
-              ref="commentTemperature"
-              v-model="note"
-              :item-id="getNoteableData.id"
-              :item-type="noteableType"
-              :user-id="getUserData.id"
-              @save="handleSave({ ...saveNoteParams, shouldMeasureTemperature: false })"
-            />
-            <div class="note-form-actions gl-flex gl-flex-wrap gl-gap-3">
-              <gl-form-checkbox
-                v-if="canSetInternalNote"
-                v-model="noteIsInternal"
-                class="gl-basis-full"
-                data-testid="internal-note-checkbox"
+              <div v-else>
+                <gl-button :href="signInLink">
+                  {{ $options.i18n.signInToComment }}
+                </gl-button>
+              </div>
+            </template>
+          </comment-field-layout>
+          <div class="note-form-actions gl-flex gl-flex-wrap gl-gap-3">
+            <gl-form-checkbox
+              v-if="canSetInternalNote"
+              v-model="noteIsInternal"
+              class="gl-basis-full"
+              data-testid="internal-note-checkbox"
+            >
+              {{ $options.i18n.internal }}
+              <help-icon
+                v-gl-tooltip:tooltipcontainer.bottom
+                :title="$options.i18n.internalVisibility"
+              />
+            </gl-form-checkbox>
+            <template v-if="hasDrafts">
+              <gl-button
+                :disabled="disableSubmitButton"
+                data-testid="add-to-review-button"
+                category="primary"
+                variant="confirm"
+                @click="handleSaveDraft()"
               >
-                {{ $options.i18n.internal }}
-                <help-icon
-                  v-gl-tooltip:tooltipcontainer.bottom
-                  :title="$options.i18n.internalVisibility"
-                />
-              </gl-form-checkbox>
-              <template v-if="hasDrafts">
+                {{ $options.i18n.addToReview }}
+              </gl-button>
+              <gl-button
+                :disabled="disableSubmitButton"
+                data-testid="add-comment-now-button"
+                category="secondary"
+                @click.prevent="handleSave()"
+                >{{ $options.i18n.addCommentNow }}</gl-button
+              >
+            </template>
+            <template v-else>
+              <comment-type-dropdown
+                v-model="noteType"
+                data-testid="comment-button"
+                :disabled="disableSubmitButton"
+                :tracking-label="trackingLabel"
+                :is-internal-note="noteIsInternal"
+                :noteable-display-name="noteableDisplayName"
+                :discussions-require-resolution="discussionsRequireResolution"
+                class="!gl-mb-0"
+                @click="handleSave"
+              />
+              <template v-if="isMergeRequest">
                 <gl-button
                   :disabled="disableSubmitButton"
-                  data-testid="add-to-review-button"
-                  category="primary"
+                  data-testid="start-review-button"
+                  category="secondary"
                   variant="confirm"
                   @click="handleSaveDraft()"
                 >
-                  {{ $options.i18n.addToReview }}
+                  {{ $options.i18n.startReview }}
                 </gl-button>
-                <gl-button
-                  :disabled="disableSubmitButton"
-                  data-testid="add-comment-now-button"
-                  category="secondary"
-                  @click.prevent="handleSave()"
-                  >{{ $options.i18n.addCommentNow }}</gl-button
-                >
               </template>
-              <template v-else>
-                <comment-type-dropdown
-                  v-model="noteType"
-                  data-testid="comment-button"
-                  :disabled="disableSubmitButton"
-                  :tracking-label="trackingLabel"
-                  :is-internal-note="noteIsInternal"
-                  :noteable-display-name="noteableDisplayName"
-                  :discussions-require-resolution="discussionsRequireResolution"
-                  class="!gl-mb-0"
-                  @click="handleSave"
-                />
-                <template v-if="isMergeRequest">
-                  <gl-button
-                    :disabled="disableSubmitButton"
-                    data-testid="start-review-button"
-                    category="secondary"
-                    variant="confirm"
-                    @click="handleSaveDraft()"
-                  >
-                    {{ $options.i18n.startReview }}
-                  </gl-button>
-                </template>
-              </template>
-              <gl-button
-                v-if="canToggleIssueState"
-                :loading="isToggleStateButtonLoading"
-                :class="[actionButtonClassNames, 'btn-comment btn-comment-and-close']"
-                :disabled="isSubmitting"
-                data-testid="close-reopen-button"
-                @click="handleSave({ withIssueAction: true })"
-                >{{ issueActionButtonTitle }}</gl-button
-              >
-            </div>
-          </form>
+            </template>
+            <gl-button
+              v-if="canToggleIssueState"
+              :loading="isToggleStateButtonLoading"
+              :class="[actionButtonClassNames, 'btn-comment btn-comment-and-close']"
+              :disabled="isSubmitting"
+              data-testid="close-reopen-button"
+              @click="handleSave({ withIssueAction: true })"
+              >{{ issueActionButtonTitle }}</gl-button
+            >
+          </div>
         </div>
       </timeline-entry-item>
     </ul>
+    <discussion-locked-widget v-else-if="!canCreateNote" :issuable-type="noteableDisplayName" />
   </div>
 </template>

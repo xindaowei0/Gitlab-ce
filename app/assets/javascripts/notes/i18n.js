@@ -1,4 +1,4 @@
-import { __, s__ } from '~/locale';
+import { __ } from '~/locale';
 
 export const COMMENT_FORM = {
   GENERIC_UNSUBMITTABLE_NETWORK: __(
@@ -16,9 +16,9 @@ export const COMMENT_FORM = {
   epic: __('epic'),
   bodyPlaceholder: __('Write a comment or drag your files here…'),
   bodyPlaceholderInternal: __('Write an internal note or drag your files here…'),
-  internal: s__('Notes|Make this an internal note'),
-  internalVisibility: s__(
-    'Notes|Internal notes are only visible to members with the role of Planner or higher',
+  internal: __('Internal'),
+  internalVisibility: __(
+    'Internal notes are visible only to team members with at least Reporter access level.',
   ),
   discussionThatNeedsResolution: __(
     'Discuss a specific suggestion or question that needs to be resolved.',
@@ -52,9 +52,14 @@ export const COMMENT_FORM = {
     saveComment: __('Add comment to review'),
   },
   addToReview: __('Add to review'),
-  startReview: __('Start review'),
+  startReview: __('Start a review'),
   addCommentNow: __('Add comment now'),
   addThreadNow: __('Add thread now'),
+  signInToComment: __('Sign in to comment'),
+  signInRequired: __('Sign in required'),
+  signIn: __('Sign in'),
+  cancel: __('Cancel'),
+  pleaseSignInToReply: __('Please sign in to reply to this discussion.'),
 };
 
 export const EDITED_TEXT = {

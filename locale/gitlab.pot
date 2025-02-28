@@ -31271,6 +31271,9 @@ msgstr ""
 msgid "Internal note"
 msgstr ""
 
+msgid "Internal notes are visible only to team members with at least Reporter access level."
+msgstr ""
+
 msgid "Internal users"
 msgstr ""
 
@@ -43495,6 +43498,9 @@ msgstr ""
 msgid "Please set the admin account password."
 msgstr ""
 
+msgid "Please sign in to reply to this discussion."
+msgstr ""
+
 msgid "Please solve the captcha"
 msgstr ""
 
@@ -54979,7 +54985,13 @@ msgstr ""
 msgid "Sign in preview"
 msgstr ""
 
+msgid "Sign in required"
+msgstr ""
+
 msgid "Sign in to GitLab"
+msgstr ""
+
+msgid "Sign in to comment"
 msgstr ""
 
 msgid "Sign in using smart card"
@@ -56158,9 +56170,6 @@ msgid "Start merge train"
 msgstr ""
 
 msgid "Start merge train…"
-msgstr ""
-
-msgid "Start review"
 msgstr ""
 
 msgid "Start search"

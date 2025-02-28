@@ -2,7 +2,6 @@
 import { GlButton } from '@gitlab/ui';
 // eslint-disable-next-line no-restricted-imports
 import { mapGetters } from 'vuex';
-import NoteSignedOutWidget from '~/notes/components/note_signed_out_widget.vue';
 import DiscussionLockedWidget from '~/notes/components/discussion_locked_widget.vue';
 import { COMMENT_FORM } from '../../notes/i18n';
 
@@ -17,7 +16,6 @@ export default {
   components: {
     GlButton,
     DiscussionLockedWidget,
-    NoteSignedOutWidget,
   },
   props: {
     hasForm: {
@@ -42,6 +40,9 @@ export default {
     canCreateNote() {
       return this.userCanReply && this.getNoteableData.current_user.can_create_note;
     },
+    signInLink() {
+      return '/users/sign_in';
+    },
   },
 };
 </script>
@@ -53,14 +54,16 @@ export default {
       :issuable-type="$options.i18n.COMMENT_FORM.mergeRequest"
       class="!gl-mt-0 gl-grow"
     />
-    <template v-else-if="isLoggedIn">
-      <slot v-if="hasForm" name="form"></slot>
+    <template v-else>
+      <slot v-if="hasForm && isLoggedIn" name="form"></slot>
       <template v-else-if="renderReplyPlaceholder">
-        <gl-button @click="$emit('showNewDiscussionForm')">
+        <gl-button
+          :href="!isLoggedIn ? signInLink : null"
+          @click="isLoggedIn ? $emit('showNewDiscussionForm') : null"
+        >
           {{ $options.i18n.START_THREAD }}
         </gl-button>
       </template>
     </template>
-    <note-signed-out-widget v-else />
   </div>
 </template>

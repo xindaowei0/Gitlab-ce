@@ -34,6 +34,10 @@ export default {
       type: Boolean,
       required: true,
     },
+    isLoggedIn: {
+      type: Boolean,
+      required: true,
+    },
   },
   computed: {
     resolvableNotes() {
@@ -42,13 +46,20 @@ export default {
     userCanResolveDiscussion() {
       return this.resolvableNotes.every((note) => note.current_user?.can_resolve_discussion);
     },
+    signInLink() {
+      return '/users/sign_in';
+    },
   },
 };
 </script>
 
 <template>
   <div class="discussion-with-resolve-btn clearfix">
-    <discussion-reply-placeholder @focus="$emit('showReplyForm')" />
+    <discussion-reply-placeholder
+      :is-logged-in="isLoggedIn"
+      :sign-in-link="signInLink"
+      @focus="$emit('showReplyForm')"
+    />
 
     <div v-if="userCanResolveDiscussion" class="btn-group discussion-actions" role="group">
       <div class="btn-group">

@@ -363,17 +363,18 @@ export default {
                 >
                   <div class="flash-container !gl-mt-0 gl-mb-2"></div>
                   <discussion-actions
-                    v-if="!isReplying && userCanReply"
+                    v-if="!isReplying"
                     :discussion="discussion"
                     :is-resolving="isResolving"
                     :resolve-button-title="resolveButtonTitle"
                     :resolve-with-issue-path="resolveWithIssuePath"
                     :should-show-jump-to-next-discussion="shouldShowJumpToNextDiscussion"
+                    :is-logged-in="isLoggedIn"
                     @showReplyForm="showReplyForm"
                     @resolve="resolveHandler"
                   />
                   <note-form
-                    v-if="isReplying"
+                    v-if="isReplying && isLoggedIn"
                     ref="noteForm"
                     :discussion="discussion"
                     :diff-file="diffFile"
@@ -385,7 +386,6 @@ export default {
                     @handleFormUpdate="saveReply"
                     @cancelForm="cancelReplyForm"
                   />
-                  <note-signed-out-widget v-if="!isLoggedIn" />
                 </li>
               </template>
             </discussion-notes>
