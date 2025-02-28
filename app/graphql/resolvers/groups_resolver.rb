@@ -3,6 +3,7 @@
 module Resolvers
   class GroupsResolver < BaseResolver
     include ResolvesGroups
+    include Gitlab::Graphql::Authorize::AuthorizeResource
 
     type Types::GroupType.connection_type, null: true
 
@@ -32,12 +33,28 @@ module Resolvers
         "for example: `id_desc` or `name_asc`",
       default_value: 'name_asc'
 
+    argument :parent_path, GraphQL::Types::ID,
+      required: false,
+      description: 'Full path of the parent group.'
+
     private
 
-    def resolve_groups(**args)
+    def resolve_groups(parent_path:, **args)
+      args[:parent] = find_authorized_parent!(parent_path) unless parent_path.nil?
+
       GroupsFinder
         .new(context[:current_user], args)
         .execute
+    end
+
+    def find_authorized_parent!(path)
+      group = Group.find_by_full_path(path)
+
+      unless Ability.allowed?(current_user, :read_group, group)
+        raise_resource_not_available_error! format(_('Could not find a Group with path %{path}'), path: path)
+      end
+
+      group
     end
   end
 end

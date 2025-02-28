@@ -16985,6 +16985,9 @@ msgstr ""
 msgid "Could not fetch training providers. Please refresh the page, or try again later."
 msgstr ""
 
+msgid "Could not find a Group with path %{path}"
+msgstr ""
+
 msgid "Could not find design."
 msgstr ""
 
@@ -49247,9 +49250,6 @@ msgstr ""
 msgid "Run manual or delayed jobs"
 msgstr ""
 
-msgid "Run not found"
-msgstr ""
-
 msgid "Run pipeline"
 msgstr ""
 
@@ -49263,6 +49263,12 @@ msgid "Run this job again in order to create the necessary resources."
 msgstr ""
 
 msgid "Run untagged jobs"
+msgstr ""
+
+msgid "Run with eid not found"
+msgstr ""
+
+msgid "Run with id not found"
 msgstr ""
 
 msgid "Runner"
