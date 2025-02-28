@@ -12665,7 +12665,7 @@ All connection fields support the following pagination arguments:
 | `first` | [`Int`](#int) | Returns the first _n_ elements from the list. |
 | `last` | [`Int`](#int) | Returns the last _n_ elements from the list. |
 
-Since these arguments are common to all connection fields, they are not repeated for each connection.
+Because these arguments are common to all connection fields, they are not repeated for each connection.
 
 ### Connection fields
 
@@ -44312,7 +44312,7 @@ An example `AwardableID` is: `"gid://gitlab/Awardable/1"`.
 
 ### `BigInt`
 
-Represents non-fractional signed whole numeric values. Since the value may exceed the size of a 32-bit integer, it's encoded as a string.
+Represents non-fractional signed whole numeric values. Because the value may exceed the size of a 32-bit integer, it's encoded as a string.
 
 ### `BoardID`
 
