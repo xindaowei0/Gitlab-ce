@@ -5740,8 +5740,8 @@ export const createWorkItemQueryResponse = {
             __typename: 'WorkItemWidgetHealthStatus',
           },
           {
-            type: 'STATUS',
-            __typename: 'WorkItemWidgetStatus',
+            type: 'VERIFICATION_STATUS',
+            __typename: 'WorkItemWidgetVerificationStatus',
           },
           {
             type: 'NOTIFICATIONS',

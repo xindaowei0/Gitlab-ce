@@ -848,7 +848,7 @@ export default {
         <work-item-loading v-if="workItemLoading" />
         <gl-empty-state
           v-else-if="error"
-          :title="s__('WorkItem|Work item not found')"
+          :title="$options.i18n.fetchErrorTitle"
           :description="error"
           :svg-path="$options.noAccessSvg"
         />
@@ -1058,7 +1058,7 @@ export default {
                   @change="onUploadDesign"
                 >
                   <template #upload-text>
-                    {{ s__('DesignManagement|Drag images here to add designs.') }}
+                    {{ $options.i18n.addDesignEmptyState }}
                   </template>
                 </design-dropzone>
               </template>

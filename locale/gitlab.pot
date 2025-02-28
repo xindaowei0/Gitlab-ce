@@ -5406,9 +5406,6 @@ msgstr ""
 msgid "AiPowered|Assign seats"
 msgstr ""
 
-msgid "AiPowered|Beta Self-hosted models"
-msgstr ""
-
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
@@ -5499,6 +5496,9 @@ msgstr ""
 msgid "AiPowered|Self-hosted AI models"
 msgstr ""
 
+msgid "AiPowered|Self-hosted models"
+msgstr ""
+
 msgid "AiPowered|Setting unavailable"
 msgstr ""
 
@@ -5514,7 +5514,7 @@ msgstr ""
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
-msgid "AiPowered|Use beta self-hosted models features"
+msgid "AiPowered|Use self-hosted models features"
 msgstr ""
 
 msgid "AiPowered|View GitLab Duo settings"
@@ -6587,6 +6587,9 @@ msgid "An error occurred while fetching reference"
 msgstr ""
 
 msgid "An error occurred while fetching reviewers."
+msgstr ""
+
+msgid "An error occurred while fetching secrets, please try again."
 msgstr ""
 
 msgid "An error occurred while fetching tags. Retry the search."
@@ -12460,9 +12463,6 @@ msgstr ""
 msgid "CiVariables|Cancel"
 msgstr ""
 
-msgid "CiVariables|Default role to use pipeline variables"
-msgstr ""
-
 msgid "CiVariables|Delete variable"
 msgstr ""
 
@@ -12529,9 +12529,6 @@ msgstr ""
 msgid "CiVariables|No matching values"
 msgstr ""
 
-msgid "CiVariables|Pipeline variable access role successfully updated."
-msgstr ""
-
 msgid "CiVariables|Pipeline variable minimum override role successfully updated."
 msgstr ""
 
@@ -12562,9 +12559,6 @@ msgstr ""
 msgid "CiVariables|Search values"
 msgstr ""
 
-msgid "CiVariables|Select the default minimum role to use in new projects, to run a new pipeline with pipeline variables."
-msgstr ""
-
 msgid "CiVariables|Select the minimum role that is allowed to run a new pipeline with pipeline variables."
 msgstr ""
 
@@ -12593,12 +12587,6 @@ msgid "CiVariables|The value is masked and hidden permanently."
 msgstr ""
 
 msgid "CiVariables|The value must have %{charsAmount} characters."
-msgstr ""
-
-msgid "CiVariables|There was a problem fetching the pipeline variables default role."
-msgstr ""
-
-msgid "CiVariables|There was a problem updating the pipeline variables default role setting."
 msgstr ""
 
 msgid "CiVariables|There was an error fetching the inherited CI variables."
@@ -19832,9 +19820,6 @@ msgstr ""
 msgid "Dependencies|Unknown path"
 msgstr ""
 
-msgid "Dependencies|View dependency paths"
-msgstr ""
-
 msgid "Dependencies|Vulnerabilities"
 msgstr ""
 
@@ -26668,15 +26653,6 @@ msgstr ""
 msgid "Gitea import"
 msgstr ""
 
-msgid "GithubImporter|%{codeStart}read:org%{codeEnd} (optional): Used to import collaborators from GitHub repositories, or if your project has Git LFS files."
-msgstr ""
-
-msgid "GithubImporter|%{codeStart}repo%{codeEnd}: Used to display a list of your public and private repositories that are available to connect to."
-msgstr ""
-
-msgid "GithubImporter|%{codeStart}repo%{codeEnd}: Used to display a list of your public and private repositories that are available to import from."
-msgstr ""
-
 msgid "GithubImporter|%{code_start}read:org%{code_end} (optional): Used to import collaborators from GitHub repositories, or if your project has Git LFS files."
 msgstr ""
 
@@ -26764,13 +26740,7 @@ msgstr ""
 msgid "GithubImport|\"%{repository_name}\" size (%{repository_size}) is larger than the limit of %{limit}."
 msgstr ""
 
-msgid "GithubImport|%{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "GithubImport|%{link_start}Learn more%{link_end}."
-msgstr ""
-
-msgid "GithubImport|Create and provide your GitHub %{linkStart}personal access token%{linkEnd}."
 msgstr ""
 
 msgid "GithubImport|Create and provide your GitHub %{link_start}personal access token%{link_end}."
@@ -37438,9 +37408,6 @@ msgstr ""
 msgid "My-Reaction"
 msgstr ""
 
-msgid "N/A"
-msgstr ""
-
 msgid "NEW"
 msgstr ""
 
@@ -46251,12 +46218,6 @@ msgstr ""
 msgid "ProjectsNew|Analyze your source code for known security vulnerabilities."
 msgstr ""
 
-msgid "ProjectsNew|Authenticate through GitHub"
-msgstr ""
-
-msgid "ProjectsNew|Authenticate with GitHub"
-msgstr ""
-
 msgid "ProjectsNew|Available only for projects within groups"
 msgstr ""
 
@@ -49247,6 +49208,9 @@ msgstr ""
 msgid "Run manual or delayed jobs"
 msgstr ""
 
+msgid "Run not found"
+msgstr ""
+
 msgid "Run pipeline"
 msgstr ""
 
@@ -49260,12 +49224,6 @@ msgid "Run this job again in order to create the necessary resources."
 msgstr ""
 
 msgid "Run untagged jobs"
-msgstr ""
-
-msgid "Run with eid not found"
-msgstr ""
-
-msgid "Run with id not found"
 msgstr ""
 
 msgid "Runner"
@@ -50855,6 +50813,9 @@ msgstr ""
 msgid "ScanResultPolicy|All licenses have been selected"
 msgstr ""
 
+msgid "ScanResultPolicy|Allow except on"
+msgstr ""
+
 msgid "ScanResultPolicy|Allow the merge request to proceed, even if not all criteria are met"
 msgstr ""
 
@@ -50900,6 +50861,9 @@ msgstr ""
 msgid "ScanResultPolicy|Denied license"
 msgstr ""
 
+msgid "ScanResultPolicy|Deny except on"
+msgstr ""
+
 msgid "ScanResultPolicy|Don't show me this again"
 msgstr ""
 
@@ -50916,9 +50880,6 @@ msgid "ScanResultPolicy|Edit denylist"
 msgstr ""
 
 msgid "ScanResultPolicy|Except"
-msgstr ""
-
-msgid "ScanResultPolicy|Exceptions that require approval"
 msgstr ""
 
 msgid "ScanResultPolicy|Fail closed"
@@ -51086,9 +51047,6 @@ msgstr ""
 msgid "ScanResultPolicy|Severity is:"
 msgstr ""
 
-msgid "ScanResultPolicy|Specify the packages where this license requires approval before use"
-msgstr ""
-
 msgid "ScanResultPolicy|Status is:"
 msgstr ""
 
@@ -51096,6 +51054,9 @@ msgid "ScanResultPolicy|The product %{verb} use the selected licenses"
 msgstr ""
 
 msgid "ScanResultPolicy|Unknown"
+msgstr ""
+
+msgid "ScanResultPolicy|Use purl format for package paths: %{schemaStart}scheme:type/namespace/name@version?qualifiers#subpath%{schemaEnd}. For multiple packages, separate paths with comma \",\"."
 msgstr ""
 
 msgid "ScanResultPolicy|When %{scanType} %{scanners} runs against the %{branches} %{branchExceptions} and find(s) %{vulnerabilitiesNumber} %{boldDescription} of the following criteria:"
@@ -51592,9 +51553,6 @@ msgstr ""
 msgid "Secrets|Add secret"
 msgstr ""
 
-msgid "Secrets|An error occurred while fetching secrets. Please try again."
-msgstr ""
-
 msgid "Secrets|An error occurred while fetching the Secret manager status. Please try again."
 msgstr ""
 
@@ -51668,6 +51626,9 @@ msgid "Secrets|Secrets can be items like API tokens, database credentials, or pr
 msgstr ""
 
 msgid "Secrets|Select a reminder interval"
+msgstr ""
+
+msgid "Secrets|Status"
 msgstr ""
 
 msgid "Secrets|Stored secrets"
@@ -52209,6 +52170,9 @@ msgstr ""
 msgid "SecurityOrchestration|All types"
 msgstr ""
 
+msgid "SecurityOrchestration|Allow except on these packages"
+msgstr ""
+
 msgid "SecurityOrchestration|Allowed licenses"
 msgstr ""
 
@@ -52345,6 +52309,9 @@ msgid "SecurityOrchestration|Delete policy: %{policy}"
 msgstr ""
 
 msgid "SecurityOrchestration|Denied licenses"
+msgstr ""
+
+msgid "SecurityOrchestration|Deny except on these packages"
 msgstr ""
 
 msgid "SecurityOrchestration|Denylist details"
@@ -52877,7 +52844,7 @@ msgstr ""
 msgid "SecurityOrchestration|This %{namespaceType} does not contain any security policies."
 msgstr ""
 
-msgid "SecurityOrchestration|This %{namespaceType} is not linked to a security policy project. Either link it to an existing project or create a new policy, which will create a new project that you can use as a security policy project. For help, see %{linkStart}policies%{linkEnd}."
+msgid "SecurityOrchestration|This %{namespaceType} is not linked to a security policy project"
 msgstr ""
 
 msgid "SecurityOrchestration|This applies to following compliance frameworks:"
@@ -52956,9 +52923,6 @@ msgid "SecurityOrchestration|Use a scan execution policy to create rules which %
 msgstr ""
 
 msgid "SecurityOrchestration|Use default mode for scoping"
-msgstr ""
-
-msgid "SecurityOrchestration|Use the format %{schemaStart}path-to-package@package-version%{schemaEnd}. For multiple packages, separate paths with commas. For example: path/file1.yaml@1.1.1, path/file2.yaml@2.2.2"
 msgstr ""
 
 msgid "SecurityOrchestration|Users can skip pipelines"
@@ -53568,9 +53532,6 @@ msgid "SecurityReports|Select action"
 msgstr ""
 
 msgid "SecurityReports|Select dismissal reason"
-msgstr ""
-
-msgid "SecurityReports|Select project"
 msgstr ""
 
 msgid "SecurityReports|Select severity"
@@ -62672,9 +62633,6 @@ msgid "Use issues to collaborate on ideas, solve problems, and plan work"
 msgstr ""
 
 msgid "Use one line per URI"
-msgstr ""
-
-msgid "Use personal access token"
 msgstr ""
 
 msgid "Use primary email (%{email})"

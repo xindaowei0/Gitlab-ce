@@ -12,13 +12,11 @@ title: Import and migrate groups and projects
 
 {{< /details >}}
 
-Bring your existing work into GitLab and preserve your contribution history.
-Consolidate projects from multiple platforms or transfer data between GitLab instances.
-
-GitLab offers different methods to:
+To bring existing projects to GitLab, or copy GitLab groups and projects to a different location, you can:
 
 - Migrate GitLab groups and projects by using direct transfer.
-- Import projects from a variety of supported sources.
+- Import from supported import sources.
+- Import from other import sources.
 
 ## Migrate from GitLab to GitLab by using direct transfer
 

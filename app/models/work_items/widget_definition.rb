@@ -28,7 +28,7 @@ module WorkItems
       weight: 8, # EE-only
       iteration: 9, # EE-only
       progress: 10, # EE-only
-      status: 11, # EE-only
+      verification_status: 11, # EE-only
       requirement_legacy: 12, # EE-only
       test_reports: 13, # EE-only
       notifications: 14,
@@ -42,7 +42,7 @@ module WorkItems
       development: 23,
       crm_contacts: 24,
       email_participants: 25,
-      custom_status: 26,
+      status: 26, # TODO: Add a migration to update the name
       linked_resources: 27,
       custom_fields: 28, # EE-only
       error_tracking: 29
