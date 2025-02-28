@@ -105,9 +105,10 @@ module Gitlab
         params '%"milestone"'
         types Issue, MergeRequest
         condition do
+          namespace = project || group
           quick_action_target.supports_milestone? &&
             current_user.can?(:"set_#{quick_action_target.to_ability_name}_metadata", quick_action_target) &&
-            find_milestones(project, state: 'active').any?
+            find_milestones(namespace, state: 'active').any?
         end
         parse_params do |milestone_param|
           extract_references(milestone_param, :milestone).first ||
