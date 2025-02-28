@@ -1228,7 +1228,7 @@ We also plan to make this easier to manage by adding an option to control this f
 
 </div>
 
-Following the migration of projects to the [Geo self-service framework](https://docs.gitlab.com/development/geo/framework/) we have removed the support for [repository checks](https://docs.gitlab.com/administration/repository_checks/) using `git fsck` on Geo secondary sites.
+Following the migration of projects to the Geo self-service framework we have removed the support for [repository checks](https://docs.gitlab.com/administration/repository_checks/) using `git fsck` on Geo secondary sites.
 The following Geo-related [Prometheus](https://docs.gitlab.com/administration/monitoring/prometheus/) metrics are deprecated and will be removed in GitLab 18.0.
 The table below lists the deprecated metrics and their respective replacements. The replacements are available in GitLab 16.3.0 and later.
 
@@ -1987,7 +1987,7 @@ From GitLab 18.0, to resolve SpotBugs analyzer build failures, you should:
 
 </div>
 
-We will be transitioning to a new IID as a result of moving requirements to a [work item type](https://docs.gitlab.com/development/work_items/#work-items-and-work-item-types). Users should begin using the new IID as support for the legacy IID and existing formatting will end in GitLab 18.0. The legacy requirement IID remains available until its removal in GitLab 18.0.
+We will be transitioning to a new IID as a result of moving requirements to a work item type. Users should begin using the new IID as support for the legacy IID and existing formatting will end in GitLab 18.0. The legacy requirement IID remains available until its removal in GitLab 18.0.
 
 </div>
 
@@ -2592,7 +2592,7 @@ We are removing the Needs tab from the pipeline view, as it duplicates the infor
 </div>
 
 We're updating the base image of some of the analyzers used to scan your code for security vulnerabilities.
-We're only changing the analyzer images that are already based on Red Hat Universal Base Image (UBI), so this change only affects you if you've specifically enabled [FIPS mode](https://docs.gitlab.com/development/fips_compliance/) for security scanning.
+We're only changing the analyzer images that are already based on Red Hat Universal Base Image (UBI), so this change only affects you if you've specifically enabled FIPS mode for security scanning.
 The default images that GitLab security scans use are not affected because they aren't based on UBI.
 
 In GitLab 17.3, we will change the base image of the UBI-based analyzers from UBI Minimal to [UBI Micro](https://www.redhat.com/en/blog/introduction-ubi-micro), which includes fewer unnecessary packages and omits a package manager.
@@ -2764,7 +2764,7 @@ GitLab 17.0 removes support for the following metadata properties in CycloneDX S
 - `gitlab:dependency_scanning:input_file`
 - `gitlab:dependency_scanning:package_manager`
 
-These properties were added in GitLab 15.7 to the SBOM produced by Dependency Scanning. However, these properties were incorrect and didn't align with the [GitLab CycloneDX property taxonomy](https://docs.gitlab.com/development/sec/cyclonedx_property_taxonomy/).
+These properties were added in GitLab 15.7 to the SBOM produced by Dependency Scanning. However, these properties were incorrect and didn't align with the GitLab CycloneDX property taxonomy.
 The following correct properties were added in GitLab 15.11 to address this:
 
 - `gitlab:dependency_scanning:input_file:path`
@@ -2833,7 +2833,7 @@ The existing current major version for the Grype analyzer image will continue to
 with the latest advisory database, and operating system packages until GitLab 19.0, at which
 point the analyzer will stop working.
 
-To continue to use Grype past 19.0, see the [Security scanner integration documentation](https://docs.gitlab.com/development/integrations/secure/)
+To continue to use Grype past 19.0, see the Security scanner integration documentation
 to learn how to create your own integration with GitLab.
 
 </div>
@@ -3176,7 +3176,7 @@ This breaking change could disrupt user workflows that depend on expanding a fil
 
 </div>
 
-As part of the migration of legacy data types to the [Geo self-service framework](https://docs.gitlab.com/development/geo/framework/), the following replication details routes are deprecated:
+As part of the migration of legacy data types to the Geo self-service framework, the following replication details routes are deprecated:
 
 - Designs `/admin/geo/replication/designs` replaced by `/admin/geo/sites/<Geo Node/Site ID>/replication/design_management_repositories`
 - Projects `/admin/geo/replication/projects` replaced by `/admin/geo/sites/<Geo Node/Site ID>/replication/projects`
@@ -3476,7 +3476,7 @@ If you've already been using `oauth_discovery_keys` in your auth configuration a
 
 </div>
 
-Following the migration of projects to the [Geo self-service framework](https://docs.gitlab.com/development/geo/framework/) we have deprecated a number of [Prometheus](https://docs.gitlab.com/administration/monitoring/prometheus/) metrics.
+Following the migration of projects to the Geo self-service framework we have deprecated a number of [Prometheus](https://docs.gitlab.com/administration/monitoring/prometheus/) metrics.
 The following Geo-related Prometheus metrics are deprecated and will be removed in 17.0.
 The table below lists the deprecated metrics and their respective replacements. The replacements are available in GitLab 16.3.0 and later.
 
@@ -4530,7 +4530,7 @@ Enabling the `ldap_settings_unlock_groups_by_owners` feature flag allowed non-LD
 </div>
 
 As part of the migration of the replication and verification to the
-[Geo self-service framework (SSF)](https://docs.gitlab.com/development/geo/framework/),
+Geo self-service framework (SSF),
 the legacy replication for project repositories has been
 [removed](https://gitlab.com/gitlab-org/gitlab/-/merge_requests/130565).
 As a result, the following Rake tasks that relied on legacy code have also been removed. The work invoked by these Rake tasks are now triggered automatically either periodically or based on trigger events.
@@ -5842,7 +5842,7 @@ However, due to compatibility issues [discussed in the deprecation issue](https:
 
 Version 14.x.x [security report schemas](https://gitlab.com/gitlab-org/security-products/security-report-schemas) are deprecated.
 
-In GitLab 15.8 and later, [security report scanner integrations](https://docs.gitlab.com/development/integrations/secure/) that use schema version 14.x.x will display a deprecation warning in the pipeline's **Security** tab.
+In GitLab 15.8 and later, security report scanner integrations that use schema version 14.x.x will display a deprecation warning in the pipeline's **Security** tab.
 
 In GitLab 16.0 and later, the feature will be removed. Security reports that use schema version 14.x.x will cause an error in the pipeline's **Security** tab.
 
@@ -6044,7 +6044,7 @@ You can use the `vulnerabilityFindingDismiss` GraphQL mutation to set the status
 
 </div>
 
-Using third-party container registries with GitLab as an auth endpoint is deprecated in GitLab 15.8 and the [end of support](https://docs.gitlab.com/development/deprecation_guidelines/#terminology) is scheduled for GitLab 16.0. This impacts users on GitLab Self-Managed that have connected their external registry to the GitLab user interface to find, view, and delete container images.
+Using third-party container registries with GitLab as an auth endpoint is deprecated in GitLab 15.8 and the end of support is scheduled for GitLab 16.0. This impacts users on GitLab Self-Managed that have connected their external registry to the GitLab user interface to find, view, and delete container images.
 
 Supporting both the GitLab container registry as well as third-party container registries is challenging for maintenance, code quality, and backward compatibility. This hinders our ability to stay [efficient](https://handbook.gitlab.com/handbook/values/#efficiency). As a result we will not support this functionality moving forward.
 
@@ -6649,7 +6649,7 @@ please reference our open
 versions earlier than 14.0.0 will no longer be supported in GitLab 15.0. Reports that do not pass validation
 against the schema version declared in the report will also no longer be supported in GitLab 15.0.
 
-Third-party tools that [integrate with GitLab by outputting a container scanning security report](https://docs.gitlab.com/development/integrations/secure/#report)
+Third-party tools that integrate with GitLab by outputting a container scanning security report
 as a pipeline job artifact are affected. You must ensure that all output reports adhere to the correct schema with a minimum version of 14.0.0. Reports with a lower version or that fail to validate against the declared schema version will not be processed, and vulnerability findings will not display in MRs, pipelines, or Vulnerability Reports.
 
 To help with the transition, from GitLab 14.10, non-compliant reports will display a
@@ -6673,7 +6673,7 @@ in the Vulnerability Report.
 below version 14.0.0 will no longer be supported in GitLab 15.0. Reports that do not pass validation
 against the schema version declared in the report will also no longer be supported in GitLab 15.0.
 
-Third-party tools that [integrate with GitLab by outputting a coverage guided fuzzing security report](https://docs.gitlab.com/development/integrations/secure/#report)
+Third-party tools that integrate with GitLab by outputting a coverage guided fuzzing security report
 as a pipeline job artifact are affected. You must ensure that all output reports adhere to the correct
 schema with a minimum version of 14.0.0. Any reports with a lower version or that fail to validate
 against the declared schema version will not be processed, and vulnerability
@@ -6700,7 +6700,7 @@ in the Vulnerability Report.
 versions earlier than 14.0.0 will no longer be supported in GitLab 15.0. Reports that do not pass validation
 against the schema version declared in the report will also no longer be supported as of GitLab 15.0.
 
-Third-party tools that [integrate with GitLab by outputting a DAST security report](https://docs.gitlab.com/development/integrations/secure/#report)
+Third-party tools that integrate with GitLab by outputting a DAST security report
 as a pipeline job artifact are affected. You must ensure that all output reports adhere to the correct
 schema with a minimum version of 14.0.0. Reports with a lower version or that fail to validate
 against the declared schema version will not be processed, and vulnerability
@@ -6776,7 +6776,7 @@ In GitLab 15.0, for Dependency Scanning, the default version of Java that the sc
 versions earlier than 14.0.0 will no longer be supported in GitLab 15.0. Reports that do not pass validation
 against the schema version declared in the report will also no longer be supported as of GitLab 15.0.
 
-Third-party tools that [integrate with GitLab by outputting a Dependency scanning security report](https://docs.gitlab.com/development/integrations/secure/#report)
+Third-party tools that integrate with GitLab by outputting a Dependency scanning security report
 as a pipeline job artifact are affected. You must ensure that all output reports adhere to the correct
 schema with a minimum version of 14.0.0. Reports with a lower version or that fail to validate
 against the declared schema version will not be processed, and vulnerability
@@ -6891,7 +6891,7 @@ Elasticsearch 6.8 is also incompatible with Amazon OpenSearch, which we [plan to
 versions earlier than 14.0.0 will no longer be supported in GitLab 15.0. Reports that do not pass validation
 against the schema version declared in the report will also no longer be supported in GitLab 15.0.
 
-Security tools that [integrate with GitLab by outputting security reports](https://docs.gitlab.com/development/integrations/secure/#report)
+Security tools that integrate with GitLab by outputting security reports
 as pipeline job artifacts are affected. You must ensure that all output reports adhere to the correct
 schema with a minimum version of 14.0.0. Reports with a lower version or that fail to validate
 against the declared schema version will not be processed, and vulnerability
@@ -7409,7 +7409,7 @@ If you have explicitly excluded retire.js using DS_EXCLUDED_ANALYZERS you will n
 versions earlier than 14.0.0 will no longer be supported in GitLab 15.0. Reports that do not pass validation
 against the schema version declared in the report will also no longer be supported as of GitLab 15.0.
 
-Third-party tools that [integrate with GitLab by outputting a SAST security report](https://docs.gitlab.com/development/integrations/secure/#report)
+Third-party tools that integrate with GitLab by outputting a SAST security report
 as a pipeline job artifact are affected. You must ensure that all output reports adhere to the correct
 schema with a minimum version of 14.0.0. Reports with a lower version or that fail to validate
 against the declared schema version will not be processed, and vulnerability
@@ -7501,7 +7501,7 @@ For further details, see [the deprecation issue for this change](https://gitlab.
 versions earlier than 14.0.0 will no longer be supported in GitLab 15.0. Reports that do not pass validation
 against the schema version declared in the report will also no longer be supported as of GitLab 15.0.
 
-Third-party tools that [integrate with GitLab by outputting a Secret detection security report](https://docs.gitlab.com/development/integrations/secure/#report)
+Third-party tools that integrate with GitLab by outputting a Secret detection security report
 as a pipeline job artifact are affected. You must ensure that all output reports adhere to the correct
 schema with a minimum version of 14.0.0. Reports with a lower version or that fail to validate
 against the declared schema version will not be processed, and vulnerability
