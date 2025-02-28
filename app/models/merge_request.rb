@@ -1378,36 +1378,44 @@ class MergeRequest < ApplicationRecord
   # skip_requested_changes_check
   # skip_jira_check
   def mergeable_state?(**params)
-    execute_merge_checks(
-      self.class.mergeable_state_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    strong_memoize(:mergeable_state) do
+      execute_merge_checks(
+        self.class.mergeable_state_checks,
+        params: params,
+        execute_all: false
+      ).success?
+    end
   end
 
   # This runs only git related checks
   def mergeable_git_state?(**params)
-    execute_merge_checks(
-      self.class.mergeable_git_state_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    strong_memoize(:mergeable_git_state) do
+      execute_merge_checks(
+        self.class.mergeable_git_state_checks,
+        params: params,
+        execute_all: false
+      ).success?
+    end
   end
 
   # This runs all the checks
   def mergeability_checks_pass?(**params)
-    execute_merge_checks(
-      self.class.all_mergeability_checks,
-      params: params,
-      execute_all: false
-    ).success?
+    strong_memoize(:mergeability_checks_pass) do
+      execute_merge_checks(
+        self.class.all_mergeability_checks,
+        params: params,
+        execute_all: false
+      ).success?
+    end
   end
 
   def all_mergeability_checks_results
-    execute_merge_checks(
-      self.class.all_mergeability_checks,
-      execute_all: true
-    ).payload[:results]
+    strong_memoize(:all_mergeability_checks_results) do
+      execute_merge_checks(
+        self.class.all_mergeability_checks,
+        execute_all: true
+      ).payload[:results]
+    end
   end
 
   def ff_merge_possible?
