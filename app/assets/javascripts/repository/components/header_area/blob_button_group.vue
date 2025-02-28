@@ -1,6 +1,6 @@
 <script>
 import { GlDisclosureDropdownItem, GlDisclosureDropdownGroup } from '@gitlab/ui';
-import { sprintf, __ } from '~/locale';
+import { sprintf, __, s__ } from '~/locale';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import glFeatureFlagMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import { DEFAULT_BLOB_INFO } from '~/repository/constants';
@@ -11,7 +11,7 @@ const REPLACE_BLOB_MODAL_ID = 'modal-replace-blob';
 
 export default {
   i18n: {
-    replace: __('Replace file'),
+    replace: s__('BlobViewer|Replace'),
   },
   replaceBlobModalId: REPLACE_BLOB_MODAL_ID,
   components: {

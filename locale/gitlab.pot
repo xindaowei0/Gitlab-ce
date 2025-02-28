@@ -9762,16 +9762,34 @@ msgstr ""
 msgid "Blame|Older"
 msgstr ""
 
+msgid "BlobViewer|Copy contents"
+msgstr ""
+
+msgid "BlobViewer|Download"
+msgstr ""
+
 msgid "BlobViewer|If you delete the file, it will be removed from the branch %{branch}."
 msgstr ""
 
+msgid "BlobViewer|Lock"
+msgstr ""
+
+msgid "BlobViewer|Lock file?"
+msgstr ""
+
 msgid "BlobViewer|Open raw"
+msgstr ""
+
+msgid "BlobViewer|Replace"
 msgstr ""
 
 msgid "BlobViewer|The file could not be displayed because it is too large."
 msgstr ""
 
 msgid "BlobViewer|This file will still take up space in your LFS storage. %{linkStart}How do I remove tracked objects from Git LFS?%{linkEnd}"
+msgstr ""
+
+msgid "BlobViewer|Unlock"
 msgstr ""
 
 msgid "BlobViewer|View on %{environmentName}"
@@ -24985,6 +25003,9 @@ msgstr ""
 msgid "File Tree"
 msgstr ""
 
+msgid "File actions"
+msgstr ""
+
 msgid "File added"
 msgstr ""
 
@@ -34491,9 +34512,6 @@ msgid "Lock directory?"
 msgstr ""
 
 msgid "Lock discussion"
-msgstr ""
-
-msgid "Lock file"
 msgstr ""
 
 msgid "Lock file?"
@@ -48328,9 +48346,6 @@ msgstr ""
 msgid "Replace all labels"
 msgstr ""
 
-msgid "Replace file"
-msgstr ""
-
 msgid "Replaced all labels with %{label_references} %{label_text}."
 msgstr ""
 
@@ -49247,9 +49262,6 @@ msgstr ""
 msgid "Run manual or delayed jobs"
 msgstr ""
 
-msgid "Run not found"
-msgstr ""
-
 msgid "Run pipeline"
 msgstr ""
 
@@ -49263,6 +49275,12 @@ msgid "Run this job again in order to create the necessary resources."
 msgstr ""
 
 msgid "Run untagged jobs"
+msgstr ""
+
+msgid "Run with eid not found"
+msgstr ""
+
+msgid "Run with id not found"
 msgstr ""
 
 msgid "Runner"
@@ -61928,9 +61946,6 @@ msgid "Unlock account"
 msgstr ""
 
 msgid "Unlock discussion"
-msgstr ""
-
-msgid "Unlock file"
 msgstr ""
 
 msgid "Unlock file?"

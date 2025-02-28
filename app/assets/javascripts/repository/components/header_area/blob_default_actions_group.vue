@@ -1,12 +1,12 @@
 <script>
 import { GlDisclosureDropdownItem, GlDisclosureDropdownGroup } from '@gitlab/ui';
-import { sprintf, s__, __ } from '~/locale';
+import { sprintf, s__ } from '~/locale';
 import { setUrlParams, relativePathToAbsolute, getBaseURL } from '~/lib/utils/url_utility';
 import { DEFAULT_BLOB_INFO } from '~/repository/constants';
 
 export const i18n = {
-  btnCopyContentsTitle: __('Copy file contents'),
-  btnDownloadTitle: __('Download'),
+  btnCopyContentsTitle: s__('BlobViewer|Copy contents'),
+  btnDownloadTitle: s__('BlobViewer|Download'),
   btnRawTitle: s__('BlobViewer|Open raw'),
 };
 
