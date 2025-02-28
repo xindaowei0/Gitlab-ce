@@ -194,11 +194,6 @@ msgid_plural "%d characters over limit"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d character over limit."
-msgid_plural "%d characters over limit."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d character remaining"
 msgid_plural "%d characters remaining"
 msgstr[0] ""
@@ -2923,9 +2918,6 @@ msgstr ""
 msgid "AccessTokens|An error occurred while fetching the tokens."
 msgstr ""
 
-msgid "AccessTokens|An error occurred while revoking the token."
-msgstr ""
-
 msgid "AccessTokens|An error occurred while rotating the token."
 msgstr ""
 
@@ -3103,9 +3095,6 @@ msgid "AccessTokens|The last five distinct IP addresses from where the token was
 msgstr ""
 
 msgid "AccessTokens|The last time a token was used"
-msgstr ""
-
-msgid "AccessTokens|The token was revoked successfully."
 msgstr ""
 
 msgid "AccessTokens|They are the only accepted password when you have Two-Factor Authentication (2FA) enabled."
@@ -5411,9 +5400,6 @@ msgstr ""
 msgid "AiPowered|Assign seats"
 msgstr ""
 
-msgid "AiPowered|Beta Self-hosted models"
-msgstr ""
-
 msgid "AiPowered|By turning on these features, you accept the %{linkStart}GitLab Testing Agreement%{linkEnd}."
 msgstr ""
 
@@ -5504,6 +5490,9 @@ msgstr ""
 msgid "AiPowered|Self-hosted AI models"
 msgstr ""
 
+msgid "AiPowered|Self-hosted models"
+msgstr ""
+
 msgid "AiPowered|Setting unavailable"
 msgstr ""
 
@@ -5519,7 +5508,7 @@ msgstr ""
 msgid "AiPowered|Turn on experiment and beta GitLab Duo features"
 msgstr ""
 
-msgid "AiPowered|Use beta self-hosted models features"
+msgid "AiPowered|Use self-hosted models features"
 msgstr ""
 
 msgid "AiPowered|View GitLab Duo settings"
@@ -6592,6 +6581,9 @@ msgid "An error occurred while fetching reference"
 msgstr ""
 
 msgid "An error occurred while fetching reviewers."
+msgstr ""
+
+msgid "An error occurred while fetching secrets, please try again."
 msgstr ""
 
 msgid "An error occurred while fetching tags. Retry the search."
@@ -9080,9 +9072,6 @@ msgstr ""
 msgid "Batch size"
 msgstr ""
 
-msgid "Batch size of namespaces for initial indexing"
-msgstr ""
-
 msgid "Batched Job|Background migrations"
 msgstr ""
 
@@ -11245,9 +11234,6 @@ msgstr ""
 msgid "CICD|An error occurred while adding the authentication log entries. Please try again."
 msgstr ""
 
-msgid "CICD|An error occurred while removing the auto-added log entries. Please try again."
-msgstr ""
-
 msgid "CICD|Are you sure you want to remove %{namespace} from the job token allowlist?"
 msgstr ""
 
@@ -11261,9 +11247,6 @@ msgid "CICD|Authentication log"
 msgstr ""
 
 msgid "CICD|Authentication log entries were successfully added to the allowlist."
-msgstr ""
-
-msgid "CICD|Authentication log entries were successfully removed from the allowlist."
 msgstr ""
 
 msgid "CICD|Authorized groups and projects"
@@ -11365,16 +11348,7 @@ msgstr ""
 msgid "CICD|Prevent CI/CD job tokens from this project from being used to access other projects unless the other project is added to the allowlist. It is a security risk to disable this feature, because unauthorized projects might attempt to retrieve an active token and access the API. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "CICD|Remove all auto-added allowlist entries"
-msgstr ""
-
 msgid "CICD|Remove group or project"
-msgstr ""
-
-msgid "CICD|Removing auto-added allowlist entries. Please wait while the action completes."
-msgstr ""
-
-msgid "CICD|Removing these entries could cause authentication failures or disrupt pipelines."
 msgstr ""
 
 msgid "CICD|Select the groups and projects authorized to use a CI/CD job token to authenticate requests to this project. %{linkStart}Learn more%{linkEnd}."
@@ -11405,9 +11379,6 @@ msgid "CICD|There was a problem fetching authentication logs."
 msgstr ""
 
 msgid "CICD|There was a problem fetching authorization logs count."
-msgstr ""
-
-msgid "CICD|This action removes all groups and projects that were auto-added from the authentication log."
 msgstr ""
 
 msgid "CICD|Unprotected branches will not have access to the cache from protected branches."
@@ -12465,9 +12436,6 @@ msgstr ""
 msgid "CiVariables|Cancel"
 msgstr ""
 
-msgid "CiVariables|Default role to use pipeline variables"
-msgstr ""
-
 msgid "CiVariables|Delete variable"
 msgstr ""
 
@@ -12534,9 +12502,6 @@ msgstr ""
 msgid "CiVariables|No matching values"
 msgstr ""
 
-msgid "CiVariables|Pipeline variable access role successfully updated."
-msgstr ""
-
 msgid "CiVariables|Pipeline variable minimum override role successfully updated."
 msgstr ""
 
@@ -12567,9 +12532,6 @@ msgstr ""
 msgid "CiVariables|Search values"
 msgstr ""
 
-msgid "CiVariables|Select the default minimum role to use in new projects, to run a new pipeline with pipeline variables."
-msgstr ""
-
 msgid "CiVariables|Select the minimum role that is allowed to run a new pipeline with pipeline variables."
 msgstr ""
 
@@ -12598,12 +12560,6 @@ msgid "CiVariables|The value is masked and hidden permanently."
 msgstr ""
 
 msgid "CiVariables|The value must have %{charsAmount} characters."
-msgstr ""
-
-msgid "CiVariables|There was a problem fetching the pipeline variables default role."
-msgstr ""
-
-msgid "CiVariables|There was a problem updating the pipeline variables default role setting."
 msgstr ""
 
 msgid "CiVariables|There was an error fetching the inherited CI variables."
@@ -13596,12 +13552,6 @@ msgstr ""
 msgid "ClusterIntegration|Advanced options on this Kubernetes cluster’s integration"
 msgstr ""
 
-msgid "ClusterIntegration|Agent name"
-msgstr ""
-
-msgid "ClusterIntegration|Agent setup failed"
-msgstr ""
-
 msgid "ClusterIntegration|Allow GitLab to manage namespaces and service accounts for this cluster."
 msgstr ""
 
@@ -13680,9 +13630,6 @@ msgstr ""
 msgid "ClusterIntegration|Create a Kubernetes cluster"
 msgstr ""
 
-msgid "ClusterIntegration|Create agent and migrate"
-msgstr ""
-
 msgid "ClusterIntegration|Deploy each environment to its own namespace. Otherwise, environments within a project share a project-wide namespace. Note that anyone who can trigger a deployment of a namespace can read its secrets. If modified, existing environments will use their current namespaces until the cluster cache is cleared."
 msgstr ""
 
@@ -13696,9 +13643,6 @@ msgid "ClusterIntegration|Enable or disable GitLab's connection to your Kubernet
 msgstr ""
 
 msgid "ClusterIntegration|Enable this setting if using role-based access control (RBAC)."
-msgstr ""
-
-msgid "ClusterIntegration|Enter a unique name for your new GitLab Agent. This name will be used to identify the agent in your project."
 msgstr ""
 
 msgid "ClusterIntegration|Enter details about your cluster. %{linkStart}How do I use a certificate to connect to my cluster?%{linkEnd}"
@@ -13743,13 +13687,10 @@ msgstr ""
 msgid "ClusterIntegration|HTTP Error"
 msgstr ""
 
-msgid "ClusterIntegration|How do I migrate to the GitLab agent?"
-msgstr ""
-
 msgid "ClusterIntegration|If you do not wish to delete all associated GitLab resources, you can simply remove the integration."
 msgstr ""
 
-msgid "ClusterIntegration|Installing agent in progress."
+msgid "ClusterIntegration|Install agent"
 msgstr ""
 
 msgid "ClusterIntegration|Instance cluster"
@@ -13759,9 +13700,6 @@ msgid "ClusterIntegration|Integration disabled"
 msgstr ""
 
 msgid "ClusterIntegration|Integration enabled"
-msgstr ""
-
-msgid "ClusterIntegration|Invalid configuration project"
 msgstr ""
 
 msgid "ClusterIntegration|Kubernetes cluster is being created..."
@@ -13782,9 +13720,6 @@ msgstr ""
 msgid "ClusterIntegration|Learn more about instance Kubernetes clusters"
 msgstr ""
 
-msgid "ClusterIntegration|Learn more about migrating to GitLab Agent"
-msgstr ""
-
 msgid "ClusterIntegration|Make sure your API endpoint is correct"
 msgstr ""
 
@@ -13794,7 +13729,10 @@ msgstr ""
 msgid "ClusterIntegration|Migrate"
 msgstr ""
 
-msgid "ClusterIntegration|Migrate to GitLab Agent for Kubernetes"
+msgid "ClusterIntegration|Migrate this cluster to use the GitLab agent for Kubernetes"
+msgstr ""
+
+msgid "ClusterIntegration|Migrate to the GitLab agent for Kubernetes"
 msgstr ""
 
 msgid "ClusterIntegration|Migrating cluster - failed: \"%{error}\""
@@ -13806,16 +13744,10 @@ msgstr ""
 msgid "ClusterIntegration|Namespace per environment"
 msgstr ""
 
-msgid "ClusterIntegration|New agent name"
-msgstr ""
-
 msgid "ClusterIntegration|Node calculations use the Kubernetes Metrics API. Make sure your cluster has metrics installed"
 msgstr ""
 
 msgid "ClusterIntegration|Project cluster"
-msgstr ""
-
-msgid "ClusterIntegration|Project name"
 msgstr ""
 
 msgid "ClusterIntegration|Project namespace (optional, unique)"
@@ -13854,9 +13786,6 @@ msgstr ""
 msgid "ClusterIntegration|See and edit the details for your Kubernetes cluster"
 msgstr ""
 
-msgid "ClusterIntegration|Select a project for the GitLab Agent."
-msgstr ""
-
 msgid "ClusterIntegration|Service Token"
 msgstr ""
 
@@ -13875,22 +13804,10 @@ msgstr ""
 msgid "ClusterIntegration|Specifying a domain will allow you to use Auto Review Apps and Auto Deploy stages for %{linkStart}Auto DevOps.%{linkEnd} The domain should have a wildcard DNS configured matching the domain. "
 msgstr ""
 
-msgid "ClusterIntegration|Step 1. Connect the agent"
-msgstr ""
-
-msgid "ClusterIntegration|The %{agent_docs_link_start}GitLab Agent for Kubernetes %{agent_docs_link_end} offers improved security, reliability, and functionality. Follow the steps below to create a new agent and migrate your existing certificate-based integration. The process is automated, but you still need to %{install_docs_link_start}install the agent%{install_docs_link_end} in your cluster."
-msgstr ""
-
 msgid "ClusterIntegration|The Kubernetes certificate used to authenticate to the cluster."
 msgstr ""
 
 msgid "ClusterIntegration|The URL used to access the Kubernetes API."
-msgstr ""
-
-msgid "ClusterIntegration|The agent connection is set up."
-msgstr ""
-
-msgid "ClusterIntegration|The agent was not installed in the cluster."
 msgstr ""
 
 msgid "ClusterIntegration|The certificate-based Kubernetes integration is deprecated and will be removed in the future. You should %{linkStart}migrate to the GitLab agent for Kubernetes%{linkEnd}. For more information, see the %{deprecationLinkStart}deprecation epic%{deprecationLinkEnd}, or contact GitLab support."
@@ -13909,6 +13826,9 @@ msgid "ClusterIntegration|There was a problem authenticating with your cluster. 
 msgstr ""
 
 msgid "ClusterIntegration|There was an HTTP error when connecting to your cluster."
+msgstr ""
+
+msgid "ClusterIntegration|This cluster integration is deprecated. To continue using this Kubernetes cluster with GitLab, you must install the agent."
 msgstr ""
 
 msgid "ClusterIntegration|This is necessary if your integration has become out of sync. The cache is repopulated during the next CI job that requires namespace and service accounts."
@@ -19837,9 +19757,6 @@ msgstr ""
 msgid "Dependencies|Unknown path"
 msgstr ""
 
-msgid "Dependencies|View dependency paths"
-msgstr ""
-
 msgid "Dependencies|Vulnerabilities"
 msgstr ""
 
@@ -21992,40 +21909,44 @@ msgstr ""
 msgid "Duration (min)"
 msgstr ""
 
+msgid "Duration|%s days"
+msgstr ""
+
+msgid "Duration|%s hours"
+msgstr ""
+
+msgid "Duration|%s minutes"
+msgstr ""
+
+msgid "Duration|%s months"
+msgstr ""
+
+msgid "Duration|%s seconds"
+msgstr ""
+
+msgid "Duration|%s weeks"
+msgstr ""
+
+msgid "Duration|%s years"
+msgstr ""
+
 msgid "Duration|1 day"
-msgid_plural "Duration|%s days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Duration|1 hour"
-msgid_plural "Duration|%s hours"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Duration|1 minute"
-msgid_plural "Duration|%s minutes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Duration|1 month"
-msgid_plural "Duration|%s months"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Duration|1 second"
-msgid_plural "Duration|%s seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Duration|1 week"
-msgid_plural "Duration|%s weeks"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Duration|1 year"
-msgid_plural "Duration|%s years"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "During this process, you’ll be asked for URLs from GitLab’s side. Use the URLs shown below."
 msgstr ""
@@ -24683,9 +24604,6 @@ msgstr ""
 msgid "Failed to update branch!"
 msgstr ""
 
-msgid "Failed to update compliance control status. Error: %{error_message}"
-msgstr ""
-
 msgid "Failed to update compliance requirement"
 msgstr ""
 
@@ -26673,15 +26591,6 @@ msgstr ""
 msgid "Gitea import"
 msgstr ""
 
-msgid "GithubImporter|%{codeStart}read:org%{codeEnd} (optional): Used to import collaborators from GitHub repositories, or if your project has Git LFS files."
-msgstr ""
-
-msgid "GithubImporter|%{codeStart}repo%{codeEnd}: Used to display a list of your public and private repositories that are available to connect to."
-msgstr ""
-
-msgid "GithubImporter|%{codeStart}repo%{codeEnd}: Used to display a list of your public and private repositories that are available to import from."
-msgstr ""
-
 msgid "GithubImporter|%{code_start}read:org%{code_end} (optional): Used to import collaborators from GitHub repositories, or if your project has Git LFS files."
 msgstr ""
 
@@ -26769,13 +26678,7 @@ msgstr ""
 msgid "GithubImport|\"%{repository_name}\" size (%{repository_size}) is larger than the limit of %{limit}."
 msgstr ""
 
-msgid "GithubImport|%{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "GithubImport|%{link_start}Learn more%{link_end}."
-msgstr ""
-
-msgid "GithubImport|Create and provide your GitHub %{linkStart}personal access token%{linkEnd}."
 msgstr ""
 
 msgid "GithubImport|Create and provide your GitHub %{link_start}personal access token%{link_end}."
@@ -37443,9 +37346,6 @@ msgstr ""
 msgid "My-Reaction"
 msgstr ""
 
-msgid "N/A"
-msgstr ""
-
 msgid "NEW"
 msgstr ""
 
@@ -42790,9 +42690,6 @@ msgstr ""
 msgid "Pipelines|If you are unsure, please ask a project maintainer to review it for you."
 msgstr ""
 
-msgid "Pipelines|Inputs"
-msgstr ""
-
 msgid "Pipelines|It is recommended the code is reviewed thoroughly before running this pipeline with the parent project's CI resource."
 msgstr ""
 
@@ -46259,12 +46156,6 @@ msgstr ""
 msgid "ProjectsNew|Analyze your source code for known security vulnerabilities."
 msgstr ""
 
-msgid "ProjectsNew|Authenticate through GitHub"
-msgstr ""
-
-msgid "ProjectsNew|Authenticate with GitHub"
-msgstr ""
-
 msgid "ProjectsNew|Available only for projects within groups"
 msgstr ""
 
@@ -48067,9 +47958,6 @@ msgstr ""
 msgid "Remove email participants"
 msgstr ""
 
-msgid "Remove entries"
-msgstr ""
-
 msgid "Remove favicon"
 msgstr ""
 
@@ -48334,9 +48222,6 @@ msgid "Replace %{name}"
 msgstr ""
 
 msgid "Replace all labels"
-msgstr ""
-
-msgid "Replace file"
 msgstr ""
 
 msgid "Replaced all labels with %{label_references} %{label_text}."
@@ -49255,6 +49140,9 @@ msgstr ""
 msgid "Run manual or delayed jobs"
 msgstr ""
 
+msgid "Run not found"
+msgstr ""
+
 msgid "Run pipeline"
 msgstr ""
 
@@ -49268,12 +49156,6 @@ msgid "Run this job again in order to create the necessary resources."
 msgstr ""
 
 msgid "Run untagged jobs"
-msgstr ""
-
-msgid "Run with eid not found"
-msgstr ""
-
-msgid "Run with id not found"
 msgstr ""
 
 msgid "Runner"
@@ -50863,6 +50745,9 @@ msgstr ""
 msgid "ScanResultPolicy|All licenses have been selected"
 msgstr ""
 
+msgid "ScanResultPolicy|Allow except on"
+msgstr ""
+
 msgid "ScanResultPolicy|Allow the merge request to proceed, even if not all criteria are met"
 msgstr ""
 
@@ -50908,6 +50793,9 @@ msgstr ""
 msgid "ScanResultPolicy|Denied license"
 msgstr ""
 
+msgid "ScanResultPolicy|Deny except on"
+msgstr ""
+
 msgid "ScanResultPolicy|Don't show me this again"
 msgstr ""
 
@@ -50924,9 +50812,6 @@ msgid "ScanResultPolicy|Edit denylist"
 msgstr ""
 
 msgid "ScanResultPolicy|Except"
-msgstr ""
-
-msgid "ScanResultPolicy|Exceptions that require approval"
 msgstr ""
 
 msgid "ScanResultPolicy|Fail closed"
@@ -51094,9 +50979,6 @@ msgstr ""
 msgid "ScanResultPolicy|Severity is:"
 msgstr ""
 
-msgid "ScanResultPolicy|Specify the packages where this license requires approval before use"
-msgstr ""
-
 msgid "ScanResultPolicy|Status is:"
 msgstr ""
 
@@ -51104,6 +50986,9 @@ msgid "ScanResultPolicy|The product %{verb} use the selected licenses"
 msgstr ""
 
 msgid "ScanResultPolicy|Unknown"
+msgstr ""
+
+msgid "ScanResultPolicy|Use purl format for package paths: %{schemaStart}scheme:type/namespace/name@version?qualifiers#subpath%{schemaEnd}. For multiple packages, separate paths with comma \",\"."
 msgstr ""
 
 msgid "ScanResultPolicy|When %{scanType} %{scanners} runs against the %{branches} %{branchExceptions} and find(s) %{vulnerabilitiesNumber} %{boldDescription} of the following criteria:"
@@ -51600,9 +51485,6 @@ msgstr ""
 msgid "Secrets|Add secret"
 msgstr ""
 
-msgid "Secrets|An error occurred while fetching secrets. Please try again."
-msgstr ""
-
 msgid "Secrets|An error occurred while fetching the Secret manager status. Please try again."
 msgstr ""
 
@@ -51676,6 +51558,9 @@ msgid "Secrets|Secrets can be items like API tokens, database credentials, or pr
 msgstr ""
 
 msgid "Secrets|Select a reminder interval"
+msgstr ""
+
+msgid "Secrets|Status"
 msgstr ""
 
 msgid "Secrets|Stored secrets"
@@ -51912,9 +51797,6 @@ msgid "SecurityConfiguration|Upgrade or start a free trial"
 msgstr ""
 
 msgid "SecurityConfiguration|Using custom settings. You won't receive automatic updates on this variable. %{anchorStart}Restore to default%{anchorEnd}"
-msgstr ""
-
-msgid "SecurityConfiguration|Vulnerabilities"
 msgstr ""
 
 msgid "SecurityConfiguration|Vulnerabilities are retained in the database for one year after the last update. After one year of inactivity, vulnerabilities are archived on the first of each month. Archives are removed after five years."
@@ -52220,6 +52102,9 @@ msgstr ""
 msgid "SecurityOrchestration|All types"
 msgstr ""
 
+msgid "SecurityOrchestration|Allow except on these packages"
+msgstr ""
+
 msgid "SecurityOrchestration|Allowed licenses"
 msgstr ""
 
@@ -52356,6 +52241,9 @@ msgid "SecurityOrchestration|Delete policy: %{policy}"
 msgstr ""
 
 msgid "SecurityOrchestration|Denied licenses"
+msgstr ""
+
+msgid "SecurityOrchestration|Deny except on these packages"
 msgstr ""
 
 msgid "SecurityOrchestration|Denylist details"
@@ -52888,7 +52776,7 @@ msgstr ""
 msgid "SecurityOrchestration|This %{namespaceType} does not contain any security policies."
 msgstr ""
 
-msgid "SecurityOrchestration|This %{namespaceType} is not linked to a security policy project. Either link it to an existing project or create a new policy, which will create a new project that you can use as a security policy project. For help, see %{linkStart}policies%{linkEnd}."
+msgid "SecurityOrchestration|This %{namespaceType} is not linked to a security policy project"
 msgstr ""
 
 msgid "SecurityOrchestration|This applies to following compliance frameworks:"
@@ -52967,9 +52855,6 @@ msgid "SecurityOrchestration|Use a scan execution policy to create rules which %
 msgstr ""
 
 msgid "SecurityOrchestration|Use default mode for scoping"
-msgstr ""
-
-msgid "SecurityOrchestration|Use the format %{schemaStart}path-to-package@package-version%{schemaEnd}. For multiple packages, separate paths with commas. For example: path/file1.yaml@1.1.1, path/file2.yaml@2.2.2"
 msgstr ""
 
 msgid "SecurityOrchestration|Users can skip pipelines"
@@ -53579,9 +53464,6 @@ msgid "SecurityReports|Select action"
 msgstr ""
 
 msgid "SecurityReports|Select dismissal reason"
-msgstr ""
-
-msgid "SecurityReports|Select project"
 msgstr ""
 
 msgid "SecurityReports|Select severity"
@@ -54649,9 +54531,6 @@ msgid "SetStatusModal|Set yourself as busy"
 msgstr ""
 
 msgid "SetStatusModal|Sorry, we weren't able to set your status. Please try again later."
-msgstr ""
-
-msgid "SetStatusModal|Status message"
 msgstr ""
 
 msgid "SetStatusModal|Status updated"
@@ -56009,9 +55888,6 @@ msgid "Specify IP ranges that are always allowed for inbound traffic, for use wi
 msgstr ""
 
 msgid "Specify an email address regex pattern to identify default internal users."
-msgstr ""
-
-msgid "Specify the input values to use in this pipeline."
 msgstr ""
 
 msgid "Spent at can't be a future date and time."
@@ -59300,12 +59176,6 @@ msgstr ""
 msgid "This is a security log of authentication events involving your account."
 msgstr ""
 
-msgid "This is a username."
-msgstr ""
-
-msgid "This is an ID."
-msgstr ""
-
 msgid "This is an archived project. Repository and other project resources are read-only."
 msgstr ""
 
@@ -59923,113 +59793,122 @@ msgstr ""
 msgid "TimeTracking|View time tracking report"
 msgstr ""
 
+msgid "Timeago|%s days ago"
+msgstr ""
+
+msgid "Timeago|%s days remaining"
+msgstr ""
+
+msgid "Timeago|%s hours ago"
+msgstr ""
+
+msgid "Timeago|%s hours remaining"
+msgstr ""
+
+msgid "Timeago|%s minutes ago"
+msgstr ""
+
+msgid "Timeago|%s minutes remaining"
+msgstr ""
+
+msgid "Timeago|%s months ago"
+msgstr ""
+
+msgid "Timeago|%s months remaining"
+msgstr ""
+
+msgid "Timeago|%s seconds remaining"
+msgstr ""
+
+msgid "Timeago|%s weeks ago"
+msgstr ""
+
+msgid "Timeago|%s weeks remaining"
+msgstr ""
+
+msgid "Timeago|%s years ago"
+msgstr ""
+
+msgid "Timeago|%s years remaining"
+msgstr ""
+
 msgid "Timeago|1 day ago"
-msgid_plural "Timeago|%s days ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|1 day remaining"
-msgid_plural "Timeago|%s days remaining"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|1 hour ago"
-msgid_plural "Timeago|%s hours ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|1 hour remaining"
-msgid_plural "Timeago|%s hours remaining"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|1 minute ago"
-msgid_plural "Timeago|%s minutes ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|1 minute remaining"
-msgid_plural "Timeago|%s minutes remaining"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|1 month ago"
-msgid_plural "Timeago|%s months ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|1 month remaining"
-msgid_plural "Timeago|%s months remaining"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Timeago|1 second ago"
-msgid_plural "Timeago|%s seconds ago"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Timeago|1 second remaining"
-msgid_plural "Timeago|%s seconds remaining"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|1 week ago"
-msgid_plural "Timeago|%s weeks ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|1 week remaining"
-msgid_plural "Timeago|%s weeks remaining"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|1 year ago"
-msgid_plural "Timeago|%s years ago"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|1 year remaining"
-msgid_plural "Timeago|%s years remaining"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|Past due"
 msgstr ""
 
+msgid "Timeago|in %s days"
+msgstr ""
+
+msgid "Timeago|in %s hours"
+msgstr ""
+
+msgid "Timeago|in %s minutes"
+msgstr ""
+
+msgid "Timeago|in %s months"
+msgstr ""
+
+msgid "Timeago|in %s seconds"
+msgstr ""
+
+msgid "Timeago|in %s weeks"
+msgstr ""
+
+msgid "Timeago|in %s years"
+msgstr ""
+
 msgid "Timeago|in 1 day"
-msgid_plural "Timeago|in %s days"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|in 1 hour"
-msgid_plural "Timeago|in %s hours"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|in 1 minute"
-msgid_plural "Timeago|in %s minutes"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|in 1 month"
-msgid_plural "Timeago|in %s months"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "Timeago|in 1 second"
-msgid_plural "Timeago|in %s seconds"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|in 1 week"
-msgid_plural "Timeago|in %s weeks"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|in 1 year"
-msgid_plural "Timeago|in %s years"
-msgstr[0] ""
-msgstr[1] ""
+msgstr ""
 
 msgid "Timeago|just now"
 msgstr ""
@@ -61810,9 +61689,6 @@ msgstr ""
 msgid "Unauthenticated web rate limit period in seconds"
 msgstr ""
 
-msgid "Unauthorized"
-msgstr ""
-
 msgid "Unauthorized to access the cluster agent in this project"
 msgstr ""
 
@@ -62695,9 +62571,6 @@ msgid "Use issues to collaborate on ideas, solve problems, and plan work"
 msgstr ""
 
 msgid "Use one line per URI"
-msgstr ""
-
-msgid "Use personal access token"
 msgstr ""
 
 msgid "Use primary email (%{email})"
@@ -70451,12 +70324,6 @@ msgid "users"
 msgstr ""
 
 msgid "v%{version} published %{timeAgo}"
-msgstr ""
-
-msgid "value \"%{sort}\" is not available on %{namespace}"
-msgstr ""
-
-msgid "value \"%{sort}\" is not available on %{namespace} for work items type %{wit}"
 msgstr ""
 
 msgid "value at %{data_pointer} should use only one of: %{requirements}"

@@ -49,8 +49,7 @@ if Gitlab.ee?
       Ci::FinishedBuildChSyncEvent,
       Search::Zoekt::Task,
       Ai::CodeSuggestionEvent,
-      Ai::DuoChatEvent,
-      Vulnerabilities::ArchiveExport
+      Ai::DuoChatEvent
     ])
 else
   Gitlab::Database::Partitioning.register_tables(
