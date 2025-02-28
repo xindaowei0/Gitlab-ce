@@ -35347,6 +35347,9 @@ msgstr ""
 msgid "MemberRole|Actions"
 msgstr ""
 
+msgid "MemberRole|Added from %{role}"
+msgstr ""
+
 msgid "MemberRole|Are you sure you want to delete this custom role?"
 msgstr ""
 
@@ -52064,6 +52067,24 @@ msgid "SecurityExclusions|ex: glpat-1234567890"
 msgstr ""
 
 msgid "SecurityExclusions|ex: spec/**/*.rb"
+msgstr ""
+
+msgid "SecurityInventory|CS"
+msgstr ""
+
+msgid "SecurityInventory|DAST"
+msgstr ""
+
+msgid "SecurityInventory|DS"
+msgstr ""
+
+msgid "SecurityInventory|IaC"
+msgstr ""
+
+msgid "SecurityInventory|SAST"
+msgstr ""
+
+msgid "SecurityInventory|SD"
 msgstr ""
 
 msgid "SecurityOrchestration| and "
