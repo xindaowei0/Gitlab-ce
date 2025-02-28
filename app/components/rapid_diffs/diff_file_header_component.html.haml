@@ -11,6 +11,9 @@
 -#  * toggle file comments
 -#  * submodule compare
 
+- view_title = _('View file @ %{short_sha}') % { short_sha: Commit.truncate_sha(@diff_file.content_sha) }
+- view_href = "href" # @diff_file.view_path
+
 .rd-diff-file-header{ data: { testid: 'rd-diff-file-header' } }
   .rd-diff-file-toggle.gl-mr-2<
     = render Pajamas::ButtonComponent.new(category: :tertiary, size: :small, icon: 'chevron-down', button_options: { data: { opened: '', click: 'toggleFile' }, aria: { label: _('Hide file contents') } })
@@ -48,3 +51,8 @@
     %span.rd-lines-removed
       %span>= "&#x2212;".html_safe
       %span{ "data-testid" => "js-file-deletion-line" }= @diff_file.removed_lines
+  .rd-diff-file-options-menu.gl-ml-2
+    .js-options-menu
+      %template#options-menu-items
+        %d-i{ data: { title: view_title, href: view_href } }
+      = render Pajamas::ButtonComponent.new(category: :tertiary, size: :small, icon: 'ellipsis_v', button_options: { class: 'js-options-button', data: { click: 'toggleOptionsMenu' }, aria: { label: _('Options') } })
