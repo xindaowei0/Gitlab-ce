@@ -92,6 +92,7 @@ module QA
             members_page.click_tab("Placeholders")
             members_page.wait_until_reassignment_completed!
             members_page.click_tab("Reassigned")
+            members_page.refresh
 
             aggregate_failures do
               expect(members_page).to have_reassignment_status("placeholders-table-reassigned", "Success")
