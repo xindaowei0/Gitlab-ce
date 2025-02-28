@@ -58347,6 +58347,9 @@ msgstr ""
 msgid "The merge request approvals are currently syncing."
 msgstr ""
 
+msgid "The merge request has reached its maximum allowed version limit and cannot be updated further. Please close this merge request and create a new one instead."
+msgstr ""
+
 msgid "The metric must be one of %{metrics}."
 msgstr ""
 

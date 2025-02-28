@@ -411,6 +411,8 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
       )
     end
 
+    display_max_limit_warning
+
     respond_to do |format|
       format.html do
         # use next to appease Rubocop
@@ -684,6 +686,14 @@ class Projects::MergeRequestsController < Projects::MergeRequests::ApplicationCo
       offset: offset,
       view: diff_view
     )
+  end
+
+  def display_max_limit_warning
+    return unless @merge_request.reached_versions_limit?
+
+    flash[:alert] = _('The merge request has reached its maximum allowed ' \
+      'version limit and cannot be updated further. ' \
+      'Please close this merge request and create a new one instead.')
   end
 end
 
