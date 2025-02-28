@@ -42,6 +42,16 @@ class OauthAccessToken < Doorkeeper::AccessToken
     # no-op
   end
 
+  # def self.by_token(token)
+  #   access_token = super
+
+  #   oauth_access_tokens_disabled_by_enterprise_group = access_token&.user&.enterprise_user? &&
+  #     access_token.user.enterprise_group.disable_personal_access_tokens?
+  #   return if oauth_access_tokens_disabled_by_enterprise_group
+
+  #   access_token
+  # end
+
   def scope_user
     user_id = extract_user_id_from_scopes
     return unless user_id
