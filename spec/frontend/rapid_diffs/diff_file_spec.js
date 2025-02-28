@@ -101,9 +101,8 @@ describe('DiffFile Web Component', () => {
 
     it('handles specific clicks', () => {
       triggerVisibility(true);
-      const clickTarget = getDiffElement().querySelector('[data-click=foo]');
-      clickTarget.click();
-      expect(adapter.clicks.foo).toHaveBeenCalledWith(expect.any(MouseEvent), clickTarget);
+      getDiffElement().querySelector('[data-click=foo]').click();
+      expect(adapter.clicks.foo).toHaveBeenCalledWith(expect.any(MouseEvent));
       expect(adapter.clicks.foo.mock.instances[0]).toStrictEqual(getContext());
     });
 
