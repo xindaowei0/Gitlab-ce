@@ -298,6 +298,9 @@ export default {
     workItemType() {
       return this.workItem.workItemType?.name;
     },
+    workItemTypeId() {
+      return this.workItem.workItemType?.id;
+    },
     workItemAuthorId() {
       return getIdFromGraphQLId(this.workItem.author?.id);
     },
@@ -848,7 +851,7 @@ export default {
         <work-item-loading v-if="workItemLoading" />
         <gl-empty-state
           v-else-if="error"
-          :title="s__('WorkItem|Work item not found')"
+          :title="$options.i18n.fetchErrorTitle"
           :description="error"
           :svg-path="$options.noAccessSvg"
         />
@@ -900,6 +903,7 @@ export default {
                 :hide-subscribe="newTodoAndNotificationsEnabled"
                 :subscribed-to-notifications="workItemNotificationsSubscribed"
                 :work-item-type="workItemType"
+                :work-item-type-id="workItemTypeId"
                 :work-item-iid="iid"
                 :project-id="workItemProjectId"
                 :can-delete="canDelete"
@@ -1058,7 +1062,7 @@ export default {
                   @change="onUploadDesign"
                 >
                   <template #upload-text>
-                    {{ s__('DesignManagement|Drag images here to add designs.') }}
+                    {{ $options.i18n.addDesignEmptyState }}
                   </template>
                 </design-dropzone>
               </template>

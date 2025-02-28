@@ -4,11 +4,16 @@ module Groups
   module Settings
     class PackagesAndRegistriesController < Groups::ApplicationController
       layout 'group_settings'
+
       before_action :authorize_admin_group!
       before_action :verify_packages_enabled!
 
       before_action do
         push_frontend_feature_flag(:maven_central_request_forwarding, group)
+      end
+
+      before_action do
+        push_frontend_feature_flag(:dependency_proxy_containers_docker_hub_credentials, group)
       end
 
       feature_category :package_registry

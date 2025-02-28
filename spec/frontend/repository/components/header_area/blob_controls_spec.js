@@ -59,7 +59,8 @@ const createComponent = async (
     apolloProvider: createMockApollo([[blobControlsQuery, mockResolver]]),
     provide: {
       glFeatures,
-      currentRef: refMock,
+      canModifyBlob: true,
+      canModifyBlobWithWebIde: true,
     },
     propsData: {
       projectPath,
@@ -167,6 +168,7 @@ describe('Blob controls component', () => {
       expect(findOverflowMenu().props()).toEqual({
         projectPath: 'some/project',
         isBinary: true,
+        isEmpty: false,
         overrideCopy: true,
         isEmptyRepository: false,
         isUsingLfs: false,
