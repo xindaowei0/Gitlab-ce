@@ -372,3 +372,7 @@ export const USAGE_OVERVIEW_QUERY_INCLUDE_KEYS = {
   [USAGE_OVERVIEW_IDENTIFIER_MERGE_REQUESTS]: 'includeMergeRequests',
   [USAGE_OVERVIEW_IDENTIFIER_PIPELINES]: 'includePipelines',
 };
+
+export const NAMESPACE_METADATA_NO_DATA_ERROR = s__(
+  'AnalyticsDashboards|Failed to load namespace metadata.',
+);
