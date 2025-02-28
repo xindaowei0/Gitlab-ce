@@ -148,10 +148,11 @@ Naively, if we call `Ability.allowed?(user1, :some_ability, foo)` and `Ability.a
   condition(:expensive_condition, scope: :subject) { @subject.expensive_query? }
 ```
 
-then the result of the condition is cached globally only based on the subject - so it is not calculated repeatedly for different users. Similarly, `scope: :user` caches only based on the user.
+With `scope: :subject`, the condition result is cached based only on the subject. When checked multiple times within the same request, even for different users looking at the same subject, the condition is only evaluated once. So the expensive query only runs once per subject per request.
 
-**DANGER**: If you use a `:scope` option when the condition actually uses data from
-both user and subject (including a simple anonymous check!) your result is cached at too global of a scope and results in cache bugs.
+Similarly, `scope: :user` caches the condition result based only on the user. The condition is evaluated once per user within a request, and the result is reused across different subjects for that same user.
+
+**DANGER**: If you use a `:scope` option when the condition uses data from both `@user` and `@subject`, you'll create a security vulnerability. For example, with scope: :subject on a condition that checks @user permissions, all users would receive the same permission result as the first user checked. This can lead to serious permission escalation issues in admin interfaces, batch operations, or anywhere multiple users' permissions are checked in one request.
 
 Sometimes we are checking permissions for a lot of users for one subject, or a lot of subjects for one user. In this case, we want to set a *preferred scope* - that is, tell the system that we prefer rules that can be cached on the repeated parameter. For example, in `Ability.users_that_can_read_project`:
 
