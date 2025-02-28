@@ -87,6 +87,8 @@ scope path: 'merge_requests', controller: 'merge_requests/creations' do
     end
 
     scope action: :new do
+      get :diffs, to: 'merge_requests/creations#rapid_diffs', defaults: { tab: 'diffs' },
+        constraints: ->(params) { params[:rapid_diffs] == 'true' }
       get :diffs, defaults: { tab: 'diffs' }
       get :pipelines, defaults: { tab: 'pipelines' }
     end
