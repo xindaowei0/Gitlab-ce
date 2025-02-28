@@ -14,30 +14,76 @@ The use of any Solution component is subject to the [GitLab Subscription Agreeme
 
 GitLab Solution to provide end to end DevSecOps workflow.
 
+[Cloud-native apps]
+
+[Microservices]
+
 [Mobile Apps](workflow_mobileapps.md)
+
+[Windows apps]
+
+[Engineering apps]
+
+[Embedded DevOps]
+
+[Data Science]
+
+[Data Analytics]
 
 ## Integrated DevSecOps
 
 GitLab Solution to provide an integrated end to end DevSecOps workflow.
 
-[Secure Software Development Workflow Workflow: Snyk SAST](integrated_snyk.md)
+[Secure Software Development Workflow: VeraCode SAST]
+
+[Secure Software Development Workflow Workflow: Snyk SAST]
+
+[Secure Software Development Workflow Workflow: SAST/SCA]
 
 [Change Control Workflow: ServiceNow](integrated_servicenow.md)
 
-## By Use Cases
+[Change Control Workflow: Jira]
 
-GitLab Solution Packages to provide rules and policies to enforce standards and application security tests
+[Testing: SaurceLabs]
 
-[OSS License Check](oss_license_check.md)
+[Release Workflow: ArgoCD]
+
+[Software Assurance: SonarQube]
+
+[CI/CD Workflow: Replace Octopus Deploy]
+
+[DevOps Pipeline: Overlay to Jenkins]
 
 ## Metrics and KPIs
 
-GitLab Metrics and KPI Dashboard and Solution
+GitLab Solution to provide metrics and dashboard.
+
+[GitLab Usage Report]
 
 [Security Metrics and KPIs Dashboard](securitykpi.md)
 
+## Sectors
+
+GitLab Solution to provide industry specific turn-key solution.
+
+[Regulated Industry SDLC Compliance Solution](regulatedindustry_sdlc.md)
+
+[Telecom SDLC Solution: BSS/OSS]
+
+[Retail/E-Comm: POS and Supply Chain SDLC Solution]
+
+[Automative: Software Defined Vehicle SDLC Solution]
+
 ## GenAI and Data Science
 
-GitLab Gen AI solution
+GitLab AI Solution.
 
-[Agentic Workflow: Apply Coding Style Guide](duo_workflow_codestyle.md)
+[AI Gateway Solution: Self hosted extension](ai_gatewaysolution.md)
+
+[Agentic Workflow: DevSecOps]
+
+[Agentic Workflow: Code Transformation]
+
+[Agentic Workflow: Complete Code Assistance]
+
+[Agentic Workflow: Auto-Remediation at Scale]
