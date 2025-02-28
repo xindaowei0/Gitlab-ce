@@ -5,6 +5,7 @@ import { debounce, escape } from 'lodash';
 import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { isNumeric } from '~/lib/utils/number_utils';
 import { DEFAULT_DEBOUNCE_AND_THROTTLE_MS } from '~/lib/utils/constants';
+import { s__ } from '~/locale';
 import SafeHtml from '~/vue_shared/directives/safe_html';
 import { isValidURL } from '~/lib/utils/url_utility';
 import { highlighter } from 'ee_else_ce/gfm_auto_complete';
@@ -17,7 +18,6 @@ import {
   WORK_ITEMS_TYPE_MAP,
   I18N_WORK_ITEM_SEARCH_INPUT_PLACEHOLDER,
   I18N_WORK_ITEM_SEARCH_ERROR,
-  I18N_WORK_ITEM_NO_MATCHES_FOUND,
   sprintfWorkItem,
 } from '../../constants';
 import { formatAncestors, isReference } from '../../utils';
@@ -181,6 +181,7 @@ export default {
     this.debouncedSearchKeyUpdate = debounce(this.setSearchKey, DEFAULT_DEBOUNCE_AND_THROTTLE_MS);
   },
   methods: {
+    s__,
     getIdFromGraphQLId,
     async setSearchKey(value) {
       this.searchTerm = value;
@@ -232,7 +233,6 @@ export default {
     },
   },
   i18n: {
-    noMatchesFoundMessage: I18N_WORK_ITEM_NO_MATCHES_FOUND,
     addInputPlaceholder: I18N_WORK_ITEM_SEARCH_INPUT_PLACEHOLDER,
   },
   safeHtmlConfig: { ADD_TAGS: ['strong', 'span'] },
@@ -276,7 +276,7 @@ export default {
       </template>
       <template #no-results-content>
         <span data-testid="no-match-found-namespace-message">{{
-          $options.i18n.noMatchesFoundMessage
+          s__('WorkItem|No matches found')
         }}</span>
       </template>
     </gl-token-selector>
