@@ -54787,6 +54787,9 @@ msgstr ""
 msgid "Show changes"
 msgstr ""
 
+msgid "Show children of %{avatarLabel}"
+msgstr ""
+
 msgid "Show closed epics"
 msgstr ""
 
