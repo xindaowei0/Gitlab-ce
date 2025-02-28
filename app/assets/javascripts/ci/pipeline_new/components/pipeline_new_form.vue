@@ -22,7 +22,6 @@ import { visitUrl } from '~/lib/utils/url_utility';
 import { s__, __, n__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import PipelineInputsForm from '~/ci/common/pipeline_inputs/pipeline_inputs_form.vue';
 import {
   IDENTITY_VERIFICATION_REQUIRED_ERROR,
   CONFIG_VARIABLES_TIMEOUT,
@@ -74,7 +73,6 @@ export default {
     GlLink,
     GlSprintf,
     GlLoadingIcon,
-    PipelineInputsForm,
     PipelineVariablesForm,
     RefsDropdown,
     VariableValuesListbox,
@@ -149,7 +147,6 @@ export default {
       form: {},
       errorTitle: null,
       error: null,
-      pipelineVariables: [],
       predefinedVariables: null,
       warnings: [],
       totalWarnings: 0,
@@ -280,9 +277,6 @@ export default {
       clearTimeout(pollTimeout);
       this.$apollo.queries.ciConfigVariables.stopPolling();
     },
-    handleVariablesUpdated(updatedVariables) {
-      this.pipelineVariables = updatedVariables;
-    },
     populateForm() {
       this.configVariablesWithDescription = this.predefinedVariables.reduce(
         (accumulator, { description, key, value, valueOptions }) => {
@@ -373,9 +367,7 @@ export default {
             input: {
               projectPath: this.projectPath,
               ref: this.refShortName,
-              variables: this.isUsingPipelineInputs
-                ? this.pipelineVariables
-                : filterVariables(this.variables),
+              variables: filterVariables(this.variables),
             },
           },
         });
@@ -493,18 +485,11 @@ export default {
         />
       </gl-form-group>
 
-      <pipeline-inputs-form v-if="isUsingPipelineInputs" />
-
       <pipeline-variables-form
         v-if="isUsingPipelineInputs"
         :default-branch="defaultBranch"
-        :file-params="fileParams"
-        :is-maintainer="isMaintainer"
         :project-path="projectPath"
         :ref-param="refParam"
-        :settings-link="settingsLink"
-        :variable-params="variableParams"
-        @variables-updated="handleVariablesUpdated"
       />
       <div v-else>
         <gl-loading-icon v-if="isLoading" class="gl-mb-5" size="md" />

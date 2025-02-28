@@ -194,11 +194,6 @@ msgid_plural "%d characters over limit"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "%d character over limit."
-msgid_plural "%d characters over limit."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "%d character remaining"
 msgid_plural "%d characters remaining"
 msgstr[0] ""
@@ -6594,6 +6589,9 @@ msgstr ""
 msgid "An error occurred while fetching reviewers."
 msgstr ""
 
+msgid "An error occurred while fetching secrets, please try again."
+msgstr ""
+
 msgid "An error occurred while fetching tags. Retry the search."
 msgstr ""
 
@@ -7621,10 +7619,10 @@ msgstr ""
 msgid "Applying multiple commands"
 msgstr ""
 
-msgid "Applying suggestions…"
+msgid "Applying suggestion..."
 msgstr ""
 
-msgid "Applying suggestion…"
+msgid "Applying suggestions..."
 msgstr ""
 
 msgid "Approval Rules"
@@ -12061,6 +12059,9 @@ msgstr ""
 msgid "Checking approval status"
 msgstr ""
 
+msgid "Checking branch availability..."
+msgstr ""
+
 msgid "Checking branch availability…"
 msgstr ""
 
@@ -12073,7 +12074,7 @@ msgstr ""
 msgid "Checking group path availability..."
 msgstr ""
 
-msgid "Checking if merge request can be merged…"
+msgid "Checking if merge request can be merged..."
 msgstr ""
 
 msgid "Checking source validity"
@@ -12558,13 +12559,13 @@ msgstr ""
 msgid "CiVariables|Run job again"
 msgstr ""
 
+msgid "CiVariables|SSelect the default minimum role to use in new projects, to run a new pipeline with pipeline variables."
+msgstr ""
+
 msgid "CiVariables|Scope"
 msgstr ""
 
 msgid "CiVariables|Search values"
-msgstr ""
-
-msgid "CiVariables|Select the default minimum role to use in new projects, to run a new pipeline with pipeline variables."
 msgstr ""
 
 msgid "CiVariables|Select the minimum role that is allowed to run a new pipeline with pipeline variables."
@@ -14584,7 +14585,7 @@ msgstr ""
 msgid "Compare"
 msgstr ""
 
-msgid "Compare %{oldCommitId}…%{newCommitId}"
+msgid "Compare %{oldCommitId}...%{newCommitId}"
 msgstr ""
 
 msgid "Compare Branches"
@@ -25143,9 +25144,6 @@ msgstr ""
 msgid "Filter results..."
 msgstr ""
 
-msgid "Filter results…"
-msgstr ""
-
 msgid "Filter users"
 msgstr ""
 
@@ -26673,15 +26671,6 @@ msgstr ""
 msgid "Gitea import"
 msgstr ""
 
-msgid "GithubImporter|%{codeStart}read:org%{codeEnd} (optional): Used to import collaborators from GitHub repositories, or if your project has Git LFS files."
-msgstr ""
-
-msgid "GithubImporter|%{codeStart}repo%{codeEnd}: Used to display a list of your public and private repositories that are available to connect to."
-msgstr ""
-
-msgid "GithubImporter|%{codeStart}repo%{codeEnd}: Used to display a list of your public and private repositories that are available to import from."
-msgstr ""
-
 msgid "GithubImporter|%{code_start}read:org%{code_end} (optional): Used to import collaborators from GitHub repositories, or if your project has Git LFS files."
 msgstr ""
 
@@ -26769,13 +26758,7 @@ msgstr ""
 msgid "GithubImport|\"%{repository_name}\" size (%{repository_size}) is larger than the limit of %{limit}."
 msgstr ""
 
-msgid "GithubImport|%{linkStart}Learn more%{linkEnd}."
-msgstr ""
-
 msgid "GithubImport|%{link_start}Learn more%{link_end}."
-msgstr ""
-
-msgid "GithubImport|Create and provide your GitHub %{linkStart}personal access token%{linkEnd}."
 msgstr ""
 
 msgid "GithubImport|Create and provide your GitHub %{link_start}personal access token%{link_end}."
@@ -28493,7 +28476,7 @@ msgstr ""
 msgid "GroupSettings|Retry"
 msgstr ""
 
-msgid "GroupSettings|Saving…"
+msgid "GroupSettings|Saving..."
 msgstr ""
 
 msgid "GroupSettings|Select a project"
@@ -28742,7 +28725,7 @@ msgstr ""
 msgid "GroupsNew|You can also %{linkStart}import an existing group%{linkEnd}."
 msgstr ""
 
-msgid "GroupsNew|e.g. h8d3f016698e…"
+msgid "GroupsNew|e.g. h8d3f016698e..."
 msgstr ""
 
 msgid "GroupsTree|Are you sure you want to leave the \"%{fullName}\" group?"
@@ -28778,7 +28761,7 @@ msgstr ""
 msgid "Groups|Changing group URL can have unintended side effects. %{linkStart}Learn more%{linkEnd}."
 msgstr ""
 
-msgid "Groups|Checking group URL availability…"
+msgid "Groups|Checking group URL availability..."
 msgstr ""
 
 msgid "Groups|Create and add README"
@@ -30650,7 +30633,7 @@ msgstr ""
 msgid "Incident|Timeline text"
 msgstr ""
 
-msgid "Incident|Timeline text…"
+msgid "Incident|Timeline text..."
 msgstr ""
 
 msgid "Include additional optional data in Service Ping. To enable optional data, first enable Service Ping."
@@ -35983,6 +35966,9 @@ msgstr ""
 msgid "Merge when pipeline succeeds"
 msgstr ""
 
+msgid "Merge..."
+msgstr ""
+
 msgid "MergeChecks|All threads must be resolved"
 msgstr ""
 
@@ -36022,7 +36008,7 @@ msgstr ""
 msgid "MergeConflict|Commit to source branch"
 msgstr ""
 
-msgid "MergeConflict|Committing…"
+msgid "MergeConflict|Committing..."
 msgstr ""
 
 msgid "MergeConflict|Edit inline"
@@ -36287,9 +36273,6 @@ msgid "Merged: %{merged}"
 msgstr ""
 
 msgid "Merges this merge request immediately."
-msgstr ""
-
-msgid "Merge…"
 msgstr ""
 
 msgid "Mermaid diagram"
@@ -37441,9 +37424,6 @@ msgid "My topic"
 msgstr ""
 
 msgid "My-Reaction"
-msgstr ""
-
-msgid "N/A"
 msgstr ""
 
 msgid "NEW"
@@ -42790,9 +42770,6 @@ msgstr ""
 msgid "Pipelines|If you are unsure, please ask a project maintainer to review it for you."
 msgstr ""
 
-msgid "Pipelines|Inputs"
-msgstr ""
-
 msgid "Pipelines|It is recommended the code is reviewed thoroughly before running this pipeline with the parent project's CI resource."
 msgstr ""
 
@@ -46259,12 +46236,6 @@ msgstr ""
 msgid "ProjectsNew|Analyze your source code for known security vulnerabilities."
 msgstr ""
 
-msgid "ProjectsNew|Authenticate through GitHub"
-msgstr ""
-
-msgid "ProjectsNew|Authenticate with GitHub"
-msgstr ""
-
 msgid "ProjectsNew|Available only for projects within groups"
 msgstr ""
 
@@ -47670,12 +47641,12 @@ msgstr ""
 msgid "Refresh the page to view sync status"
 msgstr ""
 
-msgid "Refreshing in a second to show the updated status…"
-msgid_plural "Refreshing in %d seconds to show the updated status…"
+msgid "Refreshing in a second to show the updated status..."
+msgid_plural "Refreshing in %d seconds to show the updated status..."
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Refreshing…"
+msgid "Refreshing..."
 msgstr ""
 
 msgid "Regenerate export"
@@ -48321,7 +48292,7 @@ msgstr ""
 msgid "Reopening %{issuableType}..."
 msgstr ""
 
-msgid "Reopening…"
+msgid "Reopening..."
 msgstr ""
 
 msgid "Reopens this %{quick_action_target}."
@@ -49043,7 +49014,7 @@ msgstr ""
 msgid "Results limit reached"
 msgstr ""
 
-msgid "Results pending…"
+msgid "Results pending..."
 msgstr ""
 
 msgid "Resume"
@@ -49255,6 +49226,9 @@ msgstr ""
 msgid "Run manual or delayed jobs"
 msgstr ""
 
+msgid "Run not found"
+msgstr ""
+
 msgid "Run pipeline"
 msgstr ""
 
@@ -49268,12 +49242,6 @@ msgid "Run this job again in order to create the necessary resources."
 msgstr ""
 
 msgid "Run untagged jobs"
-msgstr ""
-
-msgid "Run with eid not found"
-msgstr ""
-
-msgid "Run with id not found"
 msgstr ""
 
 msgid "Runner"
@@ -51600,9 +51568,6 @@ msgstr ""
 msgid "Secrets|Add secret"
 msgstr ""
 
-msgid "Secrets|An error occurred while fetching secrets. Please try again."
-msgstr ""
-
 msgid "Secrets|An error occurred while fetching the Secret manager status. Please try again."
 msgstr ""
 
@@ -51676,6 +51641,9 @@ msgid "Secrets|Secrets can be items like API tokens, database credentials, or pr
 msgstr ""
 
 msgid "Secrets|Select a reminder interval"
+msgstr ""
+
+msgid "Secrets|Status"
 msgstr ""
 
 msgid "Secrets|Stored secrets"
@@ -51912,9 +51880,6 @@ msgid "SecurityConfiguration|Upgrade or start a free trial"
 msgstr ""
 
 msgid "SecurityConfiguration|Using custom settings. You won't receive automatic updates on this variable. %{anchorStart}Restore to default%{anchorEnd}"
-msgstr ""
-
-msgid "SecurityConfiguration|Vulnerabilities"
 msgstr ""
 
 msgid "SecurityConfiguration|Vulnerabilities are retained in the database for one year after the last update. After one year of inactivity, vulnerabilities are archived on the first of each month. Archives are removed after five years."
@@ -52888,7 +52853,7 @@ msgstr ""
 msgid "SecurityOrchestration|This %{namespaceType} does not contain any security policies."
 msgstr ""
 
-msgid "SecurityOrchestration|This %{namespaceType} is not linked to a security policy project. Either link it to an existing project or create a new policy, which will create a new project that you can use as a security policy project. For help, see %{linkStart}policies%{linkEnd}."
+msgid "SecurityOrchestration|This %{namespaceType} is not linked to a security policy project"
 msgstr ""
 
 msgid "SecurityOrchestration|This applies to following compliance frameworks:"
@@ -54651,9 +54616,6 @@ msgstr ""
 msgid "SetStatusModal|Sorry, we weren't able to set your status. Please try again later."
 msgstr ""
 
-msgid "SetStatusModal|Status message"
-msgstr ""
-
 msgid "SetStatusModal|Status updated"
 msgstr ""
 
@@ -56011,9 +55973,6 @@ msgstr ""
 msgid "Specify an email address regex pattern to identify default internal users."
 msgstr ""
 
-msgid "Specify the input values to use in this pipeline."
-msgstr ""
-
 msgid "Spent at can't be a future date and time."
 msgstr ""
 
@@ -56157,7 +56116,7 @@ msgstr ""
 msgid "Start merge train"
 msgstr ""
 
-msgid "Start merge train…"
+msgid "Start merge train..."
 msgstr ""
 
 msgid "Start review"
@@ -57646,7 +57605,7 @@ msgstr ""
 msgid "Terraform|Job status"
 msgstr ""
 
-msgid "Terraform|Loading Terraform reports…"
+msgid "Terraform|Loading Terraform reports..."
 msgstr ""
 
 msgid "Terraform|Lock"
@@ -58269,7 +58228,7 @@ msgstr ""
 msgid "The invitation was successfully resent."
 msgstr ""
 
-msgid "The issue was successfully promoted to an epic. Redirecting to epic…"
+msgid "The issue was successfully promoted to an epic. Redirecting to epic..."
 msgstr ""
 
 msgid "The last owner cannot be set to awaiting"
@@ -59298,12 +59257,6 @@ msgid "This is a private email address %{helpIcon} generated just for you. Anyon
 msgstr ""
 
 msgid "This is a security log of authentication events involving your account."
-msgstr ""
-
-msgid "This is a username."
-msgstr ""
-
-msgid "This is an ID."
 msgstr ""
 
 msgid "This is an archived project. Repository and other project resources are read-only."
@@ -62695,9 +62648,6 @@ msgid "Use issues to collaborate on ideas, solve problems, and plan work"
 msgstr ""
 
 msgid "Use one line per URI"
-msgstr ""
-
-msgid "Use personal access token"
 msgstr ""
 
 msgid "Use primary email (%{email})"
@@ -66805,9 +66755,6 @@ msgid "Write comment template content here…"
 msgstr ""
 
 msgid "Write milestone description..."
-msgstr ""
-
-msgid "Write milestone description…"
 msgstr ""
 
 msgid "Write your release notes or drag your files here…"
