@@ -119,6 +119,21 @@ then
   ((ERRORCODE++))
 fi
 
+# Images in documentation must contain a milestone number in
+# the name.
+NUMBER_VERSIONLESS=0
+FIND_VERSIONLESS=$(find doc/ -name "*.png" | wc -l)
+# shellcheck disable=2059
+printf "${COLOR_GREEN}INFO: Checking for images without a milestone in the name...${COLOR_RESET}\n"
+if [ "${FIND_VERSIONLESS}" -ne $NUMBER_VERSIONLESS ]
+then
+  # shellcheck disable=2059
+  printf "${COLOR_RED}ERROR: Images must have a milestone in the name!${COLOR_RESET} Append a milestone to the image filename.\n" >&2
+  printf "Use the format '_vXX_Y', like '_v18_5', in the name.\n" >&2
+  printf "https://docs.gitlab.com/development/documentation/styleguide/#image-requirements\n"
+  ((ERRORCODE++))
+fi
+
 FIND_UPPERCASE_FILES=$(find doc -type f -name "*[[:upper:]]*.md")
 # shellcheck disable=2059
 printf "${COLOR_GREEN}INFO: Checking for file names containing an uppercase letter...${COLOR_RESET}\n"
