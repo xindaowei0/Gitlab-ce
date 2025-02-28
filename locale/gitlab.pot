@@ -49247,6 +49247,9 @@ msgstr ""
 msgid "Run manual or delayed jobs"
 msgstr ""
 
+msgid "Run not found"
+msgstr ""
+
 msgid "Run pipeline"
 msgstr ""
 
@@ -49260,12 +49263,6 @@ msgid "Run this job again in order to create the necessary resources."
 msgstr ""
 
 msgid "Run untagged jobs"
-msgstr ""
-
-msgid "Run with eid not found"
-msgstr ""
-
-msgid "Run with id not found"
 msgstr ""
 
 msgid "Runner"
@@ -52877,7 +52874,7 @@ msgstr ""
 msgid "SecurityOrchestration|This %{namespaceType} does not contain any security policies."
 msgstr ""
 
-msgid "SecurityOrchestration|This %{namespaceType} is not linked to a security policy project. Either link it to an existing project or create a new policy, which will create a new project that you can use as a security policy project. For help, see %{linkStart}policies%{linkEnd}."
+msgid "SecurityOrchestration|This %{namespaceType} is not linked to a security policy project"
 msgstr ""
 
 msgid "SecurityOrchestration|This applies to following compliance frameworks:"

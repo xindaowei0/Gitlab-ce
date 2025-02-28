@@ -12,7 +12,7 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
   let(:require_email_verification_enabled) { user }
 
   before do
-    stub_feature_flags(require_email_verification: require_email_verification_enabled)
+    stub_application_setting(email_verification_required: true)
     stub_feature_flags(skip_require_email_verification: false)
   end
 
@@ -358,7 +358,7 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
           code = expect_instructions_email_and_extract_code
 
           # We toggle the feature flag off
-          stub_feature_flags(require_email_verification: false)
+          stub_application_setting(email_verification_required: false)
 
           # Resending and veryfying the code work as expected
           click_button s_('IdentityVerification|Resend code')
@@ -407,7 +407,7 @@ RSpec.describe 'Email Verification On Login', :clean_gitlab_redis_rate_limiting,
         unlock_url = mail.body.parts.first.to_s[/http.*/]
 
         # We toggle the feature flag on
-        stub_feature_flags(require_email_verification: true)
+        stub_application_setting(email_verification_required: true)
 
         # Unlocking works as expected
         visit unlock_url

@@ -327,7 +327,7 @@ RSpec.configure do |config|
 
       # Specs should not require email verification by default, this makes the sign-in flow simpler in
       # most cases. We do test the email verification flow in the appropriate specs.
-      stub_feature_flags(require_email_verification: false)
+      stub_application_setting(email_verification_required: false)
 
       # Keep-around refs should only be turned off for specific projects/repositories.
       stub_feature_flags(disable_keep_around_refs: false)

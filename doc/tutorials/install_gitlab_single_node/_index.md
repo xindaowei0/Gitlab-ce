@@ -381,13 +381,13 @@ This feature is behind a feature flag. To enable it:
 1. Enable the feature flag:
 
    ```ruby
-   Feature.enable(:require_email_verification)
+    ::Gitlab::CurrentSettings.update(email_verification_required: true)
    ```
 
 1. Check if it's enabled (should return `true`):
 
    ```ruby
-   Feature.enabled?(:require_email_verification)
+   ::Gitlab::CurrentSettings.email_verification_required
    ```
 
 For more information, read about
