@@ -325,6 +325,7 @@ describe('EmailVerification', () => {
         findSecondaryEmailForm().vm.$emit('submit-email', secondaryEmail);
 
         await nextTick();
+        await nextTick();
 
         expect(findSecondaryEmailForm().exists()).toBe(false);
         expect(wrapper.text()).toContain(secondaryEmail);
@@ -340,6 +341,7 @@ describe('EmailVerification', () => {
 
         findSecondaryEmailForm().vm.$emit('cancel');
 
+        await nextTick();
         await nextTick();
 
         expect(findSecondaryEmailForm().exists()).toBe(false);
