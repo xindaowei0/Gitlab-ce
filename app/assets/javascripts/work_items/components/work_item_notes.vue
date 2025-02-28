@@ -19,7 +19,11 @@ import {
   NEW_WORK_ITEM_IID,
 } from '~/work_items/constants';
 import { ASC, DESC } from '~/notes/constants';
-import { autocompleteDataSources, markdownPreviewPath } from '~/work_items/utils';
+import {
+  autocompleteDataSources,
+  markdownPreviewPath,
+  countParentComponents,
+} from '~/work_items/utils';
 import {
   updateCacheAfterCreatingNote,
   updateCacheAfterDeletingNote,
@@ -258,7 +262,9 @@ export default {
     },
   },
   mounted() {
-    if (this.targetNoteHash) {
+    const inTopLevelWorkItemDetail = countParentComponents(this.$parent) === 1;
+
+    if (inTopLevelWorkItemDetail && this.previewNoteId) {
       this.cleanup = scrollToTargetOnResize();
     }
   },
@@ -279,13 +285,6 @@ export default {
       result(result) {
         if (result?.errors?.length > 0) {
           Sentry.captureException(result.errors[0].message);
-        }
-
-        // make sure skeleton notes are placed below the preview note
-        if (result?.data?.note && this.$apollo.queries.workItemNotes?.loading) {
-          this.isLoadingMore = true;
-        } else {
-          this.cleanup?.();
         }
       },
       error(error) {
@@ -317,6 +316,8 @@ export default {
         this.isLoadingMore = false;
         if (this.hasNextPage) {
           this.fetchMoreNotes();
+        } else {
+          this.cleanup?.();
         }
       },
       subscribeToMore: [

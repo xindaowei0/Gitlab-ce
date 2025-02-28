@@ -26,6 +26,7 @@ import {
   DEFAULT_PAGE_SIZE_CHILD_ITEMS,
   STATE_CLOSED,
   WORK_ITEM_TYPE_VALUE_MAP,
+  COMPONENT_NAME_WORK_ITEM_DETAIL,
 } from './constants';
 
 export const isAssigneesWidget = (widget) => widget.type === WIDGET_TYPE_ASSIGNEES;
@@ -342,3 +343,19 @@ export const formatSelectOptionForCustomField = ({ id, value }) => ({
   text: value,
   value: id,
 });
+
+// recursively check parent components to see if we are in top level WorkItemDetail
+// or a modal or drawer or something
+export const countParentComponents = (component) => {
+  if (!component) return 0;
+
+  const isWorkItemDetail =
+    component.$options && component.$options.name === COMPONENT_NAME_WORK_ITEM_DETAIL;
+  const count = isWorkItemDetail ? 1 : 0;
+
+  if (component.$parent) {
+    return count + countParentComponents(component.$parent);
+  }
+
+  return count;
+};

@@ -37,6 +37,7 @@ import {
   WIDGET_TYPE_ITERATION,
   WIDGET_TYPE_MILESTONE,
   WORK_ITEM_TYPE_VALUE_INCIDENT,
+  COMPONENT_NAME_WORK_ITEM_DETAIL,
 } from '../constants';
 
 import workItemUpdatedSubscription from '../graphql/work_item_updated.subscription.graphql';
@@ -88,7 +89,7 @@ const defaultWorkspacePermissions = {
 };
 
 export default {
-  name: 'WorkItemDetail',
+  name: COMPONENT_NAME_WORK_ITEM_DETAIL,
   i18n,
   directives: {
     GlTooltip: GlTooltipDirective,

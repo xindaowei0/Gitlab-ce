@@ -3965,7 +3965,7 @@ export const mockWorkItemNotesByIidResponse = {
             discussionLocked: false,
             discussions: {
               pageInfo: {
-                hasNextPage: true,
+                hasNextPage: false,
                 hasPreviousPage: false,
                 startCursor: null,
                 endCursor:
