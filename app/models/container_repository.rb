@@ -309,6 +309,23 @@ class ContainerRepository < ApplicationRecord
     self.find_by(project: path.repository_project, name: path.repository_name)
   end
 
+  def protected_for_delete?(user)
+    return false if user&.can_admin_all_resources?
+
+    return false unless Feature.enabled?(:container_registry_protected_tags, project)
+    return false unless project.container_registry_protection_tag_rules.present?
+
+    access_level = user.max_member_access_for_project(project.id)
+    rules = project.container_registry_protection_tag_rules.for_actions_and_access(['delete'], access_level)
+
+    return false unless rules.present?
+
+    # This is an API call so we put it last
+    return false unless has_tags?
+
+    true
+  end
+
   private
 
   def transform_tags_page(tags_response_body)

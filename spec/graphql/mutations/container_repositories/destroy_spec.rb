@@ -3,6 +3,7 @@
 require 'spec_helper'
 
 RSpec.describe Mutations::ContainerRepositories::Destroy, feature_category: :container_registry do
+  include AdminModeHelper
   include GraphqlHelpers
   using RSpec::Parameterized::TableSyntax
 
@@ -15,6 +16,13 @@ RSpec.describe Mutations::ContainerRepositories::Destroy, feature_category: :con
   specify { expect(described_class).to require_graphql_authorizations(:destroy_container_image) }
 
   describe '#resolve' do
+    let(:tags) { %w[a b c] }
+
+    before do
+      stub_container_registry_config(enabled: true)
+      stub_container_registry_tags(tags: tags)
+    end
+
     subject do
       described_class.new(object: nil, context: query_context, field: nil)
                      .resolve(id: id)
@@ -51,6 +59,70 @@ RSpec.describe Mutations::ContainerRepositories::Destroy, feature_category: :con
         end
 
         it_behaves_like params[:shared_examples_name]
+      end
+    end
+
+    context 'when the project has tag protection rules' do
+      let_it_be(:project) { container_repository.project }
+
+      before_all do
+        create(
+          :container_registry_protection_tag_rule,
+          project: project,
+          minimum_access_level_for_delete: :owner
+        )
+      end
+
+      where(:user_role, :shared_examples_name) do
+        :owner      | 'destroying the container repository'
+        :maintainer | 'denying access to container respository'
+        :developer  | 'denying access to container respository'
+      end
+
+      with_them do
+        before do
+          project.send("add_#{user_role}", current_user)
+        end
+
+        it_behaves_like params[:shared_examples_name]
+      end
+
+      context 'when the container repository does not have tags' do
+        let_it_be(:tags) { [] }
+
+        [:owner, :maintainer, :developer].each do |user_role|
+          context "with the role of #{user_role}" do
+            before do
+              project.send("add_#{user_role}", current_user)
+            end
+
+            it_behaves_like 'destroying the container repository'
+          end
+        end
+      end
+
+      context 'when the current user is an admin' do
+        let(:current_user) { create(:user, :admin) }
+
+        before do
+          enable_admin_mode!(current_user)
+          project.add_maintainer(current_user) # rubocop:disable RSpec/BeforeAllRoleAssignment -- current_user is not in let_it_be
+        end
+
+        it_behaves_like 'destroying the container repository'
+      end
+
+      context 'when the feature container_registry_protected_tags is disabled' do
+        [:owner, :maintainer, :developer].each do |user_role|
+          context "with the role of #{user_role}" do
+            before do
+              stub_feature_flags(container_registry_protected_tags: false)
+              project.send("add_#{user_role}", current_user)
+            end
+
+            it_behaves_like 'destroying the container repository'
+          end
+        end
       end
     end
   end
