@@ -33,6 +33,9 @@ pages:
     - mv $RSPEC_PACKED_TESTS_MAPPING_PATH.gz public/$RSPEC_PACKED_TESTS_MAPPING_PATH.gz || true
     - mv $RSPEC_PACKED_TESTS_MAPPING_ALT_PATH.gz public/$RSPEC_PACKED_TESTS_MAPPING_ALT_PATH.gz || true
     - mv $FRONTEND_FIXTURES_MAPPING_PATH public/$FRONTEND_FIXTURES_MAPPING_PATH || true
+    - rails routes > public/routes.txt
+    - rails runner "puts Rails.application.routes.router.visualizer" > public/routes.html
+    - ls -la public > public/index.html
     - *compress-public
   artifacts:
     paths:
