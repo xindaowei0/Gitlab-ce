@@ -50,7 +50,6 @@ export default {
         time: DEFAULT_TIME,
         date: '',
       },
-      isModalVisible: false,
     };
   },
   computed: {
@@ -80,10 +79,7 @@ export default {
   },
   methods: {
     show() {
-      this.isModalVisible = true;
-    },
-    hide() {
-      this.isModalVisible = false;
+      this.$refs.modal.$refs.modal.show();
     },
     onDateInputChanged(event, inputHandler, validator) {
       inputHandler(event);
@@ -101,8 +97,6 @@ export default {
           snooze_until: this.datetime.toISOString(),
         },
       });
-
-      this.hide();
     },
   },
   FORM_ID,
@@ -128,7 +122,7 @@ export default {
 
 <template>
   <gl-modal
-    v-model="isModalVisible"
+    ref="modal"
     modal-id="custom-snooze-todo-modal"
     :title="$options.i18n.snooze"
     :action-primary="actionPrimary"

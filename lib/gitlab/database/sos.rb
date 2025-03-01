@@ -5,7 +5,6 @@ module Gitlab
   module Database
     module Sos
       TASKS = [
-        Sos::ArSchemaDump,
         Sos::DbStatsActivity
       ].freeze
 

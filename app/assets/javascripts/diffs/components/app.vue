@@ -673,7 +673,7 @@ export default {
       if (delta >= 0 && delta < 1000) {
         this.disableVirtualScroller();
 
-        this.trackEvent('i_code_review_user_searches_diff');
+        api.trackRedisHllUserEvent('i_code_review_user_searches_diff');
         api.trackRedisCounterEvent('diff_searches');
       }
     },

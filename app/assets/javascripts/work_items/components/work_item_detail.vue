@@ -17,8 +17,6 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
-import { addShortcutsExtension } from '~/behaviors/shortcuts';
-import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import {
   i18n,
   WIDGET_TYPE_ASSIGNEES,
@@ -300,6 +298,9 @@ export default {
     workItemType() {
       return this.workItem.workItemType?.name;
     },
+    workItemTypeId() {
+      return this.workItem.workItemType?.id;
+    },
     workItemAuthorId() {
       return getIdFromGraphQLId(this.workItem.author?.id);
     },
@@ -511,9 +512,6 @@ export default {
       return this.isModal || this.isDrawer;
     },
   },
-  mounted() {
-    addShortcutsExtension(ShortcutsWorkItems);
-  },
   methods: {
     handleWorkItemCreated() {
       this.$apollo.queries.workItem.refetch();
@@ -670,7 +668,7 @@ export default {
         optimisticResponse: designUploadOptimisticResponse(this.filesToBeSaved),
         variables: {
           files: this.filesToBeSaved,
-          projectPath: this.workItemFullPath,
+          projectPath: this.fullPath,
           iid: this.iid,
         },
         context: {
@@ -684,7 +682,7 @@ export default {
       return this.$apollo
         .mutate(mutationPayload)
         .then((res) => this.onUploadDesignDone(res))
-        .catch((error) => this.onUploadDesignError(error));
+        .catch(() => this.onUploadDesignError());
     },
     afterUploadDesign(store, { data: { designManagementUpload } }) {
       updateStoreAfterUploadDesign(store, designManagementUpload, this.designCollectionQueryBody);
@@ -704,8 +702,7 @@ export default {
       // reset state
       this.resetFilesToBeSaved();
     },
-    onUploadDesignError(error) {
-      Sentry.captureException(error);
+    onUploadDesignError() {
       this.resetFilesToBeSaved();
       this.designUploadError = UPLOAD_DESIGN_ERROR_MESSAGE;
     },
@@ -853,7 +850,7 @@ export default {
         <work-item-loading v-if="workItemLoading" />
         <gl-empty-state
           v-else-if="error"
-          :title="s__('WorkItem|Work item not found')"
+          :title="$options.i18n.fetchErrorTitle"
           :description="error"
           :svg-path="$options.noAccessSvg"
         />
@@ -905,6 +902,7 @@ export default {
                 :hide-subscribe="newTodoAndNotificationsEnabled"
                 :subscribed-to-notifications="workItemNotificationsSubscribed"
                 :work-item-type="workItemType"
+                :work-item-type-id="workItemTypeId"
                 :work-item-iid="iid"
                 :project-id="workItemProjectId"
                 :can-delete="canDelete"
@@ -1063,7 +1061,7 @@ export default {
                   @change="onUploadDesign"
                 >
                   <template #upload-text>
-                    {{ s__('DesignManagement|Drag images here to add designs.') }}
+                    {{ $options.i18n.addDesignEmptyState }}
                   </template>
                 </design-dropzone>
               </template>
