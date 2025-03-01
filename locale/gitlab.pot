@@ -785,6 +785,9 @@ msgstr ""
 msgid "%{count} of %{total}"
 msgstr ""
 
+msgid "%{count} open"
+msgstr ""
+
 msgid "%{count} project"
 msgid_plural "%{count} projects"
 msgstr[0] ""
@@ -6577,6 +6580,9 @@ msgid "An error occurred while fetching labels, please try again."
 msgstr ""
 
 msgid "An error occurred while fetching lock information, please try again."
+msgstr ""
+
+msgid "An error occurred while fetching merge requests that refer to this blob, please try again."
 msgstr ""
 
 msgid "An error occurred while fetching participants"
