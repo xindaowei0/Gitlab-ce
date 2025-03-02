@@ -489,7 +489,7 @@ module Gitlab
         gitaly_commit_client.ancestor?(from, to)
       end
 
-      def merged_branch_names(branch_names = [])
+      def merged_branch_names(branch_names = [], include_identical: false)
         return [] unless root_ref
 
         root_sha = find_branch(root_ref)&.target
@@ -497,7 +497,7 @@ module Gitlab
         return [] unless root_sha
 
         branches = wrapped_gitaly_errors do
-          gitaly_merged_branch_names(branch_names, root_sha)
+          gitaly_merged_branch_names(branch_names, root_sha, include_identical: include_identical)
         end
 
         Set.new(branches)
@@ -1344,12 +1344,23 @@ module Gitlab
         end
       end
 
-      def gitaly_merged_branch_names(branch_names, root_sha)
+      def gitaly_merged_branch_names(branch_names, root_sha, include_identical: false)
         qualified_branch_names = branch_names.map { |b| "refs/heads/#{b}" }
+        merged_branches = gitaly_ref_client.merged_branches(qualified_branch_names)
 
-        gitaly_ref_client.merged_branches(qualified_branch_names)
-          .reject { |b| b.target == root_sha }
-          .map(&:name)
+        merged_branch_names = merged_branches.map(&:name).to_set
+
+        if include_identical
+          identical_branches = branch_names.select do |branch|
+            found_branch = merged_branches.find { |b| b.name == branch }
+            found_branch && found_branch.target == root_sha
+          end.to_set
+
+          merged_branch_names.merge(identical_branches)
+          return merged_branch_names
+        end
+
+        merged_branches.reject { |b| b.target == root_sha && b.name == root_ref }.map(&:name).to_set
       end
 
       def process_count_commits_options(options)
