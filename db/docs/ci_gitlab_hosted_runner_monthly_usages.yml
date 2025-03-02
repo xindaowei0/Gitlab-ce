@@ -11,3 +11,4 @@ milestone: '17.9'
 gitlab_schema: gitlab_ci
 exempt_from_sharding: true
 notes: Exempted from sharding because Dedicated only.
+table_size: small
