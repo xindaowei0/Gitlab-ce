@@ -21,8 +21,6 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { findWidget } from '~/issues/list/utils';
 import TitleSuggestions from '~/issues/new/components/title_suggestions.vue';
-import { addShortcutsExtension } from '~/behaviors/shortcuts';
-import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import {
   getDisplayReference,
   getNewWorkItemAutoSaveKey,
@@ -32,6 +30,7 @@ import { TYPENAME_MERGE_REQUEST } from '~/graphql_shared/constants';
 import {
   I18N_WORK_ITEM_CREATE_BUTTON_LABEL,
   I18N_WORK_ITEM_ERROR_CREATING,
+  I18N_WORK_ITEM_ERROR_FETCHING_TYPES,
   sprintfWorkItem,
   i18n,
   WIDGET_TYPE_ASSIGNEES,
@@ -180,7 +179,7 @@ export default {
       isRelatedToItem: true,
       error: null,
       workItemTypes: [],
-      selectedProjectFullPath: this.initialSelectedProject(),
+      selectedProjectFullPath: this.fullPath || null,
       selectedWorkItemTypeId: null,
       loading: false,
       initialLoadingWorkItem: true,
@@ -274,9 +273,7 @@ export default {
         }
       },
       error() {
-        this.error = s__(
-          'WorkItem|Something went wrong when fetching work item types. Please try again',
-        );
+        this.error = I18N_WORK_ITEM_ERROR_FETCHING_TYPES;
       },
     },
   },
@@ -520,18 +517,11 @@ export default {
     document.addEventListener('keydown', this.handleKeydown);
 
     this.setNumberOfDiscussionsResolved();
-    addShortcutsExtension(ShortcutsWorkItems);
   },
   beforeDestroy() {
     document.removeEventListener('keydown', this.handleKeydown);
   },
   methods: {
-    initialSelectedProject() {
-      if (this.relatedItem) {
-        return this.relatedItem.reference.substring(0, this.relatedItem.reference.lastIndexOf('#'));
-      }
-      return this.fullPath || null;
-    },
     handleKeydown(e) {
       if (isMetaEnterKeyPair(e)) {
         this.createWorkItem();
@@ -910,7 +900,7 @@ export default {
             />
             <work-item-milestone
               v-if="workItemMilestone"
-              class="js-milestone work-item-attributes-item"
+              class="work-item-attributes-item"
               :is-group="isGroup"
               :full-path="fullPath"
               :work-item-id="workItemId"

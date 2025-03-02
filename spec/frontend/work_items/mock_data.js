@@ -5301,7 +5301,6 @@ export const groupWorkItemStateCountsQueryResponse = {
   data: {
     group: {
       id: 'gid://gitlab/Group/3',
-      __typename: 'Group',
       workItemStateCounts: {
         all: 3,
         closed: 1,
@@ -5315,7 +5314,6 @@ export const groupWorkItemsQueryResponse = {
   data: {
     group: {
       id: 'gid://gitlab/Group/3',
-      __typename: 'Group',
       name: 'Test',
       workItems: {
         pageInfo: {
@@ -5349,7 +5347,6 @@ export const groupWorkItemsQueryResponse = {
             title: 'a group level work item',
             updatedAt: '',
             webUrl: 'web/url',
-            userDiscussionsCount: 0,
             widgets: [
               {
                 __typename: 'WorkItemWidgetAssignees',

@@ -158,19 +158,14 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
     end
 
     context 'when running after_commit callbacks' do
-      let(:name) { 'test123' }
-
-      subject(:create_ci_build) { create(:ci_build, user: user, project: project, name: name) }
-
       it 'tracks creation event' do
-        expect { create_ci_build }
-          .to trigger_internal_events('create_ci_build')
-          .with(
-            category: 'InternalEventTracking',
-            user: user,
-            project: project,
-            additional_properties: { property: name }
-          )
+        expect(Gitlab::InternalEvents).to receive(:track_event).with(
+          'create_ci_build',
+          project: project,
+          user: user
+        )
+
+        create(:ci_build, user: user, project: project)
       end
     end
   end
@@ -362,6 +357,26 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       it 'does not select the build' do
         is_expected.to be_empty
       end
+    end
+  end
+
+  describe '.license_management_jobs' do
+    subject { described_class.license_management_jobs }
+
+    let!(:management_build) { create(:ci_build, :success, name: :license_management, pipeline: pipeline) }
+    let!(:scanning_build) { create(:ci_build, :success, name: :license_scanning, pipeline: pipeline) }
+    let!(:another_build) { create(:ci_build, :success, name: :another_type, pipeline: pipeline) }
+
+    it 'returns license_scanning jobs' do
+      is_expected.to include(scanning_build)
+    end
+
+    it 'returns license_management jobs' do
+      is_expected.to include(management_build)
+    end
+
+    it 'doesnt return filtered out jobs' do
+      is_expected.not_to include(another_build)
     end
   end
 
@@ -2540,7 +2555,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           { key: 'CI_DEPENDENCY_PROXY_PASSWORD', value: 'my-token', public: false, masked: true },
           { key: 'CI_JOB_NAME', value: 'test', public: true, masked: false },
           { key: 'CI_JOB_NAME_SLUG', value: 'test', public: true, masked: false },
-          { key: 'CI_JOB_GROUP_NAME', value: 'test', public: true, masked: false },
           { key: 'CI_JOB_STAGE', value: 'test', public: true, masked: false },
           { key: 'CI_NODE_TOTAL', value: '1', public: true, masked: false },
           { key: 'CI', value: 'true', public: true, masked: false },
@@ -3251,30 +3265,6 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
           is_expected.to include(
             { key: 'CI_NODE_TOTAL', value: total.to_s, public: true, masked: false }
           )
-        end
-
-        it 'includes CI_JOB_GROUP_NAME' do
-          is_expected.to include(
-            { key: 'CI_JOB_GROUP_NAME', value: 'test', public: true, masked: false }
-          )
-        end
-      end
-
-      context 'when parallel is a matrix' do
-        let(:config) do
-          {
-            matrix: [
-              {
-                STACK: %w[ruby python],
-                DB: %w[postgresql mysql]
-              }
-            ],
-            total: 4
-          }
-        end
-
-        it_behaves_like 'parallelized jobs config' do
-          let(:total) { 4 }
         end
       end
 
@@ -5122,7 +5112,79 @@ RSpec.describe Ci::Build, feature_category: :continuous_integration, factory_def
       build.clear_memoization(:build_data)
     end
 
-    context 'when project hooks exists' do
+    context 'when ci_async_build_hooks_execution flag is disabled' do
+      before do
+        stub_feature_flags(ci_async_build_hooks_execution: false)
+      end
+
+      context 'with project services' do
+        before do
+          create(:integration, active: true, job_events: true, project: project)
+        end
+
+        it 'executes services' do
+          allow_next_instance_of(Integration) do |integration|
+            expect(integration).to receive(:async_execute)
+          end
+
+          build.execute_hooks
+        end
+      end
+
+      context 'without relevant project services' do
+        before do
+          create(:integration, active: true, job_events: false, project: project)
+        end
+
+        it 'does not execute services' do
+          allow_next_instance_of(Integration) do |integration|
+            expect(integration).not_to receive(:async_execute)
+          end
+
+          build.execute_hooks
+        end
+      end
+
+      context 'with project hooks' do
+        let(:build_data) { double(:BuildData, dup: double(:DupedData)) }
+
+        before do
+          create(:project_hook, project: project, job_events: true)
+        end
+
+        it 'executes hooks' do
+          expect(::Gitlab::DataBuilder::Build)
+            .to receive(:build).with(build).and_return(build_data)
+
+          expect(build.project)
+            .to receive(:execute_hooks).with(build_data.dup, :job_hooks)
+
+          build.execute_hooks
+        end
+
+        context 'with blocked users' do
+          before do
+            allow(build).to receive(:user) { FactoryBot.build(:user, :blocked) }
+          end
+
+          it 'does not execute hooks' do
+            expect(build.project).not_to receive(:execute_hooks)
+
+            build.execute_hooks
+          end
+        end
+      end
+
+      context 'without project hooks' do
+        it 'does not execute hooks' do
+          expect(build.project).not_to receive(:execute_hooks)
+
+          build.execute_hooks
+        end
+      end
+    end
+
+    context 'when ci_async_build_hooks_execution flag is enabled' do
       let(:build_data) { double(:BuildData) }
 
       before do

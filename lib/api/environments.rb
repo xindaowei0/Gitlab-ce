@@ -39,8 +39,7 @@ module API
         mutually_exclusive :name, :search, message: 'cannot be used together'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_environments,
-        allow_public_access_for_enabled_project_features: [:repository, :builds, :environments]
+      route_setting :authorization, job_token_policies: :read_environments
       get ':id/environments' do
         authorize! :read_environment, user_project
 
@@ -85,15 +84,14 @@ module API
           agent = ::Clusters::AgentsFinder.new(user_project, current_user).execute.find_by_id(params[:cluster_agent_id])
 
           bad_request!("cluster agent doesn't exist or cannot be associated with this environment") unless agent
-          params[:cluster_agent] = agent
         end
 
-        response = ::Environments::CreateService.new(user_project, current_user, params).execute
+        environment = user_project.environments.create(params)
 
-        if response.success?
-          present response.payload[:environment], with: Entities::Environment, current_user: current_user
+        if environment.persisted?
+          present environment, with: Entities::Environment, current_user: current_user
         else
-          render_api_error!(response.message, 400)
+          render_validation_error!(environment)
         end
       end
 
@@ -273,8 +271,7 @@ module API
         requires :environment_id, type: Integer, desc: 'The ID of the environment'
       end
       route_setting :authentication, job_token_allowed: true
-      route_setting :authorization, job_token_policies: :read_environments,
-        allow_public_access_for_enabled_project_features: [:repository, :builds, :environments]
+      route_setting :authorization, job_token_policies: :read_environments
       get ':id/environments/:environment_id' do
         authorize! :read_environment, user_project
 

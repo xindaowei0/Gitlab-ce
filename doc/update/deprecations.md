@@ -126,28 +126,6 @@ For details, see the [migration guide](https://docs.gitlab.com/user/group/compli
 
 <div class="deprecation breaking-change" data-milestone="19.0">
 
-### Coverage-guided fuzz testing is deprecated
-
-<div class="deprecation-notes">
-
-- Announced in GitLab <span class="milestone">18.0</span>
-- End of Support in GitLab <span class="milestone">18.0</span>
-- Removal in GitLab <span class="milestone">19.0</span> ([breaking change](https://docs.gitlab.com/update/terminology/#breaking-change))
-- To discuss this change or learn more, see the [deprecation issue](https://gitlab.com/gitlab-org/gitlab/-/issues/517841).
-
-</div>
-
-Coverage-guided fuzz testing is deprecated and will not be supported
-from GitLab 18.0. The feature will be completely removed in GitLab 19.0.
-
-Coverage-guided fuzz testing integrated several open-source fuzzers into GitLab.
-If you are impacted, you can integrate your open-source fuzzers as standalone applications,
-or migrate to another security feature like [GitLab Advanced SAST](https://docs.gitlab.com/ee/user/application_security/sast/gitlab_advanced_sast.html).
-
-</div>
-
-<div class="deprecation breaking-change" data-milestone="19.0">
-
 ### GitLab Self-Managed certificate-based integration with Kubernetes
 
 <div class="deprecation-notes">
@@ -534,12 +512,6 @@ In GitLab 18.0, this setting will be enabled by default on GitLab.com, GitLab Se
 To prepare for this change, project maintainers using job tokens for cross-project authentication
 should populate their project's **Authorized groups and projects** allowlists. They should then change
 the setting to **Only this project and any groups and projects in the allowlist**.
-
-To help identify projects that need access to your project by authenticating with a CI/CD job token, in GitLab 17.6 we also introduced a method to [track job token authentications](https://about.gitlab.com/releases/2024/11/21/gitlab-17-6-released/#track-cicd-job-token-authentications) to your projects. You can use that data to populate your CI/CI job token allowlist.
-
-In GitLab 17.10, we introduced [migration tooling](https://docs.gitlab.com/ee/ci/jobs/ci_job_token.html#auto-populate-a-projects-allowlist) to automatically populate the CI/CD job token allowlist from the job token authentication log. We encourage you to use this migration tool to populate and use the allowlist before [general enforcement of allowlists in GitLab 18.0](https://docs.gitlab.com/ee/update/deprecations.html#cicd-job-token---authorized-groups-and-projects-allowlist-enforcement). In GitLab 18.0, automatic population and enforcement of the allowlist will occur as previously announced.
-
-This migration tool will be removed in GitLab 18.3.
 
 </div>
 
