@@ -19,10 +19,19 @@ module ContainerRegistry
 
       validate :validate_access_levels
 
+      scope :immutable, -> { where(minimum_access_level_for_delete: nil, minimum_access_level_for_push: nil) }
+
       scope :for_actions_and_access, ->(actions, access_level) {
         conditions = []
-        conditions << arel_table[:minimum_access_level_for_push].gt(access_level) if actions.include?('push')
-        conditions << arel_table[:minimum_access_level_for_delete].gt(access_level) if actions.include?('delete')
+        if actions.include?('push')
+          conditions << arel_table[:minimum_access_level_for_push].eq(nil)
+          conditions << arel_table[:minimum_access_level_for_push].gt(access_level)
+        end
+
+        if actions.include?('delete')
+          conditions << arel_table[:minimum_access_level_for_delete].eq(nil)
+          conditions << arel_table[:minimum_access_level_for_delete].gt(access_level) if actions.include?('delete')
+        end
 
         where(conditions.reduce(:or))
       }
@@ -36,11 +45,19 @@ module ContainerRegistry
       end
 
       def push_restricted?(access_level)
+        return true if minimum_access_level_for_push.nil?
+
         Gitlab::Access.sym_options_with_admin[minimum_access_level_for_push.to_sym] > access_level
       end
 
       def delete_restricted?(access_level)
+        return true if minimum_access_level_for_delete.nil?
+
         Gitlab::Access.sym_options_with_admin[minimum_access_level_for_delete.to_sym] > access_level
+      end
+
+      def immutable?
+        minimum_access_level_for_delete.nil? && minimum_access_level_for_push.nil?
       end
 
       private

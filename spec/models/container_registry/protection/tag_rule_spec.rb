@@ -108,56 +108,56 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
   end
 
   describe '.for_actions_and_access' do
-    let(:rule_one) do
+    let_it_be(:rule_one) do
       create(:container_registry_protection_tag_rule,
         tag_name_pattern: 'one',
         minimum_access_level_for_push: :maintainer,
         minimum_access_level_for_delete: :maintainer)
     end
 
-    let(:rule_two) do
+    let_it_be(:rule_two) do
       create(:container_registry_protection_tag_rule,
         tag_name_pattern: 'two',
         minimum_access_level_for_push: :owner,
         minimum_access_level_for_delete: :maintainer)
     end
 
-    let(:rule_three) do
+    let_it_be(:rule_three) do
       create(:container_registry_protection_tag_rule,
         tag_name_pattern: 'three',
         minimum_access_level_for_push: :maintainer,
         minimum_access_level_for_delete: :admin)
     end
 
-    let(:rule_four) do
+    let_it_be(:rule_four) do
       create(:container_registry_protection_tag_rule,
         tag_name_pattern: 'four',
         minimum_access_level_for_push: :admin,
         minimum_access_level_for_delete: :admin)
     end
 
-    before do
-      rule_one
-      rule_two
-      rule_three
-      rule_four
+    let_it_be(:rule_five) do
+      create(:container_registry_protection_tag_rule,
+        tag_name_pattern: 'five',
+        minimum_access_level_for_push: nil,
+        minimum_access_level_for_delete: nil)
     end
 
     where(:user_access_level, :actions, :expected_rules) do
-      Gitlab::Access::DEVELOPER  | ['push']         | lazy { [rule_one, rule_two, rule_three, rule_four] }
-      Gitlab::Access::DEVELOPER  | ['delete']       | lazy { [rule_one, rule_two, rule_three, rule_four] }
-      Gitlab::Access::DEVELOPER  | %w[push delete]  | lazy { [rule_one, rule_two, rule_three, rule_four] }
-      Gitlab::Access::DEVELOPER  | ['unknown']      | lazy { [rule_one, rule_two, rule_three, rule_four] }
-      Gitlab::Access::DEVELOPER  | %w[push unknown] | lazy { [rule_one, rule_two, rule_three, rule_four] }
-      Gitlab::Access::MAINTAINER | ['push']         | lazy { [rule_two, rule_four] }
-      Gitlab::Access::MAINTAINER | ['delete']       | lazy { [rule_three, rule_four] }
-      Gitlab::Access::MAINTAINER | %w[push delete]  | lazy { [rule_two, rule_three, rule_four] }
-      Gitlab::Access::OWNER      | ['push']         | lazy { [rule_four] }
-      Gitlab::Access::OWNER      | ['delete']       | lazy { [rule_three, rule_four] }
-      Gitlab::Access::OWNER      | %w[push delete]  | lazy { [rule_three, rule_four] }
-      Gitlab::Access::ADMIN      | ['push']         | lazy { [] }
-      Gitlab::Access::ADMIN      | ['delete']       | lazy { [] }
-      Gitlab::Access::ADMIN      | %w[push delete]  | lazy { [] }
+      Gitlab::Access::DEVELOPER  | ['push']         | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::DEVELOPER  | ['delete']       | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::DEVELOPER  | %w[push delete]  | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::DEVELOPER  | ['unknown']      | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::DEVELOPER  | %w[push unknown] | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::MAINTAINER | ['push']         | lazy { [rule_two, rule_four, rule_five] }
+      Gitlab::Access::MAINTAINER | ['delete']       | lazy { [rule_three, rule_four, rule_five] }
+      Gitlab::Access::MAINTAINER | %w[push delete]  | lazy { [rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::OWNER      | ['push']         | lazy { [rule_four, rule_five] }
+      Gitlab::Access::OWNER      | ['delete']       | lazy { [rule_three, rule_four, rule_five] }
+      Gitlab::Access::OWNER      | %w[push delete]  | lazy { [rule_three, rule_four, rule_five] }
+      Gitlab::Access::ADMIN      | ['push']         | lazy { [rule_five] }
+      Gitlab::Access::ADMIN      | ['delete']       | lazy { [rule_five] }
+      Gitlab::Access::ADMIN      | %w[push delete]  | lazy { [rule_five] }
     end
 
     with_them do
@@ -198,11 +198,18 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
         minimum_access_level_for_delete: :admin)
     end
 
+    let_it_be(:rule_five) do
+      create(:container_registry_protection_tag_rule,
+        tag_name_pattern: 'five',
+        minimum_access_level_for_push: nil,
+        minimum_access_level_for_delete: nil)
+    end
+
     where(:user_access_level, :expected_rules) do
-      Gitlab::Access::DEVELOPER  | [ref(:rule_one), ref(:rule_two), ref(:rule_three), ref(:rule_four)]
-      Gitlab::Access::MAINTAINER | [ref(:rule_three), ref(:rule_four)]
-      Gitlab::Access::OWNER      | [ref(:rule_three), ref(:rule_four)]
-      Gitlab::Access::ADMIN      | []
+      Gitlab::Access::DEVELOPER  | lazy { [rule_one, rule_two, rule_three, rule_four, rule_five] }
+      Gitlab::Access::MAINTAINER | lazy { [rule_three, rule_four, rule_five] }
+      Gitlab::Access::OWNER      | lazy { [rule_three, rule_four, rule_five] }
+      Gitlab::Access::ADMIN      | lazy { [rule_five] }
     end
 
     with_them do
@@ -249,6 +256,22 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
     it 'returns false if user access level exceeds the push minimum' do
       expect(rule.push_restricted?(Gitlab::Access::OWNER)).to be(false)
     end
+
+    context 'for an immutable tag rule' do
+      let(:immutable_rule) do
+        create(
+          :container_registry_protection_tag_rule,
+          minimum_access_level_for_push: nil,
+          minimum_access_level_for_delete: nil
+        )
+      end
+
+      [Gitlab::Access::DEVELOPER, Gitlab::Access::MAINTAINER, Gitlab::Access::OWNER].each do |access_level|
+        it "returns false for #{access_level}" do
+          expect(immutable_rule.push_restricted?(access_level)).to be(true)
+        end
+      end
+    end
   end
 
   describe '#delete_restricted?' do
@@ -270,6 +293,22 @@ RSpec.describe ContainerRegistry::Protection::TagRule, type: :model, feature_cat
 
     it 'returns false if user access level exceeds the delete minimum' do
       expect(rule.delete_restricted?(Gitlab::Access::ADMIN)).to be(false)
+    end
+
+    context 'for an immutable tag rule' do
+      let(:immutable_rule) do
+        create(
+          :container_registry_protection_tag_rule,
+          minimum_access_level_for_push: nil,
+          minimum_access_level_for_delete: nil
+        )
+      end
+
+      [Gitlab::Access::DEVELOPER, Gitlab::Access::MAINTAINER, Gitlab::Access::OWNER].each do |access_level|
+        it "returns false for #{access_level}" do
+          expect(immutable_rule.delete_restricted?(access_level)).to be(true)
+        end
+      end
     end
   end
 end
