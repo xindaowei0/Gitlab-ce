@@ -32,6 +32,14 @@ module Resolvers
         "for example: `id_desc` or `name_asc`",
       default_value: 'name_asc'
 
+    argument :all_available, GraphQL::Types::Boolean,
+      required: false,
+      default_value: true,
+      description: <<~DESC
+        Determines whether to return all available groups or only those where user is a member.
+        For unauthenticated users, this argument is ignored and all public groups will be returned.
+      DESC
+
     private
 
     def resolve_groups(**args)
