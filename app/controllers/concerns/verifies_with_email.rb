@@ -197,7 +197,7 @@ module VerifiesWithEmail
   end
 
   def require_email_verification_enabled?(user)
-    Feature.enabled?(:require_email_verification, user) &&
+    ::Gitlab::CurrentSettings.email_verification_required &&
       Feature.disabled?(:skip_require_email_verification, user, type: :ops)
   end
 

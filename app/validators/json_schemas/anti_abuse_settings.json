@@ -7,6 +7,10 @@
     "enforce_email_subaddress_restrictions": {
       "type": "boolean",
       "description": "Prevents registration and auto-bans users with email subaddresses matching banned users (e.g. if user+spam@example.com is banned, user+new@example.com is affected)."
+    },
+    "email_verification_required": {
+      "type": "boolean",
+      "description": "Whether email verification is required"
     }
   }
 }

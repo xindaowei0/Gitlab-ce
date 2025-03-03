@@ -26,7 +26,7 @@ RSpec.describe RequireEmailVerification, feature_category: :insider_threat do
     let(:overridden) { feature_flag_enabled && !two_factor_enabled && !oauth_user && !skipped }
 
     before do
-      stub_feature_flags(require_email_verification: feature_flag_enabled ? instance : another_instance)
+      stub_application_setting(email_verification_required: feature_flag_enabled)
       allow(instance).to receive(:two_factor_enabled?).and_return(two_factor_enabled)
       allow(instance).to receive(:identities).and_return(oauth_user ? [:google] : [])
       stub_feature_flags(skip_require_email_verification: skipped ? instance : another_instance)
