@@ -45,7 +45,7 @@ export default {
   }),
   i18n: {
     button: {
-      revoke: s__('AccessTokens|Revoke'),
+      revoke: (name) => sprintf(s__('AccessTokens|Revoke %{name}'), { name }),
       rotate: s__('AccessTokens|Rotate'),
     },
     emptyDateField: __('Never'),
@@ -308,8 +308,8 @@ export default {
             <gl-button
               v-if="revokePath"
               category="tertiary"
-              :title="$options.i18n.button.revoke"
-              :aria-label="$options.i18n.button.revoke"
+              :title="$options.i18n.button.revoke()"
+              :aria-label="$options.i18n.button.revoke(name)"
               :data-confirm="modalMessage(name, 'revoke')"
               data-confirm-btn-variant="danger"
               data-testid="revoke-button"
