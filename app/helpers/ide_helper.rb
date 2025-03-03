@@ -79,13 +79,6 @@ module IdeHelper
   end
 
   def new_ide_data(project:)
-    extension_marketplace_settings = WebIde::ExtensionMarketplace.webide_extension_marketplace_settings(
-      user: current_user
-    )
-    settings_context_hash = WebIde::SettingsSync.settings_context_hash(
-      extension_marketplace_settings: extension_marketplace_settings
-    )
-
     {
       'project-path' => project&.path_with_namespace,
       'csp-nonce' => content_security_policy_nonce,
@@ -93,6 +86,14 @@ module IdeHelper
       'extension-marketplace-settings' => extension_marketplace_settings.to_json,
       'settings-context-hash' => settings_context_hash
     }.merge(new_ide_code_suggestions_data).merge(new_ide_oauth_data)
+  end
+
+  def extension_marketplace_settings
+    WebIde::ExtensionMarketplace.webide_extension_marketplace_settings(user: current_user)
+  end
+
+  def settings_context_hash
+    WebIde::SettingsSync.settings_context_hash(extension_marketplace_settings: extension_marketplace_settings)
   end
 
   def legacy_ide_data(project:)

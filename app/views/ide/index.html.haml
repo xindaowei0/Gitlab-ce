@@ -19,4 +19,4 @@
 
 - data = ide_data(project: @project, fork_info: @fork_info, params: params)
 
-= render partial: 'shared/ide_root', locals: { data: data, loading_text: _('Loading the Web IDE') }
+= render partial: 'shared/ide_root', locals: { data: data, settings_context_hash: settings_context_hash, loading_text: _('Loading the Web IDE') }

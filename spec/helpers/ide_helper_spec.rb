@@ -134,7 +134,7 @@ RSpec.describe IdeHelper, feature_category: :web_ide do
         with_them do
           it 'includes extension marketplace settings and settings context hash' do
             expect(WebIde::ExtensionMarketplace).to receive(:webide_extension_marketplace_settings)
-              .with(user: user).and_return(settings)
+              .with(user: user).twice.and_return(settings)
 
             actual = helper.ide_data(project: nil, fork_info: fork_info, params: params)
 

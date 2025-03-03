@@ -2,10 +2,8 @@
 
 module QA
   RSpec.describe 'Create' do
-    describe 'Settings Sync in Web IDE', product_group: :remote_development, feature_category: :web_ide, quarantine: {
-      issue: 'https://gitlab.com/gitlab-org/gitlab/-/issues/516980',
-      type: :investigating
-    } do
+    describe 'Settings Sync in Web IDE', :orchestrated, :mtls, product_group: :remote_development,
+      feature_category: :web_ide do
       include_context 'Web IDE test prep'
       let(:project) { create(:project, :with_readme, name: 'webide-settings-sync-project') }
       let(:settings_sync_data) do
@@ -19,6 +17,8 @@ module QA
       before do
         load_web_ide(with_extensions_marketplace: true)
         settings_context_hash = get_settings_context_hash
+
+        Runtime::Logger.warn("No settings context hash found") if settings_context_hash.nil?
 
         settings_sync_data.each do |data|
           populate_settings_sync(setting_type: data[:setting_type], content: data[:content],
@@ -65,13 +65,9 @@ module QA
     private
 
     def get_settings_context_hash
-      Page::Project::WebIDE::VSCode.perform do |ide|
-        ide.within_vscode_editor do
-          config_element = find('meta#gl-config-json', visible: false)
-          config = JSON.parse(config_element[:'data-settings'])
-          config['settingsContextHash']
-        end
-      end
+      config_element = find('#settings-context-hash', visible: false)
+      puts "this is config element: #{config_element}"
+      config_element[:'data-settings-context-hash']
     end
 
     def populate_settings_sync(setting_type:, content:, settings_context_hash: nil)
@@ -82,9 +78,12 @@ module QA
       }
 
       client = Runtime::User::Store.default_api_client
-      url = Runtime::API::Request.new(client,
-        "vscode/settings_sync/#{settings_context_hash}/v1/resource/#{setting_type}").url
-      Support::API.post(url, settings_data)
+      request = Runtime::API::Request.new(client,
+        "vscode/settings_sync/#{settings_context_hash}/v1/resource/#{setting_type}")
+      Runtime::Logger.debug("Populate Settings Sync url: #{request.mask_url}")
+      response = Support::API.post(request.url, settings_data)
+      Runtime::Logger.debug("Populate Settings Sync response: #{response}")
+      response
     end
   end
 end
