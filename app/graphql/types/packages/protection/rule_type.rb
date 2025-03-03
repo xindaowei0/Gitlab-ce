@@ -32,8 +32,7 @@ module Types
           null: false,
           description:
             'Minimum GitLab access required to push packages to the package registry. ' \
-            'Valid values include `MAINTAINER`, `OWNER`, or `ADMIN`. ' \
-            'If the value is `nil`, the default minimum access level is `DEVELOPER`.'
+            'Valid values include `MAINTAINER`, `OWNER`, or `ADMIN`.'
       end
     end
   end
