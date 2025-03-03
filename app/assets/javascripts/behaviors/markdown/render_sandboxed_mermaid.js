@@ -156,13 +156,15 @@ function renderMermaids(els) {
         const alertContainer = document.createElement('div');
         alertContainer.classList.add(ALERT_CONTAINER_CLASS);
         alertContainer.classList.add('gl-mb-5');
-        parent.before(alertContainer);
+        const noteText = parent.closest('.note-text');
+        const markdownBlock = noteText.querySelector('.gl-relative.markdown-code-block');
+        markdownBlock.before(alertContainer);
         createAlert({
           message: __(
             'Warning: Displaying this diagram might cause performance issues on this page.',
           ),
           variant: VARIANT_WARNING,
-          parent: parent.parentNode,
+          parent: noteText,
           containerSelector: `.${ALERT_CONTAINER_CLASS}`,
           primaryButton: {
             text: __('Display'),
