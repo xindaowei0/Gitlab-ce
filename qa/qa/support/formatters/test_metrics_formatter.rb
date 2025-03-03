@@ -79,7 +79,6 @@ module QA
         # @return [void]
         def push_test_metrics
           push_test_metrics_to_influxdb
-          push_test_metrics_to_gcs
         end
 
         # Push test execution metrics to InfluxDB
