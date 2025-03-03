@@ -11,7 +11,6 @@ import {
   GlLink,
   GlSprintf,
   GlLoadingIcon,
-  GlTooltipDirective,
 } from '@gitlab/ui';
 import { GlBreakpointInstance } from '@gitlab/ui/dist/utils';
 import { uniqueId } from 'lodash';
@@ -23,7 +22,6 @@ import { visitUrl } from '~/lib/utils/url_utility';
 import { s__, __, n__ } from '~/locale';
 import { createAlert } from '~/alert';
 import { helpPagePath } from '~/helpers/help_page_helper';
-import PipelineInputsForm from '~/ci/common/pipeline_inputs/pipeline_inputs_form.vue';
 import {
   IDENTITY_VERIFICATION_REQUIRED_ERROR,
   CONFIG_VARIABLES_TIMEOUT,
@@ -55,7 +53,6 @@ const i18n = {
   removeVariableLabel: s__('CiVariables|Remove variable'),
   learnMore: __('Learn more'),
   pipelineAriaLabel: s__('Pipeline|Variable'),
-  variableTypeLabel: s__('Pipeline|Variable type'),
 };
 
 export default {
@@ -76,14 +73,13 @@ export default {
     GlLink,
     GlSprintf,
     GlLoadingIcon,
-    PipelineInputsForm,
     PipelineVariablesForm,
     RefsDropdown,
     VariableValuesListbox,
     PipelineAccountVerificationAlert: () =>
       import('ee_component/vue_shared/components/pipeline_account_verification_alert.vue'),
   },
-  directives: { SafeHtml, GlTooltip: GlTooltipDirective },
+  directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin()],
   props: {
     pipelinesPath: {
@@ -151,7 +147,6 @@ export default {
       form: {},
       errorTitle: null,
       error: null,
-      pipelineVariables: [],
       predefinedVariables: null,
       warnings: [],
       totalWarnings: 0,
@@ -282,9 +277,6 @@ export default {
       clearTimeout(pollTimeout);
       this.$apollo.queries.ciConfigVariables.stopPolling();
     },
-    handleVariablesUpdated(updatedVariables) {
-      this.pipelineVariables = updatedVariables;
-    },
     populateForm() {
       this.configVariablesWithDescription = this.predefinedVariables.reduce(
         (accumulator, { description, key, value, valueOptions }) => {
@@ -375,9 +367,7 @@ export default {
             input: {
               projectPath: this.projectPath,
               ref: this.refShortName,
-              variables: this.isUsingPipelineInputs
-                ? this.pipelineVariables
-                : filterVariables(this.variables),
+              variables: filterVariables(this.variables),
             },
           },
         });
@@ -428,12 +418,6 @@ export default {
     },
     getPipelineAriaLabel(index) {
       return `${this.$options.i18n.pipelineAriaLabel} ${index + 1}`;
-    },
-    getSelectedTypeText(variableType) {
-      const item = this.variableTypeListboxItems.find(
-        (variable) => variable.value === variableType,
-      );
-      return item ? item.text : '';
     },
   },
   learnMorePath: helpPagePath('ci/variables/_index', {
@@ -501,18 +485,11 @@ export default {
         />
       </gl-form-group>
 
-      <pipeline-inputs-form v-if="isUsingPipelineInputs" />
-
       <pipeline-variables-form
         v-if="isUsingPipelineInputs"
         :default-branch="defaultBranch"
-        :file-params="fileParams"
-        :is-maintainer="isMaintainer"
         :project-path="projectPath"
         :ref-param="refParam"
-        :settings-link="settingsLink"
-        :variable-params="variableParams"
-        @variables-updated="handleVariablesUpdated"
       />
       <div v-else>
         <gl-loading-icon v-if="isLoading" class="gl-mb-5" size="md" />
@@ -533,28 +510,7 @@ export default {
                 :class="$options.formElementClasses"
                 data-testid="pipeline-form-ci-variable-type"
                 @select="setVariableAttribute(variable.key, 'variableType', $event)"
-              >
-                <template #toggle>
-                  <gl-button
-                    v-gl-tooltip="$options.i18n.variableTypeLabel"
-                    data-testid="selected-date-range"
-                    :aria-label="`${$options.i18n.variableTypeLabel} ${getSelectedTypeText(variable.variableType)}`"
-                    :title="variable.value"
-                    class="gl-w-full"
-                    button-text-classes="gl-mr-[-4px] !gl-flex !gl-justify-between gl-w-full"
-                    ><span class="gl-flex-grow-1 gl-text-left">{{
-                      getSelectedTypeText(variable.variableType)
-                    }}</span>
-                    <gl-icon
-                      aria-hidden="true"
-                      name="chevron-down"
-                      :size="16"
-                      variant="current"
-                      class="gl-flex-shrink-0"
-                  /></gl-button>
-                </template>
-              </gl-collapsible-listbox>
-
+              />
               <gl-form-input
                 v-model="variable.key"
                 :placeholder="s__('CiVariables|Input variable key')"

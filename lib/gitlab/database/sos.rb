@@ -5,8 +5,8 @@ module Gitlab
   module Database
     module Sos
       TASKS = [
-        Sos::ArSchemaDump,
-        Sos::DbStatsActivity
+        Sos::DbStatsActivity,
+        Sos::PgSchemaDump
       ].freeze
 
       def self.run(output_file)

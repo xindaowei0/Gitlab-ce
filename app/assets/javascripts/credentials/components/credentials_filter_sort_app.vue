@@ -1,7 +1,8 @@
 <script>
 import { GlFilteredSearch, GlSorting } from '@gitlab/ui';
-import { SORT_OPTIONS, TOKENS } from '~/access_tokens/constants';
-import { initializeValuesFromQuery, goTo } from '../utils';
+import { setUrlParams, visitUrl } from '~/lib/utils/url_utility';
+import { TOKENS, SORT_OPTIONS } from '../constants';
+import { initializeValuesFromQuery, buildSortedUrl } from '../utils';
 
 export default {
   components: {
@@ -9,10 +10,10 @@ export default {
     GlSorting,
   },
   data() {
-    const { sorting, tokens } = initializeValuesFromQuery();
+    const { tokens, sorting } = initializeValuesFromQuery();
     return {
-      sorting,
       tokens,
+      sorting,
     };
   },
   computed: {
@@ -31,22 +32,34 @@ export default {
     },
   },
   methods: {
-    change(tokens) {
-      this.tokens = tokens;
-
+    change() {
       // Once SSH or GPG key is selected, discard the rest of the tokens
       if (this.hasKey) {
         this.tokens = this.tokens.filter(({ type }) => type === 'filter');
       }
     },
     search(tokens) {
-      goTo(this.sorting.value, this.sorting.isAsc, tokens);
+      const newParams = {};
+
+      tokens?.forEach((token) => {
+        if (typeof token === 'string') {
+          newParams.search = token;
+        } else if (['created', 'expires', 'last_used'].includes(token.type)) {
+          const isBefore = token.value.operator === '<';
+          const key = `${token.type}${isBefore ? '_before' : '_after'}`;
+          newParams[key] = token.value.data;
+        } else {
+          newParams[token.type] = token.value.data;
+        }
+      });
+      const newUrl = setUrlParams(newParams, window.location.href, true);
+      visitUrl(newUrl);
     },
-    handleSortChange(sortValue) {
-      goTo(sortValue, this.sorting.isAsc, this.tokens);
+    handleSortChange(value) {
+      visitUrl(buildSortedUrl(value, this.sorting.isAsc));
     },
-    handleSortDirectionChange(sortIsAsc) {
-      goTo(this.sorting.value, sortIsAsc, this.tokens);
+    handleSortDirectionChange(isAsc) {
+      visitUrl(buildSortedUrl(this.sorting.value, isAsc));
     },
   },
   SORT_OPTIONS,
@@ -56,7 +69,7 @@ export default {
 <template>
   <div class="gl-flex gl-flex-col gl-gap-3 md:gl-flex-row">
     <gl-filtered-search
-      :value="tokens"
+      v-model="tokens"
       :placeholder="s__('CredentialsInventory|Search or filter credentials...')"
       :available-tokens="availableTokens"
       terms-as-tokens

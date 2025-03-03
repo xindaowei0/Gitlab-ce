@@ -50,12 +50,7 @@ with the deployed staging AI gateway. To do this:
    ```shell
    export GITLAB_LICENSE_MODE=test
    export CUSTOMER_PORTAL_URL=https://customers.staging.gitlab.com
-   ```
-
-1. Set the AI gateway URL in a Rails console:
-
-   ```ruby
-   Ai::Setting.instance.update!(ai_gateway_url: 'https://cloud.staging.gitlab.com/ai')
+   export AI_GATEWAY_URL=https://cloud.staging.gitlab.com/ai
    ```
 
 1. Restart the GDK.
@@ -63,18 +58,6 @@ with the deployed staging AI gateway. To do this:
 1. Test out the Code Suggestions feature by opening the Web IDE for a project.
 
 ### Setup instructions to use GDK with the Code Suggestions Add-on
-
-**Option 1 - Recommended**
-
-1. Ensure that you have a [GitLab Team Member License](https://handbook.gitlab.com/handbook/engineering/developer-onboarding/#working-on-gitlab-ee-developer-licenses) and that it is [activated](../../administration/license_file.md).
-1. Follow the [Setup and Run GDK](../ai_features/_index.md#set-up-and-run-gdk) guide under the AI Features doc.
-
-**Option 2**
-
-You can set up Duo on your GDK by going through CustomersDot. This is a more complex process, but it more accurately reflects the self-managed setup of our customers.
-
-<details>
-<summary>Expand for alternate setup</summary>
 
 1. Add a **GitLab Ultimate Self-Managed** subscription with a [Duo Pro subscription add-on](../../subscriptions/subscription-add-ons.md) to your GDK instance.
 
@@ -102,14 +85,9 @@ You can set up Duo on your GDK by going through CustomersDot. This is a more com
       ```shell
       gitlab_rails['env'] = {
         'GITLAB_LICENSE_MODE' => 'test',
-        'CUSTOMER_PORTAL_URL' => 'https://customers.staging.gitlab.com'
+        'CUSTOMER_PORTAL_URL' => 'https://customers.staging.gitlab.com',
+        'AI_GATEWAY_URL' => 'https://cloud.staging.gitlab.com/ai'
       }
-      ```
-
-   1. Set the AI gateway URL in a Rails console:
-
-      ```ruby
-       Ai::Setting.instance.update!(ai_gateway_url: 'https://cloud.staging.gitlab.com/ai')
       ```
 
    1. Restart your GDK.
@@ -120,15 +98,13 @@ You can set up Duo on your GDK by going through CustomersDot. This is a more com
 1. Inside your GDK, navigate to **Admin area** > **GitLab Duo Pro**, go to `/admin/code_suggestions`
 1. Filter users to find `root` and click the toggle to assign a GitLab Duo Pro add-on seat to the root user.
 
-</details>
-
 ### Bulk assign users to Duo Pro/Duo Enterprise add-on
 
 After purchasing the Duo add-on, existing eligible users can be assigned/un-assigned to the Duo `add_on_purchase` in bulk. There are a few ways to perform this action, that apply for both SaaS and Self-managed instances,
 
 1. [Duo users management UI](../../subscriptions/subscription-add-ons.md#assign-gitlab-duo-seats)
 1. [GraphQL endpoint](../../api/graphql/assign_gitlab_duo_seats.md)
-1. [Rake task](../../administration/raketasks/user_management.md#bulk-assign-users-to-gitlab-duo-pro)
+1. [Rake task](../../raketasks/user_management.md#bulk-assign-users-to-gitlab-duo-pro)
 
 The above methods make use of the [BulkAssignService](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/services/gitlab_subscriptions/duo/bulk_assign_service.rb)/[BulkUnassignService](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/services/gitlab_subscriptions/duo/bulk_unassign_service.rb), which evaluates eligibility criteria preliminarily before assigning/un-assigning the passed users in a single SQL operation.
 

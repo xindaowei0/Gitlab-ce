@@ -21,17 +21,16 @@ import * as Sentry from '~/sentry/sentry_browser_wrapper';
 import { addHierarchyChild, setNewWorkItemCache } from '~/work_items/graphql/cache_utils';
 import { findWidget } from '~/issues/list/utils';
 import TitleSuggestions from '~/issues/new/components/title_suggestions.vue';
-import { addShortcutsExtension } from '~/behaviors/shortcuts';
-import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import {
   getDisplayReference,
   getNewWorkItemAutoSaveKey,
   newWorkItemFullPath,
 } from '~/work_items/utils';
-import { TYPENAME_MERGE_REQUEST, TYPENAME_VULNERABILITY } from '~/graphql_shared/constants';
+import { TYPENAME_MERGE_REQUEST } from '~/graphql_shared/constants';
 import {
   I18N_WORK_ITEM_CREATE_BUTTON_LABEL,
   I18N_WORK_ITEM_ERROR_CREATING,
+  I18N_WORK_ITEM_ERROR_FETCHING_TYPES,
   sprintfWorkItem,
   i18n,
   WIDGET_TYPE_ASSIGNEES,
@@ -180,7 +179,7 @@ export default {
       isRelatedToItem: true,
       error: null,
       workItemTypes: [],
-      selectedProjectFullPath: this.initialSelectedProject(),
+      selectedProjectFullPath: this.fullPath || null,
       selectedWorkItemTypeId: null,
       loading: false,
       initialLoadingWorkItem: true,
@@ -188,7 +187,6 @@ export default {
       showWorkItemTypeSelect: false,
       discussionToResolve: getParameterByName('discussion_to_resolve'),
       mergeRequestToResolveDiscussionsOf: getParameterByName('merge_request_id'),
-      vulnerabilityId: getParameterByName('vulnerability_id'),
       numberOfDiscussionsResolved: '',
     };
   },
@@ -243,18 +241,14 @@ export default {
 
         let workItemDescription = '';
         let workItemTitle = '';
-
-        // The follow up title and description can come from the backend for the following three use cases
-        // 1. when resolving a discussion in the MR and we have the merge request id in the query param
-        // 2. when the issue and title are added in the query param . read https://docs.gitlab.com/user/project/issues/create_issues/#using-a-url-with-prefilled-values
-        // 3. when following up a work item with a vulnerability, where we have the vulnerability id in the query param
-
-        workItemTitle = document.querySelector(
-          '.follow_up_work_item .follow-up-title',
-        )?.textContent;
-        workItemDescription = document.querySelector(
-          '.follow_up_work_item .follow-up-description',
-        )?.textContent;
+        if (this.mergeRequestToResolveDiscussionsOf) {
+          workItemTitle = document.querySelector(
+            '.follow_up_work_item .follow-up-title',
+          )?.textContent;
+          workItemDescription = document.querySelector(
+            '.follow_up_work_item .follow-up-description',
+          )?.textContent;
+        }
 
         for await (const workItemType of this.workItemTypes) {
           await setNewWorkItemCache(
@@ -279,9 +273,7 @@ export default {
         }
       },
       error() {
-        this.error = s__(
-          'WorkItem|Something went wrong when fetching work item types. Please try again',
-        );
+        this.error = I18N_WORK_ITEM_ERROR_FETCHING_TYPES;
       },
     },
   },
@@ -525,18 +517,11 @@ export default {
     document.addEventListener('keydown', this.handleKeydown);
 
     this.setNumberOfDiscussionsResolved();
-    addShortcutsExtension(ShortcutsWorkItems);
   },
   beforeDestroy() {
     document.removeEventListener('keydown', this.handleKeydown);
   },
   methods: {
-    initialSelectedProject() {
-      if (this.relatedItem) {
-        return this.relatedItem.reference.substring(0, this.relatedItem.reference.lastIndexOf('#'));
-      }
-      return this.fullPath || null;
-    },
     handleKeydown(e) {
       if (isMetaEnterKeyPair(e)) {
         this.createWorkItem();
@@ -611,13 +596,6 @@ export default {
             this.mergeRequestToResolveDiscussionsOf,
           ),
         };
-      }
-
-      if (this.vulnerabilityId) {
-        workItemCreateInput.vulnerabilityId = convertToGraphQLId(
-          TYPENAME_VULNERABILITY,
-          this.vulnerabilityId,
-        );
       }
 
       // TODO , we can move this to util, currently objectives with other widgets not being supported is causing issues
@@ -922,7 +900,7 @@ export default {
             />
             <work-item-milestone
               v-if="workItemMilestone"
-              class="js-milestone work-item-attributes-item"
+              class="work-item-attributes-item"
               :is-group="isGroup"
               :full-path="fullPath"
               :work-item-id="workItemId"

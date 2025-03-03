@@ -7,7 +7,7 @@ module Types
         graphql_name 'CiInputsInputType'
         description 'Attributes for defining an input.'
 
-        argument :name,
+        argument :key,
           GraphQL::Types::String,
           required: true,
           description: 'Name of the input.'
