@@ -178,8 +178,10 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
       synchronize_broadcast_message_dismissals(current_user)
 
       store_idp_two_factor_status(current_auth_user.bypass_two_factor?)
-
+      # need coverage for this re-auth?
       if identity_linker.changed?
+        # user should have an identity linked at this point
+        Onboarding::FinishService.new(current_user).execute
         redirect_identity_linked
       elsif identity_linker.failed?
         redirect_identity_link_failed(identity_linker.error_message)
@@ -187,6 +189,7 @@ class OmniauthCallbacksController < Devise::OmniauthCallbacksController
         redirect_identity_exists
       end
     else
+      # identity_linker not used since user is nil...
       sign_in_user_flow(auth_module::User)
     end
   rescue InvalidFragmentError
