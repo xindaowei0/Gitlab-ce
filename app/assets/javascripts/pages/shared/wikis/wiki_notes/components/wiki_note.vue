@@ -110,9 +110,9 @@ export default {
           'internal-note': this.note.internal,
         },
         noteParent: {
-          card: !this.replyNote,
+          'gl-rounded-base gl-border gl-border-section': !this.replyNote,
           'gl-ml-7': this.replyNote,
-          'gl-ml-8': !this.replyNote,
+          'gl-bg-section gl-ml-8': !this.replyNote,
         },
       };
     },
@@ -325,7 +325,7 @@ export default {
         />
       </div>
 
-      <slot name="note-footer"> </slot>
+      <slot name="note-footer"></slot>
     </div>
   </timeline-entry-item>
 </template>
