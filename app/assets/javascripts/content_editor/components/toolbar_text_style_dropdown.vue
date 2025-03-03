@@ -89,7 +89,8 @@ export default {
       <template #toggle>
         <gl-button
           v-gl-tooltip="$options.i18n.placeholder"
-          data-testid="selected-date-range"
+          size="small"
+          data-testid="text-style-toggle"
           :aria-label="`${$options.i18n.placeholder} ${activeItemLabel}`"
           :title="$options.i18n.placeholder"
           class="gl-w-full"
