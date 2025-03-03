@@ -28,7 +28,14 @@ import TimelineEntryItem from '~/vue_shared/components/notes/timeline_entry_item
 
 const ALLOWED_ICONS = ['issue-close'];
 const ICON_COLORS = {
-  'issue-close': '!gl-bg-blue-100 gl-text-blue-700 icon-info',
+  check: 'system-note-icon-success',
+  'merge-request-close': 'system-note-icon-danger',
+  merge: 'system-note-icon-info',
+  'issue-close': 'system-note-icon-info',
+  issues: 'system-note-icon-success',
+  error: 'system-note-icon-danger',
+  'review-warning': 'system-note-icon-warning',
+  'comment-lines': 'system-note-icon-info',
 };
 
 export default {
@@ -126,7 +133,7 @@ export default {
         getIconColor,
         {
           'system-note-icon -gl-mt-1 gl-ml-2 gl-h-6 gl-w-6': isAllowedIcon,
-          'system-note-dot -gl-top-1 gl-ml-4 gl-mt-3 gl-h-3 gl-w-3 gl-border-2 gl-border-solid gl-border-subtle gl-bg-gray-900':
+          'system-note-dot -gl-top-1 gl-ml-4 gl-mt-3 gl-h-3 gl-w-3 gl-border-2 gl-border-solid gl-border-subtle':
             !isAllowedIcon,
         },
       ]"
