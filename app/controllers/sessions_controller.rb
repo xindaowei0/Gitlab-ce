@@ -85,6 +85,8 @@ class SessionsController < Devise::SessionsController
 
       log_audit_event(current_user, resource, with: authentication_method)
       log_user_activity(current_user)
+
+      return render json: { action: 'authenticated', user: current_user.username, id: current_user.id  }
     end
   end
 
