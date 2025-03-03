@@ -3,6 +3,7 @@ import { GlIcon } from '@gitlab/ui';
 import { uniqueId } from 'lodash';
 import { s__ } from '~/locale';
 import SourceEditor from '~/vue_shared/components/source_editor.vue';
+import { EDITOR_READY_EVENT } from '~/editor/constants';
 
 export default {
   i18n: {
@@ -21,7 +22,7 @@ export default {
   },
   data() {
     return {
-      failureType: null,
+      editorStyle: {},
     };
   },
   computed: {
@@ -31,7 +32,21 @@ export default {
     mergedYaml() {
       return this.ciConfigData.mergedYaml;
     },
+    editorOptions() {
+      return {
+        readOnly: true,
+      };
+    },
   },
+  methods: {
+    editorReady({ detail }) {
+      const { instance } = detail;
+      this.editorStyle = { height: `${instance.getScrollHeight() + 1}px` };
+
+      instance.layout();
+    },
+  },
+  EDITOR_READY_EVENT,
 };
 </script>
 <template>
@@ -43,12 +58,12 @@ export default {
     <div class="gl-mt-3 gl-border-1 gl-border-solid gl-border-default">
       <source-editor
         ref="editor"
+        :style="editorStyle"
         :value="mergedYaml"
         :file-name="ciConfigPath"
         :file-global-id="fileGlobalId"
-        :editor-options="/* eslint-disable @gitlab/vue-no-new-non-primitive-in-template */ {
-          readOnly: true,
-        } /* eslint-enable @gitlab/vue-no-new-non-primitive-in-template */"
+        :editor-options="editorOptions"
+        @[$options.EDITOR_READY_EVENT]="editorReady"
         v-on="$listeners"
       />
     </div>
