@@ -3603,6 +3603,9 @@ msgstr ""
 msgid "Add to board"
 msgstr ""
 
+msgid "Add to epic"
+msgstr ""
+
 msgid "Add to merge train"
 msgstr ""
 
@@ -3759,6 +3762,9 @@ msgid "Adds a timeline event to incident."
 msgstr ""
 
 msgid "Adds a to-do item."
+msgstr ""
+
+msgid "Adds an issue to an epic."
 msgstr ""
 
 msgid "Adds email participants that don't have a GitLab account."
@@ -28424,7 +28430,7 @@ msgstr ""
 msgid "GroupSettings|How do I manage group SSH certificates?"
 msgstr ""
 
-msgid "GroupSettings|If enabled, enterprise user accounts will not be able to use personal access tokens. %{learn_more_link}."
+msgid "GroupSettings|If enabled, enterprise user accounts will not be able to use personal access tokens."
 msgstr ""
 
 msgid "GroupSettings|If enabled, group access tokens expiry webhooks execute 60, 30, and 7 days before the token expires. If disabled, these webhooks only execute 7 days before the token expires."
@@ -36718,9 +36724,6 @@ msgid "MlExperimentTracking|Experiments keep track of comparable model runs, and
 msgstr ""
 
 msgid "MlExperimentTracking|Failed to load experiment candidates with error: %{message}"
-msgstr ""
-
-msgid "MlExperimentTracking|Failed to remove run"
 msgstr ""
 
 msgid "MlExperimentTracking|Get started with model experiments!"
