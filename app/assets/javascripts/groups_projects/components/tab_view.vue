@@ -13,10 +13,9 @@ import {
   FILTERED_SEARCH_TOKEN_LANGUAGE,
   FILTERED_SEARCH_TOKEN_MIN_ACCESS_LEVEL,
 } from '../constants';
-import { formatProjects } from '../utils';
 
 export default {
-  name: 'YourWorkProjectsTabView',
+  name: 'GroupsProjectsTabView',
   i18n: {
     errorMessage: __(
       'An error occurred loading the projects. Please refresh the page to try again.',
@@ -28,7 +27,6 @@ export default {
     ProjectsList,
     ProjectsListEmptyState,
   },
-  inject: ['programmingLanguages'],
   props: {
     tab: {
       required: true,
@@ -58,6 +56,14 @@ export default {
       validator(value) {
         return TIMESTAMP_TYPES.includes(value);
       },
+    },
+    resourceFormatter: {
+      type: Function,
+      required: true,
+    },
+    programmingLanguages: {
+      type: Array,
+      required: true,
     },
   },
   data() {
@@ -90,7 +96,7 @@ export default {
           const { nodes, pageInfo } = get(response, this.tab.queryPath);
 
           return {
-            nodes: formatProjects(nodes),
+            nodes: this.resourceFormatter(nodes),
             pageInfo,
           };
         },
