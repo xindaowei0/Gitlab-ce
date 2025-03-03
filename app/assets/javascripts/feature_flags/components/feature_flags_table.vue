@@ -16,7 +16,7 @@ import StrategyLabel from './strategy_label.vue';
 export default {
   i18n: {
     deleteLabel: __('Delete'),
-    editLabel: __('Edit'),
+    editLabel: (name) => sprintf(__('Edit %{name}'), { name }),
     toggleLabel: __('Feature flag status'),
   },
   components: {
@@ -203,11 +203,11 @@ export default {
         >
           <template v-if="item.edit_path">
             <gl-button
-              v-gl-tooltip.hover.bottom="$options.i18n.editLabel"
+              v-gl-tooltip.hover.bottom="$options.i18n.editLabel()"
               data-testid="feature-flag-edit-button"
               class="gl-flex-grow"
               icon="pencil"
-              :aria-label="$options.i18n.editLabel"
+              :aria-label="$options.i18n.editLabel(item.name)"
               :href="item.edit_path"
             />
           </template>
@@ -230,11 +230,11 @@ export default {
         >
           <template v-if="item.edit_path">
             <gl-button
-              v-gl-tooltip.hover.bottom="$options.i18n.editLabel"
+              v-gl-tooltip.hover.bottom="$options.i18n.editLabel()"
               data-testid="feature-flag-edit-button"
               class="gl-flex-grow"
               icon="pencil"
-              :aria-label="$options.i18n.editLabel"
+              :aria-label="$options.i18n.editLabel(item.name)"
               :href="item.edit_path"
             />
           </template>
