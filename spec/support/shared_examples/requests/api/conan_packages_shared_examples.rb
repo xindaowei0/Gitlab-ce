@@ -912,7 +912,7 @@ RSpec.shared_examples 'workhorse recipe file upload endpoint' do
 
   subject(:request) do
     workhorse_finalize(
-      url,
+      api(url),
       method: :put,
       file_key: :file,
       params: params,
@@ -938,7 +938,7 @@ RSpec.shared_examples 'workhorse package file upload endpoint' do
 
   subject(:request) do
     workhorse_finalize(
-      url,
+      api(url),
       method: :put,
       file_key: :file,
       params: params,
@@ -1025,6 +1025,7 @@ RSpec.shared_examples 'uploads a package file' do
 
         package_file = project.packages.last.package_files.reload.last
         expect(package_file.file_name).to eq(params[:file].original_filename)
+        expect(package_file.conan_file_metadatum.recipe_revision_value).to eq(recipe_revision)
       end
 
       context 'with existing package' do
