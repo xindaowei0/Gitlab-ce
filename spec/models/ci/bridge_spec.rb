@@ -18,7 +18,7 @@ RSpec.describe Ci::Bridge, feature_category: :continuous_integration do
   end
 
   let(:options) do
-    { trigger: { project: 'my/project', branch: 'master' } }
+    { trigger: { project: 'my/project', branch: 'master', inputs: { security_scan: false } } }
   end
 
   it 'has one sourced pipeline' do
