@@ -252,7 +252,7 @@ class Gitlab::Seeder::CycleAnalytics # rubocop:disable Style/ClassAndModuleChild
       name: "Value Stream Management Group #{suffix}",
       path: "vsmg-#{suffix}"
     )
-    project = FactoryBot.create(
+    FactoryBot.create(
       :project,
       :repository,
       name: "Value Stream Management Project #{suffix}",
@@ -260,9 +260,6 @@ class Gitlab::Seeder::CycleAnalytics # rubocop:disable Style/ClassAndModuleChild
       creator: admin,
       namespace: namespace
     )
-
-    project.create_repository
-    project
   end
 
   def admin
