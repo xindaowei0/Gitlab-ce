@@ -1358,7 +1358,7 @@ module Ci
       Enums::Ci::Pipeline.dangling_sources.key?(source.to_sym)
     end
 
-    def only_workload_variables?
+    def disable_all_except_yaml_variables?
       Enums::Ci::Pipeline.workload_sources.key?(source.to_sym)
     end
 

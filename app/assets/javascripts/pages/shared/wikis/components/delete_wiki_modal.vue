@@ -70,8 +70,8 @@ export default {
     listItem() {
       return {
         text: this.deleteTemplateText,
+        variant: 'danger',
         extraAttrs: {
-          class: '!gl-text-red-500',
           'data-testid': 'page-delete-button',
         },
       };
