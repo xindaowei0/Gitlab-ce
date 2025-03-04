@@ -33,12 +33,6 @@ module Gitlab
           increment_total_events_counter
         end
 
-        def emit_event_payload(payload)
-          # Using #input as the tracker doesn't have an option to track using a json object
-          # https://snowplow.github.io/snowplow-ruby-tracker/SnowplowTracker/Emitter.html#input-instance_method
-          emitter.input(payload)
-        end
-
         def options(group)
           additional_features = Feature.enabled?(:additional_snowplow_tracking, group, type: :ops)
           {
@@ -83,14 +77,7 @@ module Gitlab
         end
 
         def emitter
-          @emitter ||= SnowplowTracker::AsyncEmitter.new(
-            endpoint: hostname,
-            options: emitter_options
-          )
-        end
-
-        def emitter_options
-          options = {
+          emitter_options = {
             protocol: protocol,
             on_success: method(:increment_successful_events_emissions),
             on_failure: method(:failure_callback)
@@ -99,12 +86,15 @@ module Gitlab
           if Feature.enabled?(:snowplow_tracking_post_method, :instance, type: :gitlab_com_derisk)
             # By default, Snowplow uses `get` method with buffer_size set to `1`.
             # However, setting method to `post` changes default buffer_size to `10`
-            options[:method] = 'post'
+            emitter_options[:method] = 'post'
             buffer_size = Feature.enabled?(:snowplow_buffer_events, :instance, type: :gitlab_com_derisk) ? 10 : 1
-            options[:buffer_size] = buffer_size
+            emitter_options[:buffer_size] = buffer_size
           end
 
-          options
+          SnowplowTracker::AsyncEmitter.new(
+            endpoint: hostname,
+            options: emitter_options
+          )
         end
 
         def failure_callback(success_count, failures)

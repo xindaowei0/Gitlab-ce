@@ -21,10 +21,10 @@ title: Container Scanning
 
 {{< /history >}}
 
-Security vulnerabilities in container images create risk throughout your application lifecycle.
-Container Scanning detects these risks early, before they reach production environments. When
-vulnerabilities appear in your base images or operating system's packages, Container Scanning identifies them and
-provides a remediation path for those that it can.
+Your application's Docker image may itself be based on Docker images that contain known
+vulnerabilities. By including an extra Container Scanning job in your pipeline that scans for those
+vulnerabilities and displays them in a merge request, you can use GitLab to audit your Docker-based
+apps.
 
 - <i class="fa fa-youtube-play youtube" aria-hidden="true"></i>
   For an overview, see [Container Scanning](https://www.youtube.com/watch?v=C0jn2eN5MAs).
