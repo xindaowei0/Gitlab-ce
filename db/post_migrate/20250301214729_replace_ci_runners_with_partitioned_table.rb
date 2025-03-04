@@ -1,13 +1,15 @@
 # frozen_string_literal: true
 
 class ReplaceCiRunnersWithPartitionedTable < Gitlab::Database::Migration[2.2]
+  include Gitlab::Database::PartitioningMigrationHelpers
+
   milestone '17.10'
 
   def up
-    # no-op -- reverted due to failing check constraint causing broken master
+    replace_with_partitioned_table 'ci_runners'
   end
 
   def down
-    # no-op
+    rollback_replace_with_partitioned_table 'ci_runners'
   end
 end
