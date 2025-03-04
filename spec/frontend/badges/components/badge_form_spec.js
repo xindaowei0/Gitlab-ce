@@ -287,4 +287,28 @@ describe('BadgeForm', () => {
       });
     });
   });
+
+  describe('with gitlab_server placeholder', () => {
+    const renderedBadge = {
+      imageUrl: 'https://%{gitlab_server}/%{project_path}',
+      linkUrl: 'https://%{gitlab_server}/%{project_path}',
+      name: null,
+      renderedImageUrl: 'https://localhost/root/personal',
+      renderedLinkUrl: 'https://localhost/root/personal',
+      isDeleting: false,
+    };
+
+    beforeEach(() => {
+      createComponent({
+        state: { renderedBadge },
+      });
+    });
+
+    it('shows badge preview', () => {
+      expect(wrapper.findComponent(Badge).props()).toMatchObject({
+        imageUrl: renderedBadge.renderedImageUrl,
+        linkUrl: renderedBadge.renderedLinkUrl,
+      });
+    });
+  });
 });

@@ -5,7 +5,6 @@ import { debounce } from 'lodash';
 // eslint-disable-next-line no-restricted-imports
 import { mapActions, mapState } from 'vuex';
 import SafeHtml from '~/vue_shared/directives/safe_html';
-import { isValidURL } from '~/lib/utils/url_utility';
 import { createAlert, VARIANT_INFO } from '~/alert';
 import { s__ } from '~/locale';
 import createEmptyBadge from '../empty_badge';
@@ -125,7 +124,9 @@ export default {
       label: s__('Badges|Link'),
       validators: [
         formValidators.required(s__('Badges|Badge link is required.')),
-        formValidators.factory(s__('Badges|Badge link is invalid.'), (value) => isValidURL(value)),
+        formValidators.factory(s__('Badges|Badge link is invalid.'), (value) =>
+          /(http|https:\/\/|\/)[\S]+/.test(value),
+        ),
       ],
       inputAttrs: {
         width: {
@@ -139,7 +140,7 @@ export default {
       validators: [
         formValidators.required(s__('Badges|Badge image URL is required.')),
         formValidators.factory(s__('Badges|Badge image URL is invalid.'), (value) =>
-          isValidURL(value),
+          /(http|https:\/\/|\/)[\S]+/.test(value),
         ),
       ],
       inputAttrs: {
@@ -157,9 +158,8 @@ export default {
       'Badges|Supported %{docsLinkStart}variables%{docsLinkEnd}: %{placeholders}',
     ),
   },
-  linkExampleUrl: 'https://example.gitlab.com/%{project_path}',
-  imageExampleUrl:
-    'https://example.gitlab.com/%{project_path}/badges/%{default_branch}/pipeline.svg',
+  linkExampleUrl: 'https://%{gitlab_server}/%{project_path}',
+  imageExampleUrl: 'https://%{gitlab_server}/%{project_path}/badges/%{default_branch}/pipeline.svg',
 };
 </script>
 

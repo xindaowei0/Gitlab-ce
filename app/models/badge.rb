@@ -33,7 +33,7 @@ class Badge < ApplicationRecord
 
   scope :with_name, ->(name) { where(name: name) }
 
-  validates :link_url, :image_url, addressable_url: true
+  validates :link_url, :image_url, format: { with: %r{(http|https://|/)[\S]+} }
   validates :type, presence: true
 
   def rendered_link_url(project = nil)
