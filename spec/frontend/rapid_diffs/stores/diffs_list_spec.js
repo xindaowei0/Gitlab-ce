@@ -1,10 +1,12 @@
 import { setActivePinia } from 'pinia';
 import { createTestingPinia } from '@pinia/testing';
-import { useDiffsList } from '~/rapid_diffs/stores/diffs_list';
+import { states, useDiffsList } from '~/rapid_diffs/stores/diffs_list';
 import { setHTMLFixture } from 'helpers/fixtures';
 import { renderHtmlStreams } from '~/streaming/render_html_streams';
 import waitForPromises from 'helpers/wait_for_promises';
 import { toPolyfillReadable } from '~/streaming/polyfills';
+import { DiffFile } from '~/rapid_diffs/diff_file';
+import { DIFF_FILE_MOUNTED } from '~/rapid_diffs/dom_events';
 
 jest.mock('~/streaming/polyfills');
 jest.mock('~/streaming/render_html_streams');
@@ -23,6 +25,58 @@ describe('Diffs list store', () => {
       action();
       await waitForPromises();
       expect(controller.signal.aborted).toBe(true);
+    });
+  };
+
+  const itSetsLoadingStates = (action) => {
+    it('sets loading states', async () => {
+      let resolveRequest;
+      let resolveStreamRender;
+      global.fetch.mockImplementation(() => {
+        return new Promise((resolve) => {
+          resolveRequest = resolve;
+        });
+      });
+      renderHtmlStreams.mockImplementation(() => {
+        return new Promise((resolve) => {
+          resolveStreamRender = resolve;
+        });
+      });
+      action();
+      expect(store.state).toBe(states.fetching);
+      resolveRequest({ body: {} });
+      await waitForPromises();
+      expect(store.state).toBe(states.streaming);
+      resolveStreamRender();
+      await waitForPromises();
+      expect(store.state).toBe(states.idle);
+    });
+  };
+
+  const itAddsLoadingFilesWhileStreaming = (action) => {
+    it('adds loading files while streaming', async () => {
+      let resolveRequest;
+      let resolveStreamRender;
+      global.fetch.mockImplementation(() => {
+        return new Promise((resolve) => {
+          resolveRequest = resolve;
+        });
+      });
+      renderHtmlStreams.mockImplementation(() => {
+        return new Promise((resolve) => {
+          resolveStreamRender = resolve;
+        });
+      });
+      action();
+      resolveRequest({ body: {} });
+      await waitForPromises();
+      const element = document.createElement('div');
+      element.id = 'foo';
+      document.body.appendChild(element);
+      element.dispatchEvent(new CustomEvent(DIFF_FILE_MOUNTED, { bubbles: true }));
+      resolveStreamRender();
+      await waitForPromises();
+      expect(store.loadedFiles).toStrictEqual({ foo: true });
     });
   };
 
@@ -50,6 +104,8 @@ describe('Diffs list store', () => {
     });
 
     itCancelsRunningRequest(() => store.streamRemainingDiffs('/stream'));
+    itSetsLoadingStates(() => store.streamRemainingDiffs('/stream'));
+    itAddsLoadingFilesWhileStreaming(() => store.streamRemainingDiffs('/stream'));
   });
 
   describe('#reloadDiffs', () => {
@@ -64,12 +120,32 @@ describe('Diffs list store', () => {
       });
     });
 
-    itCancelsRunningRequest(() => store.streamRemainingDiffs('/stream'));
+    itCancelsRunningRequest(() => store.reloadDiffs('/stream'));
+    itSetsLoadingStates(() => store.reloadDiffs('/stream'));
+    itAddsLoadingFilesWhileStreaming(() => store.reloadDiffs('/stream'));
 
     it('clears existing state', async () => {
       store.reloadDiffs('/stream');
       await waitForPromises();
       expect(findDiffsList().innerHTML).toBe('');
     });
+  });
+
+  it('#fillInLoadedFiles', () => {
+    const loadedFiles = { foo: true };
+    jest.spyOn(DiffFile, 'getAll').mockReturnValue([{ id: 'foo' }]);
+    store.fillInLoadedFiles();
+    expect(store.loadedFiles).toStrictEqual(loadedFiles);
+  });
+
+  it('#addLoadedFile', () => {
+    store.addLoadedFile({ target: { id: 'foo' } });
+    expect(store.loadedFiles.foo).toBe(true);
+  });
+
+  it('#isEmpty', () => {
+    store.state = states.idle;
+    store.loadedFiles = {};
+    expect(store.isEmpty).toBe(true);
   });
 });
