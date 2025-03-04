@@ -17,6 +17,18 @@ module Groups
       @seat_count_data = seat_count_data
     end
 
+    def seats
+      render :seats
+    end
+
+    def pipelines
+      render :pipelines
+    end
+
+    def storage
+      render :storage
+    end
+
     private
 
     def verify_usage_quotas_enabled!

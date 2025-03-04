@@ -10,6 +10,8 @@
 = render ::Layouts::PageHeadingComponent.new(s_('UsageQuota|Usage Quotas')) do |c|
   - c.with_description do
     = yield :usage_quotas_subtitle
+  
+= yield :usage_quotas_ssr_tabs
 
 #js-usage-quotas-view
   .gl-text-lg.text-center

@@ -77,7 +77,15 @@ constraints(::Constraints::GroupUrlConstrainer.new) do
       resource :packages_and_registries, only: [:show]
     end
 
-    resources :usage_quotas, only: [:index]
+    scope(path: 'usage_quotas', controller: 'usage_quotas') do
+      get '/', action: :index
+      get '/seats', action: :seats
+      get '/pipelines', action: :pipelines
+      get '/storage', action: :storage
+      # get '/transfer', action: :transfer
+      # get '/product_analytics', action: :product_analytics
+      # get '/pages', action: :pages
+    end
 
     resource :variables, only: [:show, :update]
 
