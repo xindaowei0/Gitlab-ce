@@ -251,6 +251,7 @@ export default {
       v-model="pageNumber"
       :per-page="$options.perPage"
       :total-items="totalItems"
+      class="gl-mt-6"
       align="center"
     />
   </div>

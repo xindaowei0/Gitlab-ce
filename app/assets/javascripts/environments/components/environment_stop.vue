@@ -84,23 +84,17 @@ export default {
 };
 </script>
 <template>
-  <div
+  <gl-button
+    v-gl-modal-directive="'stop-environment-modal'"
     v-gl-tooltip="{ id: $options.stopEnvironmentTooltipId }"
     :title="title"
     :tabindex="isLoadingState ? 0 : null"
-    class="gl-relative -gl-ml-[1px]"
-  >
-    <gl-button
-      v-gl-modal-directive="'stop-environment-modal'"
-      :loading="isLoadingState"
-      :aria-label="title"
-      :class="{ 'gl-pointer-events-none': isLoadingState }"
-      class="!gl-rounded-none"
-      size="small"
-      icon="stop"
-      category="secondary"
-      variant="danger"
-      @click="onClick"
-    />
-  </div>
+    :loading="isLoadingState"
+    :aria-label="title"
+    :class="{ 'gl-pointer-events-none': isLoadingState }"
+    size="small"
+    icon="stop"
+    variant="danger"
+    @click="onClick"
+  />
 </template>
