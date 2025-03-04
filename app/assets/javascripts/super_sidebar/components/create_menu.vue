@@ -7,11 +7,16 @@ import {
 } from '@gitlab/ui';
 import InviteMembersTrigger from '~/invite_members/components/invite_members_trigger.vue';
 import { __ } from '~/locale';
+import glFeatureFlagsMixin from '~/vue_shared/mixins/gl_feature_flags_mixin';
 import {
   TOP_NAV_INVITE_MEMBERS_COMPONENT,
   TRIGGER_ELEMENT_DISCLOSURE_DROPDOWN,
 } from '~/invite_members/constants';
-import { WORK_ITEM_TYPE_ENUM_EPIC, CREATE_NEW_WORK_ITEM_MODAL } from '~/work_items/constants';
+import {
+  WORK_ITEM_TYPE_ENUM_EPIC,
+  CREATE_NEW_WORK_ITEM_MODAL,
+  CREATE_NEW_GROUP_WORK_ITEM_MODAL,
+} from '~/work_items/constants';
 import { DROPDOWN_Y_OFFSET, IMPERSONATING_OFFSET } from '../constants';
 
 // Left offset required for the dropdown to be aligned with the super sidebar
@@ -29,10 +34,11 @@ export default {
   directives: {
     GlTooltip: GlTooltipDirective,
   },
+  mixins: [glFeatureFlagsMixin()],
   i18n: {
     createNew: __('Create new...'),
   },
-  inject: ['isImpersonating'],
+  inject: ['isImpersonating', 'fullPath'],
   props: {
     groups: {
       type: Array,
@@ -42,6 +48,7 @@ export default {
   data() {
     return {
       dropdownOpen: false,
+      showCreateGroupWorkItemModal: false,
       showCreateWorkItemModal: false,
     };
   },
@@ -59,6 +66,9 @@ export default {
     },
     isCreateWorkItem(groupItem) {
       return groupItem.component === CREATE_NEW_WORK_ITEM_MODAL;
+    },
+    isCreateGroupWorkItem(groupItem) {
+      return groupItem.component === CREATE_NEW_GROUP_WORK_ITEM_MODAL;
     },
   },
   toggleId: 'create-menu-toggle',
@@ -95,6 +105,12 @@ export default {
           :trigger-element="$options.TRIGGER_ELEMENT_DISCLOSURE_DROPDOWN"
         />
         <gl-disclosure-dropdown-item
+          v-else-if="isCreateGroupWorkItem(groupItem)"
+          :key="`${groupItem.text}-group-modal-trigger`"
+          :item="groupItem"
+          @action="showCreateGroupWorkItemModal = true"
+        />
+        <gl-disclosure-dropdown-item
           v-else-if="isCreateWorkItem(groupItem)"
           :key="`${groupItem.text}-modal-trigger`"
           :item="groupItem"
@@ -104,11 +120,18 @@ export default {
       </template>
     </gl-disclosure-dropdown-group>
     <create-work-item-modal
-      v-if="showCreateWorkItemModal"
+      v-if="showCreateGroupWorkItemModal"
       visible
       hide-button
       is-group
       :work-item-type-name="$options.WORK_ITEM_TYPE_ENUM_EPIC"
+      @hideModal="showCreateGroupWorkItemModal = false"
+    />
+    <create-work-item-modal
+      v-if="showCreateWorkItemModal"
+      visible
+      hide-button
+      :full-path="fullPath"
       @hideModal="showCreateWorkItemModal = false"
     />
   </gl-disclosure-dropdown>
