@@ -2,7 +2,6 @@
 # Cop supports --autocorrect.
 Style/FormatString:
   Exclude:
-    - 'app/helpers/emails_helper.rb'
     - 'app/helpers/groups/group_members_helper.rb'
     - 'app/helpers/groups_helper.rb'
     - 'app/helpers/import_helper.rb'
