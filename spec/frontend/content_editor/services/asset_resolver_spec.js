@@ -1,4 +1,7 @@
-import AssetResolver from '~/content_editor/services/asset_resolver';
+import AssetResolver, {
+  normalizeReference,
+  normalizeExpandedReference,
+} from '~/content_editor/services/asset_resolver';
 import {
   RESOLVED_ISSUE_HTML,
   RESOLVED_MERGE_REQUEST_HTML,
@@ -8,6 +11,7 @@ import {
   RESOLVED_MILESTONE_HTML,
   RESOLVED_USER_HTML,
   RESOLVED_VULNERABILITY_HTML,
+  RESOLVED_MERGE_REQUEST_DIFFS_HTML,
 } from '../test_constants';
 
 const labelCamryHtml = `<span class="gl-label"><a class="gfm gfm-label has-tooltip gl-link gl-label-link" title="" data-placement="top" data-container="body" data-project="7" data-label="101" data-link-reference="false" data-link="false" data-original="~101" data-reference-type="label" href="/gitlab-org/gitlab-test/-/issues?label_name=Camry"><span style="background-color: #e88c97" data-html="true" data-container="body" class="gl-label-text gl-label-text-light">Camry</span></a></span>`;
@@ -35,6 +39,31 @@ describe('content_editor/services/asset_resolver', () => {
     });
   });
 
+  describe('normalizeReference', () => {
+    it('removes trailing + and +s from a reference', () => {
+      expect(normalizeReference('#1+')).toBe('#1');
+      expect(normalizeReference('#1+s')).toBe('#1');
+      expect(normalizeReference('#1')).toBe('#1');
+    });
+  });
+
+  describe('normalizeExpandedReference', () => {
+    it('removes a trailing path after the numeric ID in the reference url', () => {
+      expect(normalizeExpandedReference('/gitlab-org/gitlab/-/issues/1/edit')).toBe(
+        '/gitlab-org/gitlab/-/issues/1',
+      );
+      expect(normalizeExpandedReference('/gitlab-org/gitlab/-/merge_requests/2/diffs')).toBe(
+        '/gitlab-org/gitlab/-/merge_requests/2',
+      );
+      expect(normalizeExpandedReference('/gitlab-org/gitlab/-/epics/3/edit')).toBe(
+        '/gitlab-org/gitlab/-/epics/3',
+      );
+      expect(normalizeExpandedReference('/gitlab-org/gitlab/-/issues/4')).toBe(
+        '/gitlab-org/gitlab/-/issues/4',
+      );
+    });
+  });
+
   describe('resolveReference', () => {
     const resolvedEpic = {
       expandedText: 'Approvals in merge request list (&1)',
@@ -55,6 +84,13 @@ describe('content_editor/services/asset_resolver', () => {
       fullyExpandedText: 'Enhance the LDAP group synchronization (!1 - merged) • John Doe',
       href: '/gitlab-org/gitlab/-/merge_requests/1',
       text: '!1 (merged)',
+    };
+
+    const resolvedMergeRequestWithDiff = {
+      expandedText: 'Sequi asperiores cupiditate ad labore modi nost... (!6)',
+      fullyExpandedText: 'Sequi asperiores cupiditate ad labore modi nost... (!6) • Unassigned',
+      href: 'http://127.0.0.1:3000/gitlab-org/gitlab-shell/-/merge_requests/6/diffs',
+      text: '!6 (diffs)',
     };
 
     const resolvedLabel = {
@@ -83,13 +119,16 @@ describe('content_editor/services/asset_resolver', () => {
       text: '[vulnerability:1]',
     };
 
+    const mrUrl = 'http://127.0.0.1:3000/gitlab-org/gitlab-shell/-/merge_requests/6';
+
     describe.each`
-      referenceType      | referenceId | sentMarkdown     | returnedHtml                   | resolvedReference
-      ${'issue'}         | ${'#1'}     | ${'#1 #1+ #1+s'} | ${RESOLVED_ISSUE_HTML}         | ${resolvedIssue}
-      ${'merge_request'} | ${'!1'}     | ${'!1 !1+ !1+s'} | ${RESOLVED_MERGE_REQUEST_HTML} | ${resolvedMergeRequest}
-      ${'epic'}          | ${'&1'}     | ${'&1 &1+ &1+s'} | ${RESOLVED_EPIC_HTML}          | ${resolvedEpic}
+      referenceType              | referenceId         | sentMarkdown                             | returnedHtml                         | resolvedReference
+      ${'issue'}                 | ${'#1'}             | ${'#1 #1+ #1+s'}                         | ${RESOLVED_ISSUE_HTML}               | ${resolvedIssue}
+      ${'merge request'}         | ${'!1'}             | ${'!1 !1+ !1+s'}                         | ${RESOLVED_MERGE_REQUEST_HTML}       | ${resolvedMergeRequest}
+      ${'merge request (diffs)'} | ${`${mrUrl}/diffs`} | ${`${mrUrl}/diffs ${mrUrl}+ ${mrUrl}+s`} | ${RESOLVED_MERGE_REQUEST_DIFFS_HTML} | ${resolvedMergeRequestWithDiff}
+      ${'epic'}                  | ${'&1'}             | ${'&1 &1+ &1+s'}                         | ${RESOLVED_EPIC_HTML}                | ${resolvedEpic}
     `(
-      'for reference type $referenceType',
+      'for reference type: $referenceType',
       ({ referenceType, referenceId, sentMarkdown, returnedHtml, resolvedReference }) => {
         it(`resolves ${referenceType} reference to href, text, title and summary`, async () => {
           renderMarkdown.mockResolvedValue({ body: returnedHtml });

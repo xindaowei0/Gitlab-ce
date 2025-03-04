@@ -10,6 +10,7 @@ import Reference from '../../extensions/reference';
 import ReferenceLabel from '../../extensions/reference_label';
 import EditorStateObserver from '../editor_state_observer.vue';
 import { REFERENCE_TYPES } from '../../constants/reference_types';
+import { normalizeReference, normalizeExpandedReference } from '../../services/asset_resolver';
 import BubbleMenu from './bubble_menu.vue';
 
 const REFERENCE_NODE_TYPES = [Reference.name, ReferenceLabel.name];
@@ -30,6 +31,7 @@ export default {
     return {
       nodeType: null,
 
+      reference: null,
       referenceType: null,
       originalText: null,
 
@@ -69,6 +71,7 @@ export default {
           text: this.$options.i18n.referenceId,
           matcher: (text) => !text.endsWith('+') && !text.endsWith('+s'),
           getText: () => this.text,
+          getReference: () => normalizeReference(this.reference),
           shouldShow: true,
         },
         {
@@ -76,6 +79,7 @@ export default {
           text: this.$options.i18n.referenceTitle,
           matcher: (text) => text.endsWith('+'),
           getText: () => this.expandedText,
+          getReference: () => `${normalizeExpandedReference(this.reference)}+`,
           shouldShow: true,
         },
         {
@@ -83,6 +87,7 @@ export default {
           text: this.$options.i18n.referenceSummary,
           matcher: (text) => text.endsWith('+s'),
           getText: () => this.fullyExpandedText,
+          getReference: () => `${normalizeExpandedReference(this.reference)}+s`,
           shouldShow: this.showSummary,
         },
       ];
@@ -106,12 +111,13 @@ export default {
       this.href = href;
       this.referenceType = referenceType;
       this.originalText = originalText || alternateText;
+      this.reference ||= this.originalText;
       this.selectedTextFormat = this.textFormats.find(({ matcher }) => matcher(this.originalText));
 
       this.loading = true;
 
       const { text, expandedText, fullyExpandedText } = await this.contentEditor.resolveReference(
-        this.originalText,
+        this.reference,
       );
 
       this.text = text;
@@ -134,7 +140,7 @@ export default {
         .focus()
         .updateAttributes(this.nodeType, {
           text: format.getText(),
-          originalText: `${this.originalText.replace(/(\+|\+s)$/, '')}${format.value}`,
+          originalText: format.getReference(),
         })
         .run();
 

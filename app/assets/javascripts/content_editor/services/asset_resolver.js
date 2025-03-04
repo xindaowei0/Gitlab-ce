@@ -1,6 +1,10 @@
 import { memoize } from 'lodash';
 import { n__ } from '~/locale';
 
+export const normalizeReference = (text) => text.replace(/(\+|\+s)$/, '');
+export const normalizeExpandedReference = (text) =>
+  normalizeReference(text).replace(/(\d)[^\d]+?$/, '$1');
+
 const parser = new DOMParser();
 
 export default class AssetResolver {
@@ -17,8 +21,9 @@ export default class AssetResolver {
   });
 
   resolveReference = memoize(async (originalText) => {
-    const text = originalText.replace(/(\+|\+s)$/, '');
-    const toRender = `${text} ${text}+ ${text}+s`;
+    const reference = normalizeReference(originalText);
+    const normalizedReference = normalizeExpandedReference(originalText);
+    const toRender = `${reference} ${normalizedReference}+ ${normalizedReference}+s`;
     const { body: html } = (await this.renderMarkdown(toRender)) || {};
 
     if (!html) return {};

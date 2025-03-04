@@ -12,6 +12,7 @@ import { createTestEditor, emitEditorEvent } from '../../test_utils';
 const mockWorkItem = {
   href: 'https://gitlab.com/gitlab-org/gitlab/-/work_items/12',
   text: '#12',
+  originalText: '#12',
   expandedText: 'Et fuga quos omnis enim dolores amet impedit. (#12)',
   fullyExpandedText:
     'Et fuga quos omnis enim dolores amet impedit. (#12) • Fernanda Adams • Sprint - Eligendi quas non inventore eum quaerat sit.',
@@ -19,6 +20,7 @@ const mockWorkItem = {
 const mockIssue = {
   href: 'https://gitlab.com/gitlab-org/gitlab-test/-/issues/24',
   text: '#24',
+  originalText: '#24',
   expandedText: 'Et fuga quos omnis enim dolores amet impedit. (#24)',
   fullyExpandedText:
     'Et fuga quos omnis enim dolores amet impedit. (#24) • Fernanda Adams • Sprint - Eligendi quas non inventore eum quaerat sit.',
@@ -26,12 +28,21 @@ const mockIssue = {
 const mockMergeRequest = {
   href: 'https://gitlab.com/gitlab-org/gitlab-test/-/merge_requests/2',
   text: '!2',
+  originalText: '!2',
+  expandedText: 'Qui possimus sit harum ut ipsam autem. (!2)',
+  fullyExpandedText: 'Qui possimus sit harum ut ipsam autem. (!2) • Margrett Wunsch • v0.0',
+};
+const mockMergeRequestWithDiff = {
+  href: 'https://gitlab.com/gitlab-org/gitlab-test/-/merge_requests/2/diffs',
+  text: '!2 (diffs)',
+  originalText: 'https://gitlab.com/gitlab-org/gitlab-test/-/merge_requests/2/diffs',
   expandedText: 'Qui possimus sit harum ut ipsam autem. (!2)',
   fullyExpandedText: 'Qui possimus sit harum ut ipsam autem. (!2) • Margrett Wunsch • v0.0',
 };
 const mockEpic = {
   href: 'https://gitlab.com/groups/gitlab-org/-/epics/5',
   text: '&5',
+  originalText: '&5',
   expandedText: 'Temporibus delectus distinctio quas sed non per... (&5)',
 };
 
@@ -126,6 +137,29 @@ describe('content_editor/components/bubble_menus/reference_bubble_menu', () => {
           'Qui possimus sit harum ut ipsam autem. (!2) • Margrett Wunsch • v0.0',
         ),
     ],
+    merge_request_with_diff: [
+      () =>
+        buildExpectedDoc(
+          'https://gitlab.com/gitlab-org/gitlab-test/-/merge_requests/2/diffs',
+          'https://gitlab.com/gitlab-org/gitlab-test/-/merge_requests/2/diffs',
+          'merge_request',
+          '!2 (diffs)',
+        ),
+      () =>
+        buildExpectedDoc(
+          'https://gitlab.com/gitlab-org/gitlab-test/-/merge_requests/2/diffs',
+          'https://gitlab.com/gitlab-org/gitlab-test/-/merge_requests/2+',
+          'merge_request',
+          'Qui possimus sit harum ut ipsam autem. (!2)',
+        ),
+      () =>
+        buildExpectedDoc(
+          'https://gitlab.com/gitlab-org/gitlab-test/-/merge_requests/2/diffs',
+          'https://gitlab.com/gitlab-org/gitlab-test/-/merge_requests/2+s',
+          'merge_request',
+          'Qui possimus sit harum ut ipsam autem. (!2) • Margrett Wunsch • v0.0',
+        ),
+    ],
     epic: [
       () => buildExpectedDoc('https://gitlab.com/groups/gitlab-org/-/epics/5', '&5', 'epic', '&5'),
       () =>
@@ -182,19 +216,20 @@ describe('content_editor/components/bubble_menus/reference_bubble_menu', () => {
   });
 
   describe.each`
-    referenceType      | mockReference       | supportedDisplayFormats
-    ${'work_item'}     | ${mockWorkItem}     | ${['ID', 'Title', 'Summary']}
-    ${'issue'}         | ${mockIssue}        | ${['ID', 'Title', 'Summary']}
-    ${'merge_request'} | ${mockMergeRequest} | ${['ID', 'Title', 'Summary']}
-    ${'epic'}          | ${mockEpic}         | ${['ID', 'Title']}
+    testCaseType                 | referenceType      | mockReference               | supportedDisplayFormats
+    ${'work_item'}               | ${'work_item'}     | ${mockWorkItem}             | ${['ID', 'Title', 'Summary']}
+    ${'issue'}                   | ${'issue'}         | ${mockIssue}                | ${['ID', 'Title', 'Summary']}
+    ${'merge_request'}           | ${'merge_request'} | ${mockMergeRequest}         | ${['ID', 'Title', 'Summary']}
+    ${'merge_request_with_diff'} | ${'merge_request'} | ${mockMergeRequestWithDiff} | ${['ID', 'Title', 'Summary']}
+    ${'epic'}                    | ${'epic'}          | ${mockEpic}                 | ${['ID', 'Title']}
   `(
-    'for reference type $referenceType',
-    ({ referenceType, mockReference, supportedDisplayFormats }) => {
+    'for reference type $testCaseType',
+    ({ testCaseType, referenceType, mockReference, supportedDisplayFormats }) => {
       beforeEach(async () => {
         tiptapEditor
           .chain()
           .setContent(
-            `<a href="${mockReference.href}" class="gfm" data-reference-type="${referenceType}" data-original="${mockReference.text}">${mockReference.text}</a>`,
+            `<a href="${mockReference.href}" class="gfm" data-reference-type="${referenceType}" data-original="${mockReference.originalText}">${mockReference.text}</a>`,
           )
           .setNodeSelection(1)
           .run();
@@ -233,7 +268,7 @@ describe('content_editor/components/bubble_menus/reference_bubble_menu', () => {
         });
 
         it('updates the reference in content editor', () => {
-          expect(tiptapEditor.getJSON()).toEqual(expectedDocs[referenceType][option]().toJSON());
+          expect(tiptapEditor.getJSON()).toEqual(expectedDocs[testCaseType][option]().toJSON());
         });
       });
     },
