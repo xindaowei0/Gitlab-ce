@@ -1168,6 +1168,18 @@ msgstr ""
 msgid "%{number_commits_behind} commits behind %{default_branch}, %{number_commits_ahead} commits ahead"
 msgstr ""
 
+msgid "%{number} forks"
+msgstr ""
+
+msgid "%{number} merge requests"
+msgstr ""
+
+msgid "%{number} open issues"
+msgstr ""
+
+msgid "%{number} stars"
+msgstr ""
+
 msgid "%{openedEpics} open, %{closedEpics} closed"
 msgstr ""
 
@@ -63982,10 +63994,16 @@ msgstr ""
 msgid "View all"
 msgstr ""
 
+msgid "View all activity"
+msgstr ""
+
 msgid "View all environments."
 msgstr ""
 
 msgid "View all issues"
+msgstr ""
+
+msgid "View all personal projects"
 msgstr ""
 
 msgid "View blame"
