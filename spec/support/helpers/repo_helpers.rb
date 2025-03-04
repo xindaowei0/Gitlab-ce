@@ -153,7 +153,7 @@ EOS
     commit_message: 'Add new content')
     Files::CreateService.new(
       project,
-      project.first_owner,
+      project.creator,
       commit_message: commit_message,
       start_branch: start_branch,
       branch_name: branch_name,
