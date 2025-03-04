@@ -48,11 +48,12 @@ module Git
       merge_request_branches = merge_request_branches_for(ref_type, changes)
 
       changes.each do |change|
+        create_pipelines = !ref_is_workload?(ref_type, change) && under_process_limit?(change)
         options = {
           change: change,
           push_options: params[:push_options],
           merge_request_branches: merge_request_branches,
-          create_pipelines: under_process_limit?(change),
+          create_pipelines: create_pipelines,
           execute_project_hooks: execute_project_hooks,
           create_push_event: !create_bulk_push_event
         }
@@ -67,6 +68,14 @@ module Git
       end
 
       create_bulk_push_event(ref_type, action, changes) if create_bulk_push_event
+    end
+
+    def ref_is_workload?(ref_type, change)
+      if ref_type == :branch
+        change[:ref].start_with?("refs/heads/workloads/")
+      else
+        false
+      end
     end
 
     def under_process_limit?(change)
