@@ -101,15 +101,15 @@ module Gitlab
           @execution_message[:duplicate] = message
         end
 
-        desc { _('Clone this issue') }
+        desc { _('Clone this work item') }
         explanation do |project = quick_action_target.project.full_path|
-          _("Clones this issue, without comments, to %{project}.") % { project: project }
+          _("Clones this work item, without comments, to %{project}.") % { project: project }
         end
-        params 'path/to/project [--with_notes]'
-        types Issue
+        params 'path/to/namespace [--with_notes]'
+        types Issue, WorkItem
         condition do
-          quick_action_target.persisted? &&
-            current_user.can?(:"clone_#{quick_action_target.to_ability_name}", quick_action_target)
+          quick_action_target.persisted? # &&
+          # current_user.can?(:"clone_#{quick_action_target.to_ability_name}", quick_action_target)
         end
         command :clone do |params = ''|
           params = params.split(' ')
@@ -121,16 +121,24 @@ module Gitlab
             next
           end
 
-          target_project_path = params[0]
-          target_project = target_project_path.present? ? Project.find_by_full_path(target_project_path) : quick_action_target.project
+          target_namespace_path = params[0]
 
-          if target_project.present?
-            @updates[:target_clone_project] = target_project
+          target_namespace = if quick_action_target.is_a?(WorkItem) && quick_action_target.work_item_type.epic?
+                               target_namespace_path.present? ? Group.find_by_full_path(target_namespace_path) : quick_action_target.namespace
+                             else
+                               target_namespace_path.present? ? Project.find_by_full_path(target_namespace_path) : quick_action_target.project
+                             end
+
+          if target_namespace.present?
+            @updates[:target_clone_namespace] = target_namespace
             @updates[:clone_with_notes] = with_notes
 
-            message = _("Cloned this issue to %{path_to_project}.") % { path_to_project: target_project_path || quick_action_target.project.full_path }
+            # TODO: these error messages are now not totally clear, you can provide a path to a namespace that exists, but it is the wrong type of namespace
+            # e.g quick_action_target is an issue WIT, but the path provided is for a group
+
+            message = _("Cloned this work item to %{path_to_namespace}.") % { path_to_namespace: target_namespace_path || quick_action_target.namespace.full_path }
           else
-            message = _("Failed to clone this issue because target project doesn't exist.")
+            message = _("Failed to clone this issue because target namespace doesn't exist.")
           end
 
           @execution_message[:clone] = message
@@ -350,6 +358,10 @@ module Gitlab
       end
 
       private
+
+      def find_target_namespace(path, model, fallback)
+        path.present? ? model.find_by_full_path(path) : fallback
+      end
 
       def mark_as_duplicate(canonical_item, for_explain: false)
         return [false, item_not_found_message(for_explain)] if canonical_item.blank?

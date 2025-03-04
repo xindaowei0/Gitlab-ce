@@ -52,7 +52,7 @@ module Issuable
           current_user,
           original_entity,
           :description,
-          original_entity.project,
+          original_entity.namespace,
           new_parent
         ).execute
 
@@ -90,7 +90,7 @@ module Issuable
       end
 
       def relative_position
-        return if original_entity.project.root_ancestor.id != target_parent.root_ancestor.id
+        return if original_entity.namespace.root_ancestor.id != target_parent.root_ancestor.id
 
         original_entity.relative_position
       end
