@@ -201,6 +201,14 @@ const defaultJsOptions = {
   cacheCompression: false,
 };
 
+if (!IS_PRODUCTION) {
+  // Add istanbul plugin for development mode only
+  defaultJsOptions.plugins = defaultJsOptions.plugins || [];
+  defaultJsOptions.plugins.push('istanbul');
+
+  console.log('Istanbul coverage plugin enabled for development');
+}
+
 const vueLoaderOptions = {
   ident: 'vue-loader-options',
 
