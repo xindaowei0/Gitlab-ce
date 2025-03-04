@@ -139,11 +139,6 @@ export default {
       required: false,
       default: () => [],
     },
-    eeSearchTokens: {
-      type: Array,
-      required: false,
-      default: () => [],
-    },
   },
   data() {
     return {
@@ -161,7 +156,6 @@ export default {
       activeItem: null,
       isRefetching: false,
       hasStateToken: false,
-      initialLoadWasFiltered: false,
     };
   },
   apollo: {
@@ -180,7 +174,12 @@ export default {
         this.pageInfo = data?.[this.namespace].workItems.pageInfo ?? {};
 
         if (data?.[this.namespace]) {
-          document.title = this.calculateDocumentTitle(data);
+          if (this.isGroup) {
+            const rootBreadcrumbName = this.isEpicsList ? __('Epics') : s__('WorkItem|Work items');
+            document.title = `${rootBreadcrumbName} · ${data.group.name} · GitLab`;
+          } else {
+            document.title = `Issues · ${data.project.name} · GitLab`;
+          }
         }
         if (!this.withTabs) {
           this.hasAnyIssues = Boolean(data?.[this.namespace].workItems.nodes);
@@ -212,7 +211,6 @@ export default {
         if (!this.isInitialLoadComplete) {
           this.hasAnyIssues = Boolean(all);
           this.isInitialLoadComplete = true;
-          this.initialLoadWasFiltered = this.filterTokens.length > 0;
         }
       },
       error(error) {
@@ -255,7 +253,6 @@ export default {
       return this.isGroup ? WORKSPACE_GROUP : WORKSPACE_PROJECT;
     },
     queryVariables() {
-      const hasGroupFilter = Boolean(this.urlFilterParams.group_path);
       return {
         fullPath: this.fullPath,
         sort: this.sortKey,
@@ -263,8 +260,8 @@ export default {
         search: this.searchQuery,
         ...this.apiFilterParams,
         ...this.pageParams,
-        excludeProjects: hasGroupFilter || this.isEpicsList,
-        includeDescendants: !hasGroupFilter,
+        excludeProjects: this.isEpicsList,
+        includeDescendants: !this.apiFilterParams.fullPath,
         types: this.apiFilterParams.types || this.workItemType || this.defaultWorkItemTypes,
         isGroup: this.isGroup,
       };
@@ -408,10 +405,6 @@ export default {
         });
       }
 
-      if (this.eeSearchTokens.length) {
-        tokens.push(...this.eeSearchTokens);
-      }
-
       tokens.sort((a, b) => a.title.localeCompare(b.title));
 
       return tokens;
@@ -492,19 +485,6 @@ export default {
   methods: {
     handleSelect(item) {
       this.activeItem = item;
-    },
-    calculateDocumentTitle(data) {
-      const middleCrumb = this.isGroup ? data.group.name : data.project.name;
-      if (this.glFeatures.workItemPlanningView) {
-        return `${s__('WorkItem|Work items')} · ${middleCrumb} · GitLab`;
-      }
-      if (this.isGroup && this.isEpicsList) {
-        return `${__('Epics')} · ${middleCrumb} · GitLab`;
-      }
-      if (this.isGroup) {
-        return `${s__('WorkItem|Work items')} · ${middleCrumb} · GitLab`;
-      }
-      return `${__('Issues')} · ${middleCrumb} · GitLab`;
     },
     fetchEmojis(search) {
       return this.autocompleteCache.fetch({
@@ -702,7 +682,7 @@ export default {
 <template>
   <gl-loading-icon v-if="!isInitialLoadComplete && !error" class="gl-mt-5" size="lg" />
 
-  <div v-else-if="hasAnyIssues || error || initialLoadWasFiltered">
+  <div v-else-if="hasAnyIssues || error">
     <work-item-drawer
       v-if="workItemDrawerEnabled"
       :active-item="activeItem"
@@ -753,10 +733,6 @@ export default {
     >
       <template #nav-actions>
         <slot name="nav-actions"></slot>
-      </template>
-
-      <template v-if="!withTabs" #title>
-        <h2>{{ s__('WorkItem|Work items') }}</h2>
       </template>
 
       <template #timeframe="{ issuable = {} }">

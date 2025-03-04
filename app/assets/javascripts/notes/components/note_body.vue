@@ -108,15 +108,11 @@ export default {
       return escape(suggestion);
     },
   },
-  watch: {
-    note: {
-      async handler() {
-        await this.$nextTick();
-        this.renderGFM();
-      },
-      deep: true,
-      immediate: true,
-    },
+  mounted() {
+    this.renderGFM();
+  },
+  updated() {
+    this.renderGFM();
   },
   methods: {
     ...mapActions([
