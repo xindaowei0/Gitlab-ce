@@ -3,6 +3,7 @@
 require 'gon'
 require 'fogbugz'
 
+# Test commit
 class ApplicationController < BaseActionController
   use Gitlab::Middleware::ActionControllerStaticContext
 
