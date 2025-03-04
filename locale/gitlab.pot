@@ -24205,6 +24205,9 @@ msgstr ""
 msgid "Export as CSV"
 msgstr ""
 
+msgid "Export as Pdf"
+msgstr ""
+
 msgid "Export as a JSON file"
 msgstr ""
 
@@ -70135,6 +70138,9 @@ msgid "password"
 msgstr ""
 
 msgid "past due"
+msgstr ""
+
+msgid "pdf Export"
 msgstr ""
 
 msgid "pending comment"
