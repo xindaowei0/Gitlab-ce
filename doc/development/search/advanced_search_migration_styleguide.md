@@ -101,7 +101,7 @@ To apply setting changes, for example adding an analyzer, either:
 To apply mapping changes, either:
 
 - Use a [zero-downtime reindexing migration](#zero-downtime-reindex-migration).
-- Use an [update mapping migration](#elasticmigrationupdatemappingshelper) to change the mapping for the existing index and optionally a follow-up [backfill migration](#searchelasticmigrationbackfillhelper) to ensure all documents in the index has this field populated.
+- Use an [update mapping migration](#elasticmigrationupdatemappingshelper) to change the mapping for the existing index and optionally a follow-up [backfill migration](#elasticmigrationbackfillhelper) to ensure all documents in the index has this field populated.
 
 #### Zero-downtime reindex migration
 
@@ -123,7 +123,7 @@ end
 
 The following migration helpers are available in `ee/app/workers/concerns/elastic/`:
 
-#### `Search::Elastic::MigrationBackfillHelper`
+#### `Elastic::MigrationBackfillHelper`
 
 Backfills a specific field in an index. In most cases, the mapping for the field should already be added.
 
@@ -131,7 +131,7 @@ Requires the `field_name` method and `DOCUMENT_TYPE` constant to backfill a sing
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationBackfillHelper
+  include Elastic::MigrationBackfillHelper
 
   DOCUMENT_TYPE = Issue
 
@@ -147,7 +147,7 @@ Requires the `field_names` method and `DOCUMENT_TYPE` constant to backfill multi
 
 ```ruby
 class MigrationName < Elastic::Migration
-  include ::Search::Elastic::MigrationBackfillHelper
+  include Elastic::MigrationBackfillHelper
 
   DOCUMENT_TYPE = Issue
 
@@ -224,18 +224,6 @@ class MigrationName < Elastic::Migration
   BATCH_SIZE = 100
 
   ...
-end
-```
-
-You can test this migration with the `'migration removes field'` shared examples.
-
-```ruby
-include_examples 'migration removes field' do
-  let(:expected_throttle_delay) { 1.minute }
-  let(:objects) { create_list(:work_item, 6) }
-  let(:index_name) { ::Search::Elastic::Types::WorkItem.index_name }
-  let(:field) { :correct_work_item_type_id }
-  let(:type) { 'long' }
 end
 ```
 
@@ -390,7 +378,7 @@ end
 
 - `batch_size` - Sets the number of documents modified during a `batched!` migration run. This size should be set to a value which allows the updates
   enough time to finish. This can be tuned in combination with the `throttle_delay` option described below. The batching
-  must be handled in a custom `migrate` method or by using the [`Search::Elastic::MigrationBackfillHelper`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/concerns/elastic/migration_backfill_helper.rb)
+  must be handled in a custom `migrate` method or by using the [`Elastic::MigrationBackfillHelper`](https://gitlab.com/gitlab-org/gitlab/-/blob/master/ee/app/workers/concerns/elastic/migration_backfill_helper.rb)
   `migrate` method which uses this setting. Default value is 1000 documents.
 
 - `throttle_delay` - Sets the wait time in between batch runs. This time should be set high enough to allow each migration batch
@@ -485,7 +473,7 @@ Follow these best practices for best results:
 - Order all migrations for each document type so that any migrations that use
   [`Elastic::MigrationUpdateMappingsHelper`](#elasticmigrationupdatemappingshelper)
   are executed before migrations that use the
-  [`Search::Elastic::MigrationBackfillHelper`](#searchelasticmigrationbackfillhelper). This avoids
+  [`Elastic::MigrationBackfillHelper`](#elasticmigrationbackfillhelper). This avoids
   reindexing the same documents multiple times if all of the migrations are unapplied
   and reduces the backfill time.
 - When working in batches, keep the batch size under 9,000 documents.

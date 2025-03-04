@@ -85,15 +85,14 @@ module API
           agent = ::Clusters::AgentsFinder.new(user_project, current_user).execute.find_by_id(params[:cluster_agent_id])
 
           bad_request!("cluster agent doesn't exist or cannot be associated with this environment") unless agent
-          params[:cluster_agent] = agent
         end
 
-        response = ::Environments::CreateService.new(user_project, current_user, params).execute
+        environment = user_project.environments.create(params)
 
-        if response.success?
-          present response.payload[:environment], with: Entities::Environment, current_user: current_user
+        if environment.persisted?
+          present environment, with: Entities::Environment, current_user: current_user
         else
-          render_api_error!(response.message, 400)
+          render_validation_error!(environment)
         end
       end
 
@@ -202,10 +201,9 @@ module API
       end
 
       desc 'Stop an environment' do
-        detail 'It returns 200 if the environment was successfully stopped.'
+        detail 'It returns 200 if the environment was successfully stopped, and 404 if the environment does not exist.'
         success Entities::Environment
         failure [
-          { code: 400, message: 'Bad request' },
           { code: 401, message: 'Unauthorized' },
           { code: 404, message: 'Not found' }
         ]
@@ -224,13 +222,8 @@ module API
 
         authorize! :stop_environment, environment
 
-        service_response = ::Environments::StopService.new(
-          user_project,
-          current_user,
-          declared_params(include_missing: false)
-        ).execute(environment)
-
-        bad_request!(service_response.message) if service_response.error?
+        ::Environments::StopService.new(user_project, current_user, declared_params(include_missing: false))
+                                 .execute(environment)
 
         status 200
         present environment, with: Entities::Environment, current_user: current_user

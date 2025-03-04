@@ -55,9 +55,6 @@ You can use the following GitLab Duo Chat features with GitLab Duo Self-Hosted:
 - [Ask about GitLab](../../user/gitlab_duo_chat/examples.md#ask-about-gitlab)
 - [Ask about a specific issue](../../user/gitlab_duo_chat/examples.md#ask-about-a-specific-issue)
 - [Ask about a specific epic](../../user/gitlab_duo_chat/examples.md#ask-about-a-specific-epic)
-- [Ask about a specific merge request](../../user/gitlab_duo_chat/examples.md#ask-about-a-specific-merge-request)
-- [Ask about a specific commit](../../user/gitlab_duo_chat/examples.md#ask-about-a-specific-commit)
-- [Ask about a specific pipeline job](../../user/gitlab_duo_chat/examples.md#ask-about-a-specific-pipeline-job)
 - [Explain selected code](../../user/gitlab_duo_chat/examples.md#explain-selected-code)
 - [Ask about or generate code](../../user/gitlab_duo_chat/examples.md#ask-about-or-generate-code)
 - [Ask follow up questions](../../user/gitlab_duo_chat/examples.md#ask-follow-up-questions)
@@ -67,7 +64,7 @@ You can use the following GitLab Duo Chat features with GitLab Duo Self-Hosted:
 - [Fix code in the IDE](../../user/gitlab_duo_chat/examples.md#fix-code-in-the-ide)
 - [Write tests in the IDE](../../user/gitlab_duo_chat/examples.md#write-tests-in-the-ide)
 - [Ask about CI/CD](../../user/gitlab_duo_chat/examples.md#ask-about-cicd)
-- [Use IDE slash commands](../../user/gitlab_duo_chat/examples.md#ide)
+- [Use universal and IDE slash commands](../../user/gitlab_duo_chat/examples.md#gitlab-duo-chat-slash-commands)
 
 ### Prerequisites
 
@@ -81,25 +78,18 @@ Before setting up the GitLab Duo Self-Hosted infrastructure, you must have:
 
 ## Decide on your configuration type
 
-GitLab Self-Managed customers can implement AI-powered features using either of the following options:
+The configuration for GitLab Duo Self-Hosted is different to the default configuration
+that uses GitLab external AI vendors.
 
-- [**Self-hosted AI gateway and LLMs**](#self-hosted-ai-gateway-and-llms): Full control over your AI infrastructure.
-- [**GitLab.com AI gateway with default GitLab external vendor LLMs**](#gitlabcom-ai-gateway-with-default-gitlab-external-vendor-llms): Use GitLab managed AI infrastructure.
+{{< alert type="note" >}}
 
-The differences between these options are:
+Both of the following configuration types are for GitLab Self-Managed instances.
 
-| Feature | Self-hosted AI gateway | GitLab.com AI gateway |
-|---------|------------------------|------------------------|
-| Infrastructure requirements | Requires hosting your own AI gateway and models | No additional infrastructure needed |
-| Model options | Choose from [supported models](../gitlab_duo_self_hosted/supported_models_and_hardware_requirements.md) | Uses the default GitLab external vendor LLMs |
-| Network requirements | Can operate in fully isolated networks | Requires internet connectivity |
-| Responsibilities | You set up your infrastructure, and do your own maintenance | GitLab does the set up and maintenance |
+{{< /alert >}}
 
 ### Self-hosted AI gateway and LLMs
 
-In a fully self-hosted configuration, you deploy your own AI gateway and use any [supported LLMs](supported_models_and_hardware_requirements.md) in your infrastructure, without relying on external public services. This gives you full control over your data and security.
-
-While this configuration is fully self-hosted and you can use models like Mistral that are hosted on your own infrastructure, you can still use cloud-based LLM services like [AWS Bedrock](https://aws.amazon.com/bedrock/) or [Azure OpenAI](https://azure.microsoft.com/en-us/products/ai-services/openai-service) as your model backend.
+In a fully self-hosted configuration, you deploy your own AI gateway and LLMs in your infrastructure, without relying on external public services. This gives you full control over your data and security.
 
 If you have an offline environment with physical barriers or security policies that prevent or limit internet access, and comprehensive LLM controls, you can use GitLab Duo Self-Hosted.
 
@@ -117,11 +107,7 @@ GitLab.com AI gateway with default GitLab external vendor LLMs.
 
 The GitLab.com AI gateway is the default Enterprise offering and is not self-hosted. In this configuration,
 you connect your instance to the GitLab-hosted AI gateway, which
-integrates with external vendor LLM providers, including:
-
-- [Anthropic](https://www.anthropic.com/)
-- [Fireworks AI](https://fireworks.ai/)
-- [Google Vertex](https://cloud.google.com/vertex-ai/)
+integrates with external vendor LLM providers (such as Google Vertex or Anthropic).
 
 These LLMs communicate through the [GitLab Cloud Connector](../../development/cloud_connector/_index.md),
 offering a ready-to-use AI solution without the need for on-premise infrastructure.

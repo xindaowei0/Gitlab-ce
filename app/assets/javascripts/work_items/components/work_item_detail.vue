@@ -17,8 +17,6 @@ import { getIdFromGraphQLId } from '~/graphql_shared/utils';
 import { TYPENAME_GROUP } from '~/graphql_shared/constants';
 import { isLoggedIn } from '~/lib/utils/common_utils';
 import { WORKSPACE_PROJECT } from '~/issues/constants';
-import { addShortcutsExtension } from '~/behaviors/shortcuts';
-import ShortcutsWorkItems from '~/behaviors/shortcuts/shortcuts_work_items';
 import {
   i18n,
   WIDGET_TYPE_ASSIGNEES,
@@ -511,9 +509,6 @@ export default {
       return this.isModal || this.isDrawer;
     },
   },
-  mounted() {
-    addShortcutsExtension(ShortcutsWorkItems);
-  },
   methods: {
     handleWorkItemCreated() {
       this.$apollo.queries.workItem.refetch();
@@ -853,7 +848,7 @@ export default {
         <work-item-loading v-if="workItemLoading" />
         <gl-empty-state
           v-else-if="error"
-          :title="s__('WorkItem|Work item not found')"
+          :title="$options.i18n.fetchErrorTitle"
           :description="error"
           :svg-path="$options.noAccessSvg"
         />
@@ -1063,7 +1058,7 @@ export default {
                   @change="onUploadDesign"
                 >
                   <template #upload-text>
-                    {{ s__('DesignManagement|Drag images here to add designs.') }}
+                    {{ $options.i18n.addDesignEmptyState }}
                   </template>
                 </design-dropzone>
               </template>
@@ -1106,6 +1101,7 @@ export default {
               :work-item-id="workItem.id"
               :work-item-iid="iid"
               :work-item-full-path="workItemFullPath"
+              :work-item-type="workItem.workItemType.name"
             />
             <work-item-notes
               v-if="workItemNotes"

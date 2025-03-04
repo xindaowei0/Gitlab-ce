@@ -22,8 +22,16 @@ import WorkItemChangeTypeModal from 'ee_else_ce/work_items/components/work_item_
 import {
   sprintfWorkItem,
   BASE_ALLOWED_CREATE_TYPES,
+  I18N_WORK_ITEM_DELETE,
+  I18N_WORK_ITEM_ARE_YOU_SURE_DELETE,
+  I18N_WORK_ITEM_ARE_YOU_SURE_DELETE_HIERARCHY,
+  I18N_WORK_ITEM_ERROR_CONVERTING,
   WORK_ITEM_TYPE_VALUE_KEY_RESULT,
   WORK_ITEM_TYPE_VALUE_OBJECTIVE,
+  I18N_WORK_ITEM_COPY_CREATE_NOTE_EMAIL,
+  I18N_WORK_ITEM_ERROR_COPY_REFERENCE,
+  I18N_WORK_ITEM_ERROR_COPY_EMAIL,
+  I18N_WORK_ITEM_NEW_RELATED_ITEM,
   WORK_ITEM_TYPE_ENUM_EPIC,
   WORK_ITEM_TYPE_VALUE_EPIC,
   WORK_ITEM_TYPE_VALUE_MAP,
@@ -248,45 +256,28 @@ export default {
   computed: {
     i18n() {
       return {
-        deleteWorkItem: sprintfWorkItem(s__('WorkItem|Delete %{workItemType}'), this.workItemType),
-        convertError: sprintfWorkItem(
-          s__(
-            'WorkItem|Something went wrong while promoting the %{workItemType}. Please try again.',
-          ),
-          this.workItemType,
-        ),
+        deleteWorkItem: sprintfWorkItem(I18N_WORK_ITEM_DELETE, this.workItemType),
+        convertError: sprintfWorkItem(I18N_WORK_ITEM_ERROR_CONVERTING, this.workItemType),
         copyCreateNoteEmail: sprintfWorkItem(
-          s__('WorkItem|Copy %{workItemType} email address'),
+          I18N_WORK_ITEM_COPY_CREATE_NOTE_EMAIL,
           this.workItemType,
         ),
-        copyReferenceError: sprintfWorkItem(
-          s__(
-            'WorkItem|Something went wrong while copying the %{workItemType} reference. Please try again.',
-          ),
-          this.workItemType,
-        ),
+        copyReferenceError: sprintfWorkItem(I18N_WORK_ITEM_ERROR_COPY_REFERENCE, this.workItemType),
         copyCreateNoteEmailError: sprintfWorkItem(
-          s__(
-            'WorkItem|Something went wrong while copying the %{workItemType} email address. Please try again.',
-          ),
+          I18N_WORK_ITEM_ERROR_COPY_EMAIL,
           this.workItemType,
         ),
       };
     },
     newRelatedItemLabel() {
       return this.workItemType === WORK_ITEM_TYPE_VALUE_EPIC
-        ? sprintfWorkItem(s__('WorkItem|New related %{workItemType}'), this.workItemType)
+        ? sprintfWorkItem(I18N_WORK_ITEM_NEW_RELATED_ITEM, this.workItemType)
         : s__('WorkItem|New related item');
     },
     areYouSureDeleteMessage() {
-      const message = this.hasChildren
-        ? s__(
-            'WorkItem|Delete this %{workItemType} and release all child items? This action cannot be reversed.',
-          )
-        : s__(
-            'WorkItem|Are you sure you want to delete the %{workItemType}? This action cannot be reversed.',
-          );
-      return sprintfWorkItem(message, this.workItemType);
+      return this.hasChildren
+        ? sprintfWorkItem(I18N_WORK_ITEM_ARE_YOU_SURE_DELETE_HIERARCHY, this.workItemType)
+        : sprintfWorkItem(I18N_WORK_ITEM_ARE_YOU_SURE_DELETE, this.workItemType);
     },
     canPromoteToObjective() {
       return this.canUpdateMetadata && this.workItemType === WORK_ITEM_TYPE_VALUE_KEY_RESULT;

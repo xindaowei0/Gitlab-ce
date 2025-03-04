@@ -31,7 +31,7 @@ class SystemHook < WebHook
   end
 
   def help_path
-    Gitlab::Routing.url_helpers.help_page_path('administration/system_hooks.md')
+    'administration/system_hooks'
   end
 
   override :validate_public_url?
