@@ -12,6 +12,23 @@ jest.mock('~/lib/utils/css_utils', () => ({
   isNarrowScreenRemoveListener: jest.fn(),
 }));
 
+jest.mock('~/super_sidebar/super_sidebar_collapsed_state_manager', () => ({
+  findPage: jest.fn().mockReturnValue(true),
+  isCollapsed: jest.fn().mockReturnValue(false),
+}));
+
+global.MutationObserver = class {
+  constructor(callback) {
+    this.callback = callback;
+  }
+  observe() {
+    this.foo = 'bar';
+  }
+  disconnect() {
+    this.foo = 'bar';
+  }
+};
+
 describe('GlobalSearchHeaderApp', () => {
   let wrapper;
 

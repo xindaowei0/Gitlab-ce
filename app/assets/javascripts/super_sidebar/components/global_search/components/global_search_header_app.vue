@@ -8,6 +8,7 @@ import {
   isNarrowScreenAddListener,
   isNarrowScreenRemoveListener,
 } from '~/lib/utils/css_utils';
+import { findPage, isCollapsed } from '~/super_sidebar/super_sidebar_collapsed_state_manager';
 import { SEARCH_MODAL_ID } from '../constants';
 import SearchModal from './global_search.vue';
 
@@ -37,11 +38,37 @@ export default {
     return {
       searchTooltip: this.$options.i18n.searchKbdHelp,
       isNarrowScreen: false,
+      sidebarIsCollapsed: isCollapsed(),
     };
+  },
+  computed: {
+    buttonWrapperClasses() {
+      return {
+        'border-0 gl-w-[300px] gl-rounded-base gl-transition-[width] gl-duration-200 gl-ease-in-out':
+          !this.isNarrowScreen,
+        'border-0 gl-w-[556px] gl-rounded-base gl-transition-[width] gl-duration-200 gl-ease-in-out':
+          !this.isNarrowScreen && !this.sidebarIsCollapsed,
+      };
+    },
   },
   mounted() {
     this.isNarrowScreen = isNarrowScreen();
     isNarrowScreenAddListener(this.handleNarrowScreenChange);
+
+    this.observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+          this.sidebarIsCollapsed = isCollapsed();
+        }
+      });
+    });
+
+    if (findPage()) {
+      this.observer.observe(findPage(), {
+        attributes: true,
+        attributeFilter: ['class'],
+      });
+    }
   },
   beforeDestroy() {
     isNarrowScreenRemoveListener(this.handleNarrowScreenChange);
@@ -61,10 +88,7 @@ export default {
 </script>
 
 <template>
-  <div
-    v-if="glFeatures.searchButtonTopRight"
-    :class="{ 'border-0 gl-w-[300px] gl-rounded-base': !isNarrowScreen }"
-  >
+  <div v-if="glFeatures.searchButtonTopRight" :class="buttonWrapperClasses">
     <gl-button
       id="super-sidebar-search"
       v-gl-tooltip.bottom.html="searchTooltip"
