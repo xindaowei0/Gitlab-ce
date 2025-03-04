@@ -63222,6 +63222,9 @@ msgstr ""
 msgid "UserMapping|Placeholders"
 msgstr ""
 
+msgid "UserMapping|Please choose a valid CSV file."
+msgstr ""
+
 msgid "UserMapping|Reassign"
 msgstr ""
 

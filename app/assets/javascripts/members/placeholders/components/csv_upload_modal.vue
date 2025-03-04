@@ -41,6 +41,12 @@ export default {
   },
   methods: {
     reassignContributions() {
+      if (!this.isValidFileType(this.file)) {
+        createAlert({ message: s__('UserMapping|Please choose a valid CSV file.') });
+
+        return;
+      }
+
       const formData = new FormData();
       formData.append('file', this.file);
 
