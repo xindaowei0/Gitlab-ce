@@ -4,6 +4,10 @@
  -->
 <script>
 import { GlFormInput, GlIcon, GlLoadingIcon, GlButton, GlTooltipDirective } from '@gitlab/ui';
+import {
+  GL_ACTION_STRONG_NEUTRAL_BACKGROUND_COLOR_DEFAULT,
+  GL_ACTION_STRONG_CONFIRM_BACKGROUND_COLOR_DEFAULT,
+} from '@gitlab/ui/src/tokens/build/js/tokens';
 import { __ } from '~/locale';
 import GlClearIconButton from './clear_icon_button.vue';
 
@@ -115,12 +119,6 @@ export default {
     showClearButton() {
       return this.hasValue && !this.disabled;
     },
-    regexButtonHighlightClass() {
-      return {
-        '!gl-bg-blue-50': this.regexButtonState,
-        '!gl-shadow-none': !this.regexButtonState,
-      };
-    },
   },
   methods: {
     isInputOrClearButton(element) {
@@ -133,8 +131,8 @@ export default {
     focusInput() {
       this.$refs.input.$el.focus();
     },
-    onInput(value) {
-      this.$emit('input', value);
+    onInput(Vue) {
+      this.$emit('input', Vue);
     },
     onFocusout(event) {
       const { relatedTarget } = event;
@@ -155,6 +153,8 @@ export default {
       this.$emit('focusin', event);
     },
   },
+  GL_ACTION_STRONG_NEUTRAL_BACKGROUND_COLOR_DEFAULT,
+  GL_ACTION_STRONG_CONFIRM_BACKGROUND_COLOR_DEFAULT,
 };
 </script>
 
@@ -194,7 +194,11 @@ export default {
           :title="$options.i18n.label"
           :aria-label="$options.i18n.label"
           class="gl-ml-2 gl-hidden sm:gl-block"
-          :class="regexButtonHighlightClass"
+          :style="
+            regexButtonState
+              ? `background-color:${$options.GL_ACTION_STRONG_CONFIRM_BACKGROUND_COLOR_DEFAULT}`
+              : `background-color:${$options.GL_ACTION_STRONG_NEUTRAL_BACKGROUND_COLOR_DEFAULT}`
+          "
           category="secondary"
           variant="default"
           size="small"

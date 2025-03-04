@@ -7,6 +7,10 @@ import { nextTick } from 'vue';
 import { GlLoadingIcon } from '@gitlab/ui';
 import ClearIcon from '~/search/topbar/components/clear_icon_button.vue';
 import SearchBoxByType from '~/search/topbar/components/search_box_by_type.vue';
+import {
+  GL_ACTION_STRONG_NEUTRAL_BACKGROUND_COLOR_DEFAULT,
+  GL_ACTION_STRONG_CONFIRM_BACKGROUND_COLOR_DEFAULT,
+} from '@gitlab/ui/src/tokens/build/js/tokens';
 
 const modelEvent = SearchBoxByType.model.event;
 const newValue = 'new value';
@@ -169,7 +173,7 @@ describe('search box by type component', () => {
     expect(wrapper.findComponent(GlLoadingIcon).exists()).toBe(true);
   });
 
-  describe('regular expression button', () => {
+  describe('regular expression button active', () => {
     const regexButtonHandlerSpy = jest.fn();
     beforeEach(() => {
       createComponent({
@@ -183,8 +187,35 @@ describe('search box by type component', () => {
       expect(findRegulareExpressionToggle().exists()).toBe(true);
     });
 
-    it('renders regular expression button state correctly', () => {
-      expect(findRegulareExpressionToggle().classes('!gl-bg-blue-50')).toBe(true);
+    it('renders regular expression button state color correctly', () => {
+      expect(findRegulareExpressionToggle().element.style.backgroundColor).toBe(
+        'rgb(31, 117, 203)',
+      );
+    });
+
+    it('triggers correct action when clicked', () => {
+      findRegulareExpressionToggle().vm.$emit('click');
+
+      expect(regexButtonHandlerSpy).toHaveBeenCalled();
+    });
+  });
+
+  describe('regular expression button inactive', () => {
+    const regexButtonHandlerSpy = jest.fn();
+    beforeEach(() => {
+      createComponent({
+        regexButtonIsVisible: true,
+        regexButtonState: false,
+        regexButtonHandler: regexButtonHandlerSpy,
+      });
+    });
+
+    it('renders regular expression button', () => {
+      expect(findRegulareExpressionToggle().exists()).toBe(true);
+    });
+
+    it('renders regular expression button state color correctly', () => {
+      expect(findRegulareExpressionToggle().element.style.backgroundColor).toBe('rgb(98, 97, 104)');
     });
 
     it('triggers correct action when clicked', () => {
