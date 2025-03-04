@@ -296,7 +296,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       expect(fks).to be_empty,
         "#{entry.table_name} is exempted from sharding, but has foreign key references to it.\n" \
           "For more information, see " \
-          "https://docs.gitlab.com/ee/development/database/multiple_databases.html#exempting-certain-tables-from-having-sharding-keys.\n" \
+          "https://docs.gitlab.com/development/cells/#exempting-certain-tables-from-having-sharding-keys.\n" \
           "The tables with foreign key references are:\n\n" \
           "#{fks.map(&:constrained_table_name).join("\n")}"
       # rubocop:enable Layout/LineLength
@@ -308,7 +308,7 @@ RSpec.describe 'new tables missing sharding_key', feature_category: :cell do
       expect(lfks).to be_empty,
         "#{entry.table_name} is exempted from sharding, but has loose foreign key references to it.\n" \
           "For more information, see " \
-          "https://docs.gitlab.com/ee/development/database/multiple_databases.html#exempting-certain-tables-from-having-sharding-keys.\n" \
+          "https://docs.gitlab.com/development/cells/#exempting-certain-tables-from-having-sharding-keys.\n" \
           "The tables with loose foreign key references are:\n\n" \
           "#{lfks.map(&:from_table).join("\n")}"
       # rubocop:enable Layout/LineLength
