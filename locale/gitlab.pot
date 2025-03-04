@@ -12486,9 +12486,6 @@ msgstr ""
 msgid "CiVariables|Learn how to %{linkStart}restrict CI/CD variables to specific environments%{linkEnd} for better security."
 msgstr ""
 
-msgid "CiVariables|Manual job empty state image"
-msgstr ""
-
 msgid "CiVariables|Masked"
 msgstr ""
 
@@ -12579,9 +12576,6 @@ msgstr ""
 msgid "CiVariables|The value must have %{charsAmount} characters."
 msgstr ""
 
-msgid "CiVariables|There was a problem fetching the CI/CD settings."
-msgstr ""
-
 msgid "CiVariables|There was a problem fetching the pipeline variables default role."
 msgstr ""
 
@@ -12631,9 +12625,6 @@ msgid "CiVariables|Visible"
 msgstr ""
 
 msgid "CiVariables|What are pipeline variables?"
-msgstr ""
-
-msgid "CiVariables|You can add CI/CD variables below for last-minute configuration changes before starting the job."
 msgstr ""
 
 msgid "CiVariables|You can use CI/CD variables with the same name in different places, but the variables might overwrite each other. %{linkStart}What is the order of precedence for variables?%{linkEnd}"
@@ -13324,9 +13315,6 @@ msgstr ""
 msgid "ClusterAgents|Give feedback"
 msgstr ""
 
-msgid "ClusterAgents|Group agents"
-msgstr ""
-
 msgid "ClusterAgents|How do I update an agent?"
 msgstr ""
 
@@ -13399,9 +13387,6 @@ msgid "ClusterAgents|Optionally, for additional configuration settings, a %{link
 msgstr ""
 
 msgid "ClusterAgents|Premium"
-msgstr ""
-
-msgid "ClusterAgents|Project"
 msgstr ""
 
 msgid "ClusterAgents|Project agents"
@@ -17386,9 +17371,6 @@ msgstr ""
 msgid "CreateValueStreamForm|Create from no template"
 msgstr ""
 
-msgid "CreateValueStreamForm|Default stage"
-msgstr ""
-
 msgid "CreateValueStreamForm|Default stages"
 msgstr ""
 
@@ -17489,9 +17471,6 @@ msgid "CreateValueStreamForm|Update stage"
 msgstr ""
 
 msgid "CreateValueStreamForm|Value Stream name"
-msgstr ""
-
-msgid "CreateValueStreamForm|Value stream stages"
 msgstr ""
 
 msgid "Created"
@@ -30902,9 +30881,6 @@ msgstr ""
 msgid "Instance runners help link"
 msgstr ""
 
-msgid "Instance token prefix"
-msgstr ""
-
 msgid "Insufficient permission to modify user organizations"
 msgstr ""
 
@@ -35326,16 +35302,19 @@ msgstr ""
 msgid "MemberInviteEmail|Invitation to join the %{project_or_group} %{project_or_group_name}"
 msgstr ""
 
+msgid "MemberRole|%{adminCount} Admin"
+msgstr ""
+
 msgid "MemberRole|%{count} of %{total} permissions added"
 msgstr ""
 
 msgid "MemberRole|%{count} of %{total} permissions selected"
 msgstr ""
 
-msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
+msgid "MemberRole|%{defaultCount} Default %{customCount} Custom"
 msgstr ""
 
-msgid "MemberRole|%{rolesStart}Roles:%{rolesEnd} %{customCount} Custom %{defaultCount} Default"
+msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
 msgstr ""
 
 msgid "MemberRole|Access level"
@@ -35374,7 +35353,19 @@ msgstr ""
 msgid "MemberRole|Could not update role."
 msgstr ""
 
+msgid "MemberRole|Create admin role"
+msgstr ""
+
+msgid "MemberRole|Create member role"
+msgstr ""
+
 msgid "MemberRole|Create role"
+msgstr ""
+
+msgid "MemberRole|Custom admin role"
+msgstr ""
+
+msgid "MemberRole|Custom member role"
 msgstr ""
 
 msgid "MemberRole|Custom permissions"
@@ -43222,6 +43213,9 @@ msgstr ""
 msgid "Pipeline|Source|Security Policy"
 msgstr ""
 
+msgid "Pipeline|Specify variable values to be used in this run. The values specified in %{linkStart}CI/CD settings%{linkEnd} will be used by default."
+msgstr ""
+
 msgid "Pipeline|Specify variable values to be used in this run. The variables specified in the configuration file as well as %{linkStart}CI/CD settings%{linkEnd} are used by default."
 msgstr ""
 
@@ -45147,22 +45141,22 @@ msgstr ""
 msgid "ProjectCreationLevel|Administrators"
 msgstr ""
 
-msgid "ProjectCreationLevel|Default minimum role required to create projects"
+msgid "ProjectCreationLevel|Default project creation protection"
 msgstr ""
 
-msgid "ProjectCreationLevel|Developers"
+msgid "ProjectCreationLevel|Developers + Maintainers"
 msgstr ""
 
 msgid "ProjectCreationLevel|Maintainers"
-msgstr ""
-
-msgid "ProjectCreationLevel|Minimum role required to create projects"
 msgstr ""
 
 msgid "ProjectCreationLevel|No one"
 msgstr ""
 
 msgid "ProjectCreationLevel|Owners"
+msgstr ""
+
+msgid "ProjectCreationLevel|Roles allowed to create projects"
 msgstr ""
 
 msgid "ProjectFileTree|Name"
@@ -48187,9 +48181,6 @@ msgstr ""
 msgid "Remove milestone"
 msgstr ""
 
-msgid "Remove number"
-msgstr ""
-
 msgid "Remove parent"
 msgstr ""
 
@@ -48218,9 +48209,6 @@ msgid "Remove spent time"
 msgstr ""
 
 msgid "Remove summary"
-msgstr ""
-
-msgid "Remove text"
 msgstr ""
 
 msgid "Remove time estimate"
@@ -59467,7 +59455,7 @@ msgstr ""
 msgid "This job does not run automatically and must be started manually, but you do not have access to it."
 msgstr ""
 
-msgid "This job does not start automatically and must be started manually."
+msgid "This job does not start automatically and must be started manually. You can add CI/CD variables below for last-minute configuration changes before starting the job."
 msgstr ""
 
 msgid "This job has been canceled"
@@ -68434,9 +68422,6 @@ msgid "can't be nil"
 msgstr ""
 
 msgid "can't be solely blank"
-msgstr ""
-
-msgid "can't be specified if a merge request was already provided"
 msgstr ""
 
 msgid "can't be specified if a project was already provided"

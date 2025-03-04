@@ -33,7 +33,6 @@ You can use GitLab Flavored Markdown in:
 - Snippets (the snippet must be named with a `.md` extension)
 - Wiki pages
 - Markdown documents inside repositories
-- Releases
 
 You can also use other rich text files in GitLab. You might have to install a dependency
 to do so. For more information, see the [`gitlab-markup` gem project](https://gitlab.com/gitlab-org/gitlab-markup).
@@ -1647,37 +1646,37 @@ Alerts can be used to highlight or call attention to something. The alert syntax
 uses the Markdown blockquote syntax followed by the type of alert.
 You can use alerts in any text box that supports Markdown.
 
-You can use the following types of alerts:
+There are 5 alert types:
 
-- Note: information that users should take into account, even when skimming:
+- Note: Calls attention to information that may be useful to the user:
 
   ```markdown
   > [!note]
   > The following information is useful.
   ```
 
-- Tip: Optional information to help a user be more successful:
+- Tip: Advice that may be useful:
 
   ```markdown
   > [!tip]
   > Tip of the day.
   ```
 
-- Important: Crucial information necessary for users to succeed:
+- Important: Information that is important to know:
 
   ```markdown
   > [!important]
   > This is something important you should know.
   ```
 
-- Caution: Negative potential consequences of an action:
+- Caution: There are possible negative consequences:
 
   ```markdown
   > [!caution]
   > You need to be very careful about the following.
   ```
 
-- Warning: Critical potential risks:
+- Warning: Something is potentially dangerous or risky:
 
   ```markdown
   > [!warning]
@@ -1685,7 +1684,7 @@ You can use the following types of alerts:
   ```
 
 The title text shown for an alert defaults to the name of the alert. For example,
-`> [!warning]` alert has the title `Warning`.
+`> [!warning]` alert will have the title `Warning`.
 
 To override an alert block's title, enter any text on the same line.
 For example, to use the warning color but have `Data deletion` as the title:
@@ -1706,10 +1705,6 @@ You should consider the following ramifications:
 1. consideration 2
 >>>
 ```
-
-The alerts render as:
-
-![How Markdown alerts are rendered in GitLab](img/markdown_alerts_v17_10.png)
 
 ## Colors
 

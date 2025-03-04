@@ -14,8 +14,6 @@ fragment WorkItem on WorkItem {
   webUrl
   reference(full: true)
   createNoteEmail
-  movedToWorkItemUrl
-  duplicatedToWorkItemUrl
   project {
     id
   }

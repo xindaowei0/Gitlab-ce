@@ -26,9 +26,10 @@ describe('PipelineVariablesForm', () => {
   let mockCiConfigVariables;
 
   const defaultProps = {
+    defaultBranch: 'main',
     isMaintainer: true,
     projectPath: 'group/project',
-    refParam: 'refs/heads/feature',
+    refParam: 'feature',
     settingsLink: 'link/to/settings',
   };
 
