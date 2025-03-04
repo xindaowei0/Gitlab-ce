@@ -181,7 +181,7 @@ describe('HelpCenter component', () => {
       let button;
 
       beforeEach(() => {
-        button = findButton('Keyboard shortcuts ?');
+        button = findButton('Keyboard shortcuts');
       });
 
       it('shows the keyboard shortcuts modal', () => {
@@ -191,7 +191,7 @@ describe('HelpCenter component', () => {
       });
 
       it('should have Snowplow tracking attributes', () => {
-        expect(findButton('Keyboard shortcuts ?').dataset).toEqual(
+        expect(findButton('Keyboard shortcuts').dataset).toEqual(
           expect.objectContaining({
             trackAction: 'click_button',
             trackLabel: 'keyboard_shortcuts_help',
