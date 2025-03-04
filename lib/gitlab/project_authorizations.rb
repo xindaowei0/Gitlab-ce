@@ -4,6 +4,8 @@
 # including data for nested groups.
 module Gitlab
   class ProjectAuthorizations
+    include UserAuthorizationsQueryHelpers
+
     attr_reader :user
 
     # user - The User object for which to calculate the authorizations.
@@ -28,20 +30,17 @@ module Gitlab
     # access to, including any nested groups and any shared groups.
     def recursive_cte
       cte = Gitlab::SQL::RecursiveCTE.new(:namespaces_cte)
-      members = Member.arel_table
-      namespaces = Namespace.arel_table
-      group_group_links = GroupGroupLink.arel_table
 
       # Namespaces the user is a member of.
       cte << user.groups_with_active_memberships
-        .select([namespaces[:id], members[:access_level]])
+        .select([namespaces_table[:id], members_table[:access_level]])
         .except(:order)
 
       # Namespaces shared with any of the group
-      cte << Group.select([namespaces[:id],
+      cte << Group.select([namespaces_table[:id],
         least(
-          members[:access_level],
-          group_group_links[:group_access],
+          members_table[:access_level],
+          group_links_table[:group_access],
           'access_level'
         )])
                   .joins(join_group_group_links)
@@ -49,75 +48,20 @@ module Gitlab
 
       # Sub groups of any groups the user is a member of.
       cte << Group.select([
-        namespaces[:id],
-        greatest(members[:access_level], cte.table[:access_level], 'access_level')
+        namespaces_table[:id],
+        greatest(members_table[:access_level], cte.table[:access_level], 'access_level')
       ])
-        .joins(join_cte(cte))
-        .joins(join_members_on_namespaces)
-        .except(:order)
+              .joins(join_cte(cte))
+              .joins(join_members_on_namespaces)
+              .except(:order)
 
       cte
     end
 
     # Builds a LEFT JOIN to join optional memberships onto the CTE.
-    def join_members_on_namespaces
-      members = Member.arel_table
-      namespaces = Namespace.arel_table
-
-      cond = members[:source_id]
-        .eq(namespaces[:id])
-        .and(members[:source_type].eq('Namespace'))
-        .and(members[:requested_at].eq(nil))
-        .and(members[:user_id].eq(user.id))
-        .and(members[:state].eq(::Member::STATE_ACTIVE))
-        .and(members[:access_level].gt(Gitlab::Access::MINIMAL_ACCESS))
-
-      Arel::Nodes::OuterJoin.new(members, Arel::Nodes::On.new(cond))
-    end
-
     def join_group_group_links
-      group_group_links = GroupGroupLink.arel_table
-      namespaces = Namespace.arel_table
-
-      cond = group_group_links[:shared_group_id].eq(namespaces[:id])
-      Arel::Nodes::InnerJoin.new(group_group_links, Arel::Nodes::On.new(cond))
-    end
-
-    def join_members_on_group_group_links
-      group_group_links = GroupGroupLink.arel_table
-      members = Member.arel_table
-
-      cond = group_group_links[:shared_with_group_id].eq(members[:source_id])
-                    .and(members[:source_type].eq('Namespace'))
-                    .and(members[:requested_at].eq(nil))
-                    .and(members[:user_id].eq(user.id))
-                    .and(members[:state].eq(::Member::STATE_ACTIVE))
-                    .and(members[:access_level].gt(Gitlab::Access::MINIMAL_ACCESS))
-      Arel::Nodes::InnerJoin.new(members, Arel::Nodes::On.new(cond))
-    end
-
-    # Builds an INNER JOIN to join namespaces onto the CTE.
-    def join_cte(cte)
-      namespaces = Namespace.arel_table
-      cond = cte.table[:id].eq(namespaces[:parent_id])
-
-      Arel::Nodes::InnerJoin.new(cte.table, Arel::Nodes::On.new(cond))
-    end
-
-    def greatest(left, right, column_alias)
-      sql_function('GREATEST', [left, right], column_alias)
-    end
-
-    def least(left, right, column_alias)
-      sql_function('LEAST', [left, right], column_alias)
-    end
-
-    def sql_function(name, args, column_alias)
-      alias_as_column(Arel::Nodes::NamedFunction.new(name, args), column_alias)
-    end
-
-    def alias_as_column(value, alias_to)
-      Arel::Nodes::As.new(value, Arel::Nodes::SqlLiteral.new(alias_to))
+      cond = group_links_table[:shared_group_id].eq(namespaces_table[:id])
+      Arel::Nodes::InnerJoin.new(group_links_table, Arel::Nodes::On.new(cond))
     end
 
     def relations(cte_alias:)
@@ -133,8 +77,8 @@ module Gitlab
       Namespace
         .unscoped
         .select([
-          links[:project_id],
-          least(cte_alias[:access_level], links[:group_access], 'access_level')
+          project_links_table[:project_id],
+          least(cte_alias[:access_level], project_links_table[:group_access], 'access_level')
         ])
           .from(cte_alias)
           .joins('INNER JOIN project_group_links ON project_group_links.group_id = namespaces.id')
@@ -146,18 +90,10 @@ module Gitlab
     def projects_belonging_directy_to_any_groups_user_has_access_to(cte_alias:)
       Namespace
         .unscoped
-        .select([alias_as_column(projects[:id], 'project_id'),
+        .select([alias_as_column(projects_table[:id], 'project_id'),
           cte_alias[:access_level]])
         .from(cte_alias)
         .joins(:projects)
-    end
-
-    def projects
-      Project.arel_table
-    end
-
-    def links
-      ProjectGroupLink.arel_table
     end
   end
 end
