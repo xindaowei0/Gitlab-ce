@@ -4,7 +4,11 @@ module ActiveContext
   module Concerns
     module Preprocessor
       def preprocessors
-        @preprocessors ||= []
+        @preprocessors ||= if superclass.respond_to?(:preprocessors)
+                             superclass.preprocessors.dup
+                           else
+                             []
+                           end
       end
 
       def add_preprocessor(name, &block)
