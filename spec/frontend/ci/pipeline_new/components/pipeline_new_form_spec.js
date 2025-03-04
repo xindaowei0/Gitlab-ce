@@ -33,10 +33,7 @@ jest.mock('~/lib/utils/url_utility', () => ({
 
 const defaultProps = {
   projectId: mockProjectId,
-  pipelinesPath: '/root/project/-/pipelines',
-  pipelinesEditorPath: '/root/project/-/ci/editor',
   canViewPipelineEditor: true,
-  projectPath: '/root/project/-/pipelines/config_variables',
   defaultBranch: 'main',
   refParam: 'main',
   settingsLink: '',
@@ -82,6 +79,9 @@ describe('Pipeline New Form', () => {
       provide: {
         identityVerificationRequired: true,
         identityVerificationPath: '/test',
+        pipelineEditorPath: '/root/project/-/ci/editor',
+        pipelinesPath: '/root/project/-/pipelines',
+        projectPath: '/root/project/-/pipelines/config_variables',
         glFeatures: {
           ciInputsForPipelines,
         },

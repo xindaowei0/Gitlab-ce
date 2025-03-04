@@ -18,9 +18,6 @@ import {
 
 Vue.use(VueApollo);
 
-const pipelinesPath = '/root/project/-/pipelines';
-const pipelinesEditorPath = '/root/project/-/ci/editor';
-const projectPath = '/root/project/-/pipelines/config_variables';
 const defaultBranch = 'main';
 
 describe('Pipeline New Form', () => {
@@ -48,13 +45,13 @@ describe('Pipeline New Form', () => {
       provide: {
         identityVerificationRequired: true,
         identityVerificationPath: '/test',
+        pipelineEditorPath: '/root/project/-/ci/editor',
+        pipelinesPath: '/root/project/-/pipelines',
+        projectPath: '/root/project/-/pipelines/config_variables',
       },
       propsData: {
         projectId: mockProjectId,
-        pipelinesPath,
-        pipelinesEditorPath,
         canViewPipelineEditor: true,
-        projectPath,
         defaultBranch,
         refParam: defaultBranch,
         settingsLink: '',

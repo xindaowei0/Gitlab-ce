@@ -38,15 +38,8 @@ export default {
   },
   directives: { SafeHtml },
   mixins: [glFeatureFlagsMixin()],
+  inject: ['pipelineEditorPath', 'pipelinesPath', 'projectPath'],
   props: {
-    pipelinesPath: {
-      type: String,
-      required: true,
-    },
-    pipelinesEditorPath: {
-      type: String,
-      required: true,
-    },
     canViewPipelineEditor: {
       type: Boolean,
       required: true,
@@ -67,10 +60,6 @@ export default {
       type: Object,
       required: false,
       default: () => ({}),
-    },
-    projectPath: {
-      type: String,
-      required: true,
     },
     refParam: {
       type: String,
@@ -213,7 +202,7 @@ export default {
         data-testid="ci-cd-pipeline-configuration"
         variant="confirm"
         :aria-label="$options.i18n.configButtonTitle"
-        :href="pipelinesEditorPath"
+        :href="pipelineEditorPath"
       >
         {{ $options.i18n.configButtonTitle }}
       </gl-button>

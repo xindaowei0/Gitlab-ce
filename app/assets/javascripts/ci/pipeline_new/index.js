@@ -14,7 +14,7 @@ const mountPipelineNewForm = (el) => {
     fileParam,
     maxWarnings,
     pipelinesPath,
-    pipelinesEditorPath,
+    pipelineEditorPath,
     canViewPipelineEditor,
     projectId,
     projectPath,
@@ -37,13 +37,16 @@ const mountPipelineNewForm = (el) => {
     el,
     apolloProvider,
     provide: {
-      projectRefsEndpoint,
       identityVerificationPath,
       // Normally this will have a value from a helper. In this case, this is
       // set to true because the alert that uses this field is dynamically
       // rendered if a specific error is returned from the backend after
       // the create pipeline XHR request completes
       identityVerificationRequired: true,
+      pipelineEditorPath,
+      pipelinesPath,
+      projectPath,
+      projectRefsEndpoint,
     },
     render(createElement) {
       return createElement(PipelineNewForm, {
@@ -51,11 +54,8 @@ const mountPipelineNewForm = (el) => {
           defaultBranch,
           fileParams,
           maxWarnings: Number(maxWarnings),
-          pipelinesPath,
-          pipelinesEditorPath,
           canViewPipelineEditor,
           projectId,
-          projectPath,
           refParam,
           settingsLink,
           variableParams,

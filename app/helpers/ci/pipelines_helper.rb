@@ -81,7 +81,7 @@ module Ci
         project_id: project.id,
         pipelines_path: project_pipelines_path(project),
         default_branch: project.default_branch,
-        pipelines_editor_path: project_ci_pipeline_editor_path(project),
+        pipeline_editor_path: project_ci_pipeline_editor_path(project),
         can_view_pipeline_editor: can_view_pipeline_editor?(project),
         ref_param: params[:ref] || project.default_branch,
         var_param: params[:var].to_json,

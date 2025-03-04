@@ -87,6 +87,19 @@ RSpec.describe Projects::PipelineSchedulesController, feature_category: :continu
     end
   end
 
+  describe 'feature flags' do
+    before do
+      project.add_developer(user)
+      sign_in(user)
+    end
+
+    it 'pushes ci_inputs_for_pipelines feature flag' do
+      expect(controller).to receive(:push_frontend_feature_flag).with(:ci_inputs_for_pipelines, project)
+
+      get :index, params: { namespace_id: project.namespace.to_param, project_id: project }
+    end
+  end
+
   describe 'GET #index' do
     render_views
 
