@@ -38,12 +38,7 @@ module Gitlab
         types WorkItem, Issue
         params 'Parent #iid, reference or URL'
         condition do
-          case quick_action_target
-          when ::WorkItem
-            supports_parent? && can_admin_link?
-          when ::Issue
-            can_user_link_issue_to_epic?
-          end
+          supports_parent? && can_admin_link?
         end
         conditional_aliases_autocompletion :epic do
           show_epic_alias?
@@ -213,9 +208,6 @@ module Gitlab
 
       # overridden in EE
       def show_epic_alias?; end
-
-      # overridden in EE
-      def can_user_link_issue_to_epic?; end
     end
   end
 end
