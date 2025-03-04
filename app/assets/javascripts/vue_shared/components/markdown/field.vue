@@ -402,7 +402,7 @@ export default {
       <template #header-buttons><slot name="header-buttons"></slot></template>
     </markdown-header>
     <div v-show="!previewMarkdown" class="md-write-holder">
-      <div class="zen-backdrop">
+      <div class="zen-backdrop gl-relative">
         <slot name="textarea"></slot>
         <a
           v-gl-tooltip.placement.left

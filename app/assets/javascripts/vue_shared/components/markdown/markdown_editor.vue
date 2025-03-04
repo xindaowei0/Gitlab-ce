@@ -6,6 +6,7 @@ import axios from '~/lib/utils/axios_utils';
 import { updateDraft, clearDraft, getDraft } from '~/lib/utils/autosave';
 import { setUrlParams, joinPaths } from '~/lib/utils/url_utility';
 import LocalStorageSync from '~/vue_shared/components/local_storage_sync.vue';
+import MarkdownComposer from 'ee_component/vue_shared/components/markdown/composer.vue';
 import {
   EDITING_MODE_KEY,
   EDITING_MODE_MARKDOWN_FIELD,
@@ -36,11 +37,13 @@ export default {
     GlAlert,
     MarkdownField,
     LocalStorageSync,
+    MarkdownComposer,
     ContentEditor: () =>
       import(
         /* webpackChunkName: 'content_editor' */ '~/content_editor/components/content_editor.vue'
       ),
   },
+  inject: ['canUseComposer'],
   props: {
     value: {
       type: String,
@@ -400,20 +403,28 @@ export default {
       <template #header-buttons><slot name="header-buttons"></slot></template>
       <template #toolbar><slot name="toolbar"></slot></template>
       <template #textarea>
-        <textarea
-          v-bind="formFieldProps"
-          ref="textarea"
-          :value="markdown"
-          class="note-textarea js-gfm-input markdown-area"
-          dir="auto"
-          :data-can-suggest="codeSuggestionsConfig.canSuggest"
-          :data-noteable-type="noteableType"
-          :data-supports-quick-actions="supportsQuickActions"
-          :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
-          :disabled="disabled"
-          @input="updateMarkdownFromMarkdownField"
-          @keydown="$emit('keydown', $event)"
-        ></textarea>
+        <markdown-composer :markdown="markdown">
+          <template #default="{ onScroll, onKeyUp }">
+            <textarea
+              v-bind="formFieldProps"
+              ref="textarea"
+              :value="markdown"
+              class="note-textarea js-gfm-input markdown-area gl-relative gl-z-3"
+              :class="{ '!gl-pl-7': canUseComposer }"
+              dir="auto"
+              :data-can-suggest="codeSuggestionsConfig.canSuggest"
+              :data-noteable-type="noteableType"
+              :data-supports-quick-actions="supportsQuickActions"
+              :data-testid="formFieldProps['data-testid'] || 'markdown-editor-form-field'"
+              :disabled="disabled"
+              @input="updateMarkdownFromMarkdownField"
+              @keydown="$emit('keydown', $event)"
+              @keyup="onKeyUp"
+              @mouseup="onKeyUp"
+              @scroll="onScroll"
+            ></textarea>
+          </template>
+        </markdown-composer>
       </template>
     </markdown-field>
     <div v-else>
