@@ -35308,10 +35308,13 @@ msgstr ""
 msgid "MemberRole|%{count} of %{total} permissions selected"
 msgstr ""
 
-msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
+msgid "MemberRole|%{defaultCount} Default %{customCount} Custom"
 msgstr ""
 
-msgid "MemberRole|%{rolesStart}Roles:%{rolesEnd} %{customCount} Custom %{defaultCount} Default"
+msgid "MemberRole|%{defaultCount} Default %{customCount} Custom %{adminCount} Admin"
+msgstr ""
+
+msgid "MemberRole|%{requirement} has to be enabled in order to enable %{permission}"
 msgstr ""
 
 msgid "MemberRole|Access level"
@@ -35327,6 +35330,9 @@ msgid "MemberRole|Actions"
 msgstr ""
 
 msgid "MemberRole|Added from %{role}"
+msgstr ""
+
+msgid "MemberRole|Admin member role"
 msgstr ""
 
 msgid "MemberRole|Are you sure you want to delete this custom role?"
@@ -35351,6 +35357,9 @@ msgid "MemberRole|Could not update role."
 msgstr ""
 
 msgid "MemberRole|Create role"
+msgstr ""
+
+msgid "MemberRole|Custom member role"
 msgstr ""
 
 msgid "MemberRole|Custom permissions"
