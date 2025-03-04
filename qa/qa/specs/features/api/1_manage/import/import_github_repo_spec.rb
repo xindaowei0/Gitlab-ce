@@ -90,7 +90,7 @@ module QA
           milestones = imported_project.milestones
 
           expect(milestones.length).to eq(1)
-          expect(milestones.first).to include(title: '0.0.1', description: nil, state: 'active')
+          expect(milestones.first).to include(title: '0.0.1', description: "", state: 'active')
         end
 
         def verify_wikis_import
