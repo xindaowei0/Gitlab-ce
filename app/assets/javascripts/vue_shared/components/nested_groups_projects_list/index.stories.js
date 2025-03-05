@@ -55,7 +55,7 @@ const Template = () => ({
       item.children = item.childrenToLoad;
     },
   },
-  template: `<nested-groups-projects-list :items="items" @load-children="onLoadChildren" />`,
+  template: `<nested-groups-projects-list :items="items" timestamp-type="updatedAt" @load-children="onLoadChildren" />`,
 });
 
 export const Default = Template.bind({});
