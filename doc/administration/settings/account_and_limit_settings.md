@@ -230,6 +230,35 @@ If [Remember me](#turn-remember-me-on-or-off) is enabled, users' sessions can re
 
 For details, see [cookies used for sign-in](../../user/profile/_index.md#cookies-used-for-sign-in).
 
+### Set sessions to expire from date of creation
+
+{{< history >}}
+
+- [Introduced](https://gitlab.com/gitlab-org/gitlab/-/issues/395038) in GitLab 17.10 with a [flag](../feature_flags.md) named `session_expire_from_init`. Disabled by default.
+
+{{< /history >}}
+
+{{< alert type="flag" >}}
+
+The availability of the expiring sessions from the date of creation is controlled by a feature flag.
+For more information, see the history.
+
+{{< /alert >}}
+
+You can configure sessions to expire based on session duration from the time of session creation, instead of time of last session activity.
+
+When the session duration hits the specified limit, the session ends and users are signed out regardless of:
+
+- User activity during the session or at the time of session expiration.
+- If [remember me](#turn-remember-me-on-or-off) is enabled.
+
+1. On the left sidebar, at the bottom, select **Admin Area**.
+1. Select **Settings > General**.
+1. Expand **Account and limit**.
+1. Select or clear the **Expire session from creation date** checkbox to turn this setting on or off.
+
+When this setting is enabled, a modal is displayed once the session has expired, prompting the user to sign in again.
+
 ### Turn **Remember me** on or off
 
 {{< history >}}

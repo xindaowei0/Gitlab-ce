@@ -22,6 +22,10 @@
       = f.label :session_expire_delay, _('Session duration (minutes)'), class: 'label-light'
       = f.number_field :session_expire_delay, class: 'form-control gl-form-input', title: _('Maximum duration of a session.'), data: { toggle: 'tooltip', container: 'body' }
       %span.form-text.gl-text-subtle#session_expire_delay_help_block= _('Restart GitLab to apply changes.')
+    - if Feature.enabled?(:session_expire_from_init, :instance)
+      .form-group
+        = f.label :session_expire_from_init, _('Expire session from creation date'), class: 'label-light'
+        = f.gitlab_ui_checkbox_component :session_expire_from_init, _('Expire session from date of creation rather than last activity')
     .form-group
       = f.label :remember_me_enabled, _('Remember me'), class: 'label-light'
       - remember_me_help_link = help_page_path('user/profile/_index.md', anchor: 'stay-signed-in-for-two-weeks')
