@@ -327,8 +327,8 @@ ci_pipelines: &pipeline_definition
 - bridges
 - processables
 - generic_commit_statuses
-- trigger
 - trigger_requests
+- trigger
 - variables
 - auto_canceled_by
 - auto_canceled_pipelines
@@ -420,7 +420,6 @@ builds:
 - resource_group
 - metadata
 - runner
-- trigger
 - trigger_request
 - erased_by
 - deployment
@@ -496,7 +495,6 @@ bridges:
 - deployment
 - resource_group
 - metadata
-- trigger
 - trigger_request
 - downstream_pipeline
 - upstream_pipeline
@@ -1130,7 +1128,6 @@ resource_milestone_events:
   - work_item
   - merge_request
   - milestone
-  - namespace
 resource_state_events:
   - user
   - issue

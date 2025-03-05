@@ -1,6 +1,5 @@
 <script>
 import { GlButton, GlTooltipDirective } from '@gitlab/ui';
-import { computed } from 'vue';
 import { __ } from '~/locale';
 import Shortcuts from '~/behaviors/shortcuts/shortcuts';
 import { shouldDisableShortcuts } from '~/behaviors/shortcuts/shortcuts_toggle';
@@ -89,11 +88,6 @@ export default {
     'downloadArtifacts',
     'isBinary',
   ],
-  provide() {
-    return {
-      currentRef: computed(() => this.currentRef ?? this.blobInfo.ref),
-    };
-  },
   props: {
     projectPath: {
       type: String,
@@ -329,12 +323,8 @@ export default {
               :http-url="httpUrl"
               :kerberos-url="kerberosUrl"
               :xcode-url="xcodeUrl"
-              :web-ide-url="webIDEUrl"
-              :gitpod-url="gitpodUrl"
               :current-path="currentPath"
               :directory-download-links="downloadLinks"
-              :show-web-ide-button="showWebIdeButton"
-              :show-gitpod-button="showGitpodButton"
             />
             <repository-overflow-menu v-if="comparePath" />
           </div>

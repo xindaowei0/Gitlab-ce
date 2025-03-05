@@ -9,10 +9,6 @@ RSpec.describe Ci::JobsHelper, feature_category: :continuous_integration do
     let_it_be(:user) { create(:user) }
     let_it_be(:report) { create(:ci_build_report_result, build: job, project: project) }
 
-    before_all do
-      project.add_maintainer(user)
-    end
-
     before do
       helper.instance_variable_set(:@project, project)
       helper.instance_variable_set(:@build, job)
@@ -34,8 +30,7 @@ RSpec.describe Ci::JobsHelper, feature_category: :continuous_integration do
         "runner_settings_url" => "/#{project.full_path}/-/runners#js-runners-settings",
         "retry_outdated_job_docs_url" => "/help/ci/pipelines/settings.md#prevent-outdated-deployment-jobs",
         "pipeline_test_report_url" => "/#{project.full_path}/-/pipelines/#{job.pipeline.id}/test_report",
-        "log_viewer_path" => "/#{project.full_path}/-/jobs/#{job.id}/viewer",
-        "user_role" => "Maintainer"
+        "log_viewer_path" => "/#{project.full_path}/-/jobs/#{job.id}/viewer"
       })
     end
 
