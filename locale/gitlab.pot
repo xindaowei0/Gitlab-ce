@@ -40284,6 +40284,9 @@ msgstr ""
 msgid "Once imported, repositories can be mirrored over SSH. Read more %{link_start}here%{link_end}."
 msgstr ""
 
+msgid "Once you reach the number of seats in your subscription, you can no longer invite or add users to the namespace."
+msgstr ""
+
 msgid "One and only one of %{params} is required"
 msgstr ""
 
@@ -63020,9 +63023,6 @@ msgid "User Settings"
 msgstr ""
 
 msgid "User and IP rate limits"
-msgstr ""
-
-msgid "User cap cannot be turned on. The group or one of its subgroups or projects is shared externally."
 msgstr ""
 
 msgid "User caps is enabled for this group. You can manage members on the %{pending_members_link_start}pending members%{pending_members_link_end} page."
