@@ -1,9 +1,40 @@
 project_identifier: 'gitlab-ee'
 api_key_env: CROWDIN_API_KEY
 preserve_hierarchy: true
+# In order to prevent triggering of unnecessary pipelines
+# https://support.crowdin.com/developer/configuration-file/#commit-message
 commit_message: |
 
   [skip ci]
+
+# In order to sync only languages we actually expose in the product
+# https://support.crowdin.com/developer/configuration-file/#export-languages
+export_languages:
+  - "bg"
+  - "cs-CZ"
+  - "da-DK"
+  - "de"
+  - "eo"
+  - "es"
+  - "fil-PH"
+  - "fr"
+  - "gl-ES"
+  - "id-ID"
+  - "it"
+  - "ja"
+  - "ko"
+  - "nb-NO"
+  - "nl-NL"
+  - "pl-PL"
+  - "pt-BR"
+  - "ro-RO"
+  - "ru"
+  - "si-LK"
+  - "tr-TR"
+  - "uk"
+  - "zh-CN"
+  - "zh-HK"
+  - "zh-TW"
 
 files:
   - source: /locale/gitlab.pot

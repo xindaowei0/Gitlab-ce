@@ -5,6 +5,23 @@ require 'spec_helper'
 RSpec.describe Gitlab::I18n, feature_category: :internationalization do
   let(:user) { create(:user, preferred_language: :es) }
 
+  describe '#available_locales' do
+    # This is not u
+    it 'matches list of synced languages' do
+      crowdin = YAML.safe_load(File.read(Rails.root.join('crowdin.yml')))
+
+      languages_mapped = described_class.available_locales
+                                        # We don't need to translate the default locale (`en`)
+                                        .delete_if { |locale| locale.to_sym == ::I18n.default_locale }
+                                        # We use `da_DK` internally, but crowdin uses `da-DK`
+                                        .map { |locale| locale.sub '_', '-' }
+
+      # In case this spec fails, double-check that we have matching languages in
+      # the ruby code and for our sync integration in crowdin.yml
+      expect(languages_mapped).to match_array(crowdin['export_languages'])
+    end
+  end
+
   describe '.selectable_locales' do
     include StubLanguagesTranslationPercentage
 
