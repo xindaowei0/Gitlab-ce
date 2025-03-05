@@ -107,6 +107,7 @@ RSpec.configure do |config|
     mocks.verify_partial_doubles = true
   end
 
+  config.exclude_pattern = 'spec/**/*'
   config.shared_context_metadata_behavior = :apply_to_host_groups
   config.expose_dsl_globally = true
   config.profile_examples = 10
