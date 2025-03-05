@@ -11,13 +11,11 @@ module DbCleaner
     except << 'ar_internal_metadata'
 
     DatabaseCleaner.clean_with(:deletion, cache_tables: false, except: except)
+    TestEnv.seed_db
   end
 
   def deletion_except_tables
-    %w[
-      work_item_types work_item_hierarchy_restrictions
-      work_item_widget_definitions work_item_related_link_restrictions
-    ]
+    []
   end
 
   def setup_database_cleaner
