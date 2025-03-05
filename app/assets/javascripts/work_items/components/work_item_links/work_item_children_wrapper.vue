@@ -297,22 +297,21 @@ export default {
       };
     },
     async getMoveItemParams({ toParentId, newIndex }) {
-      await this.fetchChildren(toParentId);
-      let adjacentWorkItemId;
-      let relativePosition;
-      if (this.childrenWorkItems.length > 0) {
-        relativePosition = 'BEFORE';
-        adjacentWorkItemId = this.childrenWorkItems[newIndex]?.id;
-        if (!adjacentWorkItemId) {
-          adjacentWorkItemId = this.childrenWorkItems[this.childrenWorkItems.length - 1].id;
-          relativePosition = 'AFTER';
-        }
+      const cachedData = this.apolloClient.readQuery({
+        query: getWorkItemTreeQuery,
+        variables: { id: toParentId },
+      });
+
+      if (cachedData?.workItem?.children) {
+        this.childrenWorkItems = cachedData.workItem.children.nodes;
+      } else {
+        await this.fetchChildren(toParentId);
       }
-      return {
-        adjacentWorkItemId,
-        relativePosition,
-        parentId: toParentId,
-      };
+
+      const adjacentWorkItemId = this.childrenWorkItems[newIndex]?.id;
+      const relativePosition = adjacentWorkItemId ? 'BEFORE' : 'AFTER';
+
+      return { adjacentWorkItemId, relativePosition, parentId: toParentId };
     },
     handleDragOnStart(params) {
       sortableStart();
@@ -326,7 +325,7 @@ export default {
       sortableEnd();
       this.$emit('drop');
       document.removeEventListener('keyup', this.handleDocumentKeyup);
-      // Drag was cancelled, prevent reordering.
+
       if (this.dragCancelled) return;
 
       const { oldIndex, newIndex, from, to } = params;
@@ -339,17 +338,18 @@ export default {
       let toParentHasChildren;
 
       this.updateInProgress = true;
+
       if (fromParentId === toParentId) {
         if (oldIndex === newIndex) {
           this.updateInProgress = false;
-          return;
+          return; // No change, exit early
         }
         hierarchyWidgetParams = this.getReorderParams({ oldIndex, newIndex });
-        updatedChildren = cloneDeep(this.children);
+        updatedChildren = [...this.children];
         updatedChildren.splice(oldIndex, 1);
       } else {
         hierarchyWidgetParams = await this.getMoveItemParams({ toParentId, newIndex });
-        updatedChildren = cloneDeep(this.childrenWorkItems);
+        updatedChildren = [...this.children];
         toParentHasChildren = updatedChildren.length > 0;
       }
 
@@ -360,23 +360,49 @@ export default {
         .mutate({
           mutation: moveWorkItem,
           variables: {
-            pageSize: currentPageSize,
-            endCursor: '',
             input: {
               id: targetItem.id,
+              parentId: toParentId,
               ...hierarchyWidgetParams,
             },
           },
-          update: async (cache) => {
+          update: (cache) => {
+            // ✅ **Remove item from old parent in Apollo cache**
             if (fromParentId !== toParentId) {
               removeHierarchyChild({
                 cache,
                 id: fromParentId,
                 workItem: targetItem,
               });
-              // When the new parent does not have existing children, it needs to be expanded
-              if (!toParentHasChildren) {
-                this.openChild(toParentId);
+
+              // ✅ **Read new parent's children from Apollo cache**
+              const parentData = cache.readQuery({
+                query: getWorkItemTreeQuery,
+                variables: { id: toParentId },
+              });
+
+              console.log('Cache Data for Parent Before Update:', parentData);
+
+              // ✅ **If parent has children, update it manually**
+              if (parentData?.workItem?.children) {
+                const updatedNodes = [...parentData.workItem.children.nodes, targetItem];
+
+                // ✅ **Write back updated child list to Apollo cache**
+                cache.writeQuery({
+                  query: getWorkItemTreeQuery,
+                  variables: { id: toParentId },
+                  data: {
+                    workItem: {
+                      ...parentData.workItem,
+                      children: {
+                        ...parentData.workItem.children,
+                        nodes: updatedNodes,
+                      },
+                    },
+                  },
+                });
+
+                console.log('Cache Data for Parent After Update:', updatedNodes);
               }
             }
           },
@@ -433,29 +459,9 @@ export default {
             },
           },
         })
-        .then(
-          ({
-            data: {
-              workItemsHierarchyReorder: { errors },
-            },
-          }) => {
-            if (errors?.length) {
-              throw new Error(errors[0]);
-            }
-          },
-        )
         .catch((error) => {
           this.$emit('error', error.message);
-          Sentry.captureException(error);
-          if (fromParentId !== toParentId) {
-            const { cache } = this.apolloClient;
-            addHierarchyChild({
-              cache,
-              id: fromParentId,
-              workItem: targetItem,
-              atIndex: oldIndex,
-            });
-          }
+          console.error('Reordering failed', error);
         })
         .finally(() => {
           this.updateInProgress = false;
@@ -464,31 +470,20 @@ export default {
     onMove(e, originalEvent) {
       const item = e.relatedContext.element;
       const { clientX, clientY } = originalEvent;
-
-      // Cache current cursor position
       this.currentClientX = clientX;
       this.currentClientY = clientY;
 
-      // Check if current item is an Epic
       if (
         [WORK_ITEM_TYPE_VALUE_EPIC, WORK_ITEM_TYPE_VALUE_OBJECTIVE].includes(
           item?.workItemType.name,
         )
       ) {
-        const { top, left } = originalEvent.target.getBoundingClientRect();
-
-        // Check if user has paused cursor on top of current item's boundary
-        if (clientY >= top && clientX >= left) {
-          // Wait for moment before expanding
-          this.toggleTimer = setTimeout(() => {
-            // Ensure that current cursor position is still within item's boundary
-            if (this.currentClientX === clientX && this.currentClientY === clientY) {
-              this.openChild(item.id);
-            }
-          }, 1000);
-        } else {
-          clearTimeout(this.toggleTimer);
-        }
+        clearTimeout(this.toggleTimer);
+        this.toggleTimer = setTimeout(() => {
+          if (this.currentClientX === clientX && this.currentClientY === clientY) {
+            this.openChild(item.id);
+          }
+        }, 300); // Reduced delay
       }
     },
     onClick(event, child) {
