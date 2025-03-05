@@ -298,7 +298,8 @@
     "WorkItemWidgetStatus",
     "WorkItemWidgetTestReports",
     "WorkItemWidgetTimeTracking",
-    "WorkItemWidgetWeight"
+    "WorkItemWidgetWeight",
+    "WorkItemWidgetVulnerabilities"
   ],
   "WorkItemWidgetDefinition": [
     "WorkItemWidgetDefinitionAssignees",
