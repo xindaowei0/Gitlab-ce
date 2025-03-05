@@ -37,6 +37,7 @@ import {
   WIDGET_TYPE_CURRENT_USER_TODOS,
   WIDGET_TYPE_LINKED_ITEMS,
   STATE_CLOSED,
+  WORK_ITEM_TYPE_VALUE_EPIC,
 } from '../constants';
 import workItemByIidQuery from './work_item_by_iid.query.graphql';
 import workItemByIdQuery from './work_item_by_id.query.graphql';
@@ -451,7 +452,7 @@ export const setNewWorkItemCache = async (
           dueDate: null,
           startDate: null,
           isFixed: false,
-          rollUp: false,
+          rollUp: workItemType === WORK_ITEM_TYPE_VALUE_EPIC,
           __typename: 'WorkItemWidgetStartAndDueDate',
         });
       }
