@@ -19861,6 +19861,9 @@ msgstr ""
 msgid "Dependencies|Export as JSON"
 msgstr ""
 
+msgid "Dependencies|Filter by 1 component first to filter by version"
+msgstr ""
+
 msgid "Dependencies|Filtering unavailable"
 msgstr ""
 
@@ -19895,6 +19898,9 @@ msgid "Dependencies|Report export in progress. After the report is generated, an
 msgstr ""
 
 msgid "Dependencies|Search or filter dependencies..."
+msgstr ""
+
+msgid "Dependencies|Select only 1 component to filter by version"
 msgstr ""
 
 msgid "Dependencies|Software Bill of Materials (SBOM) based on the %{linkStart}latest successful%{linkEnd} scan"
@@ -40282,6 +40288,9 @@ msgid "Onboarding|Looking for your team?"
 msgstr ""
 
 msgid "Once imported, repositories can be mirrored over SSH. Read more %{link_start}here%{link_end}."
+msgstr ""
+
+msgid "Once you reach the number of seats in your subscription, you can no longer invite or add users to the namespace."
 msgstr ""
 
 msgid "One and only one of %{params} is required"
