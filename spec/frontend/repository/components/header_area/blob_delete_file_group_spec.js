@@ -109,6 +109,27 @@ describe('BlobDeleteFileGroup component', () => {
     });
   });
 
+  describe('when button is disabled', () => {
+    beforeEach(async () => {
+      await createComponent({
+        props: {
+          isUsingLfs: false,
+          disabled: true,
+        },
+      });
+    });
+
+    it('does not trigger the DeleteBlobModal from the delete item', () => {
+      findDeleteItem().vm.$emit('action');
+
+      expect(findDeleteItem().props('item')).toMatchObject({
+        extraAttrs: { disabled: true },
+      });
+
+      expect(showDeleteBlobModalMock).not.toHaveBeenCalled();
+    });
+  });
+
   it('renders DeleteBlobModal', () => {
     expect(findDeleteBlobModal().props()).toMatchObject({
       commitMessage: 'Delete file.js',

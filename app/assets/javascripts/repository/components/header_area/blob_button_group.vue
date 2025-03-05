@@ -56,10 +56,17 @@ export default {
       required: false,
       default: false,
     },
-    pathLocks: {
-      type: Object,
-      required: false,
-      default: () => DEFAULT_BLOB_INFO.pathLocks,
+    canLock: {
+      type: Boolean,
+      required: true,
+    },
+    isLocked: {
+      type: Boolean,
+      required: true,
+    },
+    isReplaceDisabled: {
+      type: Boolean,
+      required: true,
     },
   },
   data() {
@@ -74,7 +81,7 @@ export default {
         extraAttrs: {
           'data-testid': 'replace',
           // a temporary solution before resolving https://gitlab.com/gitlab-org/gitlab/-/issues/450774#note_2319974833
-          disabled: this.showForkSuggestion,
+          disabled: this.showForkSuggestion || this.isReplaceDisabled,
         },
       };
     },
@@ -116,9 +123,10 @@ export default {
       :name="blobInfo.name"
       :path="blobInfo.path"
       :project-path="projectPath"
-      :path-locks="pathLocks"
       :user-permissions="userPermissions"
       :is-loading="isLoading"
+      :can-lock="canLock"
+      :is-locked="isLocked"
     />
     <gl-disclosure-dropdown-item :item="replaceFileItem" @action="showModal" />
     <upload-blob-modal

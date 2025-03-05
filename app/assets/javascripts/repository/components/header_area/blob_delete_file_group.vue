@@ -42,6 +42,11 @@ export default {
       type: Object,
       required: true,
     },
+    disabled: {
+      type: Boolean,
+      required: false,
+      default: false,
+    },
   },
   data() {
     return {
@@ -55,7 +60,7 @@ export default {
         extraAttrs: {
           'data-testid': 'delete',
           // a temporary solution before resolving https://gitlab.com/gitlab-org/gitlab/-/issues/450774#note_2319974833
-          disabled: this.showForkSuggestion,
+          disabled: this.showForkSuggestion || this.disabled,
         },
       };
     },
@@ -82,6 +87,10 @@ export default {
   },
   methods: {
     showModal() {
+      if (this.disabled) {
+        return;
+      }
+
       if (this.showForkSuggestion) {
         this.$emit('fork', 'view');
         return;

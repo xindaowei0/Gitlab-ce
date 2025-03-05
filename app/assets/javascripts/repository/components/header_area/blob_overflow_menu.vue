@@ -30,7 +30,7 @@ export default {
   directives: {
     GlTooltipDirective,
   },
-  inject: ['blobInfo', 'currentRef'],
+  inject: ['blobInfo', 'currentRef', 'rootRef'],
   provide() {
     return {
       blobInfo: computed(() => this.blobInfo ?? {}),
@@ -72,6 +72,7 @@ export default {
         };
       },
       update({ project }) {
+        console.log({ project });
         this.pathLocks = project?.pathLocks || DEFAULT_BLOB_INFO.pathLocks;
         this.userPermissions = project?.userPermissions;
       },
@@ -108,6 +109,36 @@ export default {
     hasRenderError() {
       return Boolean(this.viewer.renderError);
     },
+    pathLockedByUser() {
+      console.log('userPermissions', this.userPermissions);
+      console.log('this.pathLocks', this.pathLocks.nodes);
+      const pathLock = this.pathLocks?.nodes.find((node) => {
+        console.log('node', node);
+        return node.path === this.blobInfo.path;
+      });
+      console.log('blobInfo', this.blobInfo.path);
+      console.log('pathLock', pathLock);
+
+      return pathLock ? pathLock.user : null;
+    },
+    canLock() {
+      const { pushCode, downloadCode } = this.userPermissions;
+      const currentUsername = window.gon?.current_username;
+
+      console.log(this.pathLockedByUser);
+
+      if (this.pathLockedByUser && this.pathLockedByUser.username !== currentUsername) {
+        return false;
+      }
+
+      return pushCode && downloadCode;
+    },
+    isReplaceAndDeleteDisabled() {
+      return !this.canLock && this.rootRef === this.currentRef;
+    },
+    isLocked() {
+      return Boolean(this.pathLockedByUser);
+    },
   },
   methods: {
     onCopy() {
@@ -135,7 +166,9 @@ export default {
       :is-using-lfs="isUsingLfs"
       :user-permissions="userPermissions"
       :is-loading="isLoading"
-      :path-locks="pathLocks"
+      :can-lock="canLock"
+      :is-replace-disabled="isReplaceAndDeleteDisabled"
+      :is-locked="isLocked"
     />
     <blob-default-actions-group
       :active-viewer-type="activeViewerType"
@@ -151,6 +184,7 @@ export default {
       :is-empty-repository="isEmptyRepository"
       :is-using-lfs="isUsingLfs"
       :user-permissions="userPermissions"
+      :disabled="isReplaceAndDeleteDisabled"
     />
   </gl-disclosure-dropdown>
 </template>

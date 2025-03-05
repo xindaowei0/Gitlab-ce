@@ -15,6 +15,9 @@ const DEFAULT_PROPS = {
   isUsingLfs: true,
   userPermissions: { pushCode: true, createMergeRequestIn: true, forkProject: true },
   currentRef: refMock,
+  isLocked: false,
+  canLock: true,
+  isReplaceDisabled: false,
 };
 
 const DEFAULT_INJECT = {
@@ -67,7 +70,9 @@ describe('BlobButtonGroup component', () => {
       userPermissions: { pushCode: true, createMergeRequestIn: true, forkProject: true },
       currentRef: 'default-ref',
       isLoading: false,
-      pathLocks: { nodes: [] },
+      isLocked: false,
+      canLock: true,
+      isReplaceDisabled: false,
     });
   });
 
@@ -106,6 +111,18 @@ describe('BlobButtonGroup component', () => {
 
         expect(showUploadBlobModalMock).not.toHaveBeenCalled();
         expect(wrapper.emitted().fork).toHaveLength(1);
+      });
+    });
+
+    describe('isReplaceDisabled set to true', () => {
+      beforeEach(() => {
+        createComponent({ props: { isReplaceDisabled: true } });
+      });
+
+      it('disables replace button', () => {
+        expect(findReplaceItem().props('item')).toMatchObject({
+          extraAttrs: { disabled: true },
+        });
       });
     });
   });

@@ -37,6 +37,7 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
       ref,
       escapedRef,
       refType,
+      rootRef,
       projectId,
       breadcrumbsCanCollaborate,
       breadcrumbsCanEditTree,
@@ -65,6 +66,7 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
       isBinary,
       ...options
     } = headerEl.dataset;
+    console.log(headerEl.dataset);
 
     const {
       isFork,
@@ -129,6 +131,7 @@ export default function initHeaderApp({ router, isReadmeView = false, isBlobView
         downloadArtifacts: downloadArtifacts ? JSON.parse(downloadArtifacts) : [],
         isBlobView,
         isBinary: parseBoolean(isBinary),
+        rootRef,
         ...provideWebIdeLink(options),
       },
       apolloProvider,
