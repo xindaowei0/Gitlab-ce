@@ -84,9 +84,9 @@ RSpec.describe API::Badges, feature_category: :groups_and_projects do
               expect(json_response['name']).to eq(badge.name)
               expect(json_response['id']).to eq(badge.id)
               expect(json_response['link_url']).to eq(badge.link_url)
-              expect(json_response['rendered_link_url']).to eq(badge.rendered_link_url)
-              expect(json_response['image_url']).to eq(badge.image_url)
-              expect(json_response['rendered_image_url']).to eq(badge.rendered_image_url)
+              expect(json_response['rendered_link_url']).to eq(badge.rendered_link_url(source_type == 'project' ? source : nil))
+              expect(json_response['image_url']).to eq(CGI.escape(badge.image_url))
+              expect(json_response['rendered_image_url']).to eq(CGI.escape(badge.rendered_image_url(source_type == 'project' ? source : nil)))
               expect(json_response['kind']).to eq source_type
             end
           end
@@ -137,7 +137,7 @@ RSpec.describe API::Badges, feature_category: :groups_and_projects do
 
           expect(json_response['name']).to eq(example_name)
           expect(json_response['link_url']).to eq(example_url)
-          expect(json_response['image_url']).to eq(example_url2)
+          expect(json_response['image_url']).to eq(CGI.escape(example_url2))
           expect(json_response['kind']).to eq source_type
         end
       end
@@ -206,7 +206,7 @@ RSpec.describe API::Badges, feature_category: :groups_and_projects do
           expect(response).to have_gitlab_http_status(:ok)
           expect(json_response['name']).to eq(example_name)
           expect(json_response['link_url']).to eq(example_url)
-          expect(json_response['image_url']).to eq(example_url2)
+          expect(json_response['image_url']).to eq(CGI.escape(example_url2))
           expect(json_response['kind']).to eq source_type
         end
       end
@@ -304,9 +304,9 @@ RSpec.describe API::Badges, feature_category: :groups_and_projects do
 
           expect(json_response.keys).to contain_exactly('name', 'link_url', 'rendered_link_url', 'image_url', 'rendered_image_url')
           expect(json_response['link_url']).to eq(example_url)
-          expect(json_response['image_url']).to eq(example_url2)
+          expect(json_response['image_url']).to eq(CGI.escape(example_url2))
           expect(json_response['rendered_link_url']).to eq(example_url)
-          expect(json_response['rendered_image_url']).to eq(example_url2)
+          expect(json_response['rendered_image_url']).to eq(CGI.escape(example_url2))
         end
       end
 
