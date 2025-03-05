@@ -64,7 +64,12 @@ module API
       end
 
       def preload_member_roles(projects, user)
-        # overridden in EE
+        return unless Gitlab.ee?
+
+        ::Preloaders::UserMemberRolesInProjectsPreloader.new(
+          projects: projects,
+          user: user
+        ).execute
       end
     end
   end
