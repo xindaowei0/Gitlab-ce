@@ -1119,6 +1119,13 @@ class Group < Namespace
     CustomerRelations::Organization.where(group_id: id).delete_all
   end
 
+  def has_force_pages_access_control_in_ancestors?
+    self_and_ancestors
+      .joins(:namespace_settings)
+      .where(namespace_settings: { force_pages_access_control: true })
+      .exists?
+  end
+
   private
 
   def feature_flag_enabled_for_self_or_ancestor?(feature_flag, type: :development)

@@ -40,7 +40,7 @@ module Gitlab
         return false unless group
         return false unless ::Gitlab.config.pages.access_control
 
-        group.self_and_ancestors.any?(&:force_pages_access_control)
+        group.has_force_pages_access_control_in_ancestors?
       end
 
       def enabled?
