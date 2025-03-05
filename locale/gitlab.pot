@@ -15529,6 +15529,9 @@ msgstr ""
 msgid "Configure custom rules for Jira issue key matching"
 msgstr ""
 
+msgid "Configure feature \"%{name}\""
+msgstr ""
+
 msgid "Configure import sources and settings related to import and export features."
 msgstr ""
 
@@ -21512,6 +21515,9 @@ msgstr ""
 msgid "Documentation"
 msgstr ""
 
+msgid "Documentation about the \"%{name}\" feature"
+msgstr ""
+
 msgid "Documentation for popular identity providers"
 msgstr ""
 
@@ -22292,9 +22298,6 @@ msgid "Edit single file"
 msgstr ""
 
 msgid "Edit snippet"
-msgstr ""
-
-msgid "Edit table"
 msgstr ""
 
 msgid "Edit template"
@@ -54036,6 +54039,9 @@ msgid "Select a role"
 msgstr ""
 
 msgid "Select a template repository"
+msgstr ""
+
+msgid "Select action"
 msgstr ""
 
 msgid "Select all"
