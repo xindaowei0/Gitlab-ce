@@ -73,6 +73,14 @@ export const SEARCH_RESULTS_ORDER = [
 ];
 export const SEARCH_LABELS = s__('GlobalSearch|Search labels');
 
+export const APPLIED_FILTERS_HEADING = s__('GlobalSearch|Applied Filters');
+
+export const NEW_SELECTIONS_PENDING_HEADING = s__('GlobalSearch|New Selections (Pending)');
+
+export const ACTIVE_FILTERS_TO_REMOVE_HEADING = s__(
+  'GlobalSearch|Active Filters to Remove (Pending)',
+);
+
 export const DROPDOWN_HEADER = s__('GlobalSearch|Labels');
 
 export const AGGREGATIONS_ERROR_MESSAGE = s__('GlobalSearch|Fetching aggregations error.');
@@ -120,4 +128,7 @@ export const I18N = {
   NO_LABELS_FOUND,
   DESCRIBE_LABEL_FILTER,
   DESCRIBE_LABEL_FILTER_INPUT,
+  APPLIED_FILTERS_HEADING,
+  NEW_SELECTIONS_PENDING_HEADING,
+  ACTIVE_FILTERS_TO_REMOVE_HEADING,
 };
