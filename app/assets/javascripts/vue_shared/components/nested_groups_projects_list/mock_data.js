@@ -4,7 +4,7 @@ import { ACTION_EDIT, ACTION_DELETE } from '~/vue_shared/components/list_actions
 import { slugify } from '~/lib/utils/text_utility';
 import { LIST_ITEM_TYPE_PROJECT, LIST_ITEM_TYPE_GROUP } from './constants';
 
-const makeGroup = ({ name, fullName, childrenToLoad = [] }) => {
+const makeGroup = ({ name, fullName, children = [] }) => {
   const fullPath = slugify(fullName);
 
   return {
@@ -32,10 +32,7 @@ const makeGroup = ({ name, fullName, childrenToLoad = [] }) => {
     editPath: `/${fullPath}/edit`,
     availableActions: [ACTION_EDIT, ACTION_DELETE],
     actionLoadingStates: { [ACTION_DELETE]: false },
-    children: [],
-    childrenToLoad,
-    hasChildren: childrenToLoad.length,
-    childrenLoading: false,
+    children,
   };
 };
 
@@ -103,13 +100,13 @@ export const projectB = makeProject({
 export const nestedSubgroup = makeGroup({
   name: 'Nested subgroup',
   fullName: 'Subgroup A / Nested subgroup',
-  childrenToLoad: [projectA],
+  children: [projectA],
 });
 
 export const subgroupA = makeGroup({
   name: 'Subgroup A',
   fullName: 'Subgroup A',
-  childrenToLoad: [nestedSubgroup, projectB],
+  children: [nestedSubgroup, projectB],
 });
 
 export const subgroupB = makeGroup({
