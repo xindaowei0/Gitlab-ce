@@ -47,6 +47,8 @@ class UsersStarProject < ApplicationRecord
   end
 
   def decrement_project_star_count
-    Project.update_counters(project, star_count: -1) if user.active?
+    return unless user.active?
+
+    Project.where(id: project.id).where('star_count > 0').update_counters(star_count: -1)
   end
 end
