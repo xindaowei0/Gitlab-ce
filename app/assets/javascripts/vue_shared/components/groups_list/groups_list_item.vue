@@ -133,9 +133,6 @@ export default {
     :list-item-class="listItemClass"
     :timestamp-type="timestampType"
   >
-    <template #children-toggle>
-      <slot name="children-toggle"></slot>
-    </template>
     <template #avatar-meta>
       <gl-icon
         v-if="visibility"
@@ -190,8 +187,8 @@ export default {
       />
     </template>
 
-    <template #children>
-      <slot name="children"></slot>
+    <template #nested-items>
+      <slot name="nested-items"></slot>
     </template>
   </list-item>
 </template>

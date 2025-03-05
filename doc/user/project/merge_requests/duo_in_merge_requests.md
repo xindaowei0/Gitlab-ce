@@ -21,8 +21,8 @@ GitLab Duo is designed to provide contextually relevant information during the l
 
 {{< details >}}
 
-- Status: Experiment
-- LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
+- Status: Beta
+- LLM: Vertex AI Codey [`text-bison`](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/text-bison)
 
 {{< /details >}}
 
@@ -106,7 +106,7 @@ Interactions with GitLab Duo can help to improve the suggestions and feedback as
 {{< details >}}
 
 - Status: Experiment
-- LLM: Anthropic [Claude 3.5 Sonnet](https://console.cloud.google.com/vertex-ai/publishers/anthropic/model-garden/claude-3-5-sonnet)
+- LLM: Vertex AI Codey [`text-bison`](https://console.cloud.google.com/vertex-ai/publishers/google/model-garden/text-bison)
 
 {{< /details >}}
 
