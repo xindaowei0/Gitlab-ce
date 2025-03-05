@@ -2347,11 +2347,25 @@ RSpec.describe Issue, feature_category: :team_planning do
   describe '#readable_by?' do
     let_it_be(:admin_user) { create(:user, :admin) }
 
-    subject { issue_subject.readable_by?(user) }
+    subject(:readable_by) { issue_subject.readable_by?(user) }
+
+    shared_examples 'is allowed' do
+      it 'is allowed and returns the same result as the policy' do
+        expect(readable_by).to be_truthy
+        expect(Ability.allowed?(user, "read_issue", issue_subject)).to be_truthy
+      end
+    end
+
+    shared_examples 'is not allowed' do
+      it 'is allowed and returns the same result as the policy' do
+        expect(readable_by).to be_falsey
+        expect(Ability.allowed?(user, "read_issue", issue_subject)).to be_falsey
+      end
+    end
 
     context 'when issue belongs directly to a project' do
       let_it_be_with_reload(:project_issue) { create(:issue, project: reusable_project) }
-      let_it_be(:project_reporter) { create(:user, reporter_of: reusable_project) }
+      let_it_be(:project_planner) { create(:user, planner_of: reusable_project) }
       let_it_be(:project_guest) { create(:user, guest_of: reusable_project) }
 
       let(:issue_subject) { project_issue }
@@ -2359,11 +2373,11 @@ RSpec.describe Issue, feature_category: :team_planning do
       context 'when user is in admin mode', :enable_admin_mode do
         let(:user) { admin_user }
 
-        it { is_expected.to be_truthy }
+        it_behaves_like 'is allowed'
       end
 
-      context 'when user is a reporter' do
-        let(:user) { project_reporter }
+      context 'when user is a planner' do
+        let(:user) { project_planner }
 
         it { is_expected.to be_truthy }
 
@@ -2372,7 +2386,7 @@ RSpec.describe Issue, feature_category: :team_planning do
             reusable_project.project_feature.update!(issues_access_level: ProjectFeature::DISABLED)
           end
 
-          it { is_expected.to be_falsey }
+          it_behaves_like 'is not allowed'
         end
 
         context 'when issue is hidden (banned author)' do
@@ -2380,7 +2394,7 @@ RSpec.describe Issue, feature_category: :team_planning do
             issue_subject.author.ban!
           end
 
-          it { is_expected.to be_falsey }
+          it_behaves_like 'is not allowed'
         end
       end
 
@@ -2392,65 +2406,104 @@ RSpec.describe Issue, feature_category: :team_planning do
             issue_subject.update!(confidential: true)
           end
 
-          it { is_expected.to be_falsey }
+          it_behaves_like 'is not allowed'
 
           context 'when user is assignee of the issue' do
             before do
               issue_subject.update!(assignees: [user])
             end
 
-            it { is_expected.to be_truthy }
+            it_behaves_like 'is allowed'
           end
         end
       end
     end
 
     context 'when issue belongs directly to the group' do
-      let_it_be(:group) { create(:group) }
-      let_it_be_with_reload(:group_issue) { create(:issue, :group_level, namespace: group) }
-      let_it_be(:group_reporter) { create(:user, reporter_of: group) }
-      let_it_be(:group_guest) { create(:user, guest_of: group) }
-
       let(:issue_subject) { group_issue }
+
+      let_it_be_with_reload(:group) { create(:group, :private) }
+      let_it_be_with_reload(:group_issue) { create(:issue, :group_level, namespace: group) }
+      let_it_be(:group_planner) { create(:user, planner_of: group) }
+      let_it_be(:group_guest) { create(:user, guest_of: group) }
+      let_it_be(:non_member_user) { create(:user) }
+
+      before do
+        # epics are currently the only type supported on the group level, and so far the only way to enable
+        # group-level issues.
+        stub_licensed_features(epics: true)
+      end
 
       context 'when user is in admin mode', :enable_admin_mode do
         let(:user) { admin_user }
 
-        it { is_expected.to be_truthy }
+        it_behaves_like 'is allowed'
       end
 
-      context 'when user is a reporter' do
-        let(:user) { group_reporter }
+      context 'when group is private and user is not a member' do
+        let(:user) { non_member_user }
 
-        it { is_expected.to be_truthy }
+        it_behaves_like 'is not allowed'
+      end
+
+      context 'when group is public and user is not a member' do
+        before do
+          group.update!(visibility_level: Gitlab::VisibilityLevel::PUBLIC)
+        end
+
+        let(:user) { non_member_user }
+
+        it_behaves_like 'is allowed'
+
+        context 'when issue is confidential' do
+          before do
+            group_issue.update!(confidential: true)
+          end
+
+          it_behaves_like 'is not allowed'
+        end
+      end
+
+      context 'when user is a planner' do
+        let(:user) { group_planner }
+
+        it_behaves_like 'is allowed'
 
         context 'when issue is hidden (banned author)' do
           before do
             issue_subject.author.ban!
           end
 
-          it { is_expected.to be_falsey }
+          it_behaves_like 'is not allowed'
+        end
+
+        context 'when issue is confidential' do
+          before do
+            group_issue.update!(confidential: true)
+          end
+
+          it_behaves_like 'is allowed'
         end
       end
 
       context 'when user is a guest' do
         let(:user) { group_guest }
 
-        it { is_expected.to be_truthy }
+        it_behaves_like 'is allowed'
 
         context 'when issue is confidential' do
           before do
             issue_subject.update!(confidential: true)
           end
 
-          it { is_expected.to be_falsey }
+          it_behaves_like 'is not allowed'
 
           context 'when user is assignee of the issue' do
             before do
               issue_subject.update!(assignees: [user])
             end
 
-            it { is_expected.to be_truthy }
+            it_behaves_like 'is allowed'
           end
         end
       end

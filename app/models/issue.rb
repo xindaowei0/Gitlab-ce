@@ -842,6 +842,8 @@ class Issue < ApplicationRecord
 
     if confidential? && !assignee_or_author?(user)
       namespace.member?(user, Gitlab::Access::PLANNER)
+    elsif namespace.public?
+      namespace.licensed_feature_available?(:epics)
     else
       namespace.member?(user)
     end
