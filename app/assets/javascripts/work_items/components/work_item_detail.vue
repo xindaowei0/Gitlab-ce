@@ -1,4 +1,5 @@
 <script>
+import { produce } from 'immer';
 import { isEmpty } from 'lodash';
 import {
   GlAlert,
@@ -48,7 +49,11 @@ import workItemByIdQuery from '../graphql/work_item_by_id.query.graphql';
 import workItemByIidQuery from '../graphql/work_item_by_iid.query.graphql';
 import getAllowedWorkItemChildTypes from '../graphql/work_item_allowed_children.query.graphql';
 import workspacePermissionsQuery from '../graphql/workspace_permissions.query.graphql';
-import { findHierarchyWidgetDefinition } from '../utils';
+import {
+  findDescriptionWidget,
+  findHierarchyWidgetDefinition,
+  preserveDetailsState,
+} from '../utils';
 import { updateWorkItemCurrentTodosWidget } from '../graphql/cache_utils';
 
 import getWorkItemDesignListQuery from './design_management/graphql/design_collection.query.graphql';
@@ -258,6 +263,18 @@ export default {
         },
         skip() {
           return !this.workItem?.id;
+        },
+        updateQuery(previous) {
+          const descriptionHtml = preserveDetailsState(this.$el, previous.workspace.workItem);
+
+          if (descriptionHtml) {
+            return produce(previous, (draftData) => {
+              findDescriptionWidget(draftData.workspace.workItem).descriptionHtml = descriptionHtml;
+              return draftData;
+            });
+          }
+
+          return previous;
         },
       },
     },
@@ -624,6 +641,26 @@ export default {
                 description: this.draftData.description,
               },
             },
+          },
+          update: (cache, { data }) => {
+            const descriptionHtml = preserveDetailsState(this.$el, data.workItemUpdate.workItem);
+            if (!descriptionHtml) {
+              return;
+            }
+
+            const queryArgs = {
+              query: workItemByIidQuery,
+              variables: { fullPath: this.workItemFullPath, iid: this.workItemIid },
+            };
+            const sourceData = cache.readQuery(queryArgs);
+            cache.writeQuery({
+              ...queryArgs,
+              data: produce(sourceData, (draftState) => {
+                findDescriptionWidget(draftState.workspace.workItem).descriptionHtml =
+                  descriptionHtml;
+                return draftState;
+              }),
+            });
           },
         });
 
