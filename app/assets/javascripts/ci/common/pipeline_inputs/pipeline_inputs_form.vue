@@ -1,7 +1,10 @@
 <script>
-import { __ } from '~/locale';
+import { s__ } from '~/locale';
+import { createAlert } from '~/alert';
+import { reportToSentry } from '~/ci/utils';
 import CrudComponent from '~/vue_shared/components/crud_component.vue';
 import PipelineInputsTable from './pipeline_inputs_table.vue';
+import getPipelineInputsQuery from './graphql/queries/ci_pipeline_creation_inputs.query.graphql';
 
 export default {
   name: 'PipelineInputsForm',
@@ -9,49 +12,47 @@ export default {
     CrudComponent,
     PipelineInputsTable,
   },
+  props: {
+    fullPath: {
+      type: String,
+      required: true,
+    },
+    queryRef: {
+      type: String,
+      required: true,
+    },
+  },
   data() {
     return {
-      inputs: [
-        {
-          name: 'username',
-          description: __('This is a username.'),
-          type: 'string',
-          value: 'test',
-        },
-        {
-          name: 'priority',
-          description: '',
-          type: 'string',
-          options: ['1', '2', '3'],
-          value: '2',
-        },
-        {
-          name: 'thisOrThat',
-          description: __('testing a boolean'),
-          type: 'boolean',
-          value: 'false',
-          required: true,
-        },
-        {
-          name: 'lalala',
-          description: __('This is something else.'),
-          type: 'number',
-          value: 0,
-        },
-        {
-          name: 'userID',
-          description: __('This is an ID.'),
-          type: 'array',
-          value: [{ hello: '2' }, '4', '6'],
-        },
-      ],
+      inputs: [],
     };
+  },
+  apollo: {
+    inputs: {
+      query: getPipelineInputsQuery,
+      variables() {
+        return {
+          fullPath: this.fullPath,
+          ref: this.queryRef,
+        };
+      },
+      update({ project }) {
+        return project?.ciPipelineCreationInputs || [];
+      },
+      error(error) {
+        createAlert({
+          message: s__('Pipelines|There was a problem fetching the pipeline inputs.'),
+        });
+        reportToSentry(this.$options.name, error);
+      },
+    },
   },
   methods: {
     handleInputUpdated(updatedInput) {
       this.inputs = this.inputs.map((input) =>
         input.name === updatedInput.name ? updatedInput : input,
       );
+      // TODO: emit this update
     },
   },
 };

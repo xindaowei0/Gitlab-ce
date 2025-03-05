@@ -37,7 +37,7 @@ export default {
   emits: ['update'],
   methods: {
     handleValueUpdated({ item, value }) {
-      const updatedInput = { ...item, value };
+      const updatedInput = { ...item, default: value };
       this.$emit('update', updatedInput);
     },
   },

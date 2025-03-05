@@ -17,10 +17,10 @@ import { __ } from '~/locale';
  */
 
 const INPUT_TYPES = {
-  ARRAY: 'array',
-  BOOLEAN: 'boolean',
-  NUMBER: 'number',
-  STRING: 'string',
+  ARRAY: 'ARRAY',
+  BOOLEAN: 'BOOLEAN',
+  NUMBER: 'NUMBER',
+  STRING: 'STRING',
 };
 
 export default {
@@ -39,13 +39,28 @@ export default {
   computed: {
     inputValue: {
       get() {
-        // For arrays, convert to JSON string
-        if (this.item.type === INPUT_TYPES.ARRAY && Array.isArray(this.item.value)) {
-          return JSON.stringify(this.item.value);
+        // Convert boolean values to strings for the dropdown
+        if (this.item.type === INPUT_TYPES.BOOLEAN) {
+          return this.item.default?.toString() || 'false';
         }
-        return this.item.value;
+
+        // For arrays, convert to JSON string
+        if (this.item.type === INPUT_TYPES.ARRAY && Array.isArray(this.item.default)) {
+          return JSON.stringify(this.item.default);
+        }
+
+        return this.item.default;
       },
       set(newValue) {
+        // For boolean, convert string back to boolean
+        if (this.item.type === INPUT_TYPES.BOOLEAN) {
+          this.$emit('update', {
+            item: this.item,
+            value: newValue === 'true',
+          });
+          return;
+        }
+
         // For arrays, try JSON parse first, then comma-split as fallback
         if (this.item.type === INPUT_TYPES.ARRAY && typeof newValue === 'string') {
           try {
@@ -74,7 +89,7 @@ export default {
           { value: 'false', text: 'false' },
         ];
       }
-      return this.item.options.map((option) => ({ value: option, text: option })) || [];
+      return this.item.options?.map((option) => ({ value: option, text: option })) || [];
     },
     headerText() {
       return this.item.type === INPUT_TYPES.BOOLEAN ? __('Value') : __('Options');
